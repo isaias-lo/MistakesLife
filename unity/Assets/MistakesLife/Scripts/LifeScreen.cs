@@ -236,6 +236,12 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Abre el editor de caras de una vida nueva en una pestaña, para las capturas.</summary>
+        public void OpenFaceEditorForCapture(LifePresenter newLife, string tab)
+        {
+            _menu!.ShowFaceEditor(newLife, tab);
+        }
+
         /// <summary>Abre el celular encima de la vida (en sus apps, en el correo o en Mensajito), para las capturas.</summary>
         public void OpenPhoneForCapture(bool mail, bool chats = false, bool openFirstChat = false, bool bank = false)
         {

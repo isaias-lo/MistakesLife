@@ -16,7 +16,10 @@ namespace MistakesLife.Unity
         private const int Layer = 30;
 
         /// <summary>Lejos de todo, para que no aparezca en la pieza ni en el barrio.</summary>
-        private static readonly Vector3 Studio = new Vector3(0f, -500f, 0f);
+        private static readonly Vector3 MainStudio = new Vector3(0f, -500f, 0f);
+
+        /// <summary>Dónde se arma la figura de este retrato (cada retrato en su propio lugar).</summary>
+        private readonly Vector3 Studio;
 
         /// <summary>Hacia dónde mira la cara de las figuras (ver RoomBuilder.FaceTurn).</summary>
         private static readonly Vector3 FaceDirection = Quaternion.Euler(0f, -30f, 0f) * Vector3.back;
@@ -24,10 +27,19 @@ namespace MistakesLife.Unity
         private readonly Transform _root;
         private readonly Camera _camera;
         private string _key = string.Empty;
+        private ShapeKit? _kit;
 
         /// <param name="owner">Dueño de la figura y la cámara: al destruirlo se va todo.</param>
         public PlayerPortrait(Transform owner)
+            : this(owner, MainStudio)
         {
+        }
+
+        /// <param name="owner">Dueño de la figura y la cámara: al destruirlo se va todo.</param>
+        /// <param name="studio">Dónde se arma la figura: otro retrato (el del editor de caras) usa otro lugar para no verse en este.</param>
+        public PlayerPortrait(Transform owner, Vector3 studio)
+        {
+            Studio = studio;
             _root = new GameObject("Retrato del jugador").transform;
             _root.SetParent(owner, false);
             _root.position = Studio;
@@ -53,13 +65,16 @@ namespace MistakesLife.Unity
         public RenderTexture Texture { get; }
 
         /// <summary>Saca la foto de tu personaje (si algo que se ve cambió desde la última).</summary>
-        public void Show(HomeMemberView player)
+        public void Show(HomeMemberView player) => Show(player, false);
+
+        /// <summary>Saca la foto; con <paramref name="force"/>, aunque parezca que nada cambió (el editor de caras).</summary>
+        public void Show(HomeMemberView player, bool force)
         {
             // La cara cambia con el peinado, la barba, los lentes y las canas: se vuelve a sacar la foto cada año.
             var face = player.Face;
             string look = face == null ? string.Empty : $"{player.AgeInYears}|{face.HairStyle}|{face.Beard}|{face.GlassesChoice}|{face.SkinTone}|{face.Width}|{face.Nose}";
             string key = $"{player.Id}|{player.Stage}|{player.IsFemale}|{player.AgeInYears >= 80}|{player.Happiness / 25}|{look}";
-            if (key == _key)
+            if (key == _key && !force)
             {
                 return;
             }
@@ -70,13 +85,18 @@ namespace MistakesLife.Unity
                 Transform child = _root.GetChild(i);
                 if (child != _camera.transform)
                 {
+                    // Se apaga antes: Unity la borra al final del cuadro y la foto se saca ahora.
+                    child.gameObject.SetActive(false);
                     Object.Destroy(child.gameObject);
                 }
             }
 
             var holder = new GameObject("Figura").transform;
             holder.SetParent(_root, false);
+            // Los colores de la figura anterior se borran: el editor de caras saca muchas fotos.
+            _kit?.ReleaseMaterials();
             var kit = new ShapeKit(holder);
+            _kit = kit;
             RoomBuilder.Person(kit, player, Studio, 0, 0f);
 
             Transform? head = null;

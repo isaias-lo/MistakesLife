@@ -13,7 +13,8 @@ namespace MistakesLife.Unity
 {
     /// <summary>
     /// La primera impresión: el menú de inicio (continuar, nueva vida, cómo se juega),
-    /// confirmar antes de perder una vida en curso y elegir entre algunos nacimientos.
+    /// confirmar antes de perder una vida en curso y elegir entre algunos nacimientos (cada uno se
+    /// juega altiro con la cara que heredó, o se le arma la cara pieza por pieza en <see cref="FaceEditor"/>).
     /// Es una capa que tapa la pantalla de la vida. Aquí no se decide nada del juego:
     /// las vidas las crea el núcleo (<see cref="LifeSession"/>) y los textos salen de las claves ui.*.
     /// </summary>
@@ -25,11 +26,13 @@ namespace MistakesLife.Unity
         private readonly Transform _parent;
         private readonly ContentDatabase _content;
         private RectTransform? _layer;
+        private readonly FaceEditor _editor;
 
         public StartMenu(Transform parent, ContentDatabase content)
         {
             _parent = parent;
             _content = content;
+            _editor = new FaceEditor(parent, content);
         }
 
         /// <summary>Se llama con la vida elegida para empezar a jugarla.</summary>
@@ -117,6 +120,13 @@ namespace MistakesLife.Unity
             UiFactory.MakeButton(card, Text("ui.boton.cancelar"), UiFactory.Card, UiFactory.MutedInk, ShowMenu, 34, UiFactory.MinButtonHeight, 20);
         }
 
+        /// <summary>Abre el editor de caras para una vida (las capturas automáticas lo usan para sacarle foto).</summary>
+        public void ShowFaceEditor(LifePresenter life, string tab)
+        {
+            Close();
+            _editor.Show(life, () => LifeChosen?.Invoke(life), ShowBirths, tab);
+        }
+
         public void Close()
         {
             if (_layer != null)
@@ -139,7 +149,14 @@ namespace MistakesLife.Unity
             }
 
             Space(box, 6);
+            // Dos formas de empezar (acuerdo del 28-11-2026): jugar altiro con la cara que heredó, o armarla pieza por pieza.
             UiFactory.MakeButton(box, Text("ui.nacer.elegir"), UiFactory.Accent, UiFactory.AccentText, () => { Close(); LifeChosen?.Invoke(life); }, 34, UiFactory.MinButtonHeight, 20);
+            UiFactory.MakeButton(box, Text("ui.nacer.armar_cara"), UiFactory.Option, UiFactory.Ink,
+                () =>
+                {
+                    Close();
+                    _editor.Show(life, () => LifeChosen?.Invoke(life), ShowBirths);
+                }, 34, UiFactory.MinButtonHeight, 20);
         }
 
         /// <summary>Abre una capa nueva (cerrando la anterior) con una columna centrada con scroll.</summary>
