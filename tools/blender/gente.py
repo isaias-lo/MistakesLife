@@ -207,13 +207,13 @@ def _textura_cara():
 
     # Piel con manchas muy suaves (siempre las mismas: semilla fija).
     manchas = c._ruido(n, n, 24, 11) * 0.6 + c._ruido(n, n, 6, 12) * 0.4
-    col *= (0.965 + 0.05 * manchas)[..., None]
+    col *= (0.975 + 0.03 * manchas)[..., None]
     for lado in (-1, 1):
-        mezcla(0.16 * np.exp(-((x - lado * 0.40) ** 2 + (z + 0.20) ** 2) / 0.025), (0.97, 0.80, 0.78))  # mejillas
+        mezcla(0.07 * np.exp(-((x - lado * 0.40) ** 2 + (z + 0.20) ** 2) / 0.025), (0.97, 0.80, 0.78))  # mejillas
         mezcla(0.22 * np.exp(-((x - lado * OJO_X) ** 2 / 0.014 + (z - 0.15) ** 2 / 0.0015)), (0.78, 0.72, 0.72))  # pliegue del párpado
         mezcla(0.14 * np.exp(-((x - lado * OJO_X) ** 2 / 0.010 + (z + 0.03) ** 2 / 0.0015)), (0.82, 0.74, 0.76))  # ojera
         mezcla(0.35 * np.exp(-((x - lado * 0.05) ** 2 / 0.0005 + (z + 0.365) ** 2 / 0.00015)), (0.45, 0.38, 0.38))  # agujeros de la nariz
-    mezcla(0.12 * np.exp(-(x ** 2 / 0.004 + (z + 0.29) ** 2 / 0.004)), (0.97, 0.80, 0.78))  # punta de la nariz
+    mezcla(0.06 * np.exp(-(x ** 2 / 0.004 + (z + 0.29) ** 2 / 0.004)), (0.97, 0.80, 0.78))  # punta de la nariz
     mezcla(0.06 * np.exp(-(x ** 2 / 0.05 + (z + 0.80) ** 2 / 0.01)), (0.95, 0.85, 0.82))    # mentón
     # Labios: el de arriba con su arco, el de abajo más lleno; el color se apaga en el borde.
     lx = x / 0.185
@@ -227,7 +227,7 @@ def _textura_cara():
     # Huecos y salientes: lo que queda más hundido que sus alrededores se oscurece.
     hondo = _relieve(x, z, BASE)
     local = hondo - _desenfocar(hondo, 22)
-    luz = 1 + 3.2 * np.clip(local, -0.12, 0) + 0.8 * np.clip(local, 0, 0.05)
+    luz = 1 + 2.0 * np.clip(local, -0.10, 0) + 0.6 * np.clip(local, 0, 0.05)
     cara = _suave((1 - (x / 0.72) ** 2 - ((z + 0.2) / 0.9) ** 2) / 0.2)  # solo en la cara
     col *= (1 + (luz - 1) * cara)[..., None]
     pix = np.concatenate([np.clip(col, 0, 1), np.ones((n, n, 1))], 2)
@@ -626,7 +626,7 @@ def cuerpo(tipo):
     """Cuerpo de 1,70 m (Unity lo escala a la estatura de cada persona) con ropa simple: polera,
     pantalón y zapatos. Los colores los pone Unity. Pies en el origen, mirando hacia -z de Unity."""
     mujer, nino = tipo == "mujer", tipo == "nino"
-    P = {"pelvis": (0, 0, 0.95), "cintura": (0, 0, 1.08), "pecho": (0, 0, 1.30), "cuello": (0, 0, 1.52),
+    P = {"pelvis": (0, 0, 0.95), "cintura": (0, 0, 1.08), "pecho": (0, 0, 1.30), "cuello": (0, 0, 1.60),
          "cadI": (0.10, 0, 0.92), "rodI": (0.105, -0.01, 0.50), "tobI": (0.105, 0.01, 0.09), "pieI": (0.105, -0.10, 0.04),
          "cadD": (-0.10, 0, 0.92), "rodD": (-0.105, -0.01, 0.50), "tobD": (-0.105, 0.01, 0.09), "pieD": (-0.105, -0.10, 0.04)}
     hombro = 0.185 if mujer else 0.205
