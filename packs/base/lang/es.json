@@ -317,6 +317,7 @@
   "ui.credito.tu_cuota": "Tu cuota",
   "ui.credito.cuotas": "{0} cuotas, una cada mes",
   "ui.credito.dias": "Son {0} días de tu sueldo cada mes",
+  "ui.credito.un_dia": "Es {0} día de tu sueldo cada mes",
   "ui.credito.total": "Pagas en total",
   "ui.credito.impuesto": "Incluye el impuesto al crédito: {0}",
   "ui.credito.se_junta": "Se junta con lo que debes de tu crédito: {0}",
