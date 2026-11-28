@@ -32,6 +32,14 @@ namespace MistakesLife.Core.Content
         [JsonProperty("lineas")]
         public System.Collections.Generic.List<string> Lines { get; set; } = new System.Collections.Generic.List<string>();
 
+        /// <summary>Lo más que presta en un crédito de consumo (0 si no presta). D6-2b.</summary>
+        [JsonProperty("consumo_maximo")]
+        public decimal LoanMax { get; set; }
+
+        /// <summary>El puntaje que pide para prestar (0 si no mira el puntaje).</summary>
+        [JsonProperty("consumo_puntaje_minimo")]
+        public int LoanMinScore { get; set; }
+
         /// <summary>Si pide un trabajo con contrato para abrirla.</summary>
         [JsonProperty("pide_contrato")]
         public bool NeedsContract { get; set; }

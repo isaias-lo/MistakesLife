@@ -39,6 +39,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("puntaje")]
         public CreditScoreDefinition? Score { get; set; }
 
+        /// <summary>El crédito de consumo que se pide en el banco (D6-2b), o null si el país no lo tiene cargado.</summary>
+        [JsonProperty("consumo")]
+        public ConsumerLoanDefinition? Loan { get; set; }
+
         /// <summary>Busca un banco por id, o null.</summary>
         public BankDefinition? Bank(string id) => Banks.FirstOrDefault(b => b.Id == id);
     }
