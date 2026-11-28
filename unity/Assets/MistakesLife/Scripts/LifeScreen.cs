@@ -237,9 +237,9 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre el celular encima de la vida (en sus apps, en el correo o en Mensajito), para las capturas.</summary>
-        public void OpenPhoneForCapture(bool mail, bool chats = false, bool openFirstChat = false)
+        public void OpenPhoneForCapture(bool mail, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
-            _phone.Show(_presenter!, mail, chats, openFirstChat);
+            _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
         }
 
         /// <summary>Abre la carpeta del juzgado encima de la vida, para las capturas.</summary>
@@ -496,7 +496,7 @@ namespace MistakesLife.Unity
             BuildGroupBar(page);
             BuildHistory(safe);
             BuildMore(safe);
-            _phone = new PhoneScreen(safe) { Changed = MailRead };
+            _phone = new PhoneScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter) };
             _bank = new BankScreen(safe) { Changed = BankChanged };
             _bankNotice = new BankNotice(safe, this);
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter) };
@@ -1356,7 +1356,7 @@ namespace MistakesLife.Unity
             }
 
             Group(Icons.Money, presenter.Text("ui.grupo.dinero"), living, money.Debts.Count > 0, () => _money.Show(presenter), Sound.Register);
-            Group(Icons.Phone, presenter.Text("ui.grupo.celular"), living && hasPhone, phone.UnreadMail + phone.UnreadChats > 0, () => _phone.Show(presenter), Sound.PencilTap);
+            Group(Icons.Phone, presenter.Text("ui.grupo.celular"), living && hasPhone, phone.UnreadMail + phone.UnreadChats > 0 || phone.Apps.Any(a => a.IsBank && a.Unread > 0), () => _phone.Show(presenter), Sound.PencilTap);
             Group(Icons.More, presenter.Text("ui.grupo.mas"), true, false, () => ShowMore(true), Sound.PageTurn);
         }
 

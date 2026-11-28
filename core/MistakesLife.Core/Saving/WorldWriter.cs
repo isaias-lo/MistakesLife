@@ -249,6 +249,7 @@ namespace MistakesLife.Core.Saving
                         Amount = m.Amount,
                         Detail = m.Detail,
                     }).ToList(),
+                    UnreadNotices = c.Account.UnreadNotices,
                 },
                 Debts = c.Debts.Select(d => new DebtData
                 {
