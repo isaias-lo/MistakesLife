@@ -442,6 +442,12 @@ namespace MistakesLife.Core.Events
                     // Lo que debe del crédito de consumo que se pide en el banco (D6-2b), sin nombrar la deuda del país.
                     string? loanDebt = Economy.BankRules.BanksFor(((EventScope)scope).Content, _character)?.Loan?.Debt;
                     return Value.FromNumber(loanDebt == null ? 0 : (double)_character.Debts.Where(d => d.TypeId == loanDebt).Sum(d => d.Balance));
+                case "tarjeta_nivel":
+                    // Qué tarjeta de crédito tiene (D6-2c): 0 ninguna, 1 la más simple de su país, 2 la que sigue...
+                    string? card = _character.Account?.Card;
+                    Content.CreditCardsDefinition? cards = Economy.BankRules.BanksFor(((EventScope)scope).Content, _character)?.Cards;
+                    Content.CreditCardDefinition? owned = card == null ? null : cards?.Card(card);
+                    return Value.FromNumber(owned == null ? 0 : cards!.Cards.IndexOf(owned) + 1);
                 case "cuotas_deudas":
                     return Value.FromNumber((double)_character.LastDebtPayment);
                 case "moroso":

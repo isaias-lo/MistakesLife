@@ -2216,6 +2216,83 @@ namespace MistakesLife.Core.Presentation
             }
         }
 
+        /// <summary>
+        /// Las tarjetas de crédito de tu banco (D6-2c): la que tienes y las que da, cada una con su
+        /// cupo, lo que pide y si te la daría hoy. Null sin cuenta o si tu país no tiene tarjetas cargadas.
+        /// </summary>
+        public CardsView? Cards()
+        {
+            Character player = Session.World.Player;
+            IReadOnlyList<Economy.CardOffer>? offers = Session.CardOffers();
+            if (offers == null || player.Account == null)
+            {
+                return null;
+            }
+
+            string? current = player.Account.Card;
+            string currentLabel = current == null
+                ? T("ui.tarjeta.sin")
+                : Text("ui.tarjeta.tienes", T(current), MoneyLabel(player.Account.CardLimit));
+            bool hasOne = current != null;
+            List<CardOfferView> cards = offers.Select(o =>
+            {
+                bool yours = o.CardId == current;
+                string name = T(o.CardId);
+                string request = yours ? T("ui.tarjeta.la_tuya") : Text(hasOne ? "ui.tarjeta.cambiar" : "ui.tarjeta.pedir", name);
+                return new CardOfferView(
+                    o.CardId,
+                    name,
+                    Text("ui.tarjeta.cupo", MoneyLabel(yours ? player.Account.CardLimit : o.Limit)),
+                    Text("ui.tarjeta.pide", MoneyLabel(o.MinIncome), o.MinScore),
+                    yours,
+                    o.Approved,
+                    CardRefusal(o),
+                    request);
+            }).ToList();
+            return new CardsView(currentLabel, cards);
+        }
+
+        /// <summary>
+        /// Pides una tarjeta de crédito (D6-2c). El banco contesta al tiro: si dice que sí, ya es
+        /// tuya con su cupo; si no, por qué.
+        /// </summary>
+        public BankAnswerView RequestCard(string cardId)
+        {
+            Economy.CardOffer offer = Session.RequestCard(cardId);
+            if (!offer.Approved)
+            {
+                return new BankAnswerView(false, T("ui.credito.no"), CardRefusal(offer));
+            }
+
+            return new BankAnswerView(true, T("ui.tarjeta.si"), Text("ui.tarjeta.si_detalle", T(offer.CardId), MoneyLabel(offer.Limit)));
+        }
+
+        private string CardRefusal(Economy.CardOffer offer)
+        {
+            Character player = Session.World.Player;
+            BanksDefinition? banks = Economy.BankRules.BanksFor(Session.Content, player);
+            BankDefinition? bank = Economy.BankRules.BankOf(Session.Content, player);
+            switch (offer.Refusal)
+            {
+                case Economy.CreditCardRules.Refusal.Registry:
+                    return Text("ui.credito.no_registro", T(banks?.Score?.Registry ?? "ui.credito.registro"));
+                case Economy.CreditCardRules.Refusal.Late:
+                    return T("ui.credito.no_atrasado");
+                case Economy.CreditCardRules.Refusal.NoIncome:
+                    return T("ui.credito.no_sueldo");
+                case Economy.CreditCardRules.Refusal.Income:
+                    return Text("ui.tarjeta.no_renta", MoneyLabel(offer.MinIncome), MoneyLabel(offer.Net));
+                case Economy.CreditCardRules.Refusal.Score:
+                    return Text("ui.tarjeta.no_puntaje", offer.Score, offer.MinScore);
+                case Economy.CreditCardRules.Refusal.NotOffered:
+                    return Text("ui.tarjeta.no_da", bank == null ? string.Empty : T(bank.Id));
+                case Economy.CreditCardRules.Refusal.AlreadyHas:
+                    return Text("ui.tarjeta.ya_tienes", T(player.Account?.Card ?? offer.CardId));
+                default:
+                    return string.Empty;
+            }
+        }
+
         /// <summary>0,3 → "30"; 0,345 → "34,5".</summary>
         private string Percent(double rate) =>
             Math.Round(rate * 100, 1).ToString("0.#", new NumberFormatInfo { NumberDecimalSeparator = T("ui.separador_decimal") });

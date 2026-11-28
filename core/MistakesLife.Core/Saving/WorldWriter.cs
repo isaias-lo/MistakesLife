@@ -253,6 +253,8 @@ namespace MistakesLife.Core.Saving
                     CreditScore = c.Account.CreditScore,
                     MonthsOnTime = c.Account.MonthsOnTime,
                     ScoreHistory = c.Account.ScoreHistory.ToList(),
+                    Card = c.Account.Card,
+                    CardLimit = c.Account.CardLimit,
                 },
                 Debts = c.Debts.Select(d => new DebtData
                 {

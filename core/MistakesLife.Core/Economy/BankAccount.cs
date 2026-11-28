@@ -54,6 +54,12 @@ namespace MistakesLife.Core.Economy
             }
         }
 
+        /// <summary>Tu tarjeta de crédito (id de economia.bancos.tarjetas), o null si no tienes. D6-2c.</summary>
+        public string? Card { get; internal set; }
+
+        /// <summary>El cupo de tu tarjeta, en dinero del día en que te la dieron.</summary>
+        public decimal CardLimit { get; internal set; }
+
         /// <summary>
         /// Cuántos avisos del banco no has mirado en la app del banco de tu celular (D6-1d): cada
         /// plata que te llega deja uno; se ponen en cero al abrir la app.

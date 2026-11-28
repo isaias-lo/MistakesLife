@@ -20,5 +20,10 @@ namespace MistakesLife.Core.Saving
         public int MonthsOnTime { get; set; }
 
         public List<int> ScoreHistory { get; set; } = new List<int>();
+
+        /// <summary>La tarjeta de crédito y su cupo (desde la versión 55).</summary>
+        public string? Card { get; set; }
+
+        public decimal CardLimit { get; set; }
     }
 }

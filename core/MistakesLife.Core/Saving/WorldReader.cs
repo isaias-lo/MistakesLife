@@ -203,6 +203,8 @@ namespace MistakesLife.Core.Saving
 
                 account.CreditScore = d.Account.CreditScore;
                 account.MonthsOnTime = d.Account.MonthsOnTime;
+                account.Card = d.Account.Card;
+                account.CardLimit = d.Account.CardLimit;
 
                 character.Account = account;
             }

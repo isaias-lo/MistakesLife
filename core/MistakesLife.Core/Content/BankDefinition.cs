@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
 
 namespace MistakesLife.Core.Content
@@ -30,7 +31,7 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Las claves de lo bueno y lo malo del banco, una por línea, para la tarjeta donde se elige.</summary>
         [JsonProperty("lineas")]
-        public System.Collections.Generic.List<string> Lines { get; set; } = new System.Collections.Generic.List<string>();
+        public List<string> Lines { get; set; } = new List<string>();
 
         /// <summary>Lo más que presta en un crédito de consumo (0 si no presta). D6-2b.</summary>
         [JsonProperty("consumo_maximo")]
@@ -39,6 +40,10 @@ namespace MistakesLife.Core.Content
         /// <summary>El puntaje que pide para prestar (0 si no mira el puntaje).</summary>
         [JsonProperty("consumo_puntaje_minimo")]
         public int LoanMinScore { get; set; }
+
+        /// <summary>Las tarjetas de crédito que da (ids de "tarjetas"), de la más simple a la más alta. D6-2c.</summary>
+        [JsonProperty("tarjetas")]
+        public List<string> Cards { get; set; } = new List<string>();
 
         /// <summary>Si pide un trabajo con contrato para abrirla.</summary>
         [JsonProperty("pide_contrato")]

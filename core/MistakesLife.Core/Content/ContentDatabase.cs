@@ -1803,6 +1803,30 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            CreditCardsDefinition? cards = banks.Cards;
+            if (cards != null)
+            {
+                DebtTypeDefinition? type = debts?.Type(cards.Debt);
+                if (type == null || type.GivesMoney || !type.MinimumPaymentRate.HasValue)
+                {
+                    _errors.Add(new ContentError($"{where}, tarjetas", $"la deuda '{cards.Debt}' debe estar en economia.deudas, no entregar dinero y tener pago mínimo (rotativa)."));
+                }
+
+                if (cards.Cards.Count == 0 || cards.Cards.Select(c => c.Id).Distinct().Count() != cards.Cards.Count
+                    || cards.Cards.Any(c => !c.Id.StartsWith("tarjeta.", StringComparison.Ordinal) || c.MinIncome < 0 || c.MinScore < 0 || c.MinScore > CreditScoreRules.Max || c.LimitTimesIncome <= 0))
+                {
+                    _errors.Add(new ContentError($"{where}, tarjetas", $"hay al menos una tarjeta, sin ids repetidos, cada id parte con 'tarjeta.', la renta no es negativa, el puntaje va de 0 a {CreditScoreRules.Max} y el cupo es más que 0."));
+                }
+            }
+
+            foreach (BankDefinition bank in banks.Banks.Where(b => b.Cards.Count > 0))
+            {
+                if (cards == null || bank.Cards.Any(id => cards.Card(id) == null))
+                {
+                    _errors.Add(new ContentError($"{where}, {bank.Id}", "sus tarjetas deben estar en economia.bancos.tarjetas."));
+                }
+            }
+
             CreditScoreDefinition? score = banks.Score;
             if (score != null)
             {

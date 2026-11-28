@@ -225,7 +225,7 @@ namespace MistakesLife.Core.Economy
             character.Job != null && character.LastPayslip != null ? Math.Max(0, character.LastPayslip.Net) : 0;
 
         /// <summary>Su puntaje en el banco (el inicial si recién abrió la cuenta).</summary>
-        private static int CreditScoreOf(BanksDefinition banks, Character character) =>
+        internal static int CreditScoreOf(BanksDefinition banks, Character character) =>
             character.Account!.CreditScore > 0 ? character.Account.CreditScore : banks.Score?.Initial ?? CreditScoreRules.Max;
 
         /// <summary>

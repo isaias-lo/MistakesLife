@@ -60,6 +60,10 @@ namespace MistakesLife.Unity
             "escena.casa.celular_avisos" => "ancla.mesa",
             "escena.casa.billetera_tarjeta" => "ancla.mesa",
             "escena.casa.hoja_credito" => "ancla.mesa",
+            "escena.casa.tarjeta_clasica" => "ancla.mesa",
+            "escena.casa.tarjeta_gold" => "ancla.mesa",
+            "escena.casa.tarjeta_platinum" => "ancla.mesa",
+            "escena.casa.tarjeta_black" => "ancla.mesa",
             "escena.casa.ropa_entrevista" => "ancla.ropero",
             "escena.casa.mochila_emergencia" => "ancla.puerta",
             "escena.casa.tarjeta_transporte" => "ancla.puerta",
@@ -116,6 +120,15 @@ namespace MistakesLife.Unity
         };
 
         /// <summary>La forma simple de reserva de cada objeto, medida desde su ancla.</summary>
+        /// <summary>El color de la tarjeta de crédito de cada nivel (como en sus modelos de Blender).</summary>
+        private static Color CreditCardColor(string id) => id switch
+        {
+            "escena.casa.tarjeta_gold" => new Color(0.74f, 0.60f, 0.32f),
+            "escena.casa.tarjeta_platinum" => new Color(0.46f, 0.48f, 0.52f),
+            "escena.casa.tarjeta_black" => new Color(0.06f, 0.06f, 0.07f),
+            _ => new Color(0.62f, 0.66f, 0.70f),
+        };
+
         private static void DrawSimple(ShapeKit kit, string id)
         {
             switch (id)
@@ -264,6 +277,14 @@ namespace MistakesLife.Unity
                     // Pediste un crédito de consumo: la hoja resumen del banco sobre el pagaré (reserva mínima; el modelo es de Blender).
                     kit.Box("Hoja resumen del crédito", new Vector3(0.55f, 0.441f, 0.26f), new Vector3(0.216f, 0.002f, 0.279f), new Color(0.97f, 0.97f, 0.95f));
                     kit.Box("Franja del banco", new Vector3(0.55f, 0.443f, 0.135f), new Vector3(0.216f, 0.002f, 0.025f), new Color(0.11f, 0.42f, 0.31f));
+                    break;
+                case "escena.casa.tarjeta_clasica":
+                case "escena.casa.tarjeta_gold":
+                case "escena.casa.tarjeta_platinum":
+                case "escena.casa.tarjeta_black":
+                    // Te dieron una tarjeta de crédito: queda al lado de la billetera, del color de su nivel (reserva mínima; el modelo es de Blender).
+                    GameObject credit = kit.Box("Tarjeta de crédito", new Vector3(0.3f, 0.4408f, 0.33f), new Vector3(0.086f, 0.002f, 0.054f), CreditCardColor(id));
+                    credit.transform.localRotation = Quaternion.Euler(0f, 22f, 0f);
                     break;
                 case "escena.casa.celular_avisos":
                     // Llegaron correos sin leer: la pantalla del celular se ilumina y aparece el punto rojo.
