@@ -33,6 +33,14 @@ namespace MistakesLife.Core.Content
         [JsonProperty("cupo_deficit")]
         public decimal? DeficitLimit { get; set; }
 
+        /// <summary>
+        /// Recargo por mes de atraso de las cuentas que no se alcanzaron a pagar (0,03 = 3 %), para
+        /// quien no tiene línea de crédito (D6-2d): lo que falta queda como cuentas atrasadas que se
+        /// pagan el mes siguiente con este recargo. Sin él, lo que falta simplemente no se paga.
+        /// </summary>
+        [JsonProperty("recargo_atraso")]
+        public double? LateSurcharge { get; set; }
+
         [JsonProperty("categorias", Required = Required.Always)]
         public List<ExpenseDefinition> Categories { get; set; } = new List<ExpenseDefinition>();
     }

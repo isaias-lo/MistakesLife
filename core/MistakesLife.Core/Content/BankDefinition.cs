@@ -41,6 +41,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("consumo_puntaje_minimo")]
         public int LoanMinScore { get; set; }
 
+        /// <summary>
+        /// La línea de crédito de la cuenta (D6-2d), en veces el sueldo líquido (1 = un sueldo). 0 o
+        /// sin él, la cuenta no trae línea: lo que falta en un mes queda como cuentas atrasadas.
+        /// </summary>
+        [JsonProperty("linea_veces_sueldo")]
+        public double LineTimesIncome { get; set; }
+
         /// <summary>Las tarjetas de crédito que da (ids de "tarjetas"), de la más simple a la más alta. D6-2c.</summary>
         [JsonProperty("tarjetas")]
         public List<string> Cards { get; set; } = new List<string>();

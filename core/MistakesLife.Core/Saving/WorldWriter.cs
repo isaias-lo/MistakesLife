@@ -183,6 +183,7 @@ namespace MistakesLife.Core.Saving
                 }).ToList(),
                 LastExpenses = WriteLines(c.LastExpenses),
                 MonthsInRed = c.MonthsInRed,
+                UnpaidBills = c.UnpaidBills,
                 Lease = c.Lease == null ? null : new LeaseData
                 {
                     TypeId = c.Lease.TypeId,
