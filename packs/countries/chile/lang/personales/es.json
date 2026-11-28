@@ -12,5 +12,12 @@
   "opcion.revisar_gastos_personales.austero": "Te aprietas el cinturón: solo lo justo por un tiempo.",
   "opcion.revisar_gastos_personales.normal": "Vuelves a gastar como cualquiera.",
   "opcion.revisar_gastos_personales.gustos": "Te das más gustos: para eso trabajas.",
-  "accion.dinero.revisar_gastos_personales": "Revisar tus gastos personales"
+  "accion.dinero.revisar_gastos_personales": "Revisar tus gastos personales",
+  "servicio.personales": "Gastos personales",
+  "servicio.personales.austero.corto": "Austero",
+  "servicio.personales.austero.pierdes": "Sales poco: baja tu ánimo y tus amistades se enfrían",
+  "servicio.personales.normal.corto": "Normal",
+  "servicio.personales.normal.ganas": "Sales de vez en cuando con tu gente",
+  "servicio.personales.gustos.corto": "Gustos",
+  "servicio.personales.gustos.ganas": "Más ánimo y amistades más cercanas"
 }

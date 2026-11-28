@@ -12,5 +12,12 @@
   "opcion.revisar_compra.justa": "Te ajustas: compras lo justo y dejas los gustos para otro momento.",
   "opcion.revisar_compra.basica": "Vuelves a la canasta básica: comer bien sin pasarte.",
   "opcion.revisar_compra.con_antojos": "Te das gustos: bebidas, picoteo y comer afuera de vez en cuando.",
-  "accion.dinero.revisar_compra": "Cambiar la compra del supermercado"
+  "accion.dinero.revisar_compra": "Cambiar la compra del supermercado",
+  "compra.justa.corto": "Justa",
+  "compra.justa.pierdes": "Si dura muchos meses, tu salud baja de a poco",
+  "compra.basica.corto": "Básica",
+  "compra.basica.ganas": "Comes bien: tu salud se mantiene",
+  "compra.con_antojos.corto": "Antojos",
+  "compra.con_antojos.ganas": "Un poco más de ánimo",
+  "compra.con_antojos.pierdes": "Más azúcar y procesados: tu salud baja de a poco"
 }
