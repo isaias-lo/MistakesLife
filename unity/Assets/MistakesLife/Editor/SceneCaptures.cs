@@ -694,16 +694,23 @@ namespace MistakesLife.Unity.Editor
 
                     Settle(life, content, "carrera.software.");
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjeta-uso.png"), bank: BankCapture.Cards);
-
-                    // Tu presupuesto (D6-3b): la lista de tu mes y la hoja para comparar las opciones de un gasto.
-                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto.png"), bank: BankCapture.Budget);
-                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto-comparar.png"), bank: BankCapture.BudgetCompare);
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "casa-tarjeta.png"));
                 }
                 else
                 {
                     Debug.LogWarning("Capturas: el banco no le da ninguna tarjeta; no sale pantalla-tarjeta-respuesta.png.");
                 }
+            }
+
+            if (life.Budget() != null)
+            {
+                // Tu presupuesto (D6-3b): la lista de tu mes y la hoja para comparar las opciones de un gasto.
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto.png"), bank: BankCapture.Budget);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto-comparar.png"), bank: BankCapture.BudgetCompare);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: esta vida todavía no tiene presupuesto; no sale pantalla-presupuesto.png.");
             }
 
             return count;
