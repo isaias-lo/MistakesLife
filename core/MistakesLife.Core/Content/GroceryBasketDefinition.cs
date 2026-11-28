@@ -7,7 +7,7 @@ namespace MistakesLife.Core.Content
     /// canasta básica oficial), "compra.justa" (sin ultraprocesados ni comida
     /// fuera) o "compra.con_antojos" (como compra de verdad la gente).
     /// </summary>
-    public sealed class GroceryBasketDefinition
+    public sealed class GroceryBasketDefinition : HouseholdChoiceDefinition
     {
         /// <summary>Id que empieza con "compra.".</summary>
         [JsonProperty("id", Required = Required.Always)]

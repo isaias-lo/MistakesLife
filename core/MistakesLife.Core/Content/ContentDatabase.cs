@@ -1422,7 +1422,29 @@ namespace MistakesLife.Core.Content
                     {
                         _errors.Add(new ContentError($"{serviceWhere}, {option.Id}", "el precio no puede ser negativo."));
                     }
+
+                    ValidateHouseholdChoice($"{serviceWhere}, {option.Id}", option);
                 }
+            }
+        }
+
+        private void ValidateHouseholdChoice(string where, HouseholdChoiceDefinition choice)
+        {
+            foreach (KeyValuePair<string, int> pair in choice.Contributes)
+            {
+                if (Array.IndexOf(HouseholdChoiceDefinition.Contributions, pair.Key) < 0)
+                {
+                    _errors.Add(new ContentError(where, $"aporta '{pair.Key}' no existe (usa {string.Join(", ", HouseholdChoiceDefinition.Contributions)})."));
+                }
+                else if (Math.Abs(pair.Value) > HouseholdChoiceDefinition.MaxContribution)
+                {
+                    _errors.Add(new ContentError(where, $"aporta {pair.Key}: va de -{HouseholdChoiceDefinition.MaxContribution} a {HouseholdChoiceDefinition.MaxContribution}."));
+                }
+            }
+
+            if (choice.Months.Any(m => m < 1 || m > 12))
+            {
+                _errors.Add(new ContentError(where, "meses van de 1 a 12."));
             }
         }
 
@@ -1451,6 +1473,8 @@ namespace MistakesLife.Core.Content
                 {
                     _errors.Add(new ContentError($"{where}, {basket.Id}", "costo_persona no puede ser negativo."));
                 }
+
+                ValidateHouseholdChoice($"{where}, {basket.Id}", basket);
             }
         }
 

@@ -90,5 +90,20 @@
   "accion.dinero.revisar_cuentas": "Revisar las cuentas de la casa",
   "accion.dinero.revisar_aporte_a_la_casa": "Cambiar lo que aportas en la casa",
   "accion.dinero.revisar_colegio_hijos": "Revisar el colegio de tus hijos",
-  "accion.dinero.revisar_jardin_hijos": "Revisar quién cuida a los niños"
+  "accion.dinero.revisar_jardin_hijos": "Revisar quién cuida a los niños",
+  "evento.llegas_tarde": "La micro pasó llena dos veces y llegas veinte minutos tarde. {persona} te ve entrar y mira la hora sin decir nada.",
+  "opcion.llegas_tarde.disculparte": "Pedirle disculpas y ponerte a trabajar altiro",
+  "opcion.llegas_tarde.salir_antes": "Desde mañana, salir media hora antes de la casa",
+  "opcion.llegas_tarde.metro": "Pagar también el metro, para no volver a llegar tarde",
+  "diario.llegas_tarde.salir_antes": "Ahora salgo media hora antes para no llegar tarde. Duermo menos.",
+  "diario.llegas_tarde.metro": "Empecé a tomar el metro para llegar a la hora. Es más caro, pero llego sin correr.",
+  "evento.sin_saldo": "{persona} te escribió para juntarse, pero se te acabó el saldo y el mensaje te llega recién en la noche, cuando ya no hay nada que hacer.",
+  "opcion.sin_saldo.recargar": "Recargar $3.000 y llamarle para pedirle perdón",
+  "opcion.sin_saldo.esperar": "Esperar a fin de mes para recargar",
+  "opcion.sin_saldo.plan": "Pasarte a un plan, para no quedar sin saldo",
+  "diario.sin_saldo.esperar": "Se me acabó el saldo y no alcancé a contestar un mensaje de mi gente. Se notó que le dolió.",
+  "evento.llegas_tarde.2": "Un choque en la avenida deja todo detenido y la micro avanza de a metros. Cuando por fin llegas, {persona} ya empezó la reunión sin ti.",
+  "evento.llegas_tarde.3": "Esperas casi media hora en el paradero bajo la lluvia. Llegas con la ropa empapada y {persona} te pregunta si esto va a seguir pasando.",
+  "evento.sin_saldo.2": "Quedaste sin saldo a mitad de mes. {persona} te llamó dos veces para pedirte un favor y recién ves las llamadas perdidas al conectarte al wifi de la casa.",
+  "evento.sin_saldo.3": "{persona} te escribe por un cumpleaños sorpresa, pero sin saldo no te llega nada hasta el otro día. Te enteras por las fotos."
 }

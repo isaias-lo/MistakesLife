@@ -400,5 +400,85 @@
     "variantes": [
       "evento.revisar_aporte_a_la_casa.2"
     ]
+  },
+  {
+    "id": "evento.llegas_tarde",
+    "con": "jefe",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.en_la_pega && (jugador.servicio('servicio.transporte') == 'servicio.transporte.bus' || jugador.servicio('servicio.transporte') == 'servicio.transporte.caminando')",
+    "variantes": [
+      "evento.llegas_tarde.2",
+      "evento.llegas_tarde.3"
+    ],
+    "probabilidad_anual": 1,
+    "veces_maximas": 3,
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.llegas_tarde.disculparte",
+        "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.desempeno -= 3",
+          "persona.respeto -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.llegas_tarde.salir_antes",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.desempeno -= 1",
+          "jugador.energia -= 5",
+          "diario('diario.llegas_tarde.salir_antes')"
+        ]
+      },
+      {
+        "texto": "opcion.llegas_tarde.metro",
+        "condiciones": "jugador.meses_en_rojo == 0",
+        "tendencia": "jugador.responsabilidad / 4 + 10",
+        "efectos": [
+          "jugador.desempeno -= 1",
+          "jugador.contratar('servicio.transporte.bus_y_metro')",
+          "diario('diario.llegas_tarde.metro')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.sin_saldo",
+    "con": "amigo",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.tiene_celular && jugador.servicio('servicio.celular') == 'servicio.celular.prepago'",
+    "variantes": [
+      "evento.sin_saldo.2",
+      "evento.sin_saldo.3"
+    ],
+    "probabilidad_anual": 1,
+    "veces_maximas": 3,
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.sin_saldo.recargar",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.dinero -= precio(3000)"
+        ]
+      },
+      {
+        "texto": "opcion.sin_saldo.esperar",
+        "tendencia": "(100 - jugador.amabilidad) / 2 + si(jugador.meses_en_rojo > 0, 30, 0)",
+        "efectos": [
+          "persona.carino -= 3",
+          "diario('diario.sin_saldo.esperar')"
+        ]
+      },
+      {
+        "texto": "opcion.sin_saldo.plan",
+        "condiciones": "jugador.meses_en_rojo == 0",
+        "tendencia": "jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.contratar('servicio.celular.plan')"
+        ]
+      }
+    ]
   }
 ]

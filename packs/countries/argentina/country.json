@@ -163,29 +163,29 @@
         { "id": "vivienda.casa" }
       ] },
     "supermercado": {"factor_hijo": 0.68, "compras": [
-        { "id": "compra.justa", "costo_persona": 193481 },
+        { "id": "compra.justa", "costo_persona": 193481, "aporta": { "salud": -2 } },
         { "id": "compra.basica", "costo_persona": 239058 },
-        { "id": "compra.con_antojos", "costo_persona": 284635 }
+        { "id": "compra.con_antojos", "costo_persona": 284635, "aporta": { "animo": 1, "salud": -2 } }
       ] },
     "servicios": [
       { "id": "servicio.celular", "condiciones": "jugador.tiene_celular || jugador.servicio('servicio.celular') != 'servicio.celular.prepago'", "opciones": [
         { "id": "servicio.celular.prepago", "precio": 8000 },
         { "id": "servicio.celular.plan", "precio": 18300 },
-        { "id": "servicio.celular.plan_ilimitado", "precio": 70406 }
+        { "id": "servicio.celular.plan_ilimitado", "precio": 70406, "aporta": { "animo": 1 } }
       ] },
       { "id": "servicio.transporte", "condiciones": "jugador.trabaja || jugador.tiene('vive_independiente')", "opciones": [
-        { "id": "servicio.transporte.caminando", "precio": 0 },
+        { "id": "servicio.transporte.caminando", "precio": 0, "aporta": { "salud": 2, "energia": -3 } },
         { "id": "servicio.transporte.bus", "precio": 46759 },
         { "id": "servicio.transporte.bus_y_metro", "precio": 83066 }
       ] },
       { "id": "servicio.internet", "condiciones": "jugador.tiene('vive_independiente')", "compartido": true, "opciones": [
-        { "id": "servicio.internet.basico", "precio": 21000 },
-        { "id": "servicio.internet.rapido", "precio": 33696 }
+        { "id": "servicio.internet.basico", "precio": 21000, "aporta": { "mente": 1 } },
+        { "id": "servicio.internet.rapido", "precio": 33696, "aporta": { "mente": 2 } }
       ] },
       { "id": "servicio.cuentas", "condiciones": "jugador.tiene('vive_independiente') && !jugador.cuentas_incluidas", "compartido": true, "opciones": [
-        { "id": "servicio.cuentas.cuidando", "precio": 97383 },
+        { "id": "servicio.cuentas.cuidando", "precio": 97383, "aporta": { "energia": -3, "salud": -1 }, "meses": [6, 7, 8] },
         { "id": "servicio.cuentas.normal", "precio": 174796 },
-        { "id": "servicio.cuentas.sin_cuidar", "precio": 232303 }
+        { "id": "servicio.cuentas.sin_cuidar", "precio": 232303, "aporta": { "animo": 1 }, "meses": [6, 7, 8] }
       ] },
       { "id": "servicio.jardin_hijos", "cantidad": "jugador.hijos_en_casa_entre(0, 3)", "compartido": true, "opciones": [
         { "id": "servicio.jardin_hijos.en_casa", "precio": 0 },
