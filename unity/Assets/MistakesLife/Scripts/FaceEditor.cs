@@ -72,12 +72,15 @@ namespace MistakesLife.Unity
             RectTransform photoRow = UiFactory.Child(page, "Foto");
             HorizontalLayoutGroup row = photoRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.childAlignment = TextAnchor.MiddleCenter;
-            row.childControlWidth = false;
-            row.childControlHeight = false;
+            // La fila manda el tamaño del retrato (si no, queda del tamaño por omisión, 100 px).
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
             ProfileScreen.PortraitImage(photoRow, _portrait.Texture, 420);
             photoRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 430;
 
-            _tabs = Grid(page, "Pestanas", 4, 64);
+            _tabs = Grid(page, "Pestanas", 4, 64, 1000f);
             RectTransform scroll = UiFactory.ScrollColumn(page, "Opciones", 28, 16);
             _options = scroll;
 
@@ -87,6 +90,9 @@ namespace MistakesLife.Unity
             bottom.childControlWidth = true;
             bottom.childControlHeight = true;
             bottom.childForceExpandWidth = true;
+            // Sin esto la fila de botones se estira y le quita el alto a las opciones.
+            bottom.childForceExpandHeight = false;
+            buttons.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0;
             UiFactory.MakeButton(buttons, Text("ui.cara.volver"), UiFactory.Card, UiFactory.MutedInk, () => { Sounds.Play(Sound.PageTurn); Close(); back(); }, 34, UiFactory.MinButtonHeight, 20);
             UiFactory.MakeButton(buttons, Text("ui.cara.azar"), UiFactory.Option, UiFactory.Ink, Randomize, 34, UiFactory.MinButtonHeight, 20);
             UiFactory.MakeButton(buttons, Text("ui.cara.listo"), UiFactory.Accent, UiFactory.AccentText, Finish, 34, UiFactory.MinButtonHeight, 20);
@@ -312,15 +318,15 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Una grilla de celdas iguales que se acomodan al ancho.</summary>
-        private static RectTransform Grid(Transform parent, string name, int columns, float height)
+        private static RectTransform Grid(Transform parent, string name, int columns, float height, float room = 944f)
         {
             RectTransform rect = UiFactory.Child(parent, name);
             GridLayoutGroup grid = rect.gameObject.AddComponent<GridLayoutGroup>();
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = columns;
             grid.spacing = new Vector2(12f, 12f);
-            // Ancho útil de la pantalla (1080 menos márgenes), repartido entre las columnas.
-            float width = (920f - (12f * (columns - 1))) / columns;
+            // Ancho útil (1080 menos los márgenes de la página y de la tarjeta), repartido entre las columnas.
+            float width = (room - (12f * (columns - 1))) / columns;
             grid.cellSize = new Vector2(width, height);
             return rect;
         }
