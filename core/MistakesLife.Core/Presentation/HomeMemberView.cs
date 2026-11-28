@@ -39,6 +39,15 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Felicidad de la persona (0 a 100): la figura pone cara contenta, seria o triste.</summary>
         public int Happiness { get; }
 
+        /// <summary>
+        /// Su cara (lo heredado y lo elegido), para armarla con las piezas gente.* de Blender.
+        /// Null en figuras de ejemplo: Unity usa <see cref="Life.FaceRules.Extra"/>.
+        /// </summary>
+        public Characters.Face? Face { get; set; }
+
+        /// <summary>Estatura en metros con que se dibuja (ver <see cref="FigureHeights"/>).</summary>
+        public double Height => FigureHeights.Height(Id, AgeInYears, IsFemale);
+
         /// <summary>Gesto de la figura según su felicidad: 1 contenta, 0 seria, -1 triste.</summary>
         public int Mood => Happiness >= HappyFrom ? 1 : Happiness < SadBelow ? -1 : 0;
 

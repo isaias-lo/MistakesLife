@@ -91,6 +91,9 @@ namespace MistakesLife.Unity
             return material;
         }
 
+        /// <summary>Anota un material creado afuera (por ejemplo, el color de piel de una persona) para borrarlo junto con los demás.</summary>
+        public void Track(Material material) => _materials.Add(material);
+
         /// <summary>Borra todas las formas de un contenedor.</summary>
         public static void ClearChildren(Transform parent)
         {

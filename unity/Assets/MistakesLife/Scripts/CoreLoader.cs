@@ -23,7 +23,19 @@ namespace MistakesLife.Unity
                     "Falta packs.bundle.json. Usa el menú MistakesLife > Actualizar núcleo y paquetes.");
             }
 
-            return PackLoader.LoadBundle(PackBundle.FromJson(asset.text));
+            ContentDatabase content = PackLoader.LoadBundle(PackBundle.FromJson(asset.text));
+
+            // La gente de fondo (sin nadie del mundo detrás) se parece a la del primer país con caras.
+            foreach (CountryDefinition country in content.Countries)
+            {
+                if (country.Faces != null)
+                {
+                    PersonBuilder.People = country.Faces;
+                    break;
+                }
+            }
+
+            return content;
         }
     }
 }

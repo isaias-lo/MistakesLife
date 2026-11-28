@@ -246,6 +246,28 @@ def cabeza():
 
 # ------------------------------------------------------------------ pelo y barba
 
+_VECINOS = None
+
+
+def _difuminar(m, veces=3):
+    """Suaviza una máscara con sus vecinos en la malla, para que su borde cruce varias filas y
+    columnas de la esfera: así la línea donde el pelo entra bajo la piel no sale en escalones."""
+    global _VECINOS
+    if _VECINOS is None:
+        bm = _esfera_base()
+        n = len(bm.verts)
+        a = np.array([[e.verts[0].index, e.verts[1].index] for e in bm.edges])
+        bm.free()
+        _VECINOS = (a, np.bincount(a.ravel(), minlength=n))
+    a, grado = _VECINOS
+    for _ in range(veces):
+        suma = np.zeros_like(m)
+        np.add.at(suma, a[:, 0], m[a[:, 1]])
+        np.add.at(suma, a[:, 1], m[a[:, 0]])
+        m = 0.5 * m + 0.5 * suma / np.maximum(grado, 1)
+    return m
+
+
 def _cascara(nombre, cuanto, crecer, mat, alargar=None):
     """Copia de la cabeza que sale hacia afuera donde `cuanto` (0 a 1) es alto y queda escondida bajo
     la piel donde es 0: el borde del pelo o de la barba sale suave, sin escalones."""
@@ -254,7 +276,7 @@ def _cascara(nombre, cuanto, crecer, mat, alargar=None):
         P = forma_cabeza(rasgos)
         N = _normales(P)
         base = forma_cabeza({})
-        m = cuanto(base)  # la máscara sale siempre de la cara base: así no cambia la malla
+        m = _difuminar(cuanto(base))  # la máscara sale siempre de la cara base: así no cambia la malla
         Q = P + N * (crecer * m - 0.03 * (1 - m))[:, None]
         if alargar is not None:
             Q = alargar(Q, m)
@@ -265,7 +287,7 @@ def _cascara(nombre, cuanto, crecer, mat, alargar=None):
     for v, p in zip(bm.verts, posiciones_radios({})):
         v.co = p
     # Se borran las caras que quedan siempre escondidas (pesan sin verse).
-    m = cuanto(forma_cabeza({}))
+    m = _difuminar(cuanto(forma_cabeza({})))
     escondidas = [f for f in bm.faces if all(m[v.index] < 0.02 for v in f.verts)]
     bmesh.ops.delete(bm, geom=escondidas, context="FACES_ONLY")
     sueltos = [v for v in bm.verts if not v.link_faces]
