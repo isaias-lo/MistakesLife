@@ -266,6 +266,11 @@ namespace MistakesLife.Unity.Editor
                 light.transform.SetParent(root.transform, false);
                 light.type = LightType.Directional;
                 light.transform.rotation = Quaternion.Euler(35f, 160f, 0f);
+                var fill = new GameObject("Luz de relleno").AddComponent<Light>();
+                fill.transform.SetParent(root.transform, false);
+                fill.type = LightType.Directional;
+                fill.intensity = 0.5f;
+                fill.transform.rotation = Quaternion.Euler(15f, 220f, 0f);
                 var camera = new GameObject("Camara").AddComponent<Camera>();
                 camera.transform.SetParent(root.transform, false);
                 camera.clearFlags = CameraClearFlags.SolidColor;

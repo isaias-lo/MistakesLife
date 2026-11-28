@@ -36,31 +36,34 @@ namespace MistakesLife.Unity
         /// <summary>Seis tonos de piel, de muy claro a muy oscuro (los de la pieza de piel de los bocetos).</summary>
         private static readonly Color[] Skins =
         {
-            Lin(0.92f, 0.79f, 0.70f), Lin(0.86f, 0.68f, 0.56f), Lin(0.78f, 0.58f, 0.44f),
-            Lin(0.62f, 0.44f, 0.32f), Lin(0.42f, 0.29f, 0.21f), Lin(0.26f, 0.17f, 0.12f),
+            Rgb(0.92f, 0.79f, 0.70f), Rgb(0.86f, 0.68f, 0.56f), Rgb(0.78f, 0.58f, 0.44f),
+            Rgb(0.62f, 0.44f, 0.32f), Rgb(0.42f, 0.29f, 0.21f), Rgb(0.26f, 0.17f, 0.12f),
         };
 
         /// <summary>Negro, castaño oscuro, castaño, rubio y colorín (en el orden de <see cref="HairColor"/>).</summary>
         private static readonly Color[] Hairs =
         {
-            Lin(0.05f, 0.04f, 0.04f), Lin(0.13f, 0.08f, 0.05f), Lin(0.28f, 0.17f, 0.09f),
-            Lin(0.62f, 0.47f, 0.26f), Lin(0.45f, 0.15f, 0.06f),
+            Rgb(0.05f, 0.04f, 0.04f), Rgb(0.13f, 0.08f, 0.05f), Rgb(0.28f, 0.17f, 0.09f),
+            Rgb(0.62f, 0.47f, 0.26f), Rgb(0.45f, 0.15f, 0.06f),
         };
 
         /// <summary>Café oscuro, café claro, verdes y azules (en el orden de <see cref="EyeColor"/>).</summary>
         private static readonly Color[] Irises =
         {
-            Lin(0.20f, 0.12f, 0.06f), Lin(0.38f, 0.25f, 0.12f), Lin(0.30f, 0.40f, 0.22f), Lin(0.32f, 0.48f, 0.62f),
+            Rgb(0.20f, 0.12f, 0.06f), Rgb(0.38f, 0.25f, 0.12f), Rgb(0.30f, 0.40f, 0.22f), Rgb(0.32f, 0.48f, 0.62f),
         };
 
-        private static readonly Color Gray = Lin(0.70f, 0.70f, 0.68f);
+        private static readonly Color Gray = Rgb(0.70f, 0.70f, 0.68f);
 
         private static readonly Color[] Pants =
         {
-            Lin(0.20f, 0.26f, 0.40f), Lin(0.30f, 0.28f, 0.25f), Lin(0.16f, 0.17f, 0.20f), Lin(0.45f, 0.40f, 0.32f),
+            Rgb(0.20f, 0.26f, 0.40f), Rgb(0.30f, 0.28f, 0.25f), Rgb(0.16f, 0.17f, 0.20f), Rgb(0.45f, 0.40f, 0.32f),
         };
 
-        private static readonly Color Shoes = Lin(0.15f, 0.12f, 0.10f);
+        private static readonly Color Shoes = Rgb(0.15f, 0.12f, 0.10f);
+
+        /// <summary>Para revisar en el registro cómo llegaron los nombres de las llaves (una vez).</summary>
+        private static bool _namesLogged;
 
         /// <summary>Si las piezas de Blender están en el juego (si no, se dibuja la figura simple).</summary>
         public static bool Available => Models.Find("gente.cabeza") != null && Models.Find("gente.cuerpo_hombre") != null;
@@ -114,12 +117,26 @@ namespace MistakesLife.Unity
                         continue;
                     }
 
-                    foreach (KeyValuePair<string, float> key in keys)
+                    if (!_namesLogged && mesh.blendShapeCount > 0)
                     {
-                        int index = mesh.GetBlendShapeIndex(key.Key);
-                        if (index >= 0)
+                        _namesLogged = true;
+                        var names = new List<string>();
+                        for (int i = 0; i < mesh.blendShapeCount; i++)
                         {
-                            skinned.SetBlendShapeWeight(index, key.Value);
+                            names.Add(mesh.GetBlendShapeName(i));
+                        }
+
+                        Debug.Log($"Gente: llaves de forma de {piece.name}: {string.Join(", ", names)}");
+                    }
+
+                    // Según cómo se importó, la llave se llama "ancha" o "Pelo corto.ancha": vale lo que va después del punto.
+                    for (int index = 0; index < mesh.blendShapeCount; index++)
+                    {
+                        string name = mesh.GetBlendShapeName(index);
+                        string key = name.Substring(name.LastIndexOf('.') + 1);
+                        if (keys.TryGetValue(key, out float weight))
+                        {
+                            skinned.SetBlendShapeWeight(index, weight);
                         }
                     }
                 }
@@ -292,7 +309,10 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Un color escrito como en Blender (lineal), pasado a como lo usa Unity en este proyecto.</summary>
-        private static Color Lin(float r, float g, float b) => new Color(r, g, b).gamma;
+        /// <summary>
+        /// Un color tal como se ve (el proyecto está en espacio gamma: Unity lo usa igual). Los mismos
+        /// números en Blender se ven parecidos porque Blender aplica su propio ajuste de luz.
+        /// </summary>
+        private static Color Rgb(float r, float g, float b) => new Color(r, g, b);
     }
 }
