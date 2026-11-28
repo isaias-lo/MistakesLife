@@ -129,24 +129,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>El color del círculo de cada barra (boceto S1Filas).</summary>
-        public static Color BarColor(string bar)
-        {
-            switch (bar)
-            {
-                case "felicidad":
-                    return UiFactory.Hex(0xF2A93B);
-                case "salud":
-                    return UiFactory.Hex(0xE0544B);
-                case "inteligencia":
-                    return UiFactory.Hex(0x4C7FD6);
-                case "apariencia":
-                    return UiFactory.Hex(0xB565C9);
-                case "energia":
-                    return UiFactory.Hex(0x3BAE7A);
-                default:
-                    return UiFactory.Option;
-            }
-        }
+        public static Color BarColor(string bar) => Theme.LifeBarIcon(bar);
 
         /// <summary>El ícono pintado como imagen blanca (se tiñe con <see cref="Image.color"/>). Null si no existe.</summary>
         public static Sprite? Get(string name)

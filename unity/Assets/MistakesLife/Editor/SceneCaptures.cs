@@ -957,7 +957,7 @@ namespace MistakesLife.Unity.Editor
             camera.nearClipPlane = 0.3f;
             camera.farClipPlane = 20f;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = UiFactory.Background;
+            camera.backgroundColor = Theme.Background;
             camera.targetTexture = target;
             var pictures = new List<Texture2D>();
             try

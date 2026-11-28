@@ -18,15 +18,6 @@ namespace MistakesLife.Unity
     /// </summary>
     public sealed class CourtScreen
     {
-        /// <summary>El material del juzgado: cartulina (docs/archivo/diseno-app.md).</summary>
-        public static readonly Color Cardboard = UiFactory.Hex(0xD9B36E);
-
-        private static readonly Color CardboardDark = UiFactory.Hex(0xB48D4C);
-        private static readonly Color StampOpen = UiFactory.Hex(0xB5462B);
-        private static readonly Color StampClosed = UiFactory.Hex(0x3E5A8A);
-        private static readonly Color LineDone = UiFactory.Hex(0x5A6178);
-        private static readonly Color LinePending = UiFactory.Hex(0xC9C1AE);
-
         private readonly Transform _parent;
         private RectTransform? _layer;
         private RectTransform _body = null!;
@@ -63,7 +54,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _layer = UiFactory.Overlay(_parent, "Carpeta del juzgado", UiFactory.Shade);
+            _layer = UiFactory.Overlay(_parent, "Carpeta del juzgado", Theme.Shade);
 
             // La pestaña de la carpeta, asomada arriba a la izquierda.
             RectTransform tab = UiFactory.Child(_layer, "Pestana");
@@ -71,9 +62,9 @@ namespace MistakesLife.Unity
             tab.anchorMax = new Vector2(0.42f, 0.965f);
             tab.offsetMin = Vector2.zero;
             tab.offsetMax = new Vector2(0f, 20f);
-            UiFactory.RoundedImage(tab.gameObject, CardboardDark);
+            UiFactory.RoundedImage(tab.gameObject, Theme.CardboardDark);
 
-            RectTransform folder = UiFactory.Column(_layer, "Carpeta de cartulina", 28, 20, Cardboard);
+            RectTransform folder = UiFactory.Column(_layer, "Carpeta de cartulina", 28, 20, Theme.Cardboard);
             folder.anchorMin = new Vector2(0.05f, 0.05f);
             folder.anchorMax = new Vector2(0.95f, 0.95f);
             folder.offsetMin = Vector2.zero;
@@ -81,7 +72,7 @@ namespace MistakesLife.Unity
 
             _body = UiFactory.ScrollColumn(folder, "Hojas", 8, 28);
             ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
-            Button close = UiFactory.MakeButton(folder, string.Empty, CardboardDark, UiFactory.PaperInk, Close);
+            Button close = UiFactory.MakeButton(folder, string.Empty, Theme.CardboardDark, Theme.PaperInk, Close);
             _closeLabel = close.GetComponentInChildren<TextMeshProUGUI>();
         }
 
@@ -91,10 +82,10 @@ namespace MistakesLife.Unity
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
 
-            UiFactory.Label(_body, presenter.Text("ui.juzgado.titulo"), 52, UiFactory.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_body, presenter.Text("ui.juzgado.titulo"), TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
             if (cases.Count == 0)
             {
-                UiFactory.Label(_body, presenter.Text("ui.juzgado.sin_causas"), 38, UiFactory.PaperInk);
+                UiFactory.Label(_body, presenter.Text("ui.juzgado.sin_causas"), TextSize.Body, Theme.PaperInk);
                 return;
             }
 
@@ -107,7 +98,7 @@ namespace MistakesLife.Unity
         /// <summary>La hoja de una causa: arriba el RIT y el timbre, luego tribunal, causa, ingreso y la línea del proceso.</summary>
         private void Sheet(LifePresenter presenter, CourtCaseView courtCase)
         {
-            RectTransform sheet = UiFactory.Column(_body, "Hoja de la causa", 32, 10, UiFactory.Paper);
+            RectTransform sheet = UiFactory.Column(_body, "Hoja de la causa", 32, 10, Theme.Paper);
 
             RectTransform top = UiFactory.Child(sheet, "RIT y timbre");
             HorizontalLayoutGroup topRow = top.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -117,16 +108,16 @@ namespace MistakesLife.Unity
             topRow.childControlHeight = true;
             topRow.childForceExpandWidth = false;
             topRow.childForceExpandHeight = false;
-            TextMeshProUGUI rit = UiFactory.Label(top, presenter.Text("ui.juzgado.rit", courtCase.Rit), 40, UiFactory.PaperInk, FontStyles.Bold, Face.Mono);
+            TextMeshProUGUI rit = UiFactory.Label(top, presenter.Text("ui.juzgado.rit", courtCase.Rit), TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold, Face.Mono);
             rit.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            Stamp(top, presenter.Text(courtCase.IsOpen ? "ui.juzgado.en_tramite" : "ui.juzgado.terminada"), courtCase.IsOpen ? StampOpen : StampClosed);
+            Stamp(top, presenter.Text(courtCase.IsOpen ? "ui.juzgado.en_tramite" : "ui.juzgado.terminada"), courtCase.IsOpen ? Theme.StampOpen : Theme.StampClosed);
 
-            UiFactory.Label(sheet, courtCase.Court, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold);
-            UiFactory.Label(sheet, courtCase.Name, 44, UiFactory.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(sheet, presenter.Text("ui.juzgado.ingreso", courtCase.OpenedLabel), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            UiFactory.Label(sheet, courtCase.Court, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
+            UiFactory.Label(sheet, courtCase.Name, TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(sheet, presenter.Text("ui.juzgado.ingreso", courtCase.OpenedLabel), TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
             if (courtCase.Outcome != null)
             {
-                UiFactory.Label(sheet, presenter.Text("ui.juzgado.resultado", courtCase.Outcome), 36, UiFactory.PaperInk, FontStyles.Italic);
+                UiFactory.Label(sheet, presenter.Text("ui.juzgado.resultado", courtCase.Outcome), TextSize.Body, Theme.PaperInk, FontStyles.Italic);
             }
 
             Gap(sheet, 8f);
@@ -155,7 +146,7 @@ namespace MistakesLife.Unity
             RectTransform rail = UiFactory.Child(row, "Linea del proceso");
             LayoutElement railSize = rail.gameObject.AddComponent<LayoutElement>();
             railSize.minWidth = railSize.preferredWidth = 40;
-            Color color = stage.Done || stage.Current ? LineDone : LinePending;
+            Color color = stage.Done || stage.Current ? Theme.StepDone : Theme.StepPending;
             if (!last)
             {
                 RectTransform line = UiFactory.Child(rail, "Trazo");
@@ -163,7 +154,7 @@ namespace MistakesLife.Unity
                 line.anchorMax = new Vector2(0.5f, 1f);
                 line.offsetMin = new Vector2(-2f, 0f);
                 line.offsetMax = new Vector2(2f, -30f);
-                line.gameObject.AddComponent<Image>().color = stage.Done ? LineDone : LinePending;
+                line.gameObject.AddComponent<Image>().color = stage.Done ? Theme.StepDone : Theme.StepPending;
             }
 
             RectTransform dot = UiFactory.Child(rail, "Punto");
@@ -171,7 +162,7 @@ namespace MistakesLife.Unity
             dot.pivot = new Vector2(0.5f, 1f);
             dot.sizeDelta = new Vector2(32f, 32f);
             dot.anchoredPosition = new Vector2(0f, -4f);
-            Image dotImage = UiFactory.RoundedImage(dot.gameObject, stage.Current ? StampOpen : color);
+            Image dotImage = UiFactory.RoundedImage(dot.gameObject, stage.Current ? Theme.StampOpen : color);
             dotImage.pixelsPerUnitMultiplier = 56f / 32f;
             if (!stage.Done && !stage.Current)
             {
@@ -179,23 +170,23 @@ namespace MistakesLife.Unity
                 RectTransform hole = UiFactory.Child(dot, "Hueco");
                 hole.anchorMin = hole.anchorMax = new Vector2(0.5f, 0.5f);
                 hole.sizeDelta = new Vector2(20f, 20f);
-                UiFactory.RoundedImage(hole.gameObject, UiFactory.Paper).pixelsPerUnitMultiplier = 56f / 20f;
+                UiFactory.RoundedImage(hole.gameObject, Theme.Paper).pixelsPerUnitMultiplier = 56f / 20f;
             }
 
             RectTransform text = UiFactory.Column(row, "Etapa y plazo", 0, 2);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             text.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, last ? 0 : 22);
-            UiFactory.Label(text, stage.Name, 36, stage.Done || stage.Current ? UiFactory.PaperInk : UiFactory.PaperMutedInk, stage.Current ? FontStyles.Bold : FontStyles.Normal);
+            UiFactory.Label(text, stage.Name, TextSize.Body, stage.Done || stage.Current ? Theme.PaperInk : Theme.PaperMutedInk, stage.Current ? FontStyles.Bold : FontStyles.Normal);
             if (stage.Current && stage.Weeks > 0)
             {
                 string progress = courtCase.WeeksInStage > stage.Weeks
                     ? presenter.Text("ui.juzgado.atrasada", courtCase.WeeksInStage)
                     : presenter.Text("ui.juzgado.vas", System.Math.Max(1, courtCase.WeeksInStage), stage.Weeks);
-                UiFactory.Label(text, progress, UiFactory.MinFontSize, StampOpen, FontStyles.Bold);
+                UiFactory.Label(text, progress, TextSize.Note, Theme.StampOpen, FontStyles.Bold);
             }
             else if (stage.Weeks > 0)
             {
-                UiFactory.Label(text, presenter.Text("ui.juzgado.plazo", stage.Weeks), UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+                UiFactory.Label(text, presenter.Text("ui.juzgado.plazo", stage.Weeks), TextSize.Note, Theme.PaperMutedInk);
             }
         }
 
@@ -215,8 +206,8 @@ namespace MistakesLife.Unity
             UiFactory.Stretch(inside);
             inside.offsetMin = new Vector2(5f, 5f);
             inside.offsetMax = new Vector2(-5f, -5f);
-            UiFactory.RoundedImage(inside.gameObject, UiFactory.Paper).pixelsPerUnitMultiplier = 3.5f;
-            TextMeshProUGUI label = UiFactory.Label(inside, text, UiFactory.MinFontSize, color, FontStyles.Bold, Face.Mono);
+            UiFactory.RoundedImage(inside.gameObject, Theme.Paper).pixelsPerUnitMultiplier = 3.5f;
+            TextMeshProUGUI label = UiFactory.Label(inside, text, TextSize.Note, color, FontStyles.Bold, Face.Mono);
             UiFactory.Stretch(label.rectTransform);
             label.alignment = TextAlignmentOptions.Center;
             label.textWrappingMode = TextWrappingModes.NoWrap;

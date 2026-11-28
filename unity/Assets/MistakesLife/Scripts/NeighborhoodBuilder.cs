@@ -51,7 +51,6 @@ namespace MistakesLife.Unity
             return anchors;
         }
 
-
         private static readonly Color[] HouseColors =
         {
             new Color(0.95f, 0.78f, 0.55f), new Color(0.70f, 0.85f, 0.78f), new Color(0.93f, 0.62f, 0.55f),

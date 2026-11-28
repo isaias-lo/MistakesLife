@@ -21,11 +21,6 @@ namespace MistakesLife.Unity
     /// </summary>
     public sealed class MapScreen
     {
-        private static readonly Color Bar = new Color(0.08f, 0.11f, 0.18f, 0.92f);
-        private static readonly Color TagBack = UiFactory.Hex(0xF4EFE4);
-        private static readonly Color HintBack = new Color(0.08f, 0.11f, 0.18f, 0.88f);
-        private static readonly Color Chosen = UiFactory.Hex(0xFFF3C4);
-
         /// <summary>Alto de la hoja de abajo: con el mapa solo, con un lugar elegido y al elegir con quién.</summary>
         private const float IdleSheet = 560f;
         private const float PlaceSheet = 1180f;
@@ -193,7 +188,7 @@ namespace MistakesLife.Unity
 
             // Arriba: volver, "Tu gente · Puente Alto" y tus tardes libres.
             RectTransform top = UiFactory.Child(_layer, "Barra del mapa");
-            top.gameObject.AddComponent<Image>().color = Bar;
+            top.gameObject.AddComponent<Image>().color = Theme.OverSceneBar;
             HorizontalLayoutGroup topRow = top.gameObject.AddComponent<HorizontalLayoutGroup>();
             topRow.padding = new RectOffset(32, 32, 28, 28);
             topRow.spacing = 24;
@@ -202,18 +197,18 @@ namespace MistakesLife.Unity
             topRow.childControlHeight = true;
             topRow.childForceExpandWidth = false;
             topRow.childForceExpandHeight = false;
-            Button back = UiFactory.MakeButton(top, string.Empty, UiFactory.Option, UiFactory.Ink, Back, UiFactory.MinFontSize, 0, 16);
+            Button back = UiFactory.MakeButton(top, string.Empty, Theme.Option, Theme.Ink, Back, TextSize.Note, 0, 16);
             back.GetComponent<LayoutElement>().preferredWidth = 220;
             _backLabel = back.GetComponentInChildren<TextMeshProUGUI>();
-            _title = UiFactory.Label(top, string.Empty, 46, UiFactory.Ink, FontStyles.Normal, Face.Title);
+            _title = UiFactory.Label(top, string.Empty, TextSize.Subtitle, Theme.Ink, FontStyles.Normal, Face.Title);
             _title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             RectTransform chip = UiFactory.Child(top, "Tardes libres");
-            UiFactory.RoundedImage(chip.gameObject, UiFactory.Accent);
+            UiFactory.RoundedImage(chip.gameObject, Theme.Accent);
             HorizontalLayoutGroup chipRow = chip.gameObject.AddComponent<HorizontalLayoutGroup>();
             chipRow.padding = new RectOffset(24, 24, 12, 12);
             chipRow.childControlWidth = true;
             chipRow.childControlHeight = true;
-            _freeTime = UiFactory.Label(chip, string.Empty, UiFactory.MinFontSize, UiFactory.AccentText, FontStyles.Bold);
+            _freeTime = UiFactory.Label(chip, string.Empty, TextSize.Note, Theme.AccentText, FontStyles.Bold);
             _freeTime.textWrappingMode = TextWrappingModes.NoWrap;
             // Sin esto el fondo redondeado pide su propio tamaño y el aviso sale como un cuadro gigante.
             _freeTimeSize = chip.gameObject.AddComponent<LayoutElement>();
@@ -235,7 +230,7 @@ namespace MistakesLife.Unity
             hintRow.anchorMax = new Vector2(0.5f, 1f);
             hintRow.pivot = new Vector2(0.5f, 1f);
             hintRow.anchoredPosition = new Vector2(0f, -24f);
-            UiFactory.RoundedImage(hintRow.gameObject, HintBack).raycastTarget = false;
+            UiFactory.RoundedImage(hintRow.gameObject, Theme.OverSceneHint).raycastTarget = false;
             HorizontalLayoutGroup hintLayout = hintRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             hintLayout.padding = new RectOffset(28, 28, 12, 12);
             hintLayout.childControlWidth = true;
@@ -243,7 +238,7 @@ namespace MistakesLife.Unity
             ContentSizeFitter hintFit = hintRow.gameObject.AddComponent<ContentSizeFitter>();
             hintFit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             hintFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            _hint = UiFactory.Label(hintRow, string.Empty, UiFactory.MinFontSize, UiFactory.Ink, FontStyles.Bold);
+            _hint = UiFactory.Label(hintRow, string.Empty, TextSize.Note, Theme.Ink, FontStyles.Bold);
             _hint.textWrappingMode = TextWrappingModes.NoWrap;
 
             // Los nombres de los lugares van encima del mapa y lo siguen cuando se gira.
@@ -255,7 +250,7 @@ namespace MistakesLife.Unity
             _follow.Home = _home;
 
             // Abajo, la hoja de papel: tu gente, o lo que se hace en el lugar que tocaste.
-            RectTransform sheet = UiFactory.Column(_layer, "Hoja del mapa", 0, 0, UiFactory.Paper);
+            RectTransform sheet = UiFactory.Column(_layer, "Hoja del mapa", 0, 0, Theme.Paper);
             _sheetSize = sheet.gameObject.AddComponent<LayoutElement>();
             _sheetSize.preferredHeight = IdleSheet;
             _body = UiFactory.ScrollColumn(sheet, "Lo que tocaste", 40, 20);
@@ -355,7 +350,7 @@ namespace MistakesLife.Unity
                 MapPlaceView place = map.Places[i];
                 string id = place.Id;
                 bool chosen = _placeId == id;
-                follow.Add((MapBuilder.PlacePrefix + id, Tag(place.Name, chosen ? UiFactory.Accent : TagBack, UiFactory.PaperInk, () => SelectPlace(id))));
+                follow.Add((MapBuilder.PlacePrefix + id, Tag(place.Name, chosen ? Theme.Accent : Theme.Paper, Theme.PaperInk, () => SelectPlace(id))));
             }
 
             _follow.Follow(follow);
@@ -377,7 +372,7 @@ namespace MistakesLife.Unity
             ContentSizeFitter fit = tag.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            TextMeshProUGUI label = UiFactory.Label(tag, text, UiFactory.MinFontSize, ink, FontStyles.Bold);
+            TextMeshProUGUI label = UiFactory.Label(tag, text, TextSize.Note, ink, FontStyles.Bold);
             label.textWrappingMode = TextWrappingModes.NoWrap;
             return tag;
         }
@@ -441,7 +436,7 @@ namespace MistakesLife.Unity
                 }, showReason: false);
             }
 
-            UiFactory.Label(_body, map.PeopleHint, 38, UiFactory.PaperMutedInk);
+            UiFactory.Label(_body, map.PeopleHint, TextSize.Body, Theme.PaperMutedInk);
             AddButton(presenter.Text("ui.barrio.ver_gente"), () => OpenPeople?.Invoke());
         }
 
@@ -452,8 +447,8 @@ namespace MistakesLife.Unity
         private void DrawPlace(LifePresenter presenter, MapPlaceView place)
         {
             Kicker(place.CountryNote?.ToUpperInvariant() ?? presenter.Text("ui.barrio.lugar"));
-            UiFactory.Label(_body, place.Name, 54, UiFactory.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(_body, place.Description, 38, UiFactory.PaperMutedInk);
+            UiFactory.Label(_body, place.Name, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_body, place.Description, TextSize.Body, Theme.PaperMutedInk);
 
             switch (place.Opens)
             {
@@ -477,7 +472,7 @@ namespace MistakesLife.Unity
             {
                 if (place.Opens == null)
                 {
-                    UiFactory.Label(_body, presenter.Text("ui.barrio.nada"), 38, UiFactory.PaperMutedInk);
+                    UiFactory.Label(_body, presenter.Text("ui.barrio.nada"), TextSize.Body, Theme.PaperMutedInk);
                 }
 
                 return;
@@ -537,14 +532,14 @@ namespace MistakesLife.Unity
 
                 if (with.Total > shown.Count)
                 {
-                    UiFactory.MakeButton(_body, with.ChooseOther, UiFactory.Paper, UiFactory.PaperInk, () =>
+                    UiFactory.MakeButton(_body, with.ChooseOther, Theme.Paper, Theme.PaperInk, () =>
                     {
                         Sounds.Play(Sound.PageTurn);
                         _choosing = true;
                         _query = string.Empty;
                         _tab = string.Empty;
                         Draw();
-                    }, 38, 0, 24);
+                    }, TextSize.Body, 0, 24);
                 }
             }
 
@@ -554,21 +549,21 @@ namespace MistakesLife.Unity
         /// <summary>Algo que se puede hacer: el nombre, por qué, lo que cuesta (en gris) y lo que trae (en verde). Se elige tocándolo.</summary>
         private void ActivityRow(PlaceActivityView activity, bool selected)
         {
-            RectTransform row = UiFactory.Column(_body, activity.Title, 0, 10, selected ? Chosen : UiFactory.PaperOption);
+            RectTransform row = UiFactory.Column(_body, activity.Title, 0, 10, selected ? Theme.MapChosen : Theme.PaperOption);
             row.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(28, 28, 22, 24);
             CanvasGroup fade = row.gameObject.AddComponent<CanvasGroup>();
             fade.alpha = activity.CanAfford ? 1f : 0.5f;
-            UiFactory.Label(row, activity.Title, 42, UiFactory.PaperInk, FontStyles.Bold);
+            UiFactory.Label(row, activity.Title, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
             if (activity.Why.Length > 0)
             {
-                UiFactory.Label(row, activity.Why, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+                UiFactory.Label(row, activity.Why, TextSize.Note, Theme.PaperMutedInk);
             }
 
             var chips = activity.Costs.Select(c => new ChangeView(c, false)).Concat(activity.Gives.Select(g => new ChangeView(g, true))).ToList();
             ActionsScreen.Chips(row, chips);
             if (activity.Blocked != null)
             {
-                UiFactory.Label(row, activity.Blocked, UiFactory.MinFontSize, UiFactory.KeyInk, FontStyles.Bold);
+                UiFactory.Label(row, activity.Blocked, TextSize.Note, Theme.KeyInk, FontStyles.Bold);
             }
 
             Button button = row.gameObject.AddComponent<Button>();
@@ -581,19 +576,19 @@ namespace MistakesLife.Unity
         /// <summary>Una persona en grande: su cara, su nombre, cómo están y (si se pide) su motivo.</summary>
         private static void PersonCard(RectTransform parent, CompanionView person, bool selected, UnityEngine.Events.UnityAction onTap, bool showReason)
         {
-            RectTransform card = UiFactory.Column(parent, person.Name, 0, 8, selected ? Chosen : UiFactory.PaperOption);
+            RectTransform card = UiFactory.Column(parent, person.Name, 0, 8, selected ? Theme.MapChosen : Theme.PaperOption);
             VerticalLayoutGroup layout = card.GetComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(16, 16, 22, 22);
             layout.childAlignment = TextAnchor.UpperCenter;
             layout.childForceExpandWidth = false;
             card.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             Circle(card, Initials(person.Initials), FaceColor(person.Id));
-            TextMeshProUGUI name = UiFactory.Label(card, person.Name.Split(' ')[0], 40, UiFactory.PaperInk, FontStyles.Bold);
+            TextMeshProUGUI name = UiFactory.Label(card, person.Name.Split(' ')[0], TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
             name.alignment = TextAlignmentOptions.Center;
-            TextMeshProUGUI feeling = UiFactory.Label(card, Capitalized(person.Feeling), UiFactory.MinFontSize, LevelInk(person.Level), FontStyles.Bold);
+            TextMeshProUGUI feeling = UiFactory.Label(card, Capitalized(person.Feeling), TextSize.Note, LevelInk(person.Level), FontStyles.Bold);
             feeling.alignment = TextAlignmentOptions.Center;
             string detail = showReason && person.Reason != null ? person.Reason : person.Relation;
-            TextMeshProUGUI why = UiFactory.Label(card, detail, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+            TextMeshProUGUI why = UiFactory.Label(card, detail, TextSize.Note, Theme.PaperMutedInk);
             why.alignment = TextAlignmentOptions.Center;
             Button button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = card.GetComponent<Image>();
@@ -602,14 +597,14 @@ namespace MistakesLife.Unity
 
         private void AloneCard(RectTransform parent, string label, bool selected)
         {
-            RectTransform card = UiFactory.Column(parent, label, 0, 8, selected ? Chosen : UiFactory.PaperOption);
+            RectTransform card = UiFactory.Column(parent, label, 0, 8, selected ? Theme.MapChosen : Theme.PaperOption);
             VerticalLayoutGroup layout = card.GetComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(16, 16, 22, 22);
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childForceExpandWidth = false;
             card.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            Circle(card, "–", UiFactory.PaperMutedInk);
-            TextMeshProUGUI text = UiFactory.Label(card, label, 40, UiFactory.PaperInk, FontStyles.Bold);
+            Circle(card, "–", Theme.PaperMutedInk);
+            TextMeshProUGUI text = UiFactory.Label(card, label, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
             text.alignment = TextAlignmentOptions.Center;
             Button button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = card.GetComponent<Image>();
@@ -641,7 +636,7 @@ namespace MistakesLife.Unity
                 ready = false;
             }
 
-            Button go = UiFactory.MakeButton(_body, label, UiFactory.Accent, UiFactory.AccentText, Go, 44, 0, 28);
+            Button go = UiFactory.MakeButton(_body, label, Theme.Accent, Theme.AccentText, Go, TextSize.Subtitle, 0, 28);
             go.interactable = ready;
         }
 
@@ -670,8 +665,8 @@ namespace MistakesLife.Unity
         {
             ActionResultView result = _result!;
             Kicker(result.DateLabel.ToUpperInvariant());
-            UiFactory.Label(_body, result.Title, 50, UiFactory.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(_body, result.Text, 40, UiFactory.PaperInk);
+            UiFactory.Label(_body, result.Title, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_body, result.Text, TextSize.Emphasis, Theme.PaperInk);
             ActionsScreen.Chips(_body, result.Changes);
             AddButton(presenter.Text("ui.barrio.volver_mapa"), () =>
             {
@@ -706,12 +701,12 @@ namespace MistakesLife.Unity
             {
                 string key = tab.Key;
                 bool on = key == _tab;
-                Button button = UiFactory.MakeButton(tabs, tab.Label + " " + tab.People.Count, on ? UiFactory.PaperInk : UiFactory.PaperOption, on ? UiFactory.Paper : UiFactory.PaperInk, () =>
+                Button button = UiFactory.MakeButton(tabs, tab.Label + " " + tab.People.Count, on ? Theme.PaperInk : Theme.PaperOption, on ? Theme.Paper : Theme.PaperInk, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     _tab = key;
                     Draw();
-                }, UiFactory.MinFontSize, 0, 16);
+                }, TextSize.Note, 0, 16);
                 button.GetComponent<LayoutElement>().flexibleWidth = 1;
             }
 
@@ -734,7 +729,7 @@ namespace MistakesLife.Unity
                 any = true;
                 int id = person.Id;
                 RectTransform row = UiFactory.Child(list, person.Name);
-                UiFactory.RoundedImage(row.gameObject, _companion == id ? Chosen : UiFactory.Paper);
+                UiFactory.RoundedImage(row.gameObject, _companion == id ? Theme.MapChosen : Theme.Paper);
                 HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
                 layout.padding = new RectOffset(20, 20, 18, 18);
                 layout.spacing = 24;
@@ -747,11 +742,11 @@ namespace MistakesLife.Unity
                 Circle(row, Initials(person.Initials), FaceColor(person.Id));
                 RectTransform text = UiFactory.Column(row, "Nombre", 0, 2);
                 text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                UiFactory.Label(text, person.Name, 42, UiFactory.PaperInk, FontStyles.Bold);
-                UiFactory.Label(text, person.Relation + " · " + person.Feeling, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold);
+                UiFactory.Label(text, person.Name, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
+                UiFactory.Label(text, person.Relation + " · " + person.Feeling, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
                 if (person.Reason != null)
                 {
-                    TextMeshProUGUI reason = UiFactory.Label(row, person.Reason, UiFactory.MinFontSize, LevelInk(LifeBarLevel.Good), FontStyles.Bold);
+                    TextMeshProUGUI reason = UiFactory.Label(row, person.Reason, TextSize.Note, LevelInk(LifeBarLevel.Good), FontStyles.Bold);
                     reason.alignment = TextAlignmentOptions.Right;
                     reason.gameObject.AddComponent<LayoutElement>().preferredWidth = 300;
                 }
@@ -770,7 +765,7 @@ namespace MistakesLife.Unity
 
             if (!any)
             {
-                UiFactory.Label(list, presenter.Text("ui.barrio.nadie"), 38, UiFactory.PaperMutedInk);
+                UiFactory.Label(list, presenter.Text("ui.barrio.nadie"), TextSize.Body, Theme.PaperMutedInk);
             }
         }
 
@@ -778,7 +773,7 @@ namespace MistakesLife.Unity
         private void Search(string placeholderText, UnityEngine.Events.UnityAction<string> changed)
         {
             RectTransform box = UiFactory.Child(_body, "Buscar");
-            Image back = UiFactory.RoundedImage(box.gameObject, UiFactory.Paper);
+            Image back = UiFactory.RoundedImage(box.gameObject, Theme.Paper);
             LayoutElement size = box.gameObject.AddComponent<LayoutElement>();
             size.minHeight = UiFactory.MinButtonHeight;
             size.preferredHeight = UiFactory.MinButtonHeight;
@@ -787,10 +782,10 @@ namespace MistakesLife.Unity
             area.offsetMin = new Vector2(32f, 12f);
             area.offsetMax = new Vector2(-32f, -12f);
             area.gameObject.AddComponent<RectMask2D>();
-            TextMeshProUGUI placeholder = UiFactory.Label(area, placeholderText, 40, UiFactory.PaperMutedInk);
+            TextMeshProUGUI placeholder = UiFactory.Label(area, placeholderText, TextSize.Emphasis, Theme.PaperMutedInk);
             UiFactory.Stretch(placeholder.rectTransform);
             placeholder.alignment = TextAlignmentOptions.MidlineLeft;
-            TextMeshProUGUI text = UiFactory.Label(area, string.Empty, 40, UiFactory.PaperInk);
+            TextMeshProUGUI text = UiFactory.Label(area, string.Empty, TextSize.Emphasis, Theme.PaperInk);
             UiFactory.Stretch(text.rectTransform);
             text.alignment = TextAlignmentOptions.MidlineLeft;
             TMP_InputField input = box.gameObject.AddComponent<TMP_InputField>();
@@ -807,7 +802,7 @@ namespace MistakesLife.Unity
 
         private void Kicker(string text)
         {
-            TextMeshProUGUI kicker = UiFactory.Label(_body, text, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold);
+            TextMeshProUGUI kicker = UiFactory.Label(_body, text, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
             kicker.characterSpacing = 2f;
         }
 
@@ -831,34 +826,29 @@ namespace MistakesLife.Unity
             LayoutElement size = circle.gameObject.AddComponent<LayoutElement>();
             size.preferredWidth = size.minWidth = 104;
             size.preferredHeight = size.minHeight = 104;
-            TextMeshProUGUI label = UiFactory.Label(circle, initials, 38, UiFactory.Ink, FontStyles.Bold);
+            TextMeshProUGUI label = UiFactory.Label(circle, initials, TextSize.Body, Theme.Ink, FontStyles.Bold);
             UiFactory.Stretch(label.rectTransform);
             label.alignment = TextAlignmentOptions.Center;
         }
 
-        private static readonly Color[] Faces =
-        {
-            UiFactory.Hex(0x5B8DB8), UiFactory.Hex(0xB86B8F), UiFactory.Hex(0x6FA37E), UiFactory.Hex(0xC98F4E), UiFactory.Hex(0x8E7CC3),
-        };
-
-        private static Color FaceColor(int id) => Faces[Mathf.Abs(id) % Faces.Length];
+        private static Color FaceColor(int id) => Theme.MapFaces[Mathf.Abs(id) % Theme.MapFaces.Length];
 
         private static string Initials(string initials) => initials.ToUpperInvariant();
 
         private static Color LevelInk(LifeBarLevel level) => level switch
         {
-            LifeBarLevel.Good => UiFactory.Hex(0x2F7A55),
-            LifeBarLevel.Middle => UiFactory.Hex(0x8A6A12),
-            _ => UiFactory.KeyInk,
+            LifeBarLevel.Good => Theme.LevelGoodInk,
+            LifeBarLevel.Middle => Theme.LevelMiddleInk,
+            _ => Theme.KeyInk,
         };
 
         private void AddButton(string text, UnityEngine.Events.UnityAction onTap)
         {
-            UiFactory.MakeButton(_body, text, UiFactory.PaperOption, UiFactory.PaperInk, () =>
+            UiFactory.MakeButton(_body, text, Theme.PaperOption, Theme.PaperInk, () =>
             {
                 Sounds.Play(Sound.PencilTap);
                 onTap();
-            }, 38, 0, 24);
+            }, TextSize.Body, 0, 24);
         }
 
         private static string Capitalized(string text) =>

@@ -14,7 +14,6 @@ namespace MistakesLife.Unity
     /// </summary>
     public static class SceneObjectBuilder
     {
-
         /// <summary>
         /// Los objetos de la pieza, cada uno en su ancla (<see cref="RoomBuilder.DefaultAnchors"/>).
         /// Si existe Resources/Modelos/&lt;id&gt;.prefab (por ejemplo escena.casa.diploma.prefab),

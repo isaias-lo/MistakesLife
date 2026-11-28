@@ -1,0 +1,46 @@
+#nullable enable
+
+namespace MistakesLife.Unity
+{
+    /// <summary>
+    /// La escala de tamaños de letra de toda la interfaz, en un solo lugar.
+    /// Ninguna pantalla escribe un número de tamaño: usa uno de estos nombres. Así, para que
+    /// toda la letra del juego sea más grande (o para probar otra escala en un rediseño), se
+    /// cambian estos números y cambia en todas las pantallas a la vez.
+    /// Los números son píxeles de la pantalla de referencia (1080 de ancho): 34 equivale a
+    /// unos 12 puntos en un celular de 390 de ancho, el mínimo para que se lea bien.
+    /// Los colores están en <see cref="Theme"/> y las letras en <see cref="Fonts"/>.
+    /// </summary>
+    public static class TextSize
+    {
+        /// <summary>Lo más chico que se escribe: notas, fechas, etiquetas, globos de avisos.</summary>
+        public const int Note = 34;
+
+        /// <summary>El texto de siempre: líneas de una lista, lo que dice una tarjeta.</summary>
+        public const int Body = 38;
+
+        /// <summary>Texto que tiene que destacar: botones, montos de una línea, nombres en una lista.</summary>
+        public const int Emphasis = 42;
+
+        /// <summary>Subtítulos dentro de una pantalla y notas grandes.</summary>
+        public const int Subtitle = 46;
+
+        /// <summary>Títulos de una tarjeta o de una parte de la pantalla.</summary>
+        public const int Title = 52;
+
+        /// <summary>Títulos grandes: el nombre de una persona en su ficha, tu plata en la cabecera.</summary>
+        public const int BigTitle = 58;
+
+        /// <summary>El título de la franja de color de cada pantalla (Tu gente, Estudios, Trabajo).</summary>
+        public const int ScreenTitle = 64;
+
+        /// <summary>Un monto grande que es lo principal de la pantalla (el saldo de tu cuenta).</summary>
+        public const int Amount = 74;
+
+        /// <summary>El nombre del juego en el menú de inicio.</summary>
+        public const int Cover = 84;
+
+        /// <summary>El número gigante del puntaje del banco.</summary>
+        public const int Score = 110;
+    }
+}

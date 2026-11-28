@@ -62,11 +62,11 @@ namespace MistakesLife.Unity
             _face = life.Session.FaceOf(life.Session.World.Player).Copy();
             _tab = Array.IndexOf(Tabs, tab) >= 0 ? tab : "piel";
 
-            _layer = UiFactory.Overlay(_parent, "Armar tu cara", UiFactory.Background);
+            _layer = UiFactory.Overlay(_parent, "Armar tu cara", Theme.Background);
             RectTransform page = UiFactory.Column(_layer, "Pagina", 40, 18);
             UiFactory.Stretch(page);
 
-            UiFactory.Label(page, Text("ui.cara.titulo"), 52, UiFactory.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(page, Text("ui.cara.titulo"), TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
 
             _portrait ??= new PlayerPortrait(_parent, Studio);
             RectTransform photoRow = UiFactory.Child(page, "Foto");
@@ -93,9 +93,9 @@ namespace MistakesLife.Unity
             // Sin esto la fila de botones se estira y le quita el alto a las opciones.
             bottom.childForceExpandHeight = false;
             buttons.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0;
-            UiFactory.MakeButton(buttons, Text("ui.cara.volver"), UiFactory.Card, UiFactory.MutedInk, () => { Sounds.Play(Sound.PageTurn); Close(); back(); }, 34, UiFactory.MinButtonHeight, 20);
-            UiFactory.MakeButton(buttons, Text("ui.cara.azar"), UiFactory.Option, UiFactory.Ink, Randomize, 34, UiFactory.MinButtonHeight, 20);
-            UiFactory.MakeButton(buttons, Text("ui.cara.listo"), UiFactory.Accent, UiFactory.AccentText, Finish, 34, UiFactory.MinButtonHeight, 20);
+            UiFactory.MakeButton(buttons, Text("ui.cara.volver"), Theme.Card, Theme.MutedInk, () => { Sounds.Play(Sound.PageTurn); Close(); back(); }, TextSize.Note, UiFactory.MinButtonHeight, 20);
+            UiFactory.MakeButton(buttons, Text("ui.cara.azar"), Theme.Option, Theme.Ink, Randomize, TextSize.Note, UiFactory.MinButtonHeight, 20);
+            UiFactory.MakeButton(buttons, Text("ui.cara.listo"), Theme.Accent, Theme.AccentText, Finish, TextSize.Note, UiFactory.MinButtonHeight, 20);
 
             DrawTabs();
             DrawOptions();
@@ -160,14 +160,14 @@ namespace MistakesLife.Unity
             {
                 bool on = tab == _tab;
                 string id = tab;
-                UiFactory.MakeButton(_tabs, Text("ui.cara.pestana." + tab), on ? UiFactory.Accent : UiFactory.Option, on ? UiFactory.AccentText : UiFactory.Ink,
+                UiFactory.MakeButton(_tabs, Text("ui.cara.pestana." + tab), on ? Theme.Accent : Theme.Option, on ? Theme.AccentText : Theme.Ink,
                     () =>
                     {
                         Sounds.Play(Sound.PencilTap);
                         _tab = id;
                         DrawTabs();
                         DrawOptions();
-                    }, 28, 60, 8);
+                    }, TextSize.Note, 60, 8);
             }
         }
 
@@ -221,7 +221,7 @@ namespace MistakesLife.Unity
                     Section("ui.cara.barba");
                     if (woman)
                     {
-                        UiFactory.Label(_options, Text("ui.cara.barba_nota"), 30, UiFactory.MutedInk).textWrappingMode = TextWrappingModes.Normal;
+                        UiFactory.Label(_options, Text("ui.cara.barba_nota"), TextSize.Note, Theme.MutedInk).textWrappingMode = TextWrappingModes.Normal;
                     }
 
                     Choices(new[] { BeardStyle.None, BeardStyle.Mustache, BeardStyle.Short, BeardStyle.Full }, b => "ui.cara.barba." + b.ToString().ToLowerInvariant(), b => _face.Beard == b, b => _face.Beard = b);
@@ -229,7 +229,7 @@ namespace MistakesLife.Unity
                 case "lentes":
                     Section("ui.cara.lentes");
                     Choices(new bool?[] { null, true, false }, g => g == null ? "ui.cara.lentes.vista" : g.Value ? "ui.cara.lentes.si" : "ui.cara.lentes.no", g => _face.GlassesChoice == g, g => _face.GlassesChoice = g);
-                    UiFactory.Label(_options, Text("ui.cara.lentes_nota"), 30, UiFactory.MutedInk).textWrappingMode = TextWrappingModes.Normal;
+                    UiFactory.Label(_options, Text("ui.cara.lentes_nota"), TextSize.Note, Theme.MutedInk).textWrappingMode = TextWrappingModes.Normal;
                     break;
             }
         }
@@ -238,7 +238,7 @@ namespace MistakesLife.Unity
         {
             if (_options != null)
             {
-                UiFactory.Label(_options, Text(key), 34, UiFactory.MutedInk, FontStyles.Bold);
+                UiFactory.Label(_options, Text(key), TextSize.Note, Theme.MutedInk, FontStyles.Bold);
             }
         }
 
@@ -250,7 +250,7 @@ namespace MistakesLife.Unity
             {
                 int index = i;
                 RectTransform cell = UiFactory.Child(grid, "Muestra");
-                Image ring = UiFactory.RoundedImage(cell.gameObject, chosen(i) ? UiFactory.Accent : UiFactory.Card);
+                Image ring = UiFactory.RoundedImage(cell.gameObject, chosen(i) ? Theme.Accent : Theme.Card);
                 Button button = cell.gameObject.AddComponent<Button>();
                 button.targetGraphic = ring;
                 button.onClick.AddListener(() => Pick(() => choose(index)));
@@ -270,7 +270,7 @@ namespace MistakesLife.Unity
             {
                 T v = value;
                 bool on = chosen(v);
-                UiFactory.MakeButton(grid, Text(key(v)), on ? UiFactory.Accent : UiFactory.Option, on ? UiFactory.AccentText : UiFactory.Ink, () => Pick(() => choose(v)), 30, 80, 10);
+                UiFactory.MakeButton(grid, Text(key(v)), on ? Theme.Accent : Theme.Option, on ? Theme.AccentText : Theme.Ink, () => Pick(() => choose(v)), TextSize.Note, 80, 10);
             }
         }
 
