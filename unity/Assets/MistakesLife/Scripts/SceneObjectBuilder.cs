@@ -286,8 +286,8 @@ namespace MistakesLife.Unity
                     break;
                 case "escena.casa.certificado_deposito":
                     // Tienes un depósito a plazo corriendo: su certificado sobre la mesa (reserva mínima; el modelo es de Blender).
-                    GameObject certificate = kit.Box("Certificado de depósito a plazo", new Vector3(0.42f, 0.441f, 0.05f), new Vector3(0.216f, 0.0012f, 0.14f), new Color(0.97f, 0.96f, 0.92f));
-                    certificate.transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
+                    GameObject depositCertificate = kit.Box("Certificado de depósito a plazo", new Vector3(0.42f, 0.441f, 0.05f), new Vector3(0.216f, 0.0012f, 0.14f), new Color(0.97f, 0.96f, 0.92f));
+                    depositCertificate.transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
                     break;
                 case "escena.casa.tarjeta_clasica":
                 case "escena.casa.tarjeta_gold":
