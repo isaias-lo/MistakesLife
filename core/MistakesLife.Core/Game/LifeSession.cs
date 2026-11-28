@@ -385,7 +385,7 @@ namespace MistakesLife.Core.Game
         public void RemoveRule(string key) => World.Player.OwnRules.RemoveAll(r => r.Key == key);
 
         /// <summary>
-        /// La cara de una persona para dibujarla (se arma la primera vez que se pide, siempre
+        /// La cara de una persona (se arma y se guarda la primera vez que se pide, siempre
         /// igual: sale de sus papás y del azar de la partida). Ver <see cref="FaceRules"/>.
         /// </summary>
         public Face FaceOf(Character person) => FaceRules.Ensure(World, Content, person);

@@ -55,7 +55,10 @@ namespace MistakesLife.Unity
         /// <summary>Saca la foto de tu personaje (si algo que se ve cambió desde la última).</summary>
         public void Show(HomeMemberView player)
         {
-            string key = $"{player.Id}|{player.Stage}|{player.IsFemale}|{player.AgeInYears >= 80}|{player.Happiness / 25}";
+            // La cara cambia con el peinado, la barba, los lentes y las canas: se vuelve a sacar la foto cada año.
+            var face = player.Face;
+            string look = face == null ? string.Empty : $"{player.AgeInYears}|{face.HairStyle}|{face.Beard}|{face.GlassesChoice}|{face.SkinTone}|{face.Width}|{face.Nose}";
+            string key = $"{player.Id}|{player.Stage}|{player.IsFemale}|{player.AgeInYears >= 80}|{player.Happiness / 25}|{look}";
             if (key == _key)
             {
                 return;
@@ -84,7 +87,7 @@ namespace MistakesLife.Unity
                 {
                     part.gameObject.SetActive(false);
                 }
-                else if (part.name == "Cabeza")
+                else if (part.name == "Cabeza" || part.name == "gente.cabeza")
                 {
                     head = part;
                 }
@@ -95,9 +98,24 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            // La cabeza y un poco de hombros, de frente a la cara.
+            // La cabeza y un poco de hombros, de frente a la cara. La cabeza armada con las piezas
+            // de Blender se mide por lo que se ve; la figura simple es una esfera.
             float size = head.lossyScale.y;
-            Vector3 target = head.position + new Vector3(0f, -size * 0.25f, 0f);
+            Vector3 center = head.position;
+            Renderer[] shapes = head.GetComponentsInChildren<Renderer>();
+            if (head.name == "gente.cabeza" && shapes.Length > 0)
+            {
+                Bounds bounds = shapes[0].bounds;
+                foreach (Renderer shape in shapes)
+                {
+                    bounds.Encapsulate(shape.bounds);
+                }
+
+                size = bounds.size.y;
+                center = bounds.center;
+            }
+
+            Vector3 target = center + new Vector3(0f, -size * 0.25f, 0f);
             _camera.transform.position = target + (FaceDirection * size * 4.6f) + new Vector3(0f, size * 0.35f, 0f);
             _camera.transform.LookAt(target);
             _camera.Render();

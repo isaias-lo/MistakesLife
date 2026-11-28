@@ -269,6 +269,24 @@ namespace MistakesLife.Unity
                 new Color(0.60f, 0.45f, 0.75f), new Color(0.45f, 0.65f, 0.70f),
             };
             Color shirt = shirts[index % shirts.Length];
+
+            // Con las piezas de Blender: una persona con su cara, a su estatura (B8).
+            float? crown = PersonBuilder.Build(kit, member, feet, FaceTurn, member.IsPlayer ? Palette.Player.color : shirt);
+            if (crown.HasValue)
+            {
+                float realHeight = (float)member.Height;
+                if (member.AgeInYears >= CaneFromAge)
+                {
+                    Cane(kit, null, feet, realHeight, realHeight * 0.28f);
+                }
+
+                if (member.IsPlayer)
+                {
+                    PlayerMarks(kit, feet, realHeight, crown.Value, markerSize);
+                }
+
+                return;
+            }
             // Cada persona con su color de pelo (fijo según su id); en la vejez, gris.
             Color[] hairs =
             {
@@ -303,27 +321,44 @@ namespace MistakesLife.Unity
 
             if (member.Stage == LifeStage.Elder && member.AgeInYears >= CaneFromAge)
             {
-                // Bastón de madera oscura al lado, con su mango.
-                float cane = height * 0.55f;
-                Vector3 side = feet + new Vector3(body * 0.36f, 0f, -body * 0.08f);
-                kit.Shape(PrimitiveType.Cylinder, "Baston", side + new Vector3(0f, cane / 2f, 0f), new Vector3(0.035f, cane / 2f, 0.035f), Palette.DarkWood).transform.SetParent(torso.transform, true);
-                kit.Box("Mango del baston", side + new Vector3(-0.04f, cane, 0f), new Vector3(0.12f, 0.035f, 0.035f), Palette.DarkWood).transform.SetParent(torso.transform, true);
+                Cane(kit, torso.transform, feet, height, body * 0.36f);
             }
 
             if (member.IsPlayer)
             {
-                Material marker = Palette.PlayerMark;
-                if (markerSize > 0f)
-                {
-                    kit.Shape(PrimitiveType.Cylinder, "Marca del jugador", feet + new Vector3(0f, 0.02f, 0f), new Vector3(markerSize, 0.01f, markerSize), marker);
-                }
-
-                // Bolita amarilla justo sobre el pelo, proporcional a la estatura: se ve aunque
-                // un mueble tape el piso, sin quedar flotando lejos de la cabeza.
-                float dot = Mathf.Max(0.16f, height * 0.12f);
-                float top = body + (head * 0.70f) + (hairSize * 0.40f);
-                kit.Ball("Marca sobre la cabeza", feet + new Vector3(0f, top + (height * 0.06f) + (dot / 2f), 0f), dot, marker);
+                PlayerMarks(kit, feet, height, body + (head * 0.70f) + (hairSize * 0.40f), markerSize);
             }
+        }
+
+        /// <summary>Bastón de madera oscura al lado, con su mango.</summary>
+        private static void Cane(ShapeKit kit, Transform? parent, Vector3 feet, float height, float side)
+        {
+            float cane = height * 0.55f;
+            Vector3 at = feet + new Vector3(side, 0f, -side * 0.22f);
+            GameObject stick = kit.Shape(PrimitiveType.Cylinder, "Baston", at + new Vector3(0f, cane / 2f, 0f), new Vector3(0.035f, cane / 2f, 0.035f), Palette.DarkWood);
+            GameObject handle = kit.Box("Mango del baston", at + new Vector3(-0.04f, cane, 0f), new Vector3(0.12f, 0.035f, 0.035f), Palette.DarkWood);
+            if (parent != null)
+            {
+                stick.transform.SetParent(parent, true);
+                handle.transform.SetParent(parent, true);
+            }
+        }
+
+        /// <summary>
+        /// El jugador va con un círculo a sus pies (si <paramref name="markerSize"/> es mayor que 0) y una
+        /// bolita amarilla justo sobre la cabeza, proporcional a la estatura: se ve aunque un mueble tape
+        /// el piso, sin quedar flotando lejos de la cabeza.
+        /// </summary>
+        private static void PlayerMarks(ShapeKit kit, Vector3 feet, float height, float top, float markerSize)
+        {
+            Material marker = Palette.PlayerMark;
+            if (markerSize > 0f)
+            {
+                kit.Shape(PrimitiveType.Cylinder, "Marca del jugador", feet + new Vector3(0f, 0.02f, 0f), new Vector3(markerSize, 0.01f, markerSize), marker);
+            }
+
+            float dot = Mathf.Max(0.16f, height * 0.12f);
+            kit.Ball("Marca sobre la cabeza", feet + new Vector3(0f, top + (height * 0.06f) + (dot / 2f), 0f), dot, marker);
         }
 
         /// <summary>Desde esta edad la figura usa bastón.</summary>

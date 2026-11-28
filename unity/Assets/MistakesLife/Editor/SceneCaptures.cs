@@ -75,6 +75,7 @@ namespace MistakesLife.Unity.Editor
 
                 saved += Showcase(folder);
                 saved += RoomShowcase(content, folder);
+                saved += PeopleShowcase(folder);
                 saved += Screens(content, folder);
                 Debug.Log($"Capturas: {saved} imágenes en {folder}");
             }
@@ -238,6 +239,76 @@ namespace MistakesLife.Unity.Editor
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// Vitrina de la gente (B8): personas de 1 a 85 años armadas con las piezas de Blender,
+        /// cada una con su cara, de cuerpo entero y de cerca, para revisar que calcen cuerpo,
+        /// cabeza, pelo, barba y lentes.
+        /// </summary>
+        private static int PeopleShowcase(string folder)
+        {
+            var root = new GameObject("Vitrina de la gente");
+            try
+            {
+                var kit = new ShapeKit(root.transform);
+                var people = new (int Age, bool Female)[] { (1, false), (7, true), (12, false), (17, true), (25, true), (40, false), (55, true), (72, false), (85, true) };
+                for (int i = 0; i < people.Length; i++)
+                {
+                    (int age, bool female) = people[i];
+                    LifeStage stage = age < 3 ? LifeStage.Baby : age < 13 ? LifeStage.Child : age < 18 ? LifeStage.Teen : age >= 65 ? LifeStage.Elder : LifeStage.Adult;
+                    var person = new HomeMemberView(-200 - i, string.Empty, string.Empty, age, stage, female, i == 5);
+                    RoomBuilder.Person(kit, person, new Vector3((i - 4) * 0.62f, 0f, 0f), i, 0f);
+                }
+
+                kit.Box("Piso", new Vector3(0f, -0.01f, 0f), new Vector3(8f, 0.02f, 3f), new Color(0.72f, 0.68f, 0.62f));
+                var light = new GameObject("Luz").AddComponent<Light>();
+                light.transform.SetParent(root.transform, false);
+                light.type = LightType.Directional;
+                light.transform.rotation = Quaternion.Euler(35f, 160f, 0f);
+                var fill = new GameObject("Luz de relleno").AddComponent<Light>();
+                fill.transform.SetParent(root.transform, false);
+                fill.type = LightType.Directional;
+                fill.intensity = 0.5f;
+                fill.transform.rotation = Quaternion.Euler(15f, 220f, 0f);
+                var camera = new GameObject("Camara").AddComponent<Camera>();
+                camera.transform.SetParent(root.transform, false);
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = new Color(0.79f, 0.78f, 0.77f);
+
+                int count = 0;
+                foreach ((string name, Vector3 at, Vector3 look, float fov, int width, int height) in new[]
+                {
+                    ("vitrina-gente-cuerpos", new Vector3(0f, 1.0f, -8.4f), new Vector3(0f, 0.85f, 0f), 30f, 1400, 700),
+                    ("vitrina-gente-caras", new Vector3(0.93f, 1.55f, -3.2f), new Vector3(0.93f, 1.45f, 0f), 13f, 1400, 600),
+                    ("vitrina-gente-ninos", new Vector3(-1.55f, 1.10f, -3.6f), new Vector3(-1.55f, 0.95f, 0f), 18f, 1400, 600),
+                })
+                {
+                    camera.fieldOfView = fov;
+                    camera.transform.position = at;
+                    camera.transform.LookAt(look);
+                    var target = new RenderTexture(width, height, 24) { antiAliasing = 4 };
+                    camera.targetTexture = target;
+                    camera.Render();
+                    RenderTexture.active = target;
+                    var image = new Texture2D(width, height, TextureFormat.RGB24, false);
+                    image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                    image.Apply();
+                    RenderTexture.active = null;
+                    camera.targetTexture = null;
+                    File.WriteAllBytes(Path.Combine(folder, name + ".png"), image.EncodeToPNG());
+                    UnityEngine.Object.DestroyImmediate(image);
+                    UnityEngine.Object.DestroyImmediate(target);
+                    count++;
+                }
+
+                kit.ReleaseMaterials();
+                return count;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
         }
 
         /// <summary>

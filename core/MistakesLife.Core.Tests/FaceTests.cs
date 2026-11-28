@@ -162,6 +162,30 @@ namespace MistakesLife.Core.Tests
             Assert.False(loaded.World.Player.Face!.GlassesChoice);
         }
 
+        [Fact]
+        public void Figuras_TraenSuCaraYUnaEstaturaReal()
+        {
+            var session = new LifeSession(Content, 6);
+            session.Advance(2);
+            var home = new Presentation.LifePresenter(session).Snapshot().Home;
+            Assert.All(home.Members, m => Assert.NotNull(m.Face));
+            Assert.Same(session.World.Player.Face, home.Members.First(m => m.IsPlayer).Face);
+
+            Assert.InRange(Presentation.FigureHeights.Height(1, 0, true), 0.49, 0.51);
+            Assert.InRange(Presentation.FigureHeights.Height(1, 30, false), 1.65, 1.77);
+            Assert.InRange(Presentation.FigureHeights.Height(1, 30, true), 1.53, 1.65);
+            Assert.Equal(Presentation.FigureHeights.Height(7, 40, true), Presentation.FigureHeights.Height(7, 40, true));
+            Assert.True(Presentation.FigureHeights.Height(7, 85, true) < Presentation.FigureHeights.Height(7, 50, true));
+        }
+
+        [Fact]
+        public void Rostro_LaGenteDeFondoSiempreSaleIgual()
+        {
+            FacePopulationDefinition chile = Content.GetCountry("pais.chile").Faces!;
+            Assert.Equal(Numbers(FaceRules.Extra(-3, true, chile)), Numbers(FaceRules.Extra(-3, true, chile)));
+            Assert.Equal(BeardStyle.None, FaceRules.Extra(-3, true, chile).Beard);
+        }
+
         private static string Numbers(Face f) => string.Join(",", Saving.WorldWriter.FaceOf(f)!);
     }
 }
