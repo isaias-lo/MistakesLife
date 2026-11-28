@@ -45,7 +45,7 @@ namespace MistakesLife.Unity
             }
 
             Close();
-            _card = UiFactory.Column(_parent, "Aviso del banco", 28, 10, UiFactory.Paper);
+            _card = UiFactory.Column(_parent, "Aviso del banco", 28, 10, Theme.Paper);
             _card.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             _card.anchorMin = new Vector2(0.04f, 1f);
             _card.anchorMax = new Vector2(0.96f, 1f);
@@ -67,21 +67,21 @@ namespace MistakesLife.Unity
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
             RectTransform badge = UiFactory.Child(top, "Logo");
-            UiFactory.RoundedImage(badge.gameObject, BankScreen.KindColor(bank.Kind));
+            UiFactory.RoundedImage(badge.gameObject, Theme.BankKind(bank.Kind));
             LayoutElement size = badge.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = 64;
             size.minHeight = size.preferredHeight = 64;
-            TextMeshProUGUI initials = UiFactory.Label(badge, bank.Initials, 26, Color.white, FontStyles.Bold);
+            TextMeshProUGUI initials = UiFactory.Label(badge, bank.Initials, TextSize.Note, Color.white, FontStyles.Bold);
             initials.alignment = TextAlignmentOptions.Center;
             UiFactory.Stretch(initials.rectTransform);
-            UiFactory.Label(top, bank.BankName + " · " + presenter.Text("ui.banco.ahora"), 34, UiFactory.PaperMutedInk);
+            UiFactory.Label(top, bank.BankName + " · " + presenter.Text("ui.banco.ahora"), TextSize.Note, Theme.PaperMutedInk);
 
             var sorted = new List<MoneyLineView>(notices);
             sorted.Sort((a, b) => b.AmountLabel.Length != a.AmountLabel.Length ? b.AmountLabel.Length.CompareTo(a.AmountLabel.Length) : string.CompareOrdinal(b.AmountLabel, a.AmountLabel));
             for (int i = 0; i < sorted.Count && i < MaxLines; i++)
             {
                 MoneyLineView line = sorted[i];
-                TextMeshProUGUI text = UiFactory.Label(_card, presenter.Text("ui.banco.aviso", line.AmountLabel.TrimStart('+'), line.Label), 38, UiFactory.PaperInk);
+                TextMeshProUGUI text = UiFactory.Label(_card, presenter.Text("ui.banco.aviso", line.AmountLabel.TrimStart('+'), line.Label), TextSize.Body, Theme.PaperInk);
                 text.textWrappingMode = TextWrappingModes.Normal;
             }
 

@@ -57,18 +57,18 @@ namespace MistakesLife.Unity
         {
             LifeSnapshot? current = CurrentLife?.Invoke();
             RectTransform card = OpenLayer("Menu de inicio");
-            UiFactory.Label(card, Text("ui.inicio.titulo"), 84, UiFactory.Ink, FontStyles.Normal, Face.Title).alignment = TextAlignmentOptions.Center;
-            UiFactory.Label(card, Text("ui.inicio.lema"), 36, UiFactory.MutedInk).alignment = TextAlignmentOptions.Center;
+            UiFactory.Label(card, Text("ui.inicio.titulo"), TextSize.Cover, Theme.Ink, FontStyles.Normal, Face.Title).alignment = TextAlignmentOptions.Center;
+            UiFactory.Label(card, Text("ui.inicio.lema"), TextSize.Body, Theme.MutedInk).alignment = TextAlignmentOptions.Center;
             Space(card, 24);
 
             bool canContinue = current != null && current.Phase != LifePhase.Over;
             if (canContinue)
             {
                 string label = Text("ui.inicio.continuar", current!.PlayerName, current.AgeLabel);
-                UiFactory.MakeButton(card, label, UiFactory.Accent, UiFactory.AccentText, () => { Close(); ContinueChosen?.Invoke(); });
+                UiFactory.MakeButton(card, label, Theme.Accent, Theme.AccentText, () => { Close(); ContinueChosen?.Invoke(); });
             }
 
-            UiFactory.MakeButton(card, Text("ui.inicio.nueva_vida"), canContinue ? UiFactory.Option : UiFactory.Accent, canContinue ? UiFactory.Ink : UiFactory.AccentText,
+            UiFactory.MakeButton(card, Text("ui.inicio.nueva_vida"), canContinue ? Theme.Option : Theme.Accent, canContinue ? Theme.Ink : Theme.AccentText,
                 () =>
                 {
                     if (canContinue)
@@ -80,17 +80,17 @@ namespace MistakesLife.Unity
                         ShowBirths();
                     }
                 });
-            UiFactory.MakeButton(card, Text("ui.inicio.como_jugar"), UiFactory.Card, UiFactory.MutedInk, () => HelpChosen?.Invoke());
+            UiFactory.MakeButton(card, Text("ui.inicio.como_jugar"), Theme.Card, Theme.MutedInk, () => HelpChosen?.Invoke());
         }
 
         /// <summary>Antes de empezar otra vida se avisa que la vida en curso se pierde.</summary>
         private void ShowReplaceWarning()
         {
             RectTransform card = OpenLayer("Confirmar nueva vida");
-            UiFactory.Label(card, Text("ui.inicio.reemplazar"), 40, UiFactory.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(card, Text("ui.inicio.reemplazar"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
             Space(card, 12);
-            UiFactory.MakeButton(card, Text("ui.inicio.reemplazar_si"), UiFactory.Bad, UiFactory.AccentText, ShowBirths);
-            UiFactory.MakeButton(card, Text("ui.boton.cancelar"), UiFactory.Option, UiFactory.Ink, ShowMenu);
+            UiFactory.MakeButton(card, Text("ui.inicio.reemplazar_si"), Theme.Bad, Theme.AccentText, ShowBirths);
+            UiFactory.MakeButton(card, Text("ui.boton.cancelar"), Theme.Option, Theme.Ink, ShowMenu);
         }
 
         /// <summary>
@@ -100,8 +100,8 @@ namespace MistakesLife.Unity
         public void ShowBirths()
         {
             RectTransform card = OpenLayer("Elegir vida");
-            UiFactory.Label(card, Text("ui.nacer.titulo"), 52, UiFactory.Ink, FontStyles.Normal, Face.Title);
-            UiFactory.Label(card, Text("ui.nacer.ayuda"), 32, UiFactory.MutedInk);
+            UiFactory.Label(card, Text("ui.nacer.titulo"), TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(card, Text("ui.nacer.ayuda"), TextSize.Note, Theme.MutedInk);
 
             // Fuera de la simulación sí se puede usar el reloj: solo elige los números de partida.
             ulong first = (ulong)DateTime.UtcNow.Ticks;
@@ -116,8 +116,8 @@ namespace MistakesLife.Unity
                 DrawBirth(card, life);
             }
 
-            UiFactory.MakeButton(card, Text("ui.nacer.otras"), UiFactory.Option, UiFactory.Ink, ShowBirths, 34, UiFactory.MinButtonHeight, 20);
-            UiFactory.MakeButton(card, Text("ui.boton.cancelar"), UiFactory.Card, UiFactory.MutedInk, ShowMenu, 34, UiFactory.MinButtonHeight, 20);
+            UiFactory.MakeButton(card, Text("ui.nacer.otras"), Theme.Option, Theme.Ink, ShowBirths, TextSize.Note, UiFactory.MinButtonHeight, 20);
+            UiFactory.MakeButton(card, Text("ui.boton.cancelar"), Theme.Card, Theme.MutedInk, ShowMenu, TextSize.Note, UiFactory.MinButtonHeight, 20);
         }
 
         /// <summary>Abre el editor de caras para una vida (las capturas automáticas lo usan para sacarle foto).</summary>
@@ -139,31 +139,31 @@ namespace MistakesLife.Unity
         private void DrawBirth(RectTransform parent, LifePresenter life)
         {
             BirthView birth = life.Birth();
-            RectTransform box = UiFactory.Column(parent, "Vida posible", 28, 6, UiFactory.Background);
-            UiFactory.Label(box, $"{birth.Name} · {birth.SexLabel}", 40, UiFactory.Ink, FontStyles.Normal, Face.Title);
-            UiFactory.Label(box, birth.Place, 30, UiFactory.MutedInk);
-            UiFactory.Label(box, birth.HomeLabel, 30, UiFactory.Ink);
+            RectTransform box = UiFactory.Column(parent, "Vida posible", 28, 6, Theme.Background);
+            UiFactory.Label(box, $"{birth.Name} · {birth.SexLabel}", TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(box, birth.Place, TextSize.Note, Theme.MutedInk);
+            UiFactory.Label(box, birth.HomeLabel, TextSize.Note, Theme.Ink);
             foreach (PersonView person in birth.Parents)
             {
-                UiFactory.Label(box, $"{person.Relation}: {person.Name} ({person.AgeInYears})", 30, UiFactory.Ink);
+                UiFactory.Label(box, $"{person.Relation}: {person.Name} ({person.AgeInYears})", TextSize.Note, Theme.Ink);
             }
 
             Space(box, 6);
             // Dos formas de empezar (acuerdo del 28-11-2026): jugar altiro con la cara que heredó, o armarla pieza por pieza.
-            UiFactory.MakeButton(box, Text("ui.nacer.elegir"), UiFactory.Accent, UiFactory.AccentText, () => { Close(); LifeChosen?.Invoke(life); }, 34, UiFactory.MinButtonHeight, 20);
-            UiFactory.MakeButton(box, Text("ui.nacer.armar_cara"), UiFactory.Option, UiFactory.Ink,
+            UiFactory.MakeButton(box, Text("ui.nacer.elegir"), Theme.Accent, Theme.AccentText, () => { Close(); LifeChosen?.Invoke(life); }, TextSize.Note, UiFactory.MinButtonHeight, 20);
+            UiFactory.MakeButton(box, Text("ui.nacer.armar_cara"), Theme.Option, Theme.Ink,
                 () =>
                 {
                     Close();
                     _editor.Show(life, () => LifeChosen?.Invoke(life), ShowBirths);
-                }, 34, UiFactory.MinButtonHeight, 20);
+                }, TextSize.Note, UiFactory.MinButtonHeight, 20);
         }
 
         /// <summary>Abre una capa nueva (cerrando la anterior) con una columna centrada con scroll.</summary>
         private RectTransform OpenLayer(string name)
         {
             Close();
-            _layer = UiFactory.Overlay(_parent, name, UiFactory.Background);
+            _layer = UiFactory.Overlay(_parent, name, Theme.Background);
             RectTransform page = UiFactory.Column(_layer, "Pagina", 48, 0);
             UiFactory.Stretch(page);
             RectTransform scroll = UiFactory.ScrollColumn(page, "Contenido", 40, 22);

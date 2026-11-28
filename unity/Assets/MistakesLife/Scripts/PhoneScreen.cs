@@ -24,24 +24,6 @@ namespace MistakesLife.Unity
     /// </summary>
     public sealed class PhoneScreen
     {
-        /// <summary>El material del celular (docs/archivo/diseno-app.md, colores de cada tema): el marco.</summary>
-        public static readonly Color PhoneBody = UiFactory.Hex(0x0B0F1A);
-
-        /// <summary>El fondo de pantalla, un poco más claro que el marco.</summary>
-        private static readonly Color Wallpaper = UiFactory.Hex(0x1C2B4D);
-
-        /// <summary>La app de correo, blanca como las de verdad.</summary>
-        private static readonly Color MailWhite = UiFactory.Hex(0xFAFAFC);
-        private static readonly Color MailLine = UiFactory.Hex(0xE3E5EC);
-        private static readonly Color MailBlue = UiFactory.Hex(0x1A73E8);
-
-        /// <summary>Mensajito: la barra verde, el fondo de la conversación y las burbujas.</summary>
-        private static readonly Color ChatGreen = UiFactory.Hex(0x1F7A4A);
-        private static readonly Color ChatWallpaper = UiFactory.Hex(0xECE5DD);
-        private static readonly Color BubbleMine = UiFactory.Hex(0xD9F7C4);
-        private static readonly Color BubbleTheirs = UiFactory.Hex(0xFFFFFF);
-        private static readonly Color ChatBadge = UiFactory.Hex(0x25A35A);
-
         private const string ChatAppId = "app.mensajito";
 
         /// <summary>Cuántas apps van por fila (y en el dock).</summary>
@@ -126,7 +108,7 @@ namespace MistakesLife.Unity
         public static void RedDot(Transform button)
         {
             RectTransform dot = Corner(button, "Punto rojo", 28f, new Vector2(-10f, -10f));
-            Circle(dot.gameObject, UiFactory.Bad, 28f);
+            Circle(dot.gameObject, Theme.Bad, 28f);
         }
 
         /// <summary>
@@ -140,21 +122,21 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _layer = UiFactory.Overlay(_parent, "Celular", UiFactory.Shade);
+            _layer = UiFactory.Overlay(_parent, "Celular", Theme.Shade);
 
             RectTransform device = UiFactory.Child(_layer, "Marco del celular");
             device.anchorMin = new Vector2(0.07f, 0.11f);
             device.anchorMax = new Vector2(0.93f, 0.97f);
             device.offsetMin = Vector2.zero;
             device.offsetMax = Vector2.zero;
-            UiFactory.RoundedImage(device.gameObject, PhoneBody).pixelsPerUnitMultiplier = 0.5f;
+            UiFactory.RoundedImage(device.gameObject, Theme.PhoneBody).pixelsPerUnitMultiplier = 0.5f;
 
             _screen = UiFactory.Child(device, "Pantalla");
             _screen.anchorMin = Vector2.zero;
             _screen.anchorMax = Vector2.one;
             _screen.offsetMin = new Vector2(20f, 20f);
             _screen.offsetMax = new Vector2(-20f, -20f);
-            _screenImage = UiFactory.RoundedImage(_screen.gameObject, Wallpaper);
+            _screenImage = UiFactory.RoundedImage(_screen.gameObject, Theme.PhoneWallpaper);
             _screenImage.pixelsPerUnitMultiplier = 0.6f;
             _screen.gameObject.AddComponent<RectMask2D>();
             VerticalLayoutGroup column = _screen.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -181,7 +163,7 @@ namespace MistakesLife.Unity
             dock.childControlHeight = true;
             dock.childForceExpandWidth = true;
             dock.childForceExpandHeight = false;
-            UiFactory.RoundedImage(_dock.gameObject, new Color(1f, 1f, 1f, 0.12f));
+            UiFactory.RoundedImage(_dock.gameObject, Theme.PhoneDock);
 
             // La rayita de abajo de los celulares sin botón.
             RectTransform homeLine = UiFactory.Child(_screen, "Rayita de inicio");
@@ -189,7 +171,7 @@ namespace MistakesLife.Unity
             RectTransform bar = UiFactory.Child(homeLine, "Rayita");
             bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 0.5f);
             bar.sizeDelta = new Vector2(260f, 12f);
-            UiFactory.RoundedImage(bar.gameObject, new Color(1f, 1f, 1f, 0.6f)).pixelsPerUnitMultiplier = 4f;
+            UiFactory.RoundedImage(bar.gameObject, Theme.PhoneHomeLine).pixelsPerUnitMultiplier = 4f;
 
             // La cámara de adelante, una pastilla negra arriba al centro (encima de la pantalla).
             RectTransform notch = UiFactory.Child(device, "Camara");
@@ -210,7 +192,7 @@ namespace MistakesLife.Unity
             underLayout.childControlHeight = true;
             underLayout.childForceExpandWidth = true;
             underLayout.childForceExpandHeight = true;
-            Button close = UiFactory.MakeButton(under, string.Empty, UiFactory.Option, UiFactory.Ink, Close, UiFactory.MinFontSize, 0, 12);
+            Button close = UiFactory.MakeButton(under, string.Empty, Theme.Option, Theme.Ink, Close, TextSize.Note, 0, 12);
             _closeLabel = close.GetComponentInChildren<TextMeshProUGUI>();
         }
 
@@ -227,7 +209,7 @@ namespace MistakesLife.Unity
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
 
-            _clock = UiFactory.Label(status, string.Empty, UiFactory.MinFontSize, UiFactory.Ink, FontStyles.Bold);
+            _clock = UiFactory.Label(status, string.Empty, TextSize.Note, Theme.Ink, FontStyles.Bold);
             NoWrap(_clock);
             _clock.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
@@ -243,7 +225,7 @@ namespace MistakesLife.Unity
                 line.pivot = new Vector2(0f, 0f);
                 line.sizeDelta = new Vector2(9f, 9f + (i * 7f));
                 line.anchoredPosition = new Vector2(i * 13f, 0f);
-                line.gameObject.AddComponent<Image>().color = UiFactory.Ink;
+                line.gameObject.AddComponent<Image>().color = Theme.Ink;
             }
 
             // La batería: un borde, el relleno y la puntita.
@@ -255,18 +237,18 @@ namespace MistakesLife.Unity
             shell.anchorMin = new Vector2(0f, 0f);
             shell.anchorMax = new Vector2(0.9f, 1f);
             shell.offsetMin = shell.offsetMax = Vector2.zero;
-            UiFactory.RoundedImage(shell.gameObject, new Color(1f, 1f, 1f, 0.45f)).pixelsPerUnitMultiplier = 3f;
+            UiFactory.RoundedImage(shell.gameObject, Theme.PhoneBattery).pixelsPerUnitMultiplier = 3f;
             RectTransform fill = UiFactory.Child(shell, "Carga");
             fill.anchorMin = new Vector2(0f, 0f);
             fill.anchorMax = new Vector2(0.8f, 1f);
             fill.offsetMin = new Vector2(4f, 4f);
             fill.offsetMax = new Vector2(0f, -4f);
-            UiFactory.RoundedImage(fill.gameObject, UiFactory.Ink).pixelsPerUnitMultiplier = 4f;
+            UiFactory.RoundedImage(fill.gameObject, Theme.Ink).pixelsPerUnitMultiplier = 4f;
             RectTransform tip = UiFactory.Child(battery, "Puntita");
             tip.anchorMin = new Vector2(0.93f, 0.33f);
             tip.anchorMax = new Vector2(1f, 0.67f);
             tip.offsetMin = tip.offsetMax = Vector2.zero;
-            tip.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.45f);
+            tip.gameObject.AddComponent<Image>().color = Theme.PhoneBattery;
         }
 
         /// <summary>La barra de una app abierta: Volver a la izquierda y el nombre de la app.</summary>
@@ -283,10 +265,10 @@ namespace MistakesLife.Unity
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
 
-            _back = UiFactory.MakeButton(_appBar, string.Empty, Color.clear, MailBlue, DrawHome, UiFactory.MinFontSize, 0, 12);
+            _back = UiFactory.MakeButton(_appBar, string.Empty, Color.clear, Theme.MailBlue, DrawHome, TextSize.Note, 0, 12);
             LayoutElement backSize = _back.GetComponent<LayoutElement>();
             backSize.minWidth = backSize.preferredWidth = 190;
-            _appTitle = UiFactory.Label(_appBar, string.Empty, 44, UiFactory.PaperInk, FontStyles.Bold);
+            _appTitle = UiFactory.Label(_appBar, string.Empty, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold);
             NoWrap(_appTitle);
             _appTitle.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
         }
@@ -301,13 +283,13 @@ namespace MistakesLife.Unity
             PhoneView phone = presenter.Phone();
             Prepare(home: true, title: string.Empty, back: null);
 
-            TextMeshProUGUI date = UiFactory.Label(_body, presenter.Snapshot().DateLabel, 54, UiFactory.Ink, FontStyles.Normal, Face.Title);
+            TextMeshProUGUI date = UiFactory.Label(_body, presenter.Snapshot().DateLabel, TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
             date.alignment = TextAlignmentOptions.Center;
             Space(_body, 40f);
 
             if (!phone.HasPhone)
             {
-                TextMeshProUGUI note = UiFactory.Label(_body, presenter.Text(phone.HasMail ? "ui.celular.solo_correo" : "ui.celular.sin_nada"), 38, UiFactory.Ink);
+                TextMeshProUGUI note = UiFactory.Label(_body, presenter.Text(phone.HasMail ? "ui.celular.solo_correo" : "ui.celular.sin_nada"), TextSize.Body, Theme.Ink);
                 note.alignment = TextAlignmentOptions.Center;
                 if (phone.HasMail)
                 {
@@ -363,8 +345,8 @@ namespace MistakesLife.Unity
         private void DrawEmptyApp(AppView app)
         {
             Prepare(home: false, title: app.Name, back: DrawHome);
-            _appBarImage.color = Wallpaper;
-            _appTitle.color = UiFactory.Ink;
+            _appBarImage.color = Theme.PhoneWallpaper;
+            _appTitle.color = Theme.Ink;
             Space(_body, 120f);
             RectTransform holder = UiFactory.Child(_body, "Icono grande");
             HorizontalLayoutGroup center = holder.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -374,12 +356,12 @@ namespace MistakesLife.Unity
             holder.gameObject.AddComponent<LayoutElement>().preferredHeight = 220;
             RectTransform icon = UiFactory.Child(holder, "Icono");
             icon.sizeDelta = new Vector2(220f, 220f);
-            UiFactory.RoundedImage(icon.gameObject, AppColor(app.AppId)).pixelsPerUnitMultiplier = 0.55f;
+            UiFactory.RoundedImage(icon.gameObject, Theme.App(app.AppId)).pixelsPerUnitMultiplier = 0.55f;
             Letter(icon, app.Name, 110);
             Space(_body, 20f);
-            TextMeshProUGUI name = UiFactory.Label(_body, app.Name, 48, UiFactory.Ink, FontStyles.Bold, Face.Title);
+            TextMeshProUGUI name = UiFactory.Label(_body, app.Name, TextSize.Subtitle, Theme.Ink, FontStyles.Bold, Face.Title);
             name.alignment = TextAlignmentOptions.Center;
-            TextMeshProUGUI empty = UiFactory.Label(_body, _presenter!.Text("ui.celular.app_vacia"), 38, UiFactory.MutedInk);
+            TextMeshProUGUI empty = UiFactory.Label(_body, _presenter!.Text("ui.celular.app_vacia"), TextSize.Body, Theme.MutedInk);
             empty.alignment = TextAlignmentOptions.Center;
         }
 
@@ -410,32 +392,32 @@ namespace MistakesLife.Unity
             headRow.childForceExpandWidth = false;
             headRow.childForceExpandHeight = false;
             RectTransform logo = UiFactory.Child(head, "Logo");
-            UiFactory.RoundedImage(logo.gameObject, BankScreen.KindColor(bank.Kind));
+            UiFactory.RoundedImage(logo.gameObject, Theme.BankKind(bank.Kind));
             LayoutElement logoSize = logo.gameObject.AddComponent<LayoutElement>();
             logoSize.minWidth = logoSize.preferredWidth = 110;
             logoSize.minHeight = logoSize.preferredHeight = 110;
-            TextMeshProUGUI initials = UiFactory.Label(logo, bank.Initials, 44, Color.white, FontStyles.Bold);
+            TextMeshProUGUI initials = UiFactory.Label(logo, bank.Initials, TextSize.Subtitle, Color.white, FontStyles.Bold);
             initials.alignment = TextAlignmentOptions.Center;
             UiFactory.Stretch(initials.rectTransform);
             RectTransform money = UiFactory.Column(head, "Saldo", 0, 2);
             money.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(money, presenter.Text("ui.banco.saldo").ToUpperInvariant(), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold, Face.Mono);
-            TextMeshProUGUI balance = UiFactory.Label(money, bank.BalanceLabel, 56, UiFactory.PaperInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(money, presenter.Text("ui.banco.saldo").ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            TextMeshProUGUI balance = UiFactory.Label(money, bank.BalanceLabel, TextSize.BigTitle, Theme.PaperInk, FontStyles.Bold, Face.Mono);
             NoWrap(balance);
 
             Space(_body, 8f);
-            UiFactory.MakeButton(_body, presenter.Text("ui.banco.app_ver_cuenta"), MailBlue, Color.white, () =>
+            UiFactory.MakeButton(_body, presenter.Text("ui.banco.app_ver_cuenta"), Theme.MailBlue, Color.white, () =>
             {
                 Close();
                 OpenBank?.Invoke(presenter);
             });
             Space(_body, 8f);
 
-            TextMeshProUGUI title = UiFactory.Label(_body, presenter.Text("ui.banco.avisos"), 56, UiFactory.PaperInk, FontStyles.Bold, Face.Title);
+            TextMeshProUGUI title = UiFactory.Label(_body, presenter.Text("ui.banco.avisos"), TextSize.BigTitle, Theme.PaperInk, FontStyles.Bold, Face.Title);
             NoWrap(title);
             if (bank.Notices.Count == 0)
             {
-                UiFactory.Label(_body, presenter.Text("ui.banco.sin_avisos"), 38, UiFactory.PaperMutedInk);
+                UiFactory.Label(_body, presenter.Text("ui.banco.sin_avisos"), TextSize.Body, Theme.PaperMutedInk);
             }
 
             foreach (BankNoticeView notice in bank.Notices)
@@ -465,19 +447,19 @@ namespace MistakesLife.Unity
             layout.childForceExpandHeight = false;
 
             RectTransform logo = UiFactory.Child(row, "Logo chico");
-            UiFactory.RoundedImage(logo.gameObject, BankScreen.KindColor(bank.Kind));
+            UiFactory.RoundedImage(logo.gameObject, Theme.BankKind(bank.Kind));
             LayoutElement logoSize = logo.gameObject.AddComponent<LayoutElement>();
             logoSize.minWidth = logoSize.preferredWidth = 72;
             logoSize.minHeight = logoSize.preferredHeight = 72;
-            TextMeshProUGUI initials = UiFactory.Label(logo, bank.Initials, 28, Color.white, FontStyles.Bold);
+            TextMeshProUGUI initials = UiFactory.Label(logo, bank.Initials, TextSize.Note, Color.white, FontStyles.Bold);
             initials.alignment = TextAlignmentOptions.Center;
             UiFactory.Stretch(initials.rectTransform);
 
             RectTransform text = UiFactory.Column(row, "Texto del aviso", 0, 4);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             FontStyles weight = notice.IsNew ? FontStyles.Bold : FontStyles.Normal;
-            UiFactory.Label(text, notice.Text, 36, UiFactory.PaperInk, weight);
-            UiFactory.Label(text, notice.DateLabel, UiFactory.MinFontSize, notice.IsNew ? MailBlue : UiFactory.PaperMutedInk, weight);
+            UiFactory.Label(text, notice.Text, TextSize.Body, Theme.PaperInk, weight);
+            UiFactory.Label(text, notice.DateLabel, TextSize.Note, notice.IsNew ? Theme.MailBlue : Theme.PaperMutedInk, weight);
 
             if (notice.IsNew)
             {
@@ -485,7 +467,7 @@ namespace MistakesLife.Unity
                 LayoutElement dotSize = dot.gameObject.AddComponent<LayoutElement>();
                 dotSize.minWidth = dotSize.preferredWidth = 24;
                 dotSize.minHeight = dotSize.preferredHeight = 24;
-                Circle(dot.gameObject, MailBlue, 24f);
+                Circle(dot.gameObject, Theme.MailBlue, 24f);
             }
 
             Divider(_body);
@@ -502,17 +484,17 @@ namespace MistakesLife.Unity
             Prepare(home: false, title: presenter.Text("ui.correo.titulo"), back: phone.HasPhone ? DrawHome : (Action?)null);
             MailTheme();
 
-            TextMeshProUGUI title = UiFactory.Label(_body, presenter.Text("ui.correo.recibidos"), 56, UiFactory.PaperInk, FontStyles.Bold, Face.Title);
+            TextMeshProUGUI title = UiFactory.Label(_body, presenter.Text("ui.correo.recibidos"), TextSize.BigTitle, Theme.PaperInk, FontStyles.Bold, Face.Title);
             NoWrap(title);
             if (phone.UnreadMail > 0)
             {
-                UiFactory.Label(_body, presenter.Text("ui.correo.sin_leer", phone.UnreadMail), UiFactory.MinFontSize, MailBlue, FontStyles.Bold);
+                UiFactory.Label(_body, presenter.Text("ui.correo.sin_leer", phone.UnreadMail), TextSize.Note, Theme.MailBlue, FontStyles.Bold);
             }
 
             IReadOnlyList<MailView> mail = presenter.Mail();
             if (mail.Count == 0)
             {
-                UiFactory.Label(_body, presenter.Text("ui.correo.vacio"), 38, UiFactory.PaperMutedInk);
+                UiFactory.Label(_body, presenter.Text("ui.correo.vacio"), TextSize.Body, Theme.PaperMutedInk);
                 return;
             }
 
@@ -527,7 +509,7 @@ namespace MistakesLife.Unity
         {
             MailView chosen = message;
             RectTransform row = UiFactory.Child(_body, "Correo");
-            row.gameObject.AddComponent<Image>().color = MailWhite;
+            row.gameObject.AddComponent<Image>().color = Theme.MailWhite;
             Button open = row.gameObject.AddComponent<Button>();
             open.targetGraphic = row.GetComponent<Image>();
             open.onClick.AddListener(() => DrawMessage(chosen));
@@ -554,16 +536,16 @@ namespace MistakesLife.Unity
             topRow.childControlHeight = true;
             topRow.childForceExpandWidth = false;
             topRow.childForceExpandHeight = false;
-            TextMeshProUGUI sender = UiFactory.Label(top, message.Sender, 38, UiFactory.PaperInk, weight);
+            TextMeshProUGUI sender = UiFactory.Label(top, message.Sender, TextSize.Body, Theme.PaperInk, weight);
             NoWrap(sender);
             sender.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI when = UiFactory.Label(top, message.WhenLabel, UiFactory.MinFontSize, message.Read ? UiFactory.PaperMutedInk : MailBlue, weight);
+            TextMeshProUGUI when = UiFactory.Label(top, message.WhenLabel, TextSize.Note, message.Read ? Theme.PaperMutedInk : Theme.MailBlue, weight);
             NoWrap(when);
             when.alignment = TextAlignmentOptions.Right;
 
-            TextMeshProUGUI subject = UiFactory.Label(text, message.Subject, 36, UiFactory.PaperInk, weight);
+            TextMeshProUGUI subject = UiFactory.Label(text, message.Subject, TextSize.Body, Theme.PaperInk, weight);
             NoWrap(subject);
-            TextMeshProUGUI preview = UiFactory.Label(text, message.Preview, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+            TextMeshProUGUI preview = UiFactory.Label(text, message.Preview, TextSize.Note, Theme.PaperMutedInk);
             preview.textWrappingMode = TextWrappingModes.Normal;
             preview.maxVisibleLines = 2;
             preview.overflowMode = TextOverflowModes.Ellipsis;
@@ -575,7 +557,7 @@ namespace MistakesLife.Unity
                 LayoutElement dotSize = dot.gameObject.AddComponent<LayoutElement>();
                 dotSize.minWidth = dotSize.preferredWidth = 24;
                 dotSize.minHeight = dotSize.preferredHeight = 24;
-                Circle(dot.gameObject, MailBlue, 24f);
+                Circle(dot.gameObject, Theme.MailBlue, 24f);
             }
 
             Divider(_body);
@@ -594,7 +576,7 @@ namespace MistakesLife.Unity
             Prepare(home: false, title: presenter.Text("ui.correo.titulo"), back: DrawInbox);
             MailTheme();
 
-            UiFactory.Label(_body, message.Subject, 50, UiFactory.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_body, message.Subject, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
 
             RectTransform from = UiFactory.Child(_body, "De");
             HorizontalLayoutGroup fromRow = from.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -607,15 +589,15 @@ namespace MistakesLife.Unity
             Avatar(from, message.Sender, message.Topic, 96f);
             RectTransform who = UiFactory.Column(from, "Quien", 0, 2);
             who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI sender = UiFactory.Label(who, message.Sender, 38, UiFactory.PaperInk, FontStyles.Bold);
+            TextMeshProUGUI sender = UiFactory.Label(who, message.Sender, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
             NoWrap(sender);
-            TextMeshProUGUI to = UiFactory.Label(who, $"{presenter.Text("ui.correo.para_ti")} · {message.WhenLabel}", UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+            TextMeshProUGUI to = UiFactory.Label(who, $"{presenter.Text("ui.correo.para_ti")} · {message.WhenLabel}", TextSize.Note, Theme.PaperMutedInk);
             NoWrap(to);
 
             Divider(_body);
-            UiFactory.Label(_body, message.Body, 38, UiFactory.PaperInk);
+            UiFactory.Label(_body, message.Body, TextSize.Body, Theme.PaperInk);
             Space(_body, 12f);
-            UiFactory.Label(_body, message.DateLabel, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            UiFactory.Label(_body, message.DateLabel, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
         }
 
         /// <summary>
@@ -629,7 +611,7 @@ namespace MistakesLife.Unity
             ChatTheme(conversation: false);
 
             // "Nuevo chat": escribirle tú primero a alguien de tu vida.
-            Button write = UiFactory.MakeButton(_body, presenter.Text("ui.mensajito.nuevo_chat"), ChatGreen, Color.white, DrawContacts, UiFactory.MinFontSize, 0, 18);
+            Button write = UiFactory.MakeButton(_body, presenter.Text("ui.mensajito.nuevo_chat"), Theme.ChatGreen, Color.white, DrawContacts, TextSize.Note, 0, 18);
             write.name = "Nuevo chat";
             Space(_body, 8f);
 
@@ -637,7 +619,7 @@ namespace MistakesLife.Unity
             if (chats.Count == 0)
             {
                 Space(_body, 60f);
-                TextMeshProUGUI empty = UiFactory.Label(_body, presenter.Text("ui.mensajito.vacio"), 38, UiFactory.PaperMutedInk);
+                TextMeshProUGUI empty = UiFactory.Label(_body, presenter.Text("ui.mensajito.vacio"), TextSize.Body, Theme.PaperMutedInk);
                 empty.alignment = TextAlignmentOptions.Center;
                 return;
             }
@@ -662,7 +644,7 @@ namespace MistakesLife.Unity
             if (contacts.Count == 0)
             {
                 Space(_body, 60f);
-                TextMeshProUGUI empty = UiFactory.Label(_body, presenter.Text("ui.mensajito.sin_contactos"), 38, UiFactory.PaperMutedInk);
+                TextMeshProUGUI empty = UiFactory.Label(_body, presenter.Text("ui.mensajito.sin_contactos"), TextSize.Body, Theme.PaperMutedInk);
                 empty.alignment = TextAlignmentOptions.Center;
                 return;
             }
@@ -678,7 +660,7 @@ namespace MistakesLife.Unity
         {
             int otherId = contact.OtherId;
             RectTransform row = UiFactory.Child(_body, "Contacto");
-            row.gameObject.AddComponent<Image>().color = MailWhite;
+            row.gameObject.AddComponent<Image>().color = Theme.MailWhite;
             Button open = row.gameObject.AddComponent<Button>();
             open.targetGraphic = row.GetComponent<Image>();
             open.onClick.AddListener(() => DrawConversation(otherId));
@@ -695,11 +677,11 @@ namespace MistakesLife.Unity
 
             RectTransform text = UiFactory.Column(row, "Texto del contacto", 0, 4);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI name = UiFactory.Label(text, contact.Name, 40, UiFactory.PaperInk, FontStyles.Bold);
+            TextMeshProUGUI name = UiFactory.Label(text, contact.Name, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
             NoWrap(name);
             if (contact.Relation.Length > 0 && contact.Relation != contact.Name)
             {
-                TextMeshProUGUI relation = UiFactory.Label(text, contact.Relation, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+                TextMeshProUGUI relation = UiFactory.Label(text, contact.Relation, TextSize.Note, Theme.PaperMutedInk);
                 NoWrap(relation);
             }
 
@@ -711,7 +693,7 @@ namespace MistakesLife.Unity
         {
             int otherId = chat.OtherId;
             RectTransform row = UiFactory.Child(_body, "Chat");
-            row.gameObject.AddComponent<Image>().color = MailWhite;
+            row.gameObject.AddComponent<Image>().color = Theme.MailWhite;
             Button open = row.gameObject.AddComponent<Button>();
             open.targetGraphic = row.GetComponent<Image>();
             open.onClick.AddListener(() => DrawConversation(otherId));
@@ -738,10 +720,10 @@ namespace MistakesLife.Unity
             topRow.childControlHeight = true;
             topRow.childForceExpandWidth = false;
             topRow.childForceExpandHeight = false;
-            TextMeshProUGUI name = UiFactory.Label(top, chat.Name, 40, UiFactory.PaperInk, FontStyles.Bold);
+            TextMeshProUGUI name = UiFactory.Label(top, chat.Name, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
             NoWrap(name);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI when = UiFactory.Label(top, chat.When, UiFactory.MinFontSize, chat.Unread > 0 ? ChatBadge : UiFactory.PaperMutedInk, weight);
+            TextMeshProUGUI when = UiFactory.Label(top, chat.When, TextSize.Note, chat.Unread > 0 ? Theme.ChatBadge : Theme.PaperMutedInk, weight);
             NoWrap(when);
             when.alignment = TextAlignmentOptions.Right;
 
@@ -754,7 +736,7 @@ namespace MistakesLife.Unity
             bottomRow.childForceExpandWidth = false;
             bottomRow.childForceExpandHeight = false;
             string last = chat.LastFromPlayer ? _presenter!.Text("ui.mensajito.tu", chat.LastMessage) : chat.LastMessage;
-            TextMeshProUGUI preview = UiFactory.Label(bottom, last, UiFactory.MinFontSize, chat.Unread > 0 ? UiFactory.PaperInk : UiFactory.PaperMutedInk, weight);
+            TextMeshProUGUI preview = UiFactory.Label(bottom, last, TextSize.Note, chat.Unread > 0 ? Theme.PaperInk : Theme.PaperMutedInk, weight);
             NoWrap(preview);
             preview.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             if (chat.Unread > 0)
@@ -763,8 +745,8 @@ namespace MistakesLife.Unity
                 LayoutElement size = badge.gameObject.AddComponent<LayoutElement>();
                 size.minWidth = size.preferredWidth = 50;
                 size.minHeight = size.preferredHeight = 50;
-                Circle(badge.gameObject, ChatBadge, 50f);
-                TextMeshProUGUI count = UiFactory.Label(badge, chat.Unread > 99 ? "99+" : chat.Unread.ToString(), UiFactory.MinFontSize, Color.white, FontStyles.Bold);
+                Circle(badge.gameObject, Theme.ChatBadge, 50f);
+                TextMeshProUGUI count = UiFactory.Label(badge, chat.Unread > 99 ? "99+" : chat.Unread.ToString(), TextSize.Note, Color.white, FontStyles.Bold);
                 count.alignment = TextAlignmentOptions.Center;
                 UiFactory.Stretch(count.rectTransform);
                 NoWrap(count);
@@ -814,23 +796,23 @@ namespace MistakesLife.Unity
             if (chat.LeftOnRead)
             {
                 // Te dejó en visto: leyó lo que le escribiste y no contestó.
-                TextMeshProUGUI seen = UiFactory.Label(_body, presenter.Text("ui.mensajito.visto"), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Italic);
+                TextMeshProUGUI seen = UiFactory.Label(_body, presenter.Text("ui.mensajito.visto"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
                 seen.alignment = TextAlignmentOptions.Right;
             }
 
             if (chat.Replies.Count == 0 && chat.Openers.Count > 0)
             {
                 // Escribirle tú primero: lo que contesta depende de lo que siente por ti.
-                UiFactory.Label(_body, presenter.Text("ui.mensajito.que_escribir"), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold);
+                UiFactory.Label(_body, presenter.Text("ui.mensajito.que_escribir"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
                 foreach (ChatOpenerView opener in chat.Openers)
                 {
                     string openerId = opener.Id;
-                    Button button = UiFactory.MakeButton(_body, opener.Text, MailWhite, ChatGreen, () =>
+                    Button button = UiFactory.MakeButton(_body, opener.Text, Theme.MailWhite, Theme.ChatGreen, () =>
                     {
                         presenter.WriteChat(otherId, openerId);
                         Changed?.Invoke();
                         DrawConversation(otherId);
-                    }, UiFactory.MinFontSize, 0, 18);
+                    }, TextSize.Note, 0, 18);
                     TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
                     label.fontStyle = FontStyles.Normal;
                 }
@@ -840,21 +822,21 @@ namespace MistakesLife.Unity
                 string note = chat.WaitingAnswer ? presenter.Text("ui.mensajito.esperando")
                     : chat.ReplyAfterEvent ? presenter.Text("ui.mensajito.despues_del_evento")
                     : presenter.Text("ui.mensajito.nada_pendiente");
-                TextMeshProUGUI nothing = UiFactory.Label(_body, note, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+                TextMeshProUGUI nothing = UiFactory.Label(_body, note, TextSize.Note, Theme.PaperMutedInk);
                 nothing.alignment = TextAlignmentOptions.Center;
             }
             else
             {
-                UiFactory.Label(_body, presenter.Text("ui.mensajito.responder"), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold);
+                UiFactory.Label(_body, presenter.Text("ui.mensajito.responder"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
                 for (int i = 0; i < chat.Replies.Count; i++)
                 {
                     int reply = i;
-                    Button button = UiFactory.MakeButton(_body, chat.Replies[i], MailWhite, ChatGreen, () =>
+                    Button button = UiFactory.MakeButton(_body, chat.Replies[i], Theme.MailWhite, Theme.ChatGreen, () =>
                     {
                         presenter.ReplyChat(otherId, reply);
                         Changed?.Invoke();
                         DrawConversation(otherId);
-                    }, UiFactory.MinFontSize, 0, 18);
+                    }, TextSize.Note, 0, 18);
                     TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
                     label.fontStyle = FontStyles.Normal;
                 }
@@ -880,10 +862,10 @@ namespace MistakesLife.Unity
                 Gap(row);
             }
 
-            RectTransform bubble = UiFactory.Column(row, "Burbuja", 20, 0, message.FromPlayer ? BubbleMine : BubbleTheirs);
+            RectTransform bubble = UiFactory.Column(row, "Burbuja", 20, 0, message.FromPlayer ? Theme.BubbleMine : Theme.BubbleTheirs);
             bubble.GetComponent<Image>().pixelsPerUnitMultiplier = 1.4f;
             bubble.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0;
-            TextMeshProUGUI text = UiFactory.Label(bubble, message.Text, 38, UiFactory.PaperInk);
+            TextMeshProUGUI text = UiFactory.Label(bubble, message.Text, TextSize.Body, Theme.PaperInk);
             text.textWrappingMode = TextWrappingModes.Normal;
 
             if (!message.FromPlayer)
@@ -909,9 +891,9 @@ namespace MistakesLife.Unity
             center.childControlHeight = true;
             center.childForceExpandWidth = false;
             center.childForceExpandHeight = false;
-            RectTransform pill = UiFactory.Column(holder, "Fondo del cartelito", 12, 0, UiFactory.Hex(0xE1F2FB));
+            RectTransform pill = UiFactory.Column(holder, "Fondo del cartelito", 12, 0, Theme.ChatPill);
             pill.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(26, 26, 8, 8);
-            TextMeshProUGUI label = UiFactory.Label(pill, text, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+            TextMeshProUGUI label = UiFactory.Label(pill, text, TextSize.Note, Theme.PaperMutedInk);
             label.alignment = TextAlignmentOptions.Center;
             NoWrap(label);
         }
@@ -931,10 +913,10 @@ namespace MistakesLife.Unity
         /// <summary>Los colores de Mensajito: barra verde con letras blancas, la lista blanca y la conversación beige.</summary>
         private void ChatTheme(bool conversation)
         {
-            Color back = conversation ? ChatWallpaper : MailWhite;
-            _screenImage.color = ChatGreen;
+            Color back = conversation ? Theme.ChatWallpaper : Theme.MailWhite;
+            _screenImage.color = Theme.ChatGreen;
             _scrollImage.color = back;
-            _appBarImage.color = ChatGreen;
+            _appBarImage.color = Theme.ChatGreen;
             _appTitle.color = Color.white;
             _clock.color = Color.white;
             _back.GetComponentInChildren<TextMeshProUGUI>().color = Color.white;
@@ -943,11 +925,7 @@ namespace MistakesLife.Unity
         /// <summary>La foto de perfil: un círculo con la inicial, de un color que no cambia para cada persona.</summary>
         private static void ProfilePhoto(RectTransform parent, string name, int personId, float diameter)
         {
-            Color[] colors =
-            {
-                UiFactory.Hex(0xE07A3F), UiFactory.Hex(0x3D7EDB), UiFactory.Hex(0x8E5BD8), UiFactory.Hex(0x1F9D74),
-                UiFactory.Hex(0xD04F8F), UiFactory.Hex(0x607089), UiFactory.Hex(0xC2862E),
-            };
+            Color[] colors = Theme.ProfilePhotos;
             RectTransform face = UiFactory.Child(parent, "Foto de perfil");
             LayoutElement size = face.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = diameter;
@@ -965,15 +943,15 @@ namespace MistakesLife.Unity
             LifePresenter presenter = _presenter!;
             _clock.text = presenter.Snapshot().DateLabel;
             _closeLabel.text = presenter.Text("ui.boton.cerrar");
-            _screenImage.color = Wallpaper;
+            _screenImage.color = Theme.PhoneWallpaper;
             _scrollImage.color = Color.clear;
-            _clock.color = UiFactory.Ink;
+            _clock.color = Theme.Ink;
 
             _appBar.gameObject.SetActive(!home);
             _appTitle.text = title;
             TextMeshProUGUI backLabel = _back.GetComponentInChildren<TextMeshProUGUI>();
             backLabel.text = presenter.Text("ui.boton.volver");
-            backLabel.color = MailBlue;
+            backLabel.color = Theme.MailBlue;
             Action target = back ?? new Action(DrawHome);
             _back.onClick.RemoveAllListeners();
             _back.onClick.AddListener(() => target());
@@ -988,11 +966,11 @@ namespace MistakesLife.Unity
         /// <summary>Los colores de la app de correo: blanca, con letras oscuras.</summary>
         private void MailTheme()
         {
-            _screenImage.color = MailWhite;
-            _scrollImage.color = MailWhite;
-            _appBarImage.color = MailWhite;
-            _appTitle.color = UiFactory.PaperInk;
-            _clock.color = UiFactory.PaperInk;
+            _screenImage.color = Theme.MailWhite;
+            _scrollImage.color = Theme.MailWhite;
+            _appBarImage.color = Theme.MailWhite;
+            _appTitle.color = Theme.PaperInk;
+            _clock.color = Theme.PaperInk;
         }
 
         private static RectTransform AppRow(RectTransform parent)
@@ -1039,22 +1017,22 @@ namespace MistakesLife.Unity
             LayoutElement size = icon.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = IconSize;
             size.minHeight = size.preferredHeight = IconSize;
-            Image image = UiFactory.RoundedImage(icon.gameObject, AppColor(appId));
+            Image image = UiFactory.RoundedImage(icon.gameObject, Theme.App(appId));
             image.pixelsPerUnitMultiplier = 0.75f;
             Button button = icon.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(() => open());
             Letter(icon, name, 72);
 
-            TextMeshProUGUI label = UiFactory.Label(cell, name, UiFactory.MinFontSize, UiFactory.Ink);
+            TextMeshProUGUI label = UiFactory.Label(cell, name, TextSize.Note, Theme.Ink);
             label.alignment = TextAlignmentOptions.Center;
             NoWrap(label);
 
             if (unread > 0)
             {
                 RectTransform badge = Corner(icon, "Globo de avisos", 56f, new Vector2(16f, 16f));
-                Circle(badge.gameObject, UiFactory.Hex(0xE5483D), 56f);
-                TextMeshProUGUI count = UiFactory.Label(badge, unread > 99 ? "99+" : unread.ToString(), UiFactory.MinFontSize, Color.white, FontStyles.Bold);
+                Circle(badge.gameObject, Theme.PhoneNotice, 56f);
+                TextMeshProUGUI count = UiFactory.Label(badge, unread > 99 ? "99+" : unread.ToString(), TextSize.Note, Color.white, FontStyles.Bold);
                 count.alignment = TextAlignmentOptions.Center;
                 UiFactory.Stretch(count.rectTransform);
                 NoWrap(count);
@@ -1078,7 +1056,7 @@ namespace MistakesLife.Unity
             LayoutElement size = avatar.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = diameter;
             size.minHeight = size.preferredHeight = diameter;
-            Circle(avatar.gameObject, TopicColor(topic), diameter);
+            Circle(avatar.gameObject, Theme.MailTopic(topic), diameter);
             Letter(avatar, InitialOf(sender), 44);
         }
 
@@ -1119,7 +1097,7 @@ namespace MistakesLife.Unity
         private static void Divider(RectTransform parent)
         {
             RectTransform line = UiFactory.Child(parent, "Linea");
-            line.gameObject.AddComponent<Image>().color = MailLine;
+            line.gameObject.AddComponent<Image>().color = Theme.MailLine;
             line.gameObject.AddComponent<LayoutElement>().preferredHeight = 2;
         }
 
@@ -1133,36 +1111,5 @@ namespace MistakesLife.Unity
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Ellipsis;
         }
-
-        /// <summary>El color de cada app parodia (solo cómo se ve; el amarillo queda para lo tuyo).</summary>
-        private static Color AppColor(string appId) => appId switch
-        {
-            "app.correo" => UiFactory.Hex(0x1A73E8),
-            "app.mensajito" => UiFactory.Hex(0x25A35A),
-            "app.instante" => UiFactory.Hex(0xD6336C),
-            "app.flechazo" => UiFactory.Hex(0xF2545B),
-            "app.mitubo" => UiFactory.Hex(0xD92B2B),
-            "app.sonar" => UiFactory.Hex(0x1E9E7A),
-            "app.banco" => UiFactory.Hex(0x0F5E73),
-            "app.mercado" => UiFactory.Hex(0x6C4AB6),
-            _ => UiFactory.Hex(0x55607A),
-        };
-
-        /// <summary>
-        /// El color del círculo de quien manda, según el tema del correo. La estafa usa el mismo
-        /// color del banco: en la vida real el correo falso se ve igual al de verdad.
-        /// </summary>
-        private static Color TopicColor(string topic) => topic switch
-        {
-            "trabajo" => UiFactory.Hex(0x3D7EDB),
-            "estudio" => UiFactory.Hex(0x8E5BD8),
-            "banco" => UiFactory.Hex(0x1F9D74),
-            "estafa" => UiFactory.Hex(0x1F9D74),
-            "estado" => UiFactory.Hex(0x607089),
-            "juzgado" => UiFactory.Hex(0x8A5A3C),
-            "personal" => UiFactory.Hex(0xE07A3F),
-            "publicidad" => UiFactory.Hex(0xD04F8F),
-            _ => UiFactory.Hex(0x55607A),
-        };
     }
 }

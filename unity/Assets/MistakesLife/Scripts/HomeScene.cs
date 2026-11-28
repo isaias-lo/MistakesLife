@@ -83,7 +83,7 @@ namespace MistakesLife.Unity
             Camera background = new GameObject("Camara de fondo").AddComponent<Camera>();
             background.transform.SetParent(transform, false);
             background.clearFlags = CameraClearFlags.SolidColor;
-            background.backgroundColor = UiFactory.Background;
+            background.backgroundColor = Theme.Background;
             background.cullingMask = 0;
             background.depth = -0.5f;
 

@@ -28,28 +28,6 @@ namespace MistakesLife.Unity
             Plan,
         }
 
-        /// <summary>Las franjas de cada pantalla: azul libreta (colegio), azul U y el del curso.</summary>
-        public static readonly Color SchoolBand = UiFactory.Hex(0x24407A);
-
-        private static readonly Color UniversityBand = UiFactory.Hex(0x2B4E73);
-        private static readonly Color ClassBand = UiFactory.Hex(0x3E5C8A);
-        private static readonly Color MarkChip = UiFactory.Hex(0xE6DECF);
-        private static readonly Color Red = UiFactory.Hex(0xD9483B);
-        private static readonly Color RedTint = UiFactory.Hex(0xF8E1DC);
-        private static readonly Color RedInk = UiFactory.Hex(0x8A2A20);
-        private static readonly Color Green = UiFactory.Hex(0x4FA36B);
-        private static readonly Color GreenTint = UiFactory.Hex(0xDCEFE3);
-        private static readonly Color Rule = UiFactory.Hex(0xE2D9C8);
-        private static readonly Color Gone = UiFactory.Hex(0xB7B0A2);
-        private static readonly Color TabIdle = new Color(1f, 1f, 1f, 0.14f);
-
-        /// <summary>Colores de las caras (tonos apagados, uno por persona según su número).</summary>
-        private static readonly Color[] Faces =
-        {
-            UiFactory.Hex(0x7E9DBA), UiFactory.Hex(0xC9906C), UiFactory.Hex(0x8FAF8A),
-            UiFactory.Hex(0xB58DB0), UiFactory.Hex(0xD1B36A), UiFactory.Hex(0x6F8F9E),
-        };
-
         private readonly Transform _parent;
         private RectTransform? _layer;
         private Image _band = null!;
@@ -105,7 +83,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _layer = UiFactory.Overlay(_parent, "Estudios", UiFactory.Background);
+            _layer = UiFactory.Overlay(_parent, "Estudios", Theme.Background);
             VerticalLayoutGroup page = _layer.gameObject.AddComponent<VerticalLayoutGroup>();
             page.childControlWidth = true;
             page.childControlHeight = true;
@@ -121,8 +99,8 @@ namespace MistakesLife.Unity
             bandLayout.childControlHeight = true;
             bandLayout.childForceExpandWidth = true;
             bandLayout.childForceExpandHeight = false;
-            _title = UiFactory.Label(band, string.Empty, 64, UiFactory.Ink, FontStyles.Normal, Face.Title);
-            _subtitle = UiFactory.Label(band, string.Empty, 38, UiFactory.MutedInk);
+            _title = UiFactory.Label(band, string.Empty, TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title);
+            _subtitle = UiFactory.Label(band, string.Empty, TextSize.Body, Theme.MutedInk);
             _tabs = UiFactory.Child(band, "Pestanas");
             HorizontalLayoutGroup tabs = _tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
             tabs.spacing = 16;
@@ -137,7 +115,7 @@ namespace MistakesLife.Unity
 
             RectTransform footer = UiFactory.Column(_layer, "Abajo", 40, 0);
             footer.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 8, 40);
-            Button close = UiFactory.MakeButton(footer, string.Empty, UiFactory.Accent, UiFactory.AccentText, () =>
+            Button close = UiFactory.MakeButton(footer, string.Empty, Theme.Accent, Theme.AccentText, () =>
             {
                 Sounds.Play(Sound.WoodKnock);
                 Close();
@@ -188,13 +166,13 @@ namespace MistakesLife.Unity
                 TabButton(presenter.Text("ui.estudios.pestana.malla"), Tab.Plan);
             }
 
-            _band.color = _tab == Tab.Class ? ClassBand : university ? UniversityBand : SchoolBand;
+            _band.color = _tab == Tab.Class ? Theme.ClassBand : university ? Theme.UniversityBand : Theme.SchoolBand;
         }
 
         private void TabButton(string text, Tab tab)
         {
             bool selected = _tab == tab;
-            Button button = UiFactory.MakeButton(_tabs, text, selected ? UiFactory.Paper : TabIdle, selected ? UiFactory.PaperInk : UiFactory.Ink, () =>
+            Button button = UiFactory.MakeButton(_tabs, text, selected ? Theme.Paper : Theme.TabIdle, selected ? Theme.PaperInk : Theme.Ink, () =>
             {
                 if (_tab != tab)
                 {
@@ -202,7 +180,7 @@ namespace MistakesLife.Unity
                     Draw();
                     Sounds.Play(Sound.PageTurn);
                 }
-            }, 36, 104, 30);
+            }, TextSize.Body, 104, 30);
             button.GetComponent<LayoutElement>().minWidth = 200;
         }
 
@@ -220,7 +198,7 @@ namespace MistakesLife.Unity
                 ? (card.Finals ? "ui.notas.fin_semestre" : "ui.notas.ramos_semestre")
                 : (card.Finals ? "ui.notas.fin_ano" : "ui.notas.titulo"));
 
-            RectTransform sheet = UiFactory.Column(_body, "Libreta", 36, 0, UiFactory.Paper);
+            RectTransform sheet = UiFactory.Column(_body, "Libreta", 36, 0, Theme.Paper);
             bool anyRed = false;
             for (int i = 0; i < card.Subjects.Count; i++)
             {
@@ -236,20 +214,20 @@ namespace MistakesLife.Unity
 
             if (card.Subjects.Count == 0)
             {
-                UiFactory.Label(sheet, presenter.Text("ui.notas.sin_notas"), 38, UiFactory.PaperMutedInk);
+                UiFactory.Label(sheet, presenter.Text("ui.notas.sin_notas"), TextSize.Body, Theme.PaperMutedInk);
             }
 
             if (card.General != null)
             {
                 Line(sheet);
-                UiFactory.Label(sheet, presenter.Text("ui.notas.promedio", card.General), 52, UiFactory.PaperInk, FontStyles.Normal, Face.Title)
+                UiFactory.Label(sheet, presenter.Text("ui.notas.promedio", card.General), TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title)
                     .margin = new Vector4(0f, 24f, 0f, 8f);
             }
 
             if (card.Semester)
             {
-                RectTransform note = UiFactory.Column(sheet, "Aviso", 28, 0, RedTint);
-                UiFactory.Label(note, presenter.Text("ui.notas.aviso_u"), UiFactory.MinFontSize, RedInk);
+                RectTransform note = UiFactory.Column(sheet, "Aviso", 28, 0, Theme.BadTint);
+                UiFactory.Label(note, presenter.Text("ui.notas.aviso_u"), TextSize.Note, Theme.BadPaperInk);
             }
 
             if (card.Finals && card.Subjects.Count > 0)
@@ -264,16 +242,16 @@ namespace MistakesLife.Unity
             RectTransform row = HorizontalRow(sheet, "Ramo", 20);
             if (subject.Failing)
             {
-                UiFactory.RoundedImage(row.gameObject, RedTint).pixelsPerUnitMultiplier = 2f;
+                UiFactory.RoundedImage(row.gameObject, Theme.BadTint).pixelsPerUnitMultiplier = 2f;
             }
 
             row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(16, 16, 22, 22);
             RectTransform text = UiFactory.Column(row, "Nombre", 0, 4);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(text, subject.Name, 40, UiFactory.PaperInk, FontStyles.Bold);
+            UiFactory.Label(text, subject.Name, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
             if (subject.Marks.Count > 0)
             {
-                UiFactory.Label(text, string.Join("   ", subject.Marks), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Normal, Face.Mono);
+                UiFactory.Label(text, string.Join("   ", subject.Marks), TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
             }
 
             if (subject.Average.Length == 0)
@@ -285,8 +263,8 @@ namespace MistakesLife.Unity
             LayoutElement size = chip.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = 150;
             size.minHeight = size.preferredHeight = 92;
-            UiFactory.RoundedImage(chip.gameObject, subject.Failing ? Red : MarkChip).pixelsPerUnitMultiplier = 1.6f;
-            TextMeshProUGUI mark = UiFactory.Label(chip, subject.Average, 44, subject.Failing ? Color.white : UiFactory.PaperInk, FontStyles.Bold, Face.Title);
+            UiFactory.RoundedImage(chip.gameObject, subject.Failing ? Theme.FailRed : Theme.MarkChip).pixelsPerUnitMultiplier = 1.6f;
+            TextMeshProUGUI mark = UiFactory.Label(chip, subject.Average, TextSize.Subtitle, subject.Failing ? Color.white : Theme.PaperInk, FontStyles.Bold, Face.Title);
             UiFactory.Stretch(mark.rectTransform);
             mark.alignment = TextAlignmentOptions.Center;
         }
@@ -303,8 +281,8 @@ namespace MistakesLife.Unity
 
             _title.text = cls.Name;
             _subtitle.text = cls.Teacher == null ? string.Empty : presenter.Text(cls.Section ? "ui.seccion.profe" : "ui.curso.profe_jefe", cls.Teacher);
-            RectTransform sheet = UiFactory.Column(_body, "Curso", 28, 0, UiFactory.Paper);
-            UiFactory.Label(sheet, presenter.Text(cls.Section ? "ui.seccion.titulo" : "ui.curso.titulo", cls.Name, cls.Students), UiFactory.MinFontSize, UiFactory.PaperMutedInk)
+            RectTransform sheet = UiFactory.Column(_body, "Curso", 28, 0, Theme.Paper);
+            UiFactory.Label(sheet, presenter.Text(cls.Section ? "ui.seccion.titulo" : "ui.curso.titulo", cls.Name, cls.Students), TextSize.Note, Theme.PaperMutedInk)
                 .margin = new Vector4(16f, 8f, 16f, 16f);
             foreach (ClassmateView mate in cls.Classmates)
             {
@@ -336,25 +314,25 @@ namespace MistakesLife.Unity
             LayoutElement faceSize = face.gameObject.AddComponent<LayoutElement>();
             faceSize.minWidth = faceSize.preferredWidth = 112;
             faceSize.minHeight = faceSize.preferredHeight = 112;
-            UiFactory.RoundedImage(face.gameObject, gone ? Gone : Faces[Mathf.Abs(mate.Id) % Faces.Length]).pixelsPerUnitMultiplier = 0.5f;
-            TextMeshProUGUI initials = UiFactory.Label(face, Initials(mate.Name), 40, Color.white, FontStyles.Bold);
+            UiFactory.RoundedImage(face.gameObject, gone ? Theme.PaperFaded : Theme.ClassmateFaces[Mathf.Abs(mate.Id) % Theme.ClassmateFaces.Length]).pixelsPerUnitMultiplier = 0.5f;
+            TextMeshProUGUI initials = UiFactory.Label(face, Initials(mate.Name), TextSize.Emphasis, Color.white, FontStyles.Bold);
             UiFactory.Stretch(initials.rectTransform);
             initials.alignment = TextAlignmentOptions.Center;
 
             RectTransform text = UiFactory.Column(row, "Nombre y recuerdo", 0, 6);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(text, mate.Name, 42, gone ? UiFactory.PaperMutedInk : UiFactory.PaperInk, FontStyles.Bold);
+            UiFactory.Label(text, mate.Name, TextSize.Emphasis, gone ? Theme.PaperMutedInk : Theme.PaperInk, FontStyles.Bold);
             TextMeshProUGUI? memory = null;
             if (!string.IsNullOrEmpty(mate.Memory))
             {
-                memory = UiFactory.Label(text, mate.Memory!, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+                memory = UiFactory.Label(text, mate.Memory!, TextSize.Note, Theme.PaperMutedInk);
                 memory.maxVisibleLines = 1;
                 memory.overflowMode = TextOverflowModes.Ellipsis;
             }
 
             if (mate.Bond != null)
             {
-                Tag(row, mate.Bond, gone ? Rule : UiFactory.PaperOption, gone ? UiFactory.PaperMutedInk : UiFactory.PaperInk);
+                Tag(row, mate.Bond, gone ? Theme.PaperRule : Theme.PaperOption, gone ? Theme.PaperMutedInk : Theme.PaperInk);
             }
 
             button.onClick.AddListener(() =>
@@ -392,49 +370,49 @@ namespace MistakesLife.Unity
         {
             Color background = semester.State switch
             {
-                PlanSemesterState.Approved => GreenTint,
-                PlanSemesterState.Retaking => RedTint,
-                PlanSemesterState.Current => UiFactory.Paper,
+                PlanSemesterState.Approved => Theme.GoodTint,
+                PlanSemesterState.Retaking => Theme.BadTint,
+                PlanSemesterState.Current => Theme.Paper,
                 _ => Color.clear,
             };
             bool future = semester.State == PlanSemesterState.Future;
-            Color ink = future ? UiFactory.MutedInk : UiFactory.PaperInk;
+            Color ink = future ? Theme.MutedInk : Theme.PaperInk;
             RectTransform card = UiFactory.Column(_body, semester.Name, 32, 10, background);
             if (semester.State == PlanSemesterState.Current)
             {
                 Outline border = card.gameObject.AddComponent<Outline>();
-                border.effectColor = UiFactory.Accent;
+                border.effectColor = Theme.Accent;
                 border.effectDistance = new Vector2(5f, -5f);
             }
             else if (future)
             {
                 // Lo que falta: sin rellenar, solo el borde.
                 Outline border = card.gameObject.AddComponent<Outline>();
-                border.effectColor = new Color(UiFactory.MutedInk.r, UiFactory.MutedInk.g, UiFactory.MutedInk.b, 0.45f);
+                border.effectColor = new Color(Theme.MutedInk.r, Theme.MutedInk.g, Theme.MutedInk.b, 0.45f);
                 border.effectDistance = new Vector2(3f, -3f);
                 border.useGraphicAlpha = false;
             }
 
             RectTransform top = HorizontalRow(card, "Semestre", 16);
-            TextMeshProUGUI name = UiFactory.Label(top, semester.Name, 44, ink, FontStyles.Normal, Face.Title);
+            TextMeshProUGUI name = UiFactory.Label(top, semester.Name, TextSize.Subtitle, ink, FontStyles.Normal, Face.Title);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             switch (semester.State)
             {
                 case PlanSemesterState.Approved:
-                    Tag(top, presenter.Text("ui.malla.aprobado"), Green, Color.white);
+                    Tag(top, presenter.Text("ui.malla.aprobado"), Theme.PassGreen, Color.white);
                     break;
                 case PlanSemesterState.Current:
-                    Tag(top, presenter.Text("ui.malla.cursando"), UiFactory.Accent, UiFactory.AccentText);
+                    Tag(top, presenter.Text("ui.malla.cursando"), Theme.Accent, Theme.AccentText);
                     break;
                 case PlanSemesterState.Retaking:
-                    Tag(top, presenter.Text("ui.malla.repites"), Red, Color.white);
+                    Tag(top, presenter.Text("ui.malla.repites"), Theme.FailRed, Color.white);
                     break;
             }
 
-            UiFactory.Label(card, string.Join(" · ", semester.Courses), UiFactory.MinFontSize, future ? UiFactory.MutedInk : UiFactory.PaperMutedInk);
+            UiFactory.Label(card, string.Join(" · ", semester.Courses), TextSize.Note, future ? Theme.MutedInk : Theme.PaperMutedInk);
             if (semester.FailedCourses.Count > 0)
             {
-                UiFactory.Label(card, presenter.Text("ui.malla.rojos", string.Join(", ", semester.FailedCourses)), UiFactory.MinFontSize, RedInk, FontStyles.Bold);
+                UiFactory.Label(card, presenter.Text("ui.malla.rojos", string.Join(", ", semester.FailedCourses)), TextSize.Note, Theme.BadPaperInk, FontStyles.Bold);
             }
         }
 
@@ -448,7 +426,7 @@ namespace MistakesLife.Unity
             layout.childControlHeight = true;
             layout.childAlignment = TextAnchor.MiddleCenter;
             UiFactory.RoundedImage(tag.gameObject, background).pixelsPerUnitMultiplier = 1.2f;
-            TextMeshProUGUI label = UiFactory.Label(tag, text, UiFactory.MinFontSize, ink, FontStyles.Bold);
+            TextMeshProUGUI label = UiFactory.Label(tag, text, TextSize.Note, ink, FontStyles.Bold);
             label.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
@@ -469,7 +447,7 @@ namespace MistakesLife.Unity
         internal static void Line(RectTransform parent)
         {
             RectTransform line = UiFactory.Child(parent, "Raya");
-            line.gameObject.AddComponent<Image>().color = Rule;
+            line.gameObject.AddComponent<Image>().color = Theme.PaperRule;
             LayoutElement size = line.gameObject.AddComponent<LayoutElement>();
             size.minHeight = size.preferredHeight = 3;
         }

@@ -15,62 +15,11 @@ namespace MistakesLife.Unity
     /// </summary>
     public static class UiFactory
     {
-        // Colores acordados en docs/archivo/diseno-app.md (sección "Colores"). Para cambiar el
-        // estilo de toda la app, se cambian aquí.
-
-        /// <summary>Noche: el fondo de toda la interfaz (#141B2D).</summary>
-        public static readonly Color Background = Hex(0x141B2D);
-
-        /// <summary>Noche 2: tarjetas y botones sobre el fondo (#1E2740).</summary>
-        public static readonly Color Card = Hex(0x1E2740);
-
-        /// <summary>Botones sobre una tarjeta, un poco más claros que ella.</summary>
-        public static readonly Color Option = Hex(0x2B3758);
-
-        /// <summary>Texto principal sobre la noche (#F3F5FA).</summary>
-        public static readonly Color Ink = Hex(0xF3F5FA);
-
-        /// <summary>Texto secundario (#C3CBDD); nunca más oscuro, para que se lea bien.</summary>
-        public static readonly Color MutedInk = Hex(0xC3CBDD);
-
-        /// <summary>Amarillo del jugador (#F5C842): solo lo tuyo (tu botón principal, lo que elegiste).</summary>
-        public static readonly Color Accent = Hex(0xF5C842);
-
-        /// <summary>Texto sobre el amarillo: la noche, para que se lea.</summary>
-        public static readonly Color AccentText = Hex(0x141B2D);
-
-        public static readonly Color BarBack = Hex(0x2B3758);
-        public static readonly Color Health = Hex(0x4FD1A5);
-        public static readonly Color Happiness = Hex(0xF2A65A);
-        public static readonly Color Smarts = Hex(0x7FA7FF);
-
-        /// <summary>Papel (#F4EFE4): tarjetas de eventos, boletas y hojas.</summary>
-        public static readonly Color Paper = Hex(0xF4EFE4);
-
-        /// <summary>Tinta sobre el papel (#1C2236).</summary>
-        public static readonly Color PaperInk = Hex(0x1C2236);
-
-        /// <summary>Tinta suave sobre el papel.</summary>
-        public static readonly Color PaperMutedInk = Hex(0x5A6178);
-
-        /// <summary>Botones sobre el papel: el mismo papel, un poco más oscuro.</summary>
-        public static readonly Color PaperOption = Hex(0xE6DCC8);
-
-        /// <summary>"Día clave": un rojo ladrillo, como timbre sobre el papel.</summary>
-        public static readonly Color KeyInk = Hex(0xB5462B);
-
-        /// <summary>Cambios buenos y malos (siempre acompañados de palabras).</summary>
-        public static readonly Color Good = Hex(0x4FD1A5);
-        public static readonly Color Bad = Hex(0xFF8A7A);
-
-        /// <summary>Fondo oscuro y semitransparente detrás de un aviso (tutorial, confirmar).</summary>
-        public static readonly Color Shade = new Color(0f, 0f, 0f, 0.6f);
-
         /// <summary>Radio de las esquinas redondeadas, en píxeles de la pantalla de referencia (1080 de ancho).</summary>
         private const int CornerRadius = 28;
 
         /// <summary>Tamaño mínimo de letra: 12 px en un celular de 390 de ancho (aquí la pantalla mide 1080).</summary>
-        public const int MinFontSize = 34;
+        public const int MinFontSize = TextSize.Note;
 
         /// <summary>Alto mínimo de un botón: 44 px en un celular de 390 de ancho.</summary>
         public const int MinButtonHeight = 124;
@@ -226,7 +175,7 @@ namespace MistakesLife.Unity
 
         public static Button MakeButton(Transform parent, string text, Color background, Color textColor, UnityAction onClick)
         {
-            return MakeButton(parent, text, background, textColor, onClick, 40, MinButtonHeight, 32);
+            return MakeButton(parent, text, background, textColor, onClick, TextSize.Emphasis, MinButtonHeight, 32);
         }
 
         /// <summary>Botón con tamaño de letra, alto mínimo y margen a elección (para botones chicos).</summary>
@@ -258,10 +207,10 @@ namespace MistakesLife.Unity
         public static RectTransform Bar(Transform parent, string title, Color color, out TextMeshProUGUI label)
         {
             RectTransform column = Column(parent, title, 0, 8);
-            label = Label(column, string.Empty, 34, MutedInk);
+            label = Label(column, string.Empty, TextSize.Note, Theme.MutedInk);
 
             RectTransform back = Child(column, "Barra");
-            back.gameObject.AddComponent<Image>().color = BarBack;
+            back.gameObject.AddComponent<Image>().color = Theme.BarBack;
             back.gameObject.AddComponent<LayoutElement>().preferredHeight = 22;
 
             RectTransform fill = Child(back, "Relleno");
@@ -280,7 +229,7 @@ namespace MistakesLife.Unity
         public static RectTransform ScrollColumn(Transform parent, string name, int padding, int spacing)
         {
             RectTransform scroll = Child(parent, name);
-            RoundedImage(scroll.gameObject, Card);
+            RoundedImage(scroll.gameObject, Theme.Card);
             scroll.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
             ScrollRect scrollRect = scroll.gameObject.AddComponent<ScrollRect>();
             scrollRect.horizontal = false;

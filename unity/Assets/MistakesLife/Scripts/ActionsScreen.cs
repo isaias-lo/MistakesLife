@@ -22,21 +22,15 @@ namespace MistakesLife.Unity
         /// <summary>El color de la franja de cada grupo (Estudios con el azul de la libreta).</summary>
         private static readonly Dictionary<string, Color> Bands = new Dictionary<string, Color>
         {
-            { "gente", UiFactory.Hex(0x7A4E63) },
-            { "estudios", StudiesScreen.SchoolBand },
-            { "trabajo", TeamScreen.Band },
-            { "salud", UiFactory.Hex(0x2F6B5A) },
-            { "dinero", Things.Wallet },
+            { "gente", Theme.PeopleBand },
+            { "estudios", Theme.SchoolBand },
+            { "trabajo", Theme.WorkBand },
+            { "salud", Theme.HealthBand },
+            { "dinero", Theme.Wallet },
         };
 
-        private static readonly Color GoodChip = UiFactory.Hex(0xDCEFE3);
-        private static readonly Color GoodInk = UiFactory.Hex(0x1D6B4F);
-        private static readonly Color BadChip = UiFactory.Hex(0xF8E1DC);
-        private static readonly Color BadInk = UiFactory.Hex(0x8A2A20);
-
         /// <summary>Un puntito del contador: amarillo si la tarde queda, gris si ya se usó.</summary>
-        public static readonly Color DotLeft = UiFactory.Accent;
-        public static readonly Color DotUsed = UiFactory.Hex(0x3A4566);
+        public static readonly Color DotLeft = Theme.Accent;
 
         private readonly Transform _parent;
         private RectTransform? _layer;
@@ -67,7 +61,7 @@ namespace MistakesLife.Unity
             Ensure();
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
-            _band.color = Bands.TryGetValue(group, out Color band) ? band : UiFactory.Card;
+            _band.color = Bands.TryGetValue(group, out Color band) ? band : Theme.Card;
             _title.text = presenter.Text(titleKey);
             _openGroup = openGroup;
             _open.gameObject.SetActive(openGroup != null && openLabelKey != null);
@@ -91,7 +85,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _layer = UiFactory.Overlay(_parent, "Que puedes hacer", UiFactory.Background);
+            _layer = UiFactory.Overlay(_parent, "Que puedes hacer", Theme.Background);
             VerticalLayoutGroup page = _layer.gameObject.AddComponent<VerticalLayoutGroup>();
             page.childControlWidth = true;
             page.childControlHeight = true;
@@ -106,21 +100,21 @@ namespace MistakesLife.Unity
             bandLayout.childControlHeight = true;
             bandLayout.childForceExpandWidth = true;
             bandLayout.childForceExpandHeight = false;
-            _title = UiFactory.Label(band, string.Empty, 64, UiFactory.Ink, FontStyles.Normal, Face.Title);
+            _title = UiFactory.Label(band, string.Empty, TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title);
 
             _body = UiFactory.ScrollColumn(_layer, "Acciones", 40, 28);
             ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
 
             RectTransform footer = UiFactory.Column(_layer, "Abajo", 0, 16);
             footer.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 8, 40);
-            _open = UiFactory.MakeButton(footer, string.Empty, UiFactory.Option, UiFactory.Ink, () =>
+            _open = UiFactory.MakeButton(footer, string.Empty, Theme.Option, Theme.Ink, () =>
             {
                 Sounds.Play(Sound.PageTurn);
                 Close();
                 _openGroup?.Invoke();
             });
             _openLabel = _open.GetComponentInChildren<TextMeshProUGUI>();
-            Button close = UiFactory.MakeButton(footer, string.Empty, UiFactory.Accent, UiFactory.AccentText, () =>
+            Button close = UiFactory.MakeButton(footer, string.Empty, Theme.Accent, Theme.AccentText, () =>
             {
                 Sounds.Play(Sound.WoodKnock);
                 Close();
@@ -141,11 +135,11 @@ namespace MistakesLife.Unity
             }
 
             IReadOnlyList<DoableActionView> actions = presenter.Actions(group);
-            UiFactory.Label(_body, presenter.Text("ui.accion.titulo").ToUpperInvariant(), UiFactory.MinFontSize, UiFactory.MutedInk, FontStyles.Bold)
+            UiFactory.Label(_body, presenter.Text("ui.accion.titulo").ToUpperInvariant(), TextSize.Note, Theme.MutedInk, FontStyles.Bold)
                 .characterSpacing = 2f;
             if (actions.Count == 0)
             {
-                UiFactory.Label(_body, presenter.Text("ui.accion.vacio"), 38, UiFactory.MutedInk);
+                UiFactory.Label(_body, presenter.Text("ui.accion.vacio"), TextSize.Body, Theme.MutedInk);
                 return;
             }
 
@@ -161,7 +155,7 @@ namespace MistakesLife.Unity
         /// </summary>
         private void ActionCard(LifePresenter presenter, string group, DoableActionView action)
         {
-            RectTransform card = UiFactory.Column(_body, action.Title, 32, 12, UiFactory.Paper);
+            RectTransform card = UiFactory.Column(_body, action.Title, 32, 12, Theme.Paper);
             card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 30, 32);
             CanvasGroup fade = card.gameObject.AddComponent<CanvasGroup>();
             fade.alpha = action.CanAfford ? 1f : 0.45f;
@@ -173,15 +167,15 @@ namespace MistakesLife.Unity
             headRow.childControlHeight = true;
             headRow.childForceExpandWidth = false;
             headRow.childForceExpandHeight = false;
-            TextMeshProUGUI title = UiFactory.Label(head, action.Title, 44, UiFactory.PaperInk, FontStyles.Bold);
+            TextMeshProUGUI title = UiFactory.Label(head, action.Title, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold);
             title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI cost = UiFactory.Label(head, action.Cost, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold);
+            TextMeshProUGUI cost = UiFactory.Label(head, action.Cost, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
             cost.alignment = TextAlignmentOptions.TopRight;
             cost.textWrappingMode = TextWrappingModes.NoWrap;
 
             if (action.Why.Length > 0)
             {
-                UiFactory.Label(card, action.Why, 37, UiFactory.PaperMutedInk);
+                UiFactory.Label(card, action.Why, TextSize.Body, Theme.PaperMutedInk);
             }
 
             Chips(card, action.Gives);
@@ -209,16 +203,16 @@ namespace MistakesLife.Unity
         {
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
-            RectTransform card = UiFactory.Column(_body, "Resultado", 0, 14, UiFactory.Paper);
+            RectTransform card = UiFactory.Column(_body, "Resultado", 0, 14, Theme.Paper);
             card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 36, 40);
-            UiFactory.Label(card, presenter.Text("ui.accion.cuando", result.DateLabel).ToUpperInvariant(), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold)
+            UiFactory.Label(card, presenter.Text("ui.accion.cuando", result.DateLabel).ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold)
                 .characterSpacing = 2f;
-            UiFactory.Label(card, result.Title, 50, UiFactory.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(card, result.Text, 40, UiFactory.PaperInk);
+            UiFactory.Label(card, result.Title, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(card, result.Text, TextSize.Emphasis, Theme.PaperInk);
             Chips(card, result.Changes);
 
             Counter(_body, result.FreeTime);
-            UiFactory.MakeButton(_body, presenter.Text("ui.boton.listo"), UiFactory.Option, UiFactory.Ink, () =>
+            UiFactory.MakeButton(_body, presenter.Text("ui.boton.listo"), Theme.Option, Theme.Ink, () =>
             {
                 Sounds.Play(Sound.PageTurn);
                 DrawList(presenter, group);
@@ -251,12 +245,12 @@ namespace MistakesLife.Unity
 
                 ChangeView change = changes[i];
                 RectTransform chip = UiFactory.Child(row!, change.Label);
-                UiFactory.RoundedImage(chip.gameObject, change.IsGood ? GoodChip : BadChip);
+                UiFactory.RoundedImage(chip.gameObject, change.IsGood ? Theme.GoodTint : Theme.BadTint);
                 HorizontalLayoutGroup chipLayout = chip.gameObject.AddComponent<HorizontalLayoutGroup>();
                 chipLayout.padding = new RectOffset(22, 22, 10, 10);
                 chipLayout.childControlWidth = true;
                 chipLayout.childControlHeight = true;
-                TextMeshProUGUI label = UiFactory.Label(chip, change.Label, UiFactory.MinFontSize, change.IsGood ? GoodInk : BadInk, FontStyles.Bold);
+                TextMeshProUGUI label = UiFactory.Label(chip, change.Label, TextSize.Note, change.IsGood ? Theme.GoodPaperInk : Theme.BadPaperInk, FontStyles.Bold);
                 label.textWrappingMode = TextWrappingModes.NoWrap;
             }
         }
@@ -268,10 +262,10 @@ namespace MistakesLife.Unity
         /// </summary>
         public static RectTransform Counter(RectTransform parent, FreeTimeView free, string? note = null, bool dots = true)
         {
-            RectTransform box = UiFactory.Column(parent, "Tardes libres", 0, 8, UiFactory.Card);
+            RectTransform box = UiFactory.Column(parent, "Tardes libres", 0, 8, Theme.Card);
             box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 26, 28);
-            UiFactory.Label(box, free.Label, 42, UiFactory.Ink, FontStyles.Bold);
-            UiFactory.Label(box, note ?? free.Note, UiFactory.MinFontSize, UiFactory.MutedInk);
+            UiFactory.Label(box, free.Label, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(box, note ?? free.Note, TextSize.Note, Theme.MutedInk);
             if (dots && free.Total > 0)
             {
                 Dots(box, free.Left, free.Total);
@@ -296,7 +290,7 @@ namespace MistakesLife.Unity
                 RectTransform dot = UiFactory.Child(row, "Tarde");
                 Image image = dot.gameObject.AddComponent<Image>();
                 image.sprite = Icons.Get(Icons.Disc);
-                image.color = i < left ? DotLeft : DotUsed;
+                image.color = i < left ? DotLeft : Theme.DotUsed;
                 LayoutElement size = dot.gameObject.AddComponent<LayoutElement>();
                 size.minWidth = size.preferredWidth = 26;
                 size.minHeight = size.preferredHeight = 26;

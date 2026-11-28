@@ -51,7 +51,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _layer = UiFactory.Overlay(_parent, "Tu ficha", UiFactory.Shade);
+            _layer = UiFactory.Overlay(_parent, "Tu ficha", Theme.Shade);
             Button outside = _layer.gameObject.AddComponent<Button>();
             outside.transition = Selectable.Transition.None;
             outside.onClick.AddListener(() =>
@@ -60,7 +60,7 @@ namespace MistakesLife.Unity
                 Close();
             });
 
-            _card = UiFactory.Column(_layer, "Tarjeta", 48, 18, UiFactory.Paper);
+            _card = UiFactory.Column(_layer, "Tarjeta", 48, 18, Theme.Paper);
             _card.anchorMin = new Vector2(0.04f, 1f);
             _card.anchorMax = new Vector2(0.96f, 1f);
             _card.pivot = new Vector2(0.5f, 1f);
@@ -87,16 +87,16 @@ namespace MistakesLife.Unity
             PortraitImage(top, _portrait.Texture, 180);
             RectTransform names = UiFactory.Column(top, "Nombre", 0, 6);
             names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI name = UiFactory.Label(names, profile.Name, 60, UiFactory.PaperInk, FontStyles.Normal, Face.Title);
+            TextMeshProUGUI name = UiFactory.Label(names, profile.Name, TextSize.BigTitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
             name.textWrappingMode = TextWrappingModes.Normal;
-            UiFactory.Label(names, profile.AgeLine, 36, UiFactory.PaperMutedInk);
+            UiFactory.Label(names, profile.AgeLine, TextSize.Body, Theme.PaperMutedInk);
 
             foreach (ProfileRowView line in profile.Rows)
             {
                 Line(line);
             }
 
-            TextMeshProUGUI hint = UiFactory.Label(_card, presenter.Text("ui.ficha.cerrar"), UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+            TextMeshProUGUI hint = UiFactory.Label(_card, presenter.Text("ui.ficha.cerrar"), TextSize.Note, Theme.PaperMutedInk);
             hint.alignment = TextAlignmentOptions.Center;
         }
 
@@ -104,7 +104,7 @@ namespace MistakesLife.Unity
         private void Line(ProfileRowView line)
         {
             RectTransform rule = UiFactory.Child(_card, "Raya");
-            rule.gameObject.AddComponent<Image>().color = UiFactory.PaperOption;
+            rule.gameObject.AddComponent<Image>().color = Theme.PaperOption;
             LayoutElement ruleSize = rule.gameObject.AddComponent<LayoutElement>();
             ruleSize.minHeight = ruleSize.preferredHeight = 3;
 
@@ -117,17 +117,17 @@ namespace MistakesLife.Unity
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
 
-            TextMeshProUGUI label = UiFactory.Label(rect, line.Label, 36, UiFactory.PaperMutedInk);
+            TextMeshProUGUI label = UiFactory.Label(rect, line.Label, TextSize.Body, Theme.PaperMutedInk);
             label.gameObject.AddComponent<LayoutElement>().preferredWidth = 260;
 
             RectTransform right = UiFactory.Column(rect, "Valor", 0, 2);
             right.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI value = UiFactory.Label(right, line.Value, 40, UiFactory.PaperInk, FontStyles.Bold);
+            TextMeshProUGUI value = UiFactory.Label(right, line.Value, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
             value.alignment = TextAlignmentOptions.TopRight;
             value.textWrappingMode = TextWrappingModes.Normal;
             if (line.Detail.Length > 0)
             {
-                TextMeshProUGUI detail = UiFactory.Label(right, line.Detail, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+                TextMeshProUGUI detail = UiFactory.Label(right, line.Detail, TextSize.Note, Theme.PaperMutedInk);
                 detail.alignment = TextAlignmentOptions.TopRight;
                 detail.textWrappingMode = TextWrappingModes.Normal;
             }
@@ -139,7 +139,7 @@ namespace MistakesLife.Unity
             RectTransform ring = UiFactory.Child(parent, "Retrato");
             Image ringImage = ring.gameObject.AddComponent<Image>();
             ringImage.sprite = Icons.Get(Icons.Disc);
-            ringImage.color = UiFactory.Accent;
+            ringImage.color = Theme.Accent;
             ringImage.raycastTarget = false;
             LayoutElement layout = ring.gameObject.AddComponent<LayoutElement>();
             layout.minWidth = layout.preferredWidth = size;

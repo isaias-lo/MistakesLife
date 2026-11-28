@@ -47,7 +47,7 @@ namespace MistakesLife.Unity
             _camera = new GameObject("Camara del retrato").AddComponent<Camera>();
             _camera.transform.SetParent(_root, false);
             _camera.clearFlags = CameraClearFlags.SolidColor;
-            _camera.backgroundColor = UiFactory.Option;
+            _camera.backgroundColor = Theme.Option;
             _camera.cullingMask = 1 << Layer;
             _camera.fieldOfView = 30f;
             _camera.targetTexture = Texture;

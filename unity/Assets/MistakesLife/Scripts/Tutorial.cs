@@ -46,19 +46,19 @@ namespace MistakesLife.Unity
         private void ShowStep(int step)
         {
             Close();
-            _layer = UiFactory.Overlay(_parent, "Tutorial", UiFactory.Shade);
+            _layer = UiFactory.Overlay(_parent, "Tutorial", Theme.Shade);
 
-            RectTransform card = UiFactory.Column(_layer, "Tarjeta", 48, 28, UiFactory.Card);
+            RectTransform card = UiFactory.Column(_layer, "Tarjeta", 48, 28, Theme.Card);
             card.anchorMin = new Vector2(0.06f, 0.5f);
             card.anchorMax = new Vector2(0.94f, 0.5f);
             card.pivot = new Vector2(0.5f, 0.5f);
             card.sizeDelta = Vector2.zero;
             card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            UiFactory.Label(card, $"{step} / {Steps}", 30, UiFactory.MutedInk);
-            UiFactory.Label(card, _content.Text("ui.tutorial." + step), 42, UiFactory.Ink);
+            UiFactory.Label(card, $"{step} / {Steps}", TextSize.Note, Theme.MutedInk);
+            UiFactory.Label(card, _content.Text("ui.tutorial." + step), TextSize.Emphasis, Theme.Ink);
             bool last = step == Steps;
-            UiFactory.MakeButton(card, _content.Text(last ? "ui.boton.entendido" : "ui.boton.siguiente"), UiFactory.Accent, UiFactory.AccentText, () =>
+            UiFactory.MakeButton(card, _content.Text(last ? "ui.boton.entendido" : "ui.boton.siguiente"), Theme.Accent, Theme.AccentText, () =>
             {
                 if (last)
                 {

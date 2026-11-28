@@ -18,9 +18,6 @@ namespace MistakesLife.Unity
     /// </summary>
     public sealed class TeamScreen
     {
-        /// <summary>El material del trabajo: corcho (docs/archivo/diseno-app.md), un poco más oscuro para leer la franja.</summary>
-        public static readonly Color Band = UiFactory.Hex(0x7E5A3A);
-
         private readonly Transform _parent;
         private RectTransform? _layer;
         private TextMeshProUGUI _title = null!;
@@ -61,7 +58,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _layer = UiFactory.Overlay(_parent, "Tu equipo", UiFactory.Background);
+            _layer = UiFactory.Overlay(_parent, "Tu equipo", Theme.Background);
             VerticalLayoutGroup page = _layer.gameObject.AddComponent<VerticalLayoutGroup>();
             page.childControlWidth = true;
             page.childControlHeight = true;
@@ -69,21 +66,21 @@ namespace MistakesLife.Unity
             page.childForceExpandHeight = false;
 
             RectTransform band = UiFactory.Child(_layer, "Franja");
-            band.gameObject.AddComponent<Image>().color = Band;
+            band.gameObject.AddComponent<Image>().color = Theme.WorkBand;
             VerticalLayoutGroup bandLayout = band.gameObject.AddComponent<VerticalLayoutGroup>();
             bandLayout.padding = new RectOffset(56, 56, 56, 48);
             bandLayout.childControlWidth = true;
             bandLayout.childControlHeight = true;
             bandLayout.childForceExpandWidth = true;
             bandLayout.childForceExpandHeight = false;
-            _title = UiFactory.Label(band, string.Empty, 64, UiFactory.Ink, FontStyles.Normal, Face.Title);
+            _title = UiFactory.Label(band, string.Empty, TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title);
 
             _body = UiFactory.ScrollColumn(_layer, "Equipo", 40, 28);
             ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
 
             RectTransform footer = UiFactory.Column(_layer, "Abajo", 40, 0);
             footer.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 8, 40);
-            Button close = UiFactory.MakeButton(footer, string.Empty, UiFactory.Accent, UiFactory.AccentText, () =>
+            Button close = UiFactory.MakeButton(footer, string.Empty, Theme.Accent, Theme.AccentText, () =>
             {
                 Sounds.Play(Sound.WoodKnock);
                 Close();
@@ -100,14 +97,14 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            RectTransform card = UiFactory.Column(_body, "Cómo te ve tu jefa", 28, 8, UiFactory.Paper);
-            UiFactory.Label(card, team.BossTitle ?? string.Empty, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold)
+            RectTransform card = UiFactory.Column(_body, "Cómo te ve tu jefa", 28, 8, Theme.Paper);
+            UiFactory.Label(card, team.BossTitle ?? string.Empty, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold)
                 .margin = new Vector4(16f, 0f, 16f, 0f);
-            RectTransform fill = UiFactory.Bar(card, "Barra de la jefa", team.BossView >= 70 ? UiFactory.Good : team.BossView < 45 ? UiFactory.Bad : UiFactory.Accent, out TextMeshProUGUI label);
+            RectTransform fill = UiFactory.Bar(card, "Barra de la jefa", team.BossView >= 70 ? Theme.Good : team.BossView < 45 ? Theme.Bad : Theme.Accent, out TextMeshProUGUI label);
             label.text = team.BossView + " %";
-            label.color = UiFactory.PaperInk;
+            label.color = Theme.PaperInk;
             UiFactory.SetBar(fill, team.BossView.Value);
-            UiFactory.Label(card, team.BossPhrase ?? string.Empty, 40, UiFactory.PaperInk, FontStyles.Bold)
+            UiFactory.Label(card, team.BossPhrase ?? string.Empty, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold)
                 .margin = new Vector4(16f, 8f, 16f, 0f);
         }
 
@@ -119,15 +116,15 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            RectTransform agenda = UiFactory.Column(_body, "Tareas del mes", 28, 0, UiFactory.Paper);
-            UiFactory.Label(agenda, presenter.Text("ui.tarea.titulo"), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold)
+            RectTransform agenda = UiFactory.Column(_body, "Tareas del mes", 28, 0, Theme.Paper);
+            UiFactory.Label(agenda, presenter.Text("ui.tarea.titulo"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold)
                 .margin = new Vector4(16f, 0f, 16f, 8f);
             foreach (WorkTaskView task in team.Tasks)
             {
                 StudiesScreen.Line(agenda);
-                TextMeshProUGUI name = UiFactory.Label(agenda, task.Text, 40, task.Done ? UiFactory.PaperMutedInk : UiFactory.PaperInk, task.Done ? FontStyles.Bold | FontStyles.Strikethrough : FontStyles.Bold);
+                TextMeshProUGUI name = UiFactory.Label(agenda, task.Text, TextSize.Emphasis, task.Done ? Theme.PaperMutedInk : Theme.PaperInk, task.Done ? FontStyles.Bold | FontStyles.Strikethrough : FontStyles.Bold);
                 name.margin = new Vector4(16f, 16f, 16f, 0f);
-                UiFactory.Label(agenda, task.Due + " · " + task.State, UiFactory.MinFontSize, task.Late ? UiFactory.KeyInk : UiFactory.PaperMutedInk)
+                UiFactory.Label(agenda, task.Due + " · " + task.State, TextSize.Note, task.Late ? Theme.KeyInk : Theme.PaperMutedInk)
                     .margin = new Vector4(16f, 4f, 16f, 16f);
             }
         }
@@ -140,19 +137,19 @@ namespace MistakesLife.Unity
             _body.anchoredPosition = Vector2.zero;
             if (team == null)
             {
-                UiFactory.Label(_body, presenter.Text("ui.pega.sin_equipo"), 38, UiFactory.MutedInk);
+                UiFactory.Label(_body, presenter.Text("ui.pega.sin_equipo"), TextSize.Body, Theme.MutedInk);
                 return;
             }
 
             DrawBossView(team);
             DrawTasks(presenter, team);
-            RectTransform sheet = UiFactory.Column(_body, "Hoja del equipo", 28, 0, UiFactory.Paper);
+            RectTransform sheet = UiFactory.Column(_body, "Hoja del equipo", 28, 0, Theme.Paper);
             if (team.Boss != null)
             {
                 StudiesScreen.PersonRow(sheet, team.Boss, false);
             }
 
-            UiFactory.Label(sheet, presenter.Text("ui.pega.colegas"), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold)
+            UiFactory.Label(sheet, presenter.Text("ui.pega.colegas"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold)
                 .margin = new Vector4(16f, 24f, 16f, 8f);
             foreach (ClassmateView mate in team.Colleagues)
             {
@@ -171,18 +168,18 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            RectTransform yours = UiFactory.Column(_body, "Lo que decides tú", 28, 16, UiFactory.Paper);
-            UiFactory.Label(yours, presenter.Text("ui.pega.decides_tu"), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold)
+            RectTransform yours = UiFactory.Column(_body, "Lo que decides tú", 28, 16, Theme.Paper);
+            UiFactory.Label(yours, presenter.Text("ui.pega.decides_tu"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold)
                 .margin = new Vector4(16f, 8f, 16f, 0f);
             if (team.Status != null)
             {
-                UiFactory.Label(yours, team.Status, 36, UiFactory.PaperInk).margin = new Vector4(16f, 0f, 16f, 8f);
+                UiFactory.Label(yours, team.Status, TextSize.Body, Theme.PaperInk).margin = new Vector4(16f, 0f, 16f, 8f);
             }
 
             foreach (ActionView action in team.Actions)
             {
                 string eventId = action.EventId;
-                UiFactory.MakeButton(yours, action.Label, UiFactory.PaperOption, UiFactory.PaperInk, () =>
+                UiFactory.MakeButton(yours, action.Label, Theme.PaperOption, Theme.PaperInk, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     if (presenter.Session.Request(eventId))

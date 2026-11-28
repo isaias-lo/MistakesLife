@@ -18,9 +18,6 @@ namespace MistakesLife.Unity
     /// </summary>
     public sealed class MoneyScreen
     {
-        /// <summary>Verde oscuro para lo que entra (sobre papel se lee mejor que el verde claro).</summary>
-        private static readonly Color IncomeInk = UiFactory.Hex(0x1D6B4F);
-
         private readonly Transform _parent;
         private RectTransform? _layer;
         private RectTransform _body = null!;
@@ -63,16 +60,16 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _layer = UiFactory.Overlay(_parent, "Tu dinero", UiFactory.Shade);
-            RectTransform wallet = UiFactory.Column(_layer, "Billetera abierta", 28, 20, Things.Wallet);
+            _layer = UiFactory.Overlay(_parent, "Tu dinero", Theme.Shade);
+            RectTransform wallet = UiFactory.Column(_layer, "Billetera abierta", 28, 20, Theme.Wallet);
             wallet.anchorMin = new Vector2(0.05f, 0.05f);
             wallet.anchorMax = new Vector2(0.95f, 0.95f);
             wallet.offsetMin = Vector2.zero;
             wallet.offsetMax = Vector2.zero;
 
             _body = UiFactory.ScrollColumn(wallet, "Papel del cajero", 40, 14);
-            ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = UiFactory.Paper;
-            Button close = UiFactory.MakeButton(wallet, string.Empty, UiFactory.Paper, UiFactory.PaperInk, Close);
+            ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Theme.Paper;
+            Button close = UiFactory.MakeButton(wallet, string.Empty, Theme.Paper, Theme.PaperInk, Close);
             _closeLabel = close.GetComponentInChildren<TextMeshProUGUI>();
         }
 
@@ -82,13 +79,13 @@ namespace MistakesLife.Unity
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
 
-            UiFactory.Label(_body, presenter.Text("ui.dinero.titulo"), 52, UiFactory.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(_body, presenter.Text(presenter.Header().Cash ? "ui.dinero.tienes_efectivo" : "ui.dinero.tienes"), UiFactory.MinFontSize, UiFactory.PaperMutedInk);
-            UiFactory.Label(_body, money.BalanceLabel, 72, UiFactory.PaperInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(_body, presenter.Text("ui.dinero.titulo"), TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_body, presenter.Text(presenter.Header().Cash ? "ui.dinero.tienes_efectivo" : "ui.dinero.tienes"), TextSize.Note, Theme.PaperMutedInk);
+            UiFactory.Label(_body, money.BalanceLabel, TextSize.Amount, Theme.PaperInk, FontStyles.Bold, Face.Mono);
             if (presenter.Bank() != null && OpenBank != null)
             {
                 // Con cuenta: tu banco por dentro (lo que entra en el mes y el año, la cartola, el seguro).
-                UiFactory.MakeButton(_body, presenter.Text("ui.dinero.tu_banco"), UiFactory.PaperOption, UiFactory.PaperInk, () =>
+                UiFactory.MakeButton(_body, presenter.Text("ui.dinero.tu_banco"), Theme.PaperOption, Theme.PaperInk, () =>
                 {
                     Sounds.Play(Sound.PageTurn);
                     Close();
@@ -98,35 +95,35 @@ namespace MistakesLife.Unity
 
             Cut();
 
-            UiFactory.Label(_body, presenter.Text("ui.dinero.movimientos").ToUpperInvariant(), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(_body, presenter.Text("ui.dinero.movimientos").ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
             if (money.Lines.Count == 0)
             {
-                UiFactory.Label(_body, presenter.Text("ui.dinero.sin_movimientos"), 36, UiFactory.PaperInk);
+                UiFactory.Label(_body, presenter.Text("ui.dinero.sin_movimientos"), TextSize.Body, Theme.PaperInk);
             }
 
             foreach (MoneyLineView line in money.Lines)
             {
-                Line(line, line.IsIncome ? IncomeInk : UiFactory.KeyInk);
+                Line(line, line.IsIncome ? Theme.GoodPaperInk : Theme.KeyInk);
             }
 
             if (money.SpentLabel.Length > 0)
             {
                 Cut();
-                Line(new MoneyLineView(string.Empty, presenter.Text("ui.dinero.salio"), money.SpentLabel, false, string.Empty), UiFactory.KeyInk);
+                Line(new MoneyLineView(string.Empty, presenter.Text("ui.dinero.salio"), money.SpentLabel, false, string.Empty), Theme.KeyInk);
                 if (money.DaysLabel.Length > 0)
                 {
                     // Lo más importante del mes, con la letra a mano del jugador.
-                    UiFactory.Label(_body, money.DaysLabel, 46, UiFactory.PaperInk, FontStyles.Normal, Face.Hand);
+                    UiFactory.Label(_body, money.DaysLabel, TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Hand);
                 }
             }
 
             if (money.Debts.Count > 0)
             {
                 Cut();
-                UiFactory.Label(_body, presenter.Text("ui.dinero.debes").ToUpperInvariant(), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold, Face.Mono);
+                UiFactory.Label(_body, presenter.Text("ui.dinero.debes").ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
                 foreach (MoneyLineView debt in money.Debts)
                 {
-                    Line(debt, UiFactory.PaperInk);
+                    Line(debt, Theme.PaperInk);
                 }
             }
 
@@ -143,12 +140,12 @@ namespace MistakesLife.Unity
             }
 
             Cut();
-            UiFactory.Label(_body, presenter.Text("ui.dinero.decides_tu").ToUpperInvariant(), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(_body, presenter.Text("ui.dinero.decides_tu").ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
             foreach (ActionView action in actions)
             {
                 string eventId = action.EventId;
                 bool opensBank = action.OpensBank && OpenBank != null;
-                UiFactory.MakeButton(_body, action.Label, UiFactory.PaperOption, UiFactory.PaperInk, () =>
+                UiFactory.MakeButton(_body, action.Label, Theme.PaperOption, Theme.PaperInk, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     if (opensBank)
@@ -179,20 +176,20 @@ namespace MistakesLife.Unity
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
-            TextMeshProUGUI name = UiFactory.Label(row, line.Label, 36, UiFactory.PaperInk);
+            TextMeshProUGUI name = UiFactory.Label(row, line.Label, TextSize.Body, Theme.PaperInk);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI amount = UiFactory.Label(row, line.AmountLabel, 36, amountColor, FontStyles.Bold, Face.Mono);
+            TextMeshProUGUI amount = UiFactory.Label(row, line.AmountLabel, TextSize.Body, amountColor, FontStyles.Bold, Face.Mono);
             amount.alignment = TextAlignmentOptions.TopRight;
             if (line.Note.Length > 0)
             {
-                UiFactory.Label(block, line.Note, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Italic);
+                UiFactory.Label(block, line.Note, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
             }
         }
 
         /// <summary>La línea punteada del papel del cajero, entre una parte y otra.</summary>
         private void Cut()
         {
-            TextMeshProUGUI cut = UiFactory.Label(_body, new string('-', 32), UiFactory.MinFontSize, UiFactory.PaperOption, FontStyles.Normal, Face.Mono);
+            TextMeshProUGUI cut = UiFactory.Label(_body, new string('-', 32), TextSize.Note, Theme.PaperOption, FontStyles.Normal, Face.Mono);
             cut.overflowMode = TextOverflowModes.Truncate;
         }
     }

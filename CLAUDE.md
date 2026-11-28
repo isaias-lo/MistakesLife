@@ -42,6 +42,7 @@ Fuentes de verdad (léelas antes de decisiones de diseño):
 - Un tipo público por archivo; nombre de archivo = nombre del tipo.
 - `Nullable` activado y advertencias tratadas como errores.
 - Prefiere código simple y legible a código ingenioso.
+- **Ninguna pantalla de Unity escribe un color ni un tamaño de letra propio** (pedido de Isaias del 28-11-2026, para poder rediseñar el juego después): los colores de la interfaz van con nombre en `unity/.../Scripts/Theme.cs`, los tamaños de letra en `TextSize.cs` y las letras en `Fonts.cs`. Si una pantalla necesita un color o un tamaño nuevo, se agrega ahí con un nombre según para qué se usa.
 
 ## Pruebas (obligatorias)
 
