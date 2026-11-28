@@ -82,11 +82,18 @@ namespace MistakesLife.Core.Life
 
             if (person.Face == null)
             {
-                person.Face = Create(world, content, person);
+                person.Face = Create(world, content, person, store: true);
             }
 
             return person.Face;
         }
+
+        /// <summary>
+        /// La cara de una persona para mirarla, sin guardarla en el mundo (mirar no cambia la partida).
+        /// Sale igual a la que dará <see cref="Ensure"/>.
+        /// </summary>
+        public static Face Peek(World world, ContentDatabase content, Character person) =>
+            person.Face ?? Create(world, content, person, store: false);
 
         /// <summary>
         /// Si el jugador puede armar su cara pieza por pieza: solo en la primera vida y antes de
@@ -142,7 +149,19 @@ namespace MistakesLife.Core.Life
             GameRandom random = new GameRandom(world.Seed).Fork("rostro.azar." + roll);
             FacePopulationDefinition? people = PeopleOf(world, content, player);
             Face face = FromPeople(people, random, 0);
-            PickStyle(face, player, random);
+            PickStyle(face, player.Gender, random);
+            return face;
+        }
+
+        /// <summary>
+        /// La cara de una figura de ejemplo que no es nadie del mundo (la gente de fondo en la oficina
+        /// o en la calle): sale de cómo es la gente de <paramref name="people"/>, siempre igual para el mismo id.
+        /// </summary>
+        public static Face Extra(int id, bool isFemale, FacePopulationDefinition? people)
+        {
+            GameRandom random = new GameRandom(GameRandom.StableHash("rostro.extra." + id));
+            Face face = FromPeople(people, random, 0);
+            PickStyle(face, isFemale ? Gender.Female : Gender.Male, random);
             return face;
         }
 
@@ -176,14 +195,14 @@ namespace MistakesLife.Core.Life
             return shares;
         }
 
-        private static Face Create(World world, ContentDatabase content, Character person)
+        private static Face Create(World world, ContentDatabase content, Character person, bool store)
         {
             GameRandom random = new GameRandom(world.Seed).Fork("rostro." + person.Id);
             FacePopulationDefinition? people = PeopleOf(world, content, person);
 
             // Un hijo adoptado no hereda de quienes lo adoptaron: sus papás biológicos no están en el mundo.
-            Face? mother = person.Adopted ? null : ParentFace(world, content, person.MotherId);
-            Face? father = person.Adopted ? null : ParentFace(world, content, person.FatherId);
+            Face? mother = person.Adopted ? null : ParentFace(world, content, person.MotherId, store);
+            Face? father = person.Adopted ? null : ParentFace(world, content, person.FatherId, store);
 
             Face face;
             Face? child = ChosenChild(world, person);
@@ -200,18 +219,18 @@ namespace MistakesLife.Core.Life
                 face = FromParents(mother, father, people, random);
             }
 
-            PickStyle(face, person, random);
+            PickStyle(face, person.Gender, random);
             return face;
         }
 
-        private static Face? ParentFace(World world, ContentDatabase content, int? parentId)
+        private static Face? ParentFace(World world, ContentDatabase content, int? parentId, bool store)
         {
             if (!parentId.HasValue || !world.TryGetCharacter(parentId.Value, out Character? parent))
             {
                 return null;
             }
 
-            return Ensure(world, content, parent);
+            return store ? Ensure(world, content, parent) : Peek(world, content, parent);
         }
 
         /// <summary>La cara que eligió el jugador, si esta persona es su mamá o su papá biológico.</summary>
@@ -319,11 +338,11 @@ namespace MistakesLife.Core.Life
         }
 
         /// <summary>El peinado y la barba de alguien que no los ha elegido, según cómo vive su género.</summary>
-        private static void PickStyle(Face face, Character person, GameRandom random)
+        private static void PickStyle(Face face, Gender gender, GameRandom random)
         {
             GameRandom style = random.Fork("estilo");
-            bool man = person.Gender == Gender.Male;
-            bool woman = person.Gender == Gender.Female;
+            bool man = gender == Gender.Male;
+            bool woman = gender == Gender.Female;
             if (woman)
             {
                 face.HairStyle = Pick(style, (HairStyle.Long, 55), (HairStyle.Short, 25), (HairStyle.Bun, 20));
