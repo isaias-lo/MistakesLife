@@ -237,7 +237,7 @@ La comida tampoco es un monto fijo: el jugador **elige su compra** en un evento 
 - Cada mes paga `costo_persona × (1 + pareja + hijos menores × factor_hijo)`, la mitad si tiene pareja, como una línea de sus gastos con el id de la compra (que es también su clave en `lang/`).
 - `factor_hijo`: cuánto come un hijo menor comparado con un adulto (1 = lo mismo; en Argentina la canasta se mide por "adulto equivalente" y un niño come menos).
 - Solo se cobra mientras vive por su cuenta (`vive_independiente`); en la casa de su familia, la comida va en el aporte a la casa. Si todavía no elige, no se cobra: el evento `evento.armar_compra` le pregunta apenas se va a vivir solo, y `evento.revisar_compra` le pregunta de vez en cuando si sigue igual.
-- Todo país debe tener las compras que usan los eventos. El `id` empieza con `compra.`.
+- Todo país debe tener las compras que usan los eventos. El `id` empieza con `compra.`. Cada compra puede traer `aporta` y `meses`, igual que las opciones de los servicios (ver "Lo que ganas y lo que pierdes" más abajo).
 
 #### Servicios que contrata el jugador (`economia.servicios`)
 
@@ -260,6 +260,19 @@ Lo que se paga cada mes porque el jugador lo **contrató** (el plan del celular;
 - `cantidad` (opcional): una expresión que dice por cuántos se paga cada mes. El jardín se paga por cada hijo chico (`"jugador.hijos_en_casa_entre(0, 3)"`) y el colegio por cada hijo en edad escolar (`"jugador.hijos_en_casa_entre(4, 17)"`). Si da 0, ese mes no se cobra. Si falta, se paga una vez.
 - Servicios que ya existen: `servicio.celular` (prepago, plan, plan_ilimitado) `servicio.transporte` (caminando, bus, bus_y_metro: el pasaje por 44 viajes al mes) `servicio.internet` (basico, rapido; compartido) `servicio.cuentas` (cuidando, normal, sin_cuidar: luz, agua y gas; compartido; no se cobra si el arriendo incluye las cuentas) `servicio.jardin_hijos` (en_casa, publico, particular; por cada hijo de 0 a 3 años; compartido) `servicio.colegio_hijos` (gratuito, copago, particular; por cada hijo de 4 a 17 años; compartido) y, solo en Chile, `servicio.personales` (austero, normal, gustos: ropa, salidas y cuidado personal) y `servicio.arancel` (gratuidad, familia, y por institución `pago_*`, `brecha_*` que es lo que no cubre el CAE, y `mitad_*` al pasarse de la duración formal con gratuidad; solo se cobra mientras estudia).
 - Todo país debe tener los servicios y opciones que usan los eventos.
+
+#### Lo que ganas y lo que pierdes con cada gasto (`aporta`, `meses`)
+
+D6-3 (acordado con Isaias el 28-11-2026): cada opción de un servicio y cada compra del súper puede decir lo que le da y le quita al jugador **mientras la paga**, además de su precio. Se suma a lo que aporta su horario (ver "Tu horario"), como una actividad más (`Economy.HouseholdChoiceRules`):
+
+```json
+{ "id": "servicio.cuentas.cuidando", "precio": 90070, "aporta": { "energia": -3, "salud": -1 }, "meses": [6, 7, 8] }
+```
+
+- `aporta`: de -3 a 3. `animo`, `mente` y `salud` se mueven como con el horario (el ánimo cada semana, la mente y la salud cada mes); `energia` cambia la energía hacia la que lleva su vida; `carino` mueve cada mes el cariño con sus amistades, en las dos direcciones.
+- `meses` (opcional): solo aporta en esos meses, de 1 a 12. Por ejemplo, el frío de invierno al cuidar la luz y el gas.
+- Solo cuenta lo que de verdad se cobra ese mes: el servicio contratado con sus `condiciones`, y la compra mientras vive por su cuenta.
+- En Chile y Argentina: cuidar la luz y el gas deja frío en invierno; dejarlas sin cuidar abriga; ir a pie da salud y cansa; internet ayuda a estudiar y trabajar (más el rápido); el plan con gigas libres sube el ánimo; los gastos personales austeros bajan el ánimo y enfrían a las amistades, y los gustos al revés; la compra justa y la con antojos bajan la salud de a poco (la con antojos sube el ánimo). Lo demás se ve en momentos: llegar tarde a la pega en micro o a pie (`evento.llegas_tarde`) y quedarse sin saldo con el prepago (`evento.sin_saldo`). Cuánto mueve cada uno se calibra al final.
 
 #### Salud (`economia.salud`)
 

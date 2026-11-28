@@ -512,15 +512,21 @@ namespace MistakesLife.Core.Tests
                     continue;
                 }
 
-                // "jugador.amigo" es el amigo más cercano: se enfrían todas, una por una.
-                int friends = RelationshipRules.WithBond(world, world.Player, RelationshipBond.Friend).Count();
-                for (int f = 0; f < friends; f++)
+                // "jugador.amigo" es el amigo más cercano: se enfrían todas, una por una. Y cada mes,
+                // porque el horario (la plaza con los amigos) vuelve a subir el cariño: si se enfriaban
+                // una sola vez, que el amigo se alejara dependía de la suerte.
+                int before = world.EventHistory.Count;
+                for (int week = startAge * GameDate.WeeksPerYear; week < finalAge * GameDate.WeeksPerYear && world.Player.IsAlive; week += 4)
                 {
-                    Effect.Parse("jugador.amigo.carino -= 100").Apply(scope);
+                    int friends = RelationshipRules.WithBond(world, world.Player, RelationshipBond.Friend).Count();
+                    for (int f = 0; f < friends; f++)
+                    {
+                        Effect.Parse("jugador.amigo.carino -= 100").Apply(new EventScope(world, content, world.Player, null, readOnly: false));
+                    }
+
+                    PlayUntilWeek(session, week + 4);
                 }
 
-                int before = world.EventHistory.Count;
-                Play(session, finalAge);
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
             }
 

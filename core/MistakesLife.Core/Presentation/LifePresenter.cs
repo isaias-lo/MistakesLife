@@ -2786,9 +2786,9 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
-            int mood = Life.RoutineRules.MoodTarget(Life.RoutineRules.Total(world, Session.Content, player, routine, "animo")) - player.Stats.Happiness;
-            int mind = Life.RoutineRules.MindTarget(Life.RoutineRules.Total(world, Session.Content, player, routine, "mente")) - player.Stats.Smarts;
-            int health = Life.RoutineRules.HealthStep(Life.RoutineRules.Total(world, Session.Content, player, routine, "salud"));
+            int mood = Life.RoutineRules.MoodTarget(Life.RoutineRules.Total(world, Session.Content, player, routine, "animo") + Economy.HouseholdChoiceRules.Total(world, Session.Content, player, "animo")) - player.Stats.Happiness;
+            int mind = Life.RoutineRules.MindTarget(Life.RoutineRules.Total(world, Session.Content, player, routine, "mente") + Economy.HouseholdChoiceRules.Total(world, Session.Content, player, "mente")) - player.Stats.Smarts;
+            int health = Life.RoutineRules.HealthStep(Life.RoutineRules.Total(world, Session.Content, player, routine, "salud") + Economy.HouseholdChoiceRules.Total(world, Session.Content, player, "salud"));
             return new RoutineView(slots, routine.Confirmed, Trend(mood), Trend(mind), Trend(health));
         }
 

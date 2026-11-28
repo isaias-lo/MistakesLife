@@ -2,6 +2,7 @@ using System;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Devices;
+using MistakesLife.Core.Economy;
 using MistakesLife.Core.Simulation;
 using MistakesLife.Core.Worlds;
 
@@ -76,7 +77,8 @@ namespace MistakesLife.Core.Life
 
         private void Apply(World world, Character player, Routine routine, WeekContext context)
         {
-            int target = RoutineRules.MoodTarget(RoutineRules.Total(world, _content, player, routine, "animo"));
+            // A lo del horario se suma lo que dejan los gastos que eligió (D6-3): darse gustos, comer justo.
+            int target = RoutineRules.MoodTarget(RoutineRules.Total(world, _content, player, routine, "animo") + HouseholdChoiceRules.Total(world, _content, player, "animo"));
             player.Stats.Happiness += Math.Sign(target - player.Stats.Happiness);
 
             if (!context.Date.IsFirstWeekOfMonth)
@@ -85,9 +87,20 @@ namespace MistakesLife.Core.Life
             }
 
             // Cansado se rinde menos: la falta de energía le baja a lo que lleva tu horario.
-            int mind = RoutineRules.MindTarget(RoutineRules.Total(world, _content, player, routine, "mente")) - EnergyRules.TiredPenalty(player);
+            int mind = RoutineRules.MindTarget(RoutineRules.Total(world, _content, player, routine, "mente") + HouseholdChoiceRules.Total(world, _content, player, "mente")) - EnergyRules.TiredPenalty(player);
             player.Stats.Smarts += Math.Sign(mind - player.Stats.Smarts);
-            player.Stats.Health += RoutineRules.HealthStep(RoutineRules.Total(world, _content, player, routine, "salud"));
+            player.Stats.Health += RoutineRules.HealthStep(RoutineRules.Total(world, _content, player, routine, "salud") + HouseholdChoiceRules.Total(world, _content, player, "salud"));
+
+            // Salir poco (o darse gustos) enfría (o acerca) a sus amistades, a las dos partes.
+            int friends = HouseholdChoiceRules.Total(world, _content, player, "carino");
+            if (friends != 0)
+            {
+                foreach (Character friend in ChatSystem.PeopleAs(world, player, "amigo", minAge: 0))
+                {
+                    RelationshipRules.Edit(world, player, friend).Affection += friends;
+                    RelationshipRules.Edit(world, friend, player).Affection += friends;
+                }
+            }
 
             foreach (string? id in routine.Slots)
             {

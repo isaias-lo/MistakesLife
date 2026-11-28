@@ -63,6 +63,8 @@ namespace MistakesLife.Core.Life
                 }
             }
 
+            // Lo que dejan los gastos que eligió (D6-3): pasar frío en invierno, ir a pie.
+            target += Economy.HouseholdChoiceRules.Total(world, content, character, "energia");
             if (character.Job != null)
             {
                 target -= Work;

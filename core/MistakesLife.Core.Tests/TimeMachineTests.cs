@@ -368,8 +368,10 @@ namespace MistakesLife.Core.Tests
             // en el historial) la llevan a unos 267 KB. Con las tarjetas de crédito (D6-2c) el banco le da una
             // clásica a esta vida, que cambia su camino y la deja en unos 334 KB: no es lo que pesa la tarjeta
             // (unos bytes), es otra vida. Sin los eventos nuevos de la tarjeta, las vidas 1 a 6 ya pesaban entre 254 y
-            // 335 KB a los 85. El tope deja margen para el contenido nuevo sin dejar que se dispare.
-            Assert.True(bytes < 350_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
+            // 335 KB a los 85. Con lo que ganas y pierdes con cada gasto (D6-3a: el ánimo, la salud y la
+            // energía se mueven con lo que pagas, y dos momentos nuevos) la vida vuelve a cambiar y queda en
+            // unos 357 KB. El tope deja margen para el contenido nuevo sin dejar que se dispare.
+            Assert.True(bytes < 380_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
         }
 
         [Fact]
