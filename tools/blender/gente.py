@@ -512,7 +512,9 @@ def barba(tipo):
     f0 = _frontal(P0)
     x, y, z = P0[:, 0], P0[:, 1], P0[:, 2]
     boca = 1 - _suave(((x / 0.2) ** 2 + ((z + 0.52) / 0.075) ** 2 - 1) / 0.6)
-    bigote = _suave((f0 - 0.75) / 0.1) * _suave((0.24 - np.abs(x)) / 0.05) * _suave((-0.36 - z) / 0.03) * _suave((z + 0.48) / 0.03)
+    # El bigote cubre el labio de arriba y en los lados baja un poco hasta las comisuras.
+    caida = 0.08 * _suave((np.abs(x) - 0.12) / 0.14)
+    bigote = _suave((f0 - 0.72) / 0.1) * _suave((0.29 - np.abs(x)) / 0.05) * _suave((-0.36 - z) / 0.03) * _suave((z + 0.48 + caida) / 0.03)
     if tipo == "bigote":
         mascara = bigote
     else:
@@ -690,6 +692,34 @@ def lentes():
 
 # ------------------------------------------------------------------ cuerpos
 
+def _cuello_polera(p):
+    """Negativo dentro del cuello de la polera (donde se ve la piel). El borde va a 1,47 m atrás y
+    baja en U hasta 1,415 m adelante, como una polera real; hacia los hombros sube, para que la
+    polera los cubra."""
+    x, y, z = p
+    r = math.hypot(x, y)
+    adelante = _suave(np.array((-y / max(r, 1e-6) - 0.2) / 0.6)).item()
+    borde = 1.47 - 0.055 * adelante + 1.5 * max(0.0, r - 0.085)
+    return borde - z if z > 1.3 else 1.0
+
+
+def _cortar_por(bm, f):
+    """Corta la malla justo donde f pasa por cero (un borde curvo y liso, no en escalones)."""
+    valor = {v: f(v.co) for v in bm.verts}
+    nuevos = []
+    for e in [e for e in bm.edges if valor[e.verts[0]] * valor[e.verts[1]] < 0]:
+        a, b = e.verts
+        t = valor[a] / (valor[a] - valor[b])
+        _, v = bmesh.utils.edge_split(e, a, t)
+        valor[v] = 0.0
+        nuevos.append(v)
+    nuevos = set(nuevos)
+    for cara in list({cara for v in nuevos for cara in v.link_faces}):
+        en_cara = [v for v in cara.verts if v in nuevos]
+        if len(en_cara) == 2:
+            bmesh.ops.connect_verts(bm, verts=en_cara)
+
+
 def cuerpo(tipo):
     """Cuerpo de 1,70 m (Unity lo escala a la estatura de cada persona) con ropa simple: polera,
     pantalón y zapatos. Los colores los pone Unity. Pies en el origen, mirando hacia -z de Unity."""
@@ -730,12 +760,13 @@ def cuerpo(tipo):
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     manga = 0.88 if mujer else 1.25
-    for z in (0.11, 0.93, manga, 1.46, 1.53):
+    for z in (0.11, 0.93, manga):
         geo = bm.verts[:] + bm.edges[:] + bm.faces[:]
         bmesh.ops.bisect_plane(bm, geom=geo, plane_co=(0, 0, z), plane_no=(0, 0, 1))
-    for x in (hombro + 0.02, -(hombro + 0.02), 0.075, -0.075):
+    for x in (hombro + 0.02, -(hombro + 0.02)):
         geo = bm.verts[:] + bm.edges[:] + bm.faces[:]
         bmesh.ops.bisect_plane(bm, geom=geo, plane_co=(x, 0, 0), plane_no=(1, 0, 0))
+    _cortar_por(bm, _cuello_polera)
     bm.to_mesh(obj.data)
     bm.free()
     for nombre, color in (("polera", (0.25, 0.38, 0.32)), ("pantalon", (0.20, 0.24, 0.32)), ("zapatos", (0.16, 0.13, 0.11)), ("piel", (0.86, 0.68, 0.56))):
@@ -746,7 +777,7 @@ def cuerpo(tipo):
             poly.material_index = 2
         elif abs(x) > hombro + 0.02 and z > 0.7:
             poly.material_index = 3 if z < manga else 0
-        elif z > 1.53 or (z > 1.46 and abs(x) < 0.075):
+        elif _cuello_polera(poly.center) < 0:
             poly.material_index = 3
         elif z < 0.93:
             poly.material_index = 1
