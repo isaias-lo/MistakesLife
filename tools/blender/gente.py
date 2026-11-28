@@ -276,7 +276,7 @@ def _orejas(bm, ancho):
 
 def cabeza():
     textura = _textura_cara()
-    piel = c.material("piel", (1, 1, 1), aspereza=0.5, textura=textura)
+    piel = c.material("piel", (1, 1, 1), aspereza=0.8, textura=textura)
 
     def construir(rasgos):
         R = dict(BASE, **rasgos)
@@ -500,7 +500,7 @@ def ojos():
     P = forma_cabeza({})
     esclera = c.material("esclera", (0.95, 0.94, 0.91), aspereza=0.15)
     iris = c.material("iris", (1, 1, 1), aspereza=0.1, textura=_textura_iris())
-    piel = c.material("piel", (0.86, 0.68, 0.56), aspereza=0.5)
+    piel = c.material("piel", (0.86, 0.68, 0.56), aspereza=0.8)
     pestanas = c.material("pestanas", (0.06, 0.045, 0.04), aspereza=0.6)
 
     def construir(tam, edad):
@@ -671,7 +671,7 @@ def cuerpo(tipo):
     bm.to_mesh(obj.data)
     bm.free()
     for nombre, color in (("polera", (0.25, 0.38, 0.32)), ("pantalon", (0.20, 0.24, 0.32)), ("zapatos", (0.16, 0.13, 0.11)), ("piel", (0.86, 0.68, 0.56))):
-        obj.data.materials.append(c.material(nombre, color, aspereza=0.8 if nombre != "piel" else 0.5))
+        obj.data.materials.append(c.material(nombre, color, aspereza=0.8))
     for poly in obj.data.polygons:
         x, _, z = poly.center
         if z < 0.11:

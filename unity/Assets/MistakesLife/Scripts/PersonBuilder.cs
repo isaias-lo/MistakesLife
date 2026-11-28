@@ -268,6 +268,26 @@ namespace MistakesLife.Unity
             return copy;
         }
 
+        /// <summary>La piel, el pelo y la ropa son mates: con el brillo por omisión del .fbx la cara
+        /// se veía de plástico o de metal en el retrato. El iris y los lentes guardan su brillo.</summary>
+        private static void Matte(Material material, string part)
+        {
+            if (part == "iris")
+            {
+                return;
+            }
+
+            if (material.HasProperty("_Metallic"))
+            {
+                material.SetFloat("_Metallic", 0f);
+            }
+
+            if (material.HasProperty("_Glossiness"))
+            {
+                material.SetFloat("_Glossiness", part == "pelo" ? 0.3f : 0.15f);
+            }
+        }
+
         /// <summary>Pone el color de cada material según su nombre (piel, pelo, iris, polera...).</summary>
         private static void Tint(ShapeKit kit, GameObject root, Dictionary<string, Color> colors)
         {
@@ -292,6 +312,7 @@ namespace MistakesLife.Unity
                             if (shared.name.StartsWith(color.Key, StringComparison.OrdinalIgnoreCase))
                             {
                                 tinted = new Material(shared) { color = color.Value };
+                                Matte(tinted, color.Key);
                                 kit.Track(tinted);
                                 break;
                             }
