@@ -243,6 +243,70 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void AppDelBanco_LlegaConLaCuenta_YGuardaLosAvisosHastaQueLosMiras()
+        {
+            LifeSession session = At24();
+            World world = session.World;
+            world.Player.Money = 100000;
+            Run(world, "jugador.dar_celular()");
+            var presenter = new LifePresenter(session);
+            Assert.DoesNotContain(presenter.Phone().Apps, a => a.IsBank);
+            Assert.Null(presenter.BankApp());
+
+            Run(world, "jugador.abrir_cuenta('banco.chile.nacional')");
+            AppView app = Assert.Single(presenter.Phone().Apps, a => a.IsBank);
+            Assert.Equal(0, app.Unread);
+            Assert.Empty(presenter.BankApp()!.Notices);
+
+            Run(world, "jugador.trabajar(900000)");
+            Play(session, 9);
+
+            int paid = world.Player.Account!.Movements.Count(m => m.Id == "movimiento.remuneracion");
+            Assert.True(paid >= 2);
+            Assert.Equal(paid, Assert.Single(presenter.Phone().Apps, a => a.IsBank).Unread);
+            BankAppView bankApp = presenter.BankApp()!;
+            Assert.Equal("Banco Nacional", bankApp.BankName);
+            Assert.All(bankApp.Notices, n => Assert.True(n.IsNew));
+            Assert.StartsWith("Recibiste un depósito de $", bankApp.Notices[0].Text);
+            Assert.Contains("Remuneración", bankApp.Notices[0].Text);
+
+            presenter.ReadBankNotices();
+
+            Assert.Equal(0, Assert.Single(presenter.Phone().Apps, a => a.IsBank).Unread);
+            Assert.All(presenter.BankApp()!.Notices, n => Assert.False(n.IsNew));
+            Assert.Equal(paid, presenter.BankApp()!.Notices.Count);
+        }
+
+        [Fact]
+        public void AppDelBanco_LoQueSale_NoDejaAviso()
+        {
+            LifeSession session = At24();
+            World world = session.World;
+            world.Player.Money = 300000;
+            Run(world, "jugador.abrir_cuenta('banco.chile.nacional')");
+
+            world.Player.Move(world.Date, "movimiento.otro", -50000);
+
+            Assert.Equal(0, world.Player.Account!.UnreadNotices);
+        }
+
+        [Fact]
+        public void GuardarYCargar_ConservaLosAvisosSinMirar()
+        {
+            LifeSession session = At24();
+            session.World.Player.Money = 100000;
+            Run(session.World, "jugador.abrir_cuenta('banco.chile.nacional')");
+            session.World.Player.Move(session.World.Date, "movimiento.otro", 40000);
+            session.World.Player.Move(session.World.Date, "movimiento.otro", 30000);
+            new LifePresenter(session).ReadBankNotices();
+            session.World.Player.Move(session.World.Date, "movimiento.otro", 20000);
+
+            LifeSession loaded = LifeSession.Load(Content, session.SaveToText());
+
+            Assert.Equal(1, loaded.World.Player.Account!.UnreadNotices);
+        }
+
+        [Fact]
         public void Cartola_GuardaSoloDosAnos()
         {
             var account = new BankAccount("banco.chile.nacional", GameDate.Start);

@@ -377,6 +377,10 @@ namespace MistakesLife.Core.Saving
             // 51 → 52: cada persona tiene su cara (B8 P2). En las partidas viejas nadie la tiene
             // guardada: se arma la primera vez que se pide, de sus papás y de la semilla de la partida.
             [51] = save => { },
+
+            // 52 → 53: la app del banco en el celular guarda los avisos sin mirar (D6-1d). En las
+            // partidas viejas no hay ninguno sin mirar: los nuevos llegan con la próxima plata.
+            [52] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

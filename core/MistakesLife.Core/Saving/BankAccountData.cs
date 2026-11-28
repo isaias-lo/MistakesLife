@@ -10,5 +10,8 @@ namespace MistakesLife.Core.Saving
         public int OpenedWeek { get; set; }
 
         public List<BankMovementData> Movements { get; set; } = new List<BankMovementData>();
+
+        /// <summary>Los avisos del banco sin mirar en el celular (desde la versión 53).</summary>
+        public int UnreadNotices { get; set; }
     }
 }
