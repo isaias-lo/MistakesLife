@@ -114,7 +114,8 @@ namespace MistakesLife.Core.Economy
         /// <summary>
         /// Empieza una fase del ciclo económico: el jugador que vive ahí lo lee en su
         /// diario ("diario." + id), la inflación pasa al régimen de la fase (si tiene)
-        /// y los fondos de pensión de quienes viven en el país cambian según "golpe_fondos".
+        /// y los fondos de pensión (y los fondos de renta fija del ahorro) de quienes viven en el país
+        /// cambian según "golpe_fondos".
         /// </summary>
         public static void EnterPhase(World world, CountryDefinition country, CountryEconomy economy, EconomicPhaseDefinition phase, GameRandom random)
         {
@@ -136,6 +137,9 @@ namespace MistakesLife.Core.Economy
                 {
                     character.PensionFund *= 1 + (decimal)phase.PensionFundShock;
                 }
+
+                // Los fondos de renta fija del ahorro también bajan, menos que la pensión (D6-3c).
+                SavingsRules.Shock(world, country.Economy?.Banks?.Savings, economy.CountryId, phase.PensionFundShock);
             }
         }
 

@@ -15,6 +15,9 @@ namespace MistakesLife.Core.Economy
     /// </summary>
     public sealed class PayrollSystem : IWeeklySystem
     {
+        /// <summary>El movimiento de la cartola con el sueldo líquido del mes.</summary>
+        public const string SalaryMovement = "movimiento.remuneracion";
+
         public const string SystemId = "sistema.sueldos";
 
         private readonly ContentDatabase _content;
@@ -57,7 +60,7 @@ namespace MistakesLife.Core.Economy
                 decimal planPrice = plan == null ? 0 : PayrollCalculator.ToToday(HealthCareRules.PlanPrice(health!, plan, character.AgeInYears(context.Date)), economy.PriceIndex);
                 Payslip payslip = PayrollCalculator.Compute(context.Date, job.Kind, job.Salary + job.VariablePay, rules.Payroll, economy.PriceIndex,
                     health?.DeductionId, health?.ExtraDeductionId, planPrice);
-                character.Move(context.Date, "movimiento.remuneracion", payslip.Net, world.CompanyById(job.CompanyId)?.NameId ?? "");
+                character.Move(context.Date, SalaryMovement, payslip.Net, world.CompanyById(job.CompanyId)?.NameId ?? "");
                 character.LastPayslip = payslip;
                 character.AddIncome(context.Date.Year, payslip);
             }

@@ -347,6 +347,18 @@ Los tres bancos son nombres propios del juego que se inspiran en tipos reales de
 | La línea de crédito viene con la cuenta corriente; las cuentas vista (como la CuentaRUT) no la tienen | Conocimiento general (productos de los bancos) | Solo Banco Pacífico (`linea_veces_sueldo` 1: cupo de un sueldo líquido). **Del juego**: el cupo sale del último sueldo y no se cierra al perder la pega. Reemplaza el `cupo_deficit` de $1.500.000 que antes tenía todo el mundo |
 | Sin línea, las cuentas que no se pagan cobran interés por mora | Ley 19.496 y práctica de las empresas de servicios; de memoria | `recargo_atraso` 0,03: lo que falta se paga el mes siguiente con 3 % de recargo. Por verificar. Más adelante: corte de servicios |
 
+### El ahorro (D6-3c, `economia.bancos.ahorro`)
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Las cuentas de ahorro a plazo se reajustan por la UF (siguen a la inflación) y pagan un interés chico encima: en la banca, entre UF + 0,1 % y UF + 0,5 % al año | Comparadores tasas.cl y Rankia (cuentas de ahorro en UF), revisados en noviembre de 2026 | `ahorro.chile.cuenta`: inflación del país + 0,3 % al año. Se saca cuando quieras |
+| El depósito a plazo a 30 días en pesos pagó en 2026 entre 0,31 % y 0,44 % al mes; el promedio de la banca cerca de 0,36 % (unos 4,4 % al año). La tasa queda fija hasta el vencimiento y no se puede sacar antes | Rankings de Chócale (enero a octubre de 2026) y tasas.cl (noviembre de 2026) | `ahorro.chile.deposito`: inflación del país al abrirlo + 1 % al año (con 3,4 % de inflación, 4,4 % al año), fija hasta que vence. Plazos de 30, 90 y 365 días. Si no pides sacarlo, se renueva solo con la tasa de ese día (como un depósito renovable) |
+| Los fondos mutuos de renta fija de corto plazo rentaron cerca de 3,9 % en 12 meses (abril 2026), entre 0,3 % y 0,4 % al mes a mediados de año, ya descontada la comisión (cerca de 1 % al año); se rescatan en 1 o 2 días y su valor se mueve | Informe de BCI (abril 2026) y rankings con datos de la CMF (Rankia, marzo y junio de 2026) | `ahorro.chile.fondo`: inflación + 0,8 % al año, que cada mes se mueve hasta 5 puntos para arriba o para abajo (un mes malo puede bajar un poco). En una recesión o crisis baja una décima del golpe de los fondos de pensión (`parte_golpe` 0,1: −0,8 % en una recesión, −2 % en una crisis). **Por verificar** cuánto bajaron estos fondos en crisis pasadas |
+| Para emergencias se recomienda juntar de 3 a 6 meses de sueldo | Conocimiento general (CMF Educa, educación financiera) | `meta.emergencia`: 3 sueldos líquidos |
+| El pie de un crédito hipotecario es al menos el 10 % a 20 % del valor de la vivienda; un departamento de 2 dormitorios en Maipú cuesta cerca de 2.400 UF | Conocimiento general (bancos y portales inmobiliarios); **por verificar** el precio en Maipú | `meta.pie_casa`: $9.600.000 (el 10 % de $96.000.000), en dinero de los paquetes |
+| Un viaje de una semana al sur con pasajes y alojamiento | **Del juego**, por verificar | `meta.viaje`: $600.000 |
+| Apartar del sueldo apenas llega | **Del juego** (lo eligió Isaias en los bocetos D6-3) | `apartar`: nada, 5 %, 10 % o 20 % del sueldo líquido, antes de los gastos del mes; si después de apartarlo la cuenta queda en rojo, ese mes no se aparta |
+
 ### Las tarjetas de crédito (D6-2c, `economia.bancos.tarjetas`)
 
 | Dato | Fuente | Valor en el juego |

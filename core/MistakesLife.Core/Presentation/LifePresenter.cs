@@ -2537,6 +2537,215 @@ namespace MistakesLife.Core.Presentation
             }
         }
 
+        /// <summary>Cuántas veces el monto del ejemplo se guarda para comparar los productos (un año).</summary>
+        private const int SavingsExampleShare = 10;
+
+        /// <summary>
+        /// Tu ahorro (D6-3c): lo que tienes ahorrado, tus metas, las que puedes abrir, dónde se puede
+        /// guardar (con cuánto tendrías en un año guardando el 10 % de tu sueldo) y cuánto del
+        /// sueldo se aparta apenas llega. Null sin cuenta o si tu país no tiene ahorro cargado.
+        /// </summary>
+        public SavingsView? Savings()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Economy.BankAccount? account = player.Account;
+            SavingsDefinition? savings = Economy.SavingsRules.For(Session.Content, player);
+            if (account == null || savings == null)
+            {
+                return null;
+            }
+
+            double index = world.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+            decimal salary = player.Job != null ? player.LastPayslip?.Net ?? 0 : 0;
+            decimal example = RoundAmount(salary > 0 ? salary / SavingsExampleShare : PayrollCalculator.ToToday(100000, index));
+
+            // Los productos lado a lado, con cuánto tendrías en un año guardando lo del ejemplo.
+            SavingsProductDefinition? basic = savings.Products.FirstOrDefault(p => p.Kind == SavingsProductDefinition.Account);
+            decimal basicYear = basic == null ? 0 : Economy.SavingsRules.InAYear(world, player, basic, example);
+            var products = savings.Products.Select(p =>
+            {
+                decimal year = Economy.SavingsRules.InAYear(world, player, p, example);
+                string more = MoneyLabel(Math.Max(0, year - basicYear));
+                return new SavingsProductView(
+                    p.Id,
+                    T(p.Id),
+                    p.Kind == SavingsProductDefinition.Deposit ? Text("ui.ahorro.plazos", string.Join(", ", p.TermsDays.Take(p.TermsDays.Count - 1)), p.TermsDays.Last()) : HasText(p.Id + ".nota") ? T(p.Id + ".nota") : string.Empty,
+                    MoneyLabel(year),
+                    OptionalTexts(p.Id + ".ganas", more),
+                    OptionalTexts(p.Id + ".pierdes", more),
+                    p.TermsDays);
+            }).ToList();
+
+            var goals = account.Goals.Select(g => SavingsGoalLine(player, savings, g)).ToList();
+            var newGoals = savings.Goals
+                .Where(k => account.Goals.All(g => g.KindId != k.Id))
+                .Select(k =>
+                {
+                    decimal target = PayrollCalculator.ToToday(Economy.SavingsRules.TargetFor(world, player, k), index);
+                    return new SavingsGoalKindView(k.Id, T(k.Id), HasText(k.Id + ".nota") ? T(k.Id + ".nota") : string.Empty, target > 0 ? MoneyLabel(target) : string.Empty, k.Product, T(k.Product));
+                }).ToList();
+
+            // Apartar del sueldo: cuánto es hoy y adónde va.
+            var aside = savings.AsideRates
+                .Select(r => new SavingsAsideView(r, r <= 0 ? T("ui.ahorro.apartar_nada") : Percent(r) + " %", Math.Abs(r - account.AsideRate) < 1e-9))
+                .ToList();
+            decimal asideAmount = Math.Round(salary * (decimal)account.AsideRate, MidpointRounding.AwayFromZero);
+            string asideLabel = account.AsideRate <= 0
+                ? string.Empty
+                : salary <= 0
+                    ? T("ui.ahorro.apartar_sin_sueldo")
+                    : Text("ui.ahorro.apartar_monto", MoneyLabel(asideAmount));
+            Economy.SavingsGoal? asideGoal = Economy.SavingsRules.AsideGoal(Session.Content, player);
+            if (account.AsideRate > 0)
+            {
+                asideLabel += " " + Text("ui.ahorro.apartar_va", T(asideGoal?.KindId ?? savings.AsideGoal));
+            }
+
+            return new SavingsView(
+                account.Saved > 0 ? Text("ui.ahorro.tienes", MoneyLabel(account.Saved)) : T("ui.ahorro.nada"),
+                goals,
+                newGoals,
+                Text("ui.ahorro.ejemplo", MoneyLabel(example)),
+                products,
+                aside,
+                asideLabel,
+                account.AsideRate > 0 ? new[] { T("ui.ahorro.apartar_ganas") } : Array.Empty<string>(),
+                account.AsideRate > 0 && salary > 0 ? new[] { Text("ui.ahorro.apartar_pierdes", MoneyLabel(asideAmount)) } : Array.Empty<string>());
+        }
+
+        /// <summary>Una meta tuya, con lo que lleva, dónde está y lo que puedes hacer con ella.</summary>
+        private SavingsGoalView SavingsGoalLine(Character player, SavingsDefinition savings, Economy.SavingsGoal goal)
+        {
+            World world = Session.World;
+            SavingsProductDefinition? product = savings.Product(goal.ProductId);
+            bool deposit = product?.Kind == SavingsProductDefinition.Deposit;
+            bool running = deposit && goal.Maturity.HasValue;
+            decimal target = Economy.SavingsRules.TargetToday(world, player, goal);
+            int percent = target > 0 ? (int)Math.Min(100, Math.Floor(goal.Balance * 100 / target)) : -1;
+
+            string status = string.Empty;
+            if (running)
+            {
+                GameDate due = goal.Maturity!.Value;
+                status = goal.WithdrawAtMaturity
+                    ? Text("ui.ahorro.al_vencer", due.DayOfMonth, T("ui.mes." + due.Month))
+                    : Text("ui.ahorro.vence", due.DayOfMonth, T("ui.mes." + due.Month));
+            }
+            else if (goal.Met)
+            {
+                status = T("ui.ahorro.cumplida");
+            }
+
+            // Cuánto puedes guardar ahora: lo que falta y partes de tu saldo, sin repetir.
+            var deposits = new List<SavingsAmountView>();
+            if (!running && player.Money > 0)
+            {
+                decimal missing = target > 0 ? target - goal.Balance : 0;
+                if (missing > 0 && missing <= player.Money)
+                {
+                    deposits.Add(new SavingsAmountView(missing, Text("ui.ahorro.guardar_falta", MoneyLabel(missing))));
+                }
+
+                foreach (decimal share in new[] { 0.1m, 0.25m, 0.5m })
+                {
+                    decimal amount = RoundAmount(player.Money * share);
+                    if (amount > 0 && amount <= player.Money && (missing <= 0 || amount < missing) && deposits.All(d => d.Amount != amount))
+                    {
+                        deposits.Add(new SavingsAmountView(amount, Text("ui.ahorro.guardar", MoneyLabel(amount))));
+                    }
+                }
+            }
+
+            string withdraw = goal.Balance <= 0 || (running && goal.WithdrawAtMaturity)
+                ? string.Empty
+                : T(running ? "ui.ahorro.sacar_al_vencer" : "ui.ahorro.sacar");
+            string where = product == null
+                ? string.Empty
+                : deposit
+                    ? Text("ui.ahorro.en_plazo", T(product.Id), goal.TermDays)
+                    : Text("ui.ahorro.en", T(product.Id));
+            return new SavingsGoalView(
+                goal.Id,
+                T(goal.KindId),
+                MoneyLabel(goal.Balance),
+                target > 0 ? Text("ui.ahorro.de", MoneyLabel(target)) : string.Empty,
+                percent,
+                where,
+                status,
+                OptionalTexts(goal.KindId + ".ganas"),
+                deposits,
+                withdraw,
+                goal.Balance <= 0);
+        }
+
+        /// <summary>Un texto de la tabla de idioma como lista de una línea, o vacía si no existe.</summary>
+        private IReadOnlyList<string> OptionalTexts(string key, params object[] values) =>
+            HasText(key) ? new[] { Text(key, values) } : Array.Empty<string>();
+
+        /// <summary>Abres una meta de ahorro (D6-3c), guardada en ese producto (y, si es un depósito, a ese plazo).</summary>
+        public BankAnswerView OpenSavingsGoal(string kindId, string productId, int termDays = 0)
+        {
+            Economy.SavingsRules.Refusal refusal = Economy.SavingsRules.Open(Session.World, Session.Content, Session.World.Player, kindId, productId, termDays, out _);
+            return refusal == Economy.SavingsRules.Refusal.None
+                ? new BankAnswerView(true, Text("ui.ahorro.abierta", T(kindId)), Text("ui.ahorro.abierta_detalle", T(productId)))
+                : new BankAnswerView(false, T("ui.ahorro.no"), SavingsRefusal(refusal, null));
+        }
+
+        /// <summary>Guardas plata de tu saldo en una meta (D6-3c).</summary>
+        public BankAnswerView SaveInGoal(int goalId, decimal amount)
+        {
+            Character player = Session.World.Player;
+            Economy.SavingsRules.Refusal refusal = Economy.SavingsRules.Deposit(Session.World, Session.Content, player, goalId, amount);
+            Economy.SavingsGoal? goal = player.Account?.Goals.FirstOrDefault(g => g.Id == goalId);
+            return refusal == Economy.SavingsRules.Refusal.None
+                ? new BankAnswerView(true, Text("ui.ahorro.guardado", MoneyLabel(amount)), Text("ui.ahorro.guardado_detalle", T(goal!.KindId), MoneyLabel(goal.Balance)))
+                : new BankAnswerView(false, T("ui.ahorro.no"), SavingsRefusal(refusal, goal));
+        }
+
+        /// <summary>
+        /// Sacas todo lo de una meta a tu saldo (D6-3c). Un depósito a plazo que no ha vencido no se
+        /// puede sacar: queda pedido y te llega el día que vence.
+        /// </summary>
+        public BankAnswerView WithdrawFromGoal(int goalId)
+        {
+            Character player = Session.World.Player;
+            Economy.SavingsGoal? goal = player.Account?.Goals.FirstOrDefault(g => g.Id == goalId);
+            decimal before = goal?.Balance ?? 0;
+            Economy.SavingsRules.Refusal refusal = Economy.SavingsRules.Withdraw(Session.World, Session.Content, player, goalId, 0);
+            if (refusal == Economy.SavingsRules.Refusal.None)
+            {
+                return new BankAnswerView(true, Text("ui.ahorro.sacado", MoneyLabel(before)), T("ui.ahorro.sacado_detalle"));
+            }
+
+            return new BankAnswerView(false, T(refusal == Economy.SavingsRules.Refusal.Locked ? "ui.ahorro.no_vence" : "ui.ahorro.no"), SavingsRefusal(refusal, goal));
+        }
+
+        /// <summary>Cierras una meta vacía (D6-3c).</summary>
+        public void CloseSavingsGoal(int goalId) => Economy.SavingsRules.Close(Session.World.Player, goalId);
+
+        /// <summary>Eliges cuánto del sueldo se aparta apenas llega (D6-3c): 0, 0,05, 0,1 o 0,2.</summary>
+        public void SetSavingsAside(double rate) => Economy.SavingsRules.SetAside(Session.Content, Session.World.Player, rate);
+
+        private string SavingsRefusal(Economy.SavingsRules.Refusal refusal, Economy.SavingsGoal? goal)
+        {
+            switch (refusal)
+            {
+                case Economy.SavingsRules.Refusal.AlreadyHas:
+                    return T("ui.ahorro.ya_tienes");
+                case Economy.SavingsRules.Refusal.NoMoney:
+                    return T("ui.ahorro.sin_plata");
+                case Economy.SavingsRules.Refusal.Locked:
+                    return goal?.Maturity == null
+                        ? string.Empty
+                        : Text("ui.ahorro.al_vencer", goal.Maturity.Value.DayOfMonth, T("ui.mes." + goal.Maturity.Value.Month));
+                case Economy.SavingsRules.Refusal.Empty:
+                    return T("ui.ahorro.vacia");
+                default:
+                    return T("ui.ahorro.no_se_puede");
+            }
+        }
+
         /// <summary>0,3 → "30"; 0,345 → "34,5".</summary>
         private string Percent(double rate) =>
             Math.Round(rate * 100, 1).ToString("0.#", new NumberFormatInfo { NumberDecimalSeparator = T("ui.separador_decimal") });
@@ -2591,7 +2800,7 @@ namespace MistakesLife.Core.Presentation
         public void ReadBankNotices() => Session.ReadBankNotices();
 
         /// <summary>Lo que entra a la cuenta sin ser un ingreso: el efectivo que ya tenías y la plata prestada.</summary>
-        private static readonly string[] NotIncome = { Economy.BankRules.OpeningDeposit, "movimiento.prestamo", "movimiento.devolucion_garantia" };
+        private static readonly string[] NotIncome = { Economy.BankRules.OpeningDeposit, "movimiento.prestamo", "movimiento.devolucion_garantia", Economy.SavingsRules.WithdrawMovement, Economy.SavingsRules.MaturityMovement };
 
         /// <summary>
         /// Los bancos de tu país donde puedes abrir tu cuenta (D6-1c), en su orden, con lo bueno y

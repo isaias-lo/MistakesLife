@@ -451,6 +451,15 @@ namespace MistakesLife.Core.Events
                     Content.CreditCardsDefinition? cards = Economy.BankRules.BanksFor(((EventScope)scope).Content, _character)?.Cards;
                     Content.CreditCardDefinition? owned = card == null ? null : cards?.Card(card);
                     return Value.FromNumber(owned == null ? 0 : cards!.Cards.IndexOf(owned) + 1);
+                case "ahorro":
+                    // Lo que tiene ahorrado en el banco, en todas sus metas (D6-3c), en dinero de hoy.
+                    return Value.FromNumber((double)(_character.Account?.Saved ?? 0));
+                case "tiene_deposito":
+                    // Si tiene un depósito a plazo corriendo (D6-3c): el certificado queda en la mesa.
+                    return Value.FromBool(SavingsOfKind(scope, Content.SavingsProductDefinition.Deposit, running: true));
+                case "tiene_libreta":
+                    // Si tiene plata en una cuenta de ahorro (D6-3c): la libreta queda en la mesa.
+                    return Value.FromBool(SavingsOfKind(scope, Content.SavingsProductDefinition.Account, running: false));
                 case "puede_pedir_tarjeta":
                     // Si su banco le daría hoy alguna tarjeta de crédito y todavía no tiene una (D6-2c).
                     return Value.FromBool(_character.Account?.Card == null
@@ -2118,5 +2127,14 @@ namespace MistakesLife.Core.Events
         }
 
         public override string ToString() => _character.ToString();
+
+        /// <summary>Si tiene una meta de ahorro con plata en un producto de ese tipo (y, si se pide, con el depósito corriendo).</summary>
+        private bool SavingsOfKind(IScriptScope scope, string kind, bool running)
+        {
+            Content.SavingsDefinition? savings = Economy.SavingsRules.For(((EventScope)scope).Content, _character);
+            return savings != null && (_character.Account?.Goals.Any(g => g.Balance > 0
+                && (!running || g.Maturity.HasValue)
+                && savings.Product(g.ProductId)?.Kind == kind) ?? false);
+        }
     }
 }

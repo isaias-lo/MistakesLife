@@ -32,6 +32,12 @@ namespace MistakesLife.Unity
         private bool _score;
         private bool _loan;
         private bool _cards;
+        private bool _savings;
+
+        // En la pestaña "Ahorro": la meta que estás abriendo (eliges dónde guardarla) y lo último que pasó.
+        private string? _openingGoal;
+        private string _savingsNote = string.Empty;
+        private bool _savingsNoteGood;
         private decimal _loanAmount;
         private int _loanTerm;
         private int _month;
@@ -58,6 +64,9 @@ namespace MistakesLife.Unity
             _score = false;
             _loan = false;
             _cards = false;
+            _savings = false;
+            _openingGoal = null;
+            _savingsNote = string.Empty;
             _loanAmount = 0;
             _loanTerm = 0;
             _month = 0;
@@ -77,9 +86,61 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Para las capturas: abre la pestaña del ahorro (y, si se pide, la hoja para elegir dónde guardar la primera meta).</summary>
+        public void ShowSavingsForCapture(bool choosing)
+        {
+            _statement = false;
+            _score = false;
+            _loan = false;
+            _savings = true;
+            _openingGoal = choosing ? _presenter?.Savings()?.NewGoals.FirstOrDefault()?.Id : null;
+            Redraw();
+        }
+
+        /// <summary>Para las capturas: abre la primera meta, guarda en ella, abre un depósito a plazo para otra y aparta el 10 % del sueldo.</summary>
+        public void SaveForCapture()
+        {
+            LifePresenter? presenter = _presenter;
+            SavingsGoalKindView? kind = presenter?.Savings()?.NewGoals.FirstOrDefault();
+            if (presenter == null || kind == null)
+            {
+                return;
+            }
+
+            presenter.OpenSavingsGoal(kind.Id, kind.ProductId);
+            SavingsGoalView? goal = presenter.Savings()?.Goals.FirstOrDefault();
+            if (goal != null && goal.Deposits.Count > 0)
+            {
+                presenter.SaveInGoal(goal.Id, goal.Deposits[goal.Deposits.Count - 1].Amount);
+            }
+
+            // Y un depósito a plazo para otra meta, con lo más chico que se pueda guardar, para ver el certificado en la mesa.
+            SavingsView? now = presenter.Savings();
+            SavingsProductView? deposit = now?.Products.FirstOrDefault(p => p.TermsDays.Count > 0);
+            SavingsGoalKindView? other = now?.NewGoals.FirstOrDefault(g => g.ProductId == deposit?.Id);
+            if (deposit != null && other != null)
+            {
+                presenter.OpenSavingsGoal(other.Id, deposit.Id, deposit.TermsDays[deposit.TermsDays.Count - 1]);
+                SavingsGoalView? opened = presenter.Savings()?.Goals.FirstOrDefault(g => g.Name == other.Name);
+                if (opened != null && opened.Deposits.Count > 0)
+                {
+                    presenter.SaveInGoal(opened.Id, opened.Deposits[0].Amount);
+                }
+            }
+
+            SavingsAsideView? aside = presenter.Savings()?.AsideOptions.FirstOrDefault(a => a.Rate > 0.09 && a.Rate < 0.11);
+            if (aside != null)
+            {
+                presenter.SetSavingsAside(aside.Rate);
+            }
+
+            ShowSavingsForCapture(false);
+        }
+
         /// <summary>Para las capturas: abre la pestaña del puntaje.</summary>
         public void ShowScoreForCapture()
         {
+            _savings = false;
             _statement = false;
             _score = true;
             Redraw();
@@ -88,6 +149,7 @@ namespace MistakesLife.Unity
         /// <summary>Para las capturas: abre la pestaña del crédito con un monto y plazo ya elegidos.</summary>
         public void ShowLoanForCapture(decimal amount, int term)
         {
+            _savings = false;
             _statement = false;
             _score = false;
             _loan = true;
@@ -100,6 +162,7 @@ namespace MistakesLife.Unity
         /// <summary>Para las capturas: abre las tarjetas de crédito, dentro de la pestaña del crédito.</summary>
         public void ShowCardsForCapture()
         {
+            _savings = false;
             _statement = false;
             _score = false;
             _loan = true;
@@ -178,19 +241,31 @@ namespace MistakesLife.Unity
             CreditScoreView? score = presenter.CreditScore();
             LoanView? loan = presenter.Loan();
             CardsView? cards = presenter.Cards();
-            Tab(presenter.Text("ui.banco.cuenta"), !_statement && !_score && !_loan, () => { _statement = false; _score = false; _loan = false; });
-            Tab(presenter.Text("ui.banco.cartola"), _statement && !_score && !_loan, () => { _statement = true; _score = false; _loan = false; });
+            SavingsView? savings = presenter.Savings();
+            _tabCount = 2 + (score != null ? 1 : 0) + (loan != null || cards != null ? 1 : 0) + (savings != null ? 1 : 0);
+            Tab(presenter.Text("ui.banco.cuenta"), !_statement && !_score && !_loan && !_savings, () => { _statement = false; _score = false; _loan = false; _savings = false; });
+            Tab(presenter.Text("ui.banco.cartola"), _statement && !_score && !_loan && !_savings, () => { _statement = true; _score = false; _loan = false; _savings = false; });
             if (score != null)
             {
-                Tab(presenter.Text("ui.banco.puntaje"), _score, () => { _statement = false; _score = true; _loan = false; });
+                Tab(presenter.Text("ui.banco.puntaje"), _score && !_savings, () => { _statement = false; _score = true; _loan = false; _savings = false; });
             }
 
             if (loan != null || cards != null)
             {
-                Tab(presenter.Text("ui.banco.credito"), _loan, () => { _statement = false; _score = false; _loan = true; });
+                Tab(presenter.Text("ui.banco.credito"), _loan && !_savings, () => { _statement = false; _score = false; _loan = true; _savings = false; });
             }
 
-            if (_loan && (loan != null || cards != null))
+            if (savings != null)
+            {
+                Tab(presenter.Text("ui.banco.ahorro"), _savings, () => { _statement = false; _score = false; _loan = false; _savings = true; _openingGoal = null; _savingsNote = string.Empty; });
+            }
+
+            if (_savings && savings != null)
+            {
+                BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+                DrawSavings(presenter, savings);
+            }
+            else if (_loan && (loan != null || cards != null))
             {
                 // Arriba se elige entre el crédito de consumo y la tarjeta de crédito.
                 BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
@@ -723,6 +798,267 @@ namespace MistakesLife.Unity
             image.raycastTarget = false;
         }
 
+        /// <summary>
+        /// La pestaña "Ahorro" (D6-3c, bocetos D6-3 elegidos por Isaias el 28-11-2026): lo que tienes
+        /// ahorrado, tus metas con lo que llevan, abrir una nueva (eligiendo dónde guardarla, con los
+        /// productos lado a lado), cuánto del sueldo se aparta apenas llega y la comparación de los
+        /// productos. Al abrir una meta se ve la hoja para elegir dónde guardarla.
+        /// </summary>
+        private void DrawSavings(LifePresenter presenter, SavingsView savings)
+        {
+            SavingsGoalKindView? opening = _openingGoal == null ? null : savings.NewGoals.FirstOrDefault(g => g.Id == _openingGoal);
+            if (opening != null)
+            {
+                DrawSavingsChooser(presenter, savings, opening);
+                return;
+            }
+
+            UiFactory.Label(_body, presenter.Text("ui.ahorro.titulo"), TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_body, savings.TotalLabel, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+            if (_savingsNote.Length > 0)
+            {
+                UiFactory.Label(_body, _savingsNote, TextSize.Note, _savingsNoteGood ? Theme.GoodPaperInk : Theme.KeyInk, FontStyles.Bold);
+            }
+
+            if (savings.Goals.Count > 0)
+            {
+                Rule();
+                Caption(presenter.Text("ui.ahorro.metas"));
+                foreach (SavingsGoalView goal in savings.Goals)
+                {
+                    DrawSavingsGoal(presenter, goal);
+                }
+            }
+
+            if (savings.NewGoals.Count > 0)
+            {
+                Rule();
+                Caption(presenter.Text("ui.ahorro.nueva"));
+                UiFactory.Label(_body, presenter.Text("ui.ahorro.nueva_nota"), TextSize.Note, Theme.PaperMutedInk);
+                foreach (SavingsGoalKindView kind in savings.NewGoals)
+                {
+                    RectTransform card = UiFactory.Column(_body, "Meta nueva", 24, 4, Theme.PaperOption);
+                    RectTransform top = Row(card, "Nombre y monto", 12);
+                    TextMeshProUGUI name = UiFactory.Label(top, kind.Name, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+                    name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    if (kind.TargetLabel.Length > 0)
+                    {
+                        TextMeshProUGUI target = UiFactory.Label(top, kind.TargetLabel, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+                        target.textWrappingMode = TextWrappingModes.NoWrap;
+                    }
+
+                    if (kind.Note.Length > 0)
+                    {
+                        UiFactory.Label(card, kind.Note, TextSize.Note, Theme.PaperMutedInk);
+                    }
+
+                    string id = kind.Id;
+                    UiFactory.MakeButton(card, presenter.Text("ui.ahorro.empezar"), Theme.Paper, Theme.PaperInk, () =>
+                    {
+                        Sounds.Play(Sound.PageTurn);
+                        _openingGoal = id;
+                        _savingsNote = string.Empty;
+                        Redraw();
+                    }, TextSize.Note, 0, 18);
+                }
+            }
+
+            // Apartar del sueldo apenas llega.
+            Rule();
+            Caption(presenter.Text("ui.ahorro.apartar"));
+            RectTransform rates = Row(_body, "Apartar", 10);
+            foreach (SavingsAsideView aside in savings.AsideOptions)
+            {
+                double rate = aside.Rate;
+                Chip(rates, aside.Label, aside.Selected, () =>
+                {
+                    presenter.SetSavingsAside(rate);
+                    _savingsNote = string.Empty;
+                });
+            }
+
+            if (savings.AsideLabel.Length > 0)
+            {
+                UiFactory.Label(_body, savings.AsideLabel, TextSize.Note, Theme.PaperInk);
+            }
+
+            GainsAndLosses(_body, savings.AsideGains, savings.AsideLosses);
+
+            // Los productos lado a lado, para comparar.
+            Rule();
+            Caption(presenter.Text("ui.ahorro.productos"));
+            UiFactory.Label(_body, savings.ExampleLabel, TextSize.Note, Theme.PaperMutedInk);
+            foreach (SavingsProductView product in savings.Products)
+            {
+                SavingsProductCard(product, false);
+            }
+        }
+
+        /// <summary>Una meta tuya: lo que lleva de cuánto, dónde está, y guardar, sacar o cerrarla.</summary>
+        private void DrawSavingsGoal(LifePresenter presenter, SavingsGoalView goal)
+        {
+            RectTransform card = UiFactory.Column(_body, "Meta", 24, 6, Theme.PaperOption);
+            RectTransform top = Row(card, "Nombre y saldo", 12);
+            TextMeshProUGUI name = UiFactory.Label(top, goal.Name, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI balance = UiFactory.Label(top, goal.BalanceLabel, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+            balance.textWrappingMode = TextWrappingModes.NoWrap;
+            if (goal.Percent >= 0)
+            {
+                RectTransform progress = Row(card, "Avance", 12);
+                RectTransform back = UiFactory.Child(progress, "Barra");
+                back.gameObject.AddComponent<Image>().color = Theme.PaperBarBack;
+                LayoutElement size = back.gameObject.AddComponent<LayoutElement>();
+                size.flexibleWidth = 1;
+                size.preferredHeight = 18;
+                RectTransform fill = UiFactory.Child(back, "Relleno");
+                fill.gameObject.AddComponent<Image>().color = goal.Percent >= 100 ? Theme.GoodPaperInk : Theme.Accent;
+                UiFactory.Stretch(fill);
+                UiFactory.SetBar(fill, goal.Percent);
+                TextMeshProUGUI target = UiFactory.Label(progress, goal.TargetLabel, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+                target.textWrappingMode = TextWrappingModes.NoWrap;
+            }
+
+            UiFactory.Label(card, goal.Detail, TextSize.Note, Theme.PaperMutedInk);
+            if (goal.Status.Length > 0)
+            {
+                UiFactory.Label(card, goal.Status, TextSize.Note, Theme.PaperInk, FontStyles.Bold);
+            }
+
+            GainsAndLosses(card, goal.Gains, System.Array.Empty<string>());
+            RectTransform? row = null;
+            for (int i = 0; i < goal.Deposits.Count; i++)
+            {
+                if (i % 2 == 0)
+                {
+                    row = Row(card, "Guardar", 10);
+                }
+
+                SavingsAmountView deposit = goal.Deposits[i];
+                int id = goal.Id;
+                Button button = UiFactory.MakeButton(row!, deposit.Label, Theme.Accent, Theme.AccentText, () =>
+                {
+                    Haptics.Light();
+                    SavingsAnswer(presenter.SaveInGoal(id, deposit.Amount));
+                }, TextSize.Note, 0, 14);
+                button.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            if (goal.WithdrawLabel.Length > 0)
+            {
+                int id = goal.Id;
+                UiFactory.MakeButton(card, goal.WithdrawLabel, Theme.Paper, Theme.PaperInk, () => SavingsAnswer(presenter.WithdrawFromGoal(id)), TextSize.Note, 0, 14);
+            }
+
+            if (goal.CanClose)
+            {
+                int id = goal.Id;
+                UiFactory.MakeButton(card, presenter.Text("ui.ahorro.cerrar"), Theme.Paper, Theme.PaperMutedInk, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    presenter.CloseSavingsGoal(id);
+                    _savingsNote = string.Empty;
+                    Redraw();
+                }, TextSize.Note, 0, 14);
+            }
+        }
+
+        /// <summary>
+        /// La hoja para abrir una meta: los productos lado a lado, el que conviene con borde amarillo,
+        /// y en cada uno el botón para guardar ahí (en el depósito, uno por plazo).
+        /// </summary>
+        private void DrawSavingsChooser(LifePresenter presenter, SavingsView savings, SavingsGoalKindView kind)
+        {
+            UiFactory.Label(_body, kind.Name, TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            if (kind.Note.Length > 0)
+            {
+                UiFactory.Label(_body, kind.Note, TextSize.Note, Theme.PaperMutedInk);
+            }
+
+            Caption(presenter.Text("ui.ahorro.elegir_donde"));
+            UiFactory.Label(_body, savings.ExampleLabel, TextSize.Note, Theme.PaperMutedInk);
+            foreach (SavingsProductView product in savings.Products)
+            {
+                RectTransform inner = SavingsProductCard(product, product.Id == kind.ProductId);
+                string goalId = kind.Id;
+                string productId = product.Id;
+                if (product.TermsDays.Count == 0)
+                {
+                    UiFactory.MakeButton(inner, presenter.Text("ui.ahorro.guardar_aqui"), Theme.Accent, Theme.AccentText, () => OpenGoal(presenter, goalId, productId, 0), TextSize.Body, 0, 18);
+                    continue;
+                }
+
+                RectTransform terms = Row(inner, "Plazos", 10);
+                foreach (int days in product.TermsDays)
+                {
+                    int term = days;
+                    Button button = UiFactory.MakeButton(terms, presenter.Text("ui.ahorro.plazo", term), Theme.Accent, Theme.AccentText, () => OpenGoal(presenter, goalId, productId, term), TextSize.Note, 0, 14);
+                    button.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1;
+                }
+            }
+
+            UiFactory.MakeButton(_body, presenter.Text("ui.boton.volver"), Theme.PaperOption, Theme.PaperInk, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                _openingGoal = null;
+                Redraw();
+            });
+        }
+
+        /// <summary>Un producto de ahorro en su papel (con borde amarillo si es el que conviene): nombre, cuánto tendrías en un año, cuándo se saca y lo que ganas y pierdes.</summary>
+        private RectTransform SavingsProductCard(SavingsProductView product, bool suggested)
+        {
+            RectTransform card = UiFactory.Column(_body, "Producto", 20, 6, suggested ? Theme.Accent : Theme.PaperOption);
+            RectTransform inner = UiFactory.Column(card, "Papel", 20, 6, Theme.Paper);
+            RectTransform top = Row(inner, "Nombre y año", 12);
+            TextMeshProUGUI name = UiFactory.Label(top, product.Name, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI year = UiFactory.Label(top, product.YearLabel, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+            year.textWrappingMode = TextWrappingModes.NoWrap;
+            if (product.Note.Length > 0)
+            {
+                UiFactory.Label(inner, product.Note.ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            }
+
+            GainsAndLosses(inner, product.Gains, product.Losses);
+            return inner;
+        }
+
+        /// <summary>Abre la meta en ese producto y vuelve a tus metas con lo que pasó.</summary>
+        private void OpenGoal(LifePresenter presenter, string goalId, string productId, int days)
+        {
+            _openingGoal = null;
+            SavingsAnswer(presenter.OpenSavingsGoal(goalId, productId, days));
+        }
+
+        /// <summary>Lo que contestó el banco, como una línea arriba de tus metas (verde si se hizo).</summary>
+        private void SavingsAnswer(BankAnswerView answer)
+        {
+            Sounds.Play(answer.Opened ? Sound.Register : Sound.RedMark);
+            _savingsNote = answer.Message.Length > 0 ? answer.Title + ". " + answer.Message : answer.Title;
+            _savingsNoteGood = answer.Opened;
+            if (answer.Opened)
+            {
+                Changed?.Invoke();
+            }
+
+            Redraw();
+        }
+
+        /// <summary>Lo que ganas (en verde, con +) y lo que pierdes (en rojo, con −).</summary>
+        private static void GainsAndLosses(Transform parent, IReadOnlyList<string> gains, IReadOnlyList<string> losses)
+        {
+            foreach (string gain in gains)
+            {
+                UiFactory.Label(parent, "+ " + gain, TextSize.Note, Theme.GoodPaperInk);
+            }
+
+            foreach (string loss in losses)
+            {
+                UiFactory.Label(parent, "− " + loss, TextSize.Note, Theme.BadPaperInk);
+            }
+        }
+
         /// <summary>La pestaña "Cartola": un mes con cada movimiento y su fecha, y flechas para cambiar de mes.</summary>
         private void DrawStatement(LifePresenter presenter, BankView bank)
         {
@@ -911,17 +1247,20 @@ namespace MistakesLife.Unity
             size.minHeight = size.preferredHeight = 3;
         }
 
+        // Cuántas pestañas hay: con cinco, la letra es más chica para que quepan.
+        private int _tabCount;
+
         /// <summary>Una pestaña de abajo (Cuenta, Cartola): la que estás mirando va en amarillo.</summary>
         private void Tab(string text, bool selected, System.Action select)
         {
-            // Con cuatro pestañas (Cuenta, Cartola, Puntaje, Crédito) el borde es más angosto para que quepan.
+            // Con cuatro o cinco pestañas (Cuenta, Cartola, Puntaje, Crédito, Ahorro) el borde es más angosto para que quepan.
             Button tab = UiFactory.MakeButton(_tabs, text, selected ? Theme.Accent : Theme.Paper, selected ? Theme.AccentText : Theme.PaperInk, () =>
             {
                 Sounds.Play(Sound.PageTurn);
                 select();
                 _month = 0;
                 Redraw();
-            }, TextSize.Body, UiFactory.MinButtonHeight, 12);
+            }, _tabCount >= 5 ? TextSize.Note : TextSize.Body, UiFactory.MinButtonHeight, _tabCount >= 5 ? 6 : 12);
             tab.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1;
         }
 

@@ -713,6 +713,19 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: esta vida todavía no tiene presupuesto; no sale pantalla-presupuesto.png.");
             }
 
+            if (life.Savings() != null)
+            {
+                // Tu ahorro (D6-3c): la hoja para elegir dónde guardar, tus metas después de ahorrar de
+                // verdad y, en la mesa, la libreta y el certificado del depósito.
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ahorro-elegir.png"), bank: BankCapture.SavingsChoose);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ahorro.png"), bank: BankCapture.Savings);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "casa-ahorro.png"));
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: esta vida no tiene ahorro en su banco; no sale pantalla-ahorro.png.");
+            }
+
             return count;
         }
 
@@ -745,6 +758,8 @@ namespace MistakesLife.Unity.Editor
             CardAnswer,
             Budget,
             BudgetCompare,
+            SavingsChoose,
+            Savings,
         }
 
         /// <summary>Tu equipo del trabajo: la primera vida en Chile que a los 25 a 35 trabaja con equipo.</summary>
@@ -899,6 +914,10 @@ namespace MistakesLife.Unity.Editor
                 else if (bank == BankCapture.Budget || bank == BankCapture.BudgetCompare)
                 {
                     screen.OpenBudgetForCapture(bank == BankCapture.BudgetCompare);
+                }
+                else if (bank == BankCapture.SavingsChoose || bank == BankCapture.Savings)
+                {
+                    screen.OpenSavingsForCapture(bank == BankCapture.Savings);
                 }
                 else if (bank != BankCapture.None)
                 {

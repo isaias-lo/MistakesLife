@@ -220,6 +220,21 @@ namespace MistakesLife.Core.Saving
                     account.AddCardMovement(new BankMovement(Date(movement.Week), movement.Id, movement.Amount, movement.Detail));
                 }
 
+                foreach (SavingsGoalData goal in d.Account.Goals)
+                {
+                    account.AddGoal(new SavingsGoal(goal.Id, goal.KindId, goal.Target, goal.ProductId)
+                    {
+                        Balance = goal.Balance,
+                        TermDays = goal.TermDays,
+                        Maturity = goal.MaturityWeek.HasValue ? Date(goal.MaturityWeek.Value) : (GameDate?)null,
+                        FixedRate = goal.FixedRate,
+                        WithdrawAtMaturity = goal.WithdrawAtMaturity,
+                        Met = goal.Met,
+                    });
+                }
+
+                account.NextGoalId = d.Account.NextGoalId;
+                account.AsideRate = d.Account.AsideRate;
                 character.Account = account;
             }
 

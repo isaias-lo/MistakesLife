@@ -53,6 +53,22 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void LoAhorradoEnElBanco_TambienSeHereda()
+        {
+            ContentDatabase content = Content();
+            var (world, partner, children) = Family(content);
+            world.Player.Money = 100000;
+            world.Player.Account = new BankAccount("banco.prueba", world.Date);
+            world.Player.Account.AddGoal(new SavingsGoal(1, "meta.prueba", 0, "ahorro.prueba") { Balance = 300000 });
+
+            Die(world, content);
+
+            Assert.Equal(200000m, partner.Money);
+            Assert.All(children, c => Assert.Equal(100000m, c.Money));
+            Assert.Empty(world.Player.Account.Goals);
+        }
+
+        [Fact]
         public void Bienes_SeRepartenEntreHijosYPareja_ConElDobleParaLaPareja()
         {
             ContentDatabase content = Content();
