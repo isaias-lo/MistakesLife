@@ -447,6 +447,27 @@ namespace MistakesLife.Core.Game
             return refusal;
         }
 
+        /// <summary>
+        /// El jugador simula un crédito de consumo en su banco (D6-2b): no cambia nada. Null si no
+        /// tiene cuenta o su país no tiene el crédito cargado.
+        /// </summary>
+        public Economy.LoanQuote? QuoteLoan(decimal amount, int months) =>
+            Economy.ConsumerLoanRules.Quote(World, Content, World.Player, amount, months);
+
+        /// <summary>
+        /// El jugador pide el crédito de consumo (D6-2b): si el banco dice que sí, la plata llega al
+        /// tiro a su cuenta y la cuota se cobra desde el mes siguiente. Devuelve lo que contestó.
+        /// </summary>
+        public Economy.LoanQuote TakeLoan(decimal amount, int months)
+        {
+            if (Pending != null)
+            {
+                throw new InvalidOperationException("Hay un evento pendiente: primero se elige su opción.");
+            }
+
+            return Economy.ConsumerLoanRules.Take(World, Content, World.Player, amount, months);
+        }
+
         /// <summary>El jugador miró los avisos de la app del banco en su celular.</summary>
         public void ReadBankNotices() => World.Player.Account?.ReadNotices();
 

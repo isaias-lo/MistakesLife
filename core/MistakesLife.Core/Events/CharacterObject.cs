@@ -438,6 +438,10 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)(_character.PendingTaxReturn?.Balance ?? 0));
                 case "deuda":
                     return Value.FromNumber((double)_character.Debts.Sum(d => d.Balance));
+                case "credito_consumo":
+                    // Lo que debe del crédito de consumo que se pide en el banco (D6-2b), sin nombrar la deuda del país.
+                    string? loanDebt = Economy.BankRules.BanksFor(((EventScope)scope).Content, _character)?.Loan?.Debt;
+                    return Value.FromNumber(loanDebt == null ? 0 : (double)_character.Debts.Where(d => d.TypeId == loanDebt).Sum(d => d.Balance));
                 case "cuotas_deudas":
                     return Value.FromNumber((double)_character.LastDebtPayment);
                 case "moroso":

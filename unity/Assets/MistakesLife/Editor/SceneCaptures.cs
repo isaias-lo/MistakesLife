@@ -564,6 +564,19 @@ namespace MistakesLife.Unity.Editor
             {
                 Debug.LogWarning("Capturas: a los 25 la vida no tiene celular; no sale pantalla-celular-banco.png.");
             }
+
+            // El crédito de consumo (D6-2b): la simulación, la respuesta del banco y la hoja en la mesa.
+            if (life.Loan() != null)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito.png"), bank: BankCapture.Loan);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito-respuesta.png"), bank: BankCapture.LoanAnswer);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "casa-credito.png"));
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: a los 25 el banco no da crédito de consumo; no sale pantalla-credito.png.");
+            }
+
             return count;
         }
 
@@ -577,6 +590,8 @@ namespace MistakesLife.Unity.Editor
             Statement,
             Notice,
             Score,
+            Loan,
+            LoanAnswer,
         }
 
         /// <summary>Tu equipo del trabajo: la primera vida en Chile que a los 25 a 35 trabaja con equipo.</summary>
@@ -724,7 +739,7 @@ namespace MistakesLife.Unity.Editor
                 }
                 else if (bank != BankCapture.None)
                 {
-                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score);
+                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : 0);
                 }
 
                 if (court)

@@ -33,6 +33,9 @@ namespace MistakesLife.Unity
         // Lo que está mirando: la pestaña, el mes de la cartola (0 = el más nuevo), si ve el año y el detalle de lo que sale.
         private bool _statement;
         private bool _score;
+        private bool _loan;
+        private decimal _loanAmount;
+        private int _loanTerm;
         private int _month;
         private bool _year;
         private bool _details;
@@ -64,6 +67,9 @@ namespace MistakesLife.Unity
             _presenter = presenter;
             _statement = statement;
             _score = false;
+            _loan = false;
+            _loanAmount = 0;
+            _loanTerm = 0;
             _month = 0;
             _year = false;
             _details = false;
@@ -87,6 +93,26 @@ namespace MistakesLife.Unity
             _statement = false;
             _score = true;
             Redraw();
+        }
+
+        /// <summary>Para las capturas: abre la pestaña del crédito con un monto y plazo ya elegidos.</summary>
+        public void ShowLoanForCapture(decimal amount, int term)
+        {
+            _statement = false;
+            _score = false;
+            _loan = true;
+            _loanAmount = amount;
+            _loanTerm = term;
+            Redraw();
+        }
+
+        /// <summary>Para las capturas: pide el crédito que está simulado, para ver la respuesta.</summary>
+        public void TakeLoanForCapture()
+        {
+            if (_presenter?.Loan() != null)
+            {
+                TakeLoan(_loanAmount, _loanTerm);
+            }
         }
 
         /// <summary>Para las capturas: elige el primer banco que te abriría la cuenta y lo pide, para ver la respuesta.</summary>
@@ -139,14 +165,24 @@ namespace MistakesLife.Unity
             }
 
             CreditScoreView? score = presenter.CreditScore();
-            Tab(presenter.Text("ui.banco.cuenta"), !_statement && !_score, () => { _statement = false; _score = false; });
-            Tab(presenter.Text("ui.banco.cartola"), _statement && !_score, () => { _statement = true; _score = false; });
+            LoanView? loan = presenter.Loan();
+            Tab(presenter.Text("ui.banco.cuenta"), !_statement && !_score && !_loan, () => { _statement = false; _score = false; _loan = false; });
+            Tab(presenter.Text("ui.banco.cartola"), _statement && !_score && !_loan, () => { _statement = true; _score = false; _loan = false; });
             if (score != null)
             {
-                Tab(presenter.Text("ui.banco.puntaje"), _score, () => { _statement = false; _score = true; });
+                Tab(presenter.Text("ui.banco.puntaje"), _score, () => { _statement = false; _score = true; _loan = false; });
             }
 
-            if (_score && score != null)
+            if (loan != null)
+            {
+                Tab(presenter.Text("ui.banco.credito"), _loan, () => { _statement = false; _score = false; _loan = true; });
+            }
+
+            if (_loan && loan != null)
+            {
+                DrawLoan(presenter, bank, loan);
+            }
+            else if (_score && score != null)
             {
                 DrawScore(presenter, bank, score);
             }
@@ -345,6 +381,164 @@ namespace MistakesLife.Unity
                 trend.alignment = TextAlignmentOptions.MidlineRight;
                 trend.textWrappingMode = TextWrappingModes.NoWrap;
             }
+        }
+
+        /// <summary>
+        /// La pestaña "Crédito" (D6-2b): eliges cuánto y en cuántas cuotas, y al tiro ves la cuota,
+        /// cuántos días de tu sueldo son, lo que pagas en total y si el banco te lo presta. Si no,
+        /// el motivo y lo más que sí te presta.
+        /// </summary>
+        private void DrawLoan(LifePresenter presenter, BankView bank, LoanView loan)
+        {
+            BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+            UiFactory.Label(_body, presenter.Text("ui.credito.titulo"), 46, UiFactory.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_body, loan.RateLabel, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+            if (loan.CurrentLabel.Length > 0)
+            {
+                RectTransform current = UiFactory.Column(_body, "Tu crédito", 24, 4, UiFactory.PaperOption);
+                UiFactory.Label(current, loan.CurrentLabel, 34, UiFactory.PaperInk);
+            }
+
+            if (loan.Amounts.Count == 0)
+            {
+                return;
+            }
+
+            if (!loan.Amounts.Contains(_loanAmount) && _loanAmount <= 0)
+            {
+                _loanAmount = loan.Amounts[System.Math.Min(2, loan.Amounts.Count - 1)];
+            }
+
+            if (!loan.Terms.Contains(_loanTerm))
+            {
+                _loanTerm = loan.Terms[loan.Terms.Count / 2];
+            }
+
+            // ¿Cuánto? en filas de tres botones; ¿en cuántas cuotas? en una fila.
+            Caption(presenter.Text("ui.credito.cuanto"));
+            RectTransform? row = null;
+            for (int i = 0; i < loan.Amounts.Count; i++)
+            {
+                if (i % 3 == 0)
+                {
+                    row = Row(_body, "Montos", 12);
+                }
+
+                decimal amount = loan.Amounts[i];
+                Chip(row!, loan.AmountLabels[i], amount == _loanAmount, () => _loanAmount = amount);
+            }
+
+            Caption(presenter.Text("ui.credito.plazo"));
+            RectTransform terms = Row(_body, "Plazos", 12);
+            foreach (int term in loan.Terms)
+            {
+                int pick = term;
+                Chip(terms, term.ToString(), term == _loanTerm, () => _loanTerm = pick);
+            }
+
+            LoanQuoteView? quote = presenter.LoanQuote(_loanAmount, _loanTerm);
+            if (quote == null)
+            {
+                return;
+            }
+
+            // La simulación, como la hoja que te muestra el ejecutivo.
+            RectTransform sheet = UiFactory.Column(_body, "Simulación", 28, 6, UiFactory.PaperOption);
+            UiFactory.Label(sheet, presenter.Text("ui.credito.tu_cuota").ToUpperInvariant(), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(sheet, quote.InstallmentLabel, 64, UiFactory.PaperInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(sheet, quote.TermLabel, 34, UiFactory.PaperInk);
+            if (quote.DaysLabel.Length > 0)
+            {
+                UiFactory.Label(sheet, quote.DaysLabel, 34, UiFactory.KeyInk, FontStyles.Bold);
+            }
+
+            RectTransform total = Row(sheet, "Total", 12);
+            TextMeshProUGUI totalTitle = UiFactory.Label(total, presenter.Text("ui.credito.total"), 36, UiFactory.PaperInk);
+            totalTitle.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI totalAmount = UiFactory.Label(total, quote.TotalLabel, 36, UiFactory.PaperInk, FontStyles.Bold, Face.Mono);
+            totalAmount.textWrappingMode = TextWrappingModes.NoWrap;
+            if (quote.TaxLabel.Length > 0)
+            {
+                UiFactory.Label(sheet, quote.TaxLabel, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Italic);
+            }
+
+            if (quote.PreviousLabel.Length > 0)
+            {
+                UiFactory.Label(sheet, quote.PreviousLabel, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Italic);
+            }
+
+            if (quote.Approved)
+            {
+                decimal amount = _loanAmount;
+                int term = _loanTerm;
+                UiFactory.MakeButton(_body, presenter.Text("ui.credito.pedir"), UiFactory.Accent, UiFactory.AccentText, () => TakeLoan(amount, term));
+                return;
+            }
+
+            UiFactory.Label(_body, quote.Reason, 36, UiFactory.KeyInk, FontStyles.Bold);
+            if (quote.Offer > 0)
+            {
+                decimal offer = quote.Offer;
+                UiFactory.Label(_body, presenter.Text("ui.credito.oferta_nota"), UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+                UiFactory.MakeButton(_body, quote.OfferLabel, UiFactory.PaperOption, UiFactory.PaperInk, () =>
+                {
+                    Sounds.Play(Sound.PencilTap);
+                    _loanAmount = offer;
+                    Redraw();
+                });
+            }
+        }
+
+        /// <summary>Pide el crédito y muestra lo que contesta el banco.</summary>
+        private void TakeLoan(decimal amount, int term)
+        {
+            LifePresenter presenter = _presenter!;
+            BankView? bank = presenter.Bank();
+            BankAnswerView answer = presenter.TakeLoan(amount, term);
+            Sounds.Play(answer.Opened ? Sound.Register : Sound.RedMark);
+            if (answer.Opened)
+            {
+                Changed?.Invoke();
+            }
+
+            UiFactory.Clear(_body);
+            _tabs.gameObject.SetActive(false);
+            _body.anchoredPosition = Vector2.zero;
+            UiFactory.Label(_body, presenter.Text("ui.credito.titulo"), 52, UiFactory.PaperInk, FontStyles.Normal, Face.Title);
+            RectTransform card = UiFactory.Column(_body, "Respuesta del banco", 32, 14, UiFactory.PaperOption);
+            if (bank != null)
+            {
+                RectTransform top = Row(card, "Quién", 20);
+                Badge(top, bank.Kind, bank.Initials, 72);
+                TextMeshProUGUI from = UiFactory.Label(top, presenter.Text("ui.banco.respuesta", bank.BankName), 36, UiFactory.PaperMutedInk);
+                from.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            UiFactory.Label(card, answer.Title, 52, answer.Opened ? IncomeInk : UiFactory.KeyInk, FontStyles.Bold);
+            UiFactory.Label(card, answer.Message, 38, UiFactory.PaperInk);
+            UiFactory.MakeButton(_body, presenter.Text(answer.Opened ? "ui.banco.ver_cuenta" : "ui.boton.volver"), answer.Opened ? UiFactory.Accent : UiFactory.PaperOption, answer.Opened ? UiFactory.AccentText : UiFactory.PaperInk, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                if (answer.Opened)
+                {
+                    _loan = false;
+                    _statement = false;
+                }
+
+                Redraw();
+            });
+        }
+
+        /// <summary>Un botón para elegir un monto o un plazo: el elegido va oscuro.</summary>
+        private void Chip(Transform parent, string text, bool selected, System.Action select)
+        {
+            Button chip = UiFactory.MakeButton(parent, text, selected ? UiFactory.PaperInk : UiFactory.PaperOption, selected ? UiFactory.Paper : UiFactory.PaperInk, () =>
+            {
+                Sounds.Play(Sound.PencilTap);
+                select();
+                Redraw();
+            }, 32, 0, 18);
+            chip.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1;
         }
 
         /// <summary>Medio anillo pintado hasta esa parte (1 = entero), de izquierda a derecha.</summary>
@@ -558,13 +752,14 @@ namespace MistakesLife.Unity
         /// <summary>Una pestaña de abajo (Cuenta, Cartola): la que estás mirando va en amarillo.</summary>
         private void Tab(string text, bool selected, System.Action select)
         {
+            // Con cuatro pestañas (Cuenta, Cartola, Puntaje, Crédito) el borde es más angosto para que quepan.
             Button tab = UiFactory.MakeButton(_tabs, text, selected ? UiFactory.Accent : UiFactory.Paper, selected ? UiFactory.AccentText : UiFactory.PaperInk, () =>
             {
                 Sounds.Play(Sound.PageTurn);
                 select();
                 _month = 0;
                 Redraw();
-            });
+            }, 38, UiFactory.MinButtonHeight, 12);
             tab.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1;
         }
 
