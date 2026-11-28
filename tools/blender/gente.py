@@ -52,7 +52,9 @@ LLAVES = {
     "pomulos": dict(pomulos=1.7),
 }
 
-OJO_X, OJO_Z, OJO_R = 0.29, 0.06, 0.13
+OJO_X, OJO_Z, OJO_R = 0.29, 0.06, 0.135
+IRIS_CORTE = 0.83                          # el iris es el casquete de adelante del ojo...
+IRIS_R = math.sqrt(1 - IRIS_CORTE ** 2)    # ...de este radio (en radios del ojo)
 
 
 def _campana(d2, s):
@@ -188,6 +190,7 @@ def _poner_llaves(obj, posiciones):
     for nombre, rasgos in LLAVES.items():
         llave = obj.shape_key_add(name=nombre)
         llave.data.foreach_set("co", posiciones(rasgos).astype(np.float32).ravel())
+        llave.value = 0.0  # en reposo: Unity pone el valor de cada persona
 
 
 def _textura_cara():
@@ -509,39 +512,47 @@ def ojos():
         ro = OJO_R * tam
         for lado in (-1, 1):
             yf = _superficie(P, lado * OJO_X, OJO_Z)
-            centro = np.array([lado * OJO_X, yf + OJO_R * 0.62, OJO_Z])
-            # Esclera, con el casquete de adelante como iris (misma esfera, otro material).
-            geo = bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=14, radius=ro)
-            for v in geo["verts"]:
-                v.co = centro + np.array(v.co[:])
-            for f in {f for v in geo["verts"] for f in v.link_faces}:
-                d = (np.array(f.calc_center_median()[:]) - centro) / ro
-                f.material_index = 1 if d[1] < -0.86 else 0
-                for lazo in f.loops:
-                    x, _, zz = (np.array(lazo.vert.co[:]) - centro) / ro
-                    lazo[uv].uv = (0.5 + x / 0.52 * 0.5, 0.5 + zz / 0.52 * 0.5)
-            # Párpado de arriba: casquete de piel; baja con la edad.
-            corte = ro * (0.42 - 0.24 * edad)
-            geo = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=ro * 1.08)
+            centro = np.array([lado * OJO_X, yf + OJO_R * 0.58, OJO_Z])
+            # Esclera, con el casquete de adelante como iris (misma esfera, otro material). La esfera
+            # tiene su polo mirando hacia adelante: así el iris es un círculo de anillos parejos
+            # (con el polo arriba salía con pocas caras y se veía como una cruz de lejos).
+            # Todas las piezas se crean de tamaño 1 y después se escalan: creadas de otro tamaño, Blender
+            # puede ordenar distinto sus puntos y las llaves de forma salían con puntas sueltas.
+            geo = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=18, radius=1.0)
             for v in geo["verts"]:
                 x, yv, zz = v.co
+                v.co = centro + np.array([x, zz, -yv]) * ro
+            for f in {f for v in geo["verts"] for f in v.link_faces}:
+                d = (np.array(f.calc_center_median()[:]) - centro) / ro
+                f.material_index = 1 if d[1] < -IRIS_CORTE else 0
+                for lazo in f.loops:
+                    x, _, zz = (np.array(lazo.vert.co[:]) - centro) / ro
+                    lazo[uv].uv = (0.5 + x / IRIS_R * 0.5, 0.5 + zz / IRIS_R * 0.5)
+            # Párpado de arriba: casquete de piel; baja con la edad.
+            corte = ro * (0.40 - 0.24 * edad)
+            geo = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=1.0)
+            for v in geo["verts"]:
+                x, yv, zz = np.array(v.co[:]) * ro * 1.08
                 zz = max(zz, corte)  # aplastado en la línea del párpado (sin borrar: misma malla siempre)
                 v.co = centro + np.array([x, yv, zz])
             for f in {f for v in geo["verts"] for f in v.link_faces}:
                 f.material_index = 2
-            # Pestañas: un aro fino en el borde del párpado.
+            # Pestañas: un aro oscuro en el borde del párpado, que se abre un poco hacia afuera. De
+            # lejos es lo que dibuja el ojo (como el delineado natural de las pestañas).
             radio = math.sqrt(max(1e-8, (ro * 1.06) ** 2 - corte ** 2))
-            geo = bmesh.ops.create_cone(bm, cap_ends=False, segments=16, radius1=radio, radius2=radio * 1.02, depth=ro * 0.06)
+            geo = bmesh.ops.create_cone(bm, cap_ends=False, segments=24, radius1=1.0, radius2=1.0, depth=1.0)
             for v in geo["verts"]:
                 x, yv, zz = v.co
-                v.co = centro + np.array([x, yv, corte + zz])
+                t = zz + 0.5  # 0 abajo, 1 arriba
+                r = radio * (1 + 0.10 * t)
+                v.co = centro + np.array([x * r, yv * r, corte + (t - 0.5) * ro * 0.16])
             for f in {f for v in geo["verts"] for f in v.link_faces}:
                 f.material_index = 3
             # Párpado de abajo.
-            geo = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=ro * 1.04)
+            geo = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=1.0)
             for v in geo["verts"]:
-                x, yv, zz = v.co
-                v.co = centro + np.array([x, yv, min(zz, -ro * 0.66)])
+                x, yv, zz = np.array(v.co[:]) * ro * 1.04
+                v.co = centro + np.array([x, yv, min(zz, -ro * 0.56)])
             for f in {f for v in geo["verts"] for f in v.link_faces}:
                 f.material_index = 2
         return bm
@@ -556,6 +567,7 @@ def ojos():
         b = construir(tam, edad)
         llave = obj.shape_key_add(name=nombre)
         llave.data.foreach_set("co", _a_unity(np.array([v.co[:] for v in b.verts]), R_CABEZA).astype(np.float32).ravel())
+        llave.value = 0.0
         b.free()
     return obj
 
