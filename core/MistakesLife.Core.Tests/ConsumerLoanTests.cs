@@ -201,6 +201,37 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void LosMontos_SonRedondos_AunqueSubanLosPrecios()
+        {
+            LifeSession session = Worker();
+
+            LoanView loan = new LifePresenter(session).Loan()!;
+
+            Assert.NotEmpty(loan.Amounts);
+            foreach (decimal amount in loan.Amounts)
+            {
+                decimal step = 1;
+                while (amount / step >= 100)
+                {
+                    step *= 10;
+                }
+
+                // Como mucho dos cifras distintas de cero al comienzo: $1.400.000, $430.000.
+                Assert.Equal(0m, amount % step);
+            }
+        }
+
+        [Fact]
+        public void UnaCuotaChica_EsUnDiaDeSueldo_EnSingular()
+        {
+            LifeSession session = Worker(net: 3000000m);
+
+            LoanQuoteView quote = new LifePresenter(session).LoanQuote(300000m, 48)!;
+
+            Assert.Equal("Es 1 día de tu sueldo cada mes", quote.DaysLabel);
+        }
+
+        [Fact]
         public void SinCuenta_NoHayCredito()
         {
             var session = new LifeSession(Content, 5, "pais.chile");
