@@ -233,6 +233,12 @@ namespace MistakesLife.Unity
             return Color.Lerp(natural, Gray, gray);
         }
 
+        /// <summary>La muestra de un color de pelo, para el editor de caras.</summary>
+        public static Color HairSwatch(HairColor color) => Hairs[Mathf.Clamp((int)color, 0, Hairs.Length - 1)];
+
+        /// <summary>La muestra de un color de ojos, para el editor de caras.</summary>
+        public static Color IrisSwatch(EyeColor color) => Irises[Mathf.Clamp((int)color, 0, Irises.Length - 1)];
+
         /// <summary>El color de ojos que se ve.</summary>
         public static Color IrisColor(CoreFace face) => Irises[Mathf.Clamp((int)face.Eyes, 0, Irises.Length - 1)];
 
