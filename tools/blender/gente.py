@@ -31,11 +31,11 @@ import comun as c
 
 R_CABEZA = 0.124          # radio de la cabeza de un adulto de 1,70 m (en metros)
 CUELLO = 1.50 + 0.92 * R_CABEZA  # altura del centro de la cabeza en un adulto de 1,70 m
-SEGMENTOS, ANILLOS = 64, 44      # unos 5.500 triángulos para la cabeza
+SEGMENTOS, ANILLOS = 88, 60      # unos 10.400 triángulos para la cabeza
 
 # Perfil de la cabeza (en radios): para cada altura, el ancho y cuánto sale adelante y atrás.
 ALTURAS = [-1.0, -0.96, -0.88, -0.72, -0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.7, 0.85, 0.95, 1.0]
-ANCHO = [0.0, 0.20, 0.34, 0.50, 0.62, 0.70, 0.74, 0.75, 0.76, 0.74, 0.65, 0.50, 0.30, 0.0]
+ANCHO = [0.0, 0.18, 0.32, 0.50, 0.63, 0.70, 0.73, 0.75, 0.76, 0.74, 0.65, 0.50, 0.30, 0.0]
 ADELANTE = [0.0, 0.50, 0.74, 0.82, 0.86, 0.87, 0.86, 0.86, 0.89, 0.87, 0.78, 0.60, 0.34, 0.0]
 ATRAS = [0.0, 0.12, 0.22, 0.36, 0.56, 0.80, 0.94, 1.00, 1.02, 1.00, 0.90, 0.68, 0.38, 0.0]
 
@@ -52,7 +52,7 @@ LLAVES = {
     "pomulos": dict(pomulos=1.7),
 }
 
-OJO_X, OJO_Z, OJO_R = 0.29, 0.06, 0.118
+OJO_X, OJO_Z, OJO_R = 0.29, 0.06, 0.13
 
 
 def _campana(d2, s):
@@ -99,30 +99,52 @@ def forma_cabeza(rasgos):
     sx = np.sign(cx) * np.abs(cx) ** np.where(frente, plano, 1.0)
     x = w * sx
     y = np.where(frente, adelante * sy, atras * sy)
-    z = Z * 1.08
+    # El tercio de abajo (de la nariz al mentón) mide lo mismo que el del medio: se acorta un poco.
+    z = np.where(Z > -0.4, Z * 1.08, -0.432 + (Z + 0.4) * 0.88)
+    # Bajo la mandíbula la cabeza no es redonda: sube hacia el cuello y marca el borde del mentón.
+    bajo = _suave((-Z - 0.60) / 0.40) * _suave((cy + 0.55) / 0.5)
+    z += bajo * 0.26
     fr = np.clip(-cy, 0, 1) ** 2
 
-    def bulto(px, pz, s, alto):
-        return _campana((x - px) ** 2 + (z - pz) ** 2, s) * alto * fr
-
-    dy = np.zeros_like(y)
-    for lado in (-1, 1):
-        dy += bulto(lado * OJO_X, OJO_Z, 0.10, -0.085)                      # cuenca del ojo
-        dy += bulto(lado * (OJO_X + 0.03), 0.22, 0.08, 0.035)                 # arco de la ceja
-        dy += bulto(lado * 0.44, -0.14, 0.12, 0.045 * R["pomulos"])           # pómulo
-        dy += bulto(lado * 0.095 * R["nariz_ancho"], -0.32, 0.045, 0.075 * R["nariz"])  # aleta
-        dy += bulto(lado * 0.20, -0.53, 0.05, -0.02)                         # comisura
-        dy += bulto(lado * 0.52, -0.62, 0.12, -0.015)                        # bajo el pómulo
-    # Nariz: un filo que crece desde entre los ojos hasta la punta.
-    t = np.clip((0.10 - z) / 0.42, 0, 1)
-    en_nariz = (z < 0.10) & (z > -0.36)
-    dy += np.where(en_nariz, _campana((x / (0.07 * R["nariz_ancho"])) ** 2, 1.0) * (0.03 + 0.19 * t ** 1.6) * R["nariz"] * fr, 0)
-    dy += bulto(0, -0.375, 0.04, -0.025)
-    dy += bulto(0, -0.45, 0.055, 0.04 * R["labios"])
-    dy += bulto(0, -0.585, 0.06, 0.045 * R["labios"])
-    dy += bulto(0, -0.515, 0.025, -0.02)
-    dy += bulto(0, -0.84, 0.10, 0.03 + 0.04 * R["menton"])
+    dy = _relieve(x, z, R) * fr
     return np.stack([x, y - dy, z], 1)
+
+
+def _relieve(x, z, R):
+    """Cuánto sale (o se hunde, si es negativo) la cara en cada punto de frente (x, z), en radios.
+
+    Lo usa la forma de la cabeza y también la textura, que pinta sombra suave en los huecos."""
+    def bulto(px, pz, s, alto, sz=None):
+        """Un relieve: redondo de radio s, o alargado si se da sz (alto distinto del ancho)."""
+        sz = s if sz is None else sz
+        return np.exp(-((x - px) ** 2 / (2 * s * s) + (z - pz) ** 2 / (2 * sz * sz))) * alto
+
+    dy = np.zeros_like(x)
+    for lado in (-1, 1):
+        dy += bulto(lado * OJO_X, OJO_Z, 0.10, -0.11, 0.085)                  # cuenca del ojo
+        dy += bulto(lado * (OJO_X - 0.12), OJO_Z + 0.02, 0.05, -0.03)          # rincón junto a la nariz
+        dy += bulto(lado * (OJO_X + 0.02), 0.21, 0.13, 0.05, 0.045)            # arco de la ceja
+        dy += bulto(lado * 0.62, 0.30, 0.08, -0.03)                           # sien
+        dy += bulto(lado * 0.43, -0.13, 0.11, 0.055 * R["pomulos"], 0.08)     # pómulo
+        dy += bulto(lado * 0.50, -0.38, 0.10, -0.02 * R["pomulos"])           # bajo el pómulo
+        dy += bulto(lado * 0.095 * R["nariz_ancho"], -0.31, 0.04, 0.085 * R["nariz"], 0.05)  # aleta
+        dy += bulto(lado * 0.055 * R["nariz_ancho"], -0.365, 0.022, -0.035, 0.012)  # agujero de la nariz
+        dy += bulto(lado * 0.17, -0.42, 0.025, -0.012, 0.07)                  # surco de la nariz a la boca
+        dy += bulto(lado * 0.205, -0.515, 0.03, -0.03)                        # comisura
+        dy += bulto(lado * 0.03, -0.43, 0.012, 0.01, 0.035)                   # filtro (dos bordes)
+        dy += bulto(lado * 0.36, -0.78, 0.10, 0.02 * R["mandibula"], 0.06)    # ángulo de la mandíbula
+    # Nariz: un filo que crece desde entre los ojos hasta la punta, con la punta redonda.
+    t = np.clip((0.12 - z) / 0.42, 0, 1)
+    en_nariz = _suave((0.16 - z) / 0.08) * _suave((z + 0.38) / 0.05)
+    dy += en_nariz * _campana((x / (0.065 * R["nariz_ancho"])) ** 2, 1.0) * (0.035 + 0.17 * t ** 1.5) * R["nariz"]
+    dy += bulto(0, -0.29, 0.045 * R["nariz_ancho"], 0.05 * R["nariz"], 0.045)   # punta
+    dy += bulto(0, -0.375, 0.035, -0.02, 0.015)                               # bajo la nariz
+    dy += bulto(0, -0.455, 0.13, 0.05 * R["labios"], 0.035)                   # labio de arriba
+    dy += bulto(0, -0.575, 0.12, 0.055 * R["labios"], 0.04)                   # labio de abajo
+    dy += bulto(0, -0.515, 0.17, -0.03, 0.008)                                # línea de la boca
+    dy += bulto(0, -0.665, 0.11, -0.03, 0.03)                                 # hoyo bajo el labio
+    dy += bulto(0, -0.79, 0.12, 0.07 + 0.04 * R["menton"], 0.07)              # mentón
+    return dy
 
 
 def _normales(P):
@@ -169,8 +191,11 @@ def _poner_llaves(obj, posiciones):
 
 
 def _textura_cara():
-    """Casi blanca: Unity la multiplica por el color de piel. Labios, rubor, párpados y nariz."""
-    n = 256
+    """Casi blanca: Unity la multiplica por el color de piel. Rubor, párpados, labios y nariz,
+    una variación muy suave de la piel para que no parezca plástico, y sombra suave en los huecos
+    de la cara (ojos, nariz, boca, mentón): en el juego la luz es pareja y sin esa sombra la cara
+    se ve plana, como una máscara."""
+    n = 512
     v, u = np.indices((n, n)) / n
     x = u * 1.6 - 0.8
     z = (1 - v) * 2.24 - 1.12
@@ -180,39 +205,78 @@ def _textura_cara():
         nonlocal col
         col = col * (1 - m[..., None]) + np.array(color) * m[..., None]
 
+    # Piel con manchas muy suaves (siempre las mismas: semilla fija).
+    manchas = c._ruido(n, n, 24, 11) * 0.6 + c._ruido(n, n, 6, 12) * 0.4
+    col *= (0.975 + 0.03 * manchas)[..., None]
     for lado in (-1, 1):
-        mezcla(0.12 * np.exp(-((x - lado * 0.42) ** 2 + (z + 0.22) ** 2) / 0.02), (0.98, 0.84, 0.82))
-        mezcla(0.22 * np.exp(-((x - lado * OJO_X) ** 2 / 0.012 + (z - 0.12) ** 2 / 0.002)), (0.80, 0.78, 0.78))
-        mezcla(0.6 * np.exp(-((x - lado * 0.05) ** 2 / 0.0006 + (z + 0.355) ** 2 / 0.0002)), (0.45, 0.42, 0.42))
-    mezcla(0.08 * np.exp(-(x ** 2 + (z + 0.3) ** 2) / 0.006), (0.98, 0.86, 0.84))
-    lx = x / 0.17
-    arriba = (z + 0.515) / 0.045
-    abajo = -(z + 0.515) / 0.06
-    forma = np.where(z > -0.515, lx ** 2 + (arriba - 0.25 * np.abs(np.sin(lx * 3.1))) ** 2, lx ** 2 + abajo ** 2)
-    mezcla(np.clip((1 - forma) * 4, 0, 1) * 0.9, (0.92, 0.70, 0.70))
-    mezcla(np.clip((1 - (lx ** 2 + ((z + 0.515) / 0.006) ** 2)) * 3, 0, 1) * 0.6, (0.55, 0.42, 0.42))
+        mezcla(0.07 * np.exp(-((x - lado * 0.40) ** 2 + (z + 0.20) ** 2) / 0.025), (0.97, 0.80, 0.78))  # mejillas
+        mezcla(0.22 * np.exp(-((x - lado * OJO_X) ** 2 / 0.014 + (z - 0.15) ** 2 / 0.0015)), (0.78, 0.72, 0.72))  # pliegue del párpado
+        mezcla(0.14 * np.exp(-((x - lado * OJO_X) ** 2 / 0.010 + (z + 0.03) ** 2 / 0.0015)), (0.82, 0.74, 0.76))  # ojera
+        mezcla(0.35 * np.exp(-((x - lado * 0.05) ** 2 / 0.0005 + (z + 0.365) ** 2 / 0.00015)), (0.45, 0.38, 0.38))  # agujeros de la nariz
+    mezcla(0.06 * np.exp(-(x ** 2 / 0.004 + (z + 0.29) ** 2 / 0.004)), (0.97, 0.80, 0.78))  # punta de la nariz
+    mezcla(0.06 * np.exp(-(x ** 2 / 0.05 + (z + 0.80) ** 2 / 0.01)), (0.95, 0.85, 0.82))    # mentón
+    # Labios: el de arriba con su arco, el de abajo más lleno; el color se apaga en el borde.
+    lx = x / 0.185
+    arriba = (z + 0.515) / 0.05
+    abajo = -(z + 0.515) / 0.065
+    forma = np.where(z > -0.515, lx ** 2 + (arriba - 0.22 * np.abs(np.sin(lx * 3.1))) ** 2, lx ** 2 + abajo ** 2)
+    labio = np.clip((1 - forma) * 3, 0, 1)
+    mezcla(labio * 0.75, (0.88, 0.62, 0.62))
+    mezcla(labio * np.clip(-(z + 0.515) / 0.05, 0, 1) * 0.2, (1.0, 0.85, 0.85))  # brillo del labio de abajo
+    mezcla(np.clip((1 - (lx ** 2 + ((z + 0.515) / 0.007) ** 2)) * 3, 0, 1) * 0.55, (0.50, 0.36, 0.36))  # línea de la boca
+    # Huecos y salientes: lo que queda más hundido que sus alrededores se oscurece.
+    hondo = _relieve(x, z, BASE)
+    local = hondo - _desenfocar(hondo, 22)
+    luz = 1 + 2.0 * np.clip(local, -0.10, 0) + 0.6 * np.clip(local, 0, 0.05)
+    cara = _suave((1 - (x / 0.72) ** 2 - ((z + 0.2) / 0.9) ** 2) / 0.2)  # solo en la cara
+    col *= (1 + (luz - 1) * cara)[..., None]
     pix = np.concatenate([np.clip(col, 0, 1), np.ones((n, n, 1))], 2)
     return c.imagen("cara", pix[::-1].copy())
 
 
+def _desenfocar(m, r):
+    """Promedio de cada pixel con sus vecinos a r pixeles (dos pasadas de caja: casi gaussiano)."""
+    for _ in range(2):
+        for eje in (0, 1):
+            pad = [(0, 0), (0, 0)]
+            pad[eje] = (r + 1, r)
+            q = np.cumsum(np.pad(m, pad, mode="edge"), axis=eje)
+            m = (np.take(q, np.arange(2 * r + 1, q.shape[eje]), axis=eje) - np.take(q, np.arange(0, q.shape[eje] - 2 * r - 1), axis=eje)) / (2 * r + 1)
+    return m
+
+
 def _uv_cara(x, z, y):
-    return ((x + 0.8) / 1.6, (z + 1.12) / 2.24) if y < 0 else (0.02, 0.5)
+    """Proyección de frente. Atrás usa el borde de la textura (piel lisa) a su misma altura: así
+    los triángulos que cruzan el lado no estiran toda la textura (salía una raya en la mandíbula)."""
+    v = min(1.0, max(0.0, (z + 1.12) / 2.24))
+    if y < 0:
+        return (min(1.0, max(0.0, (x + 0.8) / 1.6)), v)
+    return (1.0 if x > 0 else 0.0, v)
 
 
 def _orejas(bm, ancho):
-    """Dos orejas (elipsoides) pegadas a los lados; se mueven con el ancho de la cara."""
+    """Dos orejas: un disco con borde y la concha hundida, abiertas hacia atrás; siguen el ancho."""
     for lado in (-1, 1):
-        geo = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.19)
+        geo = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=12, radius=1.0)
         for v in geo["verts"]:
-            x, y, z = v.co
-            x, y = x * 0.32, y * 0.55
-            a = math.radians(-15 * lado)
-            x, y = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
-            v.co = (x + lado * 0.73 * ancho, y + 0.08, z - 0.04)
+            gx, gy, gz = v.co
+            r2 = gy * gy + gz * gz
+            # Grosor: la cara de afuera se hunde al centro (la concha) y deja el borde.
+            hx = 0.055 * gx
+            if gx > 0:
+                hx -= 0.07 * max(0.0, 1 - r2 / 0.55) * gx
+            hy = 0.15 * gy * (0.75 if gz < -0.3 else 1.0)  # el lóbulo es más angosto
+            hz = 0.25 * gz
+            # Se abre hacia atrás: la parte de atrás sale más de la cabeza.
+            a = math.radians(22)
+            px = hx * math.cos(a) + hy * math.sin(a)
+            py = -hx * math.sin(a) + hy * math.cos(a)
+            v.co = (lado * (px + 0.72 * ancho + 0.03), py + 0.10, hz - 0.11)
 
 
 def cabeza():
-    piel = c.material("piel", (1, 1, 1), aspereza=0.5, textura=_textura_cara())
+    textura = _textura_cara()
+    piel = c.material("piel", (1, 1, 1), aspereza=0.8, textura=textura)
 
     def construir(rasgos):
         R = dict(BASE, **rasgos)
@@ -293,6 +357,20 @@ def _cascara(nombre, cuanto, crecer, mat, alargar=None):
     sueltos = [v for v in bm.verts if not v.link_faces]
     indices_sueltos = {v.index for v in sueltos}
     bmesh.ops.delete(bm, geom=sueltos, context="VERTS")
+    # Coordenadas de textura alrededor de la cabeza (los mechones corren hacia abajo); la costura
+    # queda atrás y cada cara la cruza sin dar la vuelta entera a la textura.
+    capa = bm.loops.layers.uv.new()
+    for cara in bm.faces:
+        uvs = []
+        for lazo in cara.loops:
+            x, y, z = lazo.vert.co
+            uvs.append([math.atan2(x, -y) / (2 * math.pi) + 0.5, z * 0.5 + 0.5])
+        if max(u for u, _ in uvs) - min(u for u, _ in uvs) > 0.5:
+            for par in uvs:
+                if par[0] < 0.5:
+                    par[0] += 1.0
+        for lazo, par in zip(cara.loops, uvs):
+            lazo[capa].uv = par
     for v in bm.verts:
         v.co = _a_unity(np.array([v.co[:]]), R_CABEZA)[0]
     obj = _malla(nombre, bm, [mat])
@@ -307,8 +385,20 @@ def _cascara(nombre, cuanto, crecer, mat, alargar=None):
     return obj
 
 
+def _textura_pelo():
+    """Mechones: rayas finas a lo largo, más claras y más oscuras, casi blancas (Unity las tiñe
+    con el color de pelo de cada persona). Siempre el mismo dibujo (semilla fija)."""
+    n = 256
+    finos = c._ruido(n, n, 48, 21, escala_x=2)
+    gruesos = c._ruido(n, n, 96, 22, escala_x=7)
+    valor = 0.70 + 0.18 * finos + 0.12 * gruesos
+    pix = np.ones((n, n, 4))
+    pix[..., :3] = valor[..., None]
+    return c.imagen("mechones", pix)
+
+
 def _mat_pelo():
-    return c.material("pelo", (0.14, 0.10, 0.07), aspereza=0.55)
+    return c.material("pelo", (1, 1, 1), aspereza=0.55, textura=_textura_pelo())
 
 
 def pelo(peinado):
@@ -327,8 +417,14 @@ def pelo(peinado):
     else:  # corto y moño
         lado, atras = 0.10, -0.55
         linea = np.where(f0 > 0.55, frente, np.where(f0 < 0.4, atras + (lado - atras) * _suave(f0 / 0.55), lado + (frente - lado) * _suave((f0 - 0.4) / 0.15)))
-        crecer = 0.07 if peinado == "corto" else 0.05
-    mascara = _suave((z0 - linea) / 0.06)
+        crecer = 0.05 if peinado == "corto" else 0.04
+    if peinado != "largo":
+        # Sobre la oreja el pelo corto sube y la deja a la vista; atrás baja de nuevo a la nuca.
+        oreja = _campana((P0[:, 1] - 0.10) ** 2, 0.17) * _suave((x0 - 0.45) / 0.15)
+        linea = linea * (1 - oreja) + 0.20 * oreja
+    # El borde del pelo no es una regla: ondula un poco (siempre igual, sin azar).
+    linea = linea + 0.018 * np.sin(P0[:, 0] * 23 + 0.7) + 0.010 * np.sin(P0[:, 0] * 51 + P0[:, 1] * 30)
+    mascara = _suave((z0 - linea) / 0.05)
 
     def cuanto(P):
         return mascara
@@ -384,16 +480,18 @@ def _superficie(P, px, pz, rad=0.04):
 
 def _textura_iris():
     """Iris gris claro con fibras y pupila negra: Unity lo tiñe con el color de ojos."""
-    n = 64
-    yy, xx = np.indices((n, n))
+    n = 128
+    yy, xx = np.indices((n, n)) + 0.5
     r = np.hypot(yy - n / 2, xx - n / 2) / (n / 2)
     ang = np.arctan2(yy - n / 2, xx - n / 2)
     pix = np.ones((n, n, 4))
-    valor = (0.55 + 0.45 * r) * (0.85 + 0.15 * np.sin(ang * 40))
+    fibras = 0.85 + 0.08 * np.sin(ang * 41) + 0.07 * np.sin(ang * 17 + 1.3)
+    valor = (0.50 + 0.50 * r) * fibras
+    valor *= 1 - 0.55 * _suave((r - 0.80) / 0.12)            # anillo oscuro del borde
+    valor = valor * _suave((r - 0.36) / 0.04) + 0.03 * (1 - _suave((r - 0.36) / 0.04))  # pupila
+    brillo = _suave(1 - np.hypot(yy - n * 0.36, xx - n * 0.36) / 6)
+    valor = valor * (1 - brillo) + brillo
     pix[..., :3] = valor[..., None]
-    pix[r > 0.9, :3] = 0.35
-    pix[r < 0.38, :3] = 0.03
-    pix[np.hypot(yy - n * 0.36, xx - n * 0.36) < 3, :3] = 1.0
     return c.imagen("iris", pix)
 
 
@@ -402,7 +500,7 @@ def ojos():
     P = forma_cabeza({})
     esclera = c.material("esclera", (0.95, 0.94, 0.91), aspereza=0.15)
     iris = c.material("iris", (1, 1, 1), aspereza=0.1, textura=_textura_iris())
-    piel = c.material("piel", (0.86, 0.68, 0.56), aspereza=0.5)
+    piel = c.material("piel", (0.86, 0.68, 0.56), aspereza=0.8)
     pestanas = c.material("pestanas", (0.06, 0.045, 0.04), aspereza=0.6)
 
     def construir(tam, edad):
@@ -423,7 +521,7 @@ def ojos():
                     x, _, zz = (np.array(lazo.vert.co[:]) - centro) / ro
                     lazo[uv].uv = (0.5 + x / 0.52 * 0.5, 0.5 + zz / 0.52 * 0.5)
             # Párpado de arriba: casquete de piel; baja con la edad.
-            corte = ro * (0.44 - 0.22 * edad)
+            corte = ro * (0.42 - 0.24 * edad)
             geo = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=ro * 1.08)
             for v in geo["verts"]:
                 x, yv, zz = v.co
@@ -443,7 +541,7 @@ def ojos():
             geo = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=ro * 1.04)
             for v in geo["verts"]:
                 x, yv, zz = v.co
-                v.co = centro + np.array([x, yv, min(zz, -ro * 0.70)])
+                v.co = centro + np.array([x, yv, min(zz, -ro * 0.66)])
             for f in {f for v in geo["verts"] for f in v.link_faces}:
                 f.material_index = 2
         return bm
@@ -482,7 +580,7 @@ def cejas(gruesas):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for v in bm.verts:
         v.co = _a_unity(np.array([v.co[:]]), R_CABEZA)[0]
-    obj = _malla("Cejas gruesas" if gruesas else "Cejas finas", bm, [_mat_pelo()])
+    obj = _malla("Cejas gruesas" if gruesas else "Cejas finas", bm, [c.material("pelo", (1, 1, 1), aspereza=0.6)])
     bm.free()
     return obj
 
@@ -528,7 +626,7 @@ def cuerpo(tipo):
     """Cuerpo de 1,70 m (Unity lo escala a la estatura de cada persona) con ropa simple: polera,
     pantalón y zapatos. Los colores los pone Unity. Pies en el origen, mirando hacia -z de Unity."""
     mujer, nino = tipo == "mujer", tipo == "nino"
-    P = {"pelvis": (0, 0, 0.95), "cintura": (0, 0, 1.08), "pecho": (0, 0, 1.30), "cuello": (0, 0, 1.52),
+    P = {"pelvis": (0, 0, 0.95), "cintura": (0, 0, 1.08), "pecho": (0, 0, 1.30), "cuello": (0, 0, 1.60),
          "cadI": (0.10, 0, 0.92), "rodI": (0.105, -0.01, 0.50), "tobI": (0.105, 0.01, 0.09), "pieI": (0.105, -0.10, 0.04),
          "cadD": (-0.10, 0, 0.92), "rodD": (-0.105, -0.01, 0.50), "tobD": (-0.105, 0.01, 0.09), "pieD": (-0.105, -0.10, 0.04)}
     hombro = 0.185 if mujer else 0.205
@@ -573,7 +671,7 @@ def cuerpo(tipo):
     bm.to_mesh(obj.data)
     bm.free()
     for nombre, color in (("polera", (0.25, 0.38, 0.32)), ("pantalon", (0.20, 0.24, 0.32)), ("zapatos", (0.16, 0.13, 0.11)), ("piel", (0.86, 0.68, 0.56))):
-        obj.data.materials.append(c.material(nombre, color, aspereza=0.8 if nombre != "piel" else 0.5))
+        obj.data.materials.append(c.material(nombre, color, aspereza=0.8))
     for poly in obj.data.polygons:
         x, _, z = poly.center
         if z < 0.11:
