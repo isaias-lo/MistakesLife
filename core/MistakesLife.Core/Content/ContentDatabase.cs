@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MistakesLife.Core.Economy;
 using MistakesLife.Core.Events;
 using MistakesLife.Core.Scripting;
 using MistakesLife.Core.Time;
@@ -1229,7 +1230,7 @@ namespace MistakesLife.Core.Content
 
                 if (country.Economy.Banks != null)
                 {
-                    ValidateBanks($"{where}, economia.bancos", country.Economy.Banks);
+                    ValidateBanks($"{where}, economia.bancos", country.Economy.Banks, country.Economy.Debts);
                 }
             }
 
@@ -1754,7 +1755,7 @@ namespace MistakesLife.Core.Content
             }
         }
 
-        private void ValidateBanks(string where, BanksDefinition banks)
+        private void ValidateBanks(string where, BanksDefinition banks, DebtsDefinition? debts)
         {
             if (banks.Banks.Count == 0 || banks.MinAge < 14)
             {
@@ -1773,9 +1774,52 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError($"{where}, {bank.Id}", "el id parte con 'banco.' y la mantención y la renta mínima no son negativas."));
                 }
 
+                if (bank.LoanMax < 0 || bank.LoanMinScore < 0 || bank.LoanMinScore > CreditScoreRules.Max)
+                {
+                    _errors.Add(new ContentError($"{where}, {bank.Id}", $"consumo_maximo no es negativo y consumo_puntaje_minimo va de 0 a {CreditScoreRules.Max}."));
+                }
+
                 if (bank.Kind != "estatal" && bank.Kind != "grande" && bank.Kind != "digital")
                 {
                     _errors.Add(new ContentError($"{where}, {bank.Id}", $"el tipo '{bank.Kind}' no existe (estatal, grande o digital)."));
+                }
+            }
+
+            ConsumerLoanDefinition? loan = banks.Loan;
+            if (loan != null)
+            {
+                DebtTypeDefinition? type = debts?.Type(loan.Debt);
+                if (type == null || !type.GivesMoney || type.MinimumPaymentRate.HasValue || type.PaysFromBalance)
+                {
+                    _errors.Add(new ContentError($"{where}, consumo", $"la deuda '{loan.Debt}' debe estar en economia.deudas, entregar dinero y pagarse en cuotas fijas."));
+                }
+
+                bool amountsOk = loan.Amounts.Count > 0 && loan.Amounts[0] > 0 && loan.Amounts.Zip(loan.Amounts.Skip(1), (a, b) => a < b).All(x => x);
+                bool termsOk = loan.Terms.Count > 0 && loan.Terms.All(t => t >= 2) && loan.Terms.Distinct().Count() == loan.Terms.Count;
+                if (!amountsOk || !termsOk || loan.MaxDebtShare <= 0 || loan.MaxDebtShare >= 1 || loan.MinMonthsInJob < 0
+                    || loan.TaxPerMonth < 0 || loan.MaxTax < 0 || loan.MaxTax >= 1)
+                {
+                    _errors.Add(new ContentError($"{where}, consumo", "los montos son positivos y de menor a mayor, los plazos de 2 cuotas o más y sin repetir, el máximo de cuotas va entre 0 y 1 y el impuesto no es negativo."));
+                }
+            }
+
+            CreditScoreDefinition? score = banks.Score;
+            if (score != null)
+            {
+                bool bandsOk = score.Bands.Count > 0 && score.Bands[0].From == 1
+                    && score.Bands.Zip(score.Bands.Skip(1), (a, b) => a.From < b.From).All(x => x)
+                    && score.Bands.All(b => b.From <= CreditScoreRules.Max);
+                if (!bandsOk)
+                {
+                    _errors.Add(new ContentError($"{where}, puntaje", $"los tramos van de menor a mayor, el primero desde 1 y ninguno pasado {CreditScoreRules.Max}."));
+                }
+
+                if (score.Initial < 1 || score.Initial > CreditScoreRules.Max || score.MaxWhileDelinquent < 1 || score.MaxWhileDelinquent > CreditScoreRules.Max
+                    || score.MaxRisePerMonth <= 0 || score.MaxDropPerMonth <= 0 || score.MaxDebtShare <= 0 || score.MaxDebtShare >= 1
+                    || score.PerMonthOnTime < 0 || score.MaxMonthsOnTime < 0 || score.PerYearWithAccount < 0 || score.MaxYearsWithAccount < 0
+                    || score.PerPointOverMax < 0 || score.PerMonthLate < 0)
+                {
+                    _errors.Add(new ContentError($"{where}, puntaje", $"el inicial y el máximo en el registro van de 1 a {CreditScoreRules.Max}, lo que sube y baja al mes es más que 0, el máximo de cuotas va entre 0 y 1 y los puntos no son negativos."));
                 }
             }
         }

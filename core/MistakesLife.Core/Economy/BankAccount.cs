@@ -29,6 +29,31 @@ namespace MistakesLife.Core.Economy
         /// <summary>La cartola, de la más antigua a la más nueva.</summary>
         public IReadOnlyList<BankMovement> Movements => _movements;
 
+        /// <summary>Cuántos puntajes de meses pasados se guardan (para decir cuánto tenías hace un año).</summary>
+        public const int ScoreMonthsKept = 13;
+
+        private readonly List<int> _scoreHistory = new List<int>();
+
+        /// <summary>Tu puntaje en el banco, de 1 a 999 (D6-2a). 0 si el país no tiene puntaje.</summary>
+        public int CreditScore { get; internal set; }
+
+        /// <summary>Cuántos meses seguidos llevas pagando todo a tiempo.</summary>
+        public int MonthsOnTime { get; internal set; }
+
+        /// <summary>El puntaje de cada mes, del más viejo al más nuevo (hasta <see cref="ScoreMonthsKept"/>).</summary>
+        public IReadOnlyList<int> ScoreHistory => _scoreHistory;
+
+        /// <summary>Anota el puntaje del mes (y olvida los de hace más de un año).</summary>
+        internal void RecordScore(int score)
+        {
+            CreditScore = score;
+            _scoreHistory.Add(score);
+            if (_scoreHistory.Count > ScoreMonthsKept)
+            {
+                _scoreHistory.RemoveAt(0);
+            }
+        }
+
         /// <summary>
         /// Cuántos avisos del banco no has mirado en la app del banco de tu celular (D6-1d): cada
         /// plata que te llega deja uno; se ponen en cero al abrir la app.

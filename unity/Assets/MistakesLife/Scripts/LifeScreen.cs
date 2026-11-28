@@ -325,12 +325,28 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre tu banco encima de la vida, para las capturas: la cuenta, la cartola, o los bancos para elegir (y con <paramref name="answer"/>, la respuesta del primero que te abre).</summary>
-        public void OpenBankForCapture(bool statement, bool answer)
+        public void OpenBankForCapture(bool statement, bool answer, bool score = false, int loan = 0)
         {
             _bank.Show(_presenter!, statement);
             if (answer)
             {
                 _bank.OpenFirstForCapture();
+            }
+
+            if (score)
+            {
+                _bank.ShowScoreForCapture();
+            }
+
+            // 1: simula un crédito; 2: además lo pide, para ver la respuesta del banco.
+            LoanView? view = loan > 0 ? _presenter!.Loan() : null;
+            if (view != null && view.Amounts.Count > 0)
+            {
+                _bank.ShowLoanForCapture(view.Amounts[Mathf.Min(2, view.Amounts.Count - 1)], view.Terms[view.Terms.Count / 2]);
+                if (loan == 2)
+                {
+                    _bank.TakeLoanForCapture();
+                }
             }
         }
 

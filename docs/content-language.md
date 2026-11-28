@@ -408,6 +408,50 @@ Los bancos donde el jugador abre su cuenta. Sin cuenta maneja efectivo (la cabec
 | `jugador.tiene_cuenta` | Si ya tiene su cuenta en el banco |
 | `jugador.banco` | El id del banco de su cuenta, o `nada` |
 | `jugador.abrir_cuenta('banco.chile.nacional')` | Pide abrir su cuenta en ese banco (efecto). Si no cumple, no se abre y queda el rechazo en el diario |
+
+##### Tu puntaje (`economia.bancos.puntaje`, D6-2a)
+
+Con la cuenta, el banco le pone nota a cómo pagas, de 1 a 999 (`CreditScoreRules`). Cada mes, después de las deudas, el puntaje se acerca a un objetivo que sale de la vida del jugador: sube de a poco y baja rápido. Un país sin `puntaje` no muestra la pestaña.
+
+```json
+"puntaje": {
+  "inicial": 500,
+  "por_mes_al_dia": 6, "meses_al_dia_maximo": 36,
+  "por_ano_con_cuenta": 15, "anos_con_cuenta_maximo": 10,
+  "maximo_cuotas_sueldo": 0.25, "por_punto_sobre_maximo": 8,
+  "por_mes_atrasado": 80,
+  "maximo_en_registro": 250,
+  "sube_al_mes": 12, "baja_al_mes": 60,
+  "registro": "puntaje.registro.chile",
+  "tramos": [{ "desde": 1, "frase": "puntaje.tramo.riesgo_alto" }, { "desde": 400, "frase": "puntaje.tramo.regular" }]
+}
+```
+
+- Objetivo = `inicial` + meses seguidos al día × `por_mes_al_dia` + años con cuenta × `por_ano_con_cuenta` − meses de atraso de la cuota más atrasada × `por_mes_atrasado` − puntos porcentuales de cuotas sobre `maximo_cuotas_sueldo` × `por_punto_sobre_maximo`. En el registro de morosos (`Character.Delinquent`), como mucho `maximo_en_registro`.
+- `registro`: la clave del nombre del registro de morosos del país ("DICOM"). `tramos`: del más bajo al más alto; el primero parte en 1.
+
+##### El crédito de consumo (`economia.bancos.consumo`, D6-2b)
+
+El jugador lo pide en su banco, en la pestaña "Crédito": elige cuánto y en cuántas cuotas, ve la cuota, cuántos días de su sueldo son y el total, y el banco contesta al tiro (`ConsumerLoanRules`). Un país sin `consumo`, o un banco sin `consumo_maximo`, no muestra la pestaña.
+
+```json
+"consumo": {
+  "deuda": "deuda.chile.consumo",
+  "montos": [300000, 500000, 1000000],
+  "plazos": [12, 24, 36, 48],
+  "maximo_cuotas_sueldo": 0.25,
+  "meses_trabajo_minimo": 6,
+  "impuesto_por_mes": 0.00066, "impuesto_maximo": 0.008,
+  "diario_aprobado": "diario.chile.banco.credito_aprobado"
+}
+```
+
+- En cada banco de `lista`: `consumo_maximo` (lo más que presta, en dinero de los paquetes; 0 o sin él, no presta) y `consumo_puntaje_minimo` (el puntaje que pide).
+- `deuda`: el tipo de `economia.deudas` que queda; debe entregar dinero y pagarse en cuotas fijas. Su `tasa_anual` es el interés del crédito. Si ya tiene una deuda de ese tipo, el crédito nuevo se junta con ella y vuelve a tener las cuotas elegidas.
+- `montos`: lo que se puede pedir, de menor a mayor (el primero es el mínimo); se muestran los que no pasan el máximo de su banco.
+- El impuesto (`impuesto_por_mes` por cada cuota, hasta `impuesto_maximo`) se suma a lo que debe; la plata que le llega es lo pedido (movimiento `movimiento.prestamo`).
+- El banco dice que no, en este orden: está en el registro de morosos, tiene una cuota atrasada, no tiene sueldo que se pueda demostrar (sin trabajo o informal), lleva menos de `meses_trabajo_minimo` meses en su trabajo, su puntaje es menor que el de su banco, pide más de lo que presta su banco o menos del mínimo, o la cuota junto a lo que ya paga en deudas pasa `maximo_cuotas_sueldo` de su sueldo líquido. En los dos últimos casos ofrece lo más que sí le presta en esas cuotas.
+- La cuota y el total que se muestran son los que después cobra el sistema de deudas, mes a mes.
 | `jugador.puede_abrir_cuenta('banco.chile.pacifico')` | Si ese banco le abriría la cuenta hoy |
 
 #### Ciclo económico (`economia.ciclo`)
@@ -1339,6 +1383,7 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.endeudarse('tipo', monto)` | Pide prestado ese monto (en dinero de los paquetes) con un tipo de deuda de su país (solo efectos) |
 | `jugador.deuda`, `jugador.deuda_de('tipo')` | Lo que debe hoy en total, o de un tipo de deuda |
 | `jugador.repactar()`, `jugador.puede_repactar` | Repacta las deudas atrasadas que se pueden repactar (solo efectos), y si tiene alguna |
+| `jugador.credito_consumo` | Lo que debe del crédito de consumo del banco de su país (`economia.bancos.consumo`), o 0 |
 | `jugador.cuotas_deudas`, `jugador.moroso` | Lo que pagó en cuotas el último mes, y si está en el registro de morosos |
 | `jugador.dejar_trabajo()` | Deja de trabajar y de recibir sueldo (solo efectos) |
 | `jugador.trabaja`, `jugador.tipo_trabajo` | Si tiene trabajo; `'dependiente'`, `'honorarios'`, `'informal'` o `nada` |

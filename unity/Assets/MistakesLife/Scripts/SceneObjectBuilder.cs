@@ -59,6 +59,7 @@ namespace MistakesLife.Unity
             "escena.casa.celular" => "ancla.mesa",
             "escena.casa.celular_avisos" => "ancla.mesa",
             "escena.casa.billetera_tarjeta" => "ancla.mesa",
+            "escena.casa.hoja_credito" => "ancla.mesa",
             "escena.casa.ropa_entrevista" => "ancla.ropero",
             "escena.casa.mochila_emergencia" => "ancla.puerta",
             "escena.casa.tarjeta_transporte" => "ancla.puerta",
@@ -258,6 +259,11 @@ namespace MistakesLife.Unity
                     // Abriste tu cuenta: la billetera con la tarjeta de débito encima (reserva mínima; el modelo es de Blender).
                     kit.Box("Billetera", new Vector3(0.17f, 0.449f, 0.39f), new Vector3(0.11f, 0.018f, 0.09f), new Color(0.30f, 0.18f, 0.11f));
                     kit.Box("Tarjeta de débito", new Vector3(0.2f, 0.4605f, 0.38f), new Vector3(0.086f, 0.002f, 0.054f), new Color(0.12f, 0.20f, 0.36f));
+                    break;
+                case "escena.casa.hoja_credito":
+                    // Pediste un crédito de consumo: la hoja resumen del banco sobre el pagaré (reserva mínima; el modelo es de Blender).
+                    kit.Box("Hoja resumen del crédito", new Vector3(0.55f, 0.441f, 0.26f), new Vector3(0.216f, 0.002f, 0.279f), new Color(0.97f, 0.97f, 0.95f));
+                    kit.Box("Franja del banco", new Vector3(0.55f, 0.443f, 0.135f), new Vector3(0.216f, 0.002f, 0.025f), new Color(0.11f, 0.42f, 0.31f));
                     break;
                 case "escena.casa.celular_avisos":
                     // Llegaron correos sin leer: la pantalla del celular se ilumina y aparece el punto rojo.

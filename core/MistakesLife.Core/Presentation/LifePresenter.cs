@@ -2013,6 +2013,194 @@ namespace MistakesLife.Core.Presentation
                 yearTotal > 0 ? "+" + MoneyLabel(yearTotal) : string.Empty);
         }
 
+        /// <summary>
+        /// Tu puntaje en el banco (D6-2a): el número de 1 a 999 con su frase, y lo que lo mueve con
+        /// tu vida real (si pagas a tiempo, cuánto de tu sueldo se va en cuotas, cuánto llevas con
+        /// cuenta y si estás en el registro de morosos). Null sin cuenta o si el país no tiene puntaje.
+        /// </summary>
+        public CreditScoreView? CreditScore()
+        {
+            Character player = Session.World.Player;
+            Economy.BankAccount? account = player.Account;
+            Content.CreditScoreDefinition? rules = player.Residence == null ? null
+                : Session.Content.GetCountry(player.Residence.CountryId).Economy?.Banks?.Score;
+            if (account == null || rules == null)
+            {
+                return null;
+            }
+
+            int score = account.CreditScore > 0 ? account.CreditScore : rules.Initial;
+            Content.CreditBandDefinition band = Economy.CreditScoreRules.Band(rules, score);
+            var factors = new List<CreditFactorView>();
+
+            int late = Economy.CreditScoreRules.MonthsLate(player);
+            factors.Add(new CreditFactorView(
+                T("ui.puntaje.a_tiempo"),
+                late > 0 ? Text(late == 1 ? "ui.puntaje.atrasado_uno" : "ui.puntaje.atrasado", late)
+                    : account.MonthsOnTime == 0 ? T("ui.puntaje.recien")
+                    : Text(account.MonthsOnTime == 1 ? "ui.puntaje.mes_al_dia" : "ui.puntaje.meses_al_dia", account.MonthsOnTime),
+                late > 0 ? CreditFactorView.Down : account.MonthsOnTime > 0 ? CreditFactorView.Up : CreditFactorView.Even));
+
+            double share = Economy.CreditScoreRules.DebtShare(player);
+            bool noSalary = player.LastDebtPayment > 0 && (player.Job == null || player.LastPayslip == null || player.LastPayslip.Net <= 0);
+            factors.Add(new CreditFactorView(
+                T("ui.puntaje.lo_que_debes"),
+                player.LastDebtPayment <= 0 ? T("ui.puntaje.sin_deudas")
+                    : noSalary ? T("ui.puntaje.cuotas_sin_sueldo")
+                    : Text("ui.puntaje.cuotas", (int)Math.Round(share * 100)),
+                player.LastDebtPayment <= 0 ? CreditFactorView.Fine : share > rules.MaxDebtShare ? CreditFactorView.Down : CreditFactorView.Even));
+
+            int weeks = Session.World.Date.WeeksSince(account.Opened);
+            int years = weeks / GameDate.WeeksPerYear;
+            int months = weeks * 12 / GameDate.WeeksPerYear;
+            factors.Add(new CreditFactorView(
+                T("ui.puntaje.tiempo"),
+                years >= 2 ? Text("ui.puntaje.anos", years) : years == 1 ? T("ui.puntaje.un_ano")
+                    : months >= 2 ? Text("ui.puntaje.meses", months) : months == 1 ? T("ui.puntaje.un_mes") : T("ui.puntaje.menos_mes"),
+                years > 0 ? CreditFactorView.Up : CreditFactorView.Even));
+
+            factors.Add(new CreditFactorView(
+                T(rules.Registry),
+                T(player.Delinquent ? "ui.puntaje.estas" : "ui.puntaje.no_estas"),
+                player.Delinquent ? CreditFactorView.Down : CreditFactorView.Fine));
+
+            string year;
+            IReadOnlyList<int> history = account.ScoreHistory;
+            if (history.Count >= Economy.BankAccount.ScoreMonthsKept)
+            {
+                int before = history[0];
+                year = score > before ? Text("ui.puntaje.ano_pasado_subio", before, score - before)
+                    : score < before ? Text("ui.puntaje.ano_pasado_bajo", before, before - score)
+                    : Text("ui.puntaje.ano_pasado_igual", before);
+            }
+            else
+            {
+                year = T("ui.puntaje.sin_ano");
+            }
+
+            string registry = string.Empty;
+            Economy.Debt? worst = player.Debts.Where(d => d.Balance > 0).OrderByDescending(d => d.MonthsLate).FirstOrDefault();
+            if (player.Delinquent && worst != null)
+            {
+                string debt = T(worst.TypeId);
+                debt = debt.Length > 0 ? char.ToLowerInvariant(debt[0]) + debt.Substring(1) : debt;
+                registry = Text("ui.puntaje.en_registro", T(rules.Registry), debt, worst.MonthsLate, MoneyLabel(worst.Balance));
+            }
+
+            return new CreditScoreView(score, Economy.CreditScoreRules.Max, T(band.Phrase), rules.Bands.IndexOf(band), factors, year, registry);
+        }
+
+        /// <summary>
+        /// El crédito de consumo de tu banco (D6-2b): los montos que se pueden pedir (hasta lo que
+        /// presta tu banco), los plazos, el interés y el crédito que ya tienes. Null sin cuenta, si
+        /// tu país no tiene el crédito cargado o si tu banco no presta.
+        /// </summary>
+        public LoanView? Loan()
+        {
+            Character player = Session.World.Player;
+            Content.ConsumerLoanDefinition? loan = Economy.BankRules.BanksFor(Session.Content, player)?.Loan;
+            BankDefinition? bank = Economy.BankRules.BankOf(Session.Content, player);
+            Content.DebtsDefinition? debts = player.Residence == null ? null : Session.Content.GetCountry(player.Residence.CountryId).Economy?.Debts;
+            Content.DebtTypeDefinition? type = loan == null ? null : debts?.Type(loan.Debt);
+            if (loan == null || bank == null || type == null || bank.LoanMax <= 0)
+            {
+                return null;
+            }
+
+            double index = Session.World.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+            decimal max = PayrollCalculator.ToToday(bank.LoanMax, index);
+            List<decimal> amounts = loan.Amounts
+                .Select(a => Math.Round(PayrollCalculator.ToToday(a, index) / Economy.ConsumerLoanRules.OfferStep) * Economy.ConsumerLoanRules.OfferStep)
+                .Where(a => a <= max)
+                .ToList();
+            string current = string.Empty;
+            Economy.Debt? debt = player.Debts.FirstOrDefault(d => d.TypeId == type.Id && d.Balance > 0);
+            if (debt != null)
+            {
+                Economy.ConsumerLoanRules.Payments(debt.Balance, type.AnnualRate, debt.RemainingInstallments, out decimal installment);
+                current = Text(debt.RemainingInstallments == 1 ? "ui.credito.debes_una" : "ui.credito.debes", MoneyLabel(debt.Balance), debt.RemainingInstallments, MoneyLabel(installment));
+            }
+
+            return new LoanView(amounts, amounts.Select(MoneyLabel).ToList(), loan.Terms, Text("ui.credito.interes", Percent(type.AnnualRate)), current);
+        }
+
+        /// <summary>Simulas un crédito de consumo de ese monto (dinero de hoy) en esas cuotas: no cambia nada.</summary>
+        public LoanQuoteView? LoanQuote(decimal amount, int months)
+        {
+            Economy.LoanQuote? quote = Session.QuoteLoan(amount, months);
+            return quote == null ? null : LoanQuoteOf(quote);
+        }
+
+        /// <summary>
+        /// Pides el crédito de consumo (D6-2b). El banco contesta al tiro: si dice que sí, la plata ya
+        /// está en tu cuenta y la cuota se cobra desde el mes que viene; si no, por qué.
+        /// </summary>
+        public BankAnswerView TakeLoan(decimal amount, int months)
+        {
+            Economy.LoanQuote quote = Session.TakeLoan(amount, months);
+            if (!quote.Approved)
+            {
+                return new BankAnswerView(false, T("ui.credito.no"), LoanRefusal(quote));
+            }
+
+            return new BankAnswerView(true, T("ui.credito.si"), Text("ui.credito.si_detalle", MoneyLabel(quote.Amount), quote.Months, MoneyLabel(quote.Installment)));
+        }
+
+        private LoanQuoteView LoanQuoteOf(Economy.LoanQuote quote)
+        {
+            string days = quote.Net > 0
+                ? Text("ui.credito.dias", (int)Math.Ceiling(quote.Installment / (quote.Net / 30m)))
+                : string.Empty;
+            return new LoanQuoteView(
+                MoneyLabel(quote.Installment),
+                Text("ui.credito.cuotas", quote.Months),
+                days,
+                MoneyLabel(quote.Total),
+                quote.Tax > 0 ? Text("ui.credito.impuesto", MoneyLabel(quote.Tax)) : string.Empty,
+                quote.Previous > 0 ? Text("ui.credito.se_junta", MoneyLabel(quote.Previous)) : string.Empty,
+                quote.Approved,
+                LoanRefusal(quote),
+                quote.Offer,
+                quote.Offer > 0 ? Text("ui.credito.oferta", MoneyLabel(quote.Offer)) : string.Empty);
+        }
+
+        private string LoanRefusal(Economy.LoanQuote quote)
+        {
+            Character player = Session.World.Player;
+            BanksDefinition? banks = Economy.BankRules.BanksFor(Session.Content, player);
+            BankDefinition? bank = Economy.BankRules.BankOf(Session.Content, player);
+            Content.ConsumerLoanDefinition? loan = banks?.Loan;
+            double index = player.Residence == null ? 1 : Session.World.EconomyOf(player.Residence.CountryId)?.PriceIndex ?? 1;
+            switch (quote.Refusal)
+            {
+                case Economy.ConsumerLoanRules.Refusal.Registry:
+                    return Text("ui.credito.no_registro", T(banks?.Score?.Registry ?? "ui.credito.registro"));
+                case Economy.ConsumerLoanRules.Refusal.Late:
+                    return T("ui.credito.no_atrasado");
+                case Economy.ConsumerLoanRules.Refusal.NoIncome:
+                    return T("ui.credito.no_sueldo");
+                case Economy.ConsumerLoanRules.Refusal.Seniority:
+                    return Text("ui.credito.no_antiguedad", loan?.MinMonthsInJob ?? 0, player.Job?.MonthsInJob ?? 0);
+                case Economy.ConsumerLoanRules.Refusal.Score:
+                    return Text("ui.credito.no_puntaje", player.Account?.CreditScore ?? 0, bank?.LoanMinScore ?? 0);
+                case Economy.ConsumerLoanRules.Refusal.NoLoans:
+                    return T("ui.credito.no_presta");
+                case Economy.ConsumerLoanRules.Refusal.BankLimit:
+                    return Text("ui.credito.no_tope", bank == null ? string.Empty : T(bank.Id), MoneyLabel(bank == null ? 0 : PayrollCalculator.ToToday(bank.LoanMax, index)));
+                case Economy.ConsumerLoanRules.Refusal.Minimum:
+                    return Text("ui.credito.no_minimo", MoneyLabel(loan == null ? 0 : PayrollCalculator.ToToday(loan.Amounts[0], index)));
+                case Economy.ConsumerLoanRules.Refusal.Installment:
+                    int share = quote.Net <= 0 ? 100 : (int)Math.Round((quote.Installment + quote.OtherDues) / quote.Net * 100);
+                    return Text(quote.OtherDues > 0 ? "ui.credito.no_cuota_con_otras" : "ui.credito.no_cuota", share, (int)Math.Round((loan?.MaxDebtShare ?? 0) * 100));
+                default:
+                    return string.Empty;
+            }
+        }
+
+        /// <summary>0,3 → "30"; 0,345 → "34,5".</summary>
+        private string Percent(double rate) =>
+            Math.Round(rate * 100, 1).ToString("0.#", new NumberFormatInfo { NumberDecimalSeparator = T("ui.separador_decimal") });
+
         /// <summary>Cuántos avisos de la app del banco se muestran (los más nuevos).</summary>
         public const int BankAppNotices = 30;
 
