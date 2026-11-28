@@ -569,6 +569,21 @@ namespace MistakesLife.Unity.Editor
             if (life.Loan() != null)
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito.png"), bank: BankCapture.Loan);
+
+                // Si el banco todavía no le presta (por ejemplo, lleva poco en su pega), la vida sigue
+                // hasta que sí, como mucho medio año, para ver la respuesta que aprueba y la hoja en la mesa.
+                for (int week = 0; week < 26 && !LoanApproved(life); week++)
+                {
+                    if (life.Phase == LifePhase.Choosing)
+                    {
+                        life.Choose(Pick(life, content, "carrera.software."));
+                        continue;
+                    }
+
+                    life.Session.Advance(1);
+                }
+
+                Settle(life, content, "carrera.software.");
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito-respuesta.png"), bank: BankCapture.LoanAnswer);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "casa-credito.png"));
             }
@@ -578,6 +593,19 @@ namespace MistakesLife.Unity.Editor
             }
 
             return count;
+        }
+
+        /// <summary>Si el banco le presta hoy el crédito que muestran las capturas (el tercer monto, en el plazo del medio).</summary>
+        private static bool LoanApproved(LifePresenter life)
+        {
+            LoanView? loan = life.Loan();
+            if (loan == null || loan.Amounts.Count == 0)
+            {
+                return false;
+            }
+
+            decimal amount = loan.Amounts[Mathf.Min(2, loan.Amounts.Count - 1)];
+            return life.LoanQuote(amount, loan.Terms[loan.Terms.Count / 2])?.Approved ?? false;
         }
 
         /// <summary>Qué parte del banco se abre encima de la vida en una captura.</summary>

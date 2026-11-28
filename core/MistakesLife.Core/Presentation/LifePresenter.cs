@@ -2109,9 +2109,12 @@ namespace MistakesLife.Core.Presentation
 
             double index = Session.World.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
             decimal max = PayrollCalculator.ToToday(bank.LoanMax, index);
+            // Montos redondos, como los que ofrece un banco: con la inflación, $1.000.000 de los paquetes
+            // puede ser $1.440.000 de hoy; se muestra $1.400.000.
             List<decimal> amounts = loan.Amounts
-                .Select(a => Math.Round(PayrollCalculator.ToToday(a, index) / Economy.ConsumerLoanRules.OfferStep) * Economy.ConsumerLoanRules.OfferStep)
+                .Select(a => RoundAmount(PayrollCalculator.ToToday(a, index)))
                 .Where(a => a <= max)
+                .Distinct()
                 .ToList();
             string current = string.Empty;
             Economy.Debt? debt = player.Debts.FirstOrDefault(d => d.TypeId == type.Id && d.Balance > 0);
@@ -2122,6 +2125,23 @@ namespace MistakesLife.Core.Presentation
             }
 
             return new LoanView(amounts, amounts.Select(MoneyLabel).ToList(), loan.Terms, Text("ui.credito.interes", Percent(type.AnnualRate)), current);
+        }
+
+        /// <summary>Redondea un monto a sus dos primeras cifras: 1.440.000 → 1.400.000; 430.000 → 430.000.</summary>
+        private static decimal RoundAmount(decimal amount)
+        {
+            if (amount <= 0)
+            {
+                return 0;
+            }
+
+            decimal step = 1;
+            while (amount / step >= 100)
+            {
+                step *= 10;
+            }
+
+            return Math.Round(amount / step, MidpointRounding.AwayFromZero) * step;
         }
 
         /// <summary>Simulas un crédito de consumo de ese monto (dinero de hoy) en esas cuotas: no cambia nada.</summary>
@@ -2148,9 +2168,8 @@ namespace MistakesLife.Core.Presentation
 
         private LoanQuoteView LoanQuoteOf(Economy.LoanQuote quote)
         {
-            string days = quote.Net > 0
-                ? Text("ui.credito.dias", (int)Math.Ceiling(quote.Installment / (quote.Net / 30m)))
-                : string.Empty;
+            int salaryDays = quote.Net > 0 ? (int)Math.Ceiling(quote.Installment / (quote.Net / 30m)) : 0;
+            string days = salaryDays == 0 ? string.Empty : Text(salaryDays == 1 ? "ui.credito.un_dia" : "ui.credito.dias", salaryDays);
             return new LoanQuoteView(
                 MoneyLabel(quote.Installment),
                 Text("ui.credito.cuotas", quote.Months),
