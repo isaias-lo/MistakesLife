@@ -286,11 +286,21 @@ namespace MistakesLife.Core.Tests
 
                 int before = session.World.EventHistory.Count;
                 string? waitedAt = null;
-                for (int year = startAge + 1; year < finalAge && session.World.Player.IsAlive && session.World.Player.Job?.Position != null; year++)
+                for (int year = startAge + 1; year < finalAge && session.World.Player.IsAlive; year++)
                 {
                     // Con la barra de tu jefa en 100 (D5b), ella misma ofrece el ascenso cuando se puede.
-                    Apply(session, new[] { "jugador.desempeno = 100" });
-                    Play(session, year);
+                    // En el año de espera (dos caminos), la barra se mantiene en 100 todo el año, mes a
+                    // mes: si solo parte en 100, baja en pocas semanas y el momento de elegir (que puede
+                    // llegar cualquier semana del año) casi nunca alcanza a llegar; dependía de la suerte.
+                    bool waiting = waitedAt != null && waitedAt == session.World.Player.Job?.Position?.PositionId;
+                    int step = waiting ? 4 : GameDate.WeeksPerYear;
+                    for (int week = (year - 1) * GameDate.WeeksPerYear + step; week <= year * GameDate.WeeksPerYear && session.World.Player.IsAlive; week += step)
+                    {
+                        KeepWorking(session, area.Id, shortName);
+                        Apply(session, new[] { "jugador.desempeno = 100" });
+                        PlayUntilWeek(session, System.Math.Min(week, year * GameDate.WeeksPerYear));
+                    }
+
                     var check = new EventScope(session.World, content, session.World.Player, null, readOnly: true);
                     if (session.World.Player.IsAlive && session.World.Player.Job?.Position != null
                         && Expression.Parse("jugador.puede_ascender").Evaluate(check).AsBool("prueba"))
@@ -411,6 +421,26 @@ namespace MistakesLife.Core.Tests
             }
 
             return seen;
+        }
+
+        /// <summary>
+        /// Si perdió el trabajo (por ejemplo, la empresa quebró), entra a otra empresa de su
+        /// carrera en el mismo cargo que tenía, como pasa con la experiencia. Si no, la vida
+        /// dejaba de subir y llegar a lo más alto de la carrera dependía de la suerte.
+        /// </summary>
+        private static void KeepWorking(LifeSession session, string firstAreaId, string shortName)
+        {
+            if (session.World.Player.Job?.Position != null)
+            {
+                return;
+            }
+
+            string areaId = session.World.Player.LastPosition?.AreaId ?? firstAreaId;
+            Apply(session, new[]
+            {
+                "jugador.desmarcar('buscando_trabajo')", "jugador.marcar('trabajando')",
+                $"jugador.marcar('trabaja_{shortName}')", $"jugador.trabajar_en('{areaId}')",
+            });
         }
 
         private static void Apply(LifeSession session, IEnumerable<string> effects)
@@ -628,9 +658,14 @@ namespace MistakesLife.Core.Tests
 
         private static void Play(LifeSession session, int age)
         {
+            PlayUntilWeek(session, age * GameDate.WeeksPerYear);
+        }
+
+        /// <summary>Juega hasta que la persona cumpla esa cantidad de semanas de vida.</summary>
+        private static void PlayUntilWeek(LifeSession session, int target)
+        {
             var decider = new AutoDecider(session.Content);
             var chooser = new GameRandom(session.World.Seed).Fork("prueba.areas");
-            int target = age * GameDate.WeeksPerYear;
             // También se contesta lo que quedó pendiente al llegar a la edad: si no, un evento
             // de antes (por ejemplo, una oferta de ascenso) se contestaría después de que la
             // prueba cambie a mano la vida (por ejemplo, ascendiendo), y ya no calzaría.
