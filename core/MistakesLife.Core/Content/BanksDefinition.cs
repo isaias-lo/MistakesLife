@@ -35,6 +35,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("diario_rechazo_edad")]
         public string? RefusedAgeJournal { get; set; }
 
+        /// <summary>Cómo se calcula tu puntaje (D6-2a), o null si el país no lo tiene cargado.</summary>
+        [JsonProperty("puntaje")]
+        public CreditScoreDefinition? Score { get; set; }
+
         /// <summary>Busca un banco por id, o null.</summary>
         public BankDefinition? Bank(string id) => Banks.FirstOrDefault(b => b.Id == id);
     }

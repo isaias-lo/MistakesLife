@@ -13,5 +13,12 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Los avisos del banco sin mirar en el celular (desde la versión 53).</summary>
         public int UnreadNotices { get; set; }
+
+        /// <summary>El puntaje, los meses seguidos al día y los puntajes de cada mes (desde la versión 54).</summary>
+        public int CreditScore { get; set; }
+
+        public int MonthsOnTime { get; set; }
+
+        public List<int> ScoreHistory { get; set; } = new List<int>();
     }
 }

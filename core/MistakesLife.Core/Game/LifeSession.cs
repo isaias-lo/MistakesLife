@@ -79,6 +79,7 @@ namespace MistakesLife.Core.Game
                 .Register(new TaxSystem(content))
                 .Register(new ExpenseSystem(content))
                 .Register(new DebtSystem(content))
+                .Register(new CreditScoreSystem(content))
                 .Register(new EducationSystem(content))
                 .Register(new Education.StudySystem(content))
                 .Register(new Education.GradeSystem(content))

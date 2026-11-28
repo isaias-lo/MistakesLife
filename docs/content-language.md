@@ -408,6 +408,27 @@ Los bancos donde el jugador abre su cuenta. Sin cuenta maneja efectivo (la cabec
 | `jugador.tiene_cuenta` | Si ya tiene su cuenta en el banco |
 | `jugador.banco` | El id del banco de su cuenta, o `nada` |
 | `jugador.abrir_cuenta('banco.chile.nacional')` | Pide abrir su cuenta en ese banco (efecto). Si no cumple, no se abre y queda el rechazo en el diario |
+
+##### Tu puntaje (`economia.bancos.puntaje`, D6-2a)
+
+Con la cuenta, el banco le pone nota a cómo pagas, de 1 a 999 (`CreditScoreRules`). Cada mes, después de las deudas, el puntaje se acerca a un objetivo que sale de la vida del jugador: sube de a poco y baja rápido. Un país sin `puntaje` no muestra la pestaña.
+
+```json
+"puntaje": {
+  "inicial": 500,
+  "por_mes_al_dia": 6, "meses_al_dia_maximo": 36,
+  "por_ano_con_cuenta": 15, "anos_con_cuenta_maximo": 10,
+  "maximo_cuotas_sueldo": 0.25, "por_punto_sobre_maximo": 8,
+  "por_mes_atrasado": 80,
+  "maximo_en_registro": 250,
+  "sube_al_mes": 12, "baja_al_mes": 60,
+  "registro": "puntaje.registro.chile",
+  "tramos": [{ "desde": 1, "frase": "puntaje.tramo.riesgo_alto" }, { "desde": 400, "frase": "puntaje.tramo.regular" }]
+}
+```
+
+- Objetivo = `inicial` + meses seguidos al día × `por_mes_al_dia` + años con cuenta × `por_ano_con_cuenta` − meses de atraso de la cuota más atrasada × `por_mes_atrasado` − puntos porcentuales de cuotas sobre `maximo_cuotas_sueldo` × `por_punto_sobre_maximo`. En el registro de morosos (`Character.Delinquent`), como mucho `maximo_en_registro`.
+- `registro`: la clave del nombre del registro de morosos del país ("DICOM"). `tramos`: del más bajo al más alto; el primero parte en 1.
 | `jugador.puede_abrir_cuenta('banco.chile.pacifico')` | Si ese banco le abriría la cuenta hoy |
 
 #### Ciclo económico (`economia.ciclo`)

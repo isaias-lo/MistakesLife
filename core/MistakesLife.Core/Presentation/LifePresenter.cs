@@ -2013,6 +2013,83 @@ namespace MistakesLife.Core.Presentation
                 yearTotal > 0 ? "+" + MoneyLabel(yearTotal) : string.Empty);
         }
 
+        /// <summary>
+        /// Tu puntaje en el banco (D6-2a): el número de 1 a 999 con su frase, y lo que lo mueve con
+        /// tu vida real (si pagas a tiempo, cuánto de tu sueldo se va en cuotas, cuánto llevas con
+        /// cuenta y si estás en el registro de morosos). Null sin cuenta o si el país no tiene puntaje.
+        /// </summary>
+        public CreditScoreView? CreditScore()
+        {
+            Character player = Session.World.Player;
+            Economy.BankAccount? account = player.Account;
+            Content.CreditScoreDefinition? rules = player.Residence == null ? null
+                : Session.Content.GetCountry(player.Residence.CountryId).Economy?.Banks?.Score;
+            if (account == null || rules == null)
+            {
+                return null;
+            }
+
+            int score = account.CreditScore > 0 ? account.CreditScore : rules.Initial;
+            Content.CreditBandDefinition band = Economy.CreditScoreRules.Band(rules, score);
+            var factors = new List<CreditFactorView>();
+
+            int late = Economy.CreditScoreRules.MonthsLate(player);
+            factors.Add(new CreditFactorView(
+                T("ui.puntaje.a_tiempo"),
+                late > 0 ? Text(late == 1 ? "ui.puntaje.atrasado_uno" : "ui.puntaje.atrasado", late)
+                    : account.MonthsOnTime == 0 ? T("ui.puntaje.recien")
+                    : Text(account.MonthsOnTime == 1 ? "ui.puntaje.mes_al_dia" : "ui.puntaje.meses_al_dia", account.MonthsOnTime),
+                late > 0 ? CreditFactorView.Down : account.MonthsOnTime > 0 ? CreditFactorView.Up : CreditFactorView.Even));
+
+            double share = Economy.CreditScoreRules.DebtShare(player);
+            bool noSalary = player.LastDebtPayment > 0 && (player.Job == null || player.LastPayslip == null || player.LastPayslip.Net <= 0);
+            factors.Add(new CreditFactorView(
+                T("ui.puntaje.lo_que_debes"),
+                player.LastDebtPayment <= 0 ? T("ui.puntaje.sin_deudas")
+                    : noSalary ? T("ui.puntaje.cuotas_sin_sueldo")
+                    : Text("ui.puntaje.cuotas", (int)Math.Round(share * 100)),
+                player.LastDebtPayment <= 0 ? CreditFactorView.Fine : share > rules.MaxDebtShare ? CreditFactorView.Down : CreditFactorView.Even));
+
+            int weeks = Session.World.Date.WeeksSince(account.Opened);
+            int years = weeks / GameDate.WeeksPerYear;
+            int months = weeks * 12 / GameDate.WeeksPerYear;
+            factors.Add(new CreditFactorView(
+                T("ui.puntaje.tiempo"),
+                years >= 2 ? Text("ui.puntaje.anos", years) : years == 1 ? T("ui.puntaje.un_ano")
+                    : months >= 2 ? Text("ui.puntaje.meses", months) : months == 1 ? T("ui.puntaje.un_mes") : T("ui.puntaje.menos_mes"),
+                years > 0 ? CreditFactorView.Up : CreditFactorView.Even));
+
+            factors.Add(new CreditFactorView(
+                T(rules.Registry),
+                T(player.Delinquent ? "ui.puntaje.estas" : "ui.puntaje.no_estas"),
+                player.Delinquent ? CreditFactorView.Down : CreditFactorView.Fine));
+
+            string year;
+            IReadOnlyList<int> history = account.ScoreHistory;
+            if (history.Count >= Economy.BankAccount.ScoreMonthsKept)
+            {
+                int before = history[0];
+                year = score > before ? Text("ui.puntaje.ano_pasado_subio", before, score - before)
+                    : score < before ? Text("ui.puntaje.ano_pasado_bajo", before, before - score)
+                    : Text("ui.puntaje.ano_pasado_igual", before);
+            }
+            else
+            {
+                year = T("ui.puntaje.sin_ano");
+            }
+
+            string registry = string.Empty;
+            Economy.Debt? worst = player.Debts.Where(d => d.Balance > 0).OrderByDescending(d => d.MonthsLate).FirstOrDefault();
+            if (player.Delinquent && worst != null)
+            {
+                string debt = T(worst.TypeId);
+                debt = debt.Length > 0 ? char.ToLowerInvariant(debt[0]) + debt.Substring(1) : debt;
+                registry = Text("ui.puntaje.en_registro", T(rules.Registry), debt, worst.MonthsLate, MoneyLabel(worst.Balance));
+            }
+
+            return new CreditScoreView(score, Economy.CreditScoreRules.Max, T(band.Phrase), rules.Bands.IndexOf(band), factors, year, registry);
+        }
+
         /// <summary>Cuántos avisos de la app del banco se muestran (los más nuevos).</summary>
         public const int BankAppNotices = 30;
 

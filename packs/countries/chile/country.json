@@ -326,7 +326,27 @@
       "diario_cuenta_abierta": "diario.chile.banco.cuenta_abierta",
       "diario_rechazo_contrato": "diario.chile.banco.rechazo_contrato",
       "diario_rechazo_renta": "diario.chile.banco.rechazo_renta",
-      "diario_rechazo_edad": "diario.chile.banco.rechazo_edad"
+      "diario_rechazo_edad": "diario.chile.banco.rechazo_edad",
+      "puntaje": {
+        "inicial": 500,
+        "por_mes_al_dia": 6,
+        "meses_al_dia_maximo": 36,
+        "por_ano_con_cuenta": 15,
+        "anos_con_cuenta_maximo": 10,
+        "maximo_cuotas_sueldo": 0.25,
+        "por_punto_sobre_maximo": 8,
+        "por_mes_atrasado": 80,
+        "maximo_en_registro": 250,
+        "sube_al_mes": 12,
+        "baja_al_mes": 60,
+        "registro": "puntaje.registro.chile",
+        "tramos": [
+          { "desde": 1, "frase": "puntaje.tramo.riesgo_alto" },
+          { "desde": 400, "frase": "puntaje.tramo.regular" },
+          { "desde": 600, "frase": "puntaje.tramo.buen_pagador" },
+          { "desde": 800, "frase": "puntaje.tramo.excelente" }
+        ]
+      }
     },
     "deudas": {
       "meses_para_moroso": 3,

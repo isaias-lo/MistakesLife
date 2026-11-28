@@ -32,6 +32,7 @@ namespace MistakesLife.Unity
 
         // Lo que está mirando: la pestaña, el mes de la cartola (0 = el más nuevo), si ve el año y el detalle de lo que sale.
         private bool _statement;
+        private bool _score;
         private int _month;
         private bool _year;
         private bool _details;
@@ -62,6 +63,7 @@ namespace MistakesLife.Unity
             Ensure();
             _presenter = presenter;
             _statement = statement;
+            _score = false;
             _month = 0;
             _year = false;
             _details = false;
@@ -77,6 +79,14 @@ namespace MistakesLife.Unity
             {
                 _layer.gameObject.SetActive(false);
             }
+        }
+
+        /// <summary>Para las capturas: abre la pestaña del puntaje.</summary>
+        public void ShowScoreForCapture()
+        {
+            _statement = false;
+            _score = true;
+            Redraw();
         }
 
         /// <summary>Para las capturas: elige el primer banco que te abriría la cuenta y lo pide, para ver la respuesta.</summary>
@@ -128,9 +138,19 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            Tab(presenter.Text("ui.banco.cuenta"), !_statement, () => _statement = false);
-            Tab(presenter.Text("ui.banco.cartola"), _statement, () => _statement = true);
-            if (_statement)
+            CreditScoreView? score = presenter.CreditScore();
+            Tab(presenter.Text("ui.banco.cuenta"), !_statement && !_score, () => { _statement = false; _score = false; });
+            Tab(presenter.Text("ui.banco.cartola"), _statement && !_score, () => { _statement = true; _score = false; });
+            if (score != null)
+            {
+                Tab(presenter.Text("ui.banco.puntaje"), _score, () => { _statement = false; _score = true; });
+            }
+
+            if (_score && score != null)
+            {
+                DrawScore(presenter, bank, score);
+            }
+            else if (_statement)
             {
                 DrawStatement(presenter, bank);
             }
@@ -227,6 +247,124 @@ namespace MistakesLife.Unity
             }
 
             UiFactory.Label(_body, bank.OpenedLabel, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Italic);
+        }
+
+        /// <summary>El color de cada tramo del puntaje, del más bajo al más alto.</summary>
+        private static Color BandColor(int band) => band switch
+        {
+            0 => UiFactory.Hex(0xC0392B),
+            1 => UiFactory.Hex(0xD68910),
+            2 => UiFactory.Hex(0x2E8B57),
+            _ => UiFactory.Hex(0x1D6B4F),
+        };
+
+        private static Sprite? _halfRing;
+
+        /// <summary>Medio anillo blanco (se pinta con el color de la imagen), para el semicírculo del puntaje.</summary>
+        private static Sprite HalfRing
+        {
+            get
+            {
+                if (_halfRing != null)
+                {
+                    return _halfRing;
+                }
+
+                const int width = 512;
+                const int height = 256;
+                const float outer = 250f;
+                const float inner = 196f;
+                var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+                var pixels = new Color32[width * height];
+                for (int y = 0; y < height; y++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        float dx = x + 0.5f - (width / 2f);
+                        float dy = y + 0.5f;
+                        float d = Mathf.Sqrt((dx * dx) + (dy * dy));
+                        float alpha = Mathf.Clamp01(outer - d) * Mathf.Clamp01(d - inner);
+                        pixels[(y * width) + x] = new Color32(255, 255, 255, (byte)(alpha * 255));
+                    }
+                }
+
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                _halfRing = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0f), 100f);
+                return _halfRing;
+            }
+        }
+
+        /// <summary>
+        /// La pestaña "Puntaje" (D6-2a): el número grande en su semicírculo con su frase, cuánto
+        /// cambió en el año, el aviso si estás en el registro de morosos y lo que lo mueve.
+        /// </summary>
+        private void DrawScore(LifePresenter presenter, BankView bank, CreditScoreView score)
+        {
+            BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+            Caption(presenter.Text("ui.puntaje.titulo"));
+
+            RectTransform gauge = UiFactory.Child(_body, "Semicírculo");
+            LayoutElement gaugeSize = gauge.gameObject.AddComponent<LayoutElement>();
+            gaugeSize.minHeight = gaugeSize.preferredHeight = 300;
+            Arc(gauge, UiFactory.PaperOption, 1f);
+            Arc(gauge, BandColor(score.Band), Mathf.Clamp01(score.Score / (float)score.Max));
+            TextMeshProUGUI number = UiFactory.Label(gauge, score.Score.ToString(), 110, UiFactory.PaperInk, FontStyles.Bold, Face.Mono);
+            number.alignment = TextAlignmentOptions.Bottom;
+            number.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            number.rectTransform.anchorMin = new Vector2(0f, 0f);
+            number.rectTransform.anchorMax = new Vector2(1f, 0f);
+            number.rectTransform.pivot = new Vector2(0.5f, 0f);
+            number.rectTransform.sizeDelta = new Vector2(0f, 140f);
+            number.rectTransform.anchoredPosition = new Vector2(0f, 6f);
+
+            TextMeshProUGUI phrase = UiFactory.Label(_body, score.Phrase, 48, BandColor(score.Band), FontStyles.Bold);
+            phrase.alignment = TextAlignmentOptions.Center;
+            TextMeshProUGUI year = UiFactory.Label(_body, score.YearLabel, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Italic);
+            year.alignment = TextAlignmentOptions.Center;
+
+            if (score.RegistryMessage.Length > 0)
+            {
+                RectTransform box = UiFactory.Column(_body, "En el registro", 28, 6, UiFactory.PaperOption);
+                UiFactory.Label(box, score.RegistryMessage, 36, UiFactory.KeyInk, FontStyles.Bold);
+            }
+
+            Rule();
+            Caption(presenter.Text("ui.puntaje.lo_mueve"));
+            foreach (CreditFactorView factor in score.Factors)
+            {
+                RectTransform row = Row(_body, "Lo que lo mueve", 16);
+                RectTransform words = UiFactory.Column(row, "Qué es", 0, 2);
+                words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                UiFactory.Label(words, factor.Title, 40, UiFactory.PaperInk, FontStyles.Bold);
+                UiFactory.Label(words, factor.Detail, 34, UiFactory.PaperMutedInk);
+                Color color = factor.Trend == CreditFactorView.Down ? UiFactory.KeyInk
+                    : factor.Trend == CreditFactorView.Even ? UiFactory.PaperMutedInk
+                    : IncomeInk;
+                TextMeshProUGUI trend = UiFactory.Label(row, presenter.Text("ui.puntaje.tendencia." + factor.Trend), 32, color, FontStyles.Bold);
+                trend.alignment = TextAlignmentOptions.MidlineRight;
+                trend.textWrappingMode = TextWrappingModes.NoWrap;
+            }
+        }
+
+        /// <summary>Medio anillo pintado hasta esa parte (1 = entero), de izquierda a derecha.</summary>
+        private static void Arc(RectTransform parent, Color color, float amount)
+        {
+            RectTransform arc = UiFactory.Child(parent, "Arco");
+            arc.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            arc.anchorMin = arc.anchorMax = new Vector2(0.5f, 0f);
+            arc.pivot = new Vector2(0.5f, 0f);
+            arc.sizeDelta = new Vector2(560f, 280f);
+            arc.anchoredPosition = Vector2.zero;
+            Image image = arc.gameObject.AddComponent<Image>();
+            image.sprite = HalfRing;
+            image.color = color;
+            image.type = Image.Type.Filled;
+            image.fillMethod = Image.FillMethod.Radial180;
+            image.fillOrigin = (int)Image.Origin180.Bottom;
+            image.fillClockwise = true;
+            image.fillAmount = amount;
+            image.raycastTarget = false;
         }
 
         /// <summary>La pestaña "Cartola": un mes con cada movimiento y su fecha, y flechas para cambiar de mes.</summary>

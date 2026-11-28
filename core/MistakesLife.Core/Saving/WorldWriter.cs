@@ -250,6 +250,9 @@ namespace MistakesLife.Core.Saving
                         Detail = m.Detail,
                     }).ToList(),
                     UnreadNotices = c.Account.UnreadNotices,
+                    CreditScore = c.Account.CreditScore,
+                    MonthsOnTime = c.Account.MonthsOnTime,
+                    ScoreHistory = c.Account.ScoreHistory.ToList(),
                 },
                 Debts = c.Debts.Select(d => new DebtData
                 {
