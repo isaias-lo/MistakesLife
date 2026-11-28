@@ -335,16 +335,24 @@ def _difuminar(m, veces=3):
     return m
 
 
-def _cascara(nombre, cuanto, crecer, mat, alargar=None):
+def _cascara(nombre, cuanto, crecer, mat, alargar=None, ralo=False, quitar=None):
     """Copia de la cabeza que sale hacia afuera donde `cuanto` (0 a 1) es alto y queda escondida bajo
-    la piel donde es 0: el borde del pelo o de la barba sale suave, sin escalones."""
+    la piel donde es 0: el borde del pelo o de la barba sale suave, sin escalones.
+    `ralo`: el grosor crece de a poco desde el borde (como una barba, que en la mejilla es corta y en
+    el mentón larga) en vez de salir de golpe. `quitar`: vértices cuyas caras se borran."""
+    pasadas = 7 if ralo else 3
+
+    def grosor(m):
+        if ralo:
+            return crecer * m * m - 0.02 * (1 - m) ** 2
+        return crecer * m - 0.03 * (1 - m)
 
     def posiciones_radios(rasgos):
         P = forma_cabeza(rasgos)
         N = _normales(P)
         base = forma_cabeza({})
-        m = _difuminar(cuanto(base))  # la máscara sale siempre de la cara base: así no cambia la malla
-        Q = P + N * (crecer * m - 0.03 * (1 - m))[:, None]
+        m = _difuminar(cuanto(base), pasadas)  # la máscara sale siempre de la cara base: así no cambia la malla
+        Q = P + N * grosor(m)[:, None]
         if alargar is not None:
             Q = alargar(Q, m)
         return Q
@@ -354,8 +362,9 @@ def _cascara(nombre, cuanto, crecer, mat, alargar=None):
     for v, p in zip(bm.verts, posiciones_radios({})):
         v.co = p
     # Se borran las caras que quedan siempre escondidas (pesan sin verse).
-    m = _difuminar(cuanto(forma_cabeza({})))
-    escondidas = [f for f in bm.faces if all(m[v.index] < 0.02 for v in f.verts)]
+    m = _difuminar(cuanto(forma_cabeza({})), pasadas)
+    fuera = np.zeros(len(m), bool) if quitar is None else quitar
+    escondidas = [f for f in bm.faces if all(m[v.index] < 0.02 for v in f.verts) or any(fuera[v.index] for v in f.verts)]
     bmesh.ops.delete(bm, geom=escondidas, context="FACES_ONLY")
     sueltos = [v for v in bm.verts if not v.link_faces]
     indices_sueltos = {v.index for v in sueltos}
@@ -404,19 +413,37 @@ def _mat_pelo():
     return c.material("pelo", (1, 1, 1), aspereza=0.55, textura=_textura_pelo())
 
 
+def _radio_en_anillo(Q, z0, zc):
+    """Para cada vértice, cuánto mide la cabeza (con su pelo) hacia su mismo lado a la altura zc."""
+    alturas = np.unique(np.round(z0, 6))
+    anillo = np.abs(z0 - alturas[np.argmin(np.abs(alturas - zc))]) < 1e-5
+    a = np.arctan2(Q[anillo, 0], Q[anillo, 1])
+    r = np.hypot(Q[anillo, 0], Q[anillo, 1])
+    orden = np.argsort(a)
+    a, r = a[orden], r[orden]
+    a = np.concatenate([a - 2 * np.pi, a, a + 2 * np.pi])
+    r = np.concatenate([r, r, r])
+    return np.interp(np.arctan2(Q[:, 0], Q[:, 1]), a, r)
+
+
 def pelo(peinado):
     P0 = forma_cabeza({})
     f0 = _frontal(P0)
     z0 = P0[:, 2]
     x0 = np.abs(P0[:, 0])
     frente = 0.56 - 0.05 * _suave((x0 - 0.3) / 0.2)
+    quitar = None
     if peinado == "rapado":
         linea = np.where(f0 > 0.55, frente + 0.02, 0.10 + (frente - 0.10) * _suave((f0 - 0.4) / 0.15))
         linea = np.where(f0 < 0.4, -0.45 + 0.55 * _suave(f0 / 0.4), linea)
         crecer = 0.015
     elif peinado == "largo":
-        linea = np.where(f0 > 0.55, frente, frente - (0.55 - f0) * 3.0)
-        crecer = 0.08
+        # La línea de la frente es un arco que baja hacia las sienes y sigue delante de la oreja.
+        arco = 0.58 - 0.30 * _suave(x0 / 0.68) ** 1.5
+        linea = np.where(f0 > 0.6, arco, arco - (0.6 - f0) * 4.0)
+        crecer = 0.07
+        # Las puntas: se borra la última vuelta de abajo, que se juntaría en un punto.
+        quitar = _puntos_esfera()[:, 2] < -0.985
     else:  # corto y moño
         lado, atras = 0.10, -0.55
         linea = np.where(f0 > 0.55, frente, np.where(f0 < 0.4, atras + (lado - atras) * _suave(f0 / 0.55), lado + (frente - lado) * _suave((f0 - 0.4) / 0.15)))
@@ -428,6 +455,10 @@ def pelo(peinado):
     # El borde del pelo no es una regla: ondula un poco (siempre igual, sin azar).
     linea = linea + 0.018 * np.sin(P0[:, 0] * 23 + 0.7) + 0.010 * np.sin(P0[:, 0] * 51 + P0[:, 1] * 30)
     mascara = _suave((z0 - linea) / 0.05)
+    if peinado == "largo":
+        # Lo que cuelga (bajo las orejas) no se une con la parte escondida bajo la cara: si no, el
+        # borde de adelante del pelo se estira en diagonal hasta debajo del mentón.
+        quitar = quitar | ((z0 < -0.05) & (_difuminar(mascara) <= 0.3))
 
     def cuanto(P):
         return mascara
@@ -435,11 +466,29 @@ def pelo(peinado):
     def alargar(Q, m):
         Q = Q.copy()
         if peinado == "largo":
-            caen = (m > 0.5) & (Q[:, 2] < 0.0) & (f0 < 0.55)
-            d = np.where(caen, -Q[:, 2], 0)
-            Q[:, 2] -= d * 1.6
-            Q[:, 1] += d * 0.25
-            Q[:, 0] *= 1 + d * 0.15
+            # Raya al medio: el pelo se abre hacia los lados desde una línea sobre la frente.
+            raya = _campana(P0[:, 0] ** 2, 0.035) * _suave((z0 - 0.55) / 0.15) * _suave((0.35 - P0[:, 1]) / 0.3)
+            Q[:, 2] -= 0.025 * raya
+            # El pelo tiene cuerpo a los lados y abajo, no es un casco pegado al cráneo.
+            lados = _suave((0.75 - f0) / 0.3) * _suave((z0 + 0.6) / 0.5) * _suave((0.55 - z0) / 0.4)
+            r = np.hypot(Q[:, 0], Q[:, 1])
+            Q[:, :2] *= (1 + 0.07 * lados * (m > 0.3))[:, None]
+            # Bajo las orejas ya no sigue el cráneo: cae derecho desde lo más ancho de la cabeza,
+            # se abre apenas y se va hacia atrás para pasar detrás de los hombros.
+            zc = -0.05
+            cae = (z0 < zc) & (m > 0.3)
+            t = np.clip((zc - z0) / (zc + 1), 0, 1)
+            ancho = _radio_en_anillo(Q, z0, zc) * (1 + 0.07 * t)
+            r = np.maximum(np.hypot(Q[:, 0], Q[:, 1]), 1e-6)
+            # Se separa de la cara de a poco, sin escalón a la altura de la oreja.
+            nuevo = np.where(cae, r + (np.maximum(r, ancho) - r) * _suave(t / 0.3), r)
+            Q[:, 0] *= nuevo / r
+            Q[:, 1] *= nuevo / r
+            # Largo hasta los hombros; más largo atrás y con las puntas disparejas (siempre igual).
+            a = np.arctan2(P0[:, 0], P0[:, 1])
+            largo = 2.2 + 0.35 * (1 - f0) + 0.06 * np.sin(a * 7) + 0.04 * np.sin(a * 13 + 1)
+            Q[:, 2] = np.where(cae, zc - t * (largo + zc), Q[:, 2])
+            Q[:, 1] += np.where(cae, t * 0.35 * (1 - f0), 0)
         elif peinado == "corto":
             arriba = (m > 0.5) & (Q[:, 2] > 0.3)
             Q[:, 2] += np.where(arriba, 0.03 * Q[:, 2], 0)
@@ -447,7 +496,7 @@ def pelo(peinado):
 
     nombre = {"mono": "Pelo con moño"}.get(peinado, "Pelo " + peinado)
     mat = _mat_pelo()
-    obj = _cascara(nombre, cuanto, crecer, mat, alargar)
+    obj = _cascara(nombre, cuanto, crecer, mat, alargar, quitar=quitar)
     if peinado == "mono":
         bm = bmesh.new()
         bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=0.3)
@@ -467,11 +516,18 @@ def barba(tipo):
     if tipo == "bigote":
         mascara = bigote
     else:
-        mandibula = _suave((-0.22 - z) / 0.1) * _suave((0.5 - y) / 0.15)
-        patilla = _suave((np.abs(x) - 0.6) / 0.06) * _suave((0.12 - z) / 0.08) * _suave((0.15 - y) / 0.1)
+        # La línea de la mejilla no es horizontal: baja en diagonal desde la patilla a la comisura.
+        ax = np.abs(x)
+        mejilla = -0.42 + 0.55 * _suave((ax - 0.22) / 0.45)
+        # Atrás termina delante de la oreja y sigue el ángulo de la mandíbula hacia el cuello.
+        atras = 0.0 + 0.4 * _suave((-0.35 - z) / 0.35)
+        mandibula = _suave((mejilla - z) / 0.12) * _suave((atras - y) / 0.1)
+        # La patilla baja delante de la oreja y se une a la barba sin esquina.
+        patilla = _suave((ax - 0.58) / 0.08) * _suave((0.14 - z) / 0.1) * _suave((0.0 - y) / 0.08)
         mascara = np.maximum(np.maximum(mandibula, patilla), bigote) * (1 - boca)
-    crecer = {"bigote": 0.03, "corta": 0.02, "completa": 0.055}[tipo]
-    return _cascara("Barba " + tipo, lambda P: mascara, crecer, _mat_pelo())
+    crecer = {"bigote": 0.03, "corta": 0.028, "completa": 0.06}[tipo]
+    # La barba completa crece de a poco desde el borde: corta en la mejilla, larga en el mentón.
+    return _cascara("Barba " + tipo, lambda P: mascara, crecer, _mat_pelo(), ralo=tipo == "completa")
 
 
 # ------------------------------------------------------------------ ojos, cejas y lentes
