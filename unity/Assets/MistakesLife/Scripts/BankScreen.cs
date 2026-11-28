@@ -239,26 +239,26 @@ namespace MistakesLife.Unity
             if (creditLine != null)
             {
                 Caption(presenter.Text("ui.linea.titulo"));
-                RectTransform box = UiFactory.Column(_body, "Línea de crédito", 24, 4, UiFactory.PaperOption);
-                UiFactory.Label(box, creditLine.LimitLabel, creditLine.HasLine ? 40 : 34, UiFactory.PaperInk, creditLine.HasLine ? FontStyles.Bold : FontStyles.Normal, creditLine.HasLine ? Face.Mono : Face.Body);
+                RectTransform box = UiFactory.Column(_body, "Línea de crédito", 24, 4, Theme.PaperOption);
+                UiFactory.Label(box, creditLine.LimitLabel, creditLine.HasLine ? TextSize.Emphasis : TextSize.Note, Theme.PaperInk, creditLine.HasLine ? FontStyles.Bold : FontStyles.Normal, creditLine.HasLine ? Face.Mono : Face.Body);
                 if (creditLine.UsedLabel.Length > 0)
                 {
-                    UiFactory.Label(box, creditLine.UsedLabel, 34, creditLine.Used ? UiFactory.KeyInk : UiFactory.PaperInk, creditLine.Used ? FontStyles.Bold : FontStyles.Normal);
+                    UiFactory.Label(box, creditLine.UsedLabel, TextSize.Note, creditLine.Used ? Theme.KeyInk : Theme.PaperInk, creditLine.Used ? FontStyles.Bold : FontStyles.Normal);
                 }
 
                 if (creditLine.AvailableLabel.Length > 0)
                 {
-                    UiFactory.Label(box, creditLine.AvailableLabel, 34, UiFactory.PaperInk);
+                    UiFactory.Label(box, creditLine.AvailableLabel, TextSize.Note, Theme.PaperInk);
                 }
 
                 if (creditLine.LateLabel.Length > 0)
                 {
-                    UiFactory.Label(box, creditLine.LateLabel, 34, UiFactory.KeyInk, FontStyles.Bold);
+                    UiFactory.Label(box, creditLine.LateLabel, TextSize.Note, Theme.KeyInk, FontStyles.Bold);
                 }
 
                 if (creditLine.Note.Length > 0)
                 {
-                    UiFactory.Label(box, creditLine.Note, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+                    UiFactory.Label(box, creditLine.Note, TextSize.Note, Theme.PaperMutedInk);
                 }
 
                 Rule();
