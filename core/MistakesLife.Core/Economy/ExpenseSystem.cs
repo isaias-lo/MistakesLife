@@ -49,6 +49,53 @@ namespace MistakesLife.Core.Economy
 
         public WeekPhase Phase => WeekPhase.Systems;
 
+        /// <summary>
+        /// Lo que le toca pagar de arriendo este mes, a precios de hoy: se divide con la pareja (si
+        /// viven juntos) y con quien lo comparte. 0 sin contrato.
+        /// </summary>
+        public static decimal RentShare(World world, ContentDatabase content, Character player, double priceIndex)
+        {
+            HousingDefinition? housing = HousingRules.RulesFor(content, player);
+            if (player.Lease == null || housing == null)
+            {
+                return 0;
+            }
+
+            decimal rent = HousingRules.MonthlyRent(content, player, housing, priceIndex);
+            int payers = 1 + (Life.CoupleRules.LivesWithPartner(world, player) ? 1 : 0) + (HousingRules.Roommate(world, player) != null ? 1 : 0);
+            return payers > 1 ? Math.Round(rent / payers, MidpointRounding.AwayFromZero) : rent;
+        }
+
+        /// <summary>Lo que le toca pagar al mes por esa compra del súper, a precios de hoy.</summary>
+        public static decimal GroceryShare(World world, ContentDatabase content, Character player, string basketId, double priceIndex) =>
+            PayrollCalculator.ToToday(GroceryRules.MonthlyShare(world, content, player, basketId), priceIndex);
+
+        /// <summary>Si ese servicio se cobra este mes (sus condiciones), contratado o no.</summary>
+        public static bool IsCharged(ServiceDefinition service, EventScope scope) =>
+            service.CompiledConditions == null || service.CompiledConditions.IsTrue(scope);
+
+        /// <summary>
+        /// Lo que costaría al mes esa opción del servicio, a precios de hoy: por cada uno si tiene
+        /// cantidad (el colegio, por cada hijo en edad escolar) y a medias con la pareja si es compartido.
+        /// </summary>
+        public static decimal ServiceFee(World world, Character player, ServiceDefinition service, string optionId, EventScope scope, double priceIndex)
+        {
+            decimal price = service.Option(optionId)?.Price ?? 0;
+            if (service.CompiledQuantity != null)
+            {
+                // Lo que se paga por cada uno (el colegio, por cada hijo en edad escolar).
+                double quantity = service.CompiledQuantity.Evaluate(scope).AsNumber("cantidad de " + service.Id);
+                price *= (decimal)Math.Max(0, Math.Floor(quantity));
+            }
+
+            if (service.Shared && Life.CoupleRules.LivesWithPartner(world, player))
+            {
+                price = Math.Round(price / 2, MidpointRounding.AwayFromZero);
+            }
+
+            return PayrollCalculator.ToToday(price, priceIndex);
+        }
+
         public void Tick(World world, WeekContext context)
         {
             if (!context.Date.IsFirstWeekOfMonth || !world.TryGetCharacter(world.PlayerId, out Character? player) || !player.IsAlive || player.Residence == null)
@@ -81,12 +128,7 @@ namespace MistakesLife.Core.Economy
             {
                 // El arriendo sale del contrato que firmó el jugador; se divide con la pareja y
                 // con quien lo comparte (un amigo que se vino a vivir con él).
-                decimal rent = HousingRules.MonthlyRent(_content, player, housing, economy.PriceIndex);
-                int payers = 1 + (hasPartner ? 1 : 0) + (HousingRules.Roommate(world, player) != null ? 1 : 0);
-                if (payers > 1)
-                {
-                    rent = Math.Round(rent / payers, MidpointRounding.AwayFromZero);
-                }
+                decimal rent = RentShare(world, _content, player, economy.PriceIndex);
 
                 if (rent > 0)
                 {
@@ -98,7 +140,7 @@ namespace MistakesLife.Core.Economy
             if (player.GroceryBasketId != null && player.HasFlag(HousingRules.LivesOnOwnFlag) && GroceryRules.RulesFor(_content, player)?.Basket(player.GroceryBasketId) != null)
             {
                 // La comida sale de la compra que eligió el jugador, para todos los de su casa.
-                decimal food = PayrollCalculator.ToToday(GroceryRules.MonthlyShare(world, _content, player, player.GroceryBasketId), economy.PriceIndex);
+                decimal food = GroceryShare(world, _content, player, player.GroceryBasketId, economy.PriceIndex);
                 if (food > 0)
                 {
                     lines.Add(new PayslipLine(player.GroceryBasketId, food));
@@ -110,25 +152,12 @@ namespace MistakesLife.Core.Economy
             {
                 // Los servicios que contrató el jugador (el plan del celular...).
                 if (!player.Services.TryGetValue(service.Id, out string? optionId) || service.Option(optionId) == null
-                    || (service.CompiledConditions != null && !service.CompiledConditions.IsTrue(scope)))
+                    || !IsCharged(service, scope))
                 {
                     continue;
                 }
 
-                decimal price = service.Option(optionId)!.Price;
-                if (service.CompiledQuantity != null)
-                {
-                    // Lo que se paga por cada uno (el colegio, por cada hijo en edad escolar).
-                    double quantity = service.CompiledQuantity.Evaluate(scope).AsNumber("cantidad de " + service.Id);
-                    price *= (decimal)Math.Max(0, Math.Floor(quantity));
-                }
-
-                if (service.Shared && hasPartner)
-                {
-                    price = Math.Round(price / 2, MidpointRounding.AwayFromZero);
-                }
-
-                decimal fee = PayrollCalculator.ToToday(price, economy.PriceIndex);
+                decimal fee = ServiceFee(world, player, service, optionId, scope, economy.PriceIndex);
                 if (fee > 0)
                 {
                     lines.Add(new PayslipLine(optionId, fee));

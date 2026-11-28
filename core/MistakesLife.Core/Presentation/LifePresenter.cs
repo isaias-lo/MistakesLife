@@ -2013,6 +2013,149 @@ namespace MistakesLife.Core.Presentation
                 yearTotal > 0 ? "+" + MoneyLabel(yearTotal) : string.Empty);
         }
 
+        /// <summary>Los grupos de tu presupuesto, en el orden en que se muestran (D6-3b).</summary>
+        public static readonly string[] BudgetGroups = { "casa", "comida", "moverte", "tu", "otros" };
+
+        /// <summary>
+        /// Tu presupuesto (D6-3b): en qué se va tu sueldo cada mes, por grupos (casa, comida,
+        /// moverte, tú y lo demás), con lo que pagas hoy en cada gasto y, en los que se cambian
+        /// aquí, sus opciones con lo que ganas y lo que pierdes con cada una. Los montos son los
+        /// que de verdad se cobran (ver Economy.ExpenseSystem). Null antes de la edad en que pagas
+        /// tus gastos, o si tu país no tiene gastos.
+        /// </summary>
+        public BudgetView? Budget()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            ExpensesDefinition? rules = player.Residence == null ? null : Session.Content.GetCountry(player.Residence.CountryId).Economy?.Expenses;
+            CountryEconomy? economy = player.Residence == null ? null : world.EconomyOf(player.Residence.CountryId);
+            if (rules == null || economy == null || player.AgeInYears(world.Date) < rules.FromAge)
+            {
+                return null;
+            }
+
+            double index = economy.PriceIndex;
+            var scope = new EventScope(world, Session.Content, player, null, readOnly: true);
+            var groups = BudgetGroups.ToDictionary(g => g, g => new List<BudgetItemView>());
+            decimal total = 0;
+
+            decimal rent = ExpenseSystem.RentShare(world, Session.Content, player, index);
+            if (player.Lease != null && rent > 0)
+            {
+                groups["casa"].Add(new BudgetItemView(player.Lease.TypeId, T(player.Lease.TypeId), MoneyLabel(rent), T("ui.presupuesto.arriendo_nota"), Array.Empty<BudgetOptionView>()));
+                total += rent;
+            }
+
+            GroceriesDefinition? groceries = GroceryRules.RulesFor(Session.Content, player);
+            if (groceries != null && player.HasFlag(HousingRules.LivesOnOwnFlag))
+            {
+                var prices = groceries.Baskets.ToDictionary(b => b.Id, b => ExpenseSystem.GroceryShare(world, Session.Content, player, b.Id, index));
+                string? chosen = player.GroceryBasketId != null && prices.ContainsKey(player.GroceryBasketId) ? player.GroceryBasketId : null;
+                groups["comida"].Add(BudgetItem(GroceryItemId, T("ui.presupuesto.super"), groceries.Baskets.Select(b => b.Id).ToList(), prices, chosen));
+                total += chosen == null ? 0 : prices[chosen];
+            }
+
+            foreach (ServiceDefinition service in ServiceRules.ServicesFor(Session.Content, player))
+            {
+                if (!ExpenseSystem.IsCharged(service, scope))
+                {
+                    continue;
+                }
+
+                var prices = service.Options.ToDictionary(o => o.Id, o => ExpenseSystem.ServiceFee(world, player, service, o.Id, scope, index));
+                string? chosen = player.Services.TryGetValue(service.Id, out string? id) && prices.ContainsKey(id) ? id : null;
+                decimal fee = chosen == null ? 0 : prices[chosen];
+                if (service.BudgetGroup != null)
+                {
+                    groups[service.BudgetGroup].Add(BudgetItem(service.Id, T(service.Id), service.Options.Select(o => o.Id).ToList(), prices, chosen));
+                }
+                else if (fee > 0)
+                {
+                    // Lo que se cambia en otra parte (el colegio de los hijos, el arancel): aquí solo se ve.
+                    groups["otros"].Add(new BudgetItemView(service.Id, T(chosen!), MoneyLabel(fee), T("ui.presupuesto.otra_parte"), Array.Empty<BudgetOptionView>()));
+                }
+
+                total += fee;
+            }
+
+            decimal income = player.Job != null && player.LastPayslip != null ? player.LastPayslip.Net : 0;
+            decimal left = income - total;
+            return new BudgetView(
+                income > 0 ? Text("ui.presupuesto.sueldo", MoneyLabel(income)) : string.Empty,
+                income > 0 ? (int)Math.Round(total * 100 / income, MidpointRounding.AwayFromZero) : -1,
+                left < 0 ? "-" + MoneyLabel(-left) : MoneyLabel(left),
+                left < 0,
+                BudgetGroups.Where(g => groups[g].Count > 0).Select(g => new BudgetGroupView(T("ui.presupuesto.grupo." + g), groups[g])).ToList());
+        }
+
+        /// <summary>El id del gasto del súper en el presupuesto (no es un servicio: es la compra).</summary>
+        public const string GroceryItemId = "compra";
+
+        /// <summary>
+        /// Eliges esa opción en tu presupuesto (D6-3b): una compra del súper o una opción de un
+        /// servicio que se cambia aquí. Se cobra desde el próximo mes, y lo que ganas y pierdes
+        /// con ella corre desde ya.
+        /// </summary>
+        public void SetBudgetOption(string optionId)
+        {
+            Character player = Session.World.Player;
+            BudgetView? budget = Budget();
+            bool listed = budget != null && budget.Groups.SelectMany(g => g.Items).SelectMany(i => i.Options).Any(o => o.Id == optionId);
+            if (!listed)
+            {
+                throw new ArgumentException($"'{optionId}' no se puede elegir en tu presupuesto ahora.", nameof(optionId));
+            }
+
+            if (GroceryRules.RulesFor(Session.Content, player)?.Basket(optionId) != null)
+            {
+                GroceryRules.Choose(Session.Content, player, optionId);
+            }
+            else
+            {
+                ServiceRules.Contract(Session.Content, player, optionId);
+            }
+        }
+
+        /// <summary>Un gasto con sus opciones: cada una con su precio, lo que ganas y lo que pierdes.</summary>
+        private BudgetItemView BudgetItem(string id, string label, IReadOnlyList<string> optionIds, IReadOnlyDictionary<string, decimal> prices, string? chosen)
+        {
+            var options = new List<BudgetOptionView>();
+            foreach (string optionId in optionIds)
+            {
+                var gains = new List<string>();
+                var losses = new List<string>();
+                if (chosen != null && optionId != chosen)
+                {
+                    // Comparada con lo que pagas hoy: cuánto ahorras o cuánto más pagas al mes.
+                    decimal diff = prices[optionId] - prices[chosen];
+                    if (diff < 0)
+                    {
+                        gains.Add(Text("ui.presupuesto.ahorras", MoneyLabel(-diff)));
+                    }
+                    else if (diff > 0)
+                    {
+                        losses.Add(Text("ui.presupuesto.pagas_mas", MoneyLabel(diff)));
+                    }
+                }
+
+                // Lo que de verdad pasa en el juego con ella (Economy.HouseholdChoiceRules y sus momentos).
+                // Cada opción dice lo que gana, lo que pierde o las dos cosas (en lang/, ".ganas" y ".pierdes").
+                if (HasText(optionId + ".ganas"))
+                {
+                    gains.Add(T(optionId + ".ganas"));
+                }
+
+                if (HasText(optionId + ".pierdes"))
+                {
+                    losses.Add(T(optionId + ".pierdes"));
+                }
+
+                options.Add(new BudgetOptionView(optionId, T(optionId + ".corto"), MoneyLabel(prices[optionId]), gains, losses, optionId == chosen));
+            }
+
+            return new BudgetItemView(id, label, chosen == null ? T("ui.presupuesto.sin_elegir") : MoneyLabel(prices[chosen]), string.Empty, options);
+        }
+
         /// <summary>
         /// La línea de crédito de tu cuenta (D6-2d): el cupo, cuánto usaste y cómo funciona. Null sin
         /// cuenta o si no tienes línea.
@@ -3163,6 +3306,9 @@ namespace MistakesLife.Core.Presentation
         }
 
         private string T(string key) => Session.Text(key, Language);
+
+        private bool HasText(string key) =>
+            Session.Content.HasText(key, Session.Content.LanguageFor(Session.World.Player.Residence?.CountryId, Language));
 
         private JournalLine Line(JournalEntry entry) => new JournalLine(
             AgeLabel(Session.World.Player, entry.Date),

@@ -702,6 +702,17 @@ namespace MistakesLife.Unity.Editor
                 }
             }
 
+            if (life.Budget() != null)
+            {
+                // Tu presupuesto (D6-3b): la lista de tu mes y la hoja para comparar las opciones de un gasto.
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto.png"), bank: BankCapture.Budget);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto-comparar.png"), bank: BankCapture.BudgetCompare);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: esta vida todavía no tiene presupuesto; no sale pantalla-presupuesto.png.");
+            }
+
             return count;
         }
 
@@ -732,6 +743,8 @@ namespace MistakesLife.Unity.Editor
             LoanAnswer,
             Cards,
             CardAnswer,
+            Budget,
+            BudgetCompare,
         }
 
         /// <summary>Tu equipo del trabajo: la primera vida en Chile que a los 25 a 35 trabaja con equipo.</summary>
@@ -882,6 +895,10 @@ namespace MistakesLife.Unity.Editor
                 if (bank == BankCapture.Notice)
                 {
                     screen.ShowBankNoticeForCapture();
+                }
+                else if (bank == BankCapture.Budget || bank == BankCapture.BudgetCompare)
+                {
+                    screen.OpenBudgetForCapture(bank == BankCapture.BudgetCompare);
                 }
                 else if (bank != BankCapture.None)
                 {

@@ -189,6 +189,11 @@ namespace MistakesLife.Core.Content
         /// El texto para el jugador. Si no existe en ese idioma, usa el idioma base;
         /// si tampoco, devuelve la clave (así se nota el texto faltante sin romper el juego).
         /// </summary>
+        /// <summary>Si hay un texto con esa clave en ese idioma (o en su idioma general).</summary>
+        public bool HasText(string key, string language = BaseLanguage) =>
+            (_texts.TryGetValue(language, out Dictionary<string, string>? table) && table.ContainsKey(key))
+            || (_texts.TryGetValue(GeneralLanguage(language), out table) && table.ContainsKey(key));
+
         public string Text(string key, string language = BaseLanguage)
         {
             if (_texts.TryGetValue(language, out Dictionary<string, string>? table) && table.TryGetValue(key, out string? text))
@@ -1397,6 +1402,11 @@ namespace MistakesLife.Core.Content
                 if (!seen.Add(service.Id))
                 {
                     _errors.Add(new ContentError(serviceWhere, "servicio repetido."));
+                }
+
+                if (service.BudgetGroup != null && System.Array.IndexOf(ServiceDefinition.BudgetGroups, service.BudgetGroup) < 0)
+                {
+                    _errors.Add(new ContentError(serviceWhere, $"presupuesto '{service.BudgetGroup}' no existe (usa {string.Join(", ", ServiceDefinition.BudgetGroups)})."));
                 }
 
                 service.CompiledConditions = CompileCondition(serviceWhere, service.Conditions);

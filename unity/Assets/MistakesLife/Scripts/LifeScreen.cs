@@ -67,6 +67,7 @@ namespace MistakesLife.Unity
         private Tutorial? _tutorial;
         private PhoneScreen _phone = null!;
         private MoneyScreen _money = null!;
+        private BudgetScreen _budget = null!;
         private BankScreen _bank = null!;
         private BankNotice _bankNotice = null!;
 
@@ -309,6 +310,16 @@ namespace MistakesLife.Unity
             _money.Show(_presenter!);
         }
 
+        /// <summary>Abre tu presupuesto encima de la vida, para las capturas (con <paramref name="compare"/>, la hoja para comparar el primer gasto).</summary>
+        public void OpenBudgetForCapture(bool compare)
+        {
+            _budget.Show(_presenter!);
+            if (compare)
+            {
+                _budget.CompareFirstForCapture();
+            }
+        }
+
         /// <summary>Abre tu banco encima de la vida, para las capturas: la cuenta, la cartola, o los bancos para elegir (y con <paramref name="answer"/>, la respuesta del primero que te abre).</summary>
         public void OpenBankForCapture(bool statement, bool answer, bool score = false, int loan = 0, int cards = 0)
         {
@@ -510,7 +521,8 @@ namespace MistakesLife.Unity
             _phone = new PhoneScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter) };
             _bank = new BankScreen(safe) { Changed = BankChanged };
             _bankNotice = new BankNotice(safe, this);
-            _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter) };
+            _budget = new BudgetScreen(safe);
+            _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
             _studies = new StudiesScreen(safe);
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };

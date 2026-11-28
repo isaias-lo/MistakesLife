@@ -33,6 +33,17 @@ namespace MistakesLife.Core.Content
         [JsonProperty("cantidad")]
         public string? Quantity { get; set; }
 
+        /// <summary>Los grupos del presupuesto donde se puede cambiar un servicio (la comida es la compra del súper).</summary>
+        public static readonly string[] BudgetGroups = { "casa", "moverte", "tu" };
+
+        /// <summary>
+        /// En qué parte de tu presupuesto se ve y se cambia (D6-3b): <c>casa</c>, <c>moverte</c> o
+        /// <c>tu</c>. Si falta, el presupuesto solo muestra lo que cuesta (se cambia en otra parte,
+        /// como el colegio de los hijos en Estudios).
+        /// </summary>
+        [JsonProperty("presupuesto")]
+        public string? BudgetGroup { get; set; }
+
         [JsonProperty("opciones", Required = Required.Always)]
         public List<ServiceOptionDefinition> Options { get; set; } = new List<ServiceOptionDefinition>();
 

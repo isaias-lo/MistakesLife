@@ -31,6 +31,9 @@ namespace MistakesLife.Unity
         /// <summary>Abre tu banco (la cuenta o, si no tienes, los bancos para elegir).</summary>
         public System.Action<LifePresenter>? OpenBank { get; set; }
 
+        /// <summary>Abre tu presupuesto (D6-3b): en qué se va tu sueldo y lo que ganas y pierdes con cada gasto.</summary>
+        public System.Action<LifePresenter>? OpenBudget { get; set; }
+
         /// <summary>Se llama cuando pediste algo, para que la vida se vuelva a dibujar con la carta.</summary>
         public System.Action? Changed { get; set; }
 
@@ -90,6 +93,17 @@ namespace MistakesLife.Unity
                     Sounds.Play(Sound.PageTurn);
                     Close();
                     OpenBank(presenter);
+                });
+            }
+
+            if (presenter.Budget() != null && OpenBudget != null)
+            {
+                // Tu presupuesto: cada gasto del mes con lo que ganas y lo que pierdes al elegirlo.
+                UiFactory.MakeButton(_body, presenter.Text("ui.dinero.tu_presupuesto"), Theme.PaperOption, Theme.PaperInk, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    Close();
+                    OpenBudget(presenter);
                 });
             }
 
