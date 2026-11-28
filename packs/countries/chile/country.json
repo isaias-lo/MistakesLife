@@ -260,7 +260,7 @@
       "gastos": {
       "edad_desde": 18,
       "felicidad_en_rojo": 1,
-      "cupo_deficit": 1500000,
+      "recargo_atraso": 0.03,
       "deuda_por_deficit": "deuda.chile.linea_credito",
       "categorias": [
         { "id": "gasto.chile.pension_alimentos", "monto": "causa('causa.chile.alimentos_demandado').monto", "a_precios_de_hoy": true,
@@ -320,7 +320,7 @@
       "edad_minima": 18,
       "lista": [
         { "id": "banco.chile.nacional", "lineas": ["banco.chile.nacional.linea.1", "banco.chile.nacional.linea.2", "banco.chile.nacional.linea.3"], "tipo": "estatal", "cuenta": "cuenta.vista", "mantencion": 0, "consumo_maximo": 15000000, "consumo_puntaje_minimo": 450, "tarjetas": ["tarjeta.chile.clasica", "tarjeta.chile.gold"] },
-        { "id": "banco.chile.pacifico", "lineas": ["banco.chile.pacifico.linea.1", "banco.chile.pacifico.linea.2", "banco.chile.pacifico.linea.3"], "tipo": "grande", "cuenta": "cuenta.corriente", "mantencion": 7900, "renta_minima": 600000, "pide_contrato": true, "consumo_maximo": 40000000, "consumo_puntaje_minimo": 550, "tarjetas": ["tarjeta.chile.clasica", "tarjeta.chile.gold", "tarjeta.chile.platinum", "tarjeta.chile.black"] },
+        { "id": "banco.chile.pacifico", "lineas": ["banco.chile.pacifico.linea.1", "banco.chile.pacifico.linea.2", "banco.chile.pacifico.linea.3"], "tipo": "grande", "cuenta": "cuenta.corriente", "linea_veces_sueldo": 1, "mantencion": 7900, "renta_minima": 600000, "pide_contrato": true, "consumo_maximo": 40000000, "consumo_puntaje_minimo": 550, "tarjetas": ["tarjeta.chile.clasica", "tarjeta.chile.gold", "tarjeta.chile.platinum", "tarjeta.chile.black"] },
         { "id": "banco.chile.tapp", "lineas": ["banco.chile.tapp.linea.1", "banco.chile.tapp.linea.2", "banco.chile.tapp.linea.3"], "tipo": "digital", "cuenta": "cuenta.vista", "mantencion": 0, "consumo_maximo": 3000000, "consumo_puntaje_minimo": 500, "tarjetas": ["tarjeta.chile.clasica"] }
       ],
       "diario_cuenta_abierta": "diario.chile.banco.cuenta_abierta",

@@ -340,6 +340,13 @@ Los tres bancos son nombres propios del juego que se inspiran en tipos reales de
 | Antes de firmar, el banco entrega una hoja resumen con la cuota, el costo total y la CAE | Ley 20.555 (Sernac Financiero); de memoria | La simulación muestra la cuota, los días de sueldo y el total; en la mesa queda la hoja resumen sobre el pagaré (`escena.casa.hoja_credito`, con `jugador.credito_consumo`) |
 | Los bancos piden liquidaciones o boletas, una antigüedad laboral y que la carga de deudas no pase una parte del sueldo | Conocimiento general (requisitos publicados por los bancos) | **Del juego**: contrato o boletas, 6 meses en la pega y como mucho el 25 % del sueldo líquido en cuotas (lo mismo que mira el puntaje). Puntaje mínimo: Banco Nacional 450, Tapp 500, Banco Pacífico 550. Tope: Nacional $15.000.000, Pacífico $40.000.000, Tapp $3.000.000 (el digital presta menos). El interés es el de `deuda.chile.consumo` (30 % al año) |
 
+### La línea de crédito (D6-2d)
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| La línea de crédito viene con la cuenta corriente; las cuentas vista (como la CuentaRUT) no la tienen | Conocimiento general (productos de los bancos) | Solo Banco Pacífico (`linea_veces_sueldo` 1: cupo de un sueldo líquido). **Del juego**: el cupo sale del último sueldo y no se cierra al perder la pega. Reemplaza el `cupo_deficit` de $1.500.000 que antes tenía todo el mundo |
+| Sin línea, las cuentas que no se pagan cobran interés por mora | Ley 19.496 y práctica de las empresas de servicios; de memoria | `recargo_atraso` 0,03: lo que falta se paga el mes siguiente con 3 % de recargo. Por verificar. Más adelante: corte de servicios |
+
 ### Las tarjetas de crédito (D6-2c, `economia.bancos.tarjetas`)
 
 | Dato | Fuente | Valor en el juego |

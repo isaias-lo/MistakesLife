@@ -1558,6 +1558,11 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError($"{where}.gastos.cupo_deficit", "el cupo no puede ser negativo y necesita deuda_por_deficit."));
                 }
 
+                if (expenses.LateSurcharge < 0 || expenses.LateSurcharge > 1)
+                {
+                    _errors.Add(new ContentError($"{where}.gastos.recargo_atraso", "el recargo va de 0 a 1 (0,03 = 3 % al mes)."));
+                }
+
                 if (expenses.DeficitDebt != null && economy.Debts?.Type(expenses.DeficitDebt) == null)
                 {
                     _errors.Add(new ContentError($"{where}.gastos.deuda_por_deficit", $"la deuda '{expenses.DeficitDebt}' no está en economia.deudas."));

@@ -25,7 +25,7 @@
   { "id": "escena.casa.tarjeta_platinum", "lugar": "casa", "condiciones": "jugador.tarjeta_nivel == 3" },
   { "id": "escena.casa.tarjeta_black", "lugar": "casa", "condiciones": "jugador.tarjeta_nivel >= 4" },
   { "id": "escena.casa.celular_avisos", "lugar": "casa", "condiciones": "jugador.tiene_celular && (jugador.correos_sin_leer > 0 || jugador.mensajes_sin_leer > 0)" },
-  { "id": "escena.casa.cuentas", "lugar": "casa", "condiciones": "jugador.moroso || jugador.meses_en_rojo >= 3" },
+  { "id": "escena.casa.cuentas", "lugar": "casa", "condiciones": "jugador.moroso || jugador.meses_en_rojo >= 3 || jugador.cuentas_atrasadas > 0" },
   { "id": "escena.casa.remedios", "lugar": "casa", "condiciones": "jugador.salud < 40" },
   { "id": "escena.casa.flores", "lugar": "casa", "condiciones": "jugador.felicidad >= 80" },
   { "id": "escena.casa.desorden", "lugar": "casa", "condiciones": "jugador.felicidad < 30" },

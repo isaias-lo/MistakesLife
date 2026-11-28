@@ -178,7 +178,7 @@ Cada país trae cómo funciona su dinero. El juego tiene su propio calendario, a
   "edad_desde": 18,
   "felicidad_en_rojo": 1,
   "deuda_por_deficit": "deuda.chile.linea_credito",
-  "cupo_deficit": 1500000,
+  "recargo_atraso": 0.03,
   "categorias": [
     { "id": "gasto.chile.cuentas", "monto": "100000", "condiciones": "jugador.tiene('vive_independiente') && !jugador.cuentas_incluidas", "compartido": true },
     { "id": "gasto.chile.aporte_casa", "monto": "jugador.sueldo_liquido * 0.1", "a_precios_de_hoy": true, "condiciones": "jugador.tiene('aporta_decimo')" }
@@ -193,7 +193,8 @@ Cada país trae cómo funciona su dinero. El juego tiene su propio calendario, a
 - `ingreso` (opcional): es plata que el jugador **recibe** cada mes en vez de pagarla (la pensión de alimentos que le paga el otro papá). Suma al dinero, queda en la cartola del mes con monto negativo (Tu dinero la muestra como plata que entró) y no cuenta en `jugador.gastos`.
 - El `id` empieza con `gasto.` y es la clave de su nombre en `lang/`.
 - Cada mes en que los gastos son más que el dinero suma uno a `jugador.meses_en_rojo` y resta `felicidad_en_rojo` (estrés financiero). Al alcanzar de nuevo, vuelve a 0.
-- `deuda_por_deficit` (opcional): la deuda de `economia.deudas` que cubre lo que falta, como la línea de crédito del banco. El dinero queda en 0 y lo que faltó pasa a esa deuda, con su interés (diario `diario.gastos.linea_credito` la primera vez). `cupo_deficit` (en dinero de los paquetes) es hasta cuánto llega: lo que pasa del cupo no se paga, son cuentas atrasadas. Sin `deuda_por_deficit`, el dinero queda en negativo.
+- `deuda_por_deficit` (opcional): la deuda de `economia.deudas` que cubre lo que falta, como la línea de crédito del banco. El dinero queda en 0 y lo que faltó pasa a esa deuda, con su interés (diario `diario.gastos.linea_credito` la primera vez). En un país con `economia.bancos`, como en la vida real, la línea solo la trae la cuenta del banco que tiene `linea_veces_sueldo` (la cuenta corriente), con un cupo de su último sueldo líquido por esas veces (`CreditLineRules`, D6-2d). En un país sin bancos la tiene cualquiera, y `cupo_deficit` (en dinero de los paquetes) es hasta cuánto llega. Si la línea castigada se cierra, ya no cubre.
+- `recargo_atraso` (opcional, D6-2d): lo que no cubre una línea (no la tiene, se le acabó el cupo o se la cerraron) queda como cuentas atrasadas (`Character.UnpaidBills`, diario `diario.gastos.cuentas_atrasadas` la primera vez) que se pagan al empezar el mes siguiente con ese recargo (0,03 = 3 %), en la línea `gasto.cuentas_atrasadas`. Sin él, lo que falta no se paga. Sin `deuda_por_deficit` ni `recargo_atraso`, el dinero queda en negativo.
 
 #### Vivienda (`economia.vivienda`)
 
@@ -469,6 +470,7 @@ El jugador las pide en su banco, en la pestaña "Crédito" (arriba elige entre "
 ```
 
 - En cada banco de `lista`: `tarjetas`, los ids de las que da.
+- En cada banco de `lista`, `linea_veces_sueldo`: si su cuenta trae línea de crédito y de cuántos sueldos (ver `deuda_por_deficit` en `economia.gastos`).
 - `lista`: de la más simple a la más alta. El id parte con `tarjeta.` y su nombre va en la tabla de idioma. `renta_minima` va en dinero de los paquetes (se pasa al de hoy y se redondea hacia abajo a $10.000); `cupo_veces_sueldo` multiplica el sueldo líquido del último mes.
 - `deuda`: el tipo de `economia.deudas` donde queda lo que se debe en la tarjeta; no entrega dinero y tiene pago mínimo (rotativa).
 - El banco dice que no, en este orden: ya tiene esa tarjeta o una más alta, su banco no la da, está en el registro de morosos, tiene una cuota atrasada, no tiene sueldo que se pueda demostrar, su sueldo es menor que `renta_minima` o su puntaje menor que `puntaje_minimo`. Con una tarjeta puede pedir una más alta: el banco la cambia y le sube el cupo.
@@ -1409,6 +1411,7 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.pedir_tarjeta()` | Acepta la tarjeta de crédito que le ofrece su banco: la más simple que le da (solo efectos; revisa antes `jugador.puede_pedir_tarjeta`) |
 | `jugador.cargar_tarjeta(monto)` | Compra con la tarjeta ese monto (en dinero de los paquetes); si no pasa (sin tarjeta, sin cupo o bloqueada), lo paga de su cuenta (solo efectos; revisa antes `jugador.puede_cargar_tarjeta(monto)`) |
 | `jugador.credito_consumo` | Lo que debe del crédito de consumo del banco de su país (`economia.bancos.consumo`), o 0 |
+| `jugador.cuentas_atrasadas` | Las cuentas del mes que no alcanzó a pagar sin línea de crédito (en dinero de hoy), que se pagan el mes siguiente con recargo; 0 si no tiene |
 | `jugador.tarjeta_nivel` | Qué tarjeta de crédito del banco tiene: 0 ninguna, 1 la más simple de `economia.bancos.tarjetas`, 2 la que sigue... |
 | `jugador.puede_pedir_tarjeta` | Si no tiene tarjeta de crédito y su banco le daría alguna hoy |
 | `jugador.puede_cargar_tarjeta(monto)` | Si puede pagar ese monto (en dinero de los paquetes, como `sueldo_tipico() * 0.6`) con su tarjeta: tiene una, le alcanza el cupo y no está bloqueada |

@@ -388,6 +388,10 @@ namespace MistakesLife.Core.Saving
 
             // 54 → 55: la tarjeta de crédito de la cuenta (D6-2c). Las partidas viejas no tienen.
             [54] = save => { },
+
+            // 55 → 56: las cuentas atrasadas de quien no tiene línea de crédito (D6-2d). Las partidas
+            // viejas no tienen; lo que ya deben en la línea se sigue pagando como antes.
+            [55] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

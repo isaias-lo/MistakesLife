@@ -32,6 +32,12 @@ namespace MistakesLife.Core.Economy
         /// <summary>Diario: la primera vez que la línea de crédito cubre lo que falta.</summary>
         public const string DeficitJournal = "diario.gastos.linea_credito";
 
+        /// <summary>Diario: la primera vez que quedan cuentas atrasadas (sin línea de crédito que las cubra).</summary>
+        public const string LateBillsJournal = "diario.gastos.cuentas_atrasadas";
+
+        /// <summary>La línea de los gastos del mes con las cuentas atrasadas del mes pasado y su recargo.</summary>
+        public const string LateBillsLine = "gasto.cuentas_atrasadas";
+
         private readonly ContentDatabase _content;
 
         public ExpenseSystem(ContentDatabase content)
@@ -61,6 +67,15 @@ namespace MistakesLife.Core.Economy
             var scope = new EventScope(world, _content, player, null, readOnly: true);
             // Solo si viven juntos: con quien solo pololea, cada uno paga lo suyo.
             bool hasPartner = Life.CoupleRules.LivesWithPartner(world, player);
+            if (player.UnpaidBills > 0)
+            {
+                // Las cuentas que quedaron atrasadas el mes pasado, con su recargo por el mes de atraso.
+                decimal late = player.UnpaidBills + Math.Round(player.UnpaidBills * (decimal)(rules.LateSurcharge ?? 0), MidpointRounding.AwayFromZero);
+                player.UnpaidBills = 0;
+                lines.Add(new PayslipLine(LateBillsLine, late));
+                player.Move(context.Date, LateBillsLine, -late);
+            }
+
             HousingDefinition? housing = HousingRules.RulesFor(_content, player);
             if (player.Lease != null && housing != null)
             {
@@ -185,44 +200,52 @@ namespace MistakesLife.Core.Economy
         }
 
         /// <summary>
-        /// Lo que falta pasa a la deuda "deuda_por_deficit" del país (si tiene),
-        /// hasta su cupo, y el dinero queda en cero: lo que pasa del cupo son
-        /// cuentas que no se pagaron (y si el banco ya la castigó, no presta más: todo
-        /// queda sin pagar). Esa deuda suma su interés y cobra sus cuotas como
-        /// cualquier otra; si no se pagan, lleva al registro de morosos.
+        /// Lo que falta pasa a la línea de crédito (la deuda "deuda_por_deficit" del país), hasta su
+        /// cupo, y el dinero queda en cero (ver <see cref="CreditLineRules"/>). Esa deuda suma su
+        /// interés y cobra su pago mínimo como cualquier otra; si no se paga, lleva al registro de
+        /// morosos. Si no tiene línea (su cuenta no la trae, la usó entera o el banco ya la castigó),
+        /// lo que falta son cuentas atrasadas: con "recargo_atraso" se pagan el mes siguiente con
+        /// recargo; sin él, quedan sin pagar.
         /// </summary>
         private void CoverDeficit(World world, Character player, ExpensesDefinition rules, CountryEconomy economy)
         {
-            DebtTypeDefinition? type = rules.DeficitDebt == null ? null : _content.GetCountry(player.Residence!.CountryId).Economy?.Debts?.Type(rules.DeficitDebt);
-            if (type == null)
+            DebtTypeDefinition? type = CreditLineRules.Type(_content, player);
+            if (type == null && !rules.LateSurcharge.HasValue)
             {
+                // Un país sin línea ni recargo: el dinero queda en negativo.
                 return;
             }
 
-            Debt? current = player.Debts.FirstOrDefault(d => d.TypeId == type.Id);
-            decimal covered = current != null && DebtSystem.IsWrittenOff(current, type) ? 0 : -player.Money;
-            if (rules.DeficitLimit.HasValue)
+            decimal missing = -player.Money;
+            decimal covered = 0;
+            Debt? current = type == null ? null : player.Debts.FirstOrDefault(d => d.TypeId == type.Id);
+            if (type != null && CreditLineRules.Has(_content, player) && !(current != null && DebtSystem.IsWrittenOff(current, type)))
             {
-                decimal room = PayrollCalculator.ToToday(rules.DeficitLimit.Value, economy.PriceIndex) - (current?.Balance ?? 0);
-                covered = Math.Max(0, Math.Min(covered, room));
+                decimal? limit = CreditLineRules.Limit(_content, player, economy.PriceIndex);
+                covered = limit.HasValue ? Math.Max(0, Math.Min(missing, limit.Value - (current?.Balance ?? 0))) : missing;
             }
 
             if (covered > 0)
             {
                 // La línea de crédito pone lo que falta: queda en la cartola como un préstamo.
-                DebtSystem.Borrow(world.Date, player, type, covered, economy.PriceIndex);
+                DebtSystem.Borrow(world.Date, player, type!, covered, economy.PriceIndex);
+                if (current == null)
+                {
+                    world.WriteJournal(player.Id, DeficitJournal);
+                }
             }
 
-            // Lo que pasa del cupo son cuentas que quedaron sin pagar.
             player.Money = 0;
-            if (covered <= 0)
+            decimal unpaid = missing - covered;
+            if (unpaid > 0 && rules.LateSurcharge.HasValue)
             {
-                return;
-            }
+                // Lo que nadie cubrió son cuentas atrasadas: se pagan el mes que viene, con recargo.
+                if (player.UnpaidBills <= 0)
+                {
+                    world.WriteJournal(player.Id, LateBillsJournal);
+                }
 
-            if (current == null)
-            {
-                world.WriteJournal(player.Id, DeficitJournal);
+                player.UnpaidBills += unpaid;
             }
         }
     }

@@ -111,6 +111,9 @@ namespace MistakesLife.Core.Saving
 
         public int MonthsInRed { get; set; }
 
+        /// <summary>Las cuentas atrasadas (desde la versión 56).</summary>
+        public decimal UnpaidBills { get; set; }
+
         public TaxReturnData? PendingTaxReturn { get; set; }
 
         public decimal PensionFund { get; set; }

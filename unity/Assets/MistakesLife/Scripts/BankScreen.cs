@@ -246,6 +246,36 @@ namespace MistakesLife.Unity
             UiFactory.Label(_body, bank.BalanceLabel, 76, belowZero ? UiFactory.KeyInk : UiFactory.PaperInk, FontStyles.Bold, Face.Mono);
             Rule();
 
+            // La línea de crédito (D6-2d): la trae la cuenta corriente y se usa sola si no te alcanza.
+            CreditLineView? line = presenter.CreditLine();
+            if (line != null)
+            {
+                Caption(presenter.Text("ui.linea.titulo"));
+                RectTransform box = UiFactory.Column(_body, "Línea de crédito", 24, 4, UiFactory.PaperOption);
+                UiFactory.Label(box, line.LimitLabel, line.HasLine ? 40 : 34, UiFactory.PaperInk, line.HasLine ? FontStyles.Bold : FontStyles.Normal, line.HasLine ? Face.Mono : Face.Body);
+                if (line.UsedLabel.Length > 0)
+                {
+                    UiFactory.Label(box, line.UsedLabel, 34, line.Used ? UiFactory.KeyInk : UiFactory.PaperInk, line.Used ? FontStyles.Bold : FontStyles.Normal);
+                }
+
+                if (line.AvailableLabel.Length > 0)
+                {
+                    UiFactory.Label(box, line.AvailableLabel, 34, UiFactory.PaperInk);
+                }
+
+                if (line.LateLabel.Length > 0)
+                {
+                    UiFactory.Label(box, line.LateLabel, 34, UiFactory.KeyInk, FontStyles.Bold);
+                }
+
+                if (line.Note.Length > 0)
+                {
+                    UiFactory.Label(box, line.Note, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+                }
+
+                Rule();
+            }
+
             // Lo que te entra: en el mes (lo que de verdad llegó el último mes) o en el año (la cartola).
             RectTransform head = Row(_body, "Lo que te entra", 12);
             TextMeshProUGUI title = UiFactory.Label(head, presenter.Text("ui.banco.entra").ToUpperInvariant(), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold, Face.Mono);

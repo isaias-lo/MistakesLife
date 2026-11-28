@@ -2014,6 +2014,47 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>
+        /// La línea de crédito de tu cuenta (D6-2d): el cupo, cuánto usaste y cómo funciona. Null sin
+        /// cuenta o si no tienes línea.
+        /// </summary>
+        public CreditLineView? CreditLine()
+        {
+            Character player = Session.World.Player;
+            Content.DebtTypeDefinition? type = Economy.CreditLineRules.Type(Session.Content, player);
+            Content.ExpensesDefinition? rules = player.Residence == null ? null : Session.Content.GetCountry(player.Residence.CountryId).Economy?.Expenses;
+            if (player.Account == null || type == null || rules == null)
+            {
+                return null;
+            }
+
+            double index = Session.World.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+            decimal used = Economy.CreditLineRules.Used(Session.Content, player);
+            string late = player.UnpaidBills > 0 ? Text("ui.linea.atrasadas", MoneyLabel(player.UnpaidBills)) : string.Empty;
+            string usedLabel = used > 0 ? Text("ui.linea.usaste", MoneyLabel(used)) : T("ui.linea.sin_usar");
+            if (!Economy.CreditLineRules.Has(Session.Content, player))
+            {
+                // Sin línea: lo que debas de una línea de antes se sigue mostrando.
+                string withoutNote = rules.LateSurcharge.HasValue ? Text("ui.linea.sin_linea_nota", Percent(rules.LateSurcharge.Value)) : string.Empty;
+                return new CreditLineView(false, T("ui.linea.no_tienes"), used > 0 ? usedLabel : string.Empty, string.Empty, used > 0, withoutNote, late);
+            }
+
+            decimal? limit = Economy.CreditLineRules.Limit(Session.Content, player, index);
+            Economy.Debt? debt = player.Debts.FirstOrDefault(d => d.TypeId == type.Id);
+            bool closed = debt != null && Economy.DebtSystem.IsWrittenOff(debt, type);
+            string note = closed
+                ? T("ui.linea.cerrada")
+                : Text("ui.linea.nota", Percent(type.AnnualRate), Percent(type.MinimumPaymentRate ?? 0), MoneyLabel(PayrollCalculator.ToToday(type.MinimumPaymentAmount, index)));
+            return new CreditLineView(
+                true,
+                limit.HasValue ? Text("ui.linea.cupo", MoneyLabel(limit.Value)) : string.Empty,
+                usedLabel,
+                closed || !limit.HasValue ? string.Empty : Text("ui.linea.queda", MoneyLabel(Math.Max(0, limit.Value - used))),
+                used > 0,
+                note,
+                late);
+        }
+
+        /// <summary>
         /// Tu puntaje en el banco (D6-2a): el número de 1 a 999 con su frase, y lo que lo mueve con
         /// tu vida real (si pagas a tiempo, cuánto de tu sueldo se va en cuotas, cuánto llevas con
         /// cuenta y si estás en el registro de morosos). Null sin cuenta o si el país no tiene puntaje.

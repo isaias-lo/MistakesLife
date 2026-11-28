@@ -320,6 +320,12 @@ namespace MistakesLife.Core.Characters
         /// <summary>Meses seguidos que terminó con el dinero en negativo (estrés financiero).</summary>
         public int MonthsInRed { get; set; }
 
+        /// <summary>
+        /// Cuentas del mes que no alcanzó a pagar y que no cubrió una línea de crédito (D6-2d), en
+        /// dinero de hoy: se pagan al empezar el mes siguiente, con su recargo.
+        /// </summary>
+        public decimal UnpaidBills { get; set; }
+
         /// <summary>Declaración anual calculada que el jugador todavía no acepta, o null.</summary>
         public Economy.TaxReturn? PendingTaxReturn { get; set; }
 
