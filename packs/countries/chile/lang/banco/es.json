@@ -19,6 +19,7 @@
   "diario.chile.banco.rechazo_edad": "El banco te dijo que no: todavía no tienes edad para abrir una cuenta a tu nombre.",
   "diario.chile.banco.credito_aprobado": "Te aprobaron un crédito de consumo y la plata llegó a tu cuenta. Desde el mes que viene, cada mes se va la cuota.",
   "diario.chile.banco.tarjeta_aprobada": "Te dieron una tarjeta de crédito. Lo que compres con ella se paga después, y lo que no pagues completo cobra interés.",
+  "diario.chile.banco.tarjeta_minimo": "Llegó el estado de cuenta de la tarjeta y no alcanzó para pagar el total. Se pagó el mínimo: lo que quedó debiendo empieza a cobrar interés.",
   "tarjeta.chile.clasica": "Clásica",
   "tarjeta.chile.gold": "Gold",
   "tarjeta.chile.platinum": "Platinum",

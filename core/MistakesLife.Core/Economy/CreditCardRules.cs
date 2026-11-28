@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
+using MistakesLife.Core.Time;
 using MistakesLife.Core.Worlds;
 
 namespace MistakesLife.Core.Economy
@@ -19,6 +20,18 @@ namespace MistakesLife.Core.Economy
     {
         /// <summary>Marca que queda en el personaje con una tarjeta (la miran los eventos y los avisos).</summary>
         public const string Flag = "tarjeta_credito";
+
+        /// <summary>Clave de "gastos" para la compra del supermercado del mes.</summary>
+        public const string GroceriesKey = "supermercado";
+
+        /// <summary>Clave de "gastos" para el plan de salud privado que pagas tú.</summary>
+        public const string HealthPlanKey = "plan_salud";
+
+        /// <summary>El movimiento de la cartola cuando pagas el total de la tarjeta.</summary>
+        public const string PaymentMovement = "movimiento.pago_tarjeta";
+
+        /// <summary>Lo que se compra con la tarjeta en un evento (jugador.cargar_tarjeta).</summary>
+        public const string PurchaseMovement = "movimiento.compra_tarjeta";
 
         /// <summary>A cuánto se redondean hacia abajo el cupo y el sueldo que pide.</summary>
         public const decimal LimitStep = 10000;
@@ -145,6 +158,155 @@ namespace MistakesLife.Core.Economy
             }
 
             return offer;
+        }
+        /// <summary>Lo que debe en la tarjeta (lo facturado que no pagó completo, con su interés).</summary>
+        public static decimal Debt(ContentDatabase content, Character character)
+        {
+            string? debt = BankRules.BanksFor(content, character)?.Cards?.Debt;
+            return debt == null ? 0 : character.Debts.Where(d => d.TypeId == debt).Sum(d => d.Balance);
+        }
+
+        /// <summary>Lo que le queda de cupo: el cupo menos lo que debe y lo cargado este mes.</summary>
+        public static decimal Available(ContentDatabase content, Character character)
+        {
+            BankAccount? account = character.Account;
+            if (account?.Card == null)
+            {
+                return 0;
+            }
+
+            return Math.Max(0, account.CardLimit - Debt(content, character) - account.CardUnbilled);
+        }
+
+        /// <summary>
+        /// Si puede cargar ese monto a la tarjeta hoy: tiene una, le alcanza el cupo y el banco no se
+        /// la bloqueó (en el registro de morosos o con una cuota atrasada, la tarjeta no pasa).
+        /// </summary>
+        public static bool CanCharge(ContentDatabase content, Character character, decimal amount) =>
+            character.Account?.Card != null && amount > 0 && !character.Delinquent
+            && !character.Debts.Any(d => d.MonthsLate > 0) && amount <= Available(content, character);
+
+        /// <summary>
+        /// Carga ese monto a la tarjeta (queda para el estado de cuenta del mes que viene). Si no se
+        /// puede (<see cref="CanCharge"/>), no hace nada y devuelve false: se paga de la cuenta.
+        /// </summary>
+        public static bool Charge(GameDate date, ContentDatabase content, Character character, string id, decimal amount, string detail = "")
+        {
+            if (!CanCharge(content, character, amount))
+            {
+                return false;
+            }
+
+            character.Account!.CardUnbilled += amount;
+            character.Account.AddCardMovement(new BankMovement(date, id, amount, detail));
+            return true;
+        }
+
+        /// <summary>
+        /// La clave de "gastos" de una línea de los gastos del mes (el id del servicio, la compra del
+        /// supermercado o el plan de salud), o null si no es un gasto que se pague con tarjeta.
+        /// </summary>
+        public static string? ExpenseKey(ContentDatabase content, Character character, string lineId)
+        {
+            CreditCardsDefinition? cards = BankRules.BanksFor(content, character)?.Cards;
+            if (cards == null)
+            {
+                return null;
+            }
+
+            string? key = lineId == character.GroceryBasketId ? GroceriesKey
+                : lineId == character.HealthPlanId ? HealthPlanKey
+                : ServiceRules.ServiceOf(content, character, lineId)?.Id;
+            return key != null && cards.Expenses.Contains(key) ? key : null;
+        }
+
+        /// <summary>Paga un gasto del mes: con la tarjeta si lo eligió y le alcanza el cupo; si no, de la cuenta.</summary>
+        public static void PayExpense(GameDate date, ContentDatabase content, Character character, string lineId, decimal amount)
+        {
+            string? key = character.Account == null ? null : ExpenseKey(content, character, lineId);
+            if (key != null && character.Account!.CardExpenses.Contains(key) && Charge(date, content, character, lineId, amount, key))
+            {
+                return;
+            }
+
+            character.Move(date, lineId, -amount);
+        }
+
+        /// <summary>Elige si ese gasto del mes (su clave) se paga con la tarjeta.</summary>
+        public static void SetExpense(ContentDatabase content, Character character, string key, bool onCard)
+        {
+            CreditCardsDefinition? cards = BankRules.BanksFor(content, character)?.Cards;
+            if (character.Account?.Card == null || cards == null || !cards.Expenses.Contains(key))
+            {
+                throw new InvalidOperationException($"'{key}' no se puede pagar con la tarjeta (o no tiene tarjeta).");
+            }
+
+            character.Account.SetCardExpense(key, onCard);
+        }
+
+        /// <summary>Elige si cada mes paga el total de la tarjeta o solo el mínimo.</summary>
+        public static void SetPaysFull(Character character, bool full)
+        {
+            if (character.Account?.Card == null)
+            {
+                throw new InvalidOperationException("No tiene tarjeta de crédito.");
+            }
+
+            character.Account.CardPaysFull = full;
+        }
+
+        /// <summary>
+        /// El estado de cuenta, al empezar cada mes: lo cargado el mes pasado más lo que ya debía en la
+        /// tarjeta. Si eligió pagar el total y le alcanza, sale de su cuenta y queda en cero, sin
+        /// interés. Si no (eligió el mínimo o no le alcanza), lo cargado pasa a la deuda de la
+        /// tarjeta, que cobra su interés y su pago mínimo como toda deuda rotativa.
+        /// </summary>
+        public static void Bill(World world, ContentDatabase content, Character character)
+        {
+            BankAccount? account = character.Account;
+            CreditCardsDefinition? cards = BankRules.BanksFor(content, character)?.Cards;
+            DebtTypeDefinition? type = cards == null || character.Residence == null
+                ? null
+                : content.GetCountry(character.Residence.CountryId).Economy?.Debts?.Type(cards.Debt);
+            if (account == null || cards == null || type == null)
+            {
+                return;
+            }
+
+            decimal unbilled = account.CardUnbilled;
+            Debt? debt = character.Debts.FirstOrDefault(d => d.TypeId == type.Id);
+            decimal statement = unbilled + (debt?.Balance ?? 0);
+            account.CardUnbilled = 0;
+            account.CardStatement = statement;
+            account.CardStatementPaid = 0;
+            if (statement <= 0)
+            {
+                return;
+            }
+
+            if (account.CardPaysFull && character.Money >= statement)
+            {
+                character.Move(world.Date, PaymentMovement, -statement, account.Card ?? type.Id);
+                if (debt != null)
+                {
+                    character.RemoveDebt(debt);
+                }
+
+                account.CardStatementPaid = statement;
+                return;
+            }
+
+            if (unbilled > 0)
+            {
+                double index = world.EconomyOf(character.Residence!.CountryId)?.PriceIndex ?? 1;
+                DebtSystem.Borrow(world.Date, character, type, unbilled, index);
+            }
+
+            if (account.CardPaysFull && cards.MinimumJournal != null)
+            {
+                // Quería pagar el total y no le alcanzó: el banco cobra el mínimo y lo demás cobra interés.
+                world.WriteJournal(character.Id, cards.MinimumJournal);
+            }
         }
     }
 }

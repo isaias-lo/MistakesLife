@@ -60,6 +60,59 @@ namespace MistakesLife.Core.Economy
         /// <summary>El cupo de tu tarjeta, en dinero del día en que te la dieron.</summary>
         public decimal CardLimit { get; internal set; }
 
+        private readonly HashSet<string> _cardExpenses = new HashSet<string>();
+        private readonly List<BankMovement> _cardMovements = new List<BankMovement>();
+
+        /// <summary>
+        /// Los gastos del mes que pagas con la tarjeta (claves de "economia.bancos.tarjetas.gastos":
+        /// el id del servicio, "supermercado" o "plan_salud"). Los eliges tú.
+        /// </summary>
+        public IReadOnlyCollection<string> CardExpenses => _cardExpenses;
+
+        /// <summary>Si cada mes pagas el total de la tarjeta (true) o solo el mínimo (false). Lo eliges tú.</summary>
+        public bool CardPaysFull { get; internal set; } = true;
+
+        /// <summary>Lo que llevas cargado a la tarjeta este mes: se factura al empezar el mes que viene.</summary>
+        public decimal CardUnbilled { get; internal set; }
+
+        /// <summary>El último estado de cuenta: lo facturado (lo de ese mes más lo que ya debías en la tarjeta).</summary>
+        public decimal CardStatement { get; internal set; }
+
+        /// <summary>Lo que pagaste del último estado de cuenta, en el momento (el total, o 0 si quedó para el mínimo).</summary>
+        public decimal CardStatementPaid { get; internal set; }
+
+        /// <summary>Lo que cargaste a la tarjeta, del más antiguo al más nuevo (dos años, como la cartola).</summary>
+        public IReadOnlyList<BankMovement> CardMovements => _cardMovements;
+
+        /// <summary>Elige si ese gasto del mes se paga con la tarjeta.</summary>
+        internal void SetCardExpense(string key, bool onCard)
+        {
+            if (onCard)
+            {
+                _cardExpenses.Add(key);
+            }
+            else
+            {
+                _cardExpenses.Remove(key);
+            }
+        }
+
+        /// <summary>Anota una compra con la tarjeta y borra las de hace más de dos años.</summary>
+        internal void AddCardMovement(BankMovement movement)
+        {
+            _cardMovements.Add(movement);
+            int old = 0;
+            while (old < _cardMovements.Count && movement.Date.WeeksSince(_cardMovements[old].Date) > KeptWeeks)
+            {
+                old++;
+            }
+
+            if (old > 0)
+            {
+                _cardMovements.RemoveRange(0, old);
+            }
+        }
+
         /// <summary>
         /// Cuántos avisos del banco no has mirado en la app del banco de tu celular (D6-1d): cada
         /// plata que te llega deja uno; se ponen en cero al abrir la app.

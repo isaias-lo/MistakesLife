@@ -2249,8 +2249,68 @@ namespace MistakesLife.Core.Presentation
                     CardRefusal(o),
                     request);
             }).ToList();
-            return new CardsView(currentLabel, cards);
+            return new CardsView(currentLabel, cards, current == null ? null : CardUse(player));
         }
+
+        /// <summary>Cómo usas tu tarjeta: cupo, lo del mes, lo que debes, el último estado de cuenta y qué le cargas.</summary>
+        private CardUseView CardUse(Character player)
+        {
+            Economy.BankAccount account = player.Account!;
+            Content.CreditCardsDefinition cards = Economy.BankRules.BanksFor(Session.Content, player)!.Cards!;
+            Content.DebtTypeDefinition? type = player.Residence == null ? null : Session.Content.GetCountry(player.Residence.CountryId).Economy?.Debts?.Type(cards.Debt);
+            double index = Session.World.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+            decimal debt = Economy.CreditCardRules.Debt(Session.Content, player);
+            string unbilled = account.CardUnbilled > 0 ? Text("ui.tarjeta.este_mes", MoneyLabel(account.CardUnbilled)) : T("ui.tarjeta.este_mes_nada");
+            string debtLabel = debt > 0 && type != null ? Text("ui.tarjeta.debes", MoneyLabel(debt), Percent(type.AnnualRate)) : string.Empty;
+            string statement = account.CardStatement <= 0
+                ? string.Empty
+                : account.CardStatementPaid >= account.CardStatement
+                    ? Text("ui.tarjeta.estado_total", MoneyLabel(account.CardStatement))
+                    : Text("ui.tarjeta.estado_minimo", MoneyLabel(account.CardStatement));
+            string minimumNote = type == null
+                ? string.Empty
+                : Text("ui.tarjeta.minimo_nota", Percent(type.MinimumPaymentRate ?? 0), MoneyLabel(Economy.PayrollCalculator.ToToday(type.MinimumPaymentAmount, index)), Percent(type.AnnualRate));
+
+            // Los gastos del mes que pagas hoy y se pueden cargar, con lo que costaron el último mes.
+            var expenses = new List<CardExpenseView>();
+            foreach (PayslipLine line in player.LastExpenses)
+            {
+                string? key = Economy.CreditCardRules.ExpenseKey(Session.Content, player, line.Id);
+                if (key != null && line.Amount > 0 && expenses.All(e => e.Key != key))
+                {
+                    expenses.Add(new CardExpenseView(key, T(line.Id), MoneyLabel(line.Amount), account.CardExpenses.Contains(key)));
+                }
+            }
+
+            List<MoneyLineView> movements = account.CardMovements
+                .Reverse()
+                .Take(CardMovementsShown)
+                .Select(m => new MoneyLineView(m.Id, T(m.Id), "-" + MoneyLabel(m.Amount), false, Text("ui.cabecera.fecha", m.Date.DayOfMonth, T("ui.mes." + m.Date.Month))))
+                .ToList();
+            return new CardUseView(
+                Text("ui.tarjeta.cupo_queda", MoneyLabel(Economy.CreditCardRules.Available(Session.Content, player))),
+                unbilled,
+                debtLabel,
+                statement,
+                account.CardPaysFull,
+                T("ui.tarjeta.pagar_total"),
+                T("ui.tarjeta.pagar_minimo"),
+                minimumNote,
+                expenses,
+                expenses.Count == 0 ? T("ui.tarjeta.sin_gastos") : string.Empty,
+                movements);
+        }
+
+        /// <summary>Cuántas compras con la tarjeta se muestran (las más nuevas).</summary>
+        public const int CardMovementsShown = 8;
+
+        /// <summary>Eliges si ese gasto del mes (su clave) lo pagas con la tarjeta (D6-2c). Se nota desde el mes que viene.</summary>
+        public void SetCardExpense(string key, bool onCard) =>
+            Economy.CreditCardRules.SetExpense(Session.Content, Session.World.Player, key, onCard);
+
+        /// <summary>Eliges si cada mes pagas el total de la tarjeta o solo el mínimo (D6-2c).</summary>
+        public void SetCardPaysFull(bool full) =>
+            Economy.CreditCardRules.SetPaysFull(Session.World.Player, full);
 
         /// <summary>
         /// Pides una tarjeta de crédito (D6-2c). El banco contesta al tiro: si dice que sí, ya es

@@ -345,7 +345,9 @@
           { "id": "tarjeta.chile.platinum", "renta_minima": 900000, "puntaje_minimo": 600, "cupo_veces_sueldo": 2.5 },
           { "id": "tarjeta.chile.black", "renta_minima": 1600000, "puntaje_minimo": 600, "cupo_veces_sueldo": 3 }
         ],
-        "diario_aprobada": "diario.chile.banco.tarjeta_aprobada"
+        "gastos": ["supermercado", "plan_salud", "servicio.celular", "servicio.internet", "servicio.cuentas", "servicio.transporte", "servicio.personales", "servicio.jardin_hijos", "servicio.colegio_hijos", "servicio.preu", "servicio.arancel"],
+        "diario_aprobada": "diario.chile.banco.tarjeta_aprobada",
+        "diario_minimo": "diario.chile.banco.tarjeta_minimo"
       },
       "puntaje": {
         "inicial": 500,

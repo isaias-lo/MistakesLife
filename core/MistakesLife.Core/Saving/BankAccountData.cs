@@ -25,5 +25,19 @@ namespace MistakesLife.Core.Saving
         public string? Card { get; set; }
 
         public decimal CardLimit { get; set; }
+
+        /// <summary>Lo que se paga con la tarjeta, cómo se paga y lo cargado (también desde la versión 55).</summary>
+        public List<string> CardExpenses { get; set; } = new List<string>();
+
+        /// <summary>Si paga solo el mínimo (al revés, para que lo de siempre, pagar el total, no se escriba).</summary>
+        public bool CardPaysMinimum { get; set; }
+
+        public decimal CardUnbilled { get; set; }
+
+        public decimal CardStatement { get; set; }
+
+        public decimal CardStatementPaid { get; set; }
+
+        public List<BankMovementData> CardMovements { get; set; } = new List<BankMovementData>();
     }
 }

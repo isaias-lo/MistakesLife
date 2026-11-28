@@ -448,6 +448,10 @@ namespace MistakesLife.Core.Events
                     Content.CreditCardsDefinition? cards = Economy.BankRules.BanksFor(((EventScope)scope).Content, _character)?.Cards;
                     Content.CreditCardDefinition? owned = card == null ? null : cards?.Card(card);
                     return Value.FromNumber(owned == null ? 0 : cards!.Cards.IndexOf(owned) + 1);
+                case "puede_pedir_tarjeta":
+                    // Si su banco le daría hoy alguna tarjeta de crédito y todavía no tiene una (D6-2c).
+                    return Value.FromBool(_character.Account?.Card == null
+                        && (Economy.CreditCardRules.Offers(((EventScope)scope).World, ((EventScope)scope).Content, _character)?.Any(o => o.Approved) ?? false));
                 case "cuotas_deudas":
                     return Value.FromNumber((double)_character.LastDebtPayment);
                 case "moroso":
@@ -1344,6 +1348,26 @@ namespace MistakesLife.Core.Events
                     ((EventScope)scope).RequireWritable("jugador." + BorrowMethod);
                     Borrow((EventScope)scope, args);
                     return Value.Null;
+                case "pedir_tarjeta":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.pedir_tarjeta");
+                    // Acepta la tarjeta que le ofrece su banco: la más simple que le da (revisa jugador.puede_pedir_tarjeta).
+                    Economy.CardOffer? offered = Economy.CreditCardRules.Offers(((EventScope)scope).World, ((EventScope)scope).Content, _character)?.FirstOrDefault(o => o.Approved)
+                        ?? throw new ScriptException("jugador.pedir_tarjeta(): su banco no le da ninguna tarjeta (revisa jugador.puede_pedir_tarjeta).");
+                    Economy.CreditCardRules.Request(((EventScope)scope).World, ((EventScope)scope).Content, _character, offered.CardId);
+                    return Value.Null;
+                case "puede_cargar_tarjeta":
+                    return Value.FromBool(Economy.CreditCardRules.CanCharge(((EventScope)scope).Content, _character, CardAmount((EventScope)scope, method, args)));
+                case "cargar_tarjeta":
+                    ((EventScope)scope).RequireWritable("jugador.cargar_tarjeta");
+                    // Una compra con la tarjeta: si no pasa (sin tarjeta, sin cupo o bloqueada), se paga de la cuenta.
+                    decimal bought = CardAmount((EventScope)scope, method, args);
+                    if (!Economy.CreditCardRules.Charge(((EventScope)scope).World.Date, ((EventScope)scope).Content, _character, Economy.CreditCardRules.PurchaseMovement, bought))
+                    {
+                        _character.Move(((EventScope)scope).World.Date, Economy.CreditCardRules.PurchaseMovement, -bought);
+                    }
+
+                    return Value.Null;
                 case "repactar":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.repactar");
@@ -1683,6 +1707,25 @@ namespace MistakesLife.Core.Events
         /// endeudarse('tipo', monto): pide prestado ese monto, escrito en dinero de
         /// los paquetes, con un tipo de deuda de su país.
         /// </summary>
+        /// <summary>El monto de cargar_tarjeta(monto) y puede_cargar_tarjeta(monto), en dinero de los paquetes, pasado al de hoy.</summary>
+        private decimal CardAmount(EventScope scope, string method, Value[] args)
+        {
+            if (args.Length != 1)
+            {
+                throw new ScriptException($"jugador.{method}() necesita el monto, en dinero de los paquetes: {method}(sueldo_tipico() * 0.6).");
+            }
+
+            double amount = args[0].AsNumber("jugador." + method + "()");
+            if (amount <= 0)
+            {
+                throw new ScriptException($"jugador.{method}(): el monto debe ser mayor que 0.");
+            }
+
+            string? country = _character.Residence?.CountryId;
+            double priceIndex = country == null ? 1 : scope.World.EconomyOf(country)?.PriceIndex ?? 1;
+            return Economy.PayrollCalculator.ToToday((decimal)amount, priceIndex);
+        }
+
         private void Borrow(EventScope scope, Value[] args)
         {
             if (args.Length != 2)

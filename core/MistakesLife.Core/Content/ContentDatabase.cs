@@ -1230,7 +1230,7 @@ namespace MistakesLife.Core.Content
 
                 if (country.Economy.Banks != null)
                 {
-                    ValidateBanks($"{where}, economia.bancos", country.Economy.Banks, country.Economy.Debts);
+                    ValidateBanks($"{where}, economia.bancos", country.Economy.Banks, country.Economy.Debts, country.Economy.Services);
                 }
             }
 
@@ -1755,7 +1755,7 @@ namespace MistakesLife.Core.Content
             }
         }
 
-        private void ValidateBanks(string where, BanksDefinition banks, DebtsDefinition? debts)
+        private void ValidateBanks(string where, BanksDefinition banks, DebtsDefinition? debts, IReadOnlyList<ServiceDefinition>? services)
         {
             if (banks.Banks.Count == 0 || banks.MinAge < 14)
             {
@@ -1816,6 +1816,12 @@ namespace MistakesLife.Core.Content
                     || cards.Cards.Any(c => !c.Id.StartsWith("tarjeta.", StringComparison.Ordinal) || c.MinIncome < 0 || c.MinScore < 0 || c.MinScore > CreditScoreRules.Max || c.LimitTimesIncome <= 0))
                 {
                     _errors.Add(new ContentError($"{where}, tarjetas", $"hay al menos una tarjeta, sin ids repetidos, cada id parte con 'tarjeta.', la renta no es negativa, el puntaje va de 0 a {CreditScoreRules.Max} y el cupo es más que 0."));
+                }
+
+                foreach (string key in cards.Expenses.Where(k => k != Economy.CreditCardRules.GroceriesKey && k != Economy.CreditCardRules.HealthPlanKey
+                    && (services == null || !services.Any(sv => sv.Id == k))))
+                {
+                    _errors.Add(new ContentError($"{where}, tarjetas, gastos", $"'{key}' no es un servicio de economia.servicios, '{Economy.CreditCardRules.GroceriesKey}' ni '{Economy.CreditCardRules.HealthPlanKey}'."));
                 }
             }
 

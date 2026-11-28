@@ -19,6 +19,17 @@ namespace MistakesLife.Core.Content
         [JsonProperty("lista", Required = Required.Always)]
         public List<CreditCardDefinition> Cards { get; set; } = new List<CreditCardDefinition>();
 
+        /// <summary>
+        /// Los gastos del mes que se pueden pagar con la tarjeta: ids de "economia.servicios",
+        /// "supermercado" (la compra del mes) y "plan_salud" (el plan privado que pagas tú).
+        /// </summary>
+        [JsonProperty("gastos")]
+        public List<string> Expenses { get; set; } = new List<string>();
+
+        /// <summary>Línea del diario cuando el banco factura la tarjeta y no alcanzas a pagar el total.</summary>
+        [JsonProperty("diario_minimo")]
+        public string? MinimumJournal { get; set; }
+
         /// <summary>Línea del diario cuando el banco te da la tarjeta.</summary>
         [JsonProperty("diario_aprobada")]
         public string? ApprovedJournal { get; set; }

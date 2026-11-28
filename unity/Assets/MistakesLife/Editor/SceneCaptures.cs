@@ -671,6 +671,27 @@ namespace MistakesLife.Unity.Editor
                 if (cards.Cards.Any(c => c.Approved))
                 {
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjeta-respuesta.png"), bank: BankCapture.CardAnswer);
+
+                    // Con la tarjeta: carga todos sus gastos del mes y vive mes y medio, para ver el estado de cuenta y la tarjeta en la mesa.
+                    foreach (CardExpenseView expense in life.Cards()?.Use?.Expenses ?? new List<CardExpenseView>())
+                    {
+                        life.SetCardExpense(expense.Key, true);
+                    }
+
+                    for (int week = 0; week < 6; week++)
+                    {
+                        if (life.Phase == LifePhase.Choosing)
+                        {
+                            life.Choose(Pick(life, content, "carrera.software."));
+                            continue;
+                        }
+
+                        life.Session.Advance(1);
+                    }
+
+                    Settle(life, content, "carrera.software.");
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjeta-uso.png"), bank: BankCapture.Cards);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "casa-tarjeta.png"));
                 }
                 else
                 {

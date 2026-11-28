@@ -365,8 +365,11 @@ namespace MistakesLife.Core.Tests
             // la vida y la deja en unos 245 KB. El Seguro de Cesantía (N13: la cuenta, las cotizaciones, el sueldo
             // promedio y los pagos de quienes tienen o tuvieron contrato) suma unos 3,6 KB y la deja en unos 255 KB. Con el duelo (N14) quedó en unos 253 KB, y las tareas
             // del mes en la pega (D5b: una tarea por mes en cada foto, y unos 12 momentos más por año de trabajo
-            // en el historial) la llevan a unos 267 KB. El tope deja margen para el contenido nuevo sin dejar que se dispare.
-            Assert.True(bytes < 280_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
+            // en el historial) la llevan a unos 267 KB. Con las tarjetas de crédito (D6-2c) el banco le da una
+            // clásica a esta vida, que cambia su camino y la deja en unos 334 KB: no es lo que pesa la tarjeta
+            // (unos bytes), es otra vida. Sin los eventos nuevos de la tarjeta, las vidas 1 a 6 ya pesaban entre 254 y
+            // 335 KB a los 85. El tope deja margen para el contenido nuevo sin dejar que se dispare.
+            Assert.True(bytes < 350_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
         }
 
         [Fact]

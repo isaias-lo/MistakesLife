@@ -8,11 +8,15 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class CardsView
     {
-        public CardsView(string currentLabel, IReadOnlyList<CardOfferView> cards)
+        public CardsView(string currentLabel, IReadOnlyList<CardOfferView> cards, CardUseView? use)
         {
             CurrentLabel = currentLabel;
             Cards = cards;
+            Use = use;
         }
+
+        /// <summary>Cómo usas tu tarjeta (cupo, estado de cuenta, qué le cargas), o null si no tienes.</summary>
+        public CardUseView? Use { get; }
 
         /// <summary>"Tienes la tarjeta Gold, con un cupo de $1.600.000." o "No tienes tarjeta de crédito."</summary>
         public string CurrentLabel { get; }

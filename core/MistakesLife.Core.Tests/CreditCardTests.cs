@@ -182,6 +182,142 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void Cargar_UsaElCupo_YNoPasaDelCupoNiConDicom()
+        {
+            LifeSession session = Worker();
+            Character player = session.World.Player;
+            session.RequestCard("tarjeta.chile.clasica");
+            decimal limit = player.Account!.CardLimit;
+
+            Assert.True(CreditCardRules.Charge(session.World.Date, Content, player, CreditCardRules.PurchaseMovement, 100000m));
+            Assert.Equal(limit - 100000m, CreditCardRules.Available(Content, player));
+            Assert.False(CreditCardRules.Charge(session.World.Date, Content, player, CreditCardRules.PurchaseMovement, limit));
+            player.Delinquent = true;
+            Assert.False(CreditCardRules.CanCharge(Content, player, 1000m));
+            Assert.Equal(100000m, player.Account.CardUnbilled);
+        }
+
+        [Fact]
+        public void EstadoDeCuenta_PagandoElTotal_SaleDeLaCuentaSinInteres()
+        {
+            LifeSession session = Worker();
+            Character player = session.World.Player;
+            session.RequestCard("tarjeta.chile.clasica");
+            CreditCardRules.Charge(session.World.Date, Content, player, CreditCardRules.PurchaseMovement, 100000m);
+            player.Money = 500000m;
+
+            CreditCardRules.Bill(session.World, Content, player);
+
+            Assert.Equal(400000m, player.Money);
+            Assert.Equal(CreditCardRules.PaymentMovement, player.Account!.Movements.Last().Id);
+            Assert.Equal(0m, player.Account.CardUnbilled);
+            Assert.Equal(100000m, player.Account.CardStatement);
+            Assert.Equal(100000m, player.Account.CardStatementPaid);
+            Assert.Empty(player.Debts);
+            Assert.Contains("completo", new LifePresenter(session).Cards()!.Use!.StatementLabel);
+        }
+
+        [Fact]
+        public void EstadoDeCuenta_ConElMinimo_QuedaDeudaRotativaConInteres()
+        {
+            LifeSession session = Worker();
+            Character player = session.World.Player;
+            session.RequestCard("tarjeta.chile.clasica");
+            new LifePresenter(session).SetCardPaysFull(false);
+            CreditCardRules.Charge(session.World.Date, Content, player, CreditCardRules.PurchaseMovement, 100000m);
+            player.Money = 500000m;
+
+            CreditCardRules.Bill(session.World, Content, player);
+
+            Assert.Equal(500000m, player.Money);
+            Debt debt = Assert.Single(player.Debts);
+            Assert.Equal("deuda.chile.tarjeta", debt.TypeId);
+            Assert.Equal(100000m, debt.Balance);
+            // Lo que se debe sigue ocupando el cupo.
+            Assert.Equal(player.Account!.CardLimit - 100000m, CreditCardRules.Available(Content, player));
+            CardUseView use = new LifePresenter(session).Cards()!.Use!;
+            Assert.False(use.PaysFull);
+            Assert.StartsWith("Debes $100.000 en la tarjeta", use.DebtLabel);
+        }
+
+        [Fact]
+        public void QuieresPagarElTotal_PeroNoAlcanza_SePagaElMinimo()
+        {
+            LifeSession session = Worker();
+            Character player = session.World.Player;
+            session.RequestCard("tarjeta.chile.clasica");
+            CreditCardRules.Charge(session.World.Date, Content, player, CreditCardRules.PurchaseMovement, 300000m);
+            player.Money = 50000m;
+
+            CreditCardRules.Bill(session.World, Content, player);
+
+            Assert.Equal(50000m, player.Money);
+            Assert.Equal(300000m, Assert.Single(player.Debts).Balance);
+            Assert.Contains(session.World.Journal, j => j.TextKey == "diario.chile.banco.tarjeta_minimo");
+        }
+
+        [Fact]
+        public void LosGastosQueEliges_SeCarganALaTarjeta_YSePaganElMesSiguiente()
+        {
+            LifeSession session = Worker();
+            Character player = session.World.Player;
+            session.RequestCard("tarjeta.chile.clasica");
+            ServiceRules.Contract(Content, player, "servicio.personales.normal");
+            player.Money += 50000000;
+            var presenter = new LifePresenter(session);
+            presenter.SetCardExpense("servicio.personales", true);
+
+            AdvanceToNextMonth(session);
+
+            PayslipLine line = player.LastExpenses.Single(l => l.Id == "servicio.personales.normal");
+            Assert.Equal(line.Amount, player.Account!.CardUnbilled);
+            Assert.DoesNotContain(player.Account.Movements, m => m.Id == "servicio.personales.normal" && m.Date.Month == session.World.Date.Month);
+            Assert.Contains(presenter.Cards()!.Use!.Expenses, e => e.Key == "servicio.personales" && e.OnCard);
+            Assert.Contains(presenter.Cards()!.Use!.Movements, m => m.Id == "servicio.personales.normal");
+
+            AdvanceToNextMonth(session);
+
+            Assert.Contains(player.Account.Movements, m => m.Id == CreditCardRules.PaymentMovement && m.Amount == -line.Amount);
+        }
+
+        [Fact]
+        public void LoDeLaTarjeta_SeGuarda()
+        {
+            LifeSession session = Worker();
+            Character player = session.World.Player;
+            session.RequestCard("tarjeta.chile.clasica");
+            CreditCardRules.SetExpense(Content, player, "supermercado", true);
+            CreditCardRules.SetPaysFull(player, false);
+            CreditCardRules.Charge(session.World.Date, Content, player, CreditCardRules.PurchaseMovement, 70000m);
+
+            BankAccount loaded = LifeSession.Load(Content, session.SaveToText()).World.Player.Account!;
+
+            Assert.Contains("supermercado", loaded.CardExpenses);
+            Assert.False(loaded.CardPaysFull);
+            Assert.Equal(70000m, loaded.CardUnbilled);
+            Assert.Equal(CreditCardRules.PurchaseMovement, Assert.Single(loaded.CardMovements).Id);
+        }
+
+        [Fact]
+        public void ElEventoDeCompra_SeCargaALaTarjeta()
+        {
+            LifeSession session = Worker();
+            World world = session.World;
+            Assert.False(Eval(world, "jugador.puede_cargar_tarjeta(100000)"));
+            Assert.True(Eval(world, "jugador.puede_pedir_tarjeta"));
+
+            Effect.Parse("jugador.pedir_tarjeta()").Apply(new EventScope(world, Content, world.Player, null, readOnly: false));
+            Assert.Equal("tarjeta.chile.clasica", world.Player.Account!.Card);
+            Assert.False(Eval(world, "jugador.puede_pedir_tarjeta"));
+            Assert.True(Eval(world, "jugador.puede_cargar_tarjeta(100000)"));
+            decimal money = world.Player.Money;
+            Effect.Parse("jugador.cargar_tarjeta(100000)").Apply(new EventScope(world, Content, world.Player, null, readOnly: false));
+
+            Assert.Equal(money, world.Player.Money);
+            Assert.True(world.Player.Account.CardUnbilled > 0);
+        }
+
+        [Fact]
         public void SinCuenta_NoHayTarjetas()
         {
             var session = new LifeSession(Content, 5, "pais.chile");
@@ -196,6 +332,23 @@ namespace MistakesLife.Core.Tests
 
         /// <summary>1.500.000 → "$1.500.000".</summary>
         private static string MoneyText(decimal money) => "$" + money.ToString("#,0", new System.Globalization.NumberFormatInfo { NumberGroupSeparator = "." });
+
+        /// <summary>Avanza hasta pasar la primera semana del mes que viene, eligiendo lo primero en cada momento.</summary>
+        private static void AdvanceToNextMonth(LifeSession session)
+        {
+            int month = session.World.Date.Month;
+            int guard = 0;
+            while ((session.World.Date.Month == month || session.World.Date.IsFirstWeekOfMonth) && guard++ < 12)
+            {
+                if (session.Pending != null)
+                {
+                    session.Choose(session.Pending.AvailableOptions[0]);
+                    continue;
+                }
+
+                session.Advance(1);
+            }
+        }
 
         private static bool Eval(World world, string expression) =>
             Expression.Parse(expression).Evaluate(new EventScope(world, Content, world.Player, null, readOnly: true)).AsBool(expression);

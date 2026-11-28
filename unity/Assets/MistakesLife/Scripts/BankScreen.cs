@@ -538,6 +538,11 @@ namespace MistakesLife.Unity
             UiFactory.Label(_body, presenter.Text("ui.tarjeta.titulo"), 46, UiFactory.PaperInk, FontStyles.Normal, Face.Title);
             RectTransform current = UiFactory.Column(_body, "Tu tarjeta", 24, 4, UiFactory.PaperOption);
             UiFactory.Label(current, cards.CurrentLabel, 34, UiFactory.PaperInk);
+            if (cards.Use != null)
+            {
+                DrawCardUse(presenter, cards.Use);
+            }
+
             UiFactory.Label(_body, presenter.Text("ui.tarjeta.nota"), UiFactory.MinFontSize, UiFactory.PaperMutedInk);
             foreach (CardOfferView card in cards.Cards)
             {
@@ -562,6 +567,65 @@ namespace MistakesLife.Unity
                     UiFactory.Label(sheet, card.Reason, 34, UiFactory.KeyInk, FontStyles.Bold);
                 }
             }
+        }
+
+        /// <summary>
+        /// Tu tarjeta en uso: el cupo que te queda, lo del mes, lo que debes y el último estado de
+        /// cuenta; si pagas el total o el mínimo; qué gastos del mes le cargas y lo último que cargaste.
+        /// </summary>
+        private void DrawCardUse(LifePresenter presenter, CardUseView use)
+        {
+            RectTransform sheet = UiFactory.Column(_body, "Tu tarjeta en uso", 28, 6, UiFactory.PaperOption);
+            UiFactory.Label(sheet, use.AvailableLabel, 44, UiFactory.PaperInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(sheet, use.UnbilledLabel, 32, UiFactory.PaperInk);
+            if (use.DebtLabel.Length > 0)
+            {
+                UiFactory.Label(sheet, use.DebtLabel, 32, UiFactory.KeyInk, FontStyles.Bold);
+            }
+
+            if (use.StatementLabel.Length > 0)
+            {
+                UiFactory.Label(sheet, use.StatementLabel, UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Italic);
+            }
+
+            Caption(presenter.Text("ui.tarjeta.como_pagas"));
+            RectTransform pay = Row(_body, "Total o mínimo", 12);
+            Chip(pay, use.FullLabel, use.PaysFull, () => presenter.SetCardPaysFull(true));
+            Chip(pay, use.MinimumLabel, !use.PaysFull, () => presenter.SetCardPaysFull(false));
+            if (use.MinimumNote.Length > 0)
+            {
+                UiFactory.Label(_body, use.MinimumNote, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+            }
+
+            Caption(presenter.Text("ui.tarjeta.gastos"));
+            if (use.Expenses.Count == 0)
+            {
+                UiFactory.Label(_body, use.ExpensesNote, UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+            }
+            else
+            {
+                foreach (CardExpenseView expense in use.Expenses)
+                {
+                    // Cada gasto es un botón que se marca o desmarca: marcado va oscuro.
+                    string key = expense.Key;
+                    bool onCard = expense.OnCard;
+                    RectTransform row = Row(_body, expense.Label, 12);
+                    Chip(row, expense.Label + "  " + expense.AmountLabel, onCard, () => presenter.SetCardExpense(key, !onCard));
+                }
+
+                UiFactory.Label(_body, presenter.Text("ui.tarjeta.gastos_nota"), UiFactory.MinFontSize, UiFactory.PaperMutedInk);
+            }
+
+            if (use.Movements.Count > 0)
+            {
+                Caption(presenter.Text("ui.tarjeta.compras"));
+                foreach (MoneyLineView movement in use.Movements)
+                {
+                    Line(movement, UiFactory.PaperInk);
+                }
+            }
+
+            Rule();
         }
 
         /// <summary>Pide la tarjeta y muestra lo que contesta el banco.</summary>

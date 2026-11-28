@@ -205,6 +205,19 @@ namespace MistakesLife.Core.Saving
                 account.MonthsOnTime = d.Account.MonthsOnTime;
                 account.Card = d.Account.Card;
                 account.CardLimit = d.Account.CardLimit;
+                account.CardPaysFull = !d.Account.CardPaysMinimum;
+                account.CardUnbilled = d.Account.CardUnbilled;
+                account.CardStatement = d.Account.CardStatement;
+                account.CardStatementPaid = d.Account.CardStatementPaid;
+                foreach (string key in d.Account.CardExpenses)
+                {
+                    account.SetCardExpense(key, true);
+                }
+
+                foreach (BankMovementData movement in d.Account.CardMovements)
+                {
+                    account.AddCardMovement(new BankMovement(Date(movement.Week), movement.Id, movement.Amount, movement.Detail));
+                }
 
                 character.Account = account;
             }
