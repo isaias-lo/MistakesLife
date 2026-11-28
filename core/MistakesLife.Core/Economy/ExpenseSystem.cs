@@ -21,7 +21,9 @@ namespace MistakesLife.Core.Economy
     /// felicidad (estrés financiero) y los eventos pueden reaccionar. Lo que falta
     /// lo cubre la deuda del país para eso (la línea de crédito, con su interés):
     /// así el saldo nunca queda en negativo sin explicación y el rojo cuesta.
-    /// Por ahora solo el jugador lleva sus cuentas; los demás personajes no.
+    /// Por ahora solo el jugador lleva sus cuentas; los demás personajes no. La compra del mes, los
+    /// servicios y el plan de salud que el jugador eligió pagar con su tarjeta de crédito (D6-2c) se
+    /// cargan a la tarjeta mientras le alcance el cupo: se pagan con el estado de cuenta del mes que viene.
     /// </summary>
     public sealed class ExpenseSystem : IWeeklySystem
     {
@@ -85,7 +87,7 @@ namespace MistakesLife.Core.Economy
                 if (food > 0)
                 {
                     lines.Add(new PayslipLine(player.GroceryBasketId, food));
-                    player.Move(context.Date, player.GroceryBasketId, -food);
+                    CreditCardRules.PayExpense(context.Date, _content, player, player.GroceryBasketId, food);
                 }
             }
 
@@ -115,7 +117,7 @@ namespace MistakesLife.Core.Economy
                 if (fee > 0)
                 {
                     lines.Add(new PayslipLine(optionId, fee));
-                    player.Move(context.Date, optionId, -fee);
+                    CreditCardRules.PayExpense(context.Date, _content, player, optionId, fee);
                 }
             }
 
@@ -127,7 +129,7 @@ namespace MistakesLife.Core.Economy
                 if (plan > 0)
                 {
                     lines.Add(new PayslipLine(player.HealthPlanId, plan));
-                    player.Move(context.Date, player.HealthPlanId, -plan);
+                    CreditCardRules.PayExpense(context.Date, _content, player, player.HealthPlanId, plan);
                 }
             }
 

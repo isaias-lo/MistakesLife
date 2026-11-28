@@ -385,6 +385,9 @@ namespace MistakesLife.Core.Saving
             // 53 → 54: el banco le pone puntaje a cómo pagas (D6-2a). En las partidas viejas la
             // cuenta no tiene puntaje: lo arma el primer mes, partiendo del inicial del país.
             [53] = save => { },
+
+            // 54 → 55: la tarjeta de crédito de la cuenta (D6-2c). Las partidas viejas no tienen.
+            [54] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

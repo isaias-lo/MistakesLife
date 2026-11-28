@@ -1230,7 +1230,7 @@ namespace MistakesLife.Core.Content
 
                 if (country.Economy.Banks != null)
                 {
-                    ValidateBanks($"{where}, economia.bancos", country.Economy.Banks, country.Economy.Debts);
+                    ValidateBanks($"{where}, economia.bancos", country.Economy.Banks, country.Economy.Debts, country.Economy.Services);
                 }
             }
 
@@ -1755,7 +1755,7 @@ namespace MistakesLife.Core.Content
             }
         }
 
-        private void ValidateBanks(string where, BanksDefinition banks, DebtsDefinition? debts)
+        private void ValidateBanks(string where, BanksDefinition banks, DebtsDefinition? debts, IReadOnlyList<ServiceDefinition>? services)
         {
             if (banks.Banks.Count == 0 || banks.MinAge < 14)
             {
@@ -1800,6 +1800,36 @@ namespace MistakesLife.Core.Content
                     || loan.TaxPerMonth < 0 || loan.MaxTax < 0 || loan.MaxTax >= 1)
                 {
                     _errors.Add(new ContentError($"{where}, consumo", "los montos son positivos y de menor a mayor, los plazos de 2 cuotas o más y sin repetir, el máximo de cuotas va entre 0 y 1 y el impuesto no es negativo."));
+                }
+            }
+
+            CreditCardsDefinition? cards = banks.Cards;
+            if (cards != null)
+            {
+                DebtTypeDefinition? type = debts?.Type(cards.Debt);
+                if (type == null || type.GivesMoney || !type.MinimumPaymentRate.HasValue)
+                {
+                    _errors.Add(new ContentError($"{where}, tarjetas", $"la deuda '{cards.Debt}' debe estar en economia.deudas, no entregar dinero y tener pago mínimo (rotativa)."));
+                }
+
+                if (cards.Cards.Count == 0 || cards.Cards.Select(c => c.Id).Distinct().Count() != cards.Cards.Count
+                    || cards.Cards.Any(c => !c.Id.StartsWith("tarjeta.", StringComparison.Ordinal) || c.MinIncome < 0 || c.MinScore < 0 || c.MinScore > CreditScoreRules.Max || c.LimitTimesIncome <= 0))
+                {
+                    _errors.Add(new ContentError($"{where}, tarjetas", $"hay al menos una tarjeta, sin ids repetidos, cada id parte con 'tarjeta.', la renta no es negativa, el puntaje va de 0 a {CreditScoreRules.Max} y el cupo es más que 0."));
+                }
+
+                foreach (string key in cards.Expenses.Where(k => k != Economy.CreditCardRules.GroceriesKey && k != Economy.CreditCardRules.HealthPlanKey
+                    && (services == null || !services.Any(sv => sv.Id == k))))
+                {
+                    _errors.Add(new ContentError($"{where}, tarjetas, gastos", $"'{key}' no es un servicio de economia.servicios, '{Economy.CreditCardRules.GroceriesKey}' ni '{Economy.CreditCardRules.HealthPlanKey}'."));
+                }
+            }
+
+            foreach (BankDefinition bank in banks.Banks.Where(b => b.Cards.Count > 0))
+            {
+                if (cards == null || bank.Cards.Any(id => cards.Card(id) == null))
+                {
+                    _errors.Add(new ContentError($"{where}, {bank.Id}", "sus tarjetas deben estar en economia.bancos.tarjetas."));
                 }
             }
 

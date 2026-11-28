@@ -666,6 +666,42 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: a los 25 el banco no da crédito de consumo; no sale pantalla-credito.png.");
             }
 
+            // Las tarjetas de crédito (D6-2c): las que da tu banco y, si te dan una, la respuesta.
+            CardsView? cards = life.Cards();
+            if (cards != null)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjetas.png"), bank: BankCapture.Cards);
+                if (cards.Cards.Any(c => c.Approved))
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjeta-respuesta.png"), bank: BankCapture.CardAnswer);
+
+                    // Con la tarjeta: carga todos sus gastos del mes y vive mes y medio, para ver el estado de cuenta y la tarjeta en la mesa.
+                    foreach (CardExpenseView expense in life.Cards()?.Use?.Expenses ?? new List<CardExpenseView>())
+                    {
+                        life.SetCardExpense(expense.Key, true);
+                    }
+
+                    for (int week = 0; week < 6; week++)
+                    {
+                        if (life.Phase == LifePhase.Choosing)
+                        {
+                            life.Choose(Pick(life, content, "carrera.software."));
+                            continue;
+                        }
+
+                        life.Session.Advance(1);
+                    }
+
+                    Settle(life, content, "carrera.software.");
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjeta-uso.png"), bank: BankCapture.Cards);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "casa-tarjeta.png"));
+                }
+                else
+                {
+                    Debug.LogWarning("Capturas: el banco no le da ninguna tarjeta; no sale pantalla-tarjeta-respuesta.png.");
+                }
+            }
+
             return count;
         }
 
@@ -694,6 +730,8 @@ namespace MistakesLife.Unity.Editor
             Score,
             Loan,
             LoanAnswer,
+            Cards,
+            CardAnswer,
         }
 
         /// <summary>Tu equipo del trabajo: la primera vida en Chile que a los 25 a 35 trabaja con equipo.</summary>
@@ -847,7 +885,7 @@ namespace MistakesLife.Unity.Editor
                 }
                 else if (bank != BankCapture.None)
                 {
-                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : 0);
+                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : 0);
                 }
 
                 if (court)

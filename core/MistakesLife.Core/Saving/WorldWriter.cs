@@ -253,6 +253,20 @@ namespace MistakesLife.Core.Saving
                     CreditScore = c.Account.CreditScore,
                     MonthsOnTime = c.Account.MonthsOnTime,
                     ScoreHistory = c.Account.ScoreHistory.ToList(),
+                    Card = c.Account.Card,
+                    CardLimit = c.Account.CardLimit,
+                    CardExpenses = c.Account.CardExpenses.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
+                    CardPaysMinimum = !c.Account.CardPaysFull,
+                    CardUnbilled = c.Account.CardUnbilled,
+                    CardStatement = c.Account.CardStatement,
+                    CardStatementPaid = c.Account.CardStatementPaid,
+                    CardMovements = c.Account.CardMovements.Select(m => new BankMovementData
+                    {
+                        Week = m.Date.TotalWeeks,
+                        Id = m.Id,
+                        Amount = m.Amount,
+                        Detail = m.Detail,
+                    }).ToList(),
                 },
                 Debts = c.Debts.Select(d => new DebtData
                 {

@@ -77,6 +77,7 @@ namespace MistakesLife.Core.Game
                 .Register(new PensionSystem(content))
                 .Register(new UnemploymentInsuranceSystem(content))
                 .Register(new TaxSystem(content))
+                .Register(new CreditCardSystem(content))
                 .Register(new ExpenseSystem(content))
                 .Register(new DebtSystem(content))
                 .Register(new CreditScoreSystem(content))
@@ -466,6 +467,24 @@ namespace MistakesLife.Core.Game
             }
 
             return Economy.ConsumerLoanRules.Take(World, Content, World.Player, amount, months);
+        }
+
+        /// <summary>Lo que contestaría tu banco por cada tarjeta de crédito que da (D6-2c). No cambia nada.</summary>
+        public IReadOnlyList<CardOffer>? CardOffers() =>
+            Economy.CreditCardRules.Offers(World, Content, World.Player);
+
+        /// <summary>
+        /// El jugador pide una tarjeta de crédito (D6-2c): si el banco dice que sí, queda en su cuenta
+        /// con su cupo. Devuelve lo que contestó.
+        /// </summary>
+        public CardOffer RequestCard(string cardId)
+        {
+            if (Pending != null)
+            {
+                throw new InvalidOperationException("Hay un evento pendiente: primero se elige su opción.");
+            }
+
+            return Economy.CreditCardRules.Request(World, Content, World.Player, cardId);
         }
 
         /// <summary>El jugador miró los avisos de la app del banco en su celular.</summary>

@@ -452,6 +452,29 @@ El jugador lo pide en su banco, en la pestaña "Crédito": elige cuánto y en cu
 - El impuesto (`impuesto_por_mes` por cada cuota, hasta `impuesto_maximo`) se suma a lo que debe; la plata que le llega es lo pedido (movimiento `movimiento.prestamo`).
 - El banco dice que no, en este orden: está en el registro de morosos, tiene una cuota atrasada, no tiene sueldo que se pueda demostrar (sin trabajo o informal), lleva menos de `meses_trabajo_minimo` meses en su trabajo, su puntaje es menor que el de su banco, pide más de lo que presta su banco o menos del mínimo, o la cuota junto a lo que ya paga en deudas pasa `maximo_cuotas_sueldo` de su sueldo líquido. En los dos últimos casos ofrece lo más que sí le presta en esas cuotas.
 - La cuota y el total que se muestran son los que después cobra el sistema de deudas, mes a mes.
+
+##### Las tarjetas de crédito (`economia.bancos.tarjetas`, D6-2c)
+
+El jugador las pide en su banco, en la pestaña "Crédito" (arriba elige entre "Crédito" y "Tarjeta"): ve las que da su banco, cada una con su cupo, lo que pide y si se la darían, y el banco contesta al tiro (`CreditCardRules`). Un país sin `tarjetas`, o un banco sin `tarjetas`, no las muestra.
+
+```json
+"tarjetas": {
+  "deuda": "deuda.chile.tarjeta",
+  "lista": [
+    { "id": "tarjeta.chile.clasica", "renta_minima": 400000, "puntaje_minimo": 600, "cupo_veces_sueldo": 1.5 },
+    { "id": "tarjeta.chile.gold", "renta_minima": 750000, "puntaje_minimo": 600, "cupo_veces_sueldo": 2 }
+  ],
+  "diario_aprobada": "diario.chile.banco.tarjeta_aprobada"
+}
+```
+
+- En cada banco de `lista`: `tarjetas`, los ids de las que da.
+- `lista`: de la más simple a la más alta. El id parte con `tarjeta.` y su nombre va en la tabla de idioma. `renta_minima` va en dinero de los paquetes (se pasa al de hoy y se redondea hacia abajo a $10.000); `cupo_veces_sueldo` multiplica el sueldo líquido del último mes.
+- `deuda`: el tipo de `economia.deudas` donde queda lo que se debe en la tarjeta; no entrega dinero y tiene pago mínimo (rotativa).
+- El banco dice que no, en este orden: ya tiene esa tarjeta o una más alta, su banco no la da, está en el registro de morosos, tiene una cuota atrasada, no tiene sueldo que se pueda demostrar, su sueldo es menor que `renta_minima` o su puntaje menor que `puntaje_minimo`. Con una tarjeta puede pedir una más alta: el banco la cambia y le sube el cupo.
+- La tarjeta y su cupo quedan en la cuenta (`BankAccount.Card`, `CardLimit`), y el personaje queda con la marca `tarjeta_credito` (la miran los eventos y el estado de cuenta del correo).
+- `gastos`: los gastos del mes que el jugador puede pagar con la tarjeta: ids de `economia.servicios`, `"supermercado"` (la compra del mes) y `"plan_salud"` (el plan privado que paga él). Él elige cuáles; desde el mes siguiente se cargan a la tarjeta mientras le alcance el cupo (si no, salen de la cuenta).
+- Usarla (`CreditCardRules`, `CreditCardSystem`): lo cargado en el mes llega en el estado de cuenta al empezar el mes siguiente, junto a lo que ya debía en la tarjeta. Si eligió pagar el total y le alcanza, sale de su cuenta (`movimiento.pago_tarjeta`) sin interés. Si eligió el mínimo, o no le alcanza, lo cargado pasa a `deuda`, que cobra su interés y su pago mínimo como toda deuda rotativa; `diario_minimo` es la línea del diario cuando quería pagar el total y no le alcanzó. Lo que debe ocupa cupo. En el registro de morosos o con una cuota atrasada, la tarjeta no pasa.
 | `jugador.puede_abrir_cuenta('banco.chile.pacifico')` | Si ese banco le abriría la cuenta hoy |
 
 #### Ciclo económico (`economia.ciclo`)
@@ -1383,7 +1406,12 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.endeudarse('tipo', monto)` | Pide prestado ese monto (en dinero de los paquetes) con un tipo de deuda de su país (solo efectos) |
 | `jugador.deuda`, `jugador.deuda_de('tipo')` | Lo que debe hoy en total, o de un tipo de deuda |
 | `jugador.repactar()`, `jugador.puede_repactar` | Repacta las deudas atrasadas que se pueden repactar (solo efectos), y si tiene alguna |
+| `jugador.pedir_tarjeta()` | Acepta la tarjeta de crédito que le ofrece su banco: la más simple que le da (solo efectos; revisa antes `jugador.puede_pedir_tarjeta`) |
+| `jugador.cargar_tarjeta(monto)` | Compra con la tarjeta ese monto (en dinero de los paquetes); si no pasa (sin tarjeta, sin cupo o bloqueada), lo paga de su cuenta (solo efectos; revisa antes `jugador.puede_cargar_tarjeta(monto)`) |
 | `jugador.credito_consumo` | Lo que debe del crédito de consumo del banco de su país (`economia.bancos.consumo`), o 0 |
+| `jugador.tarjeta_nivel` | Qué tarjeta de crédito del banco tiene: 0 ninguna, 1 la más simple de `economia.bancos.tarjetas`, 2 la que sigue... |
+| `jugador.puede_pedir_tarjeta` | Si no tiene tarjeta de crédito y su banco le daría alguna hoy |
+| `jugador.puede_cargar_tarjeta(monto)` | Si puede pagar ese monto (en dinero de los paquetes, como `sueldo_tipico() * 0.6`) con su tarjeta: tiene una, le alcanza el cupo y no está bloqueada |
 | `jugador.cuotas_deudas`, `jugador.moroso` | Lo que pagó en cuotas el último mes, y si está en el registro de morosos |
 | `jugador.dejar_trabajo()` | Deja de trabajar y de recibir sueldo (solo efectos) |
 | `jugador.trabaja`, `jugador.tipo_trabajo` | Si tiene trabajo; `'dependiente'`, `'honorarios'`, `'informal'` o `nada` |

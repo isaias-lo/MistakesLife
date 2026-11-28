@@ -43,6 +43,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("consumo")]
         public ConsumerLoanDefinition? Loan { get; set; }
 
+        /// <summary>Las tarjetas de crédito que se piden en el banco (D6-2c), o null si el país no las tiene cargadas.</summary>
+        [JsonProperty("tarjetas")]
+        public CreditCardsDefinition? Cards { get; set; }
+
         /// <summary>Busca un banco por id, o null.</summary>
         public BankDefinition? Bank(string id) => Banks.FirstOrDefault(b => b.Id == id);
     }
