@@ -24,5 +24,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Id de la app del correo.</summary>
         public const string MailAppId = "app.correo";
+
+        /// <summary>Id de la app del banco: viene con la cuenta (D6-1d) y guarda sus avisos.</summary>
+        public const string BankAppId = "app.banco";
+
+        /// <summary>Si es la app del banco, que abre los avisos de tu banco.</summary>
+        public bool IsBank => AppId == BankAppId;
     }
 }

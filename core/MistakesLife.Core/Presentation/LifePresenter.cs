@@ -1885,10 +1885,19 @@ namespace MistakesLife.Core.Presentation
             Character player = Session.World.Player;
             int unread = player.Mail?.UnreadCount ?? 0;
             var apps = new List<AppView>();
-            foreach (string appId in player.Phone?.Apps ?? (IReadOnlyList<string>)Array.Empty<string>())
+            var installed = new List<string>(player.Phone?.Apps ?? (IReadOnlyList<string>)Array.Empty<string>());
+            // La app de tu banco viene con la cuenta (D6-1d): sin cuenta no hay app del banco.
+            installed.Remove(AppView.BankAppId);
+            if (player.Phone != null && player.Account != null)
+            {
+                installed.Add(AppView.BankAppId);
+            }
+
+            foreach (string appId in installed)
             {
                 int appUnread = appId == AppView.MailAppId ? unread
                     : appId == Devices.ChatSystem.AppId ? player.Chats?.UnreadCount ?? 0
+                    : appId == AppView.BankAppId ? player.Account?.UnreadNotices ?? 0
                     : 0;
                 apps.Add(new AppView(appId, T(appId), appUnread));
             }
@@ -2003,6 +2012,55 @@ namespace MistakesLife.Core.Presentation
                 year.Select(g => new MoneyLineView(g.Id, g.Label, "+" + MoneyLabel(g.Total), true, string.Empty)).ToList(),
                 yearTotal > 0 ? "+" + MoneyLabel(yearTotal) : string.Empty);
         }
+
+        /// <summary>Cuántos avisos de la app del banco se muestran (los más nuevos).</summary>
+        public const int BankAppNotices = 30;
+
+        /// <summary>
+        /// La app del banco en el celular (D6-1d): cada plata que te llegó a la cuenta queda como
+        /// aviso, igual que en un celular de verdad. Los que no habías mirado vienen marcados.
+        /// Null si no tienes cuenta. Mirarla no los marca: para eso, <see cref="ReadBankNotices"/>.
+        /// </summary>
+        public BankAppView? BankApp()
+        {
+            Character player = Session.World.Player;
+            Economy.BankAccount? account = player.Account;
+            if (account == null)
+            {
+                return null;
+            }
+
+            Content.BankDefinition? bank = Economy.BankRules.BankOf(Session.Content, player);
+            var notices = new List<BankNoticeView>();
+            foreach (Economy.BankMovement movement in account.Movements.Reverse())
+            {
+                if (notices.Count >= BankAppNotices)
+                {
+                    break;
+                }
+
+                if (!Economy.BankAccount.IsNotice(movement))
+                {
+                    continue;
+                }
+
+                MoneyLineView line = MovementLine(movement);
+                notices.Add(new BankNoticeView(
+                    Text("ui.banco.aviso", MoneyLabel(movement.Amount), line.Label),
+                    line.Note,
+                    notices.Count < account.UnreadNotices));
+            }
+
+            return new BankAppView(
+                bank?.Kind ?? string.Empty,
+                BankInitials(T(account.BankId)),
+                T(account.BankId),
+                Signed(player.Money),
+                notices);
+        }
+
+        /// <summary>Miraste los avisos en la app del banco: se apaga el número rojo.</summary>
+        public void ReadBankNotices() => Session.ReadBankNotices();
 
         /// <summary>Lo que entra a la cuenta sin ser un ingreso: el efectivo que ya tenías y la plata prestada.</summary>
         private static readonly string[] NotIncome = { Economy.BankRules.OpeningDeposit, "movimiento.prestamo", "movimiento.devolucion_garantia" };

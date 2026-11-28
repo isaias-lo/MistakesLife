@@ -75,16 +75,23 @@ namespace MistakesLife.Unity
         /// <summary>Se llama cuando se lee un correo, para que la vida actualice el punto rojo.</summary>
         public Action? Changed { get; set; }
 
+        /// <summary>Abre tu banco (la cuenta y la cartola) desde la app del banco del celular.</summary>
+        public Action<LifePresenter>? OpenBank { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>Abre el celular en la pantalla de inicio (las apps), o directo en la bandeja del correo o en Mensajito.</summary>
-        public void Show(LifePresenter presenter, bool mail = false, bool chats = false, bool openFirstChat = false)
+        public void Show(LifePresenter presenter, bool mail = false, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _presenter = presenter;
             Ensure();
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
-            if (mail)
+            if (bank)
+            {
+                DrawBankApp();
+            }
+            else if (mail)
             {
                 DrawInbox();
             }
@@ -347,6 +354,7 @@ namespace MistakesLife.Unity
         {
             Action open = app.IsMail ? (Action)DrawInbox
                 : app.AppId == ChatAppId ? (Action)DrawChats
+                : app.IsBank ? (Action)DrawBankApp
                 : () => DrawEmptyApp(app);
             Icon(row, app.AppId, app.Name, app.Unread, open);
         }
@@ -373,6 +381,114 @@ namespace MistakesLife.Unity
             name.alignment = TextAlignmentOptions.Center;
             TextMeshProUGUI empty = UiFactory.Label(_body, _presenter!.Text("ui.celular.app_vacia"), 38, UiFactory.MutedInk);
             empty.alignment = TextAlignmentOptions.Center;
+        }
+
+        /// <summary>
+        /// La app de tu banco (D6-1d): blanca como las apps de banco, con el logo, el saldo y los
+        /// avisos de cada plata que te llegó (los nuevos en negrita y con su punto azul). Abajo,
+        /// el botón para ver la cuenta y la cartola. Al abrirla, los avisos quedan vistos.
+        /// </summary>
+        private void DrawBankApp()
+        {
+            LifePresenter presenter = _presenter!;
+            BankAppView? bank = presenter.BankApp();
+            if (bank == null)
+            {
+                DrawHome();
+                return;
+            }
+
+            Prepare(home: false, title: bank.BankName, back: DrawHome);
+            MailTheme();
+
+            RectTransform head = UiFactory.Child(_body, "Banco");
+            HorizontalLayoutGroup headRow = head.gameObject.AddComponent<HorizontalLayoutGroup>();
+            headRow.spacing = 22;
+            headRow.childAlignment = TextAnchor.MiddleLeft;
+            headRow.childControlWidth = true;
+            headRow.childControlHeight = true;
+            headRow.childForceExpandWidth = false;
+            headRow.childForceExpandHeight = false;
+            RectTransform logo = UiFactory.Child(head, "Logo");
+            UiFactory.RoundedImage(logo.gameObject, BankScreen.KindColor(bank.Kind));
+            LayoutElement logoSize = logo.gameObject.AddComponent<LayoutElement>();
+            logoSize.minWidth = logoSize.preferredWidth = 110;
+            logoSize.minHeight = logoSize.preferredHeight = 110;
+            TextMeshProUGUI initials = UiFactory.Label(logo, bank.Initials, 44, Color.white, FontStyles.Bold);
+            initials.alignment = TextAlignmentOptions.Center;
+            UiFactory.Stretch(initials.rectTransform);
+            RectTransform money = UiFactory.Column(head, "Saldo", 0, 2);
+            money.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(money, presenter.Text("ui.banco.saldo").ToUpperInvariant(), UiFactory.MinFontSize, UiFactory.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            TextMeshProUGUI balance = UiFactory.Label(money, bank.BalanceLabel, 56, UiFactory.PaperInk, FontStyles.Bold, Face.Mono);
+            NoWrap(balance);
+
+            Space(_body, 8f);
+            UiFactory.MakeButton(_body, presenter.Text("ui.banco.app_ver_cuenta"), MailBlue, Color.white, () =>
+            {
+                Close();
+                OpenBank?.Invoke(presenter);
+            });
+            Space(_body, 8f);
+
+            TextMeshProUGUI title = UiFactory.Label(_body, presenter.Text("ui.banco.avisos"), 56, UiFactory.PaperInk, FontStyles.Bold, Face.Title);
+            NoWrap(title);
+            if (bank.Notices.Count == 0)
+            {
+                UiFactory.Label(_body, presenter.Text("ui.banco.sin_avisos"), 38, UiFactory.PaperMutedInk);
+            }
+
+            foreach (BankNoticeView notice in bank.Notices)
+            {
+                BankNoticeRow(bank, notice);
+            }
+
+            // Lo que se ve ya quedó visto: el globo rojo se apaga.
+            if (bank.Notices.Count > 0 && bank.Notices[0].IsNew)
+            {
+                presenter.ReadBankNotices();
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Un aviso del banco: el logo chico, lo que te llegó y cuándo; los nuevos con su punto azul.</summary>
+        private void BankNoticeRow(BankAppView bank, BankNoticeView notice)
+        {
+            RectTransform row = UiFactory.Child(_body, "Aviso");
+            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(0, 0, 16, 22);
+            layout.spacing = 22;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            RectTransform logo = UiFactory.Child(row, "Logo chico");
+            UiFactory.RoundedImage(logo.gameObject, BankScreen.KindColor(bank.Kind));
+            LayoutElement logoSize = logo.gameObject.AddComponent<LayoutElement>();
+            logoSize.minWidth = logoSize.preferredWidth = 72;
+            logoSize.minHeight = logoSize.preferredHeight = 72;
+            TextMeshProUGUI initials = UiFactory.Label(logo, bank.Initials, 28, Color.white, FontStyles.Bold);
+            initials.alignment = TextAlignmentOptions.Center;
+            UiFactory.Stretch(initials.rectTransform);
+
+            RectTransform text = UiFactory.Column(row, "Texto del aviso", 0, 4);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            FontStyles weight = notice.IsNew ? FontStyles.Bold : FontStyles.Normal;
+            UiFactory.Label(text, notice.Text, 36, UiFactory.PaperInk, weight);
+            UiFactory.Label(text, notice.DateLabel, UiFactory.MinFontSize, notice.IsNew ? MailBlue : UiFactory.PaperMutedInk, weight);
+
+            if (notice.IsNew)
+            {
+                RectTransform dot = UiFactory.Child(row, "Nuevo");
+                LayoutElement dotSize = dot.gameObject.AddComponent<LayoutElement>();
+                dotSize.minWidth = dotSize.preferredWidth = 24;
+                dotSize.minHeight = dotSize.preferredHeight = 24;
+                Circle(dot.gameObject, MailBlue, 24f);
+            }
+
+            Divider(_body);
         }
 
         /// <summary>

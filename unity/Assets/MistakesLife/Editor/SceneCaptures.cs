@@ -626,6 +626,14 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-banco.png"), bank: BankCapture.Account);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cartola.png"), bank: BankCapture.Statement);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-aviso-banco.png"), bank: BankCapture.Notice);
+            if (life.Phone().HasPhone)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-banco.png"), phone: PhoneCapture.Bank);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: a los 25 la vida no tiene celular; no sale pantalla-celular-banco.png.");
+            }
             return count;
         }
 
@@ -753,6 +761,7 @@ namespace MistakesLife.Unity.Editor
             Mail,
             Chats,
             Chat,
+            Bank,
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
@@ -765,7 +774,7 @@ namespace MistakesLife.Unity.Editor
                 screen.ShowForCapture(content, life, menu);
                 if (phone != PhoneCapture.None)
                 {
-                    screen.OpenPhoneForCapture(phone == PhoneCapture.Mail, phone == PhoneCapture.Chats || phone == PhoneCapture.Chat, phone == PhoneCapture.Chat);
+                    screen.OpenPhoneForCapture(phone == PhoneCapture.Mail, phone == PhoneCapture.Chats || phone == PhoneCapture.Chat, phone == PhoneCapture.Chat, phone == PhoneCapture.Bank);
                 }
 
                 if (money)

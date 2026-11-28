@@ -446,6 +446,9 @@ namespace MistakesLife.Core.Game
             return refusal;
         }
 
+        /// <summary>El jugador miró los avisos de la app del banco en su celular.</summary>
+        public void ReadBankNotices() => World.Player.Account?.ReadNotices();
+
         /// <summary>
         /// El jugador abre un correo de su bandeja (la posición en
         /// <see cref="MailAccount.Messages"/>): queda leído. Leer no cambia la vida;

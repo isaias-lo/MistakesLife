@@ -194,6 +194,9 @@ namespace MistakesLife.Core.Saving
                     account.Add(new BankMovement(Date(movement.Week), movement.Id, movement.Amount, movement.Detail));
                 }
 
+                // Al volver a anotar la cartola se contaron avisos: vale lo que estaba guardado.
+                account.UnreadNotices = d.Account.UnreadNotices;
+
                 character.Account = account;
             }
 
