@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MistakesLife.Core.Economy;
 using MistakesLife.Core.Events;
 using MistakesLife.Core.Scripting;
 using MistakesLife.Core.Time;
@@ -1776,6 +1777,26 @@ namespace MistakesLife.Core.Content
                 if (bank.Kind != "estatal" && bank.Kind != "grande" && bank.Kind != "digital")
                 {
                     _errors.Add(new ContentError($"{where}, {bank.Id}", $"el tipo '{bank.Kind}' no existe (estatal, grande o digital)."));
+                }
+            }
+
+            CreditScoreDefinition? score = banks.Score;
+            if (score != null)
+            {
+                bool bandsOk = score.Bands.Count > 0 && score.Bands[0].From == 1
+                    && score.Bands.Zip(score.Bands.Skip(1), (a, b) => a.From < b.From).All(x => x)
+                    && score.Bands.All(b => b.From <= CreditScoreRules.Max);
+                if (!bandsOk)
+                {
+                    _errors.Add(new ContentError($"{where}, puntaje", $"los tramos van de menor a mayor, el primero desde 1 y ninguno pasado {CreditScoreRules.Max}."));
+                }
+
+                if (score.Initial < 1 || score.Initial > CreditScoreRules.Max || score.MaxWhileDelinquent < 1 || score.MaxWhileDelinquent > CreditScoreRules.Max
+                    || score.MaxRisePerMonth <= 0 || score.MaxDropPerMonth <= 0 || score.MaxDebtShare <= 0 || score.MaxDebtShare >= 1
+                    || score.PerMonthOnTime < 0 || score.MaxMonthsOnTime < 0 || score.PerYearWithAccount < 0 || score.MaxYearsWithAccount < 0
+                    || score.PerPointOverMax < 0 || score.PerMonthLate < 0)
+                {
+                    _errors.Add(new ContentError($"{where}, puntaje", $"el inicial y el máximo en el registro van de 1 a {CreditScoreRules.Max}, lo que sube y baja al mes es más que 0, el máximo de cuotas va entre 0 y 1 y los puntos no son negativos."));
                 }
             }
         }

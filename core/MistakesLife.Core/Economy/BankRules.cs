@@ -100,6 +100,12 @@ namespace MistakesLife.Core.Economy
             }
 
             character.Account = new BankAccount(bank.Id, world.Date);
+            if (banks.Score != null)
+            {
+                // Sin historia: parte en el medio y se gana pagando bien con los años.
+                character.Account.CreditScore = banks.Score.Initial;
+            }
+
             if (character.Money != 0)
             {
                 // La plata ya la tenía: solo queda anotada como la primera línea de la cartola.

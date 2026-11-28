@@ -554,6 +554,7 @@ namespace MistakesLife.Unity.Editor
             Settle(life, content, "carrera.software.");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-banco.png"), bank: BankCapture.Account);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cartola.png"), bank: BankCapture.Statement);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-puntaje.png"), bank: BankCapture.Score);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-aviso-banco.png"), bank: BankCapture.Notice);
             if (life.Phone().HasPhone)
             {
@@ -575,6 +576,7 @@ namespace MistakesLife.Unity.Editor
             Account,
             Statement,
             Notice,
+            Score,
         }
 
         /// <summary>Tu equipo del trabajo: la primera vida en Chile que a los 25 a 35 trabaja con equipo.</summary>
@@ -722,7 +724,7 @@ namespace MistakesLife.Unity.Editor
                 }
                 else if (bank != BankCapture.None)
                 {
-                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer);
+                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score);
                 }
 
                 if (court)

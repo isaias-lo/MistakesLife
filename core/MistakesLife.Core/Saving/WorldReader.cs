@@ -196,6 +196,13 @@ namespace MistakesLife.Core.Saving
 
                 // Al volver a anotar la cartola se contaron avisos: vale lo que estaba guardado.
                 account.UnreadNotices = d.Account.UnreadNotices;
+                foreach (int score in d.Account.ScoreHistory)
+                {
+                    account.RecordScore(score);
+                }
+
+                account.CreditScore = d.Account.CreditScore;
+                account.MonthsOnTime = d.Account.MonthsOnTime;
 
                 character.Account = account;
             }

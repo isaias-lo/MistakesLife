@@ -325,12 +325,17 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre tu banco encima de la vida, para las capturas: la cuenta, la cartola, o los bancos para elegir (y con <paramref name="answer"/>, la respuesta del primero que te abre).</summary>
-        public void OpenBankForCapture(bool statement, bool answer)
+        public void OpenBankForCapture(bool statement, bool answer, bool score = false)
         {
             _bank.Show(_presenter!, statement);
             if (answer)
             {
                 _bank.OpenFirstForCapture();
+            }
+
+            if (score)
+            {
+                _bank.ShowScoreForCapture();
             }
         }
 
