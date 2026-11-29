@@ -68,6 +68,7 @@ namespace MistakesLife.Unity
         private PhoneScreen _phone = null!;
         private MoneyScreen _money = null!;
         private BudgetScreen _budget = null!;
+        private HousingScreen _housing = null!;
         private BankScreen _bank = null!;
         private BankNotice _bankNotice = null!;
 
@@ -320,6 +321,12 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Abre Dónde vives encima de la vida, para las capturas: una página ("casa", "mapa", "comuna", "avisos", "aviso" o "roomies") de la comuna <paramref name="communeId"/>.</summary>
+        public void OpenHousingForCapture(string page, string communeId)
+        {
+            _housing.OpenForCapture(_presenter!, page, communeId);
+        }
+
         /// <summary>Abre tu banco encima de la vida, para las capturas: la cuenta, la cartola, o los bancos para elegir (y con <paramref name="answer"/>, la respuesta del primero que te abre).</summary>
         public void OpenBankForCapture(bool statement, bool answer, bool score = false, int loan = 0, int cards = 0)
         {
@@ -540,6 +547,7 @@ namespace MistakesLife.Unity
             _bank = new BankScreen(safe) { Changed = BankChanged };
             _bankNotice = new BankNotice(safe, this);
             _budget = new BudgetScreen(safe);
+            _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
             _studies = new StudiesScreen(safe);
@@ -1564,6 +1572,12 @@ namespace MistakesLife.Unity
             if (living && presenter.Actions("salud").Count > 0)
             {
                 MoreRow(Icons.Health, presenter.Text("ui.grupo.salud"), () => OpenActions(presenter, "salud"));
+            }
+
+            if (living && HousingScreen.Has(presenter))
+            {
+                // Dónde vives (D7a-3b): tu arriendo, el mapa para buscar, los avisos y los roomies.
+                MoreRow(Icons.Home, presenter.Text("ui.grupo.donde_vives"), () => _housing.Show(presenter));
             }
 
             if (living && presenter.CourtCases().Count > 0)
