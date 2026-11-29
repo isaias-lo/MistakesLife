@@ -31,6 +31,8 @@ namespace MistakesLife.Core.Tests
             World world = session.World;
             new WeekCycle().AdvanceWeeks(world, (26 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
             Character player = world.Player;
+            // Un horario vacío: le quedan tardes libres para ir a ver los avisos.
+            player.Routine = new Routine("prueba");
             player.Delinquent = false;
             decimal today = PayrollCalculator.ToToday(net, world.EconomyOf("pais.chile")!.PriceIndex);
             player.Job = new Job(kind, today, 1) { MonthsInJob = monthsInJob };
@@ -88,8 +90,21 @@ namespace MistakesLife.Core.Tests
                 Assert.Equal(3, listed.Count(t => t.Class == kind));
             }
 
-            // Nadie nace todavía en las comunas nuevas: el barrio de cada una viene después (D7a-5).
-            Assert.All(Enumerable.Range(1, 20), seed => Assert.Equal("comuna.puente_alto", new LifeSession(Content, (ulong)seed, "pais.chile").World.Player.Residence!.CommuneId));
+        }
+
+        [Fact]
+        public void Nacer_EnSantiago_SeReparteEntreLas4ComunasSegunSuPoblacion()
+        {
+            // Censo 2024: Puente Alto 568 mil, Maipú 504 mil, Las Condes 296 mil, La Pintana 175 mil.
+            Dictionary<string, int> births = Enumerable.Range(1, 400)
+                .Select(seed => WorldFactory.CreateNewLife((ulong)seed, Content, "pais.chile").Player.Residence!.CommuneId)
+                .GroupBy(id => id)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            Assert.Equal(4, births.Count);
+            Assert.True(births["comuna.puente_alto"] > births["comuna.las_condes"]);
+            Assert.True(births["comuna.maipu"] > births["comuna.las_condes"]);
+            Assert.True(births["comuna.las_condes"] > births["comuna.la_pintana"]);
         }
 
         [Fact]
@@ -137,6 +152,40 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(ListingRules.Today(session.World, player, listing.BaseRent) * 3, needed);
             player.LastPayslip = new Payslip(session.World.Date, JobKind.Employee, needed, new List<PayslipLine>(), needed);
             Assert.Equal(ListingRules.Refusal.None, ListingRules.Why(session.World, Content, player, listing, null));
+        }
+
+        [Fact]
+        public void IrAVerUnAviso_GastaUnaTarde_UnaSolaVezPorAviso_AunqueNoTeLoArrienden()
+        {
+            LifeSession session = Worker(net: 850000m);
+            RentalListing listing = First(session, "comuna.maipu", "vivienda.depto_dos_dormitorios", byAgency: true);
+            Prepare(session, 850000m, 3000000m);
+            Character player = session.World.Player;
+            int before = FreeTimeRules.Left(session.World, Content, player);
+            Assert.False(ListingRules.Visited(session.World, player, listing));
+
+            // No gana lo que piden: fue a verla igual, y la tarde se gastó.
+            Assert.Equal(ListingRules.Refusal.Income, ListingRules.Rent(session.World, Content, player, listing.Id, null));
+            Assert.True(ListingRules.Visited(session.World, player, listing));
+            Assert.Equal(before - ListingRules.VisitAfternoons, FreeTimeRules.Left(session.World, Content, player));
+
+            // Postular de nuevo al mismo aviso no gasta otra tarde.
+            ListingRules.Rent(session.World, Content, player, listing.Id, null);
+            Assert.Equal(before - ListingRules.VisitAfternoons, FreeTimeRules.Left(session.World, Content, player));
+        }
+
+        [Fact]
+        public void SinTardesLibres_NoPuedesIrAVerla_YNoTeLaArriendan()
+        {
+            LifeSession session = Worker();
+            RentalListing listing = First(session, "comuna.puente_alto", "vivienda.depto_block", byAgency: false);
+            Prepare(session, 850000m, 3000000m);
+            Character player = session.World.Player;
+            FreeTimeRules.Spend(session.World, player, FreeTimeRules.Left(session.World, Content, player), "prueba");
+
+            Assert.Equal(ListingRules.Refusal.NoTime, ListingRules.Rent(session.World, Content, player, listing.Id, null));
+            Assert.Null(player.Lease);
+            Assert.Equal(3000000m, player.Money);
         }
 
         [Fact]

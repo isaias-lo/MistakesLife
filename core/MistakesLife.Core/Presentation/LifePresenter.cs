@@ -2293,7 +2293,9 @@ namespace MistakesLife.Core.Presentation
                 requirements,
                 why == ListingRules.Refusal.None,
                 outs,
-                HousingClass(player, listing.TypeId));
+                HousingClass(player, listing.TypeId),
+                ListingRules.Visited(world, player, listing),
+                FreeTimeRules.Left(world, Session.Content, player));
         }
 
         /// <summary>
@@ -2513,6 +2515,7 @@ namespace MistakesLife.Core.Presentation
             ListingRules.Refusal.GuarantorRefuses => "aval",
             ListingRules.Refusal.AlreadyThere => "ya_vives",
             ListingRules.Refusal.RoommateRefuses => "roomie",
+            ListingRules.Refusal.NoTime => "sin_tarde",
             _ => "muchos",
         };
 

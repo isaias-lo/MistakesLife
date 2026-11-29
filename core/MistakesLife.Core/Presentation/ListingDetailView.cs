@@ -5,8 +5,10 @@ namespace MistakesLife.Core.Presentation
     /// <summary>El aviso abierto (D7a-3): la vivienda, lo que cuesta entrar, lo que te piden y las salidas.</summary>
     public sealed class ListingDetailView
     {
-        public ListingDetailView(string id, string typeId, string formId, string title, string details, string rentLabel, string feesLabel, string entryLabel, string entryNote, string byLabel, IReadOnlyList<RequirementView> requirements, bool canRent, IReadOnlyList<HousingOutView> outs, string classId)
+        public ListingDetailView(string id, string typeId, string formId, string title, string details, string rentLabel, string feesLabel, string entryLabel, string entryNote, string byLabel, IReadOnlyList<RequirementView> requirements, bool canRent, IReadOnlyList<HousingOutView> outs, string classId, bool visited, int afternoonsLeft)
         {
+            Visited = visited;
+            AfternoonsLeft = afternoonsLeft;
             Class = classId;
             Id = id;
             TypeId = typeId;
@@ -22,6 +24,12 @@ namespace MistakesLife.Core.Presentation
             CanRent = canRent;
             Outs = outs;
         }
+
+        /// <summary>Si ya fuiste a verla este mes: postular de nuevo (con aval, con roomies) no gasta otra tarde.</summary>
+        public bool Visited { get; }
+
+        /// <summary>Las tardes libres que te quedan este mes: ir a verla gasta una.</summary>
+        public int AfternoonsLeft { get; }
 
         /// <summary>El id del aviso.</summary>
         public string Id { get; }

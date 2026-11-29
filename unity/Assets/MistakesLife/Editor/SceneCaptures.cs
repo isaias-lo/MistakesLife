@@ -853,6 +853,26 @@ namespace MistakesLife.Unity.Editor
                     }
                 }
 
+                if (!rented)
+                {
+                    // Solo para la captura: si esta vida no tiene pega, se le pone un sueldo y plata a mano
+                    // para poder mostrar tu casa y tus roomies (el arriendo sigue las reglas de siempre).
+                    MistakesLife.Core.Worlds.World world = life.Session.World;
+                    MistakesLife.Core.Characters.Character me = world.Player;
+                    ListingRowView? any = city.Communes.Reverse().SelectMany(c => life.Listings(c.Id)).FirstOrDefault();
+                    MistakesLife.Core.Economy.RentalListing? listing = any == null ? null : MistakesLife.Core.Economy.ListingRules.Find(world, content, me, any.Id);
+                    if (listing != null)
+                    {
+                        decimal pay = MistakesLife.Core.Economy.ListingRules.Today(world, me, listing.BaseRent) * 4;
+                        me.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, pay, 1) { MonthsInJob = 12 };
+                        me.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, pay, new System.Collections.Generic.List<MistakesLife.Core.Economy.PayslipLine>(), pay);
+                        me.Delinquent = false;
+                        me.Money = pay * 6;
+                        me.Routine ??= new MistakesLife.Core.Life.Routine("captura");
+                        rented = life.RentListing(listing.Id).Done;
+                    }
+                }
+
                 if (rented)
                 {
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-casa.png"), housing: "casa", housingCommune: commune);

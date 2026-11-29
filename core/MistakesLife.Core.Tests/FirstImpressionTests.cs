@@ -19,7 +19,7 @@ namespace MistakesLife.Core.Tests
 
             Assert.Equal(presenter.Snapshot().PlayerName, birth.Name);
             Assert.Equal(birth.IsFemale ? "Niña" : "Niño", birth.SexLabel);
-            Assert.Equal("Puente Alto, Santiago, Chile", birth.Place);
+            Assert.Equal(presenter.Session.Content.Text(presenter.Session.World.Player.Residence!.CommuneId) + ", Santiago, Chile", birth.Place);
             Assert.StartsWith("Hogar", birth.HomeLabel);
             Assert.Contains(birth.Parents, p => p.Relation == "Mamá" && p.AgeInYears >= 14);
         }
