@@ -40,6 +40,18 @@ namespace MistakesLife.Unity
 
         /// <summary>Una prueba anunciada en tus ramos: una campanita de colegio, una sola vez.</summary>
         SchoolBell,
+
+        /// <summary>El timbre "Registrado": la almohadilla de tinta y el golpe seco sobre el papel.</summary>
+        Stamp,
+
+        /// <summary>Llega una "Última hora": tres golpes cortos de teletipo.</summary>
+        Breaking,
+
+        /// <summary>Llega una buena noticia: tres notas claras que suben.</summary>
+        GoodNews,
+
+        /// <summary>Tomar un recorte de diario: el papel que cruje corto.</summary>
+        Clipping,
     }
 
     /// <summary>
@@ -113,6 +125,14 @@ namespace MistakesLife.Unity
                 Sound.Correct => Mix(Noise(0.03f, 0.45f, t => Decay(t, 90f), 2), Then(Tone(0.08f, 659f, 0.35f, t => Decay(t, 22f)), Tone(0.16f, 880f, 0.35f, t => Decay(t, 14f)))),
                 // Campanita de colegio: una nota alta con su armónico que se apaga lento.
                 Sound.SchoolBell => Mix(Tone(0.45f, 1568f, 0.22f, t => Decay(t, 7f)), Tone(0.45f, 3136f, 0.08f, t => Decay(t, 10f))),
+                // Timbre: la almohadilla (ruido suave), una pausa mínima y el golpe grave sobre la mesa.
+                Sound.Stamp => Then(Noise(0.05f, 0.2f, t => Decay(t, 50f), 6), Then(Silence(0.04f), Mix(Tone(0.2f, 80f, 0.95f, t => Decay(t, 20f)), Noise(0.05f, 0.4f, t => Decay(t, 70f), 3)))),
+                // Teletipo: tres golpes metálicos cortos, parejos.
+                Sound.Breaking => Then(Tick(), Then(Silence(0.05f), Then(Tick(), Then(Silence(0.05f), Tick())))),
+                // Tres notas que suben (do, mi, sol).
+                Sound.GoodNews => Then(Tone(0.1f, 523f, 0.4f, t => Decay(t, 18f)), Then(Tone(0.1f, 659f, 0.4f, t => Decay(t, 18f)), Tone(0.28f, 784f, 0.45f, t => Decay(t, 8f)))),
+                // Papel que cruje: dos roces cortos.
+                Sound.Clipping => Then(Noise(0.06f, 0.35f, t => Decay(t, 45f), 3), Noise(0.1f, 0.3f, t => Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.1f)), 5)),
                 _ => Silence(0.01f),
             };
 
@@ -120,6 +140,9 @@ namespace MistakesLife.Unity
             clip.SetData(samples, 0);
             return clip;
         }
+
+        /// <summary>Un golpe de teletipo: clic de metal muy corto.</summary>
+        private static float[] Tick() => Mix(Noise(0.025f, 0.5f, t => Decay(t, 110f), 2), Tone(0.05f, 1250f, 0.3f, t => Decay(t, 60f)));
 
         private static float Decay(float t, float speed) => Mathf.Exp(-t * speed);
 

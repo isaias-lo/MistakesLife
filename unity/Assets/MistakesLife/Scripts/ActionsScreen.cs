@@ -1,6 +1,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Presentation;
 using TMPro;
 using UnityEngine;
@@ -9,37 +10,25 @@ using UnityEngine.UI;
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// Lo que puedes hacer con el tiempo parado dentro de un grupo (D3, bocetos D3Grupo y
-    /// D3Resultado): la franja con el nombre del grupo, el contador de tardes libres del mes y,
-    /// en tarjetas de papel, cada cosa que puedes hacer esta tarde con lo que te da (verde) y
-    /// lo que te cuesta (rojo, y las tardes). Al tocar una se hace al tiro
+    /// Lo que puedes hacer con el tiempo parado dentro de un grupo (D3), con la forma nueva
+    /// (D15-3; Isaias, 29-11-2026: las acciones en filas, "me encanta"). Arriba la franja
+    /// Pacífico con el nombre del grupo; primero cuántas tardes libres te quedan, en número
+    /// grande; después cada cosa que puedes hacer en su fila, con lo que cuesta a la derecha y lo
+    /// que trae abajo (verde lo bueno, rojo lo malo). Al tocar una se hace al tiro
     /// (<see cref="LifePresenter.DoAction"/>) y la misma pantalla cuenta qué pasó y qué cambió,
-    /// sin avanzar el tiempo. Abajo, un botón para ver la pantalla de siempre del grupo (tu
-    /// libreta, tu gente) y otro para cerrar. Todo lo que dice lo da el núcleo.
+    /// sin avanzar el tiempo. Abajo, un botón para la pantalla de siempre del grupo (tu libreta,
+    /// tu gente). La comparten todos los grupos. Todo lo que dice lo da el núcleo.
     /// </summary>
     public sealed class ActionsScreen
     {
-        /// <summary>El color de la franja de cada grupo (Estudios con el azul de la libreta).</summary>
-        private static readonly Dictionary<string, Color> Bands = new Dictionary<string, Color>
-        {
-            { "gente", Theme.PeopleBand },
-            { "estudios", Theme.SchoolBand },
-            { "trabajo", Theme.WorkBand },
-            { "salud", Theme.HealthBand },
-            { "dinero", Theme.Wallet },
-        };
-
         /// <summary>Un puntito del contador: amarillo si la tarde queda, gris si ya se usó.</summary>
         public static readonly Color DotLeft = Theme.Accent;
 
         private readonly Transform _parent;
         private RectTransform? _layer;
-        private Image _band = null!;
-        private TextMeshProUGUI _title = null!;
+        private RectTransform _top = null!;
         private RectTransform _body = null!;
-        private Button _open = null!;
-        private TextMeshProUGUI _openLabel = null!;
-        private TextMeshProUGUI _closeLabel = null!;
+        private RectTransform _footer = null!;
         private System.Action? _openGroup;
 
         public ActionsScreen(Transform parent)
@@ -61,12 +50,27 @@ namespace MistakesLife.Unity
             Ensure();
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
-            _band.color = Bands.TryGetValue(group, out Color band) ? band : Theme.Card;
-            _title.text = presenter.Text(titleKey);
             _openGroup = openGroup;
-            _open.gameObject.SetActive(openGroup != null && openLabelKey != null);
-            _openLabel.text = openLabelKey != null ? presenter.Text(openLabelKey) : string.Empty;
-            _closeLabel.text = presenter.Text("ui.boton.cerrar");
+
+            UiFactory.Clear(_top);
+            Pieces.TopBar(_top, presenter.Text(titleKey), () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                Close();
+            });
+
+            UiFactory.Clear(_footer);
+            _footer.gameObject.SetActive(openGroup != null && openLabelKey != null);
+            if (openGroup != null && openLabelKey != null)
+            {
+                Pieces.Button(_footer, presenter.Text(openLabelKey), ButtonKind.Secondary, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    Close();
+                    _openGroup?.Invoke();
+                });
+            }
+
             DrawList(presenter, group);
         }
 
@@ -92,38 +96,14 @@ namespace MistakesLife.Unity
             page.childForceExpandWidth = true;
             page.childForceExpandHeight = false;
 
-            RectTransform band = UiFactory.Child(_layer, "Franja");
-            _band = band.gameObject.AddComponent<Image>();
-            VerticalLayoutGroup bandLayout = band.gameObject.AddComponent<VerticalLayoutGroup>();
-            bandLayout.padding = new RectOffset(56, 56, 56, 48);
-            bandLayout.childControlWidth = true;
-            bandLayout.childControlHeight = true;
-            bandLayout.childForceExpandWidth = true;
-            bandLayout.childForceExpandHeight = false;
-            _title = UiFactory.Label(band, string.Empty, TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title);
-
-            _body = UiFactory.ScrollColumn(_layer, "Acciones", 40, 28);
+            _top = UiFactory.Column(_layer, "Arriba", 0, 0);
+            _body = UiFactory.ScrollColumn(_layer, "Acciones", 48, 20);
             ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
-
-            RectTransform footer = UiFactory.Column(_layer, "Abajo", 0, 16);
-            footer.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 8, 40);
-            _open = UiFactory.MakeButton(footer, string.Empty, Theme.Option, Theme.Ink, () =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                Close();
-                _openGroup?.Invoke();
-            });
-            _openLabel = _open.GetComponentInChildren<TextMeshProUGUI>();
-            Button close = UiFactory.MakeButton(footer, string.Empty, Theme.Accent, Theme.AccentText, () =>
-            {
-                Sounds.Play(Sound.WoodKnock);
-                Close();
-            });
-            close.GetComponent<LayoutElement>().minHeight = 156;
-            _closeLabel = close.GetComponentInChildren<TextMeshProUGUI>();
+            _footer = UiFactory.Column(_layer, "Abajo", 0, 0);
+            _footer.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(48, 48, 8, 40);
         }
 
-        /// <summary>El contador y la lista de lo que puedes hacer esta tarde.</summary>
+        /// <summary>Primero cuántas tardes te quedan, en número grande; después cada cosa que puedes hacer, en su fila.</summary>
         private void DrawList(LifePresenter presenter, string group)
         {
             UiFactory.Clear(_body);
@@ -131,12 +111,11 @@ namespace MistakesLife.Unity
             FreeTimeView? free = presenter.FreeTime();
             if (free != null)
             {
-                Counter(_body, free);
+                Afternoons(presenter, free);
             }
 
             IReadOnlyList<DoableActionView> actions = presenter.Actions(group);
-            UiFactory.Label(_body, presenter.Text("ui.accion.titulo").ToUpperInvariant(), TextSize.Note, Theme.MutedInk, FontStyles.Bold)
-                .characterSpacing = 2f;
+            Pieces.Section(_body, presenter.Text("ui.accion.titulo"), actions.Count > 0 ? actions.Count.ToString() : null);
             if (actions.Count == 0)
             {
                 UiFactory.Label(_body, presenter.Text("ui.accion.vacio"), TextSize.Body, Theme.MutedInk);
@@ -145,78 +124,37 @@ namespace MistakesLife.Unity
 
             foreach (DoableActionView action in actions)
             {
-                ActionCard(presenter, group, action);
+                string id = action.Id;
+                int? person = action.PersonId;
+                Pieces.ActionRow(_body, action.Title, action.Cost, action.Why, action.Gives.Select(g => (g.Label, g.IsGood)), action.CanAfford, () =>
+                {
+                    ActionResultView result = presenter.DoAction(id, person);
+                    Sounds.Play(Sound.PencilTap);
+                    DrawResult(presenter, group, result);
+                    Changed?.Invoke();
+                });
             }
         }
 
         /// <summary>
-        /// Una cosa que puedes hacer: el nombre grande, por qué tiene sentido ahora, lo que da y
-        /// lo que cuesta. Si ya no te quedan tardes, se ve apagada y no se puede tocar.
-        /// </summary>
-        private void ActionCard(LifePresenter presenter, string group, DoableActionView action)
-        {
-            RectTransform card = UiFactory.Column(_body, action.Title, 32, 12, Theme.Paper);
-            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 30, 32);
-            CanvasGroup fade = card.gameObject.AddComponent<CanvasGroup>();
-            fade.alpha = action.CanAfford ? 1f : 0.45f;
-
-            RectTransform head = UiFactory.Child(card, "Nombre y costo");
-            HorizontalLayoutGroup headRow = head.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headRow.spacing = 20;
-            headRow.childControlWidth = true;
-            headRow.childControlHeight = true;
-            headRow.childForceExpandWidth = false;
-            headRow.childForceExpandHeight = false;
-            TextMeshProUGUI title = UiFactory.Label(head, action.Title, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold);
-            title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI cost = UiFactory.Label(head, action.Cost, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
-            cost.alignment = TextAlignmentOptions.TopRight;
-            cost.textWrappingMode = TextWrappingModes.NoWrap;
-
-            if (action.Why.Length > 0)
-            {
-                UiFactory.Label(card, action.Why, TextSize.Body, Theme.PaperMutedInk);
-            }
-
-            Chips(card, action.Gives);
-
-            Image hit = card.GetComponent<Image>();
-            Button button = card.gameObject.AddComponent<Button>();
-            button.targetGraphic = hit;
-            button.interactable = action.CanAfford;
-            string id = action.Id;
-            int? person = action.PersonId;
-            button.onClick.AddListener(() =>
-            {
-                ActionResultView result = presenter.DoAction(id, person);
-                Sounds.Play(Sound.PencilTap);
-                DrawResult(presenter, group, result);
-                Changed?.Invoke();
-            });
-        }
-
-        /// <summary>
-        /// El resultado, al tiro (boceto D3Resultado): cuándo, qué hiciste, qué pasó, lo que
-        /// cambió de verdad y las tardes que te quedan. "Listo" vuelve a la lista del grupo.
+        /// El resultado, al tiro: qué hiciste, un recorte con cuándo fue y qué pasó, lo que cambió
+        /// de verdad y las tardes que te quedan. "Listo" vuelve a la lista del grupo.
         /// </summary>
         private void DrawResult(LifePresenter presenter, string group, ActionResultView result)
         {
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
-            RectTransform card = UiFactory.Column(_body, "Resultado", 0, 14, Theme.Paper);
-            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 36, 40);
-            UiFactory.Label(card, presenter.Text("ui.accion.cuando", result.DateLabel).ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold)
-                .characterSpacing = 2f;
-            UiFactory.Label(card, result.Title, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(card, result.Text, TextSize.Emphasis, Theme.PaperInk);
-            Chips(card, result.Changes);
+            UiFactory.Label(_body, result.Title, TextSize.Title, Theme.Ink, FontStyles.UpperCase, Face.Title);
+            Pieces.Clipping(_body, presenter.Text("ui.accion.cuando", result.DateLabel), result.Text);
+            Pieces.Changes(_body, result.Changes.Select(c => (c.Label, c.IsGood)));
+            Afternoons(presenter, result.FreeTime);
+            Pieces.Button(_body, presenter.Text("ui.boton.listo"), ButtonKind.Primary, () => DrawList(presenter, group));
+        }
 
-            Counter(_body, result.FreeTime);
-            UiFactory.MakeButton(_body, presenter.Text("ui.boton.listo"), Theme.Option, Theme.Ink, () =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                DrawList(presenter, group);
-            });
+        /// <summary>Las tardes libres que te quedan este mes, en número grande, con su nota.</summary>
+        private void Afternoons(LifePresenter presenter, FreeTimeView free)
+        {
+            Pieces.BigNumber(_body, presenter.Text("ui.tardes.titulo").ToUpperInvariant(), free.Left.ToString(), free.Note);
         }
 
         /// <summary>Lo que cambia, en fichas: verdes lo bueno, rojas lo que cuesta. Si no caben en una fila, bajan a otra.</summary>

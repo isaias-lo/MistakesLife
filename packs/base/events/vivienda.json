@@ -5,6 +5,7 @@
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 26,
     "dia_clave": true,
+    "tono": "grave",
     "variantes": [
       "evento.desalojo.2",
       "evento.desalojo.3",

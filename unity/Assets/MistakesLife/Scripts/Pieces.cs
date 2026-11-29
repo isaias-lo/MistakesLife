@@ -13,9 +13,10 @@ namespace MistakesLife.Unity
     /// "Identidad visual"; roadmap D15, paso 1). Toda pantalla nueva se arma con estas piezas,
     /// así todas se ven iguales y un rediseño se hace cambiando este archivo:
     /// <list type="bullet">
-    /// <item><see cref="Button"/>: el único botón del juego, recto (amarillo, borde de tinta o borde rojo).</item>
+    /// <item><see cref="Button"/> y <see cref="Option"/>: el único botón del juego, recto (amarillo, borde de tinta o borde rojo), y la opción de un momento.</item>
     /// <item><see cref="TopBar"/> y <see cref="BottomBar"/>: las franjas Pacífico de arriba (título y Volver) y de abajo (los grupos).</item>
-    /// <item><see cref="Header"/> y <see cref="Masthead"/>: la cabecera de diario con doble línea.</item>
+    /// <item><see cref="Header"/> y <see cref="Masthead"/>: la cabecera de diario, con una línea fina abajo.</item>
+    /// <item><see cref="Clipping"/>: un recorte de diario en papel (lo que pasa, una noticia), que se puede tocar.</item>
     /// <item><see cref="BigNumber"/>: el número grande con que empieza una pantalla de plata.</item>
     /// <item><see cref="Row"/>: una fila de lista con su línea fina arriba y su valor a la derecha.</item>
     /// <item><see cref="CaseFile"/>: la ficha de expediente (hora, lugar, con quién).</item>
@@ -24,6 +25,10 @@ namespace MistakesLife.Unity
     /// <item><see cref="Photo"/>: una foto a color (el presente) o en blanco y negro con trama (el pasado).</item>
     /// <item><see cref="PhotoCard"/>: un clasificado, foto a la izquierda y dos líneas (qué es y cuánto cuesta).</item>
     /// <item><see cref="Tabs"/>: las pestañas para filtrar una lista.</item>
+    /// <item><see cref="Carnet"/>, <see cref="PersonRow"/> y <see cref="PersonHead"/>: la foto carnet de una persona, su fila en una lista y la cabeza de su ficha.</item>
+    /// <item><see cref="Meter"/>: una barra recta y fina (qué tan unidos están).</item>
+    /// <item><see cref="Section"/>: el título chico de una parte de la pantalla.</item>
+    /// <item><see cref="ActionRow"/> y <see cref="Changes"/>: algo que puedes hacer, en una fila, con lo que cuesta y lo que trae.</item>
     /// </list>
     /// Solo forma y color: nada de reglas del juego. Los colores salen de <see cref="Theme"/>,
     /// los tamaños de <see cref="TextSize"/> y las letras de <see cref="Fonts"/>.
@@ -39,11 +44,14 @@ namespace MistakesLife.Unity
         /// <summary>Grosor del borde de los botones sin relleno y del timbre.</summary>
         private const int BorderWidth = 5;
 
-        /// <summary>Grosor de la línea fina de las filas y de cada línea de la doble línea.</summary>
+        /// <summary>Grosor de la línea fina de las filas y de la cabecera.</summary>
         private const int ThinLine = 2;
 
-        /// <summary>Grosor de cada una de las dos líneas de la cabecera, y el espacio entre ellas.</summary>
-        private const int DoubleLine = 4;
+        /// <summary>Lado de la foto cuadrada de un recorte del pasado.</summary>
+        private const int PastPhotoSide = 240;
+
+        /// <summary>Grosor de la línea amarilla bajo la pestaña marcada.</summary>
+        private const int TabLine = 6;
 
         /// <summary>Lo que gira el timbre, como si lo hubieran puesto a mano.</summary>
         private const float StampTurn = 8f;
@@ -55,6 +63,18 @@ namespace MistakesLife.Unity
         private const int CardPhotoWidth = 300;
 
         private const int CardPhotoHeight = 225;
+
+        /// <summary>Ancho de la foto carnet en una fila de lista; el alto es un tercio más (3 por 4).</summary>
+        private const int CarnetRowWidth = 120;
+
+        /// <summary>Ancho de la foto carnet en la cabeza de una ficha.</summary>
+        private const int CarnetHeadWidth = 210;
+
+        /// <summary>Alto de la barra fina de <see cref="Meter"/>.</summary>
+        private const int MeterHeight = 10;
+
+        /// <summary>Lo apagada que se ve una fila que no se puede tocar.</summary>
+        private const float DisabledAlpha = 0.45f;
 
         private static Sprite? _straight;
         private static Sprite? _frame;
@@ -125,6 +145,52 @@ namespace MistakesLife.Unity
             TextMeshProUGUI note = UiFactory.Label(rect, hint, TextSize.Note, hintInk, FontStyles.Normal, Face.Mono);
             note.alignment = TextAlignmentOptions.Right;
             KeepWhole(note);
+            return button;
+        }
+
+        /// <summary>
+        /// Una opción de un momento: el mismo botón recto, con el texto a la izquierda y, si hay,
+        /// una nota chica debajo (quién lo va a notar, qué abre). <see cref="ButtonKind.Primary"/>
+        /// la pinta de amarillo (tu intuición); <see cref="ButtonKind.Urgent"/> le pone borde rojo.
+        /// </summary>
+        public static UnityEngine.UI.Button Option(Transform parent, string text, string? note, ButtonKind kind, UnityAction onClick)
+        {
+            RectTransform rect = UiFactory.Child(parent, "Opcion");
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.type = Image.Type.Sliced;
+            if (kind == ButtonKind.Primary)
+            {
+                image.sprite = Straight;
+                image.color = Theme.Accent;
+            }
+            else
+            {
+                image.sprite = Frame;
+                image.fillCenter = false;
+                image.color = kind == ButtonKind.Urgent ? Theme.Bad : Theme.Ink;
+            }
+
+            UnityEngine.UI.Button button = rect.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(onClick);
+
+            VerticalLayoutGroup layout = rect.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(36, 36, 26, 26);
+            layout.spacing = 4;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            rect.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
+
+            bool yellow = kind == ButtonKind.Primary;
+            UiFactory.Label(rect, text, TextSize.Emphasis, yellow ? Theme.AccentText : Theme.Ink, FontStyles.Bold);
+            if (!string.IsNullOrEmpty(note))
+            {
+                UiFactory.Label(rect, note!, TextSize.Note, yellow ? Theme.AccentText : Theme.MutedInk, FontStyles.Italic);
+            }
+
             return button;
         }
 
@@ -252,11 +318,82 @@ namespace MistakesLife.Unity
             return column;
         }
 
+        // ─── Recorte de diario ───
+
+        /// <summary>
+        /// Un recorte del pasado: a la izquierda la foto en blanco y negro con trama (tú, como eras
+        /// ese día) y a la derecha el recorte con cuándo fue y qué pasó.
+        /// </summary>
+        public static RectTransform PastClipping(Transform parent, Texture? picture, string when, string text)
+        {
+            RectTransform row = UiFactory.Child(parent, "Recorte del pasado");
+            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 0;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+
+            RawImage photo = Photo(row, picture, true, PastPhotoSide);
+            LayoutElement side = photo.GetComponent<LayoutElement>();
+            side.minWidth = PastPhotoSide;
+            side.preferredWidth = PastPhotoSide;
+            side.flexibleWidth = 0;
+            side.minHeight = PastPhotoSide;
+
+            RectTransform clipping = Clipping(row, when, text);
+            LayoutElement rest = clipping.gameObject.AddComponent<LayoutElement>();
+            rest.minWidth = 0;
+            rest.flexibleWidth = 1;
+            return row;
+        }
+
+        /// <summary>
+        /// Un recorte de diario en papel beige (Isaias, 29-11-2026: "que se sienta como de noticia"):
+        /// cuándo fue en letra de máquina chica y qué pasó, en tinta sobre el papel. Con
+        /// <paramref name="onClick"/> se puede tocar entero (por ejemplo, para abrir el diario).
+        /// </summary>
+        public static RectTransform Clipping(Transform parent, string when, string text, UnityAction? onClick = null)
+        {
+            RectTransform card = UiFactory.Child(parent, "Recorte");
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            VerticalLayoutGroup layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(32, 32, 22, 24);
+            layout.spacing = 6;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            if (when.Length > 0)
+            {
+                UiFactory.Label(card, when, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            UiFactory.Label(card, text, TextSize.Emphasis, Theme.PaperInk);
+            if (onClick != null)
+            {
+                UnityEngine.UI.Button button = card.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = paper;
+                button.onClick.AddListener(onClick);
+            }
+            else
+            {
+                paper.raycastTarget = false;
+            }
+
+            return card;
+        }
+
         // ─── Cabecera de diario ───
 
         /// <summary>
         /// La cabecera de una sección, como la de una página de diario: una línea chica arriba
-        /// (la fecha, la sección), el titular en mayúscula y la doble línea abajo.
+        /// (la fecha, la sección), el titular en mayúscula y una línea fina abajo. (La doble línea
+        /// blanca se sacó el 29-11-2026: a Isaias no le gustó.)
         /// </summary>
         public static RectTransform Header(Transform parent, string kicker, string title)
         {
@@ -267,13 +404,13 @@ namespace MistakesLife.Unity
             }
 
             UiFactory.Label(column, title, TextSize.ScreenTitle, Theme.Ink, FontStyles.UpperCase, Face.Title);
-            DoubleRule(column);
+            Rule(column);
             return column;
         }
 
         /// <summary>
         /// La portada: el nombre del diario al centro, una línea chica abajo con lo de la
-        /// izquierda y lo de la derecha (la fecha y el número) y la doble línea.
+        /// izquierda y lo de la derecha (la fecha y el número) y una línea fina.
         /// Para el diario de tu mundo, el día que naces y el archivo de portadas.
         /// </summary>
         public static RectTransform Masthead(Transform parent, string title, string left, string right)
@@ -289,7 +426,7 @@ namespace MistakesLife.Unity
             rightText.alignment = TextAlignmentOptions.Right;
             KeepWhole(rightText);
 
-            DoubleRule(column);
+            Rule(column);
             return column;
         }
 
@@ -297,15 +434,6 @@ namespace MistakesLife.Unity
         public static RectTransform Rule(Transform parent)
         {
             return RuleOf(parent, Theme.Rule, ThinLine);
-        }
-
-        /// <summary>La doble línea de diario: dos líneas de tinta con un espacio entre ellas.</summary>
-        public static RectTransform DoubleRule(Transform parent)
-        {
-            RectTransform pair = Stack(parent, "Doble linea", DoubleLine);
-            RuleOf(pair, Theme.Ink, DoubleLine);
-            RuleOf(pair, Theme.Ink, DoubleLine);
-            return pair;
         }
 
         // ─── Fila ───
@@ -451,8 +579,9 @@ namespace MistakesLife.Unity
 
             Color ink = kind == BandKind.Breaking ? Theme.BreakingInk : Theme.GoodBandInk;
             TextMeshProUGUI label = UiFactory.Label(band, text, TextSize.Note, ink, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            // Sin puntos suspensivos: si la franja se mide antes de tener ancho, el texto entero se
+            // cortaba y la franja salía vacía. Los textos de una franja son cortos.
             label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.overflowMode = TextOverflowModes.Ellipsis;
             return band;
         }
 
@@ -570,6 +699,216 @@ namespace MistakesLife.Unity
             return card;
         }
 
+        // ─── Personas ───
+
+        /// <summary>
+        /// La foto carnet de una persona (Isaias, 29-11-2026): su busto sobre un fondo liso, en
+        /// proporción 3 por 4, chica. Sirve igual para tu mamá que para alguien que viste una vez.
+        /// Con <paramref name="past"/> va en blanco y negro (quien ya murió).
+        /// </summary>
+        public static RawImage Carnet(Transform parent, Texture? picture, int width, bool past = false)
+        {
+            RectTransform frame = Stack(parent, "Foto carnet", 0);
+            LayoutElement size = frame.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = width;
+            size.flexibleWidth = 0;
+            return Photo(frame, picture, past, width * 4 / 3);
+        }
+
+        /// <summary>
+        /// Una persona en una lista: línea fina arriba, su foto carnet chica, su nombre, una línea
+        /// con qué es tuyo y cómo están, y la barra fina de lo unidos que son. Dos líneas de texto,
+        /// nada más (regla de forma 3): el resto se ve al tocarla.
+        /// </summary>
+        /// <param name="closeness">De 0 a 1, lo largo de la barra; negativo para no mostrarla.</param>
+        public static RectTransform PersonRow(Transform parent, Texture? picture, bool past, string name, string line, float closeness, RowTone tone, UnityAction? onClick)
+        {
+            RectTransform row = Stack(parent, "Persona", 0);
+            Rule(row);
+            RectTransform body = Line(row, "Foto y texto");
+            HorizontalLayoutGroup layout = body.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(0, 0, 20, 20);
+            layout.spacing = 32;
+            Carnet(body, picture, CarnetRowWidth, past);
+
+            RectTransform text = Stack(body, "Texto", 10);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI title = UiFactory.Label(text, name, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            title.overflowMode = TextOverflowModes.Ellipsis;
+            if (line.Length > 0)
+            {
+                TextMeshProUGUI second = UiFactory.Label(text, line, TextSize.Note, Theme.MutedInk);
+                second.textWrappingMode = TextWrappingModes.NoWrap;
+                second.overflowMode = TextOverflowModes.Ellipsis;
+            }
+
+            if (closeness >= 0f)
+            {
+                Meter(text, closeness, tone);
+            }
+
+            if (onClick != null)
+            {
+                TextMeshProUGUI arrow = UiFactory.Label(body, "›", TextSize.Title, Theme.FadedInk);
+                KeepWhole(arrow);
+                Image touch = row.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+                UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = touch;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(onClick);
+            }
+
+            return row;
+        }
+
+        /// <summary>
+        /// La cabeza de la ficha de una persona: su foto carnet y, al lado, su nombre en letra de
+        /// titular, una línea en letra de máquina (qué es tuyo, su edad, dónde vive) y la barra de
+        /// lo unidos que son con su palabra.
+        /// </summary>
+        /// <param name="closeness">De 0 a 1, lo largo de la barra; negativo para no mostrarla.</param>
+        public static RectTransform PersonHead(Transform parent, Texture? picture, bool past, string name, string line, string feeling, float closeness, RowTone tone)
+        {
+            RectTransform head = Line(parent, "Quien es");
+            head.GetComponent<HorizontalLayoutGroup>().spacing = 36;
+            Carnet(head, picture, CarnetHeadWidth, past);
+
+            RectTransform text = Stack(head, "Texto", 12);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(text, name, TextSize.Title, Theme.Ink, FontStyles.UpperCase, Face.Title);
+            UiFactory.Label(text, line, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            if (closeness >= 0f)
+            {
+                Meter(text, closeness, tone);
+            }
+
+            if (feeling.Length > 0)
+            {
+                Color ink = tone == RowTone.Good ? Theme.Good : tone == RowTone.Bad ? Theme.Bad : Theme.Ink;
+                UiFactory.Label(text, feeling, TextSize.Note, ink, FontStyles.Bold);
+            }
+
+            return head;
+        }
+
+        /// <summary>
+        /// Una barra recta y fina: verde lo bueno, rojo lo malo, tinta lo del medio. Va siempre con
+        /// su palabra al lado o abajo (el color nunca va solo).
+        /// </summary>
+        /// <param name="fraction">De 0 a 1, cuánto se llena.</param>
+        public static RectTransform Meter(Transform parent, float fraction, RowTone tone)
+        {
+            RectTransform bar = UiFactory.Child(parent, "Barra");
+            Image back = bar.gameObject.AddComponent<Image>();
+            back.color = Theme.Rule;
+            back.raycastTarget = false;
+            LayoutElement size = bar.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = MeterHeight;
+            RectTransform fill = UiFactory.Child(bar, "Relleno");
+            UiFactory.Stretch(fill);
+            fill.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1f);
+            Image color = fill.gameObject.AddComponent<Image>();
+            color.color = tone == RowTone.Good ? Theme.Good : tone == RowTone.Bad ? Theme.Bad : Theme.Ink;
+            color.raycastTarget = false;
+            fill.gameObject.SetActive(fraction > 0f);
+            return bar;
+        }
+
+        // ─── Partes de una pantalla ───
+
+        /// <summary>
+        /// El título chico de una parte de la pantalla ("QUÉ PUEDEN HACER"), en letra de máquina
+        /// apagada, con un valor a la derecha si hace falta (cuántos hay).
+        /// </summary>
+        public static RectTransform Section(Transform parent, string title, string? value = null)
+        {
+            RectTransform line = Line(parent, "Titulo de parte");
+            line.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 16, 0);
+            TextMeshProUGUI name = UiFactory.Label(line, title, TextSize.Note, Theme.FadedInk, FontStyles.UpperCase, Face.Mono);
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (!string.IsNullOrEmpty(value))
+            {
+                TextMeshProUGUI amount = UiFactory.Label(line, value!, TextSize.Note, Theme.Ink, FontStyles.Bold, Face.Mono);
+                amount.alignment = TextAlignmentOptions.Right;
+                KeepWhole(amount);
+            }
+
+            return line;
+        }
+
+        // ─── Algo que puedes hacer ───
+
+        /// <summary>
+        /// Algo que puedes hacer, en una fila (Isaias, 29-11-2026: "me encanta"): línea fina arriba,
+        /// el nombre a la izquierda, lo que cuesta en letra de máquina a la derecha (tardes y plata)
+        /// y abajo por qué tiene sentido y lo que trae, en verde lo bueno y en rojo lo malo. Si no
+        /// se puede hacer, se ve apagada y no se toca.
+        /// </summary>
+        public static RectTransform ActionRow(Transform parent, string title, string cost, string? note, IEnumerable<(string Text, bool Good)> gives, bool enabled, UnityAction onClick)
+        {
+            RectTransform row = Stack(parent, "Accion", 0);
+            Rule(row);
+            RectTransform body = Stack(row, "Contenido", 8);
+            body.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 24, 24);
+
+            RectTransform line = Line(body, "Nombre y costo");
+            TextMeshProUGUI name = UiFactory.Label(line, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (cost.Length > 0)
+            {
+                TextMeshProUGUI price = UiFactory.Label(line, cost, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+                price.alignment = TextAlignmentOptions.Right;
+                KeepWhole(price);
+            }
+
+            if (!string.IsNullOrEmpty(note))
+            {
+                UiFactory.Label(body, note!, TextSize.Note, Theme.MutedInk);
+            }
+
+            Changes(body, gives);
+
+            Image touch = row.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = touch;
+            button.transition = Selectable.Transition.None;
+            button.interactable = enabled;
+            button.onClick.AddListener(onClick);
+            if (!enabled)
+            {
+                row.gameObject.AddComponent<CanvasGroup>().alpha = DisabledAlpha;
+            }
+
+            return row;
+        }
+
+        /// <summary>
+        /// Lo que trae o lo que cambió, en una sola línea separada por puntos: verde lo bueno y rojo
+        /// lo malo. Cada cosa dice con palabras qué es (el color nunca va solo). Null si no hay nada.
+        /// </summary>
+        public static TextMeshProUGUI? Changes(Transform parent, IEnumerable<(string Text, bool Good)> changes)
+        {
+            string good = ColorUtility.ToHtmlStringRGB(Theme.Good);
+            string bad = ColorUtility.ToHtmlStringRGB(Theme.Bad);
+            var parts = new List<string>();
+            foreach ((string text, bool isGood) in changes)
+            {
+                parts.Add("<color=#" + (isGood ? good : bad) + ">" + text + "</color>");
+            }
+
+            if (parts.Count == 0)
+            {
+                return null;
+            }
+
+            TextMeshProUGUI label = UiFactory.Label(parent, string.Join("  ·  ", parts), TextSize.Note, Theme.MutedInk, FontStyles.Bold);
+            label.richText = true;
+            return label;
+        }
+
         // ─── Pestañas ───
 
         /// <summary>
@@ -603,7 +942,7 @@ namespace MistakesLife.Unity
                 TextMeshProUGUI name = UiFactory.Label(tab, labels[i], TextSize.Note, on ? Theme.Ink : Theme.FadedInk, on ? FontStyles.Bold : FontStyles.Normal);
                 name.alignment = TextAlignmentOptions.Center;
                 name.textWrappingMode = TextWrappingModes.NoWrap;
-                RuleOf(tab, on ? Theme.Accent : Theme.Rule, on ? DoubleLine + 2 : ThinLine);
+                RuleOf(tab, on ? Theme.Accent : Theme.Rule, on ? TabLine : ThinLine);
             }
 
             return bar;

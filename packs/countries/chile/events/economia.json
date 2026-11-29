@@ -252,6 +252,8 @@
     "probabilidad_anual": 0.07,
     "enfriamiento_semanas": 52,
     "dia_clave": true,
+    "tono": "grave",
+    "hora": "09:30",
     "opciones": [
       {
         "texto": "opcion.perder_trabajo.buscar",

@@ -122,6 +122,40 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(titled.Count, titled.Distinct().Count());
         }
 
+        [Fact]
+        public void Capitulo_SiempreTieneEscena_ElLugarDeLoQueMasMarcoOTuCasa()
+        {
+            var session = new LifeSession(RepoPacks.Content, 2);
+            Advance(session, session.World.Date.Year + 14);
+            var presenter = new LifePresenter(session);
+            var kinds = new[] { MomentSceneView.Home, MomentSceneView.Section, MomentSceneView.Out };
+
+            foreach (ChapterView chapter in presenter.Chapters())
+            {
+                MomentSceneView scene = presenter.ChapterScene(chapter);
+
+                Assert.Contains(scene.Scene, kinds);
+                Assert.False(string.IsNullOrWhiteSpace(scene.Caption), $"El capítulo de {chapter.AgeLabel} no dice dónde es su imagen.");
+                if (chapter.Photo?.PlaceKey != null && scene.Scene != MomentSceneView.Section)
+                {
+                    Assert.StartsWith(chapter.Photo.Place!, scene.Caption);
+                }
+            }
+        }
+
+        [Fact]
+        public void Capitulo_DeUnAnoSinNadaConLugar_MuestraTuCasa()
+        {
+            var presenter = new LifePresenter(new LifeSession(RepoPacks.Content, 2));
+            var empty = new ChapterView(9999, "El año en que cumplí 22", "22 años", new List<ChapterMonthView>(), null, false);
+
+            MomentSceneView scene = presenter.ChapterScene(empty);
+
+            Assert.Equal(MomentSceneView.Home, scene.Scene);
+            Assert.Null(scene.PersonId);
+            Assert.Equal("Capítulo · 22 años", scene.Caption);
+        }
+
         /// <summary>Una vida recién nacida llevada a la primera semana del año siguiente.</summary>
         private static LifeSession AtNextYear()
         {

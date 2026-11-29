@@ -45,6 +45,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Si lo que te puede aportar todavía está oculto: es gente interesante con quien no has conversado.</summary>
         public bool OffersHidden { get; }
 
+        /// <summary>
+        /// Su ficha de expediente (D15-3): su ocupación y dónde vive, cada dato con su nombre. Lo que
+        /// el juego no sabe de esa persona dice "todavía no lo sabes". Vacía si murió.
+        /// </summary>
+        public IReadOnlyList<FactView> Facts { get; set; } = new List<FactView>();
+
         /// <summary>Lo que le puedes proponer (recomendarla en tu pega, vivir juntos...): se decide en la carta del momento.</summary>
         public IReadOnlyList<ActionView> Requests { get; }
     }

@@ -185,6 +185,7 @@
     "condiciones": "jugador.tiene('conto_familia') && !jugador.tiene('reaccion_familia') && ((jugador.madre != nada && jugador.madre.vivo && jugador.madre.apertura + jugador.madre.amabilidad >= 90) || ((jugador.madre == nada || !jugador.madre.vivo) && jugador.padre != nada && jugador.padre.vivo && jugador.padre.apertura + jugador.padre.amabilidad >= 90))",
     "probabilidad_anual": 1,
     "dia_clave": true,
+    "tono": "buena",
     "efectos": [
       "jugador.marcar('reaccion_familia')",
       "jugador.felicidad += 12"

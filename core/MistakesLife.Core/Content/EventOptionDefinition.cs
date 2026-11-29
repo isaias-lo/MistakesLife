@@ -36,6 +36,13 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public string RuleKey => RuleChoice ?? TextKey;
 
+        /// <summary>
+        /// Si esta opción corre contra el tiempo (tratarse, repactar antes del embargo): la
+        /// pantalla la marca con borde rojo y la palabra "urgente". Solo cambia cómo se ve.
+        /// </summary>
+        [JsonProperty("urgente")]
+        public bool Urgent { get; set; }
+
         [JsonProperty("efectos")]
         public List<string> Effects { get; set; } = new List<string>();
 

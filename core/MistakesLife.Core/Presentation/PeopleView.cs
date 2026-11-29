@@ -33,6 +33,11 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Los cercanos, primero los vivos y por lo unidos que son; los que murieron, al final.</summary>
         public IReadOnlyList<PersonRowView> Close { get; }
 
+        /// <summary>
+        /// El aviso de arriba (D15-3): "2 llevan meses sin saber de ti". Vacío si no hay nadie así.
+        /// </summary>
+        public string CloseNote { get; set; } = string.Empty;
+
         /// <summary>Los conocidos, por lo unidos que son.</summary>
         public IReadOnlyList<PersonRowView> Acquaintances { get; }
 
