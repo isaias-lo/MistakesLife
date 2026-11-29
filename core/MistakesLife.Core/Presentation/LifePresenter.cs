@@ -3949,6 +3949,45 @@ namespace MistakesLife.Core.Presentation
             return null;
         }
 
+        /// <summary>
+        /// La imagen de un capítulo (D15-2c: "el capítulo siempre va con imagen"): la escena del
+        /// momento que le dio el título, con su persona. Si ese momento no tenía lugar, la del
+        /// momento más importante que viviste ese año (pesa más un día clave; entre iguales, el
+        /// más nuevo). Si ese año no pasó nada con lugar, tu casa. Nunca es null.
+        /// </summary>
+        public MomentSceneView ChapterScene(ChapterView chapter)
+        {
+            World world = Session.World;
+            if (chapter.Photo?.PlaceKey != null)
+            {
+                Character? person = chapter.Photo.PersonId.HasValue && world.TryGetCharacter(chapter.Photo.PersonId.Value, out Character? found) ? found : null;
+                MomentSceneView? scene = SceneOf(chapter.Photo.PlaceKey, person, null);
+                if (scene != null)
+                {
+                    return scene;
+                }
+            }
+
+            var lived = world.EventHistory
+                .Where(r => r.CharacterId == world.PlayerId && r.Date.Year == chapter.Year)
+                .Select(r => (Record: r, Definition: Session.Content.TryGetEvent(r.EventId, out EventDefinition? d) ? d : null))
+                .Where(x => x.Definition?.Place != null && Session.Content.MapPlaceOfMoment(x.Definition.Place) != null)
+                .OrderByDescending(x => x.Definition!.KeyDay)
+                .ThenByDescending(x => x.Record.Date.TotalWeeks)
+                .ToList();
+            foreach (var (record, definition) in lived)
+            {
+                Character? person = record.PersonId.HasValue && world.TryGetCharacter(record.PersonId.Value, out Character? found) ? found : null;
+                MomentSceneView? scene = SceneOf(definition!.Place!, person, null);
+                if (scene != null)
+                {
+                    return scene;
+                }
+            }
+
+            return new MomentSceneView(MomentSceneView.Home, null, null, null, T("ui.capitulo.titulo") + " · " + chapter.AgeLabel);
+        }
+
         /// <summary>La foto del capítulo: el día de esa línea y, si se sabe, dónde y con quién.</summary>
         private ChapterPhotoView PhotoOf(JournalEntry entry, Character? person)
         {
@@ -3968,7 +4007,7 @@ namespace MistakesLife.Core.Presentation
             }
 
             string when = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), entry.Date.DayOfMonth, T("ui.mes." + entry.Date.Month));
-            return new ChapterPhotoView(when, placeKey == null ? null : T(placeKey), person?.FirstName, person?.Id);
+            return new ChapterPhotoView(when, placeKey == null ? null : T(placeKey), person?.FirstName, person?.Id, placeKey);
         }
 
         private string T(string key) => Session.Text(key, Language);

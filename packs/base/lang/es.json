@@ -67,6 +67,8 @@
   "ui.capitulo.abierto": "Este año todavía se está escribiendo",
   "ui.capitulo.nacer": "El año en que nací",
   "ui.capitulo.cumpli": "El año en que cumplí {0}",
+  "ui.capitulo.resto": "El año completo queda en tu diario.",
+  "ui.capitulo.pasar": "Pasar la página",
   "ui.intuicion": "{0} (tu intuición: elegiste esto la otra vez)",
   "ui.evento.se_recuerda": "Esto se recuerda",
   "ui.evento.lo_nota": "Lo va a notar {0}",

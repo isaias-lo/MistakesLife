@@ -176,7 +176,7 @@ Los valores viven en `unity/.../Scripts/Theme.cs` (colores), `Fonts.cs` (letras)
 - **Momentos de rutina:** la escena con dónde y con quién, la fecha y la hora en letra de máquina, el titular tranquilo, una línea de contexto y las opciones como botones rectos con lo que cuestan a la derecha.
 - **Momentos graves:** la escena ocupa toda la parte de arriba y se esconde la franja con tu nombre y tu plata, para que pese: la hora grande sobre la escena, la franja roja "Última hora", el titular rojo, la ficha de expediente y la opción urgente con borde rojo. Al elegir cae el timbre "Registrado" y lo que te toca aparece en filas.
 - **El error (o el acierto) que vuelve:** lo de hace años aparece como recorte en blanco y negro con trama, con la fecha y lo que elegiste ese día.
-- **El capítulo del año:** a pantalla completa, como un cambio de página, y **siempre con una imagen** (la escena o la foto de lo que más marcó ese año): quien avanza año a año también tiene que ver episodios, no solo un número y un título. El número va en tinta, no en rojo.
+- **El capítulo del año:** a pantalla completa, como un cambio de página, y **siempre con una imagen** (la escena o la foto de lo que más marcó ese año): quien avanza año a año también tiene que ver episodios, no solo un número y un título. El número va en tinta, no en rojo. La imagen es la escena 3D del lugar donde pasó el momento que le dio el título, con esa persona; si ese momento no tenía lugar, la del momento más importante del año; si no hubo ninguno, tu casa. Debajo van el título, la ficha de ese día (cuándo, lugar, con), los últimos cuatro meses en que pasó algo como recortes y el botón "Pasar la página". El año completo queda en el diario.
 
 ## Los 9 grupos y actuar con el tiempo parado
 

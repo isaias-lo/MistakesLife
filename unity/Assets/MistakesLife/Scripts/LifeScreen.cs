@@ -36,6 +36,9 @@ namespace MistakesLife.Unity
         /// <summary>Alto máximo de "Lo que pasa" en un mes normal (el resto es para el 3D y las barras).</summary>
         private const float MaxWhatHappens = 420f;
 
+        /// <summary>Cuántos meses muestra la página de un capítulo (regla de forma: listas de cuatro o cinco).</summary>
+        private const int MaxChapterMonths = 4;
+
         /// <summary>Cuánto se estiran los fondos de la barra y la hoja fuera de la pantalla.</summary>
         private const float Beyond = 400f;
 
@@ -1066,6 +1069,15 @@ namespace MistakesLife.Unity
         private void FollowMoment(LifePresenter presenter, LifeSnapshot life)
         {
             MomentSceneView? scene;
+            if (_chapter != null)
+            {
+                // El capítulo siempre va con imagen (D15-2c): la escena de lo que más marcó ese año.
+                // No gasta el aviso del mes: al cerrar el capítulo la escena vuelve a seguir el mes.
+                scene = presenter.ChapterScene(_chapter);
+                ShowScene(scene);
+                return;
+            }
+
             if (life.Phase == LifePhase.Choosing)
             {
                 scene = presenter.MomentScene();
@@ -1101,6 +1113,12 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            ShowScene(scene);
+        }
+
+        /// <summary>Lleva la escena 3D al lugar de un momento, con su persona destacada y su texto.</summary>
+        private void ShowScene(MomentSceneView scene)
+        {
             if (!_viewBeforeMoment.HasValue)
             {
                 _viewBeforeMoment = _home.View == SceneView.Place || _home.View == SceneView.Outing || _home.View == SceneView.Map ? SceneView.Room : _home.View;
@@ -1758,48 +1776,53 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// El año que se cerró, como una página del diario: "CAPÍTULO", el título escrito a mano,
-        /// la edad, la foto del día que le dio el título (un papel chueco) y lo que pasó mes a mes.
+        /// El año que se cerró, a pantalla completa y como un cambio de página (D15-2c, pedido de
+        /// Isaias del 29-11-2026): arriba la escena de lo que más marcó ese año con la edad grande
+        /// (ver <see cref="DrawMomentFrame"/> y <see cref="FollowMoment"/>), y acá el título, la
+        /// ficha de ese día y lo que pasó en hasta cinco meses, como recortes. El año completo
+        /// queda en el diario.
         /// </summary>
         private void DrawChapter(LifePresenter presenter, ChapterView chapter)
         {
-            RectTransform page = UiFactory.Column(_sheetBody, "Capitulo", 36, 14, Theme.Paper);
-            UiFactory.Label(page, presenter.Text("ui.capitulo.titulo").ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
-            UiFactory.Label(page, chapter.Title, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Hand);
-            UiFactory.Label(page, chapter.AgeLabel, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal);
+            RectTransform page = UiFactory.Column(_sheetBody, "Capitulo", 0, 18);
+            UiFactory.Label(page, chapter.Title, TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
             if (chapter.Photo != null)
             {
-                var parts = new List<string> { chapter.Photo.When };
+                var lines = new List<(string Label, string Value)> { (presenter.Text("ui.ficha.cuando"), chapter.Photo.When) };
                 if (chapter.Photo.Place != null)
                 {
-                    parts.Add(chapter.Photo.Place);
+                    lines.Add((presenter.Text("ui.ficha.lugar"), chapter.Photo.Place));
                 }
 
                 if (chapter.Photo.Person != null)
                 {
-                    parts.Add(chapter.Photo.Person);
+                    lines.Add((presenter.Text("ui.ficha.con"), chapter.Photo.Person));
                 }
 
-                RectTransform photo = UiFactory.Column(page, "Foto", 18, 6, Theme.PaperOption);
-                photo.localRotation = Quaternion.Euler(0f, 0f, 2f);
-                UiFactory.Label(photo, string.Join(" · ", parts), TextSize.Note, Theme.PaperInk, FontStyles.Italic);
+                Pieces.CaseFile(page, lines);
             }
 
-            foreach (ChapterMonthView month in chapter.Months)
+            // Regla de forma: listas de cuatro o cinco. Van los últimos meses en que pasó algo.
+            int from = Mathf.Max(0, chapter.Months.Count - MaxChapterMonths);
+            for (int i = from; i < chapter.Months.Count; i++)
             {
-                UiFactory.Label(page, month.Month, TextSize.Note, Theme.KeyInk, FontStyles.Bold);
-                foreach (string line in month.Lines)
-                {
-                    UiFactory.Label(page, line, TextSize.Note, Theme.PaperInk, FontStyles.Normal, Face.Hand);
-                }
+                ChapterMonthView month = chapter.Months[i];
+                Pieces.Clipping(page, month.Month, string.Join(" ", month.Lines));
             }
 
-            UiFactory.MakeButton(page, presenter.Text("ui.boton.siguiente"), Theme.Accent, Theme.AccentText, CloseChapter);
+            if (from > 0)
+            {
+                UiFactory.Label(page, presenter.Text("ui.capitulo.resto"), TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            Pieces.Button(page, presenter.Text("ui.capitulo.pasar"), ButtonKind.Primary, CloseChapter);
         }
 
         private void CloseChapter()
         {
             _chapter = null;
+            // La escena deja la imagen del capítulo y vuelve a seguir lo que te pasa.
+            _checkMonth = true;
             Refresh();
         }
 
@@ -1849,12 +1872,19 @@ namespace MistakesLife.Unity
             EventView? pending = life.Phase == LifePhase.Choosing && !_pickingMoment && _chapter == null ? life.PendingEvent : null;
             bool grave = pending != null && pending.IsGrave;
             bool good = pending != null && pending.IsGoodNews;
-            _topBar.gameObject.SetActive(!grave);
-            _dateStrip.gameObject.SetActive(!grave);
+            // El capítulo del año va a pantalla completa, como un cambio de página (D15-2c).
+            bool chapter = _chapter != null && !_pickingMoment;
+            _topBar.gameObject.SetActive(!grave && !chapter);
+            _dateStrip.gameObject.SetActive(!grave && !chapter);
 
             UiFactory.Clear(_momentDate);
-            _momentDate.gameObject.SetActive(grave);
-            if (grave)
+            _momentDate.gameObject.SetActive(grave || chapter);
+            if (chapter)
+            {
+                UiFactory.Label(_momentDate, presenter.Text("ui.capitulo.titulo"), TextSize.Note, Theme.MutedInk, FontStyles.UpperCase, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
+                UiFactory.Label(_momentDate, _chapter!.AgeLabel, TextSize.Amount, Theme.Ink, FontStyles.Bold, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
+            }
+            else if (grave)
             {
                 HeaderView header = presenter.Header();
                 UiFactory.Label(_momentDate, header.Date, TextSize.Amount, Theme.Ink, FontStyles.Bold, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
@@ -2033,6 +2063,31 @@ namespace MistakesLife.Unity
 
         /// <summary>Deja el timbre puesto, para las capturas.</summary>
         public void ShowStampForCapture() => ShowStamp();
+
+        /// <summary>
+        /// Muestra el capítulo de un año ya cerrado, para las capturas: el último que tiene su día
+        /// con lugar (o, si no hay, el último cerrado). False si la vida no ha cerrado ningún año.
+        /// </summary>
+        public bool ShowChapterForCapture()
+        {
+            ChapterView? chosen = null;
+            foreach (ChapterView chapter in _presenter!.Chapters())
+            {
+                if (!chapter.IsOpen && (chosen == null || chapter.Photo?.Place != null || chosen.Photo?.Place == null))
+                {
+                    chosen = chapter;
+                }
+            }
+
+            if (chosen == null)
+            {
+                return false;
+            }
+
+            _chapter = chosen;
+            Refresh();
+            return true;
+        }
 
         /// <summary>Vuelve al pasado justo frente al error: al día de la foto "Esto viene de acá".</summary>
         private void GoBackToOrigin()
