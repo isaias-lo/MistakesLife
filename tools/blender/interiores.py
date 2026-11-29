@@ -534,7 +534,7 @@ def casa_villa():
                       _ceramica("ceramica_bano_villa", (0.80, 0.86, 0.84), (0.55, 0.58, 0.58), baldosas=6, semilla=8),
                       dormitorio_desde=0.6, cocina_color=(0.78, 0.62, 0.44), cubierta=(0.30, 0.28, 0.26))
     comedor(-2.0, -1.0, sillas=4, largo=1.2, color=(0.40, 0.28, 0.18))
-    _anclas_plano(p, tele_x=-0.2, mesa=(-0.9, 0.0, 1.0), sillon=(0.35, 0.0, 1.0), gente=(-0.6, 0.0, -0.3),
+    _anclas_plano(p, tele_x=-0.2, mesa=(-0.9, 0.0, 1.0), sillon=(0.35, 0.0, 1.0), gente=(-0.2, 0.0, -0.5),
                   planta=(-3.4, 0.0, -2.9))
 
 
@@ -564,7 +564,7 @@ def depto_dos_dormitorios():
     c.caja("Barra", (x0 + 2.4, 0.95, p["z1"] - 1.25), (1.4, 0.05, 0.45), _m("cubierta_0.22", (0.22, 0.22, 0.23), 0.4))
     c.caja("Barra", (x0 + 2.4, 0.47, p["z1"] - 1.25), (1.3, 0.92, 0.35), _m("puertas_cocina_0.95", (0.95, 0.95, 0.94), 0.5))
     comedor(x0 + 1.4, z0 + 1.2, sillas=4, largo=1.2, color=(0.30, 0.22, 0.16))
-    _anclas_plano(p, tele_x=lx1 - 0.9, mesa=(-1.6, 0.0, 0.0), sillon=(lx1 - 0.45, 0.0, 0.0), gente=(-1.8, 0.0, -1.0),
+    _anclas_plano(p, tele_x=lx1 - 0.9, mesa=(-1.6, 0.0, 0.0), sillon=(lx1 - 0.45, 0.0, 0.0), gente=(-0.6, 0.0, -0.6),
                   planta=(x0 + 0.45, 0.0, p["z0"] + 2.3), mecedora=(lx1 - 0.6, 0.0, p["z0"] + 0.6))
 
 
@@ -663,7 +663,7 @@ def casa_patio():
     for k, color in enumerate(((0.30, 0.42, 0.62), (0.80, 0.78, 0.72), (0.62, 0.28, 0.26))):
         c.caja("Ropa tendida", (lx1 + 1.0 + k * 0.8, 1.48, z0 - 1.8), (0.45, 0.55, 0.02), _m("ropa_tendida_%d" % k, color, 0.9))
     comedor(x0 + 2.2, z0 + 1.4, sillas=6, largo=1.6, color=(0.38, 0.27, 0.18))
-    _anclas_plano(p, tele_x=lx1 - 0.9, mesa=(-1.6, 0.0, 0.6), sillon=(lx1 - 0.45, 0.0, 0.6), gente=(-1.9, 0.0, -0.4),
+    _anclas_plano(p, tele_x=lx1 - 0.9, mesa=(-1.6, 0.0, 0.6), sillon=(lx1 - 0.45, 0.0, 0.6), gente=(-0.7, 0.0, -0.6),
                   planta=(x0 + 0.45, 0.0, p["z0"] + 2.6), mecedora=(x0 + 1.6, 0.0, p["z0"] - 0.9))
 
 
@@ -697,7 +697,7 @@ def depto_conserje():
     c.caja("Isla", (x0 + 2.0, 0.46, z1 - 1.5), (1.8, 0.92, 0.8), _m("puertas_cocina_0.97", (0.97, 0.97, 0.96), 0.5))
     c.caja("Cubierta de la isla", (x0 + 2.0, 0.94, z1 - 1.5), (1.9, 0.04, 0.9), _m("cuarzo", (0.90, 0.90, 0.88), 0.25))
     comedor(x0 + 1.6, z0 + 1.6, sillas=6, largo=1.8, color=(0.24, 0.18, 0.14))
-    _anclas_plano(p, tele_x=lx1 - 1.0, mesa=(-0.9, 0.0, 0.3), sillon=(lx1 - 0.45, 0.0, 0.3), gente=(-1.3, 0.0, -0.8),
+    _anclas_plano(p, tele_x=lx1 - 1.0, mesa=(-0.9, 0.0, 0.3), sillon=(lx1 - 0.45, 0.0, 0.3), gente=(-0.6, 0.0, -0.9),
                   planta=(x0 + 0.45, 0.0, z0 + 2.9), mecedora=(lx1 - 0.6, 0.0, z0 + 0.6))
 
 
@@ -727,7 +727,7 @@ def casa_condominio():
     comedor(x0 + 1.9, z0 + 1.6, sillas=6, largo=1.9, color=(0.30, 0.22, 0.16))
     c.caja("Isla", (x0 + 2.2, 0.46, z1 - 1.5), (1.6, 0.92, 0.75), _m("puertas_cocina_0.42", (0.42, 0.34, 0.26), 0.5))
     c.caja("Cubierta de la isla", (x0 + 2.2, 0.94, z1 - 1.5), (1.7, 0.04, 0.85), _m("cuarzo", (0.90, 0.90, 0.88), 0.25))
-    _anclas_plano(p, tele_x=x0 + 3.6, mesa=(lx1 - 1.0, 0.0, 0.4), sillon=(lx1 - 0.45, 0.0, -0.6), gente=(-1.0, 0.0, -0.9),
+    _anclas_plano(p, tele_x=x0 + 3.6, mesa=(lx1 - 1.0, 0.0, 0.4), sillon=(lx1 - 0.45, 0.0, -0.6), gente=(-0.4, 0.0, -1.0),
                   planta=(lx1 - 0.45, 0.0, z1 - 0.5), mecedora=(x0 + 1.5, 0.0, z0 - 1.0))
 
 
