@@ -41,6 +41,12 @@ el colegio, el almacén, la plaza, el paradero, el árbol, el auto y los escombr
 El muro de las casas y la carrocería del auto usan materiales que se llaman `pintura_...`: Unity
 les pone el color de cada casa o de cada auto con `Models.Paint`, así un modelo sirve para todos.
 
+`viviendas.py` tiene las 9 viviendas de los avisos de Chile (`vivienda.<tipo>`, el mismo id del
+paquete del país) y la maqueta de Santiago del mapa (`ciudad.santiago`, el id de la ciudad). Son
+las fotos de Dónde vives (`HousingPhotos.cs`): se ven desde la calle, de frente y un poco desde la
+izquierda, así que lo que importa va adelante y nada alto tapa la fachada. Una vivienda nueva de
+otro país se agrega igual: su script con el id de la vivienda, y la foto sale sola.
+
 `gente.py` tiene las piezas para armar personas (`gente.*`): una cabeza base con llaves de forma
 (blend shapes: ancha, angosta, menton, nariz_grande, nariz_chica, labios_gruesos, pomulos), ojos,
 cejas, lentes, peinados, barbas y cuerpos. El pelo y la barba tienen las mismas llaves que la cabeza.
