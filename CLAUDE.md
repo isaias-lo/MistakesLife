@@ -37,6 +37,7 @@ Fuentes de verdad (léelas antes de decisiones de diseño):
 
 ## Convenciones de código
 
+- **El juego es accesible para todos, sin importar enfermedades o discapacidades** (regla de Isaias del 29-11-2026): buen contraste, el color nunca solo, la letra a mano solo en frases cortas, nada que dependa solo del sonido, nada que parpadee, todo lo tocable del tamaño de un botón y nada que exija rapidez sin otra forma. Ver "Accesible para todos" en `docs/diseno-juego.md`.
 - Identificadores de C# en inglés (`Character`, `WeekCycle`); comentarios y documentación en español.
 - Ids y claves de contenido en español, como en los documentos (`carrera.`, `evento.`, `semilla.`, `dilema.`).
 - Un tipo público por archivo; nombre de archivo = nombre del tipo.

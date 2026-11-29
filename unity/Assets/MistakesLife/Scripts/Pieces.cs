@@ -73,12 +73,24 @@ namespace MistakesLife.Unity
         /// <summary>Alto de la barra fina de <see cref="Meter"/>.</summary>
         private const int MeterHeight = 10;
 
+        /// <summary>Alto de cada renglón del cuaderno y grosor de su línea.</summary>
+        private const int RuleSpacing = 72;
+
+        private const int RuleWidth = 3;
+
+        /// <summary>Nombre del texto de una alternativa del cuaderno, para encontrarlo al corregirla.</summary>
+        private const string NotebookAnswer = "Respuesta";
+
+        /// <summary>Lo que se separa de su fila la raya amarilla de <see cref="MarkYours"/>.</summary>
+        private const int YoursGap = 18;
+
         /// <summary>Lo apagada que se ve una fila que no se puede tocar.</summary>
         private const float DisabledAlpha = 0.45f;
 
         private static Sprite? _straight;
         private static Sprite? _frame;
         private static Sprite? _dots;
+        private static Sprite? _ruled;
         private static Material? _pastMaterial;
         private static bool _pastMaterialTried;
 
@@ -816,6 +828,198 @@ namespace MistakesLife.Unity
             return bar;
         }
 
+        /// <summary>
+        /// Algo que se mide, en una fila (un ramo y cuánto lo dominas): línea fina arriba, el nombre
+        /// con su valor en letra de máquina a la derecha (tu promedio), abajo una línea apagada (lo
+        /// que pasan ahora) con la palabra de la barra a la derecha, y la barra fina.
+        /// </summary>
+        /// <param name="fraction">De 0 a 1, lo largo de la barra.</param>
+        public static RectTransform MeterRow(Transform parent, string title, string? value, string note, string meterWord, float fraction, RowTone tone, UnityAction? onClick)
+        {
+            RectTransform row = Stack(parent, "Fila con barra", 0);
+            Rule(row);
+            RectTransform body = Stack(row, "Contenido", 10);
+            body.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 24, 24);
+
+            RectTransform first = Line(body, "Nombre y valor");
+            TextMeshProUGUI name = UiFactory.Label(first, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            if (!string.IsNullOrEmpty(value))
+            {
+                TextMeshProUGUI amount = UiFactory.Label(first, value!, TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+                amount.alignment = TextAlignmentOptions.Right;
+                KeepWhole(amount);
+            }
+
+            RectTransform second = Line(body, "Nota y palabra");
+            TextMeshProUGUI text = UiFactory.Label(second, note, TextSize.Note, Theme.MutedInk);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+            if (meterWord.Length > 0)
+            {
+                Color ink = tone == RowTone.Good ? Theme.Good : tone == RowTone.Bad ? Theme.Bad : Theme.MutedInk;
+                TextMeshProUGUI word = UiFactory.Label(second, meterWord, TextSize.Note, ink, FontStyles.Normal, Face.Mono);
+                word.alignment = TextAlignmentOptions.Right;
+                KeepWhole(word);
+            }
+
+            Meter(body, fraction, tone);
+
+            if (onClick != null)
+            {
+                Image touch = row.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+                UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = touch;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(onClick);
+            }
+
+            return row;
+        }
+
+        /// <summary>
+        /// La raya amarilla a la izquierda de una fila: "aquí vas tú" (el semestre que cursas). El
+        /// amarillo es lo tuyo; la fila dice además con palabras qué es.
+        /// </summary>
+        public static void MarkYours(RectTransform row)
+        {
+            RectTransform mark = UiFactory.Child(row, "Aqui vas");
+            mark.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            mark.anchorMin = new Vector2(0f, 0f);
+            mark.anchorMax = new Vector2(0f, 1f);
+            mark.pivot = new Vector2(1f, 0.5f);
+            mark.anchoredPosition = new Vector2(-YoursGap, 0f);
+            mark.sizeDelta = new Vector2(TabLine, 0f);
+            Image color = mark.gameObject.AddComponent<Image>();
+            color.color = Theme.Accent;
+            color.raycastTarget = false;
+        }
+
+        /// <summary>Apaga una fila que todavía no llega (los semestres que faltan): se lee, pero no llama la vista.</summary>
+        public static void Dim(RectTransform row)
+        {
+            row.gameObject.AddComponent<CanvasGroup>().alpha = DisabledAlpha;
+        }
+
+        // ─── Cuaderno ───
+
+        /// <summary>
+        /// Una hoja de tu cuaderno (D15-3b, Isaias eligió "tu cuaderno" el 29-11-2026): papel
+        /// beige oscuro con líneas finas y, arriba, una línea chica en letra de máquina (de qué es
+        /// la hoja). Lo de adentro va con <see cref="Handwriting"/> y <see cref="NotebookOption"/>.
+        /// </summary>
+        public static RectTransform Notebook(Transform parent, string kicker)
+        {
+            RectTransform sheet = Stack(parent, "Hoja de cuaderno", 10);
+            sheet.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(44, 44, 30, 40);
+            Image paper = sheet.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+
+            RectTransform lines = UiFactory.Child(sheet, "Lineas");
+            lines.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(lines);
+            Image ruled = lines.gameObject.AddComponent<Image>();
+            ruled.sprite = Ruled;
+            ruled.type = Image.Type.Tiled;
+            ruled.color = Theme.NotebookLine;
+            ruled.raycastTarget = false;
+
+            if (kicker.Length > 0)
+            {
+                UiFactory.Label(sheet, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            }
+
+            return sheet;
+        }
+
+        /// <summary>Una línea escrita a mano en el cuaderno, con la tinta que se pida (la tuya, la de quien te ayuda, el rojo o el verde de la corrección).</summary>
+        public static TextMeshProUGUI Handwriting(Transform parent, string text, Color ink, int size = TextSize.Handwriting)
+        {
+            TextMeshProUGUI label = UiFactory.Label(parent, text, size, ink, FontStyles.Normal, Face.Hand);
+            label.richText = true;
+            return label;
+        }
+
+        /// <summary>
+        /// Una línea impresa en la hoja del cuaderno (la pregunta, como una guía del colegio). Lo impreso
+        /// se lee fácil en cualquier celular; la mano queda solo para lo que se anota encima.
+        /// </summary>
+        public static TextMeshProUGUI Printed(Transform parent, string text, Color ink, int size = TextSize.NotebookQuestion, FontStyles style = FontStyles.Bold)
+        {
+            TextMeshProUGUI label = UiFactory.Label(parent, text, size, ink, style, Face.Body);
+            label.richText = true;
+            return label;
+        }
+
+        /// <summary>
+        /// Una alternativa impresa en el cuaderno ("b)  3/4"): la fila entera se toca y es
+        /// tan alta como un botón. Después de responder se marca con <see cref="MarkNotebookOption"/>.
+        /// </summary>
+        public static UnityEngine.UI.Button NotebookOption(Transform parent, string letter, string text, UnityAction onClick)
+        {
+            RectTransform row = Line(parent, "Alternativa " + letter);
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 20;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            row.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
+            Image touch = row.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = touch;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+
+            TextMeshProUGUI mark = Printed(row, letter + ")", Theme.PaperMutedInk, TextSize.NotebookOption, FontStyles.Bold);
+            KeepWhole(mark);
+            TextMeshProUGUI answer = Printed(row, text, Theme.PaperInk, TextSize.NotebookOption, FontStyles.Normal);
+            answer.name = NotebookAnswer;
+            answer.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            return button;
+        }
+
+        /// <summary>
+        /// Marca una alternativa después de responder, como se corrige un cuaderno (las marcas y la nota
+        /// del lado van a mano, encima de lo impreso): la que elegiste
+        /// va subrayada; si estaba mal, tachada en rojo; la correcta, en verde. <paramref name="note"/>
+        /// se escribe al lado ("bien", "era esta"), para que el color nunca vaya solo.
+        /// </summary>
+        public static void MarkNotebookOption(UnityEngine.UI.Button option, bool chosen, bool correct, string? note)
+        {
+            option.interactable = false;
+            Transform? found = option.transform.Find(NotebookAnswer);
+            if (found == null || !found.TryGetComponent(out TextMeshProUGUI answer))
+            {
+                return;
+            }
+
+            if (correct)
+            {
+                answer.color = Theme.GoodPaperInk;
+            }
+            else if (chosen)
+            {
+                answer.color = Theme.BadPaperInk;
+                answer.fontStyle |= FontStyles.Strikethrough;
+            }
+
+            if (chosen)
+            {
+                answer.fontStyle |= FontStyles.Underline;
+            }
+
+            if (!string.IsNullOrEmpty(note))
+            {
+                TextMeshProUGUI side = Handwriting(option.transform, note!, correct ? Theme.GoodPaperInk : Theme.BadPaperInk);
+                KeepWhole(side);
+            }
+        }
+
         // ─── Partes de una pantalla ───
 
         /// <summary>
@@ -1003,6 +1207,36 @@ namespace MistakesLife.Unity
         private static Sprite Frame => _frame ??= MakeBox(ButtonCorner, BorderWidth);
 
         /// <summary>Un puntito de la trama, para repetirlo sobre toda la foto.</summary>
+        /// <summary>Una línea de cuaderno: una raya fina abajo de un renglón alto, que se repite.</summary>
+        private static Sprite Ruled
+        {
+            get
+            {
+                if (_ruled != null)
+                {
+                    return _ruled;
+                }
+
+                var texture = new Texture2D(4, RuleSpacing, TextureFormat.RGBA32, false);
+                texture.wrapMode = TextureWrapMode.Repeat;
+                texture.filterMode = FilterMode.Bilinear;
+                var pixels = new Color32[4 * RuleSpacing];
+                for (int y = 0; y < RuleSpacing; y++)
+                {
+                    byte alpha = y < RuleWidth ? (byte)255 : (byte)0;
+                    for (int x = 0; x < 4; x++)
+                    {
+                        pixels[y * 4 + x] = new Color32(255, 255, 255, alpha);
+                    }
+                }
+
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                _ruled = Sprite.Create(texture, new Rect(0, 0, 4, RuleSpacing), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+                return _ruled;
+            }
+        }
+
         private static Sprite Dots
         {
             get

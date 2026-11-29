@@ -1,6 +1,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Presentation;
 using TMPro;
 using UnityEngine;
@@ -16,6 +17,12 @@ namespace MistakesLife.Unity
     /// tu libreta, la pizarra o tu agenda y se abre lo suyo. La lista de siempre sigue abajo,
     /// a un toque. Todo lo que dice lo da el núcleo (<see cref="LifePresenter.Place"/> y
     /// <see cref="LifePresenter.PersonCard"/>); aquí solo se dibuja.
+    /// <para>
+    /// Forma nueva (D15-3b; Isaias eligió el 29-11-2026 la entrada "A, sala y prueba"): la franja
+    /// Pacífico arriba, la escena, y abajo, sobre el fondo de noche y con las piezas comunes
+    /// (<see cref="Pieces"/>), lo que viene: la próxima prueba en un recorte y tus ramos más
+    /// urgentes en filas con su barra. Al tocar a alguien, su foto carnet y lo que pueden hacer.
+    /// </para>
     /// </summary>
     public sealed class PlaceScreen
     {
@@ -23,14 +30,18 @@ namespace MistakesLife.Unity
         private const float IdleSheet = 520f;
         private const float PersonSheet = 1040f;
 
+        /// <summary>Alto de la hoja de Estudios sin nadie elegido: caben la prueba que viene y dos ramos.</summary>
+        private const float StudySheet = 900f;
+
+        /// <summary>Cuántos ramos se ven en la entrada de Estudios (los más urgentes).</summary>
+        private const int UrgentSubjects = 2;
+
         private readonly Transform _parent;
         private readonly HomeScene _home;
         private RectTransform? _layer;
-        private TextMeshProUGUI _title = null!;
-        private TextMeshProUGUI _freeTime = null!;
-        private LayoutElement _freeTimeSize = null!;
+        private readonly PeoplePhotos _photos;
+        private RectTransform _top = null!;
         private TextMeshProUGUI _hint = null!;
-        private TextMeshProUGUI _backLabel = null!;
         private RectTransform _hole = null!;
         private RectTransform _tags = null!;
         private LayoutElement _sheetSize = null!;
@@ -48,6 +59,7 @@ namespace MistakesLife.Unity
         {
             _parent = parent;
             _home = home;
+            _photos = new PeoplePhotos(parent);
         }
 
         /// <summary>Se hizo algo con el tiempo parado: la vida se vuelve a dibujar.</summary>
@@ -119,6 +131,7 @@ namespace MistakesLife.Unity
             }
 
             _layer!.gameObject.SetActive(false);
+            _photos.Clear();
             _home.Focus = _previousFocus;
             _home.View = _previousView;
             Toggled?.Invoke(false);
@@ -156,40 +169,8 @@ namespace MistakesLife.Unity
             page.childForceExpandWidth = true;
             page.childForceExpandHeight = false;
 
-            // Arriba: volver, el nombre del lugar y tus tardes libres.
-            RectTransform top = UiFactory.Child(_layer, "Barra del lugar");
-            top.gameObject.AddComponent<Image>().color = Theme.OverSceneBar;
-            HorizontalLayoutGroup topRow = top.gameObject.AddComponent<HorizontalLayoutGroup>();
-            topRow.padding = new RectOffset(32, 32, 28, 28);
-            topRow.spacing = 24;
-            topRow.childAlignment = TextAnchor.MiddleLeft;
-            topRow.childControlWidth = true;
-            topRow.childControlHeight = true;
-            topRow.childForceExpandWidth = false;
-            topRow.childForceExpandHeight = false;
-            Button back = UiFactory.MakeButton(top, string.Empty, Theme.Option, Theme.Ink, () =>
-            {
-                Sounds.Play(Sound.WoodKnock);
-                Close();
-            }, TextSize.Note, 0, 16);
-            back.GetComponent<LayoutElement>().preferredWidth = 220;
-            _backLabel = back.GetComponentInChildren<TextMeshProUGUI>();
-            _title = UiFactory.Label(top, string.Empty, TextSize.Subtitle, Theme.Ink, FontStyles.Normal, Face.Title);
-            _title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            RectTransform chip = UiFactory.Child(top, "Tardes libres");
-            UiFactory.RoundedImage(chip.gameObject, Theme.Accent);
-            HorizontalLayoutGroup chipRow = chip.gameObject.AddComponent<HorizontalLayoutGroup>();
-            chipRow.padding = new RectOffset(24, 24, 12, 12);
-            chipRow.childControlWidth = true;
-            chipRow.childControlHeight = true;
-            _freeTime = UiFactory.Label(chip, string.Empty, TextSize.Note, Theme.AccentText, FontStyles.Bold);
-            _freeTime.textWrappingMode = TextWrappingModes.NoWrap;
-            // Sin esto el fondo redondeado pide su propio tamaño y el aviso sale como un cuadro gigante.
-            _freeTimeSize = chip.gameObject.AddComponent<LayoutElement>();
-            _freeTimeSize.layoutPriority = 1;
-            _freeTimeSize.preferredHeight = 76;
-            _freeTimeSize.flexibleWidth = 0;
-            _freeTimeSize.flexibleHeight = 0;
+            // Arriba: la franja Pacífico con Volver y el nombre del lugar.
+            _top = UiFactory.Column(_layer, "Arriba", 0, 0);
 
             // El hueco: la escena se ve aquí; tocar sin arrastrar elige lo que está ahí, arrastrar gira.
             _hole = UiFactory.Child(_layer, "Hueco del lugar");
@@ -200,10 +181,11 @@ namespace MistakesLife.Unity
             pad.Tapped = Tapped;
 
             RectTransform hintRow = UiFactory.Child(_hole, "Ayuda");
-            hintRow.anchorMin = new Vector2(0.5f, 1f);
-            hintRow.anchorMax = new Vector2(0.5f, 1f);
-            hintRow.pivot = new Vector2(0.5f, 1f);
-            hintRow.anchoredPosition = new Vector2(0f, -24f);
+            // Abajo del hueco: arriba se montaba sobre los nombres de la gente.
+            hintRow.anchorMin = new Vector2(0.5f, 0f);
+            hintRow.anchorMax = new Vector2(0.5f, 0f);
+            hintRow.pivot = new Vector2(0.5f, 0f);
+            hintRow.anchoredPosition = new Vector2(0f, 24f);
             UiFactory.RoundedImage(hintRow.gameObject, Theme.OverSceneHint).raycastTarget = false;
             HorizontalLayoutGroup hintLayout = hintRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             hintLayout.padding = new RectOffset(28, 28, 12, 12);
@@ -222,11 +204,11 @@ namespace MistakesLife.Unity
             _follow = _layer.gameObject.AddComponent<PlaceTags>();
             _follow.Home = _home;
 
-            // Abajo, la hoja de papel: lo que se puede hacer con lo que tocaste.
-            RectTransform sheet = UiFactory.Column(_layer, "Hoja del lugar", 0, 0, Theme.Paper);
+            // Abajo, sobre el fondo de noche: lo que viene y lo que se puede hacer con lo que tocaste.
+            RectTransform sheet = UiFactory.Column(_layer, "Hoja del lugar", 0, 0, Theme.Background);
             _sheetSize = sheet.gameObject.AddComponent<LayoutElement>();
             _sheetSize.preferredHeight = IdleSheet;
-            _body = UiFactory.ScrollColumn(sheet, "Lo que tocaste", 40, 20);
+            _body = UiFactory.ScrollColumn(sheet, "Lo que tocaste", 48, 20);
             ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
         }
 
@@ -235,14 +217,14 @@ namespace MistakesLife.Unity
             LifePresenter presenter = _presenter!;
             _place = place;
             _home.ShowPlace(place);
-            _backLabel.text = presenter.Text("ui.boton.volver");
-            _title.text = place.Title;
+            _photos.Trim();
+            UiFactory.Clear(_top);
+            Pieces.TopBar(_top, place.Title, () =>
+            {
+                Sounds.Play(Sound.WoodKnock);
+                Close();
+            });
             _hint.text = place.Hint;
-            FreeTimeView? free = presenter.FreeTime();
-            _freeTime.text = free?.Label ?? string.Empty;
-            _freeTimeSize.minWidth = _freeTime.GetPreferredValues(_freeTime.text).x + 48;
-            _freeTimeSize.preferredWidth = _freeTimeSize.minWidth;
-            _freeTime.transform.parent.gameObject.SetActive(free != null);
             DrawTags(place);
 
             UiFactory.Clear(_body);
@@ -251,7 +233,7 @@ namespace MistakesLife.Unity
             if (card == null)
             {
                 _selected = null;
-                _sheetSize.preferredHeight = IdleSheet;
+                _sheetSize.preferredHeight = _group == "estudios" && presenter.StudySubjects().Count > 0 ? StudySheet : IdleSheet;
                 DrawIdle(place);
             }
             else
@@ -379,66 +361,104 @@ namespace MistakesLife.Unity
             return false;
         }
 
-        /// <summary>Sin nadie elegido: qué se puede tocar y los botones a la lista de siempre.</summary>
+        /// <summary>
+        /// Sin nadie elegido. En Estudios: la próxima prueba en un recorte y tus ramos más urgentes
+        /// en filas con su barra. Después, las puertas a lo demás (libreta, la lista, otras cosas).
+        /// </summary>
         private void DrawIdle(PlaceView place)
         {
             LifePresenter presenter = _presenter!;
-            UiFactory.Label(_body, place.Hint, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
-            if (_group == "estudios" && presenter.StudySubjects().Count > 0)
+            IReadOnlyList<StudySubjectView> subjects = _group == "estudios" ? presenter.StudySubjects() : (IReadOnlyList<StudySubjectView>)new List<StudySubjectView>();
+            if (subjects.Count > 0)
             {
-                AddButton(presenter.Text("ui.lugar.ver_ramos"), () => OpenStudy?.Invoke());
+                IReadOnlyList<StudySubjectView> urgent = presenter.UrgentStudySubjects(UrgentSubjects);
+                if (urgent.Count > 0 && urgent[0].Upcoming != null)
+                {
+                    StudySubjectView test = urgent[0];
+                    Pieces.Clipping(_body, test.Upcoming!.ToUpperInvariant(), presenter.Text("ui.lugar.prueba_recorte", test.Name, test.Topic, test.MasteryLabel), () => Door(() => OpenStudy?.Invoke()));
+                }
+
+                Pieces.Section(_body, presenter.Text("ui.lugar.ramos"), presenter.FreeTime()?.Label);
+                foreach (StudySubjectView subject in urgent)
+                {
+                    RowTone tone = subject.Level == LifeBarLevel.Good ? RowTone.Good : subject.Level == LifeBarLevel.Middle ? RowTone.Normal : RowTone.Bad;
+                    Pieces.MeterRow(_body, subject.Name, subject.Average, subject.Topic, subject.MasteryLabel, subject.Mastery / 100f, tone, () => Door(() => OpenStudy?.Invoke()));
+                }
+
+                AddRow(presenter.Text("ui.lugar.ver_ramos_todos", subjects.Count), () => OpenStudy?.Invoke());
+            }
+            else
+            {
+                Pieces.Section(_body, place.Hint, presenter.FreeTime()?.Label);
             }
 
+            if (HasThing(place, PlaceView.Notebook))
+            {
+                AddRow(presenter.Text("ui.lugar.libreta"), () => OpenNotebook?.Invoke());
+            }
+
+            string group = _group;
+            AddRow(presenter.Text("ui.lugar.ver_lista." + _group), () => OpenList?.Invoke(group));
             if (presenter.FreeTime() != null && presenter.Actions(_group).Count > 0)
             {
-                string group = _group;
-                AddButton(presenter.Text("ui.lugar.mas_acciones"), () => OpenOthers?.Invoke(group));
+                AddRow(presenter.Text("ui.lugar.mas_acciones"), () => OpenOthers?.Invoke(group));
             }
-
-            string list = _group;
-            AddButton(presenter.Text("ui.lugar.ver_lista." + _group), () => OpenList?.Invoke(list));
         }
 
         /// <summary>
-        /// Con alguien elegido: quién es, su vida en una línea y lo que pueden hacer juntos (cada
-        /// cosa con su costo en tardes y lo que da); lo que le puedes pedir y, si es tu jefa, lo
-        /// de la pega. Al final, su ficha completa.
+        /// Con alguien elegido: su foto carnet, quién es y la barra; lo que recién hicieron (si
+        /// vienes de hacer algo); lo que pueden hacer juntos, cada cosa con su costo en tardes y
+        /// lo que da; lo que le puedes pedir y, si es tu jefa, lo de la pega. Al final, su ficha.
         /// </summary>
         private void DrawPerson(PlaceView place, PersonCardView card, ActionResultView? result)
         {
             LifePresenter presenter = _presenter!;
-            PlacePersonView? who = Find(place, card.Person.Id);
-            string role = who?.Role ?? card.Person.Relation;
-            TextMeshProUGUI kicker = UiFactory.Label(_body, presenter.Text("ui.lugar.tocaste", card.Person.Name.Split(' ')[0].ToUpperInvariant()) + " · " + role.ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
-            kicker.characterSpacing = 2f;
-            UiFactory.Label(_body, card.Person.Name, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(_body, card.Subtitle + " · " + Capitalized(card.Person.Feeling), TextSize.Body, Theme.PaperMutedInk);
-            if (card.Life.Length > 0)
-            {
-                UiFactory.Label(_body, card.Life, TextSize.Body, Theme.PaperInk);
-            }
+            PersonRowView person = card.Person;
+            PlacePersonView? who = Find(place, person.Id);
+            string role = who?.Role ?? person.Relation;
+            RowTone tone = person.Closeness == 0 ? RowTone.Normal
+                : person.Level == LifeBarLevel.Good ? RowTone.Good
+                : person.Level == LifeBarLevel.Middle ? RowTone.Normal
+                : RowTone.Bad;
+            Pieces.PersonHead(_body, _photos.Of(presenter, person.Id), false, person.Name,
+                card.Subtitle.StartsWith(role, System.StringComparison.OrdinalIgnoreCase) ? card.Subtitle : role + " · " + card.Subtitle,
+                Capitalized(person.Feeling), person.Closeness / 100f, tone);
 
             if (result != null)
             {
-                RectTransform done = UiFactory.Column(_body, "Lo que pasó", 28, 10, Theme.PaperOption);
-                UiFactory.Label(done, result.Title, TextSize.Emphasis, Theme.PaperInk, FontStyles.Normal, Face.Title);
-                UiFactory.Label(done, result.Text, TextSize.Body, Theme.PaperInk);
-                ActionsScreen.Chips(done, result.Changes);
+                Pieces.Clipping(_body, presenter.Text("ui.accion.cuando", result.DateLabel) + " · " + result.Title, result.Text);
+                Pieces.Changes(_body, result.Changes.Select(c => (c.Label, c.IsGood)));
             }
 
+            Pieces.Section(_body, presenter.Text("ui.lugar.hacer"), presenter.FreeTime()?.Label);
             bool any = false;
+            int personId = person.Id;
             foreach (DoableActionView action in card.Actions)
             {
                 any = true;
-                ActionRow(card, action);
+                string id = action.Id;
+                int? withId = action.PersonId;
+                Pieces.ActionRow(_body, action.Title, action.Cost, action.Why.Length > 0 ? action.Why : null, action.Gives.Select(g => (g.Label, g.IsGood)), action.CanAfford, () =>
+                {
+                    ActionResultView done = _presenter!.DoAction(id, withId);
+                    Sounds.Play(Sound.PencilTap);
+                    Changed?.Invoke();
+                    PlaceView? fresh = _presenter.Place(_group);
+                    if (fresh == null)
+                    {
+                        Close();
+                        return;
+                    }
+
+                    Draw(fresh, done);
+                });
             }
 
-            int personId = card.Person.Id;
             foreach (ActionView request in card.Requests)
             {
                 any = true;
                 string eventId = request.EventId;
-                AddButton(request.Label, () =>
+                AddRow(request.Label, () =>
                 {
                     if (presenter.Session.Request(eventId, personId))
                     {
@@ -454,7 +474,7 @@ namespace MistakesLife.Unity
                 {
                     any = true;
                     string eventId = ask.EventId;
-                    AddButton(ask.Label, () =>
+                    AddRow(ask.Label, () =>
                     {
                         if (presenter.Session.Request(eventId))
                         {
@@ -467,65 +487,22 @@ namespace MistakesLife.Unity
 
             if (!any)
             {
-                UiFactory.Label(_body, presenter.Text("ui.lugar.nada"), TextSize.Body, Theme.PaperMutedInk);
+                UiFactory.Label(_body, presenter.Text("ui.lugar.nada"), TextSize.Body, Theme.MutedInk);
             }
 
-            AddButton(presenter.Text("ui.lugar.ficha"), () => OpenCard?.Invoke(personId));
+            AddRow(presenter.Text("ui.lugar.ficha"), () => OpenCard?.Invoke(personId));
         }
 
-        /// <summary>Algo que pueden hacer juntos: el nombre, cuántas tardes cuesta y lo que da. Se hace al tiro.</summary>
-        private void ActionRow(PersonCardView card, DoableActionView action)
+        /// <summary>Una fila que lleva a otra parte, con su flecha.</summary>
+        private void AddRow(string text, System.Action onTap)
         {
-            RectTransform row = UiFactory.Column(_body, action.Title, 0, 10, Theme.PaperOption);
-            row.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(28, 28, 22, 24);
-            CanvasGroup fade = row.gameObject.AddComponent<CanvasGroup>();
-            fade.alpha = action.CanAfford ? 1f : 0.45f;
-
-            RectTransform head = UiFactory.Child(row, "Nombre y costo");
-            HorizontalLayoutGroup headRow = head.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headRow.spacing = 20;
-            headRow.childControlWidth = true;
-            headRow.childControlHeight = true;
-            headRow.childForceExpandWidth = false;
-            headRow.childForceExpandHeight = false;
-            UiFactory.Label(head, action.Title, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI cost = UiFactory.Label(head, action.Cost, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
-            cost.textWrappingMode = TextWrappingModes.NoWrap;
-            if (action.Why.Length > 0)
-            {
-                UiFactory.Label(row, action.Why, TextSize.Note, Theme.PaperMutedInk);
-            }
-
-            ActionsScreen.Chips(row, action.Gives);
-
-            Button button = row.gameObject.AddComponent<Button>();
-            button.targetGraphic = row.GetComponent<Image>();
-            button.interactable = action.CanAfford;
-            string id = action.Id;
-            int? personId = action.PersonId;
-            button.onClick.AddListener(() =>
-            {
-                ActionResultView done = _presenter!.DoAction(id, personId);
-                Sounds.Play(Sound.PencilTap);
-                Changed?.Invoke();
-                PlaceView? fresh = _presenter.Place(_group);
-                if (fresh == null)
-                {
-                    Close();
-                    return;
-                }
-
-                Draw(fresh, done);
-            });
+            Pieces.Row(_body, text, "›", null, RowTone.Normal, () => Door(onTap));
         }
 
-        private void AddButton(string text, UnityEngine.Events.UnityAction onTap)
+        private static void Door(System.Action onTap)
         {
-            UiFactory.MakeButton(_body, text, Theme.PaperOption, Theme.PaperInk, () =>
-            {
-                Sounds.Play(Sound.PencilTap);
-                onTap();
-            }, TextSize.Body, 0, 24);
+            Sounds.Play(Sound.PencilTap);
+            onTap();
         }
 
         private static PlacePersonView? Find(PlaceView place, int id)

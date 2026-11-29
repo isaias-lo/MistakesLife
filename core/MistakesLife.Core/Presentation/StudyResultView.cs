@@ -48,5 +48,11 @@ namespace MistakesLife.Core.Presentation
         public string Note { get; }
 
         public FreeTimeView FreeTime { get; }
+
+        /// <summary>Lo que anotaste: cada pregunta de la tarde con tu respuesta y, si fallaste, la correcta.</summary>
+        public System.Collections.Generic.IReadOnlyList<StudyNoteView> Notes { get; set; } = new System.Collections.Generic.List<StudyNoteView>();
+
+        /// <summary>Con quién estudiaste (su número), para su foto carnet; null si estudiaste sin nadie o con tu profe.</summary>
+        public int? PartnerId { get; set; }
     }
 }
