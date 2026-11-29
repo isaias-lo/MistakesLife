@@ -648,7 +648,10 @@ namespace MistakesLife.Core.Tests
                 }
 
                 Effect.Parse("jugador.desempeno = 90").Apply(new EventScope(world, content, player, null, readOnly: false));
-                if (!ActionRules.Available(world, content, player, "gente").Any(o => o.Definition.Id == "accion.recomendacion_ascenso" && o.Person?.Id == manager.Id))
+                // Otro mes: vuelve a tener sus tardes libres (acercarse ya gastó una). Si igual no le alcanzan, esa vida no sirve.
+                player.FreeTime = null;
+                ActionOption? ask = ActionRules.Available(world, content, player, "gente").FirstOrDefault(o => o.Definition.Id == "accion.recomendacion_ascenso" && o.Person?.Id == manager.Id);
+                if (ask == null || !ActionRules.CanAfford(world, content, player, ask.Definition))
                 {
                     continue;
                 }
