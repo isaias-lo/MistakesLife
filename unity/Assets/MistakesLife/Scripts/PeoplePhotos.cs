@@ -1,0 +1,86 @@
+#nullable enable
+
+using System.Collections.Generic;
+using MistakesLife.Core.Presentation;
+using UnityEngine;
+
+namespace MistakesLife.Unity
+{
+    /// <summary>
+    /// Las fotos carnet de tu gente (D15-3; Isaias, 29-11-2026): el busto de cada persona, con su
+    /// misma cara y cuerpo del 3D, sobre un fondo liso. Cada foto se saca una sola vez (y de nuevo
+    /// cuando la persona cumple años) y solo de quienes se están mostrando, para no gastar de más.
+    /// </summary>
+    public sealed class PeoplePhotos
+    {
+        /// <summary>Ancho y alto de cada foto: 3 por 4, como una foto carnet.</summary>
+        private const int Width = 192;
+
+        private const int Height = 256;
+
+        /// <summary>Cuántas fotos se guardan antes de botarlas todas y empezar de nuevo.</summary>
+        private const int MaxKept = 60;
+
+        /// <summary>Lejos de todo y de los otros retratos (ver <see cref="PlayerPortrait"/>).</summary>
+        private static readonly Vector3 Studio = new Vector3(0f, -660f, 0f);
+
+        private readonly Transform _owner;
+        private readonly Dictionary<string, RenderTexture> _photos = new Dictionary<string, RenderTexture>();
+        private PlayerPortrait? _camera;
+
+        /// <param name="owner">Dueño de la cámara y la figura: al destruirlo se va todo.</param>
+        public PeoplePhotos(Transform owner)
+        {
+            _owner = owner;
+        }
+
+        /// <summary>La foto carnet de esa persona; null si no existe.</summary>
+        public Texture? Of(LifePresenter presenter, int personId)
+        {
+            HomeMemberView? figure = presenter.PersonFigure(personId);
+            if (figure == null)
+            {
+                return null;
+            }
+
+            string key = personId + "|" + figure.AgeInYears;
+            if (_photos.TryGetValue(key, out RenderTexture? photo) && photo != null)
+            {
+                return photo;
+            }
+
+            _camera ??= new PlayerPortrait(_owner, Studio);
+            photo = new RenderTexture(Width, Height, 16) { antiAliasing = 4, name = "Foto carnet" };
+            _camera.ShootInto(figure, photo);
+            _photos[key] = photo;
+            return photo;
+        }
+
+        /// <summary>
+        /// Si ya hay muchas fotos guardadas, las bota. Se llama antes de dibujar una página, nunca
+        /// a la mitad: las fotos que ya están puestas en la pantalla no se pueden botar.
+        /// </summary>
+        public void Trim()
+        {
+            if (_photos.Count >= MaxKept)
+            {
+                Clear();
+            }
+        }
+
+        /// <summary>Bota todas las fotos (al cerrar Tu gente).</summary>
+        public void Clear()
+        {
+            foreach (RenderTexture photo in _photos.Values)
+            {
+                if (photo != null)
+                {
+                    photo.Release();
+                    Object.Destroy(photo);
+                }
+            }
+
+            _photos.Clear();
+        }
+    }
+}

@@ -67,6 +67,19 @@ namespace MistakesLife.Unity
         /// <summary>Saca la foto de tu personaje (si algo que se ve cambió desde la última).</summary>
         public void Show(HomeMemberView player) => Show(player, false);
 
+        /// <summary>
+        /// Saca la foto de alguien en otra imagen (la foto carnet de una persona de tu gente) y
+        /// deja este retrato listo para la siguiente. La imagen puede ser más alta que ancha.
+        /// </summary>
+        public void ShootInto(HomeMemberView person, RenderTexture target)
+        {
+            RenderTexture own = _camera.targetTexture;
+            _camera.targetTexture = target;
+            Show(person, true);
+            _camera.targetTexture = own;
+            _key = string.Empty;
+        }
+
         /// <summary>Saca la foto; con <paramref name="force"/>, aunque parezca que nada cambió (el editor de caras).</summary>
         public void Show(HomeMemberView player, bool force)
         {

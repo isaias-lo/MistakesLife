@@ -209,6 +209,8 @@ Isaias eligió (17-11-2026) **el contador del mes**: "Te quedan 5 tardes libres"
 
 ## Tu gente y la pareja
 
+**Cómo se ve (D15-3, aprobado por Isaias el 29-11-2026):** cada persona tiene su **foto carnet**: su busto en 3D, con su misma cara y ropa, sobre un fondo liso y chica. Sirve igual para tu mamá que para alguien que viste una vez, y quien murió sale en blanco y negro. La lista parte con cuántos cercanos tienes, en número grande, y cuatro filas; el resto, los conocidos y la gente que podrías conocer van detrás de un toque. La ficha de una persona va toda en una página: foto carnet, la barra de lo unidos que son, su ficha de expediente (lo que no sabes de ella dice "todavía no lo sabes"), lo que pueden hacer en filas y lo vivido en recortes. Las acciones de todos los grupos van en filas: a la derecha lo que cuestan y abajo lo que traen, verde lo bueno y rojo lo malo.
+
 ### Quién aparece
 
 - **Cercanos arriba** y una sección **"Conocidos" cerrada** debajo.

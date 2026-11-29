@@ -4477,7 +4477,55 @@ namespace MistakesLife.Core.Presentation
             var closeRows = close.OrderByDescending(c => c.Alive).ThenByDescending(c => c.Family).ThenByDescending(c => c.Family ? 0 : c.Closeness).Select(c => c.Row).ToList();
             var acquaintanceRows = acquaintances.OrderByDescending(a => a.Closeness).ToList();
             List<PersonRowView> interesting = InterestingPeopleRules.Shown(world, Session.Content, player).Select(InterestingRow).ToList();
-            return new PeopleView(interesting, T("ui.gente.interesantes.nota"), closeRows, acquaintanceRows, Text("ui.gente.conocidos", acquaintanceRows.Count), AcquaintancesNote(player));
+            return new PeopleView(interesting, T("ui.gente.interesantes.nota"), closeRows, acquaintanceRows, Text("ui.gente.conocidos", acquaintanceRows.Count), AcquaintancesNote(player))
+            {
+                CloseNote = CloseNote(player, close.Where(c => c.Alive).Select(c => c.Row.Id)),
+            };
+        }
+
+        /// <summary>
+        /// El aviso de arriba de Tu gente (D15-3): cuántos de tus cercanos vivos llevan
+        /// <see cref="LongTimeWeeks"/> semanas o más sin hacer nada contigo ("2 llevan meses sin
+        /// saber de ti"). No cuenta a quienes viven contigo ni a quienes nunca vieron nada juntos
+        /// (de ellos el juego no sabe cuándo fue la última vez). Vacío si no hay nadie así.
+        /// </summary>
+        private string CloseNote(Character player, IEnumerable<int> closeIds)
+        {
+            World world = Session.World;
+            var atHome = new HashSet<int>(Home(player).Members.Select(m => m.Id));
+            IReadOnlyDictionary<int, Events.EventRecord> lastMoments = LastMomentWith(world, player);
+            int far = 0;
+            foreach (int id in closeIds)
+            {
+                Character? person = Find(id);
+                if (person == null || atHome.Contains(id))
+                {
+                    continue;
+                }
+
+                int? weeks = WeeksSinceTogether(player, person, lastMoments);
+                if (weeks.HasValue && weeks.Value >= LongTimeWeeks)
+                {
+                    far++;
+                }
+            }
+
+            return far == 0 ? string.Empty : far == 1 ? T("ui.gente.cercanos.lejos.uno") : Text("ui.gente.cercanos.lejos", far);
+        }
+
+        /// <summary>
+        /// La figura de una persona de tu gente, para sacarle su foto carnet (D15-3): la misma cara
+        /// y cuerpo con que sale en la escena. Si murió, con la edad que tenía. Null si no existe.
+        /// </summary>
+        public HomeMemberView? PersonFigure(int personId)
+        {
+            Character? person = Find(personId);
+            if (person == null)
+            {
+                return null;
+            }
+
+            return person.IsAlive ? Member(person, string.Empty, isPlayer: false) : MemberAt(person, person.DeathDate ?? Session.World.Date);
         }
 
         /// <summary>La ficha de una persona (D4a); null si no existe.</summary>
@@ -4520,7 +4568,16 @@ namespace MistakesLife.Core.Presentation
             IReadOnlyList<ActionView> requests = person.IsAlive ? PersonActions(personId) : new List<ActionView>();
             IReadOnlyList<string> offers = offersHidden || !person.IsAlive ? new List<string>() : Offers(person);
             string life = interesting != null && person.IsAlive ? InterestingLife(person, interesting) ?? row.Life : row.Life;
-            return new PersonCardView(row, string.Join(" · ", parts), life, lived, actions, requests, offers, offersHidden);
+            // La ficha de expediente (D15-3): en qué anda y dónde vive. Lo que el juego no sabe, lo dice.
+            var facts = new List<FactView>();
+            if (person.IsAlive)
+            {
+                string unknown = T("ui.gente.no_lo_sabes");
+                facts.Add(new FactView(T("ui.gente.ficha.anda"), life.Length > 0 ? life : unknown));
+                facts.Add(new FactView(T("ui.gente.ficha.vive"), person.Residence != null ? T(person.Residence.CommuneId) : unknown));
+            }
+
+            return new PersonCardView(row, string.Join(" · ", parts), life, lived, actions, requests, offers, offersHidden) { Facts = facts };
         }
 
         /// <summary>

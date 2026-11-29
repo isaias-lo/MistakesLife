@@ -147,5 +147,58 @@ namespace MistakesLife.Core.Tests
             Assert.Null(presenter.PersonCard(999999));
             Assert.Null(presenter.PersonCard(session.World.Player.Id));
         }
+
+        [Fact]
+        public void AlNacer_NadieLlevaMesesSinSaberDeTi()
+        {
+            var session = new LifeSession(RepoPacks.Content, 3, "pais.chile");
+
+            Assert.Equal(string.Empty, new LifePresenter(session).People().CloseNote);
+        }
+
+        [Fact]
+        public void UnaAmistadQueNoVesHaceMeses_SaleEnElAvisoDeTusCercanos()
+        {
+            LifeSession session = Life(7, 17);
+            var presenter = new LifePresenter(session);
+            Character player = session.World.Player;
+            Relationship friendship = player.Relationships.First(r => r.OtherId != player.MotherId && r.OtherId != player.FatherId
+                && r.OtherId != player.PartnerId && session.World.GetCharacter(r.OtherId).IsAlive);
+            friendship.Bond = RelationshipBond.Friend;
+
+            int before = Count(presenter.People().CloseNote);
+            friendship.LastTogetherWeek = session.World.Date.TotalWeeks;
+            int fresh = Count(presenter.People().CloseNote);
+            friendship.LastTogetherWeek = session.World.Date.TotalWeeks - LifePresenter.LongTimeWeeks;
+            int far = Count(presenter.People().CloseNote);
+
+            Assert.True(far >= 1);
+            Assert.True(far >= fresh);
+            Assert.True(before >= 0);
+        }
+
+        /// <summary>El número con que parte el aviso ("2 llevan meses..."); 0 si no hay aviso.</summary>
+        private static int Count(string note) =>
+            note.Length == 0 ? 0 : int.Parse(note.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture);
+
+        [Fact]
+        public void LaFichaDeAlguien_TraeSuFiguraParaLaFoto_YSusDatos()
+        {
+            var session = new LifeSession(RepoPacks.Content, 3, "pais.chile");
+            var presenter = new LifePresenter(session);
+            int mother = session.World.Player.MotherId!.Value;
+
+            HomeMemberView? figure = presenter.PersonFigure(mother);
+            PersonCardView card = presenter.PersonCard(mother)!;
+
+            Assert.NotNull(figure);
+            Assert.Equal(mother, figure!.Id);
+            Assert.False(figure.IsPlayer);
+            Assert.NotNull(figure.Face);
+            Assert.Equal(2, card.Facts.Count);
+            Assert.Equal("Vive", card.Facts[1].Label);
+            Assert.All(card.Facts, f => Assert.NotEqual(string.Empty, f.Value));
+            Assert.Null(presenter.PersonFigure(-12345));
+        }
     }
 }
