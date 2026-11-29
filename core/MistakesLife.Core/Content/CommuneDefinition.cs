@@ -56,6 +56,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("traslado_como")]
         public string? CommuteHow { get; set; }
 
+        /// <summary>Datos reales para la ficha de la comuna (D7a-5b): delitos, colegios, consultorios. Null si no hay.</summary>
+        [JsonProperty("ficha")]
+        public CommuneFactsDefinition? Facts { get; set; }
+
         /// <summary>Los gastos comunes de ese tipo de vivienda aquí (0 si no tiene).</summary>
         public decimal CommonFeeOf(string typeId) => CommonFees.TryGetValue(typeId, out decimal fee) ? fee : 0;
 

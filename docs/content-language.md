@@ -235,6 +235,12 @@ Las comunas del mapa de Dónde vives tienen `clase`, el viaje a la pega (`trasla
   "gastos_comunes": { "vivienda.depto_dos_dormitorios": 60000 } }
 ```
 
+La `ficha` de una comuna (D7a-5b) trae datos reales para la pantalla "Cómo es vivir aquí", cada uno con su año (si falta el año, el paquete no carga): `denuncias_100mil` y `denuncias_ano` (denuncias de delitos de mayor connotación social por 100 mil habitantes), `colegios_publicos`, `colegios_subvencionados`, `colegios_pagados` y `colegios_ano`, `consultorios` y `consultorios_ano`. Todo es opcional: lo que no se sabe no se muestra. Las fuentes van en el SOURCES.md del país.
+
+```json
+"ficha": { "denuncias_100mil": 1611.9, "denuncias_ano": 2023, "colegios_publicos": 28, "colegios_subvencionados": 160, "colegios_pagados": 8, "colegios_ano": 2024, "consultorios": 10, "consultorios_ano": 2024 }
+```
+
 Lo que piden para arrendar va en `economia.vivienda.arrendar`:
 
 ```json
