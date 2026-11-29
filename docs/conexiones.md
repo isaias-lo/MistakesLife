@@ -1,0 +1,77 @@
+# Que los módulos se conecten
+
+Pedido de Isaias del 29-11-2026: jugando se dio cuenta de que no había un portal para buscar trabajo, y teme que otras cosas importantes no estén conectadas (con el correo, con Mensajito, con la escena). En la vida real nada pasa encerrado: si te aprueban un crédito te llega un correo del banco, si se muere alguien tu gente te escribe, si te despiden lo sabe tu familia. Este documento dice cómo se revisa eso en cada cambio, para que no dependa de que Isaias lo note jugando.
+
+Hay tres partes:
+
+1. **Una lista de verificación** que responde todo PR que agrega o cambia un módulo, un evento o una línea del diario.
+2. **Una prueba automática** (`ConnectionTests`) que falla si algo nuevo queda sin conectar.
+3. **El mapa de conexiones** de lo que ya existe, con sus huecos, que se revisa cada cierto tiempo.
+
+## 1. Lista de verificación (todo PR de un módulo o de contenido nuevo)
+
+Para cada cosa nueva que le pasa al jugador, el PR responde estas preguntas en su resumen. Si la respuesta es "no", dice por qué (por ejemplo: "en la vida real esto no llega por correo").
+
+| # | Pregunta | Cómo se conecta en el juego |
+|---|---|---|
+| 1 | **¿Cómo lo empieza el jugador?** ¿Puede buscarlo él, o solo le llega? Si en la vida real uno lo busca (trabajo, médico, arriendo, crédito), tiene que haber una acción o un lugar para hacerlo. | Acción en `acciones/`, lugar del mapa, botón en su sección |
+| 2 | **¿Cómo se entera en la vida real?** En persona, por correo, por mensaje, por el diario o por una llamada. | Correo (`mail/`, `al_anotar`), Mensajito (`chats/`, `al_anotar`), momento, noticia (`news/`); llamada cuando exista |
+| 3 | **¿Dónde pasa y con quién?** | `"lugar"` y `"con"` del momento (la escena lo sigue) |
+| 4 | **¿Se ve en 3D?** Si deja algo que se puede ver (un papel, una foto, un mueble, una persona nueva). | Objeto en `scene/` con su modelo de Blender |
+| 5 | **¿Deja recuerdo?** ¿Es de lo que marca el año? | Línea del diario (`diario('...')`) y, si pesa, capítulo (`chapters/`) |
+| 6 | **¿Qué le cambia a la vida?** Plata, salud, energía, tardes libres, relaciones con gente con nombre. | Efectos del evento; movimientos del banco con su descripción |
+| 7 | **¿Lo nota tu gente?** ¿Alguien te escribe, te pregunta, te felicita o se enoja? | Mensajito por la línea del diario; momento con `"con"` |
+| 8 | **¿Vuelve después?** ¿Tiene consecuencia años más tarde? | Semilla con testigo (`seeds/`) |
+| 9 | **¿Dónde lo revisa el jugador?** En su sección (Dinero, Salud, Estudios...) y, si existe en la vida real, en una app del celular. | Presentador y pantalla; app en `apps/` |
+
+La regla de siempre manda sobre la lista: nada se inventa. No se agrega un correo o un mensaje porque sí; se agrega porque en la vida real ese aviso llega.
+
+## 2. Lo que revisa la prueba sola
+
+`core/MistakesLife.Core.Tests/ConnectionTests.cs` corre con las pruebas rápidas y falla si:
+
+- **Un momento nuevo no dice dónde pasa** (`"lugar"`). Sin lugar, la escena 3D no lo puede mostrar ("La escena sigue lo que te pasa" en `docs/diseno-juego.md`).
+- **Una línea nueva del diario no llega a ningún lado**: ningún correo, mensaje de Mensajito ni capítulo la escucha. Si de verdad es solo un recuerdo (una anécdota que nadie más comenta), se anota con el porqué en `diario_solo_recuerdo_a_proposito` de `docs/conexiones-pendientes.json`.
+
+Los huecos que ya existían el 29-11-2026 están en `docs/conexiones-pendientes.json`. **Esa lista solo se achica**: nada nuevo entra a las listas de pendientes (la prueba tiene un tope que solo baja), y cuando se arregla un hueco la prueba pide sacarlo de la lista. Así la deuda vieja queda a la vista y no crece.
+
+Lo que la prueba no puede ver (si el jugador puede empezar algo solo, si tiene sentido que tu mamá te escriba) lo cubre la lista de verificación.
+
+## 3. Revisión periódica
+
+Al cerrar cada serie (D7, D8...) o una vez al mes, un agente vuelve a armar el mapa de abajo: cuenta por módulo los momentos, cuántos tienen lugar, cuántas líneas del diario llegan al correo, a Mensajito o a un capítulo, y qué apps del celular hacen algo. Compara con la vez anterior y le manda a Isaias los huecos nuevos o los que más pesan, con opciones. No arregla los grandes sin su visto bueno.
+
+## 4. Mapa de conexiones (29-11-2026)
+
+Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total, 323 sin lugar (60 %); 414 líneas del diario, 228 que no llegan a ningún correo, mensaje ni capítulo (55 %).
+
+| Módulo | Cómo lo empieza el jugador | Correo | Mensajito | Escena 3D | Diario y capítulo | Huecos principales |
+|---|---|---|---|---|---|---|
+| Buscar trabajo | Solo llega: eventos o pedirle a un conocido. **No hay portal ni botón para postular.** | Sí (llamado, rechazo, contrato) | No (y no hay llamadas: en la vida real te llaman para la entrevista) | No (8 momentos sin lugar) | Sin capítulo | Portal de empleo con entrevista (lo diseña el hilo de pantallas); la ropa de entrevista y las cartas no se ven |
+| La pega | Acciones (aumento, renunciar, iniciativas) | A medias: liquidación, ascenso y despido sí; primer día, renuncia y finiquito no | No | Sí en 15 momentos de la pega; **las 50 tareas del mes no tienen lugar** | 27 líneas de la pega sin aviso | La jefa nunca escribe; nadie de tu gente sabe de tu ascenso o despido; la tarea del IVA no muestra la oficina |
+| Oficios (garzón, vendedor, maestro) | Eventos | No | No | Sí (28 de 31 momentos con lugar) | Sin capítulo en la mayoría | Despido y amonestación sin aviso |
+| Colegio | Llega solo (calendario) | No (está bien de niño) | No | Sí (todos con lugar) | Capítulos sí; talleres y centro de alumnos no | Grupo del curso por Mensajito desde los 12; comunicaciones a los papás |
+| Universidad y PAES | Acción y eventos | Sí (admisión, ramo reprobado, titulación, inscripción) | No | Sí (todos con lugar) | Semestre aprobado, tesis y electivos sin aviso | Grupo de la sección por Mensajito; aviso de la defensa de tesis |
+| Dinero y banco | Pantalla del banco (abrir cuenta, crédito, tarjeta, ahorro) | A medias: estado de cuenta y cobranza sí; **cuenta abierta, crédito aprobado, tarjeta aprobada, rechazos y ahorro no** | No | Sí (libreta, certificado) | Líneas del banco sin aviso | Los correos del banco que en la vida real siempre llegan |
+| Negocio propio | Eventos | No | No | Sí (negocio) | Abrir, cerrar y quebrar sin aviso | Aviso del SII al iniciar o cerrar actividades |
+| Tu gente | Ficha de la persona (conversar, invitar, pedir ayuda) | No | Sí (iniciativas, cumpleaños, nacimientos) | A medias (los 12 momentos de relaciones no tienen lugar) | Sí | Pocas reacciones de tu gente a lo grande que te pasa (despido, ascenso, título, mudanza) |
+| Pareja | Ficha (cita, pololeo, vivir juntos) | No | Muy poco (1 mensaje) | A medias (5 de 11 momentos con lugar) | Sí | Tu pareja casi no escribe; los futuros juntos sin aviso |
+| Duelo | Llega solo | No | **No: nadie da el pésame** | Sí (vela) pero los momentos no tienen lugar | 7 líneas sin aviso | Condolencias por Mensajito; el velorio no se ve |
+| Dónde vives y roomies | Pantalla Dónde vives (avisos, arrendar) | A medias: arriendo y contrato sí; garantía y mudanza no | A medias: responder aviso sí; roomie que no paga no | Sí (calle, interiores) | 7 líneas de roomies y 5 de vivienda sin aviso | El roomie que no paga te escribe; la junta de vecinos tiene su grupo |
+| Salud | Eventos (todavía sin botón de ir al médico; lo trae D8) | Sí (Fonasa, isapre, bono) | No | No (6 momentos sin lugar) | Sin capítulo | Lo trae D8: Cesfam en 3D, ficha y exámenes por correo |
+| Juzgados | Eventos y la carpeta del juzgado | Sí (causa, sentencias, remate) | No | Sí (carta, sello, foto) | Acuerdos, absoluciones y cuidado personal sin aviso | Correo del Poder Judicial al cerrar cada causa |
+| Noticias | Llegan solas (diario mural) | No | No | Sí (4 objetos) | Algunas | No existe "Lo que se dice de ti" (chismes de tu gente), aprobado en el diseño |
+| Celular y apps | Acción (comprar, instalar) | Sí | Sí | Sí (celular se ilumina) | Sí | **Instante, Flechazo, MiTubo, Sonar y Mercado existen solo de nombre: no hacen nada** |
+| Tu historia | Llega sola | — | — | — | 162 líneas con capítulo | — |
+
+### Huecos ya conocidos
+
+- **Portal de empleo** con mini entrevista: lo diseña el hilo "Cambiar la forma de las pantallas". Aquí solo queda anotado.
+- **Llamadas entrantes** en el celular: hoy solo hay Mensajito. En la vida real te llaman para una entrevista, una oferta, una urgencia o una mala noticia. Pantalla de llamada con quién llama y lo que dice, solo visual y sin voz (accesible). La diseña el hilo de pantallas junto al portal de empleo; cuando exista, la lista de verificación suma "¿te llaman?" como canal.
+- **Salud**: lo cubre D8 (hilo "Seguir con el plan D8").
+
+## 5. Cómo se arregla un hueco
+
+1. Se conecta lo que corresponde (lugar, correo, mensaje, capítulo, objeto 3D), con datos reales.
+2. Se saca el id de `docs/conexiones-pendientes.json` y se baja el tope en `ConnectionTests.cs` en lo mismo que se sacó.
+3. Se actualiza la fila del mapa de arriba.

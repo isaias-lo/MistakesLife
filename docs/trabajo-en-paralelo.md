@@ -62,3 +62,4 @@ Algunos archivos los cambia casi todo PR. Para que choquen poco:
 1. La rama está al día con `main`.
 2. Pasan las pruebas rápidas (`dotnet test MistakesLife.sln --filter "Tipo!=MuchasVidas"`) y la fila "Pruebas de muchas vidas" en GitHub.
 3. El resumen del PR dice qué cambió, en español simple.
+4. Si agrega un módulo, un momento o una línea del diario, el resumen responde la lista de verificación de `docs/conexiones.md` (cómo se entera el jugador, dónde pasa, si se ve en 3D, si lo nota su gente).
