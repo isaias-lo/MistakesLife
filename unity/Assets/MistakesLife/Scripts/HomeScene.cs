@@ -43,6 +43,13 @@ namespace MistakesLife.Unity
         private float _yaw;
 
         /// <summary>
+        /// Adónde se corre y cuánto se aleja la cámara de la pieza: en el interior de una vivienda
+        /// grande (D7a-5e) se aleja para que quepa entera, con su terraza o su patio.
+        /// </summary>
+        private Vector3 _roomShift;
+        private float _roomZoom = 1f;
+
+        /// <summary>
         /// Cuánto se ve a lo ancho: el ancho que tenía la ventana 3D de antes (1016 x 560 con 30°
         /// de alto). Con la pantalla a lo alto se abre el ángulo vertical para que la pieza quepa
         /// igual a lo ancho, un poco más cerca (sobraba cielo a los lados). En las capturas
@@ -431,8 +438,9 @@ namespace MistakesLife.Unity
             Anchors anchors = RoomBuilder.CreateAnchors(_room, home);
             RoomBuilder.BuildRoom(_kit, home, anchors);
             RoomBuilder.BuildFurniture(_kit, home, anchors);
-            RoomBuilder.BuildPeople(_kit, home.Members);
+            RoomBuilder.BuildPeople(_kit, home.Members, anchors["ancla.gente"].localPosition);
             SceneObjectBuilder.BuildRoomObjects(_kit, home, anchors);
+            (_roomShift, _roomZoom) = RoomBuilder.Frame(_room, home);
 
             _kit.Parent = _block;
             NeighborhoodBuilder.Build(_kit, home, place);
@@ -443,7 +451,8 @@ namespace MistakesLife.Unity
                 OfficeBuilder.Build(_kit, workplace);
             }
 
-            HideWallsInFront();
+            // La cámara vuelve a encuadrar: la pieza nueva puede ser más grande (D7a-5e).
+            ApplyMode();
         }
 
         /// <summary>
@@ -569,6 +578,13 @@ namespace MistakesLife.Unity
                 SceneView.Outing => (new Vector3(3.6f, 4.6f, -5.6f), new Vector3(0f, 0.6f, 0.4f)),
                 _ => (new Vector3(3.6f, 5.4f, -6.4f), new Vector3(-0.2f, 0.5f, 0.5f)),
             };
+
+            if (_view == SceneView.Room)
+            {
+                Vector3 offset = (eye - center) * _roomZoom;
+                center += _roomShift;
+                eye = center + offset;
+            }
 
             _camera.transform.position = center + (Quaternion.Euler(0f, _yaw, 0f) * (eye - center));
             _camera.transform.LookAt(center);

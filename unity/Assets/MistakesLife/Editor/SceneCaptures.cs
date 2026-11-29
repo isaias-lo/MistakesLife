@@ -76,6 +76,7 @@ namespace MistakesLife.Unity.Editor
                 saved += Showcase(folder);
                 saved += PiecesShowcase(folder);
                 saved += StreetShowcase(content, folder);
+                saved += InteriorShowcase(content, folder);
                 saved += RoomShowcase(content, folder);
                 saved += PeopleShowcase(folder);
                 saved += Screens(content, folder);
@@ -281,6 +282,47 @@ namespace MistakesLife.Unity.Editor
                 finally
                 {
                     UnityEngine.Object.DestroyImmediate(scene.gameObject);
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// Cada vivienda con aviso por dentro (D7a-5e): una pareja que la arrienda, en la pieza
+        /// (vitrina-interior-&lt;vivienda&gt;-room.png). Solo las que tienen su interior hecho en Blender.
+        /// </summary>
+        private static int InteriorShowcase(ContentDatabase content, string folder)
+        {
+            var player = new HomeMemberView(1, string.Empty, string.Empty, 34, LifeStage.Adult, false, true);
+            var partner = new HomeMemberView(2, string.Empty, string.Empty, 32, LifeStage.Adult, true, false);
+            int count = 0;
+            foreach (CountryDefinition country in content.Countries)
+            {
+                foreach (HousingTypeDefinition type in country.Economy?.Housing?.Types ?? new List<HousingTypeDefinition>())
+                {
+                    CommuneDefinition? commune = country.Cities.SelectMany(c => c.Communes).FirstOrDefault(c => c.Rents.ContainsKey(type.Id));
+                    var home = new HomeView(commune?.Id ?? string.Empty, 50, LifeStage.Adult, new[] { player, partner }, new string[0], type.FormId, null, type.Id);
+                    if (RoomBuilder.Interior(home) == null)
+                    {
+                        continue;
+                    }
+
+                    HomeScene scene = HomeScene.Create();
+                    try
+                    {
+                        scene.Show(home, DailyPlace.Home, null);
+                        scene.View = SceneView.Room;
+                        Texture2D image = scene.RenderToTexture(Width, Height);
+                        string name = type.Id.Substring(type.Id.IndexOf('.') + 1);
+                        File.WriteAllBytes(Path.Combine(folder, $"vitrina-interior-{name}-room.png"), image.EncodeToPNG());
+                        UnityEngine.Object.DestroyImmediate(image);
+                        count++;
+                    }
+                    finally
+                    {
+                        UnityEngine.Object.DestroyImmediate(scene.gameObject);
+                    }
                 }
             }
 

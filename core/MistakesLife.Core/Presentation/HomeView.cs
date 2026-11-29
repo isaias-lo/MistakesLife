@@ -24,7 +24,13 @@ namespace MistakesLife.Core.Presentation
         }
 
         public HomeView(string communeId, int householdLevel, LifeStage playerStage, IReadOnlyList<HomeMemberView> members, IReadOnlyList<string> sceneObjects, string? housingTypeId, StreetView? street)
+            : this(communeId, householdLevel, playerStage, members, sceneObjects, housingTypeId, street, null)
         {
+        }
+
+        public HomeView(string communeId, int householdLevel, LifeStage playerStage, IReadOnlyList<HomeMemberView> members, IReadOnlyList<string> sceneObjects, string? housingTypeId, StreetView? street, string? dwellingId)
+        {
+            DwellingId = dwellingId;
             Street = street;
             HousingTypeId = housingTypeId;
             SceneObjects = sceneObjects;
@@ -47,6 +53,13 @@ namespace MistakesLife.Core.Presentation
         /// un departamento o una casa según esto.
         /// </summary>
         public string? HousingTypeId { get; }
+
+        /// <summary>
+        /// La vivienda con aviso que arrienda el jugador ("vivienda.depto_block", D7a), o null si vive
+        /// con su familia o arrienda una vivienda genérica. La pantalla dibuja su interior
+        /// (interior.&lt;nombre&gt; en Blender) si existe; si no, la pieza de siempre según <see cref="HousingTypeId"/>.
+        /// </summary>
+        public string? DwellingId { get; }
 
         /// <summary>La calle de su comuna (D7a-5d), o null si el paquete no la describe: se dibuja la calle de siempre.</summary>
         public StreetView? Street { get; }
@@ -72,7 +85,7 @@ namespace MistakesLife.Core.Presentation
         {
             get
             {
-                var parts = new List<string> { CommuneId, (HouseholdLevel / 10).ToString(), PlayerStage.ToString(), HousingTypeId ?? "familia" };
+                var parts = new List<string> { CommuneId, (HouseholdLevel / 10).ToString(), PlayerStage.ToString(), HousingTypeId ?? "familia", DwellingId ?? "-" };
                 foreach (HomeMemberView member in Members)
                 {
                     parts.Add(member.Id + ":" + member.Stage);

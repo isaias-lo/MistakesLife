@@ -246,6 +246,16 @@ def uv_plano_frente(obj):
             capa[i].uv = ((x1 - v.x) / (x1 - x0 or 1), (v.z - z0) / (z1 - z0 or 1))
 
 
+def ancla(nombre, posicion):
+    """Un punto con nombre ("ancla.cama") en coordenadas de Unity: viaja en el .fbx como un objeto
+    vacío y Unity pone ahí el mueble o el objeto de escena de ese nombre (Anchors.cs).
+    """
+    obj = bpy.data.objects.new(nombre, None)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.location = unity(*posicion)
+    return obj
+
+
 # ---------------------------------------------------------------- exportar
 
 def exportar_fbx(ruta):
@@ -255,7 +265,7 @@ def exportar_fbx(ruta):
     las texturas metidas dentro del .fbx y la mesa salía blanca en las capturas.
     """
     for obj in bpy.context.scene.objects:
-        obj.select_set(obj.type == "MESH")
+        obj.select_set(obj.type == "MESH" or (obj.type == "EMPTY" and obj.name.startswith("ancla.")))
     carpeta = os.path.dirname(ruta)
     id_modelo = os.path.splitext(os.path.basename(ruta))[0]
     texturas = os.path.join(carpeta, "Texturas")
