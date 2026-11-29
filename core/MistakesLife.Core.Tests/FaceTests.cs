@@ -116,7 +116,18 @@ namespace MistakesLife.Core.Tests
         public void Rostro_AlJugarConUnHijo_SoloSeCambiaElEstilo()
         {
             var session = new LifeSession(Content, 3);
-            session.Advance(GameDate.WeeksPerYear * 2);
+            // Avanza hasta pasar el primer año, contestando lo que lo detenga en el camino.
+            while (session.World.Player.AgeInYears(session.World.Date) < 2 && session.World.Player.IsAlive)
+            {
+                if (session.Pending != null)
+                {
+                    session.Choose(session.Pending.AvailableOptions[0]);
+                    continue;
+                }
+
+                session.Advance(GameDate.WeeksPerYear * 2);
+            }
+
             Assert.False(session.CanChooseFace);
             Assert.Throws<System.InvalidOperationException>(() => session.ChooseFace(new Face()));
 

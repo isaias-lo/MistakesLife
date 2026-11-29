@@ -1,0 +1,27 @@
+[
+  {
+    "id": "evento.roomie.publicar_aviso",
+    "lugar": "lugar.casa",
+    "a_pedido": {
+      "texto": "accion.vivienda.buscar_roomie",
+      "por_ano": "0.08 + si(jugador.meses_en_rojo > 0, 0.5, 0)"
+    },
+    "condiciones": "jugador.cabe_roomie && !jugador.espera_aviso_roomie && !jugador.vive_con_pareja",
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.roomie.publicar_aviso.si",
+        "tendencia": "jugador.extraversion / 2 + si(jugador.meses_en_rojo > 0, 40, 0)",
+        "efectos": [
+          "jugador.publicar_aviso_roomie()",
+          "diario('diario.roomie.publicar_aviso')"
+        ]
+      },
+      {
+        "texto": "opcion.roomie.publicar_aviso.no",
+        "tendencia": "(100 - jugador.extraversion) / 2",
+        "efectos": []
+      }
+    ]
+  }
+]

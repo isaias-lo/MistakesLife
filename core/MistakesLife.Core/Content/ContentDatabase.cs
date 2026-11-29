@@ -1571,10 +1571,10 @@ namespace MistakesLife.Core.Content
             if (terms != null && (terms.IncomeTimes <= 0 || terms.OwnerIncomeTimes <= 0 || terms.MonthsInJob < 0 || terms.MonthsInAdvance < 0
                 || terms.AgencyFee < 0 || terms.AgencyFeeTax < 0 || terms.AgencyShare < 0 || terms.AgencyShare > 1
                 || terms.ListingsPerType < 1 || terms.PriceSpread < 0 || terms.PriceSpread >= 1 || terms.GuarantorAffection < 0 || terms.GuarantorAffection > 100
-                || terms.MaxRoommates < 0 || terms.WorkerMedianIncome < 0 || terms.RoommateAffection < 0 || terms.RoommateAffection > 100
+                || terms.MaxRoommates < 0 || terms.WorkerMedianIncome < 0 || terms.AdReplyWeeks < 1 || terms.AdReplies < 1 || terms.DelinquencyRate < 0 || terms.DelinquencyRate > 1 || terms.RoommateAffection < 0 || terms.RoommateAffection > 100
                 || terms.HouseholdIncomeByDecile.Count != 10 || terms.HouseholdIncomeByDecile.Any(i => i < 0)))
             {
-                _errors.Add(new ContentError($"{where}.arrendar", "renta_veces y renta_veces_dueno mayores que 0; meses no negativos; avisos_corredora entre 0 y 1; avisos_por_vivienda desde 1; variacion_precio entre 0 y 1; carino_aval y carino_roomie entre 0 y 100; roomies_max e ingreso_ocupado_mediano no negativos; ingreso_hogar_deciles con 10 montos no negativos."));
+                _errors.Add(new ContentError($"{where}.arrendar", "renta_veces y renta_veces_dueno mayores que 0; meses no negativos; avisos_corredora entre 0 y 1; avisos_por_vivienda desde 1; variacion_precio entre 0 y 1; carino_aval y carino_roomie entre 0 y 100; roomies_max e ingreso_ocupado_mediano no negativos; semanas_aviso_roomie y respuestas_aviso_roomie desde 1; morosidad entre 0 y 1; ingreso_hogar_deciles con 10 montos no negativos."));
             }
 
             foreach (CommuneDefinition commune in communes)

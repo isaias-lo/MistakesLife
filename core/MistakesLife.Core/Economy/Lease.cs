@@ -61,6 +61,29 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public List<int> RoommateIds { get; } = new List<int>();
 
+        /// <summary>Cuáles de sus roomies llegaron por el aviso de "busco roomie" (desconocidos, D7a-2b).</summary>
+        public List<int> AdRoommateIds { get; } = new List<int>();
+
+        /// <summary>Semana en que publicó "busco roomie", o null si no tiene un aviso esperando respuestas.</summary>
+        public int? RoommateAdWeek { get; set; }
+
+        /// <summary>Quienes le escribieron por el aviso y todavía puede elegir (ids de personaje).</summary>
+        public List<int> ApplicantIds { get; } = new List<int>();
+
+        /// <summary>Ese roomie se va del contrato.</summary>
+        public void RemoveRoommate(int id)
+        {
+            RoommateIds.Remove(id);
+            AdRoommateIds.Remove(id);
+        }
+
+        /// <summary>Se van todos los roomies.</summary>
+        public void ClearRoommates()
+        {
+            RoommateIds.Clear();
+            AdRoommateIds.Clear();
+        }
+
         /// <summary>
         /// Gastos comunes al mes que se pagan aparte del arriendo (deptos y condominios), en dinero de
         /// los paquetes (D7a). Suben con la inflación, como los demás precios.
@@ -76,13 +99,11 @@ namespace MistakesLife.Core.Economy
         public int? GuarantorId { get; set; }
 
         /// <summary>Pone los roomies de un guardado (para leer partidas).</summary>
-        internal Lease WithRoommates(IEnumerable<int>? ids)
+        internal Lease WithRoommates(IEnumerable<int>? ids, IEnumerable<int>? fromAd = null, IEnumerable<int>? applicants = null)
         {
-            if (ids != null)
-            {
-                RoommateIds.AddRange(ids);
-            }
-
+            RoommateIds.AddRange(ids ?? Array.Empty<int>());
+            AdRoommateIds.AddRange(fromAd ?? Array.Empty<int>());
+            ApplicantIds.AddRange(applicants ?? Array.Empty<int>());
             return this;
         }
 

@@ -161,6 +161,36 @@ namespace MistakesLife.Core.Life
             return other;
         }
 
+        /// <summary>
+        /// Alguien que no conoces y que te escribe por tu aviso de "busco roomie" (D7a-2b): mayor de
+        /// edad y de edad parecida, que vive en tu ciudad, con su propia personalidad, en lo que anda
+        /// la gente de su edad en el país (trabaja, estudia, busca pega) y, con la parte real de
+        /// adultos morosos, en DICOM. Queda como conocido, sin lazo.
+        /// </summary>
+        public static Character CreateRoommateApplicant(World world, ContentDatabase content, Character person, int index)
+        {
+            Check(world, content, person);
+            CountryDefinition country = content.GetCountry(person.Residence!.CountryId);
+            GameRandom random = world.Random.Fork($"familia.roomie_aviso.{person.Id}.{world.Date.TotalWeeks}.{index}");
+            Sex sex = WorldFactory.RandomSex(random);
+            int age = Math.Max(18, person.AgeInYears(world.Date) + random.NextInt(-MaxAdultAgeGap, MaxAdultAgeGap + 1));
+            string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
+            string lastName = WorldFactory.Surnames(country, random.Pick(country.Names.Surnames), random.Pick(country.Names.Surnames));
+            Character other = WorldFactory.NewPerson(world, random, firstName, lastName, sex, WorldFactory.BirthDateForAge(world.Date, age, random));
+            other.Residence = person.Residence;
+            other.HouseholdLevel = Math.Max(0, Math.Min(100, person.HouseholdLevel + random.NextInt(-15, 16)));
+            Diversity.AssignAtBirth(other, country, random);
+            other.Delinquent = random.Chance(country.Economy?.Housing?.Terms?.DelinquencyRate ?? 0);
+            world.AddCharacter(other);
+            if (country.PeopleWork != null)
+            {
+                PeopleWorkSystem.Look(world, content, country.PeopleWork, other, age, random);
+            }
+
+            RelationshipRules.SetBond(world, person, other, RelationshipBond.None);
+            return other;
+        }
+
         /// <summary>Diferencia máxima de edad (en años) con alguien nuevo que se conoce de adulto en un lugar de su horario.</summary>
         public const int MaxStrangerAgeGap = 6;
 

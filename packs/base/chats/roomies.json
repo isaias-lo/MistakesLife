@@ -1,0 +1,22 @@
+[
+  {
+    "id": "chat.respondio_aviso.pieza",
+    "de": "respondio_aviso",
+    "probabilidad": 0.9,
+    "veces_por_persona": 1,
+    "condiciones": "jugador.cabe_roomie",
+    "condiciones_persona": "persona.puede_ser_tu_roomie",
+    "respuestas": [
+      {
+        "id": "chat.respondio_aviso.pieza.resp.vente",
+        "efectos": [
+          "jugador.aceptar_roomie()"
+        ]
+      },
+      {
+        "id": "chat.respondio_aviso.pieza.resp.no",
+        "carino": -1
+      }
+    ]
+  }
+]

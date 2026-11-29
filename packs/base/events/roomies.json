@@ -1,0 +1,129 @@
+[
+  {
+    "id": "evento.roomie.no_paga",
+    "con": "companero_casa",
+    "lugar": "lugar.casa",
+    "condiciones": "persona.llego_por_aviso && (persona.responsabilidad < 40 || persona.moroso)",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 12,
+    "opciones": [
+      {
+        "texto": "opcion.roomie.no_paga.pagar",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.dinero -= jugador.arriendo / (1 + jugador.roomies)",
+          "persona.carino += 3",
+          "diario('diario.roomie.no_paga.pagar')"
+        ]
+      },
+      {
+        "texto": "opcion.roomie.no_paga.exigir",
+        "tendencia": "jugador.responsabilidad / 2 + (100 - jugador.amabilidad) / 4",
+        "efectos": [
+          "persona.rencor += 4",
+          "persona.carino -= 3",
+          "diario('diario.roomie.no_paga.exigir')"
+        ]
+      },
+      {
+        "texto": "opcion.roomie.no_paga.que_se_vaya",
+        "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.amabilidad) / 3",
+        "efectos": [
+          "jugador.dinero -= jugador.arriendo / (1 + jugador.roomies)",
+          "jugador.dejar_de_compartir()",
+          "persona.rencor += 6",
+          "diario('diario.roomie.se_fue')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.roomie.ruido",
+    "con": "companero_casa",
+    "lugar": "lugar.casa",
+    "condiciones": "persona.llego_por_aviso && persona.extraversion >= 60 && persona.amabilidad < 60",
+    "probabilidad_anual": 0.5,
+    "enfriamiento_semanas": 10,
+    "opciones": [
+      {
+        "texto": "opcion.roomie.ruido.aguantar",
+        "tendencia": "jugador.amabilidad / 2 + (100 - jugador.extraversion) / 4",
+        "efectos": [
+          "jugador.energia -= 6",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.roomie.ruido.hablar",
+        "tendencia": "jugador.responsabilidad / 3 + jugador.extraversion / 3",
+        "efectos": [
+          "persona.confianza += 2",
+          "diario('diario.roomie.ruido.hablar')"
+        ]
+      },
+      {
+        "texto": "opcion.roomie.ruido.sumarse",
+        "tendencia": "jugador.extraversion / 2 + jugador.apertura / 4",
+        "efectos": [
+          "jugador.energia -= 8",
+          "jugador.felicidad += 3",
+          "persona.carino += 4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.roomie.se_va_antes",
+    "con": "companero_casa",
+    "lugar": "lugar.casa",
+    "condiciones": "persona.llego_por_aviso && persona.responsabilidad < 55",
+    "probabilidad_anual": 0.2,
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.roomie.se_va_antes.dejarlo",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.dejar_de_compartir()",
+          "diario('diario.roomie.se_fue')"
+        ]
+      },
+      {
+        "texto": "opcion.roomie.se_va_antes.cobrar_mes",
+        "tendencia": "jugador.responsabilidad / 2 + (100 - jugador.amabilidad) / 4",
+        "efectos": [
+          "jugador.dejar_de_compartir()",
+          "persona.rencor += 3",
+          "diario('diario.roomie.se_va_antes.cobrar_mes')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.roomie.buena_onda",
+    "con": "companero_casa",
+    "lugar": "lugar.casa",
+    "condiciones": "persona.llego_por_aviso && persona.amabilidad >= 60 && persona.carino < 60",
+    "probabilidad_anual": 0.4,
+    "enfriamiento_semanas": 40,
+    "opciones": [
+      {
+        "texto": "opcion.roomie.buena_onda.quedarse",
+        "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 4",
+        "efectos": [
+          "persona.carino += 8",
+          "persona.confianza += 5",
+          "jugador.felicidad += 2",
+          "diario('diario.roomie.buena_onda')"
+        ]
+      },
+      {
+        "texto": "opcion.roomie.buena_onda.cansado",
+        "tendencia": "(100 - jugador.extraversion) / 2",
+        "efectos": [
+          "persona.carino += 1"
+        ]
+      }
+    ]
+  }
+]
