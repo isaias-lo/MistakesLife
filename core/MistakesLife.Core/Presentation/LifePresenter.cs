@@ -2108,6 +2108,440 @@ namespace MistakesLife.Core.Presentation
                 BudgetGroups.Where(g => groups[g].Count > 0).Select(g => new BudgetGroupView(T("ui.presupuesto.grupo." + g), groups[g])).ToList());
         }
 
+        // ---------- Dónde vives (D7a-3) ----------
+
+        /// <summary>
+        /// El mapa de la ciudad para buscar dónde vivir (D7a-3, boceto 1): las comunas de tu ciudad
+        /// con su clase y el arriendo más barato de sus avisos de este mes, de la más cara a la más
+        /// barata. Null si eres menor de edad o tu país todavía no tiene avisos.
+        /// </summary>
+        public CityMapView? HousingSearch()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            IReadOnlyList<CommuneDefinition> communes = ListingRules.MapCommunes(Session.Content, player);
+            if (communes.Count == 0 || player.AgeInYears(world.Date) < CustodyRules.AdultAge)
+            {
+                return null;
+            }
+
+            CityDefinition? city = ListingRules.CityOf(Session.Content, player, communes[0].Id);
+            var rows = new List<(decimal Cheapest, CommuneRowView Row)>();
+            foreach (CommuneDefinition commune in communes)
+            {
+                IReadOnlyList<RentalListing> listings = ListingRules.Listings(world, Session.Content, player, commune.Id);
+                decimal cheapest = listings.Count == 0 ? 0 : listings.Min(l => ListingRules.Today(world, player, l.BaseRent));
+                rows.Add((cheapest, new CommuneRowView(
+                    commune.Id,
+                    T(commune.Id),
+                    T("ui.vivienda.clase." + commune.Class),
+                    commune.Class ?? string.Empty,
+                    listings.Count == 0 ? string.Empty : Text("ui.vivienda.desde", MoneyLabel(cheapest)),
+                    player.Residence?.CommuneId == commune.Id)));
+            }
+
+            return new CityMapView(
+                Text("ui.vivienda.buscar", city == null ? string.Empty : T(city.Id)),
+                rows.OrderByDescending(r => r.Cheapest).Select(r => r.Row).ToList());
+        }
+
+        /// <summary>La ficha de una comuna (D7a-3, boceto 2): el viaje a tu pega y sus arriendos. Null si no está en el mapa.</summary>
+        public CommuneProfileView? CommuneProfile(string communeId)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            CommuneDefinition? commune = ListingRules.Commune(Session.Content, player, communeId);
+            if (commune == null || commune.Class == null)
+            {
+                return null;
+            }
+
+            IReadOnlyList<RentalListing> listings = ListingRules.Listings(world, Session.Content, player, communeId);
+            string commute = commune.CommuteMinutes > 0
+                ? Text("ui.vivienda.traslado", commune.CommuteHow == null ? string.Empty : T(commune.CommuteHow), commune.CommuteMinutes)
+                : string.Empty;
+            bool travels = player.Job != null || player.Studies != null;
+            string note = !travels ? string.Empty
+                : commune.CommuteAfternoons == 0 ? T("ui.vivienda.traslado_sin_tardes")
+                : Text(commune.CommuteAfternoons == 1 ? "ui.vivienda.traslado_tarde" : "ui.vivienda.traslado_tardes", commune.CommuteAfternoons);
+            string range = listings.Count == 0 ? string.Empty
+                : Text("ui.vivienda.rango", MoneyLabel(listings.Min(l => ListingRules.Today(world, player, l.BaseRent))), MoneyLabel(listings.Max(l => ListingRules.Today(world, player, l.BaseRent))));
+            return new CommuneProfileView(
+                commune.Id,
+                T(commune.Id),
+                T("ui.vivienda.clase." + commune.Class),
+                commute,
+                note,
+                Text("ui.vivienda.avisos_resumen", listings.Select(l => l.TypeId).Distinct().Count(), listings.Count),
+                range,
+                player.Residence?.CommuneId == commune.Id,
+                listings.Count == 0 ? string.Empty : MoneyLabel(listings.Min(l => ListingRules.Today(world, player, l.BaseRent))));
+        }
+
+        /// <summary>
+        /// Los avisos de este mes en una comuna (D7a-3, boceto 3 A), del más barato al más caro. El
+        /// filtro es "todos", "pieza", "departamento", "casa" (por la forma) o "alcanza" (los que te
+        /// arriendan solo hoy).
+        /// </summary>
+        public IReadOnlyList<ListingRowView> Listings(string communeId, string filter = "todos")
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            var rows = new List<ListingRowView>();
+            foreach (RentalListing listing in ListingRules.Listings(world, Session.Content, player, communeId))
+            {
+                string form = HousingRules.FormOf(Session.Content, player, listing.TypeId);
+                ListingRules.Refusal why = ListingRules.Why(world, Session.Content, player, listing, null);
+                bool affordable = why == ListingRules.Refusal.None;
+                if ((filter == "alcanza" && !affordable) || (filter != "todos" && filter != "alcanza" && form != "vivienda." + filter))
+                {
+                    continue;
+                }
+
+                string fees = listing.BaseCommonFees > 0 ? Text("ui.vivienda.mas_gastos_comunes", MoneyLabel(ListingRules.Today(world, player, listing.BaseCommonFees))) : string.Empty;
+                string by = T(listing.ByAgency ? "ui.vivienda.corredora" : "ui.vivienda.dueno");
+                rows.Add(new ListingRowView(
+                    listing.Id,
+                    listing.TypeId,
+                    form,
+                    T(listing.TypeId + ".titulo"),
+                    ListingDetails(player, listing, withExtras: false),
+                    fees.Length == 0 ? by : fees + " · " + by,
+                    MoneyLabel(ListingRules.Today(world, player, listing.BaseRent)),
+                    affordable,
+                    affordable ? string.Empty : ShortRefusal(player, listing, why),
+                    HousingClass(player, listing.TypeId)));
+            }
+
+            return rows;
+        }
+
+        /// <summary>El aviso abierto (D7a-3, boceto 4): lo que cuesta, lo que te piden y, si no te lo arriendan solo, las salidas reales.</summary>
+        public ListingDetailView? Listing(string listingId)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            RentalListing? listing = ListingRules.Find(world, Session.Content, player, listingId);
+            if (listing == null)
+            {
+                return null;
+            }
+
+            RentalTermsDefinition terms = HousingRules.RulesFor(Session.Content, player)!.Terms!;
+            EntryCost cost = ListingRules.CostToEnter(world, Session.Content, player, listing);
+            decimal needed = ListingRules.IncomeNeeded(world, Session.Content, player, listing);
+            double times = listing.ByAgency ? terms.IncomeTimes : terms.OwnerIncomeTimes;
+            var requirements = new List<RequirementView>();
+            foreach (KeyValuePair<ListingRules.Requirement, bool> requirement in ListingRules.Check(world, Session.Content, player, listing, null))
+            {
+                string label;
+                switch (requirement.Key)
+                {
+                    case ListingRules.Requirement.Documents:
+                        label = listing.ByAgency ? Text("ui.vivienda.pide.papeles", terms.MonthsInJob) : T("ui.vivienda.pide.ingreso");
+                        break;
+                    case ListingRules.Requirement.Income:
+                        label = Text("ui.vivienda.pide.renta", times.ToString("0.#", CultureInfo.InvariantCulture), MoneyLabel(needed), MoneyLabel(ListingRules.NetIncome(player)));
+                        break;
+                    case ListingRules.Requirement.Registry:
+                        label = T(listing.ByAgency ? "ui.vivienda.pide.dicom" : "ui.vivienda.pide.dicom_dueno");
+                        break;
+                    default:
+                        label = Text("ui.vivienda.pide.entrada", MoneyLabel(cost.Total));
+                        break;
+                }
+
+                requirements.Add(new RequirementView(label, requirement.Value));
+            }
+
+            ListingRules.Refusal why = ListingRules.Why(world, Session.Content, player, listing, null);
+            var outs = new List<HousingOutView>();
+            if (why == ListingRules.Refusal.Income || why == ListingRules.Refusal.Documents)
+            {
+                foreach (Character parent in ListingRules.GuarantorCandidates(world, player))
+                {
+                    string relation = ContactRelation(player, parent);
+                    bool accepts = ListingRules.AcceptsToGuarantee(Session.Content, parent, player);
+                    outs.Add(new HousingOutView("aval", parent.Id, Text("ui.vivienda.salida.aval", relation.ToLowerInvariant()),
+                        Text(accepts ? "ui.vivienda.salida.aval_si" : "ui.vivienda.salida.aval_no", MoneyLabel(ListingRules.HouseholdIncome(world, Session.Content, parent)))));
+                }
+
+                if (RoommateRules.MaxRoommates(Session.Content, player, listing.TypeId) > 0)
+                {
+                    outs.Add(new HousingOutView("roomie", null, T("ui.vivienda.salida.roomie"), Text("ui.vivienda.salida.roomie_nota", MoneyLabel(Math.Max(0, needed - ListingRules.NetIncome(player))))));
+                }
+            }
+
+            if (listing.ByAgency && why != ListingRules.Refusal.None && why != ListingRules.Refusal.Money && why != ListingRules.Refusal.Minor)
+            {
+                outs.Add(new HousingOutView("dueno", null, T("ui.vivienda.salida.dueno"), T("ui.vivienda.salida.dueno_nota")));
+            }
+
+            string commune = T(listing.CommuneId);
+            return new ListingDetailView(
+                listing.Id,
+                listing.TypeId,
+                HousingRules.FormOf(Session.Content, player, listing.TypeId),
+                T(listing.TypeId + ".titulo") + " · " + commune,
+                ListingDetails(player, listing, withExtras: true),
+                MoneyLabel(ListingRules.Today(world, player, listing.BaseRent)),
+                listing.BaseCommonFees > 0 ? MoneyLabel(ListingRules.Today(world, player, listing.BaseCommonFees)) : string.Empty,
+                MoneyLabel(cost.Total),
+                T(cost.AgencyFee > 0 ? "ui.vivienda.entrada_corredora" : "ui.vivienda.entrada_dueno"),
+                T(listing.ByAgency ? "ui.vivienda.lo_publica_corredora" : "ui.vivienda.lo_publica_dueno"),
+                requirements,
+                why == ListingRules.Refusal.None,
+                outs,
+                HousingClass(player, listing.TypeId));
+        }
+
+        /// <summary>
+        /// Postulas a un aviso (D7a-3): solo, con un aval o con roomies que firman contigo. Si te lo
+        /// arriendan, pagas la entrada y te mudas.
+        /// </summary>
+        public HousingAnswerView RentListing(string listingId, int? guarantorId = null, IReadOnlyList<int>? coTenantIds = null)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Character? guarantor = guarantorId.HasValue && world.TryGetCharacter(guarantorId.Value, out Character? g) ? g : null;
+            var others = new List<Character>();
+            foreach (int id in coTenantIds ?? Array.Empty<int>())
+            {
+                if (world.TryGetCharacter(id, out Character? other))
+                {
+                    others.Add(other);
+                }
+            }
+
+            RentalListing? listing = ListingRules.Find(world, Session.Content, player, listingId);
+            EntryCost? cost = listing == null ? null : ListingRules.CostToEnter(world, Session.Content, player, listing);
+            decimal part = listing == null ? 0 : ListingRules.EntryPart(world, Session.Content, player, listing, others.Count);
+            ListingRules.Refusal why = ListingRules.Rent(world, Session.Content, player, listingId, guarantor, others);
+            if (why == ListingRules.Refusal.None)
+            {
+                return new HousingAnswerView(true, T("ui.vivienda.respuesta.si"), Text("ui.vivienda.respuesta.si_nota", MoneyLabel(part), T(listing!.CommuneId)));
+            }
+
+            string reason = listing == null ? T("ui.vivienda.rechazo.no_esta") : Refusal(player, listing, why);
+            return new HousingAnswerView(false, T("ui.vivienda.respuesta.no"), reason);
+        }
+
+        /// <summary>
+        /// Con quién vivir (D7a-3, boceto 5): tus roomies, tu gente que podría venirse (con lo que te
+        /// diría) y el aviso de "busco roomie". Null si no arriendas.
+        /// </summary>
+        public RoommatesView? Roommates()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Lease? lease = player.Lease;
+            if (lease == null)
+            {
+                return null;
+            }
+
+            int max = RoommateRules.MaxRoommates(Session.Content, player, lease.TypeId);
+            IReadOnlyList<Character> current = HousingRules.Roommates(world, player);
+            int free = Math.Max(0, max - current.Count);
+            double index = world.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+            decimal share = ExpenseSystem.RentShare(world, Session.Content, player, index) + ExpenseSystem.CommonFeesShare(world, player, index);
+            var currentRows = current.Select(r => new RoommateRowView(r.Id, RoommateName(player, r), RoommateLine(r), string.Empty, true)).ToList();
+            var candidates = new List<RoommateRowView>();
+            foreach (Character person in RoommateRules.Candidates(world, player))
+            {
+                RoommateRules.Refusal why = RoommateRules.Why(world, Session.Content, player, person);
+                candidates.Add(new RoommateRowView(person.Id, RoommateName(player, person), RoommateLine(person), T("ui.roomies.dice." + RoommateAnswerKey(why)), why == RoommateRules.Refusal.None));
+            }
+
+            var applicants = RoommateRules.Applicants(world, player)
+                .Select(a =>
+                {
+                    RoommateRules.Refusal why = RoommateRules.WhyApplicant(world, Session.Content, player, a);
+                    return new RoommateRowView(a.Id, FullName(a) + " · " + AgeLabel(a, world.Date), RoommateLine(a), T("ui.roomies.dice." + RoommateAnswerKey(why)), why == RoommateRules.Refusal.None);
+                })
+                .ToList();
+            string adNote = lease.RoommateAdWeek != null ? T("ui.roomies.aviso_esperando")
+                : applicants.Count > 0 ? Text("ui.roomies.aviso_respuestas", applicants.Count)
+                : T("ui.roomies.aviso_nota");
+            return new RoommatesView(
+                T(lease.TypeId + ".titulo") + " · " + T(lease.CommuneId),
+                max == 0 ? T("ui.roomies.sin_piezas") : free == 0 ? T("ui.roomies.sin_pieza_libre") : Text(free == 1 ? "ui.roomies.pieza_libre" : "ui.roomies.piezas_libres", free),
+                Text("ui.roomies.tu_parte", MoneyLabel(share)),
+                currentRows,
+                candidates,
+                applicants,
+                free > 0 && lease.RoommateAdWeek == null,
+                adNote,
+                MoneyLabel(share));
+        }
+
+        /// <summary>Le pides a alguien que conoces que se venga a vivir contigo (D7a-3).</summary>
+        public HousingAnswerView InviteRoommate(int personId)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            if (!world.TryGetCharacter(personId, out Character? person))
+            {
+                return new HousingAnswerView(false, T("ui.roomies.respuesta.no"), T("ui.roomies.dice.no_puede"));
+            }
+
+            RoommateRules.Refusal why = RoommateRules.Invite(world, Session.Content, player, person);
+            return why == RoommateRules.Refusal.None
+                ? new HousingAnswerView(true, Text("ui.roomies.respuesta.si", person.FirstName), T("ui.roomies.respuesta.si_nota"))
+                : new HousingAnswerView(false, Text("ui.roomies.respuesta.no_nombre", person.FirstName), T("ui.roomies.dice." + RoommateAnswerKey(why)));
+        }
+
+        /// <summary>Eliges a alguien que respondió tu aviso de "busco roomie" (D7a-3).</summary>
+        public HousingAnswerView AcceptRoommateApplicant(int personId)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            if (!world.TryGetCharacter(personId, out Character? person))
+            {
+                return new HousingAnswerView(false, T("ui.roomies.respuesta.no"), T("ui.roomies.dice.no_puede"));
+            }
+
+            RoommateRules.Refusal why = RoommateRules.AcceptApplicant(world, Session.Content, player, person);
+            return why == RoommateRules.Refusal.None
+                ? new HousingAnswerView(true, Text("ui.roomies.respuesta.si", person.FirstName), T("ui.roomies.respuesta.si_nota"))
+                : new HousingAnswerView(false, Text("ui.roomies.respuesta.no_nombre", person.FirstName), T("ui.roomies.dice." + RoommateAnswerKey(why)));
+        }
+
+        /// <summary>Publicas "busco roomie" (D7a-3). Devuelve si se publicó.</summary>
+        public bool PostRoommateAd() => RoommateRules.PostAd(Session.World, Session.Content, Session.World.Player);
+
+        /// <summary>Le pides a un roomie que se vaya (D7a-3).</summary>
+        public void RemoveRoommate(int personId)
+        {
+            if (Session.World.TryGetCharacter(personId, out Character? person))
+            {
+                RoommateRules.Remove(Session.World.Player, person);
+            }
+        }
+
+        /// <summary>Tu arriendo en Dónde vives (D7a-3, boceto 6). Null si no arriendas.</summary>
+        public LeaseView? CurrentLease()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Lease? lease = player.Lease;
+            if (lease == null)
+            {
+                return null;
+            }
+
+            double index = world.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+            decimal share = ExpenseSystem.RentShare(world, Session.Content, player, index) + ExpenseSystem.CommonFeesShare(world, player, index);
+            int roommates = HousingRules.Roommates(world, player).Count;
+            CommuneDefinition? commune = ListingRules.Commune(Session.Content, player, lease.CommuneId);
+            string commute = commune == null || commune.CommuteMinutes <= 0 || (player.Job == null && player.Studies == null)
+                ? string.Empty
+                : Text("ui.vivienda.a_tu_pega", commune.CommuteHow == null ? string.Empty : T(commune.CommuteHow), commune.CommuteMinutes);
+            return new LeaseView(
+                T(HasText(lease.TypeId + ".titulo") ? lease.TypeId + ".titulo" : lease.TypeId) + " · " + T(lease.CommuneId),
+                lease.TypeId,
+                lease.MonthsLeft > 0 ? Text(lease.MonthsLeft == 1 ? "ui.vivienda.queda_mes" : "ui.vivienda.quedan_meses", lease.MonthsLeft) : T("ui.vivienda.mes_a_mes"),
+                roommates == 0 ? Text("ui.vivienda.tu_parte_solo", MoneyLabel(share)) : Text(roommates == 1 ? "ui.vivienda.tu_parte_roomie" : "ui.vivienda.tu_parte_roomies", MoneyLabel(share), roommates),
+                commute,
+                lease.MonthsLeft > 0 ? Text("ui.vivienda.irte_pierdes", MoneyLabel(lease.Deposit)) : Text("ui.vivienda.irte_devuelven", MoneyLabel(lease.Deposit)),
+                HousingRules.FormOf(Session.Content, player, lease.TypeId),
+                HousingClass(player, lease.TypeId),
+                MoneyLabel(share));
+        }
+
+        /// <summary>La clase de una vivienda ("baja", "media" o "alta"), o vacío si no tiene (las viviendas sin aviso).</summary>
+        private string HousingClass(Character player, string typeId) => HousingRules.RulesFor(Session.Content, player)?.Type(typeId)?.Class ?? string.Empty;
+
+        /// <summary>"55 m² · 2 dormitorios · 1 baño · 4º piso" y, con los extras, los detalles de la vivienda.</summary>
+        private string ListingDetails(Character player, RentalListing listing, bool withExtras)
+        {
+            HousingTypeDefinition? type = HousingRules.RulesFor(Session.Content, player)?.Type(listing.TypeId);
+            var parts = new List<string>();
+            if (type != null)
+            {
+                parts.Add(Text("ui.vivienda.m2", type.Area));
+                if (type.Bedrooms > 0)
+                {
+                    parts.Add(Text(type.Bedrooms == 1 ? "ui.vivienda.dormitorio" : "ui.vivienda.dormitorios", type.Bedrooms));
+                }
+
+                if (type.Bathrooms > 0)
+                {
+                    parts.Add(Text(type.Bathrooms == 1 ? "ui.vivienda.bano" : "ui.vivienda.banos", type.Bathrooms));
+                }
+            }
+
+            if (listing.Floor > 0)
+            {
+                parts.Add(Text("ui.vivienda.piso", listing.Floor));
+            }
+
+            if (withExtras && type != null)
+            {
+                parts.AddRange(type.Details.Select(T));
+            }
+
+            return string.Join(" · ", parts);
+        }
+
+        /// <summary>Por qué no te lo arriendan, en corto para la lista: "piden ganar $1.350.000".</summary>
+        private string ShortRefusal(Character player, RentalListing listing, ListingRules.Refusal why) => why switch
+        {
+            ListingRules.Refusal.Income => Text("ui.vivienda.corto.renta", MoneyLabel(ListingRules.IncomeNeeded(Session.World, Session.Content, player, listing))),
+            ListingRules.Refusal.Money => Text("ui.vivienda.corto.entrada", MoneyLabel(ListingRules.CostToEnter(Session.World, Session.Content, player, listing).Total)),
+            ListingRules.Refusal.AlreadyThere => T("ui.vivienda.corto.ya_vives"),
+            _ => T("ui.vivienda.corto." + RefusalKey(why)),
+        };
+
+        /// <summary>Por qué no te lo arriendan, con las cifras.</summary>
+        private string Refusal(Character player, RentalListing listing, ListingRules.Refusal why) => why switch
+        {
+            ListingRules.Refusal.Income => Text("ui.vivienda.rechazo.renta", MoneyLabel(ListingRules.IncomeNeeded(Session.World, Session.Content, player, listing)), MoneyLabel(ListingRules.NetIncome(player))),
+            ListingRules.Refusal.Money => Text("ui.vivienda.rechazo.entrada", MoneyLabel(ListingRules.CostToEnter(Session.World, Session.Content, player, listing).Total)),
+            _ => T("ui.vivienda.rechazo." + RefusalKey(why)),
+        };
+
+        private static string RefusalKey(ListingRules.Refusal why) => why switch
+        {
+            ListingRules.Refusal.NotFound => "no_esta",
+            ListingRules.Refusal.Minor => "menor",
+            ListingRules.Refusal.Documents => "papeles",
+            ListingRules.Refusal.Income => "renta",
+            ListingRules.Refusal.Registry => "dicom",
+            ListingRules.Refusal.Money => "entrada",
+            ListingRules.Refusal.GuarantorRefuses => "aval",
+            ListingRules.Refusal.AlreadyThere => "ya_vives",
+            ListingRules.Refusal.RoommateRefuses => "roomie",
+            _ => "muchos",
+        };
+
+        private static string RoommateAnswerKey(RoommateRules.Refusal why) => why switch
+        {
+            RoommateRules.Refusal.None => "si",
+            RoommateRules.Refusal.Affection => "carino",
+            RoommateRules.Refusal.Money => "plata",
+            RoommateRules.Refusal.HasHome => "tiene_casa",
+            RoommateRules.Refusal.Full => "sin_pieza",
+            RoommateRules.Refusal.AlreadyThere => "ya_vive",
+            _ => "no_puede",
+        };
+
+        /// <summary>"Camila Soto, tu amiga".</summary>
+        private string RoommateName(Character player, Character person)
+        {
+            string relation = ContactRelation(player, person);
+            return relation.Length == 0 ? FullName(person) : FullName(person) + " · " + relation;
+        }
+
+        /// <summary>"Trabaja · gana $700.000" o "Estudia": en qué anda y lo que gana (lo que se cuenta para su parte).</summary>
+        private string RoommateLine(Character person)
+        {
+            string work = WorkLine(person);
+            decimal income = RoommateRules.Income(Session.World, Session.Content, person);
+            string earns = income > 0 ? Text("ui.roomies.gana", MoneyLabel(income)) : string.Empty;
+            return work.Length == 0 ? earns : earns.Length == 0 ? work : work + " · " + earns;
+        }
+
         /// <summary>El id del gasto del súper en el presupuesto (no es un servicio: es la compra).</summary>
         public const string GroceryItemId = "compra";
 
@@ -4327,6 +4761,12 @@ namespace MistakesLife.Core.Presentation
             foreach (Character child in CustodyRules.MinorChildren(world, player).Where(c => CustodyRules.LivesWith(world, c, player)))
             {
                 members.Add(Member(child, ChildRelation(child), isPlayer: false));
+            }
+
+            // Tus roomies también viven ahí (D7a-2): se ven en la casa.
+            foreach (Character roommate in HousingRules.Roommates(world, player))
+            {
+                members.Add(Member(roommate, T("ui.relacion.roomie"), isPlayer: false));
             }
 
             // La escena dibuja la forma de la vivienda (pieza, depto o casa); las 9 viviendas con aviso tendrán su modelo en D7a-4.
