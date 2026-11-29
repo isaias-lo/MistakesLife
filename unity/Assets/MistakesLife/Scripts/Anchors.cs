@@ -24,8 +24,36 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Crea las anclas del lugar bajo <paramref name="parent"/>.</summary>
-        public static Anchors Create(Transform parent, string place, IReadOnlyDictionary<string, Vector3> defaults)
+        public static Anchors Create(Transform parent, string place, IReadOnlyDictionary<string, Vector3> defaults) =>
+            Create(parent, place, defaults, null);
+
+        /// <summary>
+        /// Igual, pero si se da <paramref name="model"/> (el interior de una vivienda hecho en Blender),
+        /// mandan sus puntos "ancla.*": cada vivienda acomoda los muebles en su propio plano. De esos
+        /// puntos se usa solo la posición (los muebles miran siempre hacia adelante).
+        /// </summary>
+        public static Anchors Create(Transform parent, string place, IReadOnlyDictionary<string, Vector3> defaults, GameObject? model)
         {
+            if (model != null)
+            {
+                var fromModel = new Anchors(new GameObject("Anclas").transform);
+                fromModel._root.SetParent(parent, false);
+                foreach (KeyValuePair<string, Vector3> point in defaults)
+                {
+                    fromModel.Set(point.Key, point.Value, Quaternion.identity);
+                }
+
+                foreach (Transform child in model.GetComponentsInChildren<Transform>(true))
+                {
+                    if (child.name.StartsWith("ancla.", System.StringComparison.Ordinal))
+                    {
+                        fromModel.Set(child.name, model.transform.InverseTransformPoint(child.position), Quaternion.identity);
+                    }
+                }
+
+                return fromModel;
+            }
+
             var root = new GameObject("Anclas").transform;
             root.SetParent(parent, false);
             var anchors = new Anchors(root);

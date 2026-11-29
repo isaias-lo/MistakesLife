@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using MistakesLife.Core.Presentation;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace MistakesLife.Unity
 {
@@ -68,15 +69,100 @@ namespace MistakesLife.Unity
                 ["ancla.cocina"] = new Vector3(-0.75f, 0f, 2.15f),
                 // Ropero de la pieza arrendada, en el rincón donde otras casas tienen la planta.
                 ["ancla.ropero"] = new Vector3(2.5f, 0f, 1.95f),
+                // Dónde se para la familia (el centro de la fila en zigzag de BuildPeople).
+                ["ancla.gente"] = Vector3.zero,
             };
         }
 
-        /// <summary>Crea las anclas de la pieza (las de siempre, o las movidas en el editor).</summary>
+        /// <summary>
+        /// Crea las anclas de la pieza: las del interior de la vivienda que arrienda si tiene modelo
+        /// (D7a-5e), o las de siempre (o las movidas en el editor).
+        /// </summary>
         public static Anchors CreateAnchors(Transform room, HomeView home) =>
-            Anchors.Create(room, Place, DefaultAnchors(Width(home)));
+            Anchors.Create(room, Place, DefaultAnchors(Width(home)), Interior(home));
+
+        /// <summary>Cómo empieza el id del interior de una vivienda: "interior.depto_block".</summary>
+        public const string InteriorPrefix = "interior.";
+
+        /// <summary>
+        /// El interior hecho en Blender de la vivienda con aviso que arrienda el jugador
+        /// (tools/blender/interiores.py), o null si vive con su familia o no hay modelo.
+        /// </summary>
+        public static GameObject? Interior(HomeView home)
+        {
+            const string Dwelling = "vivienda.";
+            string? id = home.DwellingId;
+            if (id == null || !id.StartsWith(Dwelling, System.StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            return Models.Find(InteriorPrefix + id.Substring(Dwelling.Length));
+        }
+
+        /// <summary>
+        /// Cómo encuadrar la pieza: con el interior de una vivienda, el centro de sus pisos (también
+        /// el de la terraza, el patio o el segundo piso) y cuánto alejar la cámara para que quepa
+        /// entera. La pieza de siempre no se mueve ni se aleja.
+        /// </summary>
+        public static (Vector3 Shift, float Zoom) Frame(Transform room, HomeView home)
+        {
+            if (Interior(home) == null)
+            {
+                return (Vector3.zero, 1f);
+            }
+
+            // Con las mallas y no con los Renderer: la pieza puede estar escondida (se ve otra vista).
+            Bounds floors = default;
+            bool any = false;
+            foreach (MeshFilter filter in room.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!filter.name.StartsWith("Piso", System.StringComparison.Ordinal) || filter.sharedMesh == null)
+                {
+                    continue;
+                }
+
+                Vector3 min = filter.sharedMesh.bounds.min;
+                Vector3 max = filter.sharedMesh.bounds.max;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    var local = new Vector3((corner & 1) == 0 ? min.x : max.x, (corner & 2) == 0 ? min.y : max.y, (corner & 4) == 0 ? min.z : max.z);
+                    Vector3 point = room.InverseTransformPoint(filter.transform.TransformPoint(local));
+                    if (any)
+                    {
+                        floors.Encapsulate(point);
+                    }
+                    else
+                    {
+                        floors = new Bounds(point, Vector3.zero);
+                        any = true;
+                    }
+                }
+            }
+
+            if (!any)
+            {
+                return (Vector3.zero, 1f);
+            }
+
+            // Lo que cabía antes: una pieza de 7,5 × 5,5 m. Lo que sobra aleja la cámara (hasta el doble).
+            float upstairs = Mathf.Max(0f, floors.max.y - 0.2f);
+            float zoom = Mathf.Clamp(Mathf.Max(floors.size.x / 7.5f, floors.size.z / 5.5f, 1f + (upstairs / 5f)), 1f, 2f);
+            return (new Vector3(floors.center.x, upstairs / 2f, floors.center.z), zoom);
+        }
 
         public static void BuildRoom(ShapeKit kit, HomeView home, Anchors anchors)
         {
+            GameObject? interior = Interior(home);
+            if (interior != null)
+            {
+                // La vivienda por dentro, con sus muros, ventanas, puerta, cocina y baño: los
+                // muebles que cambian con la vida (cama, mesa, sillón...) van en sus anclas.
+                GameObject copy = Object.Instantiate(interior, kit.Parent, false);
+                copy.name = InteriorPrefix + "modelo";
+                return;
+            }
+
             int level = home.HouseholdLevel;
             float width = Width(home);
             (Color floor, Color wall) = Colors(home);
@@ -212,7 +298,11 @@ namespace MistakesLife.Unity
             }
         }
 
-        public static void BuildPeople(ShapeKit kit, IReadOnlyList<HomeMemberView> members)
+        public static void BuildPeople(ShapeKit kit, IReadOnlyList<HomeMemberView> members) =>
+            BuildPeople(kit, members, Vector3.zero);
+
+        /// <summary>Igual, con la familia parada alrededor de <paramref name="center"/> (el ancla.gente del interior).</summary>
+        public static void BuildPeople(ShapeKit kit, IReadOnlyList<HomeMemberView> members, Vector3 center)
         {
             // En zigzag (una fila adelante y otra atrás) para que, vistos en diagonal
             // desde la cámara, nadie quede tapando a otro.
@@ -222,7 +312,7 @@ namespace MistakesLife.Unity
             {
                 HomeMemberView member = members[i];
                 float z = i % 2 == 0 ? -0.9f : 0.0f;
-                Vector3 position = new Vector3(start + (i * spacing), 0f, z);
+                Vector3 position = center + new Vector3(start + (i * spacing), 0f, z);
 
                 // Cada persona de la casa va dentro de "familia.<id>", para que la escena pueda
                 // destacarla cuando un momento pasa con ella (D5c3). No se toca: la casa se toca por sus cosas.
