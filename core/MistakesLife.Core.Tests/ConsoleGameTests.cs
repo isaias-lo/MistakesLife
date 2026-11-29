@@ -25,7 +25,7 @@ namespace MistakesLife.Core.Tests
             string output = Play(7, AlwaysFirstOption());
 
             Assert.Contains("Naciste:", output);
-            Assert.Contains("Puente Alto, Santiago, Chile", output);
+            Assert.Contains(", Santiago, Chile", output);
             Assert.Contains("Tu mamá:", output);
             Assert.Contains("Primer día de primero básico", output);
             Assert.Contains("Tu vida terminó a los", output);

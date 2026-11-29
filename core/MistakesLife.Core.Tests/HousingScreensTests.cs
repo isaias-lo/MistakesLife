@@ -4,6 +4,7 @@ using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Economy;
 using MistakesLife.Core.Game;
+using MistakesLife.Core.Life;
 using MistakesLife.Core.Presentation;
 using MistakesLife.Core.Simulation;
 using MistakesLife.Core.Time;
@@ -28,6 +29,8 @@ namespace MistakesLife.Core.Tests
             World world = session.World;
             new WeekCycle().AdvanceWeeks(world, (26 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
             Character player = world.Player;
+            // Un horario vacío: le quedan tardes libres para ir a ver los avisos.
+            player.Routine = new Routine("prueba");
             player.Delinquent = false;
             player.Job = new Job(JobKind.Employee, net, 1) { MonthsInJob = 12 };
             player.LastPayslip = new Payslip(world.Date, JobKind.Employee, net, new List<PayslipLine>(), net);

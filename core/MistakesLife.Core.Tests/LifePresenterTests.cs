@@ -31,11 +31,12 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Vista_AlNacer_MuestraNombreLugarFamiliaYEdadEnSemanas()
         {
-            LifeSnapshot snapshot = NewGame(7).Snapshot();
+            LifePresenter presenter = NewGame(7);
+            LifeSnapshot snapshot = presenter.Snapshot();
 
             Assert.Equal(LifePhase.Living, snapshot.Phase);
             Assert.False(string.IsNullOrWhiteSpace(snapshot.PlayerName));
-            Assert.Equal("Puente Alto, Santiago, Chile", snapshot.Place);
+            Assert.Equal(presenter.Session.Content.Text(presenter.Session.World.Player.Residence!.CommuneId) + ", Santiago, Chile", snapshot.Place);
             Assert.Equal("0 semanas", snapshot.AgeLabel);
             Assert.Matches(@"^Lunes \d+ de [a-z]+$", snapshot.DateLabel);
             Assert.Contains(snapshot.Family, p => p.Relation == "Mamá");
@@ -205,13 +206,14 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Casa_AlNacer_TieneAlJugadorPrimeroYASusPadres()
         {
-            LifeSnapshot snapshot = NewGame(7).Snapshot();
+            LifePresenter presenter = NewGame(7);
+            LifeSnapshot snapshot = presenter.Snapshot();
             HomeView home = snapshot.Home;
 
             Assert.True(home.Members[0].IsPlayer);
             Assert.Equal(LifeStage.Baby, home.PlayerStage);
             Assert.Contains(home.Members, m => m.Relation == "Mamá");
-            Assert.Equal("comuna.puente_alto", home.CommuneId);
+            Assert.Equal(presenter.Session.World.Player.Residence!.CommuneId, home.CommuneId);
             Assert.InRange(home.HouseholdLevel, 0, 100);
         }
 

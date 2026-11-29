@@ -907,6 +907,11 @@ namespace MistakesLife.Unity.Editor
                     }
                 }
 
+                if (!rented)
+                {
+                    rented = RentForCapture(content, life, city);
+                }
+
                 if (rented)
                 {
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-casa.png"), housing: "casa", housingCommune: commune);
@@ -1072,6 +1077,36 @@ namespace MistakesLife.Unity.Editor
             Chats,
             Chat,
             Bank,
+        }
+
+        /// <summary>
+        /// Solo para la captura: si esta vida no tiene pega, se le pone un sueldo y plata a mano para
+        /// poder mostrar tu casa y tus roomies (el arriendo sigue las reglas de siempre).
+        /// </summary>
+        private static bool RentForCapture(ContentDatabase content, LifePresenter life, CityMapView city)
+        {
+            MistakesLife.Core.Worlds.World captureWorld = life.Session.World;
+            MistakesLife.Core.Characters.Character tenant = captureWorld.Player;
+            // Un aviso directo del dueño: pide tener trabajo, no meses de antigüedad con liquidaciones.
+            MistakesLife.Core.Economy.RentalListing? wanted = city.Communes.Reverse()
+                .SelectMany(c => MistakesLife.Core.Economy.ListingRules.Listings(captureWorld, content, tenant, c.Id))
+                .FirstOrDefault(l => !l.ByAgency);
+            if (wanted == null)
+            {
+                return false;
+            }
+
+            decimal pay = MistakesLife.Core.Economy.ListingRules.Today(captureWorld, tenant, wanted.BaseRent) * 4;
+            tenant.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, pay, 1);
+            tenant.LastPayslip = new MistakesLife.Core.Economy.Payslip(captureWorld.Date, MistakesLife.Core.Economy.JobKind.Employee, pay, new System.Collections.Generic.List<MistakesLife.Core.Economy.PayslipLine>(), pay);
+            tenant.Delinquent = false;
+            tenant.Money = pay * 6;
+            if (tenant.Routine == null)
+            {
+                tenant.Routine = new MistakesLife.Core.Life.Routine("captura");
+            }
+
+            return life.RentListing(wanted.Id).Done;
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>

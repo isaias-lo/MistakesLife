@@ -44,10 +44,10 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void Chile_NaceEnPuenteAlto()
+        public void Chile_NaceEnUnaDeLasCuatroComunasDeSantiago()
         {
             World world = WorldFactory.CreateNewLife(1, RepoPacks.Content);
-            Assert.Equal("comuna.puente_alto", world.Player.Residence!.CommuneId);
+            Assert.Contains(world.Player.Residence!.CommuneId, new[] { "comuna.puente_alto", "comuna.la_pintana", "comuna.maipu", "comuna.las_condes" });
             Assert.Equal("Puente Alto", RepoPacks.Content.Text("comuna.puente_alto"));
         }
 

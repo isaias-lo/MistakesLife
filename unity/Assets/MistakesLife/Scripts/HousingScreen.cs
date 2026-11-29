@@ -378,7 +378,10 @@ namespace MistakesLife.Unity
             if (listing.CanRent)
             {
                 string id = listing.Id;
-                Pieces.Button(_body, presenter.Text("ui.vivienda.postular"), ButtonKind.Primary, () => Apply(presenter, id, null));
+                // Ir a verla gasta una tarde libre, una sola vez por aviso (D7a-5).
+                string label = presenter.Text(listing.Visited ? "ui.vivienda.postular" : "ui.vivienda.ir_a_verla");
+                string hint = listing.Visited ? presenter.Text("ui.vivienda.ya_la_viste") : presenter.Text("ui.vivienda.ir_a_verla_nota", listing.AfternoonsLeft);
+                Pieces.Button(_body, label, ButtonKind.Primary, () => Apply(presenter, id, null), hint);
                 return;
             }
 

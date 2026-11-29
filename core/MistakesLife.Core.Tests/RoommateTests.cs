@@ -30,6 +30,8 @@ namespace MistakesLife.Core.Tests
             session.TimeMachine.Enabled = false;
             World world = session.World;
             new WeekCycle().AdvanceWeeks(world, (26 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+            // Un horario vacío: le quedan tardes libres para ir a ver los avisos.
+            world.Player.Routine = new Routine("prueba");
             world.Player.Delinquent = false;
             Pay(world, world.Player, net, money);
             return session;

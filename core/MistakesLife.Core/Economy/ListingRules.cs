@@ -80,7 +80,19 @@ namespace MistakesLife.Core.Economy
 
             /// <summary>Son más de los que caben en esa vivienda (D7a-2).</summary>
             TooMany,
+
+            /// <summary>No le queda una tarde libre este mes para ir a verla (D7a-5).</summary>
+            NoTime,
         }
+
+        /// <summary>Las tardes libres que gasta ir a ver una vivienda antes de postular (D7a-5).</summary>
+        public const int VisitAfternoons = 1;
+
+        /// <summary>Si ya fue a ver ese aviso este mes (los avisos duran el mes).</summary>
+        public static bool Visited(World world, Character character, RentalListing listing) =>
+            FreeTimeRules.ThisMonth(world, character)?.Done.Contains(VisitKey(listing)) ?? false;
+
+        private static string VisitKey(RentalListing listing) => "vivienda.visita:" + listing.Id;
 
         /// <summary>Las comunas del mapa de Dónde vives en el país donde vive (las que tienen clase).</summary>
         public static IReadOnlyList<CommuneDefinition> MapCommunes(ContentDatabase content, Character character) =>
@@ -359,6 +371,22 @@ namespace MistakesLife.Core.Economy
             }
 
             Refusal why = Why(world, content, character, listing, guarantor, others);
+            if (why == Refusal.Minor || why == Refusal.AlreadyThere)
+            {
+                return why;
+            }
+
+            // Nadie arrienda sin ir a verla: la visita gasta una tarde, te la arrienden o no (una sola vez por aviso).
+            if (!Visited(world, character, listing))
+            {
+                if (FreeTimeRules.Left(world, content, character) < VisitAfternoons)
+                {
+                    return Refusal.NoTime;
+                }
+
+                FreeTimeRules.Spend(world, character, VisitAfternoons, VisitKey(listing));
+            }
+
             if (why != Refusal.None)
             {
                 return why;
