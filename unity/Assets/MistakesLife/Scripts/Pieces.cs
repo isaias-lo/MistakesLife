@@ -532,8 +532,9 @@ namespace MistakesLife.Unity
 
             Color ink = kind == BandKind.Breaking ? Theme.BreakingInk : Theme.GoodBandInk;
             TextMeshProUGUI label = UiFactory.Label(band, text, TextSize.Note, ink, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            // Sin puntos suspensivos: si la franja se mide antes de tener ancho, el texto entero se
+            // cortaba y la franja salía vacía. Los textos de una franja son cortos.
             label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.overflowMode = TextOverflowModes.Ellipsis;
             return band;
         }
 

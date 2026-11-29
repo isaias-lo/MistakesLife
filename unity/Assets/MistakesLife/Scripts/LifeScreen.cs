@@ -37,7 +37,10 @@ namespace MistakesLife.Unity
         private const float MaxWhatHappens = 420f;
 
         /// <summary>Cuántos meses muestra la página de un capítulo (regla de forma: listas de cuatro o cinco).</summary>
-        private const int MaxChapterMonths = 4;
+        private const int MaxChapterMonths = 3;
+
+        /// <summary>Cuántas cosas de cada mes muestra la página de un capítulo.</summary>
+        private const int MaxChapterLines = 2;
 
         /// <summary>Cuánto se estiran los fondos de la barra y la hoja fuera de la pantalla.</summary>
         private const float Beyond = 400f;
@@ -1779,7 +1782,7 @@ namespace MistakesLife.Unity
         /// El año que se cerró, a pantalla completa y como un cambio de página (D15-2c, pedido de
         /// Isaias del 29-11-2026): arriba la escena de lo que más marcó ese año con la edad grande
         /// (ver <see cref="DrawMomentFrame"/> y <see cref="FollowMoment"/>), y acá el título, la
-        /// ficha de ese día y lo que pasó en hasta cinco meses, como recortes. El año completo
+        /// ficha de ese día y lo que pasó en los últimos tres meses con algo, como recortes. El botón "Pasar la página" va fijo abajo. El año completo
         /// queda en el diario.
         /// </summary>
         private void DrawChapter(LifePresenter presenter, ChapterView chapter)
@@ -1807,15 +1810,13 @@ namespace MistakesLife.Unity
             for (int i = from; i < chapter.Months.Count; i++)
             {
                 ChapterMonthView month = chapter.Months[i];
-                Pieces.Clipping(page, month.Month, string.Join(" ", month.Lines));
+                Pieces.Clipping(page, month.Month, string.Join(" ", month.Lines.Take(MaxChapterLines)));
             }
 
-            if (from > 0)
+            if (from > 0 || chapter.Months.Any(m => m.Lines.Count > MaxChapterLines))
             {
                 UiFactory.Label(page, presenter.Text("ui.capitulo.resto"), TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
             }
-
-            Pieces.Button(page, presenter.Text("ui.capitulo.pasar"), ButtonKind.Primary, CloseChapter);
         }
 
         private void CloseChapter()
@@ -2127,6 +2128,13 @@ namespace MistakesLife.Unity
             UiFactory.Clear(_footer);
             if (_pickingMoment)
             {
+                return;
+            }
+
+            if (_chapter != null)
+            {
+                // El capítulo se cierra con un solo botón, siempre a la vista.
+                Pieces.Button(_footer, presenter.Text("ui.capitulo.pasar"), ButtonKind.Primary, CloseChapter);
                 return;
             }
 
