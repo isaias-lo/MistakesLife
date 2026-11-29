@@ -1,10 +1,13 @@
+using System.Collections.Generic;
+
 namespace MistakesLife.Core.Presentation
 {
     /// <summary>La ficha de una comuna (D7a-3): el viaje a la pega y los arriendos, con datos reales.</summary>
     public sealed class CommuneProfileView
     {
-        public CommuneProfileView(string id, string name, string classLabel, string commuteLabel, string commuteNote, string rentsLabel, string rangeLabel, bool isHere, string fromAmount)
+        public CommuneProfileView(string id, string name, string classLabel, string commuteLabel, string commuteNote, string rentsLabel, string rangeLabel, bool isHere, string fromAmount, IReadOnlyList<ProfileRowView> facts)
         {
+            Facts = facts;
             FromAmount = fromAmount;
             Id = id;
             Name = name;
@@ -15,6 +18,9 @@ namespace MistakesLife.Core.Presentation
             RangeLabel = rangeLabel;
             IsHere = isHere;
         }
+
+        /// <summary>Los datos reales de la comuna (D7a-5b): delitos, colegios, consultorios. Vacía si no hay.</summary>
+        public IReadOnlyList<ProfileRowView> Facts { get; }
 
         /// <summary>"comuna.maipu".</summary>
         public string Id { get; }

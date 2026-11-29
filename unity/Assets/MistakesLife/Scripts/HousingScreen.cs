@@ -297,6 +297,17 @@ namespace MistakesLife.Unity
             }
 
             Pieces.Row(_body, profile.RentsLabel, null, profile.RangeLabel);
+
+            // Cómo es vivir aquí (D7a-5b): datos reales de la comuna, cada uno con su año.
+            if (profile.Facts.Count > 0)
+            {
+                Section(presenter.Text("ui.vivienda.ficha.titulo"));
+                foreach (ProfileRowView fact in profile.Facts)
+                {
+                    Pieces.Row(_body, fact.Label, fact.Value, fact.Detail);
+                }
+            }
+
             Pieces.Button(_body, presenter.Text("ui.vivienda.ver_avisos"), ButtonKind.Primary, () =>
             {
                 _filter = "todos";

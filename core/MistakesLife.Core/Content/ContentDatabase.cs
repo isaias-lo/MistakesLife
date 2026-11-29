@@ -1087,6 +1087,22 @@ namespace MistakesLife.Core.Content
                         _errors.Add(new ContentError(communeWhere, "el arriendo no puede ser negativo."));
                     }
 
+                    CommuneFactsDefinition? facts = commune.Facts;
+                    if (facts != null)
+                    {
+                        if (facts.CrimeReportsPer100k < 0 || facts.PublicSchools < 0 || facts.SubsidizedSchools < 0 || facts.PrivateSchools < 0 || facts.Clinics < 0)
+                        {
+                            _errors.Add(new ContentError(communeWhere, "los datos de la ficha no pueden ser negativos."));
+                        }
+
+                        if ((facts.CrimeReportsPer100k != null && facts.CrimeReportsYear == null)
+                            || ((facts.PublicSchools ?? facts.SubsidizedSchools ?? facts.PrivateSchools) != null && facts.SchoolsYear == null)
+                            || (facts.Clinics != null && facts.ClinicsYear == null))
+                        {
+                            _errors.Add(new ContentError(communeWhere, "cada dato de la ficha lleva su año (denuncias_ano, colegios_ano, consultorios_ano)."));
+                        }
+                    }
+
                     if (commune.HouseholdLevelMin < 0 || commune.HouseholdLevelMax > 100 || commune.HouseholdLevelMin > commune.HouseholdLevelMax)
                     {
                         _errors.Add(new ContentError(communeWhere, "nivel_hogar_min y nivel_hogar_max deben estar entre 0 y 100, con min <= max."));

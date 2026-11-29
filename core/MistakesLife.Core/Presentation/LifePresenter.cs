@@ -2176,7 +2176,44 @@ namespace MistakesLife.Core.Presentation
                 Text("ui.vivienda.avisos_resumen", listings.Select(l => l.TypeId).Distinct().Count(), listings.Count),
                 range,
                 player.Residence?.CommuneId == commune.Id,
-                listings.Count == 0 ? string.Empty : MoneyLabel(listings.Min(l => ListingRules.Today(world, player, l.BaseRent))));
+                listings.Count == 0 ? string.Empty : MoneyLabel(listings.Min(l => ListingRules.Today(world, player, l.BaseRent))),
+                CommuneFacts(commune.Facts));
+        }
+
+        /// <summary>Los datos reales de la ficha de una comuna (D7a-5b), cada uno con su año. Lo que no se sabe no sale.</summary>
+        private IReadOnlyList<ProfileRowView> CommuneFacts(CommuneFactsDefinition? facts)
+        {
+            var rows = new List<ProfileRowView>();
+            if (facts == null)
+            {
+                return rows;
+            }
+
+            if (facts.CrimeReportsPer100k is double crime)
+            {
+                rows.Add(new ProfileRowView("delitos", T("ui.vivienda.ficha.delitos"), Text("ui.vivienda.ficha.delitos_valor", Number(crime)), Text("ui.vivienda.ficha.delitos_nota", facts.CrimeReportsYear ?? 0)));
+            }
+
+            int? schools = facts.PublicSchools + facts.SubsidizedSchools + facts.PrivateSchools;
+            if (schools != null)
+            {
+                rows.Add(new ProfileRowView("colegios", T("ui.vivienda.ficha.colegios"), Number(schools.Value),
+                    Text("ui.vivienda.ficha.colegios_nota", facts.PublicSchools ?? 0, facts.SubsidizedSchools ?? 0, facts.PrivateSchools ?? 0, facts.SchoolsYear ?? 0)));
+            }
+
+            if (facts.Clinics is int clinics)
+            {
+                rows.Add(new ProfileRowView("consultorios", T("ui.vivienda.ficha.consultorios"), Number(clinics), Text("ui.vivienda.ficha.consultorios_nota", facts.ClinicsYear ?? 0)));
+            }
+
+            return rows;
+        }
+
+        /// <summary>Un número entero con el separador de miles del idioma ("1.612").</summary>
+        private string Number(double value)
+        {
+            var format = new NumberFormatInfo { NumberGroupSeparator = T("ui.separador_miles"), NumberDecimalDigits = 0 };
+            return Math.Round(value, 0, MidpointRounding.AwayFromZero).ToString("N0", format);
         }
 
         /// <summary>
