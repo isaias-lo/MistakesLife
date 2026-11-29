@@ -333,7 +333,12 @@ namespace MistakesLife.Unity
         public static RawImage Photo(Transform parent, Texture? picture, bool past, int height)
         {
             RectTransform rect = UiFactory.Child(parent, "Foto");
-            rect.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            LayoutElement size = rect.gameObject.AddComponent<LayoutElement>();
+            size.preferredHeight = height;
+            // El ancho lo pone la columna, no el tamaño de la imagen: dos fotos lado a lado miden lo mismo.
+            size.minWidth = 0;
+            size.preferredWidth = 1;
+            size.flexibleWidth = 1;
             RawImage photo = rect.gameObject.AddComponent<RawImage>();
             photo.raycastTarget = false;
             photo.texture = picture;
@@ -438,7 +443,7 @@ namespace MistakesLife.Unity
                 texture.filterMode = FilterMode.Bilinear;
                 var pixels = new Color32[DotSpacing * DotSpacing];
                 float center = DotSpacing / 2f;
-                float radius = DotSpacing * 0.3f;
+                float radius = DotSpacing * 0.22f;
                 for (int y = 0; y < DotSpacing; y++)
                 {
                     for (int x = 0; x < DotSpacing; x++)

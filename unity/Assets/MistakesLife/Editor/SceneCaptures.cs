@@ -296,7 +296,7 @@ namespace MistakesLife.Unity.Editor
                 Pieces.Band(grave, "Última hora", BandKind.Breaking);
                 UiFactory.Label(grave, "Te despiden de la pega", TextSize.Title, Theme.Bad, TMPro.FontStyles.UpperCase, Face.Title);
                 RectTransform file = Pieces.CaseFile(grave, new[] { ("Hora", "09:12"), ("Lugar", "Oficina, piso 4, Providencia"), ("Con", "Marcela Rojas, jefa de área") });
-                Pieces.Stamp(file, "Registrado", new Vector2(1f, 0f), new Vector2(-24f, -36f));
+                Pieces.Stamp(file, "Registrado", new Vector2(1f, 1f), new Vector2(-24f, 20f));
                 Pieces.Button(grave, "Pedir la carta de despido", ButtonKind.Urgent, () => { });
                 Pieces.Button(grave, "Irte sin decir nada", ButtonKind.Secondary, () => { }, "sin costo");
 
