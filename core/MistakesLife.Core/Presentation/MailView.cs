@@ -12,7 +12,13 @@ namespace MistakesLife.Core.Presentation
         }
 
         public MailView(int index, string mailId, string sender, string subject, string body, string topic, string dateLabel, string ageLabel, string whenLabel, bool read)
+            : this(index, mailId, sender, subject, body, topic, dateLabel, ageLabel, whenLabel, read, string.Empty)
         {
+        }
+
+        public MailView(int index, string mailId, string sender, string subject, string body, string topic, string dateLabel, string ageLabel, string whenLabel, bool read, string attachment)
+        {
+            Attachment = attachment;
             Index = index;
             MailId = mailId;
             Sender = sender;
@@ -38,7 +44,7 @@ namespace MistakesLife.Core.Presentation
 
         public string Body { get; }
 
-        /// <summary>trabajo, estudio, banco, estado, juzgado, personal, publicidad o estafa (para el ícono).</summary>
+        /// <summary>trabajo, estudio, banco, estado, juzgado, salud, personal, publicidad o estafa (para el ícono).</summary>
         public string Topic { get; }
 
         /// <summary>La fecha del mundo en que llegó ("Año 2031, semana 9").</summary>
@@ -51,6 +57,12 @@ namespace MistakesLife.Core.Presentation
         public string WhenLabel { get; }
 
         public bool Read { get; }
+
+        /// <summary>
+        /// El nombre del documento adjunto ("Ficha médica"), o vacío si no trae. Se abre con
+        /// <see cref="LifePresenter.MailRecord"/>.
+        /// </summary>
+        public string Attachment { get; }
 
         /// <summary>El comienzo del cuerpo, cortado en una palabra, para la línea gris de la bandeja.</summary>
         public string Preview

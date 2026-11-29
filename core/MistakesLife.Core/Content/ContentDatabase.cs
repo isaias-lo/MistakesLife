@@ -32,6 +32,8 @@ namespace MistakesLife.Core.Content
         private readonly SortedDictionary<string, WishDefinition> _wishes = new SortedDictionary<string, WishDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, AppDefinition> _apps = new SortedDictionary<string, AppDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, MailDefinition> _mails = new SortedDictionary<string, MailDefinition>(StringComparer.Ordinal);
+        private readonly SortedDictionary<string, DiagnosisDefinition> _diagnoses = new SortedDictionary<string, DiagnosisDefinition>(StringComparer.Ordinal);
+        private readonly List<HealthRiskDefinition> _healthRisks = new List<HealthRiskDefinition>();
         private readonly Dictionary<string, List<MailDefinition>> _mailsByJournal = new Dictionary<string, List<MailDefinition>>(StringComparer.Ordinal);
         private readonly List<MailDefinition> _periodicMails = new List<MailDefinition>();
         private readonly SortedDictionary<string, ChatDefinition> _chats = new SortedDictionary<string, ChatDefinition>(StringComparer.Ordinal);
@@ -121,6 +123,15 @@ namespace MistakesLife.Core.Content
 
         /// <summary>La app con ese id, o null.</summary>
         public AppDefinition? App(string id) => _apps.TryGetValue(id, out AppDefinition? app) ? app : null;
+
+        /// <summary>Los diagnósticos que puede tener una ficha médica (salud/, D8-1), en orden de id.</summary>
+        public IEnumerable<DiagnosisDefinition> Diagnoses => _diagnoses.Values;
+
+        /// <summary>El diagnóstico con ese id, o null.</summary>
+        public DiagnosisDefinition? Diagnosis(string id) => _diagnoses.TryGetValue(id, out DiagnosisDefinition? diagnosis) ? diagnosis : null;
+
+        /// <summary>Los riesgos por hábitos de la ficha médica (salud/, D8-1), en el orden de los paquetes.</summary>
+        public IReadOnlyList<HealthRiskDefinition> HealthRisks => _healthRisks;
 
         /// <summary>El correo con ese id, o null.</summary>
         public MailDefinition? Mail(string id) => _mails.TryGetValue(id, out MailDefinition? mail) ? mail : null;
@@ -490,6 +501,51 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>Agrega los diagnósticos y riesgos de un archivo JSON de salud/ (un objeto, D8-1).</summary>
+        public void AddHealthJson(string packId, string sourceName, string json)
+        {
+            HealthContentFile? file;
+            try
+            {
+                file = JsonConvert.DeserializeObject<HealthContentFile>(json, new JsonSerializerSettings { MissingMemberHandling = MissingMemberHandling.Error });
+            }
+            catch (JsonException ex)
+            {
+                _errors.Add(new ContentError(sourceName, "JSON no válido: " + ex.Message));
+                return;
+            }
+
+            if (file == null)
+            {
+                _errors.Add(new ContentError(sourceName, "el archivo de salud está vacío."));
+                return;
+            }
+
+            foreach (DiagnosisDefinition diagnosis in file.Diagnoses)
+            {
+                diagnosis.PackId = packId;
+                if (_diagnoses.ContainsKey(diagnosis.Id))
+                {
+                    _errors.Add(new ContentError($"{sourceName} [{diagnosis.Id}]", "id de diagnóstico repetido."));
+                    continue;
+                }
+
+                _diagnoses.Add(diagnosis.Id, diagnosis);
+            }
+
+            foreach (HealthRiskDefinition risk in file.Risks)
+            {
+                risk.PackId = packId;
+                if (_healthRisks.Any(r => r.Id == risk.Id))
+                {
+                    _errors.Add(new ContentError($"{sourceName} [{risk.Id}]", "id de riesgo repetido."));
+                    continue;
+                }
+
+                _healthRisks.Add(risk);
+            }
+        }
+
         /// <summary>Agrega los correos de un archivo JSON de mail/ (una lista).</summary>
         public void AddMailJson(string packId, string sourceName, string json)
         {
@@ -732,6 +788,7 @@ namespace MistakesLife.Core.Content
             }
 
             ValidateMails();
+            ValidateHealth();
             ValidateChats();
             ValidateChatOpeners();
             ValidateActivities();
@@ -3145,6 +3202,19 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): esa app no existe (packs/*/apps/)."));
                 }
 
+                if (reference.Function == "." + CharacterObject.NoteRecordMethod)
+                {
+                    if (!_diagnoses.ContainsKey(reference.Argument))
+                    {
+                        _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): ese diagnóstico no existe (packs/*/salud/)."));
+                    }
+
+                    if (reference.SecondArgument != null && Array.IndexOf(Health.MedicalEntry.States, reference.SecondArgument) < 0)
+                    {
+                        _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}', '{reference.SecondArgument}'): ese estado no existe (usa {string.Join(", ", Health.MedicalEntry.States)})."));
+                    }
+                }
+
                 if (reference.Function == "." + CharacterObject.ReceiveMailMethod && !_mails.ContainsKey(reference.Argument))
                 {
                     _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): ese correo no existe (packs/*/mail/)."));
@@ -3190,6 +3260,40 @@ namespace MistakesLife.Core.Content
         }
 
         /// <summary>Revisa los correos y arma la lista de qué correo llega con cada línea del diario.</summary>
+        private void ValidateHealth()
+        {
+            foreach (DiagnosisDefinition diagnosis in _diagnoses.Values)
+            {
+                string where = $"diagnóstico {diagnosis.Id}";
+                CheckId(where, diagnosis.Id, "diagnostico.");
+                if (string.IsNullOrWhiteSpace(diagnosis.Flag))
+                {
+                    _errors.Add(new ContentError(where, "falta la marca."));
+                }
+
+                if (diagnosis.Medicine != null)
+                {
+                    CheckId(where, diagnosis.Medicine, "remedio.");
+                }
+            }
+
+            if (_diagnoses.Values.GroupBy(d => d.Flag).Any(g => g.Count() > 1))
+            {
+                _errors.Add(new ContentError("salud/", "dos diagnósticos usan la misma marca."));
+            }
+
+            foreach (HealthRiskDefinition risk in _healthRisks)
+            {
+                string where = $"riesgo {risk.Id}";
+                CheckId(where, risk.Id, "riesgo.");
+                risk.CompiledHigh = CompileCondition(where, risk.High);
+                if (risk.CompiledHigh == null && string.IsNullOrWhiteSpace(risk.High))
+                {
+                    _errors.Add(new ContentError(where, "falta la condición de riesgo alto."));
+                }
+            }
+        }
+
         private void ValidateMails()
         {
             foreach (MailDefinition mail in _mails.Values)
@@ -3203,6 +3307,11 @@ namespace MistakesLife.Core.Content
                 }
 
                 mail.CompiledConditions = string.IsNullOrWhiteSpace(mail.Conditions) ? null : CompileCondition(where, mail.Conditions);
+                if (mail.Attachment != null && Array.IndexOf(MailDefinition.Attachments, mail.Attachment) < 0)
+                {
+                    _errors.Add(new ContentError(where, $"adjunto '{mail.Attachment}' no existe (usa {string.Join(", ", MailDefinition.Attachments)})."));
+                }
+
                 if (mail.Every != null)
                 {
                     if (Array.IndexOf(MailDefinition.Periods, mail.Every) < 0)

@@ -213,6 +213,8 @@
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.marcar('hipertension')",
+          "jugador.anotar_ficha('diagnostico.hipertension')",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
           "jugador.salud -= 2"
         ]
       },
@@ -221,6 +223,8 @@
         "tendencia": "100 - jugador.responsabilidad",
         "efectos": [
           "jugador.marcar('hipertension')",
+          "jugador.anotar_ficha('diagnostico.hipertension', 'sin_tratamiento')",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
           "plantar('semilla.hipertension_sin_tratar')",
           "jugador.salud -= 2"
         ]
@@ -265,6 +269,8 @@
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.marcar('diabetes')",
+          "jugador.anotar_ficha('diagnostico.diabetes')",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
           "jugador.salud -= 3",
           "jugador.felicidad -= 3"
         ]
@@ -274,6 +280,8 @@
         "tendencia": "100 - jugador.responsabilidad",
         "efectos": [
           "jugador.marcar('diabetes')",
+          "jugador.anotar_ficha('diagnostico.diabetes', 'sin_tratamiento')",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
           "plantar('semilla.diabetes_sin_tratar')",
           "jugador.salud -= 3"
         ]
@@ -302,6 +310,8 @@
         "texto": "opcion.cancer.tratamiento", "urgente": true,
         "efectos": [
           "jugador.marcar('tuvo_cancer')",
+          "jugador.anotar_ficha('diagnostico.cancer')",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
           "jugador.salud -= 25",
           "jugador.felicidad -= 12"
         ]
@@ -310,6 +320,8 @@
         "texto": "opcion.cancer.sin_tratamiento",
         "efectos": [
           "jugador.marcar('tuvo_cancer')",
+          "jugador.anotar_ficha('diagnostico.cancer', 'sin_tratamiento')",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
           "jugador.salud -= 50",
           "jugador.felicidad -= 8"
         ]

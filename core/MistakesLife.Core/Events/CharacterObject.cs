@@ -158,6 +158,16 @@ namespace MistakesLife.Core.Events
         /// <summary>Método que paga una atención de salud: la validación revisa que exista en el país.</summary>
         public const string AttendMethod = "atenderse";
 
+        /// <summary>
+        /// anotar_ficha('diagnostico.hipertension') o anotar_ficha('diagnostico.hipertension', 'sin_tratamiento'):
+        /// el médico del momento (la persona del evento) le anota un diagnóstico en su ficha médica (D8-1).
+        /// La validación revisa que el diagnóstico exista.
+        /// </summary>
+        public const string NoteRecordMethod = "anotar_ficha";
+
+        /// <summary>veces_este_mes('accion.deporte'): cuántas veces hizo esa acción este mes (con quien sea).</summary>
+        public const string TimesThisMonthMethod = "veces_este_mes";
+
         /// <summary>Lo que vale jugador.semanas_desde_atencion si nunca se ha atendido.</summary>
         public const int NeverAttendedWeeks = 9999;
 
@@ -1342,6 +1352,20 @@ namespace MistakesLife.Core.Events
                     Content.HealthCareDefinition? usableRules = Health(scope);
                     Content.HealthCareServiceDefinition? usableService = usableRules?.Service(usable);
                     return Value.FromBool(usableRules != null && usableService != null && Economy.HealthCareRules.CanUse(usableRules, _character, usableService));
+                case NoteRecordMethod:
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    if (args.Length < 1 || args.Length > 2 || args.Any(a => a.Kind != ValueKind.Text))
+                    {
+                        throw new ScriptException($"jugador.{method}: espera el diagnóstico y, si se quiere, el estado ('{MistakesLife.Core.Health.MedicalEntry.Treated}' o '{MistakesLife.Core.Health.MedicalEntry.Untreated}').");
+                    }
+
+                    MistakesLife.Core.Health.MedicalRecordRules.Note(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method),
+                        args.Length == 2 ? args[1].AsText(method) : MistakesLife.Core.Health.MedicalEntry.Treated, ((EventScope)scope).Person, null);
+                    return Value.Null;
+                case TimesThisMonthMethod:
+                    string doneId = EventScope.SingleText("jugador." + method, args);
+                    Life.FreeTime? doneMonth = Life.FreeTimeRules.ThisMonth(((EventScope)scope).World, _character);
+                    return Value.FromNumber(doneMonth?.Done.Count(d => d == doneId || d.StartsWith(doneId + "#", StringComparison.Ordinal)) ?? 0);
                 case AttendMethod:
                     string attention = EventScope.SingleText("jugador." + method, args);
                     ((EventScope)scope).RequireWritable("jugador." + method);

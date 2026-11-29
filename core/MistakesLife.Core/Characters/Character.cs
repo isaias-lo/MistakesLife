@@ -317,6 +317,12 @@ namespace MistakesLife.Core.Characters
         /// <summary>La última vez que se atendió de su salud pagando (consulta, urgencia), o null.</summary>
         public Time.GameDate? LastHealthCareDate { get; set; }
 
+        /// <summary>
+        /// Su ficha médica (D8-1): los diagnósticos que le dieron, en el orden en que llegaron. Solo
+        /// crece (ver <see cref="Health.MedicalRecordRules"/>).
+        /// </summary>
+        public System.Collections.Generic.List<Health.MedicalEntry> MedicalRecord { get; } = new System.Collections.Generic.List<Health.MedicalEntry>();
+
         /// <summary>Meses seguidos que terminó con el dinero en negativo (estrés financiero).</summary>
         public int MonthsInRed { get; set; }
 

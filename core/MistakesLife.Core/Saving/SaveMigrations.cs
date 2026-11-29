@@ -422,6 +422,10 @@ namespace MistakesLife.Core.Saving
             // 59 → 60: roomies desconocidos por aviso (D7a-2b). Los contratos viejos no tienen aviso
             // publicado ni roomies que llegaron por aviso: se leen vacíos.
             [59] = save => { },
+
+            // 60 → 61: la ficha médica (D8-1). Las partidas viejas no tienen líneas: los diagnósticos
+            // que ya tenían (sus marcas) se muestran igual, sin fecha.
+            [60] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

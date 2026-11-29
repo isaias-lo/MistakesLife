@@ -369,6 +369,19 @@ Isaias aprobó todo lo recomendado, más sus agregados. Cada cosa gasta tiempo y
 - **Fertilidad:** examen de semen, congelar óvulos. También adopción y cambio de género, según las leyes de cada país.
 - **Enfermedades con aviso** y un sonido triste propio.
 
+### Salud parte 1: ficha y médico (bocetos aprobados por Isaias el 29-11-2026)
+
+Bocetos: https://claude.ai/artifact/EhZqs14ioCrcFASc2z6kSe. Isaias aprobó los tres bocetos de la entrada, para usarlos uno tras otro:
+
+- **Entrada (boceto C):** tu salud en grande, tu previsión, la calidad de la salud en tu comuna y los lugares donde atenderte con su foto (Cesfam, consulta particular, urgencia).
+- **El lugar (boceto A):** al tocar un lugar se ve ese lugar en 3D, con sus acciones. Ahí pides la hora con el bono que tengas (Fonasa o isapre). En el Cesfam a veces te toca vivir la fila del SOME temprano (un momento), no siempre.
+- **Tu ficha médica (boceto B):** el papel con diagnósticos, remedios, alergias y riesgos por hábitos (con palabra y flecha además del color).
+- **Con quién te atiendes:** como en BitLife, eliges con qué médico, más barato o más caro. Los médicos son personas del mundo. Si te atiendes con la misma persona en tu ciudad, es tu médico de cabecera y con el tiempo te da una conclusión de tu salud. Más adelante el médico podrá ser un conocido, tu pareja, o alguien de quien te enamoras.
+- **El diagnóstico** es un momento grave (hora, lugar y persona) y queda escrito en la ficha con el timbre "Registrado".
+- **Correo:** la ficha médica, los resultados de exámenes y los diagnósticos graves llegan por correo con un documento adjunto bien hecho. Todo lo de Salud se conecta con lo que ya existe (correo, celular, tu gente, la escena 3D) para que se sienta vivo.
+- **Calidad de la comuna:** va en Salud (decisión que Isaias dejó al agente), con datos reales que se guardan en el paquete del país: cuánto se vive en la comuna y cuántos Cesfam tiene.
+- Lo que no tiene dato real todavía (por ejemplo, cuánto se espera una hora de medicina general en un Cesfam: no hay una cifra nacional publicada) se marca como estimación en `SOURCES.md`.
+
 ### Licencias médicas (S2, se hace dentro de D8)
 
 Isaias lo pidió el 22-11-2026, después de ver la propuesta de S2 (le gustó, pero se hace junto con D8):

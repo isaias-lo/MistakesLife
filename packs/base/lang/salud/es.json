@@ -1,0 +1,33 @@
+{
+  "ui.ficha.titulo": "Ficha médica",
+  "ui.ficha.al_dia": "al {0}",
+  "ui.ficha.desde": "Desde el {0}",
+  "ui.ficha.sin_fecha": "Antes de tu ficha",
+  "ui.ficha.sin_diagnosticos": "Sin diagnósticos. Ningún médico te ha dicho que tengas algo.",
+  "ui.ficha.estado.en_tratamiento": "En tratamiento",
+  "ui.ficha.estado.sin_tratamiento": "Sin tratar",
+  "ui.ficha.alergias": "Alergias",
+  "ui.ficha.alergias.ninguna": "Ninguna conocida",
+  "ui.ficha.riesgo.alto": "▲ Alto",
+  "ui.ficha.riesgo.bajo": "▼ Bajo",
+  "documento.ficha_medica": "Ficha médica",
+
+  "diagnostico.hipertension": "Hipertensión",
+  "diagnostico.diabetes": "Diabetes tipo 2",
+  "diagnostico.cancer": "Cáncer",
+  "remedio.losartan": "Losartán 50 mg",
+  "remedio.losartan.dosis": "1 al día",
+  "remedio.metformina": "Metformina 850 mg",
+  "remedio.metformina.dosis": "2 al día",
+
+  "riesgo.alimentacion": "Alimentación",
+  "riesgo.alimentacion.alto": "Tu compra del súper no te alimenta bien: falta comida o sobran antojos.",
+  "riesgo.alimentacion.bajo": "Tu compra del súper alcanza para comer bien.",
+  "riesgo.actividad_fisica": "Actividad física",
+  "riesgo.actividad_fisica.alto": "Este mes no hiciste deporte y no te mueves caminando.",
+  "riesgo.actividad_fisica.bajo": "Te mueves: haces deporte o caminas a tus cosas.",
+
+  "remitente.centro_de_salud": "Tu centro de salud",
+  "correo.salud.diagnostico.asunto": "Resumen de tu atención y tu ficha médica",
+  "correo.salud.diagnostico": "Te enviamos el resumen de tu atención. El diagnóstico quedó registrado en tu ficha médica, que va adjunta. Si tienes dudas, pide una hora de control."
+}

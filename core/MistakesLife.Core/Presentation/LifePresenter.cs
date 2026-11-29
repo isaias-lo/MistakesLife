@@ -3590,10 +3590,77 @@ namespace MistakesLife.Core.Presentation
                     DateLabel(message.Date),
                     AgeLabel(player, message.Date),
                     WhenLabel(Session.World.Date.WeeksSince(message.Date)),
-                    message.Read));
+                    message.Read,
+                    definition?.Attachment == null ? string.Empty : T(definition.Attachment)));
             }
 
             return views;
+        }
+
+        /// <summary>
+        /// La ficha médica que trae adjunta un correo (su <see cref="MailView.Index"/>), como estaba
+        /// el día que llegó, o null si ese correo no trae ficha (D8-1).
+        /// </summary>
+        public MedicalRecordView? MailRecord(int index)
+        {
+            Character player = Session.World.Player;
+            if (player.Mail == null || index < 0 || index >= player.Mail.Messages.Count)
+            {
+                return null;
+            }
+
+            Devices.MailMessage message = player.Mail.Messages[index];
+            return Session.Content.Mail(message.MailId)?.Attachment == MailDefinition.MedicalRecordAttachment
+                ? Record(player, message.Date, withRisks: false)
+                : null;
+        }
+
+        /// <summary>La ficha médica del jugador hoy (boceto B de D8-1), con sus riesgos por hábitos.</summary>
+        public MedicalRecordView MedicalRecord() => Record(Session.World.Player, Session.World.Date, withRisks: true);
+
+        private MedicalRecordView Record(Character player, GameDate until, bool withRisks)
+        {
+            ContentDatabase content = Session.Content;
+            World world = Session.World;
+            var diagnoses = new List<MedicalLineView>();
+            var medicines = new List<MedicalLineView>();
+            foreach (KeyValuePair<DiagnosisDefinition, Health.MedicalEntry?> pair in Health.MedicalRecordRules.Diagnoses(content, player, until))
+            {
+                Health.MedicalEntry? entry = pair.Value;
+                GameDate? since = Health.MedicalRecordRules.Since(player, pair.Key.Id);
+                string when = since.HasValue ? Text("ui.ficha.desde", DateLabel(since.Value)) : T("ui.ficha.sin_fecha");
+                Character? doctor = entry?.DoctorId == null ? null : world.Characters.FirstOrDefault(c => c.Id == entry.DoctorId.Value);
+                string detail = doctor == null ? when : when + " · " + FullName(doctor);
+                bool treated = entry == null || entry.State == Health.MedicalEntry.Treated;
+                diagnoses.Add(new MedicalLineView(pair.Key.Id, T(pair.Key.Id), T("ui.ficha.estado." + (entry?.State ?? Health.MedicalEntry.Treated)), detail,
+                    treated ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad));
+                if (treated && pair.Key.Medicine != null)
+                {
+                    medicines.Add(new MedicalLineView(pair.Key.Medicine, T(pair.Key.Medicine), T(pair.Key.Medicine + ".dosis"), T(pair.Key.Id), MedicalLineView.ToneNeutral));
+                }
+            }
+
+            var risks = new List<MedicalLineView>();
+            if (withRisks)
+            {
+                foreach (KeyValuePair<HealthRiskDefinition, string> risk in Health.MedicalRecordRules.Risks(world, content, player))
+                {
+                    bool high = risk.Value == Health.MedicalRecordRules.High;
+                    risks.Add(new MedicalLineView(risk.Key.Id, T(risk.Key.Id), T("ui.ficha.riesgo." + risk.Value), T(risk.Key.Id + "." + risk.Value),
+                        high ? MedicalLineView.ToneBad : MedicalLineView.ToneGood));
+                }
+            }
+
+            HealthCareDefinition? rules = Economy.HealthCareRules.RulesFor(content, player);
+            string coverage = rules == null ? string.Empty : T(Economy.HealthCareRules.Coverage(rules, player)) + " · ";
+            return new MedicalRecordView(
+                T("ui.ficha.titulo"),
+                coverage + Text("ui.ficha.al_dia", DateLabel(until)),
+                diagnoses,
+                T("ui.ficha.sin_diagnosticos"),
+                medicines,
+                new MedicalLineView("ficha.alergias", T("ui.ficha.alergias"), T("ui.ficha.alergias.ninguna"), string.Empty, MedicalLineView.ToneNeutral),
+                risks);
         }
 
         /// <summary>El jugador abre un correo (su <see cref="MailView.Index"/>): queda leído.</summary>

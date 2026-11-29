@@ -145,6 +145,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Los duelos del jugador (desde la versión 47 del formato).</summary>
         public List<GriefData>? Griefs { get; set; }
 
+        /// <summary>La ficha médica (desde la versión 61 del formato).</summary>
+        public List<MedicalEntryData>? MedicalRecord { get; set; }
+
         /// <summary>Contrato de arriendo, o null si no arrienda.</summary>
         public LeaseData? Lease { get; set; }
 
