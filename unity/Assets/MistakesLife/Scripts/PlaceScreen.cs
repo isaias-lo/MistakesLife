@@ -181,10 +181,11 @@ namespace MistakesLife.Unity
             pad.Tapped = Tapped;
 
             RectTransform hintRow = UiFactory.Child(_hole, "Ayuda");
-            hintRow.anchorMin = new Vector2(0.5f, 1f);
-            hintRow.anchorMax = new Vector2(0.5f, 1f);
-            hintRow.pivot = new Vector2(0.5f, 1f);
-            hintRow.anchoredPosition = new Vector2(0f, -24f);
+            // Abajo del hueco: arriba se montaba sobre los nombres de la gente.
+            hintRow.anchorMin = new Vector2(0.5f, 0f);
+            hintRow.anchorMax = new Vector2(0.5f, 0f);
+            hintRow.pivot = new Vector2(0.5f, 0f);
+            hintRow.anchoredPosition = new Vector2(0f, 24f);
             UiFactory.RoundedImage(hintRow.gameObject, Theme.OverSceneHint).raycastTarget = false;
             HorizontalLayoutGroup hintLayout = hintRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             hintLayout.padding = new RectOffset(28, 28, 12, 12);
@@ -419,7 +420,8 @@ namespace MistakesLife.Unity
                 : person.Level == LifeBarLevel.Good ? RowTone.Good
                 : person.Level == LifeBarLevel.Middle ? RowTone.Normal
                 : RowTone.Bad;
-            Pieces.PersonHead(_body, _photos.Of(presenter, person.Id), false, person.Name, role + " · " + card.Subtitle,
+            Pieces.PersonHead(_body, _photos.Of(presenter, person.Id), false, person.Name,
+                card.Subtitle.StartsWith(role, System.StringComparison.OrdinalIgnoreCase) ? card.Subtitle : role + " · " + card.Subtitle,
                 Capitalized(person.Feeling), person.Closeness / 100f, tone);
 
             if (result != null)
