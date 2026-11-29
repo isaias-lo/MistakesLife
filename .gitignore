@@ -34,3 +34,9 @@ capturas/
 
 # Python (scripts de Blender)
 __pycache__/
+
+# Archivos generados por tools/MistakesLife.UnityExport (núcleo compilado y paquetes en un archivo).
+# No se guardan en git para que los PR en paralelo no choquen: se arman en GitHub (APK, capturas)
+# y en el computador al abrir Unity. Sus .meta SÍ se guardan (Unity los identifica por ellos).
+unity/Assets/Plugins/MistakesLife/MistakesLife.Core.dll
+unity/Assets/MistakesLife/Resources/packs.bundle.json

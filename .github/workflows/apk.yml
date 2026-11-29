@@ -18,12 +18,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      - uses: actions/checkout@v4
+
+      # El núcleo compilado y el archivo de paquetes no se guardan en git: se arman aquí,
+      # antes de abrir Unity (ver docs/trabajo-en-paralelo.md).
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Armar núcleo y paquetes para Unity
+        run: dotnet run --project tools/MistakesLife.UnityExport --configuration Release
+
       # Android pesa mucho: se borran herramientas que la máquina trae y no usamos
       # (Unity viene en su propia imagen con su SDK de Android) para no quedar sin disco.
+      # Va después de armar el núcleo porque borra .NET.
       - name: Liberar espacio en disco
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-
-      - uses: actions/checkout@v4
 
       - uses: actions/cache@v4
         with:
