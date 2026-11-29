@@ -191,6 +191,74 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Vidas de maestros de primera de la construcción con años en el cargo y rindiendo bien, para
+        /// el desafío de quedar de capataz: en vidas al azar casi nadie llega a ese cargo de un oficio
+        /// y se queda lo bastante, así que salía o no según la suerte de las vidas.
+        /// </summary>
+        public static HashSet<string> MasterBuilderEvents(ContentDatabase content, int lives, int startAge = 30, int years = 3)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 1900 + (ulong)i, "pais.chile");
+                Play(session, startAge);
+                if (!session.World.Player.IsAlive)
+                {
+                    continue;
+                }
+
+                Apply(session, new[]
+                {
+                    "jugador.dejar_trabajo()", "jugador.desmarcar('buscando_trabajo')", "jugador.marcar('trabajando')",
+                    "jugador.trabajar_en('oficio.maestro.area.obra_gruesa')", "jugador.marcar('desafio_maestro_primera')",
+                });
+
+                if (session.World.Player.Job?.Position == null)
+                {
+                    continue;
+                }
+
+                // Sube de jornal a maestro de segunda y de primera con los meses y el desempeño que piden los cargos,
+                // y se queda años de maestro de primera.
+                foreach (string? position in new[] { "oficio.maestro.cargo.maestro_segunda", "oficio.maestro.cargo.maestro_primera", null })
+                {
+                    for (int month = 0; month < 36; month++)
+                    {
+                        Economy.CareerLadder.AdvanceMonth(session.World.Player);
+                    }
+
+                    if (session.World.Player.Job?.Position == null)
+                    {
+                        break;
+                    }
+
+                    Apply(session, new[] { "jugador.desempeno = 70" });
+                    if (position != null)
+                    {
+                        Apply(session, new[] { $"jugador.ascender('{position}')" });
+                    }
+                }
+
+                if (session.World.Player.Job?.Position?.PositionId != "oficio.maestro.cargo.maestro_primera")
+                {
+                    continue;
+                }
+
+                int before = session.World.EventHistory.Count;
+                // Mientras siga en la obra (una obra se puede terminar), rinde bien mes a mes.
+                for (int week = 0; week < years * GameDate.WeeksPerYear && session.World.Player.IsAlive && session.World.Player.Job?.Position != null; week += 4)
+                {
+                    Apply(session, new[] { "jugador.desempeno = 70" });
+                    PlayUntilWeek(session, session.World.Player.AgeInWeeks(session.World.Date) + 4);
+                }
+
+                seen.UnionWith(session.World.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Vidas de personas que ya ascendieron una vez y andan mal en el trabajo (desempeño
         /// bajo y en la mira de su jefatura) después de ascender, para el evento de bajar de cargo,
         /// que en una vida al azar le pasa a menos del 1 %.
@@ -648,7 +716,10 @@ namespace MistakesLife.Core.Tests
                 }
 
                 Effect.Parse("jugador.desempeno = 90").Apply(new EventScope(world, content, player, null, readOnly: false));
-                if (!ActionRules.Available(world, content, player, "gente").Any(o => o.Definition.Id == "accion.recomendacion_ascenso" && o.Person?.Id == manager.Id))
+                // Otro mes: vuelve a tener sus tardes libres (acercarse ya gastó una). Si igual no le alcanzan, esa vida no sirve.
+                player.FreeTime = null;
+                ActionOption? ask = ActionRules.Available(world, content, player, "gente").FirstOrDefault(o => o.Definition.Id == "accion.recomendacion_ascenso" && o.Person?.Id == manager.Id);
+                if (ask == null || !ActionRules.CanAfford(world, content, player, ask.Definition))
                 {
                     continue;
                 }

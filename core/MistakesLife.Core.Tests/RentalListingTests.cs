@@ -397,6 +397,35 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void LaCalleDelBarrio_EsLaDeTuComuna_YTuCasaEsLaQueArriendas()
+        {
+            // Cada comuna de Santiago tiene su calle, y son distintas entre sí.
+            List<CommuneDefinition> communes = Content.GetCountry("pais.chile").Cities.SelectMany(c => c.Communes).ToList();
+            Assert.All(communes, c => Assert.NotNull(StreetView.For(c, null)));
+            Assert.Equal(communes.Count, communes.Select(c => StreetView.For(c, null)!.Signature).Distinct().Count());
+            Assert.Contains("barrio.feria", StreetView.For(communes.Single(c => c.Id == "comuna.la_pintana"), null)!.Front);
+            Assert.Contains("barrio.metro", StreetView.For(communes.Single(c => c.Id == "comuna.puente_alto"), null)!.Front);
+            Assert.True(StreetView.For(communes.Single(c => c.Id == "comuna.maipu"), null)!.BikeLane);
+            Assert.Contains("barrio.mall", StreetView.For(communes.Single(c => c.Id == "comuna.las_condes"), null)!.Front);
+
+            LifeSession session = Worker();
+            Prepare(session, 5000000m, 9000000m);
+            World world = session.World;
+            Character player = world.Player;
+            var presenter = new LifePresenter(session);
+            string before = presenter.Snapshot().Home.Signature;
+
+            RentalListing listing = ListingRules.Listings(world, Content, player, "comuna.maipu").First();
+            Assert.Equal(ListingRules.Refusal.None, ListingRules.Rent(world, Content, player, listing.Id, null));
+
+            // Al mudarte cambia la calle, y tu casa en ella es la vivienda que arrendaste.
+            HomeView home = presenter.Snapshot().Home;
+            Assert.NotEqual(before, home.Signature);
+            Assert.Equal(listing.TypeId, home.Street!.Houses[home.Street.PlayerHouse]);
+            Assert.Contains("barrio.supermercado", home.Street.Front);
+        }
+
+        [Fact]
         public void IrteAntesDeQueTermineElContrato_PierdesLaGarantia()
         {
             LifeSession session = Worker();

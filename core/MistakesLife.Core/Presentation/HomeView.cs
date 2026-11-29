@@ -19,7 +19,13 @@ namespace MistakesLife.Core.Presentation
         }
 
         public HomeView(string communeId, int householdLevel, LifeStage playerStage, IReadOnlyList<HomeMemberView> members, IReadOnlyList<string> sceneObjects, string? housingTypeId)
+            : this(communeId, householdLevel, playerStage, members, sceneObjects, housingTypeId, null)
         {
+        }
+
+        public HomeView(string communeId, int householdLevel, LifeStage playerStage, IReadOnlyList<HomeMemberView> members, IReadOnlyList<string> sceneObjects, string? housingTypeId, StreetView? street)
+        {
+            Street = street;
             HousingTypeId = housingTypeId;
             SceneObjects = sceneObjects;
             CommuneId = communeId;
@@ -41,6 +47,9 @@ namespace MistakesLife.Core.Presentation
         /// un departamento o una casa según esto.
         /// </summary>
         public string? HousingTypeId { get; }
+
+        /// <summary>La calle de su comuna (D7a-5d), o null si el paquete no la describe: se dibuja la calle de siempre.</summary>
+        public StreetView? Street { get; }
 
         /// <summary>Etapa del jugador: decide cuna, cama o escritorio en su pieza.</summary>
         public LifeStage PlayerStage { get; }
@@ -70,6 +79,10 @@ namespace MistakesLife.Core.Presentation
                 }
 
                 parts.AddRange(SceneObjects);
+                if (Street != null)
+                {
+                    parts.Add(Street.Signature);
+                }
 
                 return string.Join("|", parts);
             }

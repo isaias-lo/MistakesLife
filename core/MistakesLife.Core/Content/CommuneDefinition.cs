@@ -60,6 +60,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("ficha")]
         public CommuneFactsDefinition? Facts { get; set; }
 
+        /// <summary>Cómo se ve su calle en la escena del barrio (D7a-5d), o null: se dibuja la calle de siempre.</summary>
+        [JsonProperty("calle")]
+        public CommuneStreetDefinition? Street { get; set; }
+
         /// <summary>Los gastos comunes de ese tipo de vivienda aquí (0 si no tiene).</summary>
         public decimal CommonFeeOf(string typeId) => CommonFees.TryGetValue(typeId, out decimal fee) ? fee : 0;
 
