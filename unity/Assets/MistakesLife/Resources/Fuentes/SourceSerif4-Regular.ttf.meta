@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 651165af320442e6a72da87f18862d5e
+guid: ff9d0fb241f043c3b50188fde71e5dc1
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Figtree
+  - Source Serif 4
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
