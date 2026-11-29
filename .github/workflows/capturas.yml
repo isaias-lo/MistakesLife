@@ -29,6 +29,17 @@ jobs:
       - uses: actions/checkout@v4
         if: env.TIENE_LICENCIA == 'true'
 
+      # El núcleo compilado y el archivo de paquetes no se guardan en git: se arman aquí,
+      # antes de abrir Unity (ver docs/trabajo-en-paralelo.md).
+      - uses: actions/setup-dotnet@v4
+        if: env.TIENE_LICENCIA == 'true'
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Armar núcleo y paquetes para Unity
+        if: env.TIENE_LICENCIA == 'true'
+        run: dotnet run --project tools/MistakesLife.UnityExport --configuration Release
+
       - uses: actions/cache@v4
         if: env.TIENE_LICENCIA == 'true'
         with:
