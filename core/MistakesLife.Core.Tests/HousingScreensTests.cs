@@ -42,6 +42,7 @@ namespace MistakesLife.Core.Tests
             CityMapView map = Adult(800000m, 3000000m).HousingSearch()!;
 
             Assert.Equal("Buscar dónde vivir · Santiago", map.Title);
+            Assert.Equal("ciudad.santiago", map.CityId);
             Assert.Equal(4, map.Communes.Count);
             Assert.Equal("Las Condes", map.Communes[0].Name);
             Assert.Equal("clase alta", map.Communes[0].ClassLabel);

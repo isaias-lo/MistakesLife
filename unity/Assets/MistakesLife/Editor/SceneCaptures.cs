@@ -881,6 +881,12 @@ namespace MistakesLife.Unity.Editor
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-" + name + ".png"), housing: page, housingCommune: commune);
                 }
 
+                // Los avisos de cada comuna, para ver las fotos de las 9 viviendas (D7a-4).
+                for (int i = 0; i < city.Communes.Count; i++)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-avisos-" + (i + 1) + ".png"), housing: "avisos", housingCommune: city.Communes[i].Id);
+                }
+
                 // El mapa va de la comuna más cara a la más barata, y cada lista del aviso más barato al más caro.
                 ListingRowView? cheapest = city.Communes
                     .Reverse()
