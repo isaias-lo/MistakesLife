@@ -109,7 +109,24 @@ Colores según el nivel (ver "Identidad visual": verde desde 60, tinta clara ent
 
 La identidad del juego es **un diario y un expediente de tu vida**: titulares de diario para lo que pasa, fichas de expediente (hora, lugar, con quién, timbre) para lo grave. La maqueta 3D es la que le da vida y color al juego; la interfaz es la base sobria que la acompaña. Bocetos elegidos: https://claude.ai/artifact/9QCZYL7P8XvFQuYzPF51No (ronda 6; las anteriores en `/mnt/project-files/identidad/`).
 
-**Cuatro colores, cada uno con un trabajo.** Ningún otro color se usa en la interfaz:
+**El color de marca: Pacífico** (`#0F4C5C`, elegido por Isaias el 29-11-2026 en la ronda 8: https://claude.ai/artifact/454crPcKng196fqXpQADq1). El azul verdoso del mar de invierno: calma, profundidad, la vida es larga y tiene mareas. Es lo que hace reconocible al juego, como el verde de BitLife, y **no cambia con el modo negro o blanco**:
+
+- **Franja de arriba** en Pacífico, en todas las pantallas: tu cara, tu nombre, tu edad y tu plata en la principal; el título de la sección en las demás ("Avisos de arriendo", "Tu gente").
+- **Franja de abajo** en Pacífico: los grupos (Tu gente, Estudios, Dinero, Celular, Más).
+- **Botón Volver** en Pacífico oscuro (`#0A3540`), siempre en el mismo lugar.
+- Es también el color del ícono y de la portada del juego.
+- El fondo de adentro sigue siendo tinta cálida (modo negro) o papel (modo blanco).
+
+**Reglas de forma** (después de las capturas de Dónde vives, 29-11-2026, que se vieron "puro texto, confuso, sin vida"):
+
+1. **Una pantalla, una idea.** Si hay dos, son dos pantallas.
+2. **Primero una imagen o un número grande:** la foto del lugar, la cara de la persona, la escena 3D o el monto principal. Nunca una pantalla que empieza con texto.
+3. **Una tarjeta, máximo dos líneas** (qué es y cuánto cuesta o cómo va). El resto aparece al tocarla.
+4. **Listas cortas:** máximo 4 o 5 cosas a la vista; más que eso se agrupa o se filtra.
+5. **Usar las piezas comunes** (cabecera, foto, fila con monto, ficha, botón recto): ninguna pantalla inventa su propia forma.
+6. **Los montos nunca se cortan** en dos líneas, y el rojo y el verde solo se usan para lo malo y lo bueno, nunca como adorno.
+
+**Cuatro colores, cada uno con un trabajo** dentro de la pantalla. Ningún otro color se usa en la interfaz, aparte del Pacífico de las franjas:
 
 | Color | Valor (modo negro) | Trabajo |
 |---|---|---|
