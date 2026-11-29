@@ -170,7 +170,7 @@ namespace MistakesLife.Core.Economy
                 .SelectMany(c => Listings(world, content, character, c.Id))
                 .FirstOrDefault(l => l.Id == listingId);
 
-        /// <summary>Lo que cuesta entrar, a precios de hoy: garantía, meses por adelantado y la comisión (con su impuesto) si es de corredora.</summary>
+        /// <summary>Lo que cuesta entrar, a precios de hoy: garantía, meses por adelantado y la comisión (con su impuesto) si es de corredora y en esa comuna se le cobra al que arrienda.</summary>
         public static EntryCost CostToEnter(World world, ContentDatabase content, Character character, RentalListing listing)
         {
             HousingDefinition housing = HousingRules.RulesFor(content, character)!;
@@ -178,8 +178,9 @@ namespace MistakesLife.Core.Economy
             decimal rent = Today(world, character, listing.BaseRent);
             decimal deposit = rent * housing.DepositMonths;
             decimal advance = rent * terms.MonthsInAdvance;
+            double feeShare = Commune(content, character, listing.CommuneId)?.AgencyFee ?? terms.AgencyFee;
             decimal fee = listing.ByAgency
-                ? Math.Round(rent * (decimal)terms.AgencyFee * (decimal)(1 + terms.AgencyFeeTax), MidpointRounding.AwayFromZero)
+                ? Math.Round(rent * (decimal)feeShare * (decimal)(1 + terms.AgencyFeeTax), MidpointRounding.AwayFromZero)
                 : 0;
             return new EntryCost(deposit, advance, fee);
         }
