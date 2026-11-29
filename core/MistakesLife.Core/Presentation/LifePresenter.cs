@@ -4052,6 +4052,8 @@ namespace MistakesLife.Core.Presentation
                 AllowsRule = definition.AllowsOwnRule,
                 IsGrave = definition.KeyDay && definition.Tone == EventDefinition.ToneGrave,
                 IsGoodNews = definition.KeyDay && definition.Tone == EventDefinition.ToneGood,
+                Hour = definition.KeyDay ? definition.Hour : null,
+                UrgentOptions = pending.AvailableOptions.Select(i => definition.Options[i].Urgent).ToList(),
                 Origin = seed == null ? null : OriginOf(seed),
                 QuizOption = QuizPosition(pending, definition),
             };
@@ -4111,7 +4113,20 @@ namespace MistakesLife.Core.Presentation
                 WithTest(moment),
                 choice == null ? null : Text("ui.origen.elegiste", choice),
                 snapshot?.Id,
-                snapshot == null ? null : Text("ui.origen.volver", snapshot.PlayerAgeInYears));
+                snapshot == null ? null : Text("ui.origen.volver", snapshot.PlayerAgeInYears))
+            {
+                Photo = MemberAt(world.Player, seed.PlantedDate),
+            };
+        }
+
+        /// <summary>Una persona como era en esa fecha: su misma cara, con la edad y la etapa de entonces.</summary>
+        private HomeMemberView MemberAt(Character character, GameDate date)
+        {
+            int age = Math.Max(0, character.AgeInYears(date));
+            return new HomeMemberView(character.Id, FullName(character), string.Empty, age, StageOf(age), character.Sex == Sex.Female, character.Id == Session.World.PlayerId, character.Stats.Happiness)
+            {
+                Face = FaceRules.Peek(Session.World, Session.Content, character),
+            };
         }
 
         /// <summary>

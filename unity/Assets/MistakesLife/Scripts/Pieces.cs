@@ -43,6 +43,9 @@ namespace MistakesLife.Unity
         /// <summary>Grosor de la línea fina de las filas y de la cabecera.</summary>
         private const int ThinLine = 2;
 
+        /// <summary>Lado de la foto cuadrada de un recorte del pasado.</summary>
+        private const int PastPhotoSide = 240;
+
         /// <summary>Grosor de la línea amarilla bajo la pestaña marcada.</summary>
         private const int TabLine = 6;
 
@@ -300,6 +303,34 @@ namespace MistakesLife.Unity
         }
 
         // ─── Recorte de diario ───
+
+        /// <summary>
+        /// Un recorte del pasado: a la izquierda la foto en blanco y negro con trama (tú, como eras
+        /// ese día) y a la derecha el recorte con cuándo fue y qué pasó.
+        /// </summary>
+        public static RectTransform PastClipping(Transform parent, Texture? picture, string when, string text)
+        {
+            RectTransform row = UiFactory.Child(parent, "Recorte del pasado");
+            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 0;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+
+            RawImage photo = Photo(row, picture, true, PastPhotoSide);
+            LayoutElement side = photo.GetComponent<LayoutElement>();
+            side.minWidth = PastPhotoSide;
+            side.preferredWidth = PastPhotoSide;
+            side.flexibleWidth = 0;
+            side.minHeight = PastPhotoSide;
+
+            RectTransform clipping = Clipping(row, when, text);
+            LayoutElement rest = clipping.gameObject.AddComponent<LayoutElement>();
+            rest.minWidth = 0;
+            rest.flexibleWidth = 1;
+            return row;
+        }
 
         /// <summary>
         /// Un recorte de diario en papel beige (Isaias, 29-11-2026: "que se sienta como de noticia"):

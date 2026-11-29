@@ -67,6 +67,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("tono")]
         public string? Tone { get; set; }
 
+        /// <summary>
+        /// La hora del día en que pasa un día clave ("03:00"), en 24 horas. Solo se muestra: en un
+        /// momento grave va grande sobre la escena. Opcional; sin hora se muestra la fecha.
+        /// </summary>
+        [JsonProperty("hora")]
+        public string? Hour { get; set; }
+
         /// <summary>Si es true, solo puede pasar una vez en la vida del personaje.</summary>
         [JsonProperty("unico")]
         public bool Unique { get; set; }

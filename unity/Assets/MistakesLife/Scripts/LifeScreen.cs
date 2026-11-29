@@ -139,6 +139,10 @@ namespace MistakesLife.Unity
         private TextMeshProUGUI _dateLabel = null!;
         private TextMeshProUGUI _yearLabel = null!;
         private PlayerPortrait _portrait = null!;
+        private PlayerPortrait? _pastPortrait;
+
+        /// <summary>Dónde se arma tu figura del pasado para su foto (lejos de los otros retratos).</summary>
+        private static readonly Vector3 PastStudio = new Vector3(0f, -580f, 0f);
         private ProfileScreen _profile = null!;
         private RectTransform _summary = null!;
         private RectTransform _bars = null!;
@@ -978,6 +982,7 @@ namespace MistakesLife.Unity
             _news.gameObject.SetActive(show);
             if (show && _presenter != null)
             {
+                Sounds.Play(Sound.Clipping);
                 DrawNews(_presenter);
             }
         }
@@ -1827,6 +1832,7 @@ namespace MistakesLife.Unity
         private void CloseChapter()
         {
             _chapter = null;
+            Sounds.Play(Sound.PageTurn);
             // La escena deja la imagen del capítulo y vuelve a seguir lo que te pasa.
             _checkMonth = true;
             Refresh();
@@ -1897,8 +1903,11 @@ namespace MistakesLife.Unity
             else if (grave)
             {
                 HeaderView header = presenter.Header();
-                UiFactory.Label(_momentDate, header.Date, TextSize.Amount, Theme.Ink, FontStyles.Bold, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
-                UiFactory.Label(_momentDate, $"{header.Year} · {life.AgeLabel}", TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
+                // Si el paquete dice la hora del momento, va la hora grande y la fecha chica debajo.
+                string big = pending!.Hour ?? header.Date;
+                string small = pending.Hour != null ? $"{header.Date} · {life.AgeLabel}" : $"{header.Year} · {life.AgeLabel}";
+                UiFactory.Label(_momentDate, big, TextSize.Amount, Theme.Ink, FontStyles.Bold, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
+                UiFactory.Label(_momentDate, small, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
             }
 
             UiFactory.Clear(_momentBand);
@@ -1930,6 +1939,19 @@ namespace MistakesLife.Unity
                 _sheetFade.alpha = 0f;
             }
 
+            if (_shownEvent == null || _shownEvent.EventId != pending.EventId)
+            {
+                // Cada voz suena distinto: el teletipo de la última hora o las notas de la buena noticia.
+                if (pending.IsGrave)
+                {
+                    Sounds.Play(Sound.Breaking);
+                }
+                else if (pending.IsGoodNews)
+                {
+                    Sounds.Play(Sound.GoodNews);
+                }
+            }
+
             _shownEvent = pending;
             RectTransform card = UiFactory.Column(_sheetBody, "Evento", 0, 18);
             HeaderView header = presenter.Header();
@@ -1937,7 +1959,7 @@ namespace MistakesLife.Unity
             if (pending.IsGrave)
             {
                 UiFactory.Label(card, pending.Text, TextSize.Title, Theme.Bad, FontStyles.UpperCase, Face.Title);
-                var lines = new List<(string Label, string Value)> { (presenter.Text("ui.ficha.cuando"), $"{header.Date} · {life.AgeLabel}") };
+                var lines = new List<(string Label, string Value)> { (presenter.Text("ui.ficha.cuando"), pending.Hour != null ? $"{header.Date} · {pending.Hour}" : $"{header.Date} · {life.AgeLabel}") };
                 if (pending.Place != null)
                 {
                     lines.Add((presenter.Text("ui.ficha.lugar"), pending.Place));
@@ -2003,7 +2025,15 @@ namespace MistakesLife.Unity
 
                         Choose(option);
                     };
-                Pieces.Option(card, text, note, intuition ? ButtonKind.Primary : ButtonKind.Secondary, choose);
+                // La opción que corre contra el tiempo va con borde rojo y la palabra, nunca el color solo.
+                bool urgent = i < pending.UrgentOptions.Count && pending.UrgentOptions[i];
+                if (urgent)
+                {
+                    string word = presenter.Text("ui.urgente").ToUpperInvariant();
+                    note = note == null ? word : word + " · " + note;
+                }
+
+                Pieces.Option(card, text, note, intuition ? ButtonKind.Primary : urgent ? ButtonKind.Urgent : ButtonKind.Secondary, choose);
             }
         }
 
@@ -2027,7 +2057,18 @@ namespace MistakesLife.Unity
 
             string text = origin.Choice != null ? $"{origin.Moment}\n{origin.Choice}" : origin.Moment;
             UiFactory.Label(card, origin.Title, TextSize.Note, Theme.FadedInk, FontStyles.UpperCase, Face.Mono);
-            Pieces.Clipping(card, string.Join(" · ", where), text);
+            if (origin.Photo != null)
+            {
+                // Tú, como eras ese día, en blanco y negro: el pasado no va a color.
+                _pastPortrait ??= new PlayerPortrait(transform, PastStudio);
+                _pastPortrait.Show(origin.Photo);
+                Pieces.PastClipping(card, _pastPortrait.Texture, string.Join(" · ", where), text);
+            }
+            else
+            {
+                Pieces.Clipping(card, string.Join(" · ", where), text);
+            }
+
             if (origin.GoBackLabel != null)
             {
                 Pieces.Button(card, origin.GoBackLabel, ButtonKind.Secondary, GoBackToOrigin);
@@ -2048,7 +2089,7 @@ namespace MistakesLife.Unity
             HideStamp();
             _stamp = Pieces.Stamp(_focus, _presenter.Text("ui.registrado"), new Vector2(1f, 0f), new Vector2(-40f, PlaceHeight + 56f));
             _stampUntil = UnityEngine.Time.unscaledTime + 1.6f;
-            Sounds.Play(Sound.RedMark);
+            Sounds.Play(Sound.Stamp);
         }
 
         private void HideStamp()
@@ -2239,7 +2280,13 @@ namespace MistakesLife.Unity
             LifeSnapshot before = _presenter!.Snapshot();
             StudyMark studiesBefore = StudyMark.Of(_presenter);
             int weeks = year ? _presenter.AdvanceYear() : _presenter.AdvanceMonth();
-            _chapter = _presenter.TakeClosedChapter() ?? _chapter;
+            ChapterView? closed = _presenter.TakeClosedChapter();
+            if (closed != null)
+            {
+                Sounds.Play(Sound.PageTurn);
+            }
+
+            _chapter = closed ?? _chapter;
             RememberStep(before, weeks);
             _checkMonth = true;
             _monthWeeks = weeks;

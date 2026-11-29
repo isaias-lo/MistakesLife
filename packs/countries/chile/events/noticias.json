@@ -32,6 +32,7 @@
     "id": "evento.terremoto",
     "dia_clave": true,
     "tono": "grave",
+    "hora": "03:00",
     "condiciones": "noticia_reciente('noticia.chile.terremoto', 2) && jugador.edad >= 4",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 104,

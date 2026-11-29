@@ -5,6 +5,7 @@
     "probabilidad_anual": 1,
     "dia_clave": true,
     "tono": "grave",
+    "hora": "08:05",
     "variantes": [
       "evento.empresa.quiebra.2"
     ],
@@ -21,7 +22,7 @@
         ]
       },
       {
-        "texto": "opcion.empresa.quiebra.reclamar",
+        "texto": "opcion.empresa.quiebra.reclamar", "urgente": true,
         "tendencia": "jugador.extraversion / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.desmarcar('trabajando')",

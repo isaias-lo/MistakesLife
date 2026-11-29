@@ -211,13 +211,14 @@
     "probabilidad_anual": 1,
     "dia_clave": true,
     "tono": "grave",
+    "hora": "08:40",
     "variantes": [
       "evento.chile.cobro_requerimiento.2",
       "evento.chile.cobro_requerimiento.3"
     ],
     "opciones": [
       {
-        "texto": "opcion.chile.cobro.repactar",
+        "texto": "opcion.chile.cobro.repactar", "urgente": true,
         "condiciones": "jugador.puede_repactar",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
@@ -227,7 +228,7 @@
         ]
       },
       {
-        "texto": "opcion.chile.cobro.defenderse",
+        "texto": "opcion.chile.cobro.defenderse", "urgente": true,
         "tendencia": "15 + jugador.apertura / 4",
         "efectos": [
           "causa('causa.chile.cobro_deuda').ir_a('excepciones')",
@@ -251,7 +252,7 @@
     "tono": "grave",
     "opciones": [
       {
-        "texto": "opcion.chile.cobro.repactar",
+        "texto": "opcion.chile.cobro.repactar", "urgente": true,
         "condiciones": "jugador.puede_repactar",
         "tendencia": "30 + jugador.responsabilidad / 2",
         "efectos": [
@@ -275,6 +276,7 @@
     "probabilidad_anual": 1,
     "dia_clave": true,
     "tono": "grave",
+    "hora": "09:15",
     "efectos": [
       "jugador.marcar('bienes_embargados')",
       "jugador.felicidad -= 5"
@@ -284,7 +286,7 @@
     ],
     "opciones": [
       {
-        "texto": "opcion.chile.cobro.repactar_ultimo",
+        "texto": "opcion.chile.cobro.repactar_ultimo", "urgente": true,
         "condiciones": "jugador.puede_repactar",
         "tendencia": "40 + jugador.responsabilidad / 2",
         "efectos": [

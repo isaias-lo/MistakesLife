@@ -1,3 +1,4 @@
+using System.Linq;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Game;
 using MistakesLife.Core.Presentation;
@@ -35,6 +36,33 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void HoraMalEscrita_EsUnErrorDelPaquete()
+        {
+            ContentLoadException ex = Fails(@"[ { ""id"": ""evento.x"", ""dia_clave"": true, ""hora"": ""3 am"" } ]");
+
+            Assert.Contains(ex.Errors, e => e.Source.Contains("evento.x") && e.Message.Contains("hora"));
+        }
+
+        [Fact]
+        public void HoraEnUnMomentoDeRutina_EsUnErrorDelPaquete()
+        {
+            ContentLoadException ex = Fails(@"[ { ""id"": ""evento.x"", ""hora"": ""03:00"" } ]");
+
+            Assert.Contains(ex.Errors, e => e.Source.Contains("evento.x") && e.Message.Contains("dia_clave"));
+        }
+
+        [Fact]
+        public void ElTerremoto_EsALasTres_YTratarseElCancer_EsUrgente()
+        {
+            ContentDatabase content = RepoPacks.Content;
+
+            Assert.Equal("03:00", content.GetEvent("evento.terremoto").Hour);
+            EventDefinition cancer = content.GetEvent("evento.diagnostico_cancer");
+            Assert.True(cancer.Options.Single(o => o.TextKey == "opcion.cancer.tratamiento").Urgent);
+            Assert.False(cancer.Options.Single(o => o.TextKey == "opcion.cancer.sin_tratamiento").Urgent);
+        }
+
+        [Fact]
         public void PerderLaPega_EsGrave_YTitularse_EsBuenaNoticia()
         {
             ContentDatabase content = RepoPacks.Content;
@@ -61,6 +89,8 @@ namespace MistakesLife.Core.Tests
                         Assert.Equal(definition.KeyDay && definition.Tone == EventDefinition.ToneGrave, view.IsGrave);
                         Assert.Equal(definition.KeyDay && definition.Tone == EventDefinition.ToneGood, view.IsGoodNews);
                         Assert.False(view.IsGrave && view.IsGoodNews);
+                        Assert.Equal(definition.KeyDay ? definition.Hour : null, view.Hour);
+                        Assert.Equal(view.Options.Count, view.UrgentOptions.Count);
                         checkedEvents++;
                         presenter.Choose(0);
                     }

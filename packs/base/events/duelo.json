@@ -8,6 +8,7 @@
     "veces_maximas": 1,
     "dia_clave": true,
     "tono": "grave",
+    "hora": "22:00",
     "variantes": ["evento.duelo.velorio.2", "evento.duelo.velorio.3"],
     "opciones": [
       {

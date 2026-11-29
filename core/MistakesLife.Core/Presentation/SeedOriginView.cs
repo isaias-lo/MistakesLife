@@ -42,6 +42,12 @@ namespace MistakesLife.Core.Presentation
         /// </summary>
         public int? SnapshotId { get; }
 
+        /// <summary>
+        /// Tú, como eras ese día (tu cara con la edad de entonces), para la foto en blanco y negro
+        /// del recorte. Unity solo la dibuja.
+        /// </summary>
+        public HomeMemberView? Photo { get; internal set; }
+
         /// <summary>El texto del botón para volver ("Volver a tus 9 años"); null si no se puede volver.</summary>
         public string? GoBackLabel { get; }
     }

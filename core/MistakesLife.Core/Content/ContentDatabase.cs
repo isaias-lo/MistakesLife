@@ -793,6 +793,16 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "tono solo puede ser \"grave\" o \"buena\"."));
                 }
 
+                if (ev.Hour != null && !System.Text.RegularExpressions.Regex.IsMatch(ev.Hour, "^([01][0-9]|2[0-3]):[0-5][0-9]$"))
+                {
+                    _errors.Add(new ContentError(where, "hora debe ir en 24 horas, como \"03:00\" o \"17:45\"."));
+                }
+
+                if (ev.Hour != null && !ev.KeyDay)
+                {
+                    _errors.Add(new ContentError(where, "hora va solo en un dia_clave."));
+                }
+
                 if (ev.Tone != null && !ev.KeyDay)
                 {
                     _errors.Add(new ContentError(where, "tono va solo en un dia_clave: los momentos de rutina hablan tranquilos."));
