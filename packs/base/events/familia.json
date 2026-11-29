@@ -35,6 +35,7 @@
     "condiciones": "(jugador.vive_con_pareja || jugador.etapa_pareja == 'pololeo') && jugador.tiene('buscando_hijo') && jugador.pareja != nada && jugador.sexo != jugador.pareja.sexo && ((jugador.sexo == 'femenino' && jugador.edad <= 44) || (jugador.sexo == 'masculino' && jugador.pareja.edad <= 44))",
     "probabilidad_anual": 0.6,
     "dia_clave": true,
+    "tono": "buena",
     "efectos": [
       "jugador.tener_hijo()",
       "jugador.desmarcar('buscando_hijo')",
@@ -144,6 +145,7 @@
     "condiciones": "jugador.vive_con_pareja && jugador.tiene('buscando_adopcion') && jugador.pareja != nada",
     "probabilidad_anual": 0.35,
     "dia_clave": true,
+    "tono": "buena",
     "efectos": [
       "jugador.adoptar()",
       "jugador.desmarcar('buscando_adopcion')",

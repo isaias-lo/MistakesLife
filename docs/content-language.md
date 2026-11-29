@@ -979,6 +979,7 @@ Toda semilla necesita al menos un evento que la use (campo `semilla` del evento)
 | `condiciones` | Cuándo puede pasar | siempre |
 | `peso` | Probabilidad frente a otros eventos posibles | 10 |
 | `dia_clave` | Detiene el tiempo | false |
+| `tono` | Solo en un `dia_clave`. Dice con qué voz se muestra el momento: `"grave"` (un golpe: despido, diagnóstico, desalojo, cobro; la escena ocupa todo lo alto, va la franja roja "Última hora", la ficha con cuándo, dónde y con quién, y el timbre "Registrado" al elegir) o `"buena"` (una buena noticia: titulación, nace un hijo; va la franja verde). Sin `tono` es un momento de rutina, tranquilo. Otro valor, o un `tono` sin `dia_clave`, es un error al cargar | — |
 | `unico` | Solo una vez en la vida | false |
 | `enfriamiento_semanas` | Semanas mínimas antes de que el mismo evento se repita | 0 |
 | `veces_maximas` | Cuántas veces como máximo puede pasar en la vida (`unico` es lo mismo que 1). No lo uses en eventos que sacan al jugador de un problema (por ejemplo, salir de DICOM) ni en los buenos momentos de toda la vida: la vejez se queda vacía | sin tope |

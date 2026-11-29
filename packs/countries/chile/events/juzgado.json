@@ -210,6 +210,7 @@
     "condiciones": "causa_en('causa.chile.cobro_deuda', 'requerimiento')",
     "probabilidad_anual": 1,
     "dia_clave": true,
+    "tono": "grave",
     "variantes": [
       "evento.chile.cobro_requerimiento.2",
       "evento.chile.cobro_requerimiento.3"
@@ -247,6 +248,7 @@
     "condiciones": "causa_en('causa.chile.cobro_deuda', 'excepciones')",
     "probabilidad_anual": 1,
     "dia_clave": true,
+    "tono": "grave",
     "opciones": [
       {
         "texto": "opcion.chile.cobro.repactar",
@@ -272,6 +274,7 @@
     "condiciones": "causa_en('causa.chile.cobro_deuda', 'embargo')",
     "probabilidad_anual": 1,
     "dia_clave": true,
+    "tono": "grave",
     "efectos": [
       "jugador.marcar('bienes_embargados')",
       "jugador.felicidad -= 5"

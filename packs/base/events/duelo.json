@@ -7,6 +7,7 @@
     "por_persona": true,
     "veces_maximas": 1,
     "dia_clave": true,
+    "tono": "grave",
     "variantes": ["evento.duelo.velorio.2", "evento.duelo.velorio.3"],
     "opciones": [
       {

@@ -372,6 +372,7 @@
     "lugar": "lugar.casa",
     "condiciones": "jugador.tiene('rindio_paes') && !jugador.tiene('resultados_paes') && !jugador.tiene('termino_preu') && jugador.puntaje_paes >= 458",
     "dia_clave": true,
+    "tono": "buena",
     "unico": true,
     "opciones": [
       {
@@ -547,6 +548,7 @@
     "condiciones": "jugador.estudia != nada && !jugador.tiene('financiamiento') && (jugador.nivel_hogar > 60 || jugador.titulado)",
     "peso": 100,
     "dia_clave": true,
+    "tono": "grave",
     "unico": true,
     "opciones": [
       {
@@ -812,6 +814,7 @@
     "semilla": "semilla.copio_paes",
     "peso": 10,
     "dia_clave": true,
+    "tono": "grave",
     "opciones": [
       {
         "texto": "opcion.entrevista.reconocer",

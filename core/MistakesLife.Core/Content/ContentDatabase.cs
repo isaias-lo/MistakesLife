@@ -788,6 +788,16 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "veces_maximas debe ser mayor que 0."));
                 }
 
+                if (ev.Tone != null && ev.Tone != EventDefinition.ToneGrave && ev.Tone != EventDefinition.ToneGood)
+                {
+                    _errors.Add(new ContentError(where, "tono solo puede ser \"grave\" o \"buena\"."));
+                }
+
+                if (ev.Tone != null && !ev.KeyDay)
+                {
+                    _errors.Add(new ContentError(where, "tono va solo en un dia_clave: los momentos de rutina hablan tranquilos."));
+                }
+
                 if (ev.PerPerson && ev.With == null)
                 {
                     _errors.Add(new ContentError(where, "por_persona necesita con: cuenta las veces con cada persona."));

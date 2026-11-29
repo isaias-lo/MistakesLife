@@ -5,6 +5,7 @@
     "probabilidad_anual": 0.08,
     "enfriamiento_semanas": 104,
     "dia_clave": true,
+    "tono": "grave",
     "variantes": [
       "evento.perder_trabajo.2",
       "evento.perder_trabajo.3"
@@ -203,6 +204,7 @@
     "condiciones": "jugador.edad >= 40 && !jugador.tiene('hipertension')",
     "probabilidad_anual": 0.02,
     "dia_clave": true,
+    "tono": "grave",
     "opciones": [
       {
         "texto": "opcion.hipertension.tratarse",
@@ -227,6 +229,7 @@
     "id": "evento.infarto",
     "semilla": "semilla.hipertension_sin_tratar",
     "dia_clave": true,
+    "tono": "grave",
     "opciones": [
       {
         "texto": "opcion.infarto.rehabilitacion",
@@ -251,6 +254,7 @@
     "condiciones": "jugador.edad >= 45 && !jugador.tiene('diabetes')",
     "probabilidad_anual": 0.012,
     "dia_clave": true,
+    "tono": "grave",
     "opciones": [
       {
         "texto": "opcion.diabetes.tratarse",
@@ -276,6 +280,7 @@
     "id": "evento.complicacion_diabetes",
     "semilla": "semilla.diabetes_sin_tratar",
     "dia_clave": true,
+    "tono": "grave",
     "efectos": [
       "jugador.salud -= 25",
       "jugador.felicidad -= 10"
@@ -286,6 +291,7 @@
     "condiciones": "jugador.edad >= 50 && !jugador.tiene('tuvo_cancer')",
     "probabilidad_anual": 0.006,
     "dia_clave": true,
+    "tono": "grave",
     "opciones": [
       {
         "texto": "opcion.cancer.tratamiento",

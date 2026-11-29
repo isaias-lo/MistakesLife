@@ -3577,6 +3577,8 @@ namespace MistakesLife.Core.Presentation
                 PersonId = person?.Id,
                 Place = definition.Place == null ? null : T(definition.Place),
                 AllowsRule = definition.AllowsOwnRule,
+                IsGrave = definition.KeyDay && definition.Tone == EventDefinition.ToneGrave,
+                IsGoodNews = definition.KeyDay && definition.Tone == EventDefinition.ToneGood,
                 Origin = seed == null ? null : OriginOf(seed),
                 QuizOption = QuizPosition(pending, definition),
             };

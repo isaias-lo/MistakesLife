@@ -145,6 +145,13 @@ namespace MistakesLife.Unity
         private RectTransform _news = null!;
         private RectTransform _newsBody = null!;
         private RectTransform? _newsTop;
+        private RectTransform _topBar = null!;
+        private RectTransform _dateStrip = null!;
+        private RectTransform _focus = null!;
+        private RectTransform _momentBand = null!;
+        private RectTransform _momentDate = null!;
+        private RectTransform? _stamp;
+        private float _stampUntil;
         private RectTransform _historyBody = null!;
         private TextMeshProUGUI _historyTitle = null!;
         private Button _closeHistory = null!;
@@ -509,11 +516,28 @@ namespace MistakesLife.Unity
             room.flexibleHeight = 1;
             room.minHeight = 420;
             _home.Focus = focus;
+            _focus = focus;
             OrbitPad pad = OrbitPad.AddTo(focus, _home);
             pad.Tapped = TapScene;
             pad.Turned = OrbitSeen;
             BuildViewSwitch(focus);
             BuildOrbitHint(focus);
+
+            // Momento grave (D15-2b): la fecha grande sobre la escena, arriba a la izquierda.
+            _momentDate = UiFactory.Column(focus, "Fecha del momento", 0, 0);
+            _momentDate.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            _momentDate.anchorMin = _momentDate.anchorMax = _momentDate.pivot = new Vector2(0f, 1f);
+            _momentDate.anchoredPosition = new Vector2(32f, -PlaceHeight - 40f);
+            _momentDate.gameObject.AddComponent<Image>().color = Theme.OverSceneHint;
+            _momentDate.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(28, 28, 14, 18);
+            ContentSizeFitter dateFit = _momentDate.gameObject.AddComponent<ContentSizeFitter>();
+            dateFit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            dateFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            _momentDate.gameObject.SetActive(false);
+
+            // La franja del momento ("Última hora" roja o la verde de buena noticia), entre la escena y la hoja.
+            _momentBand = UiFactory.Column(page, "Franja del momento", 0, 0);
+            _momentBand.gameObject.SetActive(false);
 
             // La hoja de abajo, oscura para leer encima del 3D: lo que pasa, las barras y los botones.
             RectTransform sheet = UiFactory.Column(page, "Hoja", 0, 24);
@@ -686,6 +710,7 @@ namespace MistakesLife.Unity
         {
             // La franja de arriba en Pacífico, el color de marca (D15-2, elegido el 29-11-2026).
             RectTransform top = UiFactory.Child(page, "Arriba");
+            _topBar = top;
             Backdrop(top, Theme.Brand, Beyond, 0f);
             HorizontalLayoutGroup row = top.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.padding = new RectOffset(40, 40, 28, 24);
@@ -767,6 +792,7 @@ namespace MistakesLife.Unity
         private void BuildDateStrip(RectTransform page)
         {
             RectTransform strip = UiFactory.Child(page, "Tira de la fecha");
+            _dateStrip = strip;
             Backdrop(strip, Theme.Background, 0f, 0f);
             RectTransform rule = UiFactory.Child(strip, "Linea");
             rule.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -1167,12 +1193,13 @@ namespace MistakesLife.Unity
             }
 
             _moneyLabel.text = header.Money;
-            _moneyLabel.color = header.BelowZero ? Theme.Bad : Theme.Ink;
+            // Sobre la franja Pacífico todo va en la tinta de la marca; si debes, lo dice el signo.
+            _moneyLabel.color = Theme.BrandInk;
             _moneyIcon.sprite = Icons.Get(header.Cash ? Icons.Coin : Icons.Bill);
-            _moneyIcon.color = header.BelowZero ? Theme.Bad : header.Cash ? Theme.CoinGold : Theme.MoneyGreen;
+            _moneyIcon.color = Theme.BrandInk;
             _incomeLabel.text = header.Income.Length > 0
-                ? $"{header.Income} <color=#{ColorUtility.ToHtmlStringRGB(Theme.MutedInk)}>{presenter.Text("ui.cabecera.al_mes")}</color>"
-                : header.Cash ? $"<color=#{ColorUtility.ToHtmlStringRGB(Theme.MutedInk)}>{presenter.Text("ui.cabecera.efectivo")}</color>" : string.Empty;
+                ? $"{header.Income} <color=#{ColorUtility.ToHtmlStringRGB(Theme.BrandInk)}>{presenter.Text("ui.cabecera.al_mes")}</color>"
+                : header.Cash ? $"<color=#{ColorUtility.ToHtmlStringRGB(Theme.BrandInk)}>{presenter.Text("ui.cabecera.efectivo")}</color>" : string.Empty;
             _incomeLabel.gameObject.SetActive(_incomeLabel.text.Length > 0);
             _dateLabel.text = header.Date;
             _yearLabel.text = header.Year;
@@ -1196,6 +1223,7 @@ namespace MistakesLife.Unity
             _workCaption = life.Workplace?.Caption;
             ShowCaption();
             FollowMoment(presenter, life);
+            DrawMomentFrame(presenter, life);
             DrawLastStep(presenter);
             DrawSheet(presenter, life);
             DrawFreeTime(presenter, life);
@@ -1245,6 +1273,12 @@ namespace MistakesLife.Unity
             if (_presenter != null && _sheetBody != null && Mathf.Abs(_sheetBody.rect.width - _sheetWidth) > 0.5f)
             {
                 FitSheet();
+            }
+
+            // El timbre de "Registrado" se va solo al rato.
+            if (_stamp != null && UnityEngine.Time.unscaledTime > _stampUntil)
+            {
+                HideStamp();
             }
         }
 
@@ -1791,8 +1825,45 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// El evento como tarjeta: la edad arriba, "Momento clave" si lo es (con un color
-        /// cálido), el texto grande y cada opción como un botón ancho.
+        /// Lo que rodea a un momento (D15-2b). En un día clave grave la escena ocupa toda la parte
+        /// de arriba: se esconden la franja con tu nombre y tu plata y la fecha, que pasa a ir grande
+        /// sobre la escena, y entre la escena y la hoja va la franja roja "Última hora". En una
+        /// buena noticia va la franja verde. En un momento de rutina no cambia nada.
+        /// </summary>
+        private void DrawMomentFrame(LifePresenter presenter, LifeSnapshot life)
+        {
+            EventView? pending = life.Phase == LifePhase.Choosing && !_pickingMoment && _chapter == null ? life.PendingEvent : null;
+            bool grave = pending != null && pending.IsGrave;
+            bool good = pending != null && pending.IsGoodNews;
+            _topBar.gameObject.SetActive(!grave);
+            _dateStrip.gameObject.SetActive(!grave);
+
+            UiFactory.Clear(_momentDate);
+            _momentDate.gameObject.SetActive(grave);
+            if (grave)
+            {
+                HeaderView header = presenter.Header();
+                UiFactory.Label(_momentDate, header.Date, TextSize.Amount, Theme.Ink, FontStyles.Bold, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
+                UiFactory.Label(_momentDate, $"{header.Year} · {life.AgeLabel}", TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
+            }
+
+            UiFactory.Clear(_momentBand);
+            _momentBand.gameObject.SetActive(grave || good);
+            if (grave)
+            {
+                Pieces.Band(_momentBand, presenter.Text("ui.ultima_hora"), BandKind.Breaking);
+            }
+            else if (good)
+            {
+                Pieces.Band(_momentBand, presenter.Text("ui.buena_noticia"), BandKind.Good);
+            }
+        }
+
+        /// <summary>
+        /// Un momento, con las dos voces de la identidad (D15-2b, elegido por Isaias el 29-11-2026).
+        /// La rutina habla tranquila: cuándo, el titular y las opciones como botones rectos. Lo
+        /// grave habla como expediente: el titular en rojo y mayúscula y la ficha con cuándo, dónde
+        /// y con quién. Si es un error (o un acierto) que vuelve, lleva el recorte del día en que empezó.
         /// </summary>
         private void DrawEventCard(LifePresenter presenter, LifeSnapshot life)
         {
@@ -1806,32 +1877,48 @@ namespace MistakesLife.Unity
             }
 
             _shownEvent = pending;
+            RectTransform card = UiFactory.Column(_sheetBody, "Evento", 0, 18);
+            HeaderView header = presenter.Header();
 
-            // El evento es una hoja de papel (docs/archivo/diseno-app.md, "Un momento").
-            RectTransform card = UiFactory.Column(_sheetBody, "Evento", 36, 18, Theme.Paper);
-
-            // Arriba: la edad (y "MOMENTO CLAVE") a la izquierda y el sello "ESTO SE RECUERDA" a la derecha.
-            RectTransform head = UiFactory.Child(card, "Encabezado");
-            HorizontalLayoutGroup headRow = head.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headRow.spacing = 16;
-            headRow.childAlignment = TextAnchor.MiddleLeft;
-            headRow.childControlWidth = true;
-            headRow.childControlHeight = true;
-            headRow.childForceExpandWidth = false;
-            headRow.childForceExpandHeight = false;
-            string tag = pending.IsKeyMoment ? $"{life.AgeLabel} · {presenter.Text("ui.momento_clave")}" : life.AgeLabel;
-            TextMeshProUGUI tagLabel = UiFactory.Label(head, pending.IsKeyMoment ? tag.ToUpperInvariant() : tag, TextSize.Note, pending.IsKeyMoment ? Theme.KeyInk : Theme.PaperMutedInk, FontStyles.Bold);
-            tagLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            if (pending.Remembered)
+            if (pending.IsGrave)
             {
-                Stamp(head, presenter.Text("ui.evento.se_recuerda").ToUpperInvariant());
+                UiFactory.Label(card, pending.Text, TextSize.Title, Theme.Bad, FontStyles.UpperCase, Face.Title);
+                var lines = new List<(string Label, string Value)> { (presenter.Text("ui.ficha.cuando"), $"{header.Date} · {life.AgeLabel}") };
+                if (pending.Place != null)
+                {
+                    lines.Add((presenter.Text("ui.ficha.lugar"), pending.Place));
+                }
+
+                if (pending.Person != null)
+                {
+                    lines.Add((presenter.Text("ui.ficha.con"), pending.Person));
+                }
+
+                Pieces.CaseFile(card, lines);
+            }
+            else
+            {
+                // Arriba: cuándo (y "Momento clave" o "Esto se recuerda"), chico y en letra de máquina.
+                var tags = new List<string> { header.Date, life.AgeLabel };
+                if (pending.IsKeyMoment)
+                {
+                    tags.Add(presenter.Text("ui.momento_clave"));
+                }
+
+                UiFactory.Label(card, string.Join(" · ", tags), TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+                UiFactory.Label(card, pending.Text, TextSize.Subtitle, Theme.Ink, FontStyles.Normal, Face.Title);
             }
 
-            UiFactory.Label(card, pending.Text, TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            if (pending.Remembered)
+            {
+                // "Esto se recuerda": lo que elijas aquí puede volver años después.
+                UiFactory.Label(card, presenter.Text("ui.evento.se_recuerda"), TextSize.Note, Theme.Ink, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            }
+
             if (pending.Watching != null)
             {
                 // Los testigos de lo que hiciste antes: están aquí, mirando.
-                UiFactory.Label(card, pending.Watching, TextSize.Note, Theme.KeyInk, FontStyles.Italic);
+                UiFactory.Label(card, pending.Watching, TextSize.Note, Theme.MutedInk, FontStyles.Italic);
             }
 
             if (pending.Origin != null)
@@ -1839,6 +1926,7 @@ namespace MistakesLife.Unity
                 DrawOrigin(card, pending.Origin);
             }
 
+            bool grave = pending.IsGrave;
             for (int i = 0; i < pending.Options.Count; i++)
             {
                 int option = i;
@@ -1846,37 +1934,32 @@ namespace MistakesLife.Unity
                 // Después de volver al pasado, la opción de la otra vez se marca como intuición.
                 bool intuition = pending.IntuitionOption == i;
                 string text = intuition ? presenter.Text("ui.intuicion", pending.Options[i]) : pending.Options[i];
-                string noticed = pending.NoticedBy[i];
-                if (noticed.Length > 0)
-                {
-                    // Debajo, más chico: quién lo va a notar si eliges esto.
-                    text += $"\n<size=80%><i>{noticed}</i></size>";
-                }
 
-                // D5b2: resolver la tarea con lo que sabes abre tres preguntas de tus ramos.
+                // Debajo, más chico: quién lo va a notar si eliges esto, o que abre tres preguntas (D5b2).
                 bool quiz = pending.QuizOption == i;
-                if (quiz)
-                {
-                    text += $"\n<size=80%><i>{presenter.Text("ui.tarea.saber.preguntas")}</i></size>";
-                }
+                string? note = quiz ? presenter.Text("ui.tarea.saber.preguntas") : pending.NoticedBy[i].Length > 0 ? pending.NoticedBy[i] : null;
+                UnityEngine.Events.UnityAction choose = quiz
+                    ? (UnityEngine.Events.UnityAction)(() => OpenTaskQuiz())
+                    : () =>
+                    {
+                        if (grave)
+                        {
+                            ShowStamp();
+                        }
 
-                Button button = UiFactory.MakeButton(card, text, intuition ? Theme.Accent : Theme.PaperOption, intuition ? Theme.AccentText : Theme.PaperInk, quiz ? (UnityEngine.Events.UnityAction)(() => OpenTaskQuiz()) : () => Choose(option));
-                TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
-                label.alignment = TextAlignmentOptions.Left;
-                label.richText = true;
+                        Choose(option);
+                    };
+                Pieces.Option(card, text, note, intuition ? ButtonKind.Primary : ButtonKind.Secondary, choose);
             }
         }
 
         /// <summary>
-        /// "Esto viene de acá": una foto vieja pegada en la hoja, un poco chueca, con el día en
-        /// que empezó lo que hoy vuelve (cuándo, dónde, con quién y qué elegiste) y, si se puede,
-        /// el botón para volver a ese día ahí mismo.
+        /// "Esto viene de acá": el recorte de diario del día en que empezó lo que hoy vuelve
+        /// (cuándo, dónde, con quién, qué pasó y qué elegiste), en papel, y, si se puede, el botón
+        /// para volver a ese día ahí mismo.
         /// </summary>
         private void DrawOrigin(RectTransform card, SeedOriginView origin)
         {
-            RectTransform photo = UiFactory.Column(card, "Origen", 22, 8, Theme.PaperOption);
-            photo.localRotation = Quaternion.Euler(0f, 0f, -1.5f);
-            UiFactory.Label(photo, origin.Title.ToUpperInvariant(), TextSize.Note, Theme.KeyInk, FontStyles.Bold);
             var where = new List<string> { origin.When };
             if (origin.Place != null)
             {
@@ -1888,18 +1971,54 @@ namespace MistakesLife.Unity
                 where.Add(origin.Person);
             }
 
-            UiFactory.Label(photo, string.Join(" · ", where), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
-            UiFactory.Label(photo, origin.Moment, TextSize.Note, Theme.PaperInk, FontStyles.Italic);
-            if (origin.Choice != null)
-            {
-                UiFactory.Label(photo, origin.Choice, TextSize.Note, Theme.PaperInk, FontStyles.Normal);
-            }
-
+            string text = origin.Choice != null ? $"{origin.Moment}\n{origin.Choice}" : origin.Moment;
+            UiFactory.Label(card, origin.Title, TextSize.Note, Theme.FadedInk, FontStyles.UpperCase, Face.Mono);
+            Pieces.Clipping(card, string.Join(" · ", where), text);
             if (origin.GoBackLabel != null)
             {
-                UiFactory.MakeButton(photo, origin.GoBackLabel, Theme.Accent, Theme.AccentText, GoBackToOrigin);
+                Pieces.Button(card, origin.GoBackLabel, ButtonKind.Secondary, GoBackToOrigin);
             }
         }
+
+        /// <summary>
+        /// El timbre "REGISTRADO" cae sobre la escena cuando eliges en un momento grave, con su
+        /// golpe seco, y se va solo al rato (ver <see cref="LateUpdate"/>).
+        /// </summary>
+        private void ShowStamp()
+        {
+            if (_presenter == null)
+            {
+                return;
+            }
+
+            HideStamp();
+            _stamp = Pieces.Stamp(_focus, _presenter.Text("ui.registrado"), new Vector2(1f, 0f), new Vector2(-40f, PlaceHeight + 56f));
+            _stampUntil = UnityEngine.Time.unscaledTime + 1.6f;
+            Sounds.Play(Sound.RedMark);
+        }
+
+        private void HideStamp()
+        {
+            if (_stamp == null)
+            {
+                return;
+            }
+
+            GameObject old = _stamp.gameObject;
+            _stamp = null;
+            old.SetActive(false);
+            if (Application.isPlaying)
+            {
+                Destroy(old);
+            }
+            else
+            {
+                DestroyImmediate(old);
+            }
+        }
+
+        /// <summary>Deja el timbre puesto, para las capturas.</summary>
+        public void ShowStampForCapture() => ShowStamp();
 
         /// <summary>Vuelve al pasado justo frente al error: al día de la foto "Esto viene de acá".</summary>
         private void GoBackToOrigin()
@@ -1911,21 +2030,6 @@ namespace MistakesLife.Unity
             ReloadJournal();
             Refresh();
             Save();
-        }
-
-        /// <summary>El sello "ESTO SE RECUERDA": un timbre rojo, un poco chueco, como puesto a mano.</summary>
-        private static void Stamp(RectTransform parent, string text)
-        {
-            RectTransform stamp = UiFactory.Child(parent, "Sello");
-            UiFactory.RoundedImage(stamp.gameObject, Theme.KeyInk);
-            HorizontalLayoutGroup inner = stamp.gameObject.AddComponent<HorizontalLayoutGroup>();
-            inner.padding = new RectOffset(16, 16, 8, 8);
-            inner.childControlWidth = true;
-            inner.childControlHeight = true;
-            inner.childForceExpandWidth = false;
-            inner.childForceExpandHeight = false;
-            UiFactory.Label(stamp, text, TextSize.Note, Theme.Paper, FontStyles.Bold);
-            stamp.localRotation = Quaternion.Euler(0f, 0f, 4f);
         }
 
         /// <summary>Volver al pasado: las cargas que quedan y un botón por cada momento al que se puede volver.</summary>

@@ -53,6 +53,20 @@ namespace MistakesLife.Core.Content
         [JsonProperty("dia_clave")]
         public bool KeyDay { get; set; }
 
+        /// <summary>El tono "grave": algo que sale mal (un despido, un diagnóstico, un juicio).</summary>
+        public const string ToneGrave = "grave";
+
+        /// <summary>El tono "buena": una buena noticia (un título, un hijo, un ascenso).</summary>
+        public const string ToneGood = "buena";
+
+        /// <summary>
+        /// Cómo se cuenta un día clave (D15-2b): "grave" como expediente, con la franja roja
+        /// "Última hora" y el titular en rojo; "buena" con la franja verde de buena noticia; sin
+        /// tono, como un momento importante sin color. Solo cambia cómo se ve, no lo que pasa.
+        /// </summary>
+        [JsonProperty("tono")]
+        public string? Tone { get; set; }
+
         /// <summary>Si es true, solo puede pasar una vez en la vida del personaje.</summary>
         [JsonProperty("unico")]
         public bool Unique { get; set; }

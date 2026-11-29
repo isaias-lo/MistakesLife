@@ -13,7 +13,7 @@ namespace MistakesLife.Unity
     /// "Identidad visual"; roadmap D15, paso 1). Toda pantalla nueva se arma con estas piezas,
     /// así todas se ven iguales y un rediseño se hace cambiando este archivo:
     /// <list type="bullet">
-    /// <item><see cref="Button"/>: el único botón del juego, recto (amarillo, borde de tinta o borde rojo).</item>
+    /// <item><see cref="Button"/> y <see cref="Option"/>: el único botón del juego, recto (amarillo, borde de tinta o borde rojo), y la opción de un momento.</item>
     /// <item><see cref="TopBar"/> y <see cref="BottomBar"/>: las franjas Pacífico de arriba (título y Volver) y de abajo (los grupos).</item>
     /// <item><see cref="Header"/> y <see cref="Masthead"/>: la cabecera de diario, con una línea fina abajo.</item>
     /// <item><see cref="Clipping"/>: un recorte de diario en papel (lo que pasa, una noticia), que se puede tocar.</item>
@@ -117,6 +117,52 @@ namespace MistakesLife.Unity
             TextMeshProUGUI note = UiFactory.Label(rect, hint, TextSize.Note, hintInk, FontStyles.Normal, Face.Mono);
             note.alignment = TextAlignmentOptions.Right;
             KeepWhole(note);
+            return button;
+        }
+
+        /// <summary>
+        /// Una opción de un momento: el mismo botón recto, con el texto a la izquierda y, si hay,
+        /// una nota chica debajo (quién lo va a notar, qué abre). <see cref="ButtonKind.Primary"/>
+        /// la pinta de amarillo (tu intuición); <see cref="ButtonKind.Urgent"/> le pone borde rojo.
+        /// </summary>
+        public static UnityEngine.UI.Button Option(Transform parent, string text, string? note, ButtonKind kind, UnityAction onClick)
+        {
+            RectTransform rect = UiFactory.Child(parent, "Opcion");
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.type = Image.Type.Sliced;
+            if (kind == ButtonKind.Primary)
+            {
+                image.sprite = Straight;
+                image.color = Theme.Accent;
+            }
+            else
+            {
+                image.sprite = Frame;
+                image.fillCenter = false;
+                image.color = kind == ButtonKind.Urgent ? Theme.Bad : Theme.Ink;
+            }
+
+            UnityEngine.UI.Button button = rect.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(onClick);
+
+            VerticalLayoutGroup layout = rect.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(36, 36, 26, 26);
+            layout.spacing = 4;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            rect.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
+
+            bool yellow = kind == ButtonKind.Primary;
+            UiFactory.Label(rect, text, TextSize.Emphasis, yellow ? Theme.AccentText : Theme.Ink, FontStyles.Bold);
+            if (!string.IsNullOrEmpty(note))
+            {
+                UiFactory.Label(rect, note!, TextSize.Note, yellow ? Theme.AccentText : Theme.MutedInk, FontStyles.Italic);
+            }
+
             return button;
         }
 

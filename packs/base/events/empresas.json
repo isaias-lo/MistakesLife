@@ -4,6 +4,7 @@
     "condiciones": "jugador.empresa_quebro",
     "probabilidad_anual": 1,
     "dia_clave": true,
+    "tono": "grave",
     "variantes": [
       "evento.empresa.quiebra.2"
     ],

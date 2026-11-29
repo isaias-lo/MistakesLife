@@ -306,6 +306,7 @@
     "probabilidad_anual": 0.99,
     "enfriamiento_semanas": 260,
     "dia_clave": true,
+    "tono": "grave",
     "opciones": [
       {
         "texto": "opcion.viudez.primer_ano.cementerio",

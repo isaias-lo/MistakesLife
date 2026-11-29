@@ -525,6 +525,58 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-cara.png"), faceTab: "cara");
             count += WitnessCard(content, folder);
             count += MomentScenes(content, folder);
+            count += MomentTones(content, folder);
+            return count;
+        }
+
+        /// <summary>
+        /// Las dos voces de un momento (D15-2b): el primer día clave grave (la escena a todo lo alto,
+        /// "Última hora" y la ficha), el mismo con el timbre "Registrado" puesto, y la primera buena
+        /// noticia con su franja verde.
+        /// </summary>
+        private static int MomentTones(ContentDatabase content, string folder)
+        {
+            bool grave = false;
+            bool good = false;
+            int count = 0;
+            foreach (ulong seed in new ulong[] { 1, 2, 3, 4, 5 })
+            {
+                var life = new LifePresenter(new LifeSession(content, seed));
+                for (int step = 0; step < 900 && !(grave && good) && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 60; step++)
+                {
+                    if (life.Phase == LifePhase.Living)
+                    {
+                        life.AdvanceUntilSomething();
+                        continue;
+                    }
+
+                    if (life.Phase != LifePhase.Choosing)
+                    {
+                        break;
+                    }
+
+                    EventView? pending = life.Snapshot().PendingEvent;
+                    if (pending != null && pending.IsGrave && !grave)
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-momento-grave.png"));
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-momento-timbre.png"), stamp: true);
+                        grave = true;
+                    }
+                    else if (pending != null && pending.IsGoodNews && !good)
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-momento-bueno.png"));
+                        good = true;
+                    }
+
+                    life.Choose(0);
+                }
+            }
+
+            if (!grave || !good)
+            {
+                Debug.LogWarning("Capturas: no salió un momento grave o una buena noticia en las vidas de prueba.");
+            }
+
             return count;
         }
 
@@ -968,7 +1020,7 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, bool team = false, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, bool news = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, bool team = false, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, bool news = false, bool stamp = false)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -999,6 +1051,11 @@ namespace MistakesLife.Unity.Editor
                 if (news)
                 {
                     screen.OpenNewsForCapture();
+                }
+
+                if (stamp)
+                {
+                    screen.ShowStampForCapture();
                 }
 
                 if (bank == BankCapture.Notice)
