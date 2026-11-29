@@ -198,7 +198,7 @@ namespace MistakesLife.Core.Devices
 
                     break;
                 case "companero_casa":
-                    if (Economy.HousingRules.Roommate(world, character) is Character roommate)
+                    foreach (Character roommate in Economy.HousingRules.Roommates(world, character))
                     {
                         ids.Add(roommate.Id);
                     }

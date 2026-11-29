@@ -193,7 +193,7 @@ namespace MistakesLife.Core.Saving
                     MonthsSinceAdjustment = c.Lease.MonthsSinceAdjustment,
                     MonthsLeft = c.Lease.MonthsLeft,
                     Deposit = c.Lease.Deposit,
-                    RoommateId = c.Lease.RoommateId,
+                    RoommateIds = new List<int>(c.Lease.RoommateIds),
                     BaseCommonFees = c.Lease.BaseCommonFees,
                     PrepaidMonths = c.Lease.PrepaidMonths,
                     GuarantorId = c.Lease.GuarantorId,

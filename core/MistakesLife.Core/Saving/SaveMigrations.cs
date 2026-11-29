@@ -400,6 +400,24 @@ namespace MistakesLife.Core.Saving
             // 57 → 58: los arriendos por aviso (D7a): gastos comunes, meses pagados por adelantado y
             // aval. Los contratos viejos no tienen nada de eso: se leen en cero y sin aval.
             [57] = save => { },
+
+            // 58 → 59: varios roomies (D7a-2). Antes el contrato tenía un solo "roommateId"; ahora es
+            // una lista "roommateIds" con ese mismo, o vacía si no compartía.
+            [58] = save =>
+            {
+                foreach (JObject lease in save.SelectTokens("world.characters[*].lease").OfType<JObject>())
+                {
+                    JToken? old = lease["roommateId"];
+                    var ids = new JArray();
+                    if (old != null && old.Type == JTokenType.Integer)
+                    {
+                        ids.Add(old.Value<int>());
+                    }
+
+                    lease.Remove("roommateId");
+                    lease["roommateIds"] ??= ids;
+                }
+            },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

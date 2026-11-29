@@ -74,6 +74,12 @@ namespace MistakesLife.Core.Economy
 
             /// <summary>Ya vive ahí.</summary>
             AlreadyThere,
+
+            /// <summary>Alguien con quien iba a arrendar no quiere o no le alcanza (D7a-2).</summary>
+            RoommateRefuses,
+
+            /// <summary>Son más de los que caben en esa vivienda (D7a-2).</summary>
+            TooMany,
         }
 
         /// <summary>Las comunas del mapa de Dónde vives en el país donde vive (las que tienen clase).</summary>
@@ -227,29 +233,33 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>
         /// Revisa lo que te piden para arrendar ese aviso, sin cambiar nada: cada requisito y si lo
-        /// cumples. Con aval, sus ingresos reemplazan los tuyos (y sus papeles a los tuyos).
+        /// cumples. Con aval, sus ingresos reemplazan los tuyos (y sus papeles a los tuyos). Con
+        /// roomies que firman contigo (D7a-2), la corredora suma sus sueldos al tuyo, basta que uno
+        /// tenga los papeles, ninguno puede estar en DICOM y cada uno pone su parte de la entrada.
         /// </summary>
-        public static IReadOnlyList<KeyValuePair<Requirement, bool>> Check(World world, ContentDatabase content, Character character, RentalListing listing, Character? guarantor)
+        public static IReadOnlyList<KeyValuePair<Requirement, bool>> Check(World world, ContentDatabase content, Character character, RentalListing listing, Character? guarantor,
+            IReadOnlyList<Character>? coTenants = null)
         {
             RentalTermsDefinition terms = HousingRules.RulesFor(content, character)!.Terms!;
+            IReadOnlyList<Character> others = coTenants ?? Array.Empty<Character>();
             decimal needed = IncomeNeeded(world, content, character, listing);
+            decimal othersIncome = others.Sum(o => RoommateRules.Income(world, content, o));
             bool documents;
             bool income;
             if (guarantor != null)
             {
                 documents = true;
-                income = HouseholdIncome(world, content, guarantor) >= needed;
+                income = HouseholdIncome(world, content, guarantor) + othersIncome >= needed;
             }
             else
             {
-                documents = listing.ByAgency
-                    ? character.Job != null && (character.Job.Kind == JobKind.Employee || character.Job.Kind == JobKind.Freelance) && character.Job.MonthsInJob >= terms.MonthsInJob
-                    : character.Job != null;
-                income = NetIncome(character) >= needed;
+                documents = HasDocuments(character, listing, terms) || others.Any(o => HasDocuments(o, listing, terms));
+                income = NetIncome(character) + othersIncome >= needed;
             }
 
-            bool registry = !listing.ByAgency || !character.Delinquent;
-            bool money = character.Money >= CostToEnter(world, content, character, listing).Total;
+            bool registry = !listing.ByAgency || (!character.Delinquent && others.All(o => !o.Delinquent));
+            decimal part = EntryPart(world, content, character, listing, others.Count);
+            bool money = character.Money >= part && others.All(o => o.Money >= part);
             return new[]
             {
                 new KeyValuePair<Requirement, bool>(Requirement.Documents, documents),
@@ -259,9 +269,31 @@ namespace MistakesLife.Core.Economy
             };
         }
 
-        /// <summary>Por qué no te arrendarían ese aviso ahora (None si sí), sin cambiar nada.</summary>
-        public static Refusal Why(World world, ContentDatabase content, Character character, RentalListing listing, Character? guarantor)
+        /// <summary>Lo que pone cada uno de la entrada (garantía, mes adelantado y comisión) si firman tú y esos roomies.</summary>
+        public static decimal EntryPart(World world, ContentDatabase content, Character character, RentalListing listing, int coTenants) =>
+            Math.Round(CostToEnter(world, content, character, listing).Total / (1 + Math.Max(0, coTenants)), MidpointRounding.AwayFromZero);
+
+        /// <summary>
+        /// Lo que pagaría al mes cada uno de ese aviso (arriendo y gastos comunes, a precios de hoy)
+        /// si se van a vivir ahí tú, tu pareja si viven juntos y esos roomies.
+        /// </summary>
+        public static decimal MonthlyShare(World world, Character character, RentalListing listing, int coTenants)
         {
+            int payers = 1 + (CoupleRules.LivesWithPartner(world, character) ? 1 : 0) + Math.Max(0, coTenants);
+            return Math.Round(Today(world, character, listing.BaseRent + listing.BaseCommonFees) / payers, MidpointRounding.AwayFromZero);
+        }
+
+        /// <summary>Si tiene los papeles que pide el aviso: con corredora, contrato o boletas y unos meses en la pega; con el dueño, tener trabajo.</summary>
+        private static bool HasDocuments(Character person, RentalListing listing, RentalTermsDefinition terms) =>
+            listing.ByAgency
+                ? person.Job != null && (person.Job.Kind == JobKind.Employee || person.Job.Kind == JobKind.Freelance) && person.Job.MonthsInJob >= terms.MonthsInJob
+                : person.Job != null;
+
+        /// <summary>Por qué no te arrendarían ese aviso ahora (None si sí), sin cambiar nada.</summary>
+        public static Refusal Why(World world, ContentDatabase content, Character character, RentalListing listing, Character? guarantor,
+            IReadOnlyList<Character>? coTenants = null)
+        {
+            IReadOnlyList<Character> others = coTenants ?? Array.Empty<Character>();
             if (character.AgeInYears(world.Date) < CustodyRules.AdultAge)
             {
                 return Refusal.Minor;
@@ -278,7 +310,21 @@ namespace MistakesLife.Core.Economy
                 return Refusal.GuarantorRefuses;
             }
 
-            foreach (KeyValuePair<Requirement, bool> requirement in Check(world, content, character, listing, guarantor).Where(r => !r.Value))
+            if (others.Count > 0)
+            {
+                if (others.Count > RoommateRules.MaxRoommates(content, character, listing.TypeId) || others.Select(o => o.Id).Distinct().Count() != others.Count)
+                {
+                    return Refusal.TooMany;
+                }
+
+                decimal share = MonthlyShare(world, character, listing, others.Count);
+                if (others.Any(o => RoommateRules.WouldAccept(world, content, character, o, share) != RoommateRules.Refusal.None))
+                {
+                    return Refusal.RoommateRefuses;
+                }
+            }
+
+            foreach (KeyValuePair<Requirement, bool> requirement in Check(world, content, character, listing, guarantor, others).Where(r => !r.Value))
             {
                 switch (requirement.Key)
                 {
@@ -299,18 +345,20 @@ namespace MistakesLife.Core.Economy
         /// <summary>
         /// Arrienda ese aviso: si te lo arriendan, deja el contrato de antes (si te vas antes de que
         /// termine, pierdes la garantía, como dice casi todo contrato), paga la garantía, el mes por
-        /// adelantado y la comisión, firma el contrato nuevo y te mudas a esa comuna (con tu pareja si
+        /// adelantado y la comisión (con roomies, cada uno su parte), firma el contrato nuevo y te mudas a esa comuna (con tu pareja si
         /// viven juntos, y con los hijos menores que viven contigo).
         /// </summary>
-        public static Refusal Rent(World world, ContentDatabase content, Character character, string listingId, Character? guarantor)
+        public static Refusal Rent(World world, ContentDatabase content, Character character, string listingId, Character? guarantor,
+            IReadOnlyList<Character>? coTenants = null)
         {
+            IReadOnlyList<Character> others = coTenants ?? Array.Empty<Character>();
             RentalListing? listing = Find(world, content, character, listingId);
             if (listing == null)
             {
                 return Refusal.NotFound;
             }
 
-            Refusal why = Why(world, content, character, listing, guarantor);
+            Refusal why = Why(world, content, character, listing, guarantor, others);
             if (why != Refusal.None)
             {
                 return why;
@@ -329,15 +377,20 @@ namespace MistakesLife.Core.Economy
                 HousingRules.Leave(world.Date, character);
             }
 
-            character.Move(world.Date, "movimiento.garantia", -cost.Deposit, listing.TypeId);
-            character.Move(world.Date, AdvanceMovement, -cost.Advance, listing.TypeId);
-            if (cost.AgencyFee > 0)
+            // Cada uno pone su parte de la entrada (con roomies, a partes iguales).
+            int signers = 1 + others.Count;
+            foreach (Character signer in new[] { character }.Concat(others))
             {
-                character.Move(world.Date, AgencyFeeMovement, -cost.AgencyFee, listing.TypeId);
+                signer.Move(world.Date, "movimiento.garantia", -Part(cost.Deposit, signers), listing.TypeId);
+                signer.Move(world.Date, AdvanceMovement, -Part(cost.Advance, signers), listing.TypeId);
+                if (cost.AgencyFee > 0)
+                {
+                    signer.Move(world.Date, AgencyFeeMovement, -Part(cost.AgencyFee, signers), listing.TypeId);
+                }
             }
 
             double priceIndex = world.EconomyOf(character.Residence!.CountryId)?.PriceIndex ?? 1;
-            character.Lease = new Lease(listing.TypeId, listing.CommuneId, listing.BaseRent, priceIndex, housing.TermMonths, cost.Deposit)
+            character.Lease = new Lease(listing.TypeId, listing.CommuneId, listing.BaseRent, priceIndex, housing.TermMonths, Part(cost.Deposit, signers))
             {
                 BaseCommonFees = listing.BaseCommonFees,
                 PrepaidMonths = housing.Terms!.MonthsInAdvance,
@@ -346,6 +399,10 @@ namespace MistakesLife.Core.Economy
             character.SetFlag(HousingRules.LivesOnOwnFlag);
             MoveTo(world, content, character, listing.CommuneId);
             world.WriteJournal(character.Id, MovedJournal);
+            foreach (Character other in others)
+            {
+                RoommateRules.Add(world, content, character, other);
+            }
             return Refusal.None;
         }
 
@@ -371,6 +428,9 @@ namespace MistakesLife.Core.Economy
 
             character.Residence = residence;
         }
+
+        private static decimal Part(decimal amount, int signers) =>
+            Math.Round(amount / Math.Max(1, signers), MidpointRounding.AwayFromZero);
 
         private static string Short(string id, string prefix) => id.StartsWith(prefix, StringComparison.Ordinal) ? id.Substring(prefix.Length) : id;
     }

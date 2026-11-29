@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MistakesLife.Core.Saving
 {
     /// <summary>Un contrato de arriendo guardado.</summary>
@@ -18,8 +20,8 @@ namespace MistakesLife.Core.Saving
 
         public decimal Deposit { get; set; }
 
-        /// <summary>Con quién comparte el arriendo, o null (desde la versión 32).</summary>
-        public int? RoommateId { get; set; }
+        /// <summary>Con quiénes comparte el arriendo (desde la versión 59; antes era uno solo, "roommateId").</summary>
+        public List<int> RoommateIds { get; set; } = new List<int>();
 
         /// <summary>Gastos comunes en dinero de los paquetes (desde la versión 58).</summary>
         public decimal BaseCommonFees { get; set; }

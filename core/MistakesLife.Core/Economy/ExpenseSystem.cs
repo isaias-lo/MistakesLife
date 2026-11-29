@@ -73,10 +73,10 @@ namespace MistakesLife.Core.Economy
                 ? 0
                 : Split(world, player, PayrollCalculator.ToToday(player.Lease.BaseCommonFees, priceIndex));
 
-        /// <summary>Divide un gasto de la casa entre quienes viven y pagan ahí: él, su pareja si viven juntos y quien comparte el arriendo.</summary>
+        /// <summary>Divide un gasto de la casa entre quienes viven y pagan ahí: él, su pareja si viven juntos y cada roomie.</summary>
         private static decimal Split(World world, Character player, decimal amount)
         {
-            int payers = 1 + (Life.CoupleRules.LivesWithPartner(world, player) ? 1 : 0) + (HousingRules.Roommate(world, player) != null ? 1 : 0);
+            int payers = 1 + (Life.CoupleRules.LivesWithPartner(world, player) ? 1 : 0) + HousingRules.Roommates(world, player).Count;
             return payers > 1 ? Math.Round(amount / payers, MidpointRounding.AwayFromZero) : amount;
         }
 

@@ -53,6 +53,25 @@ namespace MistakesLife.Core.Content
         public int GuarantorAffection { get; set; } = 60;
 
         /// <summary>
+        /// Con cuántas personas como máximo se puede compartir una vivienda (D7a-2). En una vivienda
+        /// de aviso además hace falta una pieza para cada una (ver <see cref="Economy.RoommateRules.MaxRoommates"/>).
+        /// </summary>
+        [JsonProperty("roomies_max")]
+        public int MaxRoommates { get; set; } = 3;
+
+        /// <summary>Cariño mínimo para que alguien que conoces acepte vivir contigo (D7a-2).</summary>
+        [JsonProperty("carino_roomie")]
+        public int RoommateAffection { get; set; } = 50;
+
+        /// <summary>
+        /// Lo que gana al mes en líquido la mitad de los ocupados, en dinero de los paquetes (D7a-2).
+        /// Es lo que se cuenta para un roomie que trabaja en algo que el juego todavía no tiene. En
+        /// Chile, la Encuesta Suplementaria de Ingresos del INE.
+        /// </summary>
+        [JsonProperty("ingreso_ocupado_mediano")]
+        public decimal WorkerMedianIncome { get; set; }
+
+        /// <summary>
         /// Ingreso promedio al mes de un hogar en cada decil (del I al X), en dinero de los paquetes.
         /// Con él se sabe cuánto gana el hogar de quien puede ser tu aval (su nivel del hogar dice su
         /// decil). En Chile, la Casen.

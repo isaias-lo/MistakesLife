@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace MistakesLife.Core.Economy
 {
@@ -54,10 +55,11 @@ namespace MistakesLife.Core.Economy
         public decimal Deposit { get; }
 
         /// <summary>
-        /// Con quién comparte el arriendo (id de personaje: un amigo que se vino a vivir con él), o
-        /// null. Paga su parte cada mes (ver <see cref="ExpenseSystem"/>).
+        /// Con quiénes comparte el arriendo (ids de personaje: amigos, hermanos o compañeros que se
+        /// vinieron a vivir con él; hasta tres, D7a-2). Cada uno paga su parte cada mes (ver
+        /// <see cref="ExpenseSystem"/> y <see cref="RoommateRules"/>).
         /// </summary>
-        public int? RoommateId { get; set; }
+        public List<int> RoommateIds { get; } = new List<int>();
 
         /// <summary>
         /// Gastos comunes al mes que se pagan aparte del arriendo (deptos y condominios), en dinero de
@@ -72,6 +74,17 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>Quién es su aval (id de personaje), o null si arrendó sin aval (D7a).</summary>
         public int? GuarantorId { get; set; }
+
+        /// <summary>Pone los roomies de un guardado (para leer partidas).</summary>
+        internal Lease WithRoommates(IEnumerable<int>? ids)
+        {
+            if (ids != null)
+            {
+                RoommateIds.AddRange(ids);
+            }
+
+            return this;
+        }
 
         /// <summary>Lo que se paga este mes, a precios del último reajuste.</summary>
         public decimal MonthlyRent => PayrollCalculator.ToToday(BaseRent, AdjustedPriceIndex);

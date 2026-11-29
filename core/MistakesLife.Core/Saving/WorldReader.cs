@@ -138,11 +138,10 @@ namespace MistakesLife.Core.Saving
                 Lease = d.Lease == null ? null : new Lease(d.Lease.TypeId, d.Lease.CommuneId, d.Lease.BaseRent, d.Lease.AdjustedPriceIndex, d.Lease.MonthsLeft, d.Lease.Deposit)
                 {
                     MonthsSinceAdjustment = d.Lease.MonthsSinceAdjustment,
-                    RoommateId = d.Lease.RoommateId,
                     BaseCommonFees = d.Lease.BaseCommonFees,
                     PrepaidMonths = d.Lease.PrepaidMonths,
                     GuarantorId = d.Lease.GuarantorId,
-                },
+                }.WithRoommates(d.Lease.RoommateIds),
                 GroceryBasketId = d.GroceryBasketId,
                 HealthPlanId = d.HealthPlanId,
                 LastHealthCareDate = d.LastHealthCareWeek.HasValue ? Date(d.LastHealthCareWeek.Value) : (GameDate?)null,
