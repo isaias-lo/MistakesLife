@@ -171,6 +171,14 @@ Los valores viven en `unity/.../Scripts/Theme.cs` (colores), `Fonts.cs` (letras)
 
 **Sin doble línea** (Isaias, 29-11-2026): las dos líneas blancas juntas de los bocetos no se usan en ninguna pantalla. Las cabeceras llevan una sola línea fina.
 
+**Accesible para todos** (regla de Isaias del 29-11-2026: "el juego tiene que tener accesibilidad para todos los usuarios, sin importar enfermedades"). Vale para toda pantalla, momento, minijuego y sonido, nuevo o viejo:
+- **Leer:** todo texto tiene buen contraste con su fondo (al menos 4.5 a 1; 3 a 1 solo en letra muy grande). La letra a mano (Gochi Hand) va solo en frases cortas que se anotan encima; lo que hay que leer para decidir (preguntas, alternativas, montos, reglas) va en letra impresa. Ningún texto bajo `TextSize.Note`.
+- **Ver:** el color nunca va solo (siempre una palabra, un ícono, un tachado o una raya), para quien no distingue colores. Nada parpadea más de 3 veces por segundo (epilepsia fotosensible).
+- **Oír:** ningún aviso depende solo del sonido: todo lo que suena también se ve o se lee.
+- **Tocar:** todo lo que se toca mide al menos lo de un botón (46 de alto) y nada exige rapidez, precisión fina ni mantener apretado sin otra forma de hacerlo; los minijuegos con tiempo tienen una opción sin apuro.
+- **Pensar:** una idea por pantalla, palabras simples y el detalle al tocar; nada se pierde por no leer a tiempo.
+- **Configuración** (cuando se haga, D14b/D15-4) trae: tamaño de letra más grande, letra sin la mano (todo impreso, ayuda con la dislexia), menos movimiento, sin vibración, sonidos y música por separado, y alto contraste además del modo blanco. Las pantallas toman los tamaños de `TextSize` y los colores de `Theme`, así esas opciones cambian todo el juego de una vez.
+
 **Pantalla principal y momentos (D15-2, elegidos por Isaias el 29-11-2026;** bocetos en `/mnt/project-files/mistakeslife/d15/`):
 
 - **Pantalla principal A, "escena y lista":** franja Pacífico arriba con tu cara, nombre, edad y plata; la fecha en letra de máquina; la escena 3D; "Lo que pasa" en recortes de diario de papel beige (tres como máximo); las barras como barras (no como números); el círculo de Volver al pasado, "Seguir un mes" amarillo y "Un año" con borde; franja Pacífico abajo con los grupos.
