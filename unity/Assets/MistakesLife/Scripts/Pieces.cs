@@ -43,6 +43,8 @@ namespace MistakesLife.Unity
         /// <summary>Grosor de la línea fina de las filas y de la cabecera.</summary>
         private const int ThinLine = 2;
 
+        /// <summary>Grosor de la línea amarilla bajo la pestaña marcada.</summary>
+        private const int TabLine = 6;
 
         /// <summary>Lo que gira el timbre, como si lo hubieran puesto a mano.</summary>
         private const float StampTurn = 8f;
@@ -682,7 +684,7 @@ namespace MistakesLife.Unity
                 TextMeshProUGUI name = UiFactory.Label(tab, labels[i], TextSize.Note, on ? Theme.Ink : Theme.FadedInk, on ? FontStyles.Bold : FontStyles.Normal);
                 name.alignment = TextAlignmentOptions.Center;
                 name.textWrappingMode = TextWrappingModes.NoWrap;
-                RuleOf(tab, on ? Theme.Accent : Theme.Rule, on ? DoubleLine + 2 : ThinLine);
+                RuleOf(tab, on ? Theme.Accent : Theme.Rule, on ? TabLine : ThinLine);
             }
 
             return bar;
