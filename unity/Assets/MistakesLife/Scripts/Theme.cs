@@ -19,6 +19,19 @@ namespace MistakesLife.Unity
         // Cuatro colores con trabajo: amarillo destacador = lo tuyo, verde billete = lo que ganas,
         // rojo de imprenta = lo que sale mal, y todo lo demás en tinta cálida y papel de diario.
 
+        /// <summary>
+        /// Pacífico (#0F4C5C): el color de marca del juego. Franja de arriba (tu cara, nombre y plata,
+        /// o el título de la sección) y franja de abajo (los grupos) en todas las pantallas. No cambia
+        /// con el modo negro o blanco: es lo que hace reconocible al juego (elegido el 29-11-2026).
+        /// </summary>
+        public static readonly Color Brand = UiFactory.Hex(0x0F4C5C);
+
+        /// <summary>Texto e íconos sobre las franjas Pacífico.</summary>
+        public static readonly Color BrandInk = UiFactory.Hex(0xF4EEE2);
+
+        /// <summary>El botón Volver: Pacífico oscuro, siempre en el mismo lugar.</summary>
+        public static readonly Color BrandBack = UiFactory.Hex(0x0A3540);
+
         /// <summary>Tinta cálida: el fondo de toda la interfaz, un negro con algo de café (#13110F).</summary>
         public static readonly Color Background = UiFactory.Hex(0x13110F);
 
