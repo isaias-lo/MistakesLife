@@ -1089,7 +1089,10 @@ namespace MistakesLife.Unity.Editor
 
                     if (life.Team() != null)
                     {
-                        int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-equipo.png"), team: true);
+                        int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-equipo.png"), team: TeamScreen.TeamPage);
+                        // D15-3c: las otras páginas de tu pega.
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-agenda.png"), team: TeamScreen.AgendaPage);
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-decisiones.png"), team: TeamScreen.DecisionsPage);
                         // D5c: tu pega que se toca, sola y tocando a un colega.
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega.png"), place: "trabajo");
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega-persona.png"), place: "trabajo", placePerson: true);
@@ -1221,7 +1224,7 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, bool team = false, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -1301,9 +1304,9 @@ namespace MistakesLife.Unity.Editor
                     Debug.LogWarning($"Capturas: la vida no tiene ramo que estudiar; {Path.GetFileName(file)} sale sin él.");
                 }
 
-                if (team)
+                if (team >= 0)
                 {
-                    screen.OpenTeamForCapture();
+                    screen.OpenTeamForCapture(team);
                 }
 
                 if (actions != null)

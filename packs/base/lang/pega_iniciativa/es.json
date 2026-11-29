@@ -1,7 +1,10 @@
 {
   "accion.pega.pedir_aumento": "Pedir un aumento",
+  "accion.pega.pedir_aumento.nota": "Pides 5, 10 o 15 %. Pesan cómo trabajas, cuánto te respeta tu jefa y la economía.",
   "accion.pega.tomar_vacaciones": "Tomar tus vacaciones",
+  "accion.pega.tomar_vacaciones.nota": "Descansas: suben tu energía, tu felicidad y tu salud.",
   "accion.pega.renunciar": "Renunciar",
+  "accion.pega.renunciar.nota": "Con 30 días de aviso o hoy mismo. No hay indemnización por años de servicio.",
   "evento.pega.pedir_aumento": "Le pediste a {persona} unos minutos a solas. Cierra la puerta de la oficina y te pregunta qué necesitas. Llevas tiempo pensando cómo decirlo.",
   "opcion.pega.pedir_aumento.cinco": "Pedir un 5 % y mostrar lo que has hecho este año",
   "opcion.pega.pedir_aumento.diez": "Pedir un 10 % sin rodeos",

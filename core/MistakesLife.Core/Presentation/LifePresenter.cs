@@ -498,7 +498,7 @@ namespace MistakesLife.Core.Presentation
                 : T(boss?.Gender == Gender.Female ? "ui.pega.jefa" : "ui.pega.jefe_m");
             var actions = Session.Requestable()
                 .Where(e => e.Place == WorkplacePlace)
-                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey)))
+                .Select(WorkDecision)
                 .ToList();
             int? bossView = player.Job?.Position == null ? (int?)null : player.Job.Performance;
             string? bossPhrase = bossView == null ? null : T(Work.WorkTaskRules.PhraseKey(bossView.Value));
@@ -4125,6 +4125,13 @@ namespace MistakesLife.Core.Presentation
         }
 
         private string T(string key) => Session.Text(key, Language);
+
+        /// <summary>Una decisión de la pega (pedir aumento, vacaciones, renunciar) con su nota, si el paquete la trae.</summary>
+        private ActionView WorkDecision(Content.EventDefinition e)
+        {
+            string key = e.OnRequest!.TextKey;
+            return new ActionView(e.Id, T(key), false, HasText(key + ".nota") ? T(key + ".nota") : null);
+        }
 
         private bool HasText(string key) =>
             Session.Content.HasText(key, Session.Content.LanguageFor(Session.World.Player.Residence?.CountryId, Language));

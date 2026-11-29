@@ -290,54 +290,6 @@ namespace MistakesLife.Unity
                 });
         }
 
-        /// <summary>
-        /// (Forma antigua, la usa todavía Tu equipo hasta que le toque su rediseño en D15.)
-        /// Una persona: su cara (con sus iniciales), su nombre, qué son (en una ficha) y lo último
-        /// que vivieron juntos. Nunca barras ni números. Al tocarla se lee completo lo que vivieron.
-        /// </summary>
-        internal static void PersonRow(RectTransform sheet, ClassmateView mate, bool gone)
-        {
-            RectTransform row = HorizontalRow(sheet, mate.Name, 24);
-            row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(16, 16, 20, 20);
-            Image hit = row.gameObject.AddComponent<Image>();
-            hit.color = Color.clear;
-            Button button = row.gameObject.AddComponent<Button>();
-
-            RectTransform face = UiFactory.Child(row, "Cara");
-            LayoutElement faceSize = face.gameObject.AddComponent<LayoutElement>();
-            faceSize.minWidth = faceSize.preferredWidth = 112;
-            faceSize.minHeight = faceSize.preferredHeight = 112;
-            UiFactory.RoundedImage(face.gameObject, gone ? Theme.PaperFaded : Theme.ClassmateFaces[Mathf.Abs(mate.Id) % Theme.ClassmateFaces.Length]).pixelsPerUnitMultiplier = 0.5f;
-            TextMeshProUGUI initials = UiFactory.Label(face, Initials(mate.Name), TextSize.Emphasis, Color.white, FontStyles.Bold);
-            UiFactory.Stretch(initials.rectTransform);
-            initials.alignment = TextAlignmentOptions.Center;
-
-            RectTransform text = UiFactory.Column(row, "Nombre y recuerdo", 0, 6);
-            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(text, mate.Name, TextSize.Emphasis, gone ? Theme.PaperMutedInk : Theme.PaperInk, FontStyles.Bold);
-            TextMeshProUGUI? memory = null;
-            if (!string.IsNullOrEmpty(mate.Memory))
-            {
-                memory = UiFactory.Label(text, mate.Memory!, TextSize.Note, Theme.PaperMutedInk);
-                memory.maxVisibleLines = 1;
-                memory.overflowMode = TextOverflowModes.Ellipsis;
-            }
-
-            if (mate.Bond != null)
-            {
-                Tag(row, mate.Bond, gone ? Theme.PaperRule : Theme.PaperOption, gone ? Theme.PaperMutedInk : Theme.PaperInk);
-            }
-
-            button.onClick.AddListener(() =>
-            {
-                Sounds.Play(gone ? Sound.DoorFar : Sound.PhotoClick);
-                if (memory != null)
-                {
-                    memory.maxVisibleLines = memory.maxVisibleLines == 1 ? 99 : 1;
-                }
-            });
-        }
-
         /// <summary>La malla: en qué semestre vas en grande y cada semestre en una fila, del primero al último.</summary>
         private void DrawPlan(LifePresenter presenter, StudyPlanView? plan)
         {
@@ -384,57 +336,6 @@ namespace MistakesLife.Unity
                     Pieces.Dim(row);
                 }
             }
-        }
-
-        /// <summary>Una ficha chica con una palabra (el lazo, el estado de un semestre).</summary>
-        internal static void Tag(RectTransform parent, string text, Color background, Color ink)
-        {
-            RectTransform tag = UiFactory.Child(parent, "Ficha");
-            HorizontalLayoutGroup layout = tag.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(26, 26, 12, 12);
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            UiFactory.RoundedImage(tag.gameObject, background).pixelsPerUnitMultiplier = 1.2f;
-            TextMeshProUGUI label = UiFactory.Label(tag, text, TextSize.Note, ink, FontStyles.Bold);
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        private static RectTransform HorizontalRow(Transform parent, string name, int spacing)
-        {
-            RectTransform row = UiFactory.Child(parent, name);
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = spacing;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            return row;
-        }
-
-        /// <summary>Una raya fina entre filas.</summary>
-        internal static void Line(RectTransform parent)
-        {
-            RectTransform line = UiFactory.Child(parent, "Raya");
-            line.gameObject.AddComponent<Image>().color = Theme.PaperRule;
-            LayoutElement size = line.gameObject.AddComponent<LayoutElement>();
-            size.minHeight = size.preferredHeight = 3;
-        }
-
-        /// <summary>Las iniciales de un nombre ("Camila Rojas" → "CR").</summary>
-        private static string Initials(string name)
-        {
-            var letters = new List<char>();
-            foreach (string part in name.Split(' '))
-            {
-                if (part.Length > 0 && letters.Count < 2)
-                {
-                    letters.Add(char.ToUpperInvariant(part[0]));
-                }
-            }
-
-            return new string(letters.ToArray());
         }
     }
 }

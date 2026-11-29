@@ -7,11 +7,12 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class ActionView
     {
-        public ActionView(string eventId, string label, bool opensBank = false)
+        public ActionView(string eventId, string label, bool opensBank = false, string? note = null)
         {
             EventId = eventId;
             Label = label;
             OpensBank = opensBank;
+            Note = note;
         }
 
         /// <summary>
@@ -25,5 +26,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>El texto del botón ("Pedir un aumento").</summary>
         public string Label { get; }
+
+        /// <summary>
+        /// Qué trae decidirlo, en una línea ("Descansas: suben tu energía, tu felicidad y tu salud"),
+        /// para mostrarlo debajo del botón; null si el paquete no la escribe (clave del botón + ".nota").
+        /// </summary>
+        public string? Note { get; }
     }
 }
