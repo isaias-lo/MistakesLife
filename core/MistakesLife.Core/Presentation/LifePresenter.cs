@@ -2142,7 +2142,8 @@ namespace MistakesLife.Core.Presentation
 
             return new CityMapView(
                 Text("ui.vivienda.buscar", city == null ? string.Empty : T(city.Id)),
-                rows.OrderByDescending(r => r.Cheapest).Select(r => r.Row).ToList());
+                rows.OrderByDescending(r => r.Cheapest).Select(r => r.Row).ToList(),
+                city?.Id ?? string.Empty);
         }
 
         /// <summary>La ficha de una comuna (D7a-3, boceto 2): el viaje a tu pega y sus arriendos. Null si no está en el mapa.</summary>

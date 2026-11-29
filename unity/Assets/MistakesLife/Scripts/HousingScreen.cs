@@ -252,9 +252,9 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            // La maqueta 3D de la ciudad llega en D7a-4; mientras, la foto de la comuna más cara.
+            // La maqueta 3D de la ciudad (D7a-4): ciudad.santiago, hecha en Blender.
             CommuneRowView first = map.Communes[0];
-            Pieces.Photo(_body, _photos!.Get("vivienda.ciudad." + first.Class, "vivienda.casa", first.Class), false, BigPhoto);
+            Pieces.Photo(_body, _photos!.Get(map.CityId.Length > 0 ? map.CityId : "vivienda.ciudad." + first.Class, "vivienda.casa", first.Class), false, BigPhoto);
             Pieces.Header(_body, map.Title, presenter.Text("ui.vivienda.elige_comuna"));
             foreach (CommuneRowView commune in map.Communes.Take(ShortList))
             {
@@ -278,9 +278,14 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            CommuneRowView? row = presenter.HousingSearch()?.Communes.FirstOrDefault(c => c.Id == profile.Id);
-            string classId = row?.Class ?? string.Empty;
-            Pieces.Photo(_body, _photos!.Get("vivienda.comuna." + classId, "vivienda.casa", classId), false, BigPhoto);
+            // La foto de la comuna: una vivienda típica de sus avisos (la del medio, ni la más barata ni la más cara).
+            IReadOnlyList<ListingRowView> typical = presenter.Listings(profile.Id);
+            if (typical.Count > 0)
+            {
+                ListingRowView middle = typical[typical.Count / 2];
+                Pieces.Photo(_body, _photos!.Get(middle.TypeId, middle.FormId, middle.Class), false, BigPhoto);
+            }
+
             if (profile.FromAmount.Length > 0)
             {
                 Pieces.BigNumber(_body, presenter.Text("ui.vivienda.desde_mes"), profile.FromAmount, profile.ClassLabel);

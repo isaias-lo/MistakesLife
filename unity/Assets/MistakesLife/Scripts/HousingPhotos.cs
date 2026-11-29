@@ -8,10 +8,11 @@ namespace MistakesLife.Unity
     /// <summary>
     /// Las fotos de las viviendas de Dónde vives (regla de forma 2: primero una imagen). Cada
     /// vivienda se arma lejos de la escena con sus piezas 3D y una cámara propia le saca una foto,
-    /// una sola vez por vivienda. Busca primero el modelo de Blender de esa vivienda
-    /// (Resources/Modelos/&lt;id de la vivienda&gt;.fbx, que llega en D7a-4); mientras no está, usa la
-    /// casa del barrio de su clase (barrio.casa_humilde, barrio.casa_media, barrio.casa_acomodada)
-    /// o, para un departamento, un edificio simple de reserva.
+    /// una sola vez por vivienda. Usa el modelo de Blender de esa vivienda
+    /// (Resources/Modelos/&lt;id de la vivienda&gt;.fbx, tools/blender/viviendas.py); una vivienda que
+    /// todavía no tiene modelo usa la casa del barrio de su clase (barrio.casa_humilde,
+    /// barrio.casa_media, barrio.casa_acomodada) o, para un departamento, un edificio simple de reserva.
+    /// También saca la foto de la maqueta de la ciudad (ciudad.santiago).
     /// </summary>
     public sealed class HousingPhotos
     {
@@ -82,7 +83,7 @@ namespace MistakesLife.Unity
             var holder = new GameObject(typeId).transform;
             holder.SetParent(_root, false);
             var kit = new ShapeKit(holder);
-            kit.Box("Suelo", new Vector3(0f, -0.05f, 0f), new Vector3(40f, 0.1f, 40f), Ground);
+            kit.Box("Suelo", new Vector3(0f, -0.06f, 0f), new Vector3(400f, 0.1f, 400f), Ground);
             Models.Place(kit, holder, typeId, k => Fallback(k, formId, classId));
 
             Bounds? bounds = null;
@@ -112,7 +113,10 @@ namespace MistakesLife.Unity
             }
 
             Bounds frame = bounds ?? new Bounds(Studio + Vector3.up, Vector3.one * 4f);
-            float distance = frame.extents.magnitude / Mathf.Tan(15f * Mathf.Deg2Rad) * 0.95f;
+            // Que quepa entera: una torre manda por su alto y una casa por su ancho (la foto es 4:3).
+            float half = Mathf.Tan(15f * Mathf.Deg2Rad);
+            float wide = new Vector2(frame.extents.x, frame.extents.z).magnitude;
+            float distance = Mathf.Max(frame.extents.y / half, wide / (half * 4f / 3f)) * 1.15f;
             _camera.transform.position = frame.center + (LookFrom * distance);
             _camera.transform.LookAt(frame.center);
             _camera.targetTexture = photo;
