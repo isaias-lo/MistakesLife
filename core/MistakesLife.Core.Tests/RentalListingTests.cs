@@ -406,7 +406,7 @@ namespace MistakesLife.Core.Tests
             Assert.Contains("barrio.feria", StreetView.For(communes.Single(c => c.Id == "comuna.la_pintana"), null)!.Front);
             Assert.Contains("barrio.metro", StreetView.For(communes.Single(c => c.Id == "comuna.puente_alto"), null)!.Front);
             Assert.True(StreetView.For(communes.Single(c => c.Id == "comuna.maipu"), null)!.BikeLane);
-            Assert.Equal("barrio.cordillera", StreetView.For(communes.Single(c => c.Id == "comuna.las_condes"), null)!.Backdrop);
+            Assert.Contains("barrio.mall", StreetView.For(communes.Single(c => c.Id == "comuna.las_condes"), null)!.Front);
 
             LifeSession session = Worker();
             Prepare(session, 5000000m, 9000000m);

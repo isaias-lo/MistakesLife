@@ -43,8 +43,8 @@ les pone el color de cada casa o de cada auto con `Models.Paint`, así un modelo
 
 `comunas.py` tiene lo que hace distinta la calle de cada comuna (D7a-5d): la feria libre
 (`barrio.feria`), la entrada del metro (`barrio.metro`), el supermercado (`barrio.supermercado`),
-el mall (`barrio.mall`) y la cordillera del fondo (`barrio.cordillera`). Van al sur de la calle y la
-cámara del barrio los ve desde atrás y desde arriba: el techo y la espalda también llevan detalle.
+y el mall (`barrio.mall`). Van al sur de la calle y la cámara del barrio los ve desde atrás y desde
+arriba: el techo y la espalda llevan detalle, y los altos van retirados de la calle para no taparla.
 Qué va en la calle de cada comuna se elige en el paquete del país (`calle` de la comuna).
 
 `viviendas.py` tiene las 9 viviendas de los avisos de Chile (`vivienda.<tipo>`, el mismo id del

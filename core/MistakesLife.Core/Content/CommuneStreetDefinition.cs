@@ -32,9 +32,5 @@ namespace MistakesLife.Core.Content
         /// <summary>Si la calle tiene ciclovía.</summary>
         [JsonProperty("ciclovia")]
         public bool BikeLane { get; set; }
-
-        /// <summary>Lo que se ve al fondo, detrás de las casas (la cordillera), o null.</summary>
-        [JsonProperty("fondo")]
-        public string? Backdrop { get; set; }
     }
 }

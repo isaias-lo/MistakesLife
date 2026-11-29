@@ -7,18 +7,17 @@ namespace MistakesLife.Core.Presentation
 {
     /// <summary>
     /// La calle de tu comuna lista para dibujar en la escena del barrio (D7a-5d): los modelos de tu
-    /// vereda con el tuyo marcado, lo que hay al frente, los árboles, la ciclovía y el fondo.
+    /// vereda con el tuyo marcado, lo que hay al frente, los árboles y la ciclovía.
     /// </summary>
     public sealed class StreetView
     {
-        public StreetView(IReadOnlyList<string> houses, int playerHouse, IReadOnlyList<string> front, int trees, bool bikeLane, string? backdrop)
+        public StreetView(IReadOnlyList<string> houses, int playerHouse, IReadOnlyList<string> front, int trees, bool bikeLane)
         {
             Houses = houses;
             PlayerHouse = playerHouse;
             Front = front;
             Trees = trees;
             BikeLane = bikeLane;
-            Backdrop = backdrop;
         }
 
         /// <summary>Las casas y edificios de tu vereda, de izquierda a derecha (ids de modelos).</summary>
@@ -34,11 +33,8 @@ namespace MistakesLife.Core.Presentation
 
         public bool BikeLane { get; }
 
-        /// <summary>Lo que se ve al fondo (la cordillera), o null.</summary>
-        public string? Backdrop { get; }
-
         /// <summary>Resumen corto para saber si la calle cambió y hay que volver a dibujarla.</summary>
-        public string Signature => string.Join(",", Houses) + "#" + PlayerHouse + "#" + string.Join(",", Front) + "#" + Trees + (BikeLane ? "#ciclovia" : string.Empty) + "#" + Backdrop;
+        public string Signature => string.Join(",", Houses) + "#" + PlayerHouse + "#" + string.Join(",", Front) + "#" + Trees + (BikeLane ? "#ciclovia" : string.Empty);
 
         /// <summary>
         /// La calle de esa comuna, o null si el paquete no la describe (se dibuja la calle de siempre).
@@ -59,7 +55,7 @@ namespace MistakesLife.Core.Presentation
                 houses[own] = ownHouseId!;
             }
 
-            return new StreetView(houses, own, street.Front.ToList(), street.Trees, street.BikeLane, street.Backdrop);
+            return new StreetView(houses, own, street.Front.ToList(), street.Trees, street.BikeLane);
         }
     }
 }

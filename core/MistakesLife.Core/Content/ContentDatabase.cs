@@ -1122,7 +1122,7 @@ namespace MistakesLife.Core.Content
                             _errors.Add(new ContentError(communeWhere, $"la calle lleva entre 0 y {CommuneStreetDefinition.MaxTrees} árboles."));
                         }
 
-                        foreach (string model in street.Houses.Concat(street.Front).Concat(street.Backdrop == null ? new string[0] : new[] { street.Backdrop }))
+                        foreach (string model in street.Houses.Concat(street.Front))
                         {
                             if (string.IsNullOrWhiteSpace(model) || model != model.ToLowerInvariant() || !model.Contains("."))
                             {

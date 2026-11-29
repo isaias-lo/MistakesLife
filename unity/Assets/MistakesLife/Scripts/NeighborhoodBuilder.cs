@@ -196,12 +196,6 @@ namespace MistakesLife.Unity
                 }
             }
 
-            if (street.Backdrop != null)
-            {
-                // La cordillera, detrás de todo.
-                Models.Place(kit, Spot(kit, "Lugar del fondo", new Vector3(0f, 0f, 40f)), street.Backdrop, k => { });
-            }
-
             return plaza;
         }
 
