@@ -34,6 +34,9 @@ namespace MistakesLife.Unity
         /// <summary>La versión gruesa del texto normal, para lo que va en negrita.</summary>
         public const string BodyBold = "SourceSerif4-Bold";
 
+        /// <summary>La versión gruesa de la letra de máquina (fichas de expediente, timbre, franjas).</summary>
+        public const string MonoBold = "IBMPlexMono-SemiBold";
+
         /// <summary>La fuente de TextMeshPro de esa letra, o null si falta su archivo (se usa la de TextMeshPro).</summary>
         public static TMP_FontAsset? Get(Face face)
         {
@@ -43,10 +46,11 @@ namespace MistakesLife.Unity
             }
 
             asset = Create(Files[face]);
-            if (asset != null && face == Face.Body)
+            string? boldFile = face == Face.Body ? BodyBold : face == Face.Mono ? MonoBold : null;
+            if (asset != null && boldFile != null)
             {
-                // La negrita usa la Source Serif 4 gruesa de verdad, no una engordada a la fuerza.
-                TMP_FontAsset? bold = Create(BodyBold);
+                // La negrita usa la letra gruesa de verdad, no una engordada a la fuerza.
+                TMP_FontAsset? bold = Create(boldFile);
                 if (bold != null && asset.fontWeightTable != null && asset.fontWeightTable.Length > 7)
                 {
                     // La posición 7 de la tabla es el peso 700 (negrita).

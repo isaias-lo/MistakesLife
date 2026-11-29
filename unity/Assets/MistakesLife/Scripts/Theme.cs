@@ -32,6 +32,9 @@ namespace MistakesLife.Unity
         /// <summary>El botón Volver: Pacífico oscuro, siempre en el mismo lugar.</summary>
         public static readonly Color BrandBack = UiFactory.Hex(0x0A3540);
 
+        /// <summary>Un grupo sin elegir en la franja de abajo: la misma tinta, más apagada.</summary>
+        public static readonly Color BrandFadedInk = new Color(0.957f, 0.933f, 0.886f, 0.6f);
+
         /// <summary>Tinta cálida: el fondo de toda la interfaz, un negro con algo de café (#13110F).</summary>
         public static readonly Color Background = UiFactory.Hex(0x13110F);
 
@@ -105,6 +108,29 @@ namespace MistakesLife.Unity
 
         /// <summary>Cómo se oscurece una cosa de dibujo al apretarla.</summary>
         public static readonly Color PressedTint = new Color(0.8f, 0.8f, 0.8f);
+
+        // ─── Las piezas comunes (Pieces.cs, D15-1): las mismas en todas las pantallas ───
+
+        /// <summary>Línea fina que separa las filas de una lista y encierra la ficha de expediente.</summary>
+        public static readonly Color Rule = UiFactory.Hex(0x2C2926);
+
+        /// <summary>Línea más marcada: el borde de una opción dentro de un momento.</summary>
+        public static readonly Color StrongRule = UiFactory.Hex(0x3C3C3C);
+
+        /// <summary>Texto sobre la franja roja "Última hora": blanco.</summary>
+        public static readonly Color BreakingInk = UiFactory.Hex(0xFFFFFF);
+
+        /// <summary>Texto sobre la franja verde de una buena noticia: casi negro, con algo de verde.</summary>
+        public static readonly Color GoodBandInk = UiFactory.Hex(0x08140D);
+
+        /// <summary>Lo que hay detrás del timbre: el fondo, un poco transparente, para que el timbre se lea sobre una foto.</summary>
+        public static readonly Color StampBack = new Color(0.075f, 0.067f, 0.06f, 0.75f);
+
+        /// <summary>Los puntitos de la trama de imprenta sobre una foto del pasado.</summary>
+        public static readonly Color PastDots = new Color(0f, 0f, 0f, 0.42f);
+
+        /// <summary>Lo que se ve de una foto mientras se saca (la cara todavía no está).</summary>
+        public static readonly Color PhotoEmpty = UiFactory.Hex(0x2A2724);
 
         // ─── Bueno, regular y malo (barras, notas y respuestas) ───
 

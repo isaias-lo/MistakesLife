@@ -74,6 +74,7 @@ namespace MistakesLife.Unity.Editor
                 }
 
                 saved += Showcase(folder);
+                saved += PiecesShowcase(folder);
                 saved += RoomShowcase(content, folder);
                 saved += PeopleShowcase(folder);
                 saved += Screens(content, folder);
@@ -239,6 +240,93 @@ namespace MistakesLife.Unity.Editor
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// Vitrina de las piezas comunes (D15, paso 1): el botón, la cabecera, las filas, la ficha
+        /// de expediente, el timbre, las franjas y la foto de hoy junto a la misma foto del pasado,
+        /// todo en una página, para revisar la identidad sin abrir el juego (vitrina-piezas.png).
+        /// </summary>
+        private static int PiecesShowcase(string folder)
+        {
+            // Una foto de verdad: la oficina abierta de la vitrina del trabajo.
+            var player = new HomeMemberView(1, string.Empty, string.Empty, 30, LifeStage.Adult, false, true);
+            var home = new HomeView("comuna.puente_alto", 50, LifeStage.Adult, new[] { player });
+            Texture2D picture;
+            HomeScene scene = HomeScene.Create();
+            try
+            {
+                scene.Show(home, DailyPlace.Work, new WorkplaceView("carrera.software", "lugar_trabajo.oficina_abierta", 3.0, false, player, 1, null, "empresa.tamano.grande"));
+                scene.View = SceneView.Work;
+                picture = scene.RenderToTexture(Width, Height);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(scene.gameObject);
+            }
+
+            RectTransform canvas = UiFactory.CreateCanvas("Vitrina de piezas");
+            try
+            {
+                RectTransform screen = UiFactory.Column(canvas, "Pantalla", 0, 0);
+                UiFactory.Stretch(screen);
+                Pieces.TopBar(screen, "Tu cuenta", () => { });
+                RectTransform page = UiFactory.Column(screen, "Pagina", 56, 28);
+                page.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().flexibleHeight = 1;
+
+                Pieces.Masthead(page, "El Diario de tu Vida", "Domingo 29 de noviembre", "N° 1.204");
+                Pieces.Header(page, "Dinero · noviembre", "Tu cuenta");
+                Pieces.BigNumber(page, "Saldo de tu cuenta", "$1.245.300", "Te alcanza para 3,9 meses de arriendo");
+                RectTransform rows = UiFactory.Column(page, "Filas", 0, 0);
+                Pieces.Row(rows, "Sueldo de noviembre", "+$812.000", "Lo depositó tu empleador el día 30", RowTone.Good);
+                Pieces.Row(rows, "Arriendo de la pieza", "−$320.000", null, RowTone.Bad);
+                Pieces.Row(rows, "Tarjeta de crédito", "$0", "Al día", RowTone.Normal, () => { });
+
+                RectTransform photos = UiFactory.Child(page, "Fotos");
+                UnityEngine.UI.HorizontalLayoutGroup pair = photos.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+                pair.spacing = 24;
+                pair.childControlWidth = true;
+                pair.childControlHeight = true;
+                pair.childForceExpandWidth = true;
+                pair.childForceExpandHeight = false;
+                foreach ((string caption, bool past) in new[] { ("Hoy", false), ("Hace diez años", true) })
+                {
+                    RectTransform cell = UiFactory.Column(photos, caption, 0, 8);
+                    // Las dos fotos del mismo ancho, aunque un pie de foto sea más largo que el otro.
+                    UnityEngine.UI.LayoutElement cellSize = cell.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+                    cellSize.preferredWidth = 1;
+                    cellSize.flexibleWidth = 1;
+                    Pieces.Photo(cell, picture, past, 300);
+                    UiFactory.Label(cell, caption, TextSize.Note, Theme.FadedInk, TMPro.FontStyles.Normal, Face.Mono);
+                }
+
+                RectTransform grave = UiFactory.Column(page, "Momento grave", 0, 16);
+                Pieces.Band(grave, "Última hora", BandKind.Breaking);
+                UiFactory.Label(grave, "Te despiden de la pega", TextSize.Title, Theme.Bad, TMPro.FontStyles.UpperCase, Face.Title);
+                RectTransform file = Pieces.CaseFile(grave, new[] { ("Hora", "09:12"), ("Lugar", "Oficina, piso 4, Providencia"), ("Con", "Marcela Rojas, jefa de área") });
+                Pieces.Stamp(file, "Registrado", new Vector2(1f, 1f), new Vector2(-24f, 20f));
+                Pieces.Button(grave, "Pedir la carta de despido", ButtonKind.Urgent, () => { });
+                Pieces.Button(grave, "Irte sin decir nada", ButtonKind.Secondary, () => { }, "sin costo");
+
+                Pieces.Band(page, "Buena noticia · te aprobaron la beca", BandKind.Good);
+                Pieces.Button(page, "Seguir un mes", ButtonKind.Primary, () => { });
+                Pieces.BottomBar(screen, new (string, string, UnityEngine.Events.UnityAction)[]
+                {
+                    (Icons.People, "Tu gente", () => { }),
+                    (Icons.Studies, "Estudios", () => { }),
+                    (Icons.Money, "Dinero", () => { }),
+                    (Icons.Phone, "Celular", () => { }),
+                    (Icons.More, "Más", () => { }),
+                }, 2);
+
+                File.WriteAllBytes(Path.Combine(folder, "vitrina-piezas.png"), RenderInterface(1080, 3400));
+                return 1;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(canvas.gameObject);
+                UnityEngine.Object.DestroyImmediate(picture);
+            }
         }
 
         /// <summary>
