@@ -15,7 +15,7 @@ Para cada cosa nueva que le pasa al jugador, el PR responde estas preguntas en s
 | # | Pregunta | Cómo se conecta en el juego |
 |---|---|---|
 | 1 | **¿Cómo lo empieza el jugador?** ¿Puede buscarlo él, o solo le llega? Si en la vida real uno lo busca (trabajo, médico, arriendo, crédito), tiene que haber una acción o un lugar para hacerlo. | Acción en `acciones/`, lugar del mapa, botón en su sección |
-| 2 | **¿Cómo se entera en la vida real?** En persona, por correo, por mensaje, por el diario o por una llamada. | Correo (`mail/`, `al_anotar`), Mensajito (`chats/`, `al_anotar`), momento, noticia (`news/`) |
+| 2 | **¿Cómo se entera en la vida real?** En persona, por correo, por mensaje, por el diario o por una llamada. | Correo (`mail/`, `al_anotar`), Mensajito (`chats/`, `al_anotar`), momento, noticia (`news/`); llamada cuando exista |
 | 3 | **¿Dónde pasa y con quién?** | `"lugar"` y `"con"` del momento (la escena lo sigue) |
 | 4 | **¿Se ve en 3D?** Si deja algo que se puede ver (un papel, una foto, un mueble, una persona nueva). | Objeto en `scene/` con su modelo de Blender |
 | 5 | **¿Deja recuerdo?** ¿Es de lo que marca el año? | Línea del diario (`diario('...')`) y, si pesa, capítulo (`chapters/`) |
@@ -47,7 +47,7 @@ Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total,
 
 | Módulo | Cómo lo empieza el jugador | Correo | Mensajito | Escena 3D | Diario y capítulo | Huecos principales |
 |---|---|---|---|---|---|---|
-| Buscar trabajo | Solo llega: eventos o pedirle a un conocido. **No hay portal ni botón para postular.** | Sí (llamado, rechazo, contrato) | No | No (8 momentos sin lugar) | Sin capítulo | Portal de empleo con entrevista (lo diseña el hilo de pantallas); la ropa de entrevista y las cartas no se ven |
+| Buscar trabajo | Solo llega: eventos o pedirle a un conocido. **No hay portal ni botón para postular.** | Sí (llamado, rechazo, contrato) | No (y no hay llamadas: en la vida real te llaman para la entrevista) | No (8 momentos sin lugar) | Sin capítulo | Portal de empleo con entrevista (lo diseña el hilo de pantallas); la ropa de entrevista y las cartas no se ven |
 | La pega | Acciones (aumento, renunciar, iniciativas) | A medias: liquidación, ascenso y despido sí; primer día, renuncia y finiquito no | No | Sí en 15 momentos de la pega; **las 50 tareas del mes no tienen lugar** | 27 líneas de la pega sin aviso | La jefa nunca escribe; nadie de tu gente sabe de tu ascenso o despido; la tarea del IVA no muestra la oficina |
 | Oficios (garzón, vendedor, maestro) | Eventos | No | No | Sí (28 de 31 momentos con lugar) | Sin capítulo en la mayoría | Despido y amonestación sin aviso |
 | Colegio | Llega solo (calendario) | No (está bien de niño) | No | Sí (todos con lugar) | Capítulos sí; talleres y centro de alumnos no | Grupo del curso por Mensajito desde los 12; comunicaciones a los papás |
@@ -67,6 +67,7 @@ Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total,
 ### Huecos ya conocidos
 
 - **Portal de empleo** con mini entrevista: lo diseña el hilo "Cambiar la forma de las pantallas". Aquí solo queda anotado.
+- **Llamadas entrantes** en el celular: hoy solo hay Mensajito. En la vida real te llaman para una entrevista, una oferta, una urgencia o una mala noticia. Pantalla de llamada con quién llama y lo que dice, solo visual y sin voz (accesible). La diseña el hilo de pantallas junto al portal de empleo; cuando exista, la lista de verificación suma "¿te llaman?" como canal.
 - **Salud**: lo cubre D8 (hilo "Seguir con el plan D8").
 
 ## 5. Cómo se arregla un hueco
