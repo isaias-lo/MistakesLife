@@ -183,7 +183,7 @@
     },
     "vivienda": {"plazo_meses": 12, "garantia_meses": 1, "reajuste_meses": 6,
       "arrendar": { "renta_veces": 3, "renta_veces_dueno": 2, "meses_trabajo": 3, "meses_adelantado": 1, "comision_corredora": 0.5, "impuesto_comision": 0.19,
-        "avisos_corredora": 0.6, "avisos_por_vivienda": 3, "variacion_precio": 0.1, "carino_aval": 60,
+        "avisos_corredora": 0.6, "avisos_por_vivienda": 3, "variacion_precio": 0.1, "carino_aval": 60, "roomies_max": 3, "carino_roomie": 50, "ingreso_ocupado_mediano": 611162,
         "ingreso_hogar_deciles": [93302, 434724, 637158, 836204, 1035180, 1253610, 1371133, 1765693, 2436333, 4717868] },
       "tipos": [
         { "id": "vivienda.pieza", "incluye_cuentas": true },

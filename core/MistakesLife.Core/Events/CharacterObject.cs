@@ -519,7 +519,7 @@ namespace MistakesLife.Core.Events
                 case "recomendado":
                     return Value.FromBool(Work.WorkRules.InTeam(Viewer(member)) && Viewer(member).Team!.RecommendedIds.Contains(_character.Id));
                 case "vive_contigo":
-                    return Value.FromBool(Economy.HousingRules.Roommate(((EventScope)scope).World, Viewer(member))?.Id == _character.Id);
+                    return Value.FromBool(Economy.HousingRules.IsRoommate(((EventScope)scope).World, Viewer(member), _character.Id));
                 case "tiene_negocio":
                     return Value.FromBool(_character.Venture != null);
                 case "negocio_formal":
@@ -535,7 +535,11 @@ namespace MistakesLife.Core.Events
                 case "tiene_equipo":
                     return Value.FromBool(Work.WorkRules.InTeam(_character));
                 case "comparte_arriendo":
-                    return Value.FromBool(Economy.HousingRules.Roommate(((EventScope)scope).World, _character) != null);
+                    return Value.FromBool(Economy.HousingRules.Roommates(((EventScope)scope).World, _character).Count > 0);
+                case "roomies":
+                    return Value.FromNumber(Economy.HousingRules.Roommates(((EventScope)scope).World, _character).Count);
+                case "cabe_roomie":
+                    return Value.FromBool(Economy.RoommateRules.HasRoom(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "vinculo":
                     string? bond = RelationshipRules.BondKey(_character.RelationshipWith(Viewer(member).Id)?.Bond ?? RelationshipBond.None);
                     return TextOrNull(bond);
@@ -1538,14 +1542,23 @@ namespace MistakesLife.Core.Events
                         throw new ScriptException("jugador.compartir_arriendo() necesita un arriendo (revisa jugador.vivienda) y un evento con persona (con).");
                     }
 
-                    _character.Lease.RoommateId = ((EventScope)scope).Person!.Id;
+                    Economy.RoommateRules.Add(((EventScope)scope).World, ((EventScope)scope).Content, _character, ((EventScope)scope).Person!);
                     return Value.Null;
                 case "dejar_de_compartir":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.dejar_de_compartir");
                     if (_character.Lease != null)
                     {
-                        _character.Lease.RoommateId = null;
+                        // Con persona, se va esa; sin persona, se van todos.
+                        Character? leaving = ((EventScope)scope).Person;
+                        if (leaving != null && _character.Lease.RoommateIds.Contains(leaving.Id))
+                        {
+                            _character.Lease.RoommateIds.Remove(leaving.Id);
+                        }
+                        else
+                        {
+                            _character.Lease.RoommateIds.Clear();
+                        }
                     }
 
                     return Value.Null;

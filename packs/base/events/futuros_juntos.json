@@ -154,7 +154,7 @@
       "texto": "accion.persona.vivir_juntos",
       "por_ano": "0.06 + jugador.extraversion / 1000"
     },
-    "condiciones": "jugador.vivienda != nada && jugador.vivienda != 'vivienda.pieza' && !jugador.comparte_arriendo && !jugador.vive_con_pareja && persona.edad >= 18",
+    "condiciones": "jugador.cabe_roomie && !persona.vive_contigo && !jugador.vive_con_pareja && persona.edad >= 18",
     "enfriamiento_semanas": 26,
     "opciones": [
       {
@@ -223,7 +223,7 @@
         "texto": "opcion.futuro.companero_sin_plata.pagar",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
-          "jugador.dinero -= jugador.arriendo / 2",
+          "jugador.dinero -= jugador.arriendo / (1 + jugador.roomies)",
           "persona.carino += 6",
           "diario('diario.futuro.companero_sin_plata')"
         ]
@@ -232,7 +232,7 @@
         "texto": "opcion.futuro.companero_sin_plata.prestar",
         "tendencia": "jugador.responsabilidad / 3 + jugador.amabilidad / 4",
         "efectos": [
-          "jugador.dinero -= jugador.arriendo / 2",
+          "jugador.dinero -= jugador.arriendo / (1 + jugador.roomies)",
           "persona.confianza += 3",
           "plantar('semilla.le_prestaste_arriendo', persona)",
           "diario('diario.futuro.companero_sin_plata')"

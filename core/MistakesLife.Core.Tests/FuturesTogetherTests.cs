@@ -116,7 +116,7 @@ namespace MistakesLife.Core.Tests
 
             Assert.True(session.Request("evento.futuro.vivir_juntos", friend));
             Choose(session, "opcion.futuro.vivir_juntos.con_permiso");
-            Assert.Equal(friend, HousingRules.Roommate(world, world.Player)?.Id);
+            Assert.Equal(friend, HousingRules.Roommates(world, world.Player).FirstOrDefault()?.Id);
 
             // El arriendo del mes se paga a medias.
             do
@@ -125,14 +125,14 @@ namespace MistakesLife.Core.Tests
             }
             while (!world.Date.AddWeeks(-1).IsFirstWeekOfMonth);
 
-            if (HousingRules.Roommate(world, world.Player) != null && world.Player.PartnerId == null)
+            if (HousingRules.Roommates(world, world.Player).Count > 0 && world.Player.PartnerId == null)
             {
                 decimal paid = world.Player.LastExpenses.Single(l => l.Id == "vivienda.departamento").Amount;
                 Assert.Equal(System.Math.Round(world.Player.Lease!.MonthlyRent / 2, System.MidpointRounding.AwayFromZero), paid);
             }
 
             LifeSession loaded = LifeSession.Load(Content, session.SaveToText());
-            Assert.Equal(world.Player.Lease!.RoommateId, loaded.World.Player.Lease!.RoommateId);
+            Assert.Equal(world.Player.Lease!.RoommateIds, loaded.World.Player.Lease!.RoommateIds);
         }
 
         [Fact]
@@ -170,7 +170,7 @@ namespace MistakesLife.Core.Tests
             Assert.Contains(session.RequestableWith(friend), e => e.Id == "evento.futuro.dejar_de_vivir_juntos");
             Assert.True(session.Request("evento.futuro.dejar_de_vivir_juntos", friend));
             Choose(session, "opcion.futuro.dejar_de_vivir_juntos.calma");
-            Assert.Null(HousingRules.Roommate(world, world.Player));
+            Assert.Empty(HousingRules.Roommates(world, world.Player));
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
@@ -110,15 +111,29 @@ namespace MistakesLife.Core.Economy
         /// El arriendo de este mes: reajusta con la inflación cuando toca, descuenta
         /// un mes del contrato y devuelve lo que se paga (a precios de hoy).
         /// </summary>
-        /// <summary>Con quién comparte el arriendo, si sigue vivo y no es su pareja; null si con nadie.</summary>
-        public static Character? Roommate(Worlds.World world, Character character)
+        /// <summary>Con quiénes comparte el arriendo (D7a-2): los que siguen vivos y no son su pareja.</summary>
+        public static IReadOnlyList<Character> Roommates(Worlds.World world, Character character)
         {
-            int? id = character.Lease?.RoommateId;
-            return id is int roommateId && roommateId != character.PartnerId
-                && world.TryGetCharacter(roommateId, out Character? roommate) && roommate.IsAlive
-                ? roommate
-                : null;
+            var roommates = new List<Character>();
+            if (character.Lease == null)
+            {
+                return roommates;
+            }
+
+            foreach (int id in character.Lease.RoommateIds)
+            {
+                if (id != character.PartnerId && world.TryGetCharacter(id, out Character? roommate) && roommate.IsAlive)
+                {
+                    roommates.Add(roommate);
+                }
+            }
+
+            return roommates;
         }
+
+        /// <summary>Si esa persona vive con él como roomie.</summary>
+        public static bool IsRoommate(Worlds.World world, Character character, int personId) =>
+            Roommates(world, character).Any(r => r.Id == personId);
 
         public static decimal MonthlyRent(ContentDatabase content, Character character, HousingDefinition rules, double priceIndex)
         {
