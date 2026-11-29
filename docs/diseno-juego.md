@@ -167,6 +167,8 @@ Los valores viven en `unity/.../Scripts/Theme.cs` (colores), `Fonts.cs` (letras)
 
 **Las piezas comunes** (`unity/.../Scripts/Pieces.cs`): toda pantalla se arma con ellas, así todas se ven iguales y un rediseño cambia un solo archivo. Son las franjas Pacífico de arriba (`Pieces.TopBar`, con el título y el botón Volver) y de abajo (`Pieces.BottomBar`, los grupos), el número grande (`Pieces.BigNumber`), el botón (`Pieces.Button`, con `ButtonKind.Primary`, `Secondary` o `Urgent`), la cabecera de una sección (`Pieces.Header`) y la portada (`Pieces.Masthead`) con una línea fina abajo, el recorte de diario en papel (`Pieces.Clipping`), la fila de lista (`Pieces.Row`, con el valor en verde o rojo según `RowTone`), la ficha de expediente (`Pieces.CaseFile`), el timbre (`Pieces.Stamp`), la franja "Última hora" o de buena noticia (`Pieces.Band`) la foto (`Pieces.Photo`, a color o del pasado), el clasificado con foto y dos líneas (`Pieces.PhotoCard`) y las pestañas para filtrar una lista (`Pieces.Tabs`). Si una pantalla necesita una pieza que no está, se agrega ahí.
 
+**Papel beige oscuro** (Isaias, 29-11-2026): sobre el fondo negro ningún bloque va en un color casi blanco, porque molesta a los ojos. Los recortes, recuerdos y hojas usan un papel de diario viejo (`Theme.Paper` y su familia). El modo blanco tendrá su propio papel. **En un capítulo y en un momento clave** se esconde la franja de las secciones y no se ofrece el botón Volver al pasado.
+
 **Sin doble línea** (Isaias, 29-11-2026): las dos líneas blancas juntas de los bocetos no se usan en ninguna pantalla. Las cabeceras llevan una sola línea fina.
 
 **Pantalla principal y momentos (D15-2, elegidos por Isaias el 29-11-2026;** bocetos en `/mnt/project-files/mistakeslife/d15/`):

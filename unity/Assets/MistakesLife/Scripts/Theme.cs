@@ -66,26 +66,26 @@ namespace MistakesLife.Unity
         public static readonly Color Happiness = UiFactory.Hex(0xE9A23B);
         public static readonly Color Smarts = UiFactory.Hex(0x9DB4D6);
 
-        /// <summary>Papel de diario (#F4EEE2): tarjetas de eventos, boletas, hojas y etiquetas de los lugares.</summary>
-        public static readonly Color Paper = UiFactory.Hex(0xF4EEE2);
+        /// <summary>Papel de diario viejo, beige oscuro (Isaias, 29-11-2026: sobre el fondo negro un papel casi blanco molesta a los ojos; el modo blanco tendrá el suyo): tarjetas de eventos, boletas, hojas y etiquetas de los lugares.</summary>
+        public static readonly Color Paper = UiFactory.Hex(0xBCAB8C);
 
         /// <summary>Tinta sobre el papel (#121212).</summary>
         public static readonly Color PaperInk = UiFactory.Hex(0x121212);
 
         /// <summary>Tinta suave sobre el papel.</summary>
-        public static readonly Color PaperMutedInk = UiFactory.Hex(0x5E5A53);
+        public static readonly Color PaperMutedInk = UiFactory.Hex(0x3F3A33);
 
         /// <summary>Botones sobre el papel: el mismo papel, un poco más oscuro.</summary>
-        public static readonly Color PaperOption = UiFactory.Hex(0xE6DED0);
+        public static readonly Color PaperOption = UiFactory.Hex(0xB1A081);
 
         /// <summary>Líneas finas sobre el papel (separan los semestres de la malla).</summary>
-        public static readonly Color PaperRule = UiFactory.Hex(0xDDD5C7);
+        public static readonly Color PaperRule = UiFactory.Hex(0xAA997B);
 
         /// <summary>Lo que ya pasó, sobre el papel (un semestre que no cursaste).</summary>
-        public static readonly Color PaperFaded = UiFactory.Hex(0xB3ACA0);
+        public static readonly Color PaperFaded = UiFactory.Hex(0x8A7C63);
 
         /// <summary>Fondo vacío de una barra dibujada sobre el papel.</summary>
-        public static readonly Color PaperBarBack = UiFactory.Hex(0xDBD5C8);
+        public static readonly Color PaperBarBack = UiFactory.Hex(0xA9997C);
 
         /// <summary>"Día clave": rojo de imprenta, como timbre sobre el papel.</summary>
         public static readonly Color KeyInk = UiFactory.Hex(0xC8211F);
@@ -154,16 +154,16 @@ namespace MistakesLife.Unity
         public static readonly Color PassGreen = UiFactory.Hex(0x2E9A63);
 
         /// <summary>Fondo de algo bueno sobre el papel (respuesta correcta, lo que ganas).</summary>
-        public static readonly Color GoodTint = UiFactory.Hex(0xDCEFE3);
+        public static readonly Color GoodTint = UiFactory.Hex(0xA9AC8D);
 
         /// <summary>Tinta de algo bueno sobre el papel: lo que entra, la respuesta correcta.</summary>
-        public static readonly Color GoodPaperInk = UiFactory.Hex(0x1E7A4C);
+        public static readonly Color GoodPaperInk = UiFactory.Hex(0x0F5A35);
 
         /// <summary>Fondo de algo malo sobre el papel (respuesta errada, lo que te cuesta).</summary>
-        public static readonly Color BadTint = UiFactory.Hex(0xF8E1DC);
+        public static readonly Color BadTint = UiFactory.Hex(0xBFA288);
 
         /// <summary>Tinta de algo malo sobre el papel.</summary>
-        public static readonly Color BadPaperInk = UiFactory.Hex(0xA51D1B);
+        public static readonly Color BadPaperInk = UiFactory.Hex(0x8C1210);
 
         // ─── Las franjas de título de cada sección ───
         // Desde la identidad del 29-11-2026 ya no hay un color por sección: cada pantalla es una
@@ -254,11 +254,11 @@ namespace MistakesLife.Unity
 
         /// <summary>Texto y fichas sobre la franja ciruela de Tu gente.</summary>
         public static readonly Color PeopleBandInk = UiFactory.Hex(0xEDEAE4);
-        public static readonly Color PeopleChip = UiFactory.Hex(0xEDEAE4);
+        public static readonly Color PeopleChip = UiFactory.Hex(0xB1A081);
         public static readonly Color PeopleChipInk = UiFactory.Hex(0x121212);
 
         /// <summary>Las tarjetas de "Gente que podrías conocer" (D4b2): papel más claro con borde dorado.</summary>
-        public static readonly Color InterestingPaper = UiFactory.Hex(0xFBF6EA);
+        public static readonly Color InterestingPaper = UiFactory.Hex(0xC1B191);
         public static readonly Color InterestingBorder = UiFactory.Hex(0xC9A24A);
         public static readonly Color InterestingInk = UiFactory.Hex(0x5A4A1E);
 
@@ -272,7 +272,7 @@ namespace MistakesLife.Unity
         // ─── Estudios ───
 
         /// <summary>La ficha de cada nota.</summary>
-        public static readonly Color MarkChip = UiFactory.Hex(0xE6DECF);
+        public static readonly Color MarkChip = UiFactory.Hex(0xB1A080);
 
         /// <summary>Las caras de tus compañeros de curso (tonos apagados, uno por persona según su número).</summary>
         public static readonly Color[] ClassmateFaces =
@@ -282,13 +282,13 @@ namespace MistakesLife.Unity
         };
 
         /// <summary>Estudiar un ramo: la ficha de la prueba que viene y la de la prueba que debes.</summary>
-        public static readonly Color TestChip = UiFactory.Hex(0xEEE8DC);
+        public static readonly Color TestChip = UiFactory.Hex(0xB7A788);
         public static readonly Color TestInk = UiFactory.Hex(0x121212);
-        public static readonly Color MakeupChip = UiFactory.Hex(0xFBE9E6);
+        public static readonly Color MakeupChip = UiFactory.Hex(0xC1A88F);
 
         /// <summary>La hoja del texto que se lee y la línea de cada respuesta.</summary>
-        public static readonly Color Reading = UiFactory.Hex(0xF8F3EA);
-        public static readonly Color AnswerLine = UiFactory.Hex(0xD6CDBC);
+        public static readonly Color Reading = UiFactory.Hex(0xBFAF91);
+        public static readonly Color AnswerLine = UiFactory.Hex(0xA59475);
 
         // ─── Tu dinero y el banco ───
 
@@ -311,8 +311,8 @@ namespace MistakesLife.Unity
         };
 
         /// <summary>La tarjeta de un banco: el que elegiste y el que no te abre cuenta.</summary>
-        public static readonly Color OfferChosen = UiFactory.Hex(0xF5E79A);
-        public static readonly Color OfferClosed = UiFactory.Hex(0xDCD6CB);
+        public static readonly Color OfferChosen = UiFactory.Hex(0xBDA65F);
+        public static readonly Color OfferClosed = UiFactory.Hex(0xA99A7E);
 
         // ─── Juzgado ───
 
@@ -326,12 +326,12 @@ namespace MistakesLife.Unity
 
         /// <summary>Las etapas de una causa: las que ya pasaron y las que faltan.</summary>
         public static readonly Color StepDone = UiFactory.Hex(0x5E5A53);
-        public static readonly Color StepPending = UiFactory.Hex(0xC9C1AE);
+        public static readonly Color StepPending = UiFactory.Hex(0x9B8B6C);
 
         // ─── Mapa del barrio ───
 
         /// <summary>El lugar que elegiste en el mapa.</summary>
-        public static readonly Color MapChosen = UiFactory.Hex(0xFBF0A8);
+        public static readonly Color MapChosen = UiFactory.Hex(0xC1AD68);
 
         /// <summary>Las caras de quienes pueden ir contigo.</summary>
         public static readonly Color[] MapFaces =

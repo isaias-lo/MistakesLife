@@ -36,6 +36,9 @@ namespace MistakesLife.Unity
         /// <summary>Alto máximo de "Lo que pasa" en un mes normal (el resto es para el 3D y las barras).</summary>
         private const float MaxWhatHappens = 420f;
 
+        /// <summary>Alto que gana la hoja cuando se esconde la franja de las secciones.</summary>
+        private const float HiddenBarRoom = 180f;
+
         /// <summary>Cuántos meses muestra la página de un capítulo (regla de forma: listas de cuatro o cinco).</summary>
         private const int MaxChapterMonths = 3;
 
@@ -1290,7 +1293,9 @@ namespace MistakesLife.Unity
             // En un mes normal "Lo que pasa" es corto, para dejar a la vista el 3D y las barras;
             // la carta de un momento, un capítulo o la lista de volver al pasado tienen más alto.
             bool normal = _presenter != null && _presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
-            _sheetSize.preferredHeight = Mathf.Min(height, normal ? MaxWhatHappens : MaxSheetBody);
+            // Sin la franja de las secciones (capítulo y momento clave) la hoja gana ese alto.
+            float room = _groups.parent.gameObject.activeSelf ? MaxSheetBody : MaxSheetBody + HiddenBarRoom;
+            _sheetSize.preferredHeight = Mathf.Min(height, normal ? MaxWhatHappens : room);
             LayoutRebuilder.ForceRebuildLayoutImmediate(_page);
             _sheetBody.anchoredPosition = Vector2.zero;
             _sheetWidth = _sheetBody.rect.width;
@@ -1877,6 +1882,10 @@ namespace MistakesLife.Unity
             bool chapter = _chapter != null && !_pickingMoment;
             _topBar.gameObject.SetActive(!grave && !chapter);
             _dateStrip.gameObject.SetActive(!grave && !chapter);
+            // En un capítulo y en un momento clave se esconde la franja de las secciones
+            // (Isaias, 29-11-2026): queda más espacio para leer y nada distrae.
+            bool key = pending != null && pending.IsKeyMoment;
+            _groups.parent.gameObject.SetActive(!chapter && !key);
 
             UiFactory.Clear(_momentDate);
             _momentDate.gameObject.SetActive(grave || chapter);
@@ -2139,7 +2148,9 @@ namespace MistakesLife.Unity
             }
 
             TimeTravelView travel = presenter.TimeTravel();
-            if (life.Phase != LifePhase.Living && travel.CanGoBack)
+            // En un momento clave no se ofrece volver al pasado (Isaias, 29-11-2026): se vive.
+            bool keyMoment = life.Phase == LifePhase.Choosing && life.PendingEvent != null && life.PendingEvent.IsKeyMoment;
+            if (life.Phase != LifePhase.Living && travel.CanGoBack && !keyMoment)
             {
                 Pieces.Button(_footer, presenter.Text("ui.boton.volver_pasado"), ButtonKind.Secondary, () => PickMoment(true));
             }
