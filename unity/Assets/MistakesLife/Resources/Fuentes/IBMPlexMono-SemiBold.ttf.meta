@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 651165af320442e6a72da87f18862d5e
+guid: 729846362b2e45cb81b74df382697107
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Figtree
+  - IBM Plex Mono
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

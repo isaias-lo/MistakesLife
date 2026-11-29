@@ -109,7 +109,7 @@ Por eso la **recomendación 5 es seguir con las tablas del núcleo** y no usar e
 | **Idioma del jugador vs. idioma del país** | Hoy el país decide la variante (`es` en Chile → `es-CL`). Con inglés: un jugador que juega en inglés una vida en Chile ve el juego en inglés, pero los nombres reales (Puente Alto, Fonasa, "PAES") quedan como en Chile, igual que en la vida real. Hay que definir qué claves se traducen y cuáles son nombres propios |
 | **Lista de idiomas listos** | Un idioma aparece en Configuración solo si tiene al menos, por ejemplo, el 95 % de las claves. Así uno a medias no se ve roto |
 | **Informe de traducción** | Una herramienta (`tools/`) que diga qué claves faltan en cada idioma y cuántas palabras son. Sirve para pedir traducción o presupuesto |
-| **Letras** | Fraunces y Figtree cubren español, inglés y portugués. Si algún día llega un idioma con otro alfabeto (ruso, japonés, árabe), hace falta otra letra de respaldo en TextMeshPro |
+| **Letras** | Archivo Black, Source Serif 4 e IBM Plex Mono cubren español, inglés y portugués. Si algún día llega un idioma con otro alfabeto (ruso, japonés, árabe), hace falta otra letra de respaldo en TextMeshPro |
 | **Espacio** | El inglés suele ser más corto que el español; el portugués y el alemán, más largos. Las pantallas deben aguantar textos 30 % más largos sin cortarse (las capturas automáticas lo pueden revisar con un idioma de prueba con textos estirados) |
 | **Género y plural** | El español y el portugués cambian según el género ("bienvenido", "bienvenida") y la cantidad. Hay que acordar una forma única en las claves (por ejemplo `clave.f` y `clave.m`, o `{0}` con variantes) antes de traducir |
 | **Números, fechas y plata** | El formato sale del **país de la vida** (pesos chilenos con punto de miles) y los nombres de meses del **idioma del jugador** |
@@ -197,7 +197,7 @@ Una sola pantalla, limpia, con secciones. Lo que propongo que tenga (los bocetos
 | **Compras** | Lo que tienes · Restaurar compras (obligatorio en la práctica) |
 | **Privacidad** | Preferencias de anuncios (el formulario de consentimiento) · Enviar informes de errores sí/no · Política de privacidad · Condiciones |
 | **Ayuda** | Contacto (correo de soporte) · Ayuda real si lo necesitas (líneas de ayuda del país) |
-| **Acerca de** | Versión · Créditos · Licencias de letras (Figtree, Fraunces: OFL, ya en `Licencias/`) |
+| **Acerca de** | Versión · Créditos · Licencias de letras (Archivo Black, Source Serif 4, IBM Plex Mono y Gochi Hand: OFL, ya en `Licencias/`) |
 
 Lo que **no** va en Configuración: nada que cambie las reglas de la vida (dificultad, plata inicial, "modo fácil"), porque rompería la ley del proyecto. Si algún día hay modos, se elige al crear la vida y se declara.
 

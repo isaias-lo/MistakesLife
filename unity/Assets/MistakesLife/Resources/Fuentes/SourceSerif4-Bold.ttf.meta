@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: e05a9cf9f0634a89860a6f51513f63bb
+guid: acbead52a66743b6900c298f19942657
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Fraunces
+  - Source Serif 4
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

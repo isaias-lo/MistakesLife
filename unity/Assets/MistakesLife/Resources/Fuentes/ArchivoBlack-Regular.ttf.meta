@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: a0f538cdf7e64b539ec0a6daedb5c345
+guid: 341b1d2d602f43a78e43a39ca0ad0acb
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Figtree
+  - Archivo Black
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

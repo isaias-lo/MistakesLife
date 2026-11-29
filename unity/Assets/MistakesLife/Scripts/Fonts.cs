@@ -12,6 +12,9 @@ namespace MistakesLife.Unity
     /// Cada letra se convierte en una fuente de TextMeshPro la primera vez que se usa,
     /// así no hay que preparar nada a mano en el editor.
     /// Para cambiar una letra basta reemplazar su archivo .ttf (con el mismo nombre).
+    /// Identidad aprobada por Isaias el 29-11-2026 (docs/diseno-juego.md, "Identidad visual"):
+    /// Archivo Black para titulares, Source Serif 4 para el texto e IBM Plex Mono para fechas,
+    /// horas y montos.
     /// </summary>
     public static class Fonts
     {
@@ -22,14 +25,17 @@ namespace MistakesLife.Unity
         /// <summary>Los archivos de cada letra (sin ".ttf").</summary>
         public static readonly IReadOnlyDictionary<Face, string> Files = new Dictionary<Face, string>
         {
-            { Face.Body, "Figtree-Regular" },
-            { Face.Title, "Fraunces-SemiBold" },
+            { Face.Body, "SourceSerif4-Regular" },
+            { Face.Title, "ArchivoBlack-Regular" },
             { Face.Mono, "IBMPlexMono-Regular" },
             { Face.Hand, "GochiHand-Regular" },
         };
 
         /// <summary>La versión gruesa del texto normal, para lo que va en negrita.</summary>
-        public const string BodyBold = "Figtree-Bold";
+        public const string BodyBold = "SourceSerif4-Bold";
+
+        /// <summary>La versión gruesa de la letra de máquina (fichas de expediente, timbre, franjas).</summary>
+        public const string MonoBold = "IBMPlexMono-SemiBold";
 
         /// <summary>La fuente de TextMeshPro de esa letra, o null si falta su archivo (se usa la de TextMeshPro).</summary>
         public static TMP_FontAsset? Get(Face face)
@@ -40,10 +46,11 @@ namespace MistakesLife.Unity
             }
 
             asset = Create(Files[face]);
-            if (asset != null && face == Face.Body)
+            string? boldFile = face == Face.Body ? BodyBold : face == Face.Mono ? MonoBold : null;
+            if (asset != null && boldFile != null)
             {
-                // La negrita usa la Figtree gruesa de verdad, no una engordada a la fuerza.
-                TMP_FontAsset? bold = Create(BodyBold);
+                // La negrita usa la letra gruesa de verdad, no una engordada a la fuerza.
+                TMP_FontAsset? bold = Create(boldFile);
                 if (bold != null && asset.fontWeightTable != null && asset.fontWeightTable.Length > 7)
                 {
                     // La posición 7 de la tabla es el peso 700 (negrita).

@@ -97,7 +97,7 @@ Bocetos: https://claude.ai/artifact/PuJhYhmY4D8ZYbTmacKJfi. Isaias decidió:
 | Apariencia | estrella | Se hereda de la mamá y el papá (más el azar de la partida). Cambia con deporte, sueño, carrete y salud; sube en la juventud y baja desde los 45. Pesa al buscar pega |
 | Energía | rayo | Baja con la pega, el estudio, un horario lleno, los hijos chicos y la enfermedad; sube con tardes libres, dormir temprano y vacaciones. Con los años cuesta más recuperarla. Bajo 30 rindes menos. La batería del celular la refleja |
 
-Colores verde, amarillo y rojo según el nivel. **Reputación** existe como barra aparte. **Fama** queda preparada pero apagada hasta que lleguen MiTubo y Mercado. Los **talentos heredables** quedan para más adelante.
+Colores según el nivel (ver "Identidad visual": verde desde 60, tinta clara entre 35 y 59, rojo bajo 35). **Reputación** existe como barra aparte. **Fama** queda preparada pero apagada hasta que lleguen MiTubo y Mercado. Los **talentos heredables** quedan para más adelante.
 
 ### Íconos de los grupos
 
@@ -105,9 +105,67 @@ Colores verde, amarillo y rojo según el nivel. **Reputación** existe como barr
 - En Configuración, "Estilo de íconos" permite cambiar a C (objetos de la vida) o B (color). Cada ícono nuevo se dibuja en los tres estilos.
 - Idea abierta: estilos extra como compra cosmética, a decidir cuando se vea la monetización.
 
-### Letras
+### Identidad visual (aprobada por Isaias el 29-11-2026)
 
-**Fraunces** para títulos y **Figtree** para el texto. Nada de letra a mano: todo debe leerse fácil y verse adulto.
+La identidad del juego es **un diario y un expediente de tu vida**: titulares de diario para lo que pasa, fichas de expediente (hora, lugar, con quién, timbre) para lo grave. La maqueta 3D es la que le da vida y color al juego; la interfaz es la base sobria que la acompaña. Bocetos elegidos: https://claude.ai/artifact/9QCZYL7P8XvFQuYzPF51No (ronda 6; las anteriores en `/mnt/project-files/identidad/`).
+
+**El color de marca: Pacífico** (`#0F4C5C`, elegido por Isaias el 29-11-2026 en la ronda 8: https://claude.ai/artifact/454crPcKng196fqXpQADq1). El azul verdoso del mar de invierno: calma, profundidad, la vida es larga y tiene mareas. Es lo que hace reconocible al juego, como el verde de BitLife, y **no cambia con el modo negro o blanco**:
+
+- **Franja de arriba** en Pacífico, en todas las pantallas: tu cara, tu nombre, tu edad y tu plata en la principal; el título de la sección en las demás ("Avisos de arriendo", "Tu gente").
+- **Franja de abajo** en Pacífico: los grupos (Tu gente, Estudios, Dinero, Celular, Más).
+- **Botón Volver** en Pacífico oscuro (`#0A3540`), siempre en el mismo lugar.
+- Es también el color del ícono y de la portada del juego.
+- El fondo de adentro sigue siendo tinta cálida (modo negro) o papel (modo blanco).
+
+**Reglas de forma** (después de las capturas de Dónde vives, 29-11-2026, que se vieron "puro texto, confuso, sin vida"):
+
+1. **Una pantalla, una idea.** Si hay dos, son dos pantallas.
+2. **Primero una imagen o un número grande:** la foto del lugar, la cara de la persona, la escena 3D o el monto principal. Nunca una pantalla que empieza con texto.
+3. **Una tarjeta, máximo dos líneas** (qué es y cuánto cuesta o cómo va). El resto aparece al tocarla.
+4. **Listas cortas:** máximo 4 o 5 cosas a la vista; más que eso se agrupa o se filtra.
+5. **Usar las piezas comunes** (cabecera, foto, fila con monto, ficha, botón recto): ninguna pantalla inventa su propia forma.
+6. **Los montos nunca se cortan** en dos líneas, y el rojo y el verde solo se usan para lo malo y lo bueno, nunca como adorno.
+
+**Cuatro colores, cada uno con un trabajo** dentro de la pantalla. Ningún otro color se usa en la interfaz, aparte del Pacífico de las franjas:
+
+| Color | Valor (modo negro) | Trabajo |
+|---|---|---|
+| Amarillo destacador | `#F2DC3A` | Lo tuyo: tu botón principal, lo que eliges, lo que debes leer (como pasar un destacador) |
+| Verde billete | `#4CC38A` (sobre papel `#1E8A55`) | Lo que ganas: plata que entra, barras sanas, un ascenso, una buena noticia |
+| Rojo de imprenta | `#E5484D` (sobre papel `#C8211F`) | Lo que sale mal: momentos graves, el timbre de lo que queda registrado, el número del capítulo, barras en peligro, notas rojas |
+| Tinta cálida y papel de diario | `#13110F` fondo, `#EDEAE4` texto; papel `#F4EEE2` con tinta `#121212` | Todo lo demás |
+
+**Tres letras, cada una con su uso:**
+
+- **Archivo Black** para titulares: nombres de pantallas, momentos, capítulos y nombres de personas.
+- **Source Serif 4** para todo lo que se lee: texto, botones y opciones, como papel impreso.
+- **IBM Plex Mono** para fechas, horas, montos, UF y fichas de expediente.
+- Gochi Hand sigue solo para lo que el personaje escribe a mano, con moderación.
+
+**Dos voces.** La rutina habla tranquila (pantalla principal, listas, botones). Los momentos graves, los capítulos y las cosas malas hablan como expediente: la hora grande sobre la escena, una ficha con lugar y persona, el titular en rojo, la franja "Última hora" y el timbre "Registrado". Las buenas noticias llevan su franja verde.
+
+**Cada sección es una página del diario.** Al nacer sales en portada; Tu gente es la página de fotos; buscar pega son los clasificados; comprar casa son los avisos de propiedades; las noticias son la portada del diario de tu mundo; al morir sale tu obituario; tu historia es el archivo de portadas. La licencia médica y los juicios son expedientes con timbre.
+
+**El presente a color, el pasado en blanco y negro.** La gente, los lugares y la escena 3D de hoy van a color. Lo que ya pasó (archivo de portadas, obituario, recuerdos) se ve en blanco y negro con trama de imprenta.
+
+**Una sola forma de botón:** recto (esquina mínima), de 46 de alto como mínimo. Amarillo para la acción principal, con borde de tinta para las demás, con borde rojo solo para la opción urgente de un momento grave.
+
+**Barras:** verde desde 60, tinta clara entre 35 y 59, roja bajo 35.
+
+**Modo negro y modo blanco.** Negro por defecto; el jugador puede cambiar a blanco en Configuración. Mismas letras, botones y sonidos: solo se dan vuelta el fondo y la tinta.
+
+**Las apps del celular no siguen esta identidad.** Cada app que se instala en el juego tiene su propio diseño, como las de verdad.
+
+**Sonidos del sistema** (objetos reales del mundo del diario, siempre el mismo para la misma acción): botón amarillo = pasada de destacador; seguir un mes = hojas de diario que pasan; un año = fajo de diarios que cae; momento de rutina = papel que se desliza; momento grave = golpe grave y teletipo; algo queda registrado = timbre de goma; capítulo = rotativa de imprenta; mensaje o correo = vibración corta; dinero = clic de cajero, más grave si sale; no se puede = golpe seco.
+
+**Dos reglas para cuidarla:**
+
+1. **El color nunca va solo.** Cerca de 1 de cada 12 hombres no distingue bien el rojo del verde. Todo lo rojo o verde va también con una palabra, un signo (+ / −) o un número.
+2. **Toda pantalla nueva se revisa contra esta hoja.** Si necesita un color fuera de los cuatro, o una forma de botón distinta, se conversa con Isaias antes de programarla.
+
+Los valores viven en `unity/.../Scripts/Theme.cs` (colores), `Fonts.cs` (letras) y `TextSize.cs` (tamaños).
+
+**Las piezas comunes** (`unity/.../Scripts/Pieces.cs`): toda pantalla se arma con ellas, así todas se ven iguales y un rediseño cambia un solo archivo. Son las franjas Pacífico de arriba (`Pieces.TopBar`, con el título y el botón Volver) y de abajo (`Pieces.BottomBar`, los grupos), el número grande (`Pieces.BigNumber`), el botón (`Pieces.Button`, con `ButtonKind.Primary`, `Secondary` o `Urgent`), la cabecera de una sección (`Pieces.Header`) y la portada (`Pieces.Masthead`) con su doble línea, la fila de lista (`Pieces.Row`, con el valor en verde o rojo según `RowTone`), la ficha de expediente (`Pieces.CaseFile`), el timbre (`Pieces.Stamp`), la franja "Última hora" o de buena noticia (`Pieces.Band`) y la foto (`Pieces.Photo`, a color o del pasado). Si una pantalla necesita una pieza que no está, se agrega ahí.
 
 ## Los 9 grupos y actuar con el tiempo parado
 
