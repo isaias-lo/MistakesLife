@@ -87,9 +87,15 @@ namespace MistakesLife.Core.Events
             // Eventos con probabilidad anual: cada uno tiene su propia oportunidad cada semana.
             foreach (EventDefinition ev in Content.Events.Where(e => e.AnnualProbability.HasValue && !e.IsScheduled))
             {
+                // Con "probabilidad_por", la probabilidad depende de dónde vive o cómo está (la tasa real de su comuna).
+                double weekly = ev.CompiledProbabilityFactor == null
+                    ? ev.WeeklyProbability
+                    : ev.WeeklyProbabilityTimes(ev.CompiledProbabilityFactor
+                        .Evaluate(new EventScope(world, Content, player, null, readOnly: true))
+                        .AsNumber("probabilidad_por de " + ev.Id));
                 bool happens = ev.With == null
-                    ? CanHappen(world, ev, player, new EventScope(world, Content, player, null, readOnly: true)) && random.Chance(ev.WeeklyProbability)
-                    : CanRepeat(world, ev, player) && random.Chance(ev.WeeklyProbability) && TryOccur(world, context, ev, player, random);
+                    ? CanHappen(world, ev, player, new EventScope(world, Content, player, null, readOnly: true)) && random.Chance(weekly)
+                    : CanRepeat(world, ev, player) && random.Chance(weekly) && TryOccur(world, context, ev, player, random);
                 if (happens)
                 {
                     if (ev.With == null)

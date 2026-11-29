@@ -542,6 +542,12 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(Economy.RoommateRules.WhyApplicant(((EventScope)scope).World, ((EventScope)scope).Content, Viewer(member), _character) == Economy.RoommateRules.Refusal.None);
                 case "llego_por_aviso":
                     return Value.FromBool(Viewer(member).Lease?.AdRoommateIds.Contains(_character.Id) ?? false);
+                case "vecinos":
+                    return Value.FromNumber(Economy.NeighborRules.Neighbors(((EventScope)scope).World, _character).Count);
+                case "denuncias_comuna":
+                    return Value.FromNumber(_character.Residence == null
+                        ? 0
+                        : Economy.ListingRules.Commune(((EventScope)scope).Content, _character, _character.Residence.CommuneId)?.Facts?.CrimeReportsPer100k ?? 0);
                 case "roomies":
                     return Value.FromNumber(Economy.HousingRules.Roommates(((EventScope)scope).World, _character).Count);
                 case "cabe_roomie":

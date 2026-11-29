@@ -96,9 +96,10 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void TuParejaTeEngana_ConAlguienConNombreDeSuVida_QueQuedaComoRival()
         {
-            // Los paquetes reales, con el engaño seguro cada semana para no esperar años.
+            // Los paquetes reales, con el engaño seguro la primera semana en que puede pasar, para no
+            // esperar años ni depender de la suerte de esa vida.
             ContentDatabase content = PackLoader.LoadAll(RepoPacks.Directory);
-            content.Events.First(e => e.Id == "evento.pareja.te_engana").AnnualProbability = 0.999;
+            content.Events.First(e => e.Id == "evento.pareja.te_engana").AnnualProbability = 1;
             (LifeSession session, Character partner) = Couple(content);
             RelationshipRules.Edit(session.World, partner, session.World.Player).Resentment = 40;
 

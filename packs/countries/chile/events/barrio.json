@@ -1,0 +1,111 @@
+[
+  {
+    "id": "evento.chile.vecino.feria",
+    "con": "vecino",
+    "lugar": "lugar.plaza",
+    "condiciones": "jugador.edad >= 18",
+    "probabilidad_anual": 0.6,
+    "enfriamiento_semanas": 20,
+    "veces_maximas": 2,
+    "por_persona": true,
+    "variantes": ["evento.chile.vecino.feria.2"],
+    "opciones": [
+      {
+        "texto": "opcion.chile.vecino.feria.conversar",
+        "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 3",
+        "efectos": [
+          "persona.carino += 3",
+          "persona.confianza += 2",
+          "diario('diario.chile.vecino.feria')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.vecino.feria.saludar",
+        "tendencia": "40",
+        "efectos": [
+          "persona.carino += 1"
+        ]
+      },
+      {
+        "texto": "opcion.chile.vecino.feria.seguir",
+        "tendencia": "(100 - jugador.extraversion) / 3",
+        "efectos": [
+          "persona.carino -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.vecino.junta",
+    "con": "vecino",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 18",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 40,
+    "veces_maximas": 2,
+    "por_persona": true,
+    "variantes": ["evento.chile.vecino.junta.2"],
+    "opciones": [
+      {
+        "texto": "opcion.chile.vecino.junta.ir",
+        "tendencia": "jugador.responsabilidad / 3 + jugador.amabilidad / 3",
+        "efectos": [
+          "persona.carino += 3",
+          "persona.confianza += 3",
+          "diario('diario.chile.vecino.junta')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.vecino.junta.tratar",
+        "tendencia": "45",
+        "efectos": [
+          "persona.confianza -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.chile.vecino.junta.no",
+        "tendencia": "(100 - jugador.amabilidad) / 3",
+        "efectos": [
+          "persona.carino -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.vecino.robo",
+    "con": "vecino",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 18",
+    "probabilidad_anual": 1,
+    "probabilidad_por": "jugador.vecinos * jugador.denuncias_comuna / 100000",
+    "veces_maximas": 1,
+    "por_persona": true,
+    "opciones": [
+      {
+        "texto": "opcion.chile.vecino.robo.acompanar",
+        "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 4",
+        "efectos": [
+          "persona.carino += 5",
+          "persona.confianza += 4",
+          "diario('diario.chile.vecino.robo.acompanar')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.vecino.robo.preguntar",
+        "tendencia": "45",
+        "efectos": [
+          "persona.carino += 2",
+          "diario('diario.chile.vecino.robo')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.vecino.robo.no_meterse",
+        "tendencia": "jugador.neuroticismo / 3",
+        "efectos": [
+          "persona.carino -= 1",
+          "diario('diario.chile.vecino.robo')"
+        ]
+      }
+    ]
+  }
+]

@@ -316,6 +316,87 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void AlArrendar_LleganDosVecinosConNombre_DeTuComuna_YSeGuardan()
+        {
+            LifeSession session = Worker();
+            Prepare(session, 5000000m, 9000000m);
+            World world = session.World;
+            Character player = world.Player;
+            RentalListing listing = ListingRules.Listings(world, Content, player, "comuna.maipu").First();
+            Assert.Empty(NeighborRules.Neighbors(world, player));
+
+            Assert.Equal(ListingRules.Refusal.None, ListingRules.Rent(world, Content, player, listing.Id, null));
+
+            IReadOnlyList<Character> neighbors = NeighborRules.Neighbors(world, player);
+            Assert.Equal(NeighborRules.Count, neighbors.Count);
+            CommuneDefinition commune = ListingRules.Commune(Content, player, "comuna.maipu")!;
+            foreach (Character neighbor in neighbors)
+            {
+                Assert.Equal("comuna.maipu", neighbor.Residence!.CommuneId);
+                Assert.InRange(neighbor.AgeInYears(world.Date), NeighborRules.MinAge, NeighborRules.MaxAge);
+                Assert.InRange(neighbor.HouseholdLevel, commune.HouseholdLevelMin, commune.HouseholdLevelMax);
+                Assert.NotNull(player.RelationshipWith(neighbor.Id));
+            }
+
+            // Los momentos "con": "vecino" pasan con ellos, y la pantalla Tu casa los muestra con nombre.
+            Assert.Equal(neighbors.Select(n => n.Id), MistakesLife.Core.Devices.ChatSystem.PeopleAs(world, player, "vecino").Select(n => n.Id));
+            LeaseView lease = new LifePresenter(session).CurrentLease()!;
+            Assert.Equal(NeighborRules.Count, lease.Neighbors.Count);
+            Assert.StartsWith(neighbors[0].FirstName, lease.Neighbors[0].Label);
+
+            // Se guardan con la partida.
+            LifeSession loaded = LifeSession.Load(Content, session.SaveToText());
+            Assert.Equal(neighbors.Select(n => n.Id), NeighborRules.Neighbors(loaded.World, loaded.World.Player).Select(n => n.Id));
+        }
+
+        [Fact]
+        public void AlCambiarteDeCasa_LosVecinosDeAntesDejanDeSerlo_PeroLosSiguesConociendo()
+        {
+            LifeSession session = Worker();
+            RentalListing first = First(session, "comuna.puente_alto", "vivienda.depto_block", byAgency: false);
+            Prepare(session, 2000000m, 5000000m);
+            World world = session.World;
+            Character player = world.Player;
+            Assert.Equal(ListingRules.Refusal.None, ListingRules.Rent(world, Content, player, first.Id, null));
+            List<int> before = NeighborRules.Neighbors(world, player).Select(n => n.Id).ToList();
+
+            RentalListing second = ListingRules.Listings(world, Content, player, "comuna.maipu").First();
+            Prepare(session, 5000000m, 9000000m);
+            Assert.Equal(ListingRules.Refusal.None, ListingRules.Rent(world, Content, player, second.Id, null));
+
+            List<int> after = NeighborRules.Neighbors(world, player).Select(n => n.Id).ToList();
+            Assert.Equal(NeighborRules.Count, after.Count);
+            Assert.Empty(after.Intersect(before));
+            Assert.All(before, id => Assert.NotNull(player.RelationshipWith(id)));
+
+            // Si deja de arrendar, ya no tiene vecinos de arriendo.
+            player.Lease = null;
+            Assert.Empty(NeighborRules.Neighbors(world, player));
+        }
+
+        [Fact]
+        public void ElRoboAUnVecino_PasaSegunLasDenunciasRealesDeTuComuna()
+        {
+            LifeSession session = Worker();
+            Prepare(session, 5000000m, 9000000m);
+            World world = session.World;
+            Character player = world.Player;
+            RentalListing listing = ListingRules.Listings(world, Content, player, "comuna.maipu").First();
+            Assert.Equal(ListingRules.Refusal.None, ListingRules.Rent(world, Content, player, listing.Id, null));
+
+            EventDefinition robbery = Content.Events.Single(e => e.Id == "evento.chile.vecino.robo");
+            Assert.Equal("vecino", robbery.With);
+            double rate = ListingRules.Commune(Content, player, "comuna.maipu")!.Facts!.CrimeReportsPer100k!.Value;
+            double factor = robbery.CompiledProbabilityFactor!.Evaluate(new EventScope(world, Content, player, null, readOnly: true)).AsNumber("prueba");
+
+            // Cada vecino tiene, en un año, la probabilidad de su comuna de denunciar un delito grave.
+            Assert.Equal(NeighborRules.Count * rate / 100000, factor, 6);
+            double weekly = robbery.WeeklyProbabilityTimes(factor);
+            Assert.Equal(factor, 1 - System.Math.Pow(1 - weekly, GameDate.WeeksPerYear), 6);
+            Assert.InRange(factor, 0.02, 0.06);
+        }
+
+        [Fact]
         public void IrteAntesDeQueTermineElContrato_PierdesLaGarantia()
         {
             LifeSession session = Worker();
