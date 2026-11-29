@@ -75,6 +75,7 @@ namespace MistakesLife.Unity.Editor
 
                 saved += Showcase(folder);
                 saved += PiecesShowcase(folder);
+                saved += StreetShowcase(content, folder);
                 saved += RoomShowcase(content, folder);
                 saved += PeopleShowcase(folder);
                 saved += Screens(content, folder);
@@ -230,6 +231,50 @@ namespace MistakesLife.Unity.Editor
                     scene.View = SceneView.Work;
                     Texture2D image = scene.RenderToTexture(Width, Height);
                     File.WriteAllBytes(Path.Combine(folder, $"vitrina-{name}-work.png"), image.EncodeToPNG());
+                    UnityEngine.Object.DestroyImmediate(image);
+                    count++;
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(scene.gameObject);
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// Vitrina de las calles (D7a-5d): el barrio de cada comuna que describe su calle en el paquete,
+        /// con una pareja frente a su casa (vitrina-calle-&lt;comuna&gt;-neighborhood.png). Además, la
+        /// primera comuna otra vez viviendo en su primera vivienda con aviso (…-arriendo-neighborhood.png).
+        /// </summary>
+        private static int StreetShowcase(ContentDatabase content, string folder)
+        {
+            var player = new HomeMemberView(1, string.Empty, string.Empty, 34, LifeStage.Adult, false, true);
+            var partner = new HomeMemberView(2, string.Empty, string.Empty, 32, LifeStage.Adult, true, false);
+            var shots = new List<(string Name, HomeView Home)>();
+            foreach (CommuneDefinition commune in content.Countries.SelectMany(c => c.Cities).SelectMany(c => c.Communes).Where(c => c.Street != null))
+            {
+                int level = (commune.HouseholdLevelMin + commune.HouseholdLevelMax) / 2;
+                string name = commune.Id.Substring(commune.Id.LastIndexOf('.') + 1);
+                shots.Add((name, new HomeView(commune.Id, level, LifeStage.Adult, new[] { player, partner }, new string[0], null, StreetView.For(commune, null))));
+                string? listed = commune.Rents.Keys.FirstOrDefault(id => commune.Street!.Houses.Contains(id));
+                if (listed != null)
+                {
+                    shots.Add((name + "-arriendo", new HomeView(commune.Id, level, LifeStage.Adult, new[] { player, partner }, new string[0], "vivienda.casa", StreetView.For(commune, listed))));
+                }
+            }
+
+            int count = 0;
+            foreach ((string name, HomeView home) in shots)
+            {
+                HomeScene scene = HomeScene.Create();
+                try
+                {
+                    scene.Show(home, DailyPlace.Work, null);
+                    scene.View = SceneView.Neighborhood;
+                    Texture2D image = scene.RenderToTexture(Width, Height);
+                    File.WriteAllBytes(Path.Combine(folder, $"vitrina-calle-{name}-neighborhood.png"), image.EncodeToPNG());
                     UnityEngine.Object.DestroyImmediate(image);
                     count++;
                 }

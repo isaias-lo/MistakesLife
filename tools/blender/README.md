@@ -41,6 +41,12 @@ el colegio, el almacén, la plaza, el paradero, el árbol, el auto y los escombr
 El muro de las casas y la carrocería del auto usan materiales que se llaman `pintura_...`: Unity
 les pone el color de cada casa o de cada auto con `Models.Paint`, así un modelo sirve para todos.
 
+`comunas.py` tiene lo que hace distinta la calle de cada comuna (D7a-5d): la feria libre
+(`barrio.feria`), la entrada del metro (`barrio.metro`), el supermercado (`barrio.supermercado`),
+y el mall (`barrio.mall`). Van al sur de la calle y la cámara del barrio los ve desde atrás y desde
+arriba: el techo y la espalda llevan detalle, y los altos van retirados de la calle para no taparla.
+Qué va en la calle de cada comuna se elige en el paquete del país (`calle` de la comuna).
+
 `viviendas.py` tiene las 9 viviendas de los avisos de Chile (`vivienda.<tipo>`, el mismo id del
 paquete del país) y la maqueta de Santiago del mapa (`ciudad.santiago`, el id de la ciudad). Son
 las fotos de Dónde vives (`HousingPhotos.cs`): se ven desde la calle, de frente y un poco desde la

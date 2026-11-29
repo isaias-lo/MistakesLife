@@ -143,6 +143,17 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void CalleDeComuna_SinCasasOConTuCasaFuera_EsUnError()
+        {
+            var content = new ContentDatabase();
+            content.AddCountryJson("pack.aqui", "country.json", Country("pais.aqui").Replace(
+                @"""peso_nacimiento"": 9,", @"""peso_nacimiento"": 9, ""calle"": { ""casas"": [""barrio.casa_media""], ""tu_casa"": 3 },"));
+
+            var error = Assert.Throws<ContentLoadException>(() => content.Build());
+            Assert.Contains(error.Errors, e => e.Message.Contains("tu_casa debe ser una de ellas"));
+        }
+
+        [Fact]
         public void ProbabilidadPor_SinProbabilidadAnual_EsUnError()
         {
             var content = new ContentDatabase();
