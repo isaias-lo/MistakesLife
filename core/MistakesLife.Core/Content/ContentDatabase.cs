@@ -1093,6 +1093,11 @@ namespace MistakesLife.Core.Content
                         _errors.Add(new ContentError(communeWhere, "el arriendo no puede ser negativo."));
                     }
 
+                    if (commune.AgencyFee < 0)
+                    {
+                        _errors.Add(new ContentError(communeWhere, "comision_corredora no puede ser negativa."));
+                    }
+
                     CommuneFactsDefinition? facts = commune.Facts;
                     if (facts != null)
                     {
