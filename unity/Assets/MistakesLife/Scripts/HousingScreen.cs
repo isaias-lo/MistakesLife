@@ -1,22 +1,22 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Presentation;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.Events;
 
 namespace MistakesLife.Unity
 {
     /// <summary>
     /// Dónde vives (D7a-3b, bocetos aprobados por Isaias el 28-11-2026:
-    /// https://claude.ai/artifact/HABn7tVsxU6HLBT2cBZMK7). Se abre desde "Más". Muestra tu arriendo
-    /// (o que vives con tu familia), el mapa de la ciudad con sus comunas, la ficha de cada comuna,
-    /// los avisos como clasificados de un diario, el aviso abierto con lo que te piden y sus salidas,
-    /// la respuesta y los roomies. Usa la identidad aprobada el 29-11: título de diario con doble
-    /// raya, montos en letra mono, amarillo solo para lo tuyo, verde para lo bueno y rojo para lo
-    /// malo. Solo dibuja lo que da el núcleo (LifePresenter): nada se calcula aquí.
-    /// La maqueta 3D de la ciudad y las fotos 3D de cada vivienda llegan con sus modelos de Blender (D7a-4).
+    /// https://claude.ai/artifact/HABn7tVsxU6HLBT2cBZMK7). Se abre desde "Más". Rearmada el 29-11
+    /// con las piezas comunes (<see cref="Pieces"/>) y las reglas de forma de docs/diseno-juego.md:
+    /// la franja Pacífico arriba con Volver, una idea por pantalla, primero una foto o un número
+    /// grande, clasificados de dos líneas con foto (el detalle al tocar), listas de 5 como máximo,
+    /// montos que no se cortan y rojo o verde solo para lo malo y lo bueno.
+    /// Solo dibuja lo que da el núcleo (LifePresenter): nada se calcula aquí.
     /// </summary>
     public sealed class HousingScreen
     {
@@ -29,14 +29,23 @@ namespace MistakesLife.Unity
             Listing,
             Answer,
             Roommates,
+            Person,
         }
+
+        /// <summary>Lo que se ve de una lista antes de "Ver más" (regla de forma 4).</summary>
+        private const int ShortList = 5;
+
+        /// <summary>Alto de la foto grande con que empieza una pantalla.</summary>
+        private const int BigPhoto = 560;
 
         private static readonly string[] Filters = { "todos", "pieza", "departamento", "casa", "alcanza" };
 
         private readonly Transform _parent;
+        private readonly Transform _studioOwner;
         private RectTransform? _layer;
+        private RectTransform _top = null!;
         private RectTransform _body = null!;
-        private TextMeshProUGUI _backLabel = null!;
+        private HousingPhotos? _photos;
         private LifePresenter? _presenter;
 
         // Por dónde vas: la pila de páginas para volver atrás, y lo que se está mirando.
@@ -45,11 +54,17 @@ namespace MistakesLife.Unity
         private string _communeId = string.Empty;
         private string _listingId = string.Empty;
         private string _filter = "todos";
+        private bool _showAll;
+        private RoommateRowView? _person;
+        private string _personGroup = string.Empty;
         private HousingAnswerView? _answer;
 
-        public HousingScreen(Transform parent)
+        /// <param name="parent">Dónde se dibuja la pantalla.</param>
+        /// <param name="studioOwner">Dueño del estudio donde se sacan las fotos de las viviendas (fuera de la interfaz).</param>
+        public HousingScreen(Transform parent, Transform studioOwner)
         {
             _parent = parent;
+            _studioOwner = studioOwner;
         }
 
         /// <summary>Se llama cuando algo cambia la vida (te mudas, llega un roomie): la casa y las barras se redibujan.</summary>
@@ -80,7 +95,7 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Para las capturas: abre una página ("mapa", "comuna", "avisos", "aviso", "roomies" o "casa").</summary>
+        /// <summary>Para las capturas: abre una página ("casa", "mapa", "comuna", "avisos", "aviso" o "roomies").</summary>
         public void OpenForCapture(LifePresenter presenter, string page, string communeId)
         {
             Show(presenter);
@@ -114,7 +129,7 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Arma una sola vez: el fondo, el papel con scroll y el botón de volver abajo.</summary>
+        /// <summary>Arma una sola vez: el fondo, la franja de arriba y el papel con scroll.</summary>
         private void Ensure()
         {
             if (_layer != null)
@@ -123,11 +138,11 @@ namespace MistakesLife.Unity
             }
 
             _layer = UiFactory.Overlay(_parent, "Dónde vives", Theme.Background);
-            RectTransform frame = UiFactory.Column(_layer, "Hoja", 28, 20);
+            RectTransform frame = UiFactory.Column(_layer, "Hoja", 0, 0);
             UiFactory.Stretch(frame);
-            _body = UiFactory.ScrollColumn(frame, "Contenido", 36, 18);
-            Button back = UiFactory.MakeButton(frame, string.Empty, Theme.Option, Theme.Ink, Back);
-            _backLabel = back.GetComponentInChildren<TextMeshProUGUI>();
+            _top = UiFactory.Column(frame, "Arriba", 0, 0);
+            _body = UiFactory.ScrollColumn(frame, "Contenido", 40, 28);
+            _photos = new HousingPhotos(_studioOwner);
         }
 
         private void Go(Page page)
@@ -135,6 +150,7 @@ namespace MistakesLife.Unity
             Sounds.Play(Sound.PageTurn);
             _history.Push(_page);
             _page = page;
+            _showAll = false;
             Redraw();
         }
 
@@ -149,15 +165,16 @@ namespace MistakesLife.Unity
 
             Sounds.Play(Sound.PageTurn);
             _page = _history.Pop();
+            _showAll = false;
             Redraw();
         }
 
         private void Redraw()
         {
             LifePresenter presenter = _presenter!;
+            UiFactory.Clear(_top);
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
-            _backLabel.text = presenter.Text(_history.Count == 0 ? "ui.boton.cerrar" : "ui.vivienda.volver");
             switch (_page)
             {
                 case Page.Map:
@@ -178,325 +195,341 @@ namespace MistakesLife.Unity
                 case Page.Roommates:
                     DrawRoommates(presenter);
                     break;
+                case Page.Person:
+                    DrawPerson(presenter);
+                    break;
                 default:
                     DrawHome(presenter);
                     break;
             }
         }
 
-        /// <summary>Tu casa (boceto 6): lo que arriendas, tu contrato, tu parte y el viaje; o que vives con tu familia.</summary>
+        /// <summary>La franja Pacífico de arriba, con el título de la página y Volver.</summary>
+        private void Top(string title) => Pieces.TopBar(_top, title, Back);
+
+        /// <summary>Tu casa (boceto 6): la foto, tu parte al mes en grande y tu contrato; o que vives con tu familia.</summary>
         private void DrawHome(LifePresenter presenter)
         {
-            Header(presenter.Text("ui.grupo.donde_vives"));
+            Top(presenter.Text("ui.grupo.donde_vives"));
             LeaseView? lease = presenter.CurrentLease();
+            bool canSearch = presenter.HousingSearch() != null;
             if (lease == null)
             {
+                Pieces.Photo(_body, FamilyPhoto(presenter), false, BigPhoto);
+                Pieces.Header(_body, string.Empty, presenter.Text("ui.vivienda.con_tu_familia_titulo"));
                 UiFactory.Label(_body, presenter.Text("ui.vivienda.con_tu_familia"), TextSize.Body, Theme.MutedInk);
-            }
-            else
-            {
-                RectTransform card = Card("Tu arriendo");
-                UiFactory.Label(card, lease.Title, TextSize.Subtitle, Theme.Ink, FontStyles.Bold, Face.Title);
-                UiFactory.Label(card, lease.ContractLabel, TextSize.Body, Theme.Ink);
-                UiFactory.Label(card, lease.ShareLabel, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
-                if (lease.CommuteLabel.Length > 0)
+                if (canSearch)
                 {
-                    UiFactory.Label(card, lease.CommuteLabel, TextSize.Body, Theme.Ink);
+                    Pieces.Button(_body, presenter.Text("ui.vivienda.buscar_boton"), ButtonKind.Primary, () => Go(Page.Map));
                 }
 
-                UiFactory.Label(card, lease.LeaveNote, TextSize.Note, Theme.MutedInk, FontStyles.Italic);
+                return;
             }
 
-            if (presenter.HousingSearch() != null)
+            Pieces.Photo(_body, _photos!.Get(lease.TypeId, lease.FormId, lease.Class), false, BigPhoto);
+            Pieces.Header(_body, string.Empty, lease.Title);
+            Pieces.BigNumber(_body, presenter.Text("ui.vivienda.tu_parte_mes"), lease.ShareAmount);
+            Pieces.Row(_body, lease.ContractLabel, null, lease.LeaveNote);
+            if (lease.CommuteLabel.Length > 0)
             {
-                UiFactory.MakeButton(_body, presenter.Text(lease == null ? "ui.vivienda.buscar_boton" : "ui.vivienda.buscar_otra"), Theme.Accent, Theme.AccentText, () => Go(Page.Map));
+                Pieces.Row(_body, lease.CommuteLabel);
             }
 
-            if (presenter.Roommates() != null)
+            Pieces.Row(_body, presenter.Text("ui.vivienda.roomies_boton"), "›", null, RowTone.Normal, () => Go(Page.Roommates));
+            if (canSearch)
             {
-                UiFactory.MakeButton(_body, presenter.Text("ui.vivienda.roomies_boton"), Theme.Option, Theme.Ink, () => Go(Page.Roommates));
+                Pieces.Button(_body, presenter.Text("ui.vivienda.buscar_otra"), ButtonKind.Secondary, () => Go(Page.Map));
             }
         }
 
-        /// <summary>El mapa de la ciudad (boceto 1): cada comuna con su nombre, su clase y desde cuánto, grandes.</summary>
+        /// <summary>El mapa de la ciudad (boceto 1): una foto de la ciudad y sus comunas, cada una en dos líneas.</summary>
         private void DrawMap(LifePresenter presenter)
         {
             CityMapView? map = presenter.HousingSearch();
+            Top(map?.Title ?? presenter.Text("ui.grupo.donde_vives"));
             if (map == null)
             {
                 return;
             }
 
-            Header(map.Title);
-            UiFactory.Label(_body, presenter.Text("ui.vivienda.mapa_nota"), TextSize.Note, Theme.MutedInk, FontStyles.Italic);
-            foreach (CommuneRowView commune in map.Communes)
+            // La maqueta 3D de la ciudad llega en D7a-4; mientras, la foto de la comuna más cara.
+            CommuneRowView first = map.Communes[0];
+            Pieces.Photo(_body, _photos!.Get("vivienda.ciudad." + first.Class, "vivienda.casa", first.Class), false, BigPhoto);
+            Pieces.Header(_body, presenter.Text("ui.vivienda.mapa_nota"), presenter.Text("ui.vivienda.elige_comuna"));
+            foreach (CommuneRowView commune in map.Communes.Take(ShortList))
             {
                 string id = commune.Id;
-                RectTransform card = TappableCard(commune.Name, () =>
+                string note = commune.IsHere ? commune.ClassLabel + " · " + presenter.Text("ui.vivienda.aqui") : commune.ClassLabel;
+                Pieces.Row(_body, commune.Name, commune.FromLabel, note, RowTone.Normal, () =>
                 {
                     _communeId = id;
                     Go(Page.Commune);
                 });
-                RectTransform top = Row(card, "Nombre", 16);
-                TextMeshProUGUI name = UiFactory.Label(top, commune.Name, TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
-                name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                if (commune.IsHere)
-                {
-                    UiFactory.Label(top, presenter.Text("ui.vivienda.vives_aqui"), TextSize.Note, Theme.Accent, FontStyles.Bold);
-                }
-
-                RectTransform bottom = Row(card, "Clase y precio", 16);
-                TextMeshProUGUI kind = UiFactory.Label(bottom, commune.ClassLabel, TextSize.Body, Theme.MutedInk);
-                kind.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                UiFactory.Label(bottom, commune.FromLabel, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
             }
         }
 
-        /// <summary>La ficha de la comuna (boceto 2): el viaje a tu pega primero, después los arriendos.</summary>
+        /// <summary>La ficha de la comuna (boceto 2): la foto, desde cuánto arriendas en grande, el viaje y los avisos.</summary>
         private void DrawCommune(LifePresenter presenter)
         {
             CommuneProfileView? profile = presenter.CommuneProfile(_communeId);
+            Top(profile?.Name ?? string.Empty);
             if (profile == null)
             {
                 return;
             }
 
-            Header(profile.Name);
-            UiFactory.Label(_body, profile.ClassLabel, TextSize.Body, Theme.MutedInk);
+            CommuneRowView? row = presenter.HousingSearch()?.Communes.FirstOrDefault(c => c.Id == profile.Id);
+            string classId = row?.Class ?? string.Empty;
+            Pieces.Photo(_body, _photos!.Get("vivienda.comuna." + classId, "vivienda.casa", classId), false, BigPhoto);
+            if (profile.FromAmount.Length > 0)
+            {
+                Pieces.BigNumber(_body, presenter.Text("ui.vivienda.desde_mes"), profile.FromAmount, profile.ClassLabel);
+            }
+
             if (profile.CommuteLabel.Length > 0)
             {
-                RectTransform commute = Card("Viaje");
-                UiFactory.Label(commute, presenter.Text("ui.vivienda.ficha.viaje"), TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
-                UiFactory.Label(commute, profile.CommuteLabel, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
-                if (profile.CommuteNote.Length > 0)
-                {
-                    UiFactory.Label(commute, profile.CommuteNote, TextSize.Note, Theme.MutedInk);
-                }
+                Pieces.Row(_body, profile.CommuteLabel, null, profile.CommuteNote);
             }
 
-            RectTransform rents = Card("Arriendos");
-            UiFactory.Label(rents, presenter.Text("ui.vivienda.ficha.arriendos"), TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
-            UiFactory.Label(rents, profile.RentsLabel, TextSize.Body, Theme.Ink);
-            if (profile.RangeLabel.Length > 0)
-            {
-                UiFactory.Label(rents, profile.RangeLabel, TextSize.Emphasis, Theme.Ink, FontStyles.Bold, Face.Mono);
-            }
-
-            UiFactory.Label(_body, presenter.Text("ui.vivienda.ficha.mas_datos"), TextSize.Note, Theme.MutedInk, FontStyles.Italic);
-            UiFactory.MakeButton(_body, presenter.Text("ui.vivienda.ver_avisos"), Theme.Accent, Theme.AccentText, () =>
+            Pieces.Row(_body, profile.RentsLabel, null, profile.RangeLabel);
+            Pieces.Button(_body, presenter.Text("ui.vivienda.ver_avisos"), ButtonKind.Primary, () =>
             {
                 _filter = "todos";
                 Go(Page.Listings);
             });
         }
 
-        /// <summary>Los avisos (boceto 3 A): como clasificados de diario, del más barato al más caro; lo que no te alcanza, apagado y con el porqué.</summary>
+        /// <summary>Los avisos (boceto 3 A): clasificados con foto, del más barato al más caro; las pestañas filtran.</summary>
         private void DrawListings(LifePresenter presenter)
         {
             CommuneProfileView? profile = presenter.CommuneProfile(_communeId);
-            Header(presenter.Text("ui.vivienda.avisos_en", profile?.Name ?? string.Empty));
+            Top(presenter.Text("ui.vivienda.avisos_en", profile?.Name ?? string.Empty));
 
-            // Los filtros: el que está puesto en tinta oscura.
-            RectTransform chips = Row(_body, "Filtros", 10);
-            foreach (string filter in Filters)
+            var labels = Filters.Select(f => presenter.Text("ui.vivienda.filtro." + f)).ToList();
+            Pieces.Tabs(_body, labels, System.Array.IndexOf(Filters, _filter), index =>
             {
-                string f = filter;
-                bool on = _filter == filter;
-                Button chip = UiFactory.MakeButton(chips, presenter.Text("ui.vivienda.filtro." + filter), on ? Theme.Ink : Theme.Option, on ? Theme.Background : Theme.Ink, () =>
-                {
-                    Sounds.Play(Sound.PencilTap);
-                    _filter = f;
-                    Redraw();
-                }, TextSize.Note, 0, 14);
-                chip.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1;
-            }
+                Sounds.Play(Sound.PencilTap);
+                _filter = Filters[index];
+                _showAll = false;
+                Redraw();
+            });
 
             IReadOnlyList<ListingRowView> rows = presenter.Listings(_communeId, _filter);
-            UiFactory.Label(_body, presenter.Text("ui.vivienda.avisos_cuantos", rows.Count), TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
-            foreach (ListingRowView row in rows)
+            if (rows.Count == 0)
+            {
+                UiFactory.Label(_body, presenter.Text("ui.vivienda.sin_avisos"), TextSize.Body, Theme.MutedInk);
+                return;
+            }
+
+            IEnumerable<ListingRowView> shown = _showAll ? rows : rows.Take(ShortList);
+            foreach (ListingRowView row in shown)
             {
                 string id = row.Id;
-                RectTransform card = TappableCard(row.Title, () =>
+                string tag = presenter.Text(row.Affordable ? "ui.vivienda.te_alcanza" : "ui.vivienda.no_te_alcanza");
+                Pieces.PhotoCard(_body, _photos!.Get(row.TypeId, row.FormId, row.Class), row.Title, row.RentLabel, tag, row.Affordable ? RowTone.Good : RowTone.Bad, () =>
                 {
                     _listingId = id;
                     Go(Page.Listing);
                 });
-                Color ink = row.Affordable ? Theme.Ink : Theme.FadedInk;
-                RectTransform top = Row(card, "Título y precio", 16);
-                TextMeshProUGUI title = UiFactory.Label(top, row.Title, TextSize.Emphasis, ink, FontStyles.Bold, Face.Title);
-                title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                UiFactory.Label(top, row.RentLabel, TextSize.Emphasis, ink, FontStyles.Bold, Face.Mono);
-                UiFactory.Label(card, row.Details, TextSize.Note, ink);
-                UiFactory.Label(card, row.Extra, TextSize.Note, Theme.MutedInk);
-                if (!row.Affordable && row.WhyNot.Length > 0)
+            }
+
+            if (!_showAll && rows.Count > ShortList)
+            {
+                Pieces.Button(_body, presenter.Text("ui.vivienda.ver_mas", rows.Count - ShortList), ButtonKind.Secondary, () =>
                 {
-                    UiFactory.Label(card, row.WhyNot, TextSize.Note, Theme.Bad, FontStyles.Italic);
-                }
+                    Sounds.Play(Sound.PencilTap);
+                    _showAll = true;
+                    Redraw();
+                });
             }
         }
 
-        /// <summary>El aviso abierto (boceto 4): la vivienda, lo que cuesta entrar, lo que te piden con ✓ y ✗, y las salidas.</summary>
+        /// <summary>El aviso abierto (boceto 4): la foto, el arriendo en grande, lo que te piden con ✓ o ✗, y postular o las salidas.</summary>
         private void DrawListing(LifePresenter presenter)
         {
             ListingDetailView? listing = presenter.Listing(_listingId);
+            Top(presenter.Text("ui.vivienda.aviso_titulo"));
             if (listing == null)
             {
                 return;
             }
 
-            Header(listing.Title);
-            UiFactory.Label(_body, listing.Details, TextSize.Body, Theme.Ink);
-            UiFactory.Label(_body, listing.ByLabel, TextSize.Note, Theme.MutedInk);
-
-            RectTransform money = Card("Lo que cuesta");
-            Amount(money, presenter.Text("ui.vivienda.aviso.arriendo"), listing.RentLabel);
+            Pieces.Photo(_body, _photos!.Get(listing.TypeId, listing.FormId, listing.Class), false, BigPhoto);
+            Pieces.Header(_body, listing.ByLabel, listing.Title);
+            Pieces.BigNumber(_body, presenter.Text("ui.vivienda.arriendo_mes"), listing.RentLabel, listing.Details);
             if (listing.FeesLabel.Length > 0)
             {
-                Amount(money, presenter.Text("ui.vivienda.aviso.gastos_comunes"), listing.FeesLabel);
+                Pieces.Row(_body, presenter.Text("ui.vivienda.aviso.gastos_comunes"), listing.FeesLabel);
             }
 
-            Amount(money, presenter.Text("ui.vivienda.aviso.entrar"), listing.EntryLabel);
-            UiFactory.Label(money, listing.EntryNote, TextSize.Note, Theme.MutedInk, FontStyles.Italic);
+            Pieces.Row(_body, presenter.Text("ui.vivienda.aviso.entrar"), listing.EntryLabel, listing.EntryNote);
 
-            UiFactory.Label(_body, presenter.Text("ui.vivienda.aviso.te_piden").ToUpperInvariant(), TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
+            Section(presenter.Text("ui.vivienda.aviso.te_piden"));
             foreach (RequirementView requirement in listing.Requirements)
             {
-                RectTransform line = Row(_body, "Requisito", 14);
-                UiFactory.Label(line, requirement.Met ? "✓" : "✗", TextSize.Body, requirement.Met ? Theme.Good : Theme.Bad, FontStyles.Bold);
-                TextMeshProUGUI label = UiFactory.Label(line, requirement.Label, TextSize.Body, Theme.Ink);
-                label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                Pieces.Row(_body, requirement.Label, presenter.Text(requirement.Met ? "ui.vivienda.cumples" : "ui.vivienda.no_cumples"), null, requirement.Met ? RowTone.Good : RowTone.Bad);
             }
 
             if (listing.CanRent)
             {
                 string id = listing.Id;
-                UiFactory.MakeButton(_body, presenter.Text("ui.vivienda.postular"), Theme.Accent, Theme.AccentText, () => Apply(presenter, id, null));
+                Pieces.Button(_body, presenter.Text("ui.vivienda.postular"), ButtonKind.Primary, () => Apply(presenter, id, null));
                 return;
             }
 
-            if (listing.Outs.Count > 0)
+            if (listing.Outs.Count == 0)
             {
-                UiFactory.Label(_body, presenter.Text("ui.vivienda.aviso.puedes").ToUpperInvariant(), TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
+                return;
             }
 
+            Section(presenter.Text("ui.vivienda.aviso.puedes"));
             foreach (HousingOutView way in listing.Outs)
             {
-                RectTransform card = Card(way.Title);
-                UiFactory.Label(card, way.Title, TextSize.Body, Theme.Ink, FontStyles.Bold);
-                UiFactory.Label(card, way.Message, TextSize.Note, Theme.MutedInk);
                 string id = listing.Id;
-                switch (way.Kind)
+                int? guarantor = way.PersonId;
+                UnityAction pick;
+                if (way.Kind == "aval")
                 {
-                    case "aval":
-                        int? guarantor = way.PersonId;
-                        UiFactory.MakeButton(card, presenter.Text("ui.vivienda.postular_aval"), Theme.Option, Theme.Ink, () => Apply(presenter, id, guarantor), TextSize.Body, 0, 18);
-                        break;
-                    case "roomie":
-                        UiFactory.MakeButton(card, presenter.Text("ui.vivienda.ver_roomies"), Theme.Option, Theme.Ink, () => Go(Page.Roommates), TextSize.Body, 0, 18);
-                        break;
-                    default:
-                        UiFactory.MakeButton(card, presenter.Text("ui.vivienda.ver_dueno"), Theme.Option, Theme.Ink, () =>
-                        {
-                            _filter = "todos";
-                            Back();
-                        }, TextSize.Body, 0, 18);
-                        break;
+                    pick = () => Apply(presenter, id, guarantor);
                 }
+                else if (way.Kind == "roomie")
+                {
+                    pick = () => Go(Page.Roommates);
+                }
+                else
+                {
+                    pick = () =>
+                    {
+                        _filter = "todos";
+                        Back();
+                    };
+                }
+
+                Pieces.Row(_body, way.Title, "›", way.Message, RowTone.Normal, pick);
             }
         }
 
         /// <summary>Postula (solo o con aval) y muestra la respuesta.</summary>
-        private void Apply(LifePresenter presenter, string listingId, int? guarantorId)
-        {
-            _answer = presenter.RentListing(listingId, guarantorId);
-            Sounds.Play(_answer.Done ? Sound.Approved : Sound.RedMark);
-            Haptics.Light();
-            if (_answer.Done)
-            {
-                Changed?.Invoke();
-            }
+        private void Apply(LifePresenter presenter, string listingId, int? guarantorId) => Answer(presenter.RentListing(listingId, guarantorId));
 
-            Go(Page.Answer);
-        }
-
-        /// <summary>La respuesta (boceto 4): "Te lo arriendan" en verde o "No te lo arriendan" en rojo, con las cifras.</summary>
+        /// <summary>La respuesta (boceto 4): la franja verde si te lo arriendan, la cifra en rojo si no.</summary>
         private void DrawAnswer(LifePresenter presenter)
         {
+            Top(presenter.Text("ui.grupo.donde_vives"));
             if (_answer == null)
             {
                 return;
             }
 
-            Header(_answer.Title);
-            UiFactory.Label(_body, _answer.Message, TextSize.Body, _answer.Done ? Theme.Good : Theme.Bad);
             if (_answer.Done)
             {
-                UiFactory.MakeButton(_body, presenter.Text("ui.vivienda.ver_tu_casa"), Theme.Accent, Theme.AccentText, () =>
+                LeaseView? lease = presenter.CurrentLease();
+                if (lease != null)
+                {
+                    Pieces.Photo(_body, _photos!.Get(lease.TypeId, lease.FormId, lease.Class), false, BigPhoto);
+                }
+
+                Pieces.Band(_body, _answer.Title, BandKind.Good);
+                UiFactory.Label(_body, _answer.Message, TextSize.Body, Theme.Ink);
+                Pieces.Button(_body, presenter.Text("ui.vivienda.ver_tu_casa"), ButtonKind.Primary, () =>
                 {
                     _history.Clear();
                     _page = Page.Home;
                     Sounds.Play(Sound.PageTurn);
                     Redraw();
                 });
+                return;
             }
+
+            Pieces.Header(_body, string.Empty, _answer.Title);
+            Pieces.Row(_body, _answer.Message, presenter.Text("ui.vivienda.no_cumples"), null, RowTone.Bad);
+            Pieces.Button(_body, presenter.Text("ui.vivienda.volver"), ButtonKind.Secondary, Back);
         }
 
-        /// <summary>Roomies (boceto 5): quienes viven contigo, tu gente con lo que te diría y el aviso de "busco roomie".</summary>
+        /// <summary>Roomies (boceto 5): tu parte en grande, y quienes viven contigo, tu gente y quienes respondieron tu aviso, en dos líneas.</summary>
         private void DrawRoommates(LifePresenter presenter)
         {
             RoommatesView? view = presenter.Roommates();
-            Header(presenter.Text("ui.vivienda.roomies_titulo"));
+            Top(presenter.Text("ui.vivienda.roomies_titulo"));
             if (view == null)
             {
                 UiFactory.Label(_body, presenter.Text("ui.vivienda.roomies_sin_arriendo"), TextSize.Body, Theme.MutedInk);
                 return;
             }
 
-            UiFactory.Label(_body, view.Title, TextSize.Body, Theme.Ink, FontStyles.Bold);
-            UiFactory.Label(_body, view.RoomLabel, TextSize.Note, Theme.MutedInk);
-            UiFactory.Label(_body, view.ShareLabel, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
+            Pieces.BigNumber(_body, presenter.Text("ui.vivienda.tu_parte_mes"), view.ShareAmount, view.RoomLabel);
+            People(presenter, presenter.Text("ui.vivienda.roomies_viven"), view.Current, "viven");
+            People(presenter, presenter.Text("ui.vivienda.roomies_tu_gente"), view.Candidates.OrderByDescending(c => c.WouldSayYes).ToList(), "gente");
+            People(presenter, presenter.Text("ui.vivienda.roomies_desconocidos"), view.Applicants, "aviso");
 
-            if (view.Current.Count > 0)
-            {
-                Section(presenter.Text("ui.vivienda.roomies_viven"));
-                foreach (RoommateRowView row in view.Current)
-                {
-                    int id = row.PersonId;
-                    PersonRow(row, presenter.Text("ui.vivienda.roomies_que_se_vaya"), Theme.Option, () =>
-                    {
-                        presenter.RemoveRoommate(id);
-                        Changed?.Invoke();
-                        Redraw();
-                    });
-                }
-            }
-
-            if (view.Candidates.Count > 0)
-            {
-                Section(presenter.Text("ui.vivienda.roomies_tu_gente"));
-                foreach (RoommateRowView row in view.Candidates)
-                {
-                    int id = row.PersonId;
-                    PersonRow(row, row.WouldSayYes ? presenter.Text("ui.vivienda.roomies_invitar") : null, Theme.Accent, () => Answer(presenter.InviteRoommate(id)));
-                }
-            }
-
-            Section(presenter.Text("ui.vivienda.roomies_desconocidos"));
-            foreach (RoommateRowView row in view.Applicants)
-            {
-                int id = row.PersonId;
-                PersonRow(row, row.WouldSayYes ? presenter.Text("ui.vivienda.roomies_elegir") : null, Theme.Accent, () => Answer(presenter.AcceptRoommateApplicant(id)));
-            }
-
-            UiFactory.Label(_body, view.AdNote, TextSize.Note, Theme.MutedInk, FontStyles.Italic);
+            Section(presenter.Text("ui.vivienda.roomies_aviso"));
+            UiFactory.Label(_body, view.AdNote, TextSize.Body, Theme.MutedInk);
             if (view.CanPostAd)
             {
-                UiFactory.MakeButton(_body, presenter.Text("ui.vivienda.roomies_publicar"), Theme.Option, Theme.Ink, () =>
+                Pieces.Button(_body, presenter.Text("ui.vivienda.roomies_publicar"), ButtonKind.Secondary, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     presenter.PostRoommateAd();
                     Redraw();
                 });
+            }
+        }
+
+        /// <summary>Un grupo de personas: hasta 5, cada una en dos líneas; al tocarla se ve qué te diría.</summary>
+        private void People(LifePresenter presenter, string title, IReadOnlyList<RoommateRowView> rows, string group)
+        {
+            if (rows.Count == 0)
+            {
+                return;
+            }
+
+            Section(title);
+            foreach (RoommateRowView row in rows.Take(ShortList))
+            {
+                RoommateRowView person = row;
+                string? value = group != "viven" && row.WouldSayYes ? presenter.Text("ui.vivienda.dice_si") : null;
+                Pieces.Row(_body, row.Name, value, row.Line, row.WouldSayYes ? RowTone.Good : RowTone.Normal, () =>
+                {
+                    _person = person;
+                    _personGroup = group;
+                    Go(Page.Person);
+                });
+            }
+        }
+
+        /// <summary>Una persona: quién es, lo que te diría y lo que puedes hacer.</summary>
+        private void DrawPerson(LifePresenter presenter)
+        {
+            RoommateRowView? row = _person;
+            Top(presenter.Text("ui.vivienda.roomies_titulo"));
+            if (row == null)
+            {
+                return;
+            }
+
+            Pieces.Header(_body, row.Line, row.Name);
+            if (row.Answer.Length > 0)
+            {
+                UiFactory.Label(_body, row.Answer, TextSize.Subtitle, Theme.Ink, FontStyles.Italic);
+            }
+
+            int id = row.PersonId;
+            switch (_personGroup)
+            {
+                case "viven":
+                    Pieces.Button(_body, presenter.Text("ui.vivienda.roomies_que_se_vaya"), ButtonKind.Secondary, () =>
+                    {
+                        presenter.RemoveRoommate(id);
+                        Changed?.Invoke();
+                        Back();
+                    });
+                    break;
+                case "gente" when row.WouldSayYes:
+                    Pieces.Button(_body, presenter.Text("ui.vivienda.roomies_invitar"), ButtonKind.Primary, () => Answer(presenter.InviteRoommate(id)));
+                    break;
+                case "aviso" when row.WouldSayYes:
+                    Pieces.Button(_body, presenter.Text("ui.vivienda.roomies_elegir"), ButtonKind.Primary, () => Answer(presenter.AcceptRoommateApplicant(id)));
+                    break;
             }
         }
 
@@ -513,85 +546,15 @@ namespace MistakesLife.Unity
             Go(Page.Answer);
         }
 
-        /// <summary>Una persona: su nombre, en qué anda y lo que gana, lo que te diría y, si se puede, un botón.</summary>
-        private void PersonRow(RoommateRowView row, string? action, Color actionColor, UnityEngine.Events.UnityAction onClick)
+        /// <summary>La casa de tu familia: la del barrio según el nivel del hogar (las mismas que se ven en la calle).</summary>
+        private Texture FamilyPhoto(LifePresenter presenter)
         {
-            RectTransform card = Card(row.Name);
-            UiFactory.Label(card, row.Name, TextSize.Body, Theme.Ink, FontStyles.Bold);
-            if (row.Line.Length > 0)
-            {
-                UiFactory.Label(card, row.Line, TextSize.Note, Theme.MutedInk);
-            }
-
-            if (row.Answer.Length > 0)
-            {
-                UiFactory.Label(card, row.Answer, TextSize.Note, row.WouldSayYes ? Theme.Good : Theme.MutedInk, FontStyles.Italic);
-            }
-
-            if (action != null)
-            {
-                UiFactory.MakeButton(card, action, actionColor, actionColor == Theme.Accent ? Theme.AccentText : Theme.Ink, onClick, TextSize.Body, 0, 18);
-            }
+            int level = presenter.Snapshot().Home.HouseholdLevel;
+            string classId = level < 35 ? "baja" : level < 60 ? "media" : "alta";
+            return _photos!.Get("vivienda.familia." + classId, "vivienda.casa", classId);
         }
 
-        /// <summary>El título de la página como cabecera de diario: grande y con doble raya debajo.</summary>
-        private void Header(string text)
-        {
-            UiFactory.Label(_body, text, TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title);
-            Rule(4);
-            Rule(2);
-        }
-
-        /// <summary>El nombre de un grupo, en mayúsculas y letra mono, con su raya.</summary>
-        private void Section(string text)
-        {
-            Rule(2);
-            UiFactory.Label(_body, text.ToUpperInvariant(), TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
-        }
-
-        /// <summary>Una tarjeta del fondo cálido.</summary>
-        private RectTransform Card(string name) => UiFactory.Column(_body, name, 28, 8, Theme.Card);
-
-        /// <summary>Una tarjeta que se toca entera (una comuna, un aviso).</summary>
-        private RectTransform TappableCard(string name, UnityEngine.Events.UnityAction onClick)
-        {
-            RectTransform card = Card(name);
-            Button button = card.gameObject.AddComponent<Button>();
-            button.targetGraphic = card.GetComponent<Image>();
-            button.onClick.AddListener(onClick);
-            return card;
-        }
-
-        /// <summary>Un monto con su nombre a la izquierda y la cifra en letra mono a la derecha.</summary>
-        private static void Amount(Transform parent, string label, string amount)
-        {
-            RectTransform row = Row(parent, label, 16);
-            TextMeshProUGUI name = UiFactory.Label(row, label, TextSize.Body, Theme.Ink);
-            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(row, amount, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
-        }
-
-        /// <summary>Una raya del alto pedido, en tinta.</summary>
-        private void Rule(int height)
-        {
-            RectTransform rule = UiFactory.Child(_body, "Raya");
-            rule.gameObject.AddComponent<Image>().color = Theme.Ink;
-            LayoutElement size = rule.gameObject.AddComponent<LayoutElement>();
-            size.minHeight = size.preferredHeight = height;
-        }
-
-        /// <summary>Una fila horizontal que reparte a sus hijos de izquierda a derecha.</summary>
-        private static RectTransform Row(Transform parent, string name, int spacing)
-        {
-            RectTransform row = UiFactory.Child(parent, name);
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = spacing;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            return row;
-        }
+        /// <summary>El nombre de una parte de la página, chico y en letra de máquina, con la cabecera de diario.</summary>
+        private void Section(string text) => UiFactory.Label(_body, text, TextSize.Note, Theme.FadedInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
     }
 }

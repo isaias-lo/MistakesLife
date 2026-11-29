@@ -801,21 +801,6 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: esta vida todavía no tiene presupuesto; no sale pantalla-presupuesto.png.");
             }
 
-            CityMapView? city = life.HousingSearch();
-            if (city != null && city.Communes.Count > 0)
-            {
-                // Dónde vives (D7a-3b): tu casa, el mapa, la ficha de una comuna, sus avisos, un aviso abierto y los roomies.
-                string commune = city.Communes[0].Id;
-                foreach (string page in new[] { "casa", "mapa", "comuna", "avisos", "aviso", "roomies" })
-                {
-                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-" + page + ".png"), housing: page, housingCommune: commune);
-                }
-            }
-            else
-            {
-                Debug.LogWarning("Capturas: esta vida todavía no puede buscar dónde vivir; no sale pantalla-vivienda-mapa.png.");
-            }
-
             if (life.Savings() != null)
             {
                 // Tu ahorro (D6-3c): la hoja para elegir dónde guardar, tus metas después de ahorrar de
@@ -827,6 +812,39 @@ namespace MistakesLife.Unity.Editor
             else
             {
                 Debug.LogWarning("Capturas: esta vida no tiene ahorro en su banco; no sale pantalla-ahorro.png.");
+            }
+
+            CityMapView? city = life.HousingSearch();
+            if (city != null && city.Communes.Count > 0)
+            {
+                // Dónde vives (D7a-3b): con tu familia, el mapa, la ficha de una comuna, sus avisos y un
+                // aviso abierto; después arrienda lo más barato que le alcanza y saca tu casa y tus roomies.
+                // Va al final porque arrendar cambia la vida que usan las otras capturas.
+                string commune = city.Communes[city.Communes.Count / 2].Id;
+                foreach (string page in new[] { "casa", "mapa", "comuna", "avisos", "aviso" })
+                {
+                    string name = page == "casa" ? "familia" : page;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-" + name + ".png"), housing: page, housingCommune: commune);
+                }
+
+                // El mapa va de la comuna más cara a la más barata, y cada lista del aviso más barato al más caro.
+                ListingRowView? cheapest = city.Communes
+                    .Reverse()
+                    .SelectMany(c => life.Listings(c.Id, "alcanza"))
+                    .FirstOrDefault();
+                if (cheapest != null && life.RentListing(cheapest.Id).Done)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-casa.png"), housing: "casa", housingCommune: commune);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-roomies.png"), housing: "roomies", housingCommune: commune);
+                }
+                else
+                {
+                    Debug.LogWarning("Capturas: a esta vida no le alcanza ningún aviso; no sale pantalla-vivienda-casa.png.");
+                }
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: esta vida todavía no puede buscar dónde vivir; no sale pantalla-vivienda-mapa.png.");
             }
 
             return count;

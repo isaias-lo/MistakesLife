@@ -3,8 +3,9 @@ namespace MistakesLife.Core.Presentation
     /// <summary>La ficha de una comuna (D7a-3): el viaje a la pega y los arriendos, con datos reales.</summary>
     public sealed class CommuneProfileView
     {
-        public CommuneProfileView(string id, string name, string classLabel, string commuteLabel, string commuteNote, string rentsLabel, string rangeLabel, bool isHere)
+        public CommuneProfileView(string id, string name, string classLabel, string commuteLabel, string commuteNote, string rentsLabel, string rangeLabel, bool isHere, string fromAmount)
         {
+            FromAmount = fromAmount;
             Id = id;
             Name = name;
             ClassLabel = classLabel;
@@ -38,5 +39,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si vives en esa comuna.</summary>
         public bool IsHere { get; }
+
+        /// <summary>El arriendo más barato de este mes, solo el monto: "$180.000" (vacío si no hay avisos).</summary>
+        public string FromAmount { get; }
     }
 }

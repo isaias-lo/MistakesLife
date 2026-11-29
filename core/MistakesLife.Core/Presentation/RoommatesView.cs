@@ -5,8 +5,9 @@ namespace MistakesLife.Core.Presentation
     /// <summary>Con quién vivir (D7a-3): tus roomies, tu gente que podría venirse y el aviso de "busco roomie".</summary>
     public sealed class RoommatesView
     {
-        public RoommatesView(string title, string roomLabel, string shareLabel, IReadOnlyList<RoommateRowView> current, IReadOnlyList<RoommateRowView> candidates, IReadOnlyList<RoommateRowView> applicants, bool canPostAd, string adNote)
+        public RoommatesView(string title, string roomLabel, string shareLabel, IReadOnlyList<RoommateRowView> current, IReadOnlyList<RoommateRowView> candidates, IReadOnlyList<RoommateRowView> applicants, bool canPostAd, string adNote, string shareAmount)
         {
+            ShareAmount = shareAmount;
             Title = title;
             RoomLabel = roomLabel;
             ShareLabel = shareLabel;
@@ -40,5 +41,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"En unas semanas te escribe gente por Mensajito..." o "Publicaste tu aviso: esperas respuestas".</summary>
         public string AdNote { get; }
+
+        /// <summary>Tu parte al mes, solo el monto: "$260.000" (el número grande de la pantalla).</summary>
+        public string ShareAmount { get; }
     }
 }

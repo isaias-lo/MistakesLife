@@ -2174,7 +2174,8 @@ namespace MistakesLife.Core.Presentation
                 note,
                 Text("ui.vivienda.avisos_resumen", listings.Select(l => l.TypeId).Distinct().Count(), listings.Count),
                 range,
-                player.Residence?.CommuneId == commune.Id);
+                player.Residence?.CommuneId == commune.Id,
+                listings.Count == 0 ? string.Empty : MoneyLabel(listings.Min(l => ListingRules.Today(world, player, l.BaseRent))));
         }
 
         /// <summary>
@@ -2208,7 +2209,8 @@ namespace MistakesLife.Core.Presentation
                     fees.Length == 0 ? by : fees + " · " + by,
                     MoneyLabel(ListingRules.Today(world, player, listing.BaseRent)),
                     affordable,
-                    affordable ? string.Empty : ShortRefusal(player, listing, why)));
+                    affordable ? string.Empty : ShortRefusal(player, listing, why),
+                    HousingClass(player, listing.TypeId)));
             }
 
             return rows;
@@ -2289,7 +2291,8 @@ namespace MistakesLife.Core.Presentation
                 T(listing.ByAgency ? "ui.vivienda.lo_publica_corredora" : "ui.vivienda.lo_publica_dueno"),
                 requirements,
                 why == ListingRules.Refusal.None,
-                outs);
+                outs,
+                HousingClass(player, listing.TypeId));
         }
 
         /// <summary>
@@ -2368,7 +2371,8 @@ namespace MistakesLife.Core.Presentation
                 candidates,
                 applicants,
                 free > 0 && lease.RoommateAdWeek == null,
-                adNote);
+                adNote,
+                MoneyLabel(share));
         }
 
         /// <summary>Le pides a alguien que conoces que se venga a vivir contigo (D7a-3).</summary>
@@ -2439,8 +2443,14 @@ namespace MistakesLife.Core.Presentation
                 lease.MonthsLeft > 0 ? Text(lease.MonthsLeft == 1 ? "ui.vivienda.queda_mes" : "ui.vivienda.quedan_meses", lease.MonthsLeft) : T("ui.vivienda.mes_a_mes"),
                 roommates == 0 ? Text("ui.vivienda.tu_parte_solo", MoneyLabel(share)) : Text(roommates == 1 ? "ui.vivienda.tu_parte_roomie" : "ui.vivienda.tu_parte_roomies", MoneyLabel(share), roommates),
                 commute,
-                lease.MonthsLeft > 0 ? Text("ui.vivienda.irte_pierdes", MoneyLabel(lease.Deposit)) : Text("ui.vivienda.irte_devuelven", MoneyLabel(lease.Deposit)));
+                lease.MonthsLeft > 0 ? Text("ui.vivienda.irte_pierdes", MoneyLabel(lease.Deposit)) : Text("ui.vivienda.irte_devuelven", MoneyLabel(lease.Deposit)),
+                HousingRules.FormOf(Session.Content, player, lease.TypeId),
+                HousingClass(player, lease.TypeId),
+                MoneyLabel(share));
         }
+
+        /// <summary>La clase de una vivienda ("baja", "media" o "alta"), o vacío si no tiene (las viviendas sin aviso).</summary>
+        private string HousingClass(Character player, string typeId) => HousingRules.RulesFor(Session.Content, player)?.Type(typeId)?.Class ?? string.Empty;
 
         /// <summary>"55 m² · 2 dormitorios · 1 baño · 4º piso" y, con los extras, los detalles de la vivienda.</summary>
         private string ListingDetails(Character player, RentalListing listing, bool withExtras)

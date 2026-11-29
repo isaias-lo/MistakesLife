@@ -547,7 +547,7 @@ namespace MistakesLife.Unity
             _bank = new BankScreen(safe) { Changed = BankChanged };
             _bankNotice = new BankNotice(safe, this);
             _budget = new BudgetScreen(safe);
-            _housing = new HousingScreen(safe) { Changed = ActionDone };
+            _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
             _studies = new StudiesScreen(safe);

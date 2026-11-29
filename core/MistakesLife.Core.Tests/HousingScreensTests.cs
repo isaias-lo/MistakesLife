@@ -143,6 +143,28 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void LasPantallas_TraenLosMontosSolos_YLaClaseParaLaFoto()
+        {
+            LifePresenter presenter = Adult(5000000m, 10000000m);
+            CommuneProfileView profile = presenter.CommuneProfile("comuna.maipu")!;
+            Assert.StartsWith("$", profile.FromAmount);
+            Assert.Contains(profile.FromAmount, profile.RangeLabel);
+
+            ListingRowView row = presenter.Listings("comuna.maipu", "alcanza").First(r => r.TypeId == "vivienda.casa_pareada");
+            Assert.Equal("media", row.Class);
+            Assert.Equal("media", presenter.Listing(row.Id)!.Class);
+            Assert.Equal("baja", presenter.Listings("comuna.puente_alto").First().Class);
+
+            Assert.True(presenter.RentListing(row.Id).Done);
+            LeaseView lease = presenter.CurrentLease()!;
+            Assert.Equal("vivienda.casa", lease.FormId);
+            Assert.Equal("media", lease.Class);
+            Assert.StartsWith("$", lease.ShareAmount);
+            Assert.Contains(lease.ShareAmount, lease.ShareLabel);
+            Assert.Equal(lease.ShareAmount, presenter.Roommates()!.ShareAmount);
+        }
+
+        [Fact]
         public void Menor_NoVeElMapaDeAvisos()
         {
             var presenter = new LifePresenter(new LifeSession(Content, 5, "pais.chile"));

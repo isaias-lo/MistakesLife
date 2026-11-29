@@ -5,8 +5,9 @@ namespace MistakesLife.Core.Presentation
     /// <summary>El aviso abierto (D7a-3): la vivienda, lo que cuesta entrar, lo que te piden y las salidas.</summary>
     public sealed class ListingDetailView
     {
-        public ListingDetailView(string id, string typeId, string formId, string title, string details, string rentLabel, string feesLabel, string entryLabel, string entryNote, string byLabel, IReadOnlyList<RequirementView> requirements, bool canRent, IReadOnlyList<HousingOutView> outs)
+        public ListingDetailView(string id, string typeId, string formId, string title, string details, string rentLabel, string feesLabel, string entryLabel, string entryNote, string byLabel, IReadOnlyList<RequirementView> requirements, bool canRent, IReadOnlyList<HousingOutView> outs, string classId)
         {
+            Class = classId;
             Id = id;
             TypeId = typeId;
             FormId = formId;
@@ -60,5 +61,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Lo que puedes hacer si no (vacío si sí).</summary>
         public IReadOnlyList<HousingOutView> Outs { get; }
+
+        /// <summary>La clase de la vivienda, "baja", "media" o "alta" (para la foto 3D mientras no hay modelo propio).</summary>
+        public string Class { get; }
     }
 }

@@ -22,6 +22,8 @@ namespace MistakesLife.Unity
     /// <item><see cref="Stamp"/>: el timbre rojo de lo que queda registrado.</item>
     /// <item><see cref="Band"/>: la franja "Última hora" (roja) o de una buena noticia (verde).</item>
     /// <item><see cref="Photo"/>: una foto a color (el presente) o en blanco y negro con trama (el pasado).</item>
+    /// <item><see cref="PhotoCard"/>: un clasificado, foto a la izquierda y dos líneas (qué es y cuánto cuesta).</item>
+    /// <item><see cref="Tabs"/>: las pestañas para filtrar una lista.</item>
     /// </list>
     /// Solo forma y color: nada de reglas del juego. Los colores salen de <see cref="Theme"/>,
     /// los tamaños de <see cref="TextSize"/> y las letras de <see cref="Fonts"/>.
@@ -48,6 +50,11 @@ namespace MistakesLife.Unity
 
         /// <summary>Distancia entre los puntitos de la trama de imprenta.</summary>
         private const int DotSpacing = 16;
+
+        /// <summary>Ancho y alto de la foto de un clasificado (<see cref="PhotoCard"/>).</summary>
+        private const int CardPhotoWidth = 300;
+
+        private const int CardPhotoHeight = 225;
 
         private static Sprite? _straight;
         private static Sprite? _frame;
@@ -498,6 +505,108 @@ namespace MistakesLife.Unity
         {
             photo.texture = picture;
             photo.color = picture == null ? Theme.PhotoEmpty : Color.white;
+        }
+
+        // ─── Clasificado con foto ───
+
+        /// <summary>
+        /// Un clasificado de diario (un aviso, una persona): la foto a la izquierda y dos líneas a la
+        /// derecha, nada más (regla de forma 3): qué es y cuánto cuesta. Con <paramref name="tag"/>,
+        /// una palabra al lado del monto ("te alcanza", "no te alcanza") en verde o rojo según
+        /// <paramref name="tone"/>. El resto se ve al tocarlo.
+        /// </summary>
+        public static RectTransform PhotoCard(Transform parent, Texture? picture, string title, string? value, string? tag = null, RowTone tone = RowTone.Normal, UnityAction? onClick = null)
+        {
+            RectTransform card = Stack(parent, "Clasificado", 0);
+            Rule(card);
+
+            RectTransform line = Line(card, "Foto y texto");
+            HorizontalLayoutGroup layout = line.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(0, 0, 20, 20);
+            layout.spacing = 32;
+
+            RectTransform frame = Stack(line, "Marco de la foto", 0);
+            LayoutElement frameSize = frame.gameObject.AddComponent<LayoutElement>();
+            frameSize.minWidth = frameSize.preferredWidth = CardPhotoWidth;
+            Photo(frame, picture, false, CardPhotoHeight);
+
+            RectTransform text = Stack(line, "Texto", 10);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI name = UiFactory.Label(text, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+
+            RectTransform second = Line(text, "Monto");
+            if (!string.IsNullOrEmpty(value))
+            {
+                TextMeshProUGUI amount = UiFactory.Label(second, value!, TextSize.Emphasis, Theme.Ink, FontStyles.Bold, Face.Mono);
+                KeepWhole(amount);
+            }
+
+            if (!string.IsNullOrEmpty(tag))
+            {
+                Color ink = tone switch
+                {
+                    RowTone.Good => Theme.Good,
+                    RowTone.Bad => Theme.Bad,
+                    _ => Theme.MutedInk,
+                };
+                TextMeshProUGUI word = UiFactory.Label(second, tag!, TextSize.Note, ink, FontStyles.Normal, Face.Mono);
+                word.textWrappingMode = TextWrappingModes.NoWrap;
+                word.overflowMode = TextOverflowModes.Ellipsis;
+                word.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            if (onClick != null)
+            {
+                Image touch = card.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+                UnityEngine.UI.Button button = card.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = touch;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(onClick);
+            }
+
+            return card;
+        }
+
+        // ─── Pestañas ───
+
+        /// <summary>
+        /// Las pestañas de una lista, como las secciones de un diario ("Todos", "Pieza", "Depto"):
+        /// la elegida en tinta entera con una raya amarilla abajo (lo que eliges es lo tuyo), las
+        /// demás apagadas. Sirven para filtrar una lista larga (regla de forma 4).
+        /// </summary>
+        public static RectTransform Tabs(Transform parent, IReadOnlyList<string> labels, int selected, UnityAction<int> onPick)
+        {
+            RectTransform bar = Line(parent, "Pestañas");
+            HorizontalLayoutGroup layout = bar.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 8;
+            layout.childForceExpandWidth = true;
+            for (int i = 0; i < labels.Count; i++)
+            {
+                int index = i;
+                bool on = i == selected;
+                RectTransform tab = Stack(bar, labels[i], 10);
+                tab.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 18, 0);
+                LayoutElement tabSize = tab.gameObject.AddComponent<LayoutElement>();
+                tabSize.minHeight = ButtonHeight;
+                tabSize.preferredWidth = 1;
+                tabSize.flexibleWidth = 1;
+                Image touch = tab.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+                UnityEngine.UI.Button button = tab.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = touch;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(() => onPick(index));
+
+                TextMeshProUGUI name = UiFactory.Label(tab, labels[i], TextSize.Note, on ? Theme.Ink : Theme.FadedInk, on ? FontStyles.Bold : FontStyles.Normal);
+                name.alignment = TextAlignmentOptions.Center;
+                name.textWrappingMode = TextWrappingModes.NoWrap;
+                RuleOf(tab, on ? Theme.Accent : Theme.Rule, on ? DoubleLine + 2 : ThinLine);
+            }
+
+            return bar;
         }
 
         // ─── Ayudas de este archivo ───
