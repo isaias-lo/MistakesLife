@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Presentation;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -333,7 +334,7 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>La pregunta a mano en tu cuaderno, con sus alternativas también a mano. Devuelve las alternativas.</summary>
+        /// <summary>La pregunta impresa en tu cuaderno, con sus alternativas impresas (lo que se anota encima va a mano). Devuelve las alternativas.</summary>
         private List<Button> DrawQuestion(string subjectName, StudyQuestionView question)
         {
             StartPage(subjectName, null);
@@ -343,7 +344,7 @@ namespace MistakesLife.Unity
             }
 
             RectTransform sheet = Pieces.Notebook(_body, question.Caption);
-            Pieces.Handwriting(sheet, question.Text, Theme.PaperInk, TextSize.HandwritingQuestion);
+            Pieces.Printed(sheet, question.Text, Theme.PaperInk);
             var options = new List<Button>();
             for (int i = 0; i < question.Options.Count; i++)
             {
@@ -375,7 +376,7 @@ namespace MistakesLife.Unity
             }
 
             Transform sheet = options[0].transform.parent;
-            Pieces.Handwriting(sheet, answer.Verdict + " " + answer.Explanation, answer.Correct ? Theme.GoodPaperInk : Theme.BadPaperInk);
+            Pieces.Handwriting(sheet, answer.Verdict + " " + answer.Explanation, answer.Correct ? Theme.NotebookGoodNote : Theme.NotebookBadNote);
             if (answer.PartnerLine != null)
             {
                 Pieces.Handwriting(sheet, answer.PartnerLine, Theme.NotebookHelper);
@@ -428,14 +429,14 @@ namespace MistakesLife.Unity
             for (int i = 0; i < result.Notes.Count; i++)
             {
                 StudyNoteView note = result.Notes[i];
-                Pieces.Handwriting(sheet, (i + 1) + ". " + note.Question, Theme.PaperMutedInk, TextSize.Body);
+                Pieces.Printed(sheet, (i + 1) + ". " + note.Question, Theme.PaperMutedInk, TextSize.Body, FontStyles.Normal);
                 if (note.IsCorrect)
                 {
-                    Pieces.Handwriting(sheet, note.Chosen + "   " + presenter.Text("ui.estudio.marca.bien"), Theme.GoodPaperInk);
+                    Pieces.Handwriting(sheet, note.Chosen + "   " + presenter.Text("ui.estudio.marca.bien"), Theme.NotebookGoodNote);
                 }
                 else
                 {
-                    Pieces.Handwriting(sheet, "<s>" + note.Chosen + "</s>   " + presenter.Text("ui.estudio.era", note.Correct), Theme.BadPaperInk);
+                    Pieces.Handwriting(sheet, "<s>" + note.Chosen + "</s>   " + presenter.Text("ui.estudio.era", note.Correct), Theme.NotebookBadNote);
                 }
             }
 
@@ -461,7 +462,7 @@ namespace MistakesLife.Unity
             StartPage(result.Title, null);
             RectTransform sheet = Pieces.Notebook(_body, string.Empty);
             Pieces.Handwriting(sheet, result.Score, Theme.PaperInk, TextSize.HandwritingQuestion);
-            Pieces.Handwriting(sheet, result.Verdict, result.Change > 0 ? Theme.GoodPaperInk : Theme.BadPaperInk);
+            Pieces.Handwriting(sheet, result.Verdict, result.Change > 0 ? Theme.NotebookGoodNote : Theme.NotebookBadNote);
 
             LifeBarLevel level = LifeBarView.LevelOf(result.Performance);
             RowTone tone = level == LifeBarLevel.Good ? RowTone.Good : level == LifeBarLevel.Middle ? RowTone.Normal : RowTone.Bad;

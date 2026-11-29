@@ -90,8 +90,14 @@ namespace MistakesLife.Unity
         /// <summary>Las líneas del cuaderno donde estudias (D15-3b): tinta muy suave sobre el papel.</summary>
         public static readonly Color NotebookLine = new Color(0.106f, 0.098f, 0.09f, 0.16f);
 
-        /// <summary>La letra de quien estudia contigo en tu cuaderno, y tu respuesta subrayada: el Pacífico de la marca.</summary>
-        public static readonly Color NotebookHelper = UiFactory.Hex(0x0F4C5C);
+        /// <summary>La letra de quien estudia contigo en tu cuaderno: el Pacífico de la marca, oscurecido para que se lea bien sobre el papel.</summary>
+        public static readonly Color NotebookHelper = UiFactory.Hex(0x0A3540);
+
+        /// <summary>La explicación anotada a mano cuando te equivocas: rojo más oscuro que el de las marcas, para leerse cómodo.</summary>
+        public static readonly Color NotebookBadNote = UiFactory.Hex(0x6B0F0D);
+
+        /// <summary>La explicación anotada a mano cuando aciertas: verde más oscuro que el de las marcas.</summary>
+        public static readonly Color NotebookGoodNote = UiFactory.Hex(0x0A4026);
 
         /// <summary>"Día clave": rojo de imprenta, como timbre sobre el papel.</summary>
         public static readonly Color KeyInk = UiFactory.Hex(0xC8211F);

@@ -947,7 +947,18 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// Una alternativa escrita a mano en el cuaderno ("b)  3/4"): la fila entera se toca y es
+        /// Una línea impresa en la hoja del cuaderno (la pregunta, como una guía del colegio). Lo impreso
+        /// se lee fácil en cualquier celular; la mano queda solo para lo que se anota encima.
+        /// </summary>
+        public static TextMeshProUGUI Printed(Transform parent, string text, Color ink, int size = TextSize.NotebookQuestion, FontStyles style = FontStyles.Bold)
+        {
+            TextMeshProUGUI label = UiFactory.Label(parent, text, size, ink, style, Face.Body);
+            label.richText = true;
+            return label;
+        }
+
+        /// <summary>
+        /// Una alternativa impresa en el cuaderno ("b)  3/4"): la fila entera se toca y es
         /// tan alta como un botón. Después de responder se marca con <see cref="MarkNotebookOption"/>.
         /// </summary>
         public static UnityEngine.UI.Button NotebookOption(Transform parent, string letter, string text, UnityAction onClick)
@@ -964,16 +975,17 @@ namespace MistakesLife.Unity
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(onClick);
 
-            TextMeshProUGUI mark = Handwriting(row, letter + ")", Theme.PaperMutedInk);
+            TextMeshProUGUI mark = Printed(row, letter + ")", Theme.PaperMutedInk, TextSize.NotebookOption, FontStyles.Bold);
             KeepWhole(mark);
-            TextMeshProUGUI answer = Handwriting(row, text, Theme.PaperInk);
+            TextMeshProUGUI answer = Printed(row, text, Theme.PaperInk, TextSize.NotebookOption, FontStyles.Normal);
             answer.name = NotebookAnswer;
             answer.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             return button;
         }
 
         /// <summary>
-        /// Marca una alternativa después de responder, como se corrige un cuaderno: la que elegiste
+        /// Marca una alternativa después de responder, como se corrige un cuaderno (las marcas y la nota
+        /// del lado van a mano, encima de lo impreso): la que elegiste
         /// va subrayada; si estaba mal, tachada en rojo; la correcta, en verde. <paramref name="note"/>
         /// se escribe al lado ("bien", "era esta"), para que el color nunca vaya solo.
         /// </summary>
