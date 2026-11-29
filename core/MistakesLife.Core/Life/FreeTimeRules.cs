@@ -12,7 +12,8 @@ namespace MistakesLife.Core.Life
     /// de la semana (una tarde o una noche) que está vacío o con tiempo muerto (la tele, el
     /// celular: "tiempo_libre" en actividades/) es una tarde libre que puede usar este mes. Si su
     /// semana está llena de deporte, amigos o hijos, le quedan menos; si la pega o la U lo dejan
-    /// sin energía, igual tiene las tardes, pero cansado rinde menos.
+    /// sin energía, igual tiene las tardes, pero cansado rinde menos. Desde D7a, el viaje a la pega o
+    /// al estudio se lleva tardes según la comuna donde vive ("tardes_traslado").
     /// </summary>
     public static class FreeTimeRules
     {
@@ -41,7 +42,8 @@ namespace MistakesLife.Core.Life
                 }
             }
 
-            return Math.Min(MaxPerMonth, free);
+            // El viaje a la pega o al estudio se lleva tardes (D7a): más desde las comunas lejos.
+            return Math.Max(0, Math.Min(MaxPerMonth, free) - Economy.ListingRules.CommuteAfternoons(content, character));
         }
 
         /// <summary>Lo que ya usó este mes (nada si lo último que usó fue de otro mes).</summary>

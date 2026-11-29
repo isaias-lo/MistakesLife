@@ -16,6 +16,9 @@ namespace MistakesLife.Core.Content
     /// </summary>
     public sealed class ContentDatabase
     {
+        /// <summary>Las clases de las comunas y las viviendas de Dónde vives (D7a).</summary>
+        public static readonly string[] HousingClasses = { "baja", "media", "alta" };
+
         private readonly SortedDictionary<string, EventDefinition> _events = new SortedDictionary<string, EventDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, SeedTypeDefinition> _seedTypes = new SortedDictionary<string, SeedTypeDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, NewsDefinition> _news = new SortedDictionary<string, NewsDefinition>(StringComparer.Ordinal);
@@ -1034,15 +1037,29 @@ namespace MistakesLife.Core.Content
                 {
                     _errors.Add(new ContentError(cityWhere, "debe tener al menos una comuna."));
                 }
+                else if (city.Communes.All(c => c.BirthWeight <= 0))
+                {
+                    _errors.Add(new ContentError(cityWhere, "al menos una comuna debe tener peso_nacimiento mayor que 0."));
+                }
 
                 foreach (CommuneDefinition commune in city.Communes)
                 {
                     string communeWhere = $"{cityWhere}, {commune.Id}";
                     CheckId(communeWhere, commune.Id, "comuna.");
                     CheckUnique(communeWhere, commune.Id, seen);
-                    if (commune.BirthWeight <= 0)
+                    if (commune.BirthWeight < 0)
                     {
-                        _errors.Add(new ContentError(communeWhere, "peso_nacimiento debe ser mayor que 0."));
+                        _errors.Add(new ContentError(communeWhere, "peso_nacimiento no puede ser negativo (0: ahí no se nace)."));
+                    }
+
+                    if (commune.Class != null && System.Array.IndexOf(HousingClasses, commune.Class) < 0)
+                    {
+                        _errors.Add(new ContentError(communeWhere, $"clase '{commune.Class}' no existe (usa {string.Join(", ", HousingClasses)})."));
+                    }
+
+                    if (commune.CommuteMinutes < 0 || commune.CommuteAfternoons < 0)
+                    {
+                        _errors.Add(new ContentError(communeWhere, "traslado_minutos y tardes_traslado no pueden ser negativos."));
                     }
 
                     if (commune.Rents.Values.Any(r => r < 0))
@@ -1510,23 +1527,79 @@ namespace MistakesLife.Core.Content
             var seenTypes = new HashSet<string>();
             foreach (HousingTypeDefinition type in housing.Types)
             {
-                CheckId($"{where}, {type.Id}", type.Id, "vivienda.");
+                string typeWhere = $"{where}, {type.Id}";
+                CheckId(typeWhere, type.Id, "vivienda.");
                 if (!seenTypes.Add(type.Id))
                 {
-                    _errors.Add(new ContentError($"{where}, {type.Id}", "tipo de vivienda repetido."));
+                    _errors.Add(new ContentError(typeWhere, "tipo de vivienda repetido."));
                 }
+
+                if (!type.Listed)
+                {
+                    continue;
+                }
+
+                // Una vivienda con aviso: su clase, su forma (una genérica) y su tamaño.
+                if (System.Array.IndexOf(HousingClasses, type.Class) < 0)
+                {
+                    _errors.Add(new ContentError(typeWhere, $"clase '{type.Class}' no existe (usa {string.Join(", ", HousingClasses)})."));
+                }
+
+                HousingTypeDefinition? form = housing.Type(type.FormId);
+                if (type.FormId != type.Id && (form == null || form.Listed))
+                {
+                    _errors.Add(new ContentError(typeWhere, $"forma '{type.Form}' debe ser una vivienda genérica (sin clase) del país."));
+                }
+
+                if (type.Area <= 0 || type.Bedrooms <= 0 || type.Bathrooms < 0)
+                {
+                    _errors.Add(new ContentError(typeWhere, "m2 y dormitorios deben ser mayores que 0, y banos no negativo."));
+                }
+
+                if (!communes.Any(c => c.RentOf(type.Id) != null && c.Class == type.Class))
+                {
+                    _errors.Add(new ContentError(typeWhere, $"ninguna comuna de clase '{type.Class}' tiene su arriendo: no saldría en ningún aviso."));
+                }
+            }
+
+            if (housing.Types.Any(t => t.Listed) && housing.Terms == null)
+            {
+                _errors.Add(new ContentError(where, "hay viviendas con aviso (con clase) pero falta economia.vivienda.arrendar."));
+            }
+
+            RentalTermsDefinition? terms = housing.Terms;
+            if (terms != null && (terms.IncomeTimes <= 0 || terms.OwnerIncomeTimes <= 0 || terms.MonthsInJob < 0 || terms.MonthsInAdvance < 0
+                || terms.AgencyFee < 0 || terms.AgencyFeeTax < 0 || terms.AgencyShare < 0 || terms.AgencyShare > 1
+                || terms.ListingsPerType < 1 || terms.PriceSpread < 0 || terms.PriceSpread >= 1 || terms.GuarantorAffection < 0 || terms.GuarantorAffection > 100
+                || terms.HouseholdIncomeByDecile.Count != 10 || terms.HouseholdIncomeByDecile.Any(i => i < 0)))
+            {
+                _errors.Add(new ContentError($"{where}.arrendar", "renta_veces y renta_veces_dueno mayores que 0; meses no negativos; avisos_corredora entre 0 y 1; avisos_por_vivienda desde 1; variacion_precio entre 0 y 1; carino_aval entre 0 y 100; ingreso_hogar_deciles con 10 montos no negativos."));
             }
 
             foreach (CommuneDefinition commune in communes)
             {
-                foreach (HousingTypeDefinition type in housing.Types.Where(t => commune.RentOf(t.Id) == null))
+                // Las genéricas las arriendan los eventos en cualquier comuna: tienen que tener precio en todas.
+                foreach (HousingTypeDefinition type in housing.Types.Where(t => !t.Listed && commune.RentOf(t.Id) == null))
                 {
-                    _errors.Add(new ContentError($"{where}, {commune.Id}", $"la comuna no tiene el arriendo de {type.Id}. Toda comuna debe tener el precio de cada tipo de vivienda."));
+                    _errors.Add(new ContentError($"{where}, {commune.Id}", $"la comuna no tiene el arriendo de {type.Id}. Toda comuna debe tener el precio de cada vivienda genérica."));
                 }
 
                 foreach (string unknown in commune.Rents.Keys.Where(k => housing.Type(k) == null))
                 {
                     _errors.Add(new ContentError($"{where}, {commune.Id}", $"el arriendo de '{unknown}' no es un tipo de economia.vivienda.tipos."));
+                }
+
+                foreach (string type in commune.Rents.Keys.Where(k => housing.Type(k)?.Listed == true && housing.Type(k)!.Class != commune.Class))
+                {
+                    _errors.Add(new ContentError($"{where}, {commune.Id}", $"'{type}' es de clase '{housing.Type(type)!.Class}' y la comuna es de clase '{commune.Class}': no se publica ahí."));
+                }
+
+                foreach (KeyValuePair<string, decimal> fee in commune.CommonFees)
+                {
+                    if (commune.RentOf(fee.Key) == null || fee.Value < 0)
+                    {
+                        _errors.Add(new ContentError($"{where}, {commune.Id}", $"gastos_comunes de '{fee.Key}': la comuna no tiene ese arriendo o el monto es negativo."));
+                    }
                 }
             }
         }

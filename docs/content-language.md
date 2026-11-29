@@ -219,7 +219,34 @@ y en cada comuna, el arriendo típico de cada tipo (en dinero de los paquetes):
 - El arriendo no cambia entre reajustes: cada `reajuste_meses` sube con la inflación del país.
 - El contrato dura `plazo_meses`; en 0 sigue mes a mes hasta que el jugador lo renueve o lo deje (el evento `evento.fin_contrato_arriendo` le pregunta).
 - `incluye_cuentas`: el arriendo ya trae luz, agua e internet (`jugador.cuentas_incluidas`), como casi siempre en una pieza.
-- Toda comuna del país debe tener el precio de cada tipo, y todo tipo que use un evento debe existir en todo país.
+- Toda comuna del país debe tener el precio de cada tipo **genérico** (sin `clase`), y todo tipo que use un evento debe existir en todo país.
+
+**Buscar dónde vivir por aviso (D7a).** Además de las genéricas, cada país trae sus viviendas con aviso: las que tienen `clase` (`baja`, `media` o `alta`), con su `forma` (la genérica a la que se parecen: la usan la escena y `jugador.vivienda_forma`), `m2`, `dormitorios`, `banos` (0: baño compartido), `pisos_edificio` (en deptos; el aviso cae en uno) y `detalles` (claves de texto del aviso):
+
+```json
+{ "id": "vivienda.depto_dos_dormitorios", "forma": "vivienda.departamento", "clase": "media", "m2": 55, "dormitorios": 2, "banos": 1, "pisos_edificio": 15, "detalles": ["detalle.con_ascensor"] }
+```
+
+Las comunas del mapa de Dónde vives tienen `clase`, el viaje a la pega (`traslado_minutos`, `traslado_como` con su clave de texto y `tardes_traslado`: tardes libres al mes que se van en el viaje, solo para quien trabaja o estudia una carrera), los arriendos de sus viviendas con aviso (solo las de su misma clase) y `gastos_comunes` por tipo. `peso_nacimiento` 0 deja una comuna en el mapa sin que nadie nazca ahí todavía.
+
+```json
+{ "id": "comuna.maipu", "peso_nacimiento": 0, "clase": "media", "traslado_minutos": 50, "tardes_traslado": 1, "traslado_como": "traslado.chile.metro_l5",
+  "arriendos": { "vivienda.pieza": 280000, "vivienda.departamento": 450000, "vivienda.casa": 650000, "vivienda.depto_dos_dormitorios": 450000 },
+  "gastos_comunes": { "vivienda.depto_dos_dormitorios": 60000 } }
+```
+
+Lo que piden para arrendar va en `economia.vivienda.arrendar`:
+
+```json
+"arrendar": { "renta_veces": 3, "renta_veces_dueno": 2, "meses_trabajo": 3, "meses_adelantado": 1, "comision_corredora": 0.5, "impuesto_comision": 0.19,
+  "avisos_corredora": 0.6, "avisos_por_vivienda": 3, "variacion_precio": 0.1, "carino_aval": 60, "ingreso_hogar_deciles": [93302, 434724, 637158, 836204, 1035180, 1253610, 1371133, 1765693, 2436333, 4717868] }
+```
+
+- Cada mes hay `avisos_por_vivienda` avisos de cada vivienda en cada comuna que tiene su precio, con el arriendo hasta `variacion_precio` más arriba o más abajo del típico (de a $5.000), de corredora (`avisos_corredora` de cada uno) o del dueño. Salen siempre iguales de la semilla de la partida y del mes (`Economy.ListingRules`).
+- La corredora pide contrato (o boletas) con `meses_trabajo` en la pega, ganar en líquido `renta_veces` el arriendo y no estar en DICOM, y cobra `comision_corredora` de un mes más `impuesto_comision`. El dueño directo pide ganar `renta_veces_dueno` el arriendo, con cualquier trabajo, y no revisa DICOM.
+- Al firmar se paga la garantía, `meses_adelantado` (esos meses no se vuelve a cobrar el arriendo) y la comisión. Si te vas antes de que termine el contrato anterior, pierdes su garantía.
+- El aval (mamá o papá con `carino_aval` de cariño hacia ti, sin DICOM) reemplaza tus papeles y tu sueldo por lo que gana su hogar: el promedio del decil de su nivel del hogar en `ingreso_hogar_deciles`.
+- Los gastos comunes se cobran cada mes aparte del arriendo (`gasto.gastos_comunes`), divididos como el arriendo.
 
 #### Supermercado (`economia.supermercado`)
 
@@ -1446,6 +1473,7 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.arrendar('tipo')` | Firma un contrato de ese tipo de vivienda en su comuna: deja la garantía (y recupera la del contrato anterior, si tenía) y vive por su cuenta (solo efectos) |
 | `jugador.renovar_arriendo()`, `jugador.dejar_arriendo()` | Renueva el contrato por otro plazo, o lo deja: recupera la garantía y vuelve a vivir con su familia (solo efectos) |
 | `jugador.vivienda`, `jugador.arriendo`, `jugador.meses_contrato`, `jugador.cuentas_incluidas` | Tipo de vivienda que arrienda (o `nada`), lo que paga al mes a precios de hoy, los meses que le quedan al contrato y si el arriendo trae las cuentas |
+| `jugador.vivienda_forma` | La forma de la vivienda que arrienda (o `nada`): la genérica a la que se parece (`'vivienda.pieza'`, `'vivienda.departamento'` o `'vivienda.casa'`). Úsala en vez de `jugador.vivienda` para preguntar si vive en una pieza, un depto o una casa, porque desde D7a hay viviendas con aviso (`vivienda.depto_dos_dormitorios` es un departamento) |
 | `jugador.declaracion_pendiente`, `jugador.declaracion_saldo` | Si tiene una declaración de impuestos por aceptar, y su saldo (positivo: devolución; negativo: a pagar) |
 | `jugador.declarar()` | Acepta la declaración pendiente: recibe la devolución o paga (solo efectos) |
 | `jugador.fondo_pension`, `jugador.pension_estimada` | Lo ahorrado en su cuenta de pensión y la pensión mensual que recibiría si se jubilara hoy, a precios de hoy |

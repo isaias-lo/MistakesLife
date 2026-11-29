@@ -29,7 +29,18 @@
       "id": "ciudad.santiago",
       "peso_nacimiento": 1,
       "comunas": [
-        { "id": "comuna.puente_alto", "peso_nacimiento": 568, "nivel_hogar_min": 10, "nivel_hogar_max": 65, "arriendos": {"vivienda.pieza": 250000, "vivienda.departamento": 420000, "vivienda.casa": 650000} }
+        { "id": "comuna.puente_alto", "peso_nacimiento": 568, "nivel_hogar_min": 10, "nivel_hogar_max": 65, "clase": "baja", "traslado_minutos": 65, "tardes_traslado": 2, "traslado_como": "traslado.chile.metro_l4",
+          "arriendos": {"vivienda.pieza": 250000, "vivienda.departamento": 420000, "vivienda.casa": 650000, "vivienda.pieza_en_casa": 250000, "vivienda.depto_block": 330000, "vivienda.casa_villa": 450000},
+          "gastos_comunes": {"vivienda.depto_block": 15000} },
+        { "id": "comuna.la_pintana", "peso_nacimiento": 0, "nivel_hogar_min": 5, "nivel_hogar_max": 50, "clase": "baja", "traslado_minutos": 75, "tardes_traslado": 2, "traslado_como": "traslado.chile.micro_y_metro",
+          "arriendos": {"vivienda.pieza": 200000, "vivienda.departamento": 330000, "vivienda.casa": 450000, "vivienda.pieza_en_casa": 200000, "vivienda.depto_block": 280000, "vivienda.casa_villa": 370000},
+          "gastos_comunes": {"vivienda.depto_block": 12000} },
+        { "id": "comuna.maipu", "peso_nacimiento": 0, "nivel_hogar_min": 30, "nivel_hogar_max": 80, "clase": "media", "traslado_minutos": 50, "tardes_traslado": 1, "traslado_como": "traslado.chile.metro_l5",
+          "arriendos": {"vivienda.pieza": 280000, "vivienda.departamento": 450000, "vivienda.casa": 650000, "vivienda.depto_dos_dormitorios": 450000, "vivienda.casa_pareada": 580000, "vivienda.casa_patio": 700000},
+          "gastos_comunes": {"vivienda.departamento": 60000, "vivienda.depto_dos_dormitorios": 60000} },
+        { "id": "comuna.las_condes", "peso_nacimiento": 0, "nivel_hogar_min": 60, "nivel_hogar_max": 100, "clase": "alta", "traslado_minutos": 25, "tardes_traslado": 0, "traslado_como": "traslado.chile.metro_l1",
+          "arriendos": {"vivienda.pieza": 400000, "vivienda.departamento": 850000, "vivienda.casa": 2000000, "vivienda.depto_conserje": 1100000, "vivienda.casa_condominio": 2200000, "vivienda.casa_piscina": 3000000},
+          "gastos_comunes": {"vivienda.departamento": 200000, "vivienda.depto_conserje": 250000, "vivienda.casa_condominio": 150000} }
       ]
     }
   ],
@@ -170,10 +181,23 @@
         { "desde": 21390000, "tasa": 0.4 }
       ]
     },
-    "vivienda": {"plazo_meses": 12, "garantia_meses": 1, "reajuste_meses": 6, "tipos": [
+    "vivienda": {"plazo_meses": 12, "garantia_meses": 1, "reajuste_meses": 6,
+      "arrendar": { "renta_veces": 3, "renta_veces_dueno": 2, "meses_trabajo": 3, "meses_adelantado": 1, "comision_corredora": 0.5, "impuesto_comision": 0.19,
+        "avisos_corredora": 0.6, "avisos_por_vivienda": 3, "variacion_precio": 0.1, "carino_aval": 60,
+        "ingreso_hogar_deciles": [93302, 434724, 637158, 836204, 1035180, 1253610, 1371133, 1765693, 2436333, 4717868] },
+      "tipos": [
         { "id": "vivienda.pieza", "incluye_cuentas": true },
         { "id": "vivienda.departamento" },
-        { "id": "vivienda.casa" }
+        { "id": "vivienda.casa" },
+        { "id": "vivienda.pieza_en_casa", "forma": "vivienda.pieza", "incluye_cuentas": true, "clase": "baja", "m2": 12, "dormitorios": 1, "banos": 0, "detalles": ["detalle.bano_compartido", "detalle.cuentas_incluidas"] },
+        { "id": "vivienda.depto_block", "forma": "vivienda.departamento", "clase": "baja", "m2": 45, "dormitorios": 2, "banos": 1, "pisos_edificio": 4, "detalles": ["detalle.vivienda_social", "detalle.sin_ascensor"] },
+        { "id": "vivienda.casa_villa", "forma": "vivienda.casa", "clase": "baja", "m2": 55, "dormitorios": 2, "banos": 1, "detalles": ["detalle.casa_pareada", "detalle.patio_chico"] },
+        { "id": "vivienda.depto_dos_dormitorios", "forma": "vivienda.departamento", "clase": "media", "m2": 55, "dormitorios": 2, "banos": 1, "pisos_edificio": 15, "detalles": ["detalle.con_ascensor"] },
+        { "id": "vivienda.casa_pareada", "forma": "vivienda.casa", "clase": "media", "m2": 75, "dormitorios": 3, "banos": 2, "detalles": ["detalle.dos_pisos", "detalle.patio_chico"] },
+        { "id": "vivienda.casa_patio", "forma": "vivienda.casa", "clase": "media", "m2": 100, "dormitorios": 3, "banos": 2, "detalles": ["detalle.patio_grande"] },
+        { "id": "vivienda.depto_conserje", "forma": "vivienda.departamento", "clase": "alta", "m2": 100, "dormitorios": 3, "banos": 2, "pisos_edificio": 20, "detalles": ["detalle.conserje", "detalle.estacionamiento"] },
+        { "id": "vivienda.casa_condominio", "forma": "vivienda.casa", "clase": "alta", "m2": 180, "dormitorios": 4, "banos": 3, "detalles": ["detalle.condominio", "detalle.estacionamiento"] },
+        { "id": "vivienda.casa_piscina", "forma": "vivienda.casa", "clase": "alta", "m2": 300, "dormitorios": 5, "banos": 4, "detalles": ["detalle.jardin", "detalle.piscina"] }
       ] },
     "supermercado": {"factor_hijo": 1, "compras": [
         { "id": "compra.justa", "costo_persona": 73152, "aporta": { "salud": -2 } },

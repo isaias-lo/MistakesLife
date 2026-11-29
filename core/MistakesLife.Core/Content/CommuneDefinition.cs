@@ -30,6 +30,35 @@ namespace MistakesLife.Core.Content
         [JsonProperty("arriendos")]
         public Dictionary<string, decimal> Rents { get; set; } = new Dictionary<string, decimal>();
 
+        /// <summary>
+        /// Gastos comunes al mes de las viviendas que los pagan (deptos y condominios), por tipo de
+        /// vivienda, en dinero de los paquetes.
+        /// </summary>
+        [JsonProperty("gastos_comunes")]
+        public Dictionary<string, decimal> CommonFees { get; set; } = new Dictionary<string, decimal>();
+
+        /// <summary>Clase de la comuna en el mapa ("baja", "media" o "alta"), o null si no está en el mapa de Dónde vives.</summary>
+        [JsonProperty("clase")]
+        public string? Class { get; set; }
+
+        /// <summary>Minutos de viaje de ida a la pega o al estudio, en transporte público (D7a).</summary>
+        [JsonProperty("traslado_minutos")]
+        public int CommuteMinutes { get; set; }
+
+        /// <summary>
+        /// Tardes libres al mes que se van en el viaje a la pega o al estudio (acuerdo con Isaias del
+        /// 28-11-2026: el traslado gasta tardes). Solo cuentan para quien trabaja o estudia una carrera.
+        /// </summary>
+        [JsonProperty("tardes_traslado")]
+        public int CommuteAfternoons { get; set; }
+
+        /// <summary>Cómo se llega a la pega desde aquí (clave de texto: "traslado.metro_l4").</summary>
+        [JsonProperty("traslado_como")]
+        public string? CommuteHow { get; set; }
+
+        /// <summary>Los gastos comunes de ese tipo de vivienda aquí (0 si no tiene).</summary>
+        public decimal CommonFeeOf(string typeId) => CommonFees.TryGetValue(typeId, out decimal fee) ? fee : 0;
+
         /// <summary>El arriendo típico de ese tipo de vivienda aquí, o null si la comuna no lo tiene.</summary>
         public decimal? RentOf(string typeId) => Rents.TryGetValue(typeId, out decimal rent) ? rent : (decimal?)null;
     }

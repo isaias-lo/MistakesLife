@@ -35,9 +35,10 @@ namespace MistakesLife.Core.Presentation
         public int HouseholdLevel { get; }
 
         /// <summary>
-        /// Lo que arrienda el jugador (id de <c>economia.vivienda</c>, por ejemplo
-        /// "vivienda.pieza"), o null si vive en la casa de su familia. La pantalla dibuja una
-        /// pieza chica, un departamento o una casa según esto.
+        /// La forma de lo que arrienda el jugador (la vivienda genérica de <c>economia.vivienda</c>:
+        /// "vivienda.pieza", "vivienda.departamento" o "vivienda.casa", también para las viviendas con
+        /// aviso de D7a), o null si vive en la casa de su familia. La pantalla dibuja una pieza chica,
+        /// un departamento o una casa según esto.
         /// </summary>
         public string? HousingTypeId { get; }
 

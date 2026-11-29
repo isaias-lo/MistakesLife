@@ -25,5 +25,21 @@
   "evento.desalojo.3": "Debes varios meses de arriendo. El dueño vino en persona a decirte que esto no da para más: a fin de mes te tienes que ir.",
   "evento.dejar_la_pieza.2": "Ya llevas tiempo en la pieza y la plata alcanza. Ves el aviso de un departamento chico cerca del metro: sería solo tuyo, pero todo correría por tu cuenta.",
   "evento.desalojo.4": "El dueño te avisa que inició los trámites para que dejes la casa. Ya no es una amenaza: te da hasta fin de mes.",
-  "evento.dejar_la_pieza.3": "Un compañero de la casa compartida se va y la dueña sube el precio de las piezas. Con lo que ahorraste, podrías arrendar algo solo."
+  "evento.dejar_la_pieza.3": "Un compañero de la casa compartida se va y la dueña sube el precio de las piezas. Con lo que ahorraste, podrías arrendar algo solo.",
+  "detalle.bano_compartido": "Baño compartido",
+  "detalle.cuentas_incluidas": "Luz, agua e internet incluidos",
+  "detalle.vivienda_social": "Block de vivienda social",
+  "detalle.sin_ascensor": "Sin ascensor",
+  "detalle.casa_pareada": "Pareada por un lado",
+  "detalle.patio_chico": "Patio chico",
+  "detalle.patio_grande": "Patio grande",
+  "detalle.con_ascensor": "Edificio con ascensor",
+  "detalle.dos_pisos": "Dos pisos",
+  "detalle.conserje": "Conserje las 24 horas",
+  "detalle.estacionamiento": "Estacionamiento",
+  "detalle.condominio": "En condominio cerrado",
+  "detalle.jardin": "Jardín",
+  "detalle.piscina": "Piscina",
+  "diario.vivienda.mudanza": "Te cambiaste de casa. Firmaste el contrato, pagaste para entrar y el día de la mudanza llegaron tus cosas en cajas a un lugar nuevo.",
+  "diario.vivienda.garantia_perdida": "Te fuiste antes de que terminara el contrato de donde vivías, así que el dueño se quedó con la garantía, como decía el contrato."
 }

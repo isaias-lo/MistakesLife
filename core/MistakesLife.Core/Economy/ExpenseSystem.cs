@@ -50,21 +50,38 @@ namespace MistakesLife.Core.Economy
         public WeekPhase Phase => WeekPhase.Systems;
 
         /// <summary>
-        /// Lo que le toca pagar de arriendo este mes, a precios de hoy: se divide con la pareja (si
-        /// viven juntos) y con quien lo comparte. 0 sin contrato.
+        /// Lo que le toca pagar de arriendo al mes, a precios de hoy, sin cambiar nada (lo muestra el
+        /// presupuesto): se divide con la pareja (si viven juntos) y con quien lo comparte. 0 sin
+        /// contrato. Un contrato de un guardado viejo (sin monto) toma el precio de la comuna.
         /// </summary>
         public static decimal RentShare(World world, ContentDatabase content, Character player, double priceIndex)
         {
-            HousingDefinition? housing = HousingRules.RulesFor(content, player);
-            if (player.Lease == null || housing == null)
+            if (player.Lease == null || HousingRules.RulesFor(content, player) == null)
             {
                 return 0;
             }
 
-            decimal rent = HousingRules.MonthlyRent(content, player, housing, priceIndex);
-            int payers = 1 + (Life.CoupleRules.LivesWithPartner(world, player) ? 1 : 0) + (HousingRules.Roommate(world, player) != null ? 1 : 0);
-            return payers > 1 ? Math.Round(rent / payers, MidpointRounding.AwayFromZero) : rent;
+            decimal rent = player.Lease.BaseRent == 0
+                ? PayrollCalculator.ToToday(HousingRules.MarketRent(content, player, player.Lease.TypeId), priceIndex)
+                : player.Lease.MonthlyRent;
+            return Split(world, player, rent);
         }
+
+        /// <summary>Los gastos comunes que le tocan al mes, a precios de hoy, divididos como el arriendo (D7a).</summary>
+        public static decimal CommonFeesShare(World world, Character player, double priceIndex) =>
+            player.Lease == null || player.Lease.BaseCommonFees <= 0
+                ? 0
+                : Split(world, player, PayrollCalculator.ToToday(player.Lease.BaseCommonFees, priceIndex));
+
+        /// <summary>Divide un gasto de la casa entre quienes viven y pagan ahí: él, su pareja si viven juntos y quien comparte el arriendo.</summary>
+        private static decimal Split(World world, Character player, decimal amount)
+        {
+            int payers = 1 + (Life.CoupleRules.LivesWithPartner(world, player) ? 1 : 0) + (HousingRules.Roommate(world, player) != null ? 1 : 0);
+            return payers > 1 ? Math.Round(amount / payers, MidpointRounding.AwayFromZero) : amount;
+        }
+
+        /// <summary>Movimiento y línea de los gastos del mes: los gastos comunes del edificio o el condominio (D7a).</summary>
+        public const string CommonFeesLine = "gasto.gastos_comunes";
 
         /// <summary>Lo que le toca pagar al mes por esa compra del súper, a precios de hoy.</summary>
         public static decimal GroceryShare(World world, ContentDatabase content, Character player, string basketId, double priceIndex) =>
@@ -127,13 +144,27 @@ namespace MistakesLife.Core.Economy
             if (player.Lease != null && housing != null)
             {
                 // El arriendo sale del contrato que firmó el jugador; se divide con la pareja y
-                // con quien lo comparte (un amigo que se vino a vivir con él).
+                // con quien lo comparte (un amigo que se vino a vivir con él). El mes que se pagó por
+                // adelantado al firmar (D7a) no se cobra otra vez.
+                HousingRules.MonthlyRent(_content, player, housing, economy.PriceIndex);
                 decimal rent = RentShare(world, _content, player, economy.PriceIndex);
+                if (player.Lease.PrepaidMonths > 0)
+                {
+                    player.Lease.PrepaidMonths--;
+                    rent = 0;
+                }
 
                 if (rent > 0)
                 {
                     lines.Add(new PayslipLine(player.Lease.TypeId, rent));
                     player.Move(context.Date, player.Lease.TypeId, -rent);
+                }
+
+                decimal fees = CommonFeesShare(world, player, economy.PriceIndex);
+                if (fees > 0)
+                {
+                    lines.Add(new PayslipLine(CommonFeesLine, fees));
+                    player.Move(context.Date, CommonFeesLine, -fees);
                 }
             }
 

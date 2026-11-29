@@ -139,6 +139,9 @@ namespace MistakesLife.Core.Saving
                 {
                     MonthsSinceAdjustment = d.Lease.MonthsSinceAdjustment,
                     RoommateId = d.Lease.RoommateId,
+                    BaseCommonFees = d.Lease.BaseCommonFees,
+                    PrepaidMonths = d.Lease.PrepaidMonths,
+                    GuarantorId = d.Lease.GuarantorId,
                 },
                 GroceryBasketId = d.GroceryBasketId,
                 HealthPlanId = d.HealthPlanId,

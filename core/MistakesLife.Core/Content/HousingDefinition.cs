@@ -24,6 +24,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("reajuste_meses")]
         public int AdjustEveryMonths { get; set; } = 12;
 
+        /// <summary>Lo que piden para arrendar por aviso y lo que cuesta entrar (D7a), o null si en el país no hay avisos.</summary>
+        [JsonProperty("arrendar")]
+        public RentalTermsDefinition? Terms { get; set; }
+
         [JsonProperty("tipos", Required = Required.Always)]
         public List<HousingTypeDefinition> Types { get; set; } = new List<HousingTypeDefinition>();
 

@@ -59,6 +59,20 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public int? RoommateId { get; set; }
 
+        /// <summary>
+        /// Gastos comunes al mes que se pagan aparte del arriendo (deptos y condominios), en dinero de
+        /// los paquetes (D7a). Suben con la inflación, como los demás precios.
+        /// </summary>
+        public decimal BaseCommonFees { get; set; }
+
+        /// <summary>
+        /// Meses ya pagados por adelantado al firmar (D7a): esos meses no se cobra el arriendo.
+        /// </summary>
+        public int PrepaidMonths { get; set; }
+
+        /// <summary>Quién es su aval (id de personaje), o null si arrendó sin aval (D7a).</summary>
+        public int? GuarantorId { get; set; }
+
         /// <summary>Lo que se paga este mes, a precios del último reajuste.</summary>
         public decimal MonthlyRent => PayrollCalculator.ToToday(BaseRent, AdjustedPriceIndex);
     }
