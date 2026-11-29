@@ -102,6 +102,7 @@ namespace MistakesLife.Core.Game
                 .Register(new PeopleWorkSystem(content))
                 .Register(new InterestingPeopleSystem(content))
                 .Register(new RelationshipSystem())
+                .Register(new RoommateAdSystem(content))
                 .Register(new SeedSystem(seedRules))
                 .Register(Events)
                 .Register(new BirthdaySystem())

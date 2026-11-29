@@ -59,7 +59,8 @@ namespace MistakesLife.Core.Economy
         /// <summary>
         /// Lo que gana al mes en líquido alguien que podría vivir contigo, a precios de hoy: lo que
         /// dice su última liquidación si tiene una pega del juego; la mitad de los ocupados del país
-        /// (Encuesta Suplementaria de Ingresos) si trabaja en otra cosa; 0 si no trabaja.
+        /// (Encuesta Suplementaria de Ingresos) si trabaja en otra cosa o todavía no recibe su primera
+        /// liquidación; 0 si no trabaja.
         /// </summary>
         public static decimal Income(World world, ContentDatabase content, Character person)
         {
@@ -68,7 +69,7 @@ namespace MistakesLife.Core.Economy
                 return person.LastPayslip.Net;
             }
 
-            if (person.WorkStatus != WorkStatus.Working || person.Residence == null)
+            if ((person.WorkStatus != WorkStatus.Working && person.Job == null) || person.Residence == null)
             {
                 return 0;
             }
@@ -199,7 +200,99 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>Esa persona deja de vivir contigo (se va del contrato).</summary>
         public static void Remove(Character character, Character person) =>
-            character.Lease?.RoommateIds.Remove(person.Id);
+            character.Lease?.RemoveRoommate(person.Id);
+
+        /// <summary>Lo que anota el diario cuando te escriben por el aviso de "busco roomie".</summary>
+        public const string RepliesJournal = "diario.vivienda.respuestas_aviso";
+
+        /// <summary>Lo que anota el diario cuando se viene a vivir contigo alguien que llegó por el aviso.</summary>
+        public const string AdMovedInJournal = "diario.vivienda.roomie_aviso_llega";
+
+        /// <summary>
+        /// Publicas "busco roomie" (D7a-2b): en unas semanas te escribe gente que no conoces (ver
+        /// <see cref="RoommateAdSystem"/>). Solo si tienes arriendo y te sobra una pieza. Un aviso nuevo
+        /// borra las respuestas del anterior. Devuelve si se publicó.
+        /// </summary>
+        public static bool PostAd(World world, ContentDatabase content, Character character)
+        {
+            if (!HasRoom(world, content, character))
+            {
+                return false;
+            }
+
+            character.Lease!.RoommateAdWeek = world.Date.TotalWeeks;
+            character.Lease.ApplicantIds.Clear();
+            return true;
+        }
+
+        /// <summary>Quienes te escribieron por el aviso y siguen disponibles (vivos y sin vivir ya contigo).</summary>
+        public static IReadOnlyList<Character> Applicants(World world, Character character)
+        {
+            var applicants = new List<Character>();
+            if (character.Lease == null)
+            {
+                return applicants;
+            }
+
+            foreach (int id in character.Lease.ApplicantIds)
+            {
+                if (world.TryGetCharacter(id, out Character? person) && person.IsAlive && !character.Lease.RoommateIds.Contains(id))
+                {
+                    applicants.Add(person);
+                }
+            }
+
+            return applicants;
+        }
+
+        /// <summary>
+        /// Por qué no podría venirse a vivir contigo alguien que te escribió por el aviso (None si
+        /// puede): tiene que caber y alcanzarle para su parte. No hace falta cariño: te buscó él. Lo
+        /// demás (si paga, si hace ruido, si está en DICOM) no lo sabes hasta vivir juntos.
+        /// </summary>
+        public static Refusal WhyApplicant(World world, ContentDatabase content, Character character, Character applicant)
+        {
+            if (character.Lease == null)
+            {
+                return Refusal.NoLease;
+            }
+
+            if (character.Lease.RoommateIds.Contains(applicant.Id))
+            {
+                return Refusal.AlreadyThere;
+            }
+
+            if (!character.Lease.ApplicantIds.Contains(applicant.Id) || !applicant.IsAlive)
+            {
+                return Refusal.NotEligible;
+            }
+
+            if (!HasRoom(world, content, character))
+            {
+                return Refusal.Full;
+            }
+
+            double priceIndex = world.EconomyOf(character.Residence!.CountryId)?.PriceIndex ?? 1;
+            decimal cost = character.Lease.MonthlyRent + PayrollCalculator.ToToday(character.Lease.BaseCommonFees, priceIndex);
+            double times = HousingRules.RulesFor(content, character)?.Terms?.OwnerIncomeTimes ?? 2;
+            return Income(world, content, applicant) >= ShareWith(world, character, cost, 1) * (decimal)times ? Refusal.None : Refusal.Money;
+        }
+
+        /// <summary>Eliges a alguien que te escribió por el aviso: se viene a vivir contigo como roomie que llegó por aviso.</summary>
+        public static Refusal AcceptApplicant(World world, ContentDatabase content, Character character, Character applicant)
+        {
+            Refusal why = WhyApplicant(world, content, character, applicant);
+            if (why != Refusal.None)
+            {
+                return why;
+            }
+
+            Add(world, content, character, applicant);
+            character.Lease!.AdRoommateIds.Add(applicant.Id);
+            character.Lease.ApplicantIds.Remove(applicant.Id);
+            world.WriteJournal(character.Id, AdMovedInJournal);
+            return Refusal.None;
+        }
 
         /// <summary>Lo que descarta a alguien antes del cariño y la plata.</summary>
         private static Refusal Basic(World world, Character character, Character person)

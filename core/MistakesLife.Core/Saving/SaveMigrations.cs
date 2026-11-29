@@ -418,6 +418,10 @@ namespace MistakesLife.Core.Saving
                     lease["roommateIds"] ??= ids;
                 }
             },
+
+            // 59 → 60: roomies desconocidos por aviso (D7a-2b). Los contratos viejos no tienen aviso
+            // publicado ni roomies que llegaron por aviso: se leen vacíos.
+            [59] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

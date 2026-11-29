@@ -23,6 +23,15 @@ namespace MistakesLife.Core.Saving
         /// <summary>Con quiénes comparte el arriendo (desde la versión 59; antes era uno solo, "roommateId").</summary>
         public List<int> RoommateIds { get; set; } = new List<int>();
 
+        /// <summary>Roomies que llegaron por el aviso (desde la versión 60).</summary>
+        public List<int> AdRoommateIds { get; set; } = new List<int>();
+
+        /// <summary>Semana del aviso de "busco roomie" que espera respuestas, o null (desde la versión 60).</summary>
+        public int? RoommateAdWeek { get; set; }
+
+        /// <summary>Quienes respondieron el aviso (desde la versión 60).</summary>
+        public List<int> ApplicantIds { get; set; } = new List<int>();
+
         /// <summary>Gastos comunes en dinero de los paquetes (desde la versión 58).</summary>
         public decimal BaseCommonFees { get; set; }
 

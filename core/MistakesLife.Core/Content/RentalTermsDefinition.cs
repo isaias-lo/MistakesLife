@@ -71,6 +71,21 @@ namespace MistakesLife.Core.Content
         [JsonProperty("ingreso_ocupado_mediano")]
         public decimal WorkerMedianIncome { get; set; }
 
+        /// <summary>Semanas desde que publicas "busco roomie" hasta que te escribe gente (D7a-2b).</summary>
+        [JsonProperty("semanas_aviso_roomie")]
+        public int AdReplyWeeks { get; set; } = 2;
+
+        /// <summary>Cuántas personas te escriben por el aviso de "busco roomie" (D7a-2b).</summary>
+        [JsonProperty("respuestas_aviso_roomie")]
+        public int AdReplies { get; set; } = 3;
+
+        /// <summary>
+        /// Parte de los adultos con deudas morosas (en DICOM), de 0 a 1 (D7a-2b): así de seguido viene
+        /// en DICOM alguien que te escribe por el aviso. En Chile, el informe de deuda morosa USS-Equifax.
+        /// </summary>
+        [JsonProperty("morosidad")]
+        public double DelinquencyRate { get; set; }
+
         /// <summary>
         /// Ingreso promedio al mes de un hogar en cada decil (del I al X), en dinero de los paquetes.
         /// Con él se sabe cuánto gana el hogar de quien puede ser tu aval (su nivel del hogar dice su

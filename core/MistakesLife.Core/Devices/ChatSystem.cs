@@ -197,6 +197,9 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case "respondio_aviso":
+                    ids.AddRange(Economy.RoommateRules.Applicants(world, character).Select(c => c.Id));
+                    break;
                 case "companero_casa":
                     foreach (Character roommate in Economy.HousingRules.Roommates(world, character))
                     {

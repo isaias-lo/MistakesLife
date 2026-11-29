@@ -399,3 +399,12 @@ Avisos revisados el 2026-11-29. Son precios de oferta (lo que piden los avisos),
 | Al arrendar entre varios, la corredora suma los sueldos de quienes firman, revisa a cada uno en DICOM y cada uno pone su parte de la entrada | Práctica habitual del mercado chileno (codeudores o arrendatarios solidarios); de memoria, por verificar con corredoras | `ListingRules.Check` y `ListingRules.Rent` con roomies |
 | Hasta 3 roomies, una pieza para cada uno | Acuerdo con Isaias del 28-11-2026 ("vivir hasta con tres personas") | `roomies_max` 3 y `dormitorios` de cada vivienda |
 | Alguien acepta ser tu roomie si te tiene 50 de cariño o más y su parte no pasa de la mitad de lo que gana (la misma regla que el dueño directo, renta 2 veces) | **Del juego** | `carino_roomie` 50 y `renta_veces_dueno` |
+
+## Roomies desconocidos por aviso (D7a-2b, 2026-11-29)
+
+| Dato | Fuente | Dónde queda |
+|---|---|---|
+| El 25,2 % de los adultos tiene deudas morosas (primer trimestre de 2026) | [Informe de deuda morosa USS-Equifax, primer trimestre 2026](https://assets.equifax.com/marketing/chile/assets/informe_deuda_morosa_primer_trimestre_2026.pdf) | `morosidad` 0,252: así de seguido viene en DICOM quien responde tu aviso. Si arriendas por corredora con esa persona, la corredora lo ve |
+| Quien responde tu aviso trabaja, estudia o busca pega como la gente de su edad en Chile | Los mismos datos de `trabajo_de_la_gente` (INE) | `FamilyFactory.CreateRoommateApplicant` |
+| Te escriben 3 personas a las 2 semanas de publicar | **Del juego** | `respuestas_aviso_roomie` 3 y `semanas_aviso_roomie` 2 |
+| Que no pague su parte, el ruido, que se vaya antes y que caiga bien: según su personalidad (responsabilidad, extraversión, amabilidad) y si está en DICOM | **Del juego**: las probabilidades al año (35 %, 50 %, 20 % y 40 %) se calibran con el simulador | `packs/base/events/roomies.json` |

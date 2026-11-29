@@ -3,7 +3,10 @@ using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Economy;
+using MistakesLife.Core.Events;
 using MistakesLife.Core.Game;
+using MistakesLife.Core.Life;
+using MistakesLife.Core.Scripting;
 using MistakesLife.Core.Simulation;
 using MistakesLife.Core.Time;
 using MistakesLife.Core.Worlds;
@@ -229,6 +232,95 @@ namespace MistakesLife.Core.Tests
             lease["roommateId"] = b.Id;
 
             Assert.Equal(new[] { b.Id }, LifeSession.Load(Content, save.ToString()).World.Player.Lease!.RoommateIds);
+        }
+
+        /// <summary>Pasan semanas con el sistema de respuestas al aviso (sin los demás sistemas, para no cambiar nada más).</summary>
+        private static void AdWeeks(World world, int weeks) =>
+            new WeekCycle().Register(new RoommateAdSystem(Content)).AdvanceWeeks(world, weeks, out _);
+
+        [Fact]
+        public void BuscoRoomie_ADosSemanasTeEscribenTresDesconocidos_YEligesAUno()
+        {
+            LifeSession session = Adult(800000m);
+            World world = session.World;
+            Character player = world.Player;
+            RentAlone(session, "comuna.maipu", "vivienda.casa_pareada");
+
+            Assert.True(RoommateRules.PostAd(world, Content, player));
+            AdWeeks(world, 1);
+            Assert.Empty(RoommateRules.Applicants(world, player));
+            AdWeeks(world, 2);
+
+            IReadOnlyList<Character> applicants = RoommateRules.Applicants(world, player);
+            Assert.Equal(3, applicants.Count);
+            Assert.All(applicants, a => Assert.True(a.AgeInYears(world.Date) >= 18));
+            Assert.Null(player.Lease!.RoommateAdWeek);
+            Assert.Contains(world.Journal, j => j.TextKey == RoommateRules.RepliesJournal);
+
+            Character chosen = applicants[0];
+            Pay(world, chosen, 2000000m, 1000000m);
+            Assert.Equal(RoommateRules.Refusal.None, RoommateRules.AcceptApplicant(world, Content, player, chosen));
+            Assert.Contains(chosen.Id, player.Lease.RoommateIds);
+            Assert.Contains(chosen.Id, player.Lease.AdRoommateIds);
+            Assert.DoesNotContain(chosen, RoommateRules.Applicants(world, player));
+            Assert.True(Expression.Parse("persona.llego_por_aviso").Evaluate(new EventScope(world, Content, player, null, true, chosen)).AsBool("aviso"));
+        }
+
+        [Fact]
+        public void BuscoRoomie_SinPiezaLibreNoSePublica_YSinPlataNoLoPuedesElegir()
+        {
+            LifeSession session = Adult(800000m);
+            World world = session.World;
+            Character player = world.Player;
+            Assert.False(RoommateRules.PostAd(world, Content, player));
+            RentAlone(session, "comuna.maipu", "vivienda.depto_dos_dormitorios");
+            Assert.True(RoommateRules.PostAd(world, Content, player));
+            AdWeeks(world, 3);
+
+            Character applicant = RoommateRules.Applicants(world, player)[0];
+            Pay(world, applicant, 0m, 0m);
+            Assert.Equal(RoommateRules.Refusal.Money, RoommateRules.AcceptApplicant(world, Content, player, applicant));
+            Assert.Equal(RoommateRules.Refusal.NotEligible, RoommateRules.WhyApplicant(world, Content, player, Friend(world, 90, 2000000m)));
+        }
+
+        [Fact]
+        public void QuienRespondeElAviso_VieneEnDicom_ComoLaParteRealDeAdultosMorosos()
+        {
+            LifeSession session = Adult(800000m);
+            World world = session.World;
+            int delinquent = 0;
+            const int people = 600;
+            for (int i = 0; i < people; i++)
+            {
+                if (FamilyFactory.CreateRoommateApplicant(world, Content, world.Player, i).Delinquent)
+                {
+                    delinquent++;
+                }
+            }
+
+            // USS-Equifax, primer trimestre 2026: 25,2 % de los adultos con deudas morosas.
+            Assert.InRange(delinquent / (double)people, 0.19, 0.31);
+        }
+
+        [Fact]
+        public void ElAvisoYLosQueResponden_SeGuardan()
+        {
+            LifeSession session = Adult(800000m);
+            World world = session.World;
+            Character player = world.Player;
+            RentAlone(session, "comuna.maipu", "vivienda.casa_pareada");
+            RoommateRules.PostAd(world, Content, player);
+            AdWeeks(world, 3);
+            Character chosen = RoommateRules.Applicants(world, player)[0];
+            Pay(world, chosen, 2000000m, 1000000m);
+            RoommateRules.AcceptApplicant(world, Content, player, chosen);
+            RoommateRules.PostAd(world, Content, player);
+
+            Lease loaded = LifeSession.Load(Content, session.SaveToText()).World.Player.Lease!;
+
+            Assert.Equal(player.Lease!.RoommateAdWeek, loaded.RoommateAdWeek);
+            Assert.Equal(new[] { chosen.Id }, loaded.AdRoommateIds);
+            Assert.Equal(player.Lease.ApplicantIds, loaded.ApplicantIds);
         }
     }
 }

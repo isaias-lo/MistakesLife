@@ -536,6 +536,12 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(Work.WorkRules.InTeam(_character));
                 case "comparte_arriendo":
                     return Value.FromBool(Economy.HousingRules.Roommates(((EventScope)scope).World, _character).Count > 0);
+                case "espera_aviso_roomie":
+                    return Value.FromBool(_character.Lease?.RoommateAdWeek != null);
+                case "puede_ser_tu_roomie":
+                    return Value.FromBool(Economy.RoommateRules.WhyApplicant(((EventScope)scope).World, ((EventScope)scope).Content, Viewer(member), _character) == Economy.RoommateRules.Refusal.None);
+                case "llego_por_aviso":
+                    return Value.FromBool(Viewer(member).Lease?.AdRoommateIds.Contains(_character.Id) ?? false);
                 case "roomies":
                     return Value.FromNumber(Economy.HousingRules.Roommates(((EventScope)scope).World, _character).Count);
                 case "cabe_roomie":
@@ -1534,6 +1540,21 @@ namespace MistakesLife.Core.Events
 
                     Work.ReferralRules.Recommend(((EventScope)scope).World, ((EventScope)scope).Content, _character, ((EventScope)scope).Person!);
                     return Value.Null;
+                case "publicar_aviso_roomie":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.publicar_aviso_roomie");
+                    Economy.RoommateRules.PostAd(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "aceptar_roomie":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.aceptar_roomie");
+                    if (((EventScope)scope).Person == null)
+                    {
+                        throw new ScriptException("jugador.aceptar_roomie() necesita un evento con persona (con: respondio_aviso).");
+                    }
+
+                    Economy.RoommateRules.AcceptApplicant(((EventScope)scope).World, ((EventScope)scope).Content, _character, ((EventScope)scope).Person!);
+                    return Value.Null;
                 case "compartir_arriendo":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.compartir_arriendo");
@@ -1553,11 +1574,11 @@ namespace MistakesLife.Core.Events
                         Character? leaving = ((EventScope)scope).Person;
                         if (leaving != null && _character.Lease.RoommateIds.Contains(leaving.Id))
                         {
-                            _character.Lease.RoommateIds.Remove(leaving.Id);
+                            _character.Lease.RemoveRoommate(leaving.Id);
                         }
                         else
                         {
-                            _character.Lease.RoommateIds.Clear();
+                            _character.Lease.ClearRoommates();
                         }
                     }
 
