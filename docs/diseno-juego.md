@@ -250,6 +250,19 @@ Los bocetos de minijuegos de R6e fueron rechazados por genéricos. Se rehacen co
 - **Mudarse se siente:** con datos reales (Casen, precios, delitos) y gente acorde al lugar, sin estereotipos.
 - Después: un mapa mundial para la migración.
 
+**Acuerdos del 28-11-2026 (Isaias, hilo "Diseñar dónde vives y las compras"):**
+
+- **D7 va por partes:** D7a Dónde vives (comunas, viviendas, arriendo, roomies), D7b Casa propia (pie, hipotecario, subsidio DS1/DS49, dividendo, contribuciones, vender o arrendar a otros) y D7c Auto y compras (licencia, auto, tiendas, lujo).
+- **Buscar dónde vivir es como en la vida real:** tocas una comuna en el mapa de la ciudad y salen los avisos como en un portal, con la vivienda en 3D, metros, precio y gastos comunes. Ir a verla gasta una tarde. Como en la vida real, te piden ganar unas 3 veces el arriendo o tener aval.
+- **Las 9 viviendas de Chile:** clase baja (Puente Alto, La Pintana): pieza en una casa, departamento en block de vivienda social, casa pareada de villa. Clase media (Maipú): departamento de 2 dormitorios en edificio, casa pareada de 2 pisos, casa con patio. Clase alta (Las Condes): departamento de 3 dormitorios con conserje, casa en condominio, casa grande con jardín y piscina.
+- **El barrio cambia con la comuna** y se siente vivo: al mudarte cambia la calle, las casas y lo que hay alrededor.
+- **Los 4 lugares de Argentina** (Gran Buenos Aires): La Matanza y Florencio Varela (clase baja), Caballito (media) y Palermo (alta).
+- **Roomies:** con gente que conoces (amigos, hermanos, compañeros de la u o la pega), que acepta según el cariño y su plata, y también con desconocidos por un aviso de "busco roomie", con lo que pasa de verdad (que no pague su parte, el ruido, que se vaya antes). Primero se muestran los conocidos.
+- **Lo que piden para arrendar, como en Chile de verdad:** liquidaciones de sueldo, ganar 3 veces el arriendo, no estar en DICOM, un mes de garantía y un mes por adelantado, y la comisión del corredor si es por corredora. Si no te alcanza: aval (tu mamá, por ejemplo) o arrendar directo al dueño, que pide menos.
+- **El barrio vivo:** al mudarte cambia la calle en 3D (casas, veredas, árboles, autos, almacenes o malls según la comuna), hay una ficha de la comuna con datos reales (delitos, áreas verdes, colegios, salud) y vecinos con nombre con momentos del barrio (la feria, la junta de vecinos, un robo según la tasa real de la comuna).
+- **El viaje a la pega o al estudio cuenta:** el tiempo real de traslado según la comuna gasta tardes libres y cansa. Más adelante se verá si conviene medirlo en tardes o en energía.
+- Por ahora el 3D sigue con Blender; Isaias buscará más adelante un formato de diseño más profesional.
+
 ### Compras
 
 - Tiendas por tipo, con precios reales, más lujo: yates, aviones, cruceros.

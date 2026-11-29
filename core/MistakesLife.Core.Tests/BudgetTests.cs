@@ -104,6 +104,36 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void LoQueApartasDelSueldo_SeVeEnAhorro_YSeRestaDeLoQueTeQueda()
+        {
+            LifePresenter presenter = Adult();
+            World world = presenter.Session.World;
+            Character player = world.Player;
+            Scripting.Effect.Parse("jugador.abrir_cuenta('banco.chile.pacifico')").Apply(new Events.EventScope(world, Content, player, null, readOnly: false));
+            BudgetView before = presenter.Budget()!;
+            Assert.DoesNotContain(before.Groups.SelectMany(g => g.Items), i => i.Id == LifePresenter.AsideItemId);
+
+            Assert.Equal(SavingsRules.Refusal.None, SavingsRules.SetAside(Content, player, 0.1));
+            BudgetView after = presenter.Budget()!;
+
+            BudgetGroupView savings = after.Groups.Last();
+            Assert.Equal("Ahorro", savings.Title);
+            BudgetItemView aside = Assert.Single(savings.Items);
+            Assert.Equal(LifePresenter.AsideItemId, aside.Id);
+            Assert.Equal("Apartas el 10 % del sueldo", aside.Label);
+            Assert.Contains("Tu ahorro", aside.Note);
+            Assert.Empty(aside.Options);
+            decimal tenth = System.Math.Round(player.LastPayslip!.Net / 10, System.MidpointRounding.AwayFromZero);
+            Assert.Equal(tenth, Amount(aside.AmountLabel));
+            Assert.Equal(Amount(before.LeftLabel) - tenth, Amount(after.LeftLabel));
+            // Apartar no es gastar: el porcentaje de lo que gastas no cambia.
+            Assert.Equal(before.SpentPercent, after.SpentPercent);
+        }
+
+        /// <summary>"$143.276" a 143276 (los montos del presupuesto no llevan decimales).</summary>
+        private static decimal Amount(string label) => decimal.Parse(new string(label.Where(char.IsDigit).ToArray()));
+
+        [Fact]
         public void SinSueldo_ElPresupuestoNoDaPorcentaje_YAntesDeLaEdadNoHayPresupuesto()
         {
             LifePresenter presenter = Adult();
