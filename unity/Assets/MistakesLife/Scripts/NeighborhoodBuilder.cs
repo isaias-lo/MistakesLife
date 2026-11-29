@@ -60,21 +60,34 @@ namespace MistakesLife.Unity
         public static void Build(ShapeKit kit, HomeView home, DailyPlace place)
         {
             int level = home.HouseholdLevel;
+            StreetView? street = home.Street;
             Anchors anchors = Anchors.Create(kit.Parent, Place, DefaultAnchors());
-            Ground(kit);
+            Ground(kit, street);
 
-            // Fila de casas al norte de la calle; la del jugador al medio.
-            for (int i = 0; i < NorthHouses.Length; i++)
-            {
-                string anchor = $"ancla.casa_{i + 1}";
-                House(kit, anchors[anchor], level, HouseColors[i % HouseColors.Length], anchor == PlayerHouse);
-            }
-
-            // Al sur: colegio, almacén, plaza y paradero.
+            // Dónde queda tu casa (su centro en la fila del norte) y la plaza, si esta calle tiene.
+            Vector3 house = anchors[PlayerHouse].localPosition;
+            Vector3? plaza = anchors["ancla.plaza"].localPosition;
             Models.Place(kit, anchors["ancla.colegio"], "barrio.colegio", School);
-            Models.Place(kit, anchors["ancla.almacen"], "barrio.almacen", Store);
-            Models.Place(kit, anchors["ancla.plaza"], "barrio.plaza", Plaza);
             Models.Place(kit, anchors["ancla.paradero"], "barrio.paradero", BusStop);
+            if (street == null)
+            {
+                // La calle de siempre: una fila de casas según el nivel del hogar; la del jugador al medio.
+                for (int i = 0; i < NorthHouses.Length; i++)
+                {
+                    string anchor = $"ancla.casa_{i + 1}";
+                    House(kit, anchors[anchor], level, HouseColors[i % HouseColors.Length], anchor == PlayerHouse);
+                }
+
+                // Al sur: colegio, almacén, plaza y paradero.
+                Models.Place(kit, anchors["ancla.almacen"], "barrio.almacen", Store);
+                Models.Place(kit, anchors["ancla.plaza"], "barrio.plaza", Plaza);
+            }
+            else
+            {
+                // La calle de tu comuna (D7a-5d): sus casas y edificios, y lo que hay al frente.
+                house = StreetHouses(kit, street);
+                plaza = StreetFront(kit, street);
+            }
 
             // "Vas aquí": en el patio del colegio o en el paradero, según adonde va esa semana.
             if (place != DailyPlace.Home)
@@ -83,7 +96,7 @@ namespace MistakesLife.Unity
                 kit.Shape(PrimitiveType.Cylinder, "Vas aqui", new Vector3(goal.x, place == DailyPlace.School ? 0.06f : 0.1f, goal.z), new Vector3(1.4f, 0.02f, 1.4f), Palette.PlayerMark);
             }
 
-            Path(kit, anchors, place);
+            Path(kit, anchors, place, house);
             if (home.SceneObjects.Contains(Rubble))
             {
                 // Hubo un terremoto hace poco: escombros en la vereda y la calle.
@@ -93,8 +106,156 @@ namespace MistakesLife.Unity
 
             // Lo que cambia de una vida a otra y con los años: quién está en la calle y qué autos hay.
             int seed = Seed(home);
-            People(kit, anchors, home, place, seed);
-            Cars(kit, level, seed);
+            People(kit, anchors, home, place, seed, house, plaza);
+            Cars(kit, level, seed, street != null && street.BikeLane);
+        }
+
+        /// <summary>Desde dónde se llena la calle de la comuna, hasta dónde, y el espacio entre una casa y la siguiente.</summary>
+        private const float StreetLeft = -21f;
+        private const float StreetRight = 22f;
+        private const float StreetGap = 0.8f;
+
+        /// <summary>Dónde empieza lo que hay al frente: a la derecha del colegio.</summary>
+        private const float FrontLeft = -5.5f;
+
+        /// <summary>
+        /// Las casas y edificios de tu vereda (D7a-5d), en fila de izquierda a derecha según lo que mide
+        /// cada modelo. Las viviendas de los avisos (vivienda.*) traen su propia vereda: se ponen al borde
+        /// de la calle. Devuelve dónde quedó tu casa (su centro, en la línea de las casas).
+        /// </summary>
+        private static Vector3 StreetHouses(ShapeKit kit, StreetView street)
+        {
+            Vector3 mine = new Vector3(PlayerHouseX, 0f, NorthRowZ);
+            float cursor = StreetLeft;
+            for (int i = 0; i < street.Houses.Count; i++)
+            {
+                string id = street.Houses[i];
+                Transform spot = Spot(kit, "Lugar de la casa", new Vector3(0f, 0f, NorthRowZ));
+                GameObject placed = StreetHouse(kit, spot, id, HouseColors[i % HouseColors.Length]);
+                Bounds bounds = BoundsIn(placed, kit.Parent);
+                var move = new Vector3(cursor - bounds.min.x, 0f, id.StartsWith("vivienda.", System.StringComparison.Ordinal) ? StreetZ + 2.5f - bounds.min.z : 0f);
+                spot.localPosition += move;
+                bounds.center += move;
+                cursor = bounds.max.x + StreetGap;
+
+                if (i == street.PlayerHouse)
+                {
+                    mine = new Vector3(bounds.center.x, 0f, NorthRowZ);
+                    PlayerMarks(kit, bounds);
+                }
+
+                if (cursor > StreetRight && i >= street.PlayerHouse)
+                {
+                    break;
+                }
+            }
+
+            return mine;
+        }
+
+        /// <summary>Una casa de la calle de la comuna: las del barrio (barrio.casa_*) con su color, o una vivienda de los avisos.</summary>
+        private static GameObject StreetHouse(ShapeKit kit, Transform spot, string id, Color wall)
+        {
+            switch (id)
+            {
+                case "barrio.casa_humilde":
+                    return House(kit, spot, 20, wall, false);
+                case "barrio.casa_media":
+                    return House(kit, spot, 45, wall, false);
+                case "barrio.casa_acomodada":
+                    return House(kit, spot, 70, wall, false);
+                default:
+                    // Reserva mínima si falta el modelo de Blender: un volumen del tamaño de una casa.
+                    return Models.Place(kit, spot, id, k => k.Box("Casa", new Vector3(0f, 1.4f, 3f), new Vector3(8f, 2.8f, 6f), wall));
+            }
+        }
+
+        /// <summary>
+        /// Lo que hay en la vereda del frente, a la derecha del colegio (D7a-5d): el almacén, la feria,
+        /// la plaza, el metro, el supermercado o el mall de tu comuna. Devuelve dónde quedó la plaza, si hay.
+        /// </summary>
+        private static Vector3? StreetFront(ShapeKit kit, StreetView street)
+        {
+            Vector3? plaza = null;
+            float cursor = FrontLeft;
+            foreach (string id in street.Front)
+            {
+                Transform spot = Spot(kit, "Lugar del frente", new Vector3(0f, 0f, SouthRowZ));
+                GameObject placed = id switch
+                {
+                    "barrio.almacen" => Models.Place(kit, spot, id, Store),
+                    "barrio.plaza" => Models.Place(kit, spot, id, Plaza),
+                    _ => Models.Place(kit, spot, id, k => k.Box("Local", new Vector3(0f, 1.5f, 0f), new Vector3(6f, 3f, 5f), new Color(0.90f, 0.89f, 0.85f))),
+                };
+                Bounds bounds = BoundsIn(placed, kit.Parent);
+                spot.localPosition += new Vector3(cursor - bounds.min.x, 0f, 0f);
+                cursor += bounds.size.x + StreetGap;
+                if (id == "barrio.plaza")
+                {
+                    plaza = spot.localPosition;
+                }
+            }
+
+            if (street.Backdrop != null)
+            {
+                // La cordillera, detrás de todo.
+                Models.Place(kit, Spot(kit, "Lugar del fondo", new Vector3(0f, 0f, 40f)), street.Backdrop, k => { });
+            }
+
+            return plaza;
+        }
+
+        /// <summary>
+        /// Lo que ocupa un modelo ya puesto, medido en el barrio. Se calcula con las mallas (no con
+        /// Renderer.bounds), así sirve aunque el barrio esté escondido en ese momento.
+        /// </summary>
+        private static Bounds BoundsIn(GameObject placed, Transform root)
+        {
+            bool any = false;
+            var bounds = new Bounds(root.InverseTransformPoint(placed.transform.position), Vector3.zero);
+            foreach (MeshFilter filter in placed.GetComponentsInChildren<MeshFilter>(true))
+            {
+                Mesh mesh = filter.sharedMesh;
+                if (mesh == null)
+                {
+                    continue;
+                }
+
+                Vector3 min = mesh.bounds.min;
+                Vector3 max = mesh.bounds.max;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    var local = new Vector3((corner & 1) == 0 ? min.x : max.x, (corner & 2) == 0 ? min.y : max.y, (corner & 4) == 0 ? min.z : max.z);
+                    Vector3 point = root.InverseTransformPoint(filter.transform.TransformPoint(local));
+                    if (any)
+                    {
+                        bounds.Encapsulate(point);
+                    }
+                    else
+                    {
+                        bounds = new Bounds(point, Vector3.zero);
+                        any = true;
+                    }
+                }
+            }
+
+            return bounds;
+        }
+
+        /// <summary>
+        /// La marca de tu casa en la calle de la comuna: el círculo en la vereda y el alfiler amarillo.
+        /// En un edificio alto el alfiler va en la vereda, frente a la entrada, para que se vea.
+        /// </summary>
+        private static void PlayerMarks(ShapeKit kit, Bounds house)
+        {
+            float x = house.center.x;
+            kit.Shape(PrimitiveType.Cylinder, "Tu casa", new Vector3(x, 0.1f, StreetZ + 3.1f), new Vector3(1.4f, 0.02f, 1.4f), Palette.PlayerMark);
+            bool tall = house.size.y > 12f;
+            float foot = tall ? 0.1f : house.max.y;
+            float z = tall ? StreetZ + 3.1f : house.center.z;
+            float pole = tall ? 4f : 1.6f;
+            kit.Box("Alfiler", new Vector3(x, foot + (pole / 2f), z), new Vector3(0.12f, pole, 0.12f), Palette.PlayerMark);
+            kit.Ball("Alfiler", new Vector3(x, foot + pole + 0.3f, z), 0.9f, Palette.PlayerMark);
         }
 
         /// <summary>
@@ -119,10 +280,10 @@ namespace MistakesLife.Unity
         /// casa; su familia, frente a la casa. Además unos vecinos en la vereda y la plaza,
         /// y niños en el patio del colegio en horario de clases.
         /// </summary>
-        private static void People(ShapeKit kit, Anchors anchors, HomeView home, DailyPlace place, int seed)
+        private static void People(ShapeKit kit, Anchors anchors, HomeView home, DailyPlace place, int seed, Vector3 house, Vector3? plazaSpot)
         {
             // Antejardín: en fila, separados, para que nadie tape a otro desde la cámara.
-            Vector3 door = anchors[PlayerHouse].localPosition + new Vector3(-1.5f, 0f, -3.0f);
+            Vector3 door = house + new Vector3(-1.5f, 0f, -3.0f);
             for (int i = 0; i < home.Members.Count; i++)
             {
                 HomeMemberView member = home.Members[i];
@@ -147,13 +308,16 @@ namespace MistakesLife.Unity
                 Neighbor(kit, new Vector3(x, 0.08f, z), Pick(seed, 30 + n, 4), n);
             }
 
-            // Plaza: alguien en la banca y, a veces, niños jugando.
-            Vector3 plaza = anchors["ancla.plaza"].localPosition;
-            Neighbor(kit, plaza + new Vector3(0.4f, 0.04f, 2.1f), 3, 7);
-            if (Pick(seed, 40, 2) == 0)
+            // Plaza (si la calle tiene): alguien en la banca y, a veces, niños jugando.
+            if (plazaSpot.HasValue)
             {
-                Neighbor(kit, plaza + new Vector3(-1.5f, 0.04f, 0f), 1, 8);
-                Neighbor(kit, plaza + new Vector3(-0.7f, 0.04f, 0.6f), 1, 9);
+                Vector3 plaza = plazaSpot.Value;
+                Neighbor(kit, plaza + new Vector3(0.4f, 0.04f, 2.1f), 3, 7);
+                if (Pick(seed, 40, 2) == 0)
+                {
+                    Neighbor(kit, plaza + new Vector3(-1.5f, 0.04f, 0f), 1, 8);
+                    Neighbor(kit, plaza + new Vector3(-0.7f, 0.04f, 0.6f), 1, 9);
+                }
             }
 
             if (place == DailyPlace.School)
@@ -181,7 +345,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Autos estacionados junto a las veredas; en barrios de más nivel hay más.</summary>
-        private static void Cars(ShapeKit kit, int level, int seed)
+        private static void Cars(ShapeKit kit, int level, int seed, bool bikeLane)
         {
             Color[] paint =
             {
@@ -193,7 +357,8 @@ namespace MistakesLife.Unity
             for (int c = 0; c < count && c < slots.Length; c++)
             {
                 float x = slots[(Pick(seed, 60, slots.Length) + (c * 3)) % slots.Length];
-                float z = c % 2 == 0 ? StreetZ + 1.6f : StreetZ - 1.6f;
+                // Con ciclovía (al borde sur de la calle) solo se estaciona en el lado norte.
+                float z = bikeLane || c % 2 == 0 ? StreetZ + 1.6f : StreetZ - 1.6f;
                 Color color = paint[Pick(seed, 70 + c, paint.Length)];
                 GameObject car = Models.Place(kit, Spot(kit, "Lugar del auto", new Vector3(x, 0f, z)), "barrio.auto", k => Car(k, color));
                 Models.Paint(car, color);
@@ -241,20 +406,40 @@ namespace MistakesLife.Unity
                 ? anchors["ancla.colegio"].localPosition + new Vector3(0f, 0.04f, 3.6f)
                 : anchors["ancla.paradero"].localPosition + new Vector3(0f, 0.08f, 0f);
 
-        private static void Ground(ShapeKit kit)
+        private static void Ground(ShapeKit kit, StreetView? street)
         {
-            kit.Box("Suelo", new Vector3(0f, -0.06f, 0f), new Vector3(44f, 0.1f, 32f), new Color(0.62f, 0.68f, 0.55f));
-            kit.Box("Calle", new Vector3(0f, 0f, StreetZ), new Vector3(44f, 0.02f, 5f), new Color(0.32f, 0.32f, 0.34f));
-            kit.Box("Vereda norte", new Vector3(0f, 0.04f, StreetZ + 3.1f), new Vector3(44f, 0.08f, 1.2f), new Color(0.80f, 0.78f, 0.74f));
-            kit.Box("Vereda sur", new Vector3(0f, 0.04f, StreetZ - 3.1f), new Vector3(44f, 0.08f, 1.2f), new Color(0.80f, 0.78f, 0.74f));
+            // Con la calle de la comuna el suelo llega más atrás y a los lados: los edificios son grandes.
+            if (street == null)
+            {
+                kit.Box("Suelo", new Vector3(0f, -0.06f, 0f), new Vector3(44f, 0.1f, 32f), new Color(0.62f, 0.68f, 0.55f));
+            }
+            else
+            {
+                kit.Box("Suelo", new Vector3(0f, -0.06f, 14f), new Vector3(72f, 0.1f, 60f), new Color(0.62f, 0.68f, 0.55f));
+            }
+
+            float wide = street == null ? 44f : 72f;
+            kit.Box("Calle", new Vector3(0f, 0f, StreetZ), new Vector3(wide, 0.02f, 5f), new Color(0.32f, 0.32f, 0.34f));
+            kit.Box("Vereda norte", new Vector3(0f, 0.04f, StreetZ + 3.1f), new Vector3(wide, 0.08f, 1.2f), new Color(0.80f, 0.78f, 0.74f));
+            kit.Box("Vereda sur", new Vector3(0f, 0.04f, StreetZ - 3.1f), new Vector3(wide, 0.08f, 1.2f), new Color(0.80f, 0.78f, 0.74f));
             for (float x = -20f; x <= 20f; x += 4f)
             {
                 kit.Box("Linea", new Vector3(x, 0.02f, StreetZ), new Vector3(1.6f, 0.01f, 0.15f), new Color(0.95f, 0.95f, 0.90f));
             }
 
-            for (float x = -18f; x <= 9f; x += 9f)
+            if (street != null && street.BikeLane)
             {
-                Tree(kit, Spot(kit, "Lugar del arbol", new Vector3(x + 2.5f, 0f, StreetZ + 3.4f)));
+                // Ciclovía pintada al borde sur de la calle, con su línea de separación.
+                kit.Box("Ciclovia", new Vector3(0f, 0.015f, StreetZ - 2.0f), new Vector3(wide, 0.012f, 0.9f), new Color(0.55f, 0.24f, 0.20f));
+                kit.Box("Linea de la ciclovia", new Vector3(0f, 0.02f, StreetZ - 1.5f), new Vector3(wide, 0.012f, 0.1f), new Color(0.95f, 0.95f, 0.90f));
+            }
+
+            // Árboles de la vereda: tres en la calle de siempre; en la de la comuna, los que diga.
+            float[] trees = { -15.5f, -6.5f, 2.5f, 11.5f, 19.5f };
+            int count = street == null ? 3 : Mathf.Clamp(street.Trees, 0, trees.Length);
+            for (int i = 0; i < count; i++)
+            {
+                Tree(kit, Spot(kit, "Lugar del arbol", new Vector3(trees[i], 0f, StreetZ + 3.4f)));
             }
         }
 
@@ -264,7 +449,7 @@ namespace MistakesLife.Unity
         /// El modelo depende del nivel: barrio.casa_humilde, barrio.casa_media o barrio.casa_acomodada.
         /// La marca amarilla de la casa del jugador va aparte, así queda aunque se cambie el modelo.
         /// </summary>
-        private static void House(ShapeKit kit, Transform anchor, int level, Color wall, bool isPlayer)
+        private static GameObject House(ShapeKit kit, Transform anchor, int level, Color wall, bool isPlayer)
         {
             bool twoStories = level >= 60;
             float height = twoStories ? 4.6f : 2.5f;
@@ -310,6 +495,8 @@ namespace MistakesLife.Unity
                 kit.Box("Alfiler", new Vector3(at.x, top + 0.8f, at.z), new Vector3(0.12f, 1.6f, 0.12f), Palette.PlayerMark);
                 kit.Ball("Alfiler", new Vector3(at.x, top + 1.9f, at.z), 0.9f, Palette.PlayerMark);
             }
+
+            return house;
         }
 
         private static void School(ShapeKit kit)
@@ -351,14 +538,14 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Puntos amarillos desde la casa del jugador hasta adonde va esa semana.</summary>
-        private static void Path(ShapeKit kit, Anchors anchors, DailyPlace place)
+        private static void Path(ShapeKit kit, Anchors anchors, DailyPlace place, Vector3 house)
         {
             if (place == DailyPlace.Home)
             {
                 return;
             }
 
-            Vector3 start = anchors[PlayerHouse].localPosition + new Vector3(0f, 0.1f, -4f);
+            Vector3 start = house + new Vector3(0f, 0.1f, -4f);
             Vector3 end = Destination(anchors, place) + new Vector3(0f, 0.06f, 0f);
             end.y = 0.1f;
 

@@ -241,6 +241,12 @@ La `ficha` de una comuna (D7a-5b) trae datos reales para la pantalla "Cómo es v
 "ficha": { "denuncias_100mil": 1611.9, "denuncias_ano": 2023, "colegios_publicos": 28, "colegios_subvencionados": 160, "colegios_pagados": 8, "colegios_ano": 2024, "consultorios": 10, "consultorios_ano": 2024 }
 ```
 
+La `calle` de una comuna (D7a-5d) dice cómo se ve su calle en la escena del barrio; al mudarte cambia. Son ids de modelos 3D (los de `tools/blender/modelos/`), que la pantalla pone en fila según lo que mide cada uno: `casas` (tu vereda, de izquierda a derecha: `barrio.casa_humilde`, `barrio.casa_media`, `barrio.casa_acomodada` o una vivienda de los avisos como `vivienda.depto_block`), `tu_casa` (cuál de ellas es la tuya, contando desde 0; si arriendas una vivienda con aviso, ahí va la que arrendaste), `al_frente` (lo que hay después del colegio: `barrio.almacen`, `barrio.plaza`, `barrio.feria`, `barrio.metro`, `barrio.supermercado`, `barrio.mall`), `arboles` (0 a 5), `ciclovia` y `fondo` (`barrio.cordillera`). La fila de casas se llena hasta unos 44 metros: con edificios caben menos. Sin `calle` se dibuja la calle de siempre, con casas según el nivel del hogar.
+
+```json
+"calle": { "casas": ["vivienda.casa_pareada", "barrio.casa_media", "vivienda.depto_dos_dormitorios"], "tu_casa": 1, "al_frente": ["barrio.supermercado", "barrio.plaza"], "arboles": 3, "ciclovia": true }
+```
+
 Lo que piden para arrendar va en `economia.vivienda.arrendar`:
 
 ```json

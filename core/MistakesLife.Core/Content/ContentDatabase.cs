@@ -1109,6 +1109,28 @@ namespace MistakesLife.Core.Content
                         }
                     }
 
+                    CommuneStreetDefinition? street = commune.Street;
+                    if (street != null)
+                    {
+                        if (street.Houses.Count == 0 || street.PlayerHouse < 0 || street.PlayerHouse >= street.Houses.Count)
+                        {
+                            _errors.Add(new ContentError(communeWhere, "la calle necesita casas, y tu_casa debe ser una de ellas (se cuenta desde 0)."));
+                        }
+
+                        if (street.Trees < 0 || street.Trees > CommuneStreetDefinition.MaxTrees)
+                        {
+                            _errors.Add(new ContentError(communeWhere, $"la calle lleva entre 0 y {CommuneStreetDefinition.MaxTrees} árboles."));
+                        }
+
+                        foreach (string model in street.Houses.Concat(street.Front).Concat(street.Backdrop == null ? new string[0] : new[] { street.Backdrop }))
+                        {
+                            if (string.IsNullOrWhiteSpace(model) || model != model.ToLowerInvariant() || !model.Contains("."))
+                            {
+                                _errors.Add(new ContentError(communeWhere, $"'{model}' no es un id de modelo de la calle (minúsculas con puntos, como barrio.casa_media)."));
+                            }
+                        }
+                    }
+
                     if (commune.HouseholdLevelMin < 0 || commune.HouseholdLevelMax > 100 || commune.HouseholdLevelMin > commune.HouseholdLevelMax)
                     {
                         _errors.Add(new ContentError(communeWhere, "nivel_hogar_min y nivel_hogar_max deben estar entre 0 y 100, con min <= max."));
