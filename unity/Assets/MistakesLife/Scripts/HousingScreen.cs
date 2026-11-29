@@ -246,7 +246,7 @@ namespace MistakesLife.Unity
         private void DrawMap(LifePresenter presenter)
         {
             CityMapView? map = presenter.HousingSearch();
-            Top(map?.Title ?? presenter.Text("ui.grupo.donde_vives"));
+            Top(presenter.Text("ui.vivienda.buscar_boton"));
             if (map == null)
             {
                 return;
@@ -255,7 +255,7 @@ namespace MistakesLife.Unity
             // La maqueta 3D de la ciudad llega en D7a-4; mientras, la foto de la comuna más cara.
             CommuneRowView first = map.Communes[0];
             Pieces.Photo(_body, _photos!.Get("vivienda.ciudad." + first.Class, "vivienda.casa", first.Class), false, BigPhoto);
-            Pieces.Header(_body, presenter.Text("ui.vivienda.mapa_nota"), presenter.Text("ui.vivienda.elige_comuna"));
+            Pieces.Header(_body, map.Title, presenter.Text("ui.vivienda.elige_comuna"));
             foreach (CommuneRowView commune in map.Communes.Take(ShortList))
             {
                 string id = commune.Id;

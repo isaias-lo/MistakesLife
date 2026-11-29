@@ -28,7 +28,7 @@ namespace MistakesLife.Unity
         private static readonly Color Sky = new Color(0.74f, 0.80f, 0.85f);
 
         /// <summary>La vereda y el pasto bajo la vivienda.</summary>
-        private static readonly Color Ground = new Color(0.55f, 0.56f, 0.54f);
+        private static readonly Color Ground = new Color(0.36f, 0.38f, 0.34f);
 
         private readonly Transform _root;
         private readonly Camera _camera;
@@ -52,7 +52,7 @@ namespace MistakesLife.Unity
             Light sun = new GameObject("Sol de las fotos").AddComponent<Light>();
             sun.transform.SetParent(_root, false);
             sun.type = LightType.Directional;
-            sun.intensity = 1.1f;
+            sun.intensity = 0.85f;
             sun.cullingMask = 1 << Layer;
             sun.transform.rotation = Quaternion.Euler(40f, 30f, 0f);
 

@@ -832,7 +832,22 @@ namespace MistakesLife.Unity.Editor
                     .Reverse()
                     .SelectMany(c => life.Listings(c.Id, "alcanza"))
                     .FirstOrDefault();
-                if (cheapest != null && life.RentListing(cheapest.Id).Done)
+                bool rented = cheapest != null && life.RentListing(cheapest.Id).Done;
+                if (!rented)
+                {
+                    // Si solo no le alcanza, prueba con su mamá o su papá de aval, como haría un jugador.
+                    foreach (ListingRowView row in city.Communes.Reverse().SelectMany(c => life.Listings(c.Id)))
+                    {
+                        HousingOutView? guarantor = life.Listing(row.Id)?.Outs.FirstOrDefault(o => o.Kind == "aval");
+                        if (guarantor != null && life.RentListing(row.Id, guarantor.PersonId).Done)
+                        {
+                            rented = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (rented)
                 {
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-casa.png"), housing: "casa", housingCommune: commune);
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-roomies.png"), housing: "roomies", housingCommune: commune);
