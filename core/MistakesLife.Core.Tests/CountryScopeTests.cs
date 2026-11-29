@@ -154,6 +154,17 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void CasaDeLaFamilia_ConUnaViviendaQueElPaisNoTiene_EsUnError()
+        {
+            var content = new ContentDatabase();
+            content.AddCountryJson("pack.aqui", "country.json", Country("pais.aqui").Replace(
+                @"""peso_nacimiento"": 9,", @"""peso_nacimiento"": 9, ""casa_familia"": [{ ""hasta_nivel"": 100, ""vivienda"": ""vivienda.castillo"" }],"));
+
+            var error = Assert.Throws<ContentLoadException>(() => content.Build());
+            Assert.Contains(error.Errors, e => e.Message.Contains("vivienda.castillo"));
+        }
+
+        [Fact]
         public void ProbabilidadPor_SinProbabilidadAnual_EsUnError()
         {
             var content = new ContentDatabase();

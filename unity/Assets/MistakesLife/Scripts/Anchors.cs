@@ -18,6 +18,9 @@ namespace MistakesLife.Unity
         private readonly Dictionary<string, Transform> _points = new Dictionary<string, Transform>();
         private readonly Transform _root;
 
+        /// <summary>Cómo termina el nombre del punto que da la espalda de un mueble (ver <see cref="Create(Transform, string, IReadOnlyDictionary{string, Vector3}, GameObject?)"/>).</summary>
+        public const string BackSuffix = ".espalda";
+
         private Anchors(Transform root)
         {
             _root = root;
@@ -43,11 +46,33 @@ namespace MistakesLife.Unity
                     fromModel.Set(point.Key, point.Value, Quaternion.identity);
                 }
 
-                foreach (Transform child in interior.GetComponentsInChildren<Transform>(true))
+                Transform[] children = interior.GetComponentsInChildren<Transform>(true);
+                foreach (Transform child in children)
                 {
-                    if (child.name.StartsWith("ancla.", System.StringComparison.Ordinal))
+                    if (child.name.StartsWith("ancla.", System.StringComparison.Ordinal) && !child.name.EndsWith(BackSuffix, System.StringComparison.Ordinal))
                     {
                         fromModel.Set(child.name, interior.transform.InverseTransformPoint(child.position), Quaternion.identity);
+                    }
+                }
+
+                // "ancla.escritorio.espalda" es un punto hacia donde mira la espalda del mueble (el muro
+                // donde se apoya): así un mueble puede ir contra un muro del costado.
+                foreach (Transform child in children)
+                {
+                    if (!child.name.EndsWith(BackSuffix, System.StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    string name = child.name.Substring(0, child.name.Length - BackSuffix.Length);
+                    if (fromModel._points.TryGetValue(name, out Transform? point))
+                    {
+                        Vector3 back = interior.transform.InverseTransformPoint(child.position) - point.localPosition;
+                        back.y = 0f;
+                        if (back.sqrMagnitude > 0.0001f)
+                        {
+                            point.localRotation = Quaternion.LookRotation(back.normalized, Vector3.up);
+                        }
                     }
                 }
 
