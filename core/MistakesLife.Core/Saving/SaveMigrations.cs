@@ -392,6 +392,10 @@ namespace MistakesLife.Core.Saving
             // 55 → 56: las cuentas atrasadas de quien no tiene línea de crédito (D6-2d). Las partidas
             // viejas no tienen; lo que ya deben en la línea se sigue pagando como antes.
             [55] = save => { },
+
+            // 56 → 57: las metas de ahorro y lo que se aparta del sueldo (D6-3c). Las partidas viejas
+            // no tienen metas ni apartan nada: se leen vacías y en cero.
+            [56] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

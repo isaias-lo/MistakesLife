@@ -9,7 +9,7 @@ namespace MistakesLife.Core.Economy
 {
     /// <summary>
     /// La herencia, con las reglas del país donde vivía quien murió ("economia.herencia"):
-    /// - Los bienes son su dinero y lo ahorrado para la pensión; las deudas que no
+    /// - Los bienes son su dinero, lo ahorrado en el banco y lo ahorrado para la pensión; las deudas que no
     ///   se extinguen al morir se restan.
     /// - Heredan los hijos vivos y la pareja (que recibe "porciones_pareja" partes de
     ///   un hijo). Sin hijos ni pareja, heredan los padres vivos. Sin nadie, lo
@@ -48,7 +48,20 @@ namespace MistakesLife.Core.Economy
                 deceased.RemoveDebt(debt);
             }
 
-            decimal estate = deceased.Money + PayrollCalculator.ToToday(deceased.PensionFund, priceIndex) - debts;
+            // Lo ahorrado en el banco (D6-3c) también se hereda: el banco lo entrega a los herederos.
+            decimal saved = 0;
+            if (deceased.Account != null)
+            {
+                foreach (SavingsGoal goal in deceased.Account.Goals.ToList())
+                {
+                    saved += goal.Balance;
+                    deceased.Account.RemoveGoal(goal);
+                }
+
+                deceased.Account.AsideRate = 0;
+            }
+
+            decimal estate = deceased.Money + saved + PayrollCalculator.ToToday(deceased.PensionFund, priceIndex) - debts;
             deceased.Money = 0;
             deceased.PensionFund = 0;
             deceased.Delinquent = false;

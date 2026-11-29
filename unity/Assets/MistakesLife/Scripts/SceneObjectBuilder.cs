@@ -59,6 +59,8 @@ namespace MistakesLife.Unity
             "escena.casa.celular_avisos" => "ancla.mesa",
             "escena.casa.billetera_tarjeta" => "ancla.mesa",
             "escena.casa.hoja_credito" => "ancla.mesa",
+            "escena.casa.libreta_ahorro" => "ancla.mesa",
+            "escena.casa.certificado_deposito" => "ancla.mesa",
             "escena.casa.tarjeta_clasica" => "ancla.mesa",
             "escena.casa.tarjeta_gold" => "ancla.mesa",
             "escena.casa.tarjeta_platinum" => "ancla.mesa",
@@ -276,6 +278,16 @@ namespace MistakesLife.Unity
                     // Pediste un crédito de consumo: la hoja resumen del banco sobre el pagaré (reserva mínima; el modelo es de Blender).
                     kit.Box("Hoja resumen del crédito", new Vector3(0.55f, 0.441f, 0.26f), new Vector3(0.216f, 0.002f, 0.279f), new Color(0.97f, 0.97f, 0.95f));
                     kit.Box("Franja del banco", new Vector3(0.55f, 0.443f, 0.135f), new Vector3(0.216f, 0.002f, 0.025f), new Color(0.11f, 0.42f, 0.31f));
+                    break;
+                case "escena.casa.libreta_ahorro":
+                    // Tienes plata en una cuenta de ahorro: la libreta azul del banco (reserva mínima; el modelo es de Blender).
+                    GameObject passbook = kit.Box("Libreta de ahorro", new Vector3(-0.14f, 0.443f, 0.33f), new Vector3(0.09f, 0.006f, 0.14f), new Color(0.10f, 0.17f, 0.33f));
+                    passbook.transform.localRotation = Quaternion.Euler(0f, -14f, 0f);
+                    break;
+                case "escena.casa.certificado_deposito":
+                    // Tienes un depósito a plazo corriendo: su certificado sobre la mesa (reserva mínima; el modelo es de Blender).
+                    GameObject depositCertificate = kit.Box("Certificado de depósito a plazo", new Vector3(0.42f, 0.441f, 0.05f), new Vector3(0.216f, 0.0012f, 0.14f), new Color(0.97f, 0.96f, 0.92f));
+                    depositCertificate.transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
                     break;
                 case "escena.casa.tarjeta_clasica":
                 case "escena.casa.tarjeta_gold":

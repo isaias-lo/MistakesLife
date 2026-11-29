@@ -356,6 +356,24 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>
+        /// Abre el ahorro de tu banco encima de la vida, para las capturas: sin <paramref name="save"/>,
+        /// la hoja para elegir dónde guardar la primera meta; con él, ahorra de verdad (abre metas,
+        /// guarda y aparta el 10 % del sueldo) y muestra tus metas.
+        /// </summary>
+        public void OpenSavingsForCapture(bool save)
+        {
+            _bank.Show(_presenter!);
+            if (save)
+            {
+                _bank.SaveForCapture();
+            }
+            else
+            {
+                _bank.ShowSavingsForCapture(true);
+            }
+        }
+
         /// <summary>Muestra el aviso del banco con lo que llegó, para las capturas.</summary>
         public void ShowBankNoticeForCapture()
         {

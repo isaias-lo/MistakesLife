@@ -113,6 +113,36 @@ namespace MistakesLife.Core.Economy
             }
         }
 
+        private readonly List<SavingsGoal> _goals = new List<SavingsGoal>();
+
+        /// <summary>Tus metas de ahorro (D6-3c), en el orden en que las abriste.</summary>
+        public IReadOnlyList<SavingsGoal> Goals => _goals;
+
+        /// <summary>El número que lleva la próxima meta que abras.</summary>
+        public int NextGoalId { get; internal set; } = 1;
+
+        /// <summary>Qué parte del sueldo se aparta apenas llega (0 = nada, 0,1 = el 10 %). Lo eliges tú.</summary>
+        public double AsideRate { get; internal set; }
+
+        /// <summary>Lo que tienes ahorrado en todas tus metas, en dinero de hoy.</summary>
+        public decimal Saved
+        {
+            get
+            {
+                decimal total = 0;
+                foreach (SavingsGoal goal in _goals)
+                {
+                    total += goal.Balance;
+                }
+
+                return total;
+            }
+        }
+
+        internal void AddGoal(SavingsGoal goal) => _goals.Add(goal);
+
+        internal void RemoveGoal(SavingsGoal goal) => _goals.Remove(goal);
+
         /// <summary>
         /// Cuántos avisos del banco no has mirado en la app del banco de tu celular (D6-1d): cada
         /// plata que te llega deja uno; se ponen en cero al abrir la app.

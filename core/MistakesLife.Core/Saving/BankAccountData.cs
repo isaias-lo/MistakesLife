@@ -39,5 +39,12 @@ namespace MistakesLife.Core.Saving
         public decimal CardStatementPaid { get; set; }
 
         public List<BankMovementData> CardMovements { get; set; } = new List<BankMovementData>();
+
+        /// <summary>Las metas de ahorro (D6-3c).</summary>
+        public List<SavingsGoalData> Goals { get; set; } = new List<SavingsGoalData>();
+
+        public int NextGoalId { get; set; } = 1;
+
+        public double AsideRate { get; set; }
     }
 }

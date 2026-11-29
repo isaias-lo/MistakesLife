@@ -493,6 +493,40 @@ El jugador las pide en su banco, en la pestaña "Crédito" (arriba elige entre "
 - Usarla (`CreditCardRules`, `CreditCardSystem`): lo cargado en el mes llega en el estado de cuenta al empezar el mes siguiente, junto a lo que ya debía en la tarjeta. Si eligió pagar el total y le alcanza, sale de su cuenta (`movimiento.pago_tarjeta`) sin interés. Si eligió el mínimo, o no le alcanza, lo cargado pasa a `deuda`, que cobra su interés y su pago mínimo como toda deuda rotativa; `diario_minimo` es la línea del diario cuando quería pagar el total y no le alcanzó. Lo que debe ocupa cupo. En el registro de morosos o con una cuota atrasada, la tarjeta no pasa.
 | `jugador.puede_abrir_cuenta('banco.chile.pacifico')` | Si ese banco le abriría la cuenta hoy |
 
+##### El ahorro (`economia.bancos.ahorro`, D6-3c)
+
+El jugador ahorra en su banco, en la pestaña "Ahorro": abre metas, guarda plata en ellas, la saca y elige cuánto del sueldo se aparta apenas llega (`SavingsRules`, `SavingsSystem`). Un país sin `ahorro` no la muestra.
+
+```json
+"ahorro": {
+  "productos": [
+    { "id": "ahorro.chile.cuenta", "tipo": "cuenta", "tasa_real": 0.003 },
+    { "id": "ahorro.chile.deposito", "tipo": "deposito", "tasa_real": 0.01, "plazos_dias": [30, 90, 365] },
+    { "id": "ahorro.chile.fondo", "tipo": "fondo", "tasa_real": 0.008, "variacion_anual": 0.05, "parte_golpe": 0.1 }
+  ],
+  "metas": [
+    { "id": "meta.emergencia", "sueldos": 3, "producto": "ahorro.chile.cuenta" },
+    { "id": "meta.pie_casa", "monto": 9600000, "producto": "ahorro.chile.deposito" },
+    { "id": "meta.libre", "producto": "ahorro.chile.cuenta" }
+  ],
+  "apartar": [0, 0.05, 0.1, 0.2],
+  "meta_apartado": "meta.libre",
+  "diario_meta_cumplida": "diario.ahorro.meta_cumplida",
+  "diario_deposito_vencido": "diario.ahorro.deposito_vencido"
+}
+```
+
+- `productos`: el id parte con `ahorro.`; su nombre va en la tabla de idioma, y en textos opcionales `<id>.nota` (cuándo se saca), `<id>.ganas` y `<id>.pierdes` (en verde y en rojo; `{0}` es cuánto más que la cuenta de ahorro tendrías en un año). `tipo`: `cuenta` (se saca cuando quieras), `deposito` (no se saca hasta que vence; necesita `plazos_dias`) o `fondo` (se saca al tiro, pero se mueve). Cada mes ganan la inflación del país más `tasa_real` (ya sin comisión). El depósito deja fija su tasa al abrirlo; al vencer se paga si el jugador pidió sacarlo (`movimiento.vence_deposito`) o se renueva solo con la tasa de ese día. El fondo suma cada mes un número al azar entre `-variacion_anual` y `variacion_anual` a su tasa, y en una recesión o crisis baja `parte_golpe` del `golpe_fondos` de la fase.
+- `metas`: el id parte con `meta.`; su nombre va en la tabla de idioma, con `<id>.nota` y `<id>.ganas` (opcionales). La meta va en `sueldos` (sueldos líquidos del último mes, al abrirla) o en `monto` (dinero de los paquetes); sin ninguno, no tiene monto. `producto` es dónde se propone guardarla. Una meta de cada tipo a la vez.
+- `apartar`: las partes del sueldo que se pueden apartar (la primera es 0). Se aparta el mes que llega el sueldo, antes de los gastos, a la primera meta sin cumplir que no sea un depósito (o a `meta_apartado`, que se abre sola); si después la cuenta queda en rojo, ese mes no se aparta.
+- Movimientos de la cartola: `movimiento.ahorro` (guardas), `movimiento.apartado` (del sueldo), `movimiento.rescate_ahorro` (sacas) y `movimiento.vence_deposito`. Lo ahorrado se hereda.
+
+| Variable | Qué es |
+|---|---|
+| `jugador.ahorro` | Lo que tiene ahorrado en todas sus metas, en dinero de hoy |
+| `jugador.tiene_libreta` | Si tiene plata en una cuenta de ahorro (en la mesa, `escena.casa.libreta_ahorro`) |
+| `jugador.tiene_deposito` | Si tiene un depósito a plazo corriendo (en la mesa, `escena.casa.certificado_deposito`) |
+
 #### Ciclo económico (`economia.ciclo`)
 
 ```json
@@ -509,7 +543,7 @@ El jugador las pide en su banco, en la pestaña "Crédito" (arriba elige entre "
 ```
 
 - Funciona como los regímenes de inflación: cada mes, el país puede pasar a otra fase con las probabilidades de `cambio_anual` (por año). Los eventos pueden provocar una con `cambiar_ciclo('id')`, y leer la fase actual con `mundo.ciclo`.
-- Al empezar una fase: el jugador que vive ahí lo lee en su diario (`diario.` + id, texto obligatorio); si tiene `inflacion`, el país pasa a ese régimen; si tiene `golpe_fondos`, los fondos de pensión de todos los que viven ahí cambian de una vez (-0.2 = caen 20 %).
+- Al empezar una fase: el jugador que vive ahí lo lee en su diario (`diario.` + id, texto obligatorio); si tiene `inflacion`, el país pasa a ese régimen; si tiene `golpe_fondos`, los fondos de pensión de todos los que viven ahí cambian de una vez (-0.2 = caen 20 %), y los fondos de renta fija del ahorro, su `parte_golpe` de eso.
 - Los efectos en el empleo los ponen los eventos del país, con condiciones sobre `mundo.ciclo` (por ejemplo, despidos solo en recesión o crisis).
 - Con `quiebras` (opcional, por defecto 1), la fase multiplica las quiebras de empresas del país (2 = el doble que en un año normal).
 - Con `contratacion` (opcional, por defecto 1), la fase multiplica las llamadas a entrevista de quienes buscan trabajo (0.6 = 40 % menos).

@@ -268,6 +268,21 @@ namespace MistakesLife.Core.Saving
                         Amount = m.Amount,
                         Detail = m.Detail,
                     }).ToList(),
+                    Goals = c.Account.Goals.Select(g => new SavingsGoalData
+                    {
+                        Id = g.Id,
+                        KindId = g.KindId,
+                        Target = g.Target,
+                        ProductId = g.ProductId,
+                        Balance = g.Balance,
+                        TermDays = g.TermDays,
+                        MaturityWeek = g.Maturity?.TotalWeeks,
+                        FixedRate = g.FixedRate,
+                        WithdrawAtMaturity = g.WithdrawAtMaturity,
+                        Met = g.Met,
+                    }).ToList(),
+                    NextGoalId = c.Account.NextGoalId,
+                    AsideRate = c.Account.AsideRate,
                 },
                 Debts = c.Debts.Select(d => new DebtData
                 {
