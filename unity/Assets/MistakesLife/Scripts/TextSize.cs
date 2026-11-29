@@ -42,5 +42,11 @@ namespace MistakesLife.Unity
 
         /// <summary>El número gigante del puntaje del banco.</summary>
         public const int Score = 110;
+
+        /// <summary>La letra a mano del cuaderno donde estudias (las alternativas y lo que anotas).</summary>
+        public const int Handwriting = 46;
+
+        /// <summary>La pregunta escrita a mano en el cuaderno.</summary>
+        public const int HandwritingQuestion = 56;
     }
 }

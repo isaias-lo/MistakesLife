@@ -264,6 +264,12 @@ namespace MistakesLife.Unity
             _studies.Show(_presenter!, page);
         }
 
+        /// <summary>Abre estudiar un ramo, para las capturas: 0 tus ramos, 1 con quién, 2 una pregunta respondida, 3 el resultado.</summary>
+        public bool OpenStudyForCapture(int stage)
+        {
+            return _study.ShowForCapture(_presenter!, stage, () => _studies.Show(_presenter!));
+        }
+
         /// <summary>Abre tu equipo del trabajo encima de la vida, para las capturas.</summary>
         public void OpenTeamForCapture()
         {

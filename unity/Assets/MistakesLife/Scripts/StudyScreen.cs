@@ -1,33 +1,45 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Presentation;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// Estudiar de verdad (D5a, bocetos D5aRamosA, D5aTexto, D5aPregunta, D5aError,
-    /// D5aConCompanera y D5aFin). Con el tiempo parado, en Estudios: tus ramos en filas, cada uno
-    /// con lo que se pasa ahora, su barra de dominio, tu promedio y la prueba que viene. Al tocar
-    /// uno se lee el texto breve de la unidad y se elige con quién estudiar (sin nadie, alguien de
-    /// tu curso o tu profe jefe); después vienen tres preguntas reales del programa de tu curso,
-    /// que suenan al responder, y al final el resultado de la tarde. Todo lo que dice lo da el
-    /// núcleo (<see cref="LifePresenter.StudySubjects"/> y los demás); aquí solo se dibuja.
+    /// Estudiar un ramo (D5a) con la forma nueva: tu cuaderno (D15-3b; Isaias eligió la opción
+    /// B, "tu cuaderno", el 29-11-2026). Con el tiempo parado, en Estudios:
+    /// <list type="bullet">
+    /// <item>Tus ramos: la prueba que viene en un recorte y cada ramo en una fila con su barra.</item>
+    /// <item>Antes de estudiar: lo que vas a estudiar en un recorte y con quién estudias, cada
+    /// persona con su foto carnet.</item>
+    /// <item>Las preguntas: arriba con quién estudias; la pregunta escrita a mano en una hoja
+    /// de tu cuaderno con líneas, y las alternativas también a mano. Al responder se corrige como
+    /// un cuaderno: lo malo tachado en rojo, lo bueno en verde, y lo que dice quien te ayuda en
+    /// su propia tinta.</item>
+    /// <item>El resultado: tu hoja con lo que anotaste en cada pregunta y, abajo, lo que cambió.</item>
+    /// </list>
+    /// Todo lo que dice lo da el núcleo (<see cref="LifePresenter.StudySubjects"/> y los demás);
+    /// aquí solo se dibuja, con las piezas comunes (<see cref="Pieces"/>).
     /// </summary>
     public sealed class StudyScreen
     {
+        private const string Letters = "abcd";
+
         private readonly Transform _parent;
+        private readonly PeoplePhotos _photos;
         private RectTransform? _layer;
-        private TextMeshProUGUI _title = null!;
-        private TextMeshProUGUI _caption = null!;
+        private RectTransform _top = null!;
         private RectTransform _body = null!;
-        private RectTransform _footer = null!;
         private LifePresenter _presenter = null!;
         private System.Action? _openReport;
         private System.Action? _openOthers;
+
+        /// <summary>Con quién se estudia esta tarde (la elegida en la lista), y su número en la lista.</summary>
+        private StudyPartnerView? _partner;
+        private int _chosen;
 
         /// <summary>Si está resolviendo una tarea de la pega con preguntas (D5b2) y no estudiando un ramo.</summary>
         private bool _taskQuiz;
@@ -41,6 +53,7 @@ namespace MistakesLife.Unity
         public StudyScreen(Transform parent)
         {
             _parent = parent;
+            _photos = new PeoplePhotos(parent);
         }
 
         /// <summary>Se llama después de estudiar, para que la pantalla principal muestre las barras y las tardes nuevas.</summary>
@@ -76,6 +89,7 @@ namespace MistakesLife.Unity
             _presenter = presenter;
             _taskQuiz = true;
             _taskDone = done;
+            _partner = null;
             Ensure();
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
@@ -83,11 +97,56 @@ namespace MistakesLife.Unity
             DrawQuestion(presenter.Text("ui.tarea.saber.titulo"), first);
         }
 
+        /// <summary>
+        /// Para las capturas: 0 tus ramos, 1 con quién estudias, 2 una pregunta ya respondida (mal,
+        /// para ver la corrección) y 3 el resultado de la tarde. Elige el primer ramo que se puede
+        /// estudiar y, si hay, a alguien del curso. Falso si no hay ramo que estudiar.
+        /// </summary>
+        public bool ShowForCapture(LifePresenter presenter, int stage, System.Action openReport)
+        {
+            Show(presenter, openReport, null);
+            StudySubjectView? subject = presenter.StudySubjects().FirstOrDefault(s => s.CanStudy);
+            if (stage == 0 || subject == null)
+            {
+                return subject != null;
+            }
+
+            StudyIntroView intro = presenter.StudyIntro(subject.SubjectId);
+            int mate = intro.Partners.ToList().FindIndex(p => p.PersonId != null);
+            _chosen = mate < 0 ? 0 : mate;
+            _partner = intro.Partners[_chosen];
+            if (stage == 1)
+            {
+                DrawIntro(subject.SubjectId, true);
+                return true;
+            }
+
+            StudyQuestionView question = presenter.StartStudy(subject.SubjectId, _partner.PersonId, _partner.Teacher);
+            if (stage == 2)
+            {
+                List<Button> options = DrawQuestion(intro.Name, question);
+                Answer(intro.Name, options, (presenter.Session.Study!.Current!.CorrectPosition + 1) % question.Options.Count);
+                return true;
+            }
+
+            StudyQuestionView? next = question;
+            for (int i = 0; next != null; i++)
+            {
+                int right = presenter.Session.Study!.Current!.CorrectPosition;
+                presenter.AnswerStudy(i == 1 ? (right + 1) % next.Options.Count : right);
+                next = presenter.StudyQuestion();
+            }
+
+            DrawResult(presenter.FinishStudy());
+            return true;
+        }
+
         public void Close()
         {
             if (_layer != null)
             {
                 _layer.gameObject.SetActive(false);
+                _photos.Clear();
             }
         }
 
@@ -105,95 +164,86 @@ namespace MistakesLife.Unity
             page.childForceExpandWidth = true;
             page.childForceExpandHeight = false;
 
-            RectTransform band = UiFactory.Child(_layer, "Franja");
-            band.gameObject.AddComponent<Image>().color = Theme.SchoolBand;
-            VerticalLayoutGroup bandLayout = band.gameObject.AddComponent<VerticalLayoutGroup>();
-            bandLayout.padding = new RectOffset(56, 56, 48, 40);
-            bandLayout.spacing = 6;
-            bandLayout.childControlWidth = true;
-            bandLayout.childControlHeight = true;
-            bandLayout.childForceExpandWidth = true;
-            bandLayout.childForceExpandHeight = false;
-            _title = UiFactory.Label(band, string.Empty, TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title);
-            _caption = UiFactory.Label(band, string.Empty, TextSize.Body, Theme.MutedInk, FontStyles.Bold);
-
-            _body = UiFactory.ScrollColumn(_layer, "Ramos", 40, 26);
+            _top = UiFactory.Column(_layer, "Arriba", 0, 0);
+            _body = UiFactory.ScrollColumn(_layer, "Ramos", 48, 20);
             ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
-
-            _footer = UiFactory.Column(_layer, "Abajo", 0, 16);
-            _footer.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 8, 40);
         }
 
-        private void Begin(string title, string caption)
+        /// <summary>Deja la página en blanco con su franja de arriba. Sin <paramref name="back"/> no hay Volver (a la mitad de las preguntas no se sale).</summary>
+        private void StartPage(string title, System.Action? back)
         {
-            _title.text = title;
-            _caption.text = caption;
-            _caption.gameObject.SetActive(caption.Length > 0);
+            _photos.Trim();
+            UiFactory.Clear(_top);
+            Pieces.TopBar(_top, title, back == null ? (UnityEngine.Events.UnityAction?)null : () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                back();
+            });
             UiFactory.Clear(_body);
-            UiFactory.Clear(_footer);
             _body.anchoredPosition = Vector2.zero;
         }
 
-        // ---------- Tus ramos (boceto D5aRamosA) ----------
+        // ---------- Tus ramos ----------
 
         private void DrawList()
         {
             LifePresenter presenter = _presenter;
-            HeaderView header = presenter.Header();
-            Begin(presenter.Text("ui.grupo.estudios"), header.Role);
-            FreeTimeView? free = presenter.FreeTime();
-            if (free != null)
-            {
-                ActionsScreen.Counter(_body, free);
-            }
-
-            Section(presenter.Text("ui.estudio.titulo_lista"));
+            StartPage(presenter.Text("ui.grupo.estudios"), Close);
             IReadOnlyList<StudySubjectView> subjects = presenter.StudySubjects();
             string? bell = null;
             foreach (StudySubjectView subject in subjects)
             {
-                SubjectRow(subject);
-                if (subject.Upcoming != null)
+                if (subject.Upcoming != null && bell == null)
                 {
                     bell = subject.SubjectId + subject.Upcoming;
+                    string id = subject.SubjectId;
+                    Pieces.Clipping(_body, subject.Upcoming.ToUpperInvariant(), presenter.Text("ui.lugar.prueba_recorte", subject.Name, subject.Topic, subject.MasteryLabel),
+                        subject.CanStudy ? () => OpenIntro(id) : (UnityEngine.Events.UnityAction?)null);
+                }
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.estudio.tus_ramos"), presenter.FreeTime()?.Label);
+            foreach (StudySubjectView subject in subjects)
+            {
+                string id = subject.SubjectId;
+                RowTone tone = subject.Level == LifeBarLevel.Good ? RowTone.Good : subject.Level == LifeBarLevel.Middle ? RowTone.Normal : RowTone.Bad;
+                RectTransform row = Pieces.MeterRow(_body, subject.Name, subject.Average, subject.Topic, subject.MasteryLabel, subject.Mastery / 100f, tone,
+                    subject.CanStudy ? () => OpenIntro(id) : (UnityEngine.Events.UnityAction?)null);
+                if (!subject.CanStudy)
+                {
+                    Pieces.Dim(row);
                 }
             }
 
             UiFactory.Label(_body, presenter.Text("ui.estudio.explica_barra"), TextSize.Note, Theme.MutedInk);
             DrawDecisions(presenter);
+            Door(presenter.Text("ui.estudio.ver_libreta"), _openReport);
+            if (_openOthers != null)
+            {
+                Door(presenter.Text("ui.estudio.otras"), _openOthers);
+            }
+
             if (bell != null && bell != _bellFor)
             {
                 _bellFor = bell;
                 Sounds.Play(Sound.SchoolBell);
             }
+        }
 
-            if (_openOthers != null)
-            {
-                UiFactory.MakeButton(_footer, presenter.Text("ui.estudio.otras"), Theme.Option, Theme.Ink, () =>
-                {
-                    Sounds.Play(Sound.PageTurn);
-                    Close();
-                    _openOthers?.Invoke();
-                });
-            }
-
-            UiFactory.MakeButton(_footer, presenter.Text("ui.estudio.ver_libreta"), Theme.Option, Theme.Ink, () =>
+        /// <summary>Una fila que cierra los ramos y lleva a otra pantalla.</summary>
+        private void Door(string text, System.Action? open)
+        {
+            Pieces.Row(_body, text, "›", null, RowTone.Normal, () =>
             {
                 Sounds.Play(Sound.PageTurn);
                 Close();
-                _openReport?.Invoke();
+                open?.Invoke();
             });
-            Button close = UiFactory.MakeButton(_footer, presenter.Text("ui.boton.cerrar"), Theme.Accent, Theme.AccentText, () =>
-            {
-                Sounds.Play(Sound.WoodKnock);
-                Close();
-            });
-            close.GetComponent<LayoutElement>().minHeight = 156;
         }
 
         /// <summary>
         /// Lo que decides tú en el colegio (D5a3): copiar en la prueba que viene, hacer la
-        /// cimarra... Al apretar uno pasa ahí mismo como momento, y se cierra Estudios para verlo.
+        /// cimarra... Al tocar uno pasa ahí mismo como momento, y se cierra Estudios para verlo.
         /// </summary>
         private void DrawDecisions(LifePresenter presenter)
         {
@@ -203,11 +253,11 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            Section(presenter.Text("ui.estudio.decides_tu"));
+            Pieces.Section(_body, presenter.Text("ui.estudio.decides_tu"));
             foreach (ActionView action in actions)
             {
                 string eventId = action.EventId;
-                UiFactory.MakeButton(_body, action.Label, Theme.Option, Theme.Ink, () =>
+                Pieces.Row(_body, action.Label, "›", null, RowTone.Normal, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     if (presenter.Session.Request(eventId))
@@ -219,206 +269,116 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Un ramo: nombre y promedio, lo que se pasa ahora, la barra con su palabra y la prueba que viene.</summary>
-        private void SubjectRow(StudySubjectView subject)
+        // ---------- Antes de estudiar ----------
+
+        private void OpenIntro(string subjectId)
         {
-            RectTransform card = UiFactory.Column(_body, subject.Name, 0, 12, Theme.Paper);
-            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 28, 30);
-            CanvasGroup fade = card.gameObject.AddComponent<CanvasGroup>();
-            fade.alpha = subject.CanStudy ? 1f : 0.5f;
-
-            RectTransform head = Row(card, "Nombre y promedio", 20);
-            TextMeshProUGUI name = UiFactory.Label(head, subject.Name, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold);
-            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            if (subject.Average != null)
-            {
-                TextMeshProUGUI average = UiFactory.Label(head, subject.Average, TextSize.Body, Theme.PaperMutedInk, FontStyles.Bold);
-                average.alignment = TextAlignmentOptions.TopRight;
-                average.textWrappingMode = TextWrappingModes.NoWrap;
-            }
-
-            UiFactory.Label(card, subject.Topic, TextSize.Body, Theme.PaperMutedInk);
-            MasteryBar(card, subject.Mastery, subject.Level, subject.MasteryLabel, Theme.PaperBarBack, Theme.PaperInk, 26);
-            if (subject.Upcoming != null)
-            {
-                Tag(card, subject.Upcoming, subject.Makeup ? Theme.MakeupChip : Theme.TestChip, subject.Makeup ? Theme.BadPaperInk : Theme.TestInk);
-            }
-
-            Button button = card.gameObject.AddComponent<Button>();
-            button.targetGraphic = card.GetComponent<Image>();
-            button.interactable = subject.CanStudy;
-            string id = subject.SubjectId;
-            button.onClick.AddListener(() =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                DrawIntro(id);
-            });
+            Sounds.Play(Sound.PageTurn);
+            DrawIntro(subjectId, false);
         }
 
-        // ---------- Antes de estudiar (boceto D5aTexto) ----------
-
-        private void DrawIntro(string subjectId)
+        /// <summary>Lo que vas a estudiar en un recorte, cuánto lo dominas y con quién estudias (la elegida con la raya amarilla).</summary>
+        private void DrawIntro(string subjectId, bool keepChoice)
         {
             LifePresenter presenter = _presenter;
             StudyIntroView intro = presenter.StudyIntro(subjectId);
-            Begin(intro.Name, intro.Caption);
-            MasteryBar(_body, intro.Mastery, intro.Level, intro.Mastery + "%", Theme.BarBack, Theme.Ink, 30, presenter.Text("ui.estudio.dominio_corto"));
-
-            RectTransform card = UiFactory.Column(_body, "Lo que vas a estudiar", 0, 18, Theme.Reading);
-            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 36, 40);
-            UiFactory.Label(card, presenter.Text("ui.estudio.lo_que_vas").ToUpperInvariant(), TextSize.Note, Theme.TestInk, FontStyles.Bold)
-                .characterSpacing = 2f;
-            foreach (string paragraph in intro.Reading.Split(new[] { "\n\n" }, System.StringSplitOptions.RemoveEmptyEntries))
+            if (!keepChoice || _chosen >= intro.Partners.Count)
             {
-                TextMeshProUGUI text = UiFactory.Label(card, paragraph, TextSize.Emphasis, Theme.PaperInk);
-                text.lineSpacing = 8f;
+                _chosen = 0;
             }
 
-            Section(presenter.Text("ui.estudio.con_quien"));
-            int chosen = 0;
-            var tiles = new List<Image>();
-            RectTransform row = Row(_body, "Con quien", 16);
+            StartPage(intro.Name, DrawList);
+            Pieces.Clipping(_body, presenter.Text("ui.estudio.lo_que_vas").ToUpperInvariant(), intro.Reading);
+            Pieces.Section(_body, presenter.Text("ui.estudio.dominio_corto"), intro.Mastery + "%");
+            Pieces.Meter(_body, intro.Mastery / 100f, intro.Level == LifeBarLevel.Good ? RowTone.Good : intro.Level == LifeBarLevel.Middle ? RowTone.Normal : RowTone.Bad);
+
+            Pieces.Section(_body, presenter.Text("ui.estudio.con_quien"));
             for (int i = 0; i < intro.Partners.Count; i++)
             {
                 StudyPartnerView partner = intro.Partners[i];
                 int index = i;
-                tiles.Add(PartnerTile(row, partner, i == 0, () =>
+                UnityEngine.Events.UnityAction choose = () =>
                 {
-                    chosen = index;
-                    for (int t = 0; t < tiles.Count; t++)
-                    {
-                        tiles[t].color = t == index ? Theme.Accent : Theme.Option;
-                    }
-
                     Sounds.Play(Sound.PhotoClick);
-                }));
+                    _chosen = index;
+                    DrawIntro(subjectId, true);
+                };
+                RectTransform row = partner.PersonId is int personId
+                    ? Pieces.PersonRow(_body, _photos.Of(presenter, personId), false, partner.Name, partner.Caption, -1f, RowTone.Normal, choose)
+                    : Pieces.Row(_body, partner.Name, null, partner.Caption, RowTone.Normal, choose);
+                if (i == _chosen)
+                {
+                    Pieces.MarkYours(row);
+                }
             }
 
             UiFactory.Label(_body, intro.Note, TextSize.Note, Theme.MutedInk);
-            UiFactory.MakeButton(_footer, presenter.Text("ui.estudio.empezar"), Theme.Accent, Theme.AccentText, () =>
+            Pieces.Button(_body, presenter.Text("ui.estudio.empezar"), ButtonKind.Primary, () =>
             {
-                StudyPartnerView partner = intro.Partners[chosen];
-                StudyQuestionView question = presenter.StartStudy(subjectId, partner.PersonId, partner.Teacher);
-                Sounds.Play(Sound.WoodKnock);
+                _partner = intro.Partners[_chosen];
+                StudyQuestionView question = presenter.StartStudy(subjectId, _partner.PersonId, _partner.Teacher);
                 Changed?.Invoke();
                 DrawQuestion(intro.Name, question);
-            }).GetComponent<LayoutElement>().minHeight = 156;
-            UiFactory.MakeButton(_footer, presenter.Text("ui.boton.volver"), Theme.Option, Theme.Ink, () =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                DrawList();
             });
         }
 
-        /// <summary>Una persona con quien estudiar: su círculo con iniciales, su nombre y en una línea quién es. Se marca en amarillo la elegida.</summary>
-        private static Image PartnerTile(RectTransform row, StudyPartnerView partner, bool selected, UnityEngine.Events.UnityAction onClick)
+        // ---------- Las preguntas, en tu cuaderno ----------
+
+        /// <summary>Con quién estudias, arriba de la hoja: su foto carnet y su nombre. Nada si estudias sin nadie o con tu profe.</summary>
+        private void Company(string key)
         {
-            RectTransform tile = UiFactory.Column(row, partner.Name, 0, 8);
-            Image frame = UiFactory.RoundedImage(tile.gameObject, selected ? Theme.Accent : Theme.Option);
-            VerticalLayoutGroup layout = tile.GetComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(6, 6, 6, 6);
-            tile.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            RectTransform inner = UiFactory.Column(tile, "Dentro", 0, 6, Theme.Card);
-            VerticalLayoutGroup innerLayout = inner.GetComponent<VerticalLayoutGroup>();
-            innerLayout.padding = new RectOffset(14, 14, 20, 20);
-            innerLayout.childAlignment = TextAnchor.UpperCenter;
-            TextMeshProUGUI initials = UiFactory.Label(inner, partner.Initials, TextSize.Emphasis, Theme.Accent, FontStyles.Bold);
-            initials.alignment = TextAlignmentOptions.Center;
-            TextMeshProUGUI name = UiFactory.Label(inner, partner.Name, TextSize.Body, Theme.Ink, FontStyles.Bold);
-            name.alignment = TextAlignmentOptions.Center;
-            TextMeshProUGUI caption = UiFactory.Label(inner, partner.Caption, TextSize.Note, Theme.MutedInk);
-            caption.alignment = TextAlignmentOptions.Center;
-            Button button = tile.gameObject.AddComponent<Button>();
-            button.targetGraphic = frame;
-            button.onClick.AddListener(onClick);
-            return frame;
+            if (_partner?.PersonId is int personId)
+            {
+                Pieces.PersonRow(_body, _photos.Of(_presenter, personId), false, _presenter.Text(key, _partner.Name), _partner.Caption, -1f, RowTone.Normal, null);
+            }
         }
 
-        // ---------- Las preguntas (bocetos D5aPregunta, D5aError y D5aConCompanera) ----------
-
-        private void DrawQuestion(string subjectName, StudyQuestionView question)
+        /// <summary>La pregunta a mano en tu cuaderno, con sus alternativas también a mano. Devuelve las alternativas.</summary>
+        private List<Button> DrawQuestion(string subjectName, StudyQuestionView question)
         {
-            LifePresenter presenter = _presenter;
-            Begin(subjectName, question.Caption);
-            Steps(question.Number - 1, question.Total);
+            StartPage(subjectName, null);
             if (!_taskQuiz)
             {
-                MasteryBar(_body, question.Mastery, question.Level, question.Mastery + "%", Theme.BarBack, Theme.Ink, 30, presenter.Text("ui.estudio.dominio_corto"));
+                Company("ui.estudio.estudias_con");
             }
 
-            UiFactory.Label(_body, question.Text, TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title).lineSpacing = 6f;
-
-            var buttons = new List<Button>();
+            RectTransform sheet = Pieces.Notebook(_body, question.Caption);
+            Pieces.Handwriting(sheet, question.Text, Theme.PaperInk, TextSize.HandwritingQuestion);
+            var options = new List<Button>();
             for (int i = 0; i < question.Options.Count; i++)
             {
                 int position = i;
-                buttons.Add(OptionButton(_body, "ABCD".Substring(i, 1), question.Options[i], () =>
-                {
-                    foreach (Button b in buttons)
-                    {
-                        b.interactable = false;
-                    }
-
-                    StudyAnswerView answer = _taskQuiz ? presenter.AnswerTaskQuiz(position) : presenter.AnswerStudy(position);
-                    Sounds.Play(answer.Correct ? Sound.Correct : Sound.RedMark);
-                    ShowAnswer(subjectName, question, answer, buttons);
-                    Changed?.Invoke();
-                }));
+                options.Add(Pieces.NotebookOption(sheet, Letters.Substring(i, 1), question.Options[i], () => Answer(subjectName, options, position)));
             }
+
+            return options;
         }
 
-        /// <summary>Una alternativa: su letra en un círculo y el texto, grande y fácil de tocar.</summary>
-        private static Button OptionButton(RectTransform parent, string letter, string text, UnityEngine.Events.UnityAction onClick)
-        {
-            RectTransform rect = UiFactory.Child(parent, "Alternativa " + letter);
-            Image image = UiFactory.RoundedImage(rect.gameObject, Theme.Reading);
-            Button button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            ColorBlock colors = button.colors;
-            colors.disabledColor = Color.white;
-            button.colors = colors;
-            button.onClick.AddListener(onClick);
-            HorizontalLayoutGroup layout = rect.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(30, 30, 26, 26);
-            layout.spacing = 24;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            rect.gameObject.AddComponent<LayoutElement>().minHeight = UiFactory.MinButtonHeight;
-            TextMeshProUGUI letterLabel = UiFactory.Label(rect, letter, TextSize.Body, Theme.PaperMutedInk, FontStyles.Bold);
-            letterLabel.gameObject.AddComponent<LayoutElement>().minWidth = 44;
-            TextMeshProUGUI label = UiFactory.Label(rect, text, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold);
-            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            return button;
-        }
-
-        private void ShowAnswer(string subjectName, StudyQuestionView question, StudyAnswerView answer, List<Button> buttons)
+        /// <summary>Responde: corrige la hoja como un cuaderno, escribe por qué y lo que dice quien te ayuda, y deja el botón para seguir.</summary>
+        private void Answer(string subjectName, List<Button> options, int position)
         {
             LifePresenter presenter = _presenter;
-            for (int i = 0; i < buttons.Count; i++)
+            if (options.Count == 0 || !options[0].interactable)
             {
-                Image image = (Image)buttons[i].targetGraphic;
-                if (i == answer.CorrectPosition)
-                {
-                    image.color = Theme.GoodTint;
-                }
-                else if (i == answer.Chosen)
-                {
-                    image.color = Theme.BadTint;
-                }
+                return;
             }
 
-            RectTransform box = UiFactory.Column(_body, "Por que", 0, 10, answer.Correct ? Theme.GoodTint : Theme.BadTint);
-            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 28, 30);
-            UiFactory.Label(box, answer.Verdict, TextSize.Emphasis, answer.Correct ? Theme.GoodPaperInk : Theme.BadPaperInk, FontStyles.Bold);
-            UiFactory.Label(box, answer.Explanation, TextSize.Emphasis, answer.Correct ? Theme.GoodPaperInk : Theme.BadPaperInk);
+            StudyAnswerView answer = _taskQuiz ? presenter.AnswerTaskQuiz(position) : presenter.AnswerStudy(position);
+            Sounds.Play(answer.Correct ? Sound.Correct : Sound.RedMark);
+            Changed?.Invoke();
+            for (int i = 0; i < options.Count; i++)
+            {
+                bool chosen = i == answer.Chosen;
+                bool correct = i == answer.CorrectPosition;
+                string? note = !correct ? null : presenter.Text(chosen ? "ui.estudio.marca.bien" : "ui.estudio.marca.era");
+                Pieces.MarkNotebookOption(options[i], chosen, correct, note);
+            }
+
+            Transform sheet = options[0].transform.parent;
+            Pieces.Handwriting(sheet, answer.Verdict + " " + answer.Explanation, answer.Correct ? Theme.GoodPaperInk : Theme.BadPaperInk);
             if (answer.PartnerLine != null)
             {
-                RectTransform partner = UiFactory.Column(_body, "Tu compañera", 0, 6, Theme.Paper);
-                partner.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 24, 26);
-                UiFactory.Label(partner, answer.PartnerLine, TextSize.Emphasis, Theme.PaperInk);
+                Pieces.Handwriting(sheet, answer.PartnerLine, Theme.NotebookHelper);
             }
 
             if (!answer.Correct && !_taskQuiz)
@@ -426,9 +386,8 @@ namespace MistakesLife.Unity
                 UiFactory.Label(_body, presenter.Text("ui.estudio.error_no_baja"), TextSize.Note, Theme.MutedInk);
             }
 
-            UiFactory.Clear(_footer);
             string next = presenter.Text(answer.HasNext ? "ui.estudio.siguiente" : "ui.estudio.terminar");
-            UiFactory.MakeButton(_footer, next, Theme.Accent, Theme.AccentText, () =>
+            Pieces.Button(_body, next, ButtonKind.Primary, () =>
             {
                 StudyQuestionView? following = !answer.HasNext ? null : _taskQuiz ? presenter.TaskQuizQuestion() : presenter.StudyQuestion();
                 if (following != null)
@@ -450,130 +409,72 @@ namespace MistakesLife.Unity
                 Sounds.Play(result.MasteryAfter > result.MasteryBefore ? Sound.Approved : Sound.PageTurn);
                 Changed?.Invoke();
                 DrawResult(result);
-            }).GetComponent<LayoutElement>().minHeight = 156;
+            });
         }
 
-        /// <summary>Tres rayitas arriba: verde lo acertado, rojo lo fallado, amarillo la que va.</summary>
-        private void Steps(int current, int total)
-        {
-            RectTransform row = Row(_body, "Avance", 12);
-            for (int i = 0; i < total; i++)
-            {
-                RectTransform step = UiFactory.Child(row, "Paso");
-                UiFactory.RoundedImage(step.gameObject, i == current ? Theme.Accent : i < current ? Theme.MutedInk : Theme.BarBack);
-                LayoutElement size = step.gameObject.AddComponent<LayoutElement>();
-                size.flexibleWidth = 1;
-                size.minHeight = size.preferredHeight = 14;
-            }
-        }
+        // ---------- El resultado ----------
 
-        // ---------- El resultado (boceto D5aFin) ----------
-
+        /// <summary>Tu hoja con lo que anotaste (lo bueno en verde, lo malo tachado con la respuesta correcta) y abajo lo que cambió.</summary>
         private void DrawResult(StudyResultView result)
         {
             LifePresenter presenter = _presenter;
-            Begin(result.Title, string.Empty);
-            RectTransform card = UiFactory.Column(_body, "Resultado", 0, 16, Theme.Reading);
-            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 36, 40);
-            UiFactory.Label(card, result.Score, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold);
-            MasteryBar(card, result.MasteryAfter, result.Level, result.MasteryAfter + "%", Theme.PaperBarBack, Theme.PaperInk, 34);
-            UiFactory.Label(card, result.MasteryText, TextSize.Body, result.MasteryAfter > result.MasteryBefore ? Theme.GoodPaperInk : Theme.PaperMutedInk, FontStyles.Bold);
-            if (result.TestTitle != null)
+            StartPage(result.Title, null);
+            if (result.PartnerId != null)
             {
-                UiFactory.Label(card, result.TestTitle, TextSize.Body, Theme.PaperMutedInk, FontStyles.Bold);
-                UiFactory.Label(card, result.TestText ?? string.Empty, TextSize.Emphasis, Theme.PaperInk);
+                Company("ui.estudio.estudiaste_con");
             }
 
-            ActionsScreen.Chips(_body, result.Changes);
-            UiFactory.Label(_body, result.Note, TextSize.Note, Theme.MutedInk);
-            ActionsScreen.Counter(_body, result.FreeTime);
-
-            UiFactory.MakeButton(_footer, presenter.Text("ui.estudio.listo"), Theme.Accent, Theme.AccentText, () =>
+            RectTransform sheet = Pieces.Notebook(_body, presenter.Text("ui.estudio.anotaste"));
+            for (int i = 0; i < result.Notes.Count; i++)
             {
-                Sounds.Play(Sound.WoodKnock);
-                DrawList();
-            }).GetComponent<LayoutElement>().minHeight = 156;
+                StudyNoteView note = result.Notes[i];
+                Pieces.Handwriting(sheet, (i + 1) + ". " + note.Question, Theme.PaperMutedInk, TextSize.Body);
+                if (note.IsCorrect)
+                {
+                    Pieces.Handwriting(sheet, note.Chosen + "   " + presenter.Text("ui.estudio.marca.bien"), Theme.GoodPaperInk);
+                }
+                else
+                {
+                    Pieces.Handwriting(sheet, "<s>" + note.Chosen + "</s>   " + presenter.Text("ui.estudio.era", note.Correct), Theme.BadPaperInk);
+                }
+            }
+
+            Pieces.Handwriting(sheet, result.Score, Theme.PaperInk, TextSize.HandwritingQuestion);
+
+            Pieces.Section(_body, presenter.Text("ui.estudio.lo_que_cambio"), result.FreeTime.Label);
+            UiFactory.Label(_body, result.MasteryText, TextSize.Body, result.MasteryAfter > result.MasteryBefore ? Theme.Good : Theme.MutedInk);
+            Pieces.Meter(_body, result.MasteryAfter / 100f, result.Level == LifeBarLevel.Good ? RowTone.Good : result.Level == LifeBarLevel.Middle ? RowTone.Normal : RowTone.Bad);
+            Pieces.Changes(_body, result.Changes.Select(c => (c.Label, c.IsGood)));
+            if (result.TestTitle != null)
+            {
+                Pieces.Clipping(_body, result.TestTitle.ToUpperInvariant(), result.TestText ?? string.Empty);
+            }
+
+            UiFactory.Label(_body, result.Note, TextSize.Note, Theme.MutedInk);
+            Pieces.Button(_body, presenter.Text("ui.estudio.listo"), ButtonKind.Primary, DrawList);
         }
 
-        /// <summary>Cómo salió la tarea resuelta con lo que sabes: aciertos, la frase y la barra de tu jefa.</summary>
+        /// <summary>Cómo salió la tarea resuelta con lo que sabes: aciertos y la frase en tu hoja, y la barra de tu jefa.</summary>
         private void DrawTaskResult(TaskQuizResultView result)
         {
             LifePresenter presenter = _presenter;
-            Begin(result.Title, string.Empty);
-            RectTransform card = UiFactory.Column(_body, "Resultado", 0, 16, Theme.Reading);
-            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 36, 40);
-            UiFactory.Label(card, result.Score, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold);
-            UiFactory.Label(card, result.Verdict, TextSize.Emphasis, result.Change > 0 ? Theme.GoodPaperInk : Theme.BadPaperInk);
-            MasteryBar(card, result.Performance, LifeBarView.LevelOf(result.Performance), result.Performance + "%", Theme.PaperBarBack, Theme.PaperInk, 34, result.BarTitle);
-            UiFactory.Label(card, result.Phrase, TextSize.Body, Theme.PaperMutedInk, FontStyles.Bold);
+            StartPage(result.Title, null);
+            RectTransform sheet = Pieces.Notebook(_body, string.Empty);
+            Pieces.Handwriting(sheet, result.Score, Theme.PaperInk, TextSize.HandwritingQuestion);
+            Pieces.Handwriting(sheet, result.Verdict, result.Change > 0 ? Theme.GoodPaperInk : Theme.BadPaperInk);
 
-            UiFactory.MakeButton(_footer, presenter.Text("ui.estudio.listo"), Theme.Accent, Theme.AccentText, () =>
+            LifeBarLevel level = LifeBarView.LevelOf(result.Performance);
+            RowTone tone = level == LifeBarLevel.Good ? RowTone.Good : level == LifeBarLevel.Middle ? RowTone.Normal : RowTone.Bad;
+            Pieces.Section(_body, result.BarTitle, result.Performance + "%");
+            Pieces.Meter(_body, result.Performance / 100f, tone);
+            UiFactory.Label(_body, result.Phrase, TextSize.Body, Theme.MutedInk);
+            Pieces.Button(_body, presenter.Text("ui.estudio.listo"), ButtonKind.Primary, () =>
             {
-                Sounds.Play(Sound.WoodKnock);
                 _taskQuiz = false;
                 Close();
                 _taskDone?.Invoke();
                 _taskDone = null;
-            }).GetComponent<LayoutElement>().minHeight = 156;
-        }
-
-        // ---------- Piezas ----------
-
-        private void Section(string text)
-        {
-            UiFactory.Label(_body, text.ToUpperInvariant(), TextSize.Note, Theme.MutedInk, FontStyles.Bold).characterSpacing = 2f;
-        }
-
-        /// <summary>La barra de dominio: (su nombre), la barra verde, amarilla o roja, y el porcentaje con su palabra.</summary>
-        private static void MasteryBar(RectTransform parent, int value, LifeBarLevel level, string label, Color back, Color ink, int height, string? title = null)
-        {
-            RectTransform row = Row(parent, "Dominio", 18);
-            row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
-            if (title != null)
-            {
-                UiFactory.Label(row, title, TextSize.Body, ink, FontStyles.Bold);
-            }
-
-            RectTransform bar = UiFactory.Child(row, "Barra");
-            UiFactory.RoundedImage(bar.gameObject, back);
-            LayoutElement size = bar.gameObject.AddComponent<LayoutElement>();
-            size.flexibleWidth = 1;
-            size.minHeight = size.preferredHeight = height;
-            RectTransform fill = UiFactory.Child(bar, "Relleno");
-            UiFactory.RoundedImage(fill.gameObject, level == LifeBarLevel.Good ? Theme.LevelGood : level == LifeBarLevel.Middle ? Theme.LevelMiddle : Theme.FailRed);
-            UiFactory.Stretch(fill);
-            fill.anchorMax = new Vector2(Mathf.Clamp01(value / 100f), 1f);
-            fill.gameObject.SetActive(value > 0);
-
-            TextMeshProUGUI percent = UiFactory.Label(row, label, TextSize.Body, ink, FontStyles.Bold);
-            percent.alignment = TextAlignmentOptions.Right;
-            percent.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        /// <summary>Una etiqueta chica: "Prueba el jueves 14" (azul) o "Recuperativa el viernes 22" (roja).</summary>
-        private static void Tag(RectTransform parent, string text, Color background, Color ink)
-        {
-            RectTransform holder = Row(parent, "Etiqueta", 0);
-            RectTransform chip = UiFactory.Child(holder, text);
-            UiFactory.RoundedImage(chip.gameObject, background);
-            HorizontalLayoutGroup layout = chip.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(22, 22, 8, 8);
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            TextMeshProUGUI label = UiFactory.Label(chip, text, TextSize.Note, ink, FontStyles.Bold);
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        private static RectTransform Row(RectTransform parent, string name, int spacing)
-        {
-            RectTransform row = UiFactory.Child(parent, name);
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = spacing;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            return row;
+            });
         }
     }
 }

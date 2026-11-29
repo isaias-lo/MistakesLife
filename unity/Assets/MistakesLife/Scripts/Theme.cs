@@ -87,6 +87,12 @@ namespace MistakesLife.Unity
         /// <summary>Fondo vacío de una barra dibujada sobre el papel.</summary>
         public static readonly Color PaperBarBack = UiFactory.Hex(0xA9997C);
 
+        /// <summary>Las líneas del cuaderno donde estudias (D15-3b): tinta muy suave sobre el papel.</summary>
+        public static readonly Color NotebookLine = new Color(0.106f, 0.098f, 0.09f, 0.16f);
+
+        /// <summary>La letra de quien estudia contigo en tu cuaderno, y tu respuesta subrayada: el Pacífico de la marca.</summary>
+        public static readonly Color NotebookHelper = UiFactory.Hex(0x0F4C5C);
+
         /// <summary>"Día clave": rojo de imprenta, como timbre sobre el papel.</summary>
         public static readonly Color KeyInk = UiFactory.Hex(0xC8211F);
 

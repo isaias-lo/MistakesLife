@@ -1681,6 +1681,18 @@ namespace MistakesLife.Core.Presentation
                 testText = Text(player.Stats.Energy < Education.GradeRules.TiredEnergy ? "ui.estudio.te_iria_cansado" : "ui.estudio.te_iria", MarkText(expected));
             }
 
+            var notes = new List<StudyNoteView>();
+            for (int i = 0; i < study.Answers.Count && i < study.Questions.Count; i++)
+            {
+                Education.StudyQuestion asked = study.Questions[i];
+                Education.StudyAnswer given = study.Answers[i];
+                notes.Add(new StudyNoteView(
+                    T(asked.Definition.Id),
+                    T(asked.Definition.OptionKey(asked.Order[given.Chosen])),
+                    T(asked.Definition.OptionKey(asked.Order[given.CorrectPosition])),
+                    given.Correct));
+            }
+
             return new StudyResultView(
                 title,
                 Text("ui.estudio.correctas", outcome.Correct, outcome.Total),
@@ -1692,7 +1704,11 @@ namespace MistakesLife.Core.Presentation
                 testText,
                 outcome.Changes.Select(c => Change(c.Key, c.Delta, mate)).ToList(),
                 Text("ui.estudio.nota_rinde", player.FirstName),
-                FreeTime()!);
+                FreeTime()!)
+            {
+                Notes = notes,
+                PartnerId = mate?.Id,
+            };
         }
 
         /// <summary>"estudias sola", "con Javiera Soto", "con la profe Carolina".</summary>

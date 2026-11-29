@@ -115,6 +115,10 @@ namespace MistakesLife.Unity.Editor
             return presenter.Session.PlayerAgeInYears >= age;
         }
 
+        /// <summary>Si la vida puede estudiar un ramo ahora: hay clases, un ramo con preguntas y una tarde libre.</summary>
+        private static bool CanStudy(LifePresenter presenter) =>
+            presenter.Phase == LifePhase.Living && presenter.StudySubjects().Any(s => s.CanStudy);
+
         /// <summary>
         /// Resuelve los momentos que la vida dejó esperando (eligiendo como <see cref="Pick"/>),
         /// para que la captura muestre la vida tranquila. Devuelve si la vida sigue viva.
@@ -794,6 +798,26 @@ namespace MistakesLife.Unity.Editor
                 // D5c: tu sala que se toca, sola y tocando a un compañero.
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala.png"), place: "estudios");
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala-persona.png"), place: "estudios", placePerson: true);
+
+                // D15-3b: estudiar un ramo en tu cuaderno. Las vacaciones no tienen clases: se
+                // avanza hasta que haya un ramo que estudiar, y cada captura usa una copia de la
+                // vida, para que estudiar no le cambie nada a la que sigue.
+                for (int week = 0; week < 30 && !CanStudy(life); week++)
+                {
+                    if (!Settle(life, content, "carrera.software."))
+                    {
+                        break;
+                    }
+
+                    life.Session.Advance(1);
+                }
+
+                string[] studyFiles = { "pantalla-estudiar-ramos.png", "pantalla-estudiar-con-quien.png", "pantalla-estudiar-pregunta.png", "pantalla-estudiar-resultado.png" };
+                for (int stage = 0; stage < studyFiles.Length && Settle(life, content, "carrera.software."); stage++)
+                {
+                    var copy = new LifePresenter(LifeSession.LoadFromBytes(content, life.Session.SaveToBytes()));
+                    count += CaptureScreen(content, copy, false, Path.Combine(folder, studyFiles[stage]), study: stage);
+                }
             }
 
             if (LiveUntil(life, content, "carrera.software.", 20) && life.Phase == LifePhase.Living && life.StudyPlan() != null)
@@ -1197,7 +1221,7 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, bool team = false, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, bool team = false, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -1270,6 +1294,11 @@ namespace MistakesLife.Unity.Editor
                 if (studies >= 0)
                 {
                     screen.OpenStudiesForCapture(studies);
+                }
+
+                if (study >= 0 && !screen.OpenStudyForCapture(study))
+                {
+                    Debug.LogWarning($"Capturas: la vida no tiene ramo que estudiar; {Path.GetFileName(file)} sale sin él.");
                 }
 
                 if (team)

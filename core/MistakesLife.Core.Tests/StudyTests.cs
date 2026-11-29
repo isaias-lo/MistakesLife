@@ -342,6 +342,31 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void Resultado_TraeLoQueAnotasteEnCadaPregunta()
+        {
+            LifeSession session = InClass(10);
+            var presenter = new LifePresenter(session);
+            StudyQuestionView first = presenter.StartStudy(Math5, null, false);
+            int right = session.Study!.Current!.CorrectPosition;
+            presenter.AnswerStudy(right);
+            StudyQuestionView second = presenter.StudyQuestion()!;
+            int wrong = (session.Study!.Current!.CorrectPosition + 1) % second.Options.Count;
+            presenter.AnswerStudy(wrong);
+
+            StudyResultView result = presenter.FinishStudy();
+
+            Assert.Equal(2, result.Notes.Count);
+            Assert.Equal(first.Text, result.Notes[0].Question);
+            Assert.True(result.Notes[0].IsCorrect);
+            Assert.Equal(first.Options[right], result.Notes[0].Chosen);
+            Assert.Equal(result.Notes[0].Chosen, result.Notes[0].Correct);
+            Assert.False(result.Notes[1].IsCorrect);
+            Assert.Equal(second.Options[wrong], result.Notes[1].Chosen);
+            Assert.NotEqual(result.Notes[1].Chosen, result.Notes[1].Correct);
+            Assert.Null(result.PartnerId);
+        }
+
+        [Fact]
         public void Presentador_DeLaListaAlResultado()
         {
             LifeSession session = InClass(10);
