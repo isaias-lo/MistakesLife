@@ -22,14 +22,14 @@ El núcleo y los paquetes se copian aquí con un comando (necesita el SDK de .NE
 dotnet run --project tools/MistakesLife.UnityExport
 ```
 
-O desde Unity: menú **MistakesLife → Actualizar núcleo y paquetes**. Los agentes lo corren en cada PR que cambia `core/` o `packs/`, así normalmente no tienes que hacerlo tú.
+O desde Unity: menú **MistakesLife → Actualizar núcleo y paquetes**. Normalmente no tienes que hacerlo: esos dos archivos no se guardan en git, y Unity los arma solo al abrirse si faltan o si `core/` o `packs/` cambiaron (ver `docs/trabajo-en-paralelo.md`). En GitHub, el APK y las capturas los arman antes de abrir Unity.
 
 ## Carpetas
 
 | Carpeta | Qué es |
 |---|---|
 | `Assets/MistakesLife/Scripts/` | Código de pantalla (solo dibuja y llama a `LifePresenter` del núcleo) |
-| `Assets/MistakesLife/Editor/` | Ayudas para el editor (el menú de actualizar) |
-| `Assets/MistakesLife/Resources/` | `packs.bundle.json`, generado: no se edita a mano |
-| `Assets/Plugins/MistakesLife/` | `MistakesLife.Core.dll`, generado: no se edita a mano |
+| `Assets/MistakesLife/Editor/` | Ayudas para el editor (`Setup/`: el menú de actualizar y la copia automática al abrir Unity) |
+| `Assets/MistakesLife/Resources/` | `packs.bundle.json`, generado: no se edita a mano ni se guarda en git |
+| `Assets/Plugins/MistakesLife/` | `MistakesLife.Core.dll`, generado: no se edita a mano ni se guarda en git |
 | `Packages/manifest.json` | Paquetes de Unity que usa el proyecto (entre ellos Newtonsoft JSON, que necesita el núcleo) |

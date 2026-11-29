@@ -302,3 +302,9 @@ Diagnóstico completo (2026-11-03): [Qué le falta al núcleo de MistakesLife](h
 | S3 | GES/AUGE: enfermedades con garantía (hipertensión, diabetes, cáncer...) con copago según tramo o plan y controles crónicos | Pendiente |
 | S4 | Listas de espera de la red pública para especialistas y cirugías | Pendiente |
 | S5 | Estilo de vida que enferma o protege (tabaco, alcohol, sedentarismo, comida) según las decisiones del jugador | Pendiente |
+
+## Forma de trabajar (detalle en `docs/trabajo-en-paralelo.md`)
+
+| Tarea | Qué incluye | Estado |
+|---|---|---|
+| T1 | Los archivos generados para Unity (núcleo compilado y paquetes en un archivo) dejan de guardarse en git para que los PR en paralelo no choquen: GitHub los arma para el APK y las capturas, Unity los arma solo al abrirse; reglas de ramas cortas, ponerse al día con `main` y dueños por carpeta | En revisión |
