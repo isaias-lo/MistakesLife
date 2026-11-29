@@ -5,6 +5,7 @@ using MistakesLife.Core.Content;
 using MistakesLife.Core.Economy;
 using MistakesLife.Core.Game;
 using MistakesLife.Core.Life;
+using MistakesLife.Core.Presentation;
 using MistakesLife.Core.Simulation;
 using MistakesLife.Core.Time;
 using MistakesLife.Core.Worlds;
@@ -107,6 +108,30 @@ namespace MistakesLife.Core.Tests
             Assert.Equal("vivienda.casa_de_barrio", Commune("comuna.florencio_varela").FamilyHomeFor(40));
             Assert.Equal("vivienda.ph", Commune("comuna.caballito").FamilyHomeFor(60));
             Assert.Equal("vivienda.casona", Commune("comuna.palermo").FamilyHomeFor(99));
+        }
+
+        [Fact]
+        public void LaCalleDeCadaLugar_LlevaLoSuyo_YCadaModeloTieneSuScriptDeBlender()
+        {
+            CountryDefinition argentina = Content.GetCountry("pais.argentina");
+            List<CommuneDefinition> communes = argentina.Cities.SelectMany(c => c.Communes).ToList();
+            StreetView Street(string id) => StreetView.For(communes.Single(c => c.Id == id), null)!;
+
+            Assert.Contains("barrio.kiosco", Street("comuna.la_matanza").Front);
+            Assert.Contains("barrio.estacion_roca", Street("comuna.florencio_varela").Front);
+            Assert.Contains("barrio.subte_a", Street("comuna.caballito").Front);
+            Assert.Contains("barrio.subte_d", Street("comuna.palermo").Front);
+            Assert.True(Street("comuna.palermo").BikeLane);
+
+            string models = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(RepoPacks.Directory)!, "tools", "blender", "modelos");
+            foreach (CommuneDefinition commune in communes)
+            {
+                StreetView street = Street(commune.Id);
+                foreach (string model in street.Houses.Concat(street.Front))
+                {
+                    Assert.True(System.IO.File.Exists(System.IO.Path.Combine(models, model + ".py")), $"Falta el modelo {model} de la calle de {commune.Id}.");
+                }
+            }
         }
     }
 }
