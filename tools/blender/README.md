@@ -53,6 +53,13 @@ las fotos de Dónde vives (`HousingPhotos.cs`): se ven desde la calle, de frente
 izquierda, así que lo que importa va adelante y nada alto tapa la fachada. Una vivienda nueva de
 otro país se agrega igual: su script con el id de la vivienda, y la foto sale sola.
 
+`viviendas_ar.py` hace lo mismo para Buenos Aires (D7a-6b): las 9 viviendas de los avisos de
+Argentina (habitación en casa de familia, depto de monoblock, casa de ladrillo de barrio, 2 ambientes,
+PH, 3 ambientes con portero, depto con amenities, PH reciclado y casona) y la maqueta del mapa
+(`ciudad.buenos_aires`): la Ciudad plana hasta el Río de la Plata, las torres de Palermo, la General
+Paz y el conurbano de casas bajas. Los edificios porteños van entre medianeras, con vereda de baldosas,
+cordón y árbol en su cantero.
+
 `interiores.py` tiene esas 9 viviendas por dentro (`interior.<tipo>`, D7a-5e): lo que se ve en
 "Tu casa" cuando el jugador la arrienda. Son maquetas cortadas con las medidas del aviso: el living
 a la izquierda (con la puerta de entrada y la cocina) y los dormitorios a la derecha, los tabiques
