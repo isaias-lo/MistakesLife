@@ -1672,6 +1672,9 @@ namespace MistakesLife.Core.Presentation
         private string TeacherName(Character teacher) =>
             Text(teacher.Gender == Gender.Female ? "ui.momento.profe.f" : "ui.momento.profe.m", teacher.FirstName);
 
+        /// <summary>Un nombre dentro de una frase, con minúscula: "Cuenta de ahorro" → "cuenta de ahorro".</summary>
+        private static string InSentence(string text) => text.Length == 0 ? text : char.ToLowerInvariant(text[0]) + text.Substring(1);
+
         private static string Capitalized(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
 
         private static string Initials(Character person) =>
@@ -2663,8 +2666,8 @@ namespace MistakesLife.Core.Presentation
             string where = product == null
                 ? string.Empty
                 : deposit
-                    ? Text("ui.ahorro.en_plazo", T(product.Id), goal.TermDays)
-                    : Text("ui.ahorro.en", T(product.Id));
+                    ? Text("ui.ahorro.en_plazo", InSentence(T(product.Id)), goal.TermDays)
+                    : Text("ui.ahorro.en", InSentence(T(product.Id)));
             return new SavingsGoalView(
                 goal.Id,
                 T(goal.KindId),
@@ -2688,7 +2691,7 @@ namespace MistakesLife.Core.Presentation
         {
             Economy.SavingsRules.Refusal refusal = Economy.SavingsRules.Open(Session.World, Session.Content, Session.World.Player, kindId, productId, termDays, out _);
             return refusal == Economy.SavingsRules.Refusal.None
-                ? new BankAnswerView(true, Text("ui.ahorro.abierta", T(kindId)), Text("ui.ahorro.abierta_detalle", T(productId)))
+                ? new BankAnswerView(true, Text("ui.ahorro.abierta", T(kindId)), Text("ui.ahorro.abierta_detalle", InSentence(T(productId))))
                 : new BankAnswerView(false, T("ui.ahorro.no"), SavingsRefusal(refusal, null));
         }
 
