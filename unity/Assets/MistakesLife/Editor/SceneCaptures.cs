@@ -288,6 +288,10 @@ namespace MistakesLife.Unity.Editor
                 foreach ((string caption, bool past) in new[] { ("Hoy", false), ("Hace diez años", true) })
                 {
                     RectTransform cell = UiFactory.Column(photos, caption, 0, 8);
+                    // Las dos fotos del mismo ancho, aunque un pie de foto sea más largo que el otro.
+                    UnityEngine.UI.LayoutElement cellSize = cell.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+                    cellSize.preferredWidth = 1;
+                    cellSize.flexibleWidth = 1;
                     Pieces.Photo(cell, picture, past, 300);
                     UiFactory.Label(cell, caption, TextSize.Note, Theme.FadedInk, TMPro.FontStyles.Normal, Face.Mono);
                 }
