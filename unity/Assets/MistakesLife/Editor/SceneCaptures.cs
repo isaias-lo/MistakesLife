@@ -855,22 +855,7 @@ namespace MistakesLife.Unity.Editor
 
                 if (!rented)
                 {
-                    // Solo para la captura: si esta vida no tiene pega, se le pone un sueldo y plata a mano
-                    // para poder mostrar tu casa y tus roomies (el arriendo sigue las reglas de siempre).
-                    MistakesLife.Core.Worlds.World world = life.Session.World;
-                    MistakesLife.Core.Characters.Character me = world.Player;
-                    ListingRowView? any = city.Communes.Reverse().SelectMany(c => life.Listings(c.Id)).FirstOrDefault();
-                    MistakesLife.Core.Economy.RentalListing? listing = any == null ? null : MistakesLife.Core.Economy.ListingRules.Find(world, content, me, any.Id);
-                    if (listing != null)
-                    {
-                        decimal pay = MistakesLife.Core.Economy.ListingRules.Today(world, me, listing.BaseRent) * 4;
-                        me.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, pay, 1) { MonthsInJob = 12 };
-                        me.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, pay, new System.Collections.Generic.List<MistakesLife.Core.Economy.PayslipLine>(), pay);
-                        me.Delinquent = false;
-                        me.Money = pay * 6;
-                        me.Routine ??= new MistakesLife.Core.Life.Routine("captura");
-                        rented = life.RentListing(listing.Id).Done;
-                    }
+                    rented = RentForCapture(content, life, city);
                 }
 
                 if (rented)
@@ -1041,6 +1026,36 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
+        /// <summary>
+        /// Solo para la captura: si esta vida no tiene pega, se le pone un sueldo y plata a mano para
+        /// poder mostrar tu casa y tus roomies (el arriendo sigue las reglas de siempre).
+        /// </summary>
+        private static bool RentForCapture(ContentDatabase content, LifePresenter life, CityMapView city)
+        {
+            MistakesLife.Core.Worlds.World captureWorld = life.Session.World;
+            MistakesLife.Core.Characters.Character tenant = captureWorld.Player;
+            // Un aviso directo del dueño: pide tener trabajo, no meses de antigüedad con liquidaciones.
+            MistakesLife.Core.Economy.RentalListing? wanted = city.Communes.Reverse()
+                .SelectMany(c => MistakesLife.Core.Economy.ListingRules.Listings(captureWorld, content, tenant, c.Id))
+                .FirstOrDefault(l => !l.ByAgency);
+            if (wanted == null)
+            {
+                return false;
+            }
+
+            decimal pay = MistakesLife.Core.Economy.ListingRules.Today(captureWorld, tenant, wanted.BaseRent) * 4;
+            tenant.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, pay, 1);
+            tenant.LastPayslip = new MistakesLife.Core.Economy.Payslip(captureWorld.Date, MistakesLife.Core.Economy.JobKind.Employee, pay, new System.Collections.Generic.List<MistakesLife.Core.Economy.PayslipLine>(), pay);
+            tenant.Delinquent = false;
+            tenant.Money = pay * 6;
+            if (tenant.Routine == null)
+            {
+                tenant.Routine = new MistakesLife.Core.Life.Routine("captura");
+            }
+
+            return life.RentListing(wanted.Id).Done;
+        }
+
         private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, bool team = false, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "")
         {
             var root = new GameObject("Captura de pantalla");
