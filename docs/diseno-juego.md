@@ -165,7 +165,18 @@ La identidad del juego es **un diario y un expediente de tu vida**: titulares de
 
 Los valores viven en `unity/.../Scripts/Theme.cs` (colores), `Fonts.cs` (letras) y `TextSize.cs` (tamaños).
 
-**Las piezas comunes** (`unity/.../Scripts/Pieces.cs`): toda pantalla se arma con ellas, así todas se ven iguales y un rediseño cambia un solo archivo. Son las franjas Pacífico de arriba (`Pieces.TopBar`, con el título y el botón Volver) y de abajo (`Pieces.BottomBar`, los grupos), el número grande (`Pieces.BigNumber`), el botón (`Pieces.Button`, con `ButtonKind.Primary`, `Secondary` o `Urgent`), la cabecera de una sección (`Pieces.Header`) y la portada (`Pieces.Masthead`) con su doble línea, la fila de lista (`Pieces.Row`, con el valor en verde o rojo según `RowTone`), la ficha de expediente (`Pieces.CaseFile`), el timbre (`Pieces.Stamp`), la franja "Última hora" o de buena noticia (`Pieces.Band`) y la foto (`Pieces.Photo`, a color o del pasado). Si una pantalla necesita una pieza que no está, se agrega ahí.
+**Las piezas comunes** (`unity/.../Scripts/Pieces.cs`): toda pantalla se arma con ellas, así todas se ven iguales y un rediseño cambia un solo archivo. Son las franjas Pacífico de arriba (`Pieces.TopBar`, con el título y el botón Volver) y de abajo (`Pieces.BottomBar`, los grupos), el número grande (`Pieces.BigNumber`), el botón (`Pieces.Button`, con `ButtonKind.Primary`, `Secondary` o `Urgent`), la cabecera de una sección (`Pieces.Header`) y la portada (`Pieces.Masthead`) con una línea fina abajo, el recorte de diario en papel (`Pieces.Clipping`), la fila de lista (`Pieces.Row`, con el valor en verde o rojo según `RowTone`), la ficha de expediente (`Pieces.CaseFile`), el timbre (`Pieces.Stamp`), la franja "Última hora" o de buena noticia (`Pieces.Band`) y la foto (`Pieces.Photo`, a color o del pasado). Si una pantalla necesita una pieza que no está, se agrega ahí.
+
+**Sin doble línea** (Isaias, 29-11-2026): las dos líneas blancas juntas de los bocetos no se usan en ninguna pantalla. Las cabeceras llevan una sola línea fina.
+
+**Pantalla principal y momentos (D15-2, elegidos por Isaias el 29-11-2026;** bocetos en `/mnt/project-files/mistakeslife/d15/`):
+
+- **Pantalla principal A, "escena y lista":** franja Pacífico arriba con tu cara, nombre, edad y plata; la fecha en letra de máquina; la escena 3D; "Lo que pasa" en recortes de diario de papel beige (tres como máximo); las barras como barras (no como números); el círculo de Volver al pasado, "Seguir un mes" amarillo y "Un año" con borde; franja Pacífico abajo con los grupos.
+- **Lo que pasa se toca:** al tocar un recorte se abre el diario de lo que pasa, con las noticias del país y todo lo de tu diario, cada cosa como recorte.
+- **Momentos de rutina:** la escena con dónde y con quién, la fecha y la hora en letra de máquina, el titular tranquilo, una línea de contexto y las opciones como botones rectos con lo que cuestan a la derecha.
+- **Momentos graves:** la escena ocupa toda la parte de arriba y se esconde la franja con tu nombre y tu plata, para que pese: la hora grande sobre la escena, la franja roja "Última hora", el titular rojo, la ficha de expediente y la opción urgente con borde rojo. Al elegir cae el timbre "Registrado" y lo que te toca aparece en filas.
+- **El error (o el acierto) que vuelve:** lo de hace años aparece como recorte en blanco y negro con trama, con la fecha y lo que elegiste ese día.
+- **El capítulo del año:** a pantalla completa, como un cambio de página, y **siempre con una imagen** (la escena o la foto de lo que más marcó ese año): quien avanza año a año también tiene que ver episodios, no solo un número y un título. El número va en tinta, no en rojo.
 
 ## Los 9 grupos y actuar con el tiempo parado
 

@@ -15,7 +15,8 @@ namespace MistakesLife.Unity
     /// <list type="bullet">
     /// <item><see cref="Button"/>: el único botón del juego, recto (amarillo, borde de tinta o borde rojo).</item>
     /// <item><see cref="TopBar"/> y <see cref="BottomBar"/>: las franjas Pacífico de arriba (título y Volver) y de abajo (los grupos).</item>
-    /// <item><see cref="Header"/> y <see cref="Masthead"/>: la cabecera de diario con doble línea.</item>
+    /// <item><see cref="Header"/> y <see cref="Masthead"/>: la cabecera de diario, con una línea fina abajo.</item>
+    /// <item><see cref="Clipping"/>: un recorte de diario en papel (lo que pasa, una noticia), que se puede tocar.</item>
     /// <item><see cref="BigNumber"/>: el número grande con que empieza una pantalla de plata.</item>
     /// <item><see cref="Row"/>: una fila de lista con su línea fina arriba y su valor a la derecha.</item>
     /// <item><see cref="CaseFile"/>: la ficha de expediente (hora, lugar, con quién).</item>
@@ -37,11 +38,9 @@ namespace MistakesLife.Unity
         /// <summary>Grosor del borde de los botones sin relleno y del timbre.</summary>
         private const int BorderWidth = 5;
 
-        /// <summary>Grosor de la línea fina de las filas y de cada línea de la doble línea.</summary>
+        /// <summary>Grosor de la línea fina de las filas y de la cabecera.</summary>
         private const int ThinLine = 2;
 
-        /// <summary>Grosor de cada una de las dos líneas de la cabecera, y el espacio entre ellas.</summary>
-        private const int DoubleLine = 4;
 
         /// <summary>Lo que gira el timbre, como si lo hubieran puesto a mano.</summary>
         private const float StampTurn = 8f;
@@ -245,11 +244,54 @@ namespace MistakesLife.Unity
             return column;
         }
 
+        // ─── Recorte de diario ───
+
+        /// <summary>
+        /// Un recorte de diario en papel beige (Isaias, 29-11-2026: "que se sienta como de noticia"):
+        /// cuándo fue en letra de máquina chica y qué pasó, en tinta sobre el papel. Con
+        /// <paramref name="onClick"/> se puede tocar entero (por ejemplo, para abrir el diario).
+        /// </summary>
+        public static RectTransform Clipping(Transform parent, string when, string text, UnityAction? onClick = null)
+        {
+            RectTransform card = UiFactory.Child(parent, "Recorte");
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            VerticalLayoutGroup layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(32, 32, 22, 24);
+            layout.spacing = 6;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            if (when.Length > 0)
+            {
+                UiFactory.Label(card, when, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            UiFactory.Label(card, text, TextSize.Emphasis, Theme.PaperInk);
+            if (onClick != null)
+            {
+                UnityEngine.UI.Button button = card.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = paper;
+                button.onClick.AddListener(onClick);
+            }
+            else
+            {
+                paper.raycastTarget = false;
+            }
+
+            return card;
+        }
+
         // ─── Cabecera de diario ───
 
         /// <summary>
         /// La cabecera de una sección, como la de una página de diario: una línea chica arriba
-        /// (la fecha, la sección), el titular en mayúscula y la doble línea abajo.
+        /// (la fecha, la sección), el titular en mayúscula y una línea fina abajo. (La doble línea
+        /// blanca se sacó el 29-11-2026: a Isaias no le gustó.)
         /// </summary>
         public static RectTransform Header(Transform parent, string kicker, string title)
         {
@@ -260,13 +302,13 @@ namespace MistakesLife.Unity
             }
 
             UiFactory.Label(column, title, TextSize.ScreenTitle, Theme.Ink, FontStyles.UpperCase, Face.Title);
-            DoubleRule(column);
+            Rule(column);
             return column;
         }
 
         /// <summary>
         /// La portada: el nombre del diario al centro, una línea chica abajo con lo de la
-        /// izquierda y lo de la derecha (la fecha y el número) y la doble línea.
+        /// izquierda y lo de la derecha (la fecha y el número) y una línea fina.
         /// Para el diario de tu mundo, el día que naces y el archivo de portadas.
         /// </summary>
         public static RectTransform Masthead(Transform parent, string title, string left, string right)
@@ -282,7 +324,7 @@ namespace MistakesLife.Unity
             rightText.alignment = TextAlignmentOptions.Right;
             KeepWhole(rightText);
 
-            DoubleRule(column);
+            Rule(column);
             return column;
         }
 
@@ -290,15 +332,6 @@ namespace MistakesLife.Unity
         public static RectTransform Rule(Transform parent)
         {
             return RuleOf(parent, Theme.Rule, ThinLine);
-        }
-
-        /// <summary>La doble línea de diario: dos líneas de tinta con un espacio entre ellas.</summary>
-        public static RectTransform DoubleRule(Transform parent)
-        {
-            RectTransform pair = Stack(parent, "Doble linea", DoubleLine);
-            RuleOf(pair, Theme.Ink, DoubleLine);
-            RuleOf(pair, Theme.Ink, DoubleLine);
-            return pair;
         }
 
         // ─── Fila ───
