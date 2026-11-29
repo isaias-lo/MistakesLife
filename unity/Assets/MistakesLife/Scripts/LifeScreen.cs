@@ -591,7 +591,7 @@ namespace MistakesLife.Unity
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
-            _studies = new StudiesScreen(safe);
+            _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
             _team = new TeamScreen(safe) { Changed = MailRead };
             _actions = new ActionsScreen(safe) { Changed = ActionDone };

@@ -24,7 +24,13 @@ namespace MistakesLife.Unity
         /// <summary>Lejos de todo y de los otros retratos (ver <see cref="PlayerPortrait"/>).</summary>
         private static readonly Vector3 Studio = new Vector3(0f, -660f, 0f);
 
+        /// <summary>Cuánto se separa el estudio de cada pantalla, para que una figura nunca salga en la foto de otra.</summary>
+        private const float StudioGap = 40f;
+
+        private static int _studios;
+
         private readonly Transform _owner;
+        private readonly Vector3 _studio;
         private readonly Dictionary<string, RenderTexture> _photos = new Dictionary<string, RenderTexture>();
         private PlayerPortrait? _camera;
 
@@ -32,6 +38,9 @@ namespace MistakesLife.Unity
         public PeoplePhotos(Transform owner)
         {
             _owner = owner;
+            // Cada pantalla con fotos (Tu gente, Estudios, el lugar) tiene su propio estudio.
+            _studio = Studio + new Vector3(StudioGap * _studios, 0f, 0f);
+            _studios++;
         }
 
         /// <summary>La foto carnet de esa persona; null si no existe.</summary>
@@ -49,7 +58,7 @@ namespace MistakesLife.Unity
                 return photo;
             }
 
-            _camera ??= new PlayerPortrait(_owner, Studio);
+            _camera ??= new PlayerPortrait(_owner, _studio);
             photo = new RenderTexture(Width, Height, 16) { antiAliasing = 4, name = "Foto carnet" };
             _camera.ShootInto(figure, photo);
             _photos[key] = photo;

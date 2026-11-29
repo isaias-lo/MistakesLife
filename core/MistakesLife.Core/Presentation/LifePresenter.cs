@@ -304,7 +304,42 @@ namespace MistakesLife.Core.Presentation
                     a.Value < scale.Pass))
                 .ToList();
             double? general = Education.GradeRules.General(averages, scale);
-            return new ReportCardView(subjects, general.HasValue ? MarkText(general.Value) : null, finals, record.RepeatedYears);
+            var card = new ReportCardView(subjects, general.HasValue ? MarkText(general.Value) : null, finals, record.RepeatedYears);
+            if (finals && YearClosing(player) is string closing)
+            {
+                bool passed = closing == "diario.notas.paso" || closing == "diario.notas.excelente";
+                Stamp(card, passed, passed ? "ui.notas.timbre.aprobado" : "ui.notas.timbre.repitio", passed ? "ui.notas.paso_de_curso" : "ui.notas.repite_curso");
+            }
+
+            return card;
+        }
+
+        /// <summary>
+        /// Cómo cerró su último año de colegio, según lo que quedó escrito en su diario ese día
+        /// (pasó, pasó con excelencia, repitió por notas o por inasistencia); null si nunca cerró uno.
+        /// </summary>
+        private string? YearClosing(Character player)
+        {
+            IReadOnlyList<JournalEntry> journal = Session.World.Journal;
+            for (int i = journal.Count - 1; i >= 0; i--)
+            {
+                JournalEntry entry = journal[i];
+                if (entry.CharacterId == player.Id
+                    && (entry.TextKey == "diario.notas.paso" || entry.TextKey == "diario.notas.excelente"
+                        || entry.TextKey == "diario.notas.repitio" || entry.TextKey == "diario.notas.repitio_asistencia"))
+                {
+                    return entry.TextKey;
+                }
+            }
+
+            return null;
+        }
+
+        private void Stamp(ReportCardView card, bool good, string verdictKey, string noteKey)
+        {
+            card.Verdict = T(verdictKey);
+            card.VerdictGood = good;
+            card.VerdictNote = T(noteKey);
         }
 
         /// <summary>
@@ -322,7 +357,10 @@ namespace MistakesLife.Core.Presentation
                     .Select(m => new SubjectGradesView(CourseName(studies, m.Key, studies.LastMarksSemester), new List<string>(), MarkText(m.Value), m.Value < scale.Pass))
                     .ToList();
                 string? last = studies.SemesterAverages.Count == 0 ? null : MarkText(studies.SemesterAverages[studies.SemesterAverages.Count - 1]);
-                return new ReportCardView(finals, last, true, 0, semester: true);
+                var closed = new ReportCardView(finals, last, true, 0, semester: true);
+                bool passed = !finals.Any(f => f.Failing);
+                Stamp(closed, passed, passed ? "ui.notas.timbre.aprobado" : "ui.notas.timbre.reprobado", passed ? "ui.notas.semestre_aprobado" : "ui.notas.semestre_repite");
+                return closed;
             }
 
             int semester = studies.CompletedSemesters + 1;
@@ -1416,6 +1454,20 @@ namespace MistakesLife.Core.Presentation
 
             return views;
         }
+
+        /// <summary>
+        /// Tus ramos más urgentes (D15-3b, entrada de Estudios): primero el que tiene prueba
+        /// anunciada y después los que menos dominas. A lo más <paramref name="count"/>.
+        /// </summary>
+        public IReadOnlyList<StudySubjectView> UrgentStudySubjects(int count) =>
+            StudySubjects()
+                .Select((subject, index) => (subject, index))
+                .OrderBy(x => x.subject.Upcoming == null ? 1 : 0)
+                .ThenBy(x => x.subject.Mastery)
+                .ThenBy(x => x.index)
+                .Take(count)
+                .Select(x => x.subject)
+                .ToList();
 
         /// <summary>Antes de estudiar un ramo: el texto breve de la unidad que va y con quién puedes estudiar (boceto D5aTexto).</summary>
         public StudyIntroView StudyIntro(string subjectId)

@@ -73,6 +73,9 @@ namespace MistakesLife.Unity
         /// <summary>Alto de la barra fina de <see cref="Meter"/>.</summary>
         private const int MeterHeight = 10;
 
+        /// <summary>Lo que se separa de su fila la raya amarilla de <see cref="MarkYours"/>.</summary>
+        private const int YoursGap = 18;
+
         /// <summary>Lo apagada que se ve una fila que no se puede tocar.</summary>
         private const float DisabledAlpha = 0.45f;
 
@@ -814,6 +817,83 @@ namespace MistakesLife.Unity
             color.raycastTarget = false;
             fill.gameObject.SetActive(fraction > 0f);
             return bar;
+        }
+
+        /// <summary>
+        /// Algo que se mide, en una fila (un ramo y cuánto lo dominas): línea fina arriba, el nombre
+        /// con su valor en letra de máquina a la derecha (tu promedio), abajo una línea apagada (lo
+        /// que pasan ahora) con la palabra de la barra a la derecha, y la barra fina.
+        /// </summary>
+        /// <param name="fraction">De 0 a 1, lo largo de la barra.</param>
+        public static RectTransform MeterRow(Transform parent, string title, string? value, string note, string meterWord, float fraction, RowTone tone, UnityAction? onClick)
+        {
+            RectTransform row = Stack(parent, "Fila con barra", 0);
+            Rule(row);
+            RectTransform body = Stack(row, "Contenido", 10);
+            body.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 24, 24);
+
+            RectTransform first = Line(body, "Nombre y valor");
+            TextMeshProUGUI name = UiFactory.Label(first, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            if (!string.IsNullOrEmpty(value))
+            {
+                TextMeshProUGUI amount = UiFactory.Label(first, value!, TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+                amount.alignment = TextAlignmentOptions.Right;
+                KeepWhole(amount);
+            }
+
+            RectTransform second = Line(body, "Nota y palabra");
+            TextMeshProUGUI text = UiFactory.Label(second, note, TextSize.Note, Theme.MutedInk);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+            if (meterWord.Length > 0)
+            {
+                Color ink = tone == RowTone.Good ? Theme.Good : tone == RowTone.Bad ? Theme.Bad : Theme.MutedInk;
+                TextMeshProUGUI word = UiFactory.Label(second, meterWord, TextSize.Note, ink, FontStyles.Normal, Face.Mono);
+                word.alignment = TextAlignmentOptions.Right;
+                KeepWhole(word);
+            }
+
+            Meter(body, fraction, tone);
+
+            if (onClick != null)
+            {
+                Image touch = row.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+                UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = touch;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(onClick);
+            }
+
+            return row;
+        }
+
+        /// <summary>
+        /// La raya amarilla a la izquierda de una fila: "aquí vas tú" (el semestre que cursas). El
+        /// amarillo es lo tuyo; la fila dice además con palabras qué es.
+        /// </summary>
+        public static void MarkYours(RectTransform row)
+        {
+            RectTransform mark = UiFactory.Child(row, "Aqui vas");
+            mark.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            mark.anchorMin = new Vector2(0f, 0f);
+            mark.anchorMax = new Vector2(0f, 1f);
+            mark.pivot = new Vector2(1f, 0.5f);
+            mark.anchoredPosition = new Vector2(-YoursGap, 0f);
+            mark.sizeDelta = new Vector2(TabLine, 0f);
+            Image color = mark.gameObject.AddComponent<Image>();
+            color.color = Theme.Accent;
+            color.raycastTarget = false;
+        }
+
+        /// <summary>Apaga una fila que todavía no llega (los semestres que faltan): se lee, pero no llama la vista.</summary>
+        public static void Dim(RectTransform row)
+        {
+            row.gameObject.AddComponent<CanvasGroup>().alpha = DisabledAlpha;
         }
 
         // ─── Partes de una pantalla ───

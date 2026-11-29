@@ -211,6 +211,8 @@ Isaias eligió (17-11-2026) **el contador del mes**: "Te quedan 5 tardes libres"
 
 **Cómo se ve (D15-3, aprobado por Isaias el 29-11-2026):** cada persona tiene su **foto carnet**: su busto en 3D, con su misma cara y ropa, sobre un fondo liso y chica. Sirve igual para tu mamá que para alguien que viste una vez, y quien murió sale en blanco y negro. La lista parte con cuántos cercanos tienes, en número grande, y cuatro filas; el resto, los conocidos y la gente que podrías conocer van detrás de un toque. La ficha de una persona va toda en una página: foto carnet, la barra de lo unidos que son, su ficha de expediente (lo que no sabes de ella dice "todavía no lo sabes"), lo que pueden hacer en filas y lo vivido en recortes. Las acciones de todos los grupos van en filas: a la derecha lo que cuestan y abajo lo que traen, verde lo bueno y rojo lo malo.
 
+**Estudios, cómo se ve (D15-3b, aprobado por Isaias el 29-11-2026):** al entrar se ve tu sala en 3D arriba y, abajo, lo que viene: la próxima prueba en un recorte y tus dos ramos más urgentes (primero el de la prueba, después los que menos dominas), cada uno con su promedio, lo que pasan ahora y la barra de cuánto lo dominas. La libreta, el curso y la malla son páginas propias: la libreta empieza con el promedio en grande y, cuando son notas finales, el **timbre** de cómo cerró el año ("Aprobado" o "Repitió", tal como quedó anotado ese día); el curso usa la misma fila con foto carnet de Tu gente; la malla dice en qué semestre vas en grande y marca el que cursas con una raya amarilla.
+
 ### Quién aparece
 
 - **Cercanos arriba** y una sección **"Conocidos" cerrada** debajo.
