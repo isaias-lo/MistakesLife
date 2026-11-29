@@ -14,7 +14,9 @@ namespace MistakesLife.Unity
     /// así todas se ven iguales y un rediseño se hace cambiando este archivo:
     /// <list type="bullet">
     /// <item><see cref="Button"/>: el único botón del juego, recto (amarillo, borde de tinta o borde rojo).</item>
+    /// <item><see cref="TopBar"/> y <see cref="BottomBar"/>: las franjas Pacífico de arriba (título y Volver) y de abajo (los grupos).</item>
     /// <item><see cref="Header"/> y <see cref="Masthead"/>: la cabecera de diario con doble línea.</item>
+    /// <item><see cref="BigNumber"/>: el número grande con que empieza una pantalla de plata.</item>
     /// <item><see cref="Row"/>: una fila de lista con su línea fina arriba y su valor a la derecha.</item>
     /// <item><see cref="CaseFile"/>: la ficha de expediente (hora, lugar, con quién).</item>
     /// <item><see cref="Stamp"/>: el timbre rojo de lo que queda registrado.</item>
@@ -117,6 +119,130 @@ namespace MistakesLife.Unity
             note.alignment = TextAlignmentOptions.Right;
             KeepWhole(note);
             return button;
+        }
+
+        // ─── Franjas de marca (Pacífico) ───
+
+        /// <summary>
+        /// La franja de arriba de toda pantalla que no es la principal: Pacífico, con el botón
+        /// Volver (Pacífico oscuro, siempre en el mismo lugar, a la izquierda) y el título de la
+        /// sección. Sin <paramref name="onBack"/> no hay botón Volver.
+        /// </summary>
+        public static RectTransform TopBar(Transform parent, string title, UnityAction? onBack)
+        {
+            RectTransform bar = UiFactory.Child(parent, "Franja de arriba");
+            bar.gameObject.AddComponent<Image>().color = Theme.Brand;
+            HorizontalLayoutGroup layout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(32, 40, 24, 24);
+            layout.spacing = 32;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+
+            if (onBack != null)
+            {
+                RectTransform back = UiFactory.Child(bar, "Volver");
+                Image backImage = back.gameObject.AddComponent<Image>();
+                backImage.sprite = Straight;
+                backImage.type = Image.Type.Sliced;
+                backImage.color = Theme.BrandBack;
+                UnityEngine.UI.Button button = back.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = backImage;
+                button.onClick.AddListener(onBack);
+                LayoutElement backSize = back.gameObject.AddComponent<LayoutElement>();
+                backSize.minWidth = backSize.preferredWidth = ButtonHeight;
+                backSize.minHeight = backSize.preferredHeight = ButtonHeight;
+                TextMeshProUGUI arrow = UiFactory.Label(back, "‹", TextSize.BigTitle, Theme.BrandInk, FontStyles.Bold);
+                UiFactory.Stretch(arrow.rectTransform);
+                arrow.alignment = TextAlignmentOptions.Center;
+            }
+
+            TextMeshProUGUI name = UiFactory.Label(bar, title, TextSize.Title, Theme.BrandInk, FontStyles.UpperCase, Face.Title);
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            return bar;
+        }
+
+        /// <summary>
+        /// La franja de abajo: Pacífico, con un botón por grupo (su ícono de <see cref="Icons"/> y
+        /// su nombre). El grupo en que estás va con la tinta entera; los demás, apagados.
+        /// </summary>
+        /// <param name="selected">El número del grupo elegido (desde 0), o -1 si ninguno.</param>
+        public static RectTransform BottomBar(Transform parent, IEnumerable<(string Icon, string Label, UnityAction OnClick)> groups, int selected)
+        {
+            RectTransform bar = UiFactory.Child(parent, "Franja de abajo");
+            bar.gameObject.AddComponent<Image>().color = Theme.Brand;
+            HorizontalLayoutGroup layout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(16, 16, 16, 24);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            int index = 0;
+            foreach ((string icon, string label, UnityAction onClick) in groups)
+            {
+                Color ink = index == selected ? Theme.BrandInk : Theme.BrandFadedInk;
+                RectTransform tab = UiFactory.Child(bar, label);
+                Image touch = tab.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+                UnityEngine.UI.Button button = tab.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = touch;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(onClick);
+                LayoutElement tabSize = tab.gameObject.AddComponent<LayoutElement>();
+                tabSize.minHeight = ButtonHeight;
+                tabSize.preferredWidth = 1;
+                tabSize.flexibleWidth = 1;
+
+                VerticalLayoutGroup stack = tab.gameObject.AddComponent<VerticalLayoutGroup>();
+                stack.spacing = 6;
+                stack.childControlWidth = true;
+                stack.childControlHeight = true;
+                stack.childForceExpandWidth = false;
+                stack.childForceExpandHeight = false;
+                stack.childAlignment = TextAnchor.MiddleCenter;
+                Icons.Place(tab, icon, 64, ink);
+                TextMeshProUGUI name = UiFactory.Label(tab, label, TextSize.Note, ink, index == selected ? FontStyles.Bold : FontStyles.Normal);
+                name.alignment = TextAlignmentOptions.Center;
+                name.textWrappingMode = TextWrappingModes.NoWrap;
+                index++;
+            }
+
+            return bar;
+        }
+
+        // ─── Número grande ───
+
+        /// <summary>
+        /// El número grande con que empieza una pantalla (regla de forma 2: primero una imagen o un
+        /// número grande): una línea chica arriba (qué es), el monto en letra de máquina grande, que
+        /// nunca se corta, y una nota abajo. El verde o el rojo van con su signo en el monto.
+        /// </summary>
+        public static RectTransform BigNumber(Transform parent, string label, string amount, string? note = null, RowTone tone = RowTone.Normal)
+        {
+            RectTransform column = Stack(parent, "Numero grande", 6);
+            UiFactory.Label(column, label, TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+            Color ink = tone switch
+            {
+                RowTone.Good => Theme.Good,
+                RowTone.Bad => Theme.Bad,
+                _ => Theme.Ink,
+            };
+            TextMeshProUGUI number = UiFactory.Label(column, amount, TextSize.Amount, ink, FontStyles.Bold, Face.Mono);
+            number.textWrappingMode = TextWrappingModes.NoWrap;
+            number.enableAutoSizing = true;
+            number.fontSizeMin = TextSize.Title;
+            number.fontSizeMax = TextSize.Amount;
+            if (!string.IsNullOrEmpty(note))
+            {
+                UiFactory.Label(column, note!, TextSize.Body, Theme.MutedInk);
+            }
+
+            return column;
         }
 
         // ─── Cabecera de diario ───

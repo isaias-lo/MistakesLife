@@ -32,6 +32,9 @@ namespace MistakesLife.Unity
         /// <summary>El botón Volver: Pacífico oscuro, siempre en el mismo lugar.</summary>
         public static readonly Color BrandBack = UiFactory.Hex(0x0A3540);
 
+        /// <summary>Un grupo sin elegir en la franja de abajo: la misma tinta, más apagada.</summary>
+        public static readonly Color BrandFadedInk = new Color(0.957f, 0.933f, 0.886f, 0.6f);
+
         /// <summary>Tinta cálida: el fondo de toda la interfaz, un negro con algo de café (#13110F).</summary>
         public static readonly Color Background = UiFactory.Hex(0x13110F);
 

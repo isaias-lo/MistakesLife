@@ -165,7 +165,7 @@ La identidad del juego es **un diario y un expediente de tu vida**: titulares de
 
 Los valores viven en `unity/.../Scripts/Theme.cs` (colores), `Fonts.cs` (letras) y `TextSize.cs` (tamaños).
 
-**Las piezas comunes** (`unity/.../Scripts/Pieces.cs`): toda pantalla se arma con ellas, así todas se ven iguales y un rediseño cambia un solo archivo. Son el botón (`Pieces.Button`, con `ButtonKind.Primary`, `Secondary` o `Urgent`), la cabecera de una sección (`Pieces.Header`) y la portada (`Pieces.Masthead`) con su doble línea, la fila de lista (`Pieces.Row`, con el valor en verde o rojo según `RowTone`), la ficha de expediente (`Pieces.CaseFile`), el timbre (`Pieces.Stamp`), la franja "Última hora" o de buena noticia (`Pieces.Band`) y la foto (`Pieces.Photo`, a color o del pasado). Si una pantalla necesita una pieza que no está, se agrega ahí.
+**Las piezas comunes** (`unity/.../Scripts/Pieces.cs`): toda pantalla se arma con ellas, así todas se ven iguales y un rediseño cambia un solo archivo. Son las franjas Pacífico de arriba (`Pieces.TopBar`, con el título y el botón Volver) y de abajo (`Pieces.BottomBar`, los grupos), el número grande (`Pieces.BigNumber`), el botón (`Pieces.Button`, con `ButtonKind.Primary`, `Secondary` o `Urgent`), la cabecera de una sección (`Pieces.Header`) y la portada (`Pieces.Masthead`) con su doble línea, la fila de lista (`Pieces.Row`, con el valor en verde o rojo según `RowTone`), la ficha de expediente (`Pieces.CaseFile`), el timbre (`Pieces.Stamp`), la franja "Última hora" o de buena noticia (`Pieces.Band`) y la foto (`Pieces.Photo`, a color o del pasado). Si una pantalla necesita una pieza que no está, se agrega ahí.
 
 ## Los 9 grupos y actuar con el tiempo parado
 

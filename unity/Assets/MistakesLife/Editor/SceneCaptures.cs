@@ -268,11 +268,15 @@ namespace MistakesLife.Unity.Editor
             RectTransform canvas = UiFactory.CreateCanvas("Vitrina de piezas");
             try
             {
-                RectTransform page = UiFactory.Column(canvas, "Pagina", 56, 28);
-                UiFactory.Stretch(page);
+                RectTransform screen = UiFactory.Column(canvas, "Pantalla", 0, 0);
+                UiFactory.Stretch(screen);
+                Pieces.TopBar(screen, "Tu cuenta", () => { });
+                RectTransform page = UiFactory.Column(screen, "Pagina", 56, 28);
+                page.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().flexibleHeight = 1;
 
                 Pieces.Masthead(page, "El Diario de tu Vida", "Domingo 29 de noviembre", "N° 1.204");
                 Pieces.Header(page, "Dinero · noviembre", "Tu cuenta");
+                Pieces.BigNumber(page, "Saldo de tu cuenta", "$1.245.300", "Te alcanza para 3,9 meses de arriendo");
                 RectTransform rows = UiFactory.Column(page, "Filas", 0, 0);
                 Pieces.Row(rows, "Sueldo de noviembre", "+$812.000", "Lo depositó tu empleador el día 30", RowTone.Good);
                 Pieces.Row(rows, "Arriendo de la pieza", "−$320.000", null, RowTone.Bad);
@@ -306,8 +310,16 @@ namespace MistakesLife.Unity.Editor
 
                 Pieces.Band(page, "Buena noticia · te aprobaron la beca", BandKind.Good);
                 Pieces.Button(page, "Seguir un mes", ButtonKind.Primary, () => { });
+                Pieces.BottomBar(screen, new (string, string, UnityEngine.Events.UnityAction)[]
+                {
+                    (Icons.People, "Tu gente", () => { }),
+                    (Icons.Studies, "Estudios", () => { }),
+                    (Icons.Money, "Dinero", () => { }),
+                    (Icons.Phone, "Celular", () => { }),
+                    (Icons.More, "Más", () => { }),
+                }, 2);
 
-                File.WriteAllBytes(Path.Combine(folder, "vitrina-piezas.png"), RenderInterface(1080, 2900));
+                File.WriteAllBytes(Path.Combine(folder, "vitrina-piezas.png"), RenderInterface(1080, 3400));
                 return 1;
             }
             finally
