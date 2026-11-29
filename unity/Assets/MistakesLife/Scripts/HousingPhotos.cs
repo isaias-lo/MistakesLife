@@ -113,7 +113,10 @@ namespace MistakesLife.Unity
             }
 
             Bounds frame = bounds ?? new Bounds(Studio + Vector3.up, Vector3.one * 4f);
-            float distance = frame.extents.magnitude / Mathf.Tan(15f * Mathf.Deg2Rad) * 0.8f;
+            // Que quepa entera: una torre manda por su alto y una casa por su ancho (la foto es 4:3).
+            float half = Mathf.Tan(15f * Mathf.Deg2Rad);
+            float wide = new Vector2(frame.extents.x, frame.extents.z).magnitude;
+            float distance = Mathf.Max(frame.extents.y / half, wide / (half * 4f / 3f)) * 1.15f;
             _camera.transform.position = frame.center + (LookFrom * distance);
             _camera.transform.LookAt(frame.center);
             _camera.targetTexture = photo;
