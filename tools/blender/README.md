@@ -61,7 +61,9 @@ cuando quedan entre la cámara y la casa (todo lo que se llama "Muro ..."). Los 
 "Piso ..." (también la terraza, el patio o el segundo piso): con ellos el juego encuadra la cámara.
 Cada interior trae sus anclas con `comun.ancla("ancla.cama", (x, y, z))`: puntos vacíos que viajan
 en el .fbx y que dicen dónde van los muebles y los objetos de la vida del jugador (todas las de
-`interiores.ANCLAS`). Un interior nuevo de otro país se agrega igual: su script con el nombre de la
+`interiores.ANCLAS`). Un mueble que va contra un muro del costado lleva además su espalda
+(`anclas(..., espaldas={"ancla.escritorio": (1, 0, 0)})`): otro punto, "ancla.escritorio.espalda",
+hacia donde queda el muro, y Unity gira el mueble. Un interior nuevo de otro país se agrega igual: su script con el nombre de la
 vivienda después de `interior.`, y el juego lo usa solo.
 
 `gente.py` tiene las piezas para armar personas (`gente.*`): una cabeza base con llaves de forma

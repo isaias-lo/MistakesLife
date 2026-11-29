@@ -426,6 +426,26 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void LaCasaDeLaFamilia_EsLaViviendaDeSuComunaSegunElNivelDelHogar()
+        {
+            // En cada comuna de Santiago, la familia más pobre y la más acomodada viven distinto.
+            CommuneDefinition puenteAlto = Content.GetCountry("pais.chile").Cities.SelectMany(c => c.Communes).Single(c => c.Id == "comuna.puente_alto");
+            Assert.Equal("vivienda.depto_block", puenteAlto.FamilyHomeFor(20));
+            Assert.Equal("vivienda.casa_villa", puenteAlto.FamilyHomeFor(45));
+            Assert.Equal("vivienda.casa_pareada", puenteAlto.FamilyHomeFor(65));
+
+            // Mientras vive con su familia, la casa por dentro y su casa en la calle son esa vivienda.
+            var session = new LifeSession(Content, 5, "pais.chile");
+            Character player = session.World.Player;
+            CommuneDefinition commune = ListingRules.Commune(Content, player, player.Residence!.CommuneId)!;
+            HomeView home = new LifePresenter(session).Snapshot().Home;
+            Assert.NotNull(home.DwellingId);
+            Assert.Equal(commune.FamilyHomeFor(player.HouseholdLevel), home.DwellingId);
+            Assert.Equal(home.DwellingId, home.Street!.Houses[home.Street.PlayerHouse]);
+            Assert.Null(home.HousingTypeId);
+        }
+
+        [Fact]
         public void TuCasaPorDentro_EsLaViviendaQueArriendas()
         {
             LifeSession session = Worker();
@@ -434,8 +454,9 @@ namespace MistakesLife.Core.Tests
             Character player = world.Player;
             var presenter = new LifePresenter(session);
 
-            // Con la familia no hay vivienda con aviso: se dibuja la pieza de siempre.
-            Assert.Null(presenter.Snapshot().Home.DwellingId);
+            // Con la familia, la casa es la vivienda de las familias de su comuna (D7a-5f).
+            CommuneDefinition home0 = ListingRules.Commune(Content, player, player.Residence!.CommuneId)!;
+            Assert.Equal(home0.FamilyHomeFor(player.HouseholdLevel), presenter.Snapshot().Home.DwellingId);
 
             RentalListing listing = ListingRules.Listings(world, Content, player, "comuna.maipu").First();
             Assert.Equal(ListingRules.Refusal.None, ListingRules.Rent(world, Content, player, listing.Id, null));

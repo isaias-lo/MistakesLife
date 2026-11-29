@@ -314,7 +314,7 @@ def pasto(x0, x1, z0, z1):
     piso("Piso de pasto", x0, x1, z0, z1, _m("pasto_interior", (0.42, 0.56, 0.34), 0.95), escala=2.0)
 
 
-def baranda(x0, x1, z, alto=1.0, eje="x"):
+def baranda(x0, x1, z, alto=1.0, eje="x", base=0.0):
     """Baranda de aluminio de 1 m: pasamanos, travesaño abajo y barrotes cada 12 cm (como pide la
     norma chilena para que no pase un niño)."""
     metal = _m("aluminio_baranda", (0.62, 0.63, 0.64), 0.4)
@@ -322,9 +322,9 @@ def baranda(x0, x1, z, alto=1.0, eje="x"):
     medio = (x0 + x1) / 2
     def caja(nombre, u, y, du, dy):
         if eje == "x":
-            c.caja(nombre, (u, y, z), (du, dy, 0.04), metal)
+            c.caja(nombre, (u, base + y, z), (du, dy, 0.04), metal)
         else:
-            c.caja(nombre, (z, y, u), (0.04, dy, du), metal)
+            c.caja(nombre, (z, base + y, u), (0.04, dy, du), metal)
     caja("Pasamanos", medio, alto, largo, 0.05)
     caja("Travesaño", medio, 0.1, largo, 0.03)
     n = max(2, int(largo / 0.12))
@@ -350,13 +350,22 @@ ANCLAS = (
 )
 
 
-def anclas(puntos):
-    """Pone todas las anclas: cada interior tiene que traerlas todas (Unity las busca por nombre)."""
+def anclas(puntos, espaldas=None):
+    """Pone todas las anclas: cada interior tiene que traerlas todas (Unity las busca por nombre).
+
+    `espaldas` dice, para un mueble que va contra un muro del costado, hacia dónde queda su
+    espalda: {"ancla.escritorio": (1, 0, 0)} lo apoya en el muro de la derecha. Viaja como otro
+    punto, "ancla.escritorio.espalda", a 1 m en esa dirección (Anchors.cs lo gira). Sin espalda,
+    el mueble se apoya en el muro del fondo.
+    """
     faltan = [a for a in ANCLAS if a not in puntos]
     if faltan:
         raise ValueError("Faltan anclas: " + ", ".join(faltan))
     for nombre in ANCLAS:
         c.ancla(nombre, puntos[nombre])
+    for nombre, (dx, dy, dz) in (espaldas or {}).items():
+        x, y, z = puntos[nombre]
+        c.ancla(nombre + ".espalda", (x + dx, y + dy, z + dz))
 
 
 def cascara(ancho, fondo, alto, muro_mat, huecos_fondo=(), huecos_izq=(), frente=True, derecho=True, huecos_frente=()):
@@ -476,7 +485,8 @@ def _anclas_plano(p, cama_x=None, tele_x=None, mesa=None, sillon=None, planta=No
     mesa = mesa or (lmx + 0.3, 0.0, z1 - 2.6)
     anclas({
         "ancla.cama": (cama_x, 0.0, z1 - 1.0),
-        "ancla.escritorio": (x1 - 0.7, 0.0, z1 - 0.3),
+        # El escritorio de la niñez va contra el muro de la derecha, al pie de la cama.
+        "ancla.escritorio": (x1 - 0.32, 0.0, zd + 0.8),
         "ancla.mesa": mesa,
         "ancla.sillon": sillon or (lx1 - 0.45, 0.0, mesa[2]),
         "ancla.tele": (tele_x if tele_x is not None else lx1 - 0.85, 1.15, z1 - 0.12),
@@ -493,7 +503,7 @@ def _anclas_plano(p, cama_x=None, tele_x=None, mesa=None, sillon=None, planta=No
         "ancla.cocina": (x0 + 2.3, 0.0, z1 - 0.3),
         "ancla.ropero": (x1 - 0.55, 0.0, z1 - 0.3),
         "ancla.gente": gente or (lmx - 0.1, 0.0, mesa[2] - 1.15),
-    })
+    }, espaldas={"ancla.escritorio": (1.0, 0.0, 0.0)})
 
 
 def _tablas(nombre, claro, oscuro, tablas=6, semilla=9):
@@ -569,16 +579,18 @@ def depto_dos_dormitorios():
 
 
 def casa_pareada():
-    """Casa pareada de 2 pisos, 75 m² (Maipú). Se ve el primer piso (living-comedor, cocina,
-    baño de visita y la escalera) y, a la derecha, el dormitorio de arriba, sobre su losa a 2,5 m.
+    """Casa pareada de 2 pisos, 75 m² (Maipú). Se ve el primer piso (living-comedor, cocina y
+    baño de visita) y, a la derecha, el dormitorio del segundo piso sobre su losa a 2,5 m, con la
+    escalera recta de madera que sube por el lado del living hasta él.
 
-    6,6 × 6,0 m por piso. Piso flotante, muros crema, escalera de madera.
+    6,6 × 6,0 m por piso. Piso flotante, muros crema.
     """
     ancho, fondo, alto = 6.6, 6.0, 2.5
     muro_color = (0.92, 0.88, 0.78)
     muro_mat = _m("muro_crema", muro_color, 0.9)
     x0, x1, z0, z1 = -ancho / 2, ancho / 2, -fondo / 2, fondo / 2
-    lx1 = 0.9
+    lx1 = 0.3          # el living va hasta aquí; a la derecha, la escalera, el baño y arriba el dormitorio
+    zl = 0.7           # desde aquí hacia el fondo está la losa del segundo piso
     flotante = _tablas("flotante_haya", (0.78, 0.64, 0.46), (0.64, 0.50, 0.34), tablas=7, semilla=15)
     huecos_fondo = [(x0 + 1.25, 0.9, 1.15, 2.0)]
     cascara(ancho, fondo, alto, muro_mat, huecos_fondo=huecos_fondo, huecos_izq=[(z0 + 1.1, 0.9, 0.0, 2.05)])
@@ -589,36 +601,37 @@ def casa_pareada():
     refrigerador(x0 + 0.35, z1)
     mueble_lavaplatos(x0 + 0.7, x0 + 1.75, z1, puertas=(0.70, 0.55, 0.40), cubierta=(0.28, 0.27, 0.26))
     alacena(x0 + 0.7, x0 + 2.85, z1, color=(0.70, 0.55, 0.40))
-    comedor(x0 + 1.5, z0 + 1.3, sillas=4, largo=1.3, color=(0.36, 0.26, 0.18))
-    # A la derecha: baño de visita adelante y la escalera que sube hacia el fondo.
+    comedor(x0 + 1.3, z0 + 1.3, sillas=4, largo=1.2, color=(0.36, 0.26, 0.18))
     tabla = _m("tabique_crema", tuple(v * 0.97 for v in muro_color), 0.9)
-    tabique(z0, z1 - 3.3, lx1, "z", tabla)
-    bano(lx1, x1, z0, z0 + 1.5, _ceramica("ceramica_bano_gris", (0.78, 0.78, 0.77), (0.6, 0.6, 0.6), baldosas=5, semilla=12), tina=False)
-    tabique(lx1, x1, z0 + 1.5, "x", tabla, puertas=[(lx1 + 0.6, 0.7)])
+    # La escalera sube pegada al living, de adelante hacia el fondo, y llega al borde de la losa.
     madera = _m("peldano_madera", (0.52, 0.38, 0.26), 0.6)
-    escalera(x1 - 0.95, x1, z0 + 1.6, z1 - 0.1, alto, madera, sube_hacia=1)
-    # El dormitorio de arriba: losa sobre la parte de atrás de la derecha, con su piso y su baranda.
-    zl = 0.2
-    losa = c.caja("Losa del segundo piso", ((lx1 + x1 - 0.95) / 2, alto + 0.08, (zl + z1) / 2), (x1 - 0.95 - lx1, 0.16, z1 - zl), _m("losa", (0.80, 0.79, 0.76), 0.9))
+    escalera(lx1, lx1 + 0.9, zl - 3.5, zl, alto, madera, sube_hacia=1)
+    # Baño de visita adelante a la derecha, al lado de la escalera.
+    bano(lx1 + 0.9, x1, z0, z0 + 1.6, _ceramica("ceramica_bano_gris", (0.78, 0.78, 0.77), (0.6, 0.6, 0.6), baldosas=5, semilla=12), tina=False)
+    tabique(lx1 + 0.9, x1, z0 + 1.6, "x", tabla, puertas=[(lx1 + 1.5, 0.7)])
+    tabique(z0, z0 + 1.6, lx1 + 0.9, "z", tabla)
+    # El dormitorio de arriba: losa, alfombra, baranda hacia la escalera y el muro del fondo alto.
+    losa = c.caja("Losa del segundo piso", ((lx1 + x1) / 2, alto + 0.08, (zl + z1) / 2), (x1 - lx1, 0.16, z1 - zl), _m("losa", (0.80, 0.79, 0.76), 0.9))
     c.uv_cubo(losa, 1.0)
     alfombra = _m("alfombra_muro_a_muro", (0.62, 0.58, 0.54), 0.95)
-    c.caja("Piso del segundo piso", ((lx1 + x1 - 0.95) / 2, alto + 0.165, (zl + z1) / 2), (x1 - 0.95 - lx1, 0.01, z1 - zl), alfombra)
+    c.caja("Piso del segundo piso", ((lx1 + x1) / 2, alto + 0.165, (zl + z1) / 2), (x1 - lx1, 0.01, z1 - zl), alfombra)
     muro("Muro del fondo", lx1 - GROSOR, x1 + GROSOR, z1 + GROSOR / 2, "x", alto + 2.4, muro_mat,
-         [((lx1 + x1) / 2, 6.0, 0.0, alto), (lx1 + 1.6, 0.9, alto + 1.1, alto + 2.0)])
-    ventana("x", z1 + GROSOR / 2, lx1 + 1.6, 0.9, alto + 1.1, alto + 2.0, -1)
-    tabique(lx1, x1 - 0.95, zl, "x", tabla)
-    c.caja("Losa del segundo piso", (lx1 - 0.06, alto + 0.08, (zl + z1) / 2), (0.12, 0.16, z1 - zl), _m("losa", (0.80, 0.79, 0.76), 0.9))
+         [((lx1 + x1) / 2, x1 - lx1 + 2 * GROSOR + 0.02, 0.0, alto), (lx1 + 2.2, 0.9, alto + 1.1, alto + 2.0)])
+    ventana("x", z1 + GROSOR / 2, lx1 + 2.2, 0.9, alto + 1.1, alto + 2.0, -1)
+    c.caja("Tabique del segundo piso", (lx1 - GROSOR / 2, alto + 0.17 + 0.55, (zl + z1) / 2), (0.1, 1.1, z1 - zl), tabla)
+    baranda(lx1 + 0.9, x1, zl + 0.03, alto=1.0, base=alto + 0.17)
     lmx = (x0 + lx1) / 2
+    arriba = alto + 0.17
     anclas({
-        "ancla.cama": (lx1 + 1.75, alto + 0.17, z1 - 1.0),
-        "ancla.escritorio": (lx1 + 1.0, alto + 0.17, z1 - 0.3),
-        "ancla.mesa": (lmx + 0.4, 0.0, 0.7),
-        "ancla.sillon": (lx1 - 0.45, 0.0, 0.7),
-        "ancla.tele": (lx1 - 0.7, 1.15, z1 - 0.12),
+        "ancla.cama": (lx1 + 1.25, arriba, z1 - 1.0),
+        "ancla.escritorio": (x1 - 0.32, arriba, zl + 0.7),
+        "ancla.mesa": (lmx + 0.5, 0.0, 0.7),
+        "ancla.sillon": (lx1 - 0.45, 0.0, 0.5),
+        "ancla.tele": (lx1 - 0.9, 1.15, z1 - 0.12),
         "ancla.planta": (x0 + 0.4, 0.0, z0 + 2.2),
-        "ancla.alfombra": (lmx + 0.4, 0.0, 0.6),
-        "ancla.cuadro_izquierda": (lx1 + 1.05, alto + 1.9, z1 - 0.06),
-        "ancla.cuadro_derecha": (lx1 + 2.3, alto + 2.0, z1 - 0.06),
+        "ancla.alfombra": (lmx + 0.5, 0.0, 0.6),
+        "ancla.cuadro_izquierda": (lx1 + 0.8, arriba + 1.6, z1 - 0.06),
+        "ancla.cuadro_derecha": (lx1 + 1.6, arriba + 1.75, z1 - 0.06),
         "ancla.ventana": (x0 + 1.25, 0.0, z1),
         "ancla.muro_lateral": (x0, 0.0, 0.6),
         "ancla.puerta": (x0, 0.0, z0 + 1.1),
@@ -626,9 +639,9 @@ def casa_pareada():
         "ancla.piso": (lmx, 0.0, -0.9),
         "ancla.mecedora": (lx1 - 0.6, 0.0, z0 + 0.6),
         "ancla.cocina": (x0 + 2.3, 0.0, z1 - 0.3),
-        "ancla.ropero": (x1 - 1.5, alto + 0.17, z1 - 0.3),
-        "ancla.gente": (lmx - 0.3, 0.0, -0.6),
-    })
+        "ancla.ropero": (x1 - 0.55, arriba, z1 - 0.3),
+        "ancla.gente": (lmx + 0.1, 0.0, -0.5),
+    }, espaldas={"ancla.escritorio": (1.0, 0.0, 0.0)})
 
 
 def casa_patio():
