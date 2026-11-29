@@ -143,14 +143,14 @@ namespace MistakesLife.Core.Tests
         {
             var content = new ContentDatabase();
             content.AddChatOpenersJson("pack.prueba", "escribir.json", @"[
-              { ""id"": ""escribir.a"", ""para"": ""vecino"", ""respuestas"": [ { ""id"": ""escribir.a.resp.x"" } ] },
+              { ""id"": ""escribir.a"", ""para"": ""cartero"", ""respuestas"": [ { ""id"": ""escribir.a.resp.x"" } ] },
               { ""id"": ""escribir.b"", ""para"": ""madre"", ""respuestas"": [] },
               { ""id"": ""hola"", ""para"": ""madre"", ""respuestas"": [ { ""id"": ""escribir.c.resp.x"", ""carino_minimo"": 80, ""carino_maximo"": 20 } ] }
             ]");
 
             var ex = Assert.Throws<ContentLoadException>(() => content.Build());
 
-            Assert.Contains(ex.Errors, e => e.Message.Contains("vecino"));
+            Assert.Contains(ex.Errors, e => e.Message.Contains("cartero"));
             Assert.Contains(ex.Errors, e => e.Source.Contains("escribir.b") && e.Message.Contains("al menos una respuesta"));
             Assert.Contains(ex.Errors, e => e.Source.Contains("hola") && e.Message.Contains("escribir."));
             Assert.Contains(ex.Errors, e => e.Source.Contains("hola") && e.Message.Contains("mínimo"));

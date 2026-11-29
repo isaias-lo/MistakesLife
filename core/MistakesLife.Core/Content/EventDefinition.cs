@@ -108,6 +108,30 @@ namespace MistakesLife.Core.Content
         [JsonProperty("probabilidad_anual")]
         public double? AnnualProbability { get; set; }
 
+        /// <summary>
+        /// Expresión que multiplica la probabilidad anual según dónde vive o cómo está el jugador
+        /// (D7a-5c): con "probabilidad_anual": 1 y "probabilidad_por": "jugador.denuncias_comuna / 100000",
+        /// un robo pasa con la tasa real de su comuna. Solo para eventos con probabilidad_anual
+        /// que no tienen fecha ni salen de una actividad. Opcional.
+        /// </summary>
+        [JsonProperty("probabilidad_por")]
+        public string? ProbabilityFactor { get; set; }
+
+        [JsonIgnore]
+        public Expression? CompiledProbabilityFactor { get; set; }
+
+        /// <summary>Oportunidad semanal con la probabilidad anual multiplicada por ese factor (entre 0 y 1).</summary>
+        public double WeeklyProbabilityTimes(double factor)
+        {
+            if (!AnnualProbability.HasValue)
+            {
+                return 0.0;
+            }
+
+            double annual = System.Math.Max(0.0, System.Math.Min(1.0, AnnualProbability.Value * factor));
+            return 1.0 - System.Math.Pow(1.0 - annual, 1.0 / Time.GameDate.WeeksPerYear);
+        }
+
         /// <summary>Oportunidad semanal equivalente a la probabilidad anual.</summary>
         [JsonIgnore]
         public double WeeklyProbability =>

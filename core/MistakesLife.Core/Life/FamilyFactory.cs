@@ -191,6 +191,36 @@ namespace MistakesLife.Core.Life
             return other;
         }
 
+        /// <summary>
+        /// Alguien que vive al lado de <paramref name="person"/> (D7a-5c): un adulto de cualquier edad,
+        /// de su misma comuna y con un hogar del nivel de esa comuna, en lo que anda la gente de su
+        /// edad en el país. Queda como conocido, sin lazo.
+        /// </summary>
+        public static Character CreateNeighbor(World world, ContentDatabase content, Character person, CommuneDefinition? commune, int index)
+        {
+            Check(world, content, person);
+            CountryDefinition country = content.GetCountry(person.Residence!.CountryId);
+            GameRandom random = world.Random.Fork($"familia.vecino.{person.Id}.{world.Date.TotalWeeks}.{index}");
+            Sex sex = WorldFactory.RandomSex(random);
+            int age = random.NextInt(Economy.NeighborRules.MinAge, Economy.NeighborRules.MaxAge + 1);
+            string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
+            string lastName = WorldFactory.Surnames(country, random.Pick(country.Names.Surnames), random.Pick(country.Names.Surnames));
+            Character other = WorldFactory.NewPerson(world, random, firstName, lastName, sex, WorldFactory.BirthDateForAge(world.Date, age, random));
+            other.Residence = person.Residence;
+            int min = commune?.HouseholdLevelMin ?? 0;
+            int max = Math.Max(min, commune?.HouseholdLevelMax ?? 100);
+            other.HouseholdLevel = Math.Max(0, Math.Min(100, random.NextInt(min, max + 1)));
+            Diversity.AssignAtBirth(other, country, random);
+            world.AddCharacter(other);
+            if (country.PeopleWork != null)
+            {
+                PeopleWorkSystem.Look(world, content, country.PeopleWork, other, age, random);
+            }
+
+            RelationshipRules.SetBond(world, person, other, RelationshipBond.None);
+            return other;
+        }
+
         /// <summary>Diferencia máxima de edad (en años) con alguien nuevo que se conoce de adulto en un lugar de su horario.</summary>
         public const int MaxStrangerAgeGap = 6;
 

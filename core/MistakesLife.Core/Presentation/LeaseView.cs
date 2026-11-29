@@ -1,10 +1,13 @@
+using System.Collections.Generic;
+
 namespace MistakesLife.Core.Presentation
 {
     /// <summary>Tu arriendo en Dónde vives (D7a-3): qué arriendas, tu contrato, tu parte y el viaje a la pega.</summary>
     public sealed class LeaseView
     {
-        public LeaseView(string title, string typeId, string contractLabel, string shareLabel, string commuteLabel, string leaveNote, string formId, string classId, string shareAmount)
+        public LeaseView(string title, string typeId, string contractLabel, string shareLabel, string commuteLabel, string leaveNote, string formId, string classId, string shareAmount, IReadOnlyList<ProfileRowView>? neighbors = null)
         {
+            Neighbors = neighbors ?? System.Array.Empty<ProfileRowView>();
             FormId = formId;
             Class = classId;
             ShareAmount = shareAmount;
@@ -15,6 +18,9 @@ namespace MistakesLife.Core.Presentation
             CommuteLabel = commuteLabel;
             LeaveNote = leaveNote;
         }
+
+        /// <summary>Tus vecinos (D7a-5c): el nombre, la edad y si ya se conocen. Vacío si no tienes.</summary>
+        public IReadOnlyList<ProfileRowView> Neighbors { get; }
 
         /// <summary>"Depto de 2 dormitorios · Maipú".</summary>
         public string Title { get; }

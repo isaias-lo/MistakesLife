@@ -236,6 +236,16 @@ namespace MistakesLife.Unity
             }
 
             Pieces.Row(_body, presenter.Text("ui.vivienda.roomies_boton"), "›", null, RowTone.Normal, () => Go(Page.Roommates));
+            if (lease.Neighbors.Count > 0)
+            {
+                // Tus vecinos (D7a-5c): gente con nombre que vive al lado; los momentos del barrio pasan con ellos.
+                Section(presenter.Text("ui.vivienda.vecinos"));
+                foreach (ProfileRowView neighbor in lease.Neighbors)
+                {
+                    Pieces.Row(_body, neighbor.Label, neighbor.Value, neighbor.Detail);
+                }
+            }
+
             if (canSearch)
             {
                 Pieces.Button(_body, presenter.Text("ui.vivienda.buscar_otra"), ButtonKind.Secondary, () => Go(Page.Map));

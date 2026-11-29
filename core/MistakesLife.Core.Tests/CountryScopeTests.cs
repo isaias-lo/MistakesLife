@@ -143,6 +143,19 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void ProbabilidadPor_SinProbabilidadAnual_EsUnError()
+        {
+            var content = new ContentDatabase();
+            content.AddCountryJson("pack.aqui", "country.json", Country("pais.aqui"));
+            content.AddEventsJson("pack.aqui", "events/aqui.json", @"[
+              { ""id"": ""evento.sin_anual"", ""probabilidad_por"": ""jugador.denuncias_comuna / 100000"" }
+            ]");
+
+            var error = Assert.Throws<ContentLoadException>(() => content.Build());
+            Assert.Contains(error.Errors, e => e.Message.Contains("probabilidad_por necesita probabilidad_anual"));
+        }
+
+        [Fact]
         public void EventoDeUnPais_SusLeyesSoloSeRevisanEnEsePais()
         {
             const string withLaw = @"[

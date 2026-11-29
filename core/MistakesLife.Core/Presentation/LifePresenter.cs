@@ -2538,7 +2538,12 @@ namespace MistakesLife.Core.Presentation
                 lease.MonthsLeft > 0 ? Text("ui.vivienda.irte_pierdes", MoneyLabel(lease.Deposit)) : Text("ui.vivienda.irte_devuelven", MoneyLabel(lease.Deposit)),
                 HousingRules.FormOf(Session.Content, player, lease.TypeId),
                 HousingClass(player, lease.TypeId),
-                MoneyLabel(share));
+                MoneyLabel(share),
+                NeighborRules.Neighbors(world, player).Select(n => new ProfileRowView(
+                    n.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    n.FirstName + " " + n.LastName.Split(' ')[0],
+                    Text("ui.edad.anos", n.AgeInYears(world.Date)),
+                    T(world.EventHistory.Any(r => r.CharacterId == player.Id && r.PersonId == n.Id) ? "ui.vivienda.vecino.se_conocen" : "ui.vivienda.vecino.no_se_conocen"))).ToList());
         }
 
         /// <summary>La clase de una vivienda ("baja", "media" o "alta"), o vacío si no tiene (las viviendas sin aviso).</summary>

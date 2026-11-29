@@ -426,6 +426,7 @@ namespace MistakesLife.Core.Economy
             };
             character.SetFlag(HousingRules.LivesOnOwnFlag);
             MoveTo(world, content, character, listing.CommuneId);
+            NeighborRules.MoveIn(world, content, character);
             world.WriteJournal(character.Id, MovedJournal);
             foreach (Character other in others)
             {

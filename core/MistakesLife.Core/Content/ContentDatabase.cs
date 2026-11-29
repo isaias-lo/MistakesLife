@@ -834,6 +834,12 @@ namespace MistakesLife.Core.Content
 
                 _checkedCountry = ev.CountryId == null ? null : _countries[ev.CountryId];
                 ev.CompiledConditions = CompileCondition(where, ev.Conditions);
+                ev.CompiledProbabilityFactor = CompileCondition(where + ", probabilidad_por", ev.ProbabilityFactor);
+                if (ev.ProbabilityFactor != null && (!ev.AnnualProbability.HasValue || ev.Date != null || ev.Activity != null))
+                {
+                    _errors.Add(new ContentError(where, "probabilidad_por necesita probabilidad_anual y no va en eventos con fecha ni con actividad."));
+                }
+
                 if (ev.OnRequest != null)
                 {
                     ev.OnRequest.CompiledPerYear = CompileCondition(where + ", a_pedido", ev.OnRequest.PerYear);

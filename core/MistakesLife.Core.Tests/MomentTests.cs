@@ -114,7 +114,7 @@ namespace MistakesLife.Core.Tests
         [InlineData(@"{ ""id"": ""evento.x"", ""fecha"": ""cumpleanos"", ""lugar"": ""lugar.casa"" }", "cumpleaños de esa persona")]
         [InlineData(@"{ ""id"": ""evento.x"", ""actividad"": ""actividad.plaza"", ""lugar"": ""lugar.plaza"" }", "probabilidad_anual")]
         [InlineData(@"{ ""id"": ""evento.x"", ""actividad"": ""actividad.no_existe"", ""lugar"": ""lugar.plaza"", ""probabilidad_anual"": 0.5 }", "no existe")]
-        [InlineData(@"{ ""id"": ""evento.x"", ""con"": ""vecino"" }", "con 'vecino'")]
+        [InlineData(@"{ ""id"": ""evento.x"", ""con"": ""cartero"" }", "con 'cartero'")]
         [InlineData(@"{ ""id"": ""evento.x"", ""lugar"": ""plaza"" }", "lugar.")]
         [InlineData(@"{ ""id"": ""evento.x"", ""efectos"": [ ""persona.carino += 1"" ] }", "'persona'")]
         public void Momento_MalEscrito_SeRechazaConUnMensajeClaro(string ev, string message)

@@ -299,7 +299,7 @@ namespace MistakesLife.Core.Tests
         {
             var content = new ContentDatabase();
             content.AddChatsJson("pack.prueba", "chats.json", @"[
-              { ""id"": ""chat.a"", ""de"": ""vecino"", ""probabilidad"": 0.1 },
+              { ""id"": ""chat.a"", ""de"": ""cartero"", ""probabilidad"": 0.1 },
               { ""id"": ""chat.b"", ""de"": ""madre"" },
               { ""id"": ""chat.c"", ""de"": ""madre"", ""probabilidad"": 0.1, ""al_anotar"": [""diario.cumpleanos""] },
               { ""id"": ""chat.d"", ""de"": ""madre"", ""probabilidad"": 0.1, ""si_no_respondes"": { ""carino"": -1 } },
@@ -308,7 +308,7 @@ namespace MistakesLife.Core.Tests
 
             var ex = Assert.Throws<ContentLoadException>(() => content.Build());
 
-            Assert.Contains(ex.Errors, e => e.Message.Contains("vecino"));
+            Assert.Contains(ex.Errors, e => e.Message.Contains("cartero"));
             Assert.Contains(ex.Errors, e => e.Source.Contains("chat.b") && e.Message.Contains("probabilidad"));
             Assert.Contains(ex.Errors, e => e.Source.Contains("chat.c") && e.Message.Contains("probabilidad"));
             Assert.Contains(ex.Errors, e => e.Source.Contains("chat.d") && e.Message.Contains("si_no_respondes"));

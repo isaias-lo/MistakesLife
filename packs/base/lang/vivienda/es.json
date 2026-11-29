@@ -188,5 +188,8 @@
   "ui.vivienda.roomies_aviso": "Busco roomie",
   "ui.vivienda.sin_avisos": "No hay avisos así este mes.",
   "ui.vivienda.tu_parte_mes": "TU PARTE AL MES",
-  "ui.vivienda.ver_mas": "Ver {0} avisos más"
+  "ui.vivienda.ver_mas": "Ver {0} avisos más",
+  "ui.vivienda.vecinos": "Tus vecinos",
+  "ui.vivienda.vecino.no_se_conocen": "Vive al lado. Todavía no han hablado.",
+  "ui.vivienda.vecino.se_conocen": "Vive al lado. Ya se conocen."
 }
