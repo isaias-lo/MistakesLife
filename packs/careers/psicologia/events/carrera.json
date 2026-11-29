@@ -131,6 +131,7 @@
     "condiciones": "jugador.estudia == 'carrera.psicologia' && jugador.tiene('hizo_practica') && jugador.semestres_aprobados >= jugador.semestres_carrera",
     "peso": 100,
     "dia_clave": true,
+    "tono": "buena",
     "unico": true,
     "efectos": [
       "jugador.titularse()",
@@ -241,6 +242,7 @@
     "semilla": "semilla.psicologia.rompio_confidencialidad",
     "peso": 10,
     "dia_clave": true,
+    "tono": "grave",
     "opciones": [
       {
         "texto": "opcion.psicologia.reclamo.asumir",

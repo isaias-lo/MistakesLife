@@ -446,6 +446,7 @@
     "probabilidad_anual": 0.6,
     "enfriamiento_semanas": 26,
     "dia_clave": true,
+    "tono": "grave",
     "efectos": [
       "jugador.terminar_pareja()",
       "jugador.desmarcar('buscando_hijo')",

@@ -224,6 +224,7 @@
     "condiciones": "jugador.en_la_cima",
     "peso": 100,
     "dia_clave": true,
+    "tono": "buena",
     "unico": true,
     "efectos": [
       "jugador.felicidad += 10",

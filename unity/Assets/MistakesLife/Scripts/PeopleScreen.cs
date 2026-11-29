@@ -1,35 +1,52 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Presentation;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// Tu gente (D4a, bocetos D4ListaA y D4Ficha). La lista: la franja con el título, los
-    /// cercanos arriba, cada uno en su tarjeta de papel con su cara (iniciales), nombre y edad,
-    /// qué es tuyo, su vida en una línea y la relación con barra y palabra; abajo "Conocidos",
-    /// que parte cerrado y se abre al tocarlo. Al tocar a alguien se abre su ficha en la misma
-    /// pantalla: su vida, lo que han vivido, qué pueden hacer (gasta tardes libres, con el
-    /// resultado al tiro) y lo que le puedes proponer. Todo lo que dice lo da el núcleo
-    /// (<see cref="LifePresenter.People"/> y <see cref="LifePresenter.PersonCard"/>).
+    /// Tu gente con la forma nueva (D15-3; Isaias aprobó el 29-11-2026 la lista "A, número y
+    /// filas", la ficha "B, todo en una" y la foto carnet chica). Tres páginas, todas con la
+    /// franja Pacífico arriba y armadas con las piezas comunes (<see cref="Pieces"/>):
+    /// <list type="bullet">
+    /// <item>La lista: cuántos cercanos tienes en número grande, con el aviso de quiénes llevan
+    /// meses sin saber de ti; cuatro filas con su foto carnet, y el resto detrás de "Ver los N".
+    /// Abajo, la gente que podrías conocer y tus conocidos, cada grupo en su propia página.</item>
+    /// <item>Un grupo (conocidos o gente que podrías conocer): su número y de a cinco filas.</item>
+    /// <item>La ficha: foto carnet chica, nombre y barra; su ficha de expediente (su ocupación,
+    /// dónde vive); ahí mismo lo que pueden hacer, en filas; y lo vivido en recortes.</item>
+    /// </list>
+    /// Todo lo que dice lo da el núcleo (<see cref="LifePresenter.People"/> y
+    /// <see cref="LifePresenter.PersonCard"/>); las fotos, <see cref="PeoplePhotos"/>.
     /// </summary>
     public sealed class PeopleScreen
     {
+        /// <summary>Cuántos cercanos se ven antes de "Ver los N" (regla de forma 4: listas de cuatro o cinco).</summary>
+        private const int CloseShown = 4;
+
+        /// <summary>De a cuántos se muestran los conocidos.</summary>
+        private const int GroupStep = 5;
+
         private readonly Transform _parent;
+        private readonly PeoplePhotos _photos;
         private RectTransform? _layer;
-        private RectTransform _band = null!;
+        private RectTransform _top = null!;
         private RectTransform _body = null!;
-        private TextMeshProUGUI _closeLabel = null!;
         private LifePresenter? _presenter;
-        private bool _acquaintancesOpen;
+        private bool _allClose;
+        private int _groupShown = GroupStep;
+
+        /// <summary>La página desde la que se abrió la ficha, para que Volver regrese ahí.</summary>
+        private System.Action? _backFromCard;
 
         public PeopleScreen(Transform parent)
         {
             _parent = parent;
+            _photos = new PeoplePhotos(parent);
         }
 
         /// <summary>Se llama después de hacer algo o pedir un momento, para que la vida se vuelva a dibujar.</summary>
@@ -44,14 +61,14 @@ namespace MistakesLife.Unity
             _presenter = presenter;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
-            _closeLabel.text = presenter.Text("ui.boton.cerrar");
+            _allClose = false;
             if (personId.HasValue && presenter.PersonCard(personId.Value) is PersonCardView card)
             {
+                _backFromCard = DrawList;
                 DrawCard(card, null);
             }
             else
             {
-                _acquaintancesOpen = false;
                 DrawList();
             }
         }
@@ -61,6 +78,7 @@ namespace MistakesLife.Unity
             if (_layer != null)
             {
                 _layer.gameObject.SetActive(false);
+                _photos.Clear();
             }
         }
 
@@ -78,293 +96,158 @@ namespace MistakesLife.Unity
             page.childForceExpandWidth = true;
             page.childForceExpandHeight = false;
 
-            _band = UiFactory.Child(_layer, "Franja");
-            _band.gameObject.AddComponent<Image>().color = Theme.PeopleBand;
-            VerticalLayoutGroup bandLayout = _band.gameObject.AddComponent<VerticalLayoutGroup>();
-            bandLayout.padding = new RectOffset(48, 48, 44, 40);
-            bandLayout.spacing = 18;
-            bandLayout.childControlWidth = true;
-            bandLayout.childControlHeight = true;
-            bandLayout.childForceExpandWidth = true;
-            bandLayout.childForceExpandHeight = false;
-
-            _body = UiFactory.ScrollColumn(_layer, "Gente", 40, 22);
+            _top = UiFactory.Column(_layer, "Arriba", 0, 0);
+            _body = UiFactory.ScrollColumn(_layer, "Gente", 48, 20);
             ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
-
-            RectTransform footer = UiFactory.Column(_layer, "Abajo", 40, 0);
-            footer.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 8, 40);
-            Button close = UiFactory.MakeButton(footer, string.Empty, Theme.Accent, Theme.AccentText, () =>
-            {
-                Sounds.Play(Sound.WoodKnock);
-                Close();
-            });
-            close.GetComponent<LayoutElement>().minHeight = 156;
-            _closeLabel = close.GetComponentInChildren<TextMeshProUGUI>();
         }
 
-        /// <summary>La lista: cercanos, y Conocidos cerrado (o abierto) abajo.</summary>
+        /// <summary>Deja la página en blanco, con su franja de arriba: el título y a dónde lleva Volver.</summary>
+        private void StartPage(string title, System.Action back)
+        {
+            _photos.Trim();
+            UiFactory.Clear(_top);
+            Pieces.TopBar(_top, title, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                back();
+            });
+            UiFactory.Clear(_body);
+            _body.anchoredPosition = Vector2.zero;
+        }
+
+        /// <summary>La lista: el número de cercanos, cuatro filas, y las puertas a los otros dos grupos.</summary>
         private void DrawList()
         {
             LifePresenter presenter = _presenter!;
-            LifeSnapshot life = presenter.Snapshot();
             PeopleView people = presenter.People();
+            StartPage(presenter.Text("ui.gente.titulo"), Close);
 
-            UiFactory.Clear(_band);
-            UiFactory.Label(_band, presenter.Text("ui.gente.titulo"), TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title);
-            UiFactory.Label(_band, life.PlayerName + " · " + presenter.Text("ui.gente.anos", life.AgeInYears), TextSize.Body, Theme.PeopleBandInk);
+            int alive = people.Close.Count(p => p.IsAlive);
+            Pieces.BigNumber(_body, presenter.Text("ui.gente.cercanos").ToUpperInvariant(), alive.ToString(),
+                people.CloseNote.Length > 0 ? people.CloseNote : null);
 
-            UiFactory.Clear(_body);
-            _body.anchoredPosition = Vector2.zero;
+            int shown = _allClose ? people.Close.Count : Mathf.Min(CloseShown, people.Close.Count);
+            for (int i = 0; i < shown; i++)
+            {
+                PersonRow(people.Close[i], DrawList);
+            }
+
+            if (people.Close.Count > CloseShown)
+            {
+                string more = _allClose ? presenter.Text("ui.gente.ver_menos") : presenter.Text("ui.gente.ver_todos", people.Close.Count);
+                Pieces.Row(_body, more, "›", null, RowTone.Normal, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    _allClose = !_allClose;
+                    DrawList();
+                });
+            }
+
             if (people.Interesting.Count > 0)
             {
-                // D4b2 (boceto D4b2ListaA): la gente interesante de tu horario, arriba, en tarjetas que se deslizan.
-                SectionLabel(_body, presenter.Text("ui.gente.interesantes"));
-                UiFactory.Label(_body, people.InterestingNote, TextSize.Note, Theme.MutedInk);
-                InterestingStrip(people.Interesting);
+                // D4b2: la gente interesante de tu horario, en su propia página.
+                PersonRowView first = people.Interesting[0];
+                Pieces.Row(_body, presenter.Text("ui.gente.interesantes"), people.Interesting.Count + " ›", first.Name + ", " + first.Relation, RowTone.Normal, () => OpenGroup(true));
             }
 
-            SectionLabel(_body, presenter.Text("ui.gente.cercanos"));
-            foreach (PersonRowView person in people.Close)
-            {
-                PersonCard(person);
-            }
-
-            // Conocidos: una fila oscura que abre o cierra la lista de abajo.
-            RectTransform toggle = UiFactory.Child(_body, "Conocidos");
-            Image back = UiFactory.RoundedImage(toggle.gameObject, Theme.Card);
-            HorizontalLayoutGroup row = toggle.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(36, 36, 32, 32);
-            row.spacing = 20;
-            row.childAlignment = TextAnchor.MiddleLeft;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = false;
-            RectTransform words = UiFactory.Column(toggle, "Texto", 0, 4);
-            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(words, people.AcquaintancesLabel, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
-            UiFactory.Label(words, people.AcquaintancesNote, TextSize.Note, Theme.MutedInk);
-            TextMeshProUGUI arrow = UiFactory.Label(toggle, _acquaintancesOpen ? "−" : "+", TextSize.Title, Theme.MutedInk, FontStyles.Bold);
-            arrow.alignment = TextAlignmentOptions.Center;
-            Button open = toggle.gameObject.AddComponent<Button>();
-            open.targetGraphic = back;
-            open.interactable = people.Acquaintances.Count > 0;
-            open.onClick.AddListener(() =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                _acquaintancesOpen = !_acquaintancesOpen;
-                DrawList();
-            });
-
-            if (_acquaintancesOpen)
-            {
-                foreach (PersonRowView person in people.Acquaintances)
-                {
-                    PersonCard(person);
-                }
-            }
+            Pieces.Row(_body, people.AcquaintancesLabel, people.Acquaintances.Count > 0 ? "›" : null, people.AcquaintancesNote, RowTone.Normal,
+                people.Acquaintances.Count > 0 ? () => OpenGroup(false) : (UnityEngine.Events.UnityAction?)null);
         }
 
-        /// <summary>
-        /// La franja de "Gente que podrías conocer": tarjetas que se deslizan de lado (se ven dos
-        /// y media, para que se note que hay más), con su cara, nombre y edad, su cargo, dónde la
-        /// ves y "No se conocen". Se toca para abrir su ficha.
-        /// </summary>
-        private void InterestingStrip(IReadOnlyList<PersonRowView> people)
+        private void OpenGroup(bool interesting)
         {
-            RectTransform strip = UiFactory.Child(_body, "Gente que podrias conocer");
-            LayoutElement stripSize = strip.gameObject.AddComponent<LayoutElement>();
-            stripSize.minHeight = stripSize.preferredHeight = 500;
-            ScrollRect scroll = strip.gameObject.AddComponent<ScrollRect>();
-            scroll.vertical = false;
-            scroll.horizontal = true;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
+            Sounds.Play(Sound.PageTurn);
+            _groupShown = GroupStep;
+            DrawGroup(interesting);
+        }
 
-            RectTransform viewport = UiFactory.Child(strip, "Vista");
-            UiFactory.Stretch(viewport);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            RectTransform content = UiFactory.Child(viewport, "Tarjetas");
-            content.anchorMin = new Vector2(0f, 0f);
-            content.anchorMax = new Vector2(0f, 1f);
-            content.pivot = new Vector2(0f, 0.5f);
-            content.offsetMin = Vector2.zero;
-            content.offsetMax = Vector2.zero;
-            HorizontalLayoutGroup row = content.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.spacing = 28;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = true;
-            content.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            scroll.viewport = viewport;
-            scroll.content = content;
+        /// <summary>Un grupo en su página: tus conocidos o la gente que podrías conocer, de a cinco.</summary>
+        private void DrawGroup(bool interesting)
+        {
+            LifePresenter presenter = _presenter!;
+            PeopleView people = presenter.People();
+            IReadOnlyList<PersonRowView> group = interesting ? people.Interesting : people.Acquaintances;
+            string title = interesting ? presenter.Text("ui.gente.interesantes") : presenter.Text("ui.gente.conocidos.titulo");
+            StartPage(title, DrawList);
 
-            foreach (PersonRowView person in people)
+            Pieces.BigNumber(_body, title.ToUpperInvariant(), group.Count.ToString(), interesting ? people.InterestingNote : people.AcquaintancesNote);
+            int shown = Mathf.Min(_groupShown, group.Count);
+            for (int i = 0; i < shown; i++)
             {
-                RectTransform card = UiFactory.Column(content, person.Name, 0, 10, Theme.InterestingPaper);
-                card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(30, 30, 28, 28);
-                Outline border = card.gameObject.AddComponent<Outline>();
-                border.effectColor = Theme.InterestingBorder;
-                border.effectDistance = new Vector2(3f, -3f);
-                LayoutElement cardSize = card.gameObject.AddComponent<LayoutElement>();
-                cardSize.minWidth = cardSize.preferredWidth = 440;
+                PersonRow(group[i], () => DrawGroup(interesting));
+            }
 
-                FaceDisc(card, person, 110f);
-                UiFactory.Label(card, person.Name + ", " + person.AgeInYears, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
-                UiFactory.Label(card, person.Relation, TextSize.Body, Theme.InterestingInk, FontStyles.Bold);
-                UiFactory.Label(card, person.Life, TextSize.Note, Theme.PaperMutedInk);
-                UiFactory.Label(card, person.Feeling, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
-
-                Button button = card.gameObject.AddComponent<Button>();
-                button.targetGraphic = card.GetComponent<Image>();
-                int id = person.Id;
-                button.onClick.AddListener(() =>
+            if (shown < group.Count)
+            {
+                Pieces.Row(_body, presenter.Text("ui.gente.ver_mas"), (group.Count - shown) + " ›", null, RowTone.Normal, () =>
                 {
-                    Sounds.Play(Sound.PhotoClick);
-                    if (_presenter!.PersonCard(id) is PersonCardView personCard)
-                    {
-                        DrawCard(personCard, null);
-                    }
+                    Sounds.Play(Sound.PageTurn);
+                    _groupShown += GroupStep;
+                    DrawGroup(interesting);
                 });
             }
         }
 
         /// <summary>
-        /// Una persona en la lista: su cara, "Nombre, edad" con lo que es tuyo al lado, su vida en
-        /// una línea (si el juego sabe algo) y la relación con barra y palabra. Se toca para abrir su ficha.
+        /// Una persona en una lista: su foto carnet, "Nombre, edad", qué es tuyo con cómo están (o
+        /// su vida, si murió) y la barra. Se toca para abrir su ficha.
         /// </summary>
-        private void PersonCard(PersonRowView person)
+        private void PersonRow(PersonRowView person, System.Action back)
         {
-            RectTransform card = UiFactory.Child(_body, person.Name);
-            Image back = UiFactory.RoundedImage(card.gameObject, Theme.Paper);
-            HorizontalLayoutGroup row = card.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(30, 30, 28, 28);
-            row.spacing = 28;
-            row.childAlignment = TextAnchor.MiddleLeft;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = false;
-
-            FaceDisc(card, person, 120f);
-            RectTransform words = UiFactory.Column(card, "Texto", 0, 10);
-            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-
-            RectTransform head = UiFactory.Child(words, "Nombre");
-            HorizontalLayoutGroup headRow = head.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headRow.spacing = 16;
-            headRow.childAlignment = TextAnchor.MiddleLeft;
-            headRow.childControlWidth = true;
-            headRow.childControlHeight = true;
-            headRow.childForceExpandWidth = false;
-            headRow.childForceExpandHeight = false;
-            TextMeshProUGUI name = UiFactory.Label(head, person.Name + ", " + person.AgeInYears, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
-            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            Chip(head, person.Relation);
-
-            if (person.Life.Length > 0)
-            {
-                UiFactory.Label(words, person.Life, TextSize.Body, Theme.PaperMutedInk);
-            }
-
-            if (person.IsAlive)
-            {
-                RelationBar(words, person, Theme.PaperBarBack, Theme.PaperInk);
-            }
-
-            Button button = card.gameObject.AddComponent<Button>();
-            button.targetGraphic = back;
+            string line = !person.IsAlive ? person.Relation + " · " + person.Life
+                : person.Feeling.Length > 0 ? person.Relation + " · " + person.Feeling
+                : person.Relation;
             int id = person.Id;
-            button.onClick.AddListener(() =>
-            {
-                Sounds.Play(Sound.PhotoClick);
-                if (_presenter!.PersonCard(id) is PersonCardView personCard)
+            Pieces.PersonRow(_body, _photos.Of(_presenter!, id), !person.IsAlive, person.Name + ", " + person.AgeInYears, line,
+                person.IsAlive ? person.Closeness / 100f : -1f, Tone(person), () =>
                 {
-                    DrawCard(personCard, null);
-                }
-            });
+                    Sounds.Play(Sound.PhotoClick);
+                    if (_presenter!.PersonCard(id) is PersonCardView card)
+                    {
+                        _backFromCard = back;
+                        DrawCard(card, null);
+                    }
+                });
         }
 
         /// <summary>
-        /// La ficha de una persona: arriba (en la franja) su cara, nombre, qué es tuyo, edad y
-        /// comuna, y la relación; abajo su vida, lo que han vivido, qué pueden hacer y lo que le
-        /// puedes proponer. Si recién hiciste algo con ella, el resultado va primero.
+        /// La ficha de una persona, todo en una página: quién es, lo que recién hicieron (si
+        /// vienes de hacer algo), su ficha de expediente, lo que te puede aportar, lo que pueden
+        /// hacer y lo que han vivido.
         /// </summary>
         private void DrawCard(PersonCardView card, ActionResultView? result)
         {
             LifePresenter presenter = _presenter!;
             PersonRowView person = card.Person;
+            StartPage(presenter.Text("ui.gente.titulo"), _backFromCard ?? DrawList);
 
-            UiFactory.Clear(_band);
-            Button back = UiFactory.MakeButton(_band, presenter.Text("ui.boton.volver"), Translucent(Color.white, 0.14f), Theme.Ink, () =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                DrawList();
-            }, TextSize.Note, 0, 16);
-            back.GetComponent<LayoutElement>().preferredWidth = 260;
-            RectTransform top = UiFactory.Child(_band, "Quien");
-            HorizontalLayoutGroup topRow = top.gameObject.AddComponent<HorizontalLayoutGroup>();
-            topRow.spacing = 32;
-            topRow.childAlignment = TextAnchor.MiddleLeft;
-            topRow.childControlWidth = true;
-            topRow.childControlHeight = true;
-            topRow.childForceExpandWidth = false;
-            topRow.childForceExpandHeight = false;
-            FaceDisc(top, person, 170f);
-            RectTransform who = UiFactory.Column(top, "Nombre", 0, 6);
-            who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(who, person.Name, TextSize.BigTitle, Theme.Ink, FontStyles.Normal, Face.Title);
-            UiFactory.Label(who, card.Subtitle, TextSize.Body, Theme.PeopleBandInk);
-            if (person.IsAlive)
-            {
-                RelationBar(_band, person, Translucent(Color.white, 0.2f), Theme.Ink);
-            }
+            Pieces.PersonHead(_body, _photos.Of(presenter, person.Id), !person.IsAlive, person.Name, card.Subtitle,
+                person.IsAlive ? Capitalized(person.Feeling) : person.Life, person.IsAlive ? person.Closeness / 100f : -1f, Tone(person));
 
-            UiFactory.Clear(_body);
-            _body.anchoredPosition = Vector2.zero;
             if (result != null)
             {
-                RectTransform done = Section(presenter.Text("ui.accion.cuando", result.DateLabel));
-                UiFactory.Label(done, result.Title, TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
-                UiFactory.Label(done, result.Text, TextSize.Body, Theme.PaperInk);
-                ActionsScreen.Chips(done, result.Changes);
-                UiFactory.Label(done, result.FreeTime.Label, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
+                Pieces.Clipping(_body, presenter.Text("ui.accion.cuando", result.DateLabel) + " · " + result.Title, result.Text);
+                Pieces.Changes(_body, result.Changes.Select(c => (c.Label, c.IsGood)));
+                UiFactory.Label(_body, result.FreeTime.Label, TextSize.Note, Theme.MutedInk);
             }
 
-            if (card.Life.Length > 0)
+            if (card.Facts.Count > 0)
             {
-                RectTransform lifeBox = Section(presenter.Text("ui.gente.vida.titulo"));
-                UiFactory.Label(lifeBox, card.Life, TextSize.Emphasis, Theme.PaperInk);
+                Pieces.CaseFile(_body, card.Facts.Select(f => (f.Label, f.Value)));
             }
 
-            RectTransform lived = Section(presenter.Text("ui.gente.vivido.titulo"));
-            if (card.Lived.Count == 0)
+            if (card.Offers.Count > 0 || card.OffersHidden)
             {
-                UiFactory.Label(lived, presenter.Text(card.OffersHidden ? "ui.gente.vivido.nada_interesante" : "ui.gente.vivido.vacio"), TextSize.Body, Theme.PaperMutedInk);
-            }
-
-            foreach (LivedView line in card.Lived)
-            {
-                RectTransform row = UiFactory.Child(lived, "Vivido");
-                HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-                layout.spacing = 24;
-                layout.childControlWidth = true;
-                layout.childControlHeight = true;
-                layout.childForceExpandWidth = false;
-                layout.childForceExpandHeight = false;
-                TextMeshProUGUI when = UiFactory.Label(row, line.When, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
-                LayoutElement whenSize = when.gameObject.AddComponent<LayoutElement>();
-                whenSize.minWidth = whenSize.preferredWidth = 170;
-                UiFactory.Label(row, line.Text, TextSize.Body, Theme.PaperInk).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            }
-
-            if (card.Offers.Count > 0)
-            {
-                // D4b2: lo que te puede aportar, ya descubierto (después de conversar).
-                RectTransform offers = Section(presenter.Text("ui.gente.aporta.titulo"));
+                // D4b2: lo que te puede aportar; antes de conversar todavía no se sabe.
+                Pieces.Section(_body, presenter.Text("ui.gente.aporta.titulo"));
                 foreach (string offer in card.Offers)
                 {
-                    UiFactory.Label(offers, offer, TextSize.Body, Theme.PaperInk);
+                    Pieces.Row(_body, offer);
+                }
+
+                if (card.OffersHidden)
+                {
+                    Pieces.Row(_body, presenter.Text("ui.gente.aporta.oculto"));
                 }
             }
 
@@ -373,156 +256,64 @@ namespace MistakesLife.Unity
                 Things(card);
             }
 
-            if (card.OffersHidden)
+            Pieces.Section(_body, presenter.Text("ui.gente.vivido.titulo"), card.Lived.Count.ToString());
+            if (card.Lived.Count == 0)
             {
-                // Antes de conversar: el recuadro oscuro, con lo que aporta todavía oculto.
-                RectTransform hidden = UiFactory.Column(_body, "Aporta oculto", 0, 12, Theme.Card);
-                hidden.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 30, 34);
-                Outline dashed = hidden.gameObject.AddComponent<Outline>();
-                dashed.effectColor = Theme.FadedInk;
-                dashed.effectDistance = new Vector2(2f, -2f);
-                UiFactory.Label(hidden, presenter.Text("ui.gente.aporta.titulo").ToUpperInvariant(), TextSize.Note, Theme.FadedInk, FontStyles.Bold).characterSpacing = 2f;
-                UiFactory.Label(hidden, presenter.Text("ui.gente.aporta.oculto"), TextSize.Body, Theme.MutedInk);
+                UiFactory.Label(_body, presenter.Text(card.OffersHidden ? "ui.gente.vivido.nada_interesante" : "ui.gente.vivido.vacio"), TextSize.Body, Theme.MutedInk);
+            }
+
+            foreach (LivedView line in card.Lived)
+            {
+                Pieces.Clipping(_body, line.When, line.Text);
             }
         }
 
-        /// <summary>Qué pueden hacer: lo que gasta tardes libres y lo que se le puede proponer.</summary>
+        /// <summary>Qué pueden hacer: lo que gasta tardes libres (se hace al tiro) y lo que se le puede proponer (abre un momento).</summary>
         private void Things(PersonCardView card)
         {
             LifePresenter presenter = _presenter!;
-            PersonRowView person = card.Person;
-            RectTransform things = Section(presenter.Text("ui.gente.hacer.titulo"));
+            int cardId = card.Person.Id;
+            FreeTimeView? free = presenter.FreeTime();
+            Pieces.Section(_body, presenter.Text("ui.gente.hacer.titulo"), free?.Label);
             foreach (DoableActionView action in card.Actions)
             {
-                DoableRow(things, card, action);
+                string id = action.Id;
+                int? personId = action.PersonId;
+                Pieces.ActionRow(_body, action.Title, action.Cost, null, action.Gives.Select(g => (g.Label, g.IsGood)), action.CanAfford, () =>
+                {
+                    ActionResultView result = presenter.DoAction(id, personId);
+                    Sounds.Play(Sound.PencilTap);
+                    Changed?.Invoke();
+                    if (presenter.PersonCard(cardId) is PersonCardView fresh)
+                    {
+                        DrawCard(fresh, result);
+                    }
+                });
             }
 
             foreach (ActionView request in card.Requests)
             {
                 string eventId = request.EventId;
-                int personId = person.Id;
-                UiFactory.MakeButton(things, request.Label, Theme.PaperOption, Theme.PaperInk, () =>
+                Pieces.Row(_body, request.Label, "›", null, RowTone.Normal, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
-                    if (presenter.Session.Request(eventId, personId))
+                    if (presenter.Session.Request(eventId, cardId))
                     {
                         Close();
                         Changed?.Invoke();
                     }
-                }, TextSize.Body, 0, 24);
+                });
             }
         }
 
-        /// <summary>Algo que pueden hacer juntos: el nombre, lo que da en fichas y cuántas tardes cuesta. Al tocarlo se hace al tiro.</summary>
-        private void DoableRow(RectTransform parent, PersonCardView card, DoableActionView action)
-        {
-            RectTransform row = UiFactory.Column(parent, action.Title, 0, 10, Theme.PaperOption);
-            row.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(28, 28, 24, 26);
-            CanvasGroup fade = row.gameObject.AddComponent<CanvasGroup>();
-            fade.alpha = action.CanAfford ? 1f : 0.45f;
-
-            RectTransform head = UiFactory.Child(row, "Nombre y costo");
-            HorizontalLayoutGroup headRow = head.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headRow.spacing = 20;
-            headRow.childControlWidth = true;
-            headRow.childControlHeight = true;
-            headRow.childForceExpandWidth = false;
-            headRow.childForceExpandHeight = false;
-            UiFactory.Label(head, action.Title, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI cost = UiFactory.Label(head, action.Cost, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
-            cost.textWrappingMode = TextWrappingModes.NoWrap;
-            ActionsScreen.Chips(row, action.Gives);
-
-            Button button = row.gameObject.AddComponent<Button>();
-            button.targetGraphic = row.GetComponent<Image>();
-            button.interactable = action.CanAfford;
-            string id = action.Id;
-            int? personId = action.PersonId;
-            int cardId = card.Person.Id;
-            button.onClick.AddListener(() =>
-            {
-                ActionResultView result = _presenter!.DoAction(id, personId);
-                Sounds.Play(Sound.PencilTap);
-                Changed?.Invoke();
-                if (_presenter.PersonCard(cardId) is PersonCardView fresh)
-                {
-                    DrawCard(fresh, result);
-                }
-            });
-        }
-
-        /// <summary>Una sección de la ficha: tarjeta de papel con su título chico en mayúscula.</summary>
-        private RectTransform Section(string title)
-        {
-            RectTransform box = UiFactory.Column(_body, title, 0, 14, Theme.Paper);
-            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 30, 34);
-            UiFactory.Label(box, title.ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold).characterSpacing = 2f;
-            return box;
-        }
-
-        private static void SectionLabel(RectTransform parent, string text)
-        {
-            UiFactory.Label(parent, text.ToUpperInvariant(), TextSize.Note, Theme.MutedInk, FontStyles.Bold).characterSpacing = 2f;
-        }
-
-        /// <summary>Qué es tuyo, en una ficha chica de color ciruela claro ("Mamá", "Amistad").</summary>
-        private static void Chip(RectTransform parent, string text)
-        {
-            RectTransform chip = UiFactory.Child(parent, text);
-            UiFactory.RoundedImage(chip.gameObject, Theme.PeopleChip);
-            HorizontalLayoutGroup layout = chip.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(18, 18, 6, 6);
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            TextMeshProUGUI label = UiFactory.Label(chip, text, TextSize.Note, Theme.PeopleChipInk, FontStyles.Bold);
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        /// <summary>La barra de la relación (verde, amarilla o roja) con su palabra al lado. Nada de números.</summary>
-        private static void RelationBar(RectTransform parent, PersonRowView person, Color back, Color ink)
-        {
-            RectTransform row = UiFactory.Child(parent, "Relacion");
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 20;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-
-            RectTransform bar = UiFactory.Child(row, "Barra");
-            UiFactory.RoundedImage(bar.gameObject, back);
-            LayoutElement barSize = bar.gameObject.AddComponent<LayoutElement>();
-            barSize.flexibleWidth = 1;
-            barSize.minHeight = barSize.preferredHeight = 24;
-            RectTransform fill = UiFactory.Child(bar, "Relleno");
-            UiFactory.RoundedImage(fill.gameObject, person.Level == LifeBarLevel.Good ? Theme.LevelGood : person.Level == LifeBarLevel.Middle ? Theme.LevelMiddle : Theme.LevelLow);
-            UiFactory.Stretch(fill);
-            fill.anchorMax = new Vector2(Mathf.Clamp01(person.Closeness / 100f), 1f);
-            fill.gameObject.SetActive(person.Closeness > 0);
-
-            TextMeshProUGUI word = UiFactory.Label(row, Capitalized(person.Feeling), TextSize.Note, ink, FontStyles.Bold);
-            word.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        /// <summary>La cara: un círculo de color con las iniciales (gris si la persona murió).</summary>
-        private static void FaceDisc(RectTransform parent, PersonRowView person, float size)
-        {
-            RectTransform disc = UiFactory.Child(parent, "Cara");
-            Image image = disc.gameObject.AddComponent<Image>();
-            image.sprite = Icons.Get(Icons.Disc);
-            image.color = person.IsAlive ? Theme.PeopleFaces[Mathf.Abs(person.Id) % Theme.PeopleFaces.Length] : Theme.FadedInk;
-            LayoutElement discSize = disc.gameObject.AddComponent<LayoutElement>();
-            discSize.minWidth = discSize.preferredWidth = size;
-            discSize.minHeight = discSize.preferredHeight = size;
-            TextMeshProUGUI initials = UiFactory.Label(disc, person.Initials, Mathf.RoundToInt(size * 0.36f), Theme.PaperInk, FontStyles.Bold);
-            UiFactory.Stretch(initials.rectTransform);
-            initials.alignment = TextAlignmentOptions.Center;
-        }
+        /// <summary>El color de la barra de alguien: verde si están bien, rojo si están mal, tinta al medio (y para quien murió o todavía no conoces).</summary>
+        private static RowTone Tone(PersonRowView person) =>
+            !person.IsAlive || person.Closeness == 0 ? RowTone.Normal
+            : person.Level == LifeBarLevel.Good ? RowTone.Good
+            : person.Level == LifeBarLevel.Middle ? RowTone.Normal
+            : RowTone.Bad;
 
         private static string Capitalized(string text) =>
             text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
-
-        private static Color Translucent(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
     }
 }

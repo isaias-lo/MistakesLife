@@ -50,6 +50,7 @@
     "semilla": "semilla.psicologia.atendio_conocido",
     "peso": 10,
     "dia_clave": true,
+    "tono": "grave",
     "efectos": [
       "jugador.desempeno -= 10",
       "jugador.felicidad -= 5",
@@ -110,6 +111,7 @@
     "semilla": "semilla.psicologia.callo_maltrato",
     "peso": 10,
     "dia_clave": true,
+    "tono": "grave",
     "efectos": [
       "jugador.desempeno -= 15",
       "jugador.felicidad -= 10",
@@ -169,6 +171,7 @@
     "semilla": "semilla.psicologia.uso_fichas",
     "peso": 10,
     "dia_clave": true,
+    "tono": "grave",
     "efectos": [
       "jugador.desempeno -= 12",
       "jugador.felicidad -= 6",
@@ -228,6 +231,7 @@
     "semilla": "semilla.psicologia.informe_comprado",
     "peso": 10,
     "dia_clave": true,
+    "tono": "grave",
     "efectos": [
       "jugador.desempeno -= 20",
       "jugador.felicidad -= 8",

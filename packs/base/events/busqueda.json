@@ -297,6 +297,7 @@
     "condiciones": "jugador.trabaja && jugador.tiene('trabajando')",
     "peso": 20,
     "dia_clave": true,
+    "tono": "grave",
     "variantes": [
       "evento.busqueda.cv_descubierto.2",
       "evento.busqueda.cv_descubierto.3"

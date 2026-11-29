@@ -78,6 +78,25 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void Origen_TraeTuFotoConLaEdadDeEseDia()
+        {
+            SeedOriginView? origin = null;
+            LifeSession? at = null;
+            Play(1, 60, (session, view) =>
+            {
+                origin = view.Origin;
+                at = session;
+                return origin != null;
+            });
+
+            HomeMemberView photo = Assert.IsType<HomeMemberView>(origin!.Photo);
+            Assert.Equal(at!.World.PlayerId, photo.Id);
+            Assert.True(photo.IsPlayer);
+            Assert.True(photo.AgeInYears <= at.PlayerAgeInYears);
+            Assert.StartsWith(origin.When.Split('·')[1].Trim().Split(' ')[0], photo.AgeInYears.ToString());
+        }
+
+        [Fact]
         public void Origen_SeGuardaYSeLeeConLaPartida()
         {
             LifeSession? found = null;

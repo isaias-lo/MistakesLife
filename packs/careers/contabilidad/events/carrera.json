@@ -123,6 +123,7 @@
     "condiciones": "jugador.estudia == 'carrera.contabilidad' && jugador.tiene('hizo_practica') && jugador.semestres_aprobados >= jugador.semestres_carrera",
     "peso": 100,
     "dia_clave": true,
+    "tono": "buena",
     "unico": true,
     "efectos": [
       "jugador.titularse()",
@@ -212,6 +213,7 @@
     "semilla": "semilla.contabilidad.gasto_falso",
     "peso": 10,
     "dia_clave": true,
+    "tono": "grave",
     "opciones": [
       {
         "texto": "opcion.contabilidad.fiscalizacion.reconocer",

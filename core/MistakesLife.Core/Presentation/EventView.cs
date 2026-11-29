@@ -47,6 +47,24 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Id de esa persona (para mostrar su retrato o su ficha). Null si es sin nadie.</summary>
         public int? PersonId { get; internal set; }
 
+        /// <summary>
+        /// Si es un día clave grave (<c>"tono": "grave"</c>): la pantalla lo cuenta como expediente,
+        /// con la escena a todo lo alto, la franja roja "Última hora" y el titular en rojo.
+        /// </summary>
+        public bool IsGrave { get; internal set; }
+
+        /// <summary>Si es un día clave de buena noticia (<c>"tono": "buena"</c>): lleva la franja verde.</summary>
+        public bool IsGoodNews { get; internal set; }
+
+        /// <summary>La hora en que pasa ("03:00"), si el paquete la dice (<c>hora</c>). Null si no.</summary>
+        public string? Hour { get; internal set; }
+
+        /// <summary>
+        /// Por cada opción de <see cref="Options"/>, si corre contra el tiempo (<c>urgente</c> en
+        /// el paquete): la pantalla la marca en rojo. Vacía si ninguna lo es.
+        /// </summary>
+        public IReadOnlyList<bool> UrgentOptions { get; internal set; } = new List<bool>();
+
         /// <summary>Dónde pasa el momento, ya en el idioma del jugador ("La plaza"). Null si no tiene lugar.</summary>
         public string? Place { get; internal set; }
 

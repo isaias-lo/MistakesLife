@@ -100,6 +100,7 @@
     "condiciones": "jugador.estudia == 'carrera.software' && jugador.tiene('hizo_practica') && jugador.semestres_aprobados >= jugador.semestres_carrera",
     "peso": 100,
     "dia_clave": true,
+    "tono": "buena",
     "unico": true,
     "efectos": [
       "jugador.titularse()",

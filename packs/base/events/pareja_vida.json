@@ -35,6 +35,8 @@
     "semilla": "semilla.infidelidad",
     "condiciones": "jugador.pareja != nada && semilla('semilla.infidelidad').testigo != nada",
     "dia_clave": true,
+    "tono": "grave",
+    "hora": "21:30",
     "opciones": [
       {
         "texto": "opcion.pareja.infidelidad_se_sabe.verdad",
@@ -66,6 +68,8 @@
     "probabilidad_anual": 0.05,
     "enfriamiento_semanas": 104,
     "dia_clave": true,
+    "tono": "grave",
+    "hora": "23:10",
     "variantes": [
       "evento.pareja.te_engana.2"
     ],

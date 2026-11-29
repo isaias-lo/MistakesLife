@@ -40,5 +40,14 @@
   "ui.gente.vida.busca_pega": "Busca pega",
   "ui.gente.vida.estudia_algo": "Estudia",
   "ui.gente.vida.jubilado.f": "Jubilada",
-  "ui.gente.vida.jubilado.m": "Jubilado"
+  "ui.gente.vida.jubilado.m": "Jubilado",
+  "ui.gente.cercanos.lejos.uno": "1 lleva meses sin saber de ti",
+  "ui.gente.cercanos.lejos": "{0} llevan meses sin saber de ti",
+  "ui.gente.ver_todos": "Ver los {0} cercanos",
+  "ui.gente.ver_menos": "Ver menos",
+  "ui.gente.ver_mas": "Ver más",
+  "ui.gente.conocidos.titulo": "Conocidos",
+  "ui.gente.ficha.anda": "Ocupación",
+  "ui.gente.ficha.vive": "Vive",
+  "ui.gente.no_lo_sabes": "todavía no lo sabes"
 }

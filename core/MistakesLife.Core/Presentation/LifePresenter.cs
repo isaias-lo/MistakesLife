@@ -3950,6 +3950,45 @@ namespace MistakesLife.Core.Presentation
             return null;
         }
 
+        /// <summary>
+        /// La imagen de un capítulo (D15-2c: "el capítulo siempre va con imagen"): la escena del
+        /// momento que le dio el título, con su persona. Si ese momento no tenía lugar, la del
+        /// momento más importante que viviste ese año (pesa más un día clave; entre iguales, el
+        /// más nuevo). Si ese año no pasó nada con lugar, tu casa. Nunca es null.
+        /// </summary>
+        public MomentSceneView ChapterScene(ChapterView chapter)
+        {
+            World world = Session.World;
+            if (chapter.Photo?.PlaceKey != null)
+            {
+                Character? person = chapter.Photo.PersonId.HasValue && world.TryGetCharacter(chapter.Photo.PersonId.Value, out Character? found) ? found : null;
+                MomentSceneView? scene = SceneOf(chapter.Photo.PlaceKey, person, null);
+                if (scene != null)
+                {
+                    return scene;
+                }
+            }
+
+            var lived = world.EventHistory
+                .Where(r => r.CharacterId == world.PlayerId && r.Date.Year == chapter.Year)
+                .Select(r => (Record: r, Definition: Session.Content.TryGetEvent(r.EventId, out EventDefinition? d) ? d : null))
+                .Where(x => x.Definition?.Place != null && Session.Content.MapPlaceOfMoment(x.Definition.Place) != null)
+                .OrderByDescending(x => x.Definition!.KeyDay)
+                .ThenByDescending(x => x.Record.Date.TotalWeeks)
+                .ToList();
+            foreach (var (record, definition) in lived)
+            {
+                Character? person = record.PersonId.HasValue && world.TryGetCharacter(record.PersonId.Value, out Character? found) ? found : null;
+                MomentSceneView? scene = SceneOf(definition!.Place!, person, null);
+                if (scene != null)
+                {
+                    return scene;
+                }
+            }
+
+            return new MomentSceneView(MomentSceneView.Home, null, null, null, T("ui.capitulo.titulo") + " · " + chapter.AgeLabel);
+        }
+
         /// <summary>La foto del capítulo: el día de esa línea y, si se sabe, dónde y con quién.</summary>
         private ChapterPhotoView PhotoOf(JournalEntry entry, Character? person)
         {
@@ -3969,7 +4008,7 @@ namespace MistakesLife.Core.Presentation
             }
 
             string when = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), entry.Date.DayOfMonth, T("ui.mes." + entry.Date.Month));
-            return new ChapterPhotoView(when, placeKey == null ? null : T(placeKey), person?.FirstName, person?.Id);
+            return new ChapterPhotoView(when, placeKey == null ? null : T(placeKey), person?.FirstName, person?.Id, placeKey);
         }
 
         private string T(string key) => Session.Text(key, Language);
@@ -4012,6 +4051,10 @@ namespace MistakesLife.Core.Presentation
                 PersonId = person?.Id,
                 Place = definition.Place == null ? null : T(definition.Place),
                 AllowsRule = definition.AllowsOwnRule,
+                IsGrave = definition.KeyDay && definition.Tone == EventDefinition.ToneGrave,
+                IsGoodNews = definition.KeyDay && definition.Tone == EventDefinition.ToneGood,
+                Hour = definition.KeyDay ? definition.Hour : null,
+                UrgentOptions = pending.AvailableOptions.Select(i => definition.Options[i].Urgent).ToList(),
                 Origin = seed == null ? null : OriginOf(seed),
                 QuizOption = QuizPosition(pending, definition),
             };
@@ -4071,7 +4114,20 @@ namespace MistakesLife.Core.Presentation
                 WithTest(moment),
                 choice == null ? null : Text("ui.origen.elegiste", choice),
                 snapshot?.Id,
-                snapshot == null ? null : Text("ui.origen.volver", snapshot.PlayerAgeInYears));
+                snapshot == null ? null : Text("ui.origen.volver", snapshot.PlayerAgeInYears))
+            {
+                Photo = MemberAt(world.Player, seed.PlantedDate),
+            };
+        }
+
+        /// <summary>Una persona como era en esa fecha: su misma cara, con la edad y la etapa de entonces.</summary>
+        private HomeMemberView MemberAt(Character character, GameDate date)
+        {
+            int age = Math.Max(0, character.AgeInYears(date));
+            return new HomeMemberView(character.Id, FullName(character), string.Empty, age, StageOf(age), character.Sex == Sex.Female, character.Id == Session.World.PlayerId, character.Stats.Happiness)
+            {
+                Face = FaceRules.Peek(Session.World, Session.Content, character),
+            };
         }
 
         /// <summary>
@@ -4421,7 +4477,55 @@ namespace MistakesLife.Core.Presentation
             var closeRows = close.OrderByDescending(c => c.Alive).ThenByDescending(c => c.Family).ThenByDescending(c => c.Family ? 0 : c.Closeness).Select(c => c.Row).ToList();
             var acquaintanceRows = acquaintances.OrderByDescending(a => a.Closeness).ToList();
             List<PersonRowView> interesting = InterestingPeopleRules.Shown(world, Session.Content, player).Select(InterestingRow).ToList();
-            return new PeopleView(interesting, T("ui.gente.interesantes.nota"), closeRows, acquaintanceRows, Text("ui.gente.conocidos", acquaintanceRows.Count), AcquaintancesNote(player));
+            return new PeopleView(interesting, T("ui.gente.interesantes.nota"), closeRows, acquaintanceRows, Text("ui.gente.conocidos", acquaintanceRows.Count), AcquaintancesNote(player))
+            {
+                CloseNote = CloseNote(player, close.Where(c => c.Alive).Select(c => c.Row.Id)),
+            };
+        }
+
+        /// <summary>
+        /// El aviso de arriba de Tu gente (D15-3): cuántos de tus cercanos vivos llevan
+        /// <see cref="LongTimeWeeks"/> semanas o más sin hacer nada contigo ("2 llevan meses sin
+        /// saber de ti"). No cuenta a quienes viven contigo ni a quienes nunca vieron nada juntos
+        /// (de ellos el juego no sabe cuándo fue la última vez). Vacío si no hay nadie así.
+        /// </summary>
+        private string CloseNote(Character player, IEnumerable<int> closeIds)
+        {
+            World world = Session.World;
+            var atHome = new HashSet<int>(Home(player).Members.Select(m => m.Id));
+            IReadOnlyDictionary<int, Events.EventRecord> lastMoments = LastMomentWith(world, player);
+            int far = 0;
+            foreach (int id in closeIds)
+            {
+                Character? person = Find(id);
+                if (person == null || atHome.Contains(id))
+                {
+                    continue;
+                }
+
+                int? weeks = WeeksSinceTogether(player, person, lastMoments);
+                if (weeks.HasValue && weeks.Value >= LongTimeWeeks)
+                {
+                    far++;
+                }
+            }
+
+            return far == 0 ? string.Empty : far == 1 ? T("ui.gente.cercanos.lejos.uno") : Text("ui.gente.cercanos.lejos", far);
+        }
+
+        /// <summary>
+        /// La figura de una persona de tu gente, para sacarle su foto carnet (D15-3): la misma cara
+        /// y cuerpo con que sale en la escena. Si murió, con la edad que tenía. Null si no existe.
+        /// </summary>
+        public HomeMemberView? PersonFigure(int personId)
+        {
+            Character? person = Find(personId);
+            if (person == null)
+            {
+                return null;
+            }
+
+            return person.IsAlive ? Member(person, string.Empty, isPlayer: false) : MemberAt(person, person.DeathDate ?? Session.World.Date);
         }
 
         /// <summary>La ficha de una persona (D4a); null si no existe.</summary>
@@ -4464,7 +4568,23 @@ namespace MistakesLife.Core.Presentation
             IReadOnlyList<ActionView> requests = person.IsAlive ? PersonActions(personId) : new List<ActionView>();
             IReadOnlyList<string> offers = offersHidden || !person.IsAlive ? new List<string>() : Offers(person);
             string life = interesting != null && person.IsAlive ? InterestingLife(person, interesting) ?? row.Life : row.Life;
-            return new PersonCardView(row, string.Join(" · ", parts), life, lived, actions, requests, offers, offersHidden);
+            // La ficha de expediente (D15-3): en qué anda y dónde vive. Lo que el juego no sabe, lo dice.
+            var facts = new List<FactView>();
+            if (person.IsAlive)
+            {
+                string unknown = T("ui.gente.no_lo_sabes");
+                // De tu familia y tu pareja no se dice "todavía no lo sabes": si el juego no sabe en qué andan, la línea no va.
+                bool mine = player.PartnerId == person.Id || FamilyIds(player).Contains(person.Id)
+                    || world.ChildrenOf(player.Id).Any(c => c.Id == person.Id) || Siblings(player).Any(c => c.Id == person.Id);
+                if (life.Length > 0 || !mine)
+                {
+                    facts.Add(new FactView(T("ui.gente.ficha.anda"), life.Length > 0 ? life : unknown));
+                }
+
+                facts.Add(new FactView(T("ui.gente.ficha.vive"), person.Residence != null ? T(person.Residence.CommuneId) : unknown));
+            }
+
+            return new PersonCardView(row, string.Join(" · ", parts), life, lived, actions, requests, offers, offersHidden) { Facts = facts };
         }
 
         /// <summary>
