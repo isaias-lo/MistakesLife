@@ -66,6 +66,12 @@ Caballito; `barrio.subte_d`, verde, Palermo) y la estación del tren Roca con su
 y la catenaria (`barrio.estacion_roca`, Florencio Varela). Los peldaños del subte van pintados: el
 suelo del juego tapa todo lo que queda bajo la vereda.
 
+`interiores_ar.py` tiene las 9 viviendas de Buenos Aires por dentro (`interior.<tipo>`, D7a-6d), con las
+mismas reglas que `interiores.py`. Lo porteño va en los detalles: mosaico granítico en el monoblock,
+parquet de roble en los departamentos de los 70, pinotea y techos de 3,2 m en los PH, la estufa de tiro
+balanceado, el portero eléctrico, la pava y el mate, y la parrilla de ladrillo en el patio. Las
+puertas-ventana del frente se llaman "Muro ventanal" para esconderse junto con el muro del frente.
+
 `interiores.py` tiene esas 9 viviendas por dentro (`interior.<tipo>`, D7a-5e): lo que se ve en
 "Tu casa" cuando el jugador la arrienda. Son maquetas cortadas con las medidas del aviso: el living
 a la izquierda (con la puerta de entrada y la cocina) y los dormitorios a la derecha, los tabiques

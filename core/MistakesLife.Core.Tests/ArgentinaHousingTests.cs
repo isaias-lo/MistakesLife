@@ -133,5 +133,17 @@ namespace MistakesLife.Core.Tests
                 }
             }
         }
+
+        [Fact]
+        public void CadaViviendaConAviso_TieneSuFotoYSuInteriorEnBlender()
+        {
+            string models = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(RepoPacks.Directory)!, "tools", "blender", "modelos");
+            foreach (HousingTypeDefinition type in Content.GetCountry("pais.argentina").Economy!.Housing!.Types.Where(t => t.Listed))
+            {
+                string name = type.Id.Substring("vivienda.".Length);
+                Assert.True(System.IO.File.Exists(System.IO.Path.Combine(models, type.Id + ".py")), $"Falta la foto de {type.Id}.");
+                Assert.True(System.IO.File.Exists(System.IO.Path.Combine(models, "interior." + name + ".py")), $"Falta el interior de {type.Id}.");
+            }
+        }
     }
 }
