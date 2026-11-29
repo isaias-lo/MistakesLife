@@ -59,7 +59,8 @@ dotnet test MistakesLife.sln --filter "Tipo!=MuchasVidas"
 
 - Todo JSON en `packs/` debe ser válido (la integración continua lo revisa).
 - Para armar una partida usa siempre `LifeSession` (núcleo): registra los sistemas en el orden correcto. No armes el `WeekCycle` a mano en herramientas ni en Unity.
-- Después de cambiar `core/` o `packs/`, actualiza Unity: `dotnet run --project tools/MistakesLife.UnityExport` (copia el núcleo y el archivo de paquetes a `unity/`; la integración continua revisa que el archivo de paquetes esté al día).
+- El núcleo compilado y el archivo de paquetes de Unity (`MistakesLife.Core.dll`, `packs.bundle.json`) **no se guardan en git**: GitHub los arma para el APK y las capturas, y Unity los arma solo al abrirse. Para verlos al día en Unity local: `dotnet run --project tools/MistakesLife.UnityExport`. No los agregues a un commit.
+- Varios hilos trabajan a la vez: sigue `docs/trabajo-en-paralelo.md` (ramas cortas, ponerse al día con `main`, dueños por carpeta).
 - Para probar el juego a mano: `dotnet run --project tools/MistakesLife.Console -- <número de partida>`.
 - Después de cambiar contenido, revisa el equilibrio: `dotnet run --project tools/MistakesLife.Simulator -- 200 25` (ningún evento debe faltar ni repetirse sin parar; 200 vidas tardan cerca de un minuto. Un evento muy raro puede no salir en 200 vidas: antes de arreglarlo, revisa si sale con más vidas).
 

@@ -23,13 +23,10 @@ jobs:
       - name: Correr pruebas
         run: dotnet test MistakesLife.sln --configuration Release --no-build --verbosity normal --filter "Tipo!=MuchasVidas"
 
-      - name: Revisar que Unity tenga los paquetes al día
-        run: |
-          dotnet run --project tools/MistakesLife.UnityExport --configuration Release --no-build
-          if ! git diff --quiet -- unity/Assets/MistakesLife/Resources/packs.bundle.json; then
-            echo "::error file=unity/Assets/MistakesLife/Resources/packs.bundle.json::Los paquetes cambiaron: corre 'dotnet run --project tools/MistakesLife.UnityExport' y sube el resultado."
-            exit 1
-          fi
+      # El núcleo compilado y el archivo de paquetes ya no se guardan en git (para que los PR
+      # en paralelo no choquen). Aquí solo se revisa que el exportador los pueda armar.
+      - name: Revisar que se puedan armar los archivos para Unity
+        run: dotnet run --project tools/MistakesLife.UnityExport --configuration Release --no-build
 
   many-lives-tests:
     name: Pruebas de muchas vidas
