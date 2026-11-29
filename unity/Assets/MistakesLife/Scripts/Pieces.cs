@@ -1,0 +1,533 @@
+#nullable enable
+
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+namespace MistakesLife.Unity
+{
+    /// <summary>
+    /// Las piezas comunes de la identidad "diario y expediente de tu vida" (docs/diseno-juego.md,
+    /// "Identidad visual"; roadmap D15, paso 1). Toda pantalla nueva se arma con estas piezas,
+    /// así todas se ven iguales y un rediseño se hace cambiando este archivo:
+    /// <list type="bullet">
+    /// <item><see cref="Button"/>: el único botón del juego, recto (amarillo, borde de tinta o borde rojo).</item>
+    /// <item><see cref="Header"/> y <see cref="Masthead"/>: la cabecera de diario con doble línea.</item>
+    /// <item><see cref="Row"/>: una fila de lista con su línea fina arriba y su valor a la derecha.</item>
+    /// <item><see cref="CaseFile"/>: la ficha de expediente (hora, lugar, con quién).</item>
+    /// <item><see cref="Stamp"/>: el timbre rojo de lo que queda registrado.</item>
+    /// <item><see cref="Band"/>: la franja "Última hora" (roja) o de una buena noticia (verde).</item>
+    /// <item><see cref="Photo"/>: una foto a color (el presente) o en blanco y negro con trama (el pasado).</item>
+    /// </list>
+    /// Solo forma y color: nada de reglas del juego. Los colores salen de <see cref="Theme"/>,
+    /// los tamaños de <see cref="TextSize"/> y las letras de <see cref="Fonts"/>.
+    /// </summary>
+    public static class Pieces
+    {
+        /// <summary>Alto mínimo del botón: 46 en un celular de 390 de ancho (aquí la pantalla mide 1080).</summary>
+        public const int ButtonHeight = 128;
+
+        /// <summary>Esquina del botón: casi recta, como un recorte de papel.</summary>
+        private const int ButtonCorner = 4;
+
+        /// <summary>Grosor del borde de los botones sin relleno y del timbre.</summary>
+        private const int BorderWidth = 5;
+
+        /// <summary>Grosor de la línea fina de las filas y de cada línea de la doble línea.</summary>
+        private const int ThinLine = 2;
+
+        /// <summary>Grosor de cada una de las dos líneas de la cabecera, y el espacio entre ellas.</summary>
+        private const int DoubleLine = 4;
+
+        /// <summary>Lo que gira el timbre, como si lo hubieran puesto a mano.</summary>
+        private const float StampTurn = 8f;
+
+        /// <summary>Distancia entre los puntitos de la trama de imprenta.</summary>
+        private const int DotSpacing = 16;
+
+        private static Sprite? _straight;
+        private static Sprite? _frame;
+        private static Sprite? _dots;
+        private static Material? _pastMaterial;
+        private static bool _pastMaterialTried;
+
+        // ─── Botón ───
+
+        /// <summary>
+        /// El único botón del juego: recto, de 46 de alto como mínimo, con el texto en Source Serif.
+        /// El amarillo suena solo al tocarlo (siempre el mismo sonido para la misma acción).
+        /// </summary>
+        /// <param name="hint">
+        /// Lo que cuesta o lo que trae la opción, en letra de máquina a la derecha ("1 tarde",
+        /// "$12.000"). Con pista el texto va a la izquierda, como las opciones de un momento.
+        /// </param>
+        public static UnityEngine.UI.Button Button(Transform parent, string text, ButtonKind kind, UnityAction onClick, string? hint = null)
+        {
+            RectTransform rect = UiFactory.Child(parent, "Boton");
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.type = Image.Type.Sliced;
+            if (kind == ButtonKind.Primary)
+            {
+                image.sprite = Straight;
+                image.color = Theme.Accent;
+            }
+            else
+            {
+                image.sprite = Frame;
+                image.fillCenter = false;
+                image.color = kind == ButtonKind.Urgent ? Theme.Bad : Theme.Ink;
+            }
+
+            UnityEngine.UI.Button button = rect.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(() =>
+            {
+                if (kind == ButtonKind.Primary)
+                {
+                    Sounds.Play(Sound.WoodKnock);
+                }
+
+                onClick();
+            });
+
+            HorizontalLayoutGroup layout = rect.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(40, 40, 24, 24);
+            layout.spacing = 24;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            layout.childAlignment = hint == null ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+            rect.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
+
+            Color ink = kind == ButtonKind.Primary ? Theme.AccentText : Theme.Ink;
+            TextMeshProUGUI label = UiFactory.Label(rect, text, TextSize.Emphasis, ink, FontStyles.Bold);
+            if (hint == null)
+            {
+                label.alignment = TextAlignmentOptions.Center;
+                return button;
+            }
+
+            label.alignment = TextAlignmentOptions.Left;
+            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            Color hintInk = kind == ButtonKind.Primary ? Theme.AccentText : Theme.MutedInk;
+            TextMeshProUGUI note = UiFactory.Label(rect, hint, TextSize.Note, hintInk, FontStyles.Normal, Face.Mono);
+            note.alignment = TextAlignmentOptions.Right;
+            KeepWhole(note);
+            return button;
+        }
+
+        // ─── Cabecera de diario ───
+
+        /// <summary>
+        /// La cabecera de una sección, como la de una página de diario: una línea chica arriba
+        /// (la fecha, la sección), el titular en mayúscula y la doble línea abajo.
+        /// </summary>
+        public static RectTransform Header(Transform parent, string kicker, string title)
+        {
+            RectTransform column = Stack(parent, "Cabecera", 8);
+            if (kicker.Length > 0)
+            {
+                UiFactory.Label(column, kicker, TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            UiFactory.Label(column, title, TextSize.ScreenTitle, Theme.Ink, FontStyles.UpperCase, Face.Title);
+            DoubleRule(column);
+            return column;
+        }
+
+        /// <summary>
+        /// La portada: el nombre del diario al centro, una línea chica abajo con lo de la
+        /// izquierda y lo de la derecha (la fecha y el número) y la doble línea.
+        /// Para el diario de tu mundo, el día que naces y el archivo de portadas.
+        /// </summary>
+        public static RectTransform Masthead(Transform parent, string title, string left, string right)
+        {
+            RectTransform column = Stack(parent, "Portada", 10);
+            TextMeshProUGUI name = UiFactory.Label(column, title, TextSize.BigTitle, Theme.Ink, FontStyles.UpperCase, Face.Title);
+            name.alignment = TextAlignmentOptions.Center;
+
+            RectTransform line = Line(column, "Linea de la portada");
+            TextMeshProUGUI leftText = UiFactory.Label(line, left, TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+            leftText.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI rightText = UiFactory.Label(line, right, TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+            rightText.alignment = TextAlignmentOptions.Right;
+            KeepWhole(rightText);
+
+            DoubleRule(column);
+            return column;
+        }
+
+        /// <summary>Una línea fina de lado a lado (separa partes de una pantalla).</summary>
+        public static RectTransform Rule(Transform parent)
+        {
+            return RuleOf(parent, Theme.Rule, ThinLine);
+        }
+
+        /// <summary>La doble línea de diario: dos líneas de tinta con un espacio entre ellas.</summary>
+        public static RectTransform DoubleRule(Transform parent)
+        {
+            RectTransform pair = Stack(parent, "Doble linea", DoubleLine);
+            RuleOf(pair, Theme.Ink, DoubleLine);
+            RuleOf(pair, Theme.Ink, DoubleLine);
+            return pair;
+        }
+
+        // ─── Fila ───
+
+        /// <summary>
+        /// Una fila de lista: línea fina arriba, el texto a la izquierda, el valor en letra de
+        /// máquina a la derecha (un monto, una fecha, una nota) y, si hay, una nota chica abajo.
+        /// Con <paramref name="onClick"/> la fila entera se puede tocar.
+        /// </summary>
+        public static RectTransform Row(Transform parent, string text, string? value = null, string? note = null, RowTone tone = RowTone.Normal, UnityAction? onClick = null)
+        {
+            RectTransform row = Stack(parent, "Fila", 0);
+            Rule(row);
+
+            RectTransform body = Stack(row, "Contenido", 6);
+            body.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 24, 24);
+
+            RectTransform line = Line(body, "Linea");
+            TextMeshProUGUI label = UiFactory.Label(line, text, TextSize.Body, Theme.Ink);
+            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (!string.IsNullOrEmpty(value))
+            {
+                Color ink = tone switch
+                {
+                    RowTone.Good => Theme.Good,
+                    RowTone.Bad => Theme.Bad,
+                    _ => Theme.Ink,
+                };
+                TextMeshProUGUI amount = UiFactory.Label(line, value!, TextSize.Body, ink, FontStyles.Normal, Face.Mono);
+                amount.alignment = TextAlignmentOptions.Right;
+                KeepWhole(amount);
+            }
+
+            if (!string.IsNullOrEmpty(note))
+            {
+                UiFactory.Label(body, note!, TextSize.Note, Theme.MutedInk);
+            }
+
+            if (onClick != null)
+            {
+                // Una imagen invisible recibe el toque en toda la fila, no solo sobre el texto.
+                Image touch = row.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+                UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = touch;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(onClick);
+            }
+
+            return row;
+        }
+
+        // ─── Ficha de expediente ───
+
+        /// <summary>
+        /// La ficha de expediente de un momento grave: a la izquierda lo que se anota (HORA,
+        /// LUGAR, CON) y a la derecha lo que pasó, todo en letra de máquina, entre dos líneas finas.
+        /// </summary>
+        public static RectTransform CaseFile(Transform parent, IEnumerable<(string Label, string Value)> lines)
+        {
+            RectTransform file = Stack(parent, "Ficha de expediente", 0);
+            Rule(file);
+            RectTransform body = Stack(file, "Datos", 8);
+            body.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 20, 20);
+            foreach ((string label, string value) in lines)
+            {
+                RectTransform line = Line(body, label);
+                line.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
+                TextMeshProUGUI name = UiFactory.Label(line, label, TextSize.Note, Theme.FadedInk, FontStyles.UpperCase, Face.Mono);
+                LayoutElement nameSize = name.gameObject.AddComponent<LayoutElement>();
+                nameSize.minWidth = nameSize.preferredWidth = 200;
+                TextMeshProUGUI text = UiFactory.Label(line, value, TextSize.Note, Theme.Ink, FontStyles.Bold, Face.Mono);
+                text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            Rule(file);
+            return file;
+        }
+
+        // ─── Timbre ───
+
+        /// <summary>
+        /// El timbre rojo de lo que queda registrado ("REGISTRADO", "DESPEDIDO"), un poco girado.
+        /// No ocupa lugar en la columna: se pone encima, en la esquina pedida de su padre.
+        /// </summary>
+        /// <param name="corner">La esquina del padre donde va (por ejemplo (1, 0) es abajo a la derecha).</param>
+        /// <param name="offset">Cuánto se corre desde esa esquina.</param>
+        public static RectTransform Stamp(Transform parent, string text, Vector2 corner, Vector2 offset)
+        {
+            RectTransform stamp = UiFactory.Child(parent, "Timbre");
+            stamp.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            stamp.anchorMin = stamp.anchorMax = stamp.pivot = corner;
+            stamp.anchoredPosition = offset;
+            stamp.localEulerAngles = new Vector3(0f, 0f, StampTurn);
+
+            Image back = stamp.gameObject.AddComponent<Image>();
+            back.sprite = Straight;
+            back.type = Image.Type.Sliced;
+            back.color = Theme.StampBack;
+            back.raycastTarget = false;
+
+            RectTransform border = UiFactory.Child(stamp, "Borde");
+            border.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(border);
+            Image frame = border.gameObject.AddComponent<Image>();
+            frame.sprite = Frame;
+            frame.type = Image.Type.Sliced;
+            frame.fillCenter = false;
+            frame.color = Theme.Bad;
+            frame.raycastTarget = false;
+
+            HorizontalLayoutGroup layout = stamp.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(24, 24, 12, 12);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            ContentSizeFitter fit = stamp.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            TextMeshProUGUI label = UiFactory.Label(stamp, text, TextSize.Emphasis, Theme.Bad, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            return stamp;
+        }
+
+        // ─── Franja ───
+
+        /// <summary>
+        /// La franja de una noticia, de lado a lado: roja con "ÚLTIMA HORA" en un momento grave,
+        /// verde en una buena noticia. El texto siempre dice qué es (el color nunca va solo).
+        /// </summary>
+        public static RectTransform Band(Transform parent, string text, BandKind kind)
+        {
+            RectTransform band = UiFactory.Child(parent, "Franja");
+            band.gameObject.AddComponent<Image>().color = kind == BandKind.Breaking ? Theme.Bad : Theme.Good;
+            HorizontalLayoutGroup layout = band.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(48, 48, 14, 14);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            Color ink = kind == BandKind.Breaking ? Theme.BreakingInk : Theme.GoodBandInk;
+            TextMeshProUGUI label = UiFactory.Label(band, text, TextSize.Note, ink, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            return band;
+        }
+
+        // ─── Foto ───
+
+        /// <summary>
+        /// Una foto (una cara, un lugar, la escena) del alto pedido. El presente va a color; lo que
+        /// ya pasó (archivo de portadas, obituario, recuerdos) va en blanco y negro con la trama
+        /// de puntitos de un diario impreso. Mientras no haya foto se ve el fondo de una foto vacía.
+        /// </summary>
+        public static RawImage Photo(Transform parent, Texture? picture, bool past, int height)
+        {
+            RectTransform rect = UiFactory.Child(parent, "Foto");
+            rect.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            RawImage photo = rect.gameObject.AddComponent<RawImage>();
+            photo.raycastTarget = false;
+            photo.texture = picture;
+            photo.color = picture == null ? Theme.PhotoEmpty : Color.white;
+
+            RectTransform dots = UiFactory.Child(rect, "Trama");
+            UiFactory.Stretch(dots);
+            Image pattern = dots.gameObject.AddComponent<Image>();
+            pattern.sprite = Dots;
+            pattern.type = Image.Type.Tiled;
+            pattern.color = Theme.PastDots;
+            pattern.raycastTarget = false;
+
+            SetPast(photo, past);
+            return photo;
+        }
+
+        /// <summary>Pasa una foto hecha con <see cref="Photo"/> al pasado (blanco y negro con trama) o de vuelta al presente.</summary>
+        public static void SetPast(RawImage photo, bool past)
+        {
+            photo.material = past ? PastMaterial : null;
+            Transform? dots = photo.transform.Find("Trama");
+            if (dots != null)
+            {
+                dots.gameObject.SetActive(past);
+            }
+        }
+
+        /// <summary>Cambia la imagen de una foto hecha con <see cref="Photo"/> (por ejemplo, cuando el retrato ya está listo).</summary>
+        public static void SetPicture(RawImage photo, Texture? picture)
+        {
+            photo.texture = picture;
+            photo.color = picture == null ? Theme.PhotoEmpty : Color.white;
+        }
+
+        // ─── Ayudas de este archivo ───
+
+        /// <summary>Una columna sin fondo ni margen, que ocupa todo el ancho.</summary>
+        private static RectTransform Stack(Transform parent, string name, int spacing)
+        {
+            RectTransform column = UiFactory.Child(parent, name);
+            VerticalLayoutGroup layout = column.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            return column;
+        }
+
+        /// <summary>Una fila horizontal sin fondo: lo de la izquierda se estira y lo de la derecha queda entero.</summary>
+        private static RectTransform Line(Transform parent, string name)
+        {
+            RectTransform line = UiFactory.Child(parent, name);
+            HorizontalLayoutGroup layout = line.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 24;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            return line;
+        }
+
+        private static RectTransform RuleOf(Transform parent, Color color, int thickness)
+        {
+            RectTransform rule = UiFactory.Child(parent, "Linea");
+            Image image = rule.gameObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            LayoutElement size = rule.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = thickness;
+            return rule;
+        }
+
+        /// <summary>Un texto de la derecha (un monto, una fecha) no se corta en dos líneas: pide su ancho entero.</summary>
+        private static void KeepWhole(TextMeshProUGUI label)
+        {
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            LayoutElement size = label.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = label.GetPreferredValues(label.text).x;
+        }
+
+        /// <summary>Rectángulo blanco casi recto (el botón amarillo y el fondo del timbre).</summary>
+        private static Sprite Straight => _straight ??= MakeBox(ButtonCorner, 0);
+
+        /// <summary>Solo el borde de un rectángulo casi recto (los botones sin relleno y el timbre).</summary>
+        private static Sprite Frame => _frame ??= MakeBox(ButtonCorner, BorderWidth);
+
+        /// <summary>Un puntito de la trama, para repetirlo sobre toda la foto.</summary>
+        private static Sprite Dots
+        {
+            get
+            {
+                if (_dots != null)
+                {
+                    return _dots;
+                }
+
+                var texture = new Texture2D(DotSpacing, DotSpacing, TextureFormat.RGBA32, false);
+                texture.wrapMode = TextureWrapMode.Repeat;
+                texture.filterMode = FilterMode.Bilinear;
+                var pixels = new Color32[DotSpacing * DotSpacing];
+                float center = DotSpacing / 2f;
+                float radius = DotSpacing * 0.3f;
+                for (int y = 0; y < DotSpacing; y++)
+                {
+                    for (int x = 0; x < DotSpacing; x++)
+                    {
+                        float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(center, center));
+                        byte alpha = (byte)(Mathf.Clamp01(radius - distance + 0.5f) * 255f);
+                        pixels[y * DotSpacing + x] = new Color32(255, 255, 255, alpha);
+                    }
+                }
+
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                _dots = Sprite.Create(texture, new Rect(0, 0, DotSpacing, DotSpacing), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+                return _dots;
+            }
+        }
+
+        /// <summary>
+        /// El material que pasa una foto a blanco y negro (Resources/Shaders/FotoDelPasado.shader).
+        /// Si falta, la foto del pasado queda a color, pero con su trama.
+        /// </summary>
+        private static Material? PastMaterial
+        {
+            get
+            {
+                if (_pastMaterialTried)
+                {
+                    return _pastMaterial;
+                }
+
+                _pastMaterialTried = true;
+                Shader? shader = Resources.Load<Shader>("Shaders/FotoDelPasado");
+                if (shader == null)
+                {
+                    Debug.LogWarning("Falta Resources/Shaders/FotoDelPasado.shader: las fotos del pasado quedan a color.");
+                    return null;
+                }
+
+                _pastMaterial = new Material(shader) { name = "Foto del pasado" };
+                return _pastMaterial;
+            }
+        }
+
+        /// <summary>
+        /// Rectángulo blanco dibujado por código, "9-slice" (las esquinas no se deforman):
+        /// relleno si <paramref name="ring"/> es 0, o solo un borde de ese grosor.
+        /// </summary>
+        private static Sprite MakeBox(int corner, int ring)
+        {
+            int edge = Mathf.Max(corner, ring) + 1;
+            int size = edge * 2 + 2;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.filterMode = FilterMode.Bilinear;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float outside = Coverage(x, y, size, 0f, corner);
+                    float inside = ring > 0 ? Coverage(x, y, size, ring, Mathf.Max(corner - ring, 0)) : 0f;
+                    byte alpha = (byte)(Mathf.Clamp01(outside - inside) * 255f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, alpha);
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            var border = new Vector4(edge, edge, edge, edge);
+            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
+        }
+
+        /// <summary>Cuánto cubre un píxel un rectángulo redondeado metido <paramref name="inset"/> hacia adentro (0 a 1, con borde suave).</summary>
+        private static float Coverage(int x, int y, int size, float inset, float radius)
+        {
+            float px = x + 0.5f;
+            float py = y + 0.5f;
+            float min = inset;
+            float max = size - inset;
+            if (px < min || px > max || py < min || py > max)
+            {
+                return Mathf.Clamp01(Mathf.Min(Mathf.Min(px - min, max - px), Mathf.Min(py - min, max - py)) + 0.5f);
+            }
+
+            float cx = Mathf.Clamp(px, min + radius, max - radius);
+            float cy = Mathf.Clamp(py, min + radius, max - radius);
+            float distance = Mathf.Sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+            float toEdge = Mathf.Min(Mathf.Min(px - min, max - px), Mathf.Min(py - min, max - py));
+            return radius > 0f && distance > 0f ? Mathf.Clamp01(radius - distance + 0.5f) : Mathf.Clamp01(toEdge + 0.5f);
+        }
+    }
+}
