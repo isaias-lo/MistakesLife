@@ -713,6 +713,21 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: esta vida todavía no tiene presupuesto; no sale pantalla-presupuesto.png.");
             }
 
+            CityMapView? city = life.HousingSearch();
+            if (city != null && city.Communes.Count > 0)
+            {
+                // Dónde vives (D7a-3b): tu casa, el mapa, la ficha de una comuna, sus avisos, un aviso abierto y los roomies.
+                string commune = city.Communes[0].Id;
+                foreach (string page in new[] { "casa", "mapa", "comuna", "avisos", "aviso", "roomies" })
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-" + page + ".png"), housing: page, housingCommune: commune);
+                }
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: esta vida todavía no puede buscar dónde vivir; no sale pantalla-vivienda-mapa.png.");
+            }
+
             if (life.Savings() != null)
             {
                 // Tu ahorro (D6-3c): la hoja para elegir dónde guardar, tus metas después de ahorrar de
@@ -879,7 +894,7 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, bool team = false, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, bool team = false, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "")
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -905,6 +920,11 @@ namespace MistakesLife.Unity.Editor
                 if (profile)
                 {
                     screen.OpenProfileForCapture();
+                }
+
+                if (housing != null)
+                {
+                    screen.OpenHousingForCapture(housing, housingCommune);
                 }
 
                 if (bank == BankCapture.Notice)
