@@ -1131,6 +1131,22 @@ namespace MistakesLife.Core.Content
                         }
                     }
 
+                    // La casa de la familia (D7a-5f): viviendas del país, de menor a mayor nivel.
+                    int previousLevel = -1;
+                    foreach (CommuneFamilyHomeDefinition home in commune.FamilyHomes)
+                    {
+                        if (home.UpToLevel <= previousLevel || home.UpToLevel > 100)
+                        {
+                            _errors.Add(new ContentError(communeWhere, "casa_familia va de menor a mayor hasta_nivel, sin repetir y hasta 100."));
+                        }
+
+                        previousLevel = home.UpToLevel;
+                        if (country.Economy?.Housing?.Type(home.Dwelling) == null)
+                        {
+                            _errors.Add(new ContentError(communeWhere, $"casa_familia usa la vivienda '{home.Dwelling}', que no está en economia.vivienda.tipos del país."));
+                        }
+                    }
+
                     if (commune.HouseholdLevelMin < 0 || commune.HouseholdLevelMax > 100 || commune.HouseholdLevelMin > commune.HouseholdLevelMax)
                     {
                         _errors.Add(new ContentError(communeWhere, "nivel_hogar_min y nivel_hogar_max deben estar entre 0 y 100, con min <= max."));

@@ -247,6 +247,12 @@ La `calle` de una comuna (D7a-5d) dice cómo se ve su calle en la escena del bar
 "calle": { "casas": ["vivienda.casa_pareada", "barrio.casa_media", "vivienda.depto_dos_dormitorios"], "tu_casa": 1, "al_frente": ["barrio.supermercado", "barrio.plaza"], "arboles": 3, "ciclovia": true }
 ```
 
+La `casa_familia` de una comuna (D7a-5f) dice en qué vivienda vive una familia de ahí según el nivel de su hogar: la primera cuyo `hasta_nivel` (0 a 100) alcanza, o la última si el nivel es más alto. Mientras el jugador vive con su familia, esa vivienda es su casa por dentro (su interior de Blender, `interior.<nombre>`) y su casa en la calle. Van de menor a mayor nivel y solo con viviendas de `economia.vivienda.tipos` del país. Sin `casa_familia` se ve la pieza de siempre.
+
+```json
+"casa_familia": [{"hasta_nivel": 30, "vivienda": "vivienda.depto_block"}, {"hasta_nivel": 50, "vivienda": "vivienda.casa_villa"}, {"hasta_nivel": 100, "vivienda": "vivienda.casa_pareada"}]
+```
+
 Lo que piden para arrendar va en `economia.vivienda.arrendar`:
 
 ```json

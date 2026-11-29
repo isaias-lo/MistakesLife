@@ -5007,6 +5007,14 @@ namespace MistakesLife.Core.Presentation
             // La calle de su comuna (D7a-5d); si arrienda una vivienda con aviso, su casa en la calle es esa.
             CommuneDefinition? commune = player.Residence == null ? null : ListingRules.Commune(Session.Content, player, player.Residence.CommuneId);
             string? ownHouse = player.Lease != null && HousingClass(player, player.Lease.TypeId).Length > 0 ? player.Lease.TypeId : null;
+
+            // Mientras vive con su familia, la casa es la vivienda de las familias de su comuna con ese
+            // nivel del hogar (D7a-5f): se ve por dentro y es su casa en la calle.
+            if (player.Lease == null && !player.HasFlag(HousingRules.LivesOnOwnFlag))
+            {
+                ownHouse = commune?.FamilyHomeFor(player.HouseholdLevel);
+            }
+
             return new HomeView(player.Residence?.CommuneId ?? string.Empty, player.HouseholdLevel, StageOf(age), members, SceneObjects(player), housingForm,
                 StreetView.For(commune, ownHouse), ownHouse);
         }

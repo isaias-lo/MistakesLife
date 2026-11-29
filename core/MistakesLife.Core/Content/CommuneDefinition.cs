@@ -64,6 +64,30 @@ namespace MistakesLife.Core.Content
         [JsonProperty("calle")]
         public CommuneStreetDefinition? Street { get; set; }
 
+        /// <summary>
+        /// Las viviendas de las familias de la comuna según el nivel del hogar, de menor a mayor
+        /// (D7a-5f). Vacía si el paquete no las describe: la casa de la familia se ve como antes.
+        /// </summary>
+        [JsonProperty("casa_familia")]
+        public List<CommuneFamilyHomeDefinition> FamilyHomes { get; set; } = new List<CommuneFamilyHomeDefinition>();
+
+        /// <summary>
+        /// La vivienda de una familia de esta comuna con ese nivel del hogar: la primera cuyo
+        /// "hasta_nivel" alcanza, o la última si el nivel es más alto. Null si la comuna no las describe.
+        /// </summary>
+        public string? FamilyHomeFor(int householdLevel)
+        {
+            foreach (CommuneFamilyHomeDefinition home in FamilyHomes)
+            {
+                if (householdLevel <= home.UpToLevel)
+                {
+                    return home.Dwelling;
+                }
+            }
+
+            return FamilyHomes.Count == 0 ? null : FamilyHomes[FamilyHomes.Count - 1].Dwelling;
+        }
+
         /// <summary>Los gastos comunes de ese tipo de vivienda aquí (0 si no tiene).</summary>
         public decimal CommonFeeOf(string typeId) => CommonFees.TryGetValue(typeId, out decimal fee) ? fee : 0;
 
