@@ -250,6 +250,14 @@ Los bocetos de minijuegos de R6e fueron rechazados por genéricos. Se rehacen co
 - **Mudarse se siente:** con datos reales (Casen, precios, delitos) y gente acorde al lugar, sin estereotipos.
 - Después: un mapa mundial para la migración.
 
+**Acuerdos del 28-11-2026 (Isaias, hilo "Diseñar dónde vives y las compras"):**
+
+- **D7 va por partes:** D7a Dónde vives (comunas, viviendas, arriendo, roomies), D7b Casa propia (pie, hipotecario, subsidio DS1/DS49, dividendo, contribuciones, vender o arrendar a otros) y D7c Auto y compras (licencia, auto, tiendas, lujo).
+- **Buscar dónde vivir es como en la vida real:** tocas una comuna en el mapa de la ciudad y salen los avisos como en un portal, con la vivienda en 3D, metros, precio y gastos comunes. Ir a verla gasta una tarde. Como en la vida real, te piden ganar unas 3 veces el arriendo o tener aval.
+- **Las 9 viviendas de Chile:** clase baja (Puente Alto, La Pintana): pieza en una casa, departamento en block de vivienda social, casa pareada de villa. Clase media (Maipú): departamento de 2 dormitorios en edificio, casa pareada de 2 pisos, casa con patio. Clase alta (Las Condes): departamento de 3 dormitorios con conserje, casa en condominio, casa grande con jardín y piscina.
+- **El barrio cambia con la comuna** y se siente vivo: al mudarte cambia la calle, las casas y lo que hay alrededor.
+- **Los 4 lugares de Argentina** (Gran Buenos Aires): La Matanza y Florencio Varela (clase baja), Caballito (media) y Palermo (alta).
+
 ### Compras
 
 - Tiendas por tipo, con precios reales, más lujo: yates, aviones, cruceros.

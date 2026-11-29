@@ -2017,7 +2017,7 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>Los grupos de tu presupuesto, en el orden en que se muestran (D6-3b).</summary>
-        public static readonly string[] BudgetGroups = { "casa", "comida", "moverte", "tu", "otros" };
+        public static readonly string[] BudgetGroups = { "casa", "comida", "moverte", "tu", "otros", "ahorro" };
 
         /// <summary>
         /// Tu presupuesto (D6-3b): en qué se va tu sueldo cada mes, por grupos (casa, comida,
@@ -2082,7 +2082,17 @@ namespace MistakesLife.Core.Presentation
             }
 
             decimal income = player.Job != null && player.LastPayslip != null ? player.LastPayslip.Net : 0;
-            decimal left = income - total;
+
+            // Lo que apartas del sueldo apenas llega (D6-3c) no se gasta, pero tampoco te queda
+            // para el mes: se ve aparte y se resta de lo que te queda.
+            double asideRate = player.Account?.AsideRate ?? 0;
+            decimal aside = Math.Round(income * (decimal)asideRate, MidpointRounding.AwayFromZero);
+            if (aside > 0)
+            {
+                groups["ahorro"].Add(new BudgetItemView(AsideItemId, Text("ui.presupuesto.apartado", Percent(asideRate)), MoneyLabel(aside), T("ui.presupuesto.apartado_nota"), Array.Empty<BudgetOptionView>()));
+            }
+
+            decimal left = income - total - aside;
             return new BudgetView(
                 income > 0 ? Text("ui.presupuesto.sueldo", MoneyLabel(income)) : string.Empty,
                 income > 0 ? (int)Math.Round(total * 100 / income, MidpointRounding.AwayFromZero) : -1,
@@ -2093,6 +2103,9 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>El id del gasto del súper en el presupuesto (no es un servicio: es la compra).</summary>
         public const string GroceryItemId = "compra";
+
+        /// <summary>El id de lo que apartas del sueldo para ahorro en el presupuesto (se cambia en Tu ahorro).</summary>
+        public const string AsideItemId = "ahorro.apartado";
 
         /// <summary>
         /// Eliges esa opción en tu presupuesto (D6-3b): una compra del súper o una opción de un
