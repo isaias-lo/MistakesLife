@@ -53,6 +53,17 @@ las fotos de Dónde vives (`HousingPhotos.cs`): se ven desde la calle, de frente
 izquierda, así que lo que importa va adelante y nada alto tapa la fachada. Una vivienda nueva de
 otro país se agrega igual: su script con el id de la vivienda, y la foto sale sola.
 
+`interiores.py` tiene esas 9 viviendas por dentro (`interior.<tipo>`, D7a-5e): lo que se ve en
+"Tu casa" cuando el jugador la arrienda. Son maquetas cortadas con las medidas del aviso: el living
+a la izquierda (con la puerta de entrada y la cocina) y los dormitorios a la derecha, los tabiques
+cortados a 1,1 m y los muros de adelante y de la derecha enteros, porque el juego los esconde
+cuando quedan entre la cámara y la casa (todo lo que se llama "Muro ..."). Los pisos se llaman
+"Piso ..." (también la terraza, el patio o el segundo piso): con ellos el juego encuadra la cámara.
+Cada interior trae sus anclas con `comun.ancla("ancla.cama", (x, y, z))`: puntos vacíos que viajan
+en el .fbx y que dicen dónde van los muebles y los objetos de la vida del jugador (todas las de
+`interiores.ANCLAS`). Un interior nuevo de otro país se agrega igual: su script con el nombre de la
+vivienda después de `interior.`, y el juego lo usa solo.
+
 `gente.py` tiene las piezas para armar personas (`gente.*`): una cabeza base con llaves de forma
 (blend shapes: ancha, angosta, menton, nariz_grande, nariz_chica, labios_gruesos, pomulos), ojos,
 cejas, lentes, peinados, barbas y cuerpos. El pelo y la barba tienen las mismas llaves que la cabeza.

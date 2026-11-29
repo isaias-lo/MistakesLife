@@ -4985,14 +4985,14 @@ namespace MistakesLife.Core.Presentation
                 members.Add(Member(roommate, T("ui.relacion.roomie"), isPlayer: false));
             }
 
-            // La escena dibuja la forma de la vivienda (pieza, depto o casa); las 9 viviendas con aviso tendrán su modelo en D7a-4.
+            // La escena dibuja la forma de la vivienda (pieza, depto o casa) y, si es una de las viviendas con aviso, su interior (D7a-5e).
             string? housingForm = player.Lease == null ? null : HousingRules.FormOf(Session.Content, player, player.Lease.TypeId);
 
             // La calle de su comuna (D7a-5d); si arrienda una vivienda con aviso, su casa en la calle es esa.
             CommuneDefinition? commune = player.Residence == null ? null : ListingRules.Commune(Session.Content, player, player.Residence.CommuneId);
             string? ownHouse = player.Lease != null && HousingClass(player, player.Lease.TypeId).Length > 0 ? player.Lease.TypeId : null;
             return new HomeView(player.Residence?.CommuneId ?? string.Empty, player.HouseholdLevel, StageOf(age), members, SceneObjects(player), housingForm,
-                StreetView.For(commune, ownHouse));
+                StreetView.For(commune, ownHouse), ownHouse);
         }
 
         /// <summary>

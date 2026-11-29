@@ -426,6 +426,28 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void TuCasaPorDentro_EsLaViviendaQueArriendas()
+        {
+            LifeSession session = Worker();
+            Prepare(session, 5000000m, 9000000m);
+            World world = session.World;
+            Character player = world.Player;
+            var presenter = new LifePresenter(session);
+
+            // Con la familia no hay vivienda con aviso: se dibuja la pieza de siempre.
+            Assert.Null(presenter.Snapshot().Home.DwellingId);
+
+            RentalListing listing = ListingRules.Listings(world, Content, player, "comuna.maipu").First();
+            Assert.Equal(ListingRules.Refusal.None, ListingRules.Rent(world, Content, player, listing.Id, null));
+
+            // Al arrendar, la casa por dentro es la de esa vivienda, y su forma sigue siendo la genérica.
+            HomeView home = presenter.Snapshot().Home;
+            Assert.Equal(listing.TypeId, home.DwellingId);
+            Assert.Equal(HousingRules.FormOf(Content, player, listing.TypeId), home.HousingTypeId);
+            Assert.Contains(listing.TypeId, home.Signature);
+        }
+
+        [Fact]
         public void IrteAntesDeQueTermineElContrato_PierdesLaGarantia()
         {
             LifeSession session = Worker();
