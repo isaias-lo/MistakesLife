@@ -147,6 +147,22 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void LaFichaDeLaComuna_TraeDelitosColegiosYConsultorios_ConSuAno()
+        {
+            LifePresenter presenter = Adult(850000m, 3000000m);
+
+            IReadOnlyList<ProfileRowView> facts = presenter.CommuneProfile("comuna.puente_alto")!.Facts;
+
+            Assert.Equal(new[] { "delitos", "colegios", "consultorios" }, facts.Select(f => f.Id));
+            Assert.Equal("1.612 por cada 100 mil", facts[0].Value);
+            Assert.Contains("2023", facts[0].Detail);
+            Assert.Equal("196", facts[1].Value);
+            Assert.Equal("28 municipales · 160 subvencionados · 8 pagados · año 2024", facts[1].Detail);
+            Assert.Equal("10", facts[2].Value);
+            Assert.All(new[] { "comuna.la_pintana", "comuna.maipu", "comuna.las_condes" }, id => Assert.Equal(3, presenter.CommuneProfile(id)!.Facts.Count));
+        }
+
+        [Fact]
         public void LasPantallas_TraenLosMontosSolos_YLaClaseParaLaFoto()
         {
             LifePresenter presenter = Adult(5000000m, 10000000m);

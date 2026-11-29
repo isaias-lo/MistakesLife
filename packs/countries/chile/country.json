@@ -31,16 +31,16 @@
       "comunas": [
         { "id": "comuna.puente_alto", "peso_nacimiento": 568, "nivel_hogar_min": 10, "nivel_hogar_max": 65, "clase": "baja", "traslado_minutos": 65, "tardes_traslado": 2, "traslado_como": "traslado.chile.metro_l4",
           "arriendos": {"vivienda.pieza": 250000, "vivienda.departamento": 420000, "vivienda.casa": 650000, "vivienda.pieza_en_casa": 250000, "vivienda.depto_block": 330000, "vivienda.casa_villa": 450000},
-          "gastos_comunes": {"vivienda.depto_block": 15000} },
+          "ficha": { "denuncias_100mil": 1611.9, "denuncias_ano": 2023, "colegios_publicos": 28, "colegios_subvencionados": 160, "colegios_pagados": 8, "colegios_ano": 2024, "consultorios": 10, "consultorios_ano": 2024 }, "gastos_comunes": {"vivienda.depto_block": 15000} },
         { "id": "comuna.la_pintana", "peso_nacimiento": 175, "nivel_hogar_min": 5, "nivel_hogar_max": 50, "clase": "baja", "traslado_minutos": 75, "tardes_traslado": 2, "traslado_como": "traslado.chile.micro_y_metro",
           "arriendos": {"vivienda.pieza": 200000, "vivienda.departamento": 330000, "vivienda.casa": 450000, "vivienda.pieza_en_casa": 200000, "vivienda.depto_block": 280000, "vivienda.casa_villa": 370000},
-          "gastos_comunes": {"vivienda.depto_block": 12000} },
+          "ficha": { "denuncias_100mil": 1636.8, "denuncias_ano": 2023, "colegios_publicos": 13, "colegios_subvencionados": 56, "colegios_pagados": 0, "colegios_ano": 2024, "consultorios": 7, "consultorios_ano": 2024 }, "gastos_comunes": {"vivienda.depto_block": 12000} },
         { "id": "comuna.maipu", "peso_nacimiento": 504, "nivel_hogar_min": 30, "nivel_hogar_max": 80, "clase": "media", "traslado_minutos": 50, "tardes_traslado": 1, "traslado_como": "traslado.chile.metro_l5",
           "arriendos": {"vivienda.pieza": 280000, "vivienda.departamento": 450000, "vivienda.casa": 650000, "vivienda.depto_dos_dormitorios": 450000, "vivienda.casa_pareada": 580000, "vivienda.casa_patio": 700000},
-          "gastos_comunes": {"vivienda.departamento": 60000, "vivienda.depto_dos_dormitorios": 60000} },
+          "ficha": { "denuncias_100mil": 1815.8, "denuncias_ano": 2023, "colegios_publicos": 25, "colegios_subvencionados": 157, "colegios_pagados": 12, "colegios_ano": 2024, "consultorios": 8, "consultorios_ano": 2024 }, "gastos_comunes": {"vivienda.departamento": 60000, "vivienda.depto_dos_dormitorios": 60000} },
         { "id": "comuna.las_condes", "peso_nacimiento": 296, "nivel_hogar_min": 60, "nivel_hogar_max": 100, "clase": "alta", "traslado_minutos": 25, "tardes_traslado": 0, "traslado_como": "traslado.chile.metro_l1",
           "arriendos": {"vivienda.pieza": 400000, "vivienda.departamento": 850000, "vivienda.casa": 2000000, "vivienda.depto_conserje": 1100000, "vivienda.casa_condominio": 2200000, "vivienda.casa_piscina": 3000000},
-          "gastos_comunes": {"vivienda.departamento": 200000, "vivienda.depto_conserje": 250000, "vivienda.casa_condominio": 150000} }
+          "ficha": { "denuncias_100mil": 1550.5, "denuncias_ano": 2023, "colegios_publicos": 7, "colegios_subvencionados": 11, "colegios_pagados": 41, "colegios_ano": 2024, "consultorios": 2, "consultorios_ano": 2024 }, "gastos_comunes": {"vivienda.departamento": 200000, "vivienda.depto_conserje": 250000, "vivienda.casa_condominio": 150000} }
       ]
     }
   ],

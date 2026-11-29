@@ -132,6 +132,17 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void FichaDeComuna_SinElAnoDeSuDato_EsUnError()
+        {
+            var content = new ContentDatabase();
+            content.AddCountryJson("pack.aqui", "country.json", Country("pais.aqui").Replace(
+                @"""peso_nacimiento"": 9,", @"""peso_nacimiento"": 9, ""ficha"": { ""denuncias_100mil"": 1500 },"));
+
+            var error = Assert.Throws<ContentLoadException>(() => content.Build());
+            Assert.Contains(error.Errors, e => e.Message.Contains("cada dato de la ficha lleva su año"));
+        }
+
+        [Fact]
         public void EventoDeUnPais_SusLeyesSoloSeRevisanEnEsePais()
         {
             const string withLaw = @"[
