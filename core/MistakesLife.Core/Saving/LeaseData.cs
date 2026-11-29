@@ -20,5 +20,14 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Con quién comparte el arriendo, o null (desde la versión 32).</summary>
         public int? RoommateId { get; set; }
+
+        /// <summary>Gastos comunes en dinero de los paquetes (desde la versión 58).</summary>
+        public decimal BaseCommonFees { get; set; }
+
+        /// <summary>Meses pagados por adelantado que quedan (desde la versión 58).</summary>
+        public int PrepaidMonths { get; set; }
+
+        /// <summary>Su aval, o null (desde la versión 58).</summary>
+        public int? GuarantorId { get; set; }
     }
 }

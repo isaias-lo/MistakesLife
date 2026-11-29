@@ -17,7 +17,7 @@ namespace MistakesLife.Core.Events
     /// declaracion_pendiente, declaracion_saldo, hijos_menores, hijos_en_casa, hijos_con_otro,
     /// hijos_a_cargo, hijos_por_acordar, coprogenitor, gastos, meses_en_rojo, meses_en_trabajo,
     /// ultimo_sueldo, meses_ultimo_trabajo, tipo_ultimo_trabajo, herencia_pendiente,
-    /// vivienda, arriendo, meses_contrato, cuentas_incluidas, compra,
+    /// vivienda, vivienda_forma (pieza, departamento o casa: la vivienda genérica a la que se parece), arriendo, meses_contrato, cuentas_incluidas, compra,
     /// fondo_pension, pension_estimada, meses_cotizados, jubilado, pension, pension_universal,
     /// deuda, cuotas_deudas, moroso, puede_repactar, amigos, amigo, colega, rival, ex,
     /// area, cargo, cargo_anterior, ultimo_cargo, ultima_area, meses_en_cargo, desempeno (se puede cambiar),
@@ -409,6 +409,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber(_character.MonthsInRed);
                 case "vivienda":
                     return TextOrNull(_character.Lease?.TypeId);
+                case "vivienda_forma":
+                    return TextOrNull(_character.Lease == null ? null : Economy.HousingRules.FormOf(((EventScope)scope).Content, _character, _character.Lease.TypeId));
                 case "arriendo":
                     return Value.FromNumber((double)(_character.Lease?.MonthlyRent ?? 0));
                 case "meses_contrato":

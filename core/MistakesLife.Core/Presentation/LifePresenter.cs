@@ -2049,6 +2049,13 @@ namespace MistakesLife.Core.Presentation
                 total += rent;
             }
 
+            decimal commonFees = ExpenseSystem.CommonFeesShare(world, player, index);
+            if (commonFees > 0)
+            {
+                groups["casa"].Add(new BudgetItemView(ExpenseSystem.CommonFeesLine, T(ExpenseSystem.CommonFeesLine), MoneyLabel(commonFees), T("ui.presupuesto.gastos_comunes_nota"), Array.Empty<BudgetOptionView>()));
+                total += commonFees;
+            }
+
             GroceriesDefinition? groceries = GroceryRules.RulesFor(Session.Content, player);
             if (groceries != null && player.HasFlag(HousingRules.LivesOnOwnFlag))
             {
@@ -4320,7 +4327,9 @@ namespace MistakesLife.Core.Presentation
                 members.Add(Member(child, ChildRelation(child), isPlayer: false));
             }
 
-            return new HomeView(player.Residence?.CommuneId ?? string.Empty, player.HouseholdLevel, StageOf(age), members, SceneObjects(player), player.Lease?.TypeId);
+            // La escena dibuja la forma de la vivienda (pieza, depto o casa); las 9 viviendas con aviso tendrán su modelo en D7a-4.
+            string? housingForm = player.Lease == null ? null : HousingRules.FormOf(Session.Content, player, player.Lease.TypeId);
+            return new HomeView(player.Residence?.CommuneId ?? string.Empty, player.HouseholdLevel, StageOf(age), members, SceneObjects(player), housingForm);
         }
 
         /// <summary>

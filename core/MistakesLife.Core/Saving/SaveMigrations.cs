@@ -396,6 +396,10 @@ namespace MistakesLife.Core.Saving
             // 56 → 57: las metas de ahorro y lo que se aparta del sueldo (D6-3c). Las partidas viejas
             // no tienen metas ni apartan nada: se leen vacías y en cero.
             [56] = save => { },
+
+            // 57 → 58: los arriendos por aviso (D7a): gastos comunes, meses pagados por adelantado y
+            // aval. Los contratos viejos no tienen nada de eso: se leen en cero y sin aval.
+            [57] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

@@ -63,7 +63,9 @@ namespace MistakesLife.Core.Worlds
             // Dónde nace.
             CountryDefinition country = countries[random.PickWeightedIndex(countries.Select(c => Math.Max(1, c.BirthWeight)).ToList())];
             CityDefinition city = country.Cities[random.PickWeightedIndex(country.Cities.Select(c => c.BirthWeight).ToList())];
-            CommuneDefinition commune = city.Communes[random.PickWeightedIndex(city.Communes.Select(c => c.BirthWeight).ToList())];
+            // Solo las comunas donde se nace (las nuevas de Dónde vives pueden tener peso 0 hasta que su barrio esté listo).
+            List<CommuneDefinition> birthCommunes = city.Communes.Where(c => c.BirthWeight > 0).ToList();
+            CommuneDefinition commune = birthCommunes[random.PickWeightedIndex(birthCommunes.Select(c => c.BirthWeight).ToList())];
             var residence = new Residence(country.Id, city.Id, commune.Id);
             int householdLevel = random.NextInt(commune.HouseholdLevelMin, commune.HouseholdLevelMax + 1);
 

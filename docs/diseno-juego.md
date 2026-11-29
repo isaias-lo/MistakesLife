@@ -262,6 +262,7 @@ Los bocetos de minijuegos de R6e fueron rechazados por genéricos. Se rehacen co
 - **El barrio vivo:** al mudarte cambia la calle en 3D (casas, veredas, árboles, autos, almacenes o malls según la comuna), hay una ficha de la comuna con datos reales (delitos, áreas verdes, colegios, salud) y vecinos con nombre con momentos del barrio (la feria, la junta de vecinos, un robo según la tasa real de la comuna).
 - **El viaje a la pega o al estudio cuenta:** el tiempo real de traslado según la comuna gasta tardes libres y cansa. Más adelante se verá si conviene medirlo en tardes o en energía.
 - Por ahora el 3D sigue con Blender; Isaias buscará más adelante un formato de diseño más profesional.
+- **Bocetos de D7a aprobados el 28-11-2026** (https://claude.ai/artifact/HABn7tVsxU6HLBT2cBZMK7): el mapa es una maqueta 3D de la ciudad con etiquetas grandes (opción B); los avisos son una lista como en un portal con la foto 3D chica (opción A) y la vivienda en 3D grande al abrir el aviso; la ficha de la comuna, el aviso con "lo que te piden", la respuesta con salidas (aval, roomie que suma su sueldo, dueño directo), los roomies y tu casa con vecinos quedan como en los bocetos. Las 9 viviendas con esos tamaños son la base. La identidad visual se está rediseñando aparte (D14).
 
 ### Compras
 

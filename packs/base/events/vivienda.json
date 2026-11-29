@@ -23,7 +23,7 @@
       },
       {
         "texto": "opcion.desalojo.pieza",
-        "condiciones": "jugador.vivienda != 'vivienda.pieza'",
+        "condiciones": "jugador.vivienda_forma != 'vivienda.pieza'",
         "tendencia": "30 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.arrendar('vivienda.pieza')",
@@ -44,7 +44,7 @@
   },
   {
     "id": "evento.dejar_la_pieza",
-    "condiciones": "jugador.vivienda == 'vivienda.pieza' && jugador.meses_en_rojo == 0 && !jugador.moroso && jugador.edad >= 22",
+    "condiciones": "jugador.vivienda_forma == 'vivienda.pieza' && jugador.meses_en_rojo == 0 && !jugador.moroso && jugador.edad >= 22",
     "probabilidad_anual": 0.3,
     "enfriamiento_semanas": 52,
     "variantes": [
@@ -85,7 +85,7 @@
       },
       {
         "texto": "opcion.fin_contrato.pieza",
-        "condiciones": "jugador.vivienda != 'vivienda.pieza' && !jugador.vive_con_pareja",
+        "condiciones": "jugador.vivienda_forma != 'vivienda.pieza' && !jugador.vive_con_pareja",
         "tendencia": "si(jugador.meses_en_rojo > 0, 50, 5)",
         "efectos": [
           "jugador.arrendar('vivienda.pieza')",
@@ -94,7 +94,7 @@
       },
       {
         "texto": "opcion.fin_contrato.departamento",
-        "condiciones": "(jugador.vivienda != 'vivienda.departamento') && !jugador.moroso && jugador.dinero >= precio(arriendo('vivienda.departamento'))",
+        "condiciones": "(jugador.vivienda_forma != 'vivienda.departamento') && !jugador.moroso && jugador.dinero >= precio(arriendo('vivienda.departamento'))",
         "tendencia": "si(jugador.sueldo_liquido > precio(arriendo('vivienda.departamento')) * 2.5 && jugador.meses_en_rojo == 0, 45, 5)",
         "efectos": [
           "jugador.arrendar('vivienda.departamento')",
@@ -103,7 +103,7 @@
       },
       {
         "texto": "opcion.fin_contrato.casa",
-        "condiciones": "(jugador.vivienda != 'vivienda.casa' && (jugador.vive_con_pareja || jugador.hijos_menores > 0)) && !jugador.moroso && jugador.dinero >= precio(arriendo('vivienda.casa'))",
+        "condiciones": "(jugador.vivienda_forma != 'vivienda.casa' && (jugador.vive_con_pareja || jugador.hijos_menores > 0)) && !jugador.moroso && jugador.dinero >= precio(arriendo('vivienda.casa'))",
         "tendencia": "si(jugador.sueldo_liquido > precio(arriendo('vivienda.casa')) * 2.5 && jugador.meses_en_rojo == 0, 40 + jugador.hijos_menores * 10, 3)",
         "efectos": [
           "jugador.arrendar('vivienda.casa')",
