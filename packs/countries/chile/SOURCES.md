@@ -279,6 +279,14 @@ Todos empiezan en Fonasa, como en la vida real (quien no firma con una isapre qu
 
 Estimaciones por revisar: la cobertura de cada plan en una atención (90 % en la red preferente y 70 % en libre elección: los planes combinan porcentajes con topes, y la [Superintendencia de Salud](https://www.superdesalud.gob.cl/tax-temas-de-orientacion/plan-de-salud-complementario-1963/) muestra ejemplos de ese tipo), y la recuperación de cada opción (consultar suma 3 o 4 de salud; quedarse en casa resta 2; aguantar una urgencia resta 5). Falta: los excedentes (cuando el 7 % pasa del precio del plan, la diferencia queda a favor del afiliado), la cotización de salud de los jubilados y las licencias médicas (parte 2).
 
+### Ficha médica (D8-1a, 2026-11-29)
+
+| Dato | Fuente | Dónde se usa |
+|---|---|---|
+| Remedios de la ficha: losartán 50 mg una vez al día (hipertensión) y metformina 850 mg dos veces al día (diabetes tipo 2) | Dosis de uso habitual en atención primaria, de memoria. Por verificar con las guías clínicas GES del Minsal (hipertensión arterial y diabetes mellitus tipo 2) | `packs/base/salud/ficha.json` (`remedio`) y sus textos |
+| Riesgos por hábitos: la alimentación sale de la compra del súper que eligió el jugador (las opciones "justa" y "con antojos" ya bajan la salud en `country.json`), y la actividad física de si hizo deporte este mes o camina a sus cosas | Lo decide el jugador; no es un dato externo | `riesgos` de `packs/base/salud/ficha.json` |
+| Alergias: el juego todavía no tiene alergias, así que la ficha dice "Ninguna conocida" | No se inventa una alergia | Ficha médica |
+
 ## En qué anda la gente que nadie juega (`trabajo_de_la_gente`)
 
 | Dato | Fuente | Uso |

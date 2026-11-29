@@ -1152,13 +1152,40 @@ El **correo** es una cuenta, no está en el aparato: si pierde el celular, el co
 |---|---|
 | `id` | Id estable: `correo.<tema>.<nombre>`. Es la clave del cuerpo del correo; el asunto es `id + ".asunto"` |
 | `remitente` | Clave de texto de quien lo manda: `remitente.<nombre>` |
-| `tema` | `trabajo`, `estudio`, `banco`, `estado`, `juzgado`, `personal`, `publicidad` o `estafa` (la pantalla le pone su ícono) |
+| `tema` | `trabajo`, `estudio`, `banco`, `estado`, `juzgado`, `salud`, `personal`, `publicidad` o `estafa` (la pantalla le pone su ícono) |
 | `al_anotar` | Líneas del diario que lo hacen llegar. Así ningún sistema ni evento necesita saber del correo: cuando algo anota `diario.busqueda.rechazo`, al final de esa semana llega el correo de rechazo a quien tiene cuenta. Si falta, solo llega con `jugador.recibir_correo('id')` |
 | `condiciones` | Opcional. Condición sobre quien lo recibe, revisada en el momento en que llegaría (por ejemplo `jugador.tiene_app('app.instante')` para el saludo de cumpleaños de Instante). Si no la cumple, ese correo no llega |
 | `cada` | Opcional, en vez de `al_anotar`: `"mes"` (primera semana de cada mes), `"cuatrimestre"` (enero, mayo y septiembre) o `"anio"`. Obliga a poner `condiciones`, porque un correo periódico siempre viene de algo que el personaje tiene (regla "nada se inventa"): la liquidación con `jugador.trabaja && jugador.tipo_trabajo == 'dependiente'`, el estado de cuenta con `jugador.tiene('tarjeta_credito')`, la cartola de la AFP con `jugador.meses_cotizados > 0` |
 | `en_mes` | Con `"cada": "anio"`, el mes (1 a 12) en que llega, en su primera semana. Ejemplo: la inscripción de asignaturas en marzo (3) y agosto (8) para quien estudia |
+| `adjunto` | Opcional. Un documento que viene con el correo y se abre al tocarlo: `documento.ficha_medica` (la ficha médica como estaba el día que llegó el correo, D8-1). Unity la pide con `LifePresenter.MailRecord(posición)` |
 
 Lo que pasó antes de tener correo nunca llega. Sin cuenta, los correos no llegan (pero el diario sí se escribe). La bandeja guarda los últimos 300 correos. Unity marca un correo como leído con `LifeSession.ReadMail(posición)`.
+
+## Salud: ficha médica (salud/)
+
+La ficha médica (D8-1) es el papel donde queda lo que los médicos le dijeron al jugador. Los diagnósticos y los riesgos por hábitos de un paquete van en `salud/*.json` (un objeto):
+
+```json
+{
+  "diagnosticos": [
+    { "id": "diagnostico.hipertension", "marca": "hipertension", "remedio": "remedio.losartan" }
+  ],
+  "riesgos": [
+    { "id": "riesgo.alimentacion", "edad_minima": 18, "alto": "jugador.compra != nada && jugador.compra != 'compra.basica'" }
+  ]
+}
+```
+
+| Campo | Qué es |
+|---|---|
+| `diagnosticos[].id` | Id estable: `diagnostico.<nombre>`. Es la clave de su nombre en lang/ |
+| `diagnosticos[].marca` | La marca que los eventos ya ponen con ese diagnóstico. Una vida que la tenía antes de existir la ficha lo muestra igual, sin fecha |
+| `diagnosticos[].remedio` | Opcional. El remedio diario del tratamiento (`remedio.<nombre>`, con su nombre en lang/ y `id.dosis`). Sale en la ficha mientras se trata |
+| `riesgos[].id` | Id estable: `riesgo.<nombre>`. Sus líneas son `id.alto` e `id.bajo` |
+| `riesgos[].edad_minima` | Desde qué edad se mira |
+| `riesgos[].alto` | Cuándo el riesgo es alto, con lo que el jugador ya decidió (qué compra, cómo se mueve). Nunca se inventa un hábito |
+
+Un evento anota un diagnóstico con `jugador.anotar_ficha('diagnostico.x')` (o con `'sin_tratamiento'` como segundo valor) siempre después de que un médico lo dice: si el evento es con alguien (`con`), esa persona queda como quien lo dijo. La ficha solo crece y no repite una línea igual a la anterior.
 
 ## Mensajito (chats/)
 
@@ -1492,6 +1519,8 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.afiliarse('prevision.x')` | Se cambia a ese plan privado o vuelve a la pública con su id (solo efectos) |
 | `copago('atencion.x')`, `jugador.puede_atenderse('atencion.x')` | Lo que pagaría por esa atención con su previsión (dinero de los paquetes), y si su previsión le deja atenderse ahí |
 | `jugador.atenderse('atencion.x')` | Se atiende: paga el copago (queda en la cartola del mes) y se anota la fecha. Es un error si no puede atenderse ahí (solo efectos) |
+| `jugador.anotar_ficha('diagnostico.x')`, `jugador.anotar_ficha('diagnostico.x', 'sin_tratamiento')` | Anota un diagnóstico en la ficha médica, con la fecha de hoy y la persona del evento como el médico que lo dijo (solo efectos, D8-1) |
+| `jugador.veces_este_mes('accion.x')` | Cuántas veces hizo esa acción este mes, con quien sea |
 | `jugador.semanas_desde_atencion` | Semanas desde su última atención (9999 si nunca) |
 | `jugador.arrendar('tipo')` | Firma un contrato de ese tipo de vivienda en su comuna: deja la garantía (y recupera la del contrato anterior, si tenía) y vive por su cuenta (solo efectos) |
 | `jugador.renovar_arriendo()`, `jugador.dejar_arriendo()` | Renueva el contrato por otro plazo, o lo deja: recupera la garantía y vuelve a vivir con su familia (solo efectos) |
