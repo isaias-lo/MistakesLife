@@ -65,6 +65,7 @@ namespace MistakesLife.Core.Economy
             character.Move(world.Date, "movimiento.garantia", -deposit, typeId);
             character.Lease = new Lease(typeId, character.Residence.CommuneId, baseRent, priceIndex, rules.TermMonths, deposit);
             character.SetFlag(LivesOnOwnFlag);
+            NeighborRules.MoveIn(world, content, character);
             return character.Lease;
         }
 
@@ -80,6 +81,7 @@ namespace MistakesLife.Core.Economy
             double priceIndex = world.EconomyOf(character.Residence!.CountryId)?.PriceIndex ?? 1;
             character.Lease = new Lease(typeId, character.Residence.CommuneId, baseRent, priceIndex, rules.TermMonths, 0);
             character.SetFlag(LivesOnOwnFlag);
+            NeighborRules.MoveIn(world, content, character);
             return character.Lease;
         }
 

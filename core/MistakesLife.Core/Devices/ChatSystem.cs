@@ -207,6 +207,9 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case "vecino":
+                    ids.AddRange(Economy.NeighborRules.Neighbors(world, character).Select(c => c.Id));
+                    break;
                 case "profe":
                     if (Education.SchoolRules.Teacher(world, character) is Character teacher)
                     {
