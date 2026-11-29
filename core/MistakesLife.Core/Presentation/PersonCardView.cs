@@ -46,7 +46,7 @@ namespace MistakesLife.Core.Presentation
         public bool OffersHidden { get; }
 
         /// <summary>
-        /// Su ficha de expediente (D15-3): en qué anda y dónde vive, cada dato con su nombre. Lo que
+        /// Su ficha de expediente (D15-3): su ocupación y dónde vive, cada dato con su nombre. Lo que
         /// el juego no sabe de esa persona dice "todavía no lo sabes". Vacía si murió.
         /// </summary>
         public IReadOnlyList<FactView> Facts { get; set; } = new List<FactView>();

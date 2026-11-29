@@ -29,6 +29,9 @@ namespace MistakesLife.Unity
         private string _key = string.Empty;
         private ShapeKit? _kit;
 
+        /// <summary>Cuál de los colores de ropa lleva la figura (ver RoomBuilder.Person).</summary>
+        private int _shirt;
+
         /// <param name="owner">Dueño de la figura y la cámara: al destruirlo se va todo.</param>
         public PlayerPortrait(Transform owner)
             : this(owner, MainStudio)
@@ -75,7 +78,10 @@ namespace MistakesLife.Unity
         {
             RenderTexture own = _camera.targetTexture;
             _camera.targetTexture = target;
+            // Cada persona con su color de ropa, siempre el mismo: sale de su número.
+            _shirt = Mathf.Abs(person.Id);
             Show(person, true);
+            _shirt = 0;
             _camera.targetTexture = own;
             _key = string.Empty;
         }
@@ -110,7 +116,7 @@ namespace MistakesLife.Unity
             _kit?.ReleaseMaterials();
             var kit = new ShapeKit(holder);
             _kit = kit;
-            RoomBuilder.Person(kit, player, Studio, 0, 0f);
+            RoomBuilder.Person(kit, player, Studio, _shirt, 0f);
 
             Transform? head = null;
             foreach (Transform part in holder.GetComponentsInChildren<Transform>(true))

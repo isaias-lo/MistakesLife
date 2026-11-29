@@ -195,9 +195,8 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(mother, figure!.Id);
             Assert.False(figure.IsPlayer);
             Assert.NotNull(figure.Face);
-            Assert.Equal(2, card.Facts.Count);
-            Assert.Equal("Vive", card.Facts[1].Label);
-            Assert.All(card.Facts, f => Assert.NotEqual(string.Empty, f.Value));
+            Assert.Contains(card.Facts, f => f.Label == "Vive" && f.Value.Length > 0);
+            Assert.DoesNotContain(card.Facts, f => f.Value == "todavía no lo sabes");
             Assert.Null(presenter.PersonFigure(-12345));
         }
     }

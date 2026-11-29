@@ -4573,7 +4573,14 @@ namespace MistakesLife.Core.Presentation
             if (person.IsAlive)
             {
                 string unknown = T("ui.gente.no_lo_sabes");
-                facts.Add(new FactView(T("ui.gente.ficha.anda"), life.Length > 0 ? life : unknown));
+                // De tu familia y tu pareja no se dice "todavía no lo sabes": si el juego no sabe en qué andan, la línea no va.
+                bool mine = player.PartnerId == person.Id || FamilyIds(player).Contains(person.Id)
+                    || world.ChildrenOf(player.Id).Any(c => c.Id == person.Id) || Siblings(player).Any(c => c.Id == person.Id);
+                if (life.Length > 0 || !mine)
+                {
+                    facts.Add(new FactView(T("ui.gente.ficha.anda"), life.Length > 0 ? life : unknown));
+                }
+
                 facts.Add(new FactView(T("ui.gente.ficha.vive"), person.Residence != null ? T(person.Residence.CommuneId) : unknown));
             }
 

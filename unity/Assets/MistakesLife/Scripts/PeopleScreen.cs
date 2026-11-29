@@ -17,7 +17,7 @@ namespace MistakesLife.Unity
     /// meses sin saber de ti; cuatro filas con su foto carnet, y el resto detrás de "Ver los N".
     /// Abajo, la gente que podrías conocer y tus conocidos, cada grupo en su propia página.</item>
     /// <item>Un grupo (conocidos o gente que podrías conocer): su número y de a cinco filas.</item>
-    /// <item>La ficha: foto carnet chica, nombre y barra; su ficha de expediente (en qué anda,
+    /// <item>La ficha: foto carnet chica, nombre y barra; su ficha de expediente (su ocupación,
     /// dónde vive); ahí mismo lo que pueden hacer, en filas; y lo vivido en recortes.</item>
     /// </list>
     /// Todo lo que dice lo da el núcleo (<see cref="LifePresenter.People"/> y
