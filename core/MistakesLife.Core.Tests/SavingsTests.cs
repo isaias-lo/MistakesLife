@@ -302,6 +302,7 @@ namespace MistakesLife.Core.Tests
             Assert.True(opened.Opened);
             SavingsGoalView goal = Assert.Single(presenter.Savings()!.Goals);
             Assert.Equal(0, goal.Percent);
+            Assert.Equal("En cuenta de ahorro.", goal.Detail);
             Assert.NotEmpty(goal.Deposits);
             Assert.True(goal.CanClose);
 
