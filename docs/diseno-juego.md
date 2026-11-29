@@ -171,6 +171,14 @@ Los valores viven en `unity/.../Scripts/Theme.cs` (colores), `Fonts.cs` (letras)
 
 **Sin doble línea** (Isaias, 29-11-2026): las dos líneas blancas juntas de los bocetos no se usan en ninguna pantalla. Las cabeceras llevan una sola línea fina.
 
+**Accesible para todos** (regla de Isaias del 29-11-2026: "el juego tiene que tener accesibilidad para todos los usuarios, sin importar enfermedades"). Vale para toda pantalla, momento, minijuego y sonido, nuevo o viejo:
+- **Leer:** todo texto tiene buen contraste con su fondo (al menos 4.5 a 1; 3 a 1 solo en letra muy grande). La letra a mano (Gochi Hand) va solo en frases cortas que se anotan encima; lo que hay que leer para decidir (preguntas, alternativas, montos, reglas) va en letra impresa. Ningún texto bajo `TextSize.Note`.
+- **Ver:** el color nunca va solo (siempre una palabra, un ícono, un tachado o una raya), para quien no distingue colores. Nada parpadea más de 3 veces por segundo (epilepsia fotosensible).
+- **Oír:** ningún aviso depende solo del sonido: todo lo que suena también se ve o se lee.
+- **Tocar:** todo lo que se toca mide al menos lo de un botón (46 de alto) y nada exige rapidez, precisión fina ni mantener apretado sin otra forma de hacerlo; los minijuegos con tiempo tienen una opción sin apuro.
+- **Pensar:** una idea por pantalla, palabras simples y el detalle al tocar; nada se pierde por no leer a tiempo.
+- **Configuración** (cuando se haga, D14b/D15-4) trae: tamaño de letra más grande, letra sin la mano (todo impreso, ayuda con la dislexia), menos movimiento, sin vibración, sonidos y música por separado, y alto contraste además del modo blanco. Las pantallas toman los tamaños de `TextSize` y los colores de `Theme`, así esas opciones cambian todo el juego de una vez.
+
 **Pantalla principal y momentos (D15-2, elegidos por Isaias el 29-11-2026;** bocetos en `/mnt/project-files/mistakeslife/d15/`):
 
 - **Pantalla principal A, "escena y lista":** franja Pacífico arriba con tu cara, nombre, edad y plata; la fecha en letra de máquina; la escena 3D; "Lo que pasa" en recortes de diario de papel beige (tres como máximo); las barras como barras (no como números); el círculo de Volver al pasado, "Seguir un mes" amarillo y "Un año" con borde; franja Pacífico abajo con los grupos.
@@ -210,6 +218,8 @@ Isaias eligió (17-11-2026) **el contador del mes**: "Te quedan 5 tardes libres"
 ## Tu gente y la pareja
 
 **Cómo se ve (D15-3, aprobado por Isaias el 29-11-2026):** cada persona tiene su **foto carnet**: su busto en 3D, con su misma cara y ropa, sobre un fondo liso y chica. Sirve igual para tu mamá que para alguien que viste una vez, y quien murió sale en blanco y negro. La lista parte con cuántos cercanos tienes, en número grande, y cuatro filas; el resto, los conocidos y la gente que podrías conocer van detrás de un toque. La ficha de una persona va toda en una página: foto carnet, la barra de lo unidos que son, su ficha de expediente (lo que no sabes de ella dice "todavía no lo sabes"), lo que pueden hacer en filas y lo vivido en recortes. Las acciones de todos los grupos van en filas: a la derecha lo que cuestan y abajo lo que traen, verde lo bueno y rojo lo malo.
+
+**Estudios, cómo se ve (D15-3b, aprobado por Isaias el 29-11-2026):** al entrar se ve tu sala en 3D arriba y, abajo, lo que viene: la próxima prueba en un recorte y tus dos ramos más urgentes (primero el de la prueba, después los que menos dominas), cada uno con su promedio, lo que pasan ahora y la barra de cuánto lo dominas. La libreta, el curso y la malla son páginas propias: la libreta empieza con el promedio en grande y, cuando son notas finales, el **timbre** de cómo cerró el año ("Aprobado" o "Repitió", tal como quedó anotado ese día); el curso usa la misma fila con foto carnet de Tu gente; la malla dice en qué semestre vas en grande y marca el que cursas con una raya amarilla. **Estudiar un ramo** es escribir en tu cuaderno (opción B, elegida por Isaias el 29-11-2026): arriba quien estudia contigo con su foto carnet; la pregunta y las alternativas van **impresas** (Source Serif) en una hoja beige con líneas, como una guía del colegio, para que se lean fácil en cualquier celular; **a mano (Gochi Hand) va solo lo que se anota encima** (decisión de Isaias del 29-11-2026, "mezcla: impresa y a mano"): al responder se corrige como un cuaderno (lo malo tachado en rojo, lo bueno en verde, "era esta" al lado, la explicación y lo que dice quien te ayuda en tintas más oscuras para leerse cómodo) y al final se ve la hoja con lo que anotaste.
 
 ### Quién aparece
 

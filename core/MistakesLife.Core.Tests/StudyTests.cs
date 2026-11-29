@@ -321,6 +321,52 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void RamosUrgentes_PrimeroElDeLaPruebaYDespuesLosQueMenosDomina()
+        {
+            LifeSession session = InClass(10);
+            var presenter = new LifePresenter(session);
+            IReadOnlyList<StudySubjectView> all = presenter.StudySubjects();
+
+            IReadOnlyList<StudySubjectView> urgent = presenter.UrgentStudySubjects(2);
+
+            Assert.Equal(2, urgent.Count);
+            StudySubjectView? test = all.FirstOrDefault(s => s.Upcoming != null);
+            if (test != null)
+            {
+                Assert.Equal(test.SubjectId, urgent[0].SubjectId);
+            }
+
+            int lowest = all.Where(s => s.Upcoming == null).Min(s => s.Mastery);
+            Assert.Contains(urgent, s => s.Upcoming == null && s.Mastery == lowest);
+            Assert.Equal(all.Count, presenter.UrgentStudySubjects(99).Count);
+        }
+
+        [Fact]
+        public void Resultado_TraeLoQueAnotasteEnCadaPregunta()
+        {
+            LifeSession session = InClass(10);
+            var presenter = new LifePresenter(session);
+            StudyQuestionView first = presenter.StartStudy(Math5, null, false);
+            int right = session.Study!.Current!.CorrectPosition;
+            presenter.AnswerStudy(right);
+            StudyQuestionView second = presenter.StudyQuestion()!;
+            int wrong = (session.Study!.Current!.CorrectPosition + 1) % second.Options.Count;
+            presenter.AnswerStudy(wrong);
+
+            StudyResultView result = presenter.FinishStudy();
+
+            Assert.Equal(2, result.Notes.Count);
+            Assert.Equal(first.Text, result.Notes[0].Question);
+            Assert.True(result.Notes[0].IsCorrect);
+            Assert.Equal(first.Options[right], result.Notes[0].Chosen);
+            Assert.Equal(result.Notes[0].Chosen, result.Notes[0].Correct);
+            Assert.False(result.Notes[1].IsCorrect);
+            Assert.Equal(second.Options[wrong], result.Notes[1].Chosen);
+            Assert.NotEqual(result.Notes[1].Chosen, result.Notes[1].Correct);
+            Assert.Null(result.PartnerId);
+        }
+
+        [Fact]
         public void Presentador_DeLaListaAlResultado()
         {
             LifeSession session = InClass(10);

@@ -31,5 +31,17 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Cuántos años repitió.</summary>
         public int RepeatedYears { get; }
+
+        /// <summary>
+        /// El timbre de la libreta cuando son notas finales ("Aprobado", "Repitió"): lo que quedó
+        /// anotado al cerrar el año o el semestre. Vacío si el año va en curso o no se sabe.
+        /// </summary>
+        public string Verdict { get; set; } = string.Empty;
+
+        /// <summary>Si el timbre es una buena noticia (pasó de curso, aprobó el semestre).</summary>
+        public bool VerdictGood { get; set; }
+
+        /// <summary>La frase que acompaña al timbre ("Pasaste de curso"); vacía si no hay timbre.</summary>
+        public string VerdictNote { get; set; } = string.Empty;
     }
 }

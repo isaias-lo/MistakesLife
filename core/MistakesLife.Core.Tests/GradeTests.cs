@@ -133,6 +133,60 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void Libreta_EnVacaciones_TraeElTimbreDeComoCerroElAno()
+        {
+            var session = new LifeSession(Content, 3, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            World world = session.World;
+            School().AdvanceWeeks(world, (10 * GameDate.WeeksPerYear) + 2 - world.Player.AgeInWeeks(world.Date), out _);
+            var presenter = new LifePresenter(session);
+
+            ReportCardView card = presenter.ReportCard()!;
+            string closing = world.Journal.Last(j => j.TextKey.StartsWith("diario.notas.paso") || j.TextKey.StartsWith("diario.notas.excelente") || j.TextKey.StartsWith("diario.notas.repitio")).TextKey;
+            bool passed = !closing.StartsWith("diario.notas.repitio");
+
+            Assert.True(card.Finals);
+            Assert.Equal(passed, card.VerdictGood);
+            Assert.Equal(passed ? "Aprobado" : "Repitió", card.Verdict);
+            Assert.Equal(passed ? "Pasaste de curso" : "Repites de curso", card.VerdictNote);
+        }
+
+        [Fact]
+        public void Libreta_SiRepitio_ElTimbreDiceRepitio()
+        {
+            var session = new LifeSession(Content, 3, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            World world = session.World;
+            School().AdvanceWeeks(world, (10 * GameDate.WeeksPerYear) + 48 - world.Player.AgeInWeeks(world.Date), out _);
+            foreach (var marks in world.Player.SchoolRecord!.Marks.Values)
+            {
+                marks.Clear();
+                marks.Add(2.5);
+            }
+
+            School().AdvanceWeeks(world, 8, out _); // ya en vacaciones, con el año cerrado
+            ReportCardView card = new LifePresenter(session).ReportCard()!;
+
+            Assert.True(card.Finals);
+            Assert.False(card.VerdictGood);
+            Assert.Equal("Repitió", card.Verdict);
+        }
+
+        [Fact]
+        public void Libreta_DuranteElAno_NoTraeTimbre()
+        {
+            var session = new LifeSession(Content, 3, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            World world = session.World;
+            School().AdvanceWeeks(world, (10 * GameDate.WeeksPerYear) + 30 - world.Player.AgeInWeeks(world.Date), out _);
+
+            ReportCardView card = new LifePresenter(session).ReportCard()!;
+
+            Assert.False(card.Finals);
+            Assert.Equal(string.Empty, card.Verdict);
+        }
+
+        [Fact]
         public void Guardado_ConservaLasNotas()
         {
             var session = new LifeSession(Content, 3, "pais.chile");
