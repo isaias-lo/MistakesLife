@@ -247,6 +247,8 @@ La `calle` de una comuna (D7a-5d) dice cómo se ve su calle en la escena del bar
 "calle": { "casas": ["vivienda.casa_pareada", "barrio.casa_media", "vivienda.depto_dos_dormitorios"], "tu_casa": 1, "al_frente": ["barrio.supermercado", "barrio.plaza"], "arboles": 3, "ciclovia": true }
 ```
 
+La `comision_corredora` de una comuna (D7a-6a, opcional) reemplaza la del país (`economia.vivienda.arrendar.comision_corredora`) cuando la ley del lugar es distinta: en la Ciudad de Buenos Aires el inquilino no paga comisión (Ley 5859), así que Caballito y Palermo llevan `"comision_corredora": 0`; en el conurbano se usa la del país. Es parte de un mes de alquiler (1 = un mes) y no puede ser negativa.
+
 La `casa_familia` de una comuna (D7a-5f) dice en qué vivienda vive una familia de ahí según el nivel de su hogar: la primera cuyo `hasta_nivel` (0 a 100) alcanza, o la última si el nivel es más alto. Mientras el jugador vive con su familia, esa vivienda es su casa por dentro (su interior de Blender, `interior.<nombre>`) y su casa en la calle. Van de menor a mayor nivel y solo con viviendas de `economia.vivienda.tipos` del país. Sin `casa_familia` se ve la pieza de siempre.
 
 ```json

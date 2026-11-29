@@ -165,6 +165,17 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void ComisionDeLaComuna_Negativa_EsUnError()
+        {
+            var content = new ContentDatabase();
+            content.AddCountryJson("pack.aqui", "country.json", Country("pais.aqui").Replace(
+                @"""peso_nacimiento"": 9,", @"""peso_nacimiento"": 9, ""comision_corredora"": -1,"));
+
+            var error = Assert.Throws<ContentLoadException>(() => content.Build());
+            Assert.Contains(error.Errors, e => e.Message.Contains("comision_corredora"));
+        }
+
+        [Fact]
         public void ProbabilidadPor_SinProbabilidadAnual_EsUnError()
         {
             var content = new ContentDatabase();

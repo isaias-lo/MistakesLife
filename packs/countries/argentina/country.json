@@ -29,7 +29,10 @@
       "id": "ciudad.buenos_aires",
       "peso_nacimiento": 1,
       "comunas": [
-        { "id": "comuna.la_matanza", "peso_nacimiento": 1838, "nivel_hogar_min": 10, "nivel_hogar_max": 60, "arriendos": {"vivienda.pieza": 170000, "vivienda.departamento": 320000, "vivienda.casa": 480000} }
+        {"id": "comuna.la_matanza", "peso_nacimiento": 1838, "nivel_hogar_min": 10, "nivel_hogar_max": 60, "clase": "baja", "traslado_minutos": 70, "tardes_traslado": 2, "traslado_como": "traslado.argentina.colectivo_y_subte", "comision_corredora": 1.0, "arriendos": {"vivienda.pieza": 300000, "vivienda.departamento": 550000, "vivienda.casa": 800000, "vivienda.habitacion_en_casa": 300000, "vivienda.depto_monoblock": 450000, "vivienda.casa_de_barrio": 800000}, "casa_familia": [{"hasta_nivel": 20, "vivienda": "vivienda.depto_monoblock"}, {"hasta_nivel": 100, "vivienda": "vivienda.casa_de_barrio"}], "ficha": {"denuncias_100mil": 2093, "denuncias_ano": 2025}, "gastos_comunes": {"vivienda.departamento": 50000, "vivienda.depto_monoblock": 50000}},
+        {"id": "comuna.florencio_varela", "peso_nacimiento": 498, "nivel_hogar_min": 5, "nivel_hogar_max": 50, "clase": "baja", "traslado_minutos": 80, "tardes_traslado": 2, "traslado_como": "traslado.argentina.tren_roca", "comision_corredora": 1.0, "arriendos": {"vivienda.pieza": 280000, "vivienda.departamento": 500000, "vivienda.casa": 700000, "vivienda.habitacion_en_casa": 280000, "vivienda.depto_monoblock": 500000, "vivienda.casa_de_barrio": 700000}, "casa_familia": [{"hasta_nivel": 15, "vivienda": "vivienda.depto_monoblock"}, {"hasta_nivel": 100, "vivienda": "vivienda.casa_de_barrio"}], "ficha": {"denuncias_100mil": 2205, "denuncias_ano": 2025}, "gastos_comunes": {"vivienda.departamento": 50000, "vivienda.depto_monoblock": 50000}},
+        {"id": "comuna.caballito", "peso_nacimiento": 203, "nivel_hogar_min": 35, "nivel_hogar_max": 85, "clase": "media", "traslado_minutos": 30, "tardes_traslado": 1, "traslado_como": "traslado.argentina.subte_a", "comision_corredora": 0, "arriendos": {"vivienda.pieza": 300000, "vivienda.departamento": 902907, "vivienda.casa": 700000, "vivienda.dos_ambientes": 902907, "vivienda.ph": 700000, "vivienda.tres_ambientes_portero": 1170965}, "casa_familia": [{"hasta_nivel": 50, "vivienda": "vivienda.dos_ambientes"}, {"hasta_nivel": 70, "vivienda": "vivienda.ph"}, {"hasta_nivel": 100, "vivienda": "vivienda.tres_ambientes_portero"}], "ficha": {"denuncias_100mil": 2646, "denuncias_ano": 2023}, "gastos_comunes": {"vivienda.departamento": 213240, "vivienda.dos_ambientes": 213240, "vivienda.tres_ambientes_portero": 309625}},
+        {"id": "comuna.palermo", "peso_nacimiento": 249, "nivel_hogar_min": 60, "nivel_hogar_max": 100, "clase": "alta", "traslado_minutos": 25, "tardes_traslado": 0, "traslado_como": "traslado.argentina.subte_d", "comision_corredora": 0, "arriendos": {"vivienda.pieza": 350000, "vivienda.departamento": 1019306, "vivienda.casa": 1700000, "vivienda.depto_amenities": 1392772, "vivienda.ph_reciclado": 1700000, "vivienda.casona": 15100000}, "casa_familia": [{"hasta_nivel": 80, "vivienda": "vivienda.depto_amenities"}, {"hasta_nivel": 92, "vivienda": "vivienda.ph_reciclado"}, {"hasta_nivel": 100, "vivienda": "vivienda.casona"}], "ficha": {"denuncias_100mil": 4713, "denuncias_ano": 2024}, "gastos_comunes": {"vivienda.departamento": 213240, "vivienda.depto_amenities": 377433}}
       ]
     }
   ],
@@ -157,10 +160,19 @@
         { "desde": 7000000, "tasa": 0.35 }
       ]
     },
-    "vivienda": {"plazo_meses": 24, "garantia_meses": 1, "reajuste_meses": 3, "tipos": [
-        { "id": "vivienda.pieza", "incluye_cuentas": true },
-        { "id": "vivienda.departamento" },
-        { "id": "vivienda.casa" }
+    "vivienda": {"plazo_meses": 24, "garantia_meses": 1, "reajuste_meses": 3, "arrendar": {"renta_veces": 3, "renta_veces_dueno": 2, "meses_trabajo": 3, "meses_adelantado": 1, "comision_corredora": 1.0, "impuesto_comision": 0.21, "avisos_corredora": 0.6, "avisos_por_vivienda": 3, "variacion_precio": 0.1, "carino_aval": 60, "roomies_max": 3, "carino_roomie": 50, "ingreso_ocupado_mediano": 900000, "semanas_aviso_roomie": 2, "respuestas_aviso_roomie": 3, "morosidad": 0.278, "ingreso_hogar_deciles": [383378, 717895, 936647, 1179110, 1436648, 1719387, 2057456, 2582317, 3316617, 6057098]}, "tipos": [
+        {"id": "vivienda.pieza", "incluye_cuentas": true},
+        {"id": "vivienda.departamento"},
+        {"id": "vivienda.casa"},
+        {"id": "vivienda.habitacion_en_casa", "forma": "vivienda.pieza", "incluye_cuentas": true, "clase": "baja", "m2": 12, "dormitorios": 1, "banos": 0, "detalles": ["detalle.bano_compartido", "detalle.cuentas_incluidas"]},
+        {"id": "vivienda.depto_monoblock", "forma": "vivienda.departamento", "clase": "baja", "m2": 55, "dormitorios": 2, "banos": 1, "pisos_edificio": 4, "detalles": ["detalle.complejo_habitacional", "detalle.sin_ascensor"]},
+        {"id": "vivienda.casa_de_barrio", "forma": "vivienda.casa", "clase": "baja", "m2": 70, "dormitorios": 2, "banos": 1, "detalles": ["detalle.ladrillo_a_la_vista", "detalle.patio_chico"]},
+        {"id": "vivienda.dos_ambientes", "forma": "vivienda.departamento", "clase": "media", "m2": 50, "dormitorios": 1, "banos": 1, "pisos_edificio": 10, "detalles": ["detalle.con_ascensor", "detalle.balcon"]},
+        {"id": "vivienda.ph", "forma": "vivienda.casa", "clase": "media", "m2": 70, "dormitorios": 2, "banos": 1, "detalles": ["detalle.al_fondo_del_pasillo", "detalle.sin_gastos_comunes", "detalle.patio_chico"]},
+        {"id": "vivienda.tres_ambientes_portero", "forma": "vivienda.departamento", "clase": "media", "m2": 70, "dormitorios": 2, "banos": 1, "pisos_edificio": 12, "detalles": ["detalle.portero", "detalle.con_ascensor", "detalle.balcon"]},
+        {"id": "vivienda.depto_amenities", "forma": "vivienda.departamento", "clase": "alta", "m2": 75, "dormitorios": 2, "banos": 2, "pisos_edificio": 20, "detalles": ["detalle.amenities", "detalle.seguridad_24", "detalle.estacionamiento"]},
+        {"id": "vivienda.ph_reciclado", "forma": "vivienda.casa", "clase": "alta", "m2": 110, "dormitorios": 3, "banos": 2, "detalles": ["detalle.reciclado", "detalle.terraza", "detalle.sin_gastos_comunes"]},
+        {"id": "vivienda.casona", "forma": "vivienda.casa", "clase": "alta", "m2": 350, "dormitorios": 4, "banos": 4, "detalles": ["detalle.dos_pisos", "detalle.jardin", "detalle.estacionamiento"]}
       ] },
     "supermercado": {"factor_hijo": 0.68, "compras": [
         { "id": "compra.justa", "costo_persona": 193481, "aporta": { "salud": -2 } },

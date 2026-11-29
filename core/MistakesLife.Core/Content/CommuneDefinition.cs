@@ -37,6 +37,14 @@ namespace MistakesLife.Core.Content
         [JsonProperty("gastos_comunes")]
         public Dictionary<string, decimal> CommonFees { get; set; } = new Dictionary<string, decimal>();
 
+        /// <summary>
+        /// Comisión de la inmobiliaria o corredora en esta comuna, como parte de un mes de arriendo,
+        /// cuando la ley local la cambia (D7a-6: en la Ciudad de Buenos Aires el inquilino no la paga,
+        /// Ley 5859). Null: la del país ("economia.vivienda.arrendar.comision_corredora").
+        /// </summary>
+        [JsonProperty("comision_corredora")]
+        public double? AgencyFee { get; set; }
+
         /// <summary>Clase de la comuna en el mapa ("baja", "media" o "alta"), o null si no está en el mapa de Dónde vives.</summary>
         [JsonProperty("clase")]
         public string? Class { get; set; }
