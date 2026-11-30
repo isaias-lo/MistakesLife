@@ -77,5 +77,7 @@
   "evento.software.cambiar_area.3": "En la empresa abren un puesto en otra área y tu nombre sale en la reunión. Sería empezar un cargo más abajo, aprendiendo de nuevo.",
   "evento.software.pedir_dos_caminos": "Pediste unos minutos con {persona}. Llevas tiempo de senior y quieres dar el paso siguiente, pero hay dos caminos.",
   "opcion.software.pedir_dos_caminos.tecnico": "Pedir pasar a líder técnico",
-  "opcion.software.pedir_dos_caminos.gestion": "Pedir pasar a jefe de equipo"
+  "opcion.software.pedir_dos_caminos.gestion": "Pedir pasar a jefe de equipo",
+  "carrera.software.area.ciberseguridad.requisitos": "Piden título de Ingeniería Civil en Computación o una certificación en ciberseguridad",
+  "carrera.software.area.datos.requisitos": "Piden título de Ingeniería Civil en Computación o una certificación en datos"
 }

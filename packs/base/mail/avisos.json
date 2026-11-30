@@ -3,6 +3,7 @@
 
   { "id": "correo.busqueda.llamado", "remitente": "remitente.seleccion", "tema": "trabajo", "al_anotar": ["diario.busqueda.llamado"] },
   { "id": "correo.busqueda.rechazo", "remitente": "remitente.seleccion", "tema": "trabajo", "al_anotar": ["diario.busqueda.rechazo"] },
+  { "id": "correo.vacante.descartada", "remitente": "remitente.seleccion", "tema": "trabajo", "al_anotar": ["diario.vacante.descartada"] },
   { "id": "correo.busqueda.oferta_retirada", "remitente": "remitente.seleccion", "tema": "trabajo", "al_anotar": ["diario.busqueda.oferta_retirada"] },
   { "id": "correo.busqueda.contrato", "remitente": "remitente.recursos_humanos", "tema": "trabajo", "al_anotar": ["diario.busqueda.nuevo_trabajo"] },
   { "id": "correo.trabajo.ascenso", "remitente": "remitente.recursos_humanos", "tema": "trabajo", "al_anotar": ["diario.ascenso"] },

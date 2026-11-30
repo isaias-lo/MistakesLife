@@ -2883,6 +2883,13 @@ namespace MistakesLife.Core.Content
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                     }
+
+                    if (country.Economy.JobSearch.Portal != null)
+                    {
+                        // D15-3d: el nombre de la app del portal y el descarte que llega como correo.
+                        yield return new KeyValuePair<string, string>(country.Economy.JobSearch.Portal.AppId, $"país {country.Id}");
+                        yield return new KeyValuePair<string, string>(Economy.JobPortalRules.RejectionJournal, $"país {country.Id}");
+                    }
                 }
 
                 if (country.Economy != null)

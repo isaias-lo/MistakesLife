@@ -248,5 +248,15 @@
   "evento.dejar_la_pieza.3": "Un compañero de la casa compartida se va y la dueña sube el precio de las piezas. Con lo que ahorraste, podrías alquilar algo solo.",
   "evento.pololito_vejez.2": "Una vecina necesita a alguien que le cuide la casa y le riegue las plantas mientras viaja. Te ofrece pagarte por las semanas que esté afuera.",
   "evento.pololito_vejez.3": "En la feria del barrio buscan a alguien que atienda un puesto los sábados a la mañana. Es poca plata, pero sería salir de casa.",
-  "evento.negocio.socio_caja.2": "Otra vez falta plata en la caja. {persona} dice que fue un error al dar el vuelto, pero la diferencia es demasiado grande."
+  "evento.negocio.socio_caja.2": "Otra vez falta plata en la caja. {persona} dice que fue un error al dar el vuelto, pero la diferencia es demasiado grande.",
+  "app.vacante": "Laburo",
+  "correo.vacante.descartada.asunto": "Tu postulación en Laburo",
+  "correo.vacante.descartada": "Revisamos tu postulación al aviso. En esta oportunidad seguimos con otros perfiles. Podés postularte a otros avisos cuando quieras.",
+  "ui.vacante.ninguna": "Todavía no te postulaste a ningún aviso.",
+  "ui.vacante.postular": "Postularme",
+  "ui.vacante.postulaste": "Ya te postulaste",
+  "ui.vacante.no_buscas": "Para postularte, primero decidí buscar laburo.",
+  "ui.vacante.sin_postulaciones": "Ya mandaste todas tus postulaciones de esta semana. La semana que viene podés seguir.",
+  "ui.vacante.cumples": "Cumplís con lo que piden",
+  "ui.vacante.no_requisitos": "No cumplís con lo que pide el área"
 }

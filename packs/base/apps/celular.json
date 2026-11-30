@@ -6,5 +6,6 @@
   { "id": "app.mitubo" },
   { "id": "app.sonar" },
   { "id": "app.banco" },
-  { "id": "app.mercado" }
+  { "id": "app.mercado" },
+  { "id": "app.vacante" }
 ]

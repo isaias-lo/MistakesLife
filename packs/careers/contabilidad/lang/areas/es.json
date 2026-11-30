@@ -60,5 +60,8 @@
   "evento.contabilidad.especializarse.3": "Ves un aviso de un magíster en auditoría con clases los viernes y sábados. Te ayudaría a subir, pero son dos años de fines de semana.",
   "evento.contabilidad.cambiar_area.2": "En tu trabajo necesitan a alguien en otra área y te proponen el cambio. Sería empezar un cargo más abajo, aprendiendo de nuevo.",
   "evento.contabilidad.boletas_en_bolsa.2": "Un cliente te manda por WhatsApp cuarenta fotos borrosas de facturas, todas de un mismo día: \"Ahí está todo lo del año\".",
-  "evento.contabilidad.boletas_en_bolsa.3": "Faltan dos días para declarar y un cliente recién se acuerda de que tenía otra cuenta bancaria. Llega con las cartolas impresas."
+  "evento.contabilidad.boletas_en_bolsa.3": "Faltan dos días para declarar y un cliente recién se acuerda de que tenía otra cuenta bancaria. Llega con las cartolas impresas.",
+  "carrera.contabilidad.area.impuestos.requisitos": "Piden título de contador auditor o un diplomado en tributación",
+  "carrera.contabilidad.area.remuneraciones.requisitos": "Piden título de contador auditor o un curso de legislación laboral",
+  "carrera.contabilidad.area.auditoria.requisitos": "Piden título de contador auditor"
 }
