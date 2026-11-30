@@ -190,6 +190,9 @@ namespace MistakesLife.Core.Content
 
         public bool TryGetCareerArea(string id, out CareerAreaDefinition? area) => _careerAreas.TryGetValue(id, out area);
 
+        /// <summary>Busca una carrera o un oficio por su id.</summary>
+        public bool TryGetCareer(string id, out CareerDefinition? career) => _careers.TryGetValue(id, out career);
+
         public CareerPositionDefinition GetCareerPosition(string id) =>
             _careerPositions.TryGetValue(id, out CareerPositionDefinition? position) ? position : throw new KeyNotFoundException($"No existe el cargo '{id}'.");
 

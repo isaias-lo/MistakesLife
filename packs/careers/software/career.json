@@ -1,5 +1,6 @@
 {
   "id": "carrera.software",
+  "icono": "💻",
   "marca_trabajo": "trabaja_software",
   "lugar_de_trabajo": "lugar_trabajo.oficina_abierta",
   "nombres_empresa": [
@@ -50,23 +51,28 @@
   "areas": [
     {
       "id": "carrera.software.area.desarrollo",
+      "icono": "💻",
       "sueldo_relativo": 1.0
     },
     {
       "id": "carrera.software.area.soporte",
+      "icono": "🛠️",
       "sueldo_relativo": 0.8
     },
     {
       "id": "carrera.software.area.qa",
+      "icono": "🔎",
       "sueldo_relativo": 0.9
     },
     {
       "id": "carrera.software.area.ciberseguridad",
+      "icono": "🔐",
       "sueldo_relativo": 1.2,
       "requisitos": "jugador.titulado_en('carrera.software.nivel.ingenieria_civil_computacion') || jugador.tiene('certificacion_ciberseguridad')"
     },
     {
       "id": "carrera.software.area.datos",
+      "icono": "📊",
       "sueldo_relativo": 1.2,
       "requisitos": "jugador.titulado_en('carrera.software.nivel.ingenieria_civil_computacion') || jugador.tiene('certificacion_datos')"
     }

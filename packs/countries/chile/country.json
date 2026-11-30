@@ -461,6 +461,7 @@
     },
     "busqueda_trabajo": {
       "empresas": ["empresa.general.supermercados_andinos", "empresa.general.distribuidora_los_aromos", "empresa.general.call_center_pacifico", "empresa.general.bodegas_del_maipo", "empresa.general.farmacias_cordillera", "empresa.general.logistica_austral", "empresa.general.seguridad_centinela", "empresa.general.aseo_industrial_valle"],
+      "iconos_empresas": { "empresa.general.supermercados_andinos": "🛒", "empresa.general.distribuidora_los_aromos": "🚚", "empresa.general.call_center_pacifico": "🎧", "empresa.general.bodegas_del_maipo": "📦", "empresa.general.farmacias_cordillera": "💊", "empresa.general.logistica_austral": "🚛", "empresa.general.seguridad_centinela": "🛡️", "empresa.general.aseo_industrial_valle": "🧹" },
       "formas": [
         { "id": "busqueda.forma.portales", "postulaciones_semana": 10, "entrevista_semanal": 0.08, "exito_extra": -0.08 },
         { "id": "busqueda.forma.a_mano", "postulaciones_semana": 2, "entrevista_semanal": 0.045, "exito_extra": 0.1 },
@@ -478,7 +479,7 @@
       "factor_cesantia_larga": 0.7,
       "meses_para_sueldo_tipico": 12,
       "carino_contacto": 50,
-      "portal": { "app": "app.vacante", "forma": "busqueda.forma.portales", "avisos_semana": 12, "sin_carrera": 0.3, "cargos": [0.6, 0.3, 0.1], "edad_minima": 18, "factor_sin_experiencia": 0.25, "llamado_al_minuto": 0.3, "semanas_llamado": 3, "descarte_con_aviso": 0.4, "semanas_descarte": 4, "semanas_sin_respuesta": 6 },
+      "portal": { "app": "app.vacante", "marca": "vacante", "forma": "busqueda.forma.portales", "avisos_semana": 12, "sin_carrera": 0.3, "cargos": [0.6, 0.3, 0.1], "edad_minima": 18, "factor_sin_experiencia": 0.25, "llamado_al_minuto": 0.3, "semanas_llamado": 3, "descarte_con_aviso": 0.4, "semanas_descarte": 4, "semanas_sin_respuesta": 6 },
       "negociacion": { "mejora": 0.08, "prob_mejora": 0.4, "prob_retiro": 0.1 }
     }
   },

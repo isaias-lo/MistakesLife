@@ -597,7 +597,8 @@ namespace MistakesLife.Unity.Editor
             count += Team(content, folder);
 
             // D15-3d: el portal de empleo del celular (Vacante), sus avisos, un aviso abierto y tus postulaciones.
-            count += JobPortal(content, folder);
+            count += JobPortal(content, folder, "pais.chile", "vacante");
+            count += JobPortal(content, folder, "pais.argentina", "laburo");
 
             // D7b-1a: la app de casas del celular (Mi Techo), sus avisos de venta y un aviso abierto.
             count += HomeMarket(content, folder);
@@ -1090,12 +1091,12 @@ namespace MistakesLife.Unity.Editor
         /// El portal de empleo (D15-3d): una vida que estudió software, a los 25, buscando pega con
         /// celular; postula a los avisos que cumple durante tres semanas para que lleguen respuestas.
         /// </summary>
-        private static int JobPortal(ContentDatabase content, string folder)
+        private static int JobPortal(ContentDatabase content, string folder, string country, string name)
         {
-            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            var life = new LifePresenter(new LifeSession(content, 1, country));
             if (!LiveUntil(life, content, "carrera.software.", 25) || !Settle(life, content, "carrera.software."))
             {
-                Debug.LogWarning("Capturas: la vida no llegó a los 25; no sale pantalla-vacante.png.");
+                Debug.LogWarning("Capturas: la vida no llegó a los 25; no sale pantalla-" + name + ".png.");
                 return 0;
             }
 
@@ -1111,7 +1112,7 @@ namespace MistakesLife.Unity.Editor
                 JobPortalView? portal = life.JobPortal();
                 if (portal == null)
                 {
-                    Debug.LogWarning("Capturas: Chile no tiene portal de empleo; no sale pantalla-vacante.png.");
+                    Debug.LogWarning("Capturas: " + country + " no tiene portal de empleo; no sale pantalla-" + name + ".png.");
                     return 0;
                 }
 
@@ -1127,9 +1128,9 @@ namespace MistakesLife.Unity.Editor
                 Settle(life, content, "carrera.software.");
             }
 
-            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vacante.png"), phone: PhoneCapture.JobPortal);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vacante-aviso.png"), phone: PhoneCapture.JobPosting);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vacante-postulaciones.png"), phone: PhoneCapture.JobApplications);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + ".png"), phone: PhoneCapture.JobPortal);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-aviso.png"), phone: PhoneCapture.JobPosting);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-postulaciones.png"), phone: PhoneCapture.JobApplications);
             return count;
         }
 

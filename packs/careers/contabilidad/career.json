@@ -1,5 +1,6 @@
 {
   "id": "carrera.contabilidad",
+  "icono": "🧾",
   "marca_trabajo": "trabaja_contabilidad",
   "lugar_de_trabajo": "lugar_trabajo.oficina_cubiculos",
   "nombres_empresa": [
@@ -50,20 +51,24 @@
   "areas": [
     {
       "id": "carrera.contabilidad.area.general",
+      "icono": "🧾",
       "sueldo_relativo": 0.9
     },
     {
       "id": "carrera.contabilidad.area.impuestos",
+      "icono": "🏛️",
       "sueldo_relativo": 1.0,
       "requisitos": "jugador.titulado_en('carrera.contabilidad.nivel.contador_auditor') || jugador.titulado_en('carrera.contabilidad.nivel.contador_auditor_ip') || jugador.tiene('diplomado_tributacion')"
     },
     {
       "id": "carrera.contabilidad.area.remuneraciones",
+      "icono": "💵",
       "sueldo_relativo": 0.9,
       "requisitos": "jugador.titulado_en('carrera.contabilidad.nivel.contador_auditor') || jugador.tiene('curso_legislacion_laboral')"
     },
     {
       "id": "carrera.contabilidad.area.auditoria",
+      "icono": "🔍",
       "sueldo_relativo": 1.1,
       "requisitos": "jugador.titulado_en('carrera.contabilidad.nivel.contador_auditor')",
       "cargos": [

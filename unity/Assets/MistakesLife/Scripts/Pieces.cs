@@ -536,7 +536,14 @@ namespace MistakesLife.Unity
         /// </summary>
         /// <param name="corner">La esquina del padre donde va (por ejemplo (1, 0) es abajo a la derecha).</param>
         /// <param name="offset">Cuánto se corre desde esa esquina.</param>
-        public static RectTransform Stamp(Transform parent, string text, Vector2 corner, Vector2 offset)
+        public static RectTransform Stamp(Transform parent, string text, Vector2 corner, Vector2 offset) =>
+            Stamp(parent, text, corner, offset, Theme.Bad, Theme.StampBack, Face.Mono);
+
+        /// <summary>
+        /// Un timbre del color pedido (por ejemplo, el verde de "TE LLAMARON" en el portal de empleo).
+        /// Se usa en las apps con marca propia; la palabra siempre dice lo que pasó.
+        /// </summary>
+        public static RectTransform Stamp(Transform parent, string text, Vector2 corner, Vector2 offset, Color ink, Color background, Face face, TMP_FontAsset? font = null)
         {
             RectTransform stamp = UiFactory.Child(parent, "Timbre");
             stamp.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -544,11 +551,11 @@ namespace MistakesLife.Unity
             stamp.anchoredPosition = offset;
             stamp.localEulerAngles = new Vector3(0f, 0f, StampTurn);
 
-            Image back = stamp.gameObject.AddComponent<Image>();
-            back.sprite = Straight;
-            back.type = Image.Type.Sliced;
-            back.color = Theme.StampBack;
-            back.raycastTarget = false;
+            Image backImage = stamp.gameObject.AddComponent<Image>();
+            backImage.sprite = Straight;
+            backImage.type = Image.Type.Sliced;
+            backImage.color = background;
+            backImage.raycastTarget = false;
 
             RectTransform border = UiFactory.Child(stamp, "Borde");
             border.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -557,7 +564,7 @@ namespace MistakesLife.Unity
             frame.sprite = Frame;
             frame.type = Image.Type.Sliced;
             frame.fillCenter = false;
-            frame.color = Theme.Bad;
+            frame.color = ink;
             frame.raycastTarget = false;
 
             HorizontalLayoutGroup layout = stamp.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -570,7 +577,12 @@ namespace MistakesLife.Unity
             fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            TextMeshProUGUI label = UiFactory.Label(stamp, text, TextSize.Emphasis, Theme.Bad, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            TextMeshProUGUI label = UiFactory.Label(stamp, text, TextSize.Emphasis, ink, font != null ? FontStyles.UpperCase : FontStyles.Bold | FontStyles.UpperCase, face);
+            if (font != null)
+            {
+                label.font = font;
+            }
+
             label.textWrappingMode = TextWrappingModes.NoWrap;
             return stamp;
         }
@@ -649,6 +661,71 @@ namespace MistakesLife.Unity
         {
             photo.texture = picture;
             photo.color = picture == null ? Theme.PhotoEmpty : Color.white;
+        }
+
+        // ─── Íconos de cada trabajo ───
+
+        /// <summary>
+        /// Un ícono de emoji (D15-3d) del tamaño pedido, sacado de Resources/Iconos con <see cref="Emoji"/>.
+        /// Es solo un dibujo: lo que significa va siempre escrito al lado.
+        /// </summary>
+        public static RawImage EmojiIcon(Transform parent, string emoji, float size)
+        {
+            RectTransform rect = UiFactory.Child(parent, "Icono " + emoji);
+            LayoutElement layout = rect.gameObject.AddComponent<LayoutElement>();
+            layout.preferredWidth = layout.minWidth = size;
+            layout.preferredHeight = layout.minHeight = size;
+            rect.sizeDelta = new Vector2(size, size);
+            RawImage image = rect.gameObject.AddComponent<RawImage>();
+            image.texture = Emoji.Get(emoji);
+            image.color = image.texture == null ? Color.clear : Color.white;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        /// <summary>
+        /// El ícono de un trabajo en su cuadro de color con esquinas redondeadas, como el ícono de
+        /// una app: el emoji al centro, un poco más chico que el cuadro.
+        /// </summary>
+        public static RectTransform IconTile(Transform parent, string emoji, float size, Color color)
+        {
+            RectTransform tile = UiFactory.Child(parent, "Cuadro del icono");
+            LayoutElement layout = tile.gameObject.AddComponent<LayoutElement>();
+            layout.preferredWidth = layout.minWidth = size;
+            layout.preferredHeight = layout.minHeight = size;
+            tile.sizeDelta = new Vector2(size, size);
+            UiFactory.RoundedImage(tile.gameObject, color).pixelsPerUnitMultiplier = 0.9f;
+            RawImage icon = EmojiIcon(tile, emoji, size * 0.62f);
+            icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            icon.GetComponent<LayoutElement>().ignoreLayout = true;
+            return tile;
+        }
+
+        /// <summary>
+        /// Una tarjeta con borde y sombra dura corrida abajo a la derecha (la forma de las tarjetas de
+        /// Laburo y Vacante). Devuelve la columna de adentro, donde van las cosas de la tarjeta.
+        /// </summary>
+        public static RectTransform ShadowCard(Transform parent, Color fill, Color border, Color shadow, int padding, int spacing,
+            int borderWidth = 4, int shadowOffset = 10)
+        {
+            RectTransform holder = UiFactory.Child(parent, "Tarjeta con sombra");
+            VerticalLayoutGroup holderLayout = holder.gameObject.AddComponent<VerticalLayoutGroup>();
+            holderLayout.padding = new RectOffset(0, shadowOffset, 0, shadowOffset);
+            holderLayout.childControlWidth = true;
+            holderLayout.childControlHeight = true;
+            holderLayout.childForceExpandWidth = true;
+            holderLayout.childForceExpandHeight = false;
+
+            RectTransform back = UiFactory.Child(holder, "Sombra");
+            back.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(back);
+            back.offsetMin = new Vector2(shadowOffset, 0f);
+            back.offsetMax = new Vector2(0f, -shadowOffset);
+            UiFactory.RoundedImage(back.gameObject, shadow).raycastTarget = false;
+
+            RectTransform edge = UiFactory.Column(holder, "Borde", borderWidth, 0, border);
+            RectTransform inside = UiFactory.Column(edge, "Tarjeta", padding, spacing, fill);
+            return inside;
         }
 
         // ─── Clasificado con foto ───

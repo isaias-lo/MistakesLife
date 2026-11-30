@@ -389,18 +389,97 @@ namespace MistakesLife.Unity
             UiFactory.Hex(0xD04F8F), UiFactory.Hex(0x607089), UiFactory.Hex(0xC2862E),
         };
 
-        /// <summary>El color de cada app parodia (solo cómo se ve; el amarillo queda para lo tuyo).</summary>
-        /// <summary>El portal de empleo (D15-3d, Vacante o Laburo): oscuro como las apps de empleo, con su naranjo.</summary>
-        public static readonly Color JobPortalScreen = UiFactory.Hex(0x14161A);
+        /// <summary>
+        /// Vacante, el portal de empleo de Chile (D15-3d, rediseño aprobado por Isaias el 30-11-2026):
+        /// naranjo intenso arriba, azul noche abajo y tarjetas con sombra dura naranja.
+        /// </summary>
+        public static readonly AppBrand Vacante = new AppBrand
+        {
+            Id = "vacante",
+            Header = UiFactory.Hex(0xFF6B1A),
+            HeaderInk = UiFactory.Hex(0x141414),
+            Screen = UiFactory.Hex(0x0E1626),
+            Card = UiFactory.Hex(0x18223A),
+            Border = UiFactory.Hex(0x2E3B57),
+            Shadow = UiFactory.Hex(0xFF6B1A),
+            FadedShadow = UiFactory.Hex(0x2E3B57),
+            Ink = UiFactory.Hex(0xF3F5F9),
+            MutedInk = UiFactory.Hex(0xC8CFDB),
+            FadedInk = UiFactory.Hex(0x9AA5BA),
+            Accent = UiFactory.Hex(0xFF6B1A),
+            AccentInk = UiFactory.Hex(0x141414),
+            SectionInk = UiFactory.Hex(0xFFB07A),
+            Pay = UiFactory.Hex(0x0E1626),
+            PayInk = UiFactory.Hex(0xF3F5F9),
+            Badge = UiFactory.Hex(0xFFB07A),
+            BadgeInk = UiFactory.Hex(0x141414),
+            Search = UiFactory.Hex(0x0E1626),
+            SearchInk = UiFactory.Hex(0xC8CFDB),
+            Good = UiFactory.Hex(0x4CC38A),
+            Bad = UiFactory.Hex(0xFF7A7E),
+            Sent = UiFactory.Hex(0xFF8A3D),
+            MarkInk = UiFactory.Hex(0x0E1626),
+            StampBack = new Color(0.055f, 0.086f, 0.149f, 0.9f),
+            IconTile = true,
+            ProfileCard = true,
+            LogoDot = UiFactory.Hex(0x141414),
+        };
 
-        /// <summary>Cada aviso del portal de empleo, un poco más claro que el fondo.</summary>
-        public static readonly Color JobPortalCard = UiFactory.Hex(0x1E2127);
+        /// <summary>
+        /// Laburo, el portal de empleo de Argentina: celeste y amarillo sol, fondo claro, tarjetas
+        /// blancas con borde y sombra dura negros, como los portales de allá. Es una app clara a
+        /// propósito (Isaias la eligió como la más linda); la pantalla del juego sigue oscura.
+        /// </summary>
+        public static readonly AppBrand Laburo = new AppBrand
+        {
+            Id = "laburo",
+            Header = UiFactory.Hex(0x6CB4EE),
+            HeaderInk = UiFactory.Hex(0x0B1B2B),
+            Screen = UiFactory.Hex(0xF4F1EA),
+            Card = UiFactory.Hex(0xFFFFFF),
+            Border = UiFactory.Hex(0x0B1B2B),
+            Shadow = UiFactory.Hex(0x0B1B2B),
+            FadedShadow = UiFactory.Hex(0x8A929C),
+            Ink = UiFactory.Hex(0x15171A),
+            MutedInk = UiFactory.Hex(0x3D4652),
+            FadedInk = UiFactory.Hex(0x5F6773),
+            Accent = UiFactory.Hex(0xF6B40E),
+            AccentInk = UiFactory.Hex(0x0B1B2B),
+            SectionInk = UiFactory.Hex(0x15171A),
+            Pay = UiFactory.Hex(0xF6B40E),
+            PayInk = UiFactory.Hex(0x0B1B2B),
+            Badge = UiFactory.Hex(0xEEF5FC),
+            BadgeInk = UiFactory.Hex(0x0B1B2B),
+            Search = UiFactory.Hex(0xFFFFFF),
+            SearchInk = UiFactory.Hex(0x55606E),
+            Good = UiFactory.Hex(0x0F6B3D),
+            Bad = UiFactory.Hex(0xA3161A),
+            Sent = UiFactory.Hex(0x1C5D99),
+            MarkInk = UiFactory.Hex(0xFFFFFF),
+            StampBack = new Color(1f, 1f, 1f, 0.92f),
+            IconTile = false,
+            ProfileCard = false,
+            LogoDot = UiFactory.Hex(0xF6B40E),
+        };
 
-        /// <summary>El naranjo del portal de empleo: su ícono, su botón Postular y la pestaña elegida (7,7:1 sobre el fondo).</summary>
-        public static readonly Color JobPortalAccent = UiFactory.Hex(0xFF8A3D);
+        /// <summary>La marca del portal de empleo según el país (el campo "marca" del paquete).</summary>
+        public static AppBrand JobPortalBrand(string brand) => brand == Laburo.Id ? Laburo : Vacante;
 
-        /// <summary>La letra sobre el naranjo del portal.</summary>
-        public static readonly Color JobPortalAccentInk = UiFactory.Hex(0x111111);
+        /// <summary>
+        /// El cuadro de color detrás del ícono de cada rubro del portal (D15-3d): software azul,
+        /// contabilidad morado, psicología fucsia, construcción ámbar, gastronomía verde, ventas
+        /// turquesa y los puestos generales café. Solo acompaña: el nombre del cargo va escrito.
+        /// </summary>
+        public static Color JobTile(string rubroId) => rubroId switch
+        {
+            "carrera.software" => UiFactory.Hex(0x3B5BDB),
+            "carrera.contabilidad" => UiFactory.Hex(0x7048E8),
+            "carrera.psicologia" => UiFactory.Hex(0xC2255C),
+            "oficio.maestro" => UiFactory.Hex(0xE67700),
+            "oficio.garzon" => UiFactory.Hex(0x2B8A3E),
+            "oficio.vendedor" => UiFactory.Hex(0x0C8599),
+            _ => UiFactory.Hex(0x8C5A1E),
+        };
 
         /// <summary>La app de casas (D7b-1a, Mi Techo): oscura y cálida, con su terracota de techo.</summary>
         public static readonly Color HomeMarketScreen = UiFactory.Hex(0x1A1714);
@@ -414,6 +493,7 @@ namespace MistakesLife.Unity
         /// <summary>La letra sobre la terracota de Mi Techo.</summary>
         public static readonly Color HomeMarketAccentInk = UiFactory.Hex(0x111111);
 
+        /// <summary>El color de cada app parodia (solo cómo se ve; el amarillo queda para lo tuyo).</summary>
         public static Color App(string appId) => appId switch
         {
             "app.correo" => UiFactory.Hex(0x1A73E8),
@@ -424,7 +504,7 @@ namespace MistakesLife.Unity
             "app.sonar" => UiFactory.Hex(0x1E9E7A),
             "app.banco" => UiFactory.Hex(0x0F5E73),
             "app.mercado" => UiFactory.Hex(0x6C4AB6),
-            "app.vacante" => JobPortalAccent,
+            "app.vacante" => Vacante.Header,
             "app.mi_techo" => HomeMarketAccent,
             _ => UiFactory.Hex(0x55607A),
         };
