@@ -48,8 +48,8 @@ namespace MistakesLife.Core.Life
             GameDate nextWeek = context.Date.AddWeeks(1);
             foreach (Character person in world.Characters.Where(c => c.IsAlive && c.Id != player.Id && c.Residence != null).OrderBy(c => c.Id).ToList())
             {
-                // Los médicos de Salud (D8-1b) ya tienen su pega: atienden en su lugar.
-                if (team.Contains(person.Id) || person.Studies != null || Health.HealthPlaceRules.IsDoctor(person))
+                // Los médicos de Salud (D8-1b) y los corredores de casas (D7b-1b) ya tienen su pega.
+                if (team.Contains(person.Id) || person.Studies != null || Health.HealthPlaceRules.IsDoctor(person) || Economy.HomeVisitRules.IsAgent(person))
                 {
                     continue;
                 }

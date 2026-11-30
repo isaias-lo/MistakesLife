@@ -395,6 +395,7 @@ namespace MistakesLife.Core.Analysis
             var texter = new GameRandom(seed).Fork("simulador.mensajito");
             var initiative = new GameRandom(seed).Fork("simulador.iniciativa");
             var doctorVisits = new GameRandom(seed).Fork("simulador.salud");
+            var homeVisits = new GameRandom(seed).Fork("simulador.casa");
             int target = finalAge * GameDate.WeeksPerYear;
 
             while (session.World.Player.IsAlive && session.World.Player.AgeInWeeks(session.World.Date) < target)
@@ -425,6 +426,7 @@ namespace MistakesLife.Core.Analysis
                 }
 
                 BookDoctor(session, doctorVisits);
+                VisitHome(session, homeVisits);
 
                 session.Advance(Math.Min(ChatCheckWeeks, target - session.World.Player.AgeInWeeks(session.World.Date)));
             }
@@ -503,6 +505,35 @@ namespace MistakesLife.Core.Analysis
             }
 
             session.BookAppointment(place.Id, doctor.Id);
+        }
+
+        /// <summary>Cuántas casas en venta va a ver al año quien juega entre los 25 y los 55, en promedio (supuesto del simulador, no un dato del juego).</summary>
+        public const double HomeVisitsPerYear = 0.2;
+
+        /// <summary>
+        /// Quien juega va a ver de vez en cuando una casa en venta de la app de casas (D7b-1b): un
+        /// aviso al azar de su comuna o de la primera con avisos, si no está viendo otra.
+        /// </summary>
+        private static void VisitHome(LifeSession session, GameRandom chooser)
+        {
+            Character player = session.World.Player;
+            int age = player.AgeInYears(session.World.Date);
+            if (age < 25 || age > 55 || !Economy.HomeVisitRules.CanSchedule(session.World, session.Content, player)
+                || !chooser.Chance(HomeVisitsPerYear * ChatCheckWeeks / GameDate.WeeksPerYear)
+                || Life.FreeTimeRules.Left(session.World, session.Content, player) < 1)
+            {
+                return;
+            }
+
+            IReadOnlyList<Content.CommuneDefinition> communes = Economy.PurchaseRules.Communes(session.Content, player);
+            Content.CommuneDefinition? commune = communes.FirstOrDefault(c => c.Id == player.Residence?.CommuneId) ?? communes.FirstOrDefault();
+            IReadOnlyList<Economy.SaleListing> listings = commune == null
+                ? Array.Empty<Economy.SaleListing>()
+                : Economy.PurchaseRules.Listings(session.World, session.Content, player, commune.Id);
+            if (listings.Count > 0)
+            {
+                session.ScheduleHomeVisit(listings[chooser.NextInt(listings.Count)].Id);
+            }
         }
 
         private static void AnswerChats(LifeSession session, GameRandom chooser)

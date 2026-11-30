@@ -23,5 +23,8 @@ namespace MistakesLife.Unity
 
         /// <summary>Una salida del barrio (D5c2): el lugar donde fuiste, contigo y con quien fuiste.</summary>
         Outing,
+
+        /// <summary>Una casa en venta por dentro (D7b-1b): vacía, contigo y el corredor que te la muestra.</summary>
+        Visit,
     }
 }

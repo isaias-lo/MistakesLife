@@ -1374,6 +1374,36 @@ namespace MistakesLife.Core.Events
                     MistakesLife.Core.Health.MedicalRecordRules.Note(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method),
                         args.Length == 2 ? args[1].AsText(method) : MistakesLife.Core.Health.MedicalEntry.Treated, ((EventScope)scope).Person, null);
                     return Value.Null;
+                case "elegir_casa":
+                case "ofrecer_casa":
+                case "pensar_casa":
+                case "seguir_buscando_casa":
+                    // La visita a una casa en venta (D7b-1b): lo que decides después de verla.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    if (_character.HomePurchase == null)
+                    {
+                        throw new ScriptException($"jugador.{method}(): no está viendo ninguna casa (momentos con \"fecha\": \"visita_casa\").");
+                    }
+
+                    if (method == "elegir_casa")
+                    {
+                        Economy.HomeVisitRules.Choose(_character);
+                    }
+                    else if (method == "ofrecer_casa")
+                    {
+                        Economy.HomeVisitRules.Offer(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    }
+                    else if (method == "pensar_casa")
+                    {
+                        Economy.HomeVisitRules.Think(_character);
+                    }
+                    else
+                    {
+                        Economy.HomeVisitRules.KeepLooking(_character);
+                    }
+
+                    return Value.Null;
                 case "atender_hora":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.atender_hora");

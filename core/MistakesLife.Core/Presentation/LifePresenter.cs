@@ -834,6 +834,11 @@ namespace MistakesLife.Core.Presentation
         /// <summary>La escena de un lugar de momento con esa persona; null si ese lugar no tiene escena ahora.</summary>
         private MomentSceneView? SceneOf(string momentPlace, Character? person, string? captionKey)
         {
+            if (momentPlace == HomeVisitRules.VisitPlace)
+            {
+                return VisitScene(person, captionKey);
+            }
+
             MapPlaceDefinition? place = Session.Content.MapPlaceOfMoment(momentPlace);
             if (place == null)
             {
@@ -862,6 +867,36 @@ namespace MistakesLife.Core.Presentation
                     var outing = new OutingView(place.Id, place.Shape, where, Member(world.Player, string.Empty, true), companion);
                     return new MomentSceneView(MomentSceneView.Out, null, outing, person?.Id, caption);
             }
+        }
+
+        /// <summary>
+        /// La escena de la visita a una casa en venta (D7b-1b): la casa del aviso por dentro, vacía,
+        /// contigo, tu pareja si tienes y el corredor. Null si ya no estás viendo ninguna casa.
+        /// </summary>
+        private MomentSceneView? VisitScene(Character? person, string? captionKey)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            HomePurchase? purchase = player.HomePurchase;
+            if (purchase == null)
+            {
+                return null;
+            }
+
+            var members = new List<HomeMemberView> { Member(player, string.Empty, isPlayer: true) };
+            AddIfAlive(members, player.PartnerId, T("ui.relacion.pareja"));
+            if (world.TryGetCharacter(purchase.AgentId, out Character? agent) && agent.IsAlive)
+            {
+                members.Add(Member(agent, T("ui.mitecho.corredor." + (agent.Sex == Sex.Female ? "f" : "m")), isPlayer: false));
+            }
+
+            int age = player.AgeInYears(world.Date);
+            CommuneDefinition? commune = ListingRules.Commune(Session.Content, player, purchase.CommuneId);
+            var home = new HomeView(purchase.CommuneId, player.HouseholdLevel, StageOf(age), members, Array.Empty<string>(),
+                HousingRules.FormOf(Session.Content, player, purchase.TypeId), StreetView.For(commune, purchase.TypeId), purchase.TypeId);
+            string where = T(HomeVisitRules.VisitPlace) + " · " + T(purchase.CommuneId);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            return new MomentSceneView(home, person?.Id ?? purchase.AgentId, caption);
         }
 
         /// <summary>Las pestañas al elegir con quién, en su orden.</summary>
@@ -3343,11 +3378,6 @@ namespace MistakesLife.Core.Presentation
         public const int BankAppNotices = 30;
 
         /// <summary>
-        /// La app del banco en el celular (D6-1d): cada plata que te llegó a la cuenta queda como
-        /// aviso, igual que en un celular de verdad. Los que no habías mirado vienen marcados.
-        /// Null si no tienes cuenta. Mirarla no los marca: para eso, <see cref="ReadBankNotices"/>.
-        /// </summary>
-        /// <summary>
         /// La app de casas de tu celular (D7b-1a): "Mi Techo" en Chile. Los avisos de venta de este
         /// mes en una comuna (la tuya si ahí se venden casas, o la primera), con el precio en UF y en
         /// pesos, lo que pagarías al mes y si cumples lo que piden los bancos. Null si no tienes la app.
@@ -3399,7 +3429,10 @@ namespace MistakesLife.Core.Presentation
                 T(commune.Id),
                 rows,
                 Text("ui.mitecho.nota", Percent(terms.MinDownPayment), terms.ListingTermYears, Percent(terms.AnnualRate)),
-                Text("ui.mitecho.tienes_pie", MoneyLabel(savings), UnitLabel(terms, unitValue > 0 ? Math.Floor(savings / unitValue) : 0)));
+                Text("ui.mitecho.tienes_pie", MoneyLabel(savings), UnitLabel(terms, unitValue > 0 ? Math.Floor(savings / unitValue) : 0)))
+            {
+                Visit = HomeVisit(),
+            };
         }
 
         /// <summary>
@@ -3420,6 +3453,10 @@ namespace MistakesLife.Core.Presentation
 
             PurchaseQuote quote = PurchaseRules.ListingQuote(world, Session.Content, player, listing);
             decimal savings = PurchaseRules.Savings(player);
+            string scheduleWhyNot = player.HomePurchase?.ListingId == listing.Id ? T("ui.mitecho.ya_la_ves")
+                : !HomeVisitRules.CanSchedule(world, Session.Content, player) ? T("ui.mitecho.viendo_otra")
+                : Life.FreeTimeRules.Left(world, Session.Content, player) < 1 ? T("ui.mitecho.sin_tardes")
+                : string.Empty;
             var requirements = new List<RequirementView>();
             foreach (KeyValuePair<PurchaseRules.Requirement, bool> requirement in PurchaseRules.Check(Session.Content, player, quote))
             {
@@ -3453,8 +3490,88 @@ namespace MistakesLife.Core.Presentation
                 listing.BaseCommonFees > 0 ? Text("ui.mitecho.gastos_comunes", MoneyLabel(ListingRules.Today(world, player, listing.BaseCommonFees))) : string.Empty,
                 lines,
                 requirements,
-                Text("ui.mitecho.nota_detalle", Percent(terms.MaxPaymentShare)));
+                Text("ui.mitecho.nota_detalle", Percent(terms.MaxPaymentShare)))
+            {
+                CanSchedule = scheduleWhyNot.Length == 0,
+                ScheduleLabel = scheduleWhyNot.Length == 0 ? T("ui.mitecho.pedir_visita") : scheduleWhyNot,
+                Visit = player.HomePurchase?.ListingId == listing.Id ? HomeVisit() : null,
+            };
         }
+
+        /// <summary>
+        /// La casa que estás viendo para comprar (D7b-1b): cuál, con qué corredor, en qué va y qué
+        /// puedes hacer. Null si no estás viendo ninguna.
+        /// </summary>
+        public HomeVisitView? HomeVisit()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            HomePurchase? purchase = player.HomePurchase;
+            PurchaseTermsDefinition? terms = PurchaseRules.Terms(Session.Content, player);
+            if (purchase == null || terms == null)
+            {
+                return null;
+            }
+
+            Character? agent = world.TryGetCharacter(purchase.AgentId, out Character? person) ? person : null;
+            string agentName = agent == null ? string.Empty : FullName(agent);
+            string agentFirst = agent == null ? string.Empty : agent.FirstName;
+            string agentJob = T("ui.mitecho.corredor." + (agent?.Sex == Sex.Female ? "f" : "m"));
+            string stage;
+            string status;
+            switch (purchase.Stage)
+            {
+                case HomePurchaseStage.VisitScheduled:
+                    stage = "visita";
+                    status = Text("ui.mitecho.estado.visita", DateLabel(purchase.VisitDate), agentFirst, agentJob);
+                    break;
+                case HomePurchaseStage.Visited:
+                    stage = "vista";
+                    status = purchase.OfferUnitPrice == null
+                        ? T("ui.mitecho.estado.vista")
+                        : Text("ui.mitecho.estado.rechazada", UnitLabel(terms, purchase.OfferUnitPrice.Value));
+                    break;
+                case HomePurchaseStage.OfferSent:
+                    stage = "oferta";
+                    status = Text("ui.mitecho.estado.oferta", UnitLabel(terms, purchase.OfferUnitPrice ?? purchase.UnitPrice), agentFirst);
+                    break;
+                default:
+                    stage = "elegida";
+                    status = purchase.AgreedUnitPrice < purchase.UnitPrice
+                        ? Text("ui.mitecho.estado.elegida_rebaja", UnitLabel(terms, purchase.UnitPrice))
+                        : T("ui.mitecho.estado.elegida");
+                    break;
+            }
+
+            // Se decide después de verla: antes de la visita, solo esperar.
+            bool seen = purchase.Stage == HomePurchaseStage.Visited;
+            return new HomeVisitView(
+                purchase.ListingId,
+                purchase.TypeId,
+                HousingRules.FormOf(Session.Content, player, purchase.TypeId),
+                HousingClass(player, purchase.TypeId),
+                T(purchase.TypeId + ".titulo") + " · " + T(purchase.CommuneId),
+                UnitLabel(terms, purchase.AgreedUnitPrice),
+                agentName,
+                purchase.AgentId,
+                stage,
+                status,
+                seen && HomeVisitRules.CanChoose(player),
+                seen && HomeVisitRules.CanOffer(player),
+                seen && HomeVisitRules.CanOffer(player) ? Text("ui.mitecho.ofrecer", UnitLabel(terms, HomeVisitRules.OfferPrice(Session.Content, player))) : string.Empty);
+        }
+
+        /// <summary>Pide una visita a la casa de ese aviso (gasta una tarde libre). Ver <see cref="HomeSaleDetailView.CanSchedule"/>.</summary>
+        public void ScheduleHomeVisit(string listingId) => Session.ScheduleHomeVisit(listingId);
+
+        /// <summary>Se queda con la casa que ya vio. Ver <see cref="HomeVisitView.CanChoose"/>.</summary>
+        public void ChooseHome() => Session.ChooseHome();
+
+        /// <summary>Ofrece menos por la casa que ya vio; el dueño contesta en días. Ver <see cref="HomeVisitView.CanOffer"/>.</summary>
+        public void OfferForHome() => Session.OfferForHome();
+
+        /// <summary>Deja la casa que estaba viendo y sigue buscando.</summary>
+        public void KeepLookingForHome() => Session.KeepLookingForHome();
 
         /// <summary>Un monto en la unidad del país: "UF 2.370" (o "UF 11,9" con un decimal).</summary>
         private string UnitLabel(PurchaseTermsDefinition terms, decimal amount, int decimals = 0)
@@ -3577,6 +3694,11 @@ namespace MistakesLife.Core.Presentation
             return reasons;
         }
 
+        /// <summary>
+        /// La app del banco en el celular (D6-1d): cada plata que te llegó a la cuenta queda como
+        /// aviso, igual que en un celular de verdad. Los que no habías mirado vienen marcados.
+        /// Null si no tienes cuenta. Mirarla no los marca: para eso, <see cref="ReadBankNotices"/>.
+        /// </summary>
         public BankAppView? BankApp()
         {
             Character player = Session.World.Player;

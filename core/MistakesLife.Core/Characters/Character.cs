@@ -326,6 +326,9 @@ namespace MistakesLife.Core.Characters
         /// <summary>La hora médica que pidió y todavía no se atiende (D8-1b), o null.</summary>
         public Health.MedicalVisit? Appointment { get; set; }
 
+        /// <summary>La casa que está viendo para comprar (D7b-1b), o null.</summary>
+        public Economy.HomePurchase? HomePurchase { get; set; }
+
         /// <summary>Las consultas a las que fue (D8-1b), de la más antigua a la más nueva.</summary>
         public System.Collections.Generic.List<Health.MedicalVisit> MedicalVisits { get; } = new System.Collections.Generic.List<Health.MedicalVisit>();
 

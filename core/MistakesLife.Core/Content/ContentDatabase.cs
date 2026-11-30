@@ -1773,9 +1773,11 @@ namespace MistakesLife.Core.Content
                 || purchase.MinDownPayment <= 0 || purchase.MinDownPayment >= 1 || purchase.AnnualRate < 0
                 || purchase.TermsYears.Count == 0 || purchase.TermsYears.Any(y => y < 1) || !purchase.TermsYears.Contains(purchase.ListingTermYears)
                 || purchase.MaxPaymentShare <= 0 || purchase.MaxPaymentShare > 1 || purchase.MonthsInJob < 0 || purchase.MonthlyInsurance < 0
-                || purchase.PurchaseCosts < 0 || purchase.ListingsPerType < 1 || purchase.PriceSpread < 0 || purchase.PriceSpread >= 1 || purchase.AppAge < 0))
+                || purchase.PurchaseCosts < 0 || purchase.ListingsPerType < 1 || purchase.PriceSpread < 0 || purchase.PriceSpread >= 1 || purchase.AppAge < 0
+                || purchase.VisitWeeks < 1 || purchase.OfferDiscount <= 0 || purchase.OfferDiscount >= 1 || purchase.OfferAnswerWeeks < 1
+                || purchase.OfferAcceptance < 0 || purchase.OfferAcceptance > 1 || purchase.OfferAcceptancePerOverprice < 0))
             {
-                _errors.Add(new ContentError($"{where}.comprar", "app empieza con 'app.'; valor_unidad mayor que 0; pie_minimo entre 0 y 1; tasa_anual no negativa; plazos_anos con años desde 1 y que incluyan plazo_aviso; maximo_dividendo_sueldo entre 0 y 1; meses_trabajo, seguros_mes, gastos_compra y edad_app no negativos; avisos_por_vivienda desde 1; variacion_precio entre 0 y 1."));
+                _errors.Add(new ContentError($"{where}.comprar", "app empieza con 'app.'; valor_unidad mayor que 0; pie_minimo entre 0 y 1; tasa_anual no negativa; plazos_anos con años desde 1 y que incluyan plazo_aviso; maximo_dividendo_sueldo entre 0 y 1; meses_trabajo, seguros_mes, gastos_compra y edad_app no negativos; avisos_por_vivienda desde 1; variacion_precio entre 0 y 1; semanas_visita y semanas_respuesta_oferta desde 1; rebaja_oferta entre 0 y 1; acepta_oferta entre 0 y 1; acepta_por_sobreprecio no negativo."));
             }
 
             foreach (CommuneDefinition commune in communes)
@@ -2921,6 +2923,15 @@ namespace MistakesLife.Core.Content
                     {
                         yield return new KeyValuePair<string, string>(Economy.ListingRules.MovedJournal, $"país {country.Id}");
                     }
+
+                    if (country.Economy.Housing?.Purchase != null)
+                    {
+                        // D7b-1b: la visita a una casa en venta y la respuesta del dueño a tu oferta.
+                        foreach (string key in new[] { Economy.HomeVisitRules.ScheduledJournal, Economy.HomeVisitRules.OfferAcceptedJournal, Economy.HomeVisitRules.OfferRejectedJournal, Economy.HomeVisitRules.VisitPlace })
+                        {
+                            yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                        }
+                    }
                 }
 
                 if (country.Economy?.UnemploymentInsurance is UnemploymentInsuranceDefinition insurance)
@@ -3642,12 +3653,12 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, "un momento con actividad, fecha o a_pedido necesita con quién (con) o dónde (lugar): sin persona ni lugar con nombre, no detiene el tiempo."));
             }
 
-            if (ev.Date != null && !ev.OnBirthday && !ev.OnAppointment)
+            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate)
             {
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\" o \"{EventDefinition.AppointmentDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\" o \"{EventDefinition.HouseVisitDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;

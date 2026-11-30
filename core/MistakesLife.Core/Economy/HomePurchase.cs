@@ -1,0 +1,61 @@
+using System;
+using MistakesLife.Core.Time;
+
+namespace MistakesLife.Core.Economy
+{
+    /// <summary>
+    /// La casa que el jugador está viendo para comprar (D7b-1b, camino aprobado por Isaias el
+    /// 29-11-2026): el aviso de Mi Techo que eligió (copiado, porque los avisos cambian cada mes),
+    /// el corredor que lo muestra, el día de la visita y en qué va: visita agendada, ya la vio, ofreció
+    /// menos y espera la respuesta del dueño, o se la quiere quedar. Una a la vez, como pasa al comprar.
+    /// </summary>
+    public sealed class HomePurchase
+    {
+        public HomePurchase(string listingId, string communeId, string typeId, decimal unitPrice, decimal baseCommonFees, int floor, int agentId, GameDate visitDate)
+        {
+            ListingId = listingId ?? throw new ArgumentNullException(nameof(listingId));
+            CommuneId = communeId ?? throw new ArgumentNullException(nameof(communeId));
+            TypeId = typeId ?? throw new ArgumentNullException(nameof(typeId));
+            UnitPrice = unitPrice;
+            BaseCommonFees = baseCommonFees;
+            Floor = floor;
+            AgentId = agentId;
+            VisitDate = visitDate;
+            AgreedUnitPrice = unitPrice;
+        }
+
+        /// <summary>El aviso de Mi Techo de donde salió ("venta.maipu.depto_dos_dormitorios.24321.0").</summary>
+        public string ListingId { get; }
+
+        public string CommuneId { get; }
+
+        /// <summary>La vivienda ("vivienda.depto_dos_dormitorios").</summary>
+        public string TypeId { get; }
+
+        /// <summary>El precio publicado, en la unidad del país (UF).</summary>
+        public decimal UnitPrice { get; }
+
+        /// <summary>Gastos comunes al mes en dinero de los paquetes (0 si no tiene).</summary>
+        public decimal BaseCommonFees { get; }
+
+        /// <summary>El piso, en un departamento (0 en una casa).</summary>
+        public int Floor { get; }
+
+        /// <summary>El corredor que la muestra (una persona con nombre de la ciudad).</summary>
+        public int AgentId { get; }
+
+        /// <summary>La semana de la visita.</summary>
+        public GameDate VisitDate { get; }
+
+        public HomePurchaseStage Stage { get; set; } = HomePurchaseStage.VisitScheduled;
+
+        /// <summary>Lo que ofreció, en la unidad del país, si ofreció menos.</summary>
+        public decimal? OfferUnitPrice { get; set; }
+
+        /// <summary>La semana en que el dueño contesta la oferta.</summary>
+        public GameDate? AnswerDate { get; set; }
+
+        /// <summary>El precio acordado: el publicado, o lo que ofreció si el dueño aceptó.</summary>
+        public decimal AgreedUnitPrice { get; set; }
+    }
+}

@@ -213,6 +213,9 @@ namespace MistakesLife.Core.Devices
                 case "medico":
                     ids.AddRange(Health.HealthPlaceRules.Doctors(world, character).Select(c => c.Id));
                     break;
+                case "corredor":
+                    ids.AddRange(Economy.HomeVisitRules.Agents(world, character).Select(c => c.Id));
+                    break;
                 case "profe":
                     if (Education.SchoolRules.Teacher(world, character) is Character teacher)
                     {

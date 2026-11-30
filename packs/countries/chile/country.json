@@ -190,7 +190,8 @@
         "avisos_corredora": 0.6, "avisos_por_vivienda": 3, "variacion_precio": 0.1, "carino_aval": 60, "roomies_max": 3, "carino_roomie": 50, "ingreso_ocupado_mediano": 611162, "semanas_aviso_roomie": 2, "respuestas_aviso_roomie": 3, "morosidad": 0.252,
         "ingreso_hogar_deciles": [93302, 434724, 637158, 836204, 1035180, 1253610, 1371133, 1765693, 2436333, 4717868] },
       "comprar": { "app": "app.mi_techo", "unidad": "moneda.uf", "valor_unidad": 41340, "pie_minimo": 0.2, "tasa_anual": 0.041, "plazos_anos": [15, 20, 25, 30], "plazo_aviso": 25,
-        "maximo_dividendo_sueldo": 0.25, "meses_trabajo": 12, "seguros_mes": 0.0004, "gastos_compra": 0.025, "avisos_por_vivienda": 2, "variacion_precio": 0.08, "edad_app": 18 },
+        "maximo_dividendo_sueldo": 0.25, "meses_trabajo": 12, "seguros_mes": 0.0004, "gastos_compra": 0.025, "avisos_por_vivienda": 2, "variacion_precio": 0.08, "edad_app": 18,
+        "semanas_visita": 1, "rebaja_oferta": 0.05, "semanas_respuesta_oferta": 2, "acepta_oferta": 0.4, "acepta_por_sobreprecio": 3 },
       "tipos": [
         { "id": "vivienda.pieza", "incluye_cuentas": true },
         { "id": "vivienda.departamento" },
