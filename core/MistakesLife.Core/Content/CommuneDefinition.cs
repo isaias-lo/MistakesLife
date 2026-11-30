@@ -31,6 +31,14 @@ namespace MistakesLife.Core.Content
         public Dictionary<string, decimal> Rents { get; set; } = new Dictionary<string, decimal>();
 
         /// <summary>
+        /// Precio de venta típico de cada vivienda con aviso en la comuna (D7b), en la unidad de
+        /// "economia.vivienda.comprar" (UF en Chile). Sale de lo que se pagó por metro cuadrado en la
+        /// comuna; fuentes en SOURCES.md del país.
+        /// </summary>
+        [JsonProperty("ventas")]
+        public Dictionary<string, decimal> SalePrices { get; set; } = new Dictionary<string, decimal>();
+
+        /// <summary>
         /// Gastos comunes al mes de las viviendas que los pagan (deptos y condominios), por tipo de
         /// vivienda, en dinero de los paquetes.
         /// </summary>
@@ -98,6 +106,9 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Los gastos comunes de ese tipo de vivienda aquí (0 si no tiene).</summary>
         public decimal CommonFeeOf(string typeId) => CommonFees.TryGetValue(typeId, out decimal fee) ? fee : 0;
+
+        /// <summary>El precio de venta típico de esa vivienda aquí, en la unidad del país, o null si no se vende aquí.</summary>
+        public decimal? SalePriceOf(string typeId) => SalePrices.TryGetValue(typeId, out decimal price) ? price : (decimal?)null;
 
         /// <summary>El arriendo típico de ese tipo de vivienda aquí, o null si la comuna no lo tiene.</summary>
         public decimal? RentOf(string typeId) => Rents.TryGetValue(typeId, out decimal rent) ? rent : (decimal?)null;

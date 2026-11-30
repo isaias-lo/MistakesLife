@@ -64,6 +64,9 @@ namespace MistakesLife.Unity
 
         private const int CardPhotoHeight = 225;
 
+        /// <summary>Alto de una foto a todo lo ancho, como la de un aviso abierto (D7b-1a).</summary>
+        public const int WidePhotoHeight = 450;
+
         /// <summary>Ancho de la foto carnet en una fila de lista; el alto es un tercio más (3 por 4).</summary>
         private const int CarnetRowWidth = 120;
 

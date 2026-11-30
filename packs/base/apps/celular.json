@@ -7,5 +7,6 @@
   { "id": "app.sonar" },
   { "id": "app.banco" },
   { "id": "app.mercado" },
-  { "id": "app.vacante" }
+  { "id": "app.vacante" },
+  { "id": "app.mi_techo" }
 ]

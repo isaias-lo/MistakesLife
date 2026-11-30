@@ -1971,6 +1971,13 @@ namespace MistakesLife.Core.Presentation
                 installed.Add(jobPortal.AppId);
             }
 
+            // La app de casas (D7b-1a: "Mi Techo" en Chile) está desde los 18, si tu país tiene casas a la venta.
+            PurchaseTermsDefinition? purchase = PurchaseRules.Terms(Session.Content, player);
+            if (purchase != null && PurchaseRules.HasApp(Session.World, Session.Content, player) && !installed.Contains(purchase.AppId))
+            {
+                installed.Add(purchase.AppId);
+            }
+
             foreach (string appId in installed)
             {
                 int appUnread = appId == AppView.MailAppId ? unread
@@ -2573,9 +2580,13 @@ namespace MistakesLife.Core.Presentation
         private string HousingClass(Character player, string typeId) => HousingRules.RulesFor(Session.Content, player)?.Type(typeId)?.Class ?? string.Empty;
 
         /// <summary>"55 m² · 2 dormitorios · 1 baño · 4º piso" y, con los extras, los detalles de la vivienda.</summary>
-        private string ListingDetails(Character player, RentalListing listing, bool withExtras)
+        private string ListingDetails(Character player, RentalListing listing, bool withExtras) =>
+            DwellingDetails(player, listing.TypeId, listing.Floor, withExtras);
+
+        /// <summary>"55 m² · 2 dormitorios · 1 baño · 4º piso" de una vivienda en ese piso (0 si es casa) y, con los extras, sus detalles.</summary>
+        private string DwellingDetails(Character player, string typeId, int floor, bool withExtras)
         {
-            HousingTypeDefinition? type = HousingRules.RulesFor(Session.Content, player)?.Type(listing.TypeId);
+            HousingTypeDefinition? type = HousingRules.RulesFor(Session.Content, player)?.Type(typeId);
             var parts = new List<string>();
             if (type != null)
             {
@@ -2591,9 +2602,9 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
-            if (listing.Floor > 0)
+            if (floor > 0)
             {
-                parts.Add(Text("ui.vivienda.piso", listing.Floor));
+                parts.Add(Text("ui.vivienda.piso", floor));
             }
 
             if (withExtras && type != null)
@@ -3336,6 +3347,123 @@ namespace MistakesLife.Core.Presentation
         /// aviso, igual que en un celular de verdad. Los que no habías mirado vienen marcados.
         /// Null si no tienes cuenta. Mirarla no los marca: para eso, <see cref="ReadBankNotices"/>.
         /// </summary>
+        /// <summary>
+        /// La app de casas de tu celular (D7b-1a): "Mi Techo" en Chile. Los avisos de venta de este
+        /// mes en una comuna (la tuya si ahí se venden casas, o la primera), con el precio en UF y en
+        /// pesos, lo que pagarías al mes y si cumples lo que piden los bancos. Null si no tienes la app.
+        /// </summary>
+        public HomeMarketView? HomeMarket(string? communeId = null)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            PurchaseTermsDefinition? terms = PurchaseRules.Terms(Session.Content, player);
+            IReadOnlyList<CommuneDefinition> communes = PurchaseRules.Communes(Session.Content, player);
+            if (terms == null || communes.Count == 0 || !PurchaseRules.HasApp(world, Session.Content, player))
+            {
+                return null;
+            }
+
+            CommuneDefinition commune = communes.FirstOrDefault(c => c.Id == communeId)
+                ?? communes.FirstOrDefault(c => c.Id == player.Residence?.CommuneId)
+                ?? communes[0];
+            decimal unitValue = PurchaseRules.UnitValue(world, Session.Content, player);
+            var rows = new List<HomeSaleRowView>();
+            foreach (SaleListing listing in PurchaseRules.Listings(world, Session.Content, player, commune.Id))
+            {
+                PurchaseQuote quote = PurchaseRules.ListingQuote(world, Session.Content, player, listing);
+                IReadOnlyList<KeyValuePair<PurchaseRules.Requirement, bool>> check = PurchaseRules.Check(Session.Content, player, quote);
+                bool meets = check.All(c => c.Value);
+                string fit = meets
+                    ? T("ui.mitecho.cumples")
+                    : T("ui.mitecho.corto." + check.First(c => !c.Value).Key.ToString().ToLowerInvariant());
+                rows.Add(new HomeSaleRowView(
+                    listing.Id,
+                    listing.TypeId,
+                    HousingRules.FormOf(Session.Content, player, listing.TypeId),
+                    HousingClass(player, listing.TypeId),
+                    T(listing.TypeId + ".titulo"),
+                    DwellingDetails(player, listing.TypeId, listing.Floor, withExtras: false),
+                    UnitLabel(terms, listing.UnitPrice),
+                    MoneyLabel(quote.Price),
+                    Text("ui.mitecho.al_mes", MoneyLabel(quote.Payment)),
+                    meets,
+                    fit));
+            }
+
+            decimal savings = PurchaseRules.Savings(player);
+            return new HomeMarketView(
+                terms.AppId,
+                T(terms.AppId),
+                communes.Select(c => new HomeMarketCommuneView(c.Id, T(c.Id), c.Id == commune.Id)).ToList(),
+                commune.Id,
+                T(commune.Id),
+                rows,
+                Text("ui.mitecho.nota", Percent(terms.MinDownPayment), terms.ListingTermYears, Percent(terms.AnnualRate)),
+                Text("ui.mitecho.tienes_pie", MoneyLabel(savings), UnitLabel(terms, unitValue > 0 ? Math.Floor(savings / unitValue) : 0)));
+        }
+
+        /// <summary>
+        /// Un aviso de venta abierto (D7b-1a): la vivienda, el precio, las cuentas del crédito con el
+        /// pie mínimo y el plazo del aviso, y lo que piden los bancos con si lo cumples. Null si el
+        /// aviso ya no está (los avisos duran el mes).
+        /// </summary>
+        public HomeSaleDetailView? HomeSale(string listingId)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            PurchaseTermsDefinition? terms = PurchaseRules.Terms(Session.Content, player);
+            SaleListing? listing = terms == null ? null : PurchaseRules.Find(world, Session.Content, player, listingId);
+            if (terms == null || listing == null)
+            {
+                return null;
+            }
+
+            PurchaseQuote quote = PurchaseRules.ListingQuote(world, Session.Content, player, listing);
+            decimal savings = PurchaseRules.Savings(player);
+            var requirements = new List<RequirementView>();
+            foreach (KeyValuePair<PurchaseRules.Requirement, bool> requirement in PurchaseRules.Check(Session.Content, player, quote))
+            {
+                string label = requirement.Key switch
+                {
+                    PurchaseRules.Requirement.DownPayment => Text("ui.mitecho.pide.pie", UnitLabel(terms, quote.UnitDownPayment), Percent(quote.DownShare), MoneyLabel(savings)),
+                    PurchaseRules.Requirement.Income => Text("ui.mitecho.pide.renta", MoneyLabel(PurchaseRules.IncomeNeeded(Session.Content, player, quote)), MoneyLabel(quote.Net)),
+                    _ => Text("ui.mitecho.pide.antiguedad", terms.MonthsInJob, player.Job == null ? 0 : player.Job.MonthsInJob),
+                };
+                requirements.Add(new RequirementView(label, requirement.Value));
+            }
+
+            var lines = new List<HomeSaleLineView>
+            {
+                new HomeSaleLineView(Text("ui.mitecho.linea.pie", Percent(quote.DownShare)), UnitLabel(terms, quote.UnitDownPayment) + " · " + MoneyLabel(quote.DownPayment)),
+                new HomeSaleLineView(T("ui.mitecho.linea.prestamo"), UnitLabel(terms, quote.UnitLoan)),
+                new HomeSaleLineView(Text("ui.mitecho.linea.dividendo", quote.Years), UnitLabel(terms, quote.UnitPayment, decimals: 1) + " · " + MoneyLabel(quote.Payment)),
+                new HomeSaleLineView(T("ui.mitecho.linea.sueldo"), quote.Net > 0 ? Percent(quote.PaymentShare) : T("ui.mitecho.sin_sueldo")),
+                new HomeSaleLineView(T("ui.mitecho.linea.gastos"), MoneyLabel(quote.Costs)),
+            };
+
+            return new HomeSaleDetailView(
+                listing.Id,
+                listing.TypeId,
+                HousingRules.FormOf(Session.Content, player, listing.TypeId),
+                HousingClass(player, listing.TypeId),
+                T(listing.TypeId + ".titulo") + " · " + T(listing.CommuneId),
+                DwellingDetails(player, listing.TypeId, listing.Floor, withExtras: true),
+                UnitLabel(terms, listing.UnitPrice),
+                Text("ui.mitecho.en_pesos", MoneyLabel(quote.Price)),
+                listing.BaseCommonFees > 0 ? Text("ui.mitecho.gastos_comunes", MoneyLabel(ListingRules.Today(world, player, listing.BaseCommonFees))) : string.Empty,
+                lines,
+                requirements,
+                Text("ui.mitecho.nota_detalle", Percent(terms.MaxPaymentShare)));
+        }
+
+        /// <summary>Un monto en la unidad del país: "UF 2.370" (o "UF 11,9" con un decimal).</summary>
+        private string UnitLabel(PurchaseTermsDefinition terms, decimal amount, int decimals = 0)
+        {
+            var format = new NumberFormatInfo { NumberGroupSeparator = T("ui.separador_miles"), NumberDecimalSeparator = T("ui.separador_decimal"), NumberDecimalDigits = decimals };
+            string number = Math.Round(amount, decimals, MidpointRounding.AwayFromZero).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), format);
+            return string.Format(CultureInfo.InvariantCulture, T(terms.Unit), number);
+        }
+
         /// <summary>
         /// El portal de empleo de tu celular (D15-3d): los avisos de esta semana, con lo que
         /// piden y si lo cumples, y tus postulaciones. Null si tu país no tiene portal.

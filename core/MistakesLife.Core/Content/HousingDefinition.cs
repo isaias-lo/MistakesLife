@@ -28,6 +28,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("arrendar")]
         public RentalTermsDefinition? Terms { get; set; }
 
+        /// <summary>Cómo se compra una casa (D7b), o null si en el país todavía no se puede comprar.</summary>
+        [JsonProperty("comprar")]
+        public PurchaseTermsDefinition? Purchase { get; set; }
+
         [JsonProperty("tipos", Required = Required.Always)]
         public List<HousingTypeDefinition> Types { get; set; } = new List<HousingTypeDefinition>();
 

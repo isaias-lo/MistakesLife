@@ -1768,6 +1768,16 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError($"{where}.arrendar", "renta_veces y renta_veces_dueno mayores que 0; meses no negativos; avisos_corredora entre 0 y 1; avisos_por_vivienda desde 1; variacion_precio entre 0 y 1; carino_aval y carino_roomie entre 0 y 100; roomies_max e ingreso_ocupado_mediano no negativos; semanas_aviso_roomie y respuestas_aviso_roomie desde 1; morosidad entre 0 y 1; ingreso_hogar_deciles con 10 montos no negativos."));
             }
 
+            PurchaseTermsDefinition? purchase = housing.Purchase;
+            if (purchase != null && (!purchase.AppId.StartsWith("app.", StringComparison.Ordinal) || purchase.UnitValue <= 0
+                || purchase.MinDownPayment <= 0 || purchase.MinDownPayment >= 1 || purchase.AnnualRate < 0
+                || purchase.TermsYears.Count == 0 || purchase.TermsYears.Any(y => y < 1) || !purchase.TermsYears.Contains(purchase.ListingTermYears)
+                || purchase.MaxPaymentShare <= 0 || purchase.MaxPaymentShare > 1 || purchase.MonthsInJob < 0 || purchase.MonthlyInsurance < 0
+                || purchase.PurchaseCosts < 0 || purchase.ListingsPerType < 1 || purchase.PriceSpread < 0 || purchase.PriceSpread >= 1 || purchase.AppAge < 0))
+            {
+                _errors.Add(new ContentError($"{where}.comprar", "app empieza con 'app.'; valor_unidad mayor que 0; pie_minimo entre 0 y 1; tasa_anual no negativa; plazos_anos con años desde 1 y que incluyan plazo_aviso; maximo_dividendo_sueldo entre 0 y 1; meses_trabajo, seguros_mes, gastos_compra y edad_app no negativos; avisos_por_vivienda desde 1; variacion_precio entre 0 y 1."));
+            }
+
             foreach (CommuneDefinition commune in communes)
             {
                 // Las genéricas las arriendan los eventos en cualquier comuna: tienen que tener precio en todas.
@@ -1784,6 +1794,14 @@ namespace MistakesLife.Core.Content
                 foreach (string type in commune.Rents.Keys.Where(k => housing.Type(k)?.Listed == true && housing.Type(k)!.Class != commune.Class))
                 {
                     _errors.Add(new ContentError($"{where}, {commune.Id}", $"'{type}' es de clase '{housing.Type(type)!.Class}' y la comuna es de clase '{commune.Class}': no se publica ahí."));
+                }
+
+                foreach (KeyValuePair<string, decimal> sale in commune.SalePrices)
+                {
+                    if (housing.Purchase == null || housing.Type(sale.Key)?.Listed != true || commune.RentOf(sale.Key) == null || sale.Value <= 0)
+                    {
+                        _errors.Add(new ContentError($"{where}, {commune.Id}", $"ventas de '{sale.Key}': falta economia.vivienda.comprar, no es una vivienda con aviso que se arriende en la comuna, o el precio no es mayor que 0."));
+                    }
                 }
 
                 foreach (KeyValuePair<string, decimal> fee in commune.CommonFees)

@@ -146,5 +146,6 @@
   "app.vacante": "Vacante",
   "correo.vacante.descartada.asunto": "Tu postulación en Vacante",
   "correo.vacante.descartada": "Revisamos tu postulación al aviso. En esta ocasión seguimos con otros perfiles. Puedes postular a otros avisos cuando quieras.",
-  "diario.vacante.descartada": "Me descartaron de un aviso al que postulé."
+  "diario.vacante.descartada": "Me descartaron de un aviso al que postulé.",
+  "app.mi_techo": "Mi Techo"
 }
