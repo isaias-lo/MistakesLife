@@ -165,6 +165,7 @@ namespace MistakesLife.Core.Economy
 
             search.Stage = JobSearchStage.Searching;
             search.CompanyNameId = null;
+            ForgetPosting(search);
             search.Rejections++;
             world.WriteJournal(character.Id, RejectionJournal);
             return false;
@@ -192,6 +193,7 @@ namespace MistakesLife.Core.Economy
                 search.Stage = JobSearchStage.Searching;
                 search.CompanyNameId = null;
                 search.Negotiated = false;
+                ForgetPosting(search);
                 world.WriteJournal(character.Id, WithdrawnJournal);
                 return false;
             }
@@ -239,6 +241,14 @@ namespace MistakesLife.Core.Economy
             search.CompanyNameId = null;
             search.Negotiated = false;
             search.Raise = 0;
+            ForgetPosting(search);
+        }
+
+        /// <summary>La entrevista u oferta terminó: el cargo y el sueldo del aviso del portal ya no cuentan.</summary>
+        internal static void ForgetPosting(JobSearch search)
+        {
+            search.PositionId = null;
+            search.PostingSalary = null;
         }
 
         /// <summary>

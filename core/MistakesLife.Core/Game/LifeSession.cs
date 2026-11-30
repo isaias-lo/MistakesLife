@@ -537,6 +537,22 @@ namespace MistakesLife.Core.Game
             Health.HealthPlaceRules.Book(World, Content, World.Player, placeId, doctorId);
         }
 
+        /// <summary>
+        /// El jugador postula a un aviso del portal de empleo de su celular (D15-3d). Si lo
+        /// llaman al minuto, el correo del llamado llega enseguida y la entrevista queda pendiente.
+        /// </summary>
+        public Economy.JobApplication ApplyToPosting(string postingId)
+        {
+            if (Pending != null)
+            {
+                throw new InvalidOperationException("Hay un evento pendiente: primero se elige su opción.");
+            }
+
+            Economy.JobApplication application = Economy.JobPortalRules.Apply(World, Content, World.Player, postingId);
+            Devices.MailSystem.Deliver(World, Content);
+            return application;
+        }
+
         /// <summary>La tarde de estudio que va (D5a); null si no está estudiando.</summary>
         public Education.StudySession? Study { get; private set; }
 

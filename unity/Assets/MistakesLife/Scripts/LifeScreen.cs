@@ -247,6 +247,12 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre el celular encima de la vida (en sus apps, en el correo o en Mensajito), para las capturas.</summary>
+        /// <summary>Abre el portal de empleo del celular (0 los avisos, 1 un aviso abierto, 2 tus postulaciones), para las capturas.</summary>
+        public void OpenJobPortalForCapture(int page)
+        {
+            _phone.ShowJobPortal(_presenter!, page);
+        }
+
         public void OpenPhoneForCapture(bool mail, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);

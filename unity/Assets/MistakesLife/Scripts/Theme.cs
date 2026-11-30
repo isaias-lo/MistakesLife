@@ -390,6 +390,18 @@ namespace MistakesLife.Unity
         };
 
         /// <summary>El color de cada app parodia (solo cómo se ve; el amarillo queda para lo tuyo).</summary>
+        /// <summary>El portal de empleo (D15-3d, Vacante o Laburo): oscuro como las apps de empleo, con su naranjo.</summary>
+        public static readonly Color JobPortalScreen = UiFactory.Hex(0x14161A);
+
+        /// <summary>Cada aviso del portal de empleo, un poco más claro que el fondo.</summary>
+        public static readonly Color JobPortalCard = UiFactory.Hex(0x1E2127);
+
+        /// <summary>El naranjo del portal de empleo: su ícono, su botón Postular y la pestaña elegida (7,7:1 sobre el fondo).</summary>
+        public static readonly Color JobPortalAccent = UiFactory.Hex(0xFF8A3D);
+
+        /// <summary>La letra sobre el naranjo del portal.</summary>
+        public static readonly Color JobPortalAccentInk = UiFactory.Hex(0x111111);
+
         public static Color App(string appId) => appId switch
         {
             "app.correo" => UiFactory.Hex(0x1A73E8),
@@ -400,6 +412,7 @@ namespace MistakesLife.Unity
             "app.sonar" => UiFactory.Hex(0x1E9E7A),
             "app.banco" => UiFactory.Hex(0x0F5E73),
             "app.mercado" => UiFactory.Hex(0x6C4AB6),
+            "app.vacante" => JobPortalAccent,
             _ => UiFactory.Hex(0x55607A),
         };
 

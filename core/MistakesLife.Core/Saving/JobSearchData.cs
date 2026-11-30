@@ -31,5 +31,14 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Desde la versión 34: la última empresa que lo llamó en esta búsqueda.</summary>
         public string? LastCompanyNameId { get; set; }
+
+        /// <summary>Desde la versión 63: el cargo del aviso del portal por el que lo llamaron.</summary>
+        public string? PositionId { get; set; }
+
+        /// <summary>Desde la versión 63: el sueldo de ese aviso.</summary>
+        public decimal? PostingSalary { get; set; }
+
+        /// <summary>Desde la versión 63: sus postulaciones en el portal de empleo.</summary>
+        public System.Collections.Generic.List<JobApplicationData> PortalApplications { get; set; } = new System.Collections.Generic.List<JobApplicationData>();
     }
 }

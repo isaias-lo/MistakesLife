@@ -66,7 +66,7 @@ Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total,
 
 ### Huecos ya conocidos
 
-- **Portal de empleo** con mini entrevista: lo diseña el hilo "Cambiar la forma de las pantallas". Aquí solo queda anotado.
+- **Portal de empleo**: existe desde D15-3d (Vacante/Laburo en el celular; el llamado llega por correo y el descarte también). Falta la mini entrevista por llamada (D15-3e).
 - **Llamadas entrantes** en el celular: hoy solo hay Mensajito. En la vida real te llaman para una entrevista, una oferta, una urgencia o una mala noticia. Pantalla de llamada con quién llama y lo que dice, solo visual y sin voz (accesible). La diseña el hilo de pantallas junto al portal de empleo; cuando exista, la lista de verificación suma "¿te llaman?" como canal.
 - **Salud**: lo cubre D8 (hilo "Seguir con el plan D8").
 

@@ -1980,8 +1980,11 @@ namespace MistakesLife.Core.Events
                 Content.CareerAreaDefinition area = Area(scope, search.Target);
                 Content.CareerDefinition career = scope.Content.GetCareer(area.CareerId);
                 Economy.Company? company = Economy.CompanyRules.Hire(scope.World, scope.Content, _character, career, nameId: search.CompanyNameId);
-                Content.CareerPositionDefinition position = Economy.CareerLadder.StartingPosition(scope.Content, _character, area);
-                Place(scope, search.Kind, area, position, company, raise);
+                // D15-3d: si lo llamaron por un aviso del portal, entra al cargo y con el sueldo del aviso.
+                Content.CareerPositionDefinition position = search.PositionId != null
+                    ? scope.Content.GetCareerPosition(search.PositionId)
+                    : Economy.CareerLadder.StartingPosition(scope.Content, _character, area);
+                Place(scope, search.Kind, area, position, company, raise, search.PostingSalary);
                 if (career.WorkFlag != null)
                 {
                     _character.SetFlag(career.WorkFlag);
@@ -1991,7 +1994,8 @@ namespace MistakesLife.Core.Events
             {
                 Content.JobSearchDefinition rules = Economy.JobSearchRules.Definition(scope.Content, _character) ?? new Content.JobSearchDefinition();
                 Content.SalaryDefinition? salaries = _character.Residence == null ? null : scope.Content.GetCountry(_character.Residence.CountryId).Economy?.Salaries;
-                decimal salary = salaries == null ? 0 : Economy.JobSearchRules.GeneralSalary(rules, salaries, _character, scope.DegreeSalaryOf(_character));
+                decimal salary = search.PostingSalary
+                    ?? (salaries == null ? 0 : Economy.JobSearchRules.GeneralSalary(rules, salaries, _character, scope.DegreeSalaryOf(_character)));
                 _character.Job = new Economy.Job(Economy.JobKind.Employee, Math.Round(salary * raise, MidpointRounding.AwayFromZero), PriceIndex(scope));
             }
 
@@ -2087,13 +2091,17 @@ namespace MistakesLife.Core.Events
             Place(scope, kind, area, position, company, 1);
 
         /// <summary>Igual, con el sueldo multiplicado por <paramref name="raise"/> (lo conseguido al negociar).</summary>
-        private void Place(EventScope scope, Economy.JobKind kind, Content.CareerAreaDefinition area, Content.CareerPositionDefinition position, Economy.Company? company, decimal raise)
+        private void Place(EventScope scope, Economy.JobKind kind, Content.CareerAreaDefinition area, Content.CareerPositionDefinition position, Economy.Company? company, decimal raise) =>
+            Place(scope, kind, area, position, company, raise, null);
+
+        /// <summary>Igual, con el sueldo del aviso del portal si lo hay (D15-3d): la empresa paga lo que publicó.</summary>
+        private void Place(EventScope scope, Economy.JobKind kind, Content.CareerAreaDefinition area, Content.CareerPositionDefinition position, Economy.Company? company, decimal raise, decimal? postedSalary)
         {
             Content.CompanySizeDefinition? size = company == null ? null : scope.Content.GetCountry(company.CountryId).Economy?.Companies?.Size(company.SizeId);
             position = Economy.CompanyRules.Cap(position, size?.MaxPositionDepth);
             Content.CareerDefinition career = scope.Content.GetCareer(area.CareerId);
-            decimal salary = Economy.CareerLadder.Salary(scope.SalaryBasisOf(_character, career), area, position);
-            if (size != null)
+            decimal salary = postedSalary ?? Economy.CareerLadder.Salary(scope.SalaryBasisOf(_character, career), area, position);
+            if (size != null && postedSalary == null)
             {
                 // En un oficio el sueldo base ya es el piso (el mínimo o el convenio): una empresa
                 // chica no paga menos, una grande puede pagar algo más.
