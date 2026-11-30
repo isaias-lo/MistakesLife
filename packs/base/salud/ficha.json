@@ -1,0 +1,11 @@
+{
+  "diagnosticos": [
+    { "id": "diagnostico.hipertension", "marca": "hipertension", "remedio": "remedio.losartan" },
+    { "id": "diagnostico.diabetes", "marca": "diabetes", "remedio": "remedio.metformina" },
+    { "id": "diagnostico.cancer", "marca": "tuvo_cancer" }
+  ],
+  "riesgos": [
+    { "id": "riesgo.alimentacion", "edad_minima": 18, "alto": "jugador.compra != nada && jugador.compra != 'compra.basica'" },
+    { "id": "riesgo.actividad_fisica", "edad_minima": 18, "alto": "jugador.veces_este_mes('accion.deporte') == 0 && jugador.servicio('servicio.transporte') != 'servicio.transporte.caminando'" }
+  ]
+}

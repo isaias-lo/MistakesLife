@@ -210,6 +210,9 @@ namespace MistakesLife.Core.Devices
                 case "vecino":
                     ids.AddRange(Economy.NeighborRules.Neighbors(world, character).Select(c => c.Id));
                     break;
+                case "medico":
+                    ids.AddRange(Health.HealthPlaceRules.Doctors(world, character).Select(c => c.Id));
+                    break;
                 case "profe":
                     if (Education.SchoolRules.Teacher(world, character) is Character teacher)
                     {

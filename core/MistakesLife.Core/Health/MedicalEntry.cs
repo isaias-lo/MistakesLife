@@ -1,0 +1,56 @@
+using System;
+using MistakesLife.Core.Time;
+
+namespace MistakesLife.Core.Health
+{
+    /// <summary>
+    /// Una línea de la ficha médica (D8-1): un diagnóstico que dio un médico, cuándo, si se
+    /// trata, quién lo dijo y dónde. La ficha solo crece: lo que se anotó no se borra, como en
+    /// una ficha real.
+    /// </summary>
+    public sealed class MedicalEntry
+    {
+        /// <summary>Se trata (toma el remedio, va a sus controles).</summary>
+        public const string Treated = "en_tratamiento";
+
+        /// <summary>Se lo dijeron, pero no se trata.</summary>
+        public const string Untreated = "sin_tratamiento";
+
+        /// <summary>Los estados que puede tener un diagnóstico.</summary>
+        public static readonly string[] States = { Treated, Untreated };
+
+        public MedicalEntry(string diagnosisId, GameDate date, string state, int? doctorId, string? placeId)
+        {
+            if (string.IsNullOrWhiteSpace(diagnosisId))
+            {
+                throw new ArgumentException("Falta el diagnóstico.", nameof(diagnosisId));
+            }
+
+            if (Array.IndexOf(States, state) < 0)
+            {
+                throw new ArgumentException($"Estado '{state}' no existe (usa {string.Join(", ", States)}).", nameof(state));
+            }
+
+            DiagnosisId = diagnosisId;
+            Date = date;
+            State = state;
+            DoctorId = doctorId;
+            PlaceId = placeId;
+        }
+
+        /// <summary>Id del diagnóstico (<c>diagnostico.hipertension</c>).</summary>
+        public string DiagnosisId { get; }
+
+        /// <summary>Cuándo se lo dijeron.</summary>
+        public GameDate Date { get; }
+
+        /// <summary>Uno de <see cref="States"/>.</summary>
+        public string State { get; }
+
+        /// <summary>El médico que lo dijo (la persona del momento), o null si no fue con alguien con nombre.</summary>
+        public int? DoctorId { get; }
+
+        /// <summary>Dónde se lo dijeron (un lugar de atención), o null.</summary>
+        public string? PlaceId { get; }
+    }
+}

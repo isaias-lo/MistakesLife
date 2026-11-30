@@ -171,6 +171,21 @@ namespace MistakesLife.Core.Saving
             character.Job = JobOf(d.Job);
             character.PendingInheritance = d.PendingInheritance;
 
+            foreach (MedicalEntryData entry in d.MedicalRecord ?? new List<MedicalEntryData>())
+            {
+                character.MedicalRecord.Add(new Health.MedicalEntry(entry.DiagnosisId, Date(entry.Week), entry.State, entry.DoctorId, entry.PlaceId));
+            }
+
+            if (d.Appointment != null)
+            {
+                character.Appointment = new Health.MedicalVisit(Date(d.Appointment.Week), d.Appointment.PlaceId, d.Appointment.DoctorId);
+            }
+
+            foreach (MedicalVisitData visit in d.MedicalVisits ?? new List<MedicalVisitData>())
+            {
+                character.MedicalVisits.Add(new Health.MedicalVisit(Date(visit.Week), visit.PlaceId, visit.DoctorId));
+            }
+
             foreach (GriefData grief in d.Griefs ?? new List<GriefData>())
             {
                 character.Griefs.Add(new Grief(grief.PersonId, Date(grief.SinceWeek), grief.Relation, grief.Weight) { ReliefWeeks = grief.ReliefWeeks });

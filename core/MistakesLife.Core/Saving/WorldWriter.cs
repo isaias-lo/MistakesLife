@@ -230,6 +230,16 @@ namespace MistakesLife.Core.Saving
                     Weight = g.Weight,
                     ReliefWeeks = g.ReliefWeeks,
                 }).ToList(),
+                MedicalRecord = c.MedicalRecord.Count == 0 ? null : c.MedicalRecord.Select(e => new MedicalEntryData
+                {
+                    DiagnosisId = e.DiagnosisId,
+                    Week = e.Date.TotalWeeks,
+                    State = e.State,
+                    DoctorId = e.DoctorId,
+                    PlaceId = e.PlaceId,
+                }).ToList(),
+                Appointment = c.Appointment == null ? null : new MedicalVisitData { Week = c.Appointment.Date.TotalWeeks, PlaceId = c.Appointment.PlaceId, DoctorId = c.Appointment.DoctorId },
+                MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
                 UnemploymentClaim = c.UnemploymentClaim == null ? null : new UnemploymentClaimData
                 {
                     StartWeek = c.UnemploymentClaim.Start.TotalWeeks,

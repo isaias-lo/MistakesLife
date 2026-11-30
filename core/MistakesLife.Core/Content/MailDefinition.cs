@@ -17,7 +17,13 @@ namespace MistakesLife.Core.Content
     public sealed class MailDefinition
     {
         /// <summary>Temas de correo: la pantalla les pone su ícono y los ordena.</summary>
-        public static readonly string[] Topics = { "trabajo", "estudio", "banco", "estado", "juzgado", "personal", "publicidad", "estafa" };
+        public static readonly string[] Topics = { "trabajo", "estudio", "banco", "estado", "juzgado", "salud", "personal", "publicidad", "estafa" };
+
+        /// <summary>Documentos que un correo puede traer adjuntos.</summary>
+        public static readonly string[] Attachments = { MedicalRecordAttachment };
+
+        /// <summary>Tu ficha médica, como estaba el día del correo (D8-1).</summary>
+        public const string MedicalRecordAttachment = "documento.ficha_medica";
 
         /// <summary>Cada cuánto puede llegar un correo periódico: la primera semana de cada mes, de enero, mayo y septiembre, o de un mes del año.</summary>
         public static readonly string[] Periods = { "mes", "cuatrimestre", "anio" };
@@ -45,6 +51,13 @@ namespace MistakesLife.Core.Content
         /// <summary>Con "cada": "anio", el mes (1 a 12) en que llega, en su primera semana.</summary>
         [JsonProperty("en_mes")]
         public int? InMonth { get; set; }
+
+        /// <summary>
+        /// El documento que trae adjunto (uno de <see cref="Attachments"/>), o null. Se arma con lo
+        /// que el personaje tenía el día que llegó el correo: la ficha médica de ese día.
+        /// </summary>
+        [JsonProperty("adjunto")]
+        public string? Attachment { get; set; }
 
         /// <summary>Condición sobre quien lo recibe (por ejemplo "jugador.trabaja"), o vacía si llega siempre.</summary>
         [JsonProperty("condiciones")]

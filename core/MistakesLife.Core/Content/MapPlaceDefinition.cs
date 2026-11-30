@@ -14,14 +14,20 @@ namespace MistakesLife.Core.Content
     /// </summary>
     public sealed class MapPlaceDefinition
     {
-        /// <summary>Lo que puede abrir un lugar en vez de mostrar acciones: tu casa, tu colegio o tu pega.</summary>
-        public static readonly string[] Opens = { OpensHome, OpensStudies, OpensWork };
+        /// <summary>Lo que puede abrir un lugar en vez de mostrar acciones: tu casa, tu colegio, tu pega o un lugar de salud.</summary>
+        public static readonly string[] Opens = { OpensHome, OpensStudies, OpensWork, OpensHealth };
 
         public const string OpensHome = "casa";
 
         public const string OpensStudies = "estudios";
 
         public const string OpensWork = "trabajo";
+
+        /// <summary>
+        /// Abre el lugar de salud con el mismo id (D8-1b): sus médicos y pedir hora
+        /// (<c>LifePresenter.OpenHealthPlace</c>).
+        /// </summary>
+        public const string OpensHealth = "salud";
 
         /// <summary>Id estable: <c>lugar.barrio.&lt;nombre&gt;</c> en base, <c>lugar.&lt;país&gt;.&lt;nombre&gt;</c> en un país.</summary>
         [JsonProperty("id", Required = Required.Always)]

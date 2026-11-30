@@ -207,6 +207,16 @@ namespace MistakesLife.Core.Content
         /// <summary>Valor de "fecha" para los cumpleaños.</summary>
         public const string BirthdayDate = "cumpleanos";
 
+        /// <summary>
+        /// Valor de "fecha" para la consulta médica (D8-1b): el momento pasa la semana de tu hora
+        /// médica (o la siguiente, si esa semana pasó otro momento), las veces que pidas hora.
+        /// </summary>
+        public const string AppointmentDate = "hora_medica";
+
+        /// <summary>Si el momento es el día de tu hora médica.</summary>
+        [JsonIgnore]
+        public bool OnAppointment => Date == AppointmentDate;
+
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]
         public bool OnBirthday => Date == BirthdayDate;

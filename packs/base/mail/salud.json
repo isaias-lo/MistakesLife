@@ -1,0 +1,26 @@
+[
+  {
+    "id": "correo.salud.diagnostico",
+    "remitente": "remitente.centro_de_salud",
+    "tema": "salud",
+    "adjunto": "documento.ficha_medica"
+  },
+  {
+    "id": "correo.salud.conclusion.bien",
+    "remitente": "remitente.centro_de_salud",
+    "tema": "salud",
+    "adjunto": "documento.ficha_medica"
+  },
+  {
+    "id": "correo.salud.conclusion.habitos",
+    "remitente": "remitente.centro_de_salud",
+    "tema": "salud",
+    "adjunto": "documento.ficha_medica"
+  },
+  {
+    "id": "correo.salud.conclusion.tratamiento",
+    "remitente": "remitente.centro_de_salud",
+    "tema": "salud",
+    "adjunto": "documento.ficha_medica"
+  }
+]

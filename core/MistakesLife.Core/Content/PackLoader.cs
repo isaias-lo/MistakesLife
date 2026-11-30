@@ -101,6 +101,11 @@ namespace MistakesLife.Core.Content
                 content.AddAppsJson(packId, Source(packDirectory, file.Substring(prefix.Length)), bundle.Files[file]);
             }
 
+            foreach (string file in JsonFiles(bundle, prefix, "salud"))
+            {
+                content.AddHealthJson(packId, Source(packDirectory, file.Substring(prefix.Length)), bundle.Files[file]);
+            }
+
             foreach (string file in JsonFiles(bundle, prefix, "mail"))
             {
                 content.AddMailJson(packId, Source(packDirectory, file.Substring(prefix.Length)), bundle.Files[file]);
