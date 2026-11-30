@@ -1,0 +1,15 @@
+[
+  { "id": "foto.egreso_media", "al_anotar": ["diario.egreso_media"], "textos": ["foto.egreso_media.texto.1", "foto.egreso_media.texto.2", "foto.egreso_media.texto.3"] },
+  { "id": "foto.fiesta_bienvenida", "al_anotar": ["diario.universidad.fiesta_mechones"], "textos": ["foto.fiesta_bienvenida.texto.1", "foto.fiesta_bienvenida.texto.2", "foto.fiesta_bienvenida.texto.3"], "pesa_en_entrevista": true },
+  { "id": "foto.concierto_taller", "al_anotar": ["diario.taller.concierto_musica"], "textos": ["foto.concierto_taller.texto.1", "foto.concierto_taller.texto.2", "foto.concierto_taller.texto.3"] },
+  { "id": "foto.primer_dia_trabajo", "al_anotar": ["diario.pega.primer_dia"], "textos": ["foto.primer_dia_trabajo.texto.1", "foto.primer_dia_trabajo.texto.2", "foto.primer_dia_trabajo.texto.3"] },
+  { "id": "foto.ascenso", "al_anotar": ["diario.ascenso", "diario.pega.ascenso_ganado", "diario.pega.ascenso_pedido_si"], "textos": ["foto.ascenso.texto.1", "foto.ascenso.texto.2", "foto.ascenso.texto.3"] },
+  { "id": "foto.pareja", "al_anotar": ["diario.pareja.pololeo"], "textos": ["foto.pareja.texto.1", "foto.pareja.texto.2", "foto.pareja.texto.3"] },
+  { "id": "foto.vivir_juntos", "al_anotar": ["diario.pareja.vivir_juntos"], "textos": ["foto.vivir_juntos.texto.1", "foto.vivir_juntos.texto.2", "foto.vivir_juntos.texto.3"] },
+  { "id": "foto.casa_nueva", "al_anotar": ["diario.vivienda.mudanza"], "textos": ["foto.casa_nueva.texto.1", "foto.casa_nueva.texto.2", "foto.casa_nueva.texto.3"] },
+  { "id": "foto.viaje_pareja", "al_anotar": ["diario.viaje_con_pareja", "diario.pareja.escapada"], "textos": ["foto.viaje_pareja.texto.1", "foto.viaje_pareja.texto.2", "foto.viaje_pareja.texto.3"] },
+  { "id": "foto.vacaciones", "al_anotar": ["diario.pega.vacaciones"], "textos": ["foto.vacaciones.texto.1", "foto.vacaciones.texto.2", "foto.vacaciones.texto.3"] },
+  { "id": "foto.negocio", "al_anotar": ["diario.negocio.abrio"], "textos": ["foto.negocio.texto.1", "foto.negocio.texto.2", "foto.negocio.texto.3"] },
+  { "id": "foto.cumpleanos", "al_anotar": ["diario.cumpleanos"], "textos": ["foto.cumpleanos.texto.1", "foto.cumpleanos.texto.2", "foto.cumpleanos.texto.3"] },
+  { "id": "foto.nacimiento", "al_anotar": ["diario.nace_hijo", "diario.nace_hija"], "textos": ["foto.nacimiento.texto.1", "foto.nacimiento.texto.2", "foto.nacimiento.texto.3"] }
+]

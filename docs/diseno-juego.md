@@ -156,6 +156,8 @@ La identidad del juego es **un diario y un expediente de tu vida**: titulares de
 
 **Las apps del celular no siguen esta identidad.** Cada app que se instala en el juego tiene su propio diseño, como las de verdad.
 
+**Pero toda app respeta el modo del jugador** (Isaias, 30-11-2026): si eligió modo oscuro o claro para cuidar su vista, las apps del celular también cambian. Por eso cada app se diseña con sus dos juegos de colores, el oscuro y el claro, con la misma identidad. El oscuro nunca es negro: es un color oscuro con tono (como el café tinta de Instante). Instante: en modo oscuro "Revelado" (café tinta #17130F, papel #241E19, rojo tomate #FF7A4D); en modo claro "Postal" (fondo #EEF1F8, tarjetas blancas, azul cobalto #2747D9 y amarillo #FFD23F). Bocetos: https://claude.ai/artifact/3acDLxDweakhATfs3X7rXE
+
 **Sonidos del sistema** (objetos reales del mundo del diario, siempre el mismo para la misma acción): botón amarillo = pasada de destacador; seguir un mes = hojas de diario que pasan; un año = fajo de diarios que cae; momento de rutina = papel que se desliza; momento grave = golpe grave y teletipo; algo queda registrado = timbre de goma; capítulo = rotativa de imprenta; mensaje o correo = vibración corta; dinero = clic de cajero, más grave si sale; no se puede = golpe seco.
 
 **Dos reglas para cuidarla:**

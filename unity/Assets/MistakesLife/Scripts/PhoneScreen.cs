@@ -382,6 +382,7 @@ namespace MistakesLife.Unity
                 : app.IsBank ? (Action)DrawBankApp
                 : app.AppId == _presenter?.JobPortal()?.AppId ? () => DrawJobPortal(false)
                 : app.AppId == _presenter?.HomeMarket()?.AppId ? () => DrawHomeMarket(null)
+                : app.AppId == InstanteScreen.AppId ? () => DrawInstante(InstanteScreen.Page.Home)
                 : () => DrawEmptyApp(app);
             Icon(row, app.AppId, app.Name, app.Unread, open);
         }
@@ -566,6 +567,27 @@ namespace MistakesLife.Unity
 
             Space(_body, 12f);
             UiFactory.Label(_body, sale.Note, TextSize.Note, Theme.MutedInk);
+        }
+
+        /// <summary>Instante, la app de fotos: se dibuja en <see cref="InstanteScreen"/>, con sus colores del modo del juego.</summary>
+        private void DrawInstante(InstanteScreen.Page page)
+        {
+            InstanteScreen.Draw(new InstanteScreen.Frame(
+                _body,
+                _presenter!,
+                title =>
+                {
+                    Prepare(home: false, title: title, back: DrawHome);
+                    _screenImage.color = Theme.InstanteBack;
+                    _scrollImage.color = Theme.InstanteBack;
+                    _appBarImage.color = Theme.InstanteBack;
+                    _appTitle.color = Theme.InstanteInk;
+                    _clock.color = Theme.InstanteInk;
+                    _back.GetComponentInChildren<TextMeshProUGUI>().color = Theme.InstanteAccent;
+                },
+                DrawInstante,
+                () => Changed?.Invoke(),
+                DrawConversation), page);
         }
 
         /// <summary>Los colores de Mi Techo: oscuro cálido, con su terracota de techo.</summary>

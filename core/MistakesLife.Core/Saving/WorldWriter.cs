@@ -177,6 +177,21 @@ namespace MistakesLife.Core.Saving
                         LimitedSent = chat.LimitedSent.Count == 0 ? null : chat.LimitedSent.OrderBy(p => p.Key, System.StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
                     }).ToList(),
                 },
+                Instante = c.Instante == null ? null : new InstantAccountData
+                {
+                    JournalCursor = c.Instante.JournalCursor,
+                    LikesSeen = c.Instante.LikesSeen,
+                    Offers = c.Instante.Offers.Select(o => new InstantOfferData { PhotoId = o.PhotoId, Week = o.Date.TotalWeeks }).ToList(),
+                    Posts = c.Instante.Posts.Select(p => new InstantPostData
+                    {
+                        PhotoId = p.PhotoId,
+                        Week = p.Date.TotalWeeks,
+                        CaptionIndex = p.CaptionIndex,
+                        IsPublic = p.IsPublic,
+                        Archived = p.Archived,
+                        Likes = p.Likes.Select(l => new InstantLikeData { PersonId = l.PersonId, Week = l.Date.TotalWeeks }).ToList(),
+                    }).ToList(),
+                },
                 LastAreaId = c.LastPosition?.AreaId,
                 LastPositionId = c.LastPosition?.PositionId,
                 LastPayslip = c.LastPayslip == null ? null : new PayslipData

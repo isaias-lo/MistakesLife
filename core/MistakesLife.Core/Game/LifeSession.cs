@@ -109,6 +109,7 @@ namespace MistakesLife.Core.Game
                 .Register(new BirthdaySystem())
                 .Register(new MailSystem(content))
                 .Register(new ChatSystem(content))
+                .Register(new InstanteSystem(content))
                 .Register(new WishSystem(content));
         }
 
@@ -678,6 +679,26 @@ namespace MistakesLife.Core.Game
 
             ChatSystem.Reply(World, Content, World.Player, otherId, replyIndex);
         }
+
+        /// <summary>
+        /// El jugador sube a Instante una de sus fotos por subir (ver <see cref="Presentation.InstanteView.Offers"/>),
+        /// con uno de sus textos (o -1, sin texto), para "Todos" o solo para su gente. No cambia
+        /// nada del momento que esté en pantalla, así que se puede hacer con el tiempo parado.
+        /// </summary>
+        public void PublishInstant(int offerIndex, int captionIndex, bool isPublic) =>
+            InstanteSystem.Publish(World, World.Player, offerIndex, captionIndex, isPublic);
+
+        /// <summary>El jugador decide no subir esa foto a Instante.</summary>
+        public void SkipInstant(int offerIndex) => InstanteSystem.Skip(World.Player, offerIndex);
+
+        /// <summary>El jugador archiva una de sus fotos de Instante: ya no la ve nadie más.</summary>
+        public void ArchiveInstant(int postIndex) => InstanteSystem.Archive(World.Player, postIndex);
+
+        /// <summary>El jugador cambia quién ve una de sus fotos de Instante.</summary>
+        public void SetInstantPublic(int postIndex, bool isPublic) => InstanteSystem.SetPublic(World.Player, postIndex, isPublic);
+
+        /// <summary>El jugador vio sus avisos de Instante.</summary>
+        public void SeeInstantLikes() => InstanteSystem.SeeLikes(World.Player);
 
         /// <summary>
         /// El jugador le escribe primero a esa persona por Mensajito (un id de packs/*/escribir/

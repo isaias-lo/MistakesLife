@@ -1293,6 +1293,23 @@ El jugador también puede escribirle primero a la gente de su vida ("Nuevo chat"
 
 No se puede escribir a quien espera que le contestes, ni dos veces sin respuesta, ni repetir lo mismo en medio año, ni mientras hay un evento por decidir. Unity las lee con `LifePresenter.ChatContacts()` y `Chat(id).Openers`, y escribe con `WriteChat(id, idDelMensaje)`.
 
+## Instante (instante/)
+
+Instante es la app de fotos del celular. **Nada se inventa**: cada foto nace de algo que le pasó al jugador (una línea de su diario: se tituló, abrió un negocio, se fue a vivir con su pareja) y queda lista para subir durante 4 semanas. El jugador decide si la sube, con cuál de sus tres textos (o sin texto) y quién la ve: "Todos" o solo su gente. No hay seguidores desconocidos: le dan me gusta las personas reales de su vida durante las dos semanas siguientes, más probable de quien más lo quiere y nunca de quien le tiene mucho rencor. Si la foto es solo para su gente, la ven su familia, su pareja y sus amigos; si es para "Todos", también sus colegas, su jefatura, sus compañeros, sus vecinos y sus ex. La cuenta se tiene desde los 13 años (lo que piden las apps de fotos por la ley COPPA). Las fotos de un paquete van en `instante/*.json` (una lista):
+
+```json
+[
+  { "id": "foto.fiesta_bienvenida", "al_anotar": ["diario.universidad.fiesta_mechones"],
+    "textos": ["foto.fiesta_bienvenida.texto.1", "foto.fiesta_bienvenida.texto.2", "foto.fiesta_bienvenida.texto.3"],
+    "pesa_en_entrevista": true }
+]
+```
+
+- `id`: empieza con `foto.` y es también la clave del texto que dice qué se ve en la foto.
+- `al_anotar`: las líneas del diario que dejan la foto lista (obligatorio). Si la línea es de una carrera o de un país, la foto va en el paquete de esa carrera o país.
+- `textos`: exactamente tres claves distintas, los textos que el jugador puede elegir.
+- `pesa_en_entrevista`: si es de las fotos que una empresa mira con malos ojos cuando revisa las redes de quien postula (una fiesta). Las que ven "Todos" y no están archivadas forman "tu huella" en el perfil.
+
 ## Tu horario (actividades/)
 
 Lo que el jugador puede pegar en su horario (rediseño R2, `docs/archivo/rediseno-vida.md`). El horario tiene 14 bloques: la tarde y la noche de cada día, de lunes a domingo. La mañana no se llena: la ponen el colegio, los estudios o el trabajo. Desde los 6 años, cada vez que cambia de etapa (por ejemplo, al entrar a estudiar) y, en el colegio, cada año el día que empiezan las clases (`inicio_ano_escolar` del país), el juego le sugiere un horario y detiene el tiempo para que lo arme. El sugerido mantiene casi todo lo del horario anterior que todavía se puede hacer (70 %) y elige lo demás según su forma de ser. Después la vida sigue sola con él.

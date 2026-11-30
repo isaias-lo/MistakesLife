@@ -445,5 +445,74 @@ namespace MistakesLife.Unity
             "publicidad" => UiFactory.Hex(0xD04F8F),
             _ => UiFactory.Hex(0x55607A),
         };
+
+        // ─── Instante, la app de fotos (bocetos aprobados el 30-11-2026) ───
+        // Tiene su propia identidad y sigue el modo del juego (Isaias, 30-11-2026): en modo oscuro
+        // "Revelado" (café tinta y papel de foto, rojo tomate) y en modo claro "Postal" (claro, azul
+        // cobalto y amarillo). El oscuro nunca es negro.
+
+        /// <summary>
+        /// Si el juego está en modo claro. Lo enciende el interruptor de Configuración (D14b); hasta
+        /// entonces el juego está en modo oscuro. Las apps que tienen sus dos modos lo leen.
+        /// </summary>
+        public static bool LightMode { get; set; }
+
+        /// <summary>El fondo de Instante.</summary>
+        public static Color InstanteBack => LightMode ? UiFactory.Hex(0xEEF1F8) : UiFactory.Hex(0x17130F);
+
+        /// <summary>Las tarjetas (cada foto, cada aviso, los botones secundarios).</summary>
+        public static Color InstanteCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x241E19);
+
+        /// <summary>El texto (más de 12:1 sobre el fondo en los dos modos).</summary>
+        public static Color InstanteInk => LightMode ? UiFactory.Hex(0x141A2E) : UiFactory.Hex(0xF3EAE0);
+
+        /// <summary>El texto secundario (cuándo, para quién): más de 4.5:1 sobre las tarjetas.</summary>
+        public static Color InstanteMuted => LightMode ? UiFactory.Hex(0x4A5068) : UiFactory.Hex(0xB8AA9B);
+
+        /// <summary>El color de Instante: rojo tomate en oscuro, azul cobalto en claro. La página abierta y el botón Subir.</summary>
+        public static Color InstanteAccent => LightMode ? UiFactory.Hex(0x2747D9) : UiFactory.Hex(0xFF7A4D);
+
+        /// <summary>El texto sobre el color de Instante.</summary>
+        public static Color InstanteAccentInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x17130F);
+
+        /// <summary>La opción elegida al subir (va también con ✓ y en negrita).</summary>
+        public static Color InstanteChosen => LightMode ? UiFactory.Hex(0xDDE2EE) : UiFactory.Hex(0x3A2F27);
+
+        /// <summary>El recuadro de la huella: papel tostado en oscuro, amarillo suave en claro.</summary>
+        public static Color InstanteNote => LightMode ? UiFactory.Hex(0xFFF1BF) : UiFactory.Hex(0x2A2420);
+
+        /// <summary>El texto del aviso de la huella (va también con "!").</summary>
+        public static Color InstanteWarning => LightMode ? UiFactory.Hex(0x6B4300) : UiFactory.Hex(0xFFB08F);
+
+        /// <summary>El marco de papel de cada foto.</summary>
+        public static Color InstantePhotoFrame => LightMode ? UiFactory.Hex(0xDDE2EE) : UiFactory.Hex(0x3A2F27);
+
+        /// <summary>La franja de abajo de cada foto, con lo que se ve en ella.</summary>
+        public static Color InstanteCaptionBack => LightMode ? new Color(1f, 1f, 1f, 0.9f) : new Color(0.09f, 0.075f, 0.059f, 0.85f);
+
+        public static Color InstanteCaptionInk => InstanteInk;
+
+        private static readonly Color[] InstanteDarkPhotos =
+        {
+            UiFactory.Hex(0x4E3B2C), UiFactory.Hex(0x3F4A4E), UiFactory.Hex(0x4D4232), UiFactory.Hex(0x5B3A3A), UiFactory.Hex(0x3E4A3A), UiFactory.Hex(0x4A3F55),
+        };
+
+        private static readonly Color[] InstanteLightPhotos =
+        {
+            UiFactory.Hex(0xC9D3EC), UiFactory.Hex(0xD8E6DA), UiFactory.Hex(0xF3E2B8), UiFactory.Hex(0xEBCFCF), UiFactory.Hex(0xD6E4F0), UiFactory.Hex(0xE2D6EE),
+        };
+
+        /// <summary>El tono de una foto: siempre el mismo para la misma foto (por su id).</summary>
+        public static Color InstantePhoto(string photoId)
+        {
+            int sum = 0;
+            foreach (char c in photoId)
+            {
+                sum += c;
+            }
+
+            Color[] tones = LightMode ? InstanteLightPhotos : InstanteDarkPhotos;
+            return tones[sum % tones.Length];
+        }
     }
 }
