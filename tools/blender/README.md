@@ -60,6 +60,18 @@ PH, 3 ambientes con portero, depto con amenities, PH reciclado y casona) y la ma
 Paz y el conurbano de casas bajas. Los edificios porteños van entre medianeras, con vereda de baldosas,
 cordón y árbol en su cantero.
 
+`calle_ar.py` tiene lo que va al frente en la calle de cada lugar de Buenos Aires: el kiosco de barrio
+(`barrio.kiosco`), la boca del subte con el cartel del color de su línea (`barrio.subte_a`, celeste,
+Caballito; `barrio.subte_d`, verde, Palermo) y la estación del tren Roca con su andén elevado, las vías
+y la catenaria (`barrio.estacion_roca`, Florencio Varela). Los peldaños del subte van pintados: el
+suelo del juego tapa todo lo que queda bajo la vereda.
+
+`interiores_ar.py` tiene las 9 viviendas de Buenos Aires por dentro (`interior.<tipo>`, D7a-6d), con las
+mismas reglas que `interiores.py`. Lo porteño va en los detalles: mosaico granítico en el monoblock,
+parquet de roble en los departamentos de los 70, pinotea y techos de 3,2 m en los PH, la estufa de tiro
+balanceado, el portero eléctrico, la pava y el mate, y la parrilla de ladrillo en el patio. Las
+puertas-ventana del frente se llaman "Muro ventanal" para esconderse junto con el muro del frente.
+
 `interiores.py` tiene esas 9 viviendas por dentro (`interior.<tipo>`, D7a-5e): lo que se ve en
 "Tu casa" cuando el jugador la arrienda. Son maquetas cortadas con las medidas del aviso: el living
 a la izquierda (con la puerta de entrada y la cocina) y los dormitorios a la derecha, los tabiques
