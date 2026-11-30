@@ -91,5 +91,10 @@
   "chat.colega.renuncia_hoy": "¿Te fuiste? ¡Ni llegamos a despedirnos! Mucha suerte en lo que venga.",
   "chat.colega.ultimo_dia": "Hoy se notó tu escritorio vacío. Te vamos a extrañar. No te pierdas.",
   "chat.colega.ultimo_dia.resp.juntemonos": "Yo también. Juntémonos un día después del laburo.",
-  "chat.socio.buen_mes.resp.vamos": "¡Dale! Sigamos así."
+  "chat.socio.buen_mes.resp.vamos": "¡Dale! Sigamos así.",
+  "chat.jefe.tarea_no_entregada.resp.perdon": "Perdón, se me juntó todo. Mañana lo tenés.",
+  "chat.jefe.tarea_con_errores": "Revisé lo que me mandaste y tiene errores. Corregilo hoy, por favor.",
+  "chat.jefe.tarea_con_errores.resp.corrijo": "Tenés razón. Lo corrijo ahora.",
+  "chat.jefe.ascenso_si": "Felicitaciones por el puesto nuevo. Te lo ganaste.",
+  "chat.jefe.ascenso_no": "Sé que no era la respuesta que esperabas. Seguí así y lo volvemos a hablar en unos meses."
 }

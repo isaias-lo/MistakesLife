@@ -2,6 +2,7 @@
   {
     "id": "evento.contabilidad.tarea.cierre_mes",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.cierre_mes'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -64,6 +65,7 @@
   {
     "id": "evento.contabilidad.tarea.iva",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.iva'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -126,6 +128,7 @@
   {
     "id": "evento.contabilidad.tarea.conciliacion",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.conciliacion'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -188,6 +191,7 @@
   {
     "id": "evento.contabilidad.tarea.renta",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.renta'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -250,6 +254,7 @@
   {
     "id": "evento.contabilidad.tarea.fiscalizacion",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.fiscalizacion'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -312,6 +317,7 @@
   {
     "id": "evento.contabilidad.tarea.liquidaciones",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.liquidaciones'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -374,6 +380,7 @@
   {
     "id": "evento.contabilidad.tarea.previred",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.previred'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -436,6 +443,7 @@
   {
     "id": "evento.contabilidad.tarea.finiquito",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.finiquito'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -498,6 +506,7 @@
   {
     "id": "evento.contabilidad.tarea.muestra_auditoria",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.muestra_auditoria'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -560,6 +569,7 @@
   {
     "id": "evento.contabilidad.tarea.reunion_cliente",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.reunion_cliente'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -622,6 +632,7 @@
   {
     "id": "evento.contabilidad.tarea.rendiciones",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.rendiciones'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -684,6 +695,7 @@
   {
     "id": "evento.contabilidad.tarea.activo_fijo",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.activo_fijo'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -746,6 +758,7 @@
   {
     "id": "evento.contabilidad.tarea.inicio_actividades",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.inicio_actividades'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -808,6 +821,7 @@
   {
     "id": "evento.contabilidad.tarea.regimen",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.regimen'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -870,6 +884,7 @@
   {
     "id": "evento.contabilidad.tarea.rectificar",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.rectificar'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -932,6 +947,7 @@
   {
     "id": "evento.contabilidad.tarea.contratos",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.contabilidad.contratos'",
     "probabilidad_anual": 1,
     "opciones": [

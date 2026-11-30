@@ -43,12 +43,12 @@ Al cerrar cada serie (D7, D8...) o una vez al mes, un agente vuelve a armar el m
 
 ## 4. Mapa de conexiones (29-11-2026)
 
-Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total, 323 sin lugar (60 %); 414 líneas del diario, 228 que no llegaban a ningún correo, mensaje ni capítulo (55 %). Ese mismo día se arreglaron 23 (correos del banco y reacciones de tu gente) y después 9 avisos chicos (roomie, renuncia, finiquito, negocio): quedan 196.
+Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total, 323 sin lugar (60 %); 414 líneas del diario, 228 que no llegaban a ningún correo, mensaje ni capítulo (55 %). Ese mismo día se arreglaron 23 (correos del banco y reacciones de tu gente) después 9 avisos chicos (roomie, renuncia, finiquito, negocio) y 4 de la pega: quedan 192. El 30-11, 82 momentos de la pega ganaron su lugar: quedan 241 sin lugar.
 
 | Módulo | Cómo lo empieza el jugador | Correo | Mensajito | Escena 3D | Diario y capítulo | Huecos principales |
 |---|---|---|---|---|---|---|
 | Buscar trabajo | Solo llega: eventos o pedirle a un conocido. **No hay portal ni botón para postular.** | Sí (llamado, rechazo, contrato) | No (y no hay llamadas: en la vida real te llaman para la entrevista) | No (8 momentos sin lugar) | Sin capítulo | Portal de empleo con entrevista (lo diseña el hilo de pantallas); la ropa de entrevista y las cartas no se ven |
-| La pega | Acciones (aumento, renunciar, iniciativas) | Sí: liquidación, ascenso, despido, renuncia y finiquito (primer día no) | A medias: un colega te escribe en tu último día o si te vas de golpe | Sí en 15 momentos de la pega; **las 50 tareas del mes no tienen lugar** | 27 líneas de la pega sin aviso | La jefa nunca escribe; la tarea del IVA no muestra la oficina |
+| La pega | Acciones (aumento, renunciar, iniciativas) | Sí: liquidación, ascenso, despido, renuncia y finiquito (primer día no) | Sí: tu jefa te escribe por la tarea atrasada o con errores y por el ascenso pedido; un colega en tu último día | Sí: desde el 30-11 las tareas del mes y los momentos de cada área muestran tu pega con tu jefa o tu equipo | 27 líneas de la pega sin aviso | La jefa no avisa por correo las tareas nuevas |
 | Oficios (garzón, vendedor, maestro) | Eventos | No | No | Sí (28 de 31 momentos con lugar) | Sin capítulo en la mayoría | Despido y amonestación sin aviso |
 | Colegio | Llega solo (calendario) | No (está bien de niño) | No | Sí (todos con lugar) | Capítulos sí; talleres y centro de alumnos no | Grupo del curso por Mensajito desde los 12; comunicaciones a los papás |
 | Universidad y PAES | Acción y eventos | Sí (admisión, ramo reprobado, titulación, inscripción) | No | Sí (todos con lugar) | Semestre aprobado, tesis y electivos sin aviso | Grupo de la sección por Mensajito; aviso de la defensa de tesis |

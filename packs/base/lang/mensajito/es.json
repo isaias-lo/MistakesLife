@@ -163,5 +163,15 @@
   "chat.colega.ultimo_dia": "Hoy se notó tu escritorio vacío. Te vamos a echar de menos. No te pierdas.",
   "chat.colega.ultimo_dia.resp.juntemonos": "Yo también. Juntémonos un día después del trabajo.",
   "chat.socio.buen_mes": "¡Mejor mes desde que partimos! Esto va para arriba.",
-  "chat.socio.buen_mes.resp.vamos": "¡Vamos! Sigamos así."
+  "chat.socio.buen_mes.resp.vamos": "¡Vamos! Sigamos así.",
+  "chat.jefe.tarea_no_entregada": "¿Qué pasó con lo que te pedí? Lo necesitaba para ayer. Mañana a primera hora lo vemos.",
+  "chat.jefe.tarea_no_entregada.resp.perdon": "Perdón, se me juntó todo. Mañana lo tienes.",
+  "chat.jefe.tarea_no_entregada.resp.explico": "Tuve un problema. Mañana te explico en persona.",
+  "chat.jefe.tarea_con_errores": "Revisé lo que me mandaste y viene con errores. Corrígelo hoy, por favor.",
+  "chat.jefe.tarea_con_errores.resp.corrijo": "Tienes razón. Lo corrijo ahora.",
+  "chat.jefe.ascenso_si": "Felicitaciones por el cargo nuevo. Te lo ganaste.",
+  "chat.jefe.ascenso_si.resp.gracias": "Gracias por la confianza. No te voy a fallar.",
+  "chat.jefe.ascenso_no": "Sé que no era la respuesta que esperabas. Sigue así y lo volvemos a conversar en unos meses.",
+  "chat.jefe.ascenso_no.resp.entiendo": "Entiendo. Sigo trabajando.",
+  "chat.jefe.ascenso_no.resp.que_falta": "¿Qué me falta para lograrlo? Quiero saberlo."
 }

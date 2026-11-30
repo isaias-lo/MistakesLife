@@ -18,5 +18,9 @@
   {"id": "chat.companero_casa.no_paga_exigiste", "de": "companero_casa", "al_anotar": ["diario.roomie.no_paga.exigir"], "condiciones_persona": "persona.llego_por_aviso && (persona.responsabilidad < 40 || persona.moroso)", "respuestas": [{"id": "chat.companero_casa.no_paga_exigiste.resp.a_tiempo", "respeto": 1}, {"id": "chat.companero_casa.no_paga_exigiste.resp.perdon", "carino": 1, "rencor": -1}]},
   {"id": "chat.colega.renuncia_hoy", "de": "colega", "al_anotar": ["diario.pega.renuncia_hoy"], "carino_minimo": 40, "respuestas": [{"id": "chat.colega.renuncia_hoy.resp.gracias", "carino": 1}]},
   {"id": "chat.colega.ultimo_dia", "de": "colega", "al_anotar": ["diario.pega.ultimo_dia"], "carino_minimo": 40, "respuestas": [{"id": "chat.colega.ultimo_dia.resp.juntemonos", "carino": 2}]},
-  {"id": "chat.socio.buen_mes", "de": "socio", "al_anotar": ["diario.negocio.buen_mes"], "respuestas": [{"id": "chat.socio.buen_mes.resp.vamos", "carino": 1, "confianza": 1}]}
+  {"id": "chat.socio.buen_mes", "de": "socio", "al_anotar": ["diario.negocio.buen_mes"], "respuestas": [{"id": "chat.socio.buen_mes.resp.vamos", "carino": 1, "confianza": 1}]},
+  {"id": "chat.jefe.tarea_no_entregada", "de": "jefe", "al_anotar": ["diario.tarea.no_entregada"], "respuestas": [{"id": "chat.jefe.tarea_no_entregada.resp.perdon", "respeto": 1}, {"id": "chat.jefe.tarea_no_entregada.resp.explico", "confianza": 1}]},
+  {"id": "chat.jefe.tarea_con_errores", "de": "jefe", "al_anotar": ["diario.tarea.rapido_mal", "diario.tarea.saber_mal"], "respuestas": [{"id": "chat.jefe.tarea_con_errores.resp.corrijo", "respeto": 1}]},
+  {"id": "chat.jefe.ascenso_si", "de": "jefe", "al_anotar": ["diario.pega.ascenso_pedido_si", "diario.pega.ascenso_ganado"], "respuestas": [{"id": "chat.jefe.ascenso_si.resp.gracias", "carino": 1, "respeto": 1}]},
+  {"id": "chat.jefe.ascenso_no", "de": "jefe", "al_anotar": ["diario.pega.ascenso_pedido_no"], "respuestas": [{"id": "chat.jefe.ascenso_no.resp.entiendo", "respeto": 1}, {"id": "chat.jefe.ascenso_no.resp.que_falta", "confianza": 1}]}
 ]
