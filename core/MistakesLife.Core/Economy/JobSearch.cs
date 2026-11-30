@@ -60,5 +60,14 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>Cuánto más paga la oferta después de negociar (0.08 = 8 % más), o 0.</summary>
         public double Raise { get; set; }
+
+        /// <summary>D15-3d: el cargo del aviso al que postuló en el portal (null si lo llamaron por otra forma de buscar).</summary>
+        public string? PositionId { get; set; }
+
+        /// <summary>D15-3d: el sueldo del aviso del portal (la oferta parte de ahí), o null.</summary>
+        public decimal? PostingSalary { get; set; }
+
+        /// <summary>D15-3d: las postulaciones hechas en el portal de empleo, la más vieja primero.</summary>
+        public System.Collections.Generic.List<JobApplication> PortalApplications { get; } = new System.Collections.Generic.List<JobApplication>();
     }
 }

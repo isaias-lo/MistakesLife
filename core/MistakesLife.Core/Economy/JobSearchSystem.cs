@@ -39,6 +39,8 @@ namespace MistakesLife.Core.Economy
                     continue;
                 }
 
+                // D15-3d: las respuestas del portal de empleo que llegan esta semana.
+                JobPortalRules.DeliverAnswers(world, character);
                 if (search.MethodId == null || search.Stage != JobSearchStage.Searching)
                 {
                     continue;
@@ -53,6 +55,12 @@ namespace MistakesLife.Core.Economy
                 }
 
                 search.Weeks++;
+                if (JobPortalRules.UsesPortal(_content, character))
+                {
+                    // Postula a mano en el portal: no hay postulaciones a ciegas.
+                    continue;
+                }
+
                 search.Applications += method.ApplicationsPerWeek;
                 double chance = JobSearchRules.InterviewChance(world, _content, character, search);
                 if (world.Random.Fork("busqueda.semana." + character.Id + "." + context.Date.TotalWeeks).Chance(chance))
@@ -60,6 +68,7 @@ namespace MistakesLife.Core.Economy
                     search.Stage = JobSearchStage.Interview;
                     search.Interviews++;
                     search.CompanyNameId = JobSearchRules.CallingCompany(world, _content, character, search);
+                    JobSearchRules.ForgetPosting(search);
                     world.WriteJournal(character.Id, JobSearchRules.InterviewJournal);
                 }
             }

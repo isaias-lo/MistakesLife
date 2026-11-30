@@ -1964,6 +1964,13 @@ namespace MistakesLife.Core.Presentation
                 installed.Add(AppView.BankAppId);
             }
 
+            // El portal de empleo (D15-3d) aparece mientras buscas trabajo, si tu país tiene uno.
+            JobPortalDefinition? jobPortal = JobPortalRules.Definition(Session.Content, player);
+            if (player.Phone != null && jobPortal != null && player.HasFlag(JobSearchRules.SearchingFlag) && !installed.Contains(jobPortal.AppId))
+            {
+                installed.Add(jobPortal.AppId);
+            }
+
             foreach (string appId in installed)
             {
                 int appUnread = appId == AppView.MailAppId ? unread
@@ -3329,6 +3336,119 @@ namespace MistakesLife.Core.Presentation
         /// aviso, igual que en un celular de verdad. Los que no habías mirado vienen marcados.
         /// Null si no tienes cuenta. Mirarla no los marca: para eso, <see cref="ReadBankNotices"/>.
         /// </summary>
+        /// <summary>
+        /// El portal de empleo de tu celular (D15-3d): los avisos de esta semana, con lo que
+        /// piden y si lo cumples, y tus postulaciones. Null si tu país no tiene portal.
+        /// </summary>
+        public JobPortalView? JobPortal()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            JobPortalDefinition? portal = JobPortalRules.Definition(Session.Content, player);
+            if (portal == null || player.Residence == null)
+            {
+                return null;
+            }
+
+            bool searching = player.HasFlag(JobSearchRules.SearchingFlag);
+            int left = JobPortalRules.ApplicationsLeft(world, Session.Content, player);
+            double index = world.EconomyOf(player.Residence.CountryId)?.PriceIndex ?? 1;
+            var postings = new List<JobPostingView>();
+            foreach (JobPosting posting in JobPortalRules.Postings(world, Session.Content, player.Residence.CountryId))
+            {
+                JobPostingFit fit = JobPortalRules.Fit(world, Session.Content, player, posting);
+                postings.Add(new JobPostingView(
+                    posting.Id,
+                    T(posting.CompanyNameId),
+                    PostingTitle(posting.Target, posting.PositionId),
+                    MoneyLabel(PayrollCalculator.ToToday(posting.Salary, index)),
+                    ExperienceLabel(posting.ExperienceMonths),
+                    fit.Meets,
+                    fit.Blocked,
+                    FitReasons(portal, posting, fit),
+                    JobPortalRules.Applied(player, posting.Id)));
+            }
+
+            int week = world.Date.TotalWeeks;
+            var applications = new List<JobApplicationView>();
+            foreach (JobApplication application in (player.JobSearch?.PortalApplications ?? new List<JobApplication>()).AsEnumerable().Reverse())
+            {
+                JobApplicationState state = !application.Answered ? JobApplicationState.Sent
+                    : application.Outcome == JobApplicationOutcome.Call ? JobApplicationState.Called
+                    : application.Outcome == JobApplicationOutcome.Rejected ? JobApplicationState.Rejected
+                    : JobApplicationState.NoAnswer;
+                int ago = week - application.AppliedWeek;
+                applications.Add(new JobApplicationView(
+                    T(application.CompanyNameId),
+                    PostingTitle(application.Target, application.PositionId),
+                    T("ui.vacante.estado." + state.ToString().ToLowerInvariant()),
+                    state,
+                    ago <= 0 ? T("ui.vacante.esta_semana") : ago == 1 ? T("ui.vacante.hace_una_semana") : Text("ui.vacante.hace_semanas", ago)));
+            }
+
+            string? blocked = !searching ? T("ui.vacante.no_buscas") : left <= 0 ? T("ui.vacante.sin_postulaciones") : null;
+            return new JobPortalView(
+                portal.AppId,
+                T(portal.AppId),
+                blocked == null,
+                blocked,
+                left,
+                Text("ui.vacante.quedan", left),
+                postings.OrderBy(p => p.Blocked).ThenBy(p => !p.Meets).ToList(),
+                applications);
+        }
+
+        /// <summary>Postula a un aviso del portal de empleo (D15-3d).</summary>
+        public void ApplyToPosting(string postingId) => Session.ApplyToPosting(postingId);
+
+        private string PostingTitle(string target, string? positionId)
+        {
+            if (positionId == null || !Session.Content.TryGetCareerArea(target, out CareerAreaDefinition? area))
+            {
+                return T("ui.vacante.puesto_general");
+            }
+
+            return Text("ui.vacante.cargo_area", T(positionId), T(area!.Id));
+        }
+
+        private string ExperienceLabel(int months) =>
+            months <= 0 ? T("ui.vacante.sin_experiencia")
+            : months < 12 ? Text("ui.vacante.meses_experiencia", months)
+            : months < 24 ? T("ui.vacante.un_ano_experiencia")
+            : Text("ui.vacante.anos_experiencia", months / 12);
+
+        private IReadOnlyList<string> FitReasons(JobPortalDefinition portal, JobPosting posting, JobPostingFit fit)
+        {
+            if (fit.Meets)
+            {
+                return new[] { T("ui.vacante.cumples") };
+            }
+
+            var reasons = new List<string>();
+            Session.Content.TryGetCareerArea(posting.Target, out CareerAreaDefinition? area);
+            if (fit.TooYoung)
+            {
+                reasons.Add(Text("ui.vacante.no_edad", portal.MinAge));
+            }
+
+            if (fit.MissingDegree && area != null)
+            {
+                reasons.Add(Text("ui.vacante.no_titulo", T(area.CareerId)));
+            }
+
+            if (fit.MissingRequirements && area != null)
+            {
+                reasons.Add(HasText(area.Id + ".requisitos") ? T(area.Id + ".requisitos") : T("ui.vacante.no_requisitos"));
+            }
+
+            if (fit.MissingExperience)
+            {
+                reasons.Add(Text("ui.vacante.no_experiencia", ExperienceLabel(posting.ExperienceMonths).ToLowerInvariant()));
+            }
+
+            return reasons;
+        }
+
         public BankAppView? BankApp()
         {
             Character player = Session.World.Player;

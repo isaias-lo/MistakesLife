@@ -136,6 +136,20 @@ namespace MistakesLife.Core.Saving
                     Raise = c.JobSearch.Raise,
                     CompanyNameId = c.JobSearch.CompanyNameId,
                     LastCompanyNameId = c.JobSearch.LastCompanyNameId,
+                    PositionId = c.JobSearch.PositionId,
+                    PostingSalary = c.JobSearch.PostingSalary,
+                    PortalApplications = c.JobSearch.PortalApplications.Select(a => new JobApplicationData
+                    {
+                        PostingId = a.PostingId,
+                        CompanyNameId = a.CompanyNameId,
+                        Target = a.Target,
+                        PositionId = a.PositionId,
+                        Salary = a.Salary,
+                        AppliedWeek = a.AppliedWeek,
+                        AnswerWeek = a.AnswerWeek,
+                        Outcome = a.Outcome.ToString(),
+                        Answered = a.Answered,
+                    }).ToList(),
                 },
                 Phone = c.Phone == null ? null : new PhoneData
                 {

@@ -77,6 +77,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("empresas")]
         public List<string> Companies { get; set; } = new List<string>();
 
+        /// <summary>El portal de empleo del país (D15-3d), o null si no tiene.</summary>
+        [JsonProperty("portal")]
+        public JobPortalDefinition? Portal { get; set; }
+
         public JobSearchMethodDefinition? Method(string id) => Methods.FirstOrDefault(m => m.Id == id);
     }
 }
