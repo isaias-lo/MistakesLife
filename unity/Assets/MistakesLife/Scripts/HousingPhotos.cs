@@ -33,11 +33,17 @@ namespace MistakesLife.Unity
 
         private readonly Transform _root;
         private readonly Camera _camera;
+        private readonly Vector3 _lookFrom;
         private readonly Dictionary<string, RenderTexture> _done = new Dictionary<string, RenderTexture>();
 
         /// <param name="owner">Dueño de las figuras y la cámara: al destruirlo se va todo.</param>
-        public HousingPhotos(Transform owner)
+        /// <param name="lookFrom">
+        /// Desde dónde mira la cámara, si no es la de un aviso. Una sala por dentro (muros al fondo y a la
+        /// izquierda, como las salidas) se mira desde adelante y la derecha, donde no hay muro.
+        /// </param>
+        public HousingPhotos(Transform owner, Vector3? lookFrom = null)
         {
+            _lookFrom = (lookFrom ?? LookFrom).normalized;
             _root = new GameObject("Fotos de viviendas").transform;
             _root.SetParent(owner, false);
             _root.position = Studio;
@@ -117,7 +123,7 @@ namespace MistakesLife.Unity
             float half = Mathf.Tan(15f * Mathf.Deg2Rad);
             float wide = new Vector2(frame.extents.x, frame.extents.z).magnitude;
             float distance = Mathf.Max(frame.extents.y / half, wide / (half * 4f / 3f)) * 1.15f;
-            _camera.transform.position = frame.center + (LookFrom * distance);
+            _camera.transform.position = frame.center + (_lookFrom * distance);
             _camera.transform.LookAt(frame.center);
             _camera.targetTexture = photo;
             _camera.Render();

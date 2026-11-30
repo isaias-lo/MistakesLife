@@ -985,6 +985,12 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: esta vida no tiene ahorro en su banco; no sale pantalla-ahorro.png.");
             }
 
+            // Salud (D8-1c): la entrada, un lugar con sus médicos y la ficha médica.
+            foreach (string page in new[] { "entrada", "lugar", "ficha" })
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-salud-" + page + ".png"), health: page);
+            }
+
             CityMapView? city = life.HousingSearch();
             if (city != null && city.Communes.Count > 0)
             {
@@ -1374,7 +1380,7 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -1406,6 +1412,11 @@ namespace MistakesLife.Unity.Editor
                 if (money)
                 {
                     screen.OpenMoneyForCapture();
+                }
+
+                if (health != null)
+                {
+                    screen.OpenHealthForCapture(health);
                 }
 
                 if (profile)

@@ -78,6 +78,7 @@ namespace MistakesLife.Unity
         private MoneyScreen _money = null!;
         private BudgetScreen _budget = null!;
         private HousingScreen _housing = null!;
+        private HealthScreen _health = null!;
         private BankScreen _bank = null!;
         private BankNotice _bankNotice = null!;
 
@@ -362,6 +363,12 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Abre Salud encima de la vida, para las capturas: "entrada", "lugar" o "ficha" (D8-1c).</summary>
+        public void OpenHealthForCapture(string page)
+        {
+            _health.OpenForCapture(_presenter!, page);
+        }
+
         /// <summary>Abre Dónde vives encima de la vida, para las capturas: una página ("casa", "mapa", "comuna", "avisos", "aviso" o "roomies") de la comuna <paramref name="communeId"/>.</summary>
         public void OpenHousingForCapture(string page, string communeId)
         {
@@ -602,11 +609,12 @@ namespace MistakesLife.Unity
             BuildHistory(safe);
             BuildNews(safe);
             BuildMore(safe);
-            _phone = new PhoneScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter) };
+            _phone = new PhoneScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record) };
             _bank = new BankScreen(safe) { Changed = BankChanged };
             _bankNotice = new BankNotice(safe, this);
             _budget = new BudgetScreen(safe);
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
+            _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
@@ -634,6 +642,7 @@ namespace MistakesLife.Unity
                 OpenPeople = () => _people.Show(_presenter!),
                 OpenCard = id => _people.Show(_presenter!, id),
                 OpenSection = group => _place.Show(_presenter!, group),
+                OpenHealthPlace = placeId => _health.ShowPlace(_presenter!, placeId),
             };
 
             // La carta se mueve justo antes de dibujar, después de que Unity ordena la pantalla:
@@ -1580,6 +1589,13 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            // Salud (D8-1c): primero la entrada con tu salud y dónde atenderte; lo demás, desde ahí.
+            if (group == "salud")
+            {
+                _health.Show(presenter);
+                return;
+            }
+
             // Estudios con preguntas reales (D5a): primero tus ramos con su barra de dominio.
             if (group == "estudios" && presenter.StudySubjects().Count > 0)
             {
@@ -1613,7 +1629,7 @@ namespace MistakesLife.Unity
             _actions.Show(presenter, group, title, screen, screen != null ? "ui.accion.ver." + group : null);
         }
 
-        /// <summary>La pantalla de siempre de un grupo; null si no tiene (Salud, por ahora).</summary>
+        /// <summary>La pantalla de siempre de un grupo; null si no tiene.</summary>
         private System.Action? GroupScreen(LifePresenter presenter, string group)
         {
             switch (group)
@@ -1624,6 +1640,8 @@ namespace MistakesLife.Unity
                     return () => _studies.Show(presenter);
                 case "trabajo":
                     return () => _team.Show(presenter);
+                case "salud":
+                    return () => _health.Show(presenter);
                 default:
                     return null;
             }
@@ -1725,9 +1743,10 @@ namespace MistakesLife.Unity
                 MoreRow(Icons.Studies, presenter.Text("ui.grupo.trabajo"), () => _team.Show(presenter));
             }
 
-            if (living && presenter.Actions("salud").Count > 0)
+            if (living)
             {
-                MoreRow(Icons.Health, presenter.Text("ui.grupo.salud"), () => OpenActions(presenter, "salud"));
+                // Salud (D8-1c): tu salud, dónde atenderte, tus médicos y tu ficha médica.
+                MoreRow(Icons.Health, presenter.Text("ui.grupo.salud"), () => _health.Show(presenter));
             }
 
             if (living && HousingScreen.Has(presenter))
