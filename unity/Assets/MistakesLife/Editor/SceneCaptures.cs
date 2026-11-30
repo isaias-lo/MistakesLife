@@ -1074,8 +1074,14 @@ namespace MistakesLife.Unity.Editor
             Savings,
         }
 
-        /// <summary>Tu equipo del trabajo: la primera vida en Chile que a los 25 a 35 trabaja con equipo.</summary>
+        /// <summary>Tu equipo del trabajo: la primera vida en Chile que a los 25 a 35 trabaja con equipo y tiene
+        /// tareas en la agenda (si ninguna las tiene, la primera con equipo).</summary>
         private static int Team(ContentDatabase content, string folder)
+        {
+            return Team(content, folder, withTasks: true) ?? Team(content, folder, withTasks: false) ?? 0;
+        }
+
+        private static int? Team(ContentDatabase content, string folder, bool withTasks)
         {
             for (ulong seed = 1; seed <= 10; seed++)
             {
@@ -1087,7 +1093,8 @@ namespace MistakesLife.Unity.Editor
                         break;
                     }
 
-                    if (life.Team() != null)
+                    TeamView? team = life.Team();
+                    if (team != null && (!withTasks || team.Tasks.Count > 0))
                     {
                         int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-equipo.png"), team: TeamScreen.TeamPage);
                         // D15-3c: las otras páginas de tu pega.
@@ -1101,8 +1108,13 @@ namespace MistakesLife.Unity.Editor
                 }
             }
 
-            Debug.LogWarning("Capturas: ninguna vida trabajó con equipo; no sale pantalla-equipo.png.");
-            return 0;
+            if (!withTasks)
+            {
+                Debug.LogWarning("Capturas: ninguna vida trabajó con equipo; no sale pantalla-equipo.png.");
+                return 0;
+            }
+
+            return null;
         }
 
         /// <summary>Lo que puedes hacer en Estudios a los 14 (D3): el contador del mes y la lista con lo que da cada cosa.</summary>

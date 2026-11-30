@@ -283,7 +283,7 @@ namespace MistakesLife.Unity
         {
             if (team.Status != null)
             {
-                Pieces.Clipping(_body, presenter.Text("ui.pega.decides_tu").ToUpperInvariant(), team.Status);
+                Pieces.Clipping(_body, presenter.Text("ui.pega.tu_contrato").ToUpperInvariant(), team.Status);
             }
 
             if (team.Actions.Count == 0)
