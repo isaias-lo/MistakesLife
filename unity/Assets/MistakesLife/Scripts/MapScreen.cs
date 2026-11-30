@@ -75,6 +75,9 @@ namespace MistakesLife.Unity
         /// <summary>Tu sala o tu pega ("estudios" o "trabajo"): se cierra el mapa y se abre ese lugar.</summary>
         public System.Action<string>? OpenSection { get; set; }
 
+        /// <summary>Un lugar de salud (D8-1c, "abre": "salud"): se cierra el mapa y se abre ese lugar con sus médicos.</summary>
+        public System.Action<string>? OpenHealthPlace { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>Si hay mapa del barrio ahora (desde los 6 años, con horario).</summary>
@@ -463,6 +466,14 @@ namespace MistakesLife.Unity
                     {
                         Close();
                         OpenSection?.Invoke(group);
+                    });
+                    break;
+                case "salud":
+                    string placeId = place.Id;
+                    AddButton(presenter.Text("ui.barrio.abrir_salud"), () =>
+                    {
+                        Close();
+                        OpenHealthPlace?.Invoke(placeId);
                     });
                     break;
             }

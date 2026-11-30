@@ -61,6 +61,9 @@ namespace MistakesLife.Unity
         /// <summary>Abre tu banco (la cuenta y la cartola) desde la app del banco del celular.</summary>
         public Action<LifePresenter>? OpenBank { get; set; }
 
+        /// <summary>Abre la ficha médica que trae adjunta un correo (D8-1c), tal como estaba el día del correo.</summary>
+        public Action<LifePresenter, MedicalRecordView>? OpenRecord { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>Abre el celular en la pantalla de inicio (las apps), o directo en la bandeja del correo o en Mensajito.</summary>
@@ -789,6 +792,14 @@ namespace MistakesLife.Unity
             UiFactory.Label(_body, message.Body, TextSize.Body, Theme.PaperInk);
             Space(_body, 12f);
             UiFactory.Label(_body, message.DateLabel, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+
+            // El documento adjunto (D8-1c): la ficha médica como estaba ese día, que se abre al tocarlo.
+            MedicalRecordView? record = message.Attachment.Length > 0 ? presenter.MailRecord(message.Index) : null;
+            if (record != null && OpenRecord != null)
+            {
+                Space(_body, 12f);
+                Pieces.Row(_body, message.Attachment, "›", presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenRecord.Invoke(presenter, record));
+            }
         }
 
         /// <summary>
