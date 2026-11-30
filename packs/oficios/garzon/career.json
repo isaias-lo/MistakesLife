@@ -1,5 +1,6 @@
 {
   "id": "oficio.garzon",
+  "icono": "🍽️",
   "marca_trabajo": "trabaja_garzon",
   "lugar_de_trabajo": "lugar_trabajo.restoran",
   "oficio": {
@@ -37,16 +38,19 @@
   "areas": [
     {
       "id": "oficio.garzon.area.restoran",
+      "icono": "🍽️",
       "sueldo_relativo": 1.0,
       "requisitos": "jugador.edad >= 18"
     },
     {
       "id": "oficio.garzon.area.cafeteria",
+      "icono": "☕",
       "sueldo_relativo": 1.0,
       "requisitos": "jugador.edad >= 18"
     },
     {
       "id": "oficio.garzon.area.hotel",
+      "icono": "🛎️",
       "sueldo_relativo": 1.1,
       "requisitos": "jugador.edad >= 18"
     }
