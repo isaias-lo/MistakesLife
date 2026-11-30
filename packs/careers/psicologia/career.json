@@ -1,5 +1,6 @@
 {
   "id": "carrera.psicologia",
+  "icono": "🧠",
   "marca_trabajo": "trabaja_psicologia",
   "lugar_de_trabajo": "lugar_trabajo.consulta",
   "nombres_empresa": [
@@ -42,14 +43,17 @@
   "areas": [
     {
       "id": "carrera.psicologia.area.clinica",
+      "icono": "🛋️",
       "sueldo_relativo": 1.0
     },
     {
       "id": "carrera.psicologia.area.educacional",
+      "icono": "🏫",
       "sueldo_relativo": 0.9
     },
     {
       "id": "carrera.psicologia.area.organizacional",
+      "icono": "🤝",
       "sueldo_relativo": 1.1,
       "cargos": [
         {
@@ -79,6 +83,7 @@
     },
     {
       "id": "carrera.psicologia.area.forense",
+      "icono": "⚖️",
       "sueldo_relativo": 1.15,
       "requisitos": "jugador.tiene('especialidad_forense')"
     }

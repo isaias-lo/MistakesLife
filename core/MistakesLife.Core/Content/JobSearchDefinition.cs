@@ -77,6 +77,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("empresas")]
         public List<string> Companies { get; set; } = new List<string>();
 
+        /// <summary>
+        /// El ícono (un emoji) de cada empresa de <see cref="Companies"/>, por su id: el rubro
+        /// de la empresa de un vistazo en el portal de empleo (🛒 supermercado, 🚚 logística).
+        /// </summary>
+        [JsonProperty("iconos_empresas")]
+        public Dictionary<string, string> CompanyIcons { get; set; } = new Dictionary<string, string>();
+
         /// <summary>El portal de empleo del país (D15-3d), o null si no tiene.</summary>
         [JsonProperty("portal")]
         public JobPortalDefinition? Portal { get; set; }

@@ -293,6 +293,109 @@ namespace MistakesLife.Core.Tests
             }
         }
 
+        [Fact]
+        public void Portal_AvisosDeTuCarrera_VanArribaYSuRubroPrimero()
+        {
+            LifeSession session = Searching(degree: true);
+            Run(session, "jugador.dar_celular()");
+
+            JobPortalView portal = new LifePresenter(session).JobPortal()!;
+
+            List<JobPostingView> postings = portal.Postings.ToList();
+            int lastYours = postings.FindLastIndex(p => p.Yours);
+            int firstOther = postings.FindIndex(p => !p.Yours);
+            Assert.True(lastYours >= 0, "Debe haber algún aviso de software esta semana.");
+            Assert.True(firstOther < 0 || lastYours < firstOther, "Los avisos de tu carrera van antes que los demás.");
+            Assert.All(postings.Where(p => p.Yours), p => Assert.Equal("carrera.software", p.RubroId));
+            Assert.Equal("carrera.software", portal.Rubros[0].Id);
+            Assert.True(portal.Rubros[0].Yours);
+            Assert.Equal(postings.Count, portal.Rubros.Sum(r => r.Count));
+            Assert.Equal("Software", portal.Rubros[0].Name);
+            Assert.Equal("\U0001F4BB", portal.Profile.Icon);
+            Assert.Equal("Analista programador", portal.Profile.Title);
+        }
+
+        [Fact]
+        public void Portal_CadaAvisoTraeSuIcono_LasInicialesDeLaEmpresa_YLoQuePideUnoPorUno()
+        {
+            LifeSession session = Searching();
+            Run(session, "jugador.dar_celular()");
+            var presenter = new LifePresenter(session);
+            for (int week = 0; week < 6; week++)
+            {
+                foreach (JobPostingView posting in presenter.JobPortal()!.Postings)
+                {
+                    Assert.False(string.IsNullOrEmpty(posting.Icon), posting.Title);
+                    Assert.InRange(posting.CompanyInitials.Length, 1, 2);
+                    Assert.Contains(posting.Requirements, r => r.Label == "Mayor de 18" && r.Detail == "Tienes 25 años" && r.Meets);
+                    Assert.Equal(posting.Meets, posting.Requirements.All(r => r.Meets));
+                }
+
+                NextWeek(session);
+            }
+        }
+
+        [Fact]
+        public void Portal_TieneLaMarcaDeSuPais_YLosRubrosConSuNombreDeAlla()
+        {
+            LifeSession chile = Searching(degree: true);
+            LifeSession argentina = Searching("pais.argentina", degree: true);
+            Run(chile, "jugador.dar_celular()");
+            Run(argentina, "jugador.dar_celular()");
+
+            JobPortalView vacante = new LifePresenter(chile).JobPortal()!;
+            JobPortalView laburo = new LifePresenter(argentina).JobPortal()!;
+
+            Assert.Equal("vacante", vacante.Brand);
+            Assert.Equal("laburo", laburo.Brand);
+            Assert.Equal("Sistemas", laburo.Rubros.First(r => r.Id == "carrera.software").Name);
+        }
+
+        [Fact]
+        public void TodaCarreraOficioYEmpresaDelPortal_TieneUnIconoConSuImagen()
+        {
+            ContentDatabase content = RepoPacks.Content;
+            string icons = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(RepoPacks.Directory)!,
+                "unity", "Assets", "MistakesLife", "Resources", "Iconos");
+            var used = new List<string> { "\U0001F4BC" };
+            foreach (CareerDefinition career in content.Careers)
+            {
+                Assert.False(string.IsNullOrEmpty(career.Icon), career.Id + " no tiene \"icono\".");
+                used.Add(career.Icon!);
+                used.AddRange(career.Areas.Where(a => a.Icon != null).Select(a => a.Icon!));
+            }
+
+            foreach (string country in new[] { "pais.chile", "pais.argentina" })
+            {
+                JobSearchDefinition search = content.GetCountry(country).Economy!.JobSearch!;
+                Assert.All(search.Companies, c => Assert.True(search.CompanyIcons.ContainsKey(c), c + " no tiene ícono."));
+                used.AddRange(search.CompanyIcons.Values);
+            }
+
+            foreach (string icon in used.Distinct())
+            {
+                string file = IconFile(icon);
+                Assert.True(System.IO.File.Exists(System.IO.Path.Combine(icons, file + ".png")),
+                    $"Falta la imagen Resources/Iconos/{file}.png del ícono {icon}.");
+            }
+        }
+
+        /// <summary>El nombre del archivo de un emoji, como lo arma Unity (Emoji.cs): sus códigos en hexadecimal sin el FE0F.</summary>
+        private static string IconFile(string emoji)
+        {
+            var codes = new List<string>();
+            for (int i = 0; i < emoji.Length; i += char.IsSurrogatePair(emoji, i) ? 2 : 1)
+            {
+                int code = char.ConvertToUtf32(emoji, i);
+                if (code != 0xFE0F)
+                {
+                    codes.Add(code.ToString("x"));
+                }
+            }
+
+            return string.Join("-", codes);
+        }
+
         /// <summary>Un aviso de desarrollo de software (de entrada o no), buscando en las próximas semanas.</summary>
         private static JobPosting SoftwarePosting(LifeSession session, bool entry)
         {

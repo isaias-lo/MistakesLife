@@ -2018,6 +2018,7 @@ namespace MistakesLife.Core.Presentation
                 int appUnread = appId == AppView.MailAppId ? unread
                     : appId == Devices.ChatSystem.AppId ? player.Chats?.UnreadCount ?? 0
                     : appId == AppView.BankAppId ? player.Account?.UnreadNotices ?? 0
+                    : appId == Devices.InstanteSystem.AppId ? (player.Instante?.UnseenLikes ?? 0) + (player.Instante?.Offers.Count ?? 0)
                     : 0;
                 apps.Add(new AppView(appId, T(appId), appUnread));
             }
@@ -3702,6 +3703,118 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>
+        /// Instante, la app de fotos: tus fotos por subir, las que subiste, quién te dio me gusta y
+        /// tu huella. Null si no tienes la app o todavía no tienes la edad para tener cuenta.
+        /// </summary>
+        public InstanteView? Instante()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            if (player.Phone == null || !player.Phone.Has(Devices.InstanteSystem.AppId) || player.AgeInYears(world.Date) < Devices.InstanteSystem.MinAge)
+            {
+                return null;
+            }
+
+            Devices.InstantAccount? account = player.Instante;
+            var offers = new List<InstantOfferView>();
+            var posts = new List<InstantPostView>();
+            var notices = new List<InstantNoticeView>();
+            if (account != null)
+            {
+                for (int i = account.Offers.Count - 1; i >= 0; i--)
+                {
+                    Devices.InstantOffer offer = account.Offers[i];
+                    InstantPhotoDefinition? photo = Session.Content.InstantPhoto(offer.PhotoId);
+                    if (photo == null)
+                    {
+                        continue;
+                    }
+
+                    offers.Add(new InstantOfferView(i, photo.Id, T(photo.Id), WhenLabel(world.Date.WeeksSince(offer.Date)),
+                        photo.CaptionKeys.Select(T).ToList(), photo.WeighsOnHiring));
+                }
+
+                int seen = account.LikesSeen;
+                var likes = new List<(Devices.InstantLike Like, Devices.InstantPost Post, int Order)>();
+                int order = 0;
+                for (int i = account.Posts.Count - 1; i >= 0; i--)
+                {
+                    Devices.InstantPost post = account.Posts[i];
+                    InstantPhotoDefinition? photo = Session.Content.InstantPhoto(post.PhotoId);
+                    string caption = photo != null && post.CaptionIndex >= 0 && post.CaptionIndex < photo.CaptionKeys.Count ? T(photo.CaptionKeys[post.CaptionIndex]) : string.Empty;
+                    posts.Add(new InstantPostView(i, post.PhotoId, T(post.PhotoId), caption, WhenLabel(world.Date.WeeksSince(post.Date)),
+                        post.IsPublic, post.Archived, post.Likes.Count, LikedBy(player, post), photo?.WeighsOnHiring == true));
+                }
+
+                // Los avisos: cada me gusta, en el orden en que llegaron; los que pasan de los ya vistos son nuevos.
+                foreach (Devices.InstantPost post in account.Posts)
+                {
+                    foreach (Devices.InstantLike like in post.Likes)
+                    {
+                        likes.Add((like, post, order++));
+                    }
+                }
+
+                var arrived = likes.OrderBy(l => l.Like.Date.TotalWeeks).ThenBy(l => l.Order).ToList();
+                for (int i = arrived.Count - 1; i >= 0 && notices.Count < InstanteView.MaxNotices; i--)
+                {
+                    if (!world.TryGetCharacter(arrived[i].Like.PersonId, out Character? person))
+                    {
+                        continue;
+                    }
+
+                    notices.Add(new InstantNoticeView(person.Id, ContactName(player, person), ContactRelation(player, person), person.Sex == Sex.Female,
+                        T(arrived[i].Post.PhotoId), WhenLabel(world.Date.WeeksSince(arrived[i].Like.Date)), i >= seen,
+                        player.Phone.Has(Devices.ChatSystem.AppId) && person.IsAlive));
+                }
+            }
+
+            return new InstanteView(
+                offers,
+                posts,
+                notices,
+                account?.UnseenLikes ?? 0,
+                Devices.InstanteSystem.Viewers(world, player, isPublic: true).Count,
+                Devices.InstanteSystem.Footprint(Session.Content, player).Select(p => T(p.PhotoId)).ToList());
+        }
+
+        /// <summary>Sube una foto de <see cref="InstanteView.Offers"/> con un texto (o -1, sin texto), para "Todos" o solo tu gente.</summary>
+        public void PublishInstant(int offerIndex, int captionIndex, bool isPublic) => Session.PublishInstant(offerIndex, captionIndex, isPublic);
+
+        /// <summary>No sube esa foto.</summary>
+        public void SkipInstant(int offerIndex) => Session.SkipInstant(offerIndex);
+
+        /// <summary>Archiva una de tus fotos.</summary>
+        public void ArchiveInstant(int postIndex) => Session.ArchiveInstant(postIndex);
+
+        /// <summary>Cambia quién ve una de tus fotos.</summary>
+        public void SetInstantPublic(int postIndex, bool isPublic) => Session.SetInstantPublic(postIndex, isPublic);
+
+        /// <summary>Abriste los avisos: ya no son nuevos.</summary>
+        public void SeeInstantLikes() => Session.SeeInstantLikes();
+
+        /// <summary>"Le gusta a tu mamá", "Le gusta a Mamá y Javiera Soto", "Le gusta a Mamá, Javiera Soto y 4 más", o vacío.</summary>
+        private string LikedBy(Character player, Devices.InstantPost post)
+        {
+            var names = post.Likes
+                .Select(l => Session.World.TryGetCharacter(l.PersonId, out Character? person) ? ContactName(player, person) : null)
+                .Where(n => !string.IsNullOrEmpty(n))
+                .Cast<string>()
+                .ToList();
+            switch (names.Count)
+            {
+                case 0:
+                    return string.Empty;
+                case 1:
+                    return string.Format(CultureInfo.InvariantCulture, T("ui.instante.le_gusta.uno"), names[0]);
+                case 2:
+                    return string.Format(CultureInfo.InvariantCulture, T("ui.instante.le_gusta.dos"), names[0], names[1]);
+                default:
+                    return string.Format(CultureInfo.InvariantCulture, T("ui.instante.le_gusta.mas"), names[0], names[1], names.Count - 2);
+            }
+        }
+
+        /// <summary>
         /// El portal de empleo de tu celular (D15-3d): los avisos de esta semana, con lo que
         /// piden y si lo cumples, y tus postulaciones. Null si tu país no tiene portal.
         /// </summary>
@@ -3715,23 +3828,32 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
+            string countryId = player.Residence.CountryId;
             bool searching = player.HasFlag(JobSearchRules.SearchingFlag);
             int left = JobPortalRules.ApplicationsLeft(world, Session.Content, player);
-            double index = world.EconomyOf(player.Residence.CountryId)?.PriceIndex ?? 1;
+            double index = world.EconomyOf(countryId)?.PriceIndex ?? 1;
+            ISet<string> yourCareers = YourCareers(player);
             var postings = new List<JobPostingView>();
-            foreach (JobPosting posting in JobPortalRules.Postings(world, Session.Content, player.Residence.CountryId))
+            foreach (JobPosting posting in JobPortalRules.Postings(world, Session.Content, countryId))
             {
                 JobPostingFit fit = JobPortalRules.Fit(world, Session.Content, player, posting);
+                string rubro = RubroOf(posting.Target);
+                string company = T(posting.CompanyNameId);
                 postings.Add(new JobPostingView(
                     posting.Id,
-                    T(posting.CompanyNameId),
+                    company,
+                    Initials(company),
                     PostingTitle(posting.Target, posting.PositionId),
+                    PostingIcon(countryId, posting.Target, posting.CompanyNameId),
+                    rubro,
                     MoneyLabel(PayrollCalculator.ToToday(posting.Salary, index)),
                     ExperienceLabel(posting.ExperienceMonths),
                     fit.Meets,
                     fit.Blocked,
                     FitReasons(portal, posting, fit),
-                    JobPortalRules.Applied(player, posting.Id)));
+                    Requirements(portal, posting, fit),
+                    JobPortalRules.Applied(player, posting.Id),
+                    yourCareers.Contains(rubro)));
             }
 
             int week = world.Date.TotalWeeks;
@@ -3743,24 +3865,160 @@ namespace MistakesLife.Core.Presentation
                     : application.Outcome == JobApplicationOutcome.Rejected ? JobApplicationState.Rejected
                     : JobApplicationState.NoAnswer;
                 int ago = week - application.AppliedWeek;
+                string company = T(application.CompanyNameId);
                 applications.Add(new JobApplicationView(
-                    T(application.CompanyNameId),
+                    company,
+                    Initials(company),
                     PostingTitle(application.Target, application.PositionId),
+                    PostingIcon(countryId, application.Target, application.CompanyNameId),
+                    RubroOf(application.Target),
+                    MoneyLabel(PayrollCalculator.ToToday(application.Salary, index)),
                     T("ui.vacante.estado." + state.ToString().ToLowerInvariant()),
                     state,
                     ago <= 0 ? T("ui.vacante.esta_semana") : ago == 1 ? T("ui.vacante.hace_una_semana") : Text("ui.vacante.hace_semanas", ago)));
             }
 
+            // Primero lo de tu carrera, después lo que puedes postular y al final lo que no.
+            List<JobPostingView> sorted = postings
+                .OrderBy(p => !p.Yours)
+                .ThenBy(p => p.Blocked)
+                .ThenBy(p => !p.Meets)
+                .ToList();
+            List<JobRubroView> rubros = sorted
+                .GroupBy(p => p.RubroId)
+                .Select(g => new JobRubroView(g.Key, g.First().RubroId == RubroGeneral ? GeneralIcon : RubroIcon(g.Key), RubroName(g.Key), g.Count(), yourCareers.Contains(g.Key)))
+                .OrderBy(r => !r.Yours)
+                .ThenBy(r => r.Id == RubroGeneral)
+                .ThenByDescending(r => r.Count)
+                .ToList();
+
             string? blocked = !searching ? T("ui.vacante.no_buscas") : left <= 0 ? T("ui.vacante.sin_postulaciones") : null;
             return new JobPortalView(
                 portal.AppId,
                 T(portal.AppId),
+                portal.Brand,
+                T(player.Residence.CommuneId),
+                PortalProfile(player, yourCareers),
                 blocked == null,
                 blocked,
                 left,
                 Text("ui.vacante.quedan", left),
-                postings.OrderBy(p => p.Blocked).ThenBy(p => !p.Meets).ToList(),
-                applications);
+                rubros,
+                sorted,
+                applications,
+                applications.Count(a => a.Kind == JobApplicationState.Called),
+                applications.Count(a => a.Kind == JobApplicationState.Rejected));
+        }
+
+        /// <summary>El rubro de los avisos sin carrera (los de las empresas del país).</summary>
+        public const string RubroGeneral = "general";
+
+        /// <summary>El ícono de lo que no tiene uno propio (un maletín de trabajo).</summary>
+        private const string GeneralIcon = "\U0001F4BC";
+
+        /// <summary>Las carreras y oficios que son "tuyos": los de tus títulos, tu pega y tu última pega.</summary>
+        private ISet<string> YourCareers(Character player)
+        {
+            var careers = new HashSet<string>();
+            foreach (string degree in player.Degrees)
+            {
+                careers.Add(Session.Content.GetCareerLevel(degree).CareerId);
+            }
+
+            foreach (Economy.Job? job in new[] { player.Job, player.LastJob })
+            {
+                if (job?.Position != null && Session.Content.TryGetCareerArea(job.Position.AreaId, out CareerAreaDefinition? area))
+                {
+                    careers.Add(area!.CareerId);
+                }
+            }
+
+            return careers;
+        }
+
+        private JobPortalProfileView PortalProfile(Character player, ISet<string> yourCareers)
+        {
+            string? career = yourCareers.FirstOrDefault();
+            string icon = career == null ? GeneralIcon : RubroIcon(career);
+            string title = player.Degrees.Count > 0 ? DegreeTitle(player.Degrees[player.Degrees.Count - 1])
+                : player.Job?.Position != null ? T(player.Job.Position.PositionId)
+                : T("ui.vacante.sin_titulo");
+            string detail = Text("ui.vacante.ficha_detalle", ExperienceLabel(player.ContributedMonths), T(player.Residence!.CommuneId));
+            return new JobPortalProfileView(icon, title, detail);
+        }
+
+        /// <summary>El nombre corto de un título ("Analista programador"), o el del nivel si no tiene.</summary>
+        private string DegreeTitle(string levelId) => HasText(levelId + ".titulo") ? T(levelId + ".titulo") : T(levelId);
+
+        private string RubroOf(string target) =>
+            Session.Content.TryGetCareerArea(target, out CareerAreaDefinition? area) ? area!.CareerId : RubroGeneral;
+
+        private string RubroIcon(string careerId) =>
+            Session.Content.TryGetCareer(careerId, out CareerDefinition? career) ? career!.Icon ?? GeneralIcon : GeneralIcon;
+
+        private string RubroName(string rubroId)
+        {
+            string key = "ui.vacante.rubro." + rubroId;
+            return HasText(key) ? T(key) : T(rubroId);
+        }
+
+        private string PostingIcon(string countryId, string target, string companyNameId)
+        {
+            if (Session.Content.TryGetCareerArea(target, out CareerAreaDefinition? area))
+            {
+                return area!.Icon ?? RubroIcon(area.CareerId);
+            }
+
+            JobSearchDefinition? search = Session.Content.GetCountry(countryId).Economy?.JobSearch;
+            return search != null && search.CompanyIcons.TryGetValue(companyNameId, out string? icon) ? icon : GeneralIcon;
+        }
+
+        /// <summary>Las iniciales de una empresa para su logo: las de sus dos primeras palabras con mayúscula.</summary>
+        private static string Initials(string company)
+        {
+            string initials = string.Concat(company
+                .Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(w => char.IsUpper(w[0]))
+                .Take(2)
+                .Select(w => w[0]));
+            return initials.Length > 0 ? initials : company.Substring(0, Math.Min(2, company.Length)).ToUpperInvariant();
+        }
+
+        private IReadOnlyList<JobRequirementView> Requirements(JobPortalDefinition portal, JobPosting posting, JobPostingFit fit)
+        {
+            Character player = Session.World.Player;
+            var list = new List<JobRequirementView>();
+            if (Session.Content.TryGetCareerArea(posting.Target, out CareerAreaDefinition? area))
+            {
+                CareerDefinition career = Session.Content.GetCareer(area!.CareerId);
+                if (!career.IsOccupation)
+                {
+                    string? degree = player.Degrees.LastOrDefault(d => Session.Content.GetCareerLevel(d).CareerId == career.Id);
+                    list.Add(new JobRequirementView(
+                        Text("ui.vacante.req_titulo", T(career.Id)),
+                        degree != null ? Text("ui.vacante.tienes", DegreeTitle(degree)) : T("ui.vacante.no_tienes_titulo"),
+                        !fit.MissingDegree));
+                }
+
+                string requirements = area.Id + ".requisitos";
+                if (HasText(requirements) || fit.MissingRequirements)
+                {
+                    list.Add(new JobRequirementView(
+                        HasText(requirements) ? T(requirements) : T("ui.vacante.req_area"),
+                        fit.MissingRequirements ? T("ui.vacante.no_lo_tienes") : T("ui.vacante.lo_tienes"),
+                        !fit.MissingRequirements));
+                }
+            }
+
+            list.Add(new JobRequirementView(
+                ExperienceLabel(posting.ExperienceMonths),
+                Text("ui.vacante.tienes", ExperienceLabel(player.ContributedMonths).ToLowerInvariant()),
+                !fit.MissingExperience));
+            list.Add(new JobRequirementView(
+                Text("ui.vacante.req_edad", portal.MinAge),
+                Text("ui.vacante.tienes_anos", player.AgeInYears(Session.World.Date)),
+                !fit.TooYoung));
+            return list;
         }
 
         /// <summary>Postula a un aviso del portal de empleo (D15-3d).</summary>

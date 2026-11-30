@@ -258,5 +258,14 @@
   "ui.vacante.no_buscas": "Para postularte, primero decidí buscar laburo.",
   "ui.vacante.sin_postulaciones": "Ya mandaste todas tus postulaciones de esta semana. La semana que viene podés seguir.",
   "ui.vacante.cumples": "Cumplís con lo que piden",
-  "ui.vacante.no_requisitos": "No cumplís con lo que pide el área"
+  "ui.vacante.no_requisitos": "No cumplís con lo que pide el área",
+  "ui.vacante.rubro.carrera.software": "Sistemas",
+  "ui.vacante.rubro.carrera.contabilidad": "Contables",
+  "ui.vacante.tienes": "Tenés: {0}",
+  "ui.vacante.no_tienes_titulo": "No tenés ese título",
+  "ui.vacante.lo_tienes": "Lo cumplís",
+  "ui.vacante.no_lo_tienes": "No lo cumplís",
+  "ui.vacante.tienes_anos": "Tenés {0} años",
+  "ui.vacante.buscar": "Buscá por puesto o empresa",
+  "ui.vacante.nuevo_para_ti": "Nuevo para vos"
 }

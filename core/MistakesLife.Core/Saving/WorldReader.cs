@@ -361,6 +361,28 @@ namespace MistakesLife.Core.Saving
                 character.Chats = inbox;
             }
 
+            if (d.Instante != null)
+            {
+                var account = new Devices.InstantAccount(d.Instante.JournalCursor) { LikesSeen = d.Instante.LikesSeen };
+                foreach (InstantOfferData offer in d.Instante.Offers)
+                {
+                    account.Restore(new Devices.InstantOffer(offer.PhotoId, Date(offer.Week)), null);
+                }
+
+                foreach (InstantPostData postData in d.Instante.Posts)
+                {
+                    var post = new Devices.InstantPost(postData.PhotoId, Date(postData.Week), postData.CaptionIndex, postData.IsPublic) { Archived = postData.Archived };
+                    foreach (InstantLikeData like in postData.Likes)
+                    {
+                        post.Add(new Devices.InstantLike(like.PersonId, Date(like.Week)));
+                    }
+
+                    account.Restore(null, post);
+                }
+
+                character.Instante = account;
+            }
+
             if (d.LastAreaId != null && d.LastPositionId != null)
             {
                 character.LastPosition = new CareerPosition(d.LastAreaId, d.LastPositionId);

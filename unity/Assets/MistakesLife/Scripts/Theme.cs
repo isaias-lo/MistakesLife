@@ -389,18 +389,98 @@ namespace MistakesLife.Unity
             UiFactory.Hex(0xD04F8F), UiFactory.Hex(0x607089), UiFactory.Hex(0xC2862E),
         };
 
-        /// <summary>El color de cada app parodia (solo cómo se ve; el amarillo queda para lo tuyo).</summary>
-        /// <summary>El portal de empleo (D15-3d, Vacante o Laburo): oscuro como las apps de empleo, con su naranjo.</summary>
-        public static readonly Color JobPortalScreen = UiFactory.Hex(0x14161A);
+        /// <summary>
+        /// Vacante, el portal de empleo de Chile (D15-3d, rediseño aprobado por Isaias el 30-11-2026):
+        /// naranjo damasco arriba (más suave que el primero, elegido por Isaias el 30-11-2026),
+        /// azul noche abajo y tarjetas con sombra dura del mismo naranjo.
+        /// </summary>
+        public static readonly AppBrand Vacante = new AppBrand
+        {
+            Id = "vacante",
+            Header = UiFactory.Hex(0xEE9E6A),
+            HeaderInk = UiFactory.Hex(0x141414),
+            Screen = UiFactory.Hex(0x0E1626),
+            Card = UiFactory.Hex(0x18223A),
+            Border = UiFactory.Hex(0x2E3B57),
+            Shadow = UiFactory.Hex(0xEE9E6A),
+            FadedShadow = UiFactory.Hex(0x2E3B57),
+            Ink = UiFactory.Hex(0xF3F5F9),
+            MutedInk = UiFactory.Hex(0xC8CFDB),
+            FadedInk = UiFactory.Hex(0x9AA5BA),
+            Accent = UiFactory.Hex(0xEE9E6A),
+            AccentInk = UiFactory.Hex(0x141414),
+            SectionInk = UiFactory.Hex(0xFFB07A),
+            Pay = UiFactory.Hex(0x0E1626),
+            PayInk = UiFactory.Hex(0xF3F5F9),
+            Badge = UiFactory.Hex(0xFFB07A),
+            BadgeInk = UiFactory.Hex(0x141414),
+            Search = UiFactory.Hex(0x0E1626),
+            SearchInk = UiFactory.Hex(0xC8CFDB),
+            Good = UiFactory.Hex(0x4CC38A),
+            Bad = UiFactory.Hex(0xFF7A7E),
+            Sent = UiFactory.Hex(0xEE9E6A),
+            MarkInk = UiFactory.Hex(0x0E1626),
+            StampBack = new Color(0.055f, 0.086f, 0.149f, 0.9f),
+            IconTile = true,
+            ProfileCard = true,
+            LogoDot = UiFactory.Hex(0x141414),
+        };
 
-        /// <summary>Cada aviso del portal de empleo, un poco más claro que el fondo.</summary>
-        public static readonly Color JobPortalCard = UiFactory.Hex(0x1E2127);
+        /// <summary>
+        /// Laburo, el portal de empleo de Argentina: celeste y amarillo sol, fondo claro, tarjetas
+        /// blancas con borde y sombra dura negros, como los portales de allá. Es una app clara a
+        /// propósito (Isaias la eligió como la más linda); la pantalla del juego sigue oscura.
+        /// </summary>
+        public static readonly AppBrand Laburo = new AppBrand
+        {
+            Id = "laburo",
+            Header = UiFactory.Hex(0x6CB4EE),
+            HeaderInk = UiFactory.Hex(0x0B1B2B),
+            Screen = UiFactory.Hex(0xF4F1EA),
+            Card = UiFactory.Hex(0xFFFFFF),
+            Border = UiFactory.Hex(0x0B1B2B),
+            Shadow = UiFactory.Hex(0x0B1B2B),
+            FadedShadow = UiFactory.Hex(0x8A929C),
+            Ink = UiFactory.Hex(0x15171A),
+            MutedInk = UiFactory.Hex(0x3D4652),
+            FadedInk = UiFactory.Hex(0x5F6773),
+            Accent = UiFactory.Hex(0xF6B40E),
+            AccentInk = UiFactory.Hex(0x0B1B2B),
+            SectionInk = UiFactory.Hex(0x15171A),
+            Pay = UiFactory.Hex(0xF6B40E),
+            PayInk = UiFactory.Hex(0x0B1B2B),
+            Badge = UiFactory.Hex(0xEEF5FC),
+            BadgeInk = UiFactory.Hex(0x0B1B2B),
+            Search = UiFactory.Hex(0xFFFFFF),
+            SearchInk = UiFactory.Hex(0x55606E),
+            Good = UiFactory.Hex(0x0F6B3D),
+            Bad = UiFactory.Hex(0xA3161A),
+            Sent = UiFactory.Hex(0x1C5D99),
+            MarkInk = UiFactory.Hex(0xFFFFFF),
+            StampBack = new Color(1f, 1f, 1f, 0.92f),
+            IconTile = false,
+            ProfileCard = false,
+            LogoDot = UiFactory.Hex(0xF6B40E),
+        };
 
-        /// <summary>El naranjo del portal de empleo: su ícono, su botón Postular y la pestaña elegida (7,7:1 sobre el fondo).</summary>
-        public static readonly Color JobPortalAccent = UiFactory.Hex(0xFF8A3D);
+        /// <summary>La marca del portal de empleo según el país (el campo "marca" del paquete).</summary>
+        public static AppBrand JobPortalBrand(string brand) => brand == Laburo.Id ? Laburo : Vacante;
 
-        /// <summary>La letra sobre el naranjo del portal.</summary>
-        public static readonly Color JobPortalAccentInk = UiFactory.Hex(0x111111);
+        /// <summary>
+        /// El cuadro de color detrás del ícono de cada rubro del portal (D15-3d): software azul,
+        /// contabilidad morado, psicología fucsia, construcción ámbar, gastronomía verde, ventas
+        /// turquesa y los puestos generales café. Solo acompaña: el nombre del cargo va escrito.
+        /// </summary>
+        public static Color JobTile(string rubroId) => rubroId switch
+        {
+            "carrera.software" => UiFactory.Hex(0x3B5BDB),
+            "carrera.contabilidad" => UiFactory.Hex(0x7048E8),
+            "carrera.psicologia" => UiFactory.Hex(0xC2255C),
+            "oficio.maestro" => UiFactory.Hex(0xE67700),
+            "oficio.garzon" => UiFactory.Hex(0x2B8A3E),
+            "oficio.vendedor" => UiFactory.Hex(0x0C8599),
+            _ => UiFactory.Hex(0x8C5A1E),
+        };
 
         /// <summary>La app de casas (D7b-1a, Mi Techo): oscura y cálida, con su terracota de techo.</summary>
         public static readonly Color HomeMarketScreen = UiFactory.Hex(0x1A1714);
@@ -414,6 +494,7 @@ namespace MistakesLife.Unity
         /// <summary>La letra sobre la terracota de Mi Techo.</summary>
         public static readonly Color HomeMarketAccentInk = UiFactory.Hex(0x111111);
 
+        /// <summary>El color de cada app parodia (solo cómo se ve; el amarillo queda para lo tuyo).</summary>
         public static Color App(string appId) => appId switch
         {
             "app.correo" => UiFactory.Hex(0x1A73E8),
@@ -424,7 +505,7 @@ namespace MistakesLife.Unity
             "app.sonar" => UiFactory.Hex(0x1E9E7A),
             "app.banco" => UiFactory.Hex(0x0F5E73),
             "app.mercado" => UiFactory.Hex(0x6C4AB6),
-            "app.vacante" => JobPortalAccent,
+            "app.vacante" => Vacante.Header,
             "app.mi_techo" => HomeMarketAccent,
             _ => UiFactory.Hex(0x55607A),
         };
@@ -445,5 +526,74 @@ namespace MistakesLife.Unity
             "publicidad" => UiFactory.Hex(0xD04F8F),
             _ => UiFactory.Hex(0x55607A),
         };
+
+        // ─── Instante, la app de fotos (bocetos aprobados el 30-11-2026) ───
+        // Tiene su propia identidad y sigue el modo del juego (Isaias, 30-11-2026): en modo oscuro
+        // "Revelado" (café tinta y papel de foto, rojo tomate) y en modo claro "Postal" (claro, azul
+        // cobalto y amarillo). El oscuro nunca es negro.
+
+        /// <summary>
+        /// Si el juego está en modo claro. Lo enciende el interruptor de Configuración (D14b); hasta
+        /// entonces el juego está en modo oscuro. Las apps que tienen sus dos modos lo leen.
+        /// </summary>
+        public static bool LightMode { get; set; }
+
+        /// <summary>El fondo de Instante.</summary>
+        public static Color InstanteBack => LightMode ? UiFactory.Hex(0xEEF1F8) : UiFactory.Hex(0x17130F);
+
+        /// <summary>Las tarjetas (cada foto, cada aviso, los botones secundarios).</summary>
+        public static Color InstanteCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x241E19);
+
+        /// <summary>El texto (más de 12:1 sobre el fondo en los dos modos).</summary>
+        public static Color InstanteInk => LightMode ? UiFactory.Hex(0x141A2E) : UiFactory.Hex(0xF3EAE0);
+
+        /// <summary>El texto secundario (cuándo, para quién): más de 4.5:1 sobre las tarjetas.</summary>
+        public static Color InstanteMuted => LightMode ? UiFactory.Hex(0x4A5068) : UiFactory.Hex(0xB8AA9B);
+
+        /// <summary>El color de Instante: rojo tomate en oscuro, azul cobalto en claro. La página abierta y el botón Subir.</summary>
+        public static Color InstanteAccent => LightMode ? UiFactory.Hex(0x2747D9) : UiFactory.Hex(0xFF7A4D);
+
+        /// <summary>El texto sobre el color de Instante.</summary>
+        public static Color InstanteAccentInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x17130F);
+
+        /// <summary>La opción elegida al subir (va también con ✓ y en negrita).</summary>
+        public static Color InstanteChosen => LightMode ? UiFactory.Hex(0xDDE2EE) : UiFactory.Hex(0x3A2F27);
+
+        /// <summary>El recuadro de la huella: papel tostado en oscuro, amarillo suave en claro.</summary>
+        public static Color InstanteNote => LightMode ? UiFactory.Hex(0xFFF1BF) : UiFactory.Hex(0x2A2420);
+
+        /// <summary>El texto del aviso de la huella (va también con "!").</summary>
+        public static Color InstanteWarning => LightMode ? UiFactory.Hex(0x6B4300) : UiFactory.Hex(0xFFB08F);
+
+        /// <summary>El marco de papel de cada foto.</summary>
+        public static Color InstantePhotoFrame => LightMode ? UiFactory.Hex(0xDDE2EE) : UiFactory.Hex(0x3A2F27);
+
+        /// <summary>La franja de abajo de cada foto, con lo que se ve en ella.</summary>
+        public static Color InstanteCaptionBack => LightMode ? new Color(1f, 1f, 1f, 0.9f) : new Color(0.09f, 0.075f, 0.059f, 0.85f);
+
+        public static Color InstanteCaptionInk => InstanteInk;
+
+        private static readonly Color[] InstanteDarkPhotos =
+        {
+            UiFactory.Hex(0x4E3B2C), UiFactory.Hex(0x3F4A4E), UiFactory.Hex(0x4D4232), UiFactory.Hex(0x5B3A3A), UiFactory.Hex(0x3E4A3A), UiFactory.Hex(0x4A3F55),
+        };
+
+        private static readonly Color[] InstanteLightPhotos =
+        {
+            UiFactory.Hex(0xC9D3EC), UiFactory.Hex(0xD8E6DA), UiFactory.Hex(0xF3E2B8), UiFactory.Hex(0xEBCFCF), UiFactory.Hex(0xD6E4F0), UiFactory.Hex(0xE2D6EE),
+        };
+
+        /// <summary>El tono de una foto: siempre el mismo para la misma foto (por su id).</summary>
+        public static Color InstantePhoto(string photoId)
+        {
+            int sum = 0;
+            foreach (char c in photoId)
+            {
+                sum += c;
+            }
+
+            Color[] tones = LightMode ? InstanteLightPhotos : InstanteDarkPhotos;
+            return tones[sum % tones.Length];
+        }
     }
 }

@@ -72,6 +72,45 @@ namespace MistakesLife.Unity
             return asset;
         }
 
+        private static readonly Dictionary<string, TMP_FontAsset?> LoadedFiles = new Dictionary<string, TMP_FontAsset?>();
+
+        /// <summary>
+        /// Las letras propias de cada marca de app (D15-3d, identidad propia de cada app): el
+        /// titular y el texto. Vacante usa Figtree y Laburo Space Grotesk (Google Fonts, OFL).
+        /// Los montos siguen en IBM Plex Mono, como en todo el juego.
+        /// </summary>
+        public static readonly IReadOnlyDictionary<string, (string Title, string Body)> Brands = new Dictionary<string, (string Title, string Body)>
+        {
+            { "vacante", ("Figtree-ExtraBold", "Figtree-SemiBold") },
+            { "laburo", ("SpaceGrotesk-Bold", "SpaceGrotesk-Medium") },
+        };
+
+        /// <summary>La letra de titular (<paramref name="title"/>) o de texto de una marca, o null si no tiene propia.</summary>
+        public static TMP_FontAsset? Brand(string brand, bool title)
+        {
+            if (!Brands.TryGetValue(brand, out (string Title, string Body) files))
+            {
+                return null;
+            }
+
+            string file = title ? files.Title : files.Body;
+            if (LoadedFiles.TryGetValue(file, out TMP_FontAsset? asset))
+            {
+                return asset;
+            }
+
+            asset = Create(file);
+            TMP_FontAsset? body = Get(Face.Body);
+            if (asset != null && body != null)
+            {
+                // Lo que la letra de la marca no tenga, lo dibuja la normal del juego.
+                asset.fallbackFontAssetTable = new List<TMP_FontAsset> { body };
+            }
+
+            LoadedFiles[file] = asset;
+            return asset;
+        }
+
         private static TMP_FontAsset? Create(string file)
         {
             Font? font = Resources.Load<Font>(Folder + file);
