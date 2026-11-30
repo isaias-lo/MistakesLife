@@ -335,6 +335,7 @@ namespace MistakesLife.Unity
             _kit.Parent = _place;
             Anchors anchors = RoomBuilder.CreateAnchors(_place, home);
             RoomBuilder.BuildRoom(_kit, home, anchors);
+            RoomBuilder.EmptyForSale(_place);
             RoomBuilder.BuildPeople(_kit, home.Members, anchors["ancla.gente"].localPosition);
             (_visitShift, _visitZoom) = RoomBuilder.Frame(_place, home);
             _kit.Parent = _room;
