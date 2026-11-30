@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.software.caida_produccion",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.desarrollo'",
     "probabilidad_anual": 0.25,
     "enfriamiento_semanas": 52,
@@ -29,6 +30,7 @@
   },
   {
     "id": "evento.software.claves_filtradas",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.desarrollo'",
     "probabilidad_anual": 0.2,
     "unico": true,
@@ -65,6 +67,7 @@
   },
   {
     "id": "evento.software.caso_absurdo",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.soporte'",
     "probabilidad_anual": 0.25,
     "enfriamiento_semanas": 52,
@@ -92,6 +95,7 @@
   },
   {
     "id": "evento.software.correo_sospechoso",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.soporte'",
     "probabilidad_anual": 0.2,
     "unico": true,
@@ -128,6 +132,7 @@
   },
   {
     "id": "evento.software.pruebas_eternas",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.qa'",
     "probabilidad_anual": 0.25,
     "enfriamiento_semanas": 52,
@@ -155,6 +160,7 @@
   },
   {
     "id": "evento.software.bug_lanzamiento",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.qa'",
     "probabilidad_anual": 0.2,
     "unico": true,
@@ -192,6 +198,7 @@
   },
   {
     "id": "evento.software.phishing",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.ciberseguridad'",
     "probabilidad_anual": 0.25,
     "enfriamiento_semanas": 52,
@@ -215,6 +222,7 @@
   },
   {
     "id": "evento.software.ransomware",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.ciberseguridad'",
     "probabilidad_anual": 0.2,
     "unico": true,
@@ -252,6 +260,7 @@
   },
   {
     "id": "evento.software.datos_sucios",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.datos'",
     "probabilidad_anual": 0.25,
     "enfriamiento_semanas": 52,
@@ -276,6 +285,7 @@
   },
   {
     "id": "evento.software.modelo_sesgado",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.datos'",
     "probabilidad_anual": 0.2,
     "unico": true,

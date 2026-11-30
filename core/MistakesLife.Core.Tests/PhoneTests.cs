@@ -231,6 +231,20 @@ namespace MistakesLife.Core.Tests
             session.World.Player.Mail!.Messages.Count(m => m.MailId == mailId);
 
         [Fact]
+        public void Renunciar_YFirmarElFiniquito_TeLleganSusCorreos()
+        {
+            LifeSession session = Session();
+            Run(session, "jugador.crear_correo()");
+
+            session.World.WriteJournal(session.World.PlayerId, "diario.pega.renuncia_aviso");
+            session.World.WriteJournal(session.World.PlayerId, "diario.chile.finiquito_aviso");
+            MailWeeks(session, 1);
+
+            Assert.Equal(1, Count(session, "correo.trabajo.renuncia_recibida"));
+            Assert.Equal(1, Count(session, "correo.chile.trabajo.finiquito"));
+        }
+
+        [Fact]
         public void Liquidacion_LlegaUnaVezAlMes_SoloMientrasTrabajaConContrato()
         {
             LifeSession session = Session();

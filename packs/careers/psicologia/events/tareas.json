@@ -2,6 +2,7 @@
   {
     "id": "evento.psicologia.tarea.informe_paciente",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.informe_paciente'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -64,6 +65,7 @@
   {
     "id": "evento.psicologia.tarea.supervision",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.supervision'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -126,6 +128,7 @@
   {
     "id": "evento.psicologia.tarea.paciente_nuevo",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.paciente_nuevo'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -188,6 +191,7 @@
   {
     "id": "evento.psicologia.tarea.evaluacion_alumno",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.evaluacion_alumno'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -250,6 +254,7 @@
   {
     "id": "evento.psicologia.tarea.taller_apoderados",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.taller_apoderados'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -312,6 +317,7 @@
   {
     "id": "evento.psicologia.tarea.seleccion",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.seleccion'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -374,6 +380,7 @@
   {
     "id": "evento.psicologia.tarea.clima_laboral",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.clima_laboral'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -436,6 +443,7 @@
   {
     "id": "evento.psicologia.tarea.peritaje",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.peritaje'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -498,6 +506,7 @@
   {
     "id": "evento.psicologia.tarea.reunion_clinica",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.reunion_clinica'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -551,6 +560,7 @@
   {
     "id": "evento.psicologia.tarea.derivacion",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.derivacion'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -613,6 +623,7 @@
   {
     "id": "evento.psicologia.tarea.fichas",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.fichas'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -675,6 +686,7 @@
   {
     "id": "evento.psicologia.tarea.declarar_juicio",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.declarar_juicio'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -737,6 +749,7 @@
   {
     "id": "evento.psicologia.tarea.entrevista_victima",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.entrevista_victima'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -799,6 +812,7 @@
   {
     "id": "evento.psicologia.tarea.convivencia",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.convivencia'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -861,6 +875,7 @@
   {
     "id": "evento.psicologia.tarea.consejo_profesores",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.consejo_profesores'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -923,6 +938,7 @@
   {
     "id": "evento.psicologia.tarea.pie",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.pie'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -985,6 +1001,7 @@
   {
     "id": "evento.psicologia.tarea.induccion",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.induccion'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -1038,6 +1055,7 @@
   {
     "id": "evento.psicologia.tarea.desempeno",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.desempeno'",
     "probabilidad_anual": 1,
     "opciones": [
@@ -1100,6 +1118,7 @@
   {
     "id": "evento.psicologia.tarea.conflicto_equipo",
     "con": "jefe",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tarea_pendiente == 'tarea.psicologia.conflicto_equipo'",
     "probabilidad_anual": 1,
     "opciones": [
