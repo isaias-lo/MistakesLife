@@ -27,7 +27,15 @@ namespace MistakesLife.Unity
             Record,
         }
 
+        /// <summary>Alto de la foto del consultorio por dentro.</summary>
+        private const int PlacePhoto = 520;
+
+        /// <summary>El consultorio se mira desde adelante y la derecha: sus muros están al fondo y a la izquierda.</summary>
+        private static readonly Vector3 RoomView = new Vector3(0.45f, 0.42f, -1f);
+
         private readonly Transform _parent;
+        private readonly Transform _studioOwner;
+        private HousingPhotos? _photos;
         private RectTransform? _layer;
         private RectTransform _top = null!;
         private RectTransform _body = null!;
@@ -43,9 +51,12 @@ namespace MistakesLife.Unity
         // La ficha que llegó adjunta en un correo (como estaba ese día); null es la ficha de hoy.
         private MedicalRecordView? _mailRecord;
 
-        public HealthScreen(Transform parent)
+        /// <param name="parent">Dónde va la pantalla.</param>
+        /// <param name="studioOwner">Dueño del estudio donde se saca la foto 3D de cada consultorio.</param>
+        public HealthScreen(Transform parent, Transform studioOwner)
         {
             _parent = parent;
+            _studioOwner = studioOwner;
         }
 
         /// <summary>Se llama al pedir hora: gasta una tarde libre, así que la vida se redibuja.</summary>
@@ -245,6 +256,10 @@ namespace MistakesLife.Unity
         {
             HealthPlaceView place = presenter.OpenHealthPlace(_placeId);
             Pieces.TopBar(_top, place.Name, Back);
+
+            // Primero una imagen: el consultorio por dentro, hecho en Blender (tools/blender/modelos/salida.<forma>.py).
+            _photos ??= new HousingPhotos(_studioOwner, RoomView);
+            Pieces.Photo(_body, _photos.Get("salida." + place.Shape, "vivienda.casa", "media"), false, PlacePhoto);
             Pieces.Header(_body, presenter.Text("ui.salud.lugar"), place.Name);
             UiFactory.Label(_body, place.Description, TextSize.Body, Theme.MutedInk);
             Pieces.Row(_body, presenter.Text("ui.salud.espera"), null, place.Wait);
