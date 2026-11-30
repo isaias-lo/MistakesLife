@@ -1,0 +1,13 @@
+[
+  {
+    "id": "foto.contabilidad.titulo",
+    "al_anotar": [
+      "diario.contabilidad.titulacion"
+    ],
+    "textos": [
+      "foto.titulo.texto.1",
+      "foto.titulo.texto.2",
+      "foto.titulo.texto.3"
+    ]
+  }
+]

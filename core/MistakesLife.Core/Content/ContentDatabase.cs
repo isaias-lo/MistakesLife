@@ -41,6 +41,8 @@ namespace MistakesLife.Core.Content
         private readonly SortedDictionary<string, ChatDefinition> _chats = new SortedDictionary<string, ChatDefinition>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<ChatDefinition>> _chatsByJournal = new Dictionary<string, List<ChatDefinition>>(StringComparer.Ordinal);
         private readonly List<ChatDefinition> _randomChats = new List<ChatDefinition>();
+        private readonly SortedDictionary<string, InstantPhotoDefinition> _instantPhotos = new SortedDictionary<string, InstantPhotoDefinition>(StringComparer.Ordinal);
+        private readonly Dictionary<string, List<InstantPhotoDefinition>> _instantPhotosByJournal = new Dictionary<string, List<InstantPhotoDefinition>>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, ChatOpenerDefinition> _chatOpeners = new SortedDictionary<string, ChatOpenerDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, CountryDefinition> _countries = new SortedDictionary<string, CountryDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, CareerDefinition> _careers = new SortedDictionary<string, CareerDefinition>(StringComparer.Ordinal);
@@ -169,6 +171,16 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Los mensajes que llegan de vez en cuando ("probabilidad"), en orden de id.</summary>
         public IReadOnlyList<ChatDefinition> RandomChats => _randomChats;
+
+        /// <summary>Las fotos de Instante de los paquetes (packs/*/instante/).</summary>
+        public IEnumerable<InstantPhotoDefinition> InstantPhotos => _instantPhotos.Values;
+
+        /// <summary>La foto de Instante con ese id, o null.</summary>
+        public InstantPhotoDefinition? InstantPhoto(string id) => _instantPhotos.TryGetValue(id, out InstantPhotoDefinition? photo) ? photo : null;
+
+        /// <summary>Las fotos de Instante que deja lista para subir esa línea del diario.</summary>
+        public IReadOnlyList<InstantPhotoDefinition> InstantPhotosForJournal(string journalKey) =>
+            _instantPhotosByJournal.TryGetValue(journalKey, out List<InstantPhotoDefinition>? photos) ? photos : (IReadOnlyList<InstantPhotoDefinition>)Array.Empty<InstantPhotoDefinition>();
 
         /// <summary>Las carreras, ordenadas por id.</summary>
         public IEnumerable<CareerDefinition> Careers => _careers.Values;
@@ -613,6 +625,22 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>Agrega las fotos de Instante de un archivo JSON de instante/ (una lista).</summary>
+        public void AddInstantPhotosJson(string packId, string sourceName, string json)
+        {
+            foreach (InstantPhotoDefinition definition in Deserialize<InstantPhotoDefinition>(sourceName, json))
+            {
+                definition.PackId = packId;
+                if (_instantPhotos.ContainsKey(definition.Id))
+                {
+                    _errors.Add(new ContentError($"{sourceName} [{definition.Id}]", "id de foto repetido."));
+                    continue;
+                }
+
+                _instantPhotos.Add(definition.Id, definition);
+            }
+        }
+
         /// <summary>Agrega lo que el jugador puede escribir primero, de un archivo JSON de escribir/ (una lista).</summary>
         public void AddChatOpenersJson(string packId, string sourceName, string json)
         {
@@ -842,6 +870,7 @@ namespace MistakesLife.Core.Content
             ValidateMails();
             ValidateHealth();
             ValidateChats();
+            ValidateInstantPhotos();
             ValidateChatOpeners();
             ValidateActivities();
             ValidateActions();
@@ -2701,6 +2730,20 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            foreach (InstantPhotoDefinition photo in _instantPhotos.Values)
+            {
+                yield return new KeyValuePair<string, string>(photo.Id, $"foto {photo.Id}");
+                foreach (string key in photo.CaptionKeys)
+                {
+                    yield return new KeyValuePair<string, string>(key, $"foto {photo.Id}, texto");
+                }
+
+                foreach (string key in photo.OnJournal)
+                {
+                    yield return new KeyValuePair<string, string>(key, $"foto {photo.Id}, al_anotar");
+                }
+            }
+
             foreach (ActivityDefinition activity in _activities.Values)
             {
                 yield return new KeyValuePair<string, string>(activity.Id, $"actividad {activity.Id}");
@@ -3580,6 +3623,47 @@ namespace MistakesLife.Core.Content
                     }
 
                     list.Add(chat);
+                }
+            }
+        }
+
+        /// <summary>Revisa las fotos de Instante: de qué línea del diario nacen y sus textos.</summary>
+        private void ValidateInstantPhotos()
+        {
+            _instantPhotosByJournal.Clear();
+            foreach (InstantPhotoDefinition photo in _instantPhotos.Values)
+            {
+                string where = $"foto {photo.Id}";
+                if (!photo.Id.StartsWith("foto.", StringComparison.Ordinal))
+                {
+                    _errors.Add(new ContentError(where, "el id de una foto empieza con 'foto.'."));
+                }
+
+                if (photo.OnJournal.Count == 0)
+                {
+                    _errors.Add(new ContentError(where, "falta al_anotar: una foto nace de algo que le pasó al jugador."));
+                }
+
+                if (photo.CaptionKeys.Count != InstantPhotoDefinition.Captions || photo.CaptionKeys.Distinct().Count() != photo.CaptionKeys.Count)
+                {
+                    _errors.Add(new ContentError(where, $"textos: cada foto tiene {InstantPhotoDefinition.Captions} textos distintos para elegir."));
+                }
+
+                foreach (string key in photo.OnJournal.Distinct())
+                {
+                    if (!key.StartsWith("diario.", StringComparison.Ordinal))
+                    {
+                        _errors.Add(new ContentError(where, $"al_anotar: '{key}' no es una línea del diario (empiezan con 'diario.')."));
+                        continue;
+                    }
+
+                    if (!_instantPhotosByJournal.TryGetValue(key, out List<InstantPhotoDefinition>? list))
+                    {
+                        list = new List<InstantPhotoDefinition>();
+                        _instantPhotosByJournal.Add(key, list);
+                    }
+
+                    list.Add(photo);
                 }
             }
         }

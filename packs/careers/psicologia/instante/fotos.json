@@ -1,0 +1,13 @@
+[
+  {
+    "id": "foto.psicologia.titulo",
+    "al_anotar": [
+      "diario.psicologia.titulacion"
+    ],
+    "textos": [
+      "foto.titulo.texto.1",
+      "foto.titulo.texto.2",
+      "foto.titulo.texto.3"
+    ]
+  }
+]

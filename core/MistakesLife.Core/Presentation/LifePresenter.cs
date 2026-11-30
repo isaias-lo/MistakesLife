@@ -2018,6 +2018,7 @@ namespace MistakesLife.Core.Presentation
                 int appUnread = appId == AppView.MailAppId ? unread
                     : appId == Devices.ChatSystem.AppId ? player.Chats?.UnreadCount ?? 0
                     : appId == AppView.BankAppId ? player.Account?.UnreadNotices ?? 0
+                    : appId == Devices.InstanteSystem.AppId ? (player.Instante?.UnseenLikes ?? 0) + (player.Instante?.Offers.Count ?? 0)
                     : 0;
                 apps.Add(new AppView(appId, T(appId), appUnread));
             }
@@ -3579,6 +3580,118 @@ namespace MistakesLife.Core.Presentation
             var format = new NumberFormatInfo { NumberGroupSeparator = T("ui.separador_miles"), NumberDecimalSeparator = T("ui.separador_decimal"), NumberDecimalDigits = decimals };
             string number = Math.Round(amount, decimals, MidpointRounding.AwayFromZero).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), format);
             return string.Format(CultureInfo.InvariantCulture, T(terms.Unit), number);
+        }
+
+        /// <summary>
+        /// Instante, la app de fotos: tus fotos por subir, las que subiste, quién te dio me gusta y
+        /// tu huella. Null si no tienes la app o todavía no tienes la edad para tener cuenta.
+        /// </summary>
+        public InstanteView? Instante()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            if (player.Phone == null || !player.Phone.Has(Devices.InstanteSystem.AppId) || player.AgeInYears(world.Date) < Devices.InstanteSystem.MinAge)
+            {
+                return null;
+            }
+
+            Devices.InstantAccount? account = player.Instante;
+            var offers = new List<InstantOfferView>();
+            var posts = new List<InstantPostView>();
+            var notices = new List<InstantNoticeView>();
+            if (account != null)
+            {
+                for (int i = account.Offers.Count - 1; i >= 0; i--)
+                {
+                    Devices.InstantOffer offer = account.Offers[i];
+                    InstantPhotoDefinition? photo = Session.Content.InstantPhoto(offer.PhotoId);
+                    if (photo == null)
+                    {
+                        continue;
+                    }
+
+                    offers.Add(new InstantOfferView(i, photo.Id, T(photo.Id), WhenLabel(world.Date.WeeksSince(offer.Date)),
+                        photo.CaptionKeys.Select(T).ToList(), photo.WeighsOnHiring));
+                }
+
+                int seen = account.LikesSeen;
+                var likes = new List<(Devices.InstantLike Like, Devices.InstantPost Post, int Order)>();
+                int order = 0;
+                for (int i = account.Posts.Count - 1; i >= 0; i--)
+                {
+                    Devices.InstantPost post = account.Posts[i];
+                    InstantPhotoDefinition? photo = Session.Content.InstantPhoto(post.PhotoId);
+                    string caption = photo != null && post.CaptionIndex >= 0 && post.CaptionIndex < photo.CaptionKeys.Count ? T(photo.CaptionKeys[post.CaptionIndex]) : string.Empty;
+                    posts.Add(new InstantPostView(i, post.PhotoId, T(post.PhotoId), caption, WhenLabel(world.Date.WeeksSince(post.Date)),
+                        post.IsPublic, post.Archived, post.Likes.Count, LikedBy(player, post), photo?.WeighsOnHiring == true));
+                }
+
+                // Los avisos: cada me gusta, en el orden en que llegaron; los que pasan de los ya vistos son nuevos.
+                foreach (Devices.InstantPost post in account.Posts)
+                {
+                    foreach (Devices.InstantLike like in post.Likes)
+                    {
+                        likes.Add((like, post, order++));
+                    }
+                }
+
+                var arrived = likes.OrderBy(l => l.Like.Date.TotalWeeks).ThenBy(l => l.Order).ToList();
+                for (int i = arrived.Count - 1; i >= 0 && notices.Count < InstanteView.MaxNotices; i--)
+                {
+                    if (!world.TryGetCharacter(arrived[i].Like.PersonId, out Character? person))
+                    {
+                        continue;
+                    }
+
+                    notices.Add(new InstantNoticeView(person.Id, ContactName(player, person), ContactRelation(player, person), person.Sex == Sex.Female,
+                        T(arrived[i].Post.PhotoId), WhenLabel(world.Date.WeeksSince(arrived[i].Like.Date)), i >= seen,
+                        player.Phone.Has(Devices.ChatSystem.AppId) && person.IsAlive));
+                }
+            }
+
+            return new InstanteView(
+                offers,
+                posts,
+                notices,
+                account?.UnseenLikes ?? 0,
+                Devices.InstanteSystem.Viewers(world, player, isPublic: true).Count,
+                Devices.InstanteSystem.Footprint(Session.Content, player).Select(p => T(p.PhotoId)).ToList());
+        }
+
+        /// <summary>Sube una foto de <see cref="InstanteView.Offers"/> con un texto (o -1, sin texto), para "Todos" o solo tu gente.</summary>
+        public void PublishInstant(int offerIndex, int captionIndex, bool isPublic) => Session.PublishInstant(offerIndex, captionIndex, isPublic);
+
+        /// <summary>No sube esa foto.</summary>
+        public void SkipInstant(int offerIndex) => Session.SkipInstant(offerIndex);
+
+        /// <summary>Archiva una de tus fotos.</summary>
+        public void ArchiveInstant(int postIndex) => Session.ArchiveInstant(postIndex);
+
+        /// <summary>Cambia quién ve una de tus fotos.</summary>
+        public void SetInstantPublic(int postIndex, bool isPublic) => Session.SetInstantPublic(postIndex, isPublic);
+
+        /// <summary>Abriste los avisos: ya no son nuevos.</summary>
+        public void SeeInstantLikes() => Session.SeeInstantLikes();
+
+        /// <summary>"Le gusta a tu mamá", "Le gusta a Mamá y Javiera Soto", "Le gusta a Mamá, Javiera Soto y 4 más", o vacío.</summary>
+        private string LikedBy(Character player, Devices.InstantPost post)
+        {
+            var names = post.Likes
+                .Select(l => Session.World.TryGetCharacter(l.PersonId, out Character? person) ? ContactName(player, person) : null)
+                .Where(n => !string.IsNullOrEmpty(n))
+                .Cast<string>()
+                .ToList();
+            switch (names.Count)
+            {
+                case 0:
+                    return string.Empty;
+                case 1:
+                    return string.Format(CultureInfo.InvariantCulture, T("ui.instante.le_gusta.uno"), names[0]);
+                case 2:
+                    return string.Format(CultureInfo.InvariantCulture, T("ui.instante.le_gusta.dos"), names[0], names[1]);
+                default:
+                    return string.Format(CultureInfo.InvariantCulture, T("ui.instante.le_gusta.mas"), names[0], names[1], names.Count - 2);
+            }
         }
 
         /// <summary>

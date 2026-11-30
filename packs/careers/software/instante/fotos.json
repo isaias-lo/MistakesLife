@@ -1,0 +1,13 @@
+[
+  {
+    "id": "foto.software.titulo",
+    "al_anotar": [
+      "diario.software.titulacion"
+    ],
+    "textos": [
+      "foto.titulo.texto.1",
+      "foto.titulo.texto.2",
+      "foto.titulo.texto.3"
+    ]
+  }
+]

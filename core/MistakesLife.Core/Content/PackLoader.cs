@@ -116,6 +116,11 @@ namespace MistakesLife.Core.Content
                 content.AddChatsJson(packId, Source(packDirectory, file.Substring(prefix.Length)), bundle.Files[file]);
             }
 
+            foreach (string file in JsonFiles(bundle, prefix, "instante"))
+            {
+                content.AddInstantPhotosJson(packId, Source(packDirectory, file.Substring(prefix.Length)), bundle.Files[file]);
+            }
+
             foreach (string file in JsonFiles(bundle, prefix, "escribir"))
             {
                 content.AddChatOpenersJson(packId, Source(packDirectory, file.Substring(prefix.Length)), bundle.Files[file]);

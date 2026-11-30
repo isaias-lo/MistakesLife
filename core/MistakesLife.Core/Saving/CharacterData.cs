@@ -97,6 +97,8 @@ namespace MistakesLife.Core.Saving
         /// <summary>Sus conversaciones de Mensajito, o null (desde la versión 17).</summary>
         public ChatInboxData? Chats { get; set; }
 
+        public InstantAccountData? Instante { get; set; }
+
         /// <summary>Área del último cargo de su carrera que ya no tiene, o null.</summary>
         public string? LastAreaId { get; set; }
 
