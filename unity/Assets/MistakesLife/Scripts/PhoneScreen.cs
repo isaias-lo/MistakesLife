@@ -23,7 +23,7 @@ namespace MistakesLife.Unity
     /// puedes contestar. Regla: aquí no se decide nada; se dibuja lo que da LifePresenter (Phone,
     /// Mail, Chats, Chat) y se le pasan los toques (ReadMail, ReadChat, ReplyChat).
     /// </summary>
-    public sealed class PhoneScreen
+    public sealed partial class PhoneScreen
     {
         private const string ChatAppId = "app.mensajito";
 
@@ -49,6 +49,9 @@ namespace MistakesLife.Unity
         private RectTransform _dock = null!;
         private TextMeshProUGUI _closeLabel = null!;
         private LifePresenter? _presenter;
+
+        /// <summary>Las rayitas de la señal y la batería con su color de siempre (las apps con marca las pintan del color de su franja).</summary>
+        private readonly List<(Image Mark, Color Normal)> _statusMarks = new List<(Image Mark, Color Normal)>();
 
         /// <summary>Las fotos 3D de las viviendas de Mi Techo (las mismas de Dónde vives); se arman la primera vez.</summary>
         private HousingPhotos? _photos;
@@ -268,7 +271,9 @@ namespace MistakesLife.Unity
                 line.pivot = new Vector2(0f, 0f);
                 line.sizeDelta = new Vector2(9f, 9f + (i * 7f));
                 line.anchoredPosition = new Vector2(i * 13f, 0f);
-                line.gameObject.AddComponent<Image>().color = Theme.Ink;
+                Image mark = line.gameObject.AddComponent<Image>();
+                mark.color = Theme.Ink;
+                _statusMarks.Add((mark, Theme.Ink));
             }
 
             // La batería: un borde, el relleno y la puntita.
@@ -280,18 +285,24 @@ namespace MistakesLife.Unity
             shell.anchorMin = new Vector2(0f, 0f);
             shell.anchorMax = new Vector2(0.9f, 1f);
             shell.offsetMin = shell.offsetMax = Vector2.zero;
-            UiFactory.RoundedImage(shell.gameObject, Theme.PhoneBattery).pixelsPerUnitMultiplier = 3f;
+            Image shellImage = UiFactory.RoundedImage(shell.gameObject, Theme.PhoneBattery);
+            shellImage.pixelsPerUnitMultiplier = 3f;
+            _statusMarks.Add((shellImage, Theme.PhoneBattery));
             RectTransform fill = UiFactory.Child(shell, "Carga");
             fill.anchorMin = new Vector2(0f, 0f);
             fill.anchorMax = new Vector2(0.8f, 1f);
             fill.offsetMin = new Vector2(4f, 4f);
             fill.offsetMax = new Vector2(0f, -4f);
-            UiFactory.RoundedImage(fill.gameObject, Theme.Ink).pixelsPerUnitMultiplier = 4f;
+            Image fillImage = UiFactory.RoundedImage(fill.gameObject, Theme.Ink);
+            fillImage.pixelsPerUnitMultiplier = 4f;
+            _statusMarks.Add((fillImage, Theme.Ink));
             RectTransform tip = UiFactory.Child(battery, "Puntita");
             tip.anchorMin = new Vector2(0.93f, 0.33f);
             tip.anchorMax = new Vector2(1f, 0.67f);
             tip.offsetMin = tip.offsetMax = Vector2.zero;
-            tip.gameObject.AddComponent<Image>().color = Theme.PhoneBattery;
+            Image tipImage = tip.gameObject.AddComponent<Image>();
+            tipImage.color = Theme.PhoneBattery;
+            _statusMarks.Add((tipImage, Theme.PhoneBattery));
         }
 
         /// <summary>La barra de una app abierta: Volver a la izquierda y el nombre de la app.</summary>
@@ -377,12 +388,21 @@ namespace MistakesLife.Unity
 
         private void AddApp(RectTransform row, AppView app)
         {
+            JobPortalView? portal = _presenter?.JobPortal();
             Action open = app.IsMail ? (Action)DrawInbox
                 : app.AppId == ChatAppId ? (Action)DrawChats
                 : app.IsBank ? (Action)DrawBankApp
-                : app.AppId == _presenter?.JobPortal()?.AppId ? () => DrawJobPortal(false)
+                : app.AppId == portal?.AppId ? (Action)OpenJobPortal
                 : app.AppId == _presenter?.HomeMarket()?.AppId ? () => DrawHomeMarket(null)
                 : () => DrawEmptyApp(app);
+            if (portal != null && app.AppId == portal.AppId)
+            {
+                // El ícono del portal lleva el color de su marca en el país (naranjo Vacante, celeste Laburo).
+                AppBrand brand = Theme.JobPortalBrand(portal.Brand);
+                Icon(row, app.AppId, app.Name, app.Unread, open, brand.Header, brand.HeaderInk);
+                return;
+            }
+
             Icon(row, app.AppId, app.Name, app.Unread, open);
         }
 
@@ -408,58 +428,6 @@ namespace MistakesLife.Unity
             name.alignment = TextAlignmentOptions.Center;
             TextMeshProUGUI empty = UiFactory.Label(_body, _presenter!.Text("ui.celular.app_vacia"), TextSize.Body, Theme.MutedInk);
             empty.alignment = TextAlignmentOptions.Center;
-        }
-
-        /// <summary>
-        /// El portal de empleo (D15-3d): Vacante en Chile, Laburo en Argentina. Arriba dos pestañas,
-        /// los avisos de la semana y tus postulaciones. Cada aviso dice el cargo, la empresa, el
-        /// sueldo y, en palabras, si cumples lo que piden o por qué no (nunca solo
-        /// el color). Los que no cumples se ven apagados, pero se pueden abrir.
-        /// </summary>
-        private void DrawJobPortal(bool applications)
-        {
-            LifePresenter presenter = _presenter!;
-            JobPortalView? portal = presenter.JobPortal();
-            if (portal == null)
-            {
-                DrawHome();
-                return;
-            }
-
-            Prepare(home: false, title: portal.Name, back: DrawHome);
-            JobPortalTheme();
-
-            RectTransform tabs = UiFactory.Child(_body, "Pestañas");
-            HorizontalLayoutGroup tabRow = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
-            tabRow.spacing = 16;
-            tabRow.childControlWidth = true;
-            tabRow.childControlHeight = true;
-            tabRow.childForceExpandWidth = true;
-            tabRow.childForceExpandHeight = false;
-            JobPortalTab(tabs, presenter.Text("ui.vacante.avisos"), !applications, () => DrawJobPortal(false));
-            JobPortalTab(tabs, presenter.Text("ui.vacante.mis_postulaciones") + " · " + portal.Applications.Count, applications, () => DrawJobPortal(true));
-            Space(_body, 8f);
-
-            if (applications)
-            {
-                if (portal.Applications.Count == 0)
-                {
-                    UiFactory.Label(_body, presenter.Text("ui.vacante.ninguna"), TextSize.Body, Theme.MutedInk);
-                }
-
-                foreach (JobApplicationView application in portal.Applications)
-                {
-                    JobApplicationRow(application);
-                }
-
-                return;
-            }
-
-            UiFactory.Label(_body, portal.BlockedNote ?? portal.LeftLabel, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
-            foreach (JobPostingView posting in portal.Postings)
-            {
-                JobPostingCard(posting);
-            }
         }
 
         /// <summary>
@@ -642,125 +610,6 @@ namespace MistakesLife.Unity
             _appBarImage.color = Theme.HomeMarketScreen;
             _appTitle.color = Theme.Ink;
             _clock.color = Theme.Ink;
-        }
-
-        /// <summary>Los colores del portal de empleo: oscuro, con letras claras.</summary>
-        private void JobPortalTheme()
-        {
-            _screenImage.color = Theme.JobPortalScreen;
-            _scrollImage.color = Theme.JobPortalScreen;
-            _appBarImage.color = Theme.JobPortalScreen;
-            _appTitle.color = Theme.Ink;
-            _clock.color = Theme.Ink;
-        }
-
-        /// <summary>Una pestaña del portal: la elegida va en naranjo y en negrita (no solo cambia el color).</summary>
-        private static void JobPortalTab(RectTransform parent, string text, bool chosen, Action open)
-        {
-            Button tab = UiFactory.MakeButton(parent, text, chosen ? Theme.JobPortalAccent : Theme.JobPortalCard,
-                chosen ? Theme.JobPortalAccentInk : Theme.Ink, () => open());
-            TextMeshProUGUI label = tab.GetComponentInChildren<TextMeshProUGUI>();
-            label.fontStyle = chosen ? FontStyles.Bold : FontStyles.Normal;
-            label.fontSize = TextSize.Note;
-        }
-
-        /// <summary>Un aviso en la lista: cargo y sueldo, la empresa, y la marca de si cumples.</summary>
-        private void JobPostingCard(JobPostingView posting)
-        {
-            RectTransform card = UiFactory.Column(_body, "Aviso", 26, 8, Theme.JobPortalCard);
-            card.gameObject.AddComponent<Button>().onClick.AddListener(() => DrawJobPosting(posting.Id));
-            Color ink = posting.Blocked ? Theme.FadedInk : Theme.Ink;
-            RectTransform top = UiFactory.Child(card, "Cargo y sueldo");
-            HorizontalLayoutGroup topRow = top.gameObject.AddComponent<HorizontalLayoutGroup>();
-            topRow.spacing = 16;
-            topRow.childControlWidth = true;
-            topRow.childControlHeight = true;
-            topRow.childForceExpandWidth = false;
-            topRow.childForceExpandHeight = false;
-            TextMeshProUGUI title = UiFactory.Label(top, posting.Title, TextSize.Body, ink, FontStyles.Bold);
-            title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(top, posting.Salary, TextSize.Body, ink, FontStyles.Bold, Face.Mono);
-            UiFactory.Label(card, posting.Company + " · " + posting.Experience, TextSize.Note, posting.Blocked ? Theme.FadedInk : Theme.MutedInk);
-            if (posting.Applied)
-            {
-                UiFactory.Label(card, _presenter!.Text("ui.vacante.postulaste"), TextSize.Note, Theme.JobPortalAccent, FontStyles.Bold, Face.Mono);
-            }
-
-            UiFactory.Label(card, posting.Reasons[0], TextSize.Note, posting.Meets ? Theme.Good : Theme.Bad, FontStyles.Normal, Face.Mono);
-            Space(_body, 4f);
-        }
-
-
-        /// <summary>
-        /// El aviso abierto: el cargo, la empresa, el sueldo, lo que piden uno por uno en palabras y el
-        /// botón Postular. Si te falta algo puedes postular igual; si es algo que la empresa no pasa
-        /// por alto (el título, la edad), el aviso lo dice.
-        /// </summary>
-        private void DrawJobPosting(string postingId)
-        {
-            LifePresenter presenter = _presenter!;
-            JobPortalView? portal = presenter.JobPortal();
-            JobPostingView? posting = portal?.Postings.FirstOrDefault(p => p.Id == postingId);
-            if (portal == null || posting == null)
-            {
-                DrawJobPortal(false);
-                return;
-            }
-
-            Prepare(home: false, title: portal.Name, back: () => DrawJobPortal(false));
-            JobPortalTheme();
-            UiFactory.Label(_body, posting.Title, TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Title);
-            UiFactory.Label(_body, posting.Company, TextSize.Body, Theme.MutedInk);
-            UiFactory.Label(_body, posting.Salary, TextSize.BigTitle, Theme.Ink, FontStyles.Bold, Face.Mono);
-            UiFactory.Label(_body, presenter.Text("ui.vacante.sueldo"), TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
-            Space(_body, 16f);
-            UiFactory.Label(_body, posting.Experience, TextSize.Body, Theme.Ink);
-            foreach (string reason in posting.Reasons)
-            {
-                UiFactory.Label(_body, reason, TextSize.Body, posting.Meets ? Theme.Good : Theme.Bad);
-            }
-
-            if (posting.Blocked)
-            {
-                UiFactory.Label(_body, presenter.Text("ui.vacante.no_llaman"), TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
-            }
-
-            Space(_body, 24f);
-            if (posting.Applied)
-            {
-                UiFactory.Label(_body, presenter.Text("ui.vacante.postulaste"), TextSize.Body, Theme.JobPortalAccent, FontStyles.Bold);
-                return;
-            }
-
-            if (!portal.CanApply)
-            {
-                UiFactory.Label(_body, portal.BlockedNote ?? string.Empty, TextSize.Body, Theme.MutedInk);
-                return;
-            }
-
-            UiFactory.MakeButton(_body, presenter.Text("ui.vacante.postular"), Theme.JobPortalAccent, Theme.JobPortalAccentInk, () =>
-            {
-                presenter.ApplyToPosting(posting.Id);
-                Changed?.Invoke();
-                DrawJobPortal(true);
-            });
-        }
-
-        /// <summary>Una postulación: la empresa, el cargo, cuándo y cómo va, y el estado dicho en palabras (el color solo acompaña).</summary>
-        private void JobApplicationRow(JobApplicationView application)
-        {
-            RectTransform row = UiFactory.Column(_body, "Postulación", 26, 6, Theme.JobPortalCard);
-            UiFactory.Label(row, application.Title, TextSize.Body, Theme.Ink, FontStyles.Bold);
-            UiFactory.Label(row, application.Company + " · " + application.When, TextSize.Note, Theme.MutedInk);
-            Color ink = application.Kind switch
-            {
-                JobApplicationState.Called => Theme.Good,
-                JobApplicationState.Rejected => Theme.Bad,
-                JobApplicationState.Sent => Theme.JobPortalAccent,
-                _ => Theme.MutedInk,
-            };
-            UiFactory.Label(row, application.State, TextSize.Note, ink, FontStyles.Bold, Face.Mono);
-            Space(_body, 4f);
         }
 
         /// <summary>
@@ -1352,6 +1201,24 @@ namespace MistakesLife.Unity
             _screenImage.color = Theme.PhoneWallpaper;
             _scrollImage.color = Color.clear;
             _clock.color = Theme.Ink;
+            foreach ((Image mark, Color normal) in _statusMarks)
+            {
+                mark.color = normal;
+            }
+
+            // Lo que una app con marca propia cambia (el portal de empleo) vuelve a lo de siempre.
+            TMP_FontAsset? bodyFont = Fonts.Get(Face.Body);
+            if (bodyFont != null)
+            {
+                _appTitle.font = bodyFont;
+            }
+
+            _appTitle.fontSize = TextSize.Subtitle;
+            _appTitle.fontStyle = FontStyles.Bold;
+            _appTitle.richText = false;
+            VerticalLayoutGroup bodyLayout = _body.GetComponent<VerticalLayoutGroup>();
+            bodyLayout.padding = new RectOffset(28, 28, 28, 28);
+            bodyLayout.spacing = 20;
 
             _appBar.gameObject.SetActive(!home);
             _appTitle.text = title;
@@ -1404,7 +1271,7 @@ namespace MistakesLife.Unity
         /// El ícono de una app: un cuadrado redondeado de su color con su inicial, el nombre debajo
         /// y, si tiene algo nuevo, el globo rojo con cuántos.
         /// </summary>
-        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open)
+        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null)
         {
             RectTransform cell = UiFactory.Child(parent, "App");
             LayoutElement share = cell.gameObject.AddComponent<LayoutElement>();
@@ -1423,12 +1290,12 @@ namespace MistakesLife.Unity
             LayoutElement size = icon.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = IconSize;
             size.minHeight = size.preferredHeight = IconSize;
-            Image image = UiFactory.RoundedImage(icon.gameObject, Theme.App(appId));
+            Image image = UiFactory.RoundedImage(icon.gameObject, color ?? Theme.App(appId));
             image.pixelsPerUnitMultiplier = 0.75f;
             Button button = icon.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(() => open());
-            Letter(icon, name, 72);
+            Letter(icon, name, 72, letterColor);
 
             TextMeshProUGUI label = UiFactory.Label(cell, name, TextSize.Note, Theme.Ink);
             label.alignment = TextAlignmentOptions.Center;
@@ -1446,10 +1313,10 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>La inicial grande y blanca al centro de un ícono.</summary>
-        private static void Letter(RectTransform icon, string name, int size)
+        private static void Letter(RectTransform icon, string name, int size, Color? color = null)
         {
             string initial = name.Length > 0 ? name.Substring(0, 1).ToUpperInvariant() : "?";
-            TextMeshProUGUI letter = UiFactory.Label(icon, initial, size, Color.white, FontStyles.Bold, Face.Title);
+            TextMeshProUGUI letter = UiFactory.Label(icon, initial, size, color ?? Color.white, FontStyles.Bold, Face.Title);
             letter.alignment = TextAlignmentOptions.Center;
             UiFactory.Stretch(letter.rectTransform);
             letter.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;

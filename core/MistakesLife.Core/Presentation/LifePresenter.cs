@@ -3595,23 +3595,32 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
+            string countryId = player.Residence.CountryId;
             bool searching = player.HasFlag(JobSearchRules.SearchingFlag);
             int left = JobPortalRules.ApplicationsLeft(world, Session.Content, player);
-            double index = world.EconomyOf(player.Residence.CountryId)?.PriceIndex ?? 1;
+            double index = world.EconomyOf(countryId)?.PriceIndex ?? 1;
+            ISet<string> yourCareers = YourCareers(player);
             var postings = new List<JobPostingView>();
-            foreach (JobPosting posting in JobPortalRules.Postings(world, Session.Content, player.Residence.CountryId))
+            foreach (JobPosting posting in JobPortalRules.Postings(world, Session.Content, countryId))
             {
                 JobPostingFit fit = JobPortalRules.Fit(world, Session.Content, player, posting);
+                string rubro = RubroOf(posting.Target);
+                string company = T(posting.CompanyNameId);
                 postings.Add(new JobPostingView(
                     posting.Id,
-                    T(posting.CompanyNameId),
+                    company,
+                    Initials(company),
                     PostingTitle(posting.Target, posting.PositionId),
+                    PostingIcon(countryId, posting.Target, posting.CompanyNameId),
+                    rubro,
                     MoneyLabel(PayrollCalculator.ToToday(posting.Salary, index)),
                     ExperienceLabel(posting.ExperienceMonths),
                     fit.Meets,
                     fit.Blocked,
                     FitReasons(portal, posting, fit),
-                    JobPortalRules.Applied(player, posting.Id)));
+                    Requirements(portal, posting, fit),
+                    JobPortalRules.Applied(player, posting.Id),
+                    yourCareers.Contains(rubro)));
             }
 
             int week = world.Date.TotalWeeks;
@@ -3623,24 +3632,160 @@ namespace MistakesLife.Core.Presentation
                     : application.Outcome == JobApplicationOutcome.Rejected ? JobApplicationState.Rejected
                     : JobApplicationState.NoAnswer;
                 int ago = week - application.AppliedWeek;
+                string company = T(application.CompanyNameId);
                 applications.Add(new JobApplicationView(
-                    T(application.CompanyNameId),
+                    company,
+                    Initials(company),
                     PostingTitle(application.Target, application.PositionId),
+                    PostingIcon(countryId, application.Target, application.CompanyNameId),
+                    RubroOf(application.Target),
+                    MoneyLabel(PayrollCalculator.ToToday(application.Salary, index)),
                     T("ui.vacante.estado." + state.ToString().ToLowerInvariant()),
                     state,
                     ago <= 0 ? T("ui.vacante.esta_semana") : ago == 1 ? T("ui.vacante.hace_una_semana") : Text("ui.vacante.hace_semanas", ago)));
             }
 
+            // Primero lo de tu carrera, después lo que puedes postular y al final lo que no.
+            List<JobPostingView> sorted = postings
+                .OrderBy(p => !p.Yours)
+                .ThenBy(p => p.Blocked)
+                .ThenBy(p => !p.Meets)
+                .ToList();
+            List<JobRubroView> rubros = sorted
+                .GroupBy(p => p.RubroId)
+                .Select(g => new JobRubroView(g.Key, g.First().RubroId == RubroGeneral ? GeneralIcon : RubroIcon(g.Key), RubroName(g.Key), g.Count(), yourCareers.Contains(g.Key)))
+                .OrderBy(r => !r.Yours)
+                .ThenBy(r => r.Id == RubroGeneral)
+                .ThenByDescending(r => r.Count)
+                .ToList();
+
             string? blocked = !searching ? T("ui.vacante.no_buscas") : left <= 0 ? T("ui.vacante.sin_postulaciones") : null;
             return new JobPortalView(
                 portal.AppId,
                 T(portal.AppId),
+                portal.Brand,
+                T(player.Residence.CommuneId),
+                PortalProfile(player, yourCareers),
                 blocked == null,
                 blocked,
                 left,
                 Text("ui.vacante.quedan", left),
-                postings.OrderBy(p => p.Blocked).ThenBy(p => !p.Meets).ToList(),
-                applications);
+                rubros,
+                sorted,
+                applications,
+                applications.Count(a => a.Kind == JobApplicationState.Called),
+                applications.Count(a => a.Kind == JobApplicationState.Rejected));
+        }
+
+        /// <summary>El rubro de los avisos sin carrera (los de las empresas del país).</summary>
+        public const string RubroGeneral = "general";
+
+        /// <summary>El ícono de lo que no tiene uno propio (un maletín de trabajo).</summary>
+        private const string GeneralIcon = "\U0001F4BC";
+
+        /// <summary>Las carreras y oficios que son "tuyos": los de tus títulos, tu pega y tu última pega.</summary>
+        private ISet<string> YourCareers(Character player)
+        {
+            var careers = new HashSet<string>();
+            foreach (string degree in player.Degrees)
+            {
+                careers.Add(Session.Content.GetCareerLevel(degree).CareerId);
+            }
+
+            foreach (Economy.Job? job in new[] { player.Job, player.LastJob })
+            {
+                if (job?.Position != null && Session.Content.TryGetCareerArea(job.Position.AreaId, out CareerAreaDefinition? area))
+                {
+                    careers.Add(area!.CareerId);
+                }
+            }
+
+            return careers;
+        }
+
+        private JobPortalProfileView PortalProfile(Character player, ISet<string> yourCareers)
+        {
+            string? career = yourCareers.FirstOrDefault();
+            string icon = career == null ? GeneralIcon : RubroIcon(career);
+            string title = player.Degrees.Count > 0 ? DegreeTitle(player.Degrees[player.Degrees.Count - 1])
+                : player.Job?.Position != null ? T(player.Job.Position.PositionId)
+                : T("ui.vacante.sin_titulo");
+            string detail = Text("ui.vacante.ficha_detalle", ExperienceLabel(player.ContributedMonths), T(player.Residence!.CommuneId));
+            return new JobPortalProfileView(icon, title, detail);
+        }
+
+        /// <summary>El nombre corto de un título ("Analista programador"), o el del nivel si no tiene.</summary>
+        private string DegreeTitle(string levelId) => HasText(levelId + ".titulo") ? T(levelId + ".titulo") : T(levelId);
+
+        private string RubroOf(string target) =>
+            Session.Content.TryGetCareerArea(target, out CareerAreaDefinition? area) ? area!.CareerId : RubroGeneral;
+
+        private string RubroIcon(string careerId) =>
+            Session.Content.TryGetCareer(careerId, out CareerDefinition? career) ? career!.Icon ?? GeneralIcon : GeneralIcon;
+
+        private string RubroName(string rubroId)
+        {
+            string key = "ui.vacante.rubro." + rubroId;
+            return HasText(key) ? T(key) : T(rubroId);
+        }
+
+        private string PostingIcon(string countryId, string target, string companyNameId)
+        {
+            if (Session.Content.TryGetCareerArea(target, out CareerAreaDefinition? area))
+            {
+                return area!.Icon ?? RubroIcon(area.CareerId);
+            }
+
+            JobSearchDefinition? search = Session.Content.GetCountry(countryId).Economy?.JobSearch;
+            return search != null && search.CompanyIcons.TryGetValue(companyNameId, out string? icon) ? icon : GeneralIcon;
+        }
+
+        /// <summary>Las iniciales de una empresa para su logo: las de sus dos primeras palabras con mayúscula.</summary>
+        private static string Initials(string company)
+        {
+            string initials = string.Concat(company
+                .Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(w => char.IsUpper(w[0]))
+                .Take(2)
+                .Select(w => w[0]));
+            return initials.Length > 0 ? initials : company.Substring(0, Math.Min(2, company.Length)).ToUpperInvariant();
+        }
+
+        private IReadOnlyList<JobRequirementView> Requirements(JobPortalDefinition portal, JobPosting posting, JobPostingFit fit)
+        {
+            Character player = Session.World.Player;
+            var list = new List<JobRequirementView>();
+            if (Session.Content.TryGetCareerArea(posting.Target, out CareerAreaDefinition? area))
+            {
+                CareerDefinition career = Session.Content.GetCareer(area!.CareerId);
+                if (!career.IsOccupation)
+                {
+                    string? degree = player.Degrees.LastOrDefault(d => Session.Content.GetCareerLevel(d).CareerId == career.Id);
+                    list.Add(new JobRequirementView(
+                        Text("ui.vacante.req_titulo", T(career.Id)),
+                        degree != null ? Text("ui.vacante.tienes", DegreeTitle(degree)) : T("ui.vacante.no_tienes_titulo"),
+                        !fit.MissingDegree));
+                }
+
+                string requirements = area.Id + ".requisitos";
+                if (HasText(requirements) || fit.MissingRequirements)
+                {
+                    list.Add(new JobRequirementView(
+                        HasText(requirements) ? T(requirements) : T("ui.vacante.req_area"),
+                        fit.MissingRequirements ? T("ui.vacante.no_lo_tienes") : T("ui.vacante.lo_tienes"),
+                        !fit.MissingRequirements));
+                }
+            }
+
+            list.Add(new JobRequirementView(
+                ExperienceLabel(posting.ExperienceMonths),
+                Text("ui.vacante.tienes", ExperienceLabel(player.ContributedMonths).ToLowerInvariant()),
+                !fit.MissingExperience));
+            list.Add(new JobRequirementView(
+                Text("ui.vacante.req_edad", portal.MinAge),
+                Text("ui.vacante.tienes_anos", player.AgeInYears(Session.World.Date)),
+                !fit.TooYoung));
+            return list;
         }
 
         /// <summary>Postula a un aviso del portal de empleo (D15-3d).</summary>

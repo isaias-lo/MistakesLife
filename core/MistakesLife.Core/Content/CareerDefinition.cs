@@ -90,6 +90,14 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool IsOccupation => Occupation != null;
 
+        /// <summary>
+        /// El ícono de la carrera o del oficio: un emoji (por ejemplo "💻"), para reconocerlo de
+        /// un vistazo en el portal de empleo, en Trabajo y en tu gente (D15-3d). Cada área puede
+        /// traer el suyo. Unity lo dibuja con su imagen de Resources/Iconos.
+        /// </summary>
+        [JsonProperty("icono")]
+        public string? Icon { get; set; }
+
         [JsonIgnore]
         public string PackId { get; internal set; } = string.Empty;
     }

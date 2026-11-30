@@ -32,6 +32,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("cargos")]
         public List<CareerPositionDefinition>? Positions { get; set; }
 
+        /// <summary>El ícono propio del área (un emoji). Opcional: si falta, usa el de su carrera.</summary>
+        [JsonProperty("icono")]
+        public string? Icon { get; set; }
+
         [JsonIgnore]
         public string CareerId { get; internal set; } = string.Empty;
 

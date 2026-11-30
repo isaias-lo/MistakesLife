@@ -1,5 +1,6 @@
 {
   "id": "oficio.vendedor",
+  "icono": "🛍️",
   "marca_trabajo": "trabaja_vendedor",
   "lugar_de_trabajo": "lugar_trabajo.tienda",
   "oficio": {
@@ -37,16 +38,19 @@
   "areas": [
     {
       "id": "oficio.vendedor.area.vestuario",
+      "icono": "👕",
       "sueldo_relativo": 1.0,
       "requisitos": "jugador.edad >= 18"
     },
     {
       "id": "oficio.vendedor.area.tecnologia",
+      "icono": "📱",
       "sueldo_relativo": 1.05,
       "requisitos": "jugador.edad >= 18"
     },
     {
       "id": "oficio.vendedor.area.calzado",
+      "icono": "👟",
       "sueldo_relativo": 1.0,
       "requisitos": "jugador.edad >= 18"
     }

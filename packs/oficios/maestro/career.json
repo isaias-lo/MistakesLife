@@ -1,5 +1,6 @@
 {
   "id": "oficio.maestro",
+  "icono": "🔨",
   "marca_trabajo": "trabaja_construccion",
   "lugar_de_trabajo": "lugar_trabajo.obra",
   "oficio": {
@@ -37,16 +38,19 @@
   "areas": [
     {
       "id": "oficio.maestro.area.obra_gruesa",
+      "icono": "🧱",
       "sueldo_relativo": 1.0,
       "requisitos": "jugador.edad >= 18"
     },
     {
       "id": "oficio.maestro.area.terminaciones",
+      "icono": "🖌️",
       "sueldo_relativo": 1.05,
       "requisitos": "jugador.edad >= 18"
     },
     {
       "id": "oficio.maestro.area.carpinteria",
+      "icono": "🪚",
       "sueldo_relativo": 1.05,
       "requisitos": "jugador.edad >= 18"
     }

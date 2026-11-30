@@ -16,6 +16,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("app", Required = Required.Always)]
         public string AppId { get; set; } = string.Empty;
 
+        /// <summary>
+        /// La marca de la app en el país: su color, su letra y su forma ("vacante" en Chile,
+        /// "laburo" en Argentina). Unity la busca por este nombre en Theme.cs.
+        /// </summary>
+        [JsonProperty("marca")]
+        public string Brand { get; set; } = "vacante";
+
         /// <summary>La forma de buscar cuyas cifras usa el portal (postulaciones por semana y llamados).</summary>
         [JsonProperty("forma", Required = Required.Always)]
         public string MethodId { get; set; } = string.Empty;
