@@ -57,5 +57,14 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>De dónde salen las cuentas: "Con 20 % de pie, a 25 años y 4,1 % al año. Los bancos responden cuando pidas el crédito."</summary>
         public string Note { get; }
+
+        /// <summary>Si puede pedir una visita a esta casa ahora (D7b-1b).</summary>
+        public bool CanSchedule { get; set; }
+
+        /// <summary>"Ir a verla con el corredor · usa una tarde libre", o por qué no puede ("No te quedan tardes libres este mes").</summary>
+        public string ScheduleLabel { get; set; } = string.Empty;
+
+        /// <summary>Si es la casa que está viendo: en qué va y qué puede hacer. Null si no.</summary>
+        public HomeVisitView? Visit { get; set; }
     }
 }

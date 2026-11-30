@@ -1,0 +1,12 @@
+{
+  "evento.chile.casa.visita": "{persona} te espera en la puerta con las llaves y te muestra la casa del aviso pieza por pieza, vacía, con la luz de la tarde entrando por las ventanas. Abre la llave del baño para que veas la presión y te cuenta que hay otra familia interesada, como dicen siempre los corredores. ¿Qué le dices?",
+  "opcion.chile.casa.visita.quedarsela": "Me la quedo",
+  "opcion.chile.casa.visita.ofrecer_menos": "Me gusta, pero ofrezco un poco menos",
+  "opcion.chile.casa.visita.pensarlo": "Lo voy a pensar",
+  "opcion.chile.casa.visita.seguir_buscando": "No es para mí, sigo buscando",
+  "evento.chile.casa.visita.con_pareja": "{persona} te espera en la puerta con las llaves y les muestra la casa del aviso pieza por pieza, vacía, con la luz de la tarde entrando por las ventanas. Tu pareja abre los clósets, mira por la ventana y te dice bajito que le gusta, pero que piensen si alcanza para el dividendo. Les cuentan que hay otra familia interesada, como dicen siempre los corredores. ¿Qué le dicen?",
+  "opcion.chile.casa.visita.con_pareja.quedarsela": "Nos la quedamos",
+  "opcion.chile.casa.visita.con_pareja.ofrecer_menos": "Nos gusta, pero ofrecemos un poco menos",
+  "opcion.chile.casa.visita.con_pareja.pensarlo": "Lo vamos a conversar en la casa",
+  "opcion.chile.casa.visita.con_pareja.seguir_buscando": "No es para nosotros, seguimos buscando"
+}

@@ -435,9 +435,12 @@ namespace MistakesLife.Core.Saving
             // en el portal ni cargo de aviso: se leen vacías.
             [62] = save => { },
 
-            // 63 → 64: Instante, la app de fotos (conexiones, hueco 4). Las partidas viejas no
-            // tienen cuenta: se crea al tener la app, sin fotos de antes.
+            // 63 → 64: comprar casa (D7b-1b). Las partidas viejas no están viendo ninguna casa: se lee vacía.
             [63] = save => { },
+
+            // 64 → 65: Instante, la app de fotos (conexiones, hueco 4). Las partidas viejas no
+            // tienen cuenta: se crea al tener la app, sin fotos de antes.
+            [64] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

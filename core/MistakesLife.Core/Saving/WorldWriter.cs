@@ -268,6 +268,21 @@ namespace MistakesLife.Core.Saving
                     PlaceId = e.PlaceId,
                 }).ToList(),
                 Appointment = c.Appointment == null ? null : new MedicalVisitData { Week = c.Appointment.Date.TotalWeeks, PlaceId = c.Appointment.PlaceId, DoctorId = c.Appointment.DoctorId },
+                HomePurchase = c.HomePurchase == null ? null : new HomePurchaseData
+                {
+                    ListingId = c.HomePurchase.ListingId,
+                    CommuneId = c.HomePurchase.CommuneId,
+                    TypeId = c.HomePurchase.TypeId,
+                    UnitPrice = c.HomePurchase.UnitPrice,
+                    BaseCommonFees = c.HomePurchase.BaseCommonFees,
+                    Floor = c.HomePurchase.Floor,
+                    AgentId = c.HomePurchase.AgentId,
+                    VisitWeek = c.HomePurchase.VisitDate.TotalWeeks,
+                    Stage = c.HomePurchase.Stage.ToString(),
+                    OfferUnitPrice = c.HomePurchase.OfferUnitPrice,
+                    AnswerWeek = c.HomePurchase.AnswerDate?.TotalWeeks,
+                    AgreedUnitPrice = c.HomePurchase.AgreedUnitPrice,
+                },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
                 UnemploymentClaim = c.UnemploymentClaim == null ? null : new UnemploymentClaimData
                 {

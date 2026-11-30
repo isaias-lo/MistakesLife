@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>La cuenta de Instante guardada (desde la versión 64).</summary>
+    /// <summary>La cuenta de Instante guardada (desde la versión 65).</summary>
     internal sealed class InstantAccountData
     {
         public int JournalCursor { get; set; }

@@ -153,6 +153,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>La hora médica pedida, o null (desde la versión 62 del formato).</summary>
         public MedicalVisitData? Appointment { get; set; }
 
+        /// <summary>La casa que está viendo para comprar, o null (desde la versión 64 del formato).</summary>
+        public HomePurchaseData? HomePurchase { get; set; }
+
         /// <summary>Las consultas a las que fue (desde la versión 62 del formato).</summary>
         public List<MedicalVisitData>? MedicalVisits { get; set; }
 

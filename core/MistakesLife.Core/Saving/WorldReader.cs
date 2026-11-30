@@ -176,6 +176,17 @@ namespace MistakesLife.Core.Saving
                 character.MedicalRecord.Add(new Health.MedicalEntry(entry.DiagnosisId, Date(entry.Week), entry.State, entry.DoctorId, entry.PlaceId));
             }
 
+            if (d.HomePurchase is HomePurchaseData home)
+            {
+                character.HomePurchase = new Economy.HomePurchase(home.ListingId, home.CommuneId, home.TypeId, home.UnitPrice, home.BaseCommonFees, home.Floor, home.AgentId, Date(home.VisitWeek))
+                {
+                    Stage = (Economy.HomePurchaseStage)Enum.Parse(typeof(Economy.HomePurchaseStage), home.Stage),
+                    OfferUnitPrice = home.OfferUnitPrice,
+                    AnswerDate = home.AnswerWeek.HasValue ? Date(home.AnswerWeek.Value) : (GameDate?)null,
+                    AgreedUnitPrice = home.AgreedUnitPrice,
+                };
+            }
+
             if (d.Appointment != null)
             {
                 character.Appointment = new Health.MedicalVisit(Date(d.Appointment.Week), d.Appointment.PlaceId, d.Appointment.DoctorId);

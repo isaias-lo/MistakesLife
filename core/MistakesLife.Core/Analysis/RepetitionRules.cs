@@ -10,7 +10,7 @@ namespace MistakesLife.Core.Analysis
     /// por vida, salvo que haya una razón real para repetirlo. Aquí cuenta como razón que cambie
     /// la persona con quien pasa o la forma de contarlo (otra variante del texto). Lo que pide el
     /// jugador con un botón (<c>a_pedido</c>) no cuenta: lo eligió él. La consulta del día de tu hora
-    /// médica (<c>"fecha": "hora_medica"</c>) tampoco: la hora la pidió él. Un texto que nombra la
+    /// médica (<c>"fecha": "hora_medica"</c>) ni la visita a una casa (<c>"visita_casa"</c>) tampoco: las pidió él. Un texto que nombra la
     /// empresa que te llamó (<c>{empresa}</c>) tampoco: cada entrevista es en otra.
     /// </summary>
     public static class RepetitionRules
@@ -26,7 +26,7 @@ namespace MistakesLife.Core.Analysis
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (EventRecord record in lived)
             {
-                if (!content.TryGetEvent(record.EventId, out EventDefinition? definition) || definition!.OnRequest != null || definition.OnAppointment)
+                if (!content.TryGetEvent(record.EventId, out EventDefinition? definition) || definition!.OnRequest != null || definition.OnPlayerDate)
                 {
                     continue;
                 }

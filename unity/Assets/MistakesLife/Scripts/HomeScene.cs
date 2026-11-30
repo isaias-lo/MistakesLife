@@ -48,6 +48,8 @@ namespace MistakesLife.Unity
         /// </summary>
         private Vector3 _roomShift;
         private float _roomZoom = 1f;
+        private Vector3 _visitShift;
+        private float _visitZoom = 1f;
 
         /// <summary>
         /// Cuánto se ve a lo ancho: el ancho que tenía la ventana 3D de antes (1016 x 560 con 30°
@@ -188,6 +190,7 @@ namespace MistakesLife.Unity
             SceneView.Place => _place,
             SceneView.Map => _place,
             SceneView.Outing => _place,
+            SceneView.Visit => _place,
             _ => _room,
         };
 
@@ -312,6 +315,31 @@ namespace MistakesLife.Unity
             OutingBuilder.Build(_kit, outing);
             _kit.Parent = _room;
             HideWallsInFront();
+        }
+
+        /// <summary>
+        /// Dibuja una casa en venta por dentro (D7b-1b): el interior de Blender de la vivienda del
+        /// aviso, vacío como se muestra una casa que se vende, contigo y el corredor. Se ve con
+        /// <see cref="SceneView.Visit"/>, encuadrada como tu casa.
+        /// </summary>
+        public void ShowVisit(HomeView home)
+        {
+            string signature = "visita|" + home.Signature;
+            if (signature == _placeShown)
+            {
+                return;
+            }
+
+            _placeShown = signature;
+            ShapeKit.ClearChildren(_place);
+            _kit.Parent = _place;
+            Anchors anchors = RoomBuilder.CreateAnchors(_place, home);
+            RoomBuilder.BuildRoom(_kit, home, anchors);
+            RoomBuilder.EmptyForSale(_place);
+            RoomBuilder.BuildPeople(_kit, home.Members, anchors["ancla.gente"].localPosition);
+            (_visitShift, _visitZoom) = RoomBuilder.Frame(_place, home);
+            _kit.Parent = _room;
+            ApplyMode();
         }
 
         /// <summary>
@@ -564,7 +592,7 @@ namespace MistakesLife.Unity
             _room.gameObject.SetActive(_view == SceneView.Room);
             _block.gameObject.SetActive(_view == SceneView.Neighborhood);
             _work.gameObject.SetActive(_view == SceneView.Work);
-            _place.gameObject.SetActive(_view == SceneView.Place || _view == SceneView.Map || _view == SceneView.Outing);
+            _place.gameObject.SetActive(_view == SceneView.Place || _view == SceneView.Map || _view == SceneView.Outing || _view == SceneView.Visit);
             (Vector3 eye, Vector3 center) = _view switch
             {
                 // Más alta y más lejos: se ve la cuadra entera y el colegio no tapa las casas.
@@ -583,6 +611,13 @@ namespace MistakesLife.Unity
             {
                 Vector3 offset = (eye - center) * _roomZoom;
                 center += _roomShift;
+                eye = center + offset;
+            }
+            else if (_view == SceneView.Visit)
+            {
+                // La casa en venta se mira como tu casa: desde la misma esquina, alejada para que quepa entera.
+                Vector3 offset = (eye - center) * _visitZoom;
+                center += _visitShift;
                 eye = center + offset;
             }
 

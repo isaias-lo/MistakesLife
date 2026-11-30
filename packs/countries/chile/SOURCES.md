@@ -426,6 +426,15 @@ Avisos revisados el 2026-11-29. Son precios de oferta (lo que piden los avisos),
 | Un año en el mismo trabajo con contrato | Requisito habitual de los bancos para trabajadores dependientes; **varía por banco** (algunos piden 6 meses) | `meses_trabajo` 12 |
 | Gastos de compra (notaría, Conservador de Bienes Raíces, tasación, estudio de títulos): cerca de 2 % a 3 % del precio | Guías de compra de vivienda de los bancos ([BCI](https://www.bci.cl/personas/con-letra-grande/post/como-comprar-una-casa-en-chile)) | `gastos_compra` 0,025 |
 
+## Comprar casa: ir a ver la casa y ofrecer menos (D7b-1b, 2026-11-30)
+
+| Dato | Fuente | Dónde queda |
+|---|---|---|
+| Las casas usadas se negocian (las nuevas de inmobiliaria casi no): se ofrece menos comparando con el precio por metro cuadrado de la comuna, y quien pide caro tiene más margen | Guías de compra de [Portal Innova](https://portalinnova.cl/como-negociar-el-precio-de-una-propiedad-en-chile/) y [RE/MAX First](https://www.remax-first.cl/?p=2167) | `acepta_por_sobreprecio` 3: el dueño acepta más si su precio está sobre el típico de la comuna |
+| Ofrecer un 5 % menos | **Estimación**: las guías no dan un porcentaje; por verificar con corredores | `rebaja_oferta` 0,05 |
+| El dueño acepta 4 de cada 10 ofertas si pide el precio típico | **Del juego**: se calibra después con el simulador | `acepta_oferta` 0,4 |
+| La visita queda para la semana siguiente y el dueño contesta en 1 o 2 semanas | **Del juego**, cercano a lo habitual (una visita se coordina en días; la respuesta a una oferta, en días) | `semanas_visita` 1, `semanas_respuesta_oferta` 2 |
+
 ## Roomies que conoces (D7a-2, 2026-11-29)
 
 | Dato | Fuente | Dónde queda |

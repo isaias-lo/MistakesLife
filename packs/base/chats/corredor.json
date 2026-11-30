@@ -1,0 +1,48 @@
+[
+  {
+    "id": "chat.corredor.visita_agendada",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.visita_agendada"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.visita_agendada.resp.ahi_estare",
+        "carino": 1
+      },
+      {
+        "id": "chat.corredor.visita_agendada.resp.preguntar",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.oferta_aceptada",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.oferta_aceptada"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.oferta_aceptada.resp.feliz",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.oferta_rechazada",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.oferta_rechazada"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.oferta_rechazada.resp.lo_pienso"
+      },
+      {
+        "id": "chat.corredor.oferta_rechazada.resp.molesto",
+        "carino": -1
+      }
+    ]
+  }
+]

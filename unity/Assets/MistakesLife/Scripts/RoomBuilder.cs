@@ -151,6 +151,28 @@ namespace MistakesLife.Unity
             return (new Vector3(floors.center.x, upstairs / 2f, floors.center.z), zoom);
         }
 
+        /// <summary>Lo que trae el interior de Blender que no es de la casa: el comedor con sus sillas (es del dueño).</summary>
+        private static readonly string[] Movable = { "Cubierta del comedor", "Pata del comedor", "Asiento", "Respaldo", "Pata de silla" };
+
+        /// <summary>
+        /// Vacía el interior para mostrarlo en venta (D7b-1b): esconde los muebles que trae el modelo
+        /// (el comedor), y deja lo que se queda con la casa (cocina, baño, closets, ventanas).
+        /// </summary>
+        public static void EmptyForSale(Transform root)
+        {
+            foreach (Transform item in root.GetComponentsInChildren<Transform>(true))
+            {
+                foreach (string name in Movable)
+                {
+                    if (item.name.StartsWith(name, System.StringComparison.Ordinal))
+                    {
+                        item.gameObject.SetActive(false);
+                        break;
+                    }
+                }
+            }
+        }
+
         public static void BuildRoom(ShapeKit kit, HomeView home, Anchors anchors)
         {
             GameObject? interior = Interior(home);

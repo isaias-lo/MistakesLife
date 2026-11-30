@@ -99,6 +99,7 @@ namespace MistakesLife.Core.Game
                 .Register(new MortalitySystem(content))
                 .Register(new GriefSystem())
                 .Register(new Health.AppointmentSystem())
+                .Register(new HomePurchaseSystem(content))
                 .Register(new RelativesFamilySystem(content))
                 .Register(new PeopleWorkSystem(content))
                 .Register(new InterestingPeopleSystem(content))
@@ -536,6 +537,42 @@ namespace MistakesLife.Core.Game
             }
 
             Health.HealthPlaceRules.Book(World, Content, World.Player, placeId, doctorId);
+        }
+
+        /// <summary>El jugador pide una visita a una casa en venta de la app de casas (D7b-1b): gasta una tarde libre.</summary>
+        public void ScheduleHomeVisit(string listingId)
+        {
+            RequireNoPending();
+            Economy.HomeVisitRules.Schedule(World, Content, World.Player, listingId);
+        }
+
+        /// <summary>El jugador se queda con la casa que ya vio (D7b-1b).</summary>
+        public void ChooseHome()
+        {
+            RequireNoPending();
+            Economy.HomeVisitRules.Choose(World.Player);
+        }
+
+        /// <summary>El jugador ofrece menos por la casa que ya vio (D7b-1b): el dueño contesta en días.</summary>
+        public void OfferForHome()
+        {
+            RequireNoPending();
+            Economy.HomeVisitRules.Offer(World, Content, World.Player);
+        }
+
+        /// <summary>El jugador deja la casa que estaba viendo (D7b-1b).</summary>
+        public void KeepLookingForHome()
+        {
+            RequireNoPending();
+            Economy.HomeVisitRules.KeepLooking(World.Player);
+        }
+
+        private void RequireNoPending()
+        {
+            if (Pending != null)
+            {
+                throw new InvalidOperationException("Hay un evento pendiente: primero se elige su opción.");
+            }
         }
 
         /// <summary>

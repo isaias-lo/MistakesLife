@@ -17,11 +17,14 @@ namespace MistakesLife.Core.Tests
         /// <summary>Lugares de momentos que todavía no tienen escena propia: la escena se queda donde estaba.</summary>
         private static readonly string[] WithoutScene = { "lugar.dinero", "lugar.casino", "lugar.local_paes", "lugar.negocio" };
 
+        /// <summary>Lugares de momentos con su propia escena, que no es un lugar del barrio (la casa en venta que vas a ver).</summary>
+        private static readonly string[] OwnScene = { MistakesLife.Core.Economy.HomeVisitRules.VisitPlace };
+
         [Fact]
         public void TodoLugarDeMomento_TieneSuLugarEnElBarrio_OEstaEnLaListaSinEscena()
         {
             var missing = Content.Events
-                .Where(e => e.Place != null && !WithoutScene.Contains(e.Place) && Content.MapPlaceOfMoment(e.Place) == null)
+                .Where(e => e.Place != null && !WithoutScene.Contains(e.Place) && !OwnScene.Contains(e.Place) && Content.MapPlaceOfMoment(e.Place) == null)
                 .Select(e => e.Id + " (" + e.Place + ")")
                 .ToList();
 
