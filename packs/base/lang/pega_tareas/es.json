@@ -18,6 +18,7 @@
   "diario.tarea.rapido_mal": "Hice una tarea de la pega a la rápida y salió con errores. Se notó.",
   "diario.tarea.no_entregada": "No entregué una tarea que ya había atrasado. Me lo van a recordar.",
   "accion.pega.pedir_ascenso": "Pedir un ascenso",
+  "accion.pega.pedir_ascenso.nota": "Le pides el cargo siguiente antes de que te lo ofrezca. Puede decirte que no.",
   "evento.pega.pedir_ascenso": "Pediste unos minutos con {persona}. Llevas tiempo en el cargo y sientes que puedes más.",
   "opcion.pega.pedir_ascenso.pedir": "Pedirle el cargo siguiente y mostrarle lo que has hecho",
   "opcion.pega.pedir_ascenso.esperar": "Mejor esperar a que se dé cuenta",

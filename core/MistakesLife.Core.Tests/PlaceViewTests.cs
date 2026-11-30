@@ -151,6 +151,18 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void Pega_LasDecisionesTraenLoQueSignificanDebajo()
+        {
+            LifeSession session = Working();
+            TeamView team = new LifePresenter(session).Team()!;
+
+            ActionView quit = team.Actions.Single(a => a.EventId == "evento.pega.renunciar");
+
+            Assert.Equal(session.Text("accion.pega.renunciar.nota"), quit.Note);
+            Assert.All(team.Actions, a => Assert.False(string.IsNullOrEmpty(a.Note)));
+        }
+
+        [Fact]
         public void Pega_LaAgendaCuentaLasTareasPendientes()
         {
             LifeSession session = Working();

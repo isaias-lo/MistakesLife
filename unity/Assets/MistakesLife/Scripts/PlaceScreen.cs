@@ -33,6 +33,9 @@ namespace MistakesLife.Unity
         /// <summary>Alto de la hoja de Estudios sin nadie elegido: caben la prueba que viene y dos ramos.</summary>
         private const float StudySheet = 900f;
 
+        /// <summary>Alto de la hoja de la pega sin nadie elegido: caben cómo te ve tu jefa, la tarea que viene y las puertas.</summary>
+        private const float WorkSheet = 1000f;
+
         /// <summary>Cuántos ramos se ven en la entrada de Estudios (los más urgentes).</summary>
         private const int UrgentSubjects = 2;
 
@@ -85,6 +88,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Lo demás que puedes hacer en el grupo con el tiempo parado (D3).</summary>
         public System.Action<string>? OpenOthers { get; set; }
+
+        /// <summary>Abre una página de tu pega: tu equipo, la agenda o lo que decides (ver <see cref="TeamScreen"/>).</summary>
+        public System.Action<int>? OpenTeam { get; set; }
 
         /// <summary>La ficha completa de una persona, en Tu gente.</summary>
         public System.Action<int>? OpenCard { get; set; }
@@ -233,7 +239,9 @@ namespace MistakesLife.Unity
             if (card == null)
             {
                 _selected = null;
-                _sheetSize.preferredHeight = _group == "estudios" && presenter.StudySubjects().Count > 0 ? StudySheet : IdleSheet;
+                _sheetSize.preferredHeight = _group == "estudios" && presenter.StudySubjects().Count > 0 ? StudySheet
+                    : _group == "trabajo" && presenter.Team() != null ? WorkSheet
+                    : IdleSheet;
                 DrawIdle(place);
             }
             else
@@ -368,6 +376,12 @@ namespace MistakesLife.Unity
         private void DrawIdle(PlaceView place)
         {
             LifePresenter presenter = _presenter!;
+            if (_group == "trabajo" && presenter.Team() is TeamView team)
+            {
+                DrawWork(team);
+                return;
+            }
+
             IReadOnlyList<StudySubjectView> subjects = _group == "estudios" ? presenter.StudySubjects() : (IReadOnlyList<StudySubjectView>)new List<StudySubjectView>();
             if (subjects.Count > 0)
             {
@@ -401,6 +415,49 @@ namespace MistakesLife.Unity
             AddRow(presenter.Text("ui.lugar.ver_lista." + _group), () => OpenList?.Invoke(group));
             if (presenter.FreeTime() != null && presenter.Actions(_group).Count > 0)
             {
+                AddRow(presenter.Text("ui.lugar.mas_acciones"), () => OpenOthers?.Invoke(group));
+            }
+        }
+
+        /// <summary>
+        /// La entrada a tu pega (D15-3c, opción A): cómo te ve tu jefa en grande con su frase y su
+        /// barra, la tarea que viene en un recorte (al tocarlo, la agenda) y tres puertas: tu
+        /// equipo, la agenda del mes y lo que decides.
+        /// </summary>
+        private void DrawWork(TeamView team)
+        {
+            LifePresenter presenter = _presenter!;
+            if (team.BossView is int view)
+            {
+                LifeBarLevel level = LifeBarView.LevelOf(view);
+                RowTone tone = level == LifeBarLevel.Good ? RowTone.Good : level == LifeBarLevel.Low ? RowTone.Bad : RowTone.Normal;
+                string who = team.Boss == null ? string.Empty : " · " + team.Boss.Name.Split(' ')[0];
+                Pieces.BigNumber(_body, (team.BossTitle ?? string.Empty).ToUpperInvariant() + who.ToUpperInvariant(), view.ToString(), team.BossPhrase);
+                Pieces.Meter(_body, view / 100f, tone);
+            }
+
+            WorkTaskView? next = team.Tasks.FirstOrDefault(t => !t.Done && !t.Late) ?? team.Tasks.FirstOrDefault(t => !t.Done);
+            if (next != null)
+            {
+                Pieces.Clipping(_body, presenter.Text("ui.pega.tarea_recorte", next.Due).ToUpperInvariant(), next.Text + " · " + next.State,
+                    () => Door(() => OpenTeam?.Invoke(TeamScreen.AgendaPage)));
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.lugar.tu_pega"), presenter.FreeTime()?.Label);
+            AddRow(presenter.Text("ui.pega.titulo"), TeamScreen.People(team).ToString(), () => OpenTeam?.Invoke(TeamScreen.TeamPage));
+            if (team.Tasks.Count > 0)
+            {
+                AddRow(presenter.Text("ui.pega.agenda"), TeamScreen.AgendaWord(presenter, team), () => OpenTeam?.Invoke(TeamScreen.AgendaPage));
+            }
+
+            if (team.Actions.Count > 0 || team.Status != null)
+            {
+                AddRow(presenter.Text("ui.pega.decides"), team.Actions.Count > 0 ? team.Actions.Count.ToString() : null, () => OpenTeam?.Invoke(TeamScreen.DecisionsPage));
+            }
+
+            if (presenter.FreeTime() != null && presenter.Actions(_group).Count > 0)
+            {
+                string group = _group;
                 AddRow(presenter.Text("ui.lugar.mas_acciones"), () => OpenOthers?.Invoke(group));
             }
         }
@@ -494,9 +551,12 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Una fila que lleva a otra parte, con su flecha.</summary>
-        private void AddRow(string text, System.Action onTap)
+        private void AddRow(string text, System.Action onTap) => AddRow(text, null, onTap);
+
+        /// <summary>Una fila que lleva a otra parte, con lo que hay ahí (un número, una palabra) y su flecha.</summary>
+        private void AddRow(string text, string? value, System.Action onTap)
         {
-            Pieces.Row(_body, text, "›", null, RowTone.Normal, () => Door(onTap));
+            Pieces.Row(_body, text, value == null ? "›" : value + " ›", null, RowTone.Normal, () => Door(onTap));
         }
 
         private static void Door(System.Action onTap)

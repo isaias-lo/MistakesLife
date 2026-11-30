@@ -270,10 +270,10 @@ namespace MistakesLife.Unity
             return _study.ShowForCapture(_presenter!, stage, () => _studies.Show(_presenter!));
         }
 
-        /// <summary>Abre tu equipo del trabajo encima de la vida, para las capturas.</summary>
-        public void OpenTeamForCapture()
+        /// <summary>Abre una página de tu pega (equipo, agenda o lo que decides) encima de la vida, para las capturas.</summary>
+        public void OpenTeamForCapture(int page)
         {
-            _team.Show(_presenter!);
+            _team.Show(_presenter!, page);
         }
 
         /// <summary>Abre lo que puedes hacer en un grupo (gente, estudios, salud), para las capturas.</summary>
@@ -599,7 +599,7 @@ namespace MistakesLife.Unity
             _court = new CourtScreen(safe);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
-            _team = new TeamScreen(safe) { Changed = MailRead };
+            _team = new TeamScreen(safe) { Changed = MailRead, OpenCard = id => _people.Show(_presenter!, id) };
             _actions = new ActionsScreen(safe) { Changed = ActionDone };
             _people = new PeopleScreen(safe) { Changed = ActionDone };
             _place = new PlaceScreen(safe, _home)
@@ -610,7 +610,8 @@ namespace MistakesLife.Unity
                 OpenList = group => GroupScreen(_presenter!, group)?.Invoke(),
                 OpenNotebook = () => _studies.Show(_presenter!, 0),
                 OpenStudy = () => OpenStudy(_presenter!),
-                OpenAgenda = () => _team.Show(_presenter!),
+                OpenAgenda = () => _team.Show(_presenter!, TeamScreen.AgendaPage),
+                OpenTeam = page => _team.Show(_presenter!, page),
                 OpenOthers = group => OpenActions(_presenter!, group),
                 OpenCard = id => _people.Show(_presenter!, id),
             };
@@ -701,7 +702,7 @@ namespace MistakesLife.Unity
             }
             else if ((id == "escena.casa.credencial_pega" || id == "escena.casa.agenda_pega") && presenter.Team() != null)
             {
-                _team.Show(presenter);
+                _team.Show(presenter, id == "escena.casa.agenda_pega" ? TeamScreen.AgendaPage : TeamScreen.TeamPage);
             }
         }
 

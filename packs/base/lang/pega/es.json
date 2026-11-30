@@ -107,5 +107,17 @@
   "evento.pega.pelambre.2": "Junto a la máquina de café, {persona} te cuenta en voz baja que a alguien del equipo le subieron el sueldo sin que nadie sepa por qué.",
   "evento.pega.pelambre.3": "{persona} te muestra un chat: dicen que van a cambiar a la jefatura. \"No digas que te conté\".",
   "evento.pega.felicitacion.2": "{persona} te manda un correo con copia a gerencia: \"Gracias por sacar esto adelante. Se notó\".",
-  "evento.pega.felicitacion.3": "Al pasar por tu puesto, {persona} se detiene: \"Lo que hiciste esta semana salvó el mes. No se me olvida\"."
+  "evento.pega.felicitacion.3": "Al pasar por tu puesto, {persona} se detiene: \"Lo que hiciste esta semana salvó el mes. No se me olvida\".",
+  "ui.pega.trabajan_contigo": "trabajan contigo",
+  "ui.pega.agenda": "Agenda del mes",
+  "ui.pega.agenda_de": "{0} de {1}",
+  "ui.pega.agenda_hechas": "hechas",
+  "ui.pega.agenda_hechas_atrasadas": "hechas · atrasadas: {0}",
+  "ui.pega.atrasadas": "atrasadas: {0}",
+  "ui.pega.pendientes": "pendientes: {0}",
+  "ui.pega.al_dia": "al día",
+  "ui.pega.tarea_recorte": "Tu tarea · {0}",
+  "ui.pega.sin_tareas": "Este mes no hay tareas en tu agenda.",
+  "ui.pega.decides": "Lo que decides",
+  "ui.pega.nada_que_decidir": "Por ahora no hay nada que pedir en tu pega."
 }
