@@ -1083,7 +1083,9 @@ namespace MistakesLife.Unity.Editor
 
         private static int? Team(ContentDatabase content, string folder, bool withTasks)
         {
-            for (ulong seed = 1; seed <= 10; seed++)
+            // Las tareas solo las traen las carreras con título (software, contabilidad, psicología): se buscan en más vidas.
+            ulong lives = withTasks ? 40UL : 10UL;
+            for (ulong seed = 1; seed <= lives; seed++)
             {
                 var life = new LifePresenter(new LifeSession(content, seed, "pais.chile"));
                 for (int age = 25; age <= 35; age += 2)
