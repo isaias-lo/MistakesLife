@@ -60,5 +60,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"Ofrecer UF 2.250" (vacío si no puede).</summary>
         public string OfferLabel { get; }
+
+        /// <summary>Si ya la eligió y falta decidir cómo pagarla: abre "¿Cómo la pagas?" (D7b-1c).</summary>
+        public bool CanPay { get; set; }
     }
 }

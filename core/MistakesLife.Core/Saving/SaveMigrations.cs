@@ -437,6 +437,10 @@ namespace MistakesLife.Core.Saving
 
             // 63 → 64: comprar casa (D7b-1b). Las partidas viejas no están viendo ninguna casa: se lee vacía.
             [63] = save => { },
+
+            // 64 → 65: cómo pagas la casa (D7b-1c). Las casas que se estaban viendo no tienen
+            // preaprobaciones ni forma de pago: se leen vacías.
+            [64] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

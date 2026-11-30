@@ -3535,11 +3535,23 @@ namespace MistakesLife.Core.Presentation
                     stage = "oferta";
                     status = Text("ui.mitecho.estado.oferta", UnitLabel(terms, purchase.OfferUnitPrice ?? purchase.UnitPrice), agentFirst);
                     break;
+                case HomePurchaseStage.Financed:
+                    stage = "decidida";
+                    status = purchase.PaidWith == MortgageRules.Cash
+                        ? T("ui.mitecho.estado.contado")
+                        : Text("ui.mitecho.estado.credito", T(purchase.PaidWith ?? string.Empty), purchase.Years ?? terms.ListingTermYears);
+                    break;
                 default:
                     stage = "elegida";
                     status = purchase.AgreedUnitPrice < purchase.UnitPrice
                         ? Text("ui.mitecho.estado.elegida_rebaja", UnitLabel(terms, purchase.UnitPrice))
                         : T("ui.mitecho.estado.elegida");
+                    int waiting = purchase.Requests.Count(r => r.Result == null);
+                    if (waiting > 0)
+                    {
+                        status = waiting == 1 ? T("ui.mitecho.estado.esperando_banco") : Text("ui.mitecho.estado.esperando_bancos", waiting);
+                    }
+
                     break;
             }
 
@@ -3558,8 +3570,116 @@ namespace MistakesLife.Core.Presentation
                 status,
                 seen && HomeVisitRules.CanChoose(player),
                 seen && HomeVisitRules.CanOffer(player),
-                seen && HomeVisitRules.CanOffer(player) ? Text("ui.mitecho.ofrecer", UnitLabel(terms, HomeVisitRules.OfferPrice(Session.Content, player))) : string.Empty);
+                seen && HomeVisitRules.CanOffer(player) ? Text("ui.mitecho.ofrecer", UnitLabel(terms, HomeVisitRules.OfferPrice(Session.Content, player))) : string.Empty)
+            {
+                CanPay = MortgageRules.CanDecide(player),
+            };
         }
+
+        /// <summary>Los pies que se pueden elegir en "¿Cómo la pagas?", desde el mínimo del país.</summary>
+        private static readonly double[] DownSteps = { 0.1, 0.2, 0.3, 0.4, 0.5 };
+
+        /// <summary>
+        /// "¿Cómo la pagas?" (D7b-1c) para la casa que eligió: al contado si le alcanza, o con crédito
+        /// con ese pie y esos años (si no se dan, los que ya pidió, o el pie mínimo y el plazo del
+        /// aviso), con lo que piden los bancos y lo que contestó cada uno. Null si no ha elegido casa.
+        /// </summary>
+        public HomePayView? HomePay(double? downShare = null, int? years = null)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            HomePurchase? purchase = player.HomePurchase;
+            PurchaseTermsDefinition? terms = PurchaseRules.Terms(Session.Content, player);
+            if (purchase == null || terms == null || !MortgageRules.CanDecide(player))
+            {
+                return null;
+            }
+
+            double down = downShare ?? purchase.DownShare ?? terms.MinDownPayment;
+            int term = years ?? purchase.Years ?? terms.ListingTermYears;
+            bool locked = purchase.Requests.Any(r => r.Result == null);
+            if (locked)
+            {
+                // Mientras los bancos revisan, se ve lo que se pidió.
+                down = purchase.DownShare ?? down;
+                term = purchase.Years ?? term;
+            }
+
+            SaleListing listing = MortgageRules.ListingOf(purchase);
+            PurchaseQuote quote = PurchaseRules.Quote(world, Session.Content, player, listing, down, term);
+            decimal savings = PurchaseRules.Savings(player);
+            decimal cash = MortgageRules.CashPrice(world, Session.Content, player);
+            bool canCash = MortgageRules.CanPayCash(world, Session.Content, player);
+            string cashLabel = canCash
+                ? Text("ui.mitecho.pagar.contado", MoneyLabel(cash))
+                : Text("ui.mitecho.pagar.contado_falta", MoneyLabel(cash), MoneyLabel(cash - savings));
+
+            var downs = DownSteps.Where(d => d >= terms.MinDownPayment - 1e-9).Select(d => new HomePayChoiceView(d, term, Percent(d) + " %", Math.Abs(d - down) < 1e-9)).ToList();
+            var terms2 = terms.TermsYears.Select(y => new HomePayChoiceView(down, y, Text("ui.mitecho.pagar.anos", y), y == term)).ToList();
+
+            var requirements = new List<RequirementView>();
+            foreach (KeyValuePair<PurchaseRules.Requirement, bool> requirement in PurchaseRules.Check(Session.Content, player, quote))
+            {
+                string label = requirement.Key switch
+                {
+                    PurchaseRules.Requirement.DownPayment => Text("ui.mitecho.pide.pie", UnitLabel(terms, quote.UnitDownPayment), Percent(quote.DownShare), MoneyLabel(savings)),
+                    PurchaseRules.Requirement.Income => Text("ui.mitecho.pide.renta", MoneyLabel(PurchaseRules.IncomeNeeded(Session.Content, player, quote)), MoneyLabel(quote.Net)),
+                    _ => Text("ui.mitecho.pide.antiguedad", terms.MonthsInJob, player.Job == null ? 0 : player.Job.MonthsInJob),
+                };
+                requirements.Add(new RequirementView(label, requirement.Value));
+            }
+
+            var banks = new List<HomeBankView>();
+            int requestable = 0;
+            foreach (MortgageBankDefinition bank in MortgageRules.Banks(Session.Content, player))
+            {
+                PurchaseQuote bankQuote = MortgageRules.Quote(world, Session.Content, player, bank, down, term);
+                MortgageRequest? request = MortgageRules.RequestTo(player, bank.BankId);
+                string state = request == null ? "sin_pedir" : request.Result == null ? "revisando" : request.Result == MortgageRules.Approved ? "aprobado" : "rechazado";
+                string status = state switch
+                {
+                    "sin_pedir" => T("ui.mitecho.banco.sin_pedir"),
+                    "revisando" => T("ui.mitecho.banco.revisando"),
+                    "aprobado" => Text("ui.mitecho.banco.aprobado", Percent(purchase.DownShare ?? down), purchase.Years ?? term),
+                    _ => T("ui.mitecho.banco.no." + request!.Result),
+                };
+                if (state == "sin_pedir" || state == "rechazado")
+                {
+                    requestable++;
+                }
+
+                banks.Add(new HomeBankView(bank.BankId, T(bank.BankId), Text("ui.mitecho.banco.tasa", Percent(bank.AnnualRate)),
+                    Text("ui.mitecho.banco.dividendo", MoneyLabel(bankQuote.Payment)), state, status, state == "aprobado"));
+            }
+
+            string requestLabel = locked ? T("ui.mitecho.pagar.esperando")
+                : requestable == 0 ? T("ui.mitecho.pagar.todos_pedidos")
+                : requestable == 1 ? T("ui.mitecho.pagar.pedir_uno")
+                : Text("ui.mitecho.pagar.pedir", requestable);
+            return new HomePayView(
+                T(purchase.TypeId + ".titulo") + " · " + T(purchase.CommuneId),
+                UnitLabel(terms, purchase.AgreedUnitPrice) + " · " + Text("ui.mitecho.en_pesos", MoneyLabel(quote.Price)),
+                cashLabel,
+                canCash,
+                downs,
+                terms2,
+                requirements,
+                banks,
+                !locked && requestable > 0,
+                requestLabel,
+                down,
+                term,
+                T("ui.mitecho.pagar.nota"));
+        }
+
+        /// <summary>La paga al contado. Ver <see cref="HomePayView.CanPayCash"/>.</summary>
+        public void PayHomeCash() => Session.PayHomeCash();
+
+        /// <summary>Pide la preaprobación con ese pie y esos años a los bancos que no se la han aprobado. Ver <see cref="HomePayView.CanRequest"/>.</summary>
+        public void RequestMortgage(double downShare, int years) => Session.RequestMortgage(downShare, years);
+
+        /// <summary>Sigue con el crédito de ese banco. Ver <see cref="HomeBankView.CanAccept"/>.</summary>
+        public void AcceptMortgage(string bankId) => Session.AcceptMortgage(bankId);
 
         /// <summary>Pide una visita a la casa de ese aviso (gasta una tarde libre). Ver <see cref="HomeSaleDetailView.CanSchedule"/>.</summary>
         public void ScheduleHomeVisit(string listingId) => Session.ScheduleHomeVisit(listingId);

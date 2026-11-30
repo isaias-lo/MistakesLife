@@ -566,6 +566,35 @@ namespace MistakesLife.Core.Game
             Economy.HomeVisitRules.KeepLooking(World.Player);
         }
 
+        /// <summary>El jugador paga al contado la casa que eligió (D7b-1c).</summary>
+        public void PayHomeCash()
+        {
+            RequireNoPending();
+            Economy.MortgageRules.PayCash(World, Content, World.Player);
+        }
+
+        /// <summary>
+        /// El jugador pide la preaprobación del crédito de la casa que eligió, con ese pie y esos años, a
+        /// todos los bancos que no le han dicho que sí (D7b-1c). Cada uno contesta en días por correo.
+        /// </summary>
+        public void RequestMortgage(double downShare, int years)
+        {
+            RequireNoPending();
+            Character player = World.Player;
+            var banks = Economy.MortgageRules.Banks(Content, player)
+                .Select(b => b.BankId)
+                .Where(id => Economy.MortgageRules.RequestTo(player, id) is not Economy.MortgageRequest request || (request.Result != null && request.Result != Economy.MortgageRules.Approved))
+                .ToList();
+            Economy.MortgageRules.Request(World, Content, player, downShare, years, banks);
+        }
+
+        /// <summary>El jugador sigue con el crédito que le preaprobó ese banco (D7b-1c).</summary>
+        public void AcceptMortgage(string bankId)
+        {
+            RequireNoPending();
+            Economy.MortgageRules.Accept(Content, World.Player, bankId);
+        }
+
         private void RequireNoPending()
         {
             if (Pending != null)

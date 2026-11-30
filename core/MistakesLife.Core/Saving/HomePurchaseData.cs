@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MistakesLife.Core.Saving
 {
     /// <summary>La casa que el jugador está viendo para comprar, guardada (desde la versión 64 del formato).</summary>
@@ -26,5 +28,13 @@ namespace MistakesLife.Core.Saving
         public int? AnswerWeek { get; set; }
 
         public decimal AgreedUnitPrice { get; set; }
+
+        public double? DownShare { get; set; }
+
+        public int? Years { get; set; }
+
+        public List<MortgageRequestData>? Requests { get; set; }
+
+        public string? PaidWith { get; set; }
     }
 }
