@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.oferta_ascenso",
+    "lugar": "lugar.trabajo",
     "con": "jefe",
     "condiciones": "!jugador.con_tareas && jugador.puede_ascender && jugador.caminos_ascenso == 1 && mundo.ciclo != 'economia.ciclo.crisis'",
     "probabilidad_anual": 0.4,
@@ -30,6 +31,7 @@
   },
   {
     "id": "evento.mala_racha_trabajo",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.area != nada && jugador.desempeno < 45",
     "probabilidad_anual": 0.4,
     "enfriamiento_semanas": 52,
@@ -112,6 +114,7 @@
   },
   {
     "id": "evento.plazo_imposible",
+    "lugar": "lugar.trabajo",
     "con": "jefe",
     "condiciones": "jugador.area != nada",
     "probabilidad_anual": 0.25,
@@ -149,6 +152,7 @@
   },
   {
     "id": "evento.credito_robado",
+    "lugar": "lugar.trabajo",
     "con": "equipo",
     "por_persona": true,
     "veces_maximas": 1,
@@ -177,6 +181,7 @@
   },
   {
     "id": "evento.curso_empresa",
+    "lugar": "lugar.trabajo",
     "veces_maximas": 3,
     "condiciones": "jugador.area != nada && jugador.meses_en_cargo >= 6",
     "probabilidad_anual": 0.15,
