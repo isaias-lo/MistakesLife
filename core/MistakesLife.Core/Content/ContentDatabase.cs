@@ -2785,6 +2785,11 @@ namespace MistakesLife.Core.Content
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                     }
+
+                    if (country.Economy.Housing != null)
+                    {
+                        yield return new KeyValuePair<string, string>(Economy.ListingRules.MovedJournal, $"país {country.Id}");
+                    }
                 }
 
                 if (country.Economy?.UnemploymentInsurance is UnemploymentInsuranceDefinition insurance)

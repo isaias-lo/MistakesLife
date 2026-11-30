@@ -21,7 +21,7 @@ namespace MistakesLife.Core.Tests
         private const int MaxPendingMomentsWithoutPlace = 323;
 
         /// <summary>Líneas del diario sin correo, mensaje ni capítulo que había el 29-11-2026. Solo baja.</summary>
-        private const int MaxPendingJournalWithoutNotice = 217;
+        private const int MaxPendingJournalWithoutNotice = 205;
 
         private static readonly string Root = Path.GetDirectoryName(RepoPacks.Directory)!;
 

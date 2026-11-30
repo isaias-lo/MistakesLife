@@ -71,6 +71,22 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void TeDespiden_TuMamaYTuAmigoTeEscriben()
+        {
+            LifeSession session = Session(30);
+            Character friend = NewFriend(session);
+            RelationshipRules.Edit(session.World, friend, Player(session)).Affection = 70;
+            RelationshipRules.Edit(session.World, Mother(session), Player(session)).Affection = 70;
+            ChatWeeks(session, 1);
+
+            session.World.WriteJournal(Player(session).Id, "diario.oficio.despido");
+            ChatWeeks(session, 1);
+
+            Assert.Contains("chat.madre.despido", From(session, Mother(session).Id));
+            Assert.Contains("chat.amigo.despido", From(session, friend.Id));
+        }
+
+        [Fact]
         public void SinMensajito_NadieEscribe_YNoLlegaLoDeAntes()
         {
             LifeSession session = Session(app: false);

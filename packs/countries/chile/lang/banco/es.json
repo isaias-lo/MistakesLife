@@ -55,7 +55,7 @@
   "meta.viaje.nota": "Una semana en el sur, con pasajes y alojamiento.",
   "meta.libre": "Ahorro",
   "meta.libre.nota": "Sin monto: lo que vayas guardando.",
-  "correo.chile.banco.bienvenida.asunto": "Bienvenido a tu banco: tu cuenta ya está activa",
+  "correo.chile.banco.bienvenida.asunto": "Te damos la bienvenida: tu cuenta ya está activa",
   "correo.chile.banco.bienvenida": "Tu cuenta quedó abierta. Adjuntamos tu contrato y el número de tu cuenta. Desde hoy puedes ver tus movimientos y tu cartola en la app Tu Banco.",
   "correo.chile.banco.solicitud_rechazada.asunto": "Respuesta a tu solicitud",
   "correo.chile.banco.solicitud_rechazada": "Revisamos tu solicitud y por ahora no fue posible aprobarla, porque no cumples los requisitos de ese producto. Puedes volver a postular cuando cambie tu situación.",

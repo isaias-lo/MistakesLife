@@ -43,7 +43,7 @@ Al cerrar cada serie (D7, D8...) o una vez al mes, un agente vuelve a armar el m
 
 ## 4. Mapa de conexiones (29-11-2026)
 
-Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total, 323 sin lugar (60 %); 414 líneas del diario, 228 que no llegan a ningún correo, mensaje ni capítulo (55 %).
+Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total, 323 sin lugar (60 %); 414 líneas del diario, 228 que no llegaban a ningún correo, mensaje ni capítulo (55 %). Ese mismo día se arreglaron 23 (correos del banco y reacciones de tu gente): quedan 205.
 
 | Módulo | Cómo lo empieza el jugador | Correo | Mensajito | Escena 3D | Diario y capítulo | Huecos principales |
 |---|---|---|---|---|---|---|
@@ -52,11 +52,11 @@ Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total,
 | Oficios (garzón, vendedor, maestro) | Eventos | No | No | Sí (28 de 31 momentos con lugar) | Sin capítulo en la mayoría | Despido y amonestación sin aviso |
 | Colegio | Llega solo (calendario) | No (está bien de niño) | No | Sí (todos con lugar) | Capítulos sí; talleres y centro de alumnos no | Grupo del curso por Mensajito desde los 12; comunicaciones a los papás |
 | Universidad y PAES | Acción y eventos | Sí (admisión, ramo reprobado, titulación, inscripción) | No | Sí (todos con lugar) | Semestre aprobado, tesis y electivos sin aviso | Grupo de la sección por Mensajito; aviso de la defensa de tesis |
-| Dinero y banco | Pantalla del banco (abrir cuenta, crédito, tarjeta, ahorro) | A medias: estado de cuenta y cobranza sí; **cuenta abierta, crédito aprobado, tarjeta aprobada, rechazos y ahorro no** | No | Sí (libreta, certificado) | Líneas del banco sin aviso | Los correos del banco que en la vida real siempre llegan |
-| Negocio propio | Eventos | No | No | Sí (negocio) | Abrir, cerrar y quebrar sin aviso | Aviso del SII al iniciar o cerrar actividades |
-| Tu gente | Ficha de la persona (conversar, invitar, pedir ayuda) | No | Sí (iniciativas, cumpleaños, nacimientos) | A medias (los 12 momentos de relaciones no tienen lugar) | Sí | Pocas reacciones de tu gente a lo grande que te pasa (despido, ascenso, título, mudanza) |
-| Pareja | Ficha (cita, pololeo, vivir juntos) | No | Muy poco (1 mensaje) | A medias (5 de 11 momentos con lugar) | Sí | Tu pareja casi no escribe; los futuros juntos sin aviso |
-| Duelo | Llega solo | No | **No: nadie da el pésame** | Sí (vela) pero los momentos no tienen lugar | 7 líneas sin aviso | Condolencias por Mensajito; el velorio no se ve |
+| Dinero y banco | Pantalla del banco (abrir cuenta, crédito, tarjeta, ahorro) | Sí (desde el 29-11: cuenta abierta, rechazos, crédito y tarjeta aprobados, pago mínimo, meta de ahorro, depósito vencido, cuentas vencidas) | No | Sí (libreta, certificado) | Sí | Deuda castigada sin aviso |
+| Negocio propio | Eventos | No | Sí (un amigo te escribe al abrir y al quebrar) | Sí (negocio) | Cerrar de común acuerdo sin aviso | Aviso del SII al iniciar o cerrar actividades |
+| Tu gente | Ficha de la persona (conversar, invitar, pedir ayuda) | No | Sí (iniciativas, cumpleaños, nacimientos) | A medias (los 12 momentos de relaciones no tienen lugar) | Sí | Desde el 29-11 te escriben tu mamá, tu papá, tu pareja y tus amigos por el ascenso, el despido, el título, el trabajo nuevo y la casa nueva. Faltan: la renuncia, el finiquito |
+| Pareja | Ficha (cita, pololeo, vivir juntos) | No | A medias (cumpleaños, pésame, ascenso, despido, título, trabajo nuevo) | A medias (5 de 11 momentos con lugar) | Sí | Los futuros juntos sin aviso |
+| Duelo | Llega solo | No | Sí (pésame por mamá, papá, pareja e hijos; desde el 29-11 también un amigo después del velorio, y tu mamá al año) | Sí (vela) pero los momentos no tienen lugar | 2 líneas sin aviso | El velorio no se ve |
 | Dónde vives y roomies | Pantalla Dónde vives (avisos, arrendar) | A medias: arriendo y contrato sí; garantía y mudanza no | A medias: responder aviso sí; roomie que no paga no | Sí (calle, interiores) | 7 líneas de roomies y 5 de vivienda sin aviso | El roomie que no paga te escribe; la junta de vecinos tiene su grupo |
 | Salud | Eventos (todavía sin botón de ir al médico; lo trae D8) | Sí (Fonasa, isapre, bono) | No | No (6 momentos sin lugar) | Sin capítulo | Lo trae D8: Cesfam en 3D, ficha y exámenes por correo |
 | Juzgados | Eventos y la carpeta del juzgado | Sí (causa, sentencias, remate) | No | Sí (carta, sello, foto) | Acuerdos, absoluciones y cuidado personal sin aviso | Correo del Poder Judicial al cerrar cada causa |
