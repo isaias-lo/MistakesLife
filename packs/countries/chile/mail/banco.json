@@ -1,0 +1,10 @@
+[
+  { "id": "correo.chile.banco.bienvenida", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.chile.banco.cuenta_abierta"] },
+  { "id": "correo.chile.banco.solicitud_rechazada", "remitente": "remitente.banco", "tema": "banco",
+    "al_anotar": ["diario.chile.banco.rechazo_contrato", "diario.chile.banco.rechazo_renta", "diario.chile.banco.rechazo_edad"] },
+  { "id": "correo.chile.banco.credito_aprobado", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.chile.banco.credito_aprobado"] },
+  { "id": "correo.chile.banco.tarjeta_aprobada", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.chile.banco.tarjeta_aprobada"] },
+  { "id": "correo.chile.banco.pago_minimo", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.chile.banco.tarjeta_minimo"] },
+  { "id": "correo.chile.banco.meta_cumplida", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.ahorro.meta_cumplida"] },
+  { "id": "correo.chile.banco.deposito_vencido", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.ahorro.deposito_vencido"] }
+]

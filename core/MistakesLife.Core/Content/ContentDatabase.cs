@@ -2822,6 +2822,30 @@ namespace MistakesLife.Core.Content
                     yield return new KeyValuePair<string, string>(Economy.ExpenseSystem.DeficitJournal, $"país {country.Id}");
                 }
 
+                if (country.Economy?.Expenses?.LateSurcharge != null)
+                {
+                    yield return new KeyValuePair<string, string>(Economy.ExpenseSystem.LateBillsJournal, $"país {country.Id}");
+                }
+
+                BanksDefinition? banks = country.Economy?.Banks;
+                if (banks != null)
+                {
+                    // Las líneas del diario que escribe el banco: los correos del país las escuchan.
+                    string?[] bankJournals =
+                    {
+                        banks.OpenedJournal, banks.RefusedContractJournal, banks.RefusedIncomeJournal, banks.RefusedAgeJournal,
+                        banks.Loan?.ApprovedJournal, banks.Cards?.ApprovedJournal, banks.Cards?.MinimumJournal,
+                        banks.Savings?.GoalMetJournal, banks.Savings?.DepositPaidJournal,
+                    };
+                    foreach (string? key in bankJournals)
+                    {
+                        if (key != null)
+                        {
+                            yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                        }
+                    }
+                }
+
                 if (country.Economy?.Debts != null)
                 {
                     foreach (string key in new[] { Economy.DebtSystem.PaidOffJournal, Economy.DebtSystem.DelinquentJournal, Economy.DebtSystem.ClearedJournal, Economy.DebtSystem.PrescribedJournal, Economy.DebtSystem.WrittenOffJournal })
@@ -2866,6 +2890,11 @@ namespace MistakesLife.Core.Content
                     foreach (string key in Work.RaiseRules.Journals.Concat(Work.ReferralRules.Journals).Concat(Work.VentureRules.Journals).Concat(Work.WorkTaskRules.Journals))
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+
+                    if (country.Economy.Housing != null)
+                    {
+                        yield return new KeyValuePair<string, string>(Economy.ListingRules.MovedJournal, $"país {country.Id}");
                     }
                 }
 
