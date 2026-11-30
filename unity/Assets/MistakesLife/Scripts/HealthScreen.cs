@@ -1,0 +1,382 @@
+#nullable enable
+
+using System.Collections.Generic;
+using System.Linq;
+using MistakesLife.Core.Presentation;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace MistakesLife.Unity
+{
+    /// <summary>
+    /// Salud (D8-1c, bocetos D8-1 aprobados por Isaias el 29-11-2026:
+    /// https://claude.ai/artifact/EhZqs14ioCrcFASc2z6kSe), en el orden que pidió: la entrada (boceto C)
+    /// con tu salud en grande, tu previsión, tu comuna y los lugares donde atenderte; al tocar un lugar
+    /// (boceto A) se ven sus médicos con lo que cobra cada uno con tu previsión y se pide hora; y "Tu
+    /// ficha médica" (boceto B) abre la ficha con los diagnósticos, los remedios, las alergias y los
+    /// riesgos. La misma ficha se abre desde el correo que la trae adjunta, tal como estaba ese día.
+    /// Solo dibuja lo que da el núcleo (LifePresenter.HealthSection, OpenHealthPlace, MedicalRecord):
+    /// nada se calcula aquí.
+    /// </summary>
+    public sealed class HealthScreen
+    {
+        private enum Page
+        {
+            Home,
+            Place,
+            Record,
+        }
+
+        /// <summary>Alto de la foto del consultorio por dentro.</summary>
+        private const int PlacePhoto = 520;
+
+        /// <summary>El consultorio se mira desde adelante y la derecha: sus muros están al fondo y a la izquierda.</summary>
+        private static readonly Vector3 RoomView = new Vector3(0.45f, 0.42f, -1f);
+
+        private readonly Transform _parent;
+        private readonly Transform _studioOwner;
+        private HousingPhotos? _photos;
+        private RectTransform? _layer;
+        private RectTransform _top = null!;
+        private RectTransform _body = null!;
+        private LifePresenter? _presenter;
+
+        // Por dónde vas: la pila de páginas para volver atrás, y lo que se está mirando.
+        private readonly Stack<Page> _history = new Stack<Page>();
+        private Page _page;
+        private string _placeId = string.Empty;
+        private int? _doctorId;
+        private bool _booked;
+
+        // La ficha que llegó adjunta en un correo (como estaba ese día); null es la ficha de hoy.
+        private MedicalRecordView? _mailRecord;
+
+        /// <param name="parent">Dónde va la pantalla.</param>
+        /// <param name="studioOwner">Dueño del estudio donde se saca la foto 3D de cada consultorio.</param>
+        public HealthScreen(Transform parent, Transform studioOwner)
+        {
+            _parent = parent;
+            _studioOwner = studioOwner;
+        }
+
+        /// <summary>Se llama al pedir hora: gasta una tarde libre, así que la vida se redibuja.</summary>
+        public System.Action? Changed { get; set; }
+
+        /// <summary>Lo demás que puedes hacer en Salud (las acciones de siempre del grupo), si hay.</summary>
+        public System.Action? OpenActions { get; set; }
+
+        public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
+
+        /// <summary>Abre la entrada de Salud (boceto C).</summary>
+        public void Show(LifePresenter presenter)
+        {
+            Open(presenter, Page.Home);
+        }
+
+        /// <summary>Abre directo un lugar de salud (boceto A), por ejemplo al tocarlo en el mapa del barrio.</summary>
+        public void ShowPlace(LifePresenter presenter, string placeId)
+        {
+            _placeId = placeId;
+            Open(presenter, Page.Place);
+        }
+
+        /// <summary>Abre la ficha que llegó adjunta en un correo, tal como estaba ese día.</summary>
+        public void ShowRecord(LifePresenter presenter, MedicalRecordView record)
+        {
+            Open(presenter, Page.Record);
+            _mailRecord = record;
+            Redraw();
+        }
+
+        /// <summary>Para las capturas: abre "entrada", "lugar" (el primer lugar donde atenderse, con su primer médico elegido) o "ficha".</summary>
+        public void OpenForCapture(LifePresenter presenter, string page)
+        {
+            HealthView health = presenter.HealthSection();
+            if (page == "lugar" && health.Places.Count > 0)
+            {
+                ShowPlace(presenter, health.Places[0].Id);
+                HealthPlaceView place = presenter.OpenHealthPlace(health.Places[0].Id);
+                if (place.CanBook && place.Doctors.Count > 0)
+                {
+                    _doctorId = place.Doctors[0].Id;
+                    Redraw();
+                }
+
+                return;
+            }
+
+            Open(presenter, page == "ficha" ? Page.Record : Page.Home);
+        }
+
+        public void Close()
+        {
+            if (_layer != null)
+            {
+                _layer.gameObject.SetActive(false);
+            }
+        }
+
+        private void Open(LifePresenter presenter, Page page)
+        {
+            Ensure();
+            _presenter = presenter;
+            _history.Clear();
+            _page = page;
+            _doctorId = null;
+            _booked = false;
+            _mailRecord = null;
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            Redraw();
+        }
+
+        private void Ensure()
+        {
+            if (_layer != null)
+            {
+                return;
+            }
+
+            _layer = UiFactory.Overlay(_parent, "Salud", Theme.Background);
+            RectTransform frame = UiFactory.Column(_layer, "Hoja", 0, 0);
+            UiFactory.Stretch(frame);
+            _top = UiFactory.Column(frame, "Arriba", 0, 0);
+            _body = UiFactory.ScrollColumn(frame, "Contenido", 40, 28);
+        }
+
+        private void Go(Page page)
+        {
+            Sounds.Play(Sound.PageTurn);
+            _history.Push(_page);
+            _page = page;
+            _doctorId = null;
+            _booked = false;
+            Redraw();
+        }
+
+        /// <summary>Vuelve a la página anterior; desde la primera, cierra.</summary>
+        private void Back()
+        {
+            if (_history.Count == 0)
+            {
+                Close();
+                return;
+            }
+
+            Sounds.Play(Sound.PageTurn);
+            _page = _history.Pop();
+            _doctorId = null;
+            _booked = false;
+            Redraw();
+        }
+
+        private void Redraw()
+        {
+            LifePresenter presenter = _presenter!;
+            UiFactory.Clear(_top);
+            UiFactory.Clear(_body);
+            _body.anchoredPosition = Vector2.zero;
+            switch (_page)
+            {
+                case Page.Place:
+                    DrawPlace(presenter);
+                    break;
+                case Page.Record:
+                    DrawRecord(presenter, _mailRecord ?? presenter.MedicalRecord());
+                    break;
+                default:
+                    DrawHome(presenter);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// La entrada (boceto C): tu salud en grande, tu previsión, tu hora si tienes, la salud de tu
+        /// comuna con su fuente, dónde atenderte (cada lugar con lo que cuesta y cuánto esperas) y tu ficha.
+        /// </summary>
+        private void DrawHome(LifePresenter presenter)
+        {
+            Pieces.TopBar(_top, presenter.Text("ui.grupo.salud"), Back);
+            HealthView health = presenter.HealthSection();
+            LifeBarView bar = health.Health;
+            RowTone tone = bar.Level == LifeBarLevel.Low ? RowTone.Bad : bar.Level == LifeBarLevel.Good ? RowTone.Good : RowTone.Normal;
+            Pieces.BigNumber(_body, bar.Label, presenter.Text("ui.salud.de_100", bar.Value), health.Coverage, tone);
+            if (health.Appointment.Length > 0)
+            {
+                Pieces.Band(_body, presenter.Text("ui.salud.hora_pedida"), BandKind.Good);
+                UiFactory.Label(_body, health.Appointment, TextSize.Body, Theme.Ink);
+            }
+
+            if (health.Places.Count > 0)
+            {
+                Pieces.Section(_body, presenter.Text("ui.salud.donde_atenderte"));
+                foreach (HealthPlaceRowView place in health.Places)
+                {
+                    string id = place.Id;
+                    RectTransform row = Pieces.Row(_body, place.Name, "›", place.Line, RowTone.Normal, () =>
+                    {
+                        _placeId = id;
+                        Go(Page.Place);
+                    });
+                    if (!place.CanUse)
+                    {
+                        // Con tu previsión no te atiendes ahí: se ve apagado, pero igual se puede mirar.
+                        Pieces.Dim(row);
+                    }
+                }
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.salud.tu_ficha"));
+            Pieces.Row(_body, presenter.Text("ui.ficha.titulo"), "›", health.RecordLine, RowTone.Normal, () => Go(Page.Record));
+
+            if (health.Commune.Count > 0)
+            {
+                Pieces.Section(_body, presenter.Text("ui.salud.tu_comuna", health.CommuneName));
+                foreach (ProfileRowView row in health.Commune)
+                {
+                    Pieces.Row(_body, row.Label, row.Value, row.Detail);
+                }
+            }
+
+            if (OpenActions != null && presenter.Actions("salud").Count > 0)
+            {
+                Pieces.Button(_body, presenter.Text("ui.salud.que_mas"), ButtonKind.Secondary, () =>
+                {
+                    Close();
+                    OpenActions.Invoke();
+                });
+            }
+        }
+
+        /// <summary>
+        /// Un lugar de salud (boceto A): qué es, cuánto esperas la hora y sus médicos, cada uno con lo
+        /// que te cobra con tu previsión y si ya te conoce. Eliges con quién y pides hora con tu bono.
+        /// </summary>
+        private void DrawPlace(LifePresenter presenter)
+        {
+            HealthPlaceView place = presenter.OpenHealthPlace(_placeId);
+            Pieces.TopBar(_top, place.Name, Back);
+
+            // Primero una imagen: el consultorio por dentro, hecho en Blender (tools/blender/modelos/salida.<forma>.py).
+            _photos ??= new HousingPhotos(_studioOwner, RoomView);
+            Pieces.Photo(_body, _photos.Get("salida." + place.Shape, "vivienda.casa", "media"), false, PlacePhoto);
+            Pieces.Header(_body, presenter.Text("ui.salud.lugar"), place.Name);
+            UiFactory.Label(_body, place.Description, TextSize.Body, Theme.MutedInk);
+            Pieces.Row(_body, presenter.Text("ui.salud.espera"), null, place.Wait);
+
+            if (_booked || place.Appointment.Length > 0)
+            {
+                Pieces.Band(_body, presenter.Text("ui.salud.hora_pedida"), BandKind.Good);
+                UiFactory.Label(_body, place.Appointment, TextSize.Body, Theme.Ink);
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.salud.elige_medico"));
+            foreach (DoctorView doctor in place.Doctors)
+            {
+                int id = doctor.Id;
+                string note = doctor.FamilyDoctor ? presenter.Text("ui.salud.de_cabecera") + " · " + doctor.Detail : doctor.Detail;
+                UnityAction? choose = null;
+                if (place.CanBook)
+                {
+                    choose = () =>
+                    {
+                        _doctorId = id;
+                        Redraw();
+                    };
+                }
+
+                RectTransform row = Pieces.Row(_body, doctor.Name, doctor.Price, note, RowTone.Normal, choose);
+                if (_doctorId == id)
+                {
+                    Pieces.MarkYours(row);
+                }
+            }
+
+            if (!place.CanBook)
+            {
+                // Por qué no puedes pedir hora, en palabras (el color nunca va solo).
+                UiFactory.Label(_body, place.WhyNot, TextSize.Body, Theme.MutedInk);
+                return;
+            }
+
+            if (_doctorId is int chosen)
+            {
+                string name = place.Doctors.FirstOrDefault(d => d.Id == chosen)?.Name ?? string.Empty;
+                Pieces.Button(_body, presenter.Text("ui.salud.pedir_hora_con", name), ButtonKind.Primary, () =>
+                {
+                    try
+                    {
+                        presenter.BookAppointment(place.Id, chosen);
+                    }
+                    catch (System.InvalidOperationException)
+                    {
+                        // Algo cambió mientras mirabas (por ejemplo, un momento quedó pendiente): se redibuja y se ve por qué.
+                    }
+
+                    _booked = presenter.HealthSection().Appointment.Length > 0;
+                    _doctorId = null;
+                    Changed?.Invoke();
+                    Redraw();
+                }, presenter.Text("ui.salud.una_tarde"));
+            }
+            else
+            {
+                UiFactory.Label(_body, presenter.Text("ui.salud.toca_medico"), TextSize.Note, Theme.MutedInk);
+            }
+        }
+
+        /// <summary>
+        /// La ficha médica (boceto B): el papel con los diagnósticos (cada uno con su estado en palabras
+        /// y quién lo dijo), el timbre REGISTRADO si hay alguno, los remedios, las alergias y los riesgos
+        /// por hábitos (con palabra y flecha, no solo color).
+        /// </summary>
+        private void DrawRecord(LifePresenter presenter, MedicalRecordView record)
+        {
+            Pieces.TopBar(_top, presenter.Text("ui.grupo.salud"), Back);
+            RectTransform head = Pieces.Header(_body, record.Subtitle, record.Title);
+            if (record.Diagnoses.Count > 0)
+            {
+                Pieces.Stamp(head, presenter.Text("ui.ficha.registrado"), new Vector2(1f, 0f), new Vector2(-12f, 8f));
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.ficha.diagnosticos"));
+            if (record.Diagnoses.Count == 0)
+            {
+                UiFactory.Label(_body, record.EmptyLine, TextSize.Body, Theme.MutedInk);
+            }
+
+            foreach (MedicalLineView line in record.Diagnoses)
+            {
+                Line(line);
+            }
+
+            if (record.Medicines.Count > 0)
+            {
+                Pieces.Section(_body, presenter.Text("ui.ficha.remedios"));
+                foreach (MedicalLineView line in record.Medicines)
+                {
+                    Line(line);
+                }
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.ficha.alergias"));
+            Line(record.Allergies);
+
+            if (record.Risks.Count > 0)
+            {
+                Pieces.Section(_body, presenter.Text("ui.ficha.riesgos"));
+                foreach (MedicalLineView line in record.Risks)
+                {
+                    Line(line);
+                }
+            }
+        }
+
+        /// <summary>Una línea de la ficha: el nombre, su marca a la derecha (en rojo solo lo malo, siempre con palabra) y el detalle.</summary>
+        private void Line(MedicalLineView line)
+        {
+            RowTone tone = line.Tone == MedicalLineView.ToneBad ? RowTone.Bad : line.Tone == MedicalLineView.ToneGood ? RowTone.Good : RowTone.Normal;
+            Pieces.Row(_body, line.Title, line.Mark, line.Detail.Length > 0 ? line.Detail : null, tone);
+        }
+    }
+}
