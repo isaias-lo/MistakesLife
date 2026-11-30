@@ -394,6 +394,7 @@ namespace MistakesLife.Core.Analysis
             var decider = new AutoDecider(_content);
             var texter = new GameRandom(seed).Fork("simulador.mensajito");
             var initiative = new GameRandom(seed).Fork("simulador.iniciativa");
+            var doctorVisits = new GameRandom(seed).Fork("simulador.salud");
             int target = finalAge * GameDate.WeeksPerYear;
 
             while (session.World.Player.IsAlive && session.World.Player.AgeInWeeks(session.World.Date) < target)
@@ -422,6 +423,8 @@ namespace MistakesLife.Core.Analysis
                 {
                     continue;
                 }
+
+                BookDoctor(session, doctorVisits);
 
                 session.Advance(Math.Min(ChatCheckWeeks, target - session.World.Player.AgeInWeeks(session.World.Date)));
             }
@@ -466,6 +469,40 @@ namespace MistakesLife.Core.Analysis
             }
 
             return false;
+        }
+
+        /// <summary>Cuántas horas médicas pide al año quien juega, en promedio (supuesto del simulador, no un dato del juego).</summary>
+        public const double DoctorVisitsPerYear = 1;
+
+        /// <summary>
+        /// Quien juega pide hora al médico de vez en cuando (D8-1b): en el Cesfam si su previsión lo deja
+        /// y si no en la consulta particular, y vuelve con quien ya lo atendió (así llega a tener médico de cabecera).
+        /// </summary>
+        private static void BookDoctor(LifeSession session, GameRandom chooser)
+        {
+            Character player = session.World.Player;
+            if (player.Appointment != null || player.AgeInYears(session.World.Date) < Health.HealthPlaceRules.MinAge
+                || !chooser.Chance(DoctorVisitsPerYear * ChatCheckWeeks / GameDate.WeeksPerYear)
+                || Life.FreeTimeRules.Left(session.World, session.Content, player) < 1)
+            {
+                return;
+            }
+
+            Content.HealthPlaceDefinition? place = Health.HealthPlaceRules.Places(session.Content, player)
+                .FirstOrDefault(p => Health.HealthPlaceRules.CanUse(session.Content, player, p));
+            if (place == null)
+            {
+                return;
+            }
+
+            IReadOnlyList<Character> doctors = session.EnterHealthPlace(place.Id);
+            Character doctor = doctors.OrderByDescending(d => Health.HealthPlaceRules.VisitsWith(player, d.Id)).First();
+            if (Health.HealthPlaceRules.VisitsWith(player, doctor.Id) == 0)
+            {
+                doctor = doctors[chooser.NextInt(doctors.Count)];
+            }
+
+            session.BookAppointment(place.Id, doctor.Id);
         }
 
         private static void AnswerChats(LifeSession session, GameRandom chooser)

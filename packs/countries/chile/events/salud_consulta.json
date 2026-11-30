@@ -1,0 +1,189 @@
+[
+  {
+    "id": "evento.chile.salud.cabecera.cesfam",
+    "con": "medico",
+    "lugar": "lugar.salud.chile.cesfam",
+    "fecha": "hora_medica",
+    "condiciones": "jugador.lugar_hora == 'lugar.salud.chile.cesfam' && persona.consultas_contigo >= 3",
+    "enfriamiento_semanas": 52,
+    "opciones": [
+      {
+        "texto": "opcion.salud.cabecera.bien.agradecer",
+        "condiciones": "jugador.riesgos_altos == 0 && jugador.diagnosticos_sin_tratar == 0",
+        "tendencia": "60",
+        "efectos": [
+          "jugador.atender_hora()",
+          "persona.carino += 2",
+          "persona.confianza += 2",
+          "jugador.felicidad += 2",
+          "jugador.recibir_correo('correo.salud.conclusion.bien')"
+        ]
+      },
+      {
+        "texto": "opcion.salud.cabecera.habitos.comprometerse",
+        "condiciones": "jugador.riesgos_altos > 0 && jugador.diagnosticos_sin_tratar == 0",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.atender_hora()",
+          "persona.confianza += 3",
+          "jugador.salud += 1",
+          "jugador.recibir_correo('correo.salud.conclusion.habitos')"
+        ]
+      },
+      {
+        "texto": "opcion.salud.cabecera.habitos.excusa",
+        "condiciones": "jugador.riesgos_altos > 0 && jugador.diagnosticos_sin_tratar == 0",
+        "tendencia": "20 + (100 - jugador.responsabilidad) / 3",
+        "efectos": [
+          "jugador.atender_hora()",
+          "persona.confianza -= 1",
+          "jugador.recibir_correo('correo.salud.conclusion.habitos')"
+        ]
+      },
+      {
+        "texto": "opcion.salud.cabecera.tratamiento.escuchar",
+        "condiciones": "jugador.diagnosticos_sin_tratar > 0",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.atender_hora()",
+          "persona.confianza += 3",
+          "jugador.felicidad -= 1",
+          "jugador.recibir_correo('correo.salud.conclusion.tratamiento')"
+        ]
+      },
+      {
+        "texto": "opcion.salud.cabecera.tratamiento.negarse",
+        "condiciones": "jugador.diagnosticos_sin_tratar > 0",
+        "tendencia": "15 + (100 - jugador.responsabilidad) / 3",
+        "efectos": [
+          "jugador.atender_hora()",
+          "persona.confianza -= 2",
+          "jugador.recibir_correo('correo.salud.conclusion.tratamiento')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.salud.cabecera.particular",
+    "con": "medico",
+    "lugar": "lugar.salud.chile.consulta",
+    "fecha": "hora_medica",
+    "condiciones": "jugador.lugar_hora == 'lugar.salud.chile.consulta' && persona.consultas_contigo >= 3",
+    "enfriamiento_semanas": 52,
+    "opciones": [
+      {
+        "texto": "opcion.salud.cabecera.bien.agradecer",
+        "condiciones": "jugador.riesgos_altos == 0 && jugador.diagnosticos_sin_tratar == 0",
+        "tendencia": "60",
+        "efectos": [
+          "jugador.atender_hora()",
+          "persona.carino += 2",
+          "persona.confianza += 2",
+          "jugador.felicidad += 2",
+          "jugador.recibir_correo('correo.salud.conclusion.bien')"
+        ]
+      },
+      {
+        "texto": "opcion.salud.cabecera.habitos.comprometerse",
+        "condiciones": "jugador.riesgos_altos > 0 && jugador.diagnosticos_sin_tratar == 0",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.atender_hora()",
+          "persona.confianza += 3",
+          "jugador.salud += 1",
+          "jugador.recibir_correo('correo.salud.conclusion.habitos')"
+        ]
+      },
+      {
+        "texto": "opcion.salud.cabecera.habitos.excusa",
+        "condiciones": "jugador.riesgos_altos > 0 && jugador.diagnosticos_sin_tratar == 0",
+        "tendencia": "20 + (100 - jugador.responsabilidad) / 3",
+        "efectos": [
+          "jugador.atender_hora()",
+          "persona.confianza -= 1",
+          "jugador.recibir_correo('correo.salud.conclusion.habitos')"
+        ]
+      },
+      {
+        "texto": "opcion.salud.cabecera.tratamiento.escuchar",
+        "condiciones": "jugador.diagnosticos_sin_tratar > 0",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.atender_hora()",
+          "persona.confianza += 3",
+          "jugador.felicidad -= 1",
+          "jugador.recibir_correo('correo.salud.conclusion.tratamiento')"
+        ]
+      },
+      {
+        "texto": "opcion.salud.cabecera.tratamiento.negarse",
+        "condiciones": "jugador.diagnosticos_sin_tratar > 0",
+        "tendencia": "15 + (100 - jugador.responsabilidad) / 3",
+        "efectos": [
+          "jugador.atender_hora()",
+          "persona.confianza -= 2",
+          "jugador.recibir_correo('correo.salud.conclusion.tratamiento')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.salud.consulta.cesfam",
+    "con": "medico",
+    "lugar": "lugar.salud.chile.cesfam",
+    "fecha": "hora_medica",
+    "condiciones": "jugador.lugar_hora == 'lugar.salud.chile.cesfam'",
+    "opciones": [
+      {
+        "texto": "opcion.salud.consulta.contar_todo",
+        "tendencia": "30 + jugador.apertura / 3",
+        "efectos": [
+          "jugador.atender_hora()",
+          "jugador.salud += 2",
+          "persona.confianza += 2"
+        ]
+      },
+      {
+        "texto": "opcion.salud.consulta.lo_justo",
+        "tendencia": "30 + (100 - jugador.extraversion) / 3",
+        "efectos": [
+          "jugador.atender_hora()",
+          "jugador.salud += 1"
+        ]
+      }
+    ],
+    "variantes": [
+      "evento.chile.salud.consulta.cesfam.2",
+      "evento.chile.salud.consulta.cesfam.3"
+    ]
+  },
+  {
+    "id": "evento.chile.salud.consulta.particular",
+    "con": "medico",
+    "lugar": "lugar.salud.chile.consulta",
+    "fecha": "hora_medica",
+    "condiciones": "jugador.lugar_hora == 'lugar.salud.chile.consulta'",
+    "opciones": [
+      {
+        "texto": "opcion.salud.consulta.contar_todo",
+        "tendencia": "30 + jugador.apertura / 3",
+        "efectos": [
+          "jugador.atender_hora()",
+          "jugador.salud += 2",
+          "persona.confianza += 2"
+        ]
+      },
+      {
+        "texto": "opcion.salud.consulta.lo_justo",
+        "tendencia": "30 + (100 - jugador.extraversion) / 3",
+        "efectos": [
+          "jugador.atender_hora()",
+          "jugador.salud += 1"
+        ]
+      }
+    ],
+    "variantes": [
+      "evento.chile.salud.consulta.particular.2"
+    ]
+  }
+]

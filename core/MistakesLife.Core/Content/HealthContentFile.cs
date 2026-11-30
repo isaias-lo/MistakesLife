@@ -9,6 +9,12 @@ namespace MistakesLife.Core.Content
         [JsonProperty("diagnosticos")]
         public List<DiagnosisDefinition> Diagnoses { get; set; } = new List<DiagnosisDefinition>();
 
+        [JsonProperty("lugares")]
+        public List<HealthPlaceDefinition> Places { get; set; } = new List<HealthPlaceDefinition>();
+
+        [JsonProperty("comunas")]
+        public List<CommuneHealthDefinition> Communes { get; set; } = new List<CommuneHealthDefinition>();
+
         [JsonProperty("riesgos")]
         public List<HealthRiskDefinition> Risks { get; set; } = new List<HealthRiskDefinition>();
     }

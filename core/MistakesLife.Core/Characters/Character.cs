@@ -323,6 +323,12 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public System.Collections.Generic.List<Health.MedicalEntry> MedicalRecord { get; } = new System.Collections.Generic.List<Health.MedicalEntry>();
 
+        /// <summary>La hora médica que pidió y todavía no se atiende (D8-1b), o null.</summary>
+        public Health.MedicalVisit? Appointment { get; set; }
+
+        /// <summary>Las consultas a las que fue (D8-1b), de la más antigua a la más nueva.</summary>
+        public System.Collections.Generic.List<Health.MedicalVisit> MedicalVisits { get; } = new System.Collections.Generic.List<Health.MedicalVisit>();
+
         /// <summary>Meses seguidos que terminó con el dinero en negativo (estrés financiero).</summary>
         public int MonthsInRed { get; set; }
 

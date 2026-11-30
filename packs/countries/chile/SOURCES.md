@@ -287,6 +287,19 @@ Estimaciones por revisar: la cobertura de cada plan en una atención (90 % en la
 | Riesgos por hábitos: la alimentación sale de la compra del súper que eligió el jugador (las opciones "justa" y "con antojos" ya bajan la salud en `country.json`), y la actividad física de si hizo deporte este mes o camina a sus cosas | Lo decide el jugador; no es un dato externo | `riesgos` de `packs/base/salud/ficha.json` |
 | Alergias: el juego todavía no tiene alergias, así que la ficha dice "Ninguna conocida" | No se inventa una alergia | Ficha médica |
 
+### Dónde atenderse y la salud de la comuna (D8-1b, 2026-11-30)
+
+| Dato | Fuente | Dónde se usa |
+|---|---|---|
+| Consulta médica particular: entre $25.000 y $40.000 según el médico; con Fonasa en libre elección se paga el bono, $4.560 (nivel 1) a $7.440 (nivel 3) | Precios de consulta de medicina general en centros médicos de Santiago (cuantomecuesta.cl, 2024); valores del bono de consulta médica Fonasa MLE 2024 (BioBioChile) | `medicos` de `lugar.salud.chile.consulta` en `salud/lugares.json` |
+| Consulta en el Cesfam: gratis con Fonasa, solo para quien está en la pública | Atención primaria gratuita para todos los tramos de Fonasa (ley 18.469 y copago cero de 2022, de memoria), ya en `atencion.chile.cesfam` | `lugar.salud.chile.cesfam` |
+| Esperanza de vida al nacer por comuna: Las Condes 85,03 años (mujeres) y 79,54 (hombres); Maipú 80,52 y 75,57; Puente Alto 80,42 y 75,34 | Comisión Asesora Presidencial sobre el Sistema de Pensiones (2015), "Cálculo de Esperanza de Vida, Comunas Seleccionadas: Ejercicio Exploratorio" | `comunas` de `salud/lugares.json`, en la entrada de Salud |
+| La Pintana: sin dato publicado por sexo (la Comisión solo dice que el total está bajo 77 años) | Misma fuente. La mediana de edad al morir (Unholster con datos del INE hasta 2017: mujeres 77, hombres 74) mide otra cosa y no se mezcla | La pantalla dice "Sin dato público para esta comuna" |
+
+Estimaciones por revisar:
+- La espera de una hora de morbilidad en el Cesfam: el juego da la hora para la semana siguiente (`espera_semanas: 1`). No encontré una cifra nacional de días de espera para la consulta de medicina general en atención primaria (las cifras públicas de la Subsecretaría de Redes son de especialidad: mediana de 255 días en 2024). La Encuesta Nacional de Salud de Ipsos 2025 pregunta por esa espera; falta sacar el número de su informe completo.
+- La particular atiende la misma semana (`espera_semanas: 0`), según lo habitual en centros médicos privados de Santiago, de memoria.
+
 ## En qué anda la gente que nadie juega (`trabajo_de_la_gente`)
 
 | Dato | Fuente | Uso |

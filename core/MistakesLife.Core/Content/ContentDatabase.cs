@@ -34,6 +34,8 @@ namespace MistakesLife.Core.Content
         private readonly SortedDictionary<string, MailDefinition> _mails = new SortedDictionary<string, MailDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, DiagnosisDefinition> _diagnoses = new SortedDictionary<string, DiagnosisDefinition>(StringComparer.Ordinal);
         private readonly List<HealthRiskDefinition> _healthRisks = new List<HealthRiskDefinition>();
+        private readonly List<HealthPlaceDefinition> _healthPlaces = new List<HealthPlaceDefinition>();
+        private readonly List<CommuneHealthDefinition> _communeHealth = new List<CommuneHealthDefinition>();
         private readonly Dictionary<string, List<MailDefinition>> _mailsByJournal = new Dictionary<string, List<MailDefinition>>(StringComparer.Ordinal);
         private readonly List<MailDefinition> _periodicMails = new List<MailDefinition>();
         private readonly SortedDictionary<string, ChatDefinition> _chats = new SortedDictionary<string, ChatDefinition>(StringComparer.Ordinal);
@@ -129,6 +131,12 @@ namespace MistakesLife.Core.Content
 
         /// <summary>El diagnóstico con ese id, o null.</summary>
         public DiagnosisDefinition? Diagnosis(string id) => _diagnoses.TryGetValue(id, out DiagnosisDefinition? diagnosis) ? diagnosis : null;
+
+        /// <summary>Los lugares donde atenderse (salud/ de un país, D8-1b), en el orden de los paquetes.</summary>
+        public IReadOnlyList<HealthPlaceDefinition> HealthPlaces => _healthPlaces;
+
+        /// <summary>La salud de esa comuna (salud/ de un país, D8-1b), o null si no tiene datos.</summary>
+        public CommuneHealthDefinition? CommuneHealth(string communeId) => _communeHealth.Find(c => c.CommuneId == communeId);
 
         /// <summary>Los riesgos por hábitos de la ficha médica (salud/, D8-1), en el orden de los paquetes.</summary>
         public IReadOnlyList<HealthRiskDefinition> HealthRisks => _healthRisks;
@@ -533,6 +541,30 @@ namespace MistakesLife.Core.Content
                 _diagnoses.Add(diagnosis.Id, diagnosis);
             }
 
+            foreach (HealthPlaceDefinition place in file.Places)
+            {
+                place.PackId = packId;
+                if (_healthPlaces.Any(p => p.Id == place.Id))
+                {
+                    _errors.Add(new ContentError($"{sourceName} [{place.Id}]", "id de lugar de salud repetido."));
+                    continue;
+                }
+
+                _healthPlaces.Add(place);
+            }
+
+            foreach (CommuneHealthDefinition commune in file.Communes)
+            {
+                commune.PackId = packId;
+                if (_communeHealth.Any(c => c.CommuneId == commune.CommuneId))
+                {
+                    _errors.Add(new ContentError($"{sourceName} [{commune.CommuneId}]", "la salud de esa comuna está repetida."));
+                    continue;
+                }
+
+                _communeHealth.Add(commune);
+            }
+
             foreach (HealthRiskDefinition risk in file.Risks)
             {
                 risk.PackId = packId;
@@ -742,6 +774,23 @@ namespace MistakesLife.Core.Content
             foreach (MapPlaceDefinition place in _mapPlaces)
             {
                 place.CountryId = countryOfPack.TryGetValue(place.PackId, out string? countryId) ? countryId : null;
+            }
+
+            foreach (HealthPlaceDefinition place in _healthPlaces)
+            {
+                place.CountryId = countryOfPack.TryGetValue(place.PackId, out string? countryId) ? countryId : null;
+                ValidateHealthPlace(place);
+            }
+
+            foreach (CommuneHealthDefinition commune in _communeHealth)
+            {
+                string? country = countryOfPack.TryGetValue(commune.PackId, out string? countryId) ? countryId : null;
+                bool exists = country != null && _countries.TryGetValue(country, out CountryDefinition? owner)
+                    && owner.Cities.Any(c => c.Communes.Any(m => m.Id == commune.CommuneId));
+                if (!exists)
+                {
+                    _errors.Add(new ContentError($"salud de la comuna {commune.CommuneId}", "esa comuna no existe en el país del paquete."));
+                }
             }
 
             foreach (NewsDefinition news in _news.Values)
@@ -3259,7 +3308,33 @@ namespace MistakesLife.Core.Content
             }
         }
 
-        /// <summary>Revisa los correos y arma la lista de qué correo llega con cada línea del diario.</summary>
+        /// <summary>Revisa un lugar de salud: id, país, atención que existe, médicos y espera.</summary>
+        private void ValidateHealthPlace(HealthPlaceDefinition place)
+        {
+            string where = $"lugar de salud {place.Id}";
+            CheckId(where, place.Id, "lugar.salud.");
+            if (place.CountryId == null || !_countries.TryGetValue(place.CountryId, out CountryDefinition? country))
+            {
+                _errors.Add(new ContentError(where, "un lugar de salud va en el paquete de un país."));
+                return;
+            }
+
+            if (country.Economy?.HealthCare?.Service(place.Service) == null)
+            {
+                _errors.Add(new ContentError(where, $"atención '{place.Service}' no existe en economia.salud.atenciones de {country.Id}."));
+            }
+
+            if (place.Doctors.Count == 0)
+            {
+                _errors.Add(new ContentError(where, "necesita al menos un médico."));
+            }
+
+            if (place.WaitWeeks < 0)
+            {
+                _errors.Add(new ContentError(where, "espera_semanas no puede ser negativa."));
+            }
+        }
+
         private void ValidateHealth()
         {
             foreach (DiagnosisDefinition diagnosis in _diagnoses.Values)
@@ -3294,6 +3369,7 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>Revisa los correos y arma la lista de qué correo llega con cada línea del diario.</summary>
         private void ValidateMails()
         {
             foreach (MailDefinition mail in _mails.Values)
@@ -3512,12 +3588,12 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, "un momento con actividad, fecha o a_pedido necesita con quién (con) o dónde (lugar): sin persona ni lugar con nombre, no detiene el tiempo."));
             }
 
-            if (ev.Date != null && !ev.OnBirthday)
+            if (ev.Date != null && !ev.OnBirthday && !ev.OnAppointment)
             {
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\" o \"{EventDefinition.AppointmentDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;
@@ -3901,6 +3977,11 @@ namespace MistakesLife.Core.Content
                 if (place.Open != null && Array.IndexOf(MapPlaceDefinition.Opens, place.Open) < 0)
                 {
                     _errors.Add(new ContentError(where, $"abre '{place.Open}' no existe (usa {string.Join(", ", MapPlaceDefinition.Opens)})."));
+                }
+
+                if (place.Open == MapPlaceDefinition.OpensHealth && !_healthPlaces.Any(h => h.Id == place.Id))
+                {
+                    _errors.Add(new ContentError(where, "abre 'salud' necesita un lugar de salud (salud/) con el mismo id."));
                 }
 
                 foreach (string actionId in place.ActionIds)

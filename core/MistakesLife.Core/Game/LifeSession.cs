@@ -98,6 +98,7 @@ namespace MistakesLife.Core.Game
                 .Register(new FaceSystem(content))
                 .Register(new MortalitySystem(content))
                 .Register(new GriefSystem())
+                .Register(new Health.AppointmentSystem())
                 .Register(new RelativesFamilySystem(content))
                 .Register(new PeopleWorkSystem(content))
                 .Register(new InterestingPeopleSystem(content))
@@ -516,6 +517,24 @@ namespace MistakesLife.Core.Game
             }
 
             return Life.ActionRules.Do(World, Content, World.Player, actionId, personId);
+        }
+
+        /// <summary>
+        /// El jugador entra a un lugar de salud (D8-1b): conoce a sus médicos, que nacen la primera vez.
+        /// Devuelve los médicos del lugar, uno por puesto.
+        /// </summary>
+        public IReadOnlyList<Character> EnterHealthPlace(string placeId) =>
+            Health.HealthPlaceRules.Enter(World, Content, World.Player, placeId);
+
+        /// <summary>El jugador pide una hora médica con ese médico (D8-1b): gasta una tarde libre de este mes.</summary>
+        public void BookAppointment(string placeId, int doctorId)
+        {
+            if (Pending != null)
+            {
+                throw new InvalidOperationException("Hay un evento pendiente: primero se elige su opción.");
+            }
+
+            Health.HealthPlaceRules.Book(World, Content, World.Player, placeId, doctorId);
         }
 
         /// <summary>La tarde de estudio que va (D5a); null si no está estudiando.</summary>

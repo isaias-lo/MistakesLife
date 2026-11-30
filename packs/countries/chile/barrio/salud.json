@@ -1,0 +1,4 @@
+[
+  { "id": "lugar.salud.chile.cesfam", "forma": "cesfam", "abre": "salud", "edad_minima": 18 },
+  { "id": "lugar.salud.chile.consulta", "forma": "consulta", "abre": "salud", "edad_minima": 18 }
+]

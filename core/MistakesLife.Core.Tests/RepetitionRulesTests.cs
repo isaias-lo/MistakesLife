@@ -40,6 +40,15 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void ConsultaDelDiaDeTuHoraMedica_NoEsRepeticion_LaHoraLaPidioElJugador()
+        {
+            ContentDatabase content = Content(@"[ { ""id"": ""evento.consulta"", ""lugar"": ""lugar.consulta"", ""fecha"": ""hora_medica"" } ]");
+            var lived = new List<EventRecord> { new EventRecord(Day, "evento.consulta", 1, null), new EventRecord(Day, "evento.consulta", 1, null) };
+
+            Assert.Empty(RepetitionRules.RepeatsWithoutReason(lived, content));
+        }
+
+        [Fact]
         public void OtraPersonaUOtraVariante_NoEsRepeticion()
         {
             ContentDatabase content = Content(@"[

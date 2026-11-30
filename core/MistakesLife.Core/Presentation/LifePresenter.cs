@@ -3615,6 +3615,139 @@ namespace MistakesLife.Core.Presentation
                 : null;
         }
 
+        /// <summary>
+        /// La entrada de Salud (boceto C de D8-1): tu salud, tu previsión, la salud de tu comuna con sus
+        /// datos reales, dónde atenderte y el resumen de tu ficha.
+        /// </summary>
+        public HealthView HealthSection()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            ContentDatabase content = Session.Content;
+            HealthCareDefinition? rules = Economy.HealthCareRules.RulesFor(content, player);
+            string coverage = string.Empty;
+            if (rules != null)
+            {
+                decimal minimum = player.Residence == null ? 0 : content.GetCountry(player.Residence.CountryId).Economy?.Salaries?.Minimum ?? 0;
+                double index = player.Residence == null ? 1 : world.EconomyOf(player.Residence.CountryId)?.PriceIndex ?? 1;
+                coverage = Economy.HealthCareRules.PlanOf(rules, player) != null
+                    ? T(player.HealthPlanId!)
+                    : T(Economy.HealthCareRules.Tier(rules, player, minimum, index));
+            }
+
+            var places = new List<HealthPlaceRowView>();
+            foreach (HealthPlaceDefinition place in Health.HealthPlaceRules.Places(content, player))
+            {
+                bool canUse = Health.HealthPlaceRules.CanUse(content, player, place);
+                string line = canUse
+                    ? PriceFrom(place) + " · " + WaitLabel(place.WaitWeeks)
+                    : T("ui.salud.lugar.no_tu_prevision");
+                places.Add(new HealthPlaceRowView(place.Id, T(place.Id), place.Shape, line, canUse));
+            }
+
+            int diagnoses = Health.MedicalRecordRules.Diagnoses(content, player, world.Date).Count;
+            int risks = Health.MedicalRecordRules.Risks(world, content, player).Count(r => r.Value == Health.MedicalRecordRules.High);
+            string recordLine = Text("ui.salud.ficha.resumen", diagnoses, risks);
+            string communeId = player.Residence?.CommuneId ?? string.Empty;
+            return new HealthView(LifeBars().First(b => b.Id == "salud"), coverage, communeId.Length == 0 ? string.Empty : T(communeId),
+                CommuneHealthRows(communeId), places, recordLine, AppointmentLine(player));
+        }
+
+        /// <summary>
+        /// Entra a un lugar de salud (boceto A de D8-1): conoce a sus médicos (los que faltan nacen
+        /// ahora) y muestra lo que cobra cada uno con tu previsión y si puedes pedir hora.
+        /// </summary>
+        public HealthPlaceView OpenHealthPlace(string placeId)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            ContentDatabase content = Session.Content;
+            IReadOnlyList<Character> doctors = Session.EnterHealthPlace(placeId);
+            HealthPlaceDefinition place = Health.HealthPlaceRules.Places(content, player).First(p => p.Id == placeId);
+            double index = world.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+            var views = new List<DoctorView>();
+            for (int slot = 0; slot < doctors.Count; slot++)
+            {
+                Character doctor = doctors[slot];
+                int visits = Health.HealthPlaceRules.VisitsWith(player, doctor.Id);
+                decimal price = PayrollCalculator.ToToday(Health.HealthPlaceRules.Copay(world, content, player, place, slot), index);
+                string detail = visits > 0
+                    ? Text("ui.salud.medico.te_atendio", visits)
+                    : Text("ui.salud.medico.nuevo", T("ui.salud.medico.oficio." + (doctor.Sex == Sex.Female ? "f" : "m")), doctor.AgeInYears(world.Date));
+                views.Add(new DoctorView(doctor.Id, FullName(doctor), price <= 0 ? T("ui.salud.gratis") : MoneyLabel(price), detail, visits,
+                    visits >= Health.HealthPlaceRules.FamilyDoctorVisits));
+            }
+
+            string whyNot = !Health.HealthPlaceRules.CanUse(content, player, place) ? T("ui.salud.lugar.no_tu_prevision")
+                : player.Appointment != null ? T("ui.salud.ya_tienes_hora")
+                : Life.FreeTimeRules.Left(world, content, player) < 1 ? T("ui.salud.sin_tardes")
+                : player.AgeInYears(world.Date) < Health.HealthPlaceRules.MinAge ? T("ui.salud.menor")
+                : string.Empty;
+            return new HealthPlaceView(place.Id, T(place.Id), T(place.Id + ".descripcion"), place.Shape, WaitLabel(place.WaitWeeks), views,
+                whyNot.Length == 0, whyNot, AppointmentLine(player));
+        }
+
+        /// <summary>Pide una hora con ese médico de ese lugar (gasta una tarde libre). Ver <see cref="HealthPlaceView.CanBook"/>.</summary>
+        public void BookAppointment(string placeId, int doctorId) => Session.BookAppointment(placeId, doctorId);
+
+        private string PriceFrom(HealthPlaceDefinition place)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            double index = world.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+            decimal cheapest = Enumerable.Range(0, place.Doctors.Count)
+                .Min(slot => PayrollCalculator.ToToday(Health.HealthPlaceRules.Copay(world, Session.Content, player, place, slot), index));
+            if (cheapest <= 0)
+            {
+                return T("ui.salud.gratis");
+            }
+
+            return place.Doctors.Count > 1 ? Text("ui.salud.desde", MoneyLabel(cheapest)) : MoneyLabel(cheapest);
+        }
+
+        private string WaitLabel(int weeks) =>
+            weeks <= 0 ? T("ui.salud.espera.esta_semana") : weeks == 1 ? T("ui.salud.espera.una_semana") : Text("ui.salud.espera.semanas", weeks);
+
+        private string AppointmentLine(Character player)
+        {
+            Health.MedicalVisit? visit = player.Appointment;
+            if (visit == null)
+            {
+                return string.Empty;
+            }
+
+            string doctor = Session.World.TryGetCharacter(visit.DoctorId, out Character? person) ? FullName(person) : string.Empty;
+            return Text("ui.salud.tu_hora", DateLabel(visit.Date), doctor, T(visit.PlaceId));
+        }
+
+        private IReadOnlyList<ProfileRowView> CommuneHealthRows(string communeId)
+        {
+            var rows = new List<ProfileRowView>();
+            CommuneHealthDefinition? health = Session.Content.CommuneHealth(communeId);
+            if (health == null)
+            {
+                return rows;
+            }
+
+            string source = health.Source == null ? string.Empty : T(health.Source);
+            if (health.LifeExpectancyWomen is double women)
+            {
+                rows.Add(new ProfileRowView("esperanza_mujeres", T("ui.salud.comuna.esperanza_mujeres"), Text("ui.salud.anos", Number(women)), source));
+            }
+
+            if (health.LifeExpectancyMen is double men)
+            {
+                rows.Add(new ProfileRowView("esperanza_hombres", T("ui.salud.comuna.esperanza_hombres"), Text("ui.salud.anos", Number(men)), source));
+            }
+
+            if (rows.Count == 0)
+            {
+                rows.Add(new ProfileRowView("esperanza", T("ui.salud.comuna.esperanza"), T("ui.salud.comuna.sin_dato"), source));
+            }
+
+            return rows;
+        }
+
         /// <summary>La ficha médica del jugador hoy (boceto B de D8-1), con sus riesgos por hábitos.</summary>
         public MedicalRecordView MedicalRecord() => Record(Session.World.Player, Session.World.Date, withRisks: true);
 

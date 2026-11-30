@@ -437,6 +437,18 @@ namespace MistakesLife.Core.Events
                         : null);
                 case "precio_plan_salud":
                     return Value.FromNumber((double)PlanPriceToday(scope));
+                case "hora_medica":
+                    return Value.FromBool(MistakesLife.Core.Health.HealthPlaceRules.IsDue(((EventScope)scope).World, _character));
+                case "lugar_hora":
+                    return TextOrNull(_character.Appointment?.PlaceId);
+                case "consultas_contigo":
+                    return Value.FromNumber(MistakesLife.Core.Health.HealthPlaceRules.VisitsWith(Viewer("consultas_contigo"), _character.Id));
+                case "diagnosticos_sin_tratar":
+                    return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.Diagnoses(((EventScope)scope).Content, _character, ((EventScope)scope).World.Date)
+                        .Count(d => d.Value != null && d.Value.State == MistakesLife.Core.Health.MedicalEntry.Untreated));
+                case "riesgos_altos":
+                    return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.Risks(((EventScope)scope).World, ((EventScope)scope).Content, _character)
+                        .Count(r => r.Value == MistakesLife.Core.Health.MedicalRecordRules.High));
                 case "semanas_desde_atencion":
                     return Value.FromNumber(_character.LastHealthCareDate.HasValue
                         ? ((EventScope)scope).World.Date.WeeksSince(_character.LastHealthCareDate.Value)
@@ -1362,6 +1374,21 @@ namespace MistakesLife.Core.Events
                     MistakesLife.Core.Health.MedicalRecordRules.Note(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method),
                         args.Length == 2 ? args[1].AsText(method) : MistakesLife.Core.Health.MedicalEntry.Treated, ((EventScope)scope).Person, null);
                     return Value.Null;
+                case "atender_hora":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.atender_hora");
+                    if (_character.Appointment == null)
+                    {
+                        throw new ScriptException("jugador.atender_hora(): no tiene hora médica (revisa jugador.hora_medica).");
+                    }
+
+                    MistakesLife.Core.Health.HealthPlaceRules.Attend(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "riesgo":
+                    string riskId = EventScope.SingleText("jugador." + method, args);
+                    var risk = MistakesLife.Core.Health.MedicalRecordRules.Risks(((EventScope)scope).World, ((EventScope)scope).Content, _character)
+                        .FirstOrDefault(r => r.Key.Id == riskId);
+                    return risk.Key == null ? Value.Null : Value.FromText(risk.Value);
                 case TimesThisMonthMethod:
                     string doneId = EventScope.SingleText("jugador." + method, args);
                     Life.FreeTime? doneMonth = Life.FreeTimeRules.ThisMonth(((EventScope)scope).World, _character);
