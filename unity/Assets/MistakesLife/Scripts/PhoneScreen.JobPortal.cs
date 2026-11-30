@@ -24,7 +24,8 @@ namespace MistakesLife.Unity
     {
         private const int PortalPadding = 32;
         private const float PortalTile = 128f;
-        private const int RubrosPerRow = 4;
+        /// <summary>El ancho de cada rubro en su fila (cabe Construcción sin cortarse).</summary>
+        private const float RubroWidth = 236f;
 
         /// <summary>El rubro elegido para filtrar los avisos (null: todos).</summary>
         private string? _portalRubro;
@@ -249,25 +250,19 @@ namespace MistakesLife.Unity
             label.richText = true;
         }
 
-        /// <summary>Los rubros con su ícono redondo, de cuatro en fila: Todos y cada carrera u oficio con avisos. El elegido va relleno y en su color.</summary>
+        /// <summary>Los rubros con su ícono redondo en una fila que se desliza de lado: Todos y cada carrera u oficio con avisos. El elegido va relleno y en su color.</summary>
         private void PortalRubros(RectTransform parent, AppBrand brand, LifePresenter presenter, JobPortalView portal)
         {
             var all = new List<(string? Id, string Icon, string Name)> { (null, "\U0001F4BC", presenter.Text("ui.vacante.todos")) };
             all.AddRange(portal.Rubros.Select(r => ((string?)r.Id, r.Icon, r.Name)));
-            RectTransform? line = null;
+            RectTransform line = SideRow(parent, 210);
             for (int i = 0; i < all.Count; i++)
             {
-                if (i % RubrosPerRow == 0)
-                {
-                    line = AppRow(parent);
-                }
-
                 (string? id, string icon, string name) = all[i];
                 bool chosen = _portalRubro == id;
-                RectTransform cell = UiFactory.Column(line!, "Rubro", 0, 8);
+                RectTransform cell = UiFactory.Column(line, "Rubro", 0, 8);
                 LayoutElement share = cell.gameObject.AddComponent<LayoutElement>();
-                share.flexibleWidth = 1;
-                share.minWidth = share.preferredWidth = 0;
+                share.minWidth = share.preferredWidth = RubroWidth;
                 cell.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.UpperCenter;
                 cell.GetComponent<VerticalLayoutGroup>().childForceExpandWidth = false;
 
@@ -302,10 +297,43 @@ namespace MistakesLife.Unity
                 }
             }
 
-            if (line != null && all.Count % RubrosPerRow != 0)
-            {
-                FillRow(line, all.Count % RubrosPerRow);
-            }
+        }
+
+        /// <summary>
+        /// Una fila que se desliza de lado, como los rubros de los portales de verdad (asoma el
+        /// siguiente para que se note que hay más). Devuelve donde van las cosas de la fila.
+        /// </summary>
+        private static RectTransform SideRow(RectTransform parent, float height)
+        {
+            RectTransform view = UiFactory.Child(parent, "Fila que se desliza");
+            view.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            view.gameObject.AddComponent<Image>().color = Color.clear;
+            SideScroll scroll = view.gameObject.AddComponent<SideScroll>();
+            scroll.horizontal = true;
+            scroll.vertical = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+
+            RectTransform viewport = UiFactory.Child(view, "Vista");
+            UiFactory.Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            RectTransform content = UiFactory.Child(viewport, "Fila");
+            content.anchorMin = new Vector2(0f, 0f);
+            content.anchorMax = new Vector2(0f, 1f);
+            content.pivot = new Vector2(0f, 0.5f);
+            content.offsetMin = content.offsetMax = Vector2.zero;
+            HorizontalLayoutGroup layout = content.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 6;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            content.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            scroll.viewport = viewport;
+            scroll.content = content;
+            return content;
         }
 
         /// <summary>El título de una sección ("NUEVO PARA TI") con cuántos avisos tiene a la derecha.</summary>
@@ -366,7 +394,7 @@ namespace MistakesLife.Unity
 
             if (posting.Applied)
             {
-                Pieces.Stamp(card, presenter.Text("ui.vacante.postulaste"), new Vector2(1f, 0f), new Vector2(-18f, 22f),
+                Pieces.Stamp(card, presenter.Text("ui.vacante.postulaste"), new Vector2(1f, 0f), new Vector2(-22f, 34f),
                     brand.Sent, brand.StampBack, Face.Title, Fonts.Brand(brand.Id, true));
                 return;
             }
@@ -586,7 +614,7 @@ namespace MistakesLife.Unity
                 JobApplicationState.Sent => brand.Sent,
                 _ => brand.MutedInk,
             };
-            Pieces.Stamp(card, application.State, new Vector2(1f, 0f), new Vector2(-18f, 20f), ink, brand.StampBack, Face.Title, Fonts.Brand(brand.Id, true));
+            Pieces.Stamp(card, application.State, new Vector2(1f, 0f), new Vector2(-22f, 32f), ink, brand.StampBack, Face.Title, Fonts.Brand(brand.Id, true));
         }
 
         /// <summary>Una fila de cosas lado a lado.</summary>

@@ -1128,6 +1128,13 @@ namespace MistakesLife.Unity.Editor
                 Settle(life, content, "carrera.software.");
             }
 
+            // Para que se vea "Nuevo para ti": una semana con avisos de su carrera.
+            for (int week = 0; week < 8 && !(life.JobPortal()?.Postings.Any(p => p.Yours) ?? true); week++)
+            {
+                life.Session.Advance(1);
+                Settle(life, content, "carrera.software.");
+            }
+
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + ".png"), phone: PhoneCapture.JobPortal);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-aviso.png"), phone: PhoneCapture.JobPosting);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-postulaciones.png"), phone: PhoneCapture.JobApplications);
