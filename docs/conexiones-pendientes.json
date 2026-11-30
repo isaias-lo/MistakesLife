@@ -327,8 +327,6 @@
     "evento.votar"
   ],
   "diario_sin_aviso_pendientes": [
-    "diario.ahorro.deposito_vencido",
-    "diario.ahorro.meta_cumplida",
     "diario.allegados",
     "diario.ascenso_recomendado",
     "diario.centro.aniversario",
@@ -345,13 +343,6 @@
     "diario.chile.alimentos_acuerdo",
     "diario.chile.alimentos_acuerdo_pagar",
     "diario.chile.alimentos_al_dia",
-    "diario.chile.banco.credito_aprobado",
-    "diario.chile.banco.cuenta_abierta",
-    "diario.chile.banco.rechazo_contrato",
-    "diario.chile.banco.rechazo_edad",
-    "diario.chile.banco.rechazo_renta",
-    "diario.chile.banco.tarjeta_aprobada",
-    "diario.chile.banco.tarjeta_minimo",
     "diario.chile.cobro_alimentos_retencion",
     "diario.chile.cobro_avenimiento",
     "diario.chile.cobro_pagado",
@@ -391,7 +382,6 @@
     "diario.curso.profe_nueva",
     "diario.curso.se_cambio",
     "diario.deudas.castigada",
-    "diario.deudas.prescrita",
     "diario.duelo.condolencias",
     "diario.duelo.no_fui",
     "diario.duelo.palabras",
@@ -434,7 +424,6 @@
     "diario.futuro.vivir_juntos",
     "diario.garzon.bandeja",
     "diario.garzon.turno_corrido",
-    "diario.gastos.cuentas_atrasadas",
     "diario.gente.fuiste_aval",
     "diario.gente.pagaste_como_aval",
     "diario.grietas_arregladas",
@@ -557,5 +546,7 @@
     "diario.voluntarios_recuerdo"
   ],
   "momentos_sin_lugar_a_proposito": {},
-  "diario_solo_recuerdo_a_proposito": {}
+  "diario_solo_recuerdo_a_proposito": {
+    "diario.deudas.prescrita": "En la vida real nadie avisa que una deuda prescribió: uno se entera solo, al ver que ya no lo cobran."
+  }
 }

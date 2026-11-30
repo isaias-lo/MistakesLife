@@ -21,5 +21,8 @@
   "diario.gastos.cuentas_atrasadas": "Este mes los gastos fueron más que la plata que tenías y tu cuenta no tiene línea de crédito. Las cuentas que faltaron quedaron atrasadas: el mes que viene se pagan, con recargo.",
   "gasto.cuentas_atrasadas": "Cuentas atrasadas del mes pasado, con recargo",
   "diario.gastos.linea_credito": "Este mes los gastos fueron más que la plata que tenías. El banco cubrió lo que faltaba con tu línea de crédito, pero eso se paga, y con intereses.",
-  "gasto.gastos_comunes": "Gastos comunes"
+  "gasto.gastos_comunes": "Gastos comunes",
+  "remitente.cuentas_casa": "Cuentas de la casa",
+  "correo.casa.cuentas_vencidas.asunto": "Tienes cuentas vencidas",
+  "correo.casa.cuentas_vencidas": "Algunas cuentas de este mes no se alcanzaron a pagar. Quedaron vencidas y se cobrarán el próximo mes, con recargo por atraso."
 }

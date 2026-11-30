@@ -87,6 +87,21 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void AbrirCuenta_OQueTeDiganQueNo_TeLlegaUnCorreoDelBanco()
+        {
+            LifeSession session = At24();
+            World world = session.World;
+            Run(world, "jugador.crear_correo()");
+
+            Run(world, "jugador.abrir_cuenta('banco.chile.pacifico')");
+            Run(world, "jugador.abrir_cuenta('banco.chile.nacional')");
+            Devices.MailSystem.Deliver(world, Content);
+
+            Assert.Contains(world.Player.Mail!.Messages, m => m.MailId == "correo.chile.banco.solicitud_rechazada");
+            Assert.Contains(world.Player.Mail!.Messages, m => m.MailId == "correo.chile.banco.bienvenida");
+        }
+
+        [Fact]
         public void BancoPacifico_SinContrato_DiceQueNo_YQuedaElMotivoEnElDiario()
         {
             LifeSession session = At24();
