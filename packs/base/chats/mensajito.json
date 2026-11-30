@@ -764,7 +764,10 @@
     "id": "chat.padre.ascenso",
     "de": "padre",
     "al_anotar": [
-      "diario.ascenso"
+      "diario.ascenso",
+      "diario.pega.ascenso_ganado",
+      "diario.pega.ascenso_pedido_si",
+      "diario.ascenso_recomendado"
     ],
     "carino_minimo": 30,
     "respuestas": [

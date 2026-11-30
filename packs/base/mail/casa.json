@@ -1,0 +1,3 @@
+[
+  { "id": "correo.casa.cuentas_vencidas", "remitente": "remitente.cuentas_casa", "tema": "banco", "al_anotar": ["diario.gastos.cuentas_atrasadas"] }
+]
