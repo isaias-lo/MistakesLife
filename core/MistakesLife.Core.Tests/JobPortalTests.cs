@@ -1,0 +1,313 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using MistakesLife.Core.Characters;
+using MistakesLife.Core.Content;
+using MistakesLife.Core.Economy;
+using MistakesLife.Core.Events;
+using MistakesLife.Core.Game;
+using MistakesLife.Core.Presentation;
+using MistakesLife.Core.Scripting;
+using MistakesLife.Core.Simulation;
+using Xunit;
+
+namespace MistakesLife.Core.Tests
+{
+    /// <summary>El portal de empleo del celular: Vacante en Chile, Laburo en Argentina (D15-3d).</summary>
+    public class JobPortalTests
+    {
+        private const string Instituto = "carrera.software.nivel.analista_programador";
+        private const string Portales = "busqueda.forma.portales";
+
+        private static void Run(LifeSession session, string effect) =>
+            Effect.Parse(effect).Apply(new EventScope(session.World, session.Content, session.World.Player, null, readOnly: false));
+
+        /// <summary>Un jugador de 25 años que busca trabajo, con título de analista programador si se pide.</summary>
+        private static LifeSession Searching(string country = "pais.chile", bool degree = false, ulong seed = 3)
+        {
+            var session = new LifeSession(RepoPacks.Content, seed, country);
+            session.TimeMachine.Enabled = false;
+            Character player = session.World.Player;
+            int weeks = 25 * Time.GameDate.WeeksPerYear - player.AgeInWeeks(session.World.Date);
+            new WeekCycle().AdvanceWeeks(session.World, weeks);
+            if (degree)
+            {
+                Run(session, $"estudiar('{Instituto}')");
+                Run(session, "jugador.titularse()");
+            }
+
+            Run(session, "jugador.marcar('buscando_trabajo')");
+            return session;
+        }
+
+        private static IReadOnlyList<JobPosting> Postings(LifeSession session) =>
+            JobPortalRules.Postings(session.World, session.Content, session.World.Player.Residence!.CountryId);
+
+        private static void NextWeek(LifeSession session) =>
+            new WeekCycle().Register(new JobSearchSystem(session.Content)).AdvanceWeek(session.World);
+
+        [Fact]
+        public void Avisos_SonLosMismosEnLaSemana_YCambianLaSiguiente()
+        {
+            LifeSession session = Searching();
+
+            IReadOnlyList<JobPosting> first = Postings(session);
+            IReadOnlyList<JobPosting> again = Postings(session);
+            NextWeek(session);
+            IReadOnlyList<JobPosting> next = Postings(session);
+
+            Assert.Equal(12, first.Count);
+            Assert.Equal(first.Select(p => p.Id + p.CompanyNameId + p.Target), again.Select(p => p.Id + p.CompanyNameId + p.Target));
+            Assert.DoesNotContain(next, p => first.Any(f => f.Id == p.Id));
+        }
+
+        [Fact]
+        public void Avisos_SalenDeLasCarrerasOficiosYEmpresasQueExisten()
+        {
+            LifeSession session = Searching();
+            JobSearchDefinition rules = session.Content.GetCountry("pais.chile").Economy!.JobSearch!;
+            var postings = new List<JobPosting>();
+            for (int week = 0; week < 20; week++)
+            {
+                postings.AddRange(Postings(session));
+                NextWeek(session);
+            }
+
+            foreach (JobPosting posting in postings)
+            {
+                Assert.True(posting.Salary > 0, posting.Id);
+                if (posting.Target == JobSearch.AnyJob)
+                {
+                    Assert.Contains(posting.CompanyNameId, rules.Companies);
+                    Assert.Null(posting.PositionId);
+                    continue;
+                }
+
+                Assert.True(session.Content.TryGetCareerArea(posting.Target, out CareerAreaDefinition? area), posting.Target);
+                Assert.Contains(posting.CompanyNameId, session.Content.GetCareer(area!.CareerId).CompanyNames);
+                Assert.Equal(area.CareerId, session.Content.GetCareerPosition(posting.PositionId!).CareerId);
+            }
+
+            Assert.Contains(postings, p => p.Target == JobSearch.AnyJob);
+            Assert.Contains(postings, p => p.ExperienceMonths > 0);
+        }
+
+        [Fact]
+        public void AvisoDeCarrera_SinElTitulo_DiceQueLoPidenYNoTeLlaman()
+        {
+            LifeSession session = Searching();
+            JobPosting posting = SoftwarePosting(session, entry: true);
+            JobSearchMethodDefinition method = session.Content.GetCountry("pais.chile").Economy!.JobSearch!.Method(Portales)!;
+
+            JobPostingFit fit = JobPortalRules.Fit(session.World, session.Content, session.World.Player, posting);
+
+            Assert.True(fit.MissingDegree);
+            Assert.True(fit.Blocked);
+            Assert.Equal(0, JobPortalRules.CallChance(session.World, session.Content, session.World.Player, posting, method));
+            JobPostingView view = new LifePresenter(session).JobPortal()!.Postings.First(p => p.Id == posting.Id);
+            Assert.Contains("Piden título en Desarrollo de software", view.Reasons);
+        }
+
+        [Fact]
+        public void AvisoDeEntrada_ConElTitulo_LoCumples_YUnaPostulacionReparteLaProbabilidadDeLaSemana()
+        {
+            LifeSession session = Searching(degree: true);
+            JobPosting posting = SoftwarePosting(session, entry: true);
+            JobSearchMethodDefinition method = session.Content.GetCountry("pais.chile").Economy!.JobSearch!.Method(Portales)!;
+            var weeklySearch = new JobSearch(posting.Target) { MethodId = Portales };
+            double weekly = JobSearchRules.InterviewChance(session.World, session.Content, session.World.Player, weeklySearch);
+
+            double each = JobPortalRules.CallChance(session.World, session.Content, session.World.Player, posting, method);
+
+            Assert.True(JobPortalRules.Fit(session.World, session.Content, session.World.Player, posting).Meets);
+            Assert.Equal(weekly, 1 - Math.Pow(1 - each, method.ApplicationsPerWeek), 6);
+        }
+
+        [Fact]
+        public void Postular_SinBuscarTrabajo_NoSePuede()
+        {
+            LifeSession session = Searching();
+            Run(session, "jugador.desmarcar('buscando_trabajo')");
+
+            Assert.Throws<InvalidOperationException>(() => session.ApplyToPosting(Postings(session)[0].Id));
+            Assert.False(new LifePresenter(session).JobPortal()!.CanApply);
+        }
+
+        [Fact]
+        public void Postular_GastaUnaPostulacionDeLaSemana_NoDosVecesAlMismoAviso_YSeAcabanALas10()
+        {
+            LifeSession session = Searching();
+            IReadOnlyList<JobPosting> postings = Postings(session);
+
+            session.ApplyToPosting(postings[0].Id);
+
+            Assert.Equal(9, JobPortalRules.ApplicationsLeft(session.World, session.Content, session.World.Player));
+            Assert.Equal(Portales, session.World.Player.JobSearch!.MethodId);
+            Assert.Throws<InvalidOperationException>(() => session.ApplyToPosting(postings[0].Id));
+            for (int i = 1; i < 10; i++)
+            {
+                if (session.World.Player.JobSearch!.Stage != JobSearchStage.Searching)
+                {
+                    return;
+                }
+
+                session.ApplyToPosting(postings[i].Id);
+            }
+
+            Assert.Equal(0, JobPortalRules.ApplicationsLeft(session.World, session.Content, session.World.Player));
+            Assert.Throws<InvalidOperationException>(() => session.ApplyToPosting(postings[10].Id));
+        }
+
+        [Fact]
+        public void Postulaciones_CadaRespuestaLlegaEnSuSemana_ElDescarteComoCorreo_YElLlamadoComoEntrevistaDelAviso()
+        {
+            bool sawCall = false, sawRejection = false, sawSilence = false;
+            for (ulong seed = 1; seed <= 6 && !(sawCall && sawRejection && sawSilence); seed++)
+            {
+                LifeSession session = Searching(degree: true, seed: seed);
+                Run(session, "jugador.dar_celular()");
+                Character player = session.World.Player;
+                for (int week = 0; week < 40 && !sawCall; week++)
+                {
+                    foreach (JobPosting posting in Postings(session).Where(p => JobPortalRules.Fit(session.World, session.Content, player, p).Meets))
+                    {
+                        if (player.JobSearch?.Stage == JobSearchStage.Interview || JobPortalRules.ApplicationsLeft(session.World, session.Content, player) == 0)
+                        {
+                            break;
+                        }
+
+                        session.ApplyToPosting(posting.Id);
+                    }
+
+                    JobSearch search = player.JobSearch!;
+                    if (search.Stage == JobSearchStage.Interview)
+                    {
+                        JobApplication called = search.PortalApplications.Last(a => a.Answered && a.Outcome == JobApplicationOutcome.Call);
+                        Assert.Equal(called.CompanyNameId, search.CompanyNameId);
+                        Assert.Equal(called.Target, search.Target);
+                        Assert.Equal(called.PositionId, search.PositionId);
+                        Assert.Equal(called.Salary, search.PostingSalary);
+                        sawCall = true;
+                    }
+
+                    foreach (JobApplication application in search.PortalApplications)
+                    {
+                        Assert.False(application.Answered && application.AnswerWeek > session.World.Date.TotalWeeks);
+                    }
+
+                    sawRejection |= search.PortalApplications.Any(a => a.Answered && a.Outcome == JobApplicationOutcome.Rejected);
+                    sawSilence |= search.PortalApplications.Any(a => a.Answered && a.Outcome == JobApplicationOutcome.Silence);
+                    if (!sawCall)
+                    {
+                        NextWeek(session);
+                    }
+                }
+
+                if (sawRejection)
+                {
+                    Assert.Contains(session.World.Journal, e => e.CharacterId == player.Id && e.TextKey == JobPortalRules.RejectionJournal);
+                }
+            }
+
+            Assert.True(sawCall);
+            Assert.True(sawRejection);
+            Assert.True(sawSilence);
+        }
+
+        [Fact]
+        public void BuscarPorElPortal_ReemplazaLasPostulacionesACiegas()
+        {
+            LifeSession session = Searching();
+            Run(session, $"jugador.buscar_trabajo('{Portales}')");
+            JobPosting general = Postings(session).First(p => p.Target == JobSearch.AnyJob);
+            session.ApplyToPosting(general.Id);
+            int applications = session.World.Player.JobSearch!.Applications;
+
+            NextWeek(session);
+
+            Assert.Equal(applications, session.World.Player.JobSearch!.Applications);
+            Assert.True(JobPortalRules.UsesPortal(session.Content, session.World.Player));
+        }
+
+        [Fact]
+        public void AceptarLaOfertaDeUnAviso_EntrasAlCargoYConElSueldoDelAviso()
+        {
+            LifeSession session = Searching(degree: true);
+            Character player = session.World.Player;
+            JobPosting posting = SoftwarePosting(session, entry: true);
+            player.JobSearch = new JobSearch(posting.Target)
+            {
+                MethodId = Portales,
+                Stage = JobSearchStage.Offer,
+                CompanyNameId = posting.CompanyNameId,
+                PositionId = posting.PositionId,
+                PostingSalary = posting.Salary,
+            };
+
+            Run(session, "jugador.aceptar_oferta()");
+
+            Assert.Equal(posting.PositionId, player.Job!.Position!.PositionId);
+            Assert.Equal(posting.Salary, player.Job.BaseSalary);
+        }
+
+        [Fact]
+        public void LasPostulacionesSeGuardanYSeLeenIgual()
+        {
+            LifeSession session = Searching();
+            IReadOnlyList<JobPosting> postings = Postings(session);
+            session.ApplyToPosting(postings[0].Id);
+            session.ApplyToPosting(postings[1].Id);
+
+            string saved = session.SaveToText();
+            LifeSession loaded = LifeSession.Load(RepoPacks.Content, saved);
+
+            Assert.Equal(saved, loaded.SaveToText());
+            Assert.Equal(2, loaded.World.Player.JobSearch!.PortalApplications.Count);
+            Assert.Equal(postings[1].Id, loaded.World.Player.JobSearch.PortalApplications[1].PostingId);
+        }
+
+        [Fact]
+        public void LaAppTieneElNombreDeSuPais_VacanteEnChileYLaburoEnArgentina()
+        {
+            LifeSession chile = Searching();
+            LifeSession argentina = Searching("pais.argentina");
+            Run(chile, "jugador.dar_celular()");
+            Run(argentina, "jugador.dar_celular()");
+
+            Assert.Equal("Vacante", new LifePresenter(chile).JobPortal()!.Name);
+            Assert.Equal("Laburo", new LifePresenter(argentina).JobPortal()!.Name);
+            Assert.Contains(new LifePresenter(chile).Phone().Apps, a => a.AppId == "app.vacante" && a.Name == "Vacante");
+        }
+
+        [Fact]
+        public void CadaAreaDeCarreraConRequisitos_DiceEnPalabrasLoQuePide()
+        {
+            LifeSession session = Searching();
+            var presenter = new LifePresenter(session);
+            foreach (CareerDefinition career in session.Content.Careers.Where(c => !c.IsOccupation))
+            {
+                foreach (CareerAreaDefinition area in career.Areas.Where(a => a.Requirements != null))
+                {
+                    Assert.NotEqual(area.Id + ".requisitos", presenter.Text(area.Id + ".requisitos"));
+                }
+            }
+        }
+
+        /// <summary>Un aviso de desarrollo de software (de entrada o no), buscando en las próximas semanas.</summary>
+        private static JobPosting SoftwarePosting(LifeSession session, bool entry)
+        {
+            for (int week = 0; week < 200; week++)
+            {
+                JobPosting? posting = Postings(session).FirstOrDefault(p => p.Target == "carrera.software.area.desarrollo" && (p.ExperienceMonths == 0) == entry);
+                if (posting != null)
+                {
+                    return posting;
+                }
+
+                NextWeek(session);
+            }
+
+            throw new InvalidOperationException("No salió un aviso de desarrollo de software en 200 semanas.");
+        }
+    }
+}

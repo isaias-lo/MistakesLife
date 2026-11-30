@@ -282,7 +282,14 @@ namespace MistakesLife.Core.Saving
                     Raise = d.JobSearch.Raise,
                     CompanyNameId = d.JobSearch.CompanyNameId,
                     LastCompanyNameId = d.JobSearch.LastCompanyNameId,
+                    PositionId = d.JobSearch.PositionId,
+                    PostingSalary = d.JobSearch.PostingSalary,
                 };
+                foreach (JobApplicationData a in d.JobSearch.PortalApplications ?? new List<JobApplicationData>())
+                {
+                    character.JobSearch.PortalApplications.Add(new JobApplication(a.PostingId, a.CompanyNameId, a.Target, a.PositionId, a.Salary,
+                        a.AppliedWeek, a.AnswerWeek, Parse<JobApplicationOutcome>(a.Outcome)) { Answered = a.Answered });
+                }
             }
 
             if (d.Phone != null)

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Presentation;
 using TMPro;
 using UnityEngine;
@@ -63,6 +64,24 @@ namespace MistakesLife.Unity
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>Abre el celular en la pantalla de inicio (las apps), o directo en la bandeja del correo o en Mensajito.</summary>
+        /// <summary>Abre el celular en el portal de empleo: 0 los avisos, 1 el primer aviso abierto, 2 tus postulaciones.</summary>
+        public void ShowJobPortal(LifePresenter presenter, int page)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            JobPostingView? first = page == 1 ? presenter.JobPortal()?.Postings.FirstOrDefault() : null;
+            if (first != null)
+            {
+                DrawJobPosting(first.Id);
+            }
+            else
+            {
+                DrawJobPortal(page == 2);
+            }
+        }
+
         public void Show(LifePresenter presenter, bool mail = false, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _presenter = presenter;
@@ -337,6 +356,7 @@ namespace MistakesLife.Unity
             Action open = app.IsMail ? (Action)DrawInbox
                 : app.AppId == ChatAppId ? (Action)DrawChats
                 : app.IsBank ? (Action)DrawBankApp
+                : app.AppId == _presenter?.JobPortal()?.AppId ? () => DrawJobPortal(false)
                 : () => DrawEmptyApp(app);
             Icon(row, app.AppId, app.Name, app.Unread, open);
         }
@@ -363,6 +383,177 @@ namespace MistakesLife.Unity
             name.alignment = TextAlignmentOptions.Center;
             TextMeshProUGUI empty = UiFactory.Label(_body, _presenter!.Text("ui.celular.app_vacia"), TextSize.Body, Theme.MutedInk);
             empty.alignment = TextAlignmentOptions.Center;
+        }
+
+        /// <summary>
+        /// El portal de empleo (D15-3d): Vacante en Chile, Laburo en Argentina. Arriba dos pestañas,
+        /// los avisos de la semana y tus postulaciones. Cada aviso dice el cargo, la empresa, el
+        /// sueldo y, en palabras, si cumples lo que piden o por qué no (nunca solo
+        /// el color). Los que no cumples se ven apagados, pero se pueden abrir.
+        /// </summary>
+        private void DrawJobPortal(bool applications)
+        {
+            LifePresenter presenter = _presenter!;
+            JobPortalView? portal = presenter.JobPortal();
+            if (portal == null)
+            {
+                DrawHome();
+                return;
+            }
+
+            Prepare(home: false, title: portal.Name, back: DrawHome);
+            JobPortalTheme();
+
+            RectTransform tabs = UiFactory.Child(_body, "Pestañas");
+            HorizontalLayoutGroup tabRow = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
+            tabRow.spacing = 16;
+            tabRow.childControlWidth = true;
+            tabRow.childControlHeight = true;
+            tabRow.childForceExpandWidth = true;
+            tabRow.childForceExpandHeight = false;
+            JobPortalTab(tabs, presenter.Text("ui.vacante.avisos"), !applications, () => DrawJobPortal(false));
+            JobPortalTab(tabs, presenter.Text("ui.vacante.mis_postulaciones") + " · " + portal.Applications.Count, applications, () => DrawJobPortal(true));
+            Space(_body, 8f);
+
+            if (applications)
+            {
+                if (portal.Applications.Count == 0)
+                {
+                    UiFactory.Label(_body, presenter.Text("ui.vacante.ninguna"), TextSize.Body, Theme.MutedInk);
+                }
+
+                foreach (JobApplicationView application in portal.Applications)
+                {
+                    JobApplicationRow(application);
+                }
+
+                return;
+            }
+
+            UiFactory.Label(_body, portal.BlockedNote ?? portal.LeftLabel, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            foreach (JobPostingView posting in portal.Postings)
+            {
+                JobPostingCard(posting);
+            }
+        }
+
+        /// <summary>Los colores del portal de empleo: oscuro, con letras claras.</summary>
+        private void JobPortalTheme()
+        {
+            _screenImage.color = Theme.JobPortalScreen;
+            _scrollImage.color = Theme.JobPortalScreen;
+            _appBarImage.color = Theme.JobPortalScreen;
+            _appTitle.color = Theme.Ink;
+            _clock.color = Theme.Ink;
+        }
+
+        /// <summary>Una pestaña del portal: la elegida va en naranjo y en negrita (no solo cambia el color).</summary>
+        private static void JobPortalTab(RectTransform parent, string text, bool chosen, Action open)
+        {
+            Button tab = UiFactory.MakeButton(parent, text, chosen ? Theme.JobPortalAccent : Theme.JobPortalCard,
+                chosen ? Theme.JobPortalAccentInk : Theme.Ink, () => open());
+            TextMeshProUGUI label = tab.GetComponentInChildren<TextMeshProUGUI>();
+            label.fontStyle = chosen ? FontStyles.Bold : FontStyles.Normal;
+            label.fontSize = TextSize.Note;
+        }
+
+        /// <summary>Un aviso en la lista: cargo y sueldo, la empresa, y la marca de si cumples.</summary>
+        private void JobPostingCard(JobPostingView posting)
+        {
+            RectTransform card = UiFactory.Column(_body, "Aviso", 26, 8, Theme.JobPortalCard);
+            card.gameObject.AddComponent<Button>().onClick.AddListener(() => DrawJobPosting(posting.Id));
+            Color ink = posting.Blocked ? Theme.FadedInk : Theme.Ink;
+            RectTransform top = UiFactory.Child(card, "Cargo y sueldo");
+            HorizontalLayoutGroup topRow = top.gameObject.AddComponent<HorizontalLayoutGroup>();
+            topRow.spacing = 16;
+            topRow.childControlWidth = true;
+            topRow.childControlHeight = true;
+            topRow.childForceExpandWidth = false;
+            topRow.childForceExpandHeight = false;
+            TextMeshProUGUI title = UiFactory.Label(top, posting.Title, TextSize.Body, ink, FontStyles.Bold);
+            title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(top, posting.Salary, TextSize.Body, ink, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(card, posting.Company + " · " + posting.Experience, TextSize.Note, posting.Blocked ? Theme.FadedInk : Theme.MutedInk);
+            if (posting.Applied)
+            {
+                UiFactory.Label(card, _presenter!.Text("ui.vacante.postulaste"), TextSize.Note, Theme.JobPortalAccent, FontStyles.Bold, Face.Mono);
+            }
+
+            UiFactory.Label(card, posting.Reasons[0], TextSize.Note, posting.Meets ? Theme.Good : Theme.Bad, FontStyles.Normal, Face.Mono);
+            Space(_body, 4f);
+        }
+
+
+        /// <summary>
+        /// El aviso abierto: el cargo, la empresa, el sueldo, lo que piden uno por uno en palabras y el
+        /// botón Postular. Si te falta algo puedes postular igual; si es algo que la empresa no pasa
+        /// por alto (el título, la edad), el aviso lo dice.
+        /// </summary>
+        private void DrawJobPosting(string postingId)
+        {
+            LifePresenter presenter = _presenter!;
+            JobPortalView? portal = presenter.JobPortal();
+            JobPostingView? posting = portal?.Postings.FirstOrDefault(p => p.Id == postingId);
+            if (portal == null || posting == null)
+            {
+                DrawJobPortal(false);
+                return;
+            }
+
+            Prepare(home: false, title: portal.Name, back: () => DrawJobPortal(false));
+            JobPortalTheme();
+            UiFactory.Label(_body, posting.Title, TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Title);
+            UiFactory.Label(_body, posting.Company, TextSize.Body, Theme.MutedInk);
+            UiFactory.Label(_body, posting.Salary, TextSize.BigTitle, Theme.Ink, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(_body, presenter.Text("ui.vacante.sueldo"), TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            Space(_body, 16f);
+            UiFactory.Label(_body, posting.Experience, TextSize.Body, Theme.Ink);
+            foreach (string reason in posting.Reasons)
+            {
+                UiFactory.Label(_body, reason, TextSize.Body, posting.Meets ? Theme.Good : Theme.Bad);
+            }
+
+            if (posting.Blocked)
+            {
+                UiFactory.Label(_body, presenter.Text("ui.vacante.no_llaman"), TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            Space(_body, 24f);
+            if (posting.Applied)
+            {
+                UiFactory.Label(_body, presenter.Text("ui.vacante.postulaste"), TextSize.Body, Theme.JobPortalAccent, FontStyles.Bold);
+                return;
+            }
+
+            if (!portal.CanApply)
+            {
+                UiFactory.Label(_body, portal.BlockedNote ?? string.Empty, TextSize.Body, Theme.MutedInk);
+                return;
+            }
+
+            UiFactory.MakeButton(_body, presenter.Text("ui.vacante.postular"), Theme.JobPortalAccent, Theme.JobPortalAccentInk, () =>
+            {
+                presenter.ApplyToPosting(posting.Id);
+                Changed?.Invoke();
+                DrawJobPortal(true);
+            });
+        }
+
+        /// <summary>Una postulación: la empresa, el cargo, cuándo y cómo va, y el estado dicho en palabras (el color solo acompaña).</summary>
+        private void JobApplicationRow(JobApplicationView application)
+        {
+            RectTransform row = UiFactory.Column(_body, "Postulación", 26, 6, Theme.JobPortalCard);
+            UiFactory.Label(row, application.Title, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(row, application.Company + " · " + application.When, TextSize.Note, Theme.MutedInk);
+            Color ink = application.Kind switch
+            {
+                JobApplicationState.Called => Theme.Good,
+                JobApplicationState.Rejected => Theme.Bad,
+                JobApplicationState.Sent => Theme.JobPortalAccent,
+                _ => Theme.MutedInk,
+            };
+            UiFactory.Label(row, application.State, TextSize.Note, ink, FontStyles.Bold, Face.Mono);
+            Space(_body, 4f);
         }
 
         /// <summary>

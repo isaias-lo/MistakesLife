@@ -291,6 +291,7 @@
       "factor_cesantia_larga": 0.7,
       "meses_para_sueldo_tipico": 12,
       "carino_contacto": 50,
+      "portal": { "app": "app.vacante", "forma": "busqueda.forma.portales", "avisos_semana": 12, "sin_carrera": 0.3, "cargos": [0.6, 0.3, 0.1], "edad_minima": 18, "factor_sin_experiencia": 0.25, "llamado_al_minuto": 0.3, "semanas_llamado": 3, "descarte_con_aviso": 0.4, "semanas_descarte": 4, "semanas_sin_respuesta": 6 },
       "negociacion": { "mejora": 0.08, "prob_mejora": 0.4, "prob_retiro": 0.1 }
     }
   },

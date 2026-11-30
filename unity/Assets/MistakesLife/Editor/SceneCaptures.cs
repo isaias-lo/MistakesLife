@@ -596,6 +596,9 @@ namespace MistakesLife.Unity.Editor
             // Tu equipo del trabajo: la jefatura y los colegas con nombre.
             count += Team(content, folder);
 
+            // D15-3d: el portal de empleo del celular (Vacante), sus avisos, un aviso abierto y tus postulaciones.
+            count += JobPortal(content, folder);
+
             // Lo que puedes hacer con el tiempo parado: Estudios a los 14, con las tardes libres del mes.
             count += Actions(content, folder);
 
@@ -1074,6 +1077,53 @@ namespace MistakesLife.Unity.Editor
             Savings,
         }
 
+        /// <summary>
+        /// El portal de empleo (D15-3d): una vida que estudió software, a los 25, buscando pega con
+        /// celular; postula a los avisos que cumple durante tres semanas para que lleguen respuestas.
+        /// </summary>
+        private static int JobPortal(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, "carrera.software.", 25) || !Settle(life, content, "carrera.software."))
+            {
+                Debug.LogWarning("Capturas: la vida no llegó a los 25; no sale pantalla-vacante.png.");
+                return 0;
+            }
+
+            var scope = new EventScope(life.Session.World, content, life.Session.World.Player, null, readOnly: false);
+            if (life.Session.World.Player.Phone == null)
+            {
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+            }
+
+            Effect.Parse("jugador.marcar('buscando_trabajo')").Apply(scope);
+            for (int week = 0; week < 3; week++)
+            {
+                JobPortalView? portal = life.JobPortal();
+                if (portal == null)
+                {
+                    Debug.LogWarning("Capturas: Chile no tiene portal de empleo; no sale pantalla-vacante.png.");
+                    return 0;
+                }
+
+                foreach (JobPostingView posting in portal.Postings.Where(p => !p.Blocked).Take(3))
+                {
+                    if (life.Phase == LifePhase.Living && life.Session.World.Player.JobSearch?.Stage != MistakesLife.Core.Economy.JobSearchStage.Offer)
+                    {
+                        life.ApplyToPosting(posting.Id);
+                    }
+                }
+
+                life.Session.Advance(1);
+                Settle(life, content, "carrera.software.");
+            }
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vacante.png"), phone: PhoneCapture.JobPortal);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vacante-aviso.png"), phone: PhoneCapture.JobPosting);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vacante-postulaciones.png"), phone: PhoneCapture.JobApplications);
+            return count;
+        }
+
         /// <summary>Tu equipo del trabajo: la primera vida en Chile que a los 25 a 35 trabaja con equipo y tiene
         /// tareas en la agenda (si ninguna las tiene, la primera con equipo).</summary>
         private static int Team(ContentDatabase content, string folder)
@@ -1206,6 +1256,9 @@ namespace MistakesLife.Unity.Editor
             Chats,
             Chat,
             Bank,
+            JobPortal,
+            JobPosting,
+            JobApplications,
         }
 
         /// <summary>
@@ -1254,7 +1307,14 @@ namespace MistakesLife.Unity.Editor
 
                 if (phone != PhoneCapture.None)
                 {
-                    screen.OpenPhoneForCapture(phone == PhoneCapture.Mail, phone == PhoneCapture.Chats || phone == PhoneCapture.Chat, phone == PhoneCapture.Chat, phone == PhoneCapture.Bank);
+                    if (phone == PhoneCapture.JobPortal || phone == PhoneCapture.JobPosting || phone == PhoneCapture.JobApplications)
+                    {
+                        screen.OpenJobPortalForCapture(phone == PhoneCapture.JobPortal ? 0 : phone == PhoneCapture.JobPosting ? 1 : 2);
+                    }
+                    else
+                    {
+                        screen.OpenPhoneForCapture(phone == PhoneCapture.Mail, phone == PhoneCapture.Chats || phone == PhoneCapture.Chat, phone == PhoneCapture.Chat, phone == PhoneCapture.Bank);
+                    }
                 }
 
                 if (money)
