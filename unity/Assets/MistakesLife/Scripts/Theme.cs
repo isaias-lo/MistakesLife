@@ -391,23 +391,23 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Vacante, el portal de empleo de Chile (D15-3d, rediseño aprobado por Isaias el 30-11-2026):
-        /// naranjo terracota arriba (más suave que el primero, pedido de Isaias del 30-11-2026),
+        /// naranjo damasco arriba (más suave que el primero, elegido por Isaias el 30-11-2026),
         /// azul noche abajo y tarjetas con sombra dura del mismo naranjo.
         /// </summary>
         public static readonly AppBrand Vacante = new AppBrand
         {
             Id = "vacante",
-            Header = UiFactory.Hex(0xD9774A),
+            Header = UiFactory.Hex(0xEE9E6A),
             HeaderInk = UiFactory.Hex(0x141414),
             Screen = UiFactory.Hex(0x0E1626),
             Card = UiFactory.Hex(0x18223A),
             Border = UiFactory.Hex(0x2E3B57),
-            Shadow = UiFactory.Hex(0xD9774A),
+            Shadow = UiFactory.Hex(0xEE9E6A),
             FadedShadow = UiFactory.Hex(0x2E3B57),
             Ink = UiFactory.Hex(0xF3F5F9),
             MutedInk = UiFactory.Hex(0xC8CFDB),
             FadedInk = UiFactory.Hex(0x9AA5BA),
-            Accent = UiFactory.Hex(0xD9774A),
+            Accent = UiFactory.Hex(0xEE9E6A),
             AccentInk = UiFactory.Hex(0x141414),
             SectionInk = UiFactory.Hex(0xFFB07A),
             Pay = UiFactory.Hex(0x0E1626),
@@ -418,7 +418,7 @@ namespace MistakesLife.Unity
             SearchInk = UiFactory.Hex(0xC8CFDB),
             Good = UiFactory.Hex(0x4CC38A),
             Bad = UiFactory.Hex(0xFF7A7E),
-            Sent = UiFactory.Hex(0xE8966E),
+            Sent = UiFactory.Hex(0xEE9E6A),
             MarkInk = UiFactory.Hex(0x0E1626),
             StampBack = new Color(0.055f, 0.086f, 0.149f, 0.9f),
             IconTile = true,
