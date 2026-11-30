@@ -50,6 +50,9 @@ namespace MistakesLife.Unity
         private TextMeshProUGUI _closeLabel = null!;
         private LifePresenter? _presenter;
 
+        /// <summary>Las fotos 3D de las viviendas de Mi Techo (las mismas de Dónde vives); se arman la primera vez.</summary>
+        private HousingPhotos? _photos;
+
         public PhoneScreen(Transform parent)
         {
             _parent = parent;
@@ -79,6 +82,24 @@ namespace MistakesLife.Unity
             else
             {
                 DrawJobPortal(page == 2);
+            }
+        }
+
+        /// <summary>Abre el celular en la app de casas (D7b-1a): 0 los avisos, 1 el primer aviso abierto.</summary>
+        public void ShowHomeMarket(LifePresenter presenter, int page)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            HomeSaleRowView? first = page == 1 ? presenter.HomeMarket()?.Listings.FirstOrDefault() : null;
+            if (first != null)
+            {
+                DrawHomeSale(first.Id, null);
+            }
+            else
+            {
+                DrawHomeMarket(null);
             }
         }
 
@@ -357,6 +378,7 @@ namespace MistakesLife.Unity
                 : app.AppId == ChatAppId ? (Action)DrawChats
                 : app.IsBank ? (Action)DrawBankApp
                 : app.AppId == _presenter?.JobPortal()?.AppId ? () => DrawJobPortal(false)
+                : app.AppId == _presenter?.HomeMarket()?.AppId ? () => DrawHomeMarket(null)
                 : () => DrawEmptyApp(app);
             Icon(row, app.AppId, app.Name, app.Unread, open);
         }
@@ -435,6 +457,122 @@ namespace MistakesLife.Unity
             {
                 JobPostingCard(posting);
             }
+        }
+
+        /// <summary>
+        /// La app de casas (D7b-1a): Mi Techo en Chile. Arriba las comunas para elegir (la elegida en
+        /// su color y en negrita), lo que tienes para el pie y los avisos de venta del mes: la foto 3D
+        /// de la vivienda, qué es, el precio en UF y lo que pagarías al mes, y en palabras si cumples
+        /// lo que piden los bancos (✓ o ✗, nunca solo el color).
+        /// </summary>
+        private void DrawHomeMarket(string? communeId)
+        {
+            LifePresenter presenter = _presenter!;
+            HomeMarketView? market = presenter.HomeMarket(communeId);
+            if (market == null)
+            {
+                DrawHome();
+                return;
+            }
+
+            Prepare(home: false, title: market.Name, back: DrawHome);
+            HomeMarketTheme();
+            UiFactory.Label(_body, presenter.Text("ui.mitecho.en_venta") + " · " + market.CommuneName, TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Title);
+            Space(_body, 8f);
+            RectTransform? row = null;
+            for (int i = 0; i < market.Communes.Count; i++)
+            {
+                if (i % 2 == 0)
+                {
+                    row = AppRow(_body);
+                }
+
+                HomeMarketCommuneView commune = market.Communes[i];
+                Button chip = UiFactory.MakeButton(row!, commune.Name, commune.Chosen ? Theme.HomeMarketAccent : Theme.HomeMarketCard,
+                    commune.Chosen ? Theme.HomeMarketAccentInk : Theme.Ink, () => DrawHomeMarket(commune.Id));
+                chip.GetComponentInChildren<TextMeshProUGUI>().fontStyle = commune.Chosen ? FontStyles.Bold : FontStyles.Normal;
+            }
+
+            if (row != null && market.Communes.Count % 2 == 1)
+            {
+                // Un hueco al lado de la última, para que mida lo mismo que las demás.
+                UiFactory.Child(row, "Hueco");
+            }
+
+            Space(_body, 12f);
+            UiFactory.Label(_body, market.SavingsLabel, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            if (market.Listings.Count == 0)
+            {
+                UiFactory.Label(_body, presenter.Text("ui.mitecho.ninguno"), TextSize.Body, Theme.MutedInk);
+            }
+
+            _photos ??= new HousingPhotos(_parent);
+            foreach (HomeSaleRowView listing in market.Listings)
+            {
+                Pieces.PhotoCard(_body, _photos.Get(listing.TypeId, listing.FormId, listing.ClassId), listing.Title, listing.PriceLabel,
+                    listing.PaymentLabel, RowTone.Normal, () => DrawHomeSale(listing.Id, market.CommuneId));
+                UiFactory.Label(_body, listing.FitLabel, TextSize.Note, listing.MeetsAll ? Theme.Good : Theme.Bad, FontStyles.Normal, Face.Mono);
+            }
+
+            Space(_body, 12f);
+            UiFactory.Label(_body, market.Note, TextSize.Note, Theme.MutedInk);
+        }
+
+        /// <summary>
+        /// Un aviso de venta abierto: la foto grande, qué es y dónde, el precio en UF y en pesos, las
+        /// cuentas del crédito en filas y lo que piden los bancos uno por uno, con ✓ o ✗.
+        /// </summary>
+        private void DrawHomeSale(string listingId, string? communeId)
+        {
+            LifePresenter presenter = _presenter!;
+            HomeMarketView? market = presenter.HomeMarket(communeId);
+            HomeSaleDetailView? sale = presenter.HomeSale(listingId);
+            if (market == null || sale == null)
+            {
+                DrawHomeMarket(communeId);
+                return;
+            }
+
+            Prepare(home: false, title: market.Name, back: () => DrawHomeMarket(communeId));
+            HomeMarketTheme();
+            _photos ??= new HousingPhotos(_parent);
+            Pieces.Photo(_body, _photos.Get(sale.TypeId, sale.FormId, sale.ClassId), false, Pieces.WidePhotoHeight);
+            Space(_body, 12f);
+            UiFactory.Label(_body, sale.Title, TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Title);
+            UiFactory.Label(_body, sale.Details, TextSize.Note, Theme.MutedInk);
+            UiFactory.Label(_body, sale.PriceLabel, TextSize.BigTitle, Theme.Ink, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(_body, sale.PesosLabel, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            if (!string.IsNullOrEmpty(sale.FeesLabel))
+            {
+                UiFactory.Label(_body, sale.FeesLabel, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            Space(_body, 16f);
+            RectTransform sums = UiFactory.Column(_body, "Cuentas", 24, 10, Theme.HomeMarketCard);
+            foreach (HomeSaleLineView line in sale.Lines)
+            {
+                UiFactory.Label(sums, line.Label, TextSize.Note, Theme.MutedInk);
+                UiFactory.Label(sums, line.Value, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
+            }
+
+            Space(_body, 16f);
+            foreach (RequirementView requirement in sale.Requirements)
+            {
+                UiFactory.Label(_body, (requirement.Met ? "✓ " : "✗ ") + requirement.Label, TextSize.Body, requirement.Met ? Theme.Good : Theme.Bad);
+            }
+
+            Space(_body, 12f);
+            UiFactory.Label(_body, sale.Note, TextSize.Note, Theme.MutedInk);
+        }
+
+        /// <summary>Los colores de Mi Techo: oscuro cálido, con su terracota de techo.</summary>
+        private void HomeMarketTheme()
+        {
+            _screenImage.color = Theme.HomeMarketScreen;
+            _scrollImage.color = Theme.HomeMarketScreen;
+            _appBarImage.color = Theme.HomeMarketScreen;
+            _appTitle.color = Theme.Ink;
+            _clock.color = Theme.Ink;
         }
 
         /// <summary>Los colores del portal de empleo: oscuro, con letras claras.</summary>

@@ -402,6 +402,18 @@ namespace MistakesLife.Unity
         /// <summary>La letra sobre el naranjo del portal.</summary>
         public static readonly Color JobPortalAccentInk = UiFactory.Hex(0x111111);
 
+        /// <summary>La app de casas (D7b-1a, Mi Techo): oscura y cálida, con su terracota de techo.</summary>
+        public static readonly Color HomeMarketScreen = UiFactory.Hex(0x1A1714);
+
+        /// <summary>Las comunas sin elegir y el recuadro de las cuentas del crédito en Mi Techo.</summary>
+        public static readonly Color HomeMarketCard = UiFactory.Hex(0x2A241F);
+
+        /// <summary>La terracota de Mi Techo: su ícono y la comuna elegida (más de 5:1 sobre el fondo).</summary>
+        public static readonly Color HomeMarketAccent = UiFactory.Hex(0xE07A5F);
+
+        /// <summary>La letra sobre la terracota de Mi Techo.</summary>
+        public static readonly Color HomeMarketAccentInk = UiFactory.Hex(0x111111);
+
         public static Color App(string appId) => appId switch
         {
             "app.correo" => UiFactory.Hex(0x1A73E8),
@@ -413,6 +425,7 @@ namespace MistakesLife.Unity
             "app.banco" => UiFactory.Hex(0x0F5E73),
             "app.mercado" => UiFactory.Hex(0x6C4AB6),
             "app.vacante" => JobPortalAccent,
+            "app.mi_techo" => HomeMarketAccent,
             _ => UiFactory.Hex(0x55607A),
         };
 

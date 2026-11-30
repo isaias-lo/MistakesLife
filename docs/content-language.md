@@ -268,6 +268,19 @@ Lo que piden para arrendar va en `economia.vivienda.arrendar`:
 - El aval (mamá o papá con `carino_aval` de cariño hacia ti, sin DICOM) reemplaza tus papeles y tu sueldo por lo que gana su hogar: el promedio del decil de su nivel del hogar en `ingreso_hogar_deciles`.
 - Los gastos comunes se cobran cada mes aparte del arriendo (`gasto.gastos_comunes`), divididos como el arriendo.
 
+**Comprar casa (D7b).** Cómo se compra en el país va en `economia.vivienda.comprar`, y el precio de venta típico de cada vivienda con aviso, en `ventas` de cada comuna (en la `unidad` del país: UF en Chile). Solo llevan precio de venta las viviendas que se arriendan en esa comuna; la pieza no se vende.
+
+```json
+"comprar": { "app": "app.mi_techo", "unidad": "moneda.uf", "valor_unidad": 41340, "pie_minimo": 0.2, "tasa_anual": 0.041, "plazos_anos": [15, 20, 25, 30], "plazo_aviso": 25,
+  "maximo_dividendo_sueldo": 0.25, "meses_trabajo": 12, "seguros_mes": 0.0004, "gastos_compra": 0.025, "avisos_por_vivienda": 2, "variacion_precio": 0.08, "edad_app": 18 }
+"ventas": {"vivienda.depto_dos_dormitorios": 2370, "vivienda.casa_pareada": 3230, "vivienda.casa_patio": 4300}
+```
+
+- `app` es la app de casas del celular (el nombre cambia por país en las tablas de idioma: "Mi Techo" en Chile). Aparece desde `edad_app` con celular.
+- `valor_unidad` es lo que vale una unidad hoy en dinero de los paquetes (la UF de noviembre de 2026); sube con el índice de precios, como la UF: el precio en UF de un aviso se queda y el de pesos sube. `unidad` es la clave de texto con que se escribe ("UF {0}").
+- Cada mes hay `avisos_por_vivienda` avisos de venta de cada vivienda en cada comuna con `ventas`, con el precio hasta `variacion_precio` más arriba o más abajo (de a 10 unidades). Salen siempre iguales de la semilla y del mes (`Economy.PurchaseRules`).
+- Lo que pagarías al mes: se presta el precio menos el pie (desde `pie_minimo`), con cuota fija a `tasa_anual` (dividida en 12) y el plazo en años (`plazos_anos`; el aviso usa `plazo_aviso`), más `seguros_mes` de lo prestado. Los bancos piden tener el pie (la plata de la cuenta y las metas de ahorro), que el dividendo no pase de `maximo_dividendo_sueldo` del sueldo líquido y `meses_trabajo` en un trabajo con contrato. `gastos_compra` es lo que cuesta la notaría, el Conservador, la tasación y el estudio de títulos, como parte del precio.
+
 #### Supermercado (`economia.supermercado`)
 
 La comida tampoco es un monto fijo: el jugador **elige su compra** en un evento (`jugador.elegir_compra('compra.basica')`) y cada mes paga esa compra para todos los que comen en su casa.

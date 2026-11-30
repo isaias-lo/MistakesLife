@@ -599,6 +599,9 @@ namespace MistakesLife.Unity.Editor
             // D15-3d: el portal de empleo del celular (Vacante), sus avisos, un aviso abierto y tus postulaciones.
             count += JobPortal(content, folder);
 
+            // D7b-1a: la app de casas del celular (Mi Techo), sus avisos de venta y un aviso abierto.
+            count += HomeMarket(content, folder);
+
             // Lo que puedes hacer con el tiempo parado: Estudios a los 14, con las tardes libres del mes.
             count += Actions(content, folder);
 
@@ -1124,6 +1127,36 @@ namespace MistakesLife.Unity.Editor
             return count;
         }
 
+        /// <summary>
+        /// La app de casas (D7b-1a): una vida que estudió software, a los 30 y con celular, mirando
+        /// los avisos de venta de Mi Techo y uno abierto con las cuentas del crédito.
+        /// </summary>
+        private static int HomeMarket(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, "carrera.software.", 30) || !Settle(life, content, "carrera.software."))
+            {
+                Debug.LogWarning("Capturas: la vida no llegó a los 30; no sale pantalla-mi-techo.png.");
+                return 0;
+            }
+
+            if (life.Session.World.Player.Phone == null)
+            {
+                var scope = new EventScope(life.Session.World, content, life.Session.World.Player, null, readOnly: false);
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+            }
+
+            if (life.HomeMarket() == null)
+            {
+                Debug.LogWarning("Capturas: Chile no tiene casas a la venta; no sale pantalla-mi-techo.png.");
+                return 0;
+            }
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mi-techo.png"), phone: PhoneCapture.HomeMarket);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mi-techo-aviso.png"), phone: PhoneCapture.HomeSale);
+            return count;
+        }
+
         /// <summary>Tu equipo del trabajo: la primera vida en Chile que a los 25 a 35 trabaja con equipo y tiene
         /// tareas en la agenda (si ninguna las tiene, la primera con equipo).</summary>
         private static int Team(ContentDatabase content, string folder)
@@ -1259,6 +1292,8 @@ namespace MistakesLife.Unity.Editor
             JobPortal,
             JobPosting,
             JobApplications,
+            HomeMarket,
+            HomeSale,
         }
 
         /// <summary>
@@ -1307,7 +1342,11 @@ namespace MistakesLife.Unity.Editor
 
                 if (phone != PhoneCapture.None)
                 {
-                    if (phone == PhoneCapture.JobPortal || phone == PhoneCapture.JobPosting || phone == PhoneCapture.JobApplications)
+                    if (phone == PhoneCapture.HomeMarket || phone == PhoneCapture.HomeSale)
+                    {
+                        screen.OpenHomeMarketForCapture(phone == PhoneCapture.HomeMarket ? 0 : 1);
+                    }
+                    else if (phone == PhoneCapture.JobPortal || phone == PhoneCapture.JobPosting || phone == PhoneCapture.JobApplications)
                     {
                         screen.OpenJobPortalForCapture(phone == PhoneCapture.JobPortal ? 0 : phone == PhoneCapture.JobPosting ? 1 : 2);
                     }

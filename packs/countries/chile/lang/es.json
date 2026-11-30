@@ -228,5 +228,6 @@
   "vivienda.casa_condominio": "Arriendo de la casa",
   "vivienda.casa_condominio.titulo": "Casa en condominio",
   "vivienda.casa_piscina": "Arriendo de la casa",
-  "vivienda.casa_piscina.titulo": "Casa grande con jardín y piscina"
+  "vivienda.casa_piscina.titulo": "Casa grande con jardín y piscina",
+  "moneda.uf": "UF {0}"
 }

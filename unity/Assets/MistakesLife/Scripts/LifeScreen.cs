@@ -253,6 +253,12 @@ namespace MistakesLife.Unity
             _phone.ShowJobPortal(_presenter!, page);
         }
 
+        /// <summary>Abre la app de casas del celular (0 los avisos, 1 un aviso abierto), para las capturas.</summary>
+        public void OpenHomeMarketForCapture(int page)
+        {
+            _phone.ShowHomeMarket(_presenter!, page);
+        }
+
         public void OpenPhoneForCapture(bool mail, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
