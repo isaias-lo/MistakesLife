@@ -677,6 +677,44 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Lo que pasa en vidas de Chile que trabajan con contrato y a las que les dan una licencia
+        /// médica que les rechazan (D8-2a): en una vida al azar, la licencia sale de una enfermedad
+        /// grave después de los 50 y el rechazo le pasa a pocas, así que casi nunca se ve el reclamo.
+        /// </summary>
+        public static HashSet<string> RejectedSickLeaveEvents(ContentDatabase content, int lives, int startAge = 35, int finalAge = 36)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 1700 + (ulong)i, "pais.chile");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive)
+                {
+                    continue;
+                }
+
+                player.Job ??= new Economy.Job(Economy.JobKind.Employee, 600000, 1) { MonthsInJob = 12 };
+                player.Job.MonthsInJob = System.Math.Max(player.Job.MonthsInJob, 12);
+                player.FreeTime = null;
+                Health.SickLeave? leave = Health.SickLeaveRules.Give(world, content, player, "diagnostico.cancer", 45);
+                if (leave == null || leave.Status != Health.SickLeaveStatus.Pending)
+                {
+                    continue;
+                }
+
+                leave.Status = Health.SickLeaveStatus.Rejected;
+                leave.DecidedDate = world.Date;
+                int before = world.EventHistory.Count;
+                Play(session, finalAge);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Lo que pasa en vidas que conocen a alguien interesante que manda en su área (D4b2) y le
         /// piden que las recomiende para un ascenso: dos acciones que el simulador no hace.
         /// </summary>

@@ -3,7 +3,7 @@ using Newtonsoft.Json;
 
 namespace MistakesLife.Core.Content
 {
-    /// <summary>Un archivo de salud/ de un paquete (D8-1): diagnósticos de la ficha médica y riesgos por hábitos.</summary>
+    /// <summary>Un archivo de salud/ de un paquete (D8-1): diagnósticos de la ficha médica, riesgos por hábitos, lugares, comunas y licencias.</summary>
     public sealed class HealthContentFile
     {
         [JsonProperty("diagnosticos")]
@@ -14,6 +14,10 @@ namespace MistakesLife.Core.Content
 
         [JsonProperty("comunas")]
         public List<CommuneHealthDefinition> Communes { get; set; } = new List<CommuneHealthDefinition>();
+
+        /// <summary>Cómo funcionan las licencias médicas en el país del paquete (D8-2a), o null.</summary>
+        [JsonProperty("licencias")]
+        public SickLeaveRulesDefinition? SickLeave { get; set; }
 
         [JsonProperty("riesgos")]
         public List<HealthRiskDefinition> Risks { get; set; } = new List<HealthRiskDefinition>();

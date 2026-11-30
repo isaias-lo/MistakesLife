@@ -1,0 +1,14 @@
+{
+  "licencias": {
+    "dias_sin_pago": 3,
+    "hasta_dias_sin_pago": 10,
+    "meses_cotizados": 3,
+    "rechazo_publica": 0.065,
+    "rechazo_privada": 0.23,
+    "respuesta_semanas": 1,
+    "reclamo_plazo_semanas": 3,
+    "reclamo_respuesta_semanas": 4,
+    "reclamo_gana": 0.658,
+    "reclamo_gana_con_informe": 0.8
+  }
+}

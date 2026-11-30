@@ -58,7 +58,15 @@ namespace MistakesLife.Core.Economy
                 HealthCareDefinition? health = rules.HealthCare;
                 HealthPlanDefinition? plan = health == null ? null : HealthCareRules.PlanOf(health, character);
                 decimal planPrice = plan == null ? 0 : PayrollCalculator.ToToday(HealthCareRules.PlanPrice(health!, plan, character.AgeInYears(context.Date)), economy.PriceIndex);
-                Payslip payslip = PayrollCalculator.Compute(context.Date, job.Kind, job.Salary + job.VariablePay, rules.Payroll, economy.PriceIndex,
+                // Los días con licencia médica no los paga el empleador (D8-2a): los paga el subsidio, aparte.
+                decimal gross = job.Salary + job.VariablePay;
+                int daysOff = Health.SickLeaveRules.DaysOffLastMonth(character, context.Date);
+                if (daysOff > 0)
+                {
+                    gross = Math.Round(gross * (Health.SickLeaveRules.DaysPerMonth - daysOff) / Health.SickLeaveRules.DaysPerMonth, MidpointRounding.AwayFromZero);
+                }
+
+                Payslip payslip = PayrollCalculator.Compute(context.Date, job.Kind, gross, rules.Payroll, economy.PriceIndex,
                     health?.DeductionId, health?.ExtraDeductionId, planPrice);
                 character.Move(context.Date, SalaryMovement, payslip.Net, world.CompanyById(job.CompanyId)?.NameId ?? "");
                 character.LastPayslip = payslip;

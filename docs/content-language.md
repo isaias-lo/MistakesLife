@@ -1044,7 +1044,7 @@ Toda semilla necesita al menos un evento que la use (campo `semilla` del evento)
 | `{ramo}`, `{nota}` | En los textos de un evento se cambian por el ramo de la prueba anunciada o devuelta ("Matemática") y su nota ("5,8") | — |
 | `{empresa}` | En los textos de la búsqueda de trabajo (entrevista y oferta) se cambia por la empresa que te llamó ("Moda Cordillera"): una de `nombres_empresa` de la carrera u oficio si postulas a un área, o de `economia.busqueda_trabajo.empresas` del país si buscas cualquier trabajo. Si no hay nombres, dice "una empresa". Al aceptar, entras a esa empresa | — |
 | `a_pedido` | El momento lo **pide el jugador** con un botón (rediseño R6c): `{ "texto": "accion.pega.pedir_aumento", "por_ano": "0.2 + jugador.extraversion / 400" }`. Nunca pasa solo: aparece como botón mientras se cumplan sus `condiciones` (y `enfriamiento_semanas`, y haya alguien para `con`) y, al apretarlo, pasa ahí mismo. `texto` es la clave del botón y empieza con `accion.`; `por_ano` dice cuántas veces al año lo pediría alguien con esa personalidad, solo para el simulador de vidas. No lleva `actividad`, `fecha`, `probabilidad_anual` ni `semilla`, y necesita `con` o `lugar`. Los de `lugar.trabajo` salen en la pantalla de tu equipo; los de `lugar.dinero` salen en Tu dinero, en "Lo que decides tú" (revisar la compra, el plan, el transporte, repactar una deuda, irte de la casa: R7b, `LifePresenter.MoneyActions()`); los de `lugar.sala`, `lugar.colegio` y `lugar.sala_u` salen en Estudios, en "Lo que decides tú" (D5a3: copiar en la prueba que viene, hacer la cimarra; `LifePresenter.StudyActions()`), aunque tengan `con`; los demás con `con` salen como botones en la línea de cada persona de "Tu gente" que calce (futuros juntos, R6d): recomendarla en tu pega, proponerle vivir juntos. En el código: `LifeSession.Requestable()`, `LifeSession.Request(id)`, y con una persona `LifeSession.RequestableWith(personId)` y `LifeSession.Request(id, personId)` | — |
-| `fecha` | El momento tiene fecha: `"24-12"` (día-mes) pasa la semana de ese día, y `"cumpleanos"` la semana del cumpleaños de la persona de `con`. Pasa como mucho una vez al año. `"hora_medica"` (D8-1b) pasa la semana de la hora médica del jugador, cada vez que pide una (ver "Dónde atenderse"). `"visita_casa"` (D7b-1b) pasa la semana de la visita a una casa en venta que pidió en la app de casas, cada vez que pide una (ver "Comprar casa"). Con `probabilidad_anual`, esa es la probabilidad de que ese año se viva como momento | — |
+| `fecha` | El momento tiene fecha: `"24-12"` (día-mes) pasa la semana de ese día, y `"cumpleanos"` la semana del cumpleaños de la persona de `con`. Pasa como mucho una vez al año. `"hora_medica"` (D8-1b) pasa la semana de la hora médica del jugador, cada vez que pide una (ver "Dónde atenderse"). `"visita_casa"` (D7b-1b) pasa la semana de la visita a una casa en venta que pidió en la app de casas, cada vez que pide una (ver "Comprar casa"). `"licencia_rechazada"` (D8-2a) pasa cuando le rechazaron la licencia médica y todavía puede reclamar (ver "Licencias médicas"). Con `probabilidad_anual`, esa es la probabilidad de que ese año se viva como momento | — |
 
 Un evento sin opciones se resuelve solo. Si lo provocó una semilla, la semilla se cierra al terminar el evento.
 
@@ -1239,6 +1239,37 @@ El paquete de un país dice en su `salud/*.json` dónde se atiende la gente y qu
 | `comunas[].anio`, `comunas[].fuente` | El año del dato y la clave en lang/ de quién lo midió |
 
 Pedir hora gasta una tarde libre del mes y deja la hora para dentro de `espera_semanas`. El día de la hora pasa el momento de la consulta: un evento con `"fecha": "hora_medica"`, `"con": "medico"` (el médico de tu hora) y el `lugar` del centro, que en sus efectos llama a `jugador.atender_hora()`: se paga lo que cobra ese médico con tu previsión (queda en la cartola del mes) y la consulta se anota. Si esa semana pasa otro momento, la consulta llega la siguiente; si pasan tres semanas sin llegar, la hora se pierde sin pagar. Con tres consultas con la misma persona, es tu médico de cabecera (`persona.consultas_contigo >= 3`): sus momentos le dan al jugador su conclusión, que llega por correo con la ficha adjunta.
+
+### Licencias médicas (D8-2a)
+
+Un archivo `salud/` del paquete de un país puede traer `"licencias"`: cómo funcionan las licencias médicas ahí, con la ley y las cifras reales. Un país sin ese objeto todavía no da licencias (el efecto `dar_licencia` no hace nada).
+
+```json
+{
+  "licencias": {
+    "dias_sin_pago": 3, "hasta_dias_sin_pago": 10, "meses_cotizados": 3,
+    "rechazo_publica": 0.065, "rechazo_privada": 0.23, "respuesta_semanas": 1,
+    "reclamo_plazo_semanas": 3, "reclamo_respuesta_semanas": 4, "reclamo_gana": 0.658, "reclamo_gana_con_informe": 0.8
+  }
+}
+```
+
+| Campo | Qué es |
+|---|---|
+| `dias_sin_pago`, `hasta_dias_sin_pago` | Una licencia de `hasta_dias_sin_pago` días o menos no paga sus primeros `dias_sin_pago` días (en Chile, 3 de una licencia de 10 o menos) |
+| `meses_cotizados` | Meses en su trabajo que necesita para tener subsidio. Con trabajo informal nunca hay subsidio; a honorarios sí |
+| `rechazo_publica`, `rechazo_privada` | Probabilidad de que la rechacen con la previsión pública (Fonasa, la COMPIN) o con un plan privado (la isapre) |
+| `respuesta_semanas` | Semanas desde que empieza hasta que la autorizan o la rechazan |
+| `reclamo_plazo_semanas`, `reclamo_respuesta_semanas` | Semanas que tiene para reclamar un rechazo, y semanas hasta la respuesta del reclamo |
+| `reclamo_gana`, `reclamo_gana_con_informe` | Probabilidad de ganar el reclamo, sin y con un informe de su médico |
+
+La licencia la da un momento con `jugador.dar_licencia('diagnostico.x', días)` (por ejemplo, el cáncer con tratamiento da 90 días). Sin trabajo no hay licencia. Mientras dura:
+
+- no pasan los momentos con `"lugar": "lugar.trabajo"` ni los que tienen `jugador.dejar_trabajo()` en sus efectos (no vas a la pega y no te pueden despedir por necesidades de la empresa; la quiebra sí pasa);
+- el empleador paga solo los días trabajados del mes, y el mes no cuenta para la meta de un oficio;
+- el subsidio (lo imponible de su sueldo dividido en 30, por día) se paga al autorizarla y cada comienzo de mes, como movimiento `movimiento.subsidio_licencia`.
+
+Cada paso deja una línea en el diario (`diario.licencia.inicio`, `.sin_subsidio`, `.autorizada.compin`, `.autorizada.isapre`, `.rechazada.compin`, `.rechazada.isapre`, `.reclamo`, `.reclamo_ganado`, `.reclamo_perdido`, `.vuelta`); los correos (`mail/`, con el adjunto `documento.licencia`) y los mensajes de tu gente (`chats/`) escuchan esas líneas con `al_anotar`. El rechazo es un momento con `"fecha": "licencia_rechazada"`: pasa mientras se puede reclamar, y sus opciones llaman a `jugador.reclamar_licencia(0)` (sin informe, 1 tarde), `jugador.reclamar_licencia(1)` (con informe, 2 tardes) o `jugador.no_reclamar_licencia()`.
 
 ## Mensajito (chats/)
 
@@ -1591,6 +1622,8 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.atenderse('atencion.x')` | Se atiende: paga el copago (queda en la cartola del mes) y se anota la fecha. Es un error si no puede atenderse ahí (solo efectos) |
 | `jugador.anotar_ficha('diagnostico.x')`, `jugador.anotar_ficha('diagnostico.x', 'sin_tratamiento')` | Anota un diagnóstico en la ficha médica, con la fecha de hoy y la persona del evento como el médico que lo dijo (solo efectos, D8-1) |
 | `jugador.veces_este_mes('accion.x')` | Cuántas veces hizo esa acción este mes, con quien sea |
+| `jugador.dar_licencia('diagnostico.x', días)` | El médico le da una licencia por esa causa (solo efectos, D8-2a; ver "Licencias médicas"). Sin trabajo, o en un país sin licencias, no pasa nada |
+| `jugador.reclamar_licencia(0 o 1)`, `jugador.no_reclamar_licencia()` | Reclama el rechazo de su licencia (1: con informe de su médico, gasta 2 tardes; 0: 1 tarde) o lo acepta (solo efectos, D8-2a) |
 | `jugador.elegir_casa()`, `jugador.ofrecer_casa()`, `jugador.pensar_casa()`, `jugador.seguir_buscando_casa()` | Lo que decide en la visita a una casa en venta: se la queda, ofrece menos (el dueño contesta en días), lo piensa (decide después en la app) o la deja (solo efectos, D7b-1b; es un error si no está viendo ninguna casa) |
 | `jugador.atender_hora()` | Se atiende en su hora médica: paga lo que cobra ese médico con su previsión y la consulta queda anotada (solo efectos, D8-1b; es un error sin hora) |
 | `jugador.riesgo('riesgo.x')` | `'alto'` o `'bajo'` según su ficha, o `nada` si a su edad todavía no se mira |
@@ -1641,6 +1674,7 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `persona.en_tu_equipo`, `persona.recomendado` | Si esa persona trabaja en tu equipo, y si entró recomendada por ti |
 | `jugador.compartir_arriendo()`, `jugador.dejar_de_compartir()`, `jugador.comparte_arriendo`, `jugador.roomies`, `jugador.cabe_roomie`, `persona.vive_contigo` | La persona del evento se viene a vivir con él como roomie y paga su parte del arriendo y los gastos comunes cada mes (se dividen entre él, su pareja y cada roomie; hasta `roomies_max` y una pieza para cada uno, D7a-2); dejar de compartir (con persona, se va esa; sin persona, se van todos); si comparte con alguien; cuántos roomies tiene; si cabe otro; y si esa persona vive con él |
 | `jugador.hora_medica`, `jugador.lugar_hora` | Si su hora médica es esta semana (o ya pasó sin atenderse), y el lugar de salud de su hora (`nada` si no tiene) (D8-1b) |
+| `jugador.con_licencia`, `jugador.licencia_rechazada`, `jugador.tardes_libres` | Si está con licencia médica esta semana, si su licencia está rechazada y todavía puede reclamar (D8-2a), y cuántas tardes libres le quedan este mes |
 | `persona.consultas_contigo` | Cuántas veces esa persona ha atendido al jugador como médico (3 o más: su médico de cabecera) |
 | `jugador.diagnosticos_sin_tratar`, `jugador.riesgos_altos` | Cuántos diagnósticos de su ficha no se trata y cuántos riesgos por hábitos tiene altos |
 | `jugador.vecinos`, `jugador.denuncias_comuna` | Cuántos vecinos con nombre tiene (0 si no arrienda) y los delitos de mayor connotación social denunciados al año por cada 100 mil habitantes en su comuna (de la `ficha` de la comuna; 0 si no tiene el dato) |

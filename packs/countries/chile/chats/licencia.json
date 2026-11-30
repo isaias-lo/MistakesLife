@@ -1,0 +1,7 @@
+[
+  {"id": "chat.jefe.licencia", "de": "jefe", "al_anotar": ["diario.licencia.inicio", "diario.licencia.sin_subsidio"], "respuestas": [{"id": "chat.jefe.licencia.resp.archivo", "respeto": 1, "efectos": ["jugador.salud -= 1"]}, {"id": "chat.jefe.licencia.resp.reposo", "confianza": 1}]},
+  {"id": "chat.madre.licencia", "de": "madre", "al_anotar": ["diario.licencia.inicio", "diario.licencia.sin_subsidio"], "carino_minimo": 30, "respuestas": [{"id": "chat.madre.licencia.resp.gracias", "carino": 2}]},
+  {"id": "chat.pareja.licencia", "de": "pareja", "al_anotar": ["diario.licencia.inicio", "diario.licencia.sin_subsidio"], "carino_minimo": 40, "respuestas": [{"id": "chat.pareja.licencia.resp.gracias", "carino": 2, "confianza": 1}]},
+  {"id": "chat.colega.licencia", "de": "colega", "al_anotar": ["diario.licencia.inicio", "diario.licencia.sin_subsidio"], "carino_minimo": 40, "respuestas": [{"id": "chat.colega.licencia.resp.gracias", "carino": 1}]},
+  {"id": "chat.colega.licencia_vuelta", "de": "colega", "al_anotar": ["diario.licencia.vuelta"], "carino_minimo": 40, "respuestas": [{"id": "chat.colega.licencia_vuelta.resp.gracias", "carino": 1}]}
+]

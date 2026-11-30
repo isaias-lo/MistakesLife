@@ -218,6 +218,16 @@ namespace MistakesLife.Core.Content
         public bool OnAppointment => Date == AppointmentDate;
 
         /// <summary>
+        /// Fecha "licencia_rechazada" (D8-2a): el momento pasa cuando te rechazaron la licencia médica y
+        /// todavía puedes reclamar (ver <see cref="Health.SickLeaveRules.CanAppeal"/>).
+        /// </summary>
+        public const string SickLeaveRejectedDate = "licencia_rechazada";
+
+        /// <summary>Si es el momento del rechazo de la licencia médica.</summary>
+        [JsonIgnore]
+        public bool OnSickLeaveRejected => Date == SickLeaveRejectedDate;
+
+        /// <summary>
         /// Valor de "fecha" para la visita a una casa en venta (D7b-1b): el momento pasa la semana de
         /// la visita que pediste en la app de casas (o la siguiente, si esa semana pasó otro momento).
         /// </summary>
@@ -227,9 +237,9 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnHouseVisit => Date == HouseVisitDate;
 
-        /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa): pasa cada vez que la pide, no una vez al año.</summary>
+        /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, rechazo de su licencia): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit;
+        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnSickLeaveRejected;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]
