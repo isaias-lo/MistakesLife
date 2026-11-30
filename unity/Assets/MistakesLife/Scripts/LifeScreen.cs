@@ -1151,7 +1151,7 @@ namespace MistakesLife.Unity
         {
             if (!_viewBeforeMoment.HasValue)
             {
-                _viewBeforeMoment = _home.View == SceneView.Place || _home.View == SceneView.Outing || _home.View == SceneView.Map ? SceneView.Room : _home.View;
+                _viewBeforeMoment = _home.View == SceneView.Place || _home.View == SceneView.Outing || _home.View == SceneView.Map || _home.View == SceneView.Visit ? SceneView.Room : _home.View;
             }
 
             SceneView view = SceneView.Room;
@@ -1164,6 +1164,11 @@ namespace MistakesLife.Unity
             {
                 _home.ShowOuting(scene.Outing);
                 view = SceneView.Outing;
+            }
+            else if (scene.Scene == MomentSceneView.Visit && scene.VisitHome != null)
+            {
+                _home.ShowVisit(scene.VisitHome);
+                view = SceneView.Visit;
             }
 
             if (_home.View != view)

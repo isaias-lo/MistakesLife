@@ -217,6 +217,20 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnAppointment => Date == AppointmentDate;
 
+        /// <summary>
+        /// Valor de "fecha" para la visita a una casa en venta (D7b-1b): el momento pasa la semana de
+        /// la visita que pediste en la app de casas (o la siguiente, si esa semana pasó otro momento).
+        /// </summary>
+        public const string HouseVisitDate = "visita_casa";
+
+        /// <summary>Si el momento es el día de tu visita a una casa en venta.</summary>
+        [JsonIgnore]
+        public bool OnHouseVisit => Date == HouseVisitDate;
+
+        /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa): pasa cada vez que la pide, no una vez al año.</summary>
+        [JsonIgnore]
+        public bool OnPlayerDate => OnAppointment || OnHouseVisit;
+
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]
         public bool OnBirthday => Date == BirthdayDate;

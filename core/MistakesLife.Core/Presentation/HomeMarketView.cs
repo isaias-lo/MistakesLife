@@ -43,5 +43,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"Tienes para el pie: $12.400.000 (UF 300)".</summary>
         public string SavingsLabel { get; }
+
+        /// <summary>La casa que está viendo para comprar (D7b-1b), arriba de los avisos. Null si no está viendo ninguna.</summary>
+        public HomeVisitView? Visit { get; set; }
     }
 }

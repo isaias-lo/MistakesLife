@@ -223,8 +223,8 @@ namespace MistakesLife.Core.Events
         {
             foreach (EventDefinition ev in Content.Events.Where(e => e.Date != null))
             {
-                // La hora médica pasa cada vez que pides hora; los demás, una vez al año.
-                if (!IsDateThisWeek(world, ev, player) || (!ev.OnAppointment && HappenedThisYear(world, ev, player)))
+                // La hora médica y la visita a una casa pasan cada vez que las pides; los demás, una vez al año.
+                if (!IsDateThisWeek(world, ev, player) || (!ev.OnPlayerDate && HappenedThisYear(world, ev, player)))
                 {
                     continue;
                 }
@@ -267,7 +267,8 @@ namespace MistakesLife.Core.Events
 
         private static bool IsDateThisWeek(World world, EventDefinition ev, Character player) =>
             ev.FixedDayOfYear.HasValue && world.Date.ContainsDayOfYear(ev.FixedDayOfYear.Value) || ev.OnBirthday
-            || (ev.OnAppointment && Health.HealthPlaceRules.IsDue(world, player));
+            || (ev.OnAppointment && Health.HealthPlaceRules.IsDue(world, player))
+            || (ev.OnHouseVisit && Economy.HomeVisitRules.IsDue(world, player));
 
         private static bool HappenedThisYear(World world, EventDefinition ev, Character player) =>
             world.EventHistory.Any(r => r.EventId == ev.Id && r.CharacterId == player.Id && world.Date.WeeksSince(r.Date) < GameDate.WeeksPerYear);

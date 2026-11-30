@@ -434,6 +434,9 @@ namespace MistakesLife.Core.Saving
             // 62 → 63: el portal de empleo (D15-3d). Las búsquedas viejas no tienen postulaciones
             // en el portal ni cargo de aviso: se leen vacías.
             [62] = save => { },
+
+            // 63 → 64: comprar casa (D7b-1b). Las partidas viejas no están viendo ninguna casa: se lee vacía.
+            [63] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

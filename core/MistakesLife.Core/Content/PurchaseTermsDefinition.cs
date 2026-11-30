@@ -73,5 +73,28 @@ namespace MistakesLife.Core.Content
         /// <summary>Edad desde la que aparece la app de casas en el celular.</summary>
         [JsonProperty("edad_app")]
         public int AppAge { get; set; } = 18;
+
+        /// <summary>En cuántas semanas queda la visita con el corredor al pedirla en la app (D7b-1b).</summary>
+        [JsonProperty("semanas_visita")]
+        public int VisitWeeks { get; set; } = 1;
+
+        /// <summary>Cuánto menos se ofrece al ofrecer menos (0.05 = 5 % bajo el precio publicado).</summary>
+        [JsonProperty("rebaja_oferta")]
+        public double OfferDiscount { get; set; } = 0.05;
+
+        /// <summary>En cuántas semanas, como mucho, contesta el dueño una oferta (por el corredor).</summary>
+        [JsonProperty("semanas_respuesta_oferta")]
+        public int OfferAnswerWeeks { get; set; } = 2;
+
+        /// <summary>La probabilidad de que el dueño acepte la oferta si pide el precio típico de la comuna.</summary>
+        [JsonProperty("acepta_oferta")]
+        public double OfferAcceptance { get; set; } = 0.4;
+
+        /// <summary>
+        /// Cuánto sube esa probabilidad por cada vez el precio típico que pide de más (3 = con un 10 %
+        /// sobre el típico, 30 puntos más): quien pide caro tiene margen para bajar; quien pide barato, no.
+        /// </summary>
+        [JsonProperty("acepta_por_sobreprecio")]
+        public double OfferAcceptancePerOverprice { get; set; } = 3;
     }
 }

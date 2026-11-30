@@ -1154,6 +1154,53 @@ namespace MistakesLife.Unity.Editor
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mi-techo.png"), phone: PhoneCapture.HomeMarket);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mi-techo-aviso.png"), phone: PhoneCapture.HomeSale);
+            count += HomeVisit(content, life, folder);
+            return count;
+        }
+
+        /// <summary>
+        /// Ir a ver la casa (D7b-1b): se pide la visita al primer aviso, Mi Techo muestra la casa que
+        /// estás viendo, llega el momento dentro de la casa en 3D con el corredor y, después de
+        /// "lo voy a pensar", Mi Techo ofrece quedártela, ofrecer menos o seguir buscando.
+        /// </summary>
+        private static int HomeVisit(ContentDatabase content, LifePresenter life, string folder)
+        {
+            HomeSaleRowView? first = life.HomeMarket()?.Listings.FirstOrDefault();
+            HomeSaleDetailView? sale = first == null ? null : life.HomeSale(first.Id);
+            if (sale == null || !sale.CanSchedule)
+            {
+                Debug.LogWarning("Capturas: no se pudo pedir una visita (" + (sale?.ScheduleLabel ?? "sin avisos") + "); no salen las capturas de la visita.");
+                return 0;
+            }
+
+            life.ScheduleHomeVisit(sale.Id);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mi-techo-visita-pedida.png"), phone: PhoneCapture.HomeMarket);
+            for (int step = 0; step < 40 && life.Phase != LifePhase.Over; step++)
+            {
+                if (life.Phase == LifePhase.Living)
+                {
+                    life.AdvanceUntilSomething();
+                    continue;
+                }
+
+                if (life.Phase != LifePhase.Choosing)
+                {
+                    break;
+                }
+
+                if (life.Session.Pending?.EventId.StartsWith("evento.chile.casa.visita", StringComparison.Ordinal) == true)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-momento-visita-casa.png"));
+                    // "Lo voy a pensar": la casa queda en la app para decidir ahí.
+                    life.Choose(2);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mi-techo-decidir.png"), phone: PhoneCapture.HomeMarket);
+                    return count;
+                }
+
+                life.Choose(0);
+            }
+
+            Debug.LogWarning("Capturas: no llegó el momento de la visita; no sale pantalla-momento-visita-casa.png.");
             return count;
         }
 

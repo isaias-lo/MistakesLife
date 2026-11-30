@@ -1,0 +1,47 @@
+using MistakesLife.Core.Characters;
+using MistakesLife.Core.Content;
+using MistakesLife.Core.Simulation;
+using MistakesLife.Core.Worlds;
+
+namespace MistakesLife.Core.Economy
+{
+    /// <summary>
+    /// Fase de personajes (D7b-1b): lo que pasa solo mientras el jugador ve una casa para comprar.
+    /// El dueño contesta la oferta la semana que toca (el corredor avisa por Mensajito) y la visita
+    /// que no alcanzó a pasar se pierde después de <see cref="HomeVisitRules.MissedWeeks"/> semanas,
+    /// como cuando el corredor ya no puede mostrarla.
+    /// </summary>
+    public sealed class HomePurchaseSystem : IWeeklySystem
+    {
+        public const string SystemId = "sistema.compra_casa";
+
+        private readonly ContentDatabase _content;
+
+        public HomePurchaseSystem(ContentDatabase content)
+        {
+            _content = content;
+        }
+
+        public string Id => SystemId;
+
+        public WeekPhase Phase => WeekPhase.Characters;
+
+        public void Tick(World world, WeekContext context)
+        {
+            Character player = world.Player;
+            HomePurchase? purchase = player.HomePurchase;
+            if (purchase == null || !player.IsAlive)
+            {
+                return;
+            }
+
+            if (purchase.Stage == HomePurchaseStage.VisitScheduled && context.Date.WeeksSince(purchase.VisitDate) > HomeVisitRules.MissedWeeks)
+            {
+                player.HomePurchase = null;
+                return;
+            }
+
+            HomeVisitRules.Answer(world, _content, player);
+        }
+    }
+}

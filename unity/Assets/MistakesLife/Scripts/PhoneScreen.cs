@@ -500,6 +500,13 @@ namespace MistakesLife.Unity
             }
 
             Space(_body, 12f);
+            if (market.Visit != null)
+            {
+                // La casa que estás viendo va primero (D7b-1b): en qué va y qué puedes hacer.
+                HomeVisitCard(market.Visit, market.CommuneId);
+                Space(_body, 12f);
+            }
+
             UiFactory.Label(_body, market.SavingsLabel, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
             if (market.Listings.Count == 0)
             {
@@ -563,6 +570,65 @@ namespace MistakesLife.Unity
 
             Space(_body, 12f);
             UiFactory.Label(_body, sale.Note, TextSize.Note, Theme.MutedInk);
+            Space(_body, 16f);
+            if (sale.Visit != null)
+            {
+                HomeVisitCard(sale.Visit, communeId);
+            }
+            else if (sale.CanSchedule)
+            {
+                // Ir a verla gasta una tarde libre: lo dice el botón mismo.
+                UiFactory.MakeButton(_body, sale.ScheduleLabel, Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                {
+                    presenter.ScheduleHomeVisit(sale.Id);
+                    Changed?.Invoke();
+                    DrawHomeSale(listingId, communeId);
+                });
+            }
+            else
+            {
+                UiFactory.Label(_body, sale.ScheduleLabel, TextSize.Body, Theme.MutedInk);
+            }
+        }
+
+        /// <summary>
+        /// La casa que estás viendo (D7b-1b): su título, el precio, en qué va dicho en palabras y,
+        /// si ya la viste, los botones para quedártela, ofrecer menos o seguir buscando.
+        /// </summary>
+        private void HomeVisitCard(HomeVisitView visit, string? communeId)
+        {
+            LifePresenter presenter = _presenter!;
+            RectTransform card = UiFactory.Column(_body, "Tu casa", 24, 10, Theme.HomeMarketCard);
+            UiFactory.Label(card, presenter.Text("ui.mitecho.tu_casa"), TextSize.Note, Theme.HomeMarketAccent, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(card, visit.Title, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(card, visit.PriceLabel, TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(card, visit.StatusLabel, TextSize.Body, Theme.Ink);
+            if (visit.CanChoose)
+            {
+                UiFactory.MakeButton(card, presenter.Text("ui.mitecho.quedarmela"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                {
+                    presenter.ChooseHome();
+                    Changed?.Invoke();
+                    DrawHomeMarket(communeId);
+                });
+            }
+
+            if (visit.CanOffer)
+            {
+                UiFactory.MakeButton(card, visit.OfferLabel, Theme.HomeMarketScreen, Theme.Ink, () =>
+                {
+                    presenter.OfferForHome();
+                    Changed?.Invoke();
+                    DrawHomeMarket(communeId);
+                });
+            }
+
+            UiFactory.MakeButton(card, presenter.Text("ui.mitecho.seguir_buscando"), Theme.HomeMarketScreen, Theme.MutedInk, () =>
+            {
+                presenter.KeepLookingForHome();
+                Changed?.Invoke();
+                DrawHomeMarket(communeId);
+            });
         }
 
         /// <summary>Los colores de Mi Techo: oscuro cálido, con su terracota de techo.</summary>
