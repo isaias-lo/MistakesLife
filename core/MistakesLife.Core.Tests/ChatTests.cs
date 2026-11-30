@@ -87,6 +87,23 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void TuUltimoDia_UnColegaTeEscribe_AunqueYaNoTrabajenJuntos()
+        {
+            LifeSession session = Session(30);
+            Run(session, "jugador.trabajar(800000)");
+            Run(session, "jugador.conocer('colega')");
+            Character colleague = RelationshipRules.WithBond(session.World, Player(session), RelationshipBond.Colleague).OrderBy(c => c.Id).Last();
+            RelationshipRules.Edit(session.World, colleague, Player(session)).Affection = 70;
+            ChatWeeks(session, 1);
+
+            Run(session, "jugador.dejar_trabajo()");
+            session.World.WriteJournal(Player(session).Id, "diario.pega.ultimo_dia");
+            ChatWeeks(session, 1);
+
+            Assert.Contains("chat.colega.ultimo_dia", From(session, colleague.Id));
+        }
+
+        [Fact]
         public void SinMensajito_NadieEscribe_YNoLlegaLoDeAntes()
         {
             LifeSession session = Session(app: false);

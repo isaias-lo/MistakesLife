@@ -1,0 +1,3 @@
+[
+  { "id": "correo.trabajo.renuncia_recibida", "remitente": "remitente.recursos_humanos", "tema": "trabajo", "al_anotar": ["diario.pega.renuncia_aviso"] }
+]

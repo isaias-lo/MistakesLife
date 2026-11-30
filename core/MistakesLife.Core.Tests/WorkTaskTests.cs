@@ -10,6 +10,7 @@ using MistakesLife.Core.Randomness;
 using MistakesLife.Core.Scripting;
 using MistakesLife.Core.Time;
 using MistakesLife.Core.Work;
+using MistakesLife.Core.Worlds;
 using Xunit;
 
 namespace MistakesLife.Core.Tests
@@ -208,6 +209,37 @@ namespace MistakesLife.Core.Tests
 
             Assert.Equal("evento.contabilidad.tarea.iva", session.Pending?.EventId);
             return session;
+        }
+
+        [Fact]
+        public void TareaDelIva_LaEscenaVaATuPega_ConTuJefa()
+        {
+            LifeSession session = AtIvaMoment();
+
+            MomentSceneView? scene = new LifePresenter(session).MomentScene();
+
+            Assert.NotNull(scene);
+            Assert.Equal(MomentSceneView.Section, scene!.Scene);
+            Assert.Equal(WorkRules.Boss(session.World, session.World.Player)!.Id, scene.PersonId);
+        }
+
+        [Fact]
+        public void TareaNoEntregada_TuJefaTeEscribePorMensajito()
+        {
+            LifeSession session = WorkingIn(Taxes);
+            ToNextMonth(session);
+            World world = session.World;
+            var scope = new EventScope(world, Content, world.Player, null, readOnly: false);
+            Effect.Parse("jugador.dar_celular()").Apply(scope);
+            Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
+            Character boss = WorkRules.Boss(world, world.Player)!;
+            var cycle = new Simulation.WeekCycle().Register(new Devices.ChatSystem(Content));
+            cycle.AdvanceWeeks(world, 1);
+
+            world.WriteJournal(world.PlayerId, WorkTaskRules.LateJournal);
+            cycle.AdvanceWeeks(world, 1);
+
+            Assert.Contains(world.Player.Chats!.With(boss.Id)!.Messages, m => m.TextKey == "chat.jefe.tarea_no_entregada");
         }
 
         [Fact]

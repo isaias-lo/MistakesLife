@@ -1,0 +1,3 @@
+[
+  { "id": "correo.chile.trabajo.finiquito", "remitente": "remitente.recursos_humanos", "tema": "trabajo", "al_anotar": ["diario.chile.finiquito_aviso", "diario.chile.finiquito_indemnizacion"] }
+]
