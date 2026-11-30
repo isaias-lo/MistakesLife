@@ -151,5 +151,17 @@
   "chat.amigo.negocio": "¡Supe que abriste un negocio! Mucho éxito. Cuenta conmigo para correr la voz.",
   "chat.amigo.negocio.resp.gracias": "Gracias, toda ayuda sirve.",
   "chat.amigo.negocio_cerro": "Supe lo del negocio. Lo intentaste, que es más de lo que hace la mayoría.",
-  "chat.amigo.negocio_cerro.resp.gracias": "Gracias. Duele, pero aprendí mucho."
+  "chat.amigo.negocio_cerro.resp.gracias": "Gracias. Duele, pero aprendí mucho.",
+  "chat.companero_casa.no_paga_pagaste": "Gracias por cubrirme el arriendo. Te lo devuelvo apenas me paguen, palabra.",
+  "chat.companero_casa.no_paga_pagaste.resp.pronto": "Ya, pero que sea pronto, por favor.",
+  "chat.companero_casa.no_paga_pagaste.resp.sin_apuro": "Sin apuro, cuando puedas.",
+  "chat.companero_casa.no_paga_exigiste": "Te transferí mi parte. No era para ponerse así tampoco.",
+  "chat.companero_casa.no_paga_exigiste.resp.a_tiempo": "Gracias. Solo pido que sea a tiempo.",
+  "chat.companero_casa.no_paga_exigiste.resp.perdon": "Perdón por el tono. Andaba con la plata justa.",
+  "chat.colega.renuncia_hoy": "¿Te fuiste? ¡Ni alcanzamos a despedirnos! Mucho éxito en lo que venga.",
+  "chat.colega.renuncia_hoy.resp.gracias": "Gracias, fue de un día para otro. Seguimos en contacto.",
+  "chat.colega.ultimo_dia": "Hoy se notó tu escritorio vacío. Te vamos a echar de menos. No te pierdas.",
+  "chat.colega.ultimo_dia.resp.juntemonos": "Yo también. Juntémonos un día después del trabajo.",
+  "chat.socio.buen_mes": "¡Mejor mes desde que partimos! Esto va para arriba.",
+  "chat.socio.buen_mes.resp.vamos": "¡Vamos! Sigamos así."
 }

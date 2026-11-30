@@ -85,5 +85,11 @@
   "chat.madre.duelo_un_ano.resp.mejor": "Mejor, ma. Ya no duele como antes.",
   "chat.madre.casa_nueva": "¿Y? ¿Cómo quedó la casa nueva? Mandame fotos.",
   "chat.amigo.negocio": "¡Supe que abriste un negocio! Mucha suerte. Contá conmigo para correr la voz.",
-  "chat.amigo.negocio_cerro.resp.gracias": "Gracias. Duele, pero aprendí un montón."
+  "chat.amigo.negocio_cerro.resp.gracias": "Gracias. Duele, pero aprendí un montón.",
+  "chat.companero_casa.no_paga_pagaste": "Gracias por cubrirme el alquiler. Te lo devuelvo apenas me paguen, palabra.",
+  "chat.companero_casa.no_paga_pagaste.resp.pronto": "Dale, pero que sea pronto, por favor.",
+  "chat.colega.renuncia_hoy": "¿Te fuiste? ¡Ni llegamos a despedirnos! Mucha suerte en lo que venga.",
+  "chat.colega.ultimo_dia": "Hoy se notó tu escritorio vacío. Te vamos a extrañar. No te pierdas.",
+  "chat.colega.ultimo_dia.resp.juntemonos": "Yo también. Juntémonos un día después del laburo.",
+  "chat.socio.buen_mes.resp.vamos": "¡Dale! Sigamos así."
 }
