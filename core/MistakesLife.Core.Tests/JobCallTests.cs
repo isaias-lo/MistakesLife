@@ -92,6 +92,13 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void VidasConCelularQuePostulan_SaleElMomentoDeLaLlamada()
+        {
+            // Las vidas que usa la prueba de muchas vidas para ver que la llamada se puede vivir.
+            Assert.Contains(JobCallRules.CallEventId, CareerAreaLives.JobCallEvents(RepoPacks.Content, lives: 2));
+        }
+
+        [Fact]
         public void Llamado_ConCelular_SuenaElCelular_ConAlguienDeSeleccionDelPais_YNoElMomentoDeEntrevista()
         {
             LifeSession session = Searching();

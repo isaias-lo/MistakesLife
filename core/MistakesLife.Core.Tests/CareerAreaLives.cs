@@ -677,6 +677,50 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Vidas con celular a las que una empresa del portal llama por un aviso (D15-3e): el
+        /// simulador no postula en Vacante ni Laburo, así que la llamada no sale en vidas al azar.
+        /// </summary>
+        public static HashSet<string> JobCallEvents(ContentDatabase content, int lives, int startAge = 25, int weeks = 6)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 1700 + (ulong)i, "pais.chile");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null)
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.marcar('" + Economy.JobSearchRules.SearchingFlag + "')").Apply(scope);
+                IReadOnlyList<Economy.JobPosting> postings = Economy.JobPortalRules.Postings(world, content, player.Residence.CountryId);
+                if (postings.Count == 0)
+                {
+                    continue;
+                }
+
+                Economy.JobPosting posting = postings[i % postings.Count];
+                // Una búsqueda nueva, por si ya tenía una entrevista u oferta pendiente.
+                var search = new Economy.JobSearch(posting.Target);
+                player.JobSearch = search;
+                search.MethodId = "busqueda.forma.portales";
+                int week = world.Date.TotalWeeks;
+                search.PortalApplications.Add(new Economy.JobApplication(posting.Id, posting.CompanyNameId, posting.Target, posting.PositionId, posting.Salary, week, week, Economy.JobApplicationOutcome.Call));
+                Economy.JobPortalRules.DeliverAnswers(world, content, player);
+
+                int before = world.EventHistory.Count;
+                PlayUntilWeek(session, player.AgeInWeeks(world.Date) + weeks);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Lo que pasa en vidas que conocen a alguien interesante que manda en su área (D4b2) y le
         /// piden que las recomiende para un ascenso: dos acciones que el simulador no hace.
         /// </summary>
