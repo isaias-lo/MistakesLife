@@ -79,7 +79,14 @@ namespace MistakesLife.Core.Economy
         }
 
         /// <summary>Abre una meta para ahorrar, guardada en ese producto (y en el depósito, a ese plazo).</summary>
-        public static Refusal Open(World world, ContentDatabase content, Character character, string kindId, string productId, int termDays, out SavingsGoal? goal)
+        public static Refusal Open(World world, ContentDatabase content, Character character, string kindId, string productId, int termDays, out SavingsGoal? goal) =>
+            Open(world, content, character, kindId, productId, termDays, null, out goal);
+
+        /// <summary>
+        /// Abre una meta con un monto propio en dinero de hoy (el pie que te falta para la casa que
+        /// elegiste, D7b-1c2) en vez del monto de su tipo.
+        /// </summary>
+        public static Refusal Open(World world, ContentDatabase content, Character character, string kindId, string productId, int termDays, decimal? targetToday, out SavingsGoal? goal)
         {
             goal = null;
             SavingsDefinition? savings = For(content, character);
@@ -101,7 +108,10 @@ namespace MistakesLife.Core.Economy
                 return Refusal.AlreadyHas;
             }
 
-            goal = new SavingsGoal(account.NextGoalId, kindId, TargetFor(world, character, kind), productId)
+            decimal target = targetToday.HasValue
+                ? Math.Round(targetToday.Value / (decimal)PriceIndex(world, character), MidpointRounding.AwayFromZero)
+                : TargetFor(world, character, kind);
+            goal = new SavingsGoal(account.NextGoalId, kindId, target, productId)
             {
                 TermDays = product.Kind == SavingsProductDefinition.Deposit ? termDays : 0,
             };

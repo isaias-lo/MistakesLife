@@ -192,6 +192,11 @@ namespace MistakesLife.Core.Saving
                 {
                     character.HomePurchase.Requests.Add(new Economy.MortgageRequest(request.BankId, Date(request.AnswerWeek)) { Result = request.Result, Seen = request.Seen });
                 }
+
+                foreach (FamilyHelpRequestData help in home.FamilyHelp ?? new List<FamilyHelpRequestData>())
+                {
+                    character.HomePurchase.FamilyHelp.Add(new Economy.FamilyHelpRequest(help.PersonId, help.Role, Date(help.AnswerWeek), help.Asked) { Amount = help.Amount });
+                }
             }
 
             if (d.Appointment != null)

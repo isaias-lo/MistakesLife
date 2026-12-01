@@ -519,7 +519,8 @@ namespace MistakesLife.Core.Analysis
             Character player = session.World.Player;
 
             // Si ya eligió una casa, decide cómo pagarla (D7b-1c): al contado si le alcanza; si no,
-            // pide la preaprobación con el pie mínimo y el plazo del aviso. Si todos dicen que no, la deja.
+            // pide la preaprobación con el pie mínimo y el plazo del aviso (antes, si le falta pie, le pide
+            // ayuda a su familia). Si todos dicen que no, la deja.
             if (Economy.MortgageRules.CanDecide(player) && player.HomePurchase!.Requests.All(r => r.Result != null))
             {
                 Content.PurchaseTermsDefinition terms = Economy.PurchaseRules.Terms(session.Content, player)!;
@@ -529,7 +530,22 @@ namespace MistakesLife.Core.Analysis
                 }
                 else if (player.HomePurchase.Requests.Count == 0)
                 {
-                    session.RequestMortgage(terms.MinDownPayment, terms.ListingTermYears);
+                    // Si no le alcanza el pie, primero le pide ayuda a su familia (D7b-1c2) y espera que contesten.
+                    decimal shortfall = Economy.DownPaymentHelpRules.Shortfall(session.World, session.Content, player, terms.MinDownPayment, terms.ListingTermYears);
+                    var askable = Economy.DownPaymentHelpRules.Relatives(session.World, session.Content, player)
+                        .Where(r => Economy.DownPaymentHelpRules.CanAsk(session.World, session.Content, player, r.Value.Id, shortfall))
+                        .ToList();
+                    if (askable.Count > 0)
+                    {
+                        foreach (KeyValuePair<string, Character> relative in askable)
+                        {
+                            session.AskFamilyForDownPayment(relative.Value.Id, terms.MinDownPayment, terms.ListingTermYears);
+                        }
+                    }
+                    else if (player.HomePurchase.FamilyHelp.All(h => h.Amount != null))
+                    {
+                        session.RequestMortgage(terms.MinDownPayment, terms.ListingTermYears);
+                    }
                 }
                 else if (Economy.MortgageRules.ApprovedBanks(session.Content, player).Count == 0)
                 {

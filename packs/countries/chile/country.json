@@ -195,7 +195,9 @@
         "bancos": [
           { "banco": "banco.chile.nacional", "tasa_anual": 0.043, "puntaje_minimo": 450, "semanas_respuesta": 2 },
           { "banco": "banco.chile.pacifico", "tasa_anual": 0.040, "puntaje_minimo": 550, "pide_contrato": true, "semanas_respuesta": 2 }
-        ] },
+        ],
+        "ayuda_pie": { "a_quien": ["madre", "padre"], "sueldos_trabaja": 4, "sueldos_jubilado": 4, "carino_minimo": 50, "carino_todo": 75,
+          "semanas_respuesta": 1, "meta": "meta.pie_casa" } },
       "tipos": [
         { "id": "vivienda.pieza", "incluye_cuentas": true },
         { "id": "vivienda.departamento" },

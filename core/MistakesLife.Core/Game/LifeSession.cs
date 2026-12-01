@@ -596,6 +596,27 @@ namespace MistakesLife.Core.Game
             Economy.MortgageRules.Accept(Content, World.Player, bankId);
         }
 
+        /// <summary>
+        /// El jugador le pide a alguien de su familia lo que le falta para el pie de la casa que eligió
+        /// (D7b-1c2), con ese pie y esos años. Le contesta por Mensajito en días.
+        /// </summary>
+        public void AskFamilyForDownPayment(int personId, double downShare, int years)
+        {
+            RequireNoPending();
+            Character player = World.Player;
+            decimal shortfall = Economy.DownPaymentHelpRules.Shortfall(World, Content, player, downShare, years);
+            Economy.DownPaymentHelpRules.Ask(World, Content, player, personId, shortfall);
+        }
+
+        /// <summary>El jugador abre una meta de ahorro por lo que le falta para el pie (D7b-1c2).</summary>
+        public void SaveForDownPayment(double downShare, int years)
+        {
+            RequireNoPending();
+            Character player = World.Player;
+            decimal shortfall = Economy.DownPaymentHelpRules.Shortfall(World, Content, player, downShare, years);
+            Economy.DownPaymentHelpRules.Save(World, Content, player, shortfall);
+        }
+
         private void RequireNoPending()
         {
             if (Pending != null)

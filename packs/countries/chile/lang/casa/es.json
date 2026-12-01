@@ -55,5 +55,21 @@
   "opcion.chile.casa.preaprobado.seguir": "Seguir con este crédito",
   "opcion.chile.casa.preaprobado.esperar": "Esperar lo que contesten los otros bancos",
   "remitente.banco_nacional": "Banco Nacional",
-  "remitente.banco_pacifico": "Banco Pacífico"
+  "remitente.banco_pacifico": "Banco Pacífico",
+  "diario.casa.ayuda_pie.madre.si": "Mi mamá me ayudó con plata para el pie de la casa.",
+  "diario.casa.ayuda_pie.madre.no": "Le pedí ayuda a mi mamá para el pie de la casa, pero no pudo.",
+  "diario.casa.ayuda_pie.padre.si": "Mi papá me ayudó con plata para el pie de la casa.",
+  "diario.casa.ayuda_pie.padre.no": "Le pedí ayuda a mi papá para el pie de la casa, pero no pudo.",
+  "chat.chile.ayuda_pie.madre.si": "Lo conversé y te puedo ayudar con algo para el pie. Ya te lo transferí. No es todo lo que quisiera, pero es con cariño. Cuida harto esa casa.",
+  "chat.chile.ayuda_pie.madre.si.resp.gracias": "Gracias, mamá. No sabes lo que significa para mí.",
+  "chat.chile.ayuda_pie.madre.si.resp.devolver": "Gracias, mamá. Te lo voy a devolver, te lo prometo.",
+  "chat.chile.ayuda_pie.madre.no": "Lo pensé mucho y ahora no puedo, de verdad. Me duele decírtelo. Si las cosas cambian, te aviso.",
+  "chat.chile.ayuda_pie.madre.no.resp.entiendo": "No te preocupes, mamá. Voy a juntarlo de a poco.",
+  "chat.chile.ayuda_pie.madre.no.resp.molesto": "Pensé que me ibas a apoyar en esto.",
+  "chat.chile.ayuda_pie.padre.si": "Lo pensé y te puedo ayudar con una parte del pie. Ya te la transferí. Es para que tengas lo tuyo.",
+  "chat.chile.ayuda_pie.padre.si.resp.gracias": "Gracias, papá. De verdad.",
+  "chat.chile.ayuda_pie.padre.si.resp.devolver": "Gracias, papá. Te lo voy a devolver.",
+  "chat.chile.ayuda_pie.padre.no": "Ahora no puedo con eso, la cosa está apretada. Lo siento. Junta un poco más y lo vemos.",
+  "chat.chile.ayuda_pie.padre.no.resp.entiendo": "Tranquilo, papá. Lo voy juntando.",
+  "chat.chile.ayuda_pie.padre.no.resp.molesto": "Ya. Como siempre, me las arreglo sin ayuda."
 }
