@@ -100,10 +100,10 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>
         /// Lo que costaría comprar con crédito: el pie que elige (desde el mínimo del país), los años
-        /// del crédito y el dividendo de cada mes con sus seguros. El dividendo se calcula en la
+        /// del crédito (y la tasa de un banco, o la del país) y el dividendo de cada mes con sus seguros. El dividendo se calcula en la
         /// unidad con cuota fija (como un crédito hipotecario en UF) y se pasa a pesos de hoy.
         /// </summary>
-        public static PurchaseQuote Quote(World world, ContentDatabase content, Character character, SaleListing listing, double downShare, int years)
+        public static PurchaseQuote Quote(World world, ContentDatabase content, Character character, SaleListing listing, double downShare, int years, double? annualRate = null)
         {
             PurchaseTermsDefinition terms = Terms(content, character) ?? throw new InvalidOperationException("En su país no se pueden comprar casas.");
             if (downShare < terms.MinDownPayment || downShare > 1)
@@ -119,7 +119,7 @@ namespace MistakesLife.Core.Economy
             decimal unitValue = UnitValue(world, content, character);
             decimal down = Math.Round(listing.UnitPrice * (decimal)downShare, 2, MidpointRounding.AwayFromZero);
             decimal loan = listing.UnitPrice - down;
-            decimal unitPayment = loan <= 0 ? 0 : Math.Round(Annuity(loan, terms.AnnualRate, years * 12) + (loan * (decimal)terms.MonthlyInsurance), 2, MidpointRounding.AwayFromZero);
+            decimal unitPayment = loan <= 0 ? 0 : Math.Round(Annuity(loan, annualRate ?? terms.AnnualRate, years * 12) + (loan * (decimal)terms.MonthlyInsurance), 2, MidpointRounding.AwayFromZero);
             decimal payment = Math.Round(unitPayment * unitValue, MidpointRounding.AwayFromZero);
             decimal costs = Math.Round(listing.UnitPrice * unitValue * (decimal)terms.PurchaseCosts, MidpointRounding.AwayFromZero);
             decimal net = ListingRules.NetIncome(character);

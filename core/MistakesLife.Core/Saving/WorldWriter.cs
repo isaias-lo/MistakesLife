@@ -282,6 +282,11 @@ namespace MistakesLife.Core.Saving
                     OfferUnitPrice = c.HomePurchase.OfferUnitPrice,
                     AnswerWeek = c.HomePurchase.AnswerDate?.TotalWeeks,
                     AgreedUnitPrice = c.HomePurchase.AgreedUnitPrice,
+                    DownShare = c.HomePurchase.DownShare,
+                    Years = c.HomePurchase.Years,
+                    Requests = c.HomePurchase.Requests.Count == 0 ? null : c.HomePurchase.Requests
+                        .Select(r => new MortgageRequestData { BankId = r.BankId, AnswerWeek = r.AnswerDate.TotalWeeks, Result = r.Result, Seen = r.Seen }).ToList(),
+                    PaidWith = c.HomePurchase.PaidWith,
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
                 UnemploymentClaim = c.UnemploymentClaim == null ? null : new UnemploymentClaimData

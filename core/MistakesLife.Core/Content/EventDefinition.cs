@@ -227,9 +227,19 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnHouseVisit => Date == HouseVisitDate;
 
-        /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa): pasa cada vez que la pide, no una vez al año.</summary>
+        /// <summary>
+        /// Valor de "fecha" para la preaprobación del crédito de la casa (D7b-1c): el momento pasa la
+        /// semana en que un banco te aprueba el crédito que pediste (o la siguiente).
+        /// </summary>
+        public const string MortgageDate = "preaprobacion_casa";
+
+        /// <summary>Si el momento es cuando un banco te aprueba el crédito de la casa.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit;
+        public bool OnMortgageAnswer => Date == MortgageDate;
+
+        /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación): pasa cada vez que la pide, no una vez al año.</summary>
+        [JsonIgnore]
+        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

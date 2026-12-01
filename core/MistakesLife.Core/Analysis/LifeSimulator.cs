@@ -517,6 +517,32 @@ namespace MistakesLife.Core.Analysis
         private static void VisitHome(LifeSession session, GameRandom chooser)
         {
             Character player = session.World.Player;
+
+            // Si ya eligió una casa, decide cómo pagarla (D7b-1c): al contado si le alcanza; si no,
+            // pide la preaprobación con el pie mínimo y el plazo del aviso. Si todos dicen que no, la deja.
+            if (Economy.MortgageRules.CanDecide(player) && player.HomePurchase!.Requests.All(r => r.Result != null))
+            {
+                Content.PurchaseTermsDefinition terms = Economy.PurchaseRules.Terms(session.Content, player)!;
+                if (Economy.MortgageRules.CanPayCash(session.World, session.Content, player))
+                {
+                    session.PayHomeCash();
+                }
+                else if (player.HomePurchase.Requests.Count == 0)
+                {
+                    session.RequestMortgage(terms.MinDownPayment, terms.ListingTermYears);
+                }
+                else if (Economy.MortgageRules.ApprovedBanks(session.Content, player).Count == 0)
+                {
+                    session.KeepLookingForHome();
+                }
+                else
+                {
+                    session.AcceptMortgage(Economy.MortgageRules.ApprovedBanks(session.Content, player)[0].BankId);
+                }
+
+                return;
+            }
+
             int age = player.AgeInYears(session.World.Date);
             if (age < 25 || age > 55 || !Economy.HomeVisitRules.CanSchedule(session.World, session.Content, player)
                 || !chooser.Chance(HomeVisitsPerYear * ChatCheckWeeks / GameDate.WeeksPerYear)

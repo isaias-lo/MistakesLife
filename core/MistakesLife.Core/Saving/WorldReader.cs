@@ -184,7 +184,14 @@ namespace MistakesLife.Core.Saving
                     OfferUnitPrice = home.OfferUnitPrice,
                     AnswerDate = home.AnswerWeek.HasValue ? Date(home.AnswerWeek.Value) : (GameDate?)null,
                     AgreedUnitPrice = home.AgreedUnitPrice,
+                    DownShare = home.DownShare,
+                    Years = home.Years,
+                    PaidWith = home.PaidWith,
                 };
+                foreach (MortgageRequestData request in home.Requests ?? new List<MortgageRequestData>())
+                {
+                    character.HomePurchase.Requests.Add(new Economy.MortgageRequest(request.BankId, Date(request.AnswerWeek)) { Result = request.Result, Seen = request.Seen });
+                }
             }
 
             if (d.Appointment != null)

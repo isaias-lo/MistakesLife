@@ -268,7 +268,8 @@ namespace MistakesLife.Core.Events
         private static bool IsDateThisWeek(World world, EventDefinition ev, Character player) =>
             ev.FixedDayOfYear.HasValue && world.Date.ContainsDayOfYear(ev.FixedDayOfYear.Value) || ev.OnBirthday
             || (ev.OnAppointment && Health.HealthPlaceRules.IsDue(world, player))
-            || (ev.OnHouseVisit && Economy.HomeVisitRules.IsDue(world, player));
+            || (ev.OnHouseVisit && Economy.HomeVisitRules.IsDue(world, player))
+            || (ev.OnMortgageAnswer && Economy.MortgageRules.IsDue(player));
 
         private static bool HappenedThisYear(World world, EventDefinition ev, Character player) =>
             world.EventHistory.Any(r => r.EventId == ev.Id && r.CharacterId == player.Id && world.Date.WeeksSince(r.Date) < GameDate.WeeksPerYear);

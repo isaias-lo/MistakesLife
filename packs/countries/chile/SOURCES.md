@@ -435,6 +435,15 @@ Avisos revisados el 2026-11-29. Son precios de oferta (lo que piden los avisos),
 | El dueño acepta 4 de cada 10 ofertas si pide el precio típico | **Del juego**: se calibra después con el simulador | `acepta_oferta` 0,4 |
 | La visita queda para la semana siguiente y el dueño contesta en 1 o 2 semanas | **Del juego**, cercano a lo habitual (una visita se coordina en días; la respuesta a una oferta, en días) | `semanas_visita` 1, `semanas_respuesta_oferta` 2 |
 
+## Comprar casa: ¿cómo la pagas? y la preaprobación (D7b-1c, 2026-11-30)
+
+| Dato | Fuente | Dónde queda |
+|---|---|---|
+| Tasa promedio de los créditos hipotecarios en UF: cerca de 4,1 % al año | Banco Central vía [Emol](https://www.emol.com/noticias/Economia/2026/07/07/1204934/tasa-creditos-hipotecarios.html) (ya usada en D7b-1a) | Banco Nacional 4,3 % y Banco Pacífico 4,0 %: **estimación** alrededor del promedio (el banco estatal presta a más gente y cobra algo más; el grande, al revés). Por verificar con simulaciones de cada banco |
+| Los bancos revisan deudas morosas (DICOM), contrato y antigüedad, historial de pagos, pie y que el dividendo quepa en el sueldo, y la preaprobación demora días | Requisitos de compra de [BCI](https://www.bci.cl/personas/con-letra-grande/post/como-comprar-una-casa-en-chile) | `MortgageRules.Evaluate` y `semanas_respuesta` 2 |
+| Puntaje mínimo 450 y 550, y que el banco grande pide contrato | Los mismos que ya usan los créditos de consumo de cada banco (D6) | `puntaje_minimo`, `pide_contrato` |
+| FOGAES: el Estado garantiza parte del crédito y se puede comprar con 10 % de pie, solo viviendas **nuevas** de hasta UF 6.000, con rebaja de tasa; vigente hasta el 31-05-2028 o 80 mil cupos | [Minvu](https://www.minvu.gob.cl/fogaes/) y [Ex-Ante](https://www.ex-ante.cl/?p=379938) | Todavía no está en el juego: los avisos de Mi Techo son casas usadas. Va con las salidas si falta pie |
+
 ## Roomies que conoces (D7a-2, 2026-11-29)
 
 | Dato | Fuente | Dónde queda |

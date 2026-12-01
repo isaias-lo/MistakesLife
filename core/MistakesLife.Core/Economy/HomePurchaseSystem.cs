@@ -9,7 +9,8 @@ namespace MistakesLife.Core.Economy
     /// Fase de personajes (D7b-1b): lo que pasa solo mientras el jugador ve una casa para comprar.
     /// El dueño contesta la oferta la semana que toca (el corredor avisa por Mensajito) y la visita
     /// que no alcanzó a pasar se pierde después de <see cref="HomeVisitRules.MissedWeeks"/> semanas,
-    /// como cuando el corredor ya no puede mostrarla.
+    /// como cuando el corredor ya no puede mostrarla. Los bancos contestan la preaprobación del
+    /// crédito la semana que toca (D7b-1c), y su correo llega por el diario.
     /// </summary>
     public sealed class HomePurchaseSystem : IWeeklySystem
     {
@@ -42,6 +43,7 @@ namespace MistakesLife.Core.Economy
             }
 
             HomeVisitRules.Answer(world, _content, player);
+            MortgageRules.Answer(world, _content, player);
         }
     }
 }

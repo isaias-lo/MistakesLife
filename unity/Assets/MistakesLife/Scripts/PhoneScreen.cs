@@ -575,6 +575,12 @@ namespace MistakesLife.Unity
             UiFactory.Label(card, visit.Title, TextSize.Body, Theme.Ink, FontStyles.Bold);
             UiFactory.Label(card, visit.PriceLabel, TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Mono);
             UiFactory.Label(card, visit.StatusLabel, TextSize.Body, Theme.Ink);
+            if (visit.CanPay)
+            {
+                UiFactory.MakeButton(card, presenter.Text("ui.mitecho.como_pagas"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk,
+                    () => DrawHomePay(null, null, communeId));
+            }
+
             if (visit.CanChoose)
             {
                 UiFactory.MakeButton(card, presenter.Text("ui.mitecho.quedarmela"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
@@ -601,6 +607,112 @@ namespace MistakesLife.Unity
                 Changed?.Invoke();
                 DrawHomeMarket(communeId);
             });
+        }
+
+        /// <summary>
+        /// "¿Cómo la pagas?" (D7b-1c): al contado si te alcanza, o con crédito: el pie y los años en
+        /// botones (el elegido en su color y en negrita), lo que piden los bancos con ✓ o ✗, y cada
+        /// banco con su tasa, el dividendo y lo que contestó, dicho en palabras.
+        /// </summary>
+        private void DrawHomePay(double? downShare, int? years, string? communeId)
+        {
+            LifePresenter presenter = _presenter!;
+            HomeMarketView? market = presenter.HomeMarket(communeId);
+            HomePayView? pay = presenter.HomePay(downShare, years);
+            if (market == null || pay == null)
+            {
+                DrawHomeMarket(communeId);
+                return;
+            }
+
+            Prepare(home: false, title: market.Name, back: () => DrawHomeMarket(communeId));
+            HomeMarketTheme();
+            UiFactory.Label(_body, presenter.Text("ui.mitecho.como_pagas"), TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Title);
+            UiFactory.Label(_body, pay.Title, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(_body, pay.PriceLabel, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            Space(_body, 12f);
+
+            RectTransform cash = UiFactory.Column(_body, "Contado", 24, 10, Theme.HomeMarketCard);
+            UiFactory.Label(cash, pay.CashLabel, TextSize.Body, Theme.Ink);
+            if (pay.CanPayCash)
+            {
+                UiFactory.MakeButton(cash, presenter.Text("ui.mitecho.pagar.contado_boton"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                {
+                    presenter.PayHomeCash();
+                    Changed?.Invoke();
+                    DrawHomeMarket(communeId);
+                });
+            }
+
+            Space(_body, 12f);
+            UiFactory.Label(_body, presenter.Text("ui.mitecho.pagar.credito"), TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Title);
+            HomePayChoices(presenter.Text("ui.mitecho.pagar.pie"), pay.DownOptions, pay.CanRequest, communeId);
+            HomePayChoices(presenter.Text("ui.mitecho.pagar.plazo"), pay.YearOptions, pay.CanRequest, communeId);
+            Space(_body, 8f);
+            foreach (RequirementView requirement in pay.Requirements)
+            {
+                UiFactory.Label(_body, (requirement.Met ? "✓ " : "✗ ") + requirement.Label, TextSize.Body, requirement.Met ? Theme.Good : Theme.Bad);
+            }
+
+            Space(_body, 12f);
+            UiFactory.Label(_body, presenter.Text("ui.mitecho.pagar.bancos"), TextSize.Note, Theme.HomeMarketAccent, FontStyles.Bold, Face.Mono);
+            foreach (HomeBankView bank in pay.Banks)
+            {
+                RectTransform card = UiFactory.Column(_body, "Banco", 24, 8, Theme.HomeMarketCard);
+                UiFactory.Label(card, bank.Name, TextSize.Body, Theme.Ink, FontStyles.Bold);
+                UiFactory.Label(card, bank.RateLabel + " · " + bank.PaymentLabel, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+                Color ink = bank.State == "aprobado" ? Theme.Good : bank.State == "rechazado" ? Theme.Bad : Theme.Ink;
+                UiFactory.Label(card, bank.StatusLabel, TextSize.Body, ink);
+                if (bank.CanAccept)
+                {
+                    UiFactory.MakeButton(card, presenter.Text("ui.mitecho.pagar.seguir"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                    {
+                        presenter.AcceptMortgage(bank.BankId);
+                        Changed?.Invoke();
+                        DrawHomeMarket(communeId);
+                    });
+                }
+
+                Space(_body, 4f);
+            }
+
+            if (pay.CanRequest)
+            {
+                UiFactory.MakeButton(_body, pay.RequestLabel, Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                {
+                    presenter.RequestMortgage(pay.DownShare, pay.Years);
+                    Changed?.Invoke();
+                    DrawHomePay(null, null, communeId);
+                });
+            }
+            else
+            {
+                UiFactory.Label(_body, pay.RequestLabel, TextSize.Body, Theme.MutedInk);
+            }
+
+            Space(_body, 12f);
+            UiFactory.Label(_body, pay.Note, TextSize.Note, Theme.MutedInk);
+        }
+
+        /// <summary>Una fila de botones para elegir el pie o los años; mientras los bancos revisan, no se cambian.</summary>
+        private void HomePayChoices(string title, IReadOnlyList<HomePayChoiceView> choices, bool open, string? communeId)
+        {
+            UiFactory.Label(_body, title, TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
+            RectTransform row = AppRow(_body);
+            foreach (HomePayChoiceView choice in choices)
+            {
+                Button chip = UiFactory.MakeButton(row, choice.Label, choice.Chosen ? Theme.HomeMarketAccent : Theme.HomeMarketCard,
+                    choice.Chosen ? Theme.HomeMarketAccentInk : Theme.Ink, () =>
+                    {
+                        if (open)
+                        {
+                            DrawHomePay(choice.DownShare, choice.Years, communeId);
+                        }
+                    });
+                TextMeshProUGUI label = chip.GetComponentInChildren<TextMeshProUGUI>();
+                label.fontStyle = choice.Chosen ? FontStyles.Bold : FontStyles.Normal;
+                label.fontSize = TextSize.Note;
+            }
         }
 
         /// <summary>Instante, la app de fotos: se dibuja en <see cref="InstanteScreen"/>, con sus colores del modo del juego.</summary>

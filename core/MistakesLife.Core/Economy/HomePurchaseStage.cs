@@ -14,5 +14,11 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>Se la quiere quedar, al precio publicado o al que aceptó el dueño.</summary>
         Chosen,
+
+        /// <summary>
+        /// Ya sabe cómo la paga (D7b-1c): al contado o con el crédito que le preaprobó un banco. Lo que
+        /// sigue son los papeles y la firma en la notaría (D7b-2).
+        /// </summary>
+        Financed,
     }
 }
