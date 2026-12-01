@@ -35,6 +35,8 @@ namespace MistakesLife.Core.Saving
 
         public List<MortgageRequestData>? Requests { get; set; }
 
+        public List<FamilyHelpRequestData>? FamilyHelp { get; set; }
+
         public string? PaidWith { get; set; }
     }
 }

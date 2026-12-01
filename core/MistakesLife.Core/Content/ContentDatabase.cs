@@ -1869,6 +1869,14 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            if (purchase?.DownPaymentHelp is DownPaymentHelpDefinition help
+                && (help.Roles.Count == 0 || help.Roles.Any(r => r != "madre" && r != "padre") || help.Shares.Count == 0 || help.Shares.Any(x => x <= 0 || x > 1) || help.WorkingSalaries < 0 || help.RetiredSalaries < 0
+                    || help.MinAffection < 0 || help.FullAffection < help.MinAffection || help.AnswerWeeks < 1
+                    || country.Economy?.Banks?.Savings?.Goal(help.Goal) == null))
+            {
+                _errors.Add(new ContentError($"{where}.comprar.ayuda_pie", "a_quien con 'madre' o 'padre'; partes entre 0 (sin incluirlo) y 1; sueldos_trabaja y sueldos_jubilado no negativos; carino_todo desde carino_minimo; semanas_respuesta desde 1; meta tiene que ser una meta de economia.bancos.ahorro."));
+            }
+
             foreach (CommuneDefinition commune in communes)
             {
                 // Las genéricas las arriendan los eventos en cualquier comuna: tienen que tener precio en todas.
@@ -3073,6 +3081,20 @@ namespace MistakesLife.Core.Content
                             foreach (string result in Economy.MortgageRules.Refusals.Append(Economy.MortgageRules.Approved))
                             {
                                 yield return new KeyValuePair<string, string>(Economy.MortgageRules.Journal(bank.BankId, result), $"país {country.Id}");
+                            }
+                        }
+
+                        // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.
+                        if (country.Economy.Housing.Purchase.DownPaymentHelp is DownPaymentHelpDefinition help)
+                        {
+                            yield return new KeyValuePair<string, string>(Economy.DownPaymentHelpRules.GiftMovement, $"país {country.Id}");
+                            foreach (string role in help.Roles)
+                            {
+                                yield return new KeyValuePair<string, string>("ui.mitecho.ayuda." + role, $"país {country.Id}");
+                                foreach (string result in Economy.DownPaymentHelpRules.Results)
+                                {
+                                    yield return new KeyValuePair<string, string>(Economy.DownPaymentHelpRules.Journal(role, result), $"país {country.Id}");
+                                }
                             }
                         }
                     }

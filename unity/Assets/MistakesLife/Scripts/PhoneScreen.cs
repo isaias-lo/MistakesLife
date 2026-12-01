@@ -70,6 +70,9 @@ namespace MistakesLife.Unity
         /// <summary>Abre la ficha médica que trae adjunta un correo (D8-1c), tal como estaba el día del correo.</summary>
         public Action<LifePresenter, MedicalRecordView>? OpenRecord { get; set; }
 
+        /// <summary>Abre la licencia médica que trae adjunta un correo (D8-2b), tal como estaba ese día.</summary>
+        public Action<LifePresenter, SickLeaveView>? OpenSickLeave { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>Abre el celular en la pantalla de inicio (las apps), o directo en la bandeja del correo o en Mensajito.</summary>
@@ -662,6 +665,7 @@ namespace MistakesLife.Unity
                 UiFactory.Label(_body, (requirement.Met ? "✓ " : "✗ ") + requirement.Label, TextSize.Body, requirement.Met ? Theme.Good : Theme.Bad);
             }
 
+            HomePayHelp(pay, communeId);
             Space(_body, 12f);
             UiFactory.Label(_body, presenter.Text("ui.mitecho.pagar.bancos"), TextSize.Note, Theme.HomeMarketAccent, FontStyles.Bold, Face.Mono);
             foreach (HomeBankView bank in pay.Banks)
@@ -700,6 +704,64 @@ namespace MistakesLife.Unity
 
             Space(_body, 12f);
             UiFactory.Label(_body, pay.Note, TextSize.Note, Theme.MutedInk);
+        }
+
+        /// <summary>
+        /// Si no te alcanza el pie (D7b-1c2): cuánto te falta y las salidas, cada una en su tarjeta:
+        /// pedirle a tu mamá o tu papá (tú eliges cuánto; lo que te contestó va con ✓ o ✗) y la meta de ahorro.
+        /// </summary>
+        private void HomePayHelp(HomePayView pay, string? communeId)
+        {
+            LifePresenter presenter = _presenter!;
+            if (pay.ShortLabel == null && pay.Family.Count == 0)
+            {
+                return;
+            }
+
+            Space(_body, 12f);
+            if (pay.ShortLabel != null)
+            {
+                UiFactory.Label(_body, pay.ShortLabel, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            }
+
+            if (pay.Family.Count > 0)
+            {
+                UiFactory.Label(_body, presenter.Text("ui.mitecho.ayuda.titulo"), TextSize.Note, Theme.HomeMarketAccent, FontStyles.Bold, Face.Mono);
+                foreach (HomeHelpView person in pay.Family)
+                {
+                    RectTransform card = UiFactory.Column(_body, "Familia", 24, 8, Theme.HomeMarketCard);
+                    UiFactory.Label(card, person.Name, TextSize.Body, Theme.Ink, FontStyles.Bold);
+                    Color ink = person.State == "ayudo" ? Theme.Good : person.State == "no_pudo" ? Theme.Bad : Theme.MutedInk;
+                    UiFactory.Label(card, person.StatusLabel, TextSize.Body, ink);
+                    foreach (HomeHelpAskView ask in person.Asks)
+                    {
+                        UiFactory.MakeButton(card, ask.Label, Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                        {
+                            presenter.AskFamilyForDownPayment(person.PersonId, ask.Share, pay.DownShare, pay.Years);
+                            Changed?.Invoke();
+                            DrawHomePay(pay.DownShare, pay.Years, communeId);
+                        });
+                    }
+
+                    Space(_body, 4f);
+                }
+            }
+
+            if (pay.SaveLabel != null)
+            {
+                RectTransform card = UiFactory.Column(_body, "Ahorro", 24, 8, Theme.HomeMarketCard);
+                UiFactory.Label(card, presenter.Text("ui.mitecho.ahorro.titulo"), TextSize.Body, Theme.Ink, FontStyles.Bold);
+                UiFactory.Label(card, pay.SaveLabel, TextSize.Body, Theme.MutedInk);
+                if (pay.CanSave)
+                {
+                    UiFactory.MakeButton(card, presenter.Text("ui.mitecho.ahorro.abrir"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                    {
+                        presenter.SaveForDownPayment(pay.DownShare, pay.Years);
+                        Changed?.Invoke();
+                        DrawHomePay(pay.DownShare, pay.Years, communeId);
+                    });
+                }
+            }
         }
 
         /// <summary>Una fila de botones para elegir el pie o los años; mientras los bancos revisan, no se cambian.</summary>
@@ -1025,6 +1087,14 @@ namespace MistakesLife.Unity
                 {
                     UiFactory.Label(_body, presenter.Text("ui.carta.responde_al_cerrar"), TextSize.Note, Theme.PaperMutedInk);
                 }
+            }
+
+            // O la licencia médica (D8-2b), con el timbre de cómo estaba el día que llegó el correo.
+            SickLeaveView? leave = message.Attachment.Length > 0 ? presenter.MailSickLeave(message.Index) : null;
+            if (leave != null && OpenSickLeave != null)
+            {
+                Space(_body, 12f);
+                Pieces.Row(_body, message.Attachment, leave.Stamp, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenSickLeave.Invoke(presenter, leave));
             }
         }
 

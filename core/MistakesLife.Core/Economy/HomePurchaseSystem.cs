@@ -10,7 +10,8 @@ namespace MistakesLife.Core.Economy
     /// El dueño contesta la oferta la semana que toca (el corredor avisa por Mensajito) y la visita
     /// que no alcanzó a pasar se pierde después de <see cref="HomeVisitRules.MissedWeeks"/> semanas,
     /// como cuando el corredor ya no puede mostrarla. Los bancos contestan la preaprobación del
-    /// crédito la semana que toca (D7b-1c), y su correo llega por el diario.
+    /// crédito la semana que toca (D7b-1c), y su correo llega por el diario. Tu familia contesta si
+    /// te ayuda con el pie (D7b-1c2), y te escribe por Mensajito.
     /// </summary>
     public sealed class HomePurchaseSystem : IWeeklySystem
     {
@@ -44,6 +45,7 @@ namespace MistakesLife.Core.Economy
 
             HomeVisitRules.Answer(world, _content, player);
             MortgageRules.Answer(world, _content, player);
+            DownPaymentHelpRules.Answer(world, _content, player);
         }
     }
 }

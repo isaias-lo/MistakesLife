@@ -64,5 +64,20 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Cómo funciona: "Cada banco contesta en una o dos semanas por correo..."</summary>
         public string Note { get; }
+
+        /// <summary>
+        /// Si no te alcanza el pie (D7b-1c2): cuánto te falta, en palabras. Null si te alcanza.
+        /// Abajo vienen las salidas: tu familia (<see cref="Family"/>) y la meta de ahorro.
+        /// </summary>
+        public string? ShortLabel { get; set; }
+
+        /// <summary>A quiénes de tu familia les puedes pedir ayuda para el pie, con lo que contestaron.</summary>
+        public IReadOnlyList<HomeHelpView> Family { get; set; } = new List<HomeHelpView>();
+
+        /// <summary>La meta de ahorro para el pie: cuánto llevas o en cuántos meses llegas. Null si no te falta.</summary>
+        public string? SaveLabel { get; set; }
+
+        /// <summary>Si puedes abrir la meta de ahorro por lo que te falta (ver <see cref="LifePresenter.SaveForDownPayment"/>).</summary>
+        public bool CanSave { get; set; }
     }
 }

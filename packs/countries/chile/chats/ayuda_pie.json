@@ -1,0 +1,38 @@
+[
+  {
+    "id": "chat.chile.ayuda_pie.madre.si",
+    "de": "madre",
+    "al_anotar": ["diario.casa.ayuda_pie.madre.si"],
+    "respuestas": [
+      { "id": "chat.chile.ayuda_pie.madre.si.resp.gracias", "carino": 3 },
+      { "id": "chat.chile.ayuda_pie.madre.si.resp.devolver", "carino": 2 }
+    ]
+  },
+  {
+    "id": "chat.chile.ayuda_pie.madre.no",
+    "de": "madre",
+    "al_anotar": ["diario.casa.ayuda_pie.madre.no"],
+    "respuestas": [
+      { "id": "chat.chile.ayuda_pie.madre.no.resp.entiendo", "carino": 1 },
+      { "id": "chat.chile.ayuda_pie.madre.no.resp.molesto", "carino": -2 }
+    ]
+  },
+  {
+    "id": "chat.chile.ayuda_pie.padre.si",
+    "de": "padre",
+    "al_anotar": ["diario.casa.ayuda_pie.padre.si"],
+    "respuestas": [
+      { "id": "chat.chile.ayuda_pie.padre.si.resp.gracias", "carino": 3 },
+      { "id": "chat.chile.ayuda_pie.padre.si.resp.devolver", "carino": 2 }
+    ]
+  },
+  {
+    "id": "chat.chile.ayuda_pie.padre.no",
+    "de": "padre",
+    "al_anotar": ["diario.casa.ayuda_pie.padre.no"],
+    "respuestas": [
+      { "id": "chat.chile.ayuda_pie.padre.no.resp.entiendo", "carino": 1 },
+      { "id": "chat.chile.ayuda_pie.padre.no.resp.molesto", "carino": -2 }
+    ]
+  }
+]
