@@ -68,6 +68,9 @@ namespace MistakesLife.Core.Economy
         /// <summary>Las preaprobaciones que pidió, una por banco, en el orden en que las pidió.</summary>
         public List<MortgageRequest> Requests { get; } = new List<MortgageRequest>();
 
+        /// <summary>Lo que le pediste a tu familia para el pie de esta casa (D7b-1c2).</summary>
+        public List<FamilyHelpRequest> FamilyHelp { get; } = new List<FamilyHelpRequest>();
+
         /// <summary>Cómo la paga, cuando ya decidió: <see cref="MortgageRules.Cash"/> o el banco del crédito. Null antes.</summary>
         public string? PaidWith { get; set; }
     }

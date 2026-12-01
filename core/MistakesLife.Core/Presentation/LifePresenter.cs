@@ -3658,7 +3658,7 @@ namespace MistakesLife.Core.Presentation
                 : requestable == 0 ? T("ui.mitecho.pagar.todos_pedidos")
                 : requestable == 1 ? T("ui.mitecho.pagar.pedir_uno")
                 : Text("ui.mitecho.pagar.pedir", requestable);
-            return new HomePayView(
+            var view = new HomePayView(
                 T(purchase.TypeId + ".titulo") + " · " + T(purchase.CommuneId),
                 UnitLabel(terms, purchase.AgreedUnitPrice) + " · " + Text("ui.mitecho.en_pesos", MoneyLabel(quote.Price)),
                 cashLabel,
@@ -3672,7 +3672,71 @@ namespace MistakesLife.Core.Presentation
                 down,
                 term,
                 T("ui.mitecho.pagar.nota"));
+            AddDownPaymentHelp(view, down, term);
+            return view;
         }
+
+        /// <summary>
+        /// Si no te alcanza el pie (D7b-1c2): cuánto te falta, a quién de tu familia le puedes pedir
+        /// (y lo que te contestó) y la meta de ahorro, con cuánto llevas o en cuántos meses llegas.
+        /// </summary>
+        private void AddDownPaymentHelp(HomePayView view, double down, int term)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            if (DownPaymentHelpRules.Definition(Session.Content, player) == null)
+            {
+                return;
+            }
+
+            decimal shortfall = DownPaymentHelpRules.Shortfall(world, Session.Content, player, down, term);
+            var family = new List<HomeHelpView>();
+            foreach (KeyValuePair<string, Character> relative in DownPaymentHelpRules.Relatives(world, Session.Content, player))
+            {
+                FamilyHelpRequest? request = DownPaymentHelpRules.RequestTo(player, relative.Value.Id);
+                string state = request == null ? "sin_pedir" : request.Amount == null ? "pensando" : request.Amount > 0 ? "ayudo" : "no_pudo";
+                string status = state switch
+                {
+                    "sin_pedir" => T("ui.mitecho.ayuda.sin_pedir"),
+                    "pensando" => Text("ui.mitecho.ayuda.pensando", MoneyLabel(request!.Asked)),
+                    "ayudo" => Text("ui.mitecho.ayuda.ayudo", MoneyLabel(request!.Amount!.Value)),
+                    _ => Text("ui.mitecho.ayuda.no_pudo", MoneyLabel(request!.Asked)),
+                };
+                if (state == "sin_pedir" && shortfall <= 0)
+                {
+                    continue;
+                }
+
+                bool canAsk = DownPaymentHelpRules.CanAsk(world, Session.Content, player, relative.Value.Id, shortfall);
+                var asks = canAsk
+                    ? DownPaymentHelpRules.AskOptions(Session.Content, player, shortfall)
+                        .Select(o => new HomeHelpAskView(o.Key, Text("ui.mitecho.ayuda.pedir_monto", MoneyLabel(o.Value)))).ToList()
+                    : new List<HomeHelpAskView>();
+                family.Add(new HomeHelpView(relative.Value.Id, Text("ui.mitecho.ayuda." + relative.Key, relative.Value.FirstName), state, status, canAsk) { Asks = asks });
+            }
+
+            view.Family = family;
+            SavingsGoal? goal = DownPaymentHelpRules.Goal(Session.Content, player);
+            if (shortfall <= 0)
+            {
+                return;
+            }
+
+            view.ShortLabel = Text("ui.mitecho.ayuda.falta", MoneyLabel(shortfall));
+            view.CanSave = DownPaymentHelpRules.CanSave(Session.Content, player, shortfall);
+            int? months = DownPaymentHelpRules.MonthsToSave(Session.Content, player, shortfall);
+            view.SaveLabel = goal != null
+                ? Text("ui.mitecho.ahorro.llevas", MoneyLabel(goal.Balance))
+                : player.Account == null ? T("ui.mitecho.ahorro.sin_cuenta")
+                : months == null ? T("ui.mitecho.ahorro.sin_sueldo")
+                : Text("ui.mitecho.ahorro.meses", months.Value, Percent(SavingsRules.For(Session.Content, player)!.AsideRates.Max()));
+        }
+
+        /// <summary>Le pide a alguien de tu familia esa parte de lo que te falta para el pie, con ese pie y esos años. Ver <see cref="HomeHelpView.Asks"/>.</summary>
+        public void AskFamilyForDownPayment(int personId, double share, double downShare, int years) => Session.AskFamilyForDownPayment(personId, share, downShare, years);
+
+        /// <summary>Abre una meta de ahorro por lo que te falta para el pie. Ver <see cref="HomePayView.CanSave"/>.</summary>
+        public void SaveForDownPayment(double downShare, int years) => Session.SaveForDownPayment(downShare, years);
 
         /// <summary>La paga al contado. Ver <see cref="HomePayView.CanPayCash"/>.</summary>
         public void PayHomeCash() => Session.PayHomeCash();
@@ -4120,7 +4184,7 @@ namespace MistakesLife.Core.Presentation
         public void ReadBankNotices() => Session.ReadBankNotices();
 
         /// <summary>Lo que entra a la cuenta sin ser un ingreso: el efectivo que ya tenías y la plata prestada.</summary>
-        private static readonly string[] NotIncome = { Economy.BankRules.OpeningDeposit, "movimiento.prestamo", "movimiento.devolucion_garantia", Economy.SavingsRules.WithdrawMovement, Economy.SavingsRules.MaturityMovement };
+        private static readonly string[] NotIncome = { Economy.BankRules.OpeningDeposit, "movimiento.prestamo", "movimiento.devolucion_garantia", Economy.SavingsRules.WithdrawMovement, Economy.SavingsRules.MaturityMovement, Economy.DownPaymentHelpRules.GiftMovement };
 
         /// <summary>
         /// Los bancos de tu país donde puedes abrir tu cuenta (D6-1c), en su orden, con lo bueno y

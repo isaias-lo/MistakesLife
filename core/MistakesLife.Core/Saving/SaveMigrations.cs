@@ -461,6 +461,9 @@ namespace MistakesLife.Core.Saving
                     }
                 }
             },
+
+            // 68 → 69: la ayuda de la familia para el pie (D7b-1c2). Nadie la había pedido: se lee vacía.
+            [68] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

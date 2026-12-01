@@ -100,5 +100,9 @@ namespace MistakesLife.Core.Content
         /// <summary>Los bancos que dan créditos hipotecarios, con su tasa y lo que piden (D7b-1c).</summary>
         [JsonProperty("bancos")]
         public List<MortgageBankDefinition> Banks { get; set; } = new List<MortgageBankDefinition>();
+
+        /// <summary>Si no te alcanza el pie: a quién de tu familia le pides ayuda y cuánto te puede dar (D7b-1c2). Null si el país no lo tiene.</summary>
+        [JsonProperty("ayuda_pie")]
+        public DownPaymentHelpDefinition? DownPaymentHelp { get; set; }
     }
 }
