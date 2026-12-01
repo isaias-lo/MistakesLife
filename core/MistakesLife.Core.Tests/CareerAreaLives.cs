@@ -787,7 +787,9 @@ namespace MistakesLife.Core.Tests
                 player.Routine?.Set(5, RoutineBlock.Afternoon, null);
                 player.Routine?.Set(6, RoutineBlock.Afternoon, null);
                 player.FreeTime = null;
-                if (!ActionRules.Available(world, content, player, "gente").Any(o => o.Definition.Id == "accion.acercarte" && o.Person?.Id == manager.Id))
+                // Si no le alcanza la plata para acercarse (o no tiene la opción), esa vida no sirve.
+                ActionOption? approach = ActionRules.Available(world, content, player, "gente").FirstOrDefault(o => o.Definition.Id == "accion.acercarte" && o.Person?.Id == manager.Id);
+                if (approach == null || !ActionRules.CanAfford(world, content, player, approach.Definition))
                 {
                     continue;
                 }
