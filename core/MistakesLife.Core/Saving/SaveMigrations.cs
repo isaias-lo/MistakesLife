@@ -449,9 +449,25 @@ namespace MistakesLife.Core.Saving
             // 66 → 67: las licencias médicas (D8-2a). Las partidas viejas no tienen licencias: se leen vacías.
             [66] = save => { },
 
-            // 67 → 68: Flechazo, la app de citas (conexiones, hueco 4). Las partidas viejas no
+            // 67 → 68: las llamadas del celular (D15-3e). La app Llamadas viene de fábrica: los
+            // celulares viejos la reciben. No hay llamadas en curso ni historial: se leen vacíos.
+            [67] = save =>
+            {
+                foreach (JObject phone in save.SelectTokens("world.characters[*].phone").OfType<JObject>())
+                {
+                    if (phone["apps"] is JArray apps && !apps.Any(a => (string?)a == "app.llamadas"))
+                    {
+                        apps.Add("app.llamadas");
+                    }
+                }
+            },
+
+            // 68 → 69: la ayuda de la familia para el pie (D7b-1c2). Nadie la había pedido: se lee vacía.
+            [68] = save => { },
+
+            // 69 → 70: Flechazo, la app de citas (conexiones, hueco 4). Las partidas viejas no
             // tienen cuenta: se crea al tener la app, con perfiles desde esa semana.
-            [67] = save => { },
+            [69] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

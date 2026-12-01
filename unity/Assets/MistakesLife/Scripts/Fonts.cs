@@ -84,6 +84,7 @@ namespace MistakesLife.Unity
         {
             { "vacante", ("Figtree-ExtraBold", "Figtree-SemiBold") },
             { "laburo", ("SpaceGrotesk-Bold", "SpaceGrotesk-Medium") },
+            { "llamadas", ("Figtree-ExtraBold", "Figtree-SemiBold") },
             { "flechazo", ("Fraunces-Bold", "Fraunces-SemiBold") },
         };
 

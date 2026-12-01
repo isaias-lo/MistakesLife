@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>La cuenta de Flechazo guardada (desde la versión 68).</summary>
+    /// <summary>La cuenta de Flechazo guardada (desde la versión 70).</summary>
     internal sealed class FlechazoAccountData
     {
         public string Show { get; set; } = string.Empty;

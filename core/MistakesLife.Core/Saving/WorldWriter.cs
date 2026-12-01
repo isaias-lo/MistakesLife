@@ -138,6 +138,21 @@ namespace MistakesLife.Core.Saving
                     LastCompanyNameId = c.JobSearch.LastCompanyNameId,
                     PositionId = c.JobSearch.PositionId,
                     PostingSalary = c.JobSearch.PostingSalary,
+                    Call = c.JobSearch.Call == null ? null : new JobCallData
+                    {
+                        CallerName = c.JobSearch.Call.CallerName,
+                        CallerFemale = c.JobSearch.Call.CallerFemale,
+                        PostingId = c.JobSearch.Call.PostingId,
+                        AppliedWeek = c.JobSearch.Call.AppliedWeek,
+                        Week = c.JobSearch.Call.Week,
+                        Day = c.JobSearch.Call.Day,
+                        MinuteOfDay = c.JobSearch.Call.MinuteOfDay,
+                        Missed = c.JobSearch.Call.Missed,
+                        CallbackUntilWeek = c.JobSearch.Call.CallbackUntilWeek,
+                        Returned = c.JobSearch.Call.Returned,
+                        Points = c.JobSearch.Call.Points,
+                        Seconds = c.JobSearch.Call.Seconds,
+                    },
                     PortalApplications = c.JobSearch.PortalApplications.Select(a => new JobApplicationData
                     {
                         PostingId = a.PostingId,
@@ -155,6 +170,17 @@ namespace MistakesLife.Core.Saving
                 {
                     SinceWeek = c.Phone.Since.TotalWeeks,
                     Apps = c.Phone.Apps.ToList(),
+                    Calls = c.Phone.Calls.Select(call => new PhoneCallData
+                    {
+                        CallerName = call.CallerName,
+                        CompanyNameId = call.CompanyNameId,
+                        PositionId = call.PositionId,
+                        Week = call.Week,
+                        Day = call.Day,
+                        MinuteOfDay = call.MinuteOfDay,
+                        Status = call.Status.ToString(),
+                        Seconds = call.Seconds,
+                    }).ToList(),
                 },
                 Mail = c.Mail == null ? null : new MailData
                 {
@@ -325,6 +351,8 @@ namespace MistakesLife.Core.Saving
                     Years = c.HomePurchase.Years,
                     Requests = c.HomePurchase.Requests.Count == 0 ? null : c.HomePurchase.Requests
                         .Select(r => new MortgageRequestData { BankId = r.BankId, AnswerWeek = r.AnswerDate.TotalWeeks, Result = r.Result, Seen = r.Seen }).ToList(),
+                    FamilyHelp = c.HomePurchase.FamilyHelp.Count == 0 ? null : c.HomePurchase.FamilyHelp
+                        .Select(h => new FamilyHelpRequestData { PersonId = h.PersonId, Role = h.Role, AnswerWeek = h.AnswerDate.TotalWeeks, Asked = h.Asked, Amount = h.Amount }).ToList(),
                     PaidWith = c.HomePurchase.PaidWith,
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),

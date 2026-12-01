@@ -43,6 +43,7 @@ namespace MistakesLife.Core.Content
         private readonly Dictionary<string, List<ChatDefinition>> _chatsByJournal = new Dictionary<string, List<ChatDefinition>>(StringComparer.Ordinal);
         private readonly List<ChatDefinition> _randomChats = new List<ChatDefinition>();
         private readonly SortedDictionary<string, InstantPhotoDefinition> _instantPhotos = new SortedDictionary<string, InstantPhotoDefinition>(StringComparer.Ordinal);
+        private readonly SortedDictionary<string, CallQuestionDefinition> _callQuestions = new SortedDictionary<string, CallQuestionDefinition>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<InstantPhotoDefinition>> _instantPhotosByJournal = new Dictionary<string, List<InstantPhotoDefinition>>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, FlechazoInterestDefinition> _flechazoInterests = new SortedDictionary<string, FlechazoInterestDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, ChatOpenerDefinition> _chatOpeners = new SortedDictionary<string, ChatOpenerDefinition>(StringComparer.Ordinal);
@@ -96,6 +97,13 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Lo que se puede hacer con el tiempo parado (acciones/), por id.</summary>
         public IEnumerable<ActionDefinition> Actions => _actions.Values;
+
+        /// <summary>Las preguntas de la mini entrevista por teléfono (llamadas/, D15-3e), por id.</summary>
+        public IEnumerable<CallQuestionDefinition> CallQuestions => _callQuestions.Values;
+
+        /// <summary>Las preguntas de la mini entrevista por teléfono de ese tipo ("motivo", "error" o "general").</summary>
+        public IReadOnlyList<CallQuestionDefinition> CallQuestionsOfKind(string kind) =>
+            _callQuestions.Values.Where(q => q.Kind == kind).ToList();
 
         /// <summary>Las preguntas de estudio de todos los ramos y cursos (preguntas/, D5a).</summary>
         public IEnumerable<QuestionSetDefinition> QuestionSets => _questionSets;
@@ -183,7 +191,6 @@ namespace MistakesLife.Core.Content
         /// <summary>La foto de Instante con ese id, o null.</summary>
         public InstantPhotoDefinition? InstantPhoto(string id) => _instantPhotos.TryGetValue(id, out InstantPhotoDefinition? photo) ? photo : null;
 
-        /// <summary>Las fotos de Instante que deja lista para subir esa línea del diario.</summary>
         /// <summary>Los gustos de los perfiles de Flechazo (packs/*/flechazo/), en orden de id.</summary>
         public IReadOnlyList<FlechazoInterestDefinition> FlechazoInterests => _flechazoInterests.Values.ToList();
 
@@ -191,6 +198,7 @@ namespace MistakesLife.Core.Content
         public FlechazoInterestDefinition? FlechazoInterest(string id) =>
             _flechazoInterests.TryGetValue(id, out FlechazoInterestDefinition? interest) ? interest : null;
 
+        /// <summary>Las fotos de Instante que deja lista para subir esa línea del diario.</summary>
         public IReadOnlyList<InstantPhotoDefinition> InstantPhotosForJournal(string journalKey) =>
             _instantPhotosByJournal.TryGetValue(journalKey, out List<InstantPhotoDefinition>? photos) ? photos : (IReadOnlyList<InstantPhotoDefinition>)Array.Empty<InstantPhotoDefinition>();
 
@@ -682,6 +690,22 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>Agrega preguntas de la mini entrevista por teléfono, de un archivo JSON de llamadas/ (una lista).</summary>
+        public void AddCallQuestionsJson(string packId, string sourceName, string json)
+        {
+            foreach (CallQuestionDefinition definition in Deserialize<CallQuestionDefinition>(sourceName, json))
+            {
+                definition.PackId = packId;
+                if (_callQuestions.ContainsKey(definition.Id))
+                {
+                    _errors.Add(new ContentError($"{sourceName} [{definition.Id}]", "id de pregunta de llamada repetido."));
+                    continue;
+                }
+
+                _callQuestions.Add(definition.Id, definition);
+            }
+        }
+
         /// <summary>Agrega lo que el jugador puede escribir primero, de un archivo JSON de escribir/ (una lista).</summary>
         public void AddChatOpenersJson(string packId, string sourceName, string json)
         {
@@ -919,6 +943,7 @@ namespace MistakesLife.Core.Content
             ValidateChats();
             ValidateInstantPhotos();
             ValidateFlechazoInterests();
+            ValidateCallQuestions();
             ValidateChatOpeners();
             ValidateActivities();
             ValidateActions();
@@ -1869,6 +1894,14 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            if (purchase?.DownPaymentHelp is DownPaymentHelpDefinition help
+                && (help.Roles.Count == 0 || help.Roles.Any(r => r != "madre" && r != "padre") || help.Shares.Count == 0 || help.Shares.Any(x => x <= 0 || x > 1) || help.WorkingSalaries < 0 || help.RetiredSalaries < 0
+                    || help.MinAffection < 0 || help.FullAffection < help.MinAffection || help.AnswerWeeks < 1
+                    || country.Economy?.Banks?.Savings?.Goal(help.Goal) == null))
+            {
+                _errors.Add(new ContentError($"{where}.comprar.ayuda_pie", "a_quien con 'madre' o 'padre'; partes entre 0 (sin incluirlo) y 1; sueldos_trabaja y sueldos_jubilado no negativos; carino_todo desde carino_minimo; semanas_respuesta desde 1; meta tiene que ser una meta de economia.bancos.ahorro."));
+            }
+
             foreach (CommuneDefinition commune in communes)
             {
                 // Las genéricas las arriendan los eventos en cualquier comuna: tienen que tener precio en todas.
@@ -2814,6 +2847,19 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            foreach (CallQuestionDefinition question in _callQuestions.Values)
+            {
+                yield return new KeyValuePair<string, string>(question.Id, $"pregunta de llamada {question.Id}");
+                foreach (CallAnswerDefinition answer in question.Answers)
+                {
+                    yield return new KeyValuePair<string, string>(answer.Id, $"pregunta de llamada {question.Id}");
+                    foreach (string key in answer.OnJournal)
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"pregunta de llamada {question.Id}, al_anotar");
+                    }
+                }
+            }
+
             foreach (InstantPhotoDefinition photo in _instantPhotos.Values)
             {
                 yield return new KeyValuePair<string, string>(photo.Id, $"foto {photo.Id}");
@@ -3047,6 +3093,10 @@ namespace MistakesLife.Core.Content
                         // D15-3d: el nombre de la app del portal y el descarte que llega como correo.
                         yield return new KeyValuePair<string, string>(country.Economy.JobSearch.Portal.AppId, $"país {country.Id}");
                         yield return new KeyValuePair<string, string>(Economy.JobPortalRules.RejectionJournal, $"país {country.Id}");
+
+                        // D15-3e: la llamada perdida y la que no devolviste a tiempo (llegan como correo).
+                        yield return new KeyValuePair<string, string>(Economy.JobCallRules.MissedJournal, $"país {country.Id}");
+                        yield return new KeyValuePair<string, string>(Economy.JobCallRules.ExpiredJournal, $"país {country.Id}");
                     }
                 }
 
@@ -3077,6 +3127,20 @@ namespace MistakesLife.Core.Content
                             foreach (string result in Economy.MortgageRules.Refusals.Append(Economy.MortgageRules.Approved))
                             {
                                 yield return new KeyValuePair<string, string>(Economy.MortgageRules.Journal(bank.BankId, result), $"país {country.Id}");
+                            }
+                        }
+
+                        // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.
+                        if (country.Economy.Housing.Purchase.DownPaymentHelp is DownPaymentHelpDefinition help)
+                        {
+                            yield return new KeyValuePair<string, string>(Economy.DownPaymentHelpRules.GiftMovement, $"país {country.Id}");
+                            foreach (string role in help.Roles)
+                            {
+                                yield return new KeyValuePair<string, string>("ui.mitecho.ayuda." + role, $"país {country.Id}");
+                                foreach (string result in Economy.DownPaymentHelpRules.Results)
+                                {
+                                    yield return new KeyValuePair<string, string>(Economy.DownPaymentHelpRules.Journal(role, result), $"país {country.Id}");
+                                }
                             }
                         }
                     }
@@ -3776,6 +3840,62 @@ namespace MistakesLife.Core.Content
         }
 
         /// <summary>Revisa las fotos de Instante: de qué línea del diario nacen y sus textos.</summary>
+        private void ValidateCallQuestions()
+        {
+            string[] kinds = { CallQuestionDefinition.Motive, CallQuestionDefinition.Mistake, CallQuestionDefinition.General };
+            string[] traits = { "apertura", "responsabilidad", "extraversion", "amabilidad", "neuroticismo" };
+            foreach (CallQuestionDefinition question in _callQuestions.Values)
+            {
+                string where = $"pregunta de llamada {question.Id}";
+                CheckId(where, question.Id, "llamada.pregunta.");
+                if (!kinds.Contains(question.Kind))
+                {
+                    _errors.Add(new ContentError(where, $"tipo '{question.Kind}': es 'motivo', 'error' o 'general'."));
+                }
+
+                // En una pregunta de errores se ofrecen los errores reales (hasta dos) y las que no
+                // necesitan diario: esas son de 2 a 4 menos los dos errores.
+                int always = question.Answers.Count(a => a.OnJournal.Count == 0);
+                int maxAlways = question.Kind == CallQuestionDefinition.Mistake ? 4 - Economy.JobCallRules.MaxMistakes : 4;
+                if (always < 2 || always > maxAlways)
+                {
+                    _errors.Add(new ContentError(where, $"tiene de 2 a {maxAlways} respuestas que se ofrecen siempre (sin al_anotar)."));
+                }
+
+                if (question.Kind != CallQuestionDefinition.Mistake && question.Answers.Any(a => a.OnJournal.Count > 0))
+                {
+                    _errors.Add(new ContentError(where, "al_anotar solo va en las respuestas de una pregunta de errores."));
+                }
+
+                foreach (CallAnswerDefinition answer in question.Answers)
+                {
+                    CheckId($"{where}, respuesta {answer.Id}", answer.Id, "llamada.respuesta.");
+                    if (answer.Trait != null && !traits.Contains(answer.Trait))
+                    {
+                        _errors.Add(new ContentError(where, $"respuesta {answer.Id}: el rasgo '{answer.Trait}' no existe."));
+                    }
+
+                    if (answer.Spread < 0)
+                    {
+                        _errors.Add(new ContentError(where, $"respuesta {answer.Id}: azar no puede ser negativo."));
+                    }
+
+                    foreach (string key in answer.OnJournal.Where(k => !k.StartsWith("diario.", StringComparison.Ordinal)))
+                    {
+                        _errors.Add(new ContentError(where, $"respuesta {answer.Id}: al_anotar '{key}' no es una línea del diario."));
+                    }
+                }
+            }
+
+            if (_callQuestions.Count > 0)
+            {
+                foreach (string kind in kinds.Where(k => !_callQuestions.Values.Any(q => q.Kind == k)))
+                {
+                    _errors.Add(new ContentError("llamadas/", $"falta una pregunta de tipo '{kind}'."));
+                }
+            }
+        }
+
         private void ValidateInstantPhotos()
         {
             _instantPhotosByJournal.Clear();

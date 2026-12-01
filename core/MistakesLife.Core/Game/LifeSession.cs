@@ -189,6 +189,7 @@ namespace MistakesLife.Core.Game
             }
 
             Study = null;
+            CallInterview = null;
 
             // Con la máquina del tiempo encendida, el tiempo se para un momento
             // al empezar cada etapa de la vida, para sacar su foto, y sigue.
@@ -360,7 +361,21 @@ namespace MistakesLife.Core.Game
         {
             PendingEvent pending = Pending ?? throw new InvalidOperationException("No hay un evento pendiente.");
             Events.Choose(World, pending, optionIndex);
+            ContinueCall();
             TakeSnapshots();
+        }
+
+        /// <summary>
+        /// D15-3e: si la llamada sigue con una oferta abierta, lo que viene se vive en la misma
+        /// llamada (la oferta o la respuesta a pedir más sueldo), con el tiempo parado.
+        /// </summary>
+        private void ContinueCall()
+        {
+            string? next = Economy.JobCallRules.NextCallEvent(World.Player);
+            if (next != null && Pending == null)
+            {
+                Events.StartNow(World, next);
+            }
         }
 
         /// <summary>
@@ -598,6 +613,28 @@ namespace MistakesLife.Core.Game
             Economy.MortgageRules.Accept(Content, World.Player, bankId);
         }
 
+        /// <summary>
+        /// El jugador le pide a alguien de su familia esa parte de lo que le falta para el pie de la casa
+        /// que eligió (D7b-1c2: todo, la mitad o un cuarto), con ese pie y esos años. Le contesta por
+        /// Mensajito en días.
+        /// </summary>
+        public void AskFamilyForDownPayment(int personId, double share, double downShare, int years)
+        {
+            RequireNoPending();
+            Character player = World.Player;
+            decimal shortfall = Economy.DownPaymentHelpRules.Shortfall(World, Content, player, downShare, years);
+            Economy.DownPaymentHelpRules.Ask(World, Content, player, personId, shortfall, share);
+        }
+
+        /// <summary>El jugador abre una meta de ahorro por lo que le falta para el pie (D7b-1c2).</summary>
+        public void SaveForDownPayment(double downShare, int years)
+        {
+            RequireNoPending();
+            Character player = World.Player;
+            decimal shortfall = Economy.DownPaymentHelpRules.Shortfall(World, Content, player, downShare, years);
+            Economy.DownPaymentHelpRules.Save(World, Content, player, shortfall);
+        }
+
         private void RequireNoPending()
         {
             if (Pending != null)
@@ -619,7 +656,108 @@ namespace MistakesLife.Core.Game
 
             Economy.JobApplication application = Economy.JobPortalRules.Apply(World, Content, World.Player, postingId);
             Devices.MailSystem.Deliver(World, Content);
+
+            // D15-3e: si llaman al minuto, el celular suena ahora mismo.
+            if (Economy.JobCallRules.Ringing(World.Player))
+            {
+                Events.StartNow(World, Economy.JobCallRules.CallEventId);
+            }
+
             return application;
+        }
+
+        /// <summary>D15-3e: si el celular está sonando (o devolviste la llamada): hay que contestar o cortar.</summary>
+        public bool CallRinging => Pending?.EventId == Economy.JobCallRules.CallEventId && Economy.JobCallRules.Ringing(World.Player);
+
+        /// <summary>Las tres preguntas de la llamada que contestó (D15-3e); null si no está en una.</summary>
+        public Economy.JobCallInterview? CallInterview { get; private set; }
+
+        /// <summary>
+        /// Contesta la llamada que suena (D15-3e): el tiempo sigue parado y quien llama hace tres
+        /// preguntas (<see cref="AnswerCallQuestion"/>) hasta <see cref="FinishCall"/>.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Si no está sonando el celular.</exception>
+        public Economy.JobCallInterview StartCall()
+        {
+            if (!CallRinging)
+            {
+                throw new InvalidOperationException("No está sonando el celular.");
+            }
+
+            CallInterview = Economy.JobCallRules.StartInterview(World, Content, World.Player);
+            return CallInterview;
+        }
+
+        /// <summary>Responde la pregunta que va de la llamada (la posición entre las respuestas que ve).</summary>
+        public void AnswerCallQuestion(int position)
+        {
+            Economy.JobCallInterview interview = CallInterview ?? throw new InvalidOperationException("No está en una llamada.");
+            Economy.JobCallRules.Answer(World, World.Player, interview, position);
+        }
+
+        /// <summary>
+        /// Termina las preguntas y responde el momento de la llamada con "contestar": la entrevista
+        /// se resuelve con lo que respondió. Si le ofrecen la pega, la oferta queda pendiente en la
+        /// misma llamada (<see cref="Pending"/>).
+        /// </summary>
+        public Economy.JobCallOutcome FinishCall()
+        {
+            Economy.JobCallInterview interview = CallInterview ?? throw new InvalidOperationException("No está en una llamada.");
+            int option = CallOption(Economy.JobCallRules.AnswerOptionKey) ?? throw new InvalidOperationException("No está sonando el celular.");
+            Economy.JobCallRules.Finish(World.Player, interview);
+            CallInterview = null;
+            Choose(option);
+            Character player = World.Player;
+            if (player.JobSearch?.Stage == Economy.JobSearchStage.Offer)
+            {
+                return Economy.JobCallOutcome.Offer;
+            }
+
+            return player.JobSearch == null && player.Job != null ? Economy.JobCallOutcome.Hired : Economy.JobCallOutcome.Rejected;
+        }
+
+        /// <summary>Corta la llamada que suena (D15-3e): queda perdida y te dejan un mensaje.</summary>
+        public void HangUpCall()
+        {
+            CallInterview = null;
+            int option = CallOption(Economy.JobCallRules.HangUpOptionKey) ?? throw new InvalidOperationException("No está sonando el celular.");
+            Choose(option);
+        }
+
+        /// <summary>
+        /// Devuelve la llamada perdida desde la app Llamadas (D15-3e): la llamada vuelve a sonar
+        /// ahora (para contestarla con <see cref="StartCall"/>). Devuelve si se pudo.
+        /// </summary>
+        public bool CallBack()
+        {
+            if (Pending != null || !Economy.JobCallRules.CanCallBack(World, World.Player))
+            {
+                return false;
+            }
+
+            Economy.JobCallRules.CallBack(World, World.Player);
+            return Events.StartNow(World, Economy.JobCallRules.CallEventId);
+        }
+
+        /// <summary>La opción del momento de la llamada con ese texto; null si no está sonando.</summary>
+        private int? CallOption(string textKey)
+        {
+            PendingEvent? pending = Pending;
+            if (pending == null || pending.EventId != Economy.JobCallRules.CallEventId)
+            {
+                return null;
+            }
+
+            EventDefinition definition = Content.GetEvent(pending.EventId);
+            foreach (int index in pending.AvailableOptions)
+            {
+                if (definition.Options[index].TextKey == textKey)
+                {
+                    return index;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>La tarde de estudio que va (D5a); null si no está estudiando.</summary>

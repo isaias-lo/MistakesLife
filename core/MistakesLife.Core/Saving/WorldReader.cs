@@ -192,6 +192,11 @@ namespace MistakesLife.Core.Saving
                 {
                     character.HomePurchase.Requests.Add(new Economy.MortgageRequest(request.BankId, Date(request.AnswerWeek)) { Result = request.Result, Seen = request.Seen });
                 }
+
+                foreach (FamilyHelpRequestData help in home.FamilyHelp ?? new List<FamilyHelpRequestData>())
+                {
+                    character.HomePurchase.FamilyHelp.Add(new Economy.FamilyHelpRequest(help.PersonId, help.Role, Date(help.AnswerWeek), help.Asked) { Amount = help.Amount });
+                }
             }
 
             if (d.Appointment != null)
@@ -316,6 +321,18 @@ namespace MistakesLife.Core.Saving
                     PositionId = d.JobSearch.PositionId,
                     PostingSalary = d.JobSearch.PostingSalary,
                 };
+                if (d.JobSearch.Call is JobCallData call)
+                {
+                    character.JobSearch.Call = new JobCall(call.CallerName, call.CallerFemale, call.PostingId, call.AppliedWeek, call.Week, call.Day, call.MinuteOfDay)
+                    {
+                        Missed = call.Missed,
+                        CallbackUntilWeek = call.CallbackUntilWeek,
+                        Returned = call.Returned,
+                        Points = call.Points,
+                        Seconds = call.Seconds,
+                    };
+                }
+
                 foreach (JobApplicationData a in d.JobSearch.PortalApplications ?? new List<JobApplicationData>())
                 {
                     character.JobSearch.PortalApplications.Add(new JobApplication(a.PostingId, a.CompanyNameId, a.Target, a.PositionId, a.Salary,
@@ -329,6 +346,12 @@ namespace MistakesLife.Core.Saving
                 foreach (string app in d.Phone.Apps)
                 {
                     phone.Install(app);
+                }
+
+                foreach (PhoneCallData call in d.Phone.Calls ?? new List<PhoneCallData>())
+                {
+                    phone.AddCall(new Devices.PhoneCall(call.CallerName, call.CompanyNameId, call.PositionId, call.Week, call.Day, call.MinuteOfDay,
+                        Parse<Devices.PhoneCallStatus>(call.Status), call.Seconds));
                 }
 
                 character.Phone = phone;

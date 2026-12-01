@@ -12,7 +12,11 @@ namespace MistakesLife.Core.Devices
     /// </summary>
     public sealed class Phone
     {
+        /// <summary>Cuántas llamadas guarda el historial (las más viejas se borran).</summary>
+        public const int MaxCalls = 30;
+
         private readonly List<string> _apps = new List<string>();
+        private readonly List<PhoneCall> _calls = new List<PhoneCall>();
 
         public Phone(GameDate since)
         {
@@ -43,5 +47,18 @@ namespace MistakesLife.Core.Devices
 
         /// <summary>Desinstala una app (si no la tiene, no pasa nada).</summary>
         public void Uninstall(string appId) => _apps.Remove(appId);
+
+        /// <summary>D15-3e: el historial de llamadas, la más vieja primero.</summary>
+        public IReadOnlyList<PhoneCall> Calls => _calls;
+
+        /// <summary>Anota una llamada en el historial (guarda las últimas <see cref="MaxCalls"/>).</summary>
+        public void AddCall(PhoneCall call)
+        {
+            _calls.Add(call ?? throw new ArgumentNullException(nameof(call)));
+            if (_calls.Count > MaxCalls)
+            {
+                _calls.RemoveAt(0);
+            }
+        }
     }
 }

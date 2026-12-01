@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Un perfil de Flechazo guardado (desde la versión 68).</summary>
+    /// <summary>Un perfil de Flechazo guardado (desde la versión 70).</summary>
     internal sealed class FlechazoProfileData
     {
         public string Key { get; set; } = string.Empty;

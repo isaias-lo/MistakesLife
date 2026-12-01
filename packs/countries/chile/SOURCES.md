@@ -462,6 +462,14 @@ Avisos revisados el 2026-11-29. Son precios de oferta (lo que piden los avisos),
 | Puntaje mínimo 450 y 550, y que el banco grande pide contrato | Los mismos que ya usan los créditos de consumo de cada banco (D6) | `puntaje_minimo`, `pide_contrato` |
 | FOGAES: el Estado garantiza parte del crédito y se puede comprar con 10 % de pie, solo viviendas **nuevas** de hasta UF 6.000, con rebaja de tasa; vigente hasta el 31-05-2028 o 80 mil cupos | [Minvu](https://www.minvu.gob.cl/fogaes/) y [Ex-Ante](https://www.ex-ante.cl/?p=379938) | Todavía no está en el juego: los avisos de Mi Techo son casas usadas. Va con las salidas si falta pie |
 
+## Si no alcanza el pie (D7b-1c2, 2026-12-01)
+
+| Dato | Fuente | Dónde queda |
+|---|---|---|
+| El FOGAES ampliado (promulgado en agosto de 2026) sigue siendo **solo para viviendas nuevas** en primera venta hasta UF 6.000; el Minvu dijo en junio de 2026 que evaluaría usadas, sin decisión | [T13](https://www.t13.cl/noticia/te-puede-servir/para-viviendas-hasta-6000-uf-como-funciona-fogaes-ampliado-desde-cuando-estara-26-8-2026), [BioBio](https://www.biobiochile.cl/noticias/servicios/beneficios/2026/08/26/gobierno-promulga-ampliacion-del-fogaes-valor-de-viviendas-podra-ser-de-hasta-6-000-uf.shtml) y [BancoEstado](https://www.bancoestado.cl/content/bancoestado-public/cl/es/home/campanas-bancoestado---bancoestado-personas/2025/garantia-estatal-fogaes-vivienda---bancoestado-personas.html) | No entra todavía: Mi Techo solo vende usadas. Va cuando la app tenga proyectos nuevos |
+| Pedirle ayuda a un familiar es una de las formas en que la gente piensa juntar el pie (cerca de 18 % en la encuesta Chile Nos Habla de la USS) | [CIPER](https://www.ciperchile.cl/2024/12/05/financierizacion-y-deficit-habitacional-en-chile-es-hora-de-cuestionar-el-20-de-pie-que-se-exige-para-comprar-una-vivienda/) | Es una salida del juego, no algo seguro: depende de tu familia |
+| Cuánto pedir lo eliges tú (todo lo que falta, la mitad o un cuarto). Le alcanza hasta 4 sueldos suyos (o 4 sueldos medianos si está jubilado), la mitad si te quiere pero no tanto, nada con poco cariño o sin pega | **Sin fuente**: no encontré una cifra pública de cuánto ayudan las familias (la Encuesta Financiera de Hogares del Banco Central no se pudo abrir). Isaias eligió el 01-12-2026 que el jugador decida cuánto pedir y que el tope quede como estimación | `ayuda_pie` en `country.json`. Por verificar con la Encuesta Financiera de Hogares |
+
 ## Roomies que conoces (D7a-2, 2026-11-29)
 
 | Dato | Fuente | Dónde queda |
