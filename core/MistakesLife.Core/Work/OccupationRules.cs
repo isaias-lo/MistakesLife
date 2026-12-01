@@ -99,6 +99,13 @@ namespace MistakesLife.Core.Work
                 return;
             }
 
+            // Con licencia médica el mes que terminó no fue a la pega: no hay meta que cumplir ni pago variable (D8-2a).
+            if (Health.SickLeaveRules.DaysOffLastMonth(character, date) > 0)
+            {
+                job.PauseGoal();
+                return;
+            }
+
             OccupationDefinition occupation = career.Occupation!;
             GameRandom random = world.Random.Fork("oficio.meta." + character.Id + "." + date.TotalWeeks);
             int percent = MonthPercent(job.Performance, random, EconomyFactor(world, content, character));

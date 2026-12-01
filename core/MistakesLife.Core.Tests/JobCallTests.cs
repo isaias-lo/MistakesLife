@@ -319,7 +319,7 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(player.Phone!.Calls[0].MinuteOfDay, call.MinuteOfDay);
 
             JObject save = JObject.Parse(session.SaveToText());
-            save["version"] = 66;
+            save["version"] = 67;
             JObject phone = save.SelectTokens("world.characters[*].phone").OfType<JObject>().First(p => ((JArray)p["apps"]!).Any(a => (string?)a == "app.llamadas"));
             ((JArray)phone["apps"]!).Where(a => (string?)a == "app.llamadas").ToList().ForEach(a => a.Remove());
             Assert.Contains(JobCallRules.AppId, LifeSession.Load(session.Content, save.ToString()).World.Player.Phone!.Apps);

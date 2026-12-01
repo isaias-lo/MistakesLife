@@ -345,6 +345,24 @@ Los tres bancos son nombres propios del juego que se inspiran en tipos reales de
 | Una cuenta corriente de banco grande pide contrato y una renta mínima, y cobra un plan mensual | Conocimiento general (planes de cuenta corriente de bancos grandes) | `banco.chile.pacifico`: renta líquida mínima $600.000 y mantención $7.900 al mes (estimados, **por verificar** con planes publicados) |
 | Las cuentas digitales se abren desde el celular, desde los 18, sin costo de mantención | Conocimiento general (cuentas de bancos y billeteras digitales) | `banco.chile.tapp`: cuenta vista, mantención 0 |
 
+
+### Licencias médicas (D8-2a, 2026-11-30)
+
+| Dato | Fuente | Dónde se usa |
+|---|---|---|
+| El subsidio por incapacidad laboral se paga desde el día 1 si la licencia dura más de 10 días, y desde el día 4 si dura 10 o menos | SUSESO, Compendio de Normas sobre Licencias Médicas y Subsidios por Incapacidad Laboral; Dirección del Trabajo | `dias_sin_pago` y `hasta_dias_sin_pago` en `salud/licencias.json` |
+| Requisitos: 6 meses de afiliación y 3 meses cotizados en los 6 anteriores; a honorarios, si cotizó en la Operación Renta (Ley 21.133, desde 2019); sin contrato ni cotizaciones no hay subsidio | SUSESO, Compendio (Libro III); ChileAtiende | `meses_cotizados: 3`. **Simplificación:** el juego mira solo los meses en su trabajo actual |
+| Tasa de rechazo en primera instancia, 2024: isapres 23 %, Fonasa 6,5 % | SUSESO, "Evolución de Licencias Médicas Electrónicas 2023-2024" | `rechazo_privada: 0.23`, `rechazo_publica: 0.065` |
+| La COMPIN revirtió el 65,8 % de las licencias que las isapres rechazaron en primera instancia (2023) | Cifras de la SUSESO citadas por la prensa (La Tercera, 2024) | `reclamo_gana: 0.658` |
+| Plazo para reclamar: 15 días hábiles desde que recibes el rechazo (a la COMPIN si te rechaza la isapre; a la SUSESO si te rechaza la COMPIN) | ChileAtiende, ficha 682; Superintendencia de Salud | `reclamo_plazo_semanas: 3` |
+| No te pueden despedir por necesidades de la empresa mientras estás con licencia | Código del Trabajo, art. 161 (inciso final) | Los momentos que te dejan sin trabajo no pasan mientras dura |
+| El subsidio se calcula con tus remuneraciones imponibles de los meses anteriores, sin tus cotizaciones, y no paga impuesto | SUSESO, Compendio | **Simplificación:** el juego usa lo imponible de tu sueldo de hoy dividido en 30 |
+
+Estimaciones por revisar:
+- Cuánto se demora la revisión (`respuesta_semanas: 1`) y la respuesta del reclamo (`reclamo_respuesta_semanas: 4`): no encontré plazos promedio publicados.
+- Ganar el reclamo con un informe de tu médico (`reclamo_gana_con_informe: 0.8`): estimación; la SUSESO no publica el resultado según los antecedentes. Para un rechazo de la COMPIN (que se reclama a la SUSESO) se usa la misma tasa que para la isapre.
+- Los días de licencia por causa (cáncer con tratamiento 90, complicación de la diabetes 30) son estimaciones para que la licencia se note, como pidió Isaias.
+
 ### Tu puntaje (D6-2a, `economia.bancos.puntaje`)
 
 | Dato | Fuente | Valor en el juego |

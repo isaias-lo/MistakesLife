@@ -335,6 +335,9 @@ namespace MistakesLife.Core.Characters
         /// <summary>Las consultas a las que fue (D8-1b), de la más antigua a la más nueva.</summary>
         public System.Collections.Generic.List<Health.MedicalVisit> MedicalVisits { get; } = new System.Collections.Generic.List<Health.MedicalVisit>();
 
+        /// <summary>Sus licencias médicas (D8-2a), de la más antigua a la más nueva. La última puede estar en curso.</summary>
+        public System.Collections.Generic.List<Health.SickLeave> SickLeaves { get; } = new System.Collections.Generic.List<Health.SickLeave>();
+
         /// <summary>Meses seguidos que terminó con el dinero en negativo (estrés financiero).</summary>
         public int MonthsInRed { get; set; }
 

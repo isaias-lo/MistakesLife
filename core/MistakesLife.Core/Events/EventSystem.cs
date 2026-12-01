@@ -241,7 +241,7 @@ namespace MistakesLife.Core.Events
         {
             foreach (EventDefinition ev in Content.Events.Where(e => e.Date != null))
             {
-                // La hora médica y la visita a una casa pasan cada vez que las pides; los demás, una vez al año.
+                // La hora médica y la visita a una casa pasan cada vez que las pides, y el rechazo de la licencia cada vez que te la rechazan; los demás, una vez al año.
                 if (!IsDateThisWeek(world, ev, player) || (!ev.OnPlayerDate && HappenedThisYear(world, ev, player)))
                 {
                     continue;
@@ -286,6 +286,7 @@ namespace MistakesLife.Core.Events
         private static bool IsDateThisWeek(World world, EventDefinition ev, Character player) =>
             ev.FixedDayOfYear.HasValue && world.Date.ContainsDayOfYear(ev.FixedDayOfYear.Value) || ev.OnBirthday
             || (ev.OnAppointment && Health.HealthPlaceRules.IsDue(world, player))
+            || (ev.OnSickLeaveRejected && Health.SickLeaveRules.CanAppeal(player))
             || (ev.OnHouseVisit && Economy.HomeVisitRules.IsDue(world, player))
             || (ev.OnMortgageAnswer && Economy.MortgageRules.IsDue(player));
 
@@ -556,6 +557,7 @@ namespace MistakesLife.Core.Events
 
         private static bool Passes(EventDefinition definition, EventScope scope) =>
             (definition.CountryId == null || scope.Subject.Residence?.CountryId == definition.CountryId)
+            && !(Health.SickLeaveRules.OnLeave(scope.Subject, scope.World.Date) && Health.SickLeaveRules.Holds(definition))
             && (definition.CompiledConditions == null || definition.CompiledConditions.IsTrue(scope));
 
         private static bool HasHappened(World world, string eventId, int characterId) =>

@@ -100,6 +100,7 @@ namespace MistakesLife.Core.Game
                 .Register(new GriefSystem())
                 .Register(new Health.AppointmentSystem())
                 .Register(new HomePurchaseSystem(content))
+                .Register(new Health.SickLeaveSystem(content))
                 .Register(new RelativesFamilySystem(content))
                 .Register(new PeopleWorkSystem(content))
                 .Register(new InterestingPeopleSystem(content))

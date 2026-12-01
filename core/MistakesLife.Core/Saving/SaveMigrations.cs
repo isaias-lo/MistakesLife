@@ -441,13 +441,17 @@ namespace MistakesLife.Core.Saving
             // 64 → 65: Instante, la app de fotos (conexiones, hueco 4). Las partidas viejas no
             // tienen cuenta: se crea al tener la app, sin fotos de antes.
             [64] = save => { },
+
             // 65 → 66: cómo pagas la casa (D7b-1c). Las casas que se estaban viendo no tienen
             // preaprobaciones ni forma de pago: se leen vacías.
             [65] = save => { },
 
-            // 66 → 67: las llamadas del celular (D15-3e). La app Llamadas viene de fábrica: los
+            // 66 → 67: las licencias médicas (D8-2a). Las partidas viejas no tienen licencias: se leen vacías.
+            [66] = save => { },
+
+            // 67 → 68: las llamadas del celular (D15-3e). La app Llamadas viene de fábrica: los
             // celulares viejos la reciben. No hay llamadas en curso ni historial: se leen vacíos.
-            [66] = save =>
+            [67] = save =>
             {
                 foreach (JObject phone in save.SelectTokens("world.characters[*].phone").OfType<JObject>())
                 {

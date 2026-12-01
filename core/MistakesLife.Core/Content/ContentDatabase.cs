@@ -36,6 +36,7 @@ namespace MistakesLife.Core.Content
         private readonly List<HealthRiskDefinition> _healthRisks = new List<HealthRiskDefinition>();
         private readonly List<HealthPlaceDefinition> _healthPlaces = new List<HealthPlaceDefinition>();
         private readonly List<CommuneHealthDefinition> _communeHealth = new List<CommuneHealthDefinition>();
+        private readonly List<SickLeaveRulesDefinition> _sickLeaveRules = new List<SickLeaveRulesDefinition>();
         private readonly Dictionary<string, List<MailDefinition>> _mailsByJournal = new Dictionary<string, List<MailDefinition>>(StringComparer.Ordinal);
         private readonly List<MailDefinition> _periodicMails = new List<MailDefinition>();
         private readonly SortedDictionary<string, ChatDefinition> _chats = new SortedDictionary<string, ChatDefinition>(StringComparer.Ordinal);
@@ -147,6 +148,9 @@ namespace MistakesLife.Core.Content
 
         /// <summary>La salud de esa comuna (salud/ de un país, D8-1b), o null si no tiene datos.</summary>
         public CommuneHealthDefinition? CommuneHealth(string communeId) => _communeHealth.Find(c => c.CommuneId == communeId);
+
+        /// <summary>Cómo funcionan las licencias médicas en ese país (D8-2a), o null si todavía no las tiene.</summary>
+        public SickLeaveRulesDefinition? SickLeaveRules(string countryId) => _sickLeaveRules.Find(r => r.CountryId == countryId);
 
         /// <summary>Los riesgos por hábitos de la ficha médica (salud/, D8-1), en el orden de los paquetes.</summary>
         public IReadOnlyList<HealthRiskDefinition> HealthRisks => _healthRisks;
@@ -588,6 +592,19 @@ namespace MistakesLife.Core.Content
                 _communeHealth.Add(commune);
             }
 
+            if (file.SickLeave != null)
+            {
+                file.SickLeave.PackId = packId;
+                if (_sickLeaveRules.Any(r => r.PackId == packId))
+                {
+                    _errors.Add(new ContentError(sourceName, "el paquete ya tiene sus reglas de licencias médicas."));
+                }
+                else
+                {
+                    _sickLeaveRules.Add(file.SickLeave);
+                }
+            }
+
             foreach (HealthRiskDefinition risk in file.Risks)
             {
                 risk.PackId = packId;
@@ -835,6 +852,12 @@ namespace MistakesLife.Core.Content
             {
                 place.CountryId = countryOfPack.TryGetValue(place.PackId, out string? countryId) ? countryId : null;
                 ValidateHealthPlace(place);
+            }
+
+            foreach (SickLeaveRulesDefinition rules in _sickLeaveRules)
+            {
+                rules.CountryId = countryOfPack.TryGetValue(rules.PackId, out string? countryId) ? countryId : null;
+                ValidateSickLeaveRules(rules);
             }
 
             foreach (CommuneHealthDefinition commune in _communeHealth)
@@ -2980,6 +3003,14 @@ namespace MistakesLife.Core.Content
                     }
                 }
 
+                if (SickLeaveRules(country.Id) != null)
+                {
+                    foreach (string key in Health.SickLeaveRules.TextKeys)
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+                }
+
                 if (country.Economy?.JobSearch != null)
                 {
                     foreach (JobSearchMethodDefinition method in country.Economy.JobSearch.Methods)
@@ -3481,6 +3512,29 @@ namespace MistakesLife.Core.Content
         }
 
         /// <summary>Revisa un lugar de salud: id, país, atención que existe, médicos y espera.</summary>
+        private void ValidateSickLeaveRules(SickLeaveRulesDefinition rules)
+        {
+            string where = "licencias médicas del paquete " + rules.PackId;
+            if (rules.CountryId == null)
+            {
+                _errors.Add(new ContentError(where, "las licencias van en el paquete de un país."));
+            }
+
+            foreach (double chance in new[] { rules.PublicRejection, rules.PrivateRejection, rules.AppealWin, rules.AppealWinWithReport })
+            {
+                if (chance < 0 || chance > 1)
+                {
+                    _errors.Add(new ContentError(where, "las probabilidades van entre 0 y 1."));
+                }
+            }
+
+            if (rules.ResponseWeeks < 1 || rules.AppealWindowWeeks < 1 || rules.AppealResponseWeeks < 1 || rules.MonthsContributed < 0
+                || rules.UnpaidDays < 0 || rules.UnpaidUpToDays < 0)
+            {
+                _errors.Add(new ContentError(where, "las semanas de respuesta y de reclamo son al menos 1, y los días y meses no son negativos."));
+            }
+        }
+
         private void ValidateHealthPlace(HealthPlaceDefinition place)
         {
             string where = $"lugar de salud {place.Id}";
@@ -3862,7 +3916,7 @@ namespace MistakesLife.Core.Content
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\" o \"{EventDefinition.MortgageDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\" o \"{EventDefinition.SickLeaveRejectedDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;
