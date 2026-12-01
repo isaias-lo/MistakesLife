@@ -443,6 +443,10 @@ namespace MistakesLife.Core.Events
                         : null);
                 case "precio_plan_salud":
                     return Value.FromNumber((double)PlanPriceToday(scope));
+                case "creditos_casa_aprobados":
+                    return Value.FromNumber(Economy.MortgageRules.ApprovedBanks(((EventScope)scope).Content, _character).Count);
+                case "bancos_casa_esperando":
+                    return Value.FromNumber(_character.HomePurchase?.Requests.Count(r => r.Result == null) ?? 0);
                 case "hora_medica":
                     return Value.FromBool(MistakesLife.Core.Health.HealthPlaceRules.IsDue(((EventScope)scope).World, _character));
                 case "lugar_hora":
@@ -1417,6 +1421,26 @@ namespace MistakesLife.Core.Events
                     if (MistakesLife.Core.Health.SickLeaveRules.CanAppeal(_character))
                     {
                         MistakesLife.Core.Health.SickLeaveRules.AcceptRejection(_character);
+                    }
+
+                    return Value.Null;
+                case "aceptar_credito_casa":
+                case "ver_respuesta_banco":
+                    // La preaprobación del crédito de la casa (D7b-1c): seguir con el banco de menor tasa que la aprobó, o solo leerla.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    if (_character.HomePurchase == null)
+                    {
+                        throw new ScriptException($"jugador.{method}(): no está viendo ninguna casa (momentos con \"fecha\": \"preaprobacion_casa\").");
+                    }
+
+                    if (method == "aceptar_credito_casa")
+                    {
+                        Economy.MortgageRules.Accept(((EventScope)scope).Content, _character);
+                    }
+                    else
+                    {
+                        Economy.MortgageRules.MarkSeen(_character);
                     }
 
                     return Value.Null;

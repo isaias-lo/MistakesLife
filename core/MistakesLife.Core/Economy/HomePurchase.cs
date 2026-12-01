@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using MistakesLife.Core.Time;
 
 namespace MistakesLife.Core.Economy
@@ -57,5 +58,17 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>El precio acordado: el publicado, o lo que ofreció si el dueño aceptó.</summary>
         public decimal AgreedUnitPrice { get; set; }
+
+        /// <summary>El pie que eligió al pedir el crédito (0.2 = 20 %), o null si todavía no elige (D7b-1c).</summary>
+        public double? DownShare { get; set; }
+
+        /// <summary>Los años del crédito que eligió, o null si todavía no elige.</summary>
+        public int? Years { get; set; }
+
+        /// <summary>Las preaprobaciones que pidió, una por banco, en el orden en que las pidió.</summary>
+        public List<MortgageRequest> Requests { get; } = new List<MortgageRequest>();
+
+        /// <summary>Cómo la paga, cuando ya decidió: <see cref="MortgageRules.Cash"/> o el banco del crédito. Null antes.</summary>
+        public string? PaidWith { get; set; }
     }
 }

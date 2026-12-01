@@ -1,0 +1,16 @@
+[
+  {"id": "correo.chile.casa.nacional.aprobado", "remitente": "remitente.banco_nacional", "tema": "banco", "al_anotar": ["diario.casa.banco.nacional.aprobado"]},
+  {"id": "correo.chile.casa.nacional.deudas", "remitente": "remitente.banco_nacional", "tema": "banco", "al_anotar": ["diario.casa.banco.nacional.deudas"]},
+  {"id": "correo.chile.casa.nacional.contrato", "remitente": "remitente.banco_nacional", "tema": "banco", "al_anotar": ["diario.casa.banco.nacional.contrato"]},
+  {"id": "correo.chile.casa.nacional.antiguedad", "remitente": "remitente.banco_nacional", "tema": "banco", "al_anotar": ["diario.casa.banco.nacional.antiguedad"]},
+  {"id": "correo.chile.casa.nacional.puntaje", "remitente": "remitente.banco_nacional", "tema": "banco", "al_anotar": ["diario.casa.banco.nacional.puntaje"]},
+  {"id": "correo.chile.casa.nacional.pie", "remitente": "remitente.banco_nacional", "tema": "banco", "al_anotar": ["diario.casa.banco.nacional.pie"]},
+  {"id": "correo.chile.casa.nacional.renta", "remitente": "remitente.banco_nacional", "tema": "banco", "al_anotar": ["diario.casa.banco.nacional.renta"]},
+  {"id": "correo.chile.casa.pacifico.aprobado", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.aprobado"]},
+  {"id": "correo.chile.casa.pacifico.deudas", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.deudas"]},
+  {"id": "correo.chile.casa.pacifico.contrato", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.contrato"]},
+  {"id": "correo.chile.casa.pacifico.antiguedad", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.antiguedad"]},
+  {"id": "correo.chile.casa.pacifico.puntaje", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.puntaje"]},
+  {"id": "correo.chile.casa.pacifico.pie", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.pie"]},
+  {"id": "correo.chile.casa.pacifico.renta", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.renta"]}
+]

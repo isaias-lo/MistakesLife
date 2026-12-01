@@ -442,8 +442,12 @@ namespace MistakesLife.Core.Saving
             // tienen cuenta: se crea al tener la app, sin fotos de antes.
             [64] = save => { },
 
-            // 65 → 66: las licencias médicas (D8-2a). Las partidas viejas no tienen licencias: se leen vacías.
+            // 65 → 66: cómo pagas la casa (D7b-1c). Las casas que se estaban viendo no tienen
+            // preaprobaciones ni forma de pago: se leen vacías.
             [65] = save => { },
+
+            // 66 → 67: las licencias médicas (D8-2a). Las partidas viejas no tienen licencias: se leen vacías.
+            [66] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

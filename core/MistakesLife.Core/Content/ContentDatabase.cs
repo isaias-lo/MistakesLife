@@ -1835,6 +1835,15 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError($"{where}.comprar", "app empieza con 'app.'; valor_unidad mayor que 0; pie_minimo entre 0 y 1; tasa_anual no negativa; plazos_anos con años desde 1 y que incluyan plazo_aviso; maximo_dividendo_sueldo entre 0 y 1; meses_trabajo, seguros_mes, gastos_compra y edad_app no negativos; avisos_por_vivienda desde 1; variacion_precio entre 0 y 1; semanas_visita y semanas_respuesta_oferta desde 1; rebaja_oferta entre 0 y 1; acepta_oferta entre 0 y 1; acepta_por_sobreprecio no negativo."));
             }
 
+            foreach (MortgageBankDefinition bank in purchase?.Banks ?? new List<MortgageBankDefinition>())
+            {
+                if (bank.AnnualRate < 0 || bank.AnswerWeeks < 1 || bank.MinScore < 0
+                    || country.Economy?.Banks?.Banks.All(b => b.Id != bank.BankId) != false)
+                {
+                    _errors.Add(new ContentError($"{where}.comprar.bancos", $"{bank.BankId}: tiene que ser un banco de economia.bancos, con tasa_anual y puntaje_minimo no negativos y semanas_respuesta desde 1."));
+                }
+            }
+
             foreach (CommuneDefinition commune in communes)
             {
                 // Las genéricas las arriendan los eventos en cualquier comuna: tienen que tener precio en todas.
@@ -3008,6 +3017,16 @@ namespace MistakesLife.Core.Content
                         {
                             yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                         }
+
+                        // D7b-1c: lo que contesta cada banco a la preaprobación del crédito.
+                        foreach (MortgageBankDefinition bank in country.Economy.Housing.Purchase.Banks)
+                        {
+                            yield return new KeyValuePair<string, string>(bank.BankId, $"país {country.Id}");
+                            foreach (string result in Economy.MortgageRules.Refusals.Append(Economy.MortgageRules.Approved))
+                            {
+                                yield return new KeyValuePair<string, string>(Economy.MortgageRules.Journal(bank.BankId, result), $"país {country.Id}");
+                            }
+                        }
                     }
                 }
 
@@ -3799,7 +3818,7 @@ namespace MistakesLife.Core.Content
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\" o \"{EventDefinition.SickLeaveRejectedDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\" o \"{EventDefinition.SickLeaveRejectedDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;

@@ -96,5 +96,9 @@ namespace MistakesLife.Core.Content
         /// </summary>
         [JsonProperty("acepta_por_sobreprecio")]
         public double OfferAcceptancePerOverprice { get; set; } = 3;
+
+        /// <summary>Los bancos que dan créditos hipotecarios, con su tasa y lo que piden (D7b-1c).</summary>
+        [JsonProperty("bancos")]
+        public List<MortgageBankDefinition> Banks { get; set; } = new List<MortgageBankDefinition>();
     }
 }
