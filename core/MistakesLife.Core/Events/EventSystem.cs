@@ -270,7 +270,8 @@ namespace MistakesLife.Core.Events
             || (ev.OnAppointment && Health.HealthPlaceRules.IsDue(world, player))
             || (ev.OnSickLeaveRejected && Health.SickLeaveRules.CanAppeal(player))
             || (ev.OnHouseVisit && Economy.HomeVisitRules.IsDue(world, player))
-            || (ev.OnMortgageAnswer && Economy.MortgageRules.IsDue(player));
+            || (ev.OnMortgageAnswer && Economy.MortgageRules.IsDue(player))
+            || (ev.OnFlechazoDate && FlechazoRules.IsDue(world, player));
 
         private static bool HappenedThisYear(World world, EventDefinition ev, Character player) =>
             world.EventHistory.Any(r => r.EventId == ev.Id && r.CharacterId == player.Id && world.Date.WeeksSince(r.Date) < GameDate.WeeksPerYear);

@@ -190,6 +190,13 @@ namespace MistakesLife.Core.Tests
         {
             LifeSession session = WorkingIn(Taxes);
             ToNextMonth(session);
+            // Si quedó esperando el momento de otra tarea, se vive antes de dejar solo la del IVA
+            // (si no, ese momento pediría una tarea que ya no está).
+            while (session.Pending != null)
+            {
+                session.Choose(session.Pending.AvailableOptions[0]);
+            }
+
             Character player = session.World.Player;
             player.Job!.Tasks.Clear();
             player.Job.Tasks.Add(new WorkTask("tarea.contabilidad.iva", session.World.Date.TotalWeeks + 1));

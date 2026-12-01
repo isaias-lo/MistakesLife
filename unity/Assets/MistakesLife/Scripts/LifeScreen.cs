@@ -260,6 +260,12 @@ namespace MistakesLife.Unity
             _phone.ShowHomeMarket(_presenter!, page);
         }
 
+        /// <summary>Abre Flechazo en el celular, en una de sus páginas, para las capturas.</summary>
+        public void OpenFlechazoForCapture(FlechazoScreen.Page page, int matchIndex)
+        {
+            _phone.ShowFlechazo(_presenter!, page, matchIndex);
+        }
+
         public void OpenPhoneForCapture(bool mail, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);

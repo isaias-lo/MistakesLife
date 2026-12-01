@@ -158,6 +158,8 @@ La identidad del juego es **un diario y un expediente de tu vida**: titulares de
 
 **Pero toda app respeta el modo del jugador** (Isaias, 30-11-2026): si eligió modo oscuro o claro para cuidar su vista, las apps del celular también cambian. Por eso cada app se diseña con sus dos juegos de colores, el oscuro y el claro, con la misma identidad. El oscuro nunca es negro: es un color oscuro con tono (como el café tinta de Instante). Instante: en modo oscuro "Revelado" (café tinta #17130F, papel #241E19, rojo tomate #FF7A4D); en modo claro "Postal" (fondo #EEF1F8, tarjetas blancas, azul cobalto #2747D9 y amarillo #FFD23F). Bocetos: https://claude.ai/artifact/3acDLxDweakhATfs3X7rXE
 
+Flechazo, la app de citas (Isaias eligió la identidad A "Vino" el 01-12-2026): en modo oscuro granate profundo #1A1014, tarjetas #2A1A21 y rosado #E0577E; en modo claro fondo #FBF3F5, tarjetas blancas y vino #A8264F. Titulares en Fraunces (Google Fonts, OFL), el resto en la letra del juego. Bocetos: https://claude.ai/artifact/3nXwTSPSLgocs3U3j4m5xW
+
 **Sonidos del sistema** (objetos reales del mundo del diario, siempre el mismo para la misma acción): botón amarillo = pasada de destacador; seguir un mes = hojas de diario que pasan; un año = fajo de diarios que cae; momento de rutina = papel que se desliza; momento grave = golpe grave y teletipo; algo queda registrado = timbre de goma; capítulo = rotativa de imprenta; mensaje o correo = vibración corta; dinero = clic de cajero, más grave si sale; no se puede = golpe seco.
 
 **Dos reglas para cuidarla:**

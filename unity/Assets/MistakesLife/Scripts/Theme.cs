@@ -500,7 +500,7 @@ namespace MistakesLife.Unity
             "app.correo" => UiFactory.Hex(0x1A73E8),
             "app.mensajito" => UiFactory.Hex(0x25A35A),
             "app.instante" => InstanteAccent,
-            "app.flechazo" => UiFactory.Hex(0xF2545B),
+            "app.flechazo" => FlechazoAccent,
             "app.mitubo" => UiFactory.Hex(0xD92B2B),
             "app.sonar" => UiFactory.Hex(0x1E9E7A),
             "app.banco" => UiFactory.Hex(0x0F5E73),
@@ -595,5 +595,33 @@ namespace MistakesLife.Unity
             Color[] tones = LightMode ? InstanteLightPhotos : InstanteDarkPhotos;
             return tones[sum % tones.Length];
         }
+
+        // ─── Flechazo, la app de citas (bocetos aprobados el 01-12-2026, identidad A "Vino") ───
+        // Granate profundo con rosado en modo oscuro (nunca negro) y rosado claro con vino en modo
+        // claro. Los titulares van en Fraunces (Fonts.Brands["flechazo"]).
+
+        /// <summary>El fondo de Flechazo.</summary>
+        public static Color FlechazoBack => LightMode ? UiFactory.Hex(0xFBF3F5) : UiFactory.Hex(0x1A1014);
+
+        /// <summary>Las tarjetas (el perfil, cada match, las burbujas de la otra persona).</summary>
+        public static Color FlechazoCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x2A1A21);
+
+        /// <summary>La letra de Flechazo.</summary>
+        public static Color FlechazoInk => LightMode ? UiFactory.Hex(0x2A0F1A) : UiFactory.Hex(0xF6E9EC);
+
+        /// <summary>La letra secundaria (más de 4,5:1 sobre el fondo y las tarjetas).</summary>
+        public static Color FlechazoMuted => LightMode ? UiFactory.Hex(0x6B4A55) : UiFactory.Hex(0xC9AEB6);
+
+        /// <summary>El color de Flechazo: rosado en oscuro, vino en claro. Me gusta, la página abierta y tus burbujas.</summary>
+        public static Color FlechazoAccent => LightMode ? UiFactory.Hex(0xA8264F) : UiFactory.Hex(0xE0577E);
+
+        /// <summary>El texto sobre el color de Flechazo.</summary>
+        public static Color FlechazoAccentInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x1A1014);
+
+        /// <summary>Lo que todavía no sabes de alguien (sus barras en gris) y el botón No.</summary>
+        public static Color FlechazoUnknown => LightMode ? UiFactory.Hex(0xE8D9DE) : UiFactory.Hex(0x3A2A31);
+
+        /// <summary>Un gusto en común contigo: fondo suave con el color de Flechazo.</summary>
+        public static Color FlechazoShared => LightMode ? UiFactory.Hex(0xF6DCE4) : UiFactory.Hex(0x4A2232);
     }
 }

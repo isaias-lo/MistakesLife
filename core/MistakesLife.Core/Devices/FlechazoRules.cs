@@ -1,0 +1,511 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using MistakesLife.Core.Characters;
+using MistakesLife.Core.Content;
+using MistakesLife.Core.Life;
+using MistakesLife.Core.Randomness;
+using MistakesLife.Core.Time;
+using MistakesLife.Core.Worlds;
+
+namespace MistakesLife.Core.Devices
+{
+    /// <summary>
+    /// Flechazo, la app de citas (bocetos aprobados por Isaias el 01-12-2026, identidad A "Vino").
+    /// Como en una app de verdad:
+    /// <list type="bullet">
+    /// <item>cada semana llegan <see cref="ProfilesPerWeek"/> perfiles de gente de tu ciudad, del
+    /// género y las edades que quieres ver. Muestran lo que muestra una app: nombre, edad, en qué
+    /// anda (con los datos reales de empleo del país), su comuna, qué busca, sus gustos y su foto.
+    /// Su carácter, su salud y su plata no se ven: se descubren en persona;</item>
+    /// <item>le das me gusta o no. Si le gustas también, hay match: recién ahí nace como persona
+    /// del mundo, con esos mismos datos (antes no ocupa lugar en la partida);</item>
+    /// <item>conversan en la app sobre sus gustos: lo que contestas le suma o le resta cariño. Si
+    /// nadie escribe en una semana, el match se enfría;</item>
+    /// <item>la invitas a una cita (un café, unas cervezas o caminar por un parque). Contesta la
+    /// semana siguiente, según cuánto le gustas; si dice que sí, la cita es la semana después, en
+    /// ese lugar y con esa persona: un momento en 3D. Después sigue en Tu gente y en Mensajito.</item>
+    /// </list>
+    /// </summary>
+    public static class FlechazoRules
+    {
+        /// <summary>La app que hay que tener en el celular.</summary>
+        public const string AppId = "app.flechazo";
+
+        /// <summary>Las apps de citas son para mayores de edad (sus condiciones piden 18 años).</summary>
+        public const int MinAge = 18;
+
+        /// <summary>
+        /// Perfiles por semana. Las apps gratis limitan los me gusta por día; aquí, como el juego
+        /// avanza de a semanas, son unos pocos perfiles por semana para que cada uno se mire.
+        /// </summary>
+        public const int ProfilesPerWeek = 7;
+
+        /// <summary>Cuántos gustos muestra cada perfil.</summary>
+        public const int InterestsPerProfile = 3;
+
+        /// <summary>
+        /// Probabilidad de que a alguien le gustes de vuelta, con la misma apariencia que tú y sin
+        /// gustos en común. Estimación: en las apps la mayoría de los me gusta no son mutuos.
+        /// </summary>
+        public const double BaseMatchChance = 0.3;
+
+        /// <summary>Cuánto suma a esa probabilidad cada gusto en común.</summary>
+        public const double SharedInterestBonus = 0.08;
+
+        /// <summary>La probabilidad de match nunca baja de esto ni sube de <see cref="MaxMatchChance"/>.</summary>
+        public const double MinMatchChance = 0.05;
+
+        public const double MaxMatchChance = 0.9;
+
+        /// <summary>Lo que siente por ti quien hizo match: le gustaste, pero todavía no te conoce.</summary>
+        public const int MatchAffection = 40;
+
+        /// <summary>Probabilidad de que la otra persona escriba primero cada semana, si nadie ha escrito.</summary>
+        public const double OtherWritesChance = 0.5;
+
+        /// <summary>Semanas sin que nadie escriba para que el match se enfríe.</summary>
+        public const int CoolWeeks = 1;
+
+        /// <summary>De cuántos gustos te pregunta antes de esperar que la invites.</summary>
+        public const int MaxQuestions = 2;
+
+        /// <summary>Si la cita no alcanza a pasar en estas semanas (pasó otro momento), se pierde.</summary>
+        public const int MissedWeeks = 3;
+
+        /// <summary>Con este cariño, la mitad de la gente dice que sí a una cita; cada punto más, más probable.</summary>
+        public const int HalfYesAffection = 45;
+
+        /// <summary>Los lugares a los que se puede invitar a una primera cita (lugares del barrio, con su 3D).</summary>
+        public static readonly string[] DatePlaces = { "lugar.barrio.cafe", "lugar.barrio.bar", "lugar.barrio.parque" };
+
+        /// <summary>Lo que puede buscar alguien en la app (claves de su texto).</summary>
+        public static readonly string[] LookingForKeys = { "flechazo.busca.serio", "flechazo.busca.casual", "flechazo.busca.ver" };
+
+        /// <summary>La línea del diario al conocerse en persona (quien te escribe después por Mensajito).</summary>
+        public const string MetJournal = "diario.flechazo.primera_cita";
+
+        /// <summary>La marca de quien conociste por Flechazo (para Tu gente).</summary>
+        public static string MetFlag(Character player) => "flechazo_de." + player.Id.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>Si ese personaje tiene la app y la edad para usarla.</summary>
+        public static bool CanUse(World world, Character character) =>
+            character.Phone != null && character.Phone.Has(AppId) && character.AgeInYears(world.Date) >= MinAge;
+
+        /// <summary>A quién quiere ver alguien al crear su cuenta: según su orientación (después lo cambia en la app).</summary>
+        public static FlechazoShow DefaultShow(Character player)
+        {
+            if (player.GenderIdentity == Gender.NonBinary || player.Orientation == Orientation.Bisexual)
+            {
+                return FlechazoShow.Everyone;
+            }
+
+            bool women = player.Orientation == Orientation.Homosexual
+                ? player.GenderIdentity == Gender.Female
+                : player.GenderIdentity != Gender.Female;
+            return women ? FlechazoShow.Women : FlechazoShow.Men;
+        }
+
+        /// <summary>Crea la cuenta: a quién ve según su orientación, y edades de 4 años menos a 4 más que él.</summary>
+        public static FlechazoAccount NewAccount(World world, Character player)
+        {
+            int age = player.AgeInYears(world.Date);
+            return new FlechazoAccount(DefaultShow(player), Math.Max(MinAge, age - 4), Math.Max(MinAge, age + 4));
+        }
+
+        /// <summary>Los perfiles de esta semana, de gente de la ciudad del jugador que calza con lo que quiere ver.</summary>
+        public static IReadOnlyList<FlechazoProfile> Profiles(World world, ContentDatabase content, Character player, FlechazoAccount account)
+        {
+            var profiles = new List<FlechazoProfile>();
+            if (player.Residence == null)
+            {
+                return profiles;
+            }
+
+            for (int i = 0; i < ProfilesPerWeek; i++)
+            {
+                profiles.Add(Profile(world, content, player, account, i));
+            }
+
+            return profiles;
+        }
+
+        /// <summary>Un perfil, siempre igual para el mismo jugador, la misma semana y el mismo número.</summary>
+        private static FlechazoProfile Profile(World world, ContentDatabase content, Character player, FlechazoAccount account, int index)
+        {
+            string key = string.Format(CultureInfo.InvariantCulture, "flechazo.{0}.{1}.{2}", player.Id, world.Date.TotalWeeks, index);
+            GameRandom random = new GameRandom(world.Seed).Fork(key);
+            CountryDefinition country = content.GetCountry(player.Residence!.CountryId);
+            Gender gender = account.Show == FlechazoShow.Women ? Gender.Female
+                : account.Show == FlechazoShow.Men ? Gender.Male
+                : random.Chance(0.5) ? Gender.Female : Gender.Male;
+            Sex sex = gender == Gender.Female ? Sex.Female : Sex.Male;
+            int age = random.NextInt(account.MinAge, account.MaxAge + 1);
+            string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
+            string lastName = WorldFactory.Surnames(country, random.Pick(country.Names.Surnames), random.Pick(country.Names.Surnames));
+            string communeId = Commune(country, player, random);
+            (WorkStatus work, string? careerId) = country.PeopleWork == null
+                ? (WorkStatus.Working, null)
+                : PeopleWorkSystem.Guess(country.PeopleWork, sex, age, random.Fork("pega"));
+            List<string> pool = content.FlechazoInterests.Select(i => i.Id).ToList();
+            var interests = new List<string>();
+            while (interests.Count < InterestsPerProfile && pool.Count > 0)
+            {
+                int pick = random.NextInt(pool.Count);
+                interests.Add(pool[pick]);
+                pool.RemoveAt(pick);
+            }
+
+            string lookingFor = random.Pick(LookingForKeys);
+            int looks = (random.NextInt(LooksRules.MinInherited, LooksRules.MaxInherited + 1) + random.NextInt(LooksRules.MinInherited, LooksRules.MaxInherited + 1)) / 2;
+            return new FlechazoProfile(key, firstName, lastName, sex, gender, age, communeId, work, careerId, interests, lookingFor, looks);
+        }
+
+        /// <summary>Una comuna de la ciudad del jugador, más seguido las que tienen más gente.</summary>
+        private static string Commune(CountryDefinition country, Character player, GameRandom random)
+        {
+            CityDefinition? city = country.Cities.FirstOrDefault(c => c.Id == player.Residence!.CityId);
+            if (city == null || city.Communes.Count == 0)
+            {
+                return player.Residence!.CommuneId;
+            }
+
+            return city.Communes[random.PickWeightedIndex(city.Communes.Select(c => Math.Max(1, c.BirthWeight)).ToList())].Id;
+        }
+
+        /// <summary>Los gustos del jugador: los que tienen una actividad que hace en su horario.</summary>
+        public static IReadOnlyList<string> PlayerInterests(ContentDatabase content, Character player) =>
+            content.FlechazoInterests
+                .Where(i => i.Activity != null && player.Routine != null && player.Routine.Count(i.Activity) > 0)
+                .Select(i => i.Id)
+                .ToList();
+
+        /// <summary>Los gustos que el perfil tiene en común con el jugador.</summary>
+        public static IReadOnlyList<string> SharedInterests(ContentDatabase content, Character player, FlechazoProfile profile)
+        {
+            IReadOnlyList<string> mine = PlayerInterests(content, player);
+            return profile.Interests.Where(i => mine.Contains(i)).ToList();
+        }
+
+        /// <summary>
+        /// Probabilidad de que a esa persona le gustes: la gente suele hacer match con quien se ve
+        /// parecido a sí misma (más si te ves mejor que ella, menos si te ves peor), y los gustos en
+        /// común ayudan.
+        /// </summary>
+        public static double MatchChance(ContentDatabase content, Character player, FlechazoProfile profile)
+        {
+            double chance = BaseMatchChance
+                + (player.Stats.Looks - profile.Looks) / 100.0
+                + SharedInterestBonus * SharedInterests(content, player, profile).Count;
+            return Math.Max(MinMatchChance, Math.Min(MaxMatchChance, chance));
+        }
+
+        /// <summary>
+        /// El jugador le da me gusta al perfil número <paramref name="profileIndex"/> de esta semana.
+        /// Si le gusta de vuelta, nace la persona y devuelve el match; si no, null.
+        /// </summary>
+        public static FlechazoMatch? Like(World world, ContentDatabase content, Character player, int profileIndex)
+        {
+            FlechazoAccount account = Account(player);
+            FlechazoProfile profile = NewProfile(account, profileIndex);
+            GameRandom random = new GameRandom(world.Seed).Fork(profile.Key + ".le_gustas");
+            if (!random.Chance(MatchChance(content, player, profile)))
+            {
+                profile.State = FlechazoProfileState.Liked;
+                return null;
+            }
+
+            Character person = BeBorn(world, content, player, profile);
+            profile.State = FlechazoProfileState.Matched;
+            profile.PersonId = person.Id;
+            var match = new FlechazoMatch(person.Id, world.Date, profile.Interests);
+            account.Add(match);
+            return match;
+        }
+
+        /// <summary>El jugador le dice que no al perfil número <paramref name="profileIndex"/>.</summary>
+        public static void Pass(Character player, int profileIndex) =>
+            NewProfile(Account(player), profileIndex).State = FlechazoProfileState.Passed;
+
+        /// <summary>
+        /// Nace la persona del perfil, con sus mismos datos: nombre, edad, comuna, pega, apariencia y
+        /// cara. Le gustan las personas del género del jugador, queda como conocida (sin lazo) y siente
+        /// lo de alguien a quien le gustó tu perfil.
+        /// </summary>
+        private static Character BeBorn(World world, ContentDatabase content, Character player, FlechazoProfile profile)
+        {
+            CountryDefinition country = content.GetCountry(player.Residence!.CountryId);
+            GameRandom random = new GameRandom(world.Seed).Fork(profile.Key + ".persona");
+            Character person = WorldFactory.NewPerson(world, random, profile.FirstName, profile.LastName, profile.Sex,
+                WorldFactory.BirthDateForAge(world.Date, profile.Age, random));
+            person.Residence = new Residence(player.Residence.CountryId, player.Residence.CityId, profile.CommuneId);
+            CommuneDefinition? commune = country.Cities.SelectMany(c => c.Communes).FirstOrDefault(c => c.Id == profile.CommuneId);
+            int min = commune?.HouseholdLevelMin ?? 0;
+            int max = Math.Max(min, commune?.HouseholdLevelMax ?? 100);
+            person.HouseholdLevel = Math.Max(0, Math.Min(100, random.NextInt(min, max + 1)));
+            person.Gender = profile.Gender;
+            person.GenderIdentity = profile.Gender;
+            Diversity.AssignToPartner(person, player, country, random);
+            person.InheritedLooks = profile.Looks;
+            person.Stats.Looks = profile.Looks;
+            person.Face = FaceRules.Stranger(world, content, country.Id, profile.Key, profile.Gender);
+            person.SetFlag(MetFlag(player));
+            world.AddCharacter(person);
+            PeopleWorkSystem.StartAs(world, content, person, profile.Work, profile.CareerId, random.Fork("pega"));
+            RelationshipRules.SetBond(world, player, person, RelationshipBond.None);
+            RelationshipRules.Edit(world, person, player).Affection = MatchAffection;
+            return person;
+        }
+
+        /// <summary>
+        /// El jugador le escribe primero: un saludo, y ella le contesta con una pregunta sobre uno de
+        /// sus gustos (primero uno que tengan en común).
+        /// </summary>
+        public static void Write(World world, ContentDatabase content, Character player, int matchIndex)
+        {
+            FlechazoMatch match = MatchAt(player, matchIndex);
+            if (match.Stage != FlechazoMatchStage.New)
+            {
+                throw new InvalidOperationException("Ya están conversando.");
+            }
+
+            match.Add(new FlechazoLine(true, "flechazo.saludo"));
+            Ask(world, content, player, match);
+        }
+
+        /// <summary>El jugador contesta la pregunta que le hizo ese match con la respuesta número <paramref name="replyIndex"/>.</summary>
+        public static void Reply(World world, ContentDatabase content, Character player, int matchIndex, int replyIndex)
+        {
+            FlechazoMatch match = MatchAt(player, matchIndex);
+            FlechazoInterestDefinition interest = (match.PendingInterest == null ? null : content.FlechazoInterest(match.PendingInterest))
+                ?? throw new InvalidOperationException("No le han preguntado nada.");
+            if (replyIndex < 0 || replyIndex >= interest.Answers.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(replyIndex), $"La pregunta tiene {interest.Answers.Count} respuestas.");
+            }
+
+            FlechazoReplyDefinition answer = interest.Answers[replyIndex];
+            match.Add(new FlechazoLine(true, answer.Text));
+            Character person = Person(world, match);
+            RelationshipRules.Edit(world, person, player).Affection += answer.Affection;
+            match.Add(new FlechazoLine(false, answer.Affection > 0 ? "flechazo.reaccion.buena" : answer.Affection < 0 ? "flechazo.reaccion.mala" : "flechazo.reaccion.neutra"));
+            match.Talked(interest.Id);
+            match.PendingInterest = null;
+            match.LastActivity = world.Date;
+            match.Seen = true;
+            if (match.TalkedAbout.Count < MaxQuestions)
+            {
+                Ask(world, content, player, match);
+            }
+        }
+
+        /// <summary>Si ya puede invitar a ese match a una cita: ya hablaron, nadie espera respuesta y no tiene otra cita pendiente.</summary>
+        public static bool CanInvite(Character player, FlechazoMatch match) =>
+            match.Stage == FlechazoMatchStage.Talking && match.PendingInterest == null && match.TalkedAbout.Count > 0
+            && player.Flechazo != null
+            && !player.Flechazo.Matches.Any(m => m.Stage == FlechazoMatchStage.Invited || m.Stage == FlechazoMatchStage.DateSet);
+
+        /// <summary>
+        /// El jugador invita a ese match a una cita en el lugar número <paramref name="placeIndex"/> de
+        /// <see cref="DatePlaces"/>. Contesta en unos días (al pasar esta semana); si dice que sí, la cita es la semana siguiente.
+        /// </summary>
+        public static void Invite(World world, Character player, int matchIndex, int placeIndex)
+        {
+            FlechazoMatch match = MatchAt(player, matchIndex);
+            if (!CanInvite(player, match))
+            {
+                throw new InvalidOperationException("Todavía no puede invitarla: primero conversan, y una cita a la vez.");
+            }
+
+            if (placeIndex < 0 || placeIndex >= DatePlaces.Length)
+            {
+                throw new ArgumentOutOfRangeException(nameof(placeIndex), $"Hay {DatePlaces.Length} lugares para una cita.");
+            }
+
+            match.PlaceId = DatePlaces[placeIndex];
+            match.Add(new FlechazoLine(true, "flechazo.invitar." + PlaceName(match.PlaceId)));
+            match.Stage = FlechazoMatchStage.Invited;
+            match.When = world.Date;
+            match.LastActivity = world.Date;
+        }
+
+        /// <summary>El jugador vio ese match (ya no es aviso nuevo).</summary>
+        public static void See(Character player, int matchIndex) => MatchAt(player, matchIndex).Seen = true;
+
+        /// <summary>El jugador cambia a quién quiere ver; los perfiles nuevos llegan la semana que viene.</summary>
+        public static void SetShow(Character player, FlechazoShow show) => Account(player).Show = show;
+
+        /// <summary>El jugador cambia las edades que quiere ver (desde 18); los perfiles nuevos llegan la semana que viene.</summary>
+        public static void SetAges(Character player, int minAge, int maxAge) => Account(player).SetAges(minAge, maxAge);
+
+        /// <summary>Probabilidad de que diga que sí a una cita, según cuánto le gustas.</summary>
+        public static double YesChance(int affection) =>
+            Math.Max(0.05, Math.Min(0.95, 0.5 + (affection - HalfYesAffection) / 40.0));
+
+        /// <summary>
+        /// Lo que pasa en una semana con los matches: quien nadie le escribió puede escribir primero,
+        /// la invitada contesta, el match sin conversación se enfría y la cita que no alcanzó a pasar se pierde.
+        /// </summary>
+        internal static void Week(World world, ContentDatabase content, Character player, GameRandom random)
+        {
+            foreach (FlechazoMatch match in player.Flechazo!.Matches)
+            {
+                switch (match.Stage)
+                {
+                    case FlechazoMatchStage.New:
+                        if (world.Date.WeeksSince(match.Since) > CoolWeeks)
+                        {
+                            Cool(match);
+                        }
+                        else if (world.Date > match.Since && random.Chance(OtherWritesChance))
+                        {
+                            Ask(world, content, player, match);
+                            match.Seen = false;
+                        }
+
+                        break;
+                    case FlechazoMatchStage.Talking:
+                        if (world.Date.WeeksSince(match.LastActivity) > CoolWeeks)
+                        {
+                            Cool(match);
+                        }
+
+                        break;
+                    case FlechazoMatchStage.Invited:
+                        if (match.When.HasValue && match.When.Value <= world.Date)
+                        {
+                            Answer(world, player, match, random);
+                        }
+
+                        break;
+                    case FlechazoMatchStage.DateSet:
+                        if (match.When.HasValue && world.Date.WeeksSince(match.When.Value) >= MissedWeeks)
+                        {
+                            match.Add(new FlechazoLine(false, "flechazo.cita.no_alcanzo"));
+                            Cool(match);
+                        }
+
+                        break;
+                }
+            }
+        }
+
+        /// <summary>Si tiene una cita de Flechazo esta semana (o ya pasó su semana y todavía no se juntan).</summary>
+        public static bool IsDue(World world, Character player) => Due(world, player) != null;
+
+        /// <summary>El lugar de su cita de esta semana, o null.</summary>
+        public static string? DuePlace(World world, Character player) => Due(world, player)?.PlaceId;
+
+        /// <summary>
+        /// Se conocieron en persona (el momento de la cita lo llama: jugador.terminar_cita_flechazo()).
+        /// Desde aquí sigue en Tu gente y le escribe por Mensajito.
+        /// </summary>
+        public static void Meet(World world, Character player)
+        {
+            FlechazoMatch match = Due(world, player) ?? throw new InvalidOperationException("No tiene una cita de Flechazo esta semana.");
+            match.Stage = FlechazoMatchStage.Met;
+            match.LastActivity = world.Date;
+            player.Flechazo!.LastDatePersonId = match.PersonId;
+            world.WriteJournal(player.Id, MetJournal);
+        }
+
+        /// <summary>
+        /// Con quién es el momento "con": "flechazo": la persona de la cita de esta semana; si no hay
+        /// cita, la última persona que conoció por Flechazo (la que le escribe después).
+        /// </summary>
+        public static IReadOnlyList<Character> DatePeople(World world, Character player)
+        {
+            int? id = Due(world, player)?.PersonId ?? player.Flechazo?.LastDatePersonId;
+            return id.HasValue && world.TryGetCharacter(id.Value, out Character? person) && person.IsAlive
+                ? new[] { person }
+                : Array.Empty<Character>();
+        }
+
+        /// <summary>El nombre corto de un lugar de cita (cafe, bar, parque), para las claves de texto.</summary>
+        public static string PlaceName(string placeId) => placeId.Substring(placeId.LastIndexOf('.') + 1);
+
+        private static FlechazoMatch? Due(World world, Character player) =>
+            player.Flechazo?.Matches.FirstOrDefault(m => m.Stage == FlechazoMatchStage.DateSet && m.When.HasValue && m.When.Value <= world.Date);
+
+        /// <summary>Le pregunta por uno de sus gustos del que no han hablado: primero los que tienen en común.</summary>
+        private static void Ask(World world, ContentDatabase content, Character player, FlechazoMatch match)
+        {
+            IReadOnlyList<string> mine = PlayerInterests(content, player);
+            string? next = match.Interests
+                .Where(i => !match.TalkedAbout.Contains(i) && content.FlechazoInterest(i) != null)
+                .OrderBy(i => mine.Contains(i) ? 0 : 1)
+                .FirstOrDefault();
+            match.Stage = FlechazoMatchStage.Talking;
+            match.LastActivity = world.Date;
+            if (next == null)
+            {
+                return;
+            }
+
+            match.PendingInterest = next;
+            match.Add(new FlechazoLine(false, content.FlechazoInterest(next)!.Question));
+        }
+
+        private static void Answer(World world, Character player, FlechazoMatch match, GameRandom random)
+        {
+            Character person = Person(world, match);
+            int affection = RelationshipRules.Feelings(world, person, player).Affection;
+            match.LastActivity = world.Date;
+            match.Seen = false;
+            if (person.IsAlive && !person.PartnerId.HasValue && random.Chance(YesChance(affection)))
+            {
+                match.Add(new FlechazoLine(false, "flechazo.cita.si." + PlaceName(match.PlaceId!)));
+                match.Stage = FlechazoMatchStage.DateSet;
+                match.When = world.Date.AddWeeks(1);
+                return;
+            }
+
+            match.Add(new FlechazoLine(false, "flechazo.cita.no"));
+            match.Stage = FlechazoMatchStage.Declined;
+            match.When = null;
+        }
+
+        private static void Cool(FlechazoMatch match)
+        {
+            match.Stage = FlechazoMatchStage.Cooled;
+            match.PendingInterest = null;
+            match.When = null;
+        }
+
+        private static FlechazoAccount Account(Character player) =>
+            player.Flechazo ?? throw new InvalidOperationException("El jugador no tiene Flechazo.");
+
+        private static FlechazoProfile NewProfile(FlechazoAccount account, int profileIndex)
+        {
+            if (profileIndex < 0 || profileIndex >= account.Profiles.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(profileIndex), $"No hay perfil número {profileIndex}.");
+            }
+
+            FlechazoProfile profile = account.Profiles[profileIndex];
+            if (profile.State != FlechazoProfileState.New)
+            {
+                throw new InvalidOperationException("Ese perfil ya lo miró.");
+            }
+
+            return profile;
+        }
+
+        private static FlechazoMatch MatchAt(Character player, int matchIndex)
+        {
+            FlechazoAccount account = Account(player);
+            if (matchIndex < 0 || matchIndex >= account.Matches.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(matchIndex), $"No hay match número {matchIndex}.");
+            }
+
+            return account.Matches[matchIndex];
+        }
+
+        private static Character Person(World world, FlechazoMatch match) =>
+            world.TryGetCharacter(match.PersonId, out Character? person)
+                ? person
+                : throw new InvalidOperationException($"No existe la persona {match.PersonId}.");
+    }
+}

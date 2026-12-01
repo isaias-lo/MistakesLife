@@ -1,0 +1,57 @@
+[
+  {
+    "id": "chat.flechazo.repetimos",
+    "de": "flechazo",
+    "al_anotar": [
+      "diario.flechazo.primera_cita"
+    ],
+    "carino_minimo": 55,
+    "respuestas": [
+      {
+        "id": "chat.flechazo.repetimos.resp.si",
+        "carino": 5
+      },
+      {
+        "id": "chat.flechazo.repetimos.resp.calma",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.flechazo.gracias",
+    "de": "flechazo",
+    "al_anotar": [
+      "diario.flechazo.primera_cita"
+    ],
+    "carino_minimo": 46,
+    "carino_maximo": 54,
+    "respuestas": [
+      {
+        "id": "chat.flechazo.gracias.resp.igual",
+        "carino": 3
+      },
+      {
+        "id": "chat.flechazo.gracias.resp.corto",
+        "carino": 0
+      }
+    ]
+  },
+  {
+    "id": "chat.flechazo.sin_chispa",
+    "de": "flechazo",
+    "al_anotar": [
+      "diario.flechazo.primera_cita"
+    ],
+    "carino_maximo": 45,
+    "respuestas": [
+      {
+        "id": "chat.flechazo.sin_chispa.resp.ok",
+        "carino": 2
+      },
+      {
+        "id": "chat.flechazo.sin_chispa.resp.dolido",
+        "carino": -2
+      }
+    ]
+  }
+]

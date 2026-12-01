@@ -146,5 +146,24 @@
         "tendencia": "15 + (100 - jugador.extraversion) / 4"
       }
     ]
+  },
+  {
+    "id": "evento.celular.flechazo",
+    "con": "amigo",
+    "lugar": "lugar.casa_amigo",
+    "condiciones": "jugador.tiene_celular && !jugador.tiene_app('app.flechazo') && jugador.edad >= 18 && jugador.pareja == nada && !(jugador.en_viudez && jugador.semanas_viudez < 26)",
+    "probabilidad_anual": 0.25,
+    "enfriamiento_semanas": 52,
+    "opciones": [
+      {
+        "texto": "opcion.celular.flechazo.bajar",
+        "tendencia": "20 + jugador.apertura / 3",
+        "efectos": ["jugador.instalar_app('app.flechazo')", "persona.carino += 1"]
+      },
+      {
+        "texto": "opcion.celular.flechazo.no",
+        "tendencia": "20 + (100 - jugador.extraversion) / 4"
+      }
+    ]
   }
 ]

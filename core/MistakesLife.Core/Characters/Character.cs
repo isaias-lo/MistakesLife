@@ -253,6 +253,9 @@ namespace MistakesLife.Core.Characters
         /// <summary>Sus conversaciones de Mensajito, o null si nunca tuvo la app. Ver <see cref="Devices.ChatSystem"/>.</summary>
         public Devices.ChatInbox? Chats { get; set; }
 
+        /// <summary>Su cuenta de Flechazo (perfiles y matches), o null si nunca tuvo la app. Ver <see cref="Devices.FlechazoRules"/>.</summary>
+        public Devices.FlechazoAccount? Flechazo { get; set; }
+
         /// <summary>Su cuenta de Instante (fotos que subió y sus me gusta), o null si nunca tuvo la app. Ver <see cref="Devices.InstanteSystem"/>.</summary>
         public Devices.InstantAccount? Instante { get; set; }
 

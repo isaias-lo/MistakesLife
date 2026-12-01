@@ -451,6 +451,10 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(MistakesLife.Core.Health.HealthPlaceRules.IsDue(((EventScope)scope).World, _character));
                 case "lugar_hora":
                     return TextOrNull(_character.Appointment?.PlaceId);
+                case "cita_flechazo":
+                    return Value.FromBool(Devices.FlechazoRules.IsDue(((EventScope)scope).World, _character));
+                case "lugar_cita_flechazo":
+                    return TextOrNull(Devices.FlechazoRules.DuePlace(((EventScope)scope).World, _character));
                 case "consultas_contigo":
                     return Value.FromNumber(MistakesLife.Core.Health.HealthPlaceRules.VisitsWith(Viewer("consultas_contigo"), _character.Id));
                 case "diagnosticos_sin_tratar":
@@ -1473,6 +1477,16 @@ namespace MistakesLife.Core.Events
                         Economy.HomeVisitRules.KeepLooking(_character);
                     }
 
+                    return Value.Null;
+                case "terminar_cita_flechazo":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.terminar_cita_flechazo");
+                    if (!Devices.FlechazoRules.IsDue(((EventScope)scope).World, _character))
+                    {
+                        throw new ScriptException("jugador.terminar_cita_flechazo(): no tiene una cita de Flechazo esta semana (momentos con \"fecha\": \"cita_flechazo\").");
+                    }
+
+                    Devices.FlechazoRules.Meet(((EventScope)scope).World, _character);
                     return Value.Null;
                 case "atender_hora":
                     NoArguments(method, args);

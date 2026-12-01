@@ -147,16 +147,77 @@ namespace MistakesLife.Core.Life
         /// Cuánto más (o menos) seguido tiene esa pega alguien de su sexo: la parte de mujeres
         /// de la pega frente a la parte de mujeres de todos los ocupados. 1 si la pega no lo dice.
         /// </summary>
-        public static double SexFactor(PeopleWorkDefinition rules, PeopleJobDefinition job, Character person)
+        public static double SexFactor(PeopleWorkDefinition rules, PeopleJobDefinition job, Character person) =>
+            SexFactor(rules, job, person.Sex);
+
+        /// <summary>Lo mismo, para alguien de ese sexo que todavía no está en el mundo.</summary>
+        public static double SexFactor(PeopleWorkDefinition rules, PeopleJobDefinition job, Sex sex)
         {
             if (!job.Women.HasValue)
             {
                 return 1;
             }
 
-            return person.Sex == Sex.Female
+            return sex == Sex.Female
                 ? job.Women.Value / rules.WomenShare
                 : (1 - job.Women.Value) / (1 - rules.WomenShare);
+        }
+
+        /// <summary>
+        /// En qué andaría alguien de ese sexo y esa edad que todavía no está en el mundo (un perfil
+        /// de Flechazo, que solo nace como persona si hacen match), con los mismos datos reales que
+        /// <see cref="Look"/>: trabaja (y en cuál de las pegas del juego, si le toca una), busca
+        /// pega, estudia o nada de eso. Después, <see cref="StartAs"/> lo deja así al nacer.
+        /// </summary>
+        public static (WorkStatus Status, string? CareerId) Guess(PeopleWorkDefinition rules, Sex sex, int age, GameRandom random)
+        {
+            PeopleWorkAgeDefinition? group = rules.AgeGroup(age);
+            double employed = group?.Employed ?? 0;
+            double unemployed = group?.Unemployed ?? 0;
+            double roll = random.NextDouble();
+            if (roll < employed)
+            {
+                double jobRoll = random.NextDouble();
+                double sum = 0;
+                foreach (PeopleJobDefinition job in rules.Jobs)
+                {
+                    sum += job.Share * SexFactor(rules, job, sex);
+                    if (jobRoll < sum)
+                    {
+                        return (WorkStatus.Working, job.CareerId);
+                    }
+                }
+
+                return (WorkStatus.Working, null);
+            }
+
+            if (roll < employed + unemployed)
+            {
+                return (WorkStatus.Unemployed, null);
+            }
+
+            PeopleStudyDefinition? study = rules.HigherEducation;
+            double inactive = 1 - employed - unemployed;
+            if (study != null && age >= study.From && age <= study.To && inactive > 0 && random.Chance(Math.Min(1, study.Share / inactive)))
+            {
+                return (WorkStatus.Studying, null);
+            }
+
+            return (WorkStatus.Inactive, null);
+        }
+
+        /// <summary>
+        /// Deja a una persona recién nacida en el mundo en lo que dijo <see cref="Guess"/>: si trabaja
+        /// en una pega del juego, entra a esa carrera u oficio como cualquiera (con su título, su área,
+        /// su empresa y su cargo).
+        /// </summary>
+        public static void StartAs(World world, ContentDatabase content, Character person, WorkStatus status, string? careerId, GameRandom random)
+        {
+            person.WorkStatus = status;
+            if (status == WorkStatus.Working && careerId != null && content.TryGetCareer(careerId, out CareerDefinition? career))
+            {
+                Hire(world, content, person, career!, random);
+            }
         }
 
         /// <summary>

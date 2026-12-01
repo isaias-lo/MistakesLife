@@ -112,6 +112,7 @@ namespace MistakesLife.Core.Game
                 .Register(new MailSystem(content))
                 .Register(new ChatSystem(content))
                 .Register(new InstanteSystem(content))
+                .Register(new FlechazoSystem(content))
                 .Register(new WishSystem(content));
         }
 
@@ -766,6 +767,34 @@ namespace MistakesLife.Core.Game
 
         /// <summary>El jugador vio sus avisos de Instante.</summary>
         public void SeeInstantLikes() => InstanteSystem.SeeLikes(World.Player);
+
+        /// <summary>
+        /// El jugador le da me gusta a un perfil de Flechazo de esta semana. Devuelve true si hubo
+        /// match (y nació esa persona). No cambia el momento en pantalla: se puede con el tiempo parado.
+        /// </summary>
+        public bool LikeFlechazo(int profileIndex) => FlechazoRules.Like(World, Content, World.Player, profileIndex) != null;
+
+        /// <summary>El jugador le dice que no a un perfil de Flechazo.</summary>
+        public void PassFlechazo(int profileIndex) => FlechazoRules.Pass(World.Player, profileIndex);
+
+        /// <summary>El jugador le escribe primero a un match de Flechazo.</summary>
+        public void WriteFlechazo(int matchIndex) => FlechazoRules.Write(World, Content, World.Player, matchIndex);
+
+        /// <summary>El jugador contesta la pregunta de un match de Flechazo.</summary>
+        public void ReplyFlechazo(int matchIndex, int replyIndex) => FlechazoRules.Reply(World, Content, World.Player, matchIndex, replyIndex);
+
+        /// <summary>El jugador invita a un match de Flechazo a una cita (lugar número <paramref name="placeIndex"/> de FlechazoRules.DatePlaces).</summary>
+        public void InviteFlechazo(int matchIndex, int placeIndex) => FlechazoRules.Invite(World, World.Player, matchIndex, placeIndex);
+
+        /// <summary>El jugador vio un match de Flechazo.</summary>
+        public void SeeFlechazo(int matchIndex) => FlechazoRules.See(World.Player, matchIndex);
+
+        /// <summary>El jugador cambia a quién quiere ver y qué edades en Flechazo.</summary>
+        public void SetFlechazoSearch(FlechazoShow show, int minAge, int maxAge)
+        {
+            FlechazoRules.SetShow(World.Player, show);
+            FlechazoRules.SetAges(World.Player, minAge, maxAge);
+        }
 
         /// <summary>
         /// El jugador le escribe primero a esa persona por Mensajito (un id de packs/*/escribir/

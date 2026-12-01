@@ -62,7 +62,7 @@ Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total,
 | Salud | Eventos (todavía sin botón de ir al médico; lo trae D8) | Sí (Fonasa, isapre, bono) | No | No (6 momentos sin lugar) | Sin capítulo | Lo trae D8: Cesfam en 3D, ficha y exámenes por correo |
 | Juzgados | Eventos y la carpeta del juzgado | Sí (causa, sentencias, remate) | No | Sí (carta, sello, foto) | Acuerdos, absoluciones y cuidado personal sin aviso | Correo del Poder Judicial al cerrar cada causa |
 | Noticias | Llegan solas (diario mural) | No | No | Sí (4 objetos) | Algunas | No existe "Lo que se dice de ti" (chismes de tu gente), aprobado en el diseño |
-| Celular y apps | Acción (comprar, instalar) | Sí | Sí | Sí (celular se ilumina) | Sí | Desde el 30-11, Instante funciona en el núcleo: lo que te pasa deja una foto para subir, tu gente le da me gusta y tu huella muestra lo que vería una empresa (falta su pantalla). **Flechazo, MiTubo, Sonar y Mercado existen solo de nombre** |
+| Celular y apps | Acción (comprar, instalar) | Sí | Sí | Sí (celular se ilumina) | Sí | Desde el 30-11, Instante funciona en el núcleo: lo que te pasa deja una foto para subir, tu gente le da me gusta y tu huella muestra lo que vería una empresa. Desde el 01-12, Flechazo funciona: perfiles de tu ciudad, match, conversación en la app y la primera cita como momento en el café, el bar o el parque; después te escribe por Mensajito y sigue en Tu gente. **MiTubo, Sonar y Mercado existen solo de nombre** |
 | Tu historia | Llega sola | — | — | — | 162 líneas con capítulo | — |
 
 ### Huecos ya conocidos

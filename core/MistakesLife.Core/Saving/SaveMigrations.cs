@@ -448,6 +448,10 @@ namespace MistakesLife.Core.Saving
 
             // 66 → 67: las licencias médicas (D8-2a). Las partidas viejas no tienen licencias: se leen vacías.
             [66] = save => { },
+
+            // 67 → 68: Flechazo, la app de citas (conexiones, hueco 4). Las partidas viejas no
+            // tienen cuenta: se crea al tener la app, con perfiles desde esa semana.
+            [67] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

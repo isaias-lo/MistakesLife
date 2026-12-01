@@ -152,5 +152,8 @@
   "app.mi_techo": "Mi Techo",
   "evento.celular.instante": "{persona} te muestra su Instante: fotos del fin de semana, del curso, de todos. \"¿Y tú no tienes? Hazte una cuenta, así te sigo.\"",
   "opcion.celular.instante.crear": "Hacerte una cuenta",
-  "opcion.celular.instante.no": "Por ahora no"
+  "opcion.celular.instante.no": "Por ahora no",
+  "evento.celular.flechazo": "{persona} te muestra su celular: \"Así conocí a la persona con la que estoy saliendo. ¿Por qué no te bajas Flechazo? Es mirar perfiles y ver qué pasa.\"",
+  "opcion.celular.flechazo.bajar": "Bajarla y armar tu perfil",
+  "opcion.celular.flechazo.no": "Prefieres conocer gente en persona"
 }
