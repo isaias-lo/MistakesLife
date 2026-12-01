@@ -1653,6 +1653,19 @@ namespace MistakesLife.Unity.Editor
             var pictures = new List<Texture2D>();
             try
             {
+                // Las listas que la pantalla bajó (por ejemplo, la conversación de una llamada hasta
+                // la pregunta) se vuelven a bajar después de acomodar todo al tamaño de la captura:
+                // al cambiar el tamaño, el scroll quedaba corrido (en el juego, Unity lo corrige solo
+                // en cada cuadro).
+                var scrolled = new List<(UnityEngine.UI.ScrollRect Scroll, float Position)>();
+                foreach (UnityEngine.UI.ScrollRect scroll in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.ScrollRect>(FindObjectsSortMode.None))
+                {
+                    if (scroll.vertical && scroll.verticalNormalizedPosition < 0.999f)
+                    {
+                        scrolled.Add((scroll, scroll.verticalNormalizedPosition));
+                    }
+                }
+
                 foreach (Canvas canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                 {
                     canvas.renderMode = RenderMode.ScreenSpaceCamera;
@@ -1668,6 +1681,11 @@ namespace MistakesLife.Unity.Editor
                     {
                         UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);
                     }
+                }
+
+                foreach ((UnityEngine.UI.ScrollRect scroll, float position) in scrolled)
+                {
+                    scroll.verticalNormalizedPosition = position;
                 }
 
                 // La casa se dibuja aparte, del tamaño de su ventana, y se pone como imagen al fondo

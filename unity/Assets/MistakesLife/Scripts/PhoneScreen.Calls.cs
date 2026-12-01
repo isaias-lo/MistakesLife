@@ -222,7 +222,7 @@ namespace MistakesLife.Unity
             RectTransform stampPlace = UiFactory.Child(box, "Lugar del timbre");
             LayoutElement stampSize = stampPlace.gameObject.AddComponent<LayoutElement>();
             stampSize.minHeight = stampSize.preferredHeight = 160f;
-            Pieces.Stamp(stampPlace, offer.Stamp, new Vector2(0f, 0.5f), new Vector2(10f, 0f), Theme.CallAnswer, Theme.CallTop, Face.Title);
+            Pieces.Stamp(stampPlace, offer.Stamp, new Vector2(0f, 0.5f), new Vector2(10f, -12f), Theme.CallAnswer, Theme.CallTop, Face.Title);
             OfferRow(box, presenter.Text("ui.llamada.sueldo"), offer.Salary);
             OfferRow(box, presenter.Text("ui.llamada.contrato"), offer.Contract);
             OfferRow(box, presenter.Text("ui.llamada.empiezas"), offer.Start);
