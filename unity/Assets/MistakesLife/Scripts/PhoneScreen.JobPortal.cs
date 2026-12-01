@@ -531,6 +531,14 @@ namespace MistakesLife.Unity
             Button apply = UiFactory.MakeButton(page, presenter.Text("ui.vacante.postular"), brand.Accent, brand.AccentInk, () =>
             {
                 presenter.ApplyToPosting(posting.Id);
+                if (presenter.Call() != null)
+                {
+                    // D15-3e: te llamaron al minuto de postular: suena el celular ahí mismo.
+                    CallChanged?.Invoke();
+                    DrawCall();
+                    return;
+                }
+
                 Changed?.Invoke();
                 DrawJobPortal(true);
             });

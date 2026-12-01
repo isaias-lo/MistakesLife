@@ -24,6 +24,7 @@ namespace MistakesLife.Core.Events
     /// oficio, meta, meses_bajo_meta y amonestaciones (se pueden cambiar), pago_variable, en_desafio,
     /// puede_ascender, caminos_ascenso, en_la_cima, busqueda, busca_en, semanas_buscando,
     /// postulaciones, entrevistas, rechazos, entrevista_pendiente, tiene_oferta, oferta_area,
+    /// entrevista_por_llamada (la entrevista o la oferta son por teléfono, D15-3e), llamada_entrante (suena el celular),
     /// oferta_negociada, oferta_mejorada, contacto, mensajes_sin_leer,
     /// dias_vacaciones (días de vacaciones ganados y no tomados en su trabajo),
     /// pago_vacaciones (lo que le pagarían por ellos al salir; de su último trabajo si ya no trabaja),
@@ -77,6 +78,7 @@ namespace MistakesLife.Core.Events
     /// desafio('marca') (en un oficio: el desafío de este mes; si cierra el mes sobre el 118 %, gana la marca),
     /// postular_en('área' o 'cualquier_trabajo'), buscar_trabajo('forma'), puede_buscar_con('forma'),
     /// dar_entrevista(puntos), aceptar_oferta(), negociar_oferta(), rechazar_oferta(), dejar_de_buscar(),
+    /// contestar_llamada() (la entrevista por teléfono, con lo que respondió), cortar_llamada() (queda perdida),
     /// dar_celular(), perder_celular(), instalar_app('app'), desinstalar_app('app'), tiene_app('app'),
     /// crear_correo(), recibir_correo('correo'),
     /// afiliarse('previsión'), puede_atenderse('atención'), atenderse('atención'),
@@ -673,6 +675,10 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber(_character.JobSearch?.Interviews ?? 0);
                 case "rechazos":
                     return Value.FromNumber(_character.JobSearch?.Rejections ?? 0);
+                case "entrevista_por_llamada":
+                    return Value.FromBool(Economy.JobCallRules.ByPhone(_character));
+                case "llamada_entrante":
+                    return Value.FromBool(Economy.JobCallRules.Ringing(_character));
                 case "entrevista_pendiente":
                     return Value.FromBool(_character.JobSearch?.Stage == Economy.JobSearchStage.Interview);
                 case "tiene_oferta":
@@ -1637,6 +1643,26 @@ namespace MistakesLife.Core.Events
                     }
 
                     Economy.JobSearchRules.Interview(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsNumber("jugador.dar_entrevista()"));
+                    return Value.Null;
+                case "contestar_llamada":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.contestar_llamada");
+                    if (!Economy.JobCallRules.Ringing(_character))
+                    {
+                        throw new ScriptException("jugador.contestar_llamada(): no está sonando el celular (revisa jugador.llamada_entrante).");
+                    }
+
+                    Economy.JobCallRules.AnswerCall(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "cortar_llamada":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.cortar_llamada");
+                    if (!Economy.JobCallRules.Ringing(_character))
+                    {
+                        throw new ScriptException("jugador.cortar_llamada(): no está sonando el celular (revisa jugador.llamada_entrante).");
+                    }
+
+                    Economy.JobCallRules.HangUp(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
                 case "nuevo_contrato":
                     NoArguments(method, args);

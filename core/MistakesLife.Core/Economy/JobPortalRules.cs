@@ -180,7 +180,7 @@ namespace MistakesLife.Core.Economy
 
             search.PortalApplications.Add(application);
             Trim(search);
-            DeliverAnswers(world, character);
+            DeliverAnswers(world, content, character);
             return application;
         }
 
@@ -211,10 +211,12 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>
         /// Las respuestas que llegaron esta semana: un llamado deja la entrevista pendiente
-        /// (si ya tiene una entrevista u oferta, espera a la semana siguiente); un descarte
-        /// se anota y llega como correo; el silencio solo cambia el estado a "sin respuesta".
+        /// (si ya tiene una entrevista u oferta, espera a la semana siguiente); con celular, el
+        /// llamado es una llamada de verdad (D15-3e, <see cref="JobCallRules.Ring"/>) y, sin
+        /// celular, llega el correo del llamado. Un descarte se anota y llega como correo; el
+        /// silencio solo cambia el estado a "sin respuesta".
         /// </summary>
-        public static void DeliverAnswers(World world, Character character)
+        public static void DeliverAnswers(World world, ContentDatabase content, Character character)
         {
             JobSearch? search = character.JobSearch;
             if (search == null)
@@ -241,7 +243,11 @@ namespace MistakesLife.Core.Economy
                         search.LastCompanyNameId = application.CompanyNameId;
                         search.PositionId = application.PositionId;
                         search.PostingSalary = application.Salary;
-                        world.WriteJournal(character.Id, JobSearchRules.InterviewJournal);
+                        if (!JobCallRules.Ring(world, content, character, application))
+                        {
+                            world.WriteJournal(character.Id, JobSearchRules.InterviewJournal);
+                        }
+
                         break;
                     case JobApplicationOutcome.Rejected:
                         search.Rejections++;

@@ -15,7 +15,7 @@ Para cada cosa nueva que le pasa al jugador, el PR responde estas preguntas en s
 | # | Pregunta | Cómo se conecta en el juego |
 |---|---|---|
 | 1 | **¿Cómo lo empieza el jugador?** ¿Puede buscarlo él, o solo le llega? Si en la vida real uno lo busca (trabajo, médico, arriendo, crédito), tiene que haber una acción o un lugar para hacerlo. | Acción en `acciones/`, lugar del mapa, botón en su sección |
-| 2 | **¿Cómo se entera en la vida real?** En persona, por correo, por mensaje, por el diario o por una llamada. | Correo (`mail/`, `al_anotar`), Mensajito (`chats/`, `al_anotar`), momento, noticia (`news/`); llamada cuando exista |
+| 2 | **¿Cómo se entera en la vida real?** En persona, por correo, por mensaje, por el diario o por una llamada. | Correo (`mail/`, `al_anotar`), Mensajito (`chats/`, `al_anotar`), momento, noticia (`news/`); llamada del celular (`JobCallRules`, por ahora solo de las empresas del portal) |
 | 3 | **¿Dónde pasa y con quién?** | `"lugar"` y `"con"` del momento (la escena lo sigue) |
 | 4 | **¿Se ve en 3D?** Si deja algo que se puede ver (un papel, una foto, un mueble, una persona nueva). | Objeto en `scene/` con su modelo de Blender |
 | 5 | **¿Deja recuerdo?** ¿Es de lo que marca el año? | Línea del diario (`diario('...')`) y, si pesa, capítulo (`chapters/`) |
@@ -67,8 +67,8 @@ Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total,
 
 ### Huecos ya conocidos
 
-- **Portal de empleo**: existe desde D15-3d (Vacante/Laburo en el celular; el llamado llega por correo y el descarte también). Falta la mini entrevista por llamada (D15-3e).
-- **Llamadas entrantes** en el celular: hoy solo hay Mensajito. En la vida real te llaman para una entrevista, una oferta, una urgencia o una mala noticia. Pantalla de llamada con quién llama y lo que dice, solo visual y sin voz (accesible). La diseña el hilo de pantallas junto al portal de empleo; cuando exista, la lista de verificación suma "¿te llaman?" como canal.
+- **Portal de empleo**: existe desde D15-3d (Vacante/Laburo en el celular; el descarte llega por correo). Desde D15-3e el llamado es una llamada al celular con mini entrevista de tres preguntas y la oferta en la misma llamada; si no contestas, llega un correo y puedes devolverla. Falta la entrevista en persona en la oficina 3D (D15-3f).
+- **Llamadas entrantes** en el celular: existen desde D15-3e (pantalla escrita, sin voz ni apuro, y la app Llamadas con el historial), por ahora solo para las empresas del portal. En la vida real también te llaman para una urgencia o una mala noticia (un accidente, el hospital): se pueden sumar con el mismo `JobCallRules`/app Llamadas.
 - **Salud**: lo cubre D8 (hilo "Seguir con el plan D8").
 
 ## 5. Cómo se arregla un hueco

@@ -83,6 +83,7 @@ namespace MistakesLife.Unity
         {
             { "vacante", ("Figtree-ExtraBold", "Figtree-SemiBold") },
             { "laburo", ("SpaceGrotesk-Bold", "SpaceGrotesk-Medium") },
+            { "llamadas", ("Figtree-ExtraBold", "Figtree-SemiBold") },
         };
 
         /// <summary>La letra de titular (<paramref name="title"/>) o de texto de una marca, o null si no tiene propia.</summary>

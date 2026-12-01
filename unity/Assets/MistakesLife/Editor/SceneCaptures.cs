@@ -600,6 +600,9 @@ namespace MistakesLife.Unity.Editor
             count += JobPortal(content, folder, "pais.chile", "vacante");
             count += JobPortal(content, folder, "pais.argentina", "laburo");
 
+            // D15-3e: la llamada de una empresa (suena, la mini entrevista y la oferta) y la app Llamadas.
+            count += Calls(content, folder);
+
             // D7b-1a: la app de casas del celular (Mi Techo), sus avisos de venta y un aviso abierto.
             count += HomeMarket(content, folder);
 
@@ -1138,6 +1141,8 @@ namespace MistakesLife.Unity.Editor
                     }
                 }
 
+                // D15-3e: si llamaron al minuto, la llamada se contesta antes de seguir.
+                Settle(life, content, "carrera.software.");
                 life.Session.Advance(1);
                 Settle(life, content, "carrera.software.");
             }
@@ -1153,6 +1158,96 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-aviso.png"), phone: PhoneCapture.JobPosting);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-postulaciones.png"), phone: PhoneCapture.JobApplications);
             return count;
+        }
+
+        /// <summary>
+        /// Las llamadas del celular (D15-3e): una vida de 25 años con título de software que busca
+        /// pega. Una empresa del portal la llama (suena), corta y queda perdida (la app Llamadas con
+        /// "Devolver la llamada"), la devuelve y contesta (la pregunta 2 con la conversación escrita)
+        /// y, si le va bien, la oferta en la misma llamada (si no, otra empresa llama la semana siguiente).
+        /// </summary>
+        private static int Calls(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, "carrera.software.", 25) || !Settle(life, content, "carrera.software."))
+            {
+                Debug.LogWarning("Capturas: la vida no llegó a los 25; no salen las pantallas de llamada.");
+                return 0;
+            }
+
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            var scope = new EventScope(life.Session.World, content, player, null, readOnly: false);
+            if (player.Phone == null)
+            {
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+            }
+
+            if (player.Job != null)
+            {
+                Effect.Parse("jugador.dejar_trabajo()").Apply(scope);
+            }
+
+            Effect.Parse("jugador.marcar('buscando_trabajo')").Apply(scope);
+            if (!RingForCapture(life, content))
+            {
+                Debug.LogWarning("Capturas: no sonó ninguna llamada; no salen las pantallas de llamada.");
+                return 0;
+            }
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-llamada.png"), phone: PhoneCapture.Call);
+            life.HangUpCall();
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-llamadas.png"), phone: PhoneCapture.CallLog);
+            life.CallBack();
+            life.AnswerCall();
+            life.AnswerCallQuestion(0);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-llamada-pregunta.png"), phone: PhoneCapture.Call);
+            for (int tries = 0; tries < 6; tries++)
+            {
+                while (life.Call()?.Question != null)
+                {
+                    life.AnswerCallQuestion(0);
+                }
+
+                if (life.FinishCall() == MistakesLife.Core.Economy.JobCallOutcome.Offer)
+                {
+                    return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-llamada-oferta.png"), phone: PhoneCapture.Call);
+                }
+
+                Settle(life, content, "carrera.software.");
+                life.Session.Advance(1);
+                Settle(life, content, "carrera.software.");
+                if (!RingForCapture(life, content))
+                {
+                    break;
+                }
+
+                life.AnswerCall();
+            }
+
+            Debug.LogWarning("Capturas: ninguna empresa ofreció la pega por teléfono; no sale pantalla-llamada-oferta.png.");
+            return count;
+        }
+
+        /// <summary>Solo para la captura: una empresa del portal llama esta semana por un aviso que cumple, y suena el celular.</summary>
+        private static bool RingForCapture(LifePresenter life, ContentDatabase content)
+        {
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            JobPortalView? portal = life.JobPortal();
+            JobPostingView? posting = portal?.Postings.FirstOrDefault(p => p.Meets && p.Yours) ?? portal?.Postings.FirstOrDefault(p => p.Meets);
+            MistakesLife.Core.Economy.JobPosting? chosen = posting == null ? null
+                : MistakesLife.Core.Economy.JobPortalRules.Postings(life.Session.World, content, player.Residence!.CountryId).FirstOrDefault(p => p.Id == posting.Id);
+            if (chosen == null)
+            {
+                return false;
+            }
+
+            MistakesLife.Core.Economy.JobSearch search = player.JobSearch ??= new MistakesLife.Core.Economy.JobSearch(chosen.Target);
+            search.MethodId ??= "busqueda.forma.portales";
+            int week = life.Session.World.Date.TotalWeeks;
+            search.PortalApplications.Add(new MistakesLife.Core.Economy.JobApplication(chosen.Id, chosen.CompanyNameId, chosen.Target, chosen.PositionId, chosen.Salary,
+                week, week, MistakesLife.Core.Economy.JobApplicationOutcome.Call));
+            MistakesLife.Core.Economy.JobPortalRules.DeliverAnswers(life.Session.World, content, player);
+            return life.Session.Events.StartNow(life.Session.World, MistakesLife.Core.Economy.JobCallRules.CallEventId) && life.Call() != null;
         }
 
         /// <summary>
@@ -1369,6 +1464,8 @@ namespace MistakesLife.Unity.Editor
             JobApplications,
             HomeMarket,
             HomeSale,
+            Call,
+            CallLog,
         }
 
         /// <summary>
@@ -1434,6 +1531,14 @@ namespace MistakesLife.Unity.Editor
                     if (phone == PhoneCapture.HomeMarket || phone == PhoneCapture.HomeSale)
                     {
                         screen.OpenHomeMarketForCapture(phone == PhoneCapture.HomeMarket ? 0 : 1);
+                    }
+                    else if (phone == PhoneCapture.Call)
+                    {
+                        screen.OpenCallForCapture();
+                    }
+                    else if (phone == PhoneCapture.CallLog)
+                    {
+                        screen.OpenCallLogForCapture();
                     }
                     else if (phone == PhoneCapture.JobPortal || phone == PhoneCapture.JobPosting || phone == PhoneCapture.JobApplications)
                     {
@@ -1576,6 +1681,19 @@ namespace MistakesLife.Unity.Editor
             var pictures = new List<Texture2D>();
             try
             {
+                // Las listas que la pantalla bajó (por ejemplo, la conversación de una llamada hasta
+                // la pregunta) se vuelven a bajar después de acomodar todo al tamaño de la captura:
+                // al cambiar el tamaño, el scroll quedaba corrido (en el juego, Unity lo corrige solo
+                // en cada cuadro).
+                var scrolled = new List<(UnityEngine.UI.ScrollRect Scroll, float Position)>();
+                foreach (UnityEngine.UI.ScrollRect scroll in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.ScrollRect>(FindObjectsSortMode.None))
+                {
+                    if (scroll.vertical && scroll.verticalNormalizedPosition < 0.999f)
+                    {
+                        scrolled.Add((scroll, scroll.verticalNormalizedPosition));
+                    }
+                }
+
                 foreach (Canvas canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                 {
                     canvas.renderMode = RenderMode.ScreenSpaceCamera;
@@ -1591,6 +1709,11 @@ namespace MistakesLife.Unity.Editor
                     {
                         UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);
                     }
+                }
+
+                foreach ((UnityEngine.UI.ScrollRect scroll, float position) in scrolled)
+                {
+                    scroll.verticalNormalizedPosition = position;
                 }
 
                 // La casa se dibuja aparte, del tamaño de su ventana, y se pone como imagen al fondo

@@ -398,12 +398,20 @@ namespace MistakesLife.Unity
                 : app.AppId == portal?.AppId ? (Action)OpenJobPortal
                 : app.AppId == _presenter?.HomeMarket()?.AppId ? () => DrawHomeMarket(null)
                 : app.AppId == InstanteScreen.AppId ? () => DrawInstante(InstanteScreen.Page.Home)
+                : app.AppId == MistakesLife.Core.Economy.JobCallRules.AppId ? (Action)DrawCallLog
                 : () => DrawEmptyApp(app);
             if (portal != null && app.AppId == portal.AppId)
             {
                 // El ícono del portal lleva el color de su marca en el país (naranjo Vacante, celeste Laburo).
                 AppBrand brand = Theme.JobPortalBrand(portal.Brand);
                 Icon(row, app.AppId, app.Name, app.Unread, open, brand.Header, brand.HeaderInk);
+                return;
+            }
+
+            if (app.AppId == MistakesLife.Core.Economy.JobCallRules.AppId)
+            {
+                // Llamadas: el verde de Contestar, con la letra oscura (o blanca en modo claro) para que se lea.
+                Icon(row, app.AppId, app.Name, app.Unread, open, Theme.CallAnswer, Theme.CallAnswerInk);
                 return;
             }
 
@@ -1364,6 +1372,7 @@ namespace MistakesLife.Unity
             VerticalLayoutGroup bodyLayout = _body.GetComponent<VerticalLayoutGroup>();
             bodyLayout.padding = new RectOffset(28, 28, 28, 28);
             bodyLayout.spacing = 20;
+            bodyLayout.childAlignment = TextAnchor.UpperLeft;
 
             _appBar.gameObject.SetActive(!home);
             _appTitle.text = title;

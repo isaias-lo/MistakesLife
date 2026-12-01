@@ -21,7 +21,7 @@ namespace MistakesLife.Core.Presentation
     /// (avanzar, elegir, seguir con un hijo). Toda la lógica queda en el núcleo.
     /// Los textos salen de las tablas de idioma (claves ui.*), nunca del código.
     /// </summary>
-    public sealed class LifePresenter
+    public sealed partial class LifePresenter
     {
         /// <summary>
         /// Al avanzar, el tiempo corre hasta que pasa algo, pero nunca más de un año
@@ -2019,6 +2019,7 @@ namespace MistakesLife.Core.Presentation
                     : appId == Devices.ChatSystem.AppId ? player.Chats?.UnreadCount ?? 0
                     : appId == AppView.BankAppId ? player.Account?.UnreadNotices ?? 0
                     : appId == Devices.InstanteSystem.AppId ? (player.Instante?.UnseenLikes ?? 0) + (player.Instante?.Offers.Count ?? 0)
+                    : appId == JobCallRules.AppId ? (JobCallRules.CanCallBack(Session.World, player) ? 1 : 0)
                     : 0;
                 apps.Add(new AppView(appId, T(appId), appUnread));
             }

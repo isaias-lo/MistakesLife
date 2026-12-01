@@ -39,8 +39,10 @@ namespace MistakesLife.Core.Economy
                     continue;
                 }
 
-                // D15-3d: las respuestas del portal de empleo que llegan esta semana.
-                JobPortalRules.DeliverAnswers(world, character);
+                // D15-3e: la llamada perdida que no devolvió a tiempo; D15-3d: las respuestas del
+                // portal de empleo que llegan esta semana.
+                JobCallRules.Expire(world, character);
+                JobPortalRules.DeliverAnswers(world, _content, character);
                 if (search.MethodId == null || search.Stage != JobSearchStage.Searching)
                 {
                     continue;

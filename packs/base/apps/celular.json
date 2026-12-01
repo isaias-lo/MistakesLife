@@ -1,5 +1,6 @@
 [
   { "id": "app.correo", "de_fabrica": true },
+  { "id": "app.llamadas", "de_fabrica": true },
   { "id": "app.mensajito" },
   { "id": "app.instante" },
   { "id": "app.flechazo" },
