@@ -19,6 +19,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("exito_entrevista")]
         public double InterviewSuccess { get; set; } = 0.4;
 
+        /// <summary>
+        /// D15-3f: probabilidad base de quedar en la entrevista en persona en la oficina, a la que
+        /// solo llega quien pasó la llamada (el primer filtro). Null: la misma de <see cref="InterviewSuccess"/>.
+        /// </summary>
+        [JsonProperty("exito_presencial")]
+        public double? InPersonSuccess { get; set; }
+
         /// <summary>Cuánto más lo llaman por cada año cotizado de experiencia (0.05 = 5 % más por año).</summary>
         [JsonProperty("factor_por_ano_experiencia")]
         public double PerYearOfExperience { get; set; }

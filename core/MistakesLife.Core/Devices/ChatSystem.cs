@@ -216,6 +216,13 @@ namespace MistakesLife.Core.Devices
                 case "corredor":
                     ids.AddRange(Economy.HomeVisitRules.Agents(world, character).Select(c => c.Id));
                     break;
+                case "entrevistador":
+                    if (Economy.JobMeetingRules.Interviewer(world, character) is Character interviewer)
+                    {
+                        ids.Add(interviewer.Id);
+                    }
+
+                    break;
                 case "profe":
                     if (Education.SchoolRules.Teacher(world, character) is Character teacher)
                     {

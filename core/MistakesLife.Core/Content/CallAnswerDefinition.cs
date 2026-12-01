@@ -38,6 +38,13 @@ namespace MistakesLife.Core.Content
         /// En una pregunta "error": las líneas del diario que son ese error. La respuesta solo se
         /// ofrece si al jugador de verdad le pasó (regla "nada se inventa"). Vacía: siempre se ofrece.
         /// </summary>
+        /// <summary>
+        /// D15-3f, solo en la pretensión de renta: cuánto pides sobre el sueldo del aviso, como
+        /// fracción (0,1 = un 10 % más; -0,07 = un 7 % menos). Si te ofrecen la pega, es el sueldo con que partes.
+        /// </summary>
+        [JsonProperty("alza")]
+        public double? Raise { get; set; }
+
         [JsonProperty("al_anotar")]
         public List<string> OnJournal { get; set; } = new List<string>();
 

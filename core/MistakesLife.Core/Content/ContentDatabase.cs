@@ -3037,6 +3037,12 @@ namespace MistakesLife.Core.Content
                         // D15-3e: la llamada perdida y la que no devolviste a tiempo (llegan como correo).
                         yield return new KeyValuePair<string, string>(Economy.JobCallRules.MissedJournal, $"país {country.Id}");
                         yield return new KeyValuePair<string, string>(Economy.JobCallRules.ExpiredJournal, $"país {country.Id}");
+
+                        // D15-3f: la citación, la cita a la que no fuiste, la carta oferta y su respuesta (llegan como correo).
+                        foreach (string key in Economy.JobMeetingRules.Journals.Concat(new[] { Economy.JobMeetingRules.MeetingPlace, MailDefinition.OfferLetterAttachment }))
+                        {
+                            yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                        }
                     }
                 }
 
@@ -3745,7 +3751,7 @@ namespace MistakesLife.Core.Content
         /// <summary>Revisa las fotos de Instante: de qué línea del diario nacen y sus textos.</summary>
         private void ValidateCallQuestions()
         {
-            string[] kinds = { CallQuestionDefinition.Motive, CallQuestionDefinition.Mistake, CallQuestionDefinition.General };
+            string[] kinds = { CallQuestionDefinition.Motive, CallQuestionDefinition.Mistake, CallQuestionDefinition.General, CallQuestionDefinition.InPerson, CallQuestionDefinition.Salary };
             string[] traits = { "apertura", "responsabilidad", "extraversion", "amabilidad", "neuroticismo" };
             foreach (CallQuestionDefinition question in _callQuestions.Values)
             {
@@ -3753,7 +3759,7 @@ namespace MistakesLife.Core.Content
                 CheckId(where, question.Id, "llamada.pregunta.");
                 if (!kinds.Contains(question.Kind))
                 {
-                    _errors.Add(new ContentError(where, $"tipo '{question.Kind}': es 'motivo', 'error' o 'general'."));
+                    _errors.Add(new ContentError(where, $"tipo '{question.Kind}': es 'motivo', 'error', 'general', 'presencial' o 'renta'."));
                 }
 
                 // En una pregunta de errores se ofrecen los errores reales (hasta dos) y las que no
@@ -3781,6 +3787,16 @@ namespace MistakesLife.Core.Content
                     if (answer.Spread < 0)
                     {
                         _errors.Add(new ContentError(where, $"respuesta {answer.Id}: azar no puede ser negativo."));
+                    }
+
+                    // D15-3f: en la pretensión de renta cada respuesta dice cuánto pide; en las demás, nada.
+                    if (question.Kind == CallQuestionDefinition.Salary && (!answer.Raise.HasValue || answer.Raise <= -1 || answer.Raise > 1))
+                    {
+                        _errors.Add(new ContentError(where, $"respuesta {answer.Id}: falta alza (cuánto pide sobre el sueldo del aviso, entre -1 y 1)."));
+                    }
+                    else if (question.Kind != CallQuestionDefinition.Salary && answer.Raise.HasValue)
+                    {
+                        _errors.Add(new ContentError(where, $"respuesta {answer.Id}: alza solo va en una pregunta de renta."));
                     }
 
                     foreach (string key in answer.OnJournal.Where(k => !k.StartsWith("diario.", StringComparison.Ordinal)))
@@ -3916,7 +3932,7 @@ namespace MistakesLife.Core.Content
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\" o \"{EventDefinition.SickLeaveRejectedDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.SickLeaveRejectedDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;

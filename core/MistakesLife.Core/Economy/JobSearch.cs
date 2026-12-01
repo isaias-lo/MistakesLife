@@ -73,6 +73,18 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public JobCall? Call { get; set; }
 
+        /// <summary>D15-3f: la cita a la entrevista en persona en la oficina (null si no hay).</summary>
+        public JobMeeting? Meeting { get; set; }
+
+        /// <summary>D15-3f: la oferta te la hacen en persona, al final de la entrevista (empresas chicas).</summary>
+        public bool OfferInPerson { get; set; }
+
+        /// <summary>D15-3f: la oferta llega como carta oferta por correo y se responde por correo (empresas grandes).</summary>
+        public bool OfferByMail { get; set; }
+
+        /// <summary>D15-3f: viene un correo en camino (la carta oferta o la respuesta a pedir más): llega la semana siguiente.</summary>
+        public bool MailPending { get; set; }
+
         /// <summary>D15-3d: las postulaciones hechas en el portal de empleo, la más vieja primero.</summary>
         public System.Collections.Generic.List<JobApplication> PortalApplications { get; } = new System.Collections.Generic.List<JobApplication>();
     }

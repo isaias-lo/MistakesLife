@@ -17,5 +17,8 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>Pediste más sueldo y retiraron la oferta (también llega por correo).</summary>
         Withdrawn,
+
+        /// <summary>D15-3f: la llamada salió bien y te citan a una entrevista en persona en la oficina.</summary>
+        Meeting,
     }
 }

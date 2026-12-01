@@ -105,7 +105,7 @@
   },
   {
     "id": "evento.busqueda.entrevista",
-    "condiciones": "jugador.entrevista_pendiente && !jugador.entrevista_por_llamada",
+    "condiciones": "jugador.entrevista_pendiente && !jugador.entrevista_por_llamada && !jugador.cita_entrevista",
     "peso": 100,
     "variantes": [
       "evento.busqueda.entrevista.2",
@@ -171,7 +171,7 @@
   },
   {
     "id": "evento.busqueda.oferta",
-    "condiciones": "jugador.tiene_oferta && !jugador.oferta_negociada",
+    "condiciones": "jugador.tiene_oferta && !jugador.oferta_negociada && !jugador.oferta_en_persona && !jugador.oferta_por_correo",
     "peso": 100,
     "variantes": [
       "evento.busqueda.oferta.2",
@@ -217,7 +217,7 @@
   },
   {
     "id": "evento.busqueda.contraoferta_mejor",
-    "condiciones": "jugador.tiene_oferta && jugador.oferta_negociada && jugador.oferta_mejorada",
+    "condiciones": "jugador.tiene_oferta && jugador.oferta_negociada && jugador.oferta_mejorada && !jugador.oferta_en_persona && !jugador.oferta_por_correo",
     "peso": 100,
     "opciones": [
       {
@@ -251,7 +251,7 @@
   },
   {
     "id": "evento.busqueda.contraoferta_igual",
-    "condiciones": "jugador.tiene_oferta && jugador.oferta_negociada && !jugador.oferta_mejorada",
+    "condiciones": "jugador.tiene_oferta && jugador.oferta_negociada && !jugador.oferta_mejorada && !jugador.oferta_en_persona && !jugador.oferta_por_correo",
     "peso": 100,
     "opciones": [
       {
@@ -349,6 +349,198 @@
           "jugador.dejar_trabajo()",
           "jugador.marcar('buscando_trabajo')",
           "jugador.felicidad -= 8"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.busqueda.entrevista_presencial",
+    "lugar": "lugar.entrevista",
+    "con": "entrevistador",
+    "condiciones": "jugador.dia_de_entrevista",
+    "fecha": "entrevista_presencial",
+    "opciones": [
+      {
+        "texto": "opcion.busqueda.entrevista_presencial.ir",
+        "tendencia": "85 + jugador.responsabilidad / 5",
+        "efectos": [
+          "jugador.ir_entrevista()"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.entrevista_presencial.faltar",
+        "tendencia": "3 + jugador.neuroticismo / 10",
+        "efectos": [
+          "jugador.faltar_entrevista()",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.busqueda.oferta_en_persona",
+    "lugar": "lugar.entrevista",
+    "con": "entrevistador",
+    "condiciones": "jugador.tiene_oferta && jugador.oferta_en_persona && !jugador.oferta_negociada",
+    "fecha": "entrevista_presencial",
+    "opciones": [
+      {
+        "texto": "opcion.busqueda.oferta_en_persona.aceptar",
+        "tendencia": "60 + jugador.meses_en_rojo * 10 + jugador.semanas_buscando / 2",
+        "efectos": [
+          "jugador.aceptar_oferta()",
+          "jugador.felicidad += 6"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.oferta_en_persona.pensar",
+        "tendencia": "10 + jugador.responsabilidad / 6",
+        "efectos": [
+          "jugador.pensar_oferta()"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.oferta_en_persona.negociar",
+        "tendencia": "jugador.extraversion / 3 + (100 - jugador.amabilidad) / 5",
+        "efectos": [
+          "jugador.negociar_oferta()"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.oferta.rechazar",
+        "tendencia": "jugador.nivel_hogar / 6 + 3",
+        "efectos": [
+          "jugador.rechazar_oferta()",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.busqueda.contraoferta_en_persona_mejor",
+    "lugar": "lugar.entrevista",
+    "con": "entrevistador",
+    "condiciones": "jugador.tiene_oferta && jugador.oferta_en_persona && jugador.oferta_negociada && jugador.oferta_mejorada",
+    "fecha": "entrevista_presencial",
+    "opciones": [
+      {
+        "texto": "opcion.busqueda.oferta_en_persona.aceptar",
+        "tendencia": "90",
+        "efectos": [
+          "jugador.aceptar_oferta()",
+          "jugador.felicidad += 8"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.oferta.rechazar",
+        "tendencia": "5",
+        "efectos": [
+          "jugador.rechazar_oferta()",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.busqueda.contraoferta_en_persona_igual",
+    "lugar": "lugar.entrevista",
+    "con": "entrevistador",
+    "condiciones": "jugador.tiene_oferta && jugador.oferta_en_persona && jugador.oferta_negociada && !jugador.oferta_mejorada",
+    "fecha": "entrevista_presencial",
+    "opciones": [
+      {
+        "texto": "opcion.busqueda.contraoferta.aceptar_igual",
+        "tendencia": "70",
+        "efectos": [
+          "jugador.aceptar_oferta()",
+          "jugador.felicidad += 4"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.oferta.rechazar",
+        "tendencia": "10 + jugador.nivel_hogar / 6",
+        "efectos": [
+          "jugador.rechazar_oferta()",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.busqueda.carta_oferta",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.tiene_oferta && jugador.oferta_por_correo && !jugador.correo_en_camino && !jugador.oferta_negociada",
+    "fecha": "entrevista_presencial",
+    "opciones": [
+      {
+        "texto": "opcion.busqueda.carta_oferta.aceptar",
+        "tendencia": "60 + jugador.meses_en_rojo * 10 + jugador.semanas_buscando / 2",
+        "efectos": [
+          "jugador.aceptar_oferta()",
+          "jugador.felicidad += 6"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.carta_oferta.pedir_mas",
+        "tendencia": "jugador.extraversion / 4 + (100 - jugador.amabilidad) / 5 + 5",
+        "efectos": [
+          "jugador.pedir_mas_por_correo()"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.carta_oferta.rechazar",
+        "tendencia": "jugador.nivel_hogar / 6 + 3",
+        "efectos": [
+          "jugador.rechazar_oferta()",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.busqueda.carta_respuesta_mejor",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.tiene_oferta && jugador.oferta_por_correo && !jugador.correo_en_camino && jugador.oferta_negociada && jugador.oferta_mejorada",
+    "fecha": "entrevista_presencial",
+    "opciones": [
+      {
+        "texto": "opcion.busqueda.carta_oferta.aceptar",
+        "tendencia": "90",
+        "efectos": [
+          "jugador.aceptar_oferta()",
+          "jugador.felicidad += 8"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.carta_oferta.rechazar",
+        "tendencia": "5",
+        "efectos": [
+          "jugador.rechazar_oferta()",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.busqueda.carta_respuesta_igual",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.tiene_oferta && jugador.oferta_por_correo && !jugador.correo_en_camino && jugador.oferta_negociada && !jugador.oferta_mejorada",
+    "fecha": "entrevista_presencial",
+    "opciones": [
+      {
+        "texto": "opcion.busqueda.carta_oferta.aceptar_igual",
+        "tendencia": "70",
+        "efectos": [
+          "jugador.aceptar_oferta()",
+          "jugador.felicidad += 4"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.carta_oferta.rechazar",
+        "tendencia": "10 + jugador.nivel_hogar / 6",
+        "efectos": [
+          "jugador.rechazar_oferta()",
+          "jugador.felicidad -= 1"
         ]
       }
     ]

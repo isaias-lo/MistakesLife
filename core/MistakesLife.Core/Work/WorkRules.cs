@@ -78,10 +78,26 @@ namespace MistakesLife.Core.Work
         }
 
         /// <summary>Arma el equipo de un trabajo nuevo: jefe o jefa y <see cref="TeamSize"/> colegas, todos colegas tuyos desde hoy.</summary>
-        public static WorkTeam Form(World world, ContentDatabase content, Character player, GameRandom random)
+        public static WorkTeam Form(World world, ContentDatabase content, Character player, GameRandom random) =>
+            Form(world, content, player, random, null);
+
+        /// <summary>
+        /// Igual, con un jefe o jefa que ya conoces (D15-3f: quien te entrevistó en la oficina). Si
+        /// esa persona ya no está, se arma con alguien nuevo.
+        /// </summary>
+        public static WorkTeam Form(World world, ContentDatabase content, Character player, GameRandom random, int? bossId)
         {
             var team = new WorkTeam { MonthsInJob = player.Job!.MonthsInJob };
-            team.BossId = NewPerson(world, content, player, team, random, boss: true).Id;
+            if (bossId is int known && world.TryGetCharacter(known, out Character? boss) && boss.IsAlive)
+            {
+                RelationshipRules.SetBond(world, player, boss, RelationshipBond.Colleague);
+                team.BossId = boss.Id;
+            }
+            else
+            {
+                team.BossId = NewPerson(world, content, player, team, random, boss: true).Id;
+            }
+
             while (team.ColleagueIds.Count < TeamSize)
             {
                 team.ColleagueIds.Add(NewPerson(world, content, player, team, random, boss: false).Id);
@@ -156,7 +172,14 @@ namespace MistakesLife.Core.Work
             }
         }
 
-        private static Character NewPerson(World world, ContentDatabase content, Character player, WorkTeam team, GameRandom random, bool boss)
+        /// <summary>
+        /// D15-3f: quien te entrevista en la oficina, que sería tu jefa o jefe. Todavía no es tu
+        /// colega: se conocen recién (el vínculo nace si quedas, en <see cref="Form(World, ContentDatabase, Character, GameRandom, int?)"/>).
+        /// </summary>
+        public static Character NewInterviewer(World world, ContentDatabase content, Character player, GameRandom random) =>
+            NewPerson(world, content, player, new WorkTeam(), random, boss: true, bond: false);
+
+        private static Character NewPerson(World world, ContentDatabase content, Character player, WorkTeam team, GameRandom random, bool boss, bool bond = true)
         {
             CountryDefinition country = content.GetCountry(player.Residence!.CountryId);
             Sex sex = boss ? (random.Chance(FemaleBosses) ? Sex.Female : Sex.Male) : WorldFactory.RandomSex(random);
@@ -185,6 +208,10 @@ namespace MistakesLife.Core.Work
             person.HouseholdLevel = Math.Max(0, Math.Min(100, player.HouseholdLevel + random.NextInt(-15, 16)));
             Diversity.AssignAtBirth(person, country, random);
             world.AddCharacter(person);
+            if (!bond)
+            {
+                return person;
+            }
 
             // Desde el primer día hay colegas que te caen mejor que otros (y a ellos, tú).
             RelationshipRules.SetBond(world, player, person, RelationshipBond.Colleague);

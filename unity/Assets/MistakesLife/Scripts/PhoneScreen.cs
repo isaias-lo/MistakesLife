@@ -995,6 +995,37 @@ namespace MistakesLife.Unity
                 Space(_body, 12f);
                 Pieces.Row(_body, message.Attachment, "›", presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenRecord.Invoke(presenter, record));
             }
+
+            // D15-3f: la carta oferta adjunta, con el líquido calculado con las leyes del país.
+            OfferLetterView? letter = message.Attachment.Length > 0 ? presenter.MailOfferLetter(message.Index) : null;
+            if (letter != null)
+            {
+                Space(_body, 12f);
+                Divider(_body);
+                UiFactory.Label(_body, letter.Title.ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+                UiFactory.Label(_body, letter.Company + " · " + letter.Position, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+                foreach ((string label, string value) in new[]
+                {
+                    (presenter.Text("ui.carta.sueldo"), letter.Gross),
+                    (presenter.Text("ui.carta.liquido"), letter.Net),
+                    (presenter.Text("ui.carta.contrato"), letter.Contract),
+                    (presenter.Text("ui.carta.empiezas"), letter.Start),
+                })
+                {
+                    UiFactory.Label(_body, label + ": " + value, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+                }
+
+                UiFactory.Label(_body, letter.Signer, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
+                if (letter.Note != null)
+                {
+                    UiFactory.Label(_body, letter.Note, TextSize.Note, Theme.PaperInk, FontStyles.Bold);
+                }
+
+                if (letter.CanReply)
+                {
+                    UiFactory.Label(_body, presenter.Text("ui.carta.responde_al_cerrar"), TextSize.Note, Theme.PaperMutedInk);
+                }
+            }
         }
 
         /// <summary>

@@ -22,7 +22,7 @@ namespace MistakesLife.Unity
     /// Se crea sola al apretar Play, en cualquier escena: no hay que configurar nada.
     /// Regla: aquí no se decide nada. Se dibuja la foto de LifePresenter (núcleo) y se le pasan los toques.
     /// </summary>
-    public sealed class LifeScreen : MonoBehaviour
+    public sealed partial class LifeScreen : MonoBehaviour
     {
         /// <summary>Cuántas líneas del diario se muestran (las más nuevas primero).</summary>
         private const int JournalLines = 60;
@@ -1412,6 +1412,12 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            if (_meetingEnding != null)
+            {
+                DrawMeetingEnding(presenter);
+                return;
+            }
+
             if (life.Phase != LifePhase.Choosing)
             {
                 _shownEvent = null;
@@ -1989,7 +1995,7 @@ namespace MistakesLife.Unity
         private void DrawEventCard(LifePresenter presenter, LifeSnapshot life)
         {
             EventView pending = life.PendingEvent!;
-            if (DrawCallCard(presenter, pending))
+            if (DrawCallCard(presenter, pending) || DrawMeetingCard(presenter, pending))
             {
                 return;
             }
@@ -2063,6 +2069,12 @@ namespace MistakesLife.Unity
             if (pending.Origin != null)
             {
                 DrawOrigin(card, pending.Origin);
+            }
+
+            // D15-3f: la carta oferta que llegó por correo se lee antes de responderla.
+            if (presenter.OfferLetter() is OfferLetterView letter && letter.CanReply)
+            {
+                DrawOfferLetter(card, presenter, letter);
             }
 
             bool grave = pending.IsGrave;

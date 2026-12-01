@@ -39,9 +39,11 @@ namespace MistakesLife.Core.Economy
                     continue;
                 }
 
-                // D15-3e: la llamada perdida que no devolvió a tiempo; D15-3d: las respuestas del
-                // portal de empleo que llegan esta semana.
+                // D15-3e: la llamada perdida que no devolvió a tiempo; D15-3f: la carta oferta (o la
+                // respuesta a pedir más) que llega por correo y la cita a la que no fue; D15-3d: las
+                // respuestas del portal de empleo que llegan esta semana.
                 JobCallRules.Expire(world, character);
+                JobMeetingRules.Tick(world, _content, character);
                 JobPortalRules.DeliverAnswers(world, _content, character);
                 if (search.MethodId == null || search.Stage != JobSearchStage.Searching)
                 {

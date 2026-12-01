@@ -238,6 +238,17 @@ namespace MistakesLife.Core.Content
         public bool OnHouseVisit => Date == HouseVisitDate;
 
         /// <summary>
+        /// Valor de "fecha" para la búsqueda de trabajo con cita (D15-3f): el momento pasa la semana
+        /// de la entrevista en la oficina (o la siguiente), cuando te ofrecen la pega ahí mismo y la
+        /// semana en que llega la carta oferta (o su respuesta) por correo. Sus condiciones dicen cuál.
+        /// </summary>
+        public const string JobMeetingDate = "entrevista_presencial";
+
+        /// <summary>Si el momento es de la entrevista en la oficina o de su oferta (en persona o por correo).</summary>
+        [JsonIgnore]
+        public bool OnJobMeeting => Date == JobMeetingDate;
+
+        /// <summary>
         /// Valor de "fecha" para la preaprobación del crédito de la casa (D7b-1c): el momento pasa la
         /// semana en que un banco te aprueba el crédito que pediste (o la siguiente).
         /// </summary>
@@ -249,7 +260,7 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnSickLeaveRejected;
+        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnSickLeaveRejected || OnJobMeeting;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

@@ -20,13 +20,16 @@ namespace MistakesLife.Core.Content
         public static readonly string[] Topics = { "trabajo", "estudio", "banco", "estado", "juzgado", "salud", "personal", "publicidad", "estafa" };
 
         /// <summary>Documentos que un correo puede traer adjuntos.</summary>
-        public static readonly string[] Attachments = { MedicalRecordAttachment, SickLeaveAttachment };
+        public static readonly string[] Attachments = { MedicalRecordAttachment, SickLeaveAttachment, OfferLetterAttachment };
 
         /// <summary>Tu ficha médica, como estaba el día del correo (D8-1).</summary>
         public const string MedicalRecordAttachment = "documento.ficha_medica";
 
         /// <summary>La licencia médica (D8-2a): folio, días, causa, quién paga y su estado.</summary>
         public const string SickLeaveAttachment = "documento.licencia";
+
+        /// <summary>D15-3f: la carta oferta de una empresa (sueldo, contrato y cuándo empiezas).</summary>
+        public const string OfferLetterAttachment = "documento.carta_oferta";
 
         /// <summary>Cada cuánto puede llegar un correo periódico: la primera semana de cada mes, de enero, mayo y septiembre, o de un mes del año.</summary>
         public static readonly string[] Periods = { "mes", "cuatrimestre", "anio" };

@@ -440,8 +440,8 @@
     "empresas": {
       "misma_empresa": 0.5,
       "tamanos": [
-        { "id": "empresa.tamano.micro", "peso": 0.15, "sueldo_relativo": 0.75, "cargo_maximo": 2, "quiebra_anual": 0.1, "crece_anual": 0.04, "achica_anual": 0 },
-        { "id": "empresa.tamano.pequena", "peso": 0.2, "sueldo_relativo": 0.9, "cargo_maximo": 3, "quiebra_anual": 0.05, "crece_anual": 0.04, "achica_anual": 0.05 },
+        { "id": "empresa.tamano.micro", "peso": 0.15, "sueldo_relativo": 0.75, "cargo_maximo": 2, "quiebra_anual": 0.1, "crece_anual": 0.04, "achica_anual": 0, "oferta_en_persona": true },
+        { "id": "empresa.tamano.pequena", "peso": 0.2, "sueldo_relativo": 0.9, "cargo_maximo": 3, "quiebra_anual": 0.05, "crece_anual": 0.04, "achica_anual": 0.05, "oferta_en_persona": true },
         { "id": "empresa.tamano.mediana", "peso": 0.15, "sueldo_relativo": 1.0, "cargo_maximo": 4, "quiebra_anual": 0.03, "crece_anual": 0.03, "achica_anual": 0.04 },
         { "id": "empresa.tamano.grande", "peso": 0.5, "sueldo_relativo": 1.15, "quiebra_anual": 0.015, "achica_anual": 0.02 }
       ]
@@ -474,6 +474,7 @@
         { "id": "busqueda.forma.omil", "postulaciones_semana": 2, "entrevista_semanal": 0.05 }
       ],
       "exito_entrevista": 0.35,
+      "exito_presencial": 0.5,
       "factor_por_ano_experiencia": 0.05,
       "tope_experiencia": 1.5,
       "factor_titulo": 1.2,

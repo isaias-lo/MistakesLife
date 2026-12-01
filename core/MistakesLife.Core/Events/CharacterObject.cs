@@ -25,6 +25,8 @@ namespace MistakesLife.Core.Events
     /// puede_ascender, caminos_ascenso, en_la_cima, busqueda, busca_en, semanas_buscando,
     /// postulaciones, entrevistas, rechazos, entrevista_pendiente, tiene_oferta, oferta_area,
     /// entrevista_por_llamada (la entrevista o la oferta son por teléfono, D15-3e), llamada_entrante (suena el celular),
+    /// cita_entrevista (tiene una cita en la oficina a la que no ha ido, D15-3f), dia_de_entrevista (la cita es esta semana),
+    /// oferta_en_persona (te la ofrecen en la oficina), oferta_por_correo (llega como carta oferta), correo_en_camino (la carta o la respuesta vienen en camino),
     /// oferta_negociada, oferta_mejorada, contacto, mensajes_sin_leer,
     /// dias_vacaciones (días de vacaciones ganados y no tomados en su trabajo),
     /// pago_vacaciones (lo que le pagarían por ellos al salir; de su último trabajo si ya no trabaja),
@@ -79,6 +81,8 @@ namespace MistakesLife.Core.Events
     /// postular_en('área' o 'cualquier_trabajo'), buscar_trabajo('forma'), puede_buscar_con('forma'),
     /// dar_entrevista(puntos), aceptar_oferta(), negociar_oferta(), rechazar_oferta(), dejar_de_buscar(),
     /// contestar_llamada() (la entrevista por teléfono, con lo que respondió), cortar_llamada() (queda perdida),
+    /// ir_entrevista() (la entrevista en la oficina, con lo que respondió), faltar_entrevista(), pensar_oferta() (la oferta
+    /// en persona pasa a carta oferta por correo), pedir_mas_por_correo() (responde la carta oferta pidiendo más),
     /// dar_celular(), perder_celular(), instalar_app('app'), desinstalar_app('app'), tiene_app('app'),
     /// crear_correo(), recibir_correo('correo'),
     /// afiliarse('previsión'), puede_atenderse('atención'), atenderse('atención'),
@@ -690,7 +694,17 @@ namespace MistakesLife.Core.Events
                 case "oferta_negociada":
                     return Value.FromBool(_character.JobSearch?.Stage == Economy.JobSearchStage.Offer && _character.JobSearch.Negotiated);
                 case "oferta_mejorada":
-                    return Value.FromBool(_character.JobSearch?.Stage == Economy.JobSearchStage.Offer && _character.JobSearch.Raise > 0);
+                    return Value.FromBool(_character.JobSearch?.Stage == Economy.JobSearchStage.Offer && Economy.JobSearchRules.Improved(_character.JobSearch));
+                case "cita_entrevista":
+                    return Value.FromBool(Economy.JobMeetingRules.HasMeeting(_character));
+                case "dia_de_entrevista":
+                    return Value.FromBool(Economy.JobMeetingRules.Due(((EventScope)scope).World, _character));
+                case "oferta_en_persona":
+                    return Value.FromBool(_character.JobSearch?.Stage == Economy.JobSearchStage.Offer && _character.JobSearch.OfferInPerson);
+                case "oferta_por_correo":
+                    return Value.FromBool(_character.JobSearch?.Stage == Economy.JobSearchStage.Offer && _character.JobSearch.OfferByMail);
+                case "correo_en_camino":
+                    return Value.FromBool(_character.JobSearch?.MailPending == true);
                 case "contacto":
                     return Relative(_character.JobSearch?.ContactId, scope);
                 case "tiene_celular":
@@ -1664,6 +1678,47 @@ namespace MistakesLife.Core.Events
 
                     Economy.JobCallRules.HangUp(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
+                case "ir_entrevista":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.ir_entrevista");
+                    if (!Economy.JobMeetingRules.Due(((EventScope)scope).World, _character))
+                    {
+                        throw new ScriptException("jugador.ir_entrevista(): no tiene una entrevista en persona esta semana (revisa jugador.dia_de_entrevista).");
+                    }
+
+                    Economy.JobMeetingRules.Attend(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "faltar_entrevista":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.faltar_entrevista");
+                    if (!Economy.JobMeetingRules.HasMeeting(_character))
+                    {
+                        throw new ScriptException("jugador.faltar_entrevista(): no tiene una cita en la oficina (revisa jugador.cita_entrevista).");
+                    }
+
+                    Economy.JobMeetingRules.Miss(((EventScope)scope).World, _character);
+                    return Value.Null;
+                case "pensar_oferta":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.pensar_oferta");
+                    if (_character.JobSearch?.Stage != Economy.JobSearchStage.Offer || !_character.JobSearch.OfferInPerson)
+                    {
+                        throw new ScriptException("jugador.pensar_oferta(): no tiene una oferta en persona (revisa jugador.oferta_en_persona).");
+                    }
+
+                    Economy.JobMeetingRules.ThinkItOver(_character);
+                    return Value.Null;
+                case "pedir_mas_por_correo":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.pedir_mas_por_correo");
+                    if (_character.JobSearch?.Stage != Economy.JobSearchStage.Offer || !_character.JobSearch.OfferByMail
+                        || _character.JobSearch.MailPending || _character.JobSearch.Negotiated)
+                    {
+                        throw new ScriptException("jugador.pedir_mas_por_correo(): no tiene una carta oferta que responder (revisa jugador.oferta_por_correo y !jugador.oferta_negociada).");
+                    }
+
+                    Economy.JobMeetingRules.AskByMail(_character);
+                    return Value.Null;
                 case "nuevo_contrato":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.nuevo_contrato");
@@ -2101,11 +2156,14 @@ namespace MistakesLife.Core.Events
             RequireOffer("aceptar_oferta");
             Economy.JobSearch search = _character.JobSearch!;
             decimal raise = 1 + (decimal)search.Raise;
+            int? interviewer = search.Meeting?.Attended == true ? search.Meeting.InterviewerId : (int?)null;
             if (search.TargetsArea)
             {
                 Content.CareerAreaDefinition area = Area(scope, search.Target);
                 Content.CareerDefinition career = scope.Content.GetCareer(area.CareerId);
-                Economy.Company? company = Economy.CompanyRules.Hire(scope.World, scope.Content, _character, career, nameId: search.CompanyNameId);
+                // D15-3f: la empresa de la entrevista en persona tiene el tamaño que se vio en la cita.
+                string? sizeId = string.IsNullOrEmpty(search.Meeting?.SizeId) ? null : search.Meeting!.SizeId;
+                Economy.Company? company = Economy.CompanyRules.Hire(scope.World, scope.Content, _character, career, sizeId, nameId: search.CompanyNameId);
                 // D15-3d: si lo llamaron por un aviso del portal, entra al cargo y con el sueldo del aviso.
                 Content.CareerPositionDefinition position = search.PositionId != null
                     ? scope.Content.GetCareerPosition(search.PositionId)
@@ -2129,6 +2187,14 @@ namespace MistakesLife.Core.Events
             _character.ClearFlag(Economy.JobSearchRules.SearchingFlag);
             _character.SetFlag(Economy.JobSearchRules.WorkingFlag);
             scope.World.WriteJournal(_character.Id, Economy.JobSearchRules.HiredJournal);
+
+            // D15-3f: quien te entrevistó en la oficina es tu jefa o jefe desde el primer día.
+            if (interviewer.HasValue && _character == scope.World.Player && Work.WorkRules.HasTeamJob(_character))
+            {
+                Randomness.GameRandom random = scope.World.Random.Fork("pega.equipo.entrevista." + _character.Id + "." + scope.World.Date.TotalWeeks);
+                _character.Team = Work.WorkRules.Form(scope.World, scope.Content, _character, random, interviewer);
+                scope.World.WriteJournal(_character.Id, "diario.pega.equipo_nuevo");
+            }
         }
 
         private static Content.CareerAreaDefinition Area(IScriptScope scope, string areaId)

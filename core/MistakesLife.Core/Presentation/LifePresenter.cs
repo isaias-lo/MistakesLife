@@ -839,6 +839,11 @@ namespace MistakesLife.Core.Presentation
                 return VisitScene(person, captionKey);
             }
 
+            if (momentPlace == JobMeetingRules.MeetingPlace)
+            {
+                return MeetingScene(person, captionKey);
+            }
+
             MapPlaceDefinition? place = Session.Content.MapPlaceOfMoment(momentPlace);
             if (place == null)
             {
@@ -867,6 +872,24 @@ namespace MistakesLife.Core.Presentation
                     var outing = new OutingView(place.Id, place.Shape, where, Member(world.Player, string.Empty, true), companion);
                     return new MomentSceneView(MomentSceneView.Out, null, outing, person?.Id, caption);
             }
+        }
+
+        /// <summary>
+        /// D15-3f: la escena de la entrevista en persona: la sala de reuniones de la empresa, contigo
+        /// y quien te entrevista (que sería tu jefa o jefe), destacada.
+        /// </summary>
+        private MomentSceneView? MeetingScene(Character? person, string? captionKey)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Character? interviewer = person ?? JobMeetingRules.Interviewer(world, player);
+            string company = player.JobSearch?.CompanyNameId is string name ? T(name) : T(JobMeetingRules.MeetingPlace);
+            string where = interviewer == null ? company : company + " · " + Text("ui.barrio.con", interviewer.FirstName);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            HomeMemberView? companion = interviewer == null ? null
+                : Member(interviewer, T("ui.entrevista.seria_tu_jefatura." + (interviewer.Sex == Sex.Female ? "f" : "m")), false);
+            var outing = new OutingView(JobMeetingRules.MeetingPlace, JobMeetingRules.MeetingShape, where, Member(player, string.Empty, true), companion);
+            return new MomentSceneView(MomentSceneView.Out, null, outing, interviewer?.Id, caption);
         }
 
         /// <summary>

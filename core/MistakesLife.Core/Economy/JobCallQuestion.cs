@@ -9,8 +9,9 @@ namespace MistakesLife.Core.Economy
     /// </summary>
     public sealed class JobCallQuestion
     {
-        public JobCallQuestion(string askKey, string? subjectId, IReadOnlyList<string> optionKeys, IReadOnlyList<string?> hintKeys, IReadOnlyList<double> points, int? correctPosition)
+        public JobCallQuestion(string askKey, string? subjectId, IReadOnlyList<string> optionKeys, IReadOnlyList<string?> hintKeys, IReadOnlyList<double> points, int? correctPosition, IReadOnlyList<double>? raises = null)
         {
+            Raises = raises;
             AskKey = askKey;
             SubjectId = subjectId;
             OptionKeys = optionKeys;
@@ -36,5 +37,8 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>En una pregunta de un ramo, en qué posición está la correcta; si no, null.</summary>
         public int? CorrectPosition { get; }
+
+        /// <summary>D15-3f: en la pretensión de renta, cuánto pide cada respuesta sobre el sueldo del aviso; null en las demás.</summary>
+        public IReadOnlyList<double>? Raises { get; }
     }
 }
