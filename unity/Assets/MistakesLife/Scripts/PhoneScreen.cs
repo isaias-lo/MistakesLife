@@ -697,7 +697,7 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Si no te alcanza el pie (D7b-1c2): cuánto te falta y las salidas, cada una en su tarjeta:
-        /// pedirle a tu mamá o tu papá (con lo que te contestó, con ✓ o ✗) y la meta de ahorro.
+        /// pedirle a tu mamá o tu papá (tú eliges cuánto; lo que te contestó va con ✓ o ✗) y la meta de ahorro.
         /// </summary>
         private void HomePayHelp(HomePayView pay, string? communeId)
         {
@@ -722,11 +722,11 @@ namespace MistakesLife.Unity
                     UiFactory.Label(card, person.Name, TextSize.Body, Theme.Ink, FontStyles.Bold);
                     Color ink = person.State == "ayudo" ? Theme.Good : person.State == "no_pudo" ? Theme.Bad : Theme.MutedInk;
                     UiFactory.Label(card, person.StatusLabel, TextSize.Body, ink);
-                    if (person.CanAsk)
+                    foreach (HomeHelpAskView ask in person.Asks)
                     {
-                        UiFactory.MakeButton(card, presenter.Text("ui.mitecho.ayuda.pedir"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                        UiFactory.MakeButton(card, ask.Label, Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
                         {
-                            presenter.AskFamilyForDownPayment(person.PersonId, pay.DownShare, pay.Years);
+                            presenter.AskFamilyForDownPayment(person.PersonId, ask.Share, pay.DownShare, pay.Years);
                             Changed?.Invoke();
                             DrawHomePay(pay.DownShare, pay.Years, communeId);
                         });

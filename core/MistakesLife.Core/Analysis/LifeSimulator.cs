@@ -530,16 +530,17 @@ namespace MistakesLife.Core.Analysis
                 }
                 else if (player.HomePurchase.Requests.Count == 0)
                 {
-                    // Si no le alcanza el pie, primero le pide ayuda a su familia (D7b-1c2) y espera que contesten.
+                    // Si no le alcanza el pie, primero le pide a su familia la parte más chica (D7b-1c2) y espera que contesten.
                     decimal shortfall = Economy.DownPaymentHelpRules.Shortfall(session.World, session.Content, player, terms.MinDownPayment, terms.ListingTermYears);
                     var askable = Economy.DownPaymentHelpRules.Relatives(session.World, session.Content, player)
-                        .Where(r => Economy.DownPaymentHelpRules.CanAsk(session.World, session.Content, player, r.Value.Id, shortfall))
+                        .Where(r => Economy.DownPaymentHelpRules.RequestTo(player, r.Value.Id) == null
+                            && Economy.DownPaymentHelpRules.CanAsk(session.World, session.Content, player, r.Value.Id, shortfall))
                         .ToList();
                     if (askable.Count > 0)
                     {
                         foreach (KeyValuePair<string, Character> relative in askable)
                         {
-                            session.AskFamilyForDownPayment(relative.Value.Id, terms.MinDownPayment, terms.ListingTermYears);
+                            session.AskFamilyForDownPayment(relative.Value.Id, Economy.DownPaymentHelpRules.Definition(session.Content, player)!.Shares.Min(), terms.MinDownPayment, terms.ListingTermYears);
                         }
                     }
                     else if (player.HomePurchase.FamilyHelp.All(h => h.Amount != null))

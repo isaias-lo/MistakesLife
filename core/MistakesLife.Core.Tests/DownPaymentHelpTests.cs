@@ -73,7 +73,11 @@ namespace MistakesLife.Core.Tests
             HomePayView pay = new LifePresenter(session).HomePay(0.2, 25)!;
 
             Assert.NotNull(pay.ShortLabel);
-            Assert.Contains(pay.Family, f => f.PersonId == Mother(session).Id && f.CanAsk && f.State == "sin_pedir");
+            HomeHelpView mother = Assert.Single(pay.Family, f => f.PersonId == Mother(session).Id);
+            Assert.True(mother.CanAsk);
+            Assert.Equal("sin_pedir", mother.State);
+            // Tú eliges cuánto: todo lo que falta, la mitad o un cuarto.
+            Assert.Equal(new[] { 1, 0.5, 0.25 }, mother.Asks.Select(a => a.Share));
             Assert.True(pay.CanSave);
             Assert.NotNull(pay.SaveLabel);
         }
@@ -91,24 +95,25 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void TuMama_SiTeQuiereHarto_TeDaHastaCuatroSueldosSuyos()
+        public void TuMama_SiTeQuiereHarto_TeDaLoQuePides_SiNoPasaDeCuatroSueldosSuyos()
         {
             LifeSession session = WithChosenHome(motherAffection: 90, motherNet: 1000000m);
             Character mother = Mother(session);
 
-            Assert.True(Shortfall(session) > 4000000m);
-            Assert.Equal(4000000m, DownPaymentHelpRules.Offer(session.World, Content, session.World.Player, mother, Shortfall(session)));
+            Assert.Equal(4000000m, DownPaymentHelpRules.Offer(session.World, Content, session.World.Player, mother, 4000000m));
             Assert.Equal(1500000m, DownPaymentHelpRules.Offer(session.World, Content, session.World.Player, mother, 1500000m));
+            Assert.Equal(0m, DownPaymentHelpRules.Offer(session.World, Content, session.World.Player, mother, 4001000m));
         }
 
         [Fact]
-        public void SiTeQuierePeroNoTanto_TeDaLaMitad_YSiNoTeQuiere_Nada()
+        public void SiTeQuierePeroNoTanto_LeAlcanzaLaMitad_YSiNoTeQuiere_Nada()
         {
             LifeSession warm = WithChosenHome(motherAffection: 60);
-            Assert.Equal(2000000m, DownPaymentHelpRules.Offer(warm.World, Content, warm.World.Player, Mother(warm), 50000000m));
+            Assert.Equal(2000000m, DownPaymentHelpRules.Offer(warm.World, Content, warm.World.Player, Mother(warm), 2000000m));
+            Assert.Equal(0m, DownPaymentHelpRules.Offer(warm.World, Content, warm.World.Player, Mother(warm), 3000000m));
 
             LifeSession cold = WithChosenHome(motherAffection: 30);
-            Assert.Equal(0m, DownPaymentHelpRules.Offer(cold.World, Content, cold.World.Player, Mother(cold), 50000000m));
+            Assert.Equal(0m, DownPaymentHelpRules.Offer(cold.World, Content, cold.World.Player, Mother(cold), 100000m));
         }
 
         [Fact]
@@ -126,18 +131,19 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void LePides_ContestaEnUnaSemana_LlegaLaPlata_YTeEscribePorMensajito()
         {
-            LifeSession session = WithChosenHome();
+            // Con 3 millones de sueldo, a tu mamá le alcanza para un cuarto de lo que falta (12 millones como mucho).
+            LifeSession session = WithChosenHome(motherNet: 3000000m);
             Character player = session.World.Player;
             Character mother = Mother(session);
             var presenter = new LifePresenter(session);
 
-            presenter.AskFamilyForDownPayment(mother.Id, 0.2, 25);
+            presenter.AskFamilyForDownPayment(mother.Id, 0.25, 0.2, 25);
 
             FamilyHelpRequest request = player.HomePurchase!.FamilyHelp.Single();
             Assert.Equal("madre", request.Role);
             Assert.Equal(1, request.AnswerDate.WeeksSince(session.World.Date));
             Assert.Contains(presenter.HomePay(0.2, 25)!.Family, f => f.PersonId == mother.Id && f.State == "pensando" && !f.CanAsk);
-            Assert.Throws<System.InvalidOperationException>(() => presenter.AskFamilyForDownPayment(mother.Id, 0.2, 25));
+            Assert.Throws<System.InvalidOperationException>(() => presenter.AskFamilyForDownPayment(mother.Id, 0.25, 0.2, 25));
 
             // La semana de la respuesta pasa entera (contesta en esa semana) y su mensaje llega la siguiente.
             for (int i = 0; i < 3; i++)
@@ -149,11 +155,31 @@ namespace MistakesLife.Core.Tests
                 }
             }
 
-            Assert.True(request.Amount > 0, $"monto {request.Amount}, etapa {player.HomePurchase?.Stage}, mamá {mother.WorkStatus} {mother.Job?.Kind} {mother.LastPayslip?.Net}, cariño {RelationshipRules.Feelings(session.World, mother, player).Affection}");
+            Assert.Equal(request.Asked, request.Amount);
             Assert.Contains(player.Account!.Movements, m => m.Id == DownPaymentHelpRules.GiftMovement && m.Amount == request.Amount);
             Assert.Contains(session.World.Journal, j => j.TextKey == DownPaymentHelpRules.Journal("madre", "si"));
             Assert.Contains(player.Chats!.With(mother.Id)!.Messages, m => m.TextKey == "chat.chile.ayuda_pie.madre.si");
-            Assert.Contains(presenter.HomePay(0.2, 25)!.Family, f => f.PersonId == mother.Id && f.State == "ayudo");
+            Assert.Contains(presenter.HomePay(0.2, 25)!.Family, f => f.PersonId == mother.Id && f.State == "ayudo" && !f.CanAsk);
+        }
+
+        [Fact]
+        public void SiNoPuedeConTodo_TeDiceQueNo_YLePuedesPedirMenos()
+        {
+            LifeSession session = WithChosenHome(motherNet: 1000000m);
+            Character player = session.World.Player;
+            Character mother = Mother(session);
+            session.AskFamilyForDownPayment(mother.Id, 1, 0.2, 25);
+            new WeekCycle().AdvanceWeeks(session.World, 1, out _);
+            DownPaymentHelpRules.Answer(session.World, Content, player);
+
+            Assert.Equal(0m, player.HomePurchase!.FamilyHelp.Single().Amount);
+            Assert.Contains(session.World.Journal, j => j.TextKey == DownPaymentHelpRules.Journal("madre", "no"));
+            HomeHelpView again = new LifePresenter(session).HomePay(0.2, 25)!.Family.Single(f => f.PersonId == mother.Id);
+            Assert.Equal("no_pudo", again.State);
+            Assert.True(again.CanAsk);
+
+            session.AskFamilyForDownPayment(mother.Id, 0.25, 0.2, 25);
+            Assert.Equal(2, player.HomePurchase.FamilyHelp.Count);
         }
 
         [Fact]
@@ -190,7 +216,7 @@ namespace MistakesLife.Core.Tests
         {
             LifeSession session = WithChosenHome();
             Character mother = Mother(session);
-            session.AskFamilyForDownPayment(mother.Id, 0.2, 25);
+            session.AskFamilyForDownPayment(mother.Id, 0.5, 0.2, 25);
             session.World.Player.HomePurchase!.FamilyHelp[0].Amount = 3000000m;
 
             HomePurchase again = LifeSession.Load(Content, session.SaveToText()).World.Player.HomePurchase!;

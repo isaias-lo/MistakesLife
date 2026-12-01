@@ -286,15 +286,15 @@
   "ui.mitecho.ayuda.titulo": "Pedirle ayuda a tu familia",
   "ui.mitecho.ayuda.madre": "Tu mamá, {0}",
   "ui.mitecho.ayuda.padre": "Tu papá, {0}",
-  "ui.mitecho.ayuda.pedir": "Pedirle",
-  "ui.mitecho.ayuda.sin_pedir": "Le puedes escribir por Mensajito",
-  "ui.mitecho.ayuda.pensando": "Lo está pensando: te contesta en unos días por Mensajito",
+  "ui.mitecho.ayuda.sin_pedir": "Tú eliges cuánto pedirle. Te contesta por Mensajito.",
+  "ui.mitecho.ayuda.pensando": "Le pediste {0}: te contesta en unos días por Mensajito",
   "ui.mitecho.ayuda.ayudo": "✓ Te dio {0}",
-  "ui.mitecho.ayuda.no_pudo": "✗ Ahora no pudo",
+  "ui.mitecho.ayuda.no_pudo": "✗ No pudo darte {0}. Puedes pedirle menos.",
   "ui.mitecho.ahorro.titulo": "Ahorrar para el pie",
   "ui.mitecho.ahorro.meses": "Apartando el {1} % de tu sueldo, llegas en {0} meses.",
   "ui.mitecho.ahorro.llevas": "Tu meta para el pie ya está abierta: llevas {0}. Lo que guardas ahí cuenta para el pie.",
   "ui.mitecho.ahorro.sin_cuenta": "Para abrir una meta de ahorro necesitas una cuenta en el banco.",
   "ui.mitecho.ahorro.sin_sueldo": "Sin sueldo es difícil juntarlo: primero necesitas una pega.",
-  "ui.mitecho.ahorro.abrir": "Abrir meta para el pie"
+  "ui.mitecho.ahorro.abrir": "Abrir meta para el pie",
+  "ui.mitecho.ayuda.pedir_monto": "Pedirle {0}"
 }

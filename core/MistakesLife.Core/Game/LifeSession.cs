@@ -598,15 +598,16 @@ namespace MistakesLife.Core.Game
         }
 
         /// <summary>
-        /// El jugador le pide a alguien de su familia lo que le falta para el pie de la casa que eligió
-        /// (D7b-1c2), con ese pie y esos años. Le contesta por Mensajito en días.
+        /// El jugador le pide a alguien de su familia esa parte de lo que le falta para el pie de la casa
+        /// que eligió (D7b-1c2: todo, la mitad o un cuarto), con ese pie y esos años. Le contesta por
+        /// Mensajito en días.
         /// </summary>
-        public void AskFamilyForDownPayment(int personId, double downShare, int years)
+        public void AskFamilyForDownPayment(int personId, double share, double downShare, int years)
         {
             RequireNoPending();
             Character player = World.Player;
             decimal shortfall = Economy.DownPaymentHelpRules.Shortfall(World, Content, player, downShare, years);
-            Economy.DownPaymentHelpRules.Ask(World, Content, player, personId, shortfall);
+            Economy.DownPaymentHelpRules.Ask(World, Content, player, personId, shortfall, share);
         }
 
         /// <summary>El jugador abre una meta de ahorro por lo que le falta para el pie (D7b-1c2).</summary>

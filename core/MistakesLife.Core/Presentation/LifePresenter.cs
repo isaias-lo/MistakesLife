@@ -3697,17 +3697,21 @@ namespace MistakesLife.Core.Presentation
                 string status = state switch
                 {
                     "sin_pedir" => T("ui.mitecho.ayuda.sin_pedir"),
-                    "pensando" => T("ui.mitecho.ayuda.pensando"),
+                    "pensando" => Text("ui.mitecho.ayuda.pensando", MoneyLabel(request!.Asked)),
                     "ayudo" => Text("ui.mitecho.ayuda.ayudo", MoneyLabel(request!.Amount!.Value)),
-                    _ => T("ui.mitecho.ayuda.no_pudo"),
+                    _ => Text("ui.mitecho.ayuda.no_pudo", MoneyLabel(request!.Asked)),
                 };
                 if (state == "sin_pedir" && shortfall <= 0)
                 {
                     continue;
                 }
 
-                family.Add(new HomeHelpView(relative.Value.Id, Text("ui.mitecho.ayuda." + relative.Key, relative.Value.FirstName), state, status,
-                    DownPaymentHelpRules.CanAsk(world, Session.Content, player, relative.Value.Id, shortfall)));
+                bool canAsk = DownPaymentHelpRules.CanAsk(world, Session.Content, player, relative.Value.Id, shortfall);
+                var asks = canAsk
+                    ? DownPaymentHelpRules.AskOptions(Session.Content, player, shortfall)
+                        .Select(o => new HomeHelpAskView(o.Key, Text("ui.mitecho.ayuda.pedir_monto", MoneyLabel(o.Value)))).ToList()
+                    : new List<HomeHelpAskView>();
+                family.Add(new HomeHelpView(relative.Value.Id, Text("ui.mitecho.ayuda." + relative.Key, relative.Value.FirstName), state, status, canAsk) { Asks = asks });
             }
 
             view.Family = family;
@@ -3727,8 +3731,8 @@ namespace MistakesLife.Core.Presentation
                 : Text("ui.mitecho.ahorro.meses", months.Value, Percent(SavingsRules.For(Session.Content, player)!.AsideRates.Max()));
         }
 
-        /// <summary>Le pide a alguien de tu familia lo que te falta para el pie, con ese pie y esos años. Ver <see cref="HomeHelpView.CanAsk"/>.</summary>
-        public void AskFamilyForDownPayment(int personId, double downShare, int years) => Session.AskFamilyForDownPayment(personId, downShare, years);
+        /// <summary>Le pide a alguien de tu familia esa parte de lo que te falta para el pie, con ese pie y esos años. Ver <see cref="HomeHelpView.Asks"/>.</summary>
+        public void AskFamilyForDownPayment(int personId, double share, double downShare, int years) => Session.AskFamilyForDownPayment(personId, share, downShare, years);
 
         /// <summary>Abre una meta de ahorro por lo que te falta para el pie. Ver <see cref="HomePayView.CanSave"/>.</summary>
         public void SaveForDownPayment(double downShare, int years) => Session.SaveForDownPayment(downShare, years);

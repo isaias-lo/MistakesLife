@@ -1845,11 +1845,11 @@ namespace MistakesLife.Core.Content
             }
 
             if (purchase?.DownPaymentHelp is DownPaymentHelpDefinition help
-                && (help.Roles.Count == 0 || help.Roles.Any(r => r != "madre" && r != "padre") || help.WorkingSalaries < 0 || help.RetiredSalaries < 0
+                && (help.Roles.Count == 0 || help.Roles.Any(r => r != "madre" && r != "padre") || help.Shares.Count == 0 || help.Shares.Any(x => x <= 0 || x > 1) || help.WorkingSalaries < 0 || help.RetiredSalaries < 0
                     || help.MinAffection < 0 || help.FullAffection < help.MinAffection || help.AnswerWeeks < 1
                     || country.Economy?.Banks?.Savings?.Goal(help.Goal) == null))
             {
-                _errors.Add(new ContentError($"{where}.comprar.ayuda_pie", "a_quien con 'madre' o 'padre'; sueldos_trabaja y sueldos_jubilado no negativos; carino_todo desde carino_minimo; semanas_respuesta desde 1; meta tiene que ser una meta de economia.bancos.ahorro."));
+                _errors.Add(new ContentError($"{where}.comprar.ayuda_pie", "a_quien con 'madre' o 'padre'; partes entre 0 (sin incluirlo) y 1; sueldos_trabaja y sueldos_jubilado no negativos; carino_todo desde carino_minimo; semanas_respuesta desde 1; meta tiene que ser una meta de economia.bancos.ahorro."));
             }
 
             foreach (CommuneDefinition commune in communes)

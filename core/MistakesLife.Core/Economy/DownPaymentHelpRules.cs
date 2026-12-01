@@ -11,8 +11,9 @@ namespace MistakesLife.Core.Economy
 {
     /// <summary>
     /// Cuando no te alcanza el pie de la casa que elegiste (D7b-1c2), las salidas de la vida real:
-    /// pedirle ayuda a tu familia (te contesta por Mensajito en días, y da lo que puede según su vida
-    /// y cuánto te quiere) o abrir una meta de ahorro por lo que te falta, con cuántos meses te toma.
+    /// pedirle ayuda a tu familia (tú eliges cuánto: todo lo que falta, la mitad o un cuarto; te
+    /// contesta por Mensajito en días y te lo da si le alcanza según su vida y cuánto te quiere; si
+    /// no, puedes pedirle menos) o abrir una meta de ahorro por lo que te falta, con cuántos meses te toma.
     /// Lo que te dan llega a tu saldo como una ayuda, no como un sueldo. Lo que puede dar cada uno
     /// viene de "comprar.ayuda_pie" del país.
     /// </summary>
@@ -67,36 +68,52 @@ namespace MistakesLife.Core.Economy
             return relatives;
         }
 
-        /// <summary>Lo que ya le pediste a esa persona por esta casa, o null.</summary>
+        /// <summary>Lo último que le pediste a esa persona por esta casa, o null.</summary>
         public static FamilyHelpRequest? RequestTo(Character player, int personId) =>
-            player.HomePurchase?.FamilyHelp.FirstOrDefault(h => h.PersonId == personId);
+            player.HomePurchase?.FamilyHelp.LastOrDefault(h => h.PersonId == personId);
 
-        /// <summary>Si le puedes pedir ayuda a esa persona: eligió casa, le falta pie y todavía no se lo pidió.</summary>
+        /// <summary>
+        /// Si le puedes pedir ayuda a esa persona: eligió casa, le falta pie, no está pensando lo que
+        /// le pediste y todavía no te ha ayudado (si te dijo que no, le puedes pedir otra vez, menos).
+        /// </summary>
         public static bool CanAsk(World world, ContentDatabase content, Character player, int personId, decimal shortfall) =>
             MortgageRules.CanDecide(player)
             && shortfall > 0
-            && RequestTo(player, personId) == null
+            && (RequestTo(player, personId) is not FamilyHelpRequest last || last.Amount == 0)
             && Relatives(world, content, player).Any(r => r.Value.Id == personId);
 
-        /// <summary>Le pide a esa persona lo que le falta para el pie. Contesta en las semanas del país.</summary>
-        public static FamilyHelpRequest Ask(World world, ContentDatabase content, Character player, int personId, decimal shortfall)
+        /// <summary>Cuánto le pedirías con cada parte que deja el país (todo, la mitad, un cuarto), en miles redondos.</summary>
+        public static IReadOnlyList<KeyValuePair<double, decimal>> AskOptions(ContentDatabase content, Character player, decimal shortfall)
         {
-            if (!CanAsk(world, content, player, personId, shortfall))
+            DownPaymentHelpDefinition? help = Definition(content, player);
+            return help == null || shortfall <= 0
+                ? new List<KeyValuePair<double, decimal>>()
+                : help.Shares.Select(s => new KeyValuePair<double, decimal>(s, Math.Ceiling(shortfall * (decimal)s / 1000m) * 1000m)).ToList();
+        }
+
+        /// <summary>
+        /// Le pide a esa persona esa parte de lo que te falta para el pie (una de "partes": la eliges
+        /// tú). Contesta en las semanas del país.
+        /// </summary>
+        public static FamilyHelpRequest Ask(World world, ContentDatabase content, Character player, int personId, decimal shortfall, double share)
+        {
+            KeyValuePair<double, decimal> option = AskOptions(content, player, shortfall).FirstOrDefault(o => Math.Abs(o.Key - share) < 1e-9);
+            if (!CanAsk(world, content, player, personId, shortfall) || option.Value <= 0)
             {
                 throw new InvalidOperationException("No se le puede pedir ayuda para el pie a esa persona ahora.");
             }
 
             DownPaymentHelpDefinition help = Definition(content, player)!;
             string role = Relatives(world, content, player).First(r => r.Value.Id == personId).Key;
-            var request = new FamilyHelpRequest(personId, role, world.Date.AddWeeks(Math.Max(1, help.AnswerWeeks)), Math.Round(shortfall, MidpointRounding.AwayFromZero));
+            var request = new FamilyHelpRequest(personId, role, world.Date.AddWeeks(Math.Max(1, help.AnswerWeeks)), option.Value);
             player.HomePurchase!.FamilyHelp.Add(request);
             return request;
         }
 
         /// <summary>
-        /// Cuánto te daría hoy esa persona si le pides eso: nada si no te quiere lo suficiente o no
-        /// tiene de dónde; si no, hasta sus sueldos del país (la mitad si te quiere, pero no tanto),
-        /// sin pasarse de lo que pediste. En miles redondos.
+        /// Cuánto te daría hoy esa persona si le pides eso: lo que pediste si le alcanza, o nada. No te
+        /// da si no te quiere lo suficiente; le alcanza hasta sus sueldos del país (la mitad si te
+        /// quiere, pero no tanto). Ese tope es una estimación sin fuente.
         /// </summary>
         public static decimal Offer(World world, ContentDatabase content, Character player, Character person, decimal asked)
         {
@@ -128,12 +145,11 @@ namespace MistakesLife.Core.Economy
                 capacity /= 2;
             }
 
-            decimal amount = Math.Min(asked, capacity);
-            return Math.Max(0, Math.Floor(amount / 1000m) * 1000m);
+            return asked <= capacity ? asked : 0;
         }
 
         /// <summary>
-        /// La semana en que contestan: cada uno da lo que puede (llega a tu saldo) y se anota en el
+        /// La semana en que contestan: cada uno te da lo que pediste si le alcanza (llega a tu saldo) y se anota en el
         /// diario, con lo que te escribe por Mensajito. Devuelve cuántos contestaron.
         /// </summary>
         public static int Answer(World world, ContentDatabase content, Character player)
