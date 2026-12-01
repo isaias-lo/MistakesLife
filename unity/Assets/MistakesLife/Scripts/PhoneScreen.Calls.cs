@@ -99,7 +99,8 @@ namespace MistakesLife.Unity
             _body.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.UpperCenter;
 
             Space(_body, 60f);
-            CallerCircle(_body, call.CallerInitials, CallerPhoto);
+            // En una fila centrada, para que la foto quede redonda y no se estire a lo ancho.
+            CallerCircle(HRow(_body, "Fila de la foto", 0, TextAnchor.MiddleCenter), call.CallerInitials, CallerPhoto);
             CallText(_body, call.CallerName, TextSize.ScreenTitle, Theme.CallInk, true).alignment = TextAlignmentOptions.Center;
             CallText(_body, call.Role, TextSize.Body, Theme.CallMuted, false).alignment = TextAlignmentOptions.Center;
             TextMeshProUGUI about = UiFactory.Label(_body, call.About, TextSize.Note, Theme.CallMuted, FontStyles.Normal, Face.Mono);
@@ -168,13 +169,8 @@ namespace MistakesLife.Unity
 
             TextMeshProUGUI calm = UiFactory.Label(options, presenter.Text("ui.llamada.sin_apuro"), TextSize.Note, Theme.CallMuted, FontStyles.Normal, Face.Mono);
             calm.alignment = TextAlignmentOptions.Center;
-            Canvas.ForceUpdateCanvases();
             // Lo nuevo de la conversación queda a la vista: se baja hasta la pregunta.
-            ScrollRect? scroll = _body.GetComponentInParent<ScrollRect>();
-            if (scroll != null)
-            {
-                scroll.verticalNormalizedPosition = 0f;
-            }
+            ScrollToBottom();
         }
 
         /// <summary>Responde y sigue: la siguiente pregunta o, después de la tercera, cómo terminó.</summary>
@@ -217,8 +213,11 @@ namespace MistakesLife.Unity
 
             RectTransform box = UiFactory.Column(_body, "La oferta", 30, 14, Theme.CallTop);
             CallText(box, "«" + offer.Said + "»", TextSize.Body, Theme.CallInk, false);
-            Space(box, 70f);
-            Pieces.Stamp(box, offer.Stamp, new Vector2(0f, 0.5f), new Vector2(30f, 0f), Theme.CallAnswer, Theme.CallTop, Face.Title);
+            // El timbre va en su propio espacio, para no tapar el sueldo.
+            RectTransform stampPlace = UiFactory.Child(box, "Lugar del timbre");
+            LayoutElement stampSize = stampPlace.gameObject.AddComponent<LayoutElement>();
+            stampSize.minHeight = stampSize.preferredHeight = 110f;
+            Pieces.Stamp(stampPlace, offer.Stamp, new Vector2(0f, 0.5f), new Vector2(10f, 0f), Theme.CallAnswer, Theme.CallTop, Face.Title);
             OfferRow(box, presenter.Text("ui.llamada.sueldo"), offer.Salary);
             OfferRow(box, presenter.Text("ui.llamada.contrato"), offer.Contract);
             OfferRow(box, presenter.Text("ui.llamada.empiezas"), offer.Start);
@@ -233,7 +232,9 @@ namespace MistakesLife.Unity
             {
                 int position = i;
                 bool first = i == 0;
-                Button button = UiFactory.MakeButton(_body, pending.Options[i], first ? Theme.CallMine : Theme.CallOption, first ? Theme.CallMineInk : Theme.CallInk, () =>
+                // Las otras respuestas llevan borde, para que se vean como botón y no como texto suelto.
+                RectTransform holder = first ? _body : UiFactory.Column(_body, "Borde de la opción", 4, 0, Theme.CallOptionBorder);
+                Button button = UiFactory.MakeButton(holder, pending.Options[i], first ? Theme.CallMine : Theme.CallOption, first ? Theme.CallMineInk : Theme.CallInk, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     string clock = presenter.Call()?.Clock ?? call.Clock;
