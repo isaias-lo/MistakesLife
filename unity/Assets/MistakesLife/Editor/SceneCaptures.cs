@@ -1323,6 +1323,16 @@ namespace MistakesLife.Unity.Editor
 
                 // La carta oferta llega por correo la semana siguiente.
                 life.Session.Advance(1);
+                if (life.OfferLetter()?.CanReply != true && life.Session.World.Player.JobSearch?.MailPending == false)
+                {
+                    // Si esa semana pasó otro momento, la carta queda para cuando se despeje.
+                    Settle(life, content, "carrera.software.");
+                    if (life.Session.Pending == null)
+                    {
+                        life.Session.Events.StartNow(life.Session.World, MistakesLife.Core.Economy.JobMeetingRules.LetterEventId);
+                    }
+                }
+
                 if (life.OfferLetter()?.CanReply == true)
                 {
                     return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carta-oferta.png"));
