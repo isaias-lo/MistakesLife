@@ -209,6 +209,19 @@ namespace MistakesLife.Core.Saving
                 character.MedicalVisits.Add(new Health.MedicalVisit(Date(visit.Week), visit.PlaceId, visit.DoctorId));
             }
 
+            foreach (SickLeaveData leave in d.SickLeaves ?? new List<SickLeaveData>())
+            {
+                if (!Enum.TryParse(leave.Status, out Health.SickLeaveStatus status))
+                {
+                    throw new SaveFormatException($"Estado de licencia médica desconocido: '{leave.Status}'.");
+                }
+
+                var sickLeave = new Health.SickLeave(Date(leave.Week), leave.Days, leave.CauseId, leave.Folio, leave.PrivatePlan, leave.DailyPay, status);
+                sickLeave.Restore(leave.DecidedWeek.HasValue ? Date(leave.DecidedWeek.Value) : (GameDate?)null,
+                    leave.AppealWeek.HasValue ? Date(leave.AppealWeek.Value) : (GameDate?)null, leave.AppealWithReport, leave.PaidDays, leave.Ended);
+                character.SickLeaves.Add(sickLeave);
+            }
+
             foreach (GriefData grief in d.Griefs ?? new List<GriefData>())
             {
                 character.Griefs.Add(new Grief(grief.PersonId, Date(grief.SinceWeek), grief.Relation, grief.Weight) { ReliefWeeks = grief.ReliefWeeks });

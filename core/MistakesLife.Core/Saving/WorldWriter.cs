@@ -291,6 +291,12 @@ namespace MistakesLife.Core.Saving
                     PaidWith = c.HomePurchase.PaidWith,
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
+                SickLeaves = c.SickLeaves.Count == 0 ? null : c.SickLeaves.Select(l => new SickLeaveData
+                {
+                    Week = l.Start.TotalWeeks, Days = l.Days, CauseId = l.CauseId, Folio = l.Folio, PrivatePlan = l.PrivatePlan, DailyPay = l.DailyPay,
+                    Status = l.Status.ToString(), DecidedWeek = l.DecidedDate?.TotalWeeks, AppealWeek = l.AppealDate?.TotalWeeks,
+                    AppealWithReport = l.AppealWithReport, PaidDays = l.PaidDays, Ended = l.Ended,
+                }).ToList(),
                 UnemploymentClaim = c.UnemploymentClaim == null ? null : new UnemploymentClaimData
                 {
                     StartWeek = c.UnemploymentClaim.Start.TotalWeeks,
