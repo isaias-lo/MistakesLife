@@ -76,6 +76,7 @@ namespace MistakesLife.Unity
             "escena.casa.sobre_aporte" => "ancla.mesa",
             "escena.casa.bono_y_receta" => "ancla.mesa",
             "escena.casa.carpeta_isapre" => "ancla.mesa",
+            "escena.casa.licencia_reposo" => "ancla.cama",
             "escena.casa.bolsas_tiendas" => "ancla.cama",
             "escena.casa.sello_embargo" => "ancla.tele",
             "escena.casa.carta_tribunal" => "ancla.puerta",
@@ -479,6 +480,12 @@ namespace MistakesLife.Unity
                     prescription.transform.localRotation = Quaternion.Euler(0f, 14f, 0f);
                     kit.Box("Caja del remedio", new Vector3(0.04f, 0.49f, 0.22f), new Vector3(0.1f, 0.045f, 0.06f), Color.white);
                     kit.Box("Franja de la caja", new Vector3(0.04f, 0.513f, 0.22f), new Vector3(0.1f, 0.002f, 0.02f), new Color(0.25f, 0.55f, 0.80f));
+                    break;
+                case "escena.casa.licencia_reposo":
+                    // Con licencia (reserva mínima del modelo de Blender): el velador junto a la cabecera, con la licencia y un remedio.
+                    kit.Box("Velador", new Vector3(1.36f, 0.26f, 0.72f), new Vector3(0.42f, 0.52f, 0.38f), Palette.Wood);
+                    kit.Box("Licencia medica", new Vector3(1.29f, 0.522f, 0.66f), new Vector3(0.16f, 0.004f, 0.22f), Palette.Paper);
+                    kit.Box("Caja de remedio", new Vector3(1.47f, 0.543f, 0.82f), new Vector3(0.1f, 0.045f, 0.06f), Color.white);
                     break;
                 case "escena.casa.carpeta_isapre":
                     // Firmaste con una isapre: la carpeta del contrato de salud, parada al fondo de la mesa.

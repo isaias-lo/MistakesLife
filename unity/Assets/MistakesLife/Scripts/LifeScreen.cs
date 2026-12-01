@@ -609,7 +609,8 @@ namespace MistakesLife.Unity
             BuildHistory(safe);
             BuildNews(safe);
             BuildMore(safe);
-            _phone = new PhoneScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record) };
+            _phone = new PhoneScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record),
+                OpenSickLeave = (presenter, leave) => _health.ShowLeave(presenter, leave) };
             _bank = new BankScreen(safe) { Changed = BankChanged };
             _bankNotice = new BankNotice(safe, this);
             _budget = new BudgetScreen(safe);
@@ -1433,6 +1434,19 @@ namespace MistakesLife.Unity
         /// </summary>
         private void DrawWeek(LifePresenter presenter, LifeSnapshot life)
         {
+            // Con licencia, toda la vida lo dice (boceto C de D8-2): la franja roja con la palabra y el
+            // día (nunca solo el color) y que no vas a la pega. Al tocarla se abre el expediente.
+            SickLeaveView? leave = presenter.SickLeave();
+            if (leave != null && leave.Band.Length > 0)
+            {
+                Pieces.Band(_sheetBody, leave.Band, BandKind.Breaking);
+                Pieces.Clipping(_sheetBody, presenter.Text("ui.licencia.tu_licencia"), leave.BandNote, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    _health.ShowLeave(presenter);
+                });
+            }
+
             var lines = new List<JournalLine>(_lastNews);
             if (lines.Count == 0 && _journal.Count > 0)
             {

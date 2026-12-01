@@ -992,6 +992,20 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-salud-" + page + ".png"), health: page);
             }
 
+            // La licencia médica (D8-2b): si la vida tiene trabajo, el médico le da 45 días de licencia por
+            // su primer diagnóstico (o un cáncer). Salen la vida con la franja roja, la pieza con el reposo
+            // y el expediente con su timbre.
+            if (GiveSickLeave(content, life))
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-licencia-vida.png"));
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-licencia.png"), health: "licencia");
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-licencia-salud.png"), health: "entrada");
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: esta vida no tiene trabajo con licencias; no sale pantalla-licencia.png.");
+            }
+
             CityMapView? city = life.HousingSearch();
             if (city != null && city.Communes.Count > 0)
             {
@@ -1388,6 +1402,20 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
+        /// <summary>Le da al jugador una licencia de 45 días, como en el boceto; false si no se pudo (sin trabajo o sin reglas).</summary>
+        private static bool GiveSickLeave(ContentDatabase content, LifePresenter life)
+        {
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            if (player.Job == null || player.Residence == null || content.SickLeaveRules(player.Residence.CountryId) == null)
+            {
+                return false;
+            }
+
+            Effect.Parse("jugador.dar_licencia('diagnostico.cancer', 45)")
+                .Apply(new EventScope(life.Session.World, content, player, null, readOnly: false));
+            return life.SickLeave() != null;
+        }
+
         private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null)
         {
             var root = new GameObject("Captura de pantalla");
