@@ -1290,6 +1290,11 @@ namespace MistakesLife.Unity.Editor
                     inPerson = true;
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-entrevista-oferta.png"));
                 }
+                else
+                {
+                    // El azar de la entrevista es el de la semana: otra semana, otra suerte.
+                    NextWeekForCapture(life, content);
+                }
             }
 
             if (!inPerson)
@@ -1312,6 +1317,7 @@ namespace MistakesLife.Unity.Editor
 
                 if (!life.FinishMeeting())
                 {
+                    NextWeekForCapture(life, content);
                     continue;
                 }
 
@@ -1325,6 +1331,16 @@ namespace MistakesLife.Unity.Editor
 
             Debug.LogWarning("Capturas: no llegó la carta oferta; no sale pantalla-carta-oferta.png.");
             return count;
+        }
+
+        /// <summary>Solo para la captura: termina lo pendiente y pasa una semana.</summary>
+        private static void NextWeekForCapture(LifePresenter life, ContentDatabase content)
+        {
+            Settle(life, content, "carrera.software.");
+            if (life.Session.Pending == null)
+            {
+                life.Session.Advance(1);
+            }
         }
 
         /// <summary>
