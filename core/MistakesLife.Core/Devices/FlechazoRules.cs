@@ -46,24 +46,69 @@ namespace MistakesLife.Core.Devices
         public const int InterestsPerProfile = 3;
 
         /// <summary>
-        /// Probabilidad de que a alguien le gustes de vuelta, con la misma apariencia que tú y sin
-        /// gustos en común. Estimación: en las apps la mayoría de los me gusta no son mutuos.
+        /// Cuántos me gusta da cada uno a los perfiles que ve: los hombres al 43 % y las mujeres al
+        /// 14 % (Universidad de Michigan, "Who's picky and when?", 2025, con usuarios de Tinder). Es
+        /// la base de la probabilidad de que la otra persona te dé me gusta de vuelta.
         /// </summary>
-        public const double BaseMatchChance = 0.3;
+        public const double MenLikeRate = 0.43;
 
-        /// <summary>Cuánto suma a esa probabilidad cada gusto en común.</summary>
-        public const double SharedInterestBonus = 0.08;
+        public const double WomenLikeRate = 0.14;
+
+        /// <summary>
+        /// Quién escribe primero después del match: los hombres empiezan el 79 % de las conversaciones
+        /// entre hombre y mujer (Zhang y Yasseri, 2016, 400.000 usuarios). Entre dos personas del mismo
+        /// sexo no hay dato: la mitad.
+        /// </summary>
+        public const double ManWritesFirst = 0.79;
+
+        /// <summary>
+        /// Si contestan el primer mensaje: las mujeres contestan al 53 % de los hombres que les
+        /// escriben primero y los hombres al 42 % de las mujeres (Zhang y Yasseri, 2016). Entre dos
+        /// personas del mismo sexo, la mitad de los primeros mensajes tiene respuesta (el mismo estudio).
+        /// </summary>
+        public const double WomanAnswers = 0.53;
+
+        public const double ManAnswers = 0.42;
+
+        public const double SameSexAnswers = 0.5;
+
+        /// <summary>
+        /// Cuánto pesa la apariencia: por cada punto que te ves mejor (o peor) que la otra persona, su
+        /// probabilidad de darte me gusta sube (o baja) un 2 %. La gente escribe a quien se ve más
+        /// deseable que ella (Bruch y Newman, Science Advances 2018) y contesta menos mientras más
+        /// distancia hay; el 2 % por punto es una estimación (sin fuente).
+        /// </summary>
+        public const double LooksPerPoint = 0.02;
+
+        /// <summary>
+        /// Cuánto pesa en qué andas (tener título y tener pega; estar sin pega resta): por cada cosa,
+        /// 10 % en los hombres y 4 % en las mujeres. Que el estudio y la plata pesen 2,5 veces más en
+        /// los hombres es un dato (1,8 millones de usuarios de 24 países, Universidad de Padua); el 10 %
+        /// es una estimación (sin fuente).
+        /// </summary>
+        public const double WorkWeightMen = 0.10;
+
+        public const double WorkWeightWomen = 0.04;
+
+        /// <summary>
+        /// Las fotos: con 3 o más fotos subidas a Instante, a una mujer le dan un 37 % más de me gusta
+        /// (un experimento en Tinder pasó de 1 a 3 fotos); en los hombres casi no cambia (PsyPost, con
+        /// datos de un sitio de citas). Fuente débil: los dos estudios no se pudieron revisar completos.
+        /// </summary>
+        public const int PhotosForBonus = 3;
+
+        public const double PhotosBonusWomen = 0.37;
+
+        /// <summary>Cuánto suma cada gusto en común a la probabilidad de match (un 10 %, estimación sin fuente).</summary>
+        public const double SharedInterestBonus = 0.10;
 
         /// <summary>La probabilidad de match nunca baja de esto ni sube de <see cref="MaxMatchChance"/>.</summary>
-        public const double MinMatchChance = 0.05;
+        public const double MinMatchChance = 0.01;
 
         public const double MaxMatchChance = 0.9;
 
         /// <summary>Lo que siente por ti quien hizo match: le gustaste, pero todavía no te conoce.</summary>
         public const int MatchAffection = 40;
-
-        /// <summary>Probabilidad de que la otra persona escriba primero cada semana, si nadie ha escrito.</summary>
-        public const double OtherWritesChance = 0.5;
 
         /// <summary>Semanas sin que nadie escriba para que el match se enfríe.</summary>
         public const int CoolWeeks = 1;
@@ -189,17 +234,51 @@ namespace MistakesLife.Core.Devices
         }
 
         /// <summary>
-        /// Probabilidad de que a esa persona le gustes: la gente suele hacer match con quien se ve
-        /// parecido a sí misma (más si te ves mejor que ella, menos si te ves peor), y los gustos en
-        /// común ayudan.
+        /// Probabilidad de que a esa persona le gustes de vuelta: cuántos me gusta da la gente de su
+        /// sexo (<see cref="MenLikeRate"/>, <see cref="WomenLikeRate"/>), por lo que muestra tu perfil:
+        /// tu apariencia comparada con la suya, tu edad (<see cref="AgeAppeal"/>), en qué andas (título
+        /// y pega), tus fotos de Instante y los gustos en común. Tu salud y tu plata no salen en el
+        /// perfil, como en una app de verdad: se notan en la cita.
         /// </summary>
-        public static double MatchChance(ContentDatabase content, Character player, FlechazoProfile profile)
+        public static double MatchChance(ContentDatabase content, Character player, FlechazoProfile profile, GameDate today)
         {
-            double chance = BaseMatchChance
-                + (player.Stats.Looks - profile.Looks) / 100.0
-                + SharedInterestBonus * SharedInterests(content, player, profile).Count;
+            double chance = (profile.Sex == Sex.Male ? MenLikeRate : WomenLikeRate)
+                * Math.Max(0.25, Math.Min(2.0, 1 + LooksPerPoint * (player.Stats.Looks - profile.Looks)))
+                * AgeAppeal(player.Sex, player.AgeInYears(today))
+                * (1 + (player.Sex == Sex.Male ? WorkWeightMen : WorkWeightWomen) * WorkPoints(player))
+                * (1 + (player.Sex == Sex.Female && (player.Instante?.Posts.Count ?? 0) >= PhotosForBonus ? PhotosBonusWomen : 0))
+                * (1 + SharedInterestBonus * SharedInterests(content, player, profile).Count);
             return Math.Max(MinMatchChance, Math.Min(MaxMatchChance, chance));
         }
+
+        /// <summary>
+        /// Cuánto pesa tu edad en una app, comparada con alguien de 30 (que vale 1). Bruch y Newman
+        /// (Science Advances 2018, con datos de un sitio de citas de EE. UU.) vieron que las mujeres
+        /// reciben más interés a los 18 y va bajando hasta los 60, y los hombres van subiendo hasta los
+        /// 50 y después bajan. La forma es del estudio; la pendiente (1,2 % por año, o 0,8 % subiendo
+        /// en los hombres) es una estimación (sin fuente).
+        /// </summary>
+        public static double AgeAppeal(Sex sex, int age)
+        {
+            static double Curve(Sex s, int a) => s == Sex.Female
+                ? Math.Max(0.5, 1 - (0.012 * (a - 18)))
+                : a <= 50 ? 0.75 + (0.25 * (Math.Max(18, a) - 18) / 32.0) : Math.Max(0.5, 1 - (0.012 * (a - 50)));
+            return Curve(sex, age) / Curve(sex, 30);
+        }
+
+        /// <summary>Lo que dice tu perfil de en qué andas: +1 si tienes título, +1 si tienes pega, −1 si estás buscando pega.</summary>
+        private static int WorkPoints(Character player) =>
+            (player.Degrees.Count > 0 ? 1 : 0)
+            + (player.Job != null ? 1 : 0)
+            - (player.Job == null && player.HasFlag(Economy.JobSearchRules.SearchingFlag) ? 1 : 0);
+
+        /// <summary>Probabilidad de que la otra persona escriba primero: un hombre a una mujer, 79 %; al revés, 21 %; del mismo sexo, la mitad.</summary>
+        public static double WritesFirstChance(Sex other, Sex player) =>
+            other == player ? 0.5 : other == Sex.Male ? ManWritesFirst : 1 - ManWritesFirst;
+
+        /// <summary>Probabilidad de que la otra persona conteste tu primer mensaje (ver <see cref="WomanAnswers"/>).</summary>
+        public static double AnswersChance(Sex other, Sex player) =>
+            other == player ? SameSexAnswers : other == Sex.Female ? WomanAnswers : ManAnswers;
 
         /// <summary>
         /// El jugador le da me gusta al perfil número <paramref name="profileIndex"/> de esta semana.
@@ -210,7 +289,7 @@ namespace MistakesLife.Core.Devices
             FlechazoAccount account = Account(player);
             FlechazoProfile profile = NewProfile(account, profileIndex);
             GameRandom random = new GameRandom(world.Seed).Fork(profile.Key + ".le_gustas");
-            if (!random.Chance(MatchChance(content, player, profile)))
+            if (!random.Chance(MatchChance(content, player, profile, world.Date)))
             {
                 profile.State = FlechazoProfileState.Liked;
                 return null;
@@ -259,8 +338,8 @@ namespace MistakesLife.Core.Devices
         }
 
         /// <summary>
-        /// El jugador le escribe primero: un saludo, y ella le contesta con una pregunta sobre uno de
-        /// sus gustos (primero uno que tengan en común).
+        /// El jugador le escribe primero: un saludo. Si contesta (<see cref="AnswersChance"/>), le
+        /// pregunta por uno de sus gustos (primero uno que tengan en común); si no, lo deja en visto.
         /// </summary>
         public static void Write(World world, ContentDatabase content, Character player, int matchIndex)
         {
@@ -271,7 +350,17 @@ namespace MistakesLife.Core.Devices
             }
 
             match.Add(new FlechazoLine(true, "flechazo.saludo"));
-            Ask(world, content, player, match);
+            Character person = Person(world, match);
+            GameRandom random = new GameRandom(world.Seed).Fork("flechazo.contesta." + match.PersonId.ToString(CultureInfo.InvariantCulture));
+            if (random.Chance(AnswersChance(person.Sex, player.Sex)))
+            {
+                Ask(world, content, player, match);
+                return;
+            }
+
+            // No contesta (te deja en visto): la conversación queda abierta sin pregunta y se enfría en una semana.
+            match.Stage = FlechazoMatchStage.Talking;
+            match.LastActivity = world.Date;
         }
 
         /// <summary>El jugador contesta la pregunta que le hizo ese match con la respuesta número <paramref name="replyIndex"/>.</summary>
@@ -358,7 +447,7 @@ namespace MistakesLife.Core.Devices
                         {
                             Cool(match);
                         }
-                        else if (world.Date > match.Since && random.Chance(OtherWritesChance))
+                        else if (world.Date > match.Since && random.Chance(WritesFirstChance(Person(world, match).Sex, player.Sex)))
                         {
                             Ask(world, content, player, match);
                             match.Seen = false;

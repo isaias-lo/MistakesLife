@@ -59,6 +59,30 @@ namespace MistakesLife.Core.Tests
             throw new Xunit.Sdk.XunitException("No hubo ningún match en 10 semanas.");
         }
 
+        /// <summary>
+        /// Hace match y conversa hasta que alguien le pregunta algo: si el jugador escribe primero y lo
+        /// dejan en visto, prueba con el match siguiente. Devuelve el match y su número.
+        /// </summary>
+        private static (FlechazoMatch Match, int Index) Conversation(LifeSession session)
+        {
+            for (int tries = 0; tries < 10; tries++)
+            {
+                FlechazoMatch match = FirstMatch(session);
+                int index = Player(session).Flechazo!.Matches.ToList().IndexOf(match);
+                if (match.Stage == FlechazoMatchStage.New)
+                {
+                    session.WriteFlechazo(index);
+                }
+
+                if (match.PendingInterest != null)
+                {
+                    return (match, index);
+                }
+            }
+
+            throw new Xunit.Sdk.XunitException("Nadie contestó en 10 matches.");
+        }
+
         private static int Affection(LifeSession session, FlechazoMatch match) =>
             RelationshipRules.Feelings(session.World, session.World.GetCharacter(match.PersonId), Player(session)).Affection;
 
@@ -124,31 +148,85 @@ namespace MistakesLife.Core.Tests
             LifeSession session = Session();
             Weeks(session, 1);
             FlechazoProfile profile = Player(session).Flechazo!.Profiles[0];
+            GameDate today = session.World.Date;
 
             Player(session).Stats.Looks = profile.Looks;
             Player(session).Routine = new Routine("libre");
-            double same = FlechazoRules.MatchChance(Content, Player(session), profile);
+            double same = FlechazoRules.MatchChance(Content, Player(session), profile, today);
             Player(session).Stats.Looks = profile.Looks + 20;
-            double better = FlechazoRules.MatchChance(Content, Player(session), profile);
+            double better = FlechazoRules.MatchChance(Content, Player(session), profile, today);
             Assert.True(better > same);
 
             FlechazoInterestDefinition withActivity = Content.FlechazoInterests.First(i => profile.Interests.Contains(i.Id) && i.Activity != null);
             Player(session).Stats.Looks = profile.Looks;
             Player(session).Routine!.Set(0, RoutineBlock.Afternoon, withActivity.Activity!);
-            Assert.Equal(same + FlechazoRules.SharedInterestBonus * FlechazoRules.SharedInterests(Content, Player(session), profile).Count,
-                FlechazoRules.MatchChance(Content, Player(session), profile), 6);
+            int shared = FlechazoRules.SharedInterests(Content, Player(session), profile).Count;
+            Assert.Equal(same * (1 + (FlechazoRules.SharedInterestBonus * shared)), FlechazoRules.MatchChance(Content, Player(session), profile, today), 6);
+        }
+
+        [Fact]
+        public void LosHombresDanMasMeGusta_QueLasMujeres_ComoEnLosDatosDeLasApps()
+        {
+            LifeSession session = Session();
+            Weeks(session, 1);
+            FlechazoProfile profile = Player(session).Flechazo!.Profiles[0];
+            Player(session).Stats.Looks = profile.Looks;
+            Player(session).Routine = new Routine("libre");
+            GameDate today = session.World.Date;
+
+            double chance = FlechazoRules.MatchChance(Content, Player(session), profile, today);
+            double rate = profile.Sex == Sex.Male ? FlechazoRules.MenLikeRate : FlechazoRules.WomenLikeRate;
+            double rest = FlechazoRules.AgeAppeal(Player(session).Sex, Player(session).AgeInYears(today));
+            Assert.InRange(chance / rest, rate * 0.85, rate * 1.25);
+            Assert.True(FlechazoRules.MenLikeRate > FlechazoRules.WomenLikeRate * 3);
+        }
+
+        [Fact]
+        public void LaEdad_PesaDistintoEnMujeresYHombres()
+        {
+            Assert.Equal(1.0, FlechazoRules.AgeAppeal(Sex.Female, 30), 6);
+            Assert.Equal(1.0, FlechazoRules.AgeAppeal(Sex.Male, 30), 6);
+            Assert.True(FlechazoRules.AgeAppeal(Sex.Female, 20) > FlechazoRules.AgeAppeal(Sex.Female, 40));
+            Assert.True(FlechazoRules.AgeAppeal(Sex.Male, 45) > FlechazoRules.AgeAppeal(Sex.Male, 22));
+            Assert.True(FlechazoRules.AgeAppeal(Sex.Male, 65) < FlechazoRules.AgeAppeal(Sex.Male, 50));
+        }
+
+        [Fact]
+        public void TenerPega_Sube_YBuscarPega_BajaLaProbabilidadDeMatch()
+        {
+            LifeSession session = Session();
+            Weeks(session, 1);
+            FlechazoProfile profile = Player(session).Flechazo!.Profiles[0];
+            Character player = Player(session);
+            GameDate today = session.World.Date;
+            if (player.Job != null)
+            {
+                Run(session, "jugador.dejar_trabajo()");
+            }
+
+            player.ClearFlag(MistakesLife.Core.Economy.JobSearchRules.SearchingFlag);
+            double idle = FlechazoRules.MatchChance(Content, player, profile, today);
+            player.SetFlag(MistakesLife.Core.Economy.JobSearchRules.SearchingFlag);
+            double searching = FlechazoRules.MatchChance(Content, player, profile, today);
+
+            Assert.True(searching < idle);
+        }
+
+        [Fact]
+        public void QuienEscribePrimero_YSiTeContestan_SalenDeLosDatosDeLasApps()
+        {
+            Assert.Equal(0.79, FlechazoRules.WritesFirstChance(Sex.Male, Sex.Female), 6);
+            Assert.Equal(0.21, FlechazoRules.WritesFirstChance(Sex.Female, Sex.Male), 6);
+            Assert.Equal(0.5, FlechazoRules.WritesFirstChance(Sex.Female, Sex.Female), 6);
+            Assert.Equal(0.53, FlechazoRules.AnswersChance(Sex.Female, Sex.Male), 6);
+            Assert.Equal(0.42, FlechazoRules.AnswersChance(Sex.Male, Sex.Female), 6);
         }
 
         [Fact]
         public void Conversar_LoQueContestasCambiaElCarino_YDespuesPuedesInvitarAUnaCita()
         {
             LifeSession session = Session();
-            FlechazoMatch match = FirstMatch(session);
-            int index = Player(session).Flechazo!.Matches.ToList().IndexOf(match);
-            if (match.Stage == FlechazoMatchStage.New)
-            {
-                session.WriteFlechazo(index);
-            }
+            (FlechazoMatch match, int index) = Conversation(session);
 
             Assert.NotNull(match.PendingInterest);
             Assert.False(FlechazoRules.CanInvite(Player(session), match));
@@ -166,20 +244,24 @@ namespace MistakesLife.Core.Tests
         public void LaCitaAceptada_PasaComoMomentoEnSuLugar_YDespuesTeEscribePorMensajito()
         {
             LifeSession session = Session();
-            FlechazoMatch match = FirstMatch(session);
-            int index = Player(session).Flechazo!.Matches.ToList().IndexOf(match);
-            if (match.Stage == FlechazoMatchStage.New)
+            FlechazoMatch match = null!;
+            for (int tries = 0; tries < 5; tries++)
             {
-                session.WriteFlechazo(index);
+                // Con mucho cariño dice que sí el 95 % de las veces: si justo dice que no, otro match.
+                int index;
+                (match, index) = Conversation(session);
+                session.ReplyFlechazo(index, 0);
+                session.ReplyFlechazo(index, 0);
+                RelationshipRules.Edit(session.World, session.World.GetCharacter(match.PersonId), Player(session)).Affection = 90;
+                session.InviteFlechazo(index, 0);
+                Assert.Equal(FlechazoMatchStage.Invited, match.Stage);
+                Weeks(session, 1);
+                if (match.Stage == FlechazoMatchStage.DateSet)
+                {
+                    break;
+                }
             }
 
-            session.ReplyFlechazo(index, 0);
-            session.ReplyFlechazo(index, 0);
-            RelationshipRules.Edit(session.World, session.World.GetCharacter(match.PersonId), Player(session)).Affection = 90;
-            session.InviteFlechazo(index, 0);
-            Assert.Equal(FlechazoMatchStage.Invited, match.Stage);
-
-            Weeks(session, 1);
             Assert.Equal(FlechazoMatchStage.DateSet, match.Stage);
             Assert.Equal("lugar.barrio.cafe", match.PlaceId);
             Assert.True(FlechazoRules.IsDue(session.World, Player(session)));
@@ -210,12 +292,7 @@ namespace MistakesLife.Core.Tests
         public void ConPocoCarino_DiceQueNoALaCita()
         {
             LifeSession session = Session();
-            FlechazoMatch match = FirstMatch(session);
-            int index = Player(session).Flechazo!.Matches.ToList().IndexOf(match);
-            if (match.Stage == FlechazoMatchStage.New)
-            {
-                session.WriteFlechazo(index);
-            }
+            (FlechazoMatch match, int index) = Conversation(session);
 
             session.ReplyFlechazo(index, 2);
             session.ReplyFlechazo(index, 2);
@@ -231,12 +308,7 @@ namespace MistakesLife.Core.Tests
         public void LaCuentaDeFlechazo_SeGuardaYSeLee()
         {
             LifeSession session = Session();
-            FlechazoMatch match = FirstMatch(session);
-            int index = Player(session).Flechazo!.Matches.ToList().IndexOf(match);
-            if (match.Stage == FlechazoMatchStage.New)
-            {
-                session.WriteFlechazo(index);
-            }
+            (FlechazoMatch match, int index) = Conversation(session);
 
             session.ReplyFlechazo(index, 1);
             LifeSession loaded = LifeSession.Load(Content, session.SaveToText());

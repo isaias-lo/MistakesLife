@@ -3981,7 +3981,9 @@ namespace MistakesLife.Core.Presentation
                 case Devices.FlechazoMatchStage.New:
                     return Text("ui.flechazo.estado.nuevo", when);
                 case Devices.FlechazoMatchStage.Talking:
-                    return match.PendingInterest != null ? Text("ui.flechazo.estado.te_escribio", when) : Text("ui.flechazo.estado.conversando", when);
+                    return match.PendingInterest != null ? Text("ui.flechazo.estado.te_escribio", when)
+                        : match.TalkedAbout.Count == 0 ? Text("ui.flechazo.estado.sin_respuesta", when)
+                        : Text("ui.flechazo.estado.conversando", when);
                 case Devices.FlechazoMatchStage.Invited:
                     return Text("ui.flechazo.estado.invitada", place);
                 case Devices.FlechazoMatchStage.DateSet:

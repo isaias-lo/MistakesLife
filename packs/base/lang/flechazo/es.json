@@ -89,6 +89,7 @@
   "ui.flechazo.estado.nuevo": "Match nuevo · {0}. Si nadie escribe en una semana, se enfría.",
   "ui.flechazo.estado.te_escribio": "Te escribió · {0}",
   "ui.flechazo.estado.conversando": "Conversando · {0}",
+  "ui.flechazo.estado.sin_respuesta": "Le escribiste · {0}. Todavía no te contesta.",
   "ui.flechazo.estado.invitada": "Le propusiste {0}. Te contesta en unos días.",
   "ui.flechazo.estado.cita_proxima": "Primera cita: {0}, la próxima semana",
   "ui.flechazo.estado.cita_esta": "Primera cita: {0}, esta semana",

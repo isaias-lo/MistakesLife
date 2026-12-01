@@ -1227,9 +1227,18 @@ namespace MistakesLife.Unity.Editor
             }
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-flechazo-match.png"), phone: PhoneCapture.FlechazoMatch);
-            if (matched.Matches[0].CanWrite)
+            // Le escribe a sus matches hasta que alguien le contesta (a veces lo dejan en visto).
+            foreach (FlechazoMatchView match in matched.Matches)
             {
-                life.WriteFlechazo(matched.Matches[0].Index);
+                if (match.CanWrite)
+                {
+                    life.WriteFlechazo(match.Index);
+                }
+
+                if (life.Flechazo()!.Matches.Any(m => m.Replies.Count > 0))
+                {
+                    break;
+                }
             }
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-flechazo-chat.png"), phone: PhoneCapture.FlechazoChat);
@@ -1610,7 +1619,7 @@ namespace MistakesLife.Unity.Editor
                     if (phone == PhoneCapture.FlechazoDiscover || phone == PhoneCapture.FlechazoMatch || phone == PhoneCapture.FlechazoChat)
                     {
                         FlechazoView? flechazo = life.Flechazo();
-                        int match = flechazo == null || flechazo.Matches.Count == 0 ? -1 : flechazo.Matches[0].Index;
+                        int match = flechazo == null || flechazo.Matches.Count == 0 ? -1 : (flechazo.Matches.FirstOrDefault(m => m.Replies.Count > 0) ?? flechazo.Matches[0]).Index;
                         screen.OpenFlechazoForCapture(phone == PhoneCapture.FlechazoDiscover ? FlechazoScreen.Page.Discover
                             : phone == PhoneCapture.FlechazoMatch ? FlechazoScreen.Page.MatchMade : FlechazoScreen.Page.Chat, match);
                     }
