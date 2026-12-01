@@ -396,7 +396,19 @@ Isaias lo pidió el 22-11-2026, después de ver la propuesta de S2 (le gustó, p
 - **Mientras dura, toda la pantalla lo dice.** El menú muestra que estás con licencia, cambia el color de la pantalla principal y cambia la escena 3D de la casa, para que se entienda que tienes algo de salud peligroso. Es lo mismo que pasará con la cárcel: todo cambia mientras dura.
 - **Si avanzas un año, queda el registro.** Si el jugador aprieta "Un año", el tiempo solo para en lo importante, pero la licencia y su causa quedan anotadas: qué te pasó, qué accidente o enfermedad fue y qué secuelas te dejó.
 - **Enfermedad grave.** Con cáncer u otra enfermedad que no te deja volver a trabajar, existe la salida real de Chile: la **pensión de invalidez**, que decide la comisión médica. Hay que revisar la ley antes de programarla.
-- Sigue en pie lo de la propuesta: el subsidio por incapacidad laboral de Fonasa (COMPIN) o de la isapre en la liquidación, que la isapre te la pueda rechazar (llega un correo y puedes reclamar), no ir a la pega mientras dura, que tu jefa lo note, y el papel de la licencia en la casa 3D. A honorarios o sin contrato no hay licencia pagada.
+- Sigue en pie lo de la propuesta: el subsidio por incapacidad laboral de Fonasa (COMPIN) o de la isapre, que la isapre te la pueda rechazar (llega un correo y puedes reclamar), no ir a la pega mientras dura, que tu jefa lo note, y el papel de la licencia en la casa 3D.
+
+**Bocetos D8-2 aprobados por Isaias el 30-11-2026** ("Dale" a todas las recomendaciones; https://claude.ai/artifact/UjQCPw8Yp6dwhHpDEmLYEa):
+
+- **De qué nacen:** de las enfermedades que ya existen y, en esta parte, de accidentes reales (caída en la micro o la calle, accidente de tránsito, accidente en la pega) y de una operación. El accidente en la pega lo paga la mutual al 100 % (Ley 16.744), no Fonasa ni la isapre. La licencia se da en la consulta, con la médica que te atiende, y puedes pedir menos días o no tomarla.
+- **Llega por correo** con la licencia adjunta (folio, días, diagnóstico, profesional, estado) y otro correo cuando la autorizan o la rechazan.
+- **Mientras dura**, las dos pantallas: en la principal una franja roja con la palabra y el día ("Con licencia · día 12 de 45"), tu pieza en 3D con la cama, los remedios, la licencia en el velador y lo que te pasó (muletas, yeso), y la pega dice que no vas; en Salud el expediente de la licencia con su timbre, quién paga, cuánto y lo que te protege.
+- **La plata, con la ley real:** el subsidio se paga desde el día 1 si la licencia dura más de 10 días y desde el día 4 si dura 10 o menos; se calcula con tus últimos sueldos sin tus descuentos; llega aparte del sueldo; y la liquidación dice cuántos días trabajaste.
+- **El rechazo:** la isapre o la COMPIN a veces la rechazan, con la tasa real (SUSESO 2024: 23 % en isapres y 6,5 % en Fonasa en primera instancia). Llega por correo y puedes reclamar a la COMPIN dentro de 15 días hábiles (cuesta tardes; con informe de tu médica es más probable ganar); la respuesta llega semanas después por correo.
+- **Tu pega y tu gente:** no vas a la pega y no te pueden despedir por necesidades de la empresa mientras dura (Código del Trabajo, art. 161); tu jefa, tu familia y tus compañeros reaccionan por Mensajito según cómo te llevas con ellos.
+- **Correcciones a lo de antes:** a honorarios **sí** hay licencia pagada si cotizaste en la Operación Renta (Ley 21.133, desde 2019); sin contrato (informal) no hay. En Argentina la licencia la paga el empleador, con el sueldo completo hasta 3 meses (6 si llevas más de 5 años, el doble con hijos a cargo; Ley de Contrato de Trabajo, art. 208): va en un PR aparte.
+- **La invalidez** va en una parte propia, después.
+- **Orden:** D8-2a la licencia en el núcleo; D8-2b las pantallas y la pieza en Blender; D8-2c los accidentes como causas; D8-2d Argentina; después la invalidez.
 
 ## Celular, correos, noticias y capítulos
 

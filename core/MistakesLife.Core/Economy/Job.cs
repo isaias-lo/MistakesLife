@@ -152,6 +152,13 @@ namespace MistakesLife.Core.Economy
             Tips = tips;
         }
 
+        /// <summary>Un mes con licencia médica: no se mide la meta (no cuenta como bajo la meta) y no hay pago variable.</summary>
+        internal void PauseGoal()
+        {
+            VariablePay = 0;
+            Tips = 0;
+        }
+
         /// <summary>Un trabajo que no es un oficio no tiene meta ni nada variable.</summary>
         internal void ClearGoal()
         {

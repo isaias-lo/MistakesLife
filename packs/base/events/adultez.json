@@ -295,7 +295,8 @@
     "tono": "grave",
     "efectos": [
       "jugador.salud -= 25",
-      "jugador.felicidad -= 10"
+      "jugador.felicidad -= 10",
+      "jugador.dar_licencia('diagnostico.diabetes', 30)"
     ]
   },
   {
@@ -312,6 +313,7 @@
           "jugador.marcar('tuvo_cancer')",
           "jugador.anotar_ficha('diagnostico.cancer')",
           "jugador.recibir_correo('correo.salud.diagnostico')",
+          "jugador.dar_licencia('diagnostico.cancer', 90)",
           "jugador.salud -= 25",
           "jugador.felicidad -= 12"
         ]

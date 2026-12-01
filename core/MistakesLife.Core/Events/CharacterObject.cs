@@ -251,6 +251,12 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(Education.UniversityRules.InSection(_character));
                 case "en_la_pega":
                     return Value.FromBool(Work.WorkRules.InTeam(_character));
+                case "con_licencia":
+                    return Value.FromBool(MistakesLife.Core.Health.SickLeaveRules.OnLeave(_character, ((EventScope)scope).World.Date));
+                case "licencia_rechazada":
+                    return Value.FromBool(MistakesLife.Core.Health.SickLeaveRules.CanAppeal(_character));
+                case "tardes_libres":
+                    return Value.FromNumber(FreeTimeRules.Left(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "companeros":
                     return Value.FromNumber(Education.SchoolRules.Classmates(((EventScope)scope).World, _character).Count);
                 case "prueba_anunciada":
@@ -1377,6 +1383,46 @@ namespace MistakesLife.Core.Events
 
                     MistakesLife.Core.Health.MedicalRecordRules.Note(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method),
                         args.Length == 2 ? args[1].AsText(method) : MistakesLife.Core.Health.MedicalEntry.Treated, ((EventScope)scope).Person, null);
+                    return Value.Null;
+                case "dar_licencia":
+                    {
+                        ((EventScope)scope).RequireWritable("jugador.dar_licencia");
+                        if (args.Length != 2 || args[0].Kind != ValueKind.Text || args[1].Kind != ValueKind.Number || args[1].AsNumber(method) < 1)
+                        {
+                            throw new ScriptException("jugador.dar_licencia: espera la causa (un diagnóstico de salud/) y los días, por ejemplo dar_licencia('diagnostico.cancer', 90).");
+                        }
+
+                        string cause = args[0].AsText(method);
+                        if (((EventScope)scope).Content.Diagnosis(cause) == null)
+                        {
+                            throw new ScriptException($"jugador.dar_licencia('{cause}'): esa causa no es un diagnóstico de salud/.");
+                        }
+
+                        MistakesLife.Core.Health.SickLeaveRules.Give(((EventScope)scope).World, ((EventScope)scope).Content, _character, cause, (int)args[1].AsNumber(method));
+                        return Value.Null;
+                    }
+
+                case "reclamar_licencia":
+                    ((EventScope)scope).RequireWritable("jugador.reclamar_licencia");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Number)
+                    {
+                        throw new ScriptException("jugador.reclamar_licencia: espera 1 si va con informe del médico o 0 si no, por ejemplo reclamar_licencia(1).");
+                    }
+
+                    if (MistakesLife.Core.Health.SickLeaveRules.CanAppeal(_character))
+                    {
+                        MistakesLife.Core.Health.SickLeaveRules.Appeal(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsNumber(method) > 0);
+                    }
+
+                    return Value.Null;
+                case "no_reclamar_licencia":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.no_reclamar_licencia");
+                    if (MistakesLife.Core.Health.SickLeaveRules.CanAppeal(_character))
+                    {
+                        MistakesLife.Core.Health.SickLeaveRules.AcceptRejection(_character);
+                    }
+
                     return Value.Null;
                 case "aceptar_credito_casa":
                 case "ver_respuesta_banco":

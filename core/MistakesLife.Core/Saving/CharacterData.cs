@@ -159,6 +159,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Las consultas a las que fue (desde la versión 62 del formato).</summary>
         public List<MedicalVisitData>? MedicalVisits { get; set; }
 
+        /// <summary>Sus licencias médicas (desde la versión 66 del formato).</summary>
+        public List<SickLeaveData>? SickLeaves { get; set; }
+
         /// <summary>Contrato de arriendo, o null si no arrienda.</summary>
         public LeaseData? Lease { get; set; }
 

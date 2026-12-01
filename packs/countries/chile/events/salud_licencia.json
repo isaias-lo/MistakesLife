@@ -1,0 +1,28 @@
+[
+  {
+    "id": "evento.chile.salud.licencia_rechazada",
+    "lugar": "lugar.casa",
+    "fecha": "licencia_rechazada",
+    "dia_clave": true,
+    "tono": "grave",
+    "opciones": [
+      {
+        "texto": "opcion.salud.licencia_rechazada.reclamar",
+        "condiciones": "jugador.tardes_libres >= 1",
+        "tendencia": "30 + jugador.responsabilidad / 3",
+        "efectos": ["jugador.reclamar_licencia(0)"]
+      },
+      {
+        "texto": "opcion.salud.licencia_rechazada.informe",
+        "condiciones": "jugador.tardes_libres >= 2",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": ["jugador.reclamar_licencia(1)"]
+      },
+      {
+        "texto": "opcion.salud.licencia_rechazada.no_reclamar",
+        "tendencia": "15 + (100 - jugador.responsabilidad) / 4",
+        "efectos": ["jugador.no_reclamar_licencia()", "jugador.felicidad -= 4"]
+      }
+    ]
+  }
+]
