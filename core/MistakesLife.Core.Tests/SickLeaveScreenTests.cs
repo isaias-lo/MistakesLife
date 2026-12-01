@@ -92,6 +92,22 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void ConLicencia_LaSemanaPasaEnCasa_YNoEnElTrabajo()
+        {
+            LifePresenter presenter = Worker();
+            Character player = presenter.Session.World.Player;
+            Assert.Equal(DailyPlace.Work, LifePresenter.PlaceOf(player, presenter.Session.World.Date));
+
+            Run(presenter, $"jugador.dar_licencia('{Cause}', 14)");
+
+            Assert.Equal(DailyPlace.Home, LifePresenter.PlaceOf(player, presenter.Session.World.Date));
+            Assert.Equal("Esta semana: en casa, con licencia", presenter.Snapshot().DailyPlaceLabel);
+
+            LeaveWeeks(presenter, 2);
+            Assert.Equal(DailyPlace.Work, LifePresenter.PlaceOf(player, presenter.Session.World.Date));
+        }
+
+        [Fact]
         public void LicenciaCorta_DiceQueLosTresPrimerosDiasNoSePagan()
         {
             LifePresenter presenter = Worker();
