@@ -25,6 +25,7 @@ namespace MistakesLife.Unity
             Home,
             Place,
             Record,
+            Leave,
         }
 
         /// <summary>Alto de la foto del consultorio por dentro.</summary>
@@ -50,6 +51,9 @@ namespace MistakesLife.Unity
 
         // La ficha que llegó adjunta en un correo (como estaba ese día); null es la ficha de hoy.
         private MedicalRecordView? _mailRecord;
+
+        // La licencia que llegó adjunta en un correo (como estaba ese día); null es la licencia de hoy.
+        private SickLeaveView? _mailLeave;
 
         /// <param name="parent">Dónde va la pantalla.</param>
         /// <param name="studioOwner">Dueño del estudio donde se saca la foto 3D de cada consultorio.</param>
@@ -88,7 +92,18 @@ namespace MistakesLife.Unity
             Redraw();
         }
 
-        /// <summary>Para las capturas: abre "entrada", "lugar" (el primer lugar donde atenderse, con su primer médico elegido) o "ficha".</summary>
+        /// <summary>
+        /// Abre el expediente de la licencia (boceto D de D8-2): la de hoy, o la que llegó adjunta en un
+        /// correo tal como estaba ese día.
+        /// </summary>
+        public void ShowLeave(LifePresenter presenter, SickLeaveView? fromMail = null)
+        {
+            Open(presenter, Page.Leave);
+            _mailLeave = fromMail;
+            Redraw();
+        }
+
+        /// <summary>Para las capturas: abre "entrada", "lugar" (el primer lugar donde atenderse, con su primer médico elegido), "ficha" o "licencia".</summary>
         public void OpenForCapture(LifePresenter presenter, string page)
         {
             HealthView health = presenter.HealthSection();
@@ -105,7 +120,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            Open(presenter, page == "ficha" ? Page.Record : Page.Home);
+            Open(presenter, page == "ficha" ? Page.Record : page == "licencia" ? Page.Leave : Page.Home);
         }
 
         public void Close()
@@ -125,6 +140,7 @@ namespace MistakesLife.Unity
             _doctorId = null;
             _booked = false;
             _mailRecord = null;
+            _mailLeave = null;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             Redraw();
@@ -184,6 +200,18 @@ namespace MistakesLife.Unity
                 case Page.Record:
                     DrawRecord(presenter, _mailRecord ?? presenter.MedicalRecord());
                     break;
+                case Page.Leave:
+                    SickLeaveView? leave = _mailLeave ?? presenter.SickLeave();
+                    if (leave != null)
+                    {
+                        DrawLeave(presenter, leave);
+                    }
+                    else
+                    {
+                        DrawHome(presenter);
+                    }
+
+                    break;
                 default:
                     DrawHome(presenter);
                     break;
@@ -201,6 +229,14 @@ namespace MistakesLife.Unity
             LifeBarView bar = health.Health;
             RowTone tone = bar.Level == LifeBarLevel.Low ? RowTone.Bad : bar.Level == LifeBarLevel.Good ? RowTone.Good : RowTone.Normal;
             Pieces.BigNumber(_body, bar.Label, presenter.Text("ui.salud.de_100", bar.Value), health.Coverage, tone);
+
+            // Con licencia, toda la pantalla lo dice (boceto C de D8-2): la franja roja con la palabra y el día.
+            SickLeaveView? leave = presenter.SickLeave();
+            if (leave != null && leave.Band.Length > 0)
+            {
+                Pieces.Band(_body, leave.Band, BandKind.Breaking);
+                UiFactory.Label(_body, leave.BandNote, TextSize.Body, Theme.Ink);
+            }
             if (health.Appointment.Length > 0)
             {
                 Pieces.Band(_body, presenter.Text("ui.salud.hora_pedida"), BandKind.Good);
@@ -228,6 +264,10 @@ namespace MistakesLife.Unity
 
             Pieces.Section(_body, presenter.Text("ui.salud.tu_ficha"));
             Pieces.Row(_body, presenter.Text("ui.ficha.titulo"), "›", health.RecordLine, RowTone.Normal, () => Go(Page.Record));
+            if (leave != null)
+            {
+                Pieces.Row(_body, presenter.Text("ui.licencia.tu_licencia"), "›", leave.Summary, RowTone.Normal, () => Go(Page.Leave));
+            }
 
             if (health.Commune.Count > 0)
             {
@@ -369,6 +409,34 @@ namespace MistakesLife.Unity
                 {
                     Line(line);
                 }
+            }
+        }
+
+        /// <summary>
+        /// El expediente de la licencia (boceto D de D8-2): el papel con su folio y el timbre con su
+        /// estado en palabras (rojo si te la rechazaron o no tiene subsidio, verde si la autorizaron),
+        /// la franja mientras dura, y los días, quién paga, cuánto, tu pega y el reclamo.
+        /// </summary>
+        private void DrawLeave(LifePresenter presenter, SickLeaveView leave)
+        {
+            Pieces.TopBar(_top, presenter.Text("ui.grupo.salud"), Back);
+            if (leave.Band.Length > 0 && _mailLeave == null)
+            {
+                Pieces.Band(_body, leave.Band, BandKind.Breaking);
+            }
+
+            RectTransform head = Pieces.Header(_body, leave.Subtitle, leave.Title);
+            Color ink = leave.StampTone == MedicalLineView.ToneBad ? Theme.Bad : leave.StampTone == MedicalLineView.ToneGood ? Theme.Good : Theme.StampClosed;
+            Pieces.Stamp(head, leave.Stamp, new Vector2(1f, 0f), new Vector2(-12f, 8f), ink, Theme.StampBack, Face.Mono);
+
+            foreach (MedicalLineView line in leave.Lines)
+            {
+                Line(line);
+            }
+
+            if (leave.BandNote.Length > 0 && _mailLeave == null)
+            {
+                UiFactory.Label(_body, leave.BandNote, TextSize.Body, Theme.MutedInk);
             }
         }
 

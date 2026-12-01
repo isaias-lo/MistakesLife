@@ -229,6 +229,44 @@ namespace MistakesLife.Core.Health
             leave.Status = SickLeaveStatus.FinalRejected;
         }
 
+        /// <summary>
+        /// Cómo estaba la licencia ese día (D8-2b), para mostrar el papel adjunto a un correo tal como
+        /// llegó: en trámite antes de la respuesta, rechazada antes del reclamo, reclamada mientras
+        /// se espera, y lo que quedó después. Sin subsidio se queda así siempre.
+        /// </summary>
+        public static SickLeaveStatus StatusAt(SickLeave leave, SickLeaveRulesDefinition rules, GameDate date)
+        {
+            if (leave.Status == SickLeaveStatus.NoCoverage || leave.Status == SickLeaveStatus.Pending)
+            {
+                return leave.Status;
+            }
+
+            if (leave.AppealDate is GameDate appeal)
+            {
+                if (date >= appeal)
+                {
+                    bool answered = leave.Status != SickLeaveStatus.Appealed && leave.DecidedDate is GameDate decided && decided > appeal && date >= decided;
+                    return answered ? leave.Status : SickLeaveStatus.Appealed;
+                }
+
+                // La primera respuesta (el rechazo) llegó a las semanas de respuesta: después del
+                // reclamo, DecidedDate guarda la segunda.
+                return date.WeeksSince(leave.Start) >= rules.ResponseWeeks ? SickLeaveStatus.Rejected : SickLeaveStatus.Pending;
+            }
+
+            if (!(leave.DecidedDate is GameDate first) || date < first)
+            {
+                return SickLeaveStatus.Pending;
+            }
+
+            // La semana del rechazo todavía se podía reclamar, aunque después haya quedado firme.
+            return leave.Status == SickLeaveStatus.FinalRejected && date.WeeksSince(first) < 1 ? SickLeaveStatus.Rejected : leave.Status;
+        }
+
+        /// <summary>La licencia que estaba en curso o recién tramitándose ese día: la última que empezó hasta entonces, o null.</summary>
+        public static SickLeave? At(Character character, GameDate date) =>
+            character.SickLeaves.LastOrDefault(l => l.Start <= date);
+
         /// <summary>Si su última licencia está rechazada y todavía puede reclamar.</summary>
         public static bool CanAppeal(Character character) => Last(character)?.Status == SickLeaveStatus.Rejected;
 

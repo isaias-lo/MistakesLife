@@ -1145,7 +1145,7 @@ Para que la escena 3D cambie con la vida, un paquete puede traer objetos en `sce
 | `lugar` | `casa`, `barrio` o `trabajo` |
 | `condiciones` | Cuándo se ve (obligatorio). Las decisiones se pueden conectar con marcas: un efecto `jugador.marcar('tiene_perro')` y un objeto con `jugador.tiene('tiene_perro')` |
 
-Los objetos de la salud (paquete de Chile): `escena.casa.bono_y_receta` (se atendió en las últimas 4 semanas) y `escena.casa.carpeta_isapre` (tiene un plan de isapre).
+Los objetos de la salud (paquete de Chile): `escena.casa.bono_y_receta` (se atendió en las últimas 4 semanas), `escena.casa.carpeta_isapre` (tiene un plan de isapre) y `escena.casa.licencia_reposo` (está con licencia médica: el velador junto a la cama con la licencia timbrada, los remedios, el vaso de agua y la lámpara, y una bandeja con té sobre la cama; D8-2b).
 
 Los objetos que vienen de las noticias (paquete de Chile): `escena.casa.mochila_emergencia` (armó la mochila), `escena.casa.grietas` (dejó la casa sin reparar después del terremoto), `escena.casa.velas` (temporal de las últimas 2 semanas) y `escena.barrio.escombros` (terremoto de los últimos 3 meses).
 

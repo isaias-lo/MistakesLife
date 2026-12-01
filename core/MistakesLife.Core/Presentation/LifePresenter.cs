@@ -4429,6 +4429,116 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>
+        /// El expediente de la última licencia médica del jugador, como está hoy (D8-2b, boceto D), o
+        /// null si nunca tuvo una. Mientras dura trae la franja de la vida (boceto C).
+        /// </summary>
+        public SickLeaveView? SickLeave()
+        {
+            Character player = Session.World.Player;
+            Health.SickLeave? leave = Health.SickLeaveRules.Last(player);
+            return leave == null ? null : LeaveView(player, leave, Session.World.Date);
+        }
+
+        /// <summary>
+        /// El papel de la licencia que trae adjunto un correo (su <see cref="MailView.Index"/>), como
+        /// estaba el día que llegó, o null si ese correo no trae una licencia (D8-2b).
+        /// </summary>
+        public SickLeaveView? MailSickLeave(int index)
+        {
+            Character player = Session.World.Player;
+            if (player.Mail == null || index < 0 || index >= player.Mail.Messages.Count)
+            {
+                return null;
+            }
+
+            Devices.MailMessage message = player.Mail.Messages[index];
+            if (Session.Content.Mail(message.MailId)?.Attachment != MailDefinition.SickLeaveAttachment)
+            {
+                return null;
+            }
+
+            Health.SickLeave? leave = Health.SickLeaveRules.At(player, message.Date);
+            return leave == null ? null : LeaveView(player, leave, message.Date);
+        }
+
+        private SickLeaveView? LeaveView(Character player, Health.SickLeave leave, GameDate date)
+        {
+            SickLeaveRulesDefinition? rules = player.Residence == null ? null : Session.Content.SickLeaveRules(player.Residence.CountryId);
+            if (rules == null)
+            {
+                return null;
+            }
+
+            Health.SickLeaveStatus status = Health.SickLeaveRules.StatusAt(leave, rules, date);
+            string state = status.ToString().ToLowerInvariant();
+            string tone = status == Health.SickLeaveStatus.Approved ? MedicalLineView.ToneGood
+                : status == Health.SickLeaveStatus.Rejected || status == Health.SickLeaveStatus.FinalRejected || status == Health.SickLeaveStatus.NoCoverage
+                    ? MedicalLineView.ToneBad
+                    : MedicalLineView.ToneNeutral;
+            bool covered = status != Health.SickLeaveStatus.NoCoverage;
+            string payer = T(leave.PrivatePlan ? Health.SickLeaveRules.PrivatePayer : Health.SickLeaveRules.PublicPayer);
+            string end = DateLabel(leave.End);
+
+            var lines = new List<MedicalLineView>
+            {
+                new MedicalLineView("licencia.dias", T("ui.licencia.dias"), Number(leave.Days),
+                    !covered ? T("ui.licencia.dias.sin_subsidio")
+                    : leave.Days <= rules.UnpaidUpToDays ? Text("ui.licencia.dias.corta", rules.UnpaidDays, rules.UnpaidUpToDays)
+                    : Text("ui.licencia.dias.larga", rules.UnpaidUpToDays),
+                    MedicalLineView.ToneNeutral),
+                new MedicalLineView("licencia.fechas", T("ui.licencia.reposo"), T("ui.licencia.reposo.total"),
+                    Text("ui.licencia.del_al", DateLabel(leave.Start), end), MedicalLineView.ToneNeutral),
+                new MedicalLineView("licencia.causa", T("ui.licencia.causa"), T(leave.CauseId), string.Empty, MedicalLineView.ToneNeutral),
+                new MedicalLineView("licencia.paga", T("ui.licencia.quien_paga"), covered ? payer : T("ui.licencia.nadie"),
+                    covered ? T("ui.licencia.subsidio") : T("ui.licencia.sin_subsidio.por_que"),
+                    covered ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad),
+            };
+
+            if (covered)
+            {
+                string paid = leave.PaidDays > 0 ? " " + Text("ui.licencia.ya_pagados", leave.PaidDays) : string.Empty;
+                bool lost = status == Health.SickLeaveStatus.Rejected || status == Health.SickLeaveStatus.FinalRejected;
+                lines.Add(new MedicalLineView("licencia.cuanto", T("ui.licencia.cuanto"),
+                    lost ? T("ui.licencia.cuanto.nada") : MoneyLabel(leave.DailyPay * Health.SickLeaveRules.DaysPerMonth),
+                    lost ? T("ui.licencia.cuanto.rechazada") : T("ui.licencia.cuanto.detalle") + paid,
+                    lost ? MedicalLineView.ToneBad : MedicalLineView.ToneNeutral));
+            }
+
+            bool active = leave.Covers(date) && !leave.Ended;
+            if (active)
+            {
+                lines.Add(new MedicalLineView("licencia.pega", T("ui.licencia.tu_pega"), T("ui.licencia.protegida"),
+                    T("ui.licencia.protegida.detalle"), MedicalLineView.ToneGood));
+            }
+
+            if (status == Health.SickLeaveStatus.Rejected)
+            {
+                lines.Add(new MedicalLineView("licencia.reclamo", T("ui.licencia.reclamo"), T("ui.licencia.reclamo.puedes"),
+                    Text("ui.licencia.reclamo.plazo", rules.AppealWindowWeeks), MedicalLineView.ToneBad));
+            }
+            else if (leave.AppealDate is GameDate appeal && date >= appeal)
+            {
+                lines.Add(new MedicalLineView("licencia.reclamo", T("ui.licencia.reclamo"),
+                    T(status == Health.SickLeaveStatus.Appealed ? "ui.licencia.reclamo.esperando" : status == Health.SickLeaveStatus.Approved ? "ui.licencia.reclamo.ganado" : "ui.licencia.reclamo.perdido"),
+                    Text(leave.AppealWithReport ? "ui.licencia.reclamo.con_informe" : "ui.licencia.reclamo.sin_informe", DateLabel(appeal)),
+                    status == Health.SickLeaveStatus.Approved ? MedicalLineView.ToneGood : status == Health.SickLeaveStatus.Appealed ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad));
+            }
+
+            string band = string.Empty;
+            string bandNote = string.Empty;
+            if (active)
+            {
+                int day = Math.Min(leave.Days, Math.Max(0, date.WeeksSince(leave.Start)) * 7 + 1);
+                band = Text("ui.licencia.franja", day, leave.Days);
+                bandNote = Text("ui.licencia.franja.nota", end);
+            }
+
+            string stamp = T("ui.licencia.estado." + state);
+            return new SickLeaveView(T("ui.licencia.expediente"), Text("ui.licencia.folio", leave.Folio) + (covered ? " · " + payer : string.Empty),
+                stamp, tone, lines, band, bandNote, stamp + " · " + T("ui.licencia.resumen." + state));
+        }
+
+        /// <summary>
         /// La entrada de Salud (boceto C de D8-1): tu salud, tu previsión, la salud de tu comuna con sus
         /// datos reales, dónde atenderte y el resumen de tu ficha.
         /// </summary>
