@@ -75,6 +75,9 @@ namespace MistakesLife.Unity
         private StartMenu? _menu;
         private Tutorial? _tutorial;
         private PhoneScreen _phone = null!;
+
+        /// <summary>La llamada que ya se abrió sola en el celular (para no abrirla de nuevo si la cierras).</summary>
+        private string? _callOpenedFor;
         private MoneyScreen _money = null!;
         private BudgetScreen _budget = null!;
         private HousingScreen _housing = null!;
@@ -252,6 +255,18 @@ namespace MistakesLife.Unity
         public void OpenJobPortalForCapture(int page)
         {
             _phone.ShowJobPortal(_presenter!, page);
+        }
+
+        /// <summary>Abre el celular en la llamada que suena o en la que vas (D15-3e), para las capturas.</summary>
+        public void OpenCallForCapture()
+        {
+            _phone.ShowCall(_presenter!);
+        }
+
+        /// <summary>Abre la app Llamadas del celular (D15-3e), para las capturas.</summary>
+        public void OpenCallLogForCapture()
+        {
+            _phone.ShowCallLog(_presenter!);
         }
 
         /// <summary>Abre la app de casas del celular (0 los avisos, 1 un aviso abierto), para las capturas.</summary>
@@ -609,7 +624,7 @@ namespace MistakesLife.Unity
             BuildHistory(safe);
             BuildNews(safe);
             BuildMore(safe);
-            _phone = new PhoneScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record) };
+            _phone = new PhoneScreen(safe) { Changed = MailRead, CallChanged = CallChanged, OpenBank = presenter => _bank.Show(presenter), OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record) };
             _bank = new BankScreen(safe) { Changed = BankChanged };
             _bankNotice = new BankNotice(safe, this);
             _budget = new BudgetScreen(safe);
@@ -1974,6 +1989,11 @@ namespace MistakesLife.Unity
         private void DrawEventCard(LifePresenter presenter, LifeSnapshot life)
         {
             EventView pending = life.PendingEvent!;
+            if (DrawCallCard(presenter, pending))
+            {
+                return;
+            }
+
             if (_animate && (_shownEvent == null || _shownEvent.EventId != pending.EventId || _shownEvent.Text != pending.Text))
             {
                 // Llegó un evento nuevo: la carta sube desde abajo. Hasta el primer cuadro de la
@@ -2351,6 +2371,43 @@ namespace MistakesLife.Unity
                 Refresh();
                 Save();
             });
+        }
+
+        /// <summary>
+        /// D15-3e: si el momento es una llamada de una empresa (suena el celular o te ofrecen la pega
+        /// por teléfono), se vive en el celular: se abre solo una vez por llamada y en la hoja queda
+        /// el aviso con el botón para volver a la llamada, por si cerraste el celular.
+        /// </summary>
+        private bool DrawCallCard(LifePresenter presenter, EventView pending)
+        {
+            PhoneCallView? call = presenter.Call();
+            if (call == null)
+            {
+                return false;
+            }
+
+            _shownEvent = pending;
+            RectTransform card = UiFactory.Column(_sheetBody, "Llamada", 0, 18);
+            UiFactory.Label(card, pending.Text, TextSize.Body, Theme.Ink);
+            UiFactory.MakeButton(card, presenter.Text("ui.llamada.ver"), Theme.Option, Theme.Ink, () => _phone.ShowCall(presenter));
+            string key = pending.EventId + "|" + call.CallerName + "|" + call.When;
+            if (key != _callOpenedFor && !_phone.IsOpen)
+            {
+                _callOpenedFor = key;
+                Sounds.Play(Sound.PageTurn);
+                _phone.ShowCall(presenter);
+            }
+
+            return true;
+        }
+
+        /// <summary>Lo que la llamada cambió en la vida (contestaste, cortaste, aceptaste): se pone al día y se guarda.</summary>
+        private void CallChanged()
+        {
+            _checkMonth = true;
+            _monthWeeks = 0;
+            Refresh();
+            Save();
         }
 
         private void Choose(int option)

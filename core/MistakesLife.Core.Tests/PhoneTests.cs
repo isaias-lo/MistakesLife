@@ -34,13 +34,13 @@ namespace MistakesLife.Core.Tests
             Run(session, "jugador.dar_celular()");
 
             Assert.True(Eval(session, "jugador.tiene_celular").AsBool("prueba"));
-            Assert.Equal(new[] { "app.correo" }, session.World.Player.Phone!.Apps);
+            Assert.Equal(new[] { "app.correo", "app.llamadas" }, session.World.Player.Phone!.Apps);
             Assert.False(Eval(session, "jugador.tiene_app('app.instante')").AsBool("prueba"));
 
             Run(session, "jugador.instalar_app('app.instante')");
             Run(session, "jugador.instalar_app('app.instante')");
             Assert.True(Eval(session, "jugador.tiene_app('app.instante')").AsBool("prueba"));
-            Assert.Equal(2, session.World.Player.Phone.Apps.Count);
+            Assert.Equal(3, session.World.Player.Phone.Apps.Count);
 
             Run(session, "jugador.desinstalar_app('app.instante')");
             Assert.False(Eval(session, "jugador.tiene_app('app.instante')").AsBool("prueba"));

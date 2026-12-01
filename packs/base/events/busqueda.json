@@ -105,7 +105,7 @@
   },
   {
     "id": "evento.busqueda.entrevista",
-    "condiciones": "jugador.entrevista_pendiente",
+    "condiciones": "jugador.entrevista_pendiente && !jugador.entrevista_por_llamada",
     "peso": 100,
     "variantes": [
       "evento.busqueda.entrevista.2",
@@ -142,6 +142,29 @@
         "efectos": [
           "jugador.dar_entrevista(18)",
           "plantar('semilla.mintio_en_cv')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.busqueda.llamada",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.llamada_entrante",
+    "peso": 100,
+    "opciones": [
+      {
+        "texto": "opcion.busqueda.llamada.contestar",
+        "tendencia": "80 + jugador.responsabilidad / 5",
+        "efectos": [
+          "jugador.contestar_llamada()"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.llamada.cortar",
+        "tendencia": "5 + jugador.neuroticismo / 10",
+        "efectos": [
+          "jugador.cortar_llamada()",
+          "jugador.felicidad -= 1"
         ]
       }
     ]

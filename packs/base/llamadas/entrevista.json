@@ -1,0 +1,54 @@
+[
+  {
+    "id": "llamada.pregunta.motivo",
+    "tipo": "motivo",
+    "respuestas": [
+      { "id": "llamada.respuesta.motivo.aviso", "puntos": 3, "rasgo": "responsabilidad" },
+      { "id": "llamada.respuesta.motivo.necesito", "puntos": 2, "azar": 5 },
+      { "id": "llamada.respuesta.motivo.crecer", "puntos": 3 }
+    ]
+  },
+  {
+    "id": "llamada.pregunta.error",
+    "tipo": "error",
+    "respuestas": [
+      { "id": "llamada.respuesta.error.ramo_reprobado", "puntos": 6, "al_anotar": ["diario.estudios.ramo_reprobado"] },
+      { "id": "llamada.respuesta.error.repitio", "puntos": 5, "al_anotar": ["diario.notas.repitio", "diario.notas.repitio_asistencia"] },
+      { "id": "llamada.respuesta.error.despido", "puntos": 4, "al_anotar": ["diario.despido_por_desempeno", "diario.oficio.despido"] },
+      { "id": "llamada.respuesta.error.tarea", "puntos": 6, "al_anotar": ["diario.tarea.rapido_mal", "diario.tarea.no_entregada"] },
+      { "id": "llamada.respuesta.error.avisado", "puntos": 7, "al_anotar": ["diario.pega.error_avisado"] },
+      { "id": "llamada.respuesta.error.copia", "puntos": 3, "al_anotar": ["diario.notas.pillado_copiando", "diario.prueba.pillado_copiando.reconocer", "diario.prueba.pillado_copiando.negar"] },
+      { "id": "llamada.respuesta.error.deudas", "puntos": 4, "al_anotar": ["diario.deudas.moroso", "diario.gastos.cuentas_atrasadas"] },
+      { "id": "llamada.respuesta.error.impuestos", "puntos": 5, "al_anotar": ["diario.impuestos.multa"] },
+      { "id": "llamada.respuesta.error.chico", "puntos": 2 },
+      { "id": "llamada.respuesta.error.ninguno", "puntos": -6 }
+    ]
+  },
+  {
+    "id": "llamada.pregunta.general.cliente",
+    "tipo": "general",
+    "respuestas": [
+      { "id": "llamada.respuesta.cliente.escuchar", "puntos": 6 },
+      { "id": "llamada.respuesta.cliente.no_fue_yo", "puntos": 0 },
+      { "id": "llamada.respuesta.cliente.derivar", "puntos": 2 }
+    ]
+  },
+  {
+    "id": "llamada.pregunta.general.desacuerdo",
+    "tipo": "general",
+    "respuestas": [
+      { "id": "llamada.respuesta.desacuerdo.conversar", "puntos": 6 },
+      { "id": "llamada.respuesta.desacuerdo.a_mi_manera", "puntos": 0 },
+      { "id": "llamada.respuesta.desacuerdo.callar", "puntos": 2 }
+    ]
+  },
+  {
+    "id": "llamada.pregunta.general.muchas_cosas",
+    "tipo": "general",
+    "respuestas": [
+      { "id": "llamada.respuesta.muchas_cosas.lista", "puntos": 6 },
+      { "id": "llamada.respuesta.muchas_cosas.trasnochar", "puntos": 2 },
+      { "id": "llamada.respuesta.muchas_cosas.lo_que_llega", "puntos": 0 }
+    ]
+  }
+]

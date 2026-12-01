@@ -38,6 +38,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Desde la versión 63: el sueldo de ese aviso.</summary>
         public decimal? PostingSalary { get; set; }
 
+        /// <summary>Desde la versión 67: la llamada de la empresa, si la entrevista es por teléfono.</summary>
+        public JobCallData? Call { get; set; }
+
         /// <summary>Desde la versión 63: sus postulaciones en el portal de empleo.</summary>
         public System.Collections.Generic.List<JobApplicationData> PortalApplications { get; set; } = new System.Collections.Generic.List<JobApplicationData>();
     }
