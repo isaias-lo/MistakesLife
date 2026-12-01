@@ -165,6 +165,24 @@ namespace MistakesLife.Core.Events
         }
 
         /// <summary>
+        /// El núcleo abre un momento ahora mismo, sin esperar la semana, si se cumplen sus
+        /// condiciones (sin "con"): lo usan las llamadas del celular (D15-3e), que se viven con el
+        /// tiempo parado (la llamada que devuelves, la oferta en la misma llamada). Devuelve si pasó.
+        /// </summary>
+        public bool StartNow(World world, string eventId)
+        {
+            EventDefinition? ev = Content.Events.FirstOrDefault(e => e.Id == eventId && e.With == null);
+            Character player = world.Player;
+            if (ev == null || !player.IsAlive || world.PendingEvents.Any(p => p.CharacterId == player.Id))
+            {
+                return false;
+            }
+
+            GameRandom random = world.Random.Fork("ahora." + ev.Id + "." + world.Date.TotalWeeks);
+            return TryOccur(world, null, ev, player, random);
+        }
+
+        /// <summary>
         /// Los momentos que el jugador puede pedir ahora con esa persona (los "a_pedido" con
         /// `con` en los que esa persona calza), para los botones de su ficha.
         /// </summary>

@@ -244,11 +244,12 @@ namespace MistakesLife.Core.Economy
             ForgetPosting(search);
         }
 
-        /// <summary>La entrevista u oferta terminó: el cargo y el sueldo del aviso del portal ya no cuentan.</summary>
+        /// <summary>La entrevista u oferta terminó: el cargo y el sueldo del aviso del portal (y su llamada) ya no cuentan.</summary>
         internal static void ForgetPosting(JobSearch search)
         {
             search.PositionId = null;
             search.PostingSalary = null;
+            search.Call = null;
         }
 
         /// <summary>

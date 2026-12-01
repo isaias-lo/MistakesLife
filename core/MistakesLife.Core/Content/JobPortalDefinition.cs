@@ -73,5 +73,12 @@ namespace MistakesLife.Core.Content
         /// <summary>Semanas sin noticias desde las que la postulación queda "sin respuesta".</summary>
         [JsonProperty("semanas_sin_respuesta")]
         public int SilenceWeeks { get; set; } = 6;
+
+        /// <summary>
+        /// D15-3e: si no contestas la llamada, cuántas semanas más tienes para devolverla antes de
+        /// que la empresa siga con otra persona (0 = solo la semana en que llamaron).
+        /// </summary>
+        [JsonProperty("semanas_para_devolver")]
+        public int CallbackWeeks { get; set; } = 1;
     }
 }
