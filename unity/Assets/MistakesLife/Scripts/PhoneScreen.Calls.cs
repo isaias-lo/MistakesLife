@@ -169,7 +169,11 @@ namespace MistakesLife.Unity
 
             TextMeshProUGUI calm = UiFactory.Label(options, presenter.Text("ui.llamada.sin_apuro"), TextSize.Note, Theme.CallMuted, FontStyles.Normal, Face.Mono);
             calm.alignment = TextAlignmentOptions.Center;
-            // Lo nuevo de la conversación queda a la vista: se baja hasta la pregunta.
+            // Lo nuevo de la conversación queda a la vista: se baja hasta la pregunta. Antes se arma
+            // dos veces: la primera pone el ancho de los globos y la segunda mide bien su alto (si
+            // no, el scroll queda corrido y la pregunta se ve cortada arriba).
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+            Canvas.ForceUpdateCanvases();
             ScrollToBottom();
         }
 
@@ -216,7 +220,7 @@ namespace MistakesLife.Unity
             // El timbre va en su propio espacio, para no tapar el sueldo.
             RectTransform stampPlace = UiFactory.Child(box, "Lugar del timbre");
             LayoutElement stampSize = stampPlace.gameObject.AddComponent<LayoutElement>();
-            stampSize.minHeight = stampSize.preferredHeight = 110f;
+            stampSize.minHeight = stampSize.preferredHeight = 160f;
             Pieces.Stamp(stampPlace, offer.Stamp, new Vector2(0f, 0.5f), new Vector2(10f, 0f), Theme.CallAnswer, Theme.CallTop, Face.Title);
             OfferRow(box, presenter.Text("ui.llamada.sueldo"), offer.Salary);
             OfferRow(box, presenter.Text("ui.llamada.contrato"), offer.Contract);
