@@ -499,7 +499,7 @@ namespace MistakesLife.Unity
         {
             "app.correo" => UiFactory.Hex(0x1A73E8),
             "app.mensajito" => UiFactory.Hex(0x25A35A),
-            "app.instante" => UiFactory.Hex(0xD6336C),
+            "app.instante" => InstanteAccent,
             "app.flechazo" => UiFactory.Hex(0xF2545B),
             "app.mitubo" => UiFactory.Hex(0xD92B2B),
             "app.sonar" => UiFactory.Hex(0x1E9E7A),
