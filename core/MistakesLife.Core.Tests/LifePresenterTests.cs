@@ -613,8 +613,9 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(1, phone.UnreadMail);
             AppView mail = Assert.Single(phone.Apps, app => app.IsMail);
             Assert.Equal(1, mail.Unread);
-            AppView other = Assert.Single(phone.Apps, app => !app.IsMail);
+            AppView other = Assert.Single(phone.Apps, app => app.AppId == "app.instante");
             Assert.Equal(0, other.Unread);
+            Assert.Contains(phone.Apps, app => app.AppId == "app.llamadas" && app.Name == "Llamadas" && app.Unread == 0);
             Assert.All(phone.Apps, app => Assert.False(string.IsNullOrWhiteSpace(app.Name)));
             Assert.All(phone.Apps, app => Assert.NotEqual(app.AppId, app.Name));
         }

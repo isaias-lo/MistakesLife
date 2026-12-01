@@ -444,6 +444,19 @@ namespace MistakesLife.Core.Saving
             // 65 → 66: cómo pagas la casa (D7b-1c). Las casas que se estaban viendo no tienen
             // preaprobaciones ni forma de pago: se leen vacías.
             [65] = save => { },
+
+            // 66 → 67: las llamadas del celular (D15-3e). La app Llamadas viene de fábrica: los
+            // celulares viejos la reciben. No hay llamadas en curso ni historial: se leen vacíos.
+            [66] = save =>
+            {
+                foreach (JObject phone in save.SelectTokens("world.characters[*].phone").OfType<JObject>())
+                {
+                    if (phone["apps"] is JArray apps && !apps.Any(a => (string?)a == "app.llamadas"))
+                    {
+                        apps.Add("app.llamadas");
+                    }
+                }
+            },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

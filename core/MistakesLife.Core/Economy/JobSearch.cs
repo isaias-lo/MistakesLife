@@ -67,6 +67,12 @@ namespace MistakesLife.Core.Economy
         /// <summary>D15-3d: el sueldo del aviso del portal (la oferta parte de ahí), o null.</summary>
         public decimal? PostingSalary { get; set; }
 
+        /// <summary>
+        /// D15-3e: la llamada de la empresa por un aviso del portal, mientras la entrevista o la
+        /// oferta son por teléfono (o la llamada quedó perdida); null si no. Ver <see cref="JobCallRules"/>.
+        /// </summary>
+        public JobCall? Call { get; set; }
+
         /// <summary>D15-3d: las postulaciones hechas en el portal de empleo, la más vieja primero.</summary>
         public System.Collections.Generic.List<JobApplication> PortalApplications { get; } = new System.Collections.Generic.List<JobApplication>();
     }

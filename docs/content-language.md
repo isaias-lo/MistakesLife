@@ -692,7 +692,7 @@ Ningún trabajo con contrato llega solo: el jugador lo busca. Primero dice qué 
   ```json
   "portal": { "app": "app.vacante", "marca": "vacante", "forma": "busqueda.forma.portales", "avisos_semana": 12, "sin_carrera": 0.3, "cargos": [0.6, 0.3, 0.1], "edad_minima": 18, "factor_sin_experiencia": 0.25, "llamado_al_minuto": 0.3, "semanas_llamado": 3, "descarte_con_aviso": 0.4, "semanas_descarte": 4, "semanas_sin_respuesta": 6 }
   ```
-  Cada semana salen `avisos_semana` avisos, siempre iguales para la misma partida y semana: una parte (`sin_carrera`) de las `empresas` del país con el sueldo mínimo, y el resto de un área de una carrera u oficio con una de sus `nombres_empresa`. La altura del cargo sale de `cargos` (el primero es el de entrada, el segundo el siguiente de la escalera…) y la experiencia que pide es la suma de los `meses_minimos` hasta ese cargo. El sueldo del aviso es el del cargo (el sueldo base del oficio, o lo típico del país por el mejor título de la carrera) y es el que paga la empresa si te contrata. Cada aviso dice si cumples: sin la `edad_minima`, sin el título de la carrera o sin los `requisitos` del área no te llaman (el texto de lo que pide el área va en `<área>.requisitos`); sin la experiencia te llaman por `factor_sin_experiencia`. Por postulación, la probabilidad de que te llamen es la semanal de la `forma` repartida entre sus `postulaciones_semana` (que también son el tope de postulaciones por semana), así que postular a mano no da más llamados que buscar a ciegas; quien postula en el portal ya no manda postulaciones a ciegas. De los llamados, `llamado_al_minuto` llegan al postular y el resto en hasta `semanas_llamado`; de los que no, `descarte_con_aviso` llegan como correo (`diario.vacante.descartada` → `correo.vacante.descartada`) en hasta `semanas_descarte`, y el resto queda "sin respuesta" a las `semanas_sin_respuesta`. Las cifras de reparto son estimadas.
+  Cada semana salen `avisos_semana` avisos, siempre iguales para la misma partida y semana: una parte (`sin_carrera`) de las `empresas` del país con el sueldo mínimo, y el resto de un área de una carrera u oficio con una de sus `nombres_empresa`. La altura del cargo sale de `cargos` (el primero es el de entrada, el segundo el siguiente de la escalera…) y la experiencia que pide es la suma de los `meses_minimos` hasta ese cargo. El sueldo del aviso es el del cargo (el sueldo base del oficio, o lo típico del país por el mejor título de la carrera) y es el que paga la empresa si te contrata. Cada aviso dice si cumples: sin la `edad_minima`, sin el título de la carrera o sin los `requisitos` del área no te llaman (el texto de lo que pide el área va en `<área>.requisitos`); sin la experiencia te llaman por `factor_sin_experiencia`. Por postulación, la probabilidad de que te llamen es la semanal de la `forma` repartida entre sus `postulaciones_semana` (que también son el tope de postulaciones por semana), así que postular a mano no da más llamados que buscar a ciegas; quien postula en el portal ya no manda postulaciones a ciegas. De los llamados, `llamado_al_minuto` llegan al postular y el resto en hasta `semanas_llamado`; de los que no, `descarte_con_aviso` llegan como correo (`diario.vacante.descartada` → `correo.vacante.descartada`) en hasta `semanas_descarte`, y el resto queda "sin respuesta" a las `semanas_sin_respuesta`. Las cifras de reparto son estimadas. **Llamadas (D15-3e):** si tienes celular, un llamado es una llamada de verdad (`JobCallRules`): suena el celular (el momento `evento.busqueda.llamada`, que reemplaza al de la entrevista) y quien llama (de selección de la empresa, con nombre del país) te hace tres preguntas de `llamadas/` (ver "Llamadas del celular"). Si te va bien, la oferta y lo de pedir más sueldo siguen en la misma llamada (los momentos de oferta de siempre, con el tiempo parado). Si cortas, queda perdida: llega un correo y puedes devolverla desde la app Llamadas hasta `semanas_para_devolver` semanas después (por defecto 1: esa semana y la siguiente); si no, la empresa sigue con otra persona (`diario.busqueda.llamada_vencida` → correo). Sin celular, el llamado llega por correo como antes.
 
   `marca` dice cómo se ve la app en el país (sus colores, letras y forma están en `Theme.cs` de Unity con ese nombre): `"vacante"` en Chile y `"laburo"` en Argentina. Junto a `empresas`, `iconos_empresas` da el ícono (un emoji) de cada empresa general por su id (`"empresa.general.supermercados_andinos": "🛒"`).
 - **El ícono de cada trabajo** (`icono`, D15-3d): cada `career.json` (carrera u oficio) trae su emoji en `"icono"` y cada área puede traer el suyo (si no, usa el de su carrera). Se ve en el portal de empleo para reconocer la pega de un vistazo. La imagen de cada emoji va en `unity/Assets/MistakesLife/Resources/Iconos/<códigos>.png` (Twemoji, CC-BY 4.0; el nombre son los códigos en hexadecimal sin el FE0F, por ejemplo `1f4bb.png` para 💻); la prueba `TodaCarreraOficioYEmpresaDelPortal_TieneUnIconoConSuImagen` avisa si falta. El nombre corto de cada rubro en el portal va en `ui.vacante.rubro.<carrera>` (por país: "Software" en Chile, "Sistemas" en Argentina).
@@ -1317,6 +1317,30 @@ Instante es la app de fotos del celular. **Nada se inventa**: cada foto nace de 
 - `al_anotar`: las líneas del diario que dejan la foto lista (obligatorio). Si la línea es de una carrera o de un país, la foto va en el paquete de esa carrera o país.
 - `textos`: exactamente tres claves distintas, los textos que el jugador puede elegir.
 - `pesa_en_entrevista`: si es de las fotos que una empresa mira con malos ojos cuando revisa las redes de quien postula (una fiesta). Las que ven "Todos" y no están archivadas forman "tu huella" en el perfil.
+
+## Llamadas del celular (llamadas/)
+
+Las preguntas de la mini entrevista por teléfono (D15-3e). Cuando una empresa del portal te llama y contestas, quien llama hace tres preguntas que salen de tu vida: la 1 es de tipo `motivo` (por qué esa empresa), la 2 de tipo `error` (un error que cometiste y qué aprendiste) y la 3 es una pregunta de un ramo que cursaste en la carrera del aviso o de tu título (de `preguntas/`, como en Estudiar; si dominabas el ramo, lo recuerdas y se descarta una alternativa mala). Quien no cursó ningún ramo con preguntas recibe una de tipo `general`. Lo que respondes suma puntos a la entrevista (10 = 10 % más de quedar, como en `jugador.dar_entrevista(puntos)`); acertar el ramo suma 6. Cada archivo es una lista:
+
+```json
+[
+  { "id": "llamada.pregunta.error", "tipo": "error", "respuestas": [
+      { "id": "llamada.respuesta.error.ramo_reprobado", "puntos": 6, "al_anotar": ["diario.estudios.ramo_reprobado"] },
+      { "id": "llamada.respuesta.error.chico", "puntos": 2 },
+      { "id": "llamada.respuesta.error.ninguno", "puntos": -6 } ] }
+]
+```
+
+| Campo | Qué es |
+|---|---|
+| `id` | `llamada.pregunta.<nombre>`; es la clave de lo que pregunta quien llama |
+| `tipo` | `motivo`, `error` o `general` |
+| `respuestas` | Cada una con su `id` (`llamada.respuesta.<nombre>`, la clave de lo que dice el jugador; `<id>.pista` es su pista corta, opcional) y sus `puntos` |
+| `rasgo` | Opcional: un rasgo (`apertura`, `responsabilidad`, `extraversion`, `amabilidad`, `neuroticismo`) que suma (rasgo - 50) / 10. Quien es responsable de verdad leyó bien el aviso |
+| `azar` | Opcional: cuánto puede variar según quien escucha (suma un número entre -azar y +azar) |
+| `al_anotar` | Solo en `error`: las líneas del diario que son ese error. **Nada se inventa:** la respuesta solo se ofrece si al jugador de verdad le pasó; se ofrecen hasta dos, las más recientes, más las que no tienen `al_anotar` (de 2 a 2) |
+
+La app Llamadas (`app.llamadas`, de fábrica en todo celular) guarda las últimas 30 llamadas: quién, de qué empresa, cuándo y si fue contestada, perdida o devuelta.
 
 ## Tu horario (actividades/)
 

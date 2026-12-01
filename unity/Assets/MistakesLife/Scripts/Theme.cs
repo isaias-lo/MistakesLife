@@ -507,6 +507,7 @@ namespace MistakesLife.Unity
             "app.mercado" => UiFactory.Hex(0x6C4AB6),
             "app.vacante" => Vacante.Header,
             "app.mi_techo" => HomeMarketAccent,
+            "app.llamadas" => CallAnswer,
             _ => UiFactory.Hex(0x55607A),
         };
 
@@ -595,5 +596,68 @@ namespace MistakesLife.Unity
             Color[] tones = LightMode ? InstanteLightPhotos : InstanteDarkPhotos;
             return tones[sum % tones.Length];
         }
+
+        // ─── Las llamadas del celular y la app Llamadas (bocetos aprobados el 01-12-2026) ───
+        // Verde azulado oscuro, como una llamada de noche; tus globos van en el Damasco de Vacante.
+        // Sigue el modo del juego: en claro, verde agua suave. El oscuro nunca es negro. Todas las
+        // letras pasan 4,5:1 sobre su fondo; Cortar y Contestar llevan la palabra, no solo el color.
+
+        /// <summary>El fondo de la llamada.</summary>
+        public static Color CallBack => LightMode ? UiFactory.Hex(0xE6F0EE) : UiFactory.Hex(0x1B2A2F);
+
+        /// <summary>La franja de arriba (quién llama) y la de abajo (lo que puedes contestar).</summary>
+        public static Color CallTop => LightMode ? UiFactory.Hex(0xD2E3E0) : UiFactory.Hex(0x0F1B1E);
+
+        /// <summary>Los bordes de las franjas y las tarjetas.</summary>
+        public static Color CallBorder => LightMode ? UiFactory.Hex(0x9DB8B4) : UiFactory.Hex(0x2C4147);
+
+        /// <summary>Las letras de la llamada.</summary>
+        public static Color CallInk => LightMode ? UiFactory.Hex(0x10201F) : UiFactory.Hex(0xF2EFE8);
+
+        /// <summary>Las letras de segundo plano (la empresa, la hora, las pistas).</summary>
+        public static Color CallMuted => LightMode ? UiFactory.Hex(0x3B524F) : UiFactory.Hex(0xC9D3D0);
+
+        /// <summary>El globo de lo que dice quien llama.</summary>
+        public static Color CallBubble => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x24383E);
+
+        /// <summary>El nombre arriba del globo de quien llama.</summary>
+        public static Color CallBubbleLabel => LightMode ? UiFactory.Hex(0x3B524F) : UiFactory.Hex(0xA9BEB9);
+
+        /// <summary>Tu globo: el Damasco de Vacante, con letras oscuras.</summary>
+        public static readonly Color CallMine = UiFactory.Hex(0xEE9E6A);
+
+        public static readonly Color CallMineInk = UiFactory.Hex(0x141414);
+
+        /// <summary>El "TÚ" arriba de tu globo.</summary>
+        public static readonly Color CallMineLabel = UiFactory.Hex(0x3A2414);
+
+        /// <summary>"PREGUNTA 1 DE 3": Damasco en oscuro, naranjo tostado en claro.</summary>
+        public static Color CallQuestion => LightMode ? UiFactory.Hex(0x8A3F12) : UiFactory.Hex(0xEE9E6A);
+
+        /// <summary>El fondo de cada respuesta que puedes tocar.</summary>
+        public static Color CallOption => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x1B2A2F);
+
+        /// <summary>El borde de cada respuesta.</summary>
+        public static Color CallOptionBorder => LightMode ? UiFactory.Hex(0x5A7A82) : UiFactory.Hex(0x5A7A82);
+
+        /// <summary>La foto con iniciales de quien llama.</summary>
+        public static Color CallAvatar => LightMode ? UiFactory.Hex(0x3F5F66) : UiFactory.Hex(0x8DB0B6);
+
+        public static Color CallAvatarInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x10201F);
+
+        /// <summary>El botón Contestar (y el timbre "TE OFRECEN LA PEGA" y el ícono de la app).</summary>
+        public static Color CallAnswer => LightMode ? UiFactory.Hex(0x1E7A4E) : UiFactory.Hex(0x4CC38A);
+
+        public static Color CallAnswerInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x10201F);
+
+        /// <summary>El botón Cortar (dice "Cortar": el rojo solo acompaña).</summary>
+        public static Color CallHangUp => LightMode ? UiFactory.Hex(0xB3261E) : UiFactory.Hex(0xFF8A8D);
+
+        public static Color CallHangUpInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x10201F);
+
+        /// <summary>El círculo de una llamada perdida en el historial, y su borde y su texto.</summary>
+        public static Color CallMissedBack => LightMode ? UiFactory.Hex(0xFBE4E3) : UiFactory.Hex(0x3A2626);
+
+        public static Color CallMissed => LightMode ? UiFactory.Hex(0xB3261E) : UiFactory.Hex(0xFF9A9D);
     }
 }
