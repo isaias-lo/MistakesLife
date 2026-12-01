@@ -715,6 +715,92 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Vidas de 25 años con Flechazo que hacen match, conversan e invitan a una cita en cada
+        /// lugar (café, bar y parque), para los momentos de la primera cita: el simulador no usa la app.
+        /// </summary>
+        public static HashSet<string> FlechazoDateEvents(ContentDatabase content, int lives, int startAge = 25)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 2100 + (ulong)i, "pais.chile");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null)
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                if (player.Phone == null)
+                {
+                    Effect.Parse("jugador.dar_celular()").Apply(scope);
+                }
+
+                Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('" + Devices.FlechazoRules.AppId + "')").Apply(scope);
+                for (int place = 0; place < Devices.FlechazoRules.DatePlaces.Length; place++)
+                {
+                    for (int week = 0; week < 12; week++)
+                    {
+                        PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 1);
+                        if (!player.IsAlive || player.Flechazo == null)
+                        {
+                            break;
+                        }
+
+                        if (Invite(session, player, place))
+                        {
+                            int before = world.EventHistory.Count;
+                            PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 3);
+                            seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+                            break;
+                        }
+                    }
+                }
+            }
+
+            return seen;
+        }
+
+        /// <summary>Da me gusta, conversa con quien conteste y la invita a ese lugar, con cariño para que diga que sí. True si invitó.</summary>
+        private static bool Invite(LifeSession session, Character player, int place)
+        {
+            Devices.FlechazoAccount account = player.Flechazo!;
+            for (int i = 0; i < account.Profiles.Count; i++)
+            {
+                if (account.Profiles[i].State == Devices.FlechazoProfileState.New)
+                {
+                    session.LikeFlechazo(i);
+                }
+            }
+
+            for (int m = 0; m < account.Matches.Count; m++)
+            {
+                Devices.FlechazoMatch match = account.Matches[m];
+                if (match.Stage == Devices.FlechazoMatchStage.New)
+                {
+                    session.WriteFlechazo(m);
+                }
+
+                while (match.PendingInterest != null)
+                {
+                    session.ReplyFlechazo(m, 0);
+                }
+
+                if (Devices.FlechazoRules.CanInvite(player, match))
+                {
+                    RelationshipRules.Edit(session.World, session.World.GetCharacter(match.PersonId), player).Affection = 90;
+                    session.InviteFlechazo(m, place);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Vidas con celular a las que una empresa del portal llama por un aviso (D15-3e): el
         /// simulador no postula en Vacante ni Laburo, así que la llamada no sale en vidas al azar.
         /// Se juegan 12 semanas: el celular suena en una semana con momento al azar (una de cada
