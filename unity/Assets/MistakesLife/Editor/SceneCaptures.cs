@@ -1389,6 +1389,9 @@ namespace MistakesLife.Unity.Editor
             MistakesLife.Core.Characters.Character interviewer = MistakesLife.Core.Work.WorkRules.NewInterviewer(world, content, player, random);
             search.Meeting = new MistakesLife.Core.Economy.JobMeeting(interviewer.Id, world.Date.TotalWeeks, 3, 10 * 60, sizeId);
             player.JobSearch = search;
+
+            // Sin la marca, la búsqueda se borra al pasar la semana (si aceptó la oferta anterior, ya no la tiene).
+            Effect.Parse("jugador.marcar('buscando_trabajo')").Apply(new EventScope(world, content, player, null, readOnly: false));
             return life.Session.Events.StartNow(world, MistakesLife.Core.Economy.JobMeetingRules.MeetingEventId) && life.Meeting() != null;
         }
 
