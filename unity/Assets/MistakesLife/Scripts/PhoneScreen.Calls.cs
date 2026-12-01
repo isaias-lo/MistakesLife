@@ -170,9 +170,10 @@ namespace MistakesLife.Unity
             TextMeshProUGUI calm = UiFactory.Label(options, presenter.Text("ui.llamada.sin_apuro"), TextSize.Note, Theme.CallMuted, FontStyles.Normal, Face.Mono);
             calm.alignment = TextAlignmentOptions.Center;
             // Lo nuevo de la conversación queda a la vista: se baja hasta la pregunta. Antes se arma
-            // dos veces: la primera pone el ancho de los globos y la segunda mide bien su alto (si
-            // no, el scroll queda corrido y la pregunta se ve cortada arriba).
-            LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+            // la pantalla entera (también el alto de la parte que se desliza, que cambia al esconder
+            // la barra de la app) y después la conversación: si no, el scroll queda corrido y la
+            // pregunta se ve cortada arriba.
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_screen);
             Canvas.ForceUpdateCanvases();
             ScrollToBottom();
         }
