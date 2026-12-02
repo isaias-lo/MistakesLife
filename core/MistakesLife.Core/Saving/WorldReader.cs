@@ -410,6 +410,52 @@ namespace MistakesLife.Core.Saving
                 character.Chats = inbox;
             }
 
+            if (d.Flechazo != null)
+            {
+                var account = new Devices.FlechazoAccount(Parse<Devices.FlechazoShow>(d.Flechazo.Show), d.Flechazo.MinAge, d.Flechazo.MaxAge)
+                {
+                    ProfilesWeek = d.Flechazo.ProfilesWeek,
+                    LastDatePersonId = d.Flechazo.LastDatePersonId,
+                };
+                foreach (FlechazoProfileData pd in d.Flechazo.Profiles)
+                {
+                    var profile = new Devices.FlechazoProfile(pd.Key, pd.FirstName, pd.LastName, Parse<Sex>(pd.Sex), Parse<Gender>(pd.Gender), pd.Age, pd.CommuneId,
+                        Parse<WorkStatus>(pd.Work), pd.CareerId, pd.Interests, pd.LookingFor, pd.Looks)
+                    {
+                        State = Parse<Devices.FlechazoProfileState>(pd.State),
+                        PersonId = pd.PersonId,
+                    };
+                    account.Restore(profile, null);
+                }
+
+                foreach (FlechazoMatchData m in d.Flechazo.Matches)
+                {
+                    var match = new Devices.FlechazoMatch(m.PersonId, Date(m.SinceWeek), m.Interests)
+                    {
+                        Stage = Parse<Devices.FlechazoMatchStage>(m.Stage),
+                        LastActivity = Date(m.LastActivityWeek),
+                        PendingInterest = m.PendingInterest,
+                        PlaceId = m.PlaceId,
+                        When = m.WhenWeek.HasValue ? Date(m.WhenWeek.Value) : (GameDate?)null,
+                        Seen = m.Seen,
+                    };
+                    foreach (string interest in m.TalkedAbout)
+                    {
+                        match.Talked(interest);
+                    }
+
+                    foreach (string line in m.Lines)
+                    {
+                        bool mine = line.StartsWith("yo:", System.StringComparison.Ordinal);
+                        match.Add(new Devices.FlechazoLine(mine, line.Substring(mine ? 3 : 5)));
+                    }
+
+                    account.Restore(null, match);
+                }
+
+                character.Flechazo = account;
+            }
+
             if (d.Instante != null)
             {
                 var account = new Devices.InstantAccount(d.Instante.JournalCursor) { LikesSeen = d.Instante.LikesSeen };

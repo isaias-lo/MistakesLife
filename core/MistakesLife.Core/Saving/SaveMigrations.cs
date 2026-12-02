@@ -465,9 +465,13 @@ namespace MistakesLife.Core.Saving
             // 68 → 69: la ayuda de la familia para el pie (D7b-1c2). Nadie la había pedido: se lee vacía.
             [68] = save => { },
 
-            // 69 → 70: la entrevista en persona y la oferta según el canal (D15-3f). Las partidas
-            // viejas no tienen citas ni ofertas en persona o por correo: se leen vacías.
+            // 69 → 70: Flechazo, la app de citas (conexiones, hueco 4). Las partidas viejas no
+            // tienen cuenta: se crea al tener la app, con perfiles desde esa semana.
             [69] = save => { },
+
+            // 70 → 71: la entrevista en persona y la oferta según el canal (D15-3f). Las partidas
+            // viejas no tienen citas ni ofertas en persona o por correo: se leen vacías.
+            [70] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

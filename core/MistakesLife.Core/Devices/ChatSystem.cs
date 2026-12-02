@@ -223,6 +223,9 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case "flechazo":
+                    ids.AddRange(FlechazoRules.DatePeople(world, character).Select(c => c.Id));
+                    break;
                 case "profe":
                     if (Education.SchoolRules.Teacher(world, character) is Character teacher)
                     {

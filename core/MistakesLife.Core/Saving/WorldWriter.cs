@@ -217,6 +217,45 @@ namespace MistakesLife.Core.Saving
                         LimitedSent = chat.LimitedSent.Count == 0 ? null : chat.LimitedSent.OrderBy(p => p.Key, System.StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
                     }).ToList(),
                 },
+                Flechazo = c.Flechazo == null ? null : new FlechazoAccountData
+                {
+                    Show = c.Flechazo.Show.ToString(),
+                    MinAge = c.Flechazo.MinAge,
+                    MaxAge = c.Flechazo.MaxAge,
+                    ProfilesWeek = c.Flechazo.ProfilesWeek,
+                    LastDatePersonId = c.Flechazo.LastDatePersonId,
+                    Profiles = c.Flechazo.Profiles.Select(p => new FlechazoProfileData
+                    {
+                        Key = p.Key,
+                        FirstName = p.FirstName,
+                        LastName = p.LastName,
+                        Sex = p.Sex.ToString(),
+                        Gender = p.Gender.ToString(),
+                        Age = p.Age,
+                        CommuneId = p.CommuneId,
+                        Work = p.Work.ToString(),
+                        CareerId = p.CareerId,
+                        Interests = p.Interests.ToList(),
+                        LookingFor = p.LookingFor,
+                        Looks = p.Looks,
+                        State = p.State.ToString(),
+                        PersonId = p.PersonId,
+                    }).ToList(),
+                    Matches = c.Flechazo.Matches.Select(m => new FlechazoMatchData
+                    {
+                        PersonId = m.PersonId,
+                        SinceWeek = m.Since.TotalWeeks,
+                        Interests = m.Interests.ToList(),
+                        Stage = m.Stage.ToString(),
+                        LastActivityWeek = m.LastActivity.TotalWeeks,
+                        PendingInterest = m.PendingInterest,
+                        TalkedAbout = m.TalkedAbout.ToList(),
+                        Lines = m.Lines.Select(l => (l.Mine ? "yo:" : "otro:") + l.TextKey).ToList(),
+                        PlaceId = m.PlaceId,
+                        WhenWeek = m.When?.TotalWeeks,
+                        Seen = m.Seen,
+                    }).ToList(),
+                },
                 Instante = c.Instante == null ? null : new InstantAccountData
                 {
                     JournalCursor = c.Instante.JournalCursor,

@@ -47,12 +47,16 @@ namespace MistakesLife.Unity
         public Texture? Of(LifePresenter presenter, int personId)
         {
             HomeMemberView? figure = presenter.PersonFigure(personId);
-            if (figure == null)
-            {
-                return null;
-            }
+            return figure == null ? null : Of(figure);
+        }
 
-            string key = personId + "|" + figure.AgeInYears;
+        /// <summary>
+        /// La foto carnet de una figura que da el núcleo, aunque todavía no sea nadie del mundo (un
+        /// perfil de Flechazo trae su figura con su cara).
+        /// </summary>
+        public Texture Of(HomeMemberView figure)
+        {
+            string key = figure.Id + "|" + figure.AgeInYears;
             if (_photos.TryGetValue(key, out RenderTexture? photo) && photo != null)
             {
                 return photo;

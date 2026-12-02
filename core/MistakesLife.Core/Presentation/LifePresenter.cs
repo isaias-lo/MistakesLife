@@ -2043,6 +2043,7 @@ namespace MistakesLife.Core.Presentation
                     : appId == AppView.BankAppId ? player.Account?.UnreadNotices ?? 0
                     : appId == Devices.InstanteSystem.AppId ? (player.Instante?.UnseenLikes ?? 0) + (player.Instante?.Offers.Count ?? 0)
                     : appId == JobCallRules.AppId ? (JobCallRules.CanCallBack(Session.World, player) ? 1 : 0)
+                    : appId == Devices.FlechazoRules.AppId ? player.Flechazo?.UnseenMatches ?? 0
                     : 0;
                 apps.Add(new AppView(appId, T(appId), appUnread));
             }
@@ -3880,6 +3881,146 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Abriste los avisos: ya no son nuevos.</summary>
         public void SeeInstantLikes() => Session.SeeInstantLikes();
+
+        /// <summary>
+        /// Flechazo, la app de citas: los perfiles que quedan esta semana, tus matches con su
+        /// conversación y a quién quieres ver. Null si no tienes la app o eres menor de edad; la
+        /// cuenta nace la primera semana con la app (antes, sin perfiles).
+        /// </summary>
+        public FlechazoView? Flechazo()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            if (!Devices.FlechazoRules.CanUse(world, player))
+            {
+                return null;
+            }
+
+            Devices.FlechazoAccount account = player.Flechazo ?? Devices.FlechazoRules.NewAccount(world, player);
+            var profiles = new List<FlechazoProfileView>();
+            for (int i = 0; i < account.Profiles.Count; i++)
+            {
+                Devices.FlechazoProfile profile = account.Profiles[i];
+                if (profile.State != Devices.FlechazoProfileState.New)
+                {
+                    continue;
+                }
+
+                IReadOnlyList<string> shared = Devices.FlechazoRules.SharedInterests(Session.Content, player, profile);
+                var interests = profile.Interests
+                    .Select(id => Session.Content.FlechazoInterest(id))
+                    .Where(d => d != null)
+                    .Select(d => new FlechazoInterestView(d!.Icon ?? string.Empty, T(d.Id), shared.Contains(d.Id)))
+                    .ToList();
+                string g = profile.Gender == Gender.Female ? ".f" : ".m";
+                profiles.Add(new FlechazoProfileView(i, Text("ui.flechazo.nombre_edad", profile.FirstName, profile.Age), ProfileWork(profile, g),
+                    T(profile.CommuneId), T(profile.LookingFor), interests, ProfileFigure(world, profile)));
+            }
+
+            var matches = new List<FlechazoMatchView>();
+            for (int i = account.Matches.Count - 1; i >= 0; i--)
+            {
+                Devices.FlechazoMatch match = account.Matches[i];
+                if (!world.TryGetCharacter(match.PersonId, out Character? person))
+                {
+                    continue;
+                }
+
+                FlechazoInterestDefinition? asked = match.PendingInterest == null ? null : Session.Content.FlechazoInterest(match.PendingInterest);
+                matches.Add(new FlechazoMatchView(i, person.Id, Text("ui.flechazo.nombre_edad", person.FirstName, person.AgeInYears(world.Date)), match.Stage,
+                    MatchStatus(world, match), !match.Seen,
+                    match.Lines.Select(l => new FlechazoLineView(l.Mine, T(l.TextKey))).ToList(),
+                    asked == null ? (IReadOnlyList<string>)Array.Empty<string>() : asked.Answers.Select(a => T(a.Text)).ToList(),
+                    match.Stage == Devices.FlechazoMatchStage.New, Devices.FlechazoRules.CanInvite(player, match),
+                    Member(person, string.Empty, isPlayer: false)));
+            }
+
+            var places = Devices.FlechazoRules.DatePlaces
+                .Select((id, index) => new FlechazoPlaceView(index, T("flechazo.lugar." + Devices.FlechazoRules.PlaceName(id)),
+                    T("flechazo.lugar." + Devices.FlechazoRules.PlaceName(id) + ".nota")))
+                .ToList();
+            string partnerNote = player.PartnerId.HasValue && world.TryGetCharacter(player.PartnerId.Value, out Character? partner) && partner.IsAlive
+                ? Text("ui.flechazo.tienes_pareja", partner.FirstName)
+                : string.Empty;
+            int left = profiles.Count;
+            string leftLabel = left == 0 ? T("ui.flechazo.sin_perfiles") : left == 1 ? T("ui.flechazo.queda_uno") : Text("ui.flechazo.quedan", left);
+            return new FlechazoView(profiles, leftLabel, matches, account.UnseenMatches, account.Show, account.MinAge, account.MaxAge, places, partnerNote);
+        }
+
+        /// <summary>Le das me gusta a un perfil de Flechazo. True si hicieron match.</summary>
+        public bool LikeFlechazo(int profileIndex) => Session.LikeFlechazo(profileIndex);
+
+        /// <summary>Le dices que no a un perfil de Flechazo.</summary>
+        public void PassFlechazo(int profileIndex) => Session.PassFlechazo(profileIndex);
+
+        /// <summary>Le escribes primero a un match.</summary>
+        public void WriteFlechazo(int matchIndex) => Session.WriteFlechazo(matchIndex);
+
+        /// <summary>Contestas la pregunta de un match.</summary>
+        public void ReplyFlechazo(int matchIndex, int replyIndex) => Session.ReplyFlechazo(matchIndex, replyIndex);
+
+        /// <summary>Invitas a un match a una cita (lugar de <see cref="FlechazoView.Places"/>).</summary>
+        public void InviteFlechazo(int matchIndex, int placeIndex) => Session.InviteFlechazo(matchIndex, placeIndex);
+
+        /// <summary>Abriste un match: lo nuevo ya no es nuevo.</summary>
+        public void SeeFlechazo(int matchIndex) => Session.SeeFlechazo(matchIndex);
+
+        /// <summary>Cambias a quién quieres ver y qué edades (los perfiles nuevos llegan la semana que viene).</summary>
+        public void SetFlechazoSearch(Devices.FlechazoShow show, int minAge, int maxAge) => Session.SetFlechazoSearch(show, minAge, maxAge);
+
+        /// <summary>En qué anda alguien de un perfil: su pega del juego, o "Trabaja", "Busca pega", "Estudia"; vacío si nada.</summary>
+        private string ProfileWork(Devices.FlechazoProfile profile, string g)
+        {
+            switch (profile.Work)
+            {
+                case WorkStatus.Working:
+                    return profile.CareerId == null ? T("ui.gente.vida.trabaja") : T(profile.CareerId + ".persona" + g);
+                case WorkStatus.Unemployed:
+                    return T("ui.gente.vida.busca_pega");
+                case WorkStatus.Studying:
+                    return T("ui.gente.vida.estudia_algo");
+                default:
+                    return string.Empty;
+            }
+        }
+
+        /// <summary>La figura de un perfil (que todavía no es nadie del mundo), con su cara, para su foto.</summary>
+        private HomeMemberView ProfileFigure(World world, Devices.FlechazoProfile profile)
+        {
+            int id = -1 - (int)(Randomness.GameRandom.StableHash(profile.Key) % 1000000000UL);
+            return new HomeMemberView(id, profile.FirstName + " " + profile.LastName, string.Empty, profile.Age, StageOf(profile.Age), profile.Sex == Sex.Female, false)
+            {
+                Face = FaceRules.Stranger(world, Session.Content, world.Player.Residence!.CountryId, profile.Key, profile.Gender),
+            };
+        }
+
+        /// <summary>En qué van con un match, en una línea.</summary>
+        private string MatchStatus(World world, Devices.FlechazoMatch match)
+        {
+            string when = WhenLabel(world.Date.WeeksSince(match.LastActivity));
+            string place = match.PlaceId == null ? string.Empty : T("flechazo.lugar." + Devices.FlechazoRules.PlaceName(match.PlaceId));
+            switch (match.Stage)
+            {
+                case Devices.FlechazoMatchStage.New:
+                    return Text("ui.flechazo.estado.nuevo", when);
+                case Devices.FlechazoMatchStage.Talking:
+                    return match.PendingInterest != null ? Text("ui.flechazo.estado.te_escribio", when)
+                        : match.TalkedAbout.Count == 0 ? Text("ui.flechazo.estado.sin_respuesta", when)
+                        : Text("ui.flechazo.estado.conversando", when);
+                case Devices.FlechazoMatchStage.Invited:
+                    return Text("ui.flechazo.estado.invitada", place);
+                case Devices.FlechazoMatchStage.DateSet:
+                    return match.When.HasValue && match.When.Value > world.Date
+                        ? Text("ui.flechazo.estado.cita_proxima", place)
+                        : Text("ui.flechazo.estado.cita_esta", place);
+                case Devices.FlechazoMatchStage.Met:
+                    return T("ui.flechazo.estado.se_conocieron");
+                case Devices.FlechazoMatchStage.Declined:
+                    return T("ui.flechazo.estado.dijo_no");
+                default:
+                    return T("ui.flechazo.estado.se_enfrio");
+            }
+        }
 
         /// <summary>"Le gusta a tu mamá", "Le gusta a Mamá y Javiera Soto", "Le gusta a Mamá, Javiera Soto y 4 más", o vacío.</summary>
         private string LikedBy(Character player, Devices.InstantPost post)
@@ -6068,6 +6209,11 @@ namespace MistakesLife.Core.Presentation
             {
                 bool current = Work.WorkRules.InTeam(player) && Work.WorkRules.Colleagues(world, player).Any(c => c.Id == person.Id);
                 return current ? T("ui.relacion.colega") : T("ui.relacion.ex_colega" + g);
+            }
+
+            if (person.HasFlag(Devices.FlechazoRules.MetFlag(player)))
+            {
+                return T("ui.relacion.flechazo");
             }
 
             return T("ui.relacion.conocido" + g);

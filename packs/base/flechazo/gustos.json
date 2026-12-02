@@ -1,0 +1,238 @@
+[
+  {
+    "id": "gusto.trekking",
+    "icono": "⛰️",
+    "actividad": "actividad.deporte",
+    "pregunta": "gusto.trekking.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.trekking.resp.1",
+        "carino": 8
+      },
+      {
+        "texto": "gusto.trekking.resp.2",
+        "carino": 4
+      },
+      {
+        "texto": "gusto.trekking.resp.3",
+        "carino": -4
+      }
+    ]
+  },
+  {
+    "id": "gusto.correr",
+    "icono": "🏃",
+    "actividad": "actividad.deporte",
+    "pregunta": "gusto.correr.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.correr.resp.1",
+        "carino": 8
+      },
+      {
+        "texto": "gusto.correr.resp.2",
+        "carino": 4
+      },
+      {
+        "texto": "gusto.correr.resp.3",
+        "carino": -2
+      }
+    ]
+  },
+  {
+    "id": "gusto.lectura",
+    "icono": "📚",
+    "actividad": "actividad.leer",
+    "pregunta": "gusto.lectura.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.lectura.resp.1",
+        "carino": 8
+      },
+      {
+        "texto": "gusto.lectura.resp.2",
+        "carino": 4
+      },
+      {
+        "texto": "gusto.lectura.resp.3",
+        "carino": -4
+      }
+    ]
+  },
+  {
+    "id": "gusto.series",
+    "icono": "📺",
+    "actividad": "actividad.tele",
+    "pregunta": "gusto.series.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.series.resp.1",
+        "carino": 8
+      },
+      {
+        "texto": "gusto.series.resp.2",
+        "carino": 3
+      },
+      {
+        "texto": "gusto.series.resp.3",
+        "carino": -3
+      }
+    ]
+  },
+  {
+    "id": "gusto.carrete",
+    "icono": "🎉",
+    "actividad": "actividad.carrete",
+    "pregunta": "gusto.carrete.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.carrete.resp.1",
+        "carino": 7
+      },
+      {
+        "texto": "gusto.carrete.resp.2",
+        "carino": 6
+      },
+      {
+        "texto": "gusto.carrete.resp.3",
+        "carino": -3
+      }
+    ]
+  },
+  {
+    "id": "gusto.musica",
+    "icono": "🎸",
+    "actividad": "actividad.taller.musica",
+    "pregunta": "gusto.musica.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.musica.resp.1",
+        "carino": 9
+      },
+      {
+        "texto": "gusto.musica.resp.2",
+        "carino": 4
+      },
+      {
+        "texto": "gusto.musica.resp.3",
+        "carino": -3
+      }
+    ]
+  },
+  {
+    "id": "gusto.cocinar",
+    "icono": "🍳",
+    "actividad": "actividad.ayudar_casa",
+    "pregunta": "gusto.cocinar.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.cocinar.resp.1",
+        "carino": 8
+      },
+      {
+        "texto": "gusto.cocinar.resp.2",
+        "carino": 4
+      },
+      {
+        "texto": "gusto.cocinar.resp.3",
+        "carino": -2
+      }
+    ]
+  },
+  {
+    "id": "gusto.perros",
+    "icono": "🐶",
+    "pregunta": "gusto.perros.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.perros.resp.1",
+        "carino": 7
+      },
+      {
+        "texto": "gusto.perros.resp.2",
+        "carino": 5
+      },
+      {
+        "texto": "gusto.perros.resp.3",
+        "carino": -3
+      }
+    ]
+  },
+  {
+    "id": "gusto.viajar",
+    "icono": "✈️",
+    "pregunta": "gusto.viajar.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.viajar.resp.1",
+        "carino": 8
+      },
+      {
+        "texto": "gusto.viajar.resp.2",
+        "carino": 5
+      },
+      {
+        "texto": "gusto.viajar.resp.3",
+        "carino": -2
+      }
+    ]
+  },
+  {
+    "id": "gusto.teatro",
+    "icono": "🎭",
+    "actividad": "actividad.taller.actuacion",
+    "pregunta": "gusto.teatro.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.teatro.resp.1",
+        "carino": 8
+      },
+      {
+        "texto": "gusto.teatro.resp.2",
+        "carino": 4
+      },
+      {
+        "texto": "gusto.teatro.resp.3",
+        "carino": -4
+      }
+    ]
+  },
+  {
+    "id": "gusto.cafe",
+    "icono": "☕",
+    "pregunta": "gusto.cafe.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.cafe.resp.1",
+        "carino": 8
+      },
+      {
+        "texto": "gusto.cafe.resp.2",
+        "carino": 4
+      },
+      {
+        "texto": "gusto.cafe.resp.3",
+        "carino": -3
+      }
+    ]
+  },
+  {
+    "id": "gusto.arte",
+    "icono": "🎨",
+    "pregunta": "gusto.arte.pregunta",
+    "respuestas": [
+      {
+        "texto": "gusto.arte.resp.1",
+        "carino": 8
+      },
+      {
+        "texto": "gusto.arte.resp.2",
+        "carino": 4
+      },
+      {
+        "texto": "gusto.arte.resp.3",
+        "carino": -3
+      }
+    ]
+  }
+]

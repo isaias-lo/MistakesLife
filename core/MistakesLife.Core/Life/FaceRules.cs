@@ -154,6 +154,20 @@ namespace MistakesLife.Core.Life
         }
 
         /// <summary>
+        /// La cara de alguien que todavía no es nadie del mundo (un perfil de Flechazo): sale de cómo
+        /// es la gente de su país, siempre igual para la misma <paramref name="key"/>. Si después nace
+        /// como persona, se le pone esta misma cara.
+        /// </summary>
+        public static Face Stranger(World world, ContentDatabase content, string countryId, string key, Gender gender)
+        {
+            GameRandom random = new GameRandom(world.Seed).Fork("rostro." + key);
+            FacePopulationDefinition? people = content.Countries.FirstOrDefault(c => c.Id == countryId)?.Faces;
+            Face face = FromPeople(people, random, 0);
+            PickStyle(face, gender, random);
+            return face;
+        }
+
+        /// <summary>
         /// La cara de una figura de ejemplo que no es nadie del mundo (la gente de fondo en la oficina
         /// o en la calle): sale de cómo es la gente de <paramref name="people"/>, siempre igual para el mismo id.
         /// </summary>

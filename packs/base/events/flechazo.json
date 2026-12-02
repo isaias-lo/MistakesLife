@@ -1,0 +1,136 @@
+[
+  {
+    "id": "evento.flechazo.cita.cafe",
+    "con": "flechazo",
+    "lugar": "lugar.barrio.cafe",
+    "fecha": "cita_flechazo",
+    "condiciones": "jugador.lugar_cita_flechazo == 'lugar.barrio.cafe'",
+    "opciones": [
+      {
+        "texto": "opcion.flechazo.cita.escuchar",
+        "tendencia": "20 + jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.terminar_cita_flechazo()",
+          "persona.carino += 15",
+          "persona.confianza += 5",
+          "jugador.felicidad += 3",
+          "jugador.dinero -= precio(4500)"
+        ]
+      },
+      {
+        "texto": "opcion.flechazo.cita.contar",
+        "tendencia": "15 + jugador.extraversion / 2",
+        "efectos": [
+          "jugador.terminar_cita_flechazo()",
+          "persona.carino += 10",
+          "persona.confianza += 8",
+          "jugador.felicidad += 3",
+          "jugador.dinero -= precio(4500)"
+        ]
+      },
+      {
+        "texto": "opcion.flechazo.cita.aparentar",
+        "tendencia": "10 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.terminar_cita_flechazo()",
+          "persona.carino += 4",
+          "persona.confianza -= 8",
+          "jugador.felicidad += 1",
+          "jugador.dinero -= precio(4500)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.flechazo.cita.bar",
+    "con": "flechazo",
+    "lugar": "lugar.barrio.bar",
+    "fecha": "cita_flechazo",
+    "condiciones": "jugador.lugar_cita_flechazo == 'lugar.barrio.bar'",
+    "opciones": [
+      {
+        "texto": "opcion.flechazo.cita.escuchar",
+        "tendencia": "20 + jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.terminar_cita_flechazo()",
+          "persona.carino += 15",
+          "persona.confianza += 5",
+          "jugador.felicidad += 3",
+          "jugador.dinero -= precio(10000)"
+        ]
+      },
+      {
+        "texto": "opcion.flechazo.cita.contar",
+        "tendencia": "15 + jugador.extraversion / 2",
+        "efectos": [
+          "jugador.terminar_cita_flechazo()",
+          "persona.carino += 10",
+          "persona.confianza += 8",
+          "jugador.felicidad += 3",
+          "jugador.dinero -= precio(10000)"
+        ]
+      },
+      {
+        "texto": "opcion.flechazo.cita.aparentar",
+        "tendencia": "10 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.terminar_cita_flechazo()",
+          "persona.carino += 4",
+          "persona.confianza -= 8",
+          "jugador.felicidad += 1",
+          "jugador.dinero -= precio(10000)"
+        ]
+      },
+      {
+        "texto": "opcion.flechazo.cita.tomar_de_mas",
+        "tendencia": "5 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.terminar_cita_flechazo()",
+          "persona.carino -= 10",
+          "persona.respeto -= 5",
+          "jugador.salud -= 1",
+          "jugador.dinero -= precio(10000)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.flechazo.cita.parque",
+    "con": "flechazo",
+    "lugar": "lugar.barrio.parque",
+    "fecha": "cita_flechazo",
+    "condiciones": "jugador.lugar_cita_flechazo == 'lugar.barrio.parque'",
+    "opciones": [
+      {
+        "texto": "opcion.flechazo.cita.escuchar",
+        "tendencia": "20 + jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.terminar_cita_flechazo()",
+          "persona.carino += 15",
+          "persona.confianza += 5",
+          "jugador.felicidad += 3"
+        ]
+      },
+      {
+        "texto": "opcion.flechazo.cita.contar",
+        "tendencia": "15 + jugador.extraversion / 2",
+        "efectos": [
+          "jugador.terminar_cita_flechazo()",
+          "persona.carino += 10",
+          "persona.confianza += 8",
+          "jugador.felicidad += 3"
+        ]
+      },
+      {
+        "texto": "opcion.flechazo.cita.aparentar",
+        "tendencia": "10 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.terminar_cita_flechazo()",
+          "persona.carino += 4",
+          "persona.confianza -= 8",
+          "jugador.felicidad += 1"
+        ]
+      }
+    ]
+  }
+]
