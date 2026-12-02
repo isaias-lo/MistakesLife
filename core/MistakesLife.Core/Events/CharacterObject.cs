@@ -255,6 +255,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(Work.WorkRules.InTeam(_character));
                 case "con_licencia":
                     return Value.FromBool(MistakesLife.Core.Health.SickLeaveRules.OnLeave(_character, ((EventScope)scope).World.Date));
+                case "causa_licencia":
+                    return Value.FromText(MistakesLife.Core.Health.SickLeaveRules.Active(_character, ((EventScope)scope).World.Date)?.CauseId ?? string.Empty);
                 case "licencia_rechazada":
                     return Value.FromBool(MistakesLife.Core.Health.SickLeaveRules.CanAppeal(_character));
                 case "tardes_libres":
@@ -1395,20 +1397,23 @@ namespace MistakesLife.Core.Events
                         args.Length == 2 ? args[1].AsText(method) : MistakesLife.Core.Health.MedicalEntry.Treated, ((EventScope)scope).Person, null);
                     return Value.Null;
                 case "dar_licencia":
+                case "dar_licencia_mutual":
                     {
-                        ((EventScope)scope).RequireWritable("jugador.dar_licencia");
+                        // dar_licencia_mutual (D8-2c): por un accidente del trabajo o de trayecto, la paga la mutual (Ley 16.744).
+                        ((EventScope)scope).RequireWritable("jugador." + method);
                         if (args.Length != 2 || args[0].Kind != ValueKind.Text || args[1].Kind != ValueKind.Number || args[1].AsNumber(method) < 1)
                         {
-                            throw new ScriptException("jugador.dar_licencia: espera la causa (un diagnóstico de salud/) y los días, por ejemplo dar_licencia('diagnostico.cancer', 90).");
+                            throw new ScriptException($"jugador.{method}: espera la causa (un diagnóstico de salud/) y los días, por ejemplo {method}('diagnostico.cancer', 90).");
                         }
 
                         string cause = args[0].AsText(method);
                         if (((EventScope)scope).Content.Diagnosis(cause) == null)
                         {
-                            throw new ScriptException($"jugador.dar_licencia('{cause}'): esa causa no es un diagnóstico de salud/.");
+                            throw new ScriptException($"jugador.{method}('{cause}'): esa causa no es un diagnóstico de salud/.");
                         }
 
-                        MistakesLife.Core.Health.SickLeaveRules.Give(((EventScope)scope).World, ((EventScope)scope).Content, _character, cause, (int)args[1].AsNumber(method));
+                        MistakesLife.Core.Health.SickLeaveRules.Give(((EventScope)scope).World, ((EventScope)scope).Content, _character, cause, (int)args[1].AsNumber(method),
+                            workRelated: method == "dar_licencia_mutual");
                         return Value.Null;
                     }
 

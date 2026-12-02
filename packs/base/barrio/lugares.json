@@ -1,6 +1,6 @@
 [
   { "id": "lugar.barrio.casa", "forma": "casa", "abre": "casa", "acciones": ["accion.tarde_hijo"], "momentos": ["lugar.casa", "lugar.pieza"] },
-  { "id": "lugar.barrio.plaza", "forma": "plaza", "momentos": ["lugar.plaza"] },
+  { "id": "lugar.barrio.plaza", "forma": "plaza", "momentos": ["lugar.plaza", "lugar.calle", "lugar.micro"] },
   { "id": "lugar.barrio.mall", "forma": "mall" },
   { "id": "lugar.barrio.gimnasio", "forma": "gimnasio", "edad_minima": 15 },
   { "id": "lugar.barrio.parque", "forma": "parque" },

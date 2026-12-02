@@ -4629,13 +4629,14 @@ namespace MistakesLife.Core.Presentation
                     ? MedicalLineView.ToneBad
                     : MedicalLineView.ToneNeutral;
             bool covered = status != Health.SickLeaveStatus.NoCoverage;
-            string payer = T(leave.PrivatePlan ? Health.SickLeaveRules.PrivatePayer : Health.SickLeaveRules.PublicPayer);
+            string payer = T(Health.SickLeaveRules.PayerOf(leave));
             string end = DateLabel(leave.End);
 
             var lines = new List<MedicalLineView>
             {
                 new MedicalLineView("licencia.dias", T("ui.licencia.dias"), Number(leave.Days),
                     !covered ? T("ui.licencia.dias.sin_subsidio")
+                    : leave.WorkRelated ? T("ui.licencia.dias.mutual")
                     : leave.Days <= rules.UnpaidUpToDays ? Text("ui.licencia.dias.corta", rules.UnpaidDays, rules.UnpaidUpToDays)
                     : Text("ui.licencia.dias.larga", rules.UnpaidUpToDays),
                     MedicalLineView.ToneNeutral),
@@ -4643,7 +4644,7 @@ namespace MistakesLife.Core.Presentation
                     Text("ui.licencia.del_al", DateLabel(leave.Start), end), MedicalLineView.ToneNeutral),
                 new MedicalLineView("licencia.causa", T("ui.licencia.causa"), T(leave.CauseId), string.Empty, MedicalLineView.ToneNeutral),
                 new MedicalLineView("licencia.paga", T("ui.licencia.quien_paga"), covered ? payer : T("ui.licencia.nadie"),
-                    covered ? T("ui.licencia.subsidio") : T("ui.licencia.sin_subsidio.por_que"),
+                    !covered ? T("ui.licencia.sin_subsidio.por_que") : leave.WorkRelated ? T("ui.licencia.subsidio.mutual") : T("ui.licencia.subsidio"),
                     covered ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad),
             };
 

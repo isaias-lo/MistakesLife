@@ -998,8 +998,8 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-salud-" + page + ".png"), health: page);
             }
 
-            // La licencia médica (D8-2b): si la vida tiene trabajo, el médico le da 45 días de licencia por
-            // su primer diagnóstico (o un cáncer). Salen la vida con la franja roja, la pieza con el reposo
+            // La licencia médica (D8-2b, D8-2c): si la vida tiene trabajo, se accidenta en la pega y la mutual
+            // le da 18 días de licencia. Salen la vida con la franja roja, la pieza con el reposo y las muletas,
             // y el expediente con su timbre.
             if (GiveSickLeave(content, life))
             {
@@ -1587,7 +1587,7 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
-        /// <summary>Le da al jugador una licencia de 45 días, como en el boceto; false si no se pudo (sin trabajo o sin reglas).</summary>
+        /// <summary>Le da al jugador una licencia de la mutual por un accidente en la pega (D8-2c); false si no se pudo (sin trabajo o sin reglas).</summary>
         private static bool GiveSickLeave(ContentDatabase content, LifePresenter life)
         {
             MistakesLife.Core.Characters.Character player = life.Session.World.Player;
@@ -1596,7 +1596,7 @@ namespace MistakesLife.Unity.Editor
                 return false;
             }
 
-            Effect.Parse("jugador.dar_licencia('diagnostico.cancer', 45)")
+            Effect.Parse("jugador.dar_licencia_mutual('diagnostico.accidente_trabajo', 18)")
                 .Apply(new EventScope(life.Session.World, content, player, null, readOnly: false));
             return life.SickLeave() != null;
         }

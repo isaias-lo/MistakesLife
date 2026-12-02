@@ -360,7 +360,7 @@ namespace MistakesLife.Core.Saving
                 {
                     Week = l.Start.TotalWeeks, Days = l.Days, CauseId = l.CauseId, Folio = l.Folio, PrivatePlan = l.PrivatePlan, DailyPay = l.DailyPay,
                     Status = l.Status.ToString(), DecidedWeek = l.DecidedDate?.TotalWeeks, AppealWeek = l.AppealDate?.TotalWeeks,
-                    AppealWithReport = l.AppealWithReport, PaidDays = l.PaidDays, Ended = l.Ended,
+                    AppealWithReport = l.AppealWithReport, PaidDays = l.PaidDays, Ended = l.Ended, WorkRelated = l.WorkRelated,
                 }).ToList(),
                 UnemploymentClaim = c.UnemploymentClaim == null ? null : new UnemploymentClaimData
                 {
