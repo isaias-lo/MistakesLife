@@ -96,5 +96,7 @@
   "chat.jefe.tarea_con_errores": "Revisé lo que me mandaste y tiene errores. Corregilo hoy, por favor.",
   "chat.jefe.tarea_con_errores.resp.corrijo": "Tenés razón. Lo corrijo ahora.",
   "chat.jefe.ascenso_si": "Felicitaciones por el puesto nuevo. Te lo ganaste.",
-  "chat.jefe.ascenso_no": "Sé que no era la respuesta que esperabas. Seguí así y lo volvemos a hablar en unos meses."
+  "chat.jefe.ascenso_no": "Sé que no era la respuesta que esperabas. Seguí así y lo volvemos a hablar en unos meses.",
+
+  "chat.pareja.suerte_entrevista": "¡Suerte en la entrevista! Después me contás cómo te fue."
 }

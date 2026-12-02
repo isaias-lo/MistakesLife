@@ -320,7 +320,20 @@ namespace MistakesLife.Core.Saving
                     LastCompanyNameId = d.JobSearch.LastCompanyNameId,
                     PositionId = d.JobSearch.PositionId,
                     PostingSalary = d.JobSearch.PostingSalary,
+                    OfferInPerson = d.JobSearch.OfferInPerson,
+                    OfferByMail = d.JobSearch.OfferByMail,
+                    MailPending = d.JobSearch.MailPending,
                 };
+                if (d.JobSearch.Meeting is JobMeetingData meeting)
+                {
+                    character.JobSearch.Meeting = new JobMeeting(meeting.InterviewerId, meeting.Week, meeting.Day, meeting.MinuteOfDay, meeting.SizeId)
+                    {
+                        Points = meeting.Points,
+                        AskedRaise = meeting.AskedRaise,
+                        Attended = meeting.Attended,
+                    };
+                }
+
                 if (d.JobSearch.Call is JobCallData call)
                 {
                     character.JobSearch.Call = new JobCall(call.CallerName, call.CallerFemale, call.PostingId, call.AppliedWeek, call.Week, call.Day, call.MinuteOfDay)

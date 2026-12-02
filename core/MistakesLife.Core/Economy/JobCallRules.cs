@@ -194,6 +194,14 @@ namespace MistakesLife.Core.Economy
             JobCall call = search.Call!;
             int seconds = Math.Max(call.Seconds, GreetingSeconds) + 60;
             Log(world, character, search, call, call.Returned ? PhoneCallStatus.Returned : PhoneCallStatus.Answered, seconds);
+
+            // D15-3f: en un puesto que pide experiencia o título la llamada es el primer filtro:
+            // si sale bien, te citan a la oficina en vez de ofrecerte la pega por teléfono.
+            if (JobMeetingRules.NeedsMeeting(content, search))
+            {
+                return JobMeetingRules.Schedule(world, content, character, call.Points ?? AutoPoints);
+            }
+
             return JobSearchRules.Interview(world, content, character, call.Points ?? AutoPoints);
         }
 
@@ -282,7 +290,7 @@ namespace MistakesLife.Core.Economy
             character.Phone.AddCall(new PhoneCall(call.CallerName, search.CompanyNameId, search.PositionId, week, day, minute, status, seconds));
         }
 
-        private static CallQuestionDefinition? PickQuestion(ContentDatabase content, string kind, GameRandom random)
+        internal static CallQuestionDefinition? PickQuestion(ContentDatabase content, string kind, GameRandom random)
         {
             IReadOnlyList<CallQuestionDefinition> pool = content.CallQuestionsOfKind(kind);
             return pool.Count == 0 ? null : random.Pick(pool);
@@ -312,7 +320,7 @@ namespace MistakesLife.Core.Economy
             return real.Concat(question.Answers.Where(a => a.OnJournal.Count == 0)).ToList();
         }
 
-        private static JobCallQuestion FromDefinition(CallQuestionDefinition question, IReadOnlyList<CallAnswerDefinition> answers, Character character, GameRandom random, bool shuffle = false)
+        internal static JobCallQuestion FromDefinition(CallQuestionDefinition question, IReadOnlyList<CallAnswerDefinition> answers, Character character, GameRandom random, bool shuffle = false)
         {
             List<CallAnswerDefinition> list = answers.ToList();
             if (shuffle)
@@ -341,7 +349,8 @@ namespace MistakesLife.Core.Economy
                 points.Add(Math.Round(value, 1));
             }
 
-            return new JobCallQuestion(question.Id, null, list.Select(a => a.Id).ToList(), list.Select(a => (string?)a.HintKey).ToList(), points, null);
+            IReadOnlyList<double>? raises = question.Kind == CallQuestionDefinition.Salary ? list.Select(a => a.Raise ?? 0).ToList() : null;
+            return new JobCallQuestion(question.Id, null, list.Select(a => a.Id).ToList(), list.Select(a => (string?)a.HintKey).ToList(), points, null, raises);
         }
 
         private static int Trait(Personality personality, string trait)
@@ -362,7 +371,7 @@ namespace MistakesLife.Core.Economy
         /// estudia ahora; de un ramo que ya cursó (mejor uno que domina o dominó). Si lo domina bien,
         /// lo recuerda: se le borra una alternativa mala. Null si no cursó ningún ramo con preguntas.
         /// </summary>
-        private static JobCallQuestion? SubjectQuestion(ContentDatabase content, Character character, JobSearch search, GameRandom random)
+        internal static JobCallQuestion? SubjectQuestion(ContentDatabase content, Character character, JobSearch search, GameRandom random)
         {
             var reached = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (string levelId in character.Degrees)

@@ -25,11 +25,11 @@ namespace MistakesLife.Core.Tests
         private const string Instituto = "carrera.software.nivel.analista_programador";
         private const string Portales = "busqueda.forma.portales";
 
-        private static void Run(LifeSession session, string effect) =>
+        internal static void Run(LifeSession session, string effect) =>
             Effect.Parse(effect).Apply(new EventScope(session.World, session.Content, session.World.Player, null, readOnly: false));
 
         /// <summary>Un jugador de 25 años que busca trabajo (con título de analista programador si se pide) y con celular si se pide.</summary>
-        private static LifeSession Searching(ulong seed = 3, bool degree = true, bool phone = true)
+        internal static LifeSession Searching(ulong seed = 3, bool degree = true, bool phone = true)
         {
             var session = new LifeSession(RepoPacks.Content, seed, "pais.chile");
             session.TimeMachine.Enabled = false;
@@ -51,12 +51,19 @@ namespace MistakesLife.Core.Tests
             return session;
         }
 
-        /// <summary>Una empresa del portal llama esta semana por un aviso de desarrollo de software (o el primero si no hay).</summary>
-        private static JobApplication Call(LifeSession session)
+        /// <summary>
+        /// Una empresa del portal llama esta semana: por un aviso de cualquier trabajo (la oferta sigue
+        /// en la llamada) o, con <paramref name="office"/>, por uno de desarrollo de software, que pide
+        /// título (si sale bien, te citan a la oficina, D15-3f).
+        /// </summary>
+        internal static JobApplication Call(LifeSession session, bool office = false)
         {
             Character player = session.World.Player;
             IReadOnlyList<JobPosting> postings = JobPortalRules.Postings(session.World, session.Content, player.Residence!.CountryId);
-            JobPosting posting = postings.FirstOrDefault(p => p.Target == "carrera.software.area.desarrollo") ?? postings[0];
+            JobPosting posting = office
+                ? postings.FirstOrDefault(p => p.Target == "carrera.software.area.desarrollo") ?? postings.First(p => p.Target != JobSearch.AnyJob)
+                : postings.FirstOrDefault(p => p.Target == JobSearch.AnyJob)
+                    ?? new JobPosting("aviso.prueba", JobSearchRules.Definition(session.Content, player)!.Companies[0], JobSearch.AnyJob, null, 0, 500000);
             JobSearch search = player.JobSearch ??= new JobSearch(posting.Target);
             search.MethodId = Portales;
             int week = session.World.Date.TotalWeeks;
@@ -67,20 +74,20 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>Suena el celular y el momento de la llamada queda pendiente.</summary>
-        private static LifeSession Ringing(ulong seed = 3, bool degree = true)
+        internal static LifeSession Ringing(ulong seed = 3, bool degree = true, bool office = false)
         {
             LifeSession session = Searching(seed, degree);
-            Call(session);
+            Call(session, office);
             Assert.True(session.Events.StartNow(session.World, JobCallRules.CallEventId));
             Assert.True(session.CallRinging);
             return session;
         }
 
-        private static void NextWeek(LifeSession session) =>
+        internal static void NextWeek(LifeSession session) =>
             new WeekCycle().Register(new JobSearchSystem(session.Content)).AdvanceWeek(session.World);
 
         /// <summary>Responde lo que más suma en cada pregunta.</summary>
-        private static void AnswerBest(LifeSession session)
+        internal static void AnswerBest(LifeSession session)
         {
             JobCallInterview interview = session.StartCall();
             while (interview.Current != null)

@@ -17,8 +17,11 @@ namespace MistakesLife.Core.Tests
         /// <summary>Lugares de momentos que todavía no tienen escena propia: la escena se queda donde estaba.</summary>
         private static readonly string[] WithoutScene = { "lugar.dinero", "lugar.casino", "lugar.local_paes", "lugar.negocio" };
 
-        /// <summary>Lugares de momentos con su propia escena, que no es un lugar del barrio (la casa en venta que vas a ver).</summary>
-        private static readonly string[] OwnScene = { MistakesLife.Core.Economy.HomeVisitRules.VisitPlace };
+        /// <summary>
+        /// Lugares de momentos con su propia escena, que no es un lugar del barrio (la casa en venta
+        /// que vas a ver y la sala de reuniones de la entrevista en persona, D15-3f).
+        /// </summary>
+        private static readonly string[] OwnScene = { MistakesLife.Core.Economy.HomeVisitRules.VisitPlace, MistakesLife.Core.Economy.JobMeetingRules.MeetingPlace };
 
         [Fact]
         public void TodoLugarDeMomento_TieneSuLugarEnElBarrio_OEstaEnLaListaSinEscena()

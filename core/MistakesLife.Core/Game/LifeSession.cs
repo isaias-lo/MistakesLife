@@ -190,6 +190,7 @@ namespace MistakesLife.Core.Game
 
             Study = null;
             CallInterview = null;
+            MeetingInterview = null;
 
             // Con la máquina del tiempo encendida, el tiempo se para un momento
             // al empezar cada etapa de la vida, para sacar su foto, y sigue.
@@ -371,7 +372,8 @@ namespace MistakesLife.Core.Game
         /// </summary>
         private void ContinueCall()
         {
-            string? next = Economy.JobCallRules.NextCallEvent(World.Player);
+            // D15-3f: lo mismo en la oficina: la oferta en persona sigue en el mismo minuto.
+            string? next = Economy.JobCallRules.NextCallEvent(World.Player) ?? Economy.JobMeetingRules.NextEvent(World.Player);
             if (next != null && Pending == null)
             {
                 Events.StartNow(World, next);
@@ -713,6 +715,11 @@ namespace MistakesLife.Core.Game
                 return Economy.JobCallOutcome.Offer;
             }
 
+            if (Economy.JobMeetingRules.HasMeeting(player))
+            {
+                return Economy.JobCallOutcome.Meeting;
+            }
+
             return player.JobSearch == null && player.Job != null ? Economy.JobCallOutcome.Hired : Economy.JobCallOutcome.Rejected;
         }
 
@@ -740,10 +747,68 @@ namespace MistakesLife.Core.Game
         }
 
         /// <summary>La opción del momento de la llamada con ese texto; null si no está sonando.</summary>
-        private int? CallOption(string textKey)
+        private int? CallOption(string textKey) => OptionOf(Economy.JobCallRules.CallEventId, textKey);
+
+        /// <summary>D15-3f: si es el día de la entrevista en la oficina (el momento de ir o faltar está pendiente).</summary>
+        public bool MeetingDue => Pending?.EventId == Economy.JobMeetingRules.MeetingEventId && Economy.JobMeetingRules.Due(World, World.Player);
+
+        /// <summary>Las tres preguntas de la entrevista en la oficina (D15-3f); null si no está en una.</summary>
+        public Economy.JobCallInterview? MeetingInterview { get; private set; }
+
+        /// <summary>
+        /// Entra a la sala de reuniones (D15-3f): el tiempo sigue parado y quien te entrevista hace
+        /// tres preguntas (<see cref="AnswerMeetingQuestion"/>) hasta <see cref="FinishMeeting"/>.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Si no es el día de la entrevista.</exception>
+        public Economy.JobCallInterview StartMeeting()
+        {
+            if (!MeetingDue)
+            {
+                throw new InvalidOperationException("Hoy no tiene una entrevista en persona.");
+            }
+
+            MeetingInterview = Economy.JobMeetingRules.StartInterview(World, Content, World.Player);
+            return MeetingInterview;
+        }
+
+        /// <summary>Responde la pregunta que va de la entrevista en la oficina.</summary>
+        public void AnswerMeetingQuestion(int position)
+        {
+            Economy.JobCallInterview interview = MeetingInterview ?? throw new InvalidOperationException("No está en una entrevista.");
+            Economy.JobMeetingRules.Answer(interview, position);
+        }
+
+        /// <summary>
+        /// Termina las preguntas y responde el momento de la cita con "ir": la entrevista se
+        /// resuelve con lo que respondió. Si te ofrecen la pega en persona, la oferta queda pendiente
+        /// en la misma sala (<see cref="Pending"/>); si es por correo, llega la semana siguiente.
+        /// Devuelve si quedó.
+        /// </summary>
+        public bool FinishMeeting()
+        {
+            Economy.JobCallInterview interview = MeetingInterview ?? throw new InvalidOperationException("No está en una entrevista.");
+            int option = OptionOf(Economy.JobMeetingRules.MeetingEventId, Economy.JobMeetingRules.GoOptionKey)
+                ?? throw new InvalidOperationException("Hoy no tiene una entrevista en persona.");
+            Economy.JobMeetingRules.Finish(World.Player, interview);
+            MeetingInterview = null;
+            Choose(option);
+            return World.Player.JobSearch?.Stage == Economy.JobSearchStage.Offer;
+        }
+
+        /// <summary>No va a la entrevista en la oficina (D15-3f): la empresa sigue con otra persona.</summary>
+        public void MissMeeting()
+        {
+            MeetingInterview = null;
+            int option = OptionOf(Economy.JobMeetingRules.MeetingEventId, Economy.JobMeetingRules.MissOptionKey)
+                ?? throw new InvalidOperationException("Hoy no tiene una entrevista en persona.");
+            Choose(option);
+        }
+
+        /// <summary>La opción de ese momento pendiente con ese texto; null si el pendiente es otro o no la tiene.</summary>
+        private int? OptionOf(string eventId, string textKey)
         {
             PendingEvent? pending = Pending;
-            if (pending == null || pending.EventId != Economy.JobCallRules.CallEventId)
+            if (pending == null || pending.EventId != eventId)
             {
                 return null;
             }
