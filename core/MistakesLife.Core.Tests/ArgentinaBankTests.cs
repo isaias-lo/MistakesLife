@@ -130,5 +130,14 @@ namespace MistakesLife.Core.Tests
             Assert.Equal("Descubierto", session.Text("ui.linea.titulo"));
             Assert.Equal("Movimientos", session.Text("ui.banco.cartola"));
         }
+
+        [Fact]
+        public void VidasEnArgentina_AbrenSuCuenta_YElJefePideElCbu()
+        {
+            var seen = CareerAreaLives.ArgentinaBankEvents(Content, lives: 4);
+
+            Assert.Contains("evento.argentina.banco.abrir_cuenta", seen);
+            Assert.Contains("evento.argentina.banco.cuenta_sueldo", seen);
+        }
     }
 }
