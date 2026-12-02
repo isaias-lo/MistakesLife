@@ -28,8 +28,16 @@ namespace MistakesLife.Core.Content
         public string Kind { get; set; } = string.Empty;
 
         /// <summary>Lo que gana al año por sobre la inflación (0.01 = 1 %), ya descontada la comisión.</summary>
-        [JsonProperty("tasa_real", Required = Required.Always)]
+        [JsonProperty("tasa_real")]
         public double RealRate { get; set; }
+
+        /// <summary>
+        /// Solo para lo que paga una tasa fija en pesos sin seguir a la inflación: lo que gana al año
+        /// pase lo que pase con los precios (la caja de ahorro argentina no paga nada: 0). Si está,
+        /// manda sobre "tasa_real".
+        /// </summary>
+        [JsonProperty("tasa_nominal")]
+        public double? NominalRate { get; set; }
 
         /// <summary>Solo el depósito: los plazos que se pueden elegir, en días (30, 90, 365).</summary>
         [JsonProperty("plazos_dias")]

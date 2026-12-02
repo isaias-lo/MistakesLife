@@ -213,7 +213,7 @@
       "gastos": {
       "edad_desde": 18,
       "felicidad_en_rojo": 1,
-      "cupo_deficit": 1600000,
+      "recargo_atraso": 0.03,
       "deuda_por_deficit": "deuda.argentina.descubierto",
       "categorias": [
         { "id": "gasto.argentina.aporte_casa", "monto": "jugador.sueldo_liquido * si(jugador.tiene('aporta_mitad'), 0.5, si(jugador.tiene('aporta_cuarto'), 0.25, 0.1))", "a_precios_de_hoy": true, "condiciones": "!jugador.tiene('vive_independiente') && jugador.trabaja && (jugador.tiene('aporta_decimo') || jugador.tiene('aporta_cuarto') || jugador.tiene('aporta_mitad'))" },
@@ -242,6 +242,77 @@
         { "id": "deuda.argentina.tarjeta", "tasa_anual": 0.8, "cuotas": 1, "pago_minimo": 0.05, "pago_minimo_monto": 15000,
           "entrega_dinero": false, "cuotas_repactacion": 24, "meses_para_castigo": 12 }
       ]
+    },
+    "bancos": {
+      "edad_minima": 18,
+      "lista": [
+        { "id": "banco.argentina.patria", "tipo": "estatal", "cuenta": "cuenta.caja_ahorro", "mantencion": 0,
+          "lineas": ["banco.argentina.patria.linea.1", "banco.argentina.patria.linea.2", "banco.argentina.patria.linea.3"],
+          "consumo_maximo": 50000000, "consumo_puntaje_minimo": 450,
+          "tarjetas": ["tarjeta.argentina.internacional", "tarjeta.argentina.gold"] },
+        { "id": "banco.argentina.porteno", "tipo": "estatal", "cuenta": "cuenta.caja_ahorro", "mantencion": 0,
+          "lineas": ["banco.argentina.porteno.linea.1", "banco.argentina.porteno.linea.2", "banco.argentina.porteno.linea.3"],
+          "consumo_maximo": 20000000, "consumo_puntaje_minimo": 500,
+          "tarjetas": ["tarjeta.argentina.internacional", "tarjeta.argentina.gold"] },
+        { "id": "banco.argentina.plata", "tipo": "grande", "cuenta": "cuenta.corriente", "mantencion": 31000,
+          "renta_minima": 1100000, "pide_contrato": true, "linea_veces_sueldo": 1,
+          "lineas": ["banco.argentina.plata.linea.1", "banco.argentina.plata.linea.2", "banco.argentina.plata.linea.3"],
+          "consumo_maximo": 30000000, "consumo_puntaje_minimo": 550,
+          "tarjetas": ["tarjeta.argentina.internacional", "tarjeta.argentina.gold", "tarjeta.argentina.platinum"] }
+      ],
+      "diario_cuenta_abierta": "diario.argentina.banco.cuenta_abierta",
+      "diario_rechazo_contrato": "diario.argentina.banco.rechazo_contrato",
+      "diario_rechazo_renta": "diario.argentina.banco.rechazo_renta",
+      "diario_rechazo_edad": "diario.argentina.banco.rechazo_edad",
+      "consumo": {
+        "deuda": "deuda.argentina.prestamo",
+        "montos": [200000, 500000, 1000000, 2000000, 3000000, 5000000, 10000000, 20000000, 30000000, 50000000],
+        "plazos": [12, 24, 36, 48, 60, 72],
+        "maximo_cuotas_sueldo": 0.3,
+        "meses_trabajo_minimo": 3,
+        "diario_aprobado": "diario.argentina.banco.credito_aprobado"
+      },
+      "tarjetas": {
+        "deuda": "deuda.argentina.tarjeta",
+        "lista": [
+          { "id": "tarjeta.argentina.internacional", "renta_minima": 271571, "puntaje_minimo": 600, "cupo_veces_sueldo": 1 },
+          { "id": "tarjeta.argentina.gold", "renta_minima": 1100000, "puntaje_minimo": 600, "cupo_veces_sueldo": 2 },
+          { "id": "tarjeta.argentina.platinum", "renta_minima": 2500000, "puntaje_minimo": 600, "cupo_veces_sueldo": 2.5 }
+        ],
+        "gastos": ["supermercado", "servicio.celular", "servicio.internet", "servicio.cuentas", "servicio.transporte",
+          "servicio.jardin_hijos", "servicio.colegio_hijos"],
+        "diario_aprobada": "diario.argentina.banco.tarjeta_aprobada",
+        "diario_minimo": "diario.argentina.banco.tarjeta_minimo"
+      },
+      "puntaje": {
+        "inicial": 500, "por_mes_al_dia": 6, "meses_al_dia_maximo": 36, "por_ano_con_cuenta": 15, "anos_con_cuenta_maximo": 10,
+        "maximo_cuotas_sueldo": 0.3, "por_punto_sobre_maximo": 8, "por_mes_atrasado": 80, "maximo_en_registro": 250,
+        "sube_al_mes": 12, "baja_al_mes": 60,
+        "registro": "puntaje.registro.argentina",
+        "tramos": [
+          { "desde": 1, "frase": "puntaje.tramo.riesgo_alto" },
+          { "desde": 400, "frase": "puntaje.tramo.regular" },
+          { "desde": 600, "frase": "puntaje.tramo.buen_pagador" },
+          { "desde": 800, "frase": "puntaje.tramo.excelente" }
+        ]
+      },
+      "ahorro": {
+        "productos": [
+          { "id": "ahorro.argentina.caja", "tipo": "cuenta", "tasa_nominal": 0 },
+          { "id": "ahorro.argentina.plazo_fijo", "tipo": "deposito", "tasa_real": -0.07, "plazos_dias": [30, 90, 365] },
+          { "id": "ahorro.argentina.plazo_fijo_uva", "tipo": "deposito", "tasa_real": 0.015, "plazos_dias": [90, 180, 365] },
+          { "id": "ahorro.argentina.money_market", "tipo": "fondo", "tasa_real": -0.08, "variacion_anual": 0.01, "parte_golpe": 0 }
+        ],
+        "metas": [
+          { "id": "meta.emergencia", "sueldos": 3, "producto": "ahorro.argentina.money_market" },
+          { "id": "meta.pie_casa", "monto": 28000000, "producto": "ahorro.argentina.plazo_fijo_uva" },
+          { "id": "meta.libre", "producto": "ahorro.argentina.caja" }
+        ],
+        "apartar": [0, 0.05, 0.1, 0.2],
+        "meta_apartado": "meta.libre",
+        "diario_meta_cumplida": "diario.ahorro.meta_cumplida",
+        "diario_deposito_vencido": "diario.ahorro.deposito_vencido"
+      }
     },
     "herencia": { "beneficio_inventario": true, "porciones_pareja": 1 },
     "empresas": {
