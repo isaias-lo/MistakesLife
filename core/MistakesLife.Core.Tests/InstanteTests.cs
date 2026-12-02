@@ -158,6 +158,27 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void TuHuella_BajaLaProbabilidadDeQueTeLlameUnaEmpresa_ComoEnLaEncuestaDeCareerBuilder()
+        {
+            LifeSession session = Session(age: 24);
+            Weeks(session, 1);
+            Post(session, "diario.universidad.fiesta_mechones", isPublic: false);
+            Character player = Player(session);
+            Run(session, "jugador.marcar('buscando_trabajo')");
+            var search = new Economy.JobSearch(Economy.JobSearch.AnyJob) { MethodId = "busqueda.forma.portales" };
+
+            double clean = Economy.JobSearchRules.InterviewChance(session.World, session.Content, player, search);
+            session.SetInstantPublic(0, true);
+            double withPhoto = Economy.JobSearchRules.InterviewChance(session.World, session.Content, player, search);
+            session.ArchiveInstant(0);
+            double archived = Economy.JobSearchRules.InterviewChance(session.World, session.Content, player, search);
+
+            Assert.True(clean > 0);
+            Assert.Equal(clean * (1 - (0.70 * 0.57)), withPhoto, 6);
+            Assert.Equal(clean, archived, 6);
+        }
+
+        [Fact]
         public void FotoArchivada_YaNoRecibeMeGusta()
         {
             LifeSession session = Session(30);

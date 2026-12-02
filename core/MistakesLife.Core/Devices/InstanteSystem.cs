@@ -49,6 +49,24 @@ namespace MistakesLife.Core.Devices
         /// <summary>Desde este rencor, esa persona no te da me gusta aunque vea la foto.</summary>
         public const int MaxResentmentToLike = 50;
 
+        /// <summary>
+        /// Cuántas empresas revisan las redes de quien postula: el 70 % (encuesta de CareerBuilder y
+        /// The Harris Poll, 2018, 1.012 encargados de contratar en EE. UU.; no hay dato de Chile).
+        /// </summary>
+        public const double EmployersWhoCheck = 0.70;
+
+        /// <summary>
+        /// De las empresas que revisan, el 57 % encontró algo que la hizo no contratar (la misma encuesta).
+        /// </summary>
+        public const double EmployersWhoReject = 0.57;
+
+        /// <summary>
+        /// Cuánto baja la probabilidad de que te llamen si tu huella tiene fotos que pesan: de cada
+        /// 100 empresas, 70 revisan y 57 % de esas descarta, así que llaman 60 de cada 100 que habrían llamado.
+        /// </summary>
+        public static double HiringFactor(ContentDatabase content, Character character) =>
+            Footprint(content, character).Count > 0 ? 1 - (EmployersWhoCheck * EmployersWhoReject) : 1;
+
         /// <summary>Quienes ven una foto que es solo para tu gente.</summary>
         public static readonly string[] CloseRoles = { "madre", "padre", "pareja", "hijo", "amigo" };
 
