@@ -17,6 +17,12 @@ namespace MistakesLife.Core.Content
         public const string Mistake = "error";
         public const string General = "general";
 
+        /// <summary>D15-3f: una pregunta de la entrevista en persona (cómo trabajas, qué te mueve).</summary>
+        public const string InPerson = "presencial";
+
+        /// <summary>D15-3f: la pretensión de renta en la entrevista en persona: cada respuesta dice cuánto pides (<c>alza</c>).</summary>
+        public const string Salary = "renta";
+
         /// <summary>Id estable: <c>llamada.pregunta.&lt;nombre&gt;</c>.</summary>
         [JsonProperty("id", Required = Required.Always)]
         public string Id { get; set; } = string.Empty;

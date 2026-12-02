@@ -111,6 +111,12 @@ namespace MistakesLife.Unity
                     k.Ball("Pelota", new Vector3(1.4f, 0.12f, -0.6f), 0.24f, Color.white);
                     k.Box("Reja", new Vector3(0f, 1.0f, Depth / 2f), new Vector3(Width, 2.0f, 0.03f), new Color(0.55f, 0.57f, 0.60f));
                     break;
+                case "sala_reuniones":
+                    // Reserva mínima de la sala de reuniones (el modelo de Blender es "salida.sala_reuniones"): la mesa para 6 y la ventana.
+                    Floor(k, new Color(0.42f, 0.43f, 0.45f), new Color(0.90f, 0.89f, 0.86f));
+                    k.Box("Mesa", new Vector3(0f, 0.74f, 1.05f), new Vector3(2.4f, 0.04f, 1.1f), new Color(0.86f, 0.84f, 0.80f));
+                    k.Box("Ventana", new Vector3(1.6f, 1.55f, Depth / 2f - 0.06f), new Vector3(2.5f, 1.6f, 0.02f), new Color(0.72f, 0.82f, 0.92f));
+                    break;
                 default:
                     // La casa de tus amigos y cualquier otro lugar: un living.
                     Floor(k, new Color(0.70f, 0.55f, 0.38f), new Color(0.92f, 0.88f, 0.80f));

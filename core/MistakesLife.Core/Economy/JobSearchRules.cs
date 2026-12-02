@@ -132,9 +132,13 @@ namespace MistakesLife.Core.Economy
         /// extraversión (una persona extrovertida cae mejor en una conversación corta) y su
         /// apariencia (pesa poco, como en la vida: de 10 % menos a 10 % más).
         /// </summary>
-        public static double SuccessChance(JobSearchDefinition rules, JobSearchMethodDefinition? method, Character character, double points)
+        public static double SuccessChance(JobSearchDefinition rules, JobSearchMethodDefinition? method, Character character, double points) =>
+            SuccessChance(rules.InterviewSuccess, method, character, points);
+
+        /// <summary>Igual, desde otra base (D15-3f: la de la entrevista en persona).</summary>
+        public static double SuccessChance(double baseChance, JobSearchMethodDefinition? method, Character character, double points)
         {
-            double chance = rules.InterviewSuccess + (method?.ExtraSuccess ?? 0) + points / 100.0
+            double chance = baseChance + (method?.ExtraSuccess ?? 0) + points / 100.0
                 + (character.Personality.Extraversion - 50) / 500.0
                 + (character.Stats.Looks - Stats.UnknownLooks) / 500.0;
             return Math.Max(MinSuccess, Math.Min(MaxSuccess, chance));
@@ -163,13 +167,28 @@ namespace MistakesLife.Core.Economy
                 return true;
             }
 
+            NotSelected(world, character, search);
+            return false;
+        }
+
+        /// <summary>No quedó: sigue buscando y lo anota en su diario (llega el correo de que siguen con otros).</summary>
+        internal static void NotSelected(World world, Character character, JobSearch search)
+        {
             search.Stage = JobSearchStage.Searching;
             search.CompanyNameId = null;
             ForgetPosting(search);
             search.Rejections++;
             world.WriteJournal(character.Id, RejectionJournal);
-            return false;
         }
+
+        /// <summary>
+        /// D15-3f: lo que pidió en la entrevista en persona (la pretensión de renta) es la base de la
+        /// oferta; pedir más se suma a eso. Sin entrevista en persona, 0.
+        /// </summary>
+        public static double BaseRaise(JobSearch search) => search.Meeting?.AskedRaise ?? 0;
+
+        /// <summary>Si al pedir más le subieron la oferta (sobre lo que ya había pedido en la entrevista).</summary>
+        public static bool Improved(JobSearch search) => search.Raise > BaseRaise(search) + 1e-9;
 
         /// <summary>
         /// Pide más sueldo por la oferta: pueden subirlo, mantenerlo o retirar la oferta
@@ -184,7 +203,7 @@ namespace MistakesLife.Core.Economy
             search.Negotiated = true;
             if (roll < rules.RaiseChance)
             {
-                search.Raise = rules.Raise;
+                search.Raise = BaseRaise(search) + rules.Raise;
                 return true;
             }
 
@@ -198,7 +217,7 @@ namespace MistakesLife.Core.Economy
                 return false;
             }
 
-            search.Raise = 0;
+            search.Raise = BaseRaise(search);
             return true;
         }
 
@@ -250,6 +269,10 @@ namespace MistakesLife.Core.Economy
             search.PositionId = null;
             search.PostingSalary = null;
             search.Call = null;
+            search.Meeting = null;
+            search.OfferInPerson = false;
+            search.OfferByMail = false;
+            search.MailPending = false;
         }
 
         /// <summary>

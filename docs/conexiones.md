@@ -67,7 +67,7 @@ Cuenta hecha sobre los paquetes de `main` del 29-11-2026: 542 momentos en total,
 
 ### Huecos ya conocidos
 
-- **Portal de empleo**: existe desde D15-3d (Vacante/Laburo en el celular; el descarte llega por correo). Desde D15-3e el llamado es una llamada al celular con mini entrevista de tres preguntas y la oferta en la misma llamada; si no contestas, llega un correo y puedes devolverla. Falta la entrevista en persona en la oficina 3D (D15-3f).
+- **Portal de empleo**: existe desde D15-3d (Vacante/Laburo en el celular; el descarte llega por correo). Desde D15-3e el llamado es una llamada al celular con mini entrevista de tres preguntas y la oferta en la misma llamada; si no contestas, llega un correo y puedes devolverla. Desde D15-3f, los avisos que piden experiencia o título citan a la oficina (correo de citación, sala de reuniones 3D en Blender con quien sería tu jefa o jefe, pretensión de renta) y la oferta llega en persona en empresas chicas o como carta oferta por correo en las grandes; quien te entrevistó queda de jefatura si aceptas.
 - **Llamadas entrantes** en el celular: existen desde D15-3e (pantalla escrita, sin voz ni apuro, y la app Llamadas con el historial), por ahora solo para las empresas del portal. En la vida real también te llaman para una urgencia o una mala noticia (un accidente, el hospital): se pueden sumar con el mismo `JobCallRules`/app Llamadas.
 - **Salud**: lo cubre D8 (hilo "Seguir con el plan D8").
 
