@@ -122,6 +122,7 @@
   "ui.lugar.colegio": "Esta semana: {0}",
   "ui.lugar.estudios": "Esta semana: a estudiar",
   "ui.lugar.trabajo": "Esta semana: al trabajo",
+  "ui.lugar.licencia": "Esta semana: en casa, con licencia",
   "ui.paso.titulo": "Lo que pasó",
   "ui.paso.una_semana": "Pasó una semana",
   "ui.paso.semanas": "Pasaron {0} semanas",
