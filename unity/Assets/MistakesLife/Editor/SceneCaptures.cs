@@ -1757,13 +1757,19 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
-        /// <summary>Le da al jugador una licencia de la mutual por un accidente en la pega (D8-2c); false si no se pudo (sin trabajo o sin reglas).</summary>
+        /// <summary>Le da al jugador una licencia de la mutual por un accidente en la pega (D8-2c), con un contrato si no tenía pega; false si su país no tiene licencias.</summary>
         private static bool GiveSickLeave(ContentDatabase content, LifePresenter life)
         {
             MistakesLife.Core.Characters.Character player = life.Session.World.Player;
-            if (player.Job == null || player.Residence == null || content.SickLeaveRules(player.Residence.CountryId) == null)
+            if (player.Residence == null || content.SickLeaveRules(player.Residence.CountryId) == null)
             {
                 return false;
+            }
+
+            if (player.Job == null)
+            {
+                // La vida de las capturas a veces no tiene pega esa semana: entra con contrato para sacar la licencia.
+                player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, 900000, 1);
             }
 
             Effect.Parse("jugador.dar_licencia_mutual('diagnostico.accidente_trabajo', 18)")
