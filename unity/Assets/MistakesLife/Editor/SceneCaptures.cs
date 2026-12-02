@@ -606,6 +606,9 @@ namespace MistakesLife.Unity.Editor
             // D7b-1a: la app de casas del celular (Mi Techo), sus avisos de venta y un aviso abierto.
             count += HomeMarket(content, folder);
 
+            // D9b: Flechazo, la app de citas: un perfil (oscuro y claro), el match y la conversación.
+            count += Flechazo(content, folder);
+
             // Lo que puedes hacer con el tiempo parado: Estudios a los 14, con las tardes libres del mes.
             count += Actions(content, folder);
 
@@ -1161,6 +1164,88 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>
+        /// Flechazo (D9b): una vida de 25 años en Chile con la app. Un perfil de Descubrir en modo
+        /// oscuro y en modo claro; después da me gusta hasta que hay match y muestra el ¡Flechazo! y
+        /// la conversación (le escribe primero).
+        /// </summary>
+        private static int Flechazo(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, null, 25) || !Settle(life, content, null))
+            {
+                Debug.LogWarning("Capturas: la vida no llegó a los 25; no sale pantalla-flechazo.png.");
+                return 0;
+            }
+
+            var scope = new EventScope(life.Session.World, content, life.Session.World.Player, null, readOnly: false);
+            if (life.Session.World.Player.Phone == null)
+            {
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+            }
+
+            Effect.Parse("jugador.instalar_app('app.flechazo')").Apply(scope);
+            life.Session.Advance(1);
+            if (!Settle(life, content, null) || life.Flechazo() == null || life.Flechazo()!.Profiles.Count == 0)
+            {
+                Debug.LogWarning("Capturas: Flechazo no tiene perfiles; no sale pantalla-flechazo.png.");
+                return 0;
+            }
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-flechazo.png"), phone: PhoneCapture.FlechazoDiscover);
+            Theme.LightMode = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-flechazo-claro.png"), phone: PhoneCapture.FlechazoDiscover);
+            }
+            finally
+            {
+                Theme.LightMode = false;
+            }
+
+            for (int week = 0; week < 8 && life.Flechazo() is FlechazoView view && view.Matches.Count == 0; week++)
+            {
+                foreach (FlechazoProfileView profile in view.Profiles)
+                {
+                    if (life.LikeFlechazo(profile.Index))
+                    {
+                        break;
+                    }
+                }
+
+                if (life.Flechazo()!.Matches.Count == 0)
+                {
+                    life.Session.Advance(1);
+                    Settle(life, content, null);
+                }
+            }
+
+            FlechazoView? matched = life.Flechazo();
+            if (matched == null || matched.Matches.Count == 0)
+            {
+                Debug.LogWarning("Capturas: no hubo match en Flechazo; no sale pantalla-flechazo-match.png.");
+                return count;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-flechazo-match.png"), phone: PhoneCapture.FlechazoMatch);
+            // Le escribe a sus matches hasta que alguien le contesta (a veces lo dejan en visto).
+            foreach (FlechazoMatchView match in matched.Matches)
+            {
+                if (match.CanWrite)
+                {
+                    life.WriteFlechazo(match.Index);
+                }
+
+                if (life.Flechazo()!.Matches.Any(m => m.Replies.Count > 0))
+                {
+                    break;
+                }
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-flechazo-chat.png"), phone: PhoneCapture.FlechazoChat);
+            return count;
+        }
+
+        /// <summary>
         /// Las llamadas del celular (D15-3e): una vida de 25 años con título de software que busca
         /// pega. Una empresa del portal la llama (suena), corta y queda perdida (la app Llamadas con
         /// "Devolver la llamada"), la devuelve y contesta (la pregunta 2 con la conversación escrita)
@@ -1464,6 +1549,9 @@ namespace MistakesLife.Unity.Editor
             JobApplications,
             HomeMarket,
             HomeSale,
+            FlechazoDiscover,
+            FlechazoMatch,
+            FlechazoChat,
             Call,
             CallLog,
         }
@@ -1528,7 +1616,14 @@ namespace MistakesLife.Unity.Editor
 
                 if (phone != PhoneCapture.None)
                 {
-                    if (phone == PhoneCapture.HomeMarket || phone == PhoneCapture.HomeSale)
+                    if (phone == PhoneCapture.FlechazoDiscover || phone == PhoneCapture.FlechazoMatch || phone == PhoneCapture.FlechazoChat)
+                    {
+                        FlechazoView? flechazo = life.Flechazo();
+                        int match = flechazo == null || flechazo.Matches.Count == 0 ? -1 : (flechazo.Matches.FirstOrDefault(m => m.Replies.Count > 0) ?? flechazo.Matches[0]).Index;
+                        screen.OpenFlechazoForCapture(phone == PhoneCapture.FlechazoDiscover ? FlechazoScreen.Page.Discover
+                            : phone == PhoneCapture.FlechazoMatch ? FlechazoScreen.Page.MatchMade : FlechazoScreen.Page.Chat, match);
+                    }
+                    else if (phone == PhoneCapture.HomeMarket || phone == PhoneCapture.HomeSale)
                     {
                         screen.OpenHomeMarketForCapture(phone == PhoneCapture.HomeMarket ? 0 : 1);
                     }

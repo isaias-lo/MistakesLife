@@ -247,9 +247,19 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnMortgageAnswer => Date == MortgageDate;
 
-        /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia): pasa cada vez que la pide, no una vez al año.</summary>
+        /// <summary>
+        /// Valor de "fecha" para una cita de Flechazo: el momento pasa la semana de la cita que la
+        /// otra persona aceptó (o la siguiente, si esa semana pasó otro momento).
+        /// </summary>
+        public const string FlechazoDate = "cita_flechazo";
+
+        /// <summary>Si el momento es una cita de Flechazo.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnSickLeaveRejected;
+        public bool OnFlechazoDate => Date == FlechazoDate;
+
+        /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo): pasa cada vez que la pide, no una vez al año.</summary>
+        [JsonIgnore]
+        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnSickLeaveRejected || OnFlechazoDate;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

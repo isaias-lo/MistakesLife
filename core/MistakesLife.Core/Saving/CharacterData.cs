@@ -99,6 +99,8 @@ namespace MistakesLife.Core.Saving
 
         public InstantAccountData? Instante { get; set; }
 
+        public FlechazoAccountData? Flechazo { get; set; }
+
         /// <summary>Área del último cargo de su carrera que ya no tiene, o null.</summary>
         public string? LastAreaId { get; set; }
 

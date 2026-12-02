@@ -45,6 +45,7 @@ namespace MistakesLife.Core.Content
         private readonly SortedDictionary<string, InstantPhotoDefinition> _instantPhotos = new SortedDictionary<string, InstantPhotoDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, CallQuestionDefinition> _callQuestions = new SortedDictionary<string, CallQuestionDefinition>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<InstantPhotoDefinition>> _instantPhotosByJournal = new Dictionary<string, List<InstantPhotoDefinition>>(StringComparer.Ordinal);
+        private readonly SortedDictionary<string, FlechazoInterestDefinition> _flechazoInterests = new SortedDictionary<string, FlechazoInterestDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, ChatOpenerDefinition> _chatOpeners = new SortedDictionary<string, ChatOpenerDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, CountryDefinition> _countries = new SortedDictionary<string, CountryDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, CareerDefinition> _careers = new SortedDictionary<string, CareerDefinition>(StringComparer.Ordinal);
@@ -189,6 +190,13 @@ namespace MistakesLife.Core.Content
 
         /// <summary>La foto de Instante con ese id, o null.</summary>
         public InstantPhotoDefinition? InstantPhoto(string id) => _instantPhotos.TryGetValue(id, out InstantPhotoDefinition? photo) ? photo : null;
+
+        /// <summary>Los gustos de los perfiles de Flechazo (packs/*/flechazo/), en orden de id.</summary>
+        public IReadOnlyList<FlechazoInterestDefinition> FlechazoInterests => _flechazoInterests.Values.ToList();
+
+        /// <summary>El gusto de Flechazo con ese id, o null.</summary>
+        public FlechazoInterestDefinition? FlechazoInterest(string id) =>
+            _flechazoInterests.TryGetValue(id, out FlechazoInterestDefinition? interest) ? interest : null;
 
         /// <summary>Las fotos de Instante que deja lista para subir esa línea del diario.</summary>
         public IReadOnlyList<InstantPhotoDefinition> InstantPhotosForJournal(string journalKey) =>
@@ -650,6 +658,22 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>Agrega los gustos de Flechazo de un archivo JSON de flechazo/ (una lista).</summary>
+        public void AddFlechazoInterestsJson(string packId, string sourceName, string json)
+        {
+            foreach (FlechazoInterestDefinition definition in Deserialize<FlechazoInterestDefinition>(sourceName, json))
+            {
+                definition.PackId = packId;
+                if (_flechazoInterests.ContainsKey(definition.Id))
+                {
+                    _errors.Add(new ContentError($"{sourceName} [{definition.Id}]", "id de gusto repetido."));
+                    continue;
+                }
+
+                _flechazoInterests.Add(definition.Id, definition);
+            }
+        }
+
         /// <summary>Agrega las fotos de Instante de un archivo JSON de instante/ (una lista).</summary>
         public void AddInstantPhotosJson(string packId, string sourceName, string json)
         {
@@ -918,6 +942,7 @@ namespace MistakesLife.Core.Content
             ValidateHealth();
             ValidateChats();
             ValidateInstantPhotos();
+            ValidateFlechazoInterests();
             ValidateCallQuestions();
             ValidateChatOpeners();
             ValidateActivities();
@@ -2795,6 +2820,33 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            if (_flechazoInterests.Count > 0)
+            {
+                // Lo que escribe el código de Flechazo: el saludo, las reacciones, las invitaciones y sus respuestas.
+                var flechazo = new List<string> { Devices.FlechazoRules.MetJournal, "flechazo.saludo", "flechazo.reaccion.buena", "flechazo.reaccion.neutra",
+                    "flechazo.reaccion.mala", "flechazo.cita.no", "flechazo.cita.no_alcanzo" };
+                flechazo.AddRange(Devices.FlechazoRules.LookingForKeys);
+                foreach (string place in Devices.FlechazoRules.DatePlaces.Select(Devices.FlechazoRules.PlaceName))
+                {
+                    flechazo.AddRange(new[] { "flechazo.invitar." + place, "flechazo.cita.si." + place, "flechazo.lugar." + place, "flechazo.lugar." + place + ".nota" });
+                }
+
+                foreach (string key in flechazo)
+                {
+                    yield return new KeyValuePair<string, string>(key, "app Flechazo");
+                }
+            }
+
+            foreach (FlechazoInterestDefinition interest in _flechazoInterests.Values)
+            {
+                yield return new KeyValuePair<string, string>(interest.Id, $"gusto {interest.Id}");
+                yield return new KeyValuePair<string, string>(interest.Question, $"gusto {interest.Id}, pregunta");
+                foreach (FlechazoReplyDefinition answer in interest.Answers)
+                {
+                    yield return new KeyValuePair<string, string>(answer.Text, $"gusto {interest.Id}, respuesta");
+                }
+            }
+
             foreach (CallQuestionDefinition question in _callQuestions.Values)
             {
                 yield return new KeyValuePair<string, string>(question.Id, $"pregunta de llamada {question.Id}");
@@ -3764,6 +3816,29 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>Revisa los gustos de Flechazo: su id, su actividad y sus tres respuestas.</summary>
+        private void ValidateFlechazoInterests()
+        {
+            foreach (FlechazoInterestDefinition interest in _flechazoInterests.Values)
+            {
+                string where = $"gusto {interest.Id}";
+                if (!interest.Id.StartsWith("gusto.", StringComparison.Ordinal))
+                {
+                    _errors.Add(new ContentError(where, "el id de un gusto empieza con 'gusto.'."));
+                }
+
+                if (interest.Activity != null && !_activities.ContainsKey(interest.Activity))
+                {
+                    _errors.Add(new ContentError(where, $"actividad '{interest.Activity}' no existe."));
+                }
+
+                if (interest.Answers.Count != FlechazoInterestDefinition.Replies || interest.Answers.Select(a => a.Text).Distinct().Count() != interest.Answers.Count)
+                {
+                    _errors.Add(new ContentError(where, $"respuestas: cada pregunta tiene {FlechazoInterestDefinition.Replies} respuestas distintas."));
+                }
+            }
+        }
+
         /// <summary>Revisa las fotos de Instante: de qué línea del diario nacen y sus textos.</summary>
         private void ValidateCallQuestions()
         {
@@ -3938,7 +4013,7 @@ namespace MistakesLife.Core.Content
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\" o \"{EventDefinition.SickLeaveRejectedDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.SickLeaveRejectedDate}\" o \"{EventDefinition.FlechazoDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;

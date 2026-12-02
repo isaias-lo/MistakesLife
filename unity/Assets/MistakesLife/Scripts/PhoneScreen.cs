@@ -56,6 +56,9 @@ namespace MistakesLife.Unity
         /// <summary>Las fotos 3D de las viviendas de Mi Techo (las mismas de Dónde vives); se arman la primera vez.</summary>
         private HousingPhotos? _photos;
 
+        /// <summary>Las fotos carnet de la gente de Flechazo (perfiles y matches); se arman la primera vez.</summary>
+        private PeoplePhotos? _peoplePhotos;
+
         public PhoneScreen(Transform parent)
         {
             _parent = parent;
@@ -110,6 +113,16 @@ namespace MistakesLife.Unity
             {
                 DrawHomeMarket(null);
             }
+        }
+
+        /// <summary>Abre Flechazo en una de sus páginas (para las capturas).</summary>
+        public void ShowFlechazo(LifePresenter presenter, FlechazoScreen.Page page, int matchIndex)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            DrawFlechazo(page, matchIndex);
         }
 
         public void Show(LifePresenter presenter, bool mail = false, bool chats = false, bool openFirstChat = false, bool bank = false)
@@ -399,6 +412,7 @@ namespace MistakesLife.Unity
                 : app.AppId == _presenter?.HomeMarket()?.AppId ? () => DrawHomeMarket(null)
                 : app.AppId == InstanteScreen.AppId ? () => DrawInstante(InstanteScreen.Page.Home)
                 : app.AppId == MistakesLife.Core.Economy.JobCallRules.AppId ? (Action)DrawCallLog
+                : app.AppId == FlechazoScreen.AppId ? () => DrawFlechazo(FlechazoScreen.Page.Discover, -1)
                 : () => DrawEmptyApp(app);
             if (portal != null && app.AppId == portal.AppId)
             {
@@ -804,6 +818,36 @@ namespace MistakesLife.Unity
                 DrawInstante,
                 () => Changed?.Invoke(),
                 DrawConversation), page);
+        }
+
+        /// <summary>Flechazo, la app de citas: se dibuja en <see cref="FlechazoScreen"/>, con sus colores del modo del juego.</summary>
+        private void DrawFlechazo(FlechazoScreen.Page page, int matchIndex)
+        {
+            PeoplePhotos photos = _peoplePhotos ??= new PeoplePhotos(_parent);
+            photos.Trim();
+            FlechazoScreen.Draw(new FlechazoScreen.Frame(
+                _body,
+                _presenter!,
+                title =>
+                {
+                    Prepare(home: false, title: title, back: DrawHome);
+                    _screenImage.color = Theme.FlechazoBack;
+                    _scrollImage.color = Theme.FlechazoBack;
+                    _appBarImage.color = Theme.FlechazoBack;
+                    _appTitle.color = Theme.FlechazoAccent;
+                    TMP_FontAsset? brand = Fonts.Brand("flechazo", true);
+                    if (brand != null)
+                    {
+                        _appTitle.font = brand;
+                    }
+
+                    _clock.color = Theme.FlechazoInk;
+                    _back.GetComponentInChildren<TextMeshProUGUI>().color = Theme.FlechazoAccent;
+                },
+                DrawFlechazo,
+                () => Changed?.Invoke(),
+                DrawConversation,
+                figure => photos.Of(figure)), page, matchIndex);
         }
 
         /// <summary>Los colores de Mi Techo: oscuro cálido, con su terracota de techo.</summary>
