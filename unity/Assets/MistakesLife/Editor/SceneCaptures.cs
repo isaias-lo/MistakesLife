@@ -603,6 +603,10 @@ namespace MistakesLife.Unity.Editor
             // D15-3e: la llamada de una empresa (suena, la mini entrevista y la oferta) y la app Llamadas.
             count += Calls(content, folder);
 
+            // D15-3f: la entrevista en persona en la sala de reuniones (la cita, una pregunta, la
+            // pretensión de renta y la oferta en persona) y la carta oferta que llega por correo.
+            count += Meetings(content, folder);
+
             // D7b-1a: la app de casas del celular (Mi Techo), sus avisos de venta y un aviso abierto.
             count += HomeMarket(content, folder);
 
@@ -1313,14 +1317,180 @@ namespace MistakesLife.Unity.Editor
             return count;
         }
 
+        /// <summary>
+        /// La entrevista en la oficina (D15-3f): una vida de 25 años con título de software, citada
+        /// por un aviso de su carrera. El día de la cita (la sala de reuniones en 3D con quien sería su
+        /// jefa o jefe), una pregunta, la pretensión de renta con las cifras del aviso y la oferta en
+        /// persona (empresa chica). Después, en una empresa grande, la carta oferta por correo.
+        /// </summary>
+        private static int Meetings(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, "carrera.software.", 25) || !Settle(life, content, "carrera.software."))
+            {
+                Debug.LogWarning("Capturas: la vida no llegó a los 25; no salen las pantallas de la entrevista.");
+                return 0;
+            }
+
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            var scope = new EventScope(life.Session.World, content, player, null, readOnly: false);
+            if (player.Phone == null)
+            {
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+            }
+
+            Effect.Parse("jugador.marcar('buscando_trabajo')").Apply(scope);
+            int count = 0;
+            bool inPerson = false;
+            for (int tries = 0; tries < 8 && !inPerson; tries++)
+            {
+                if (!CiteForCapture(life, content, "empresa.tamano.micro"))
+                {
+                    Debug.LogWarning("Capturas: no hubo cita en la oficina; no salen las pantallas de la entrevista.");
+                    return count;
+                }
+
+                if (tries == 0)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-entrevista-cita.png"));
+                }
+
+                life.StartMeeting();
+                life.AnswerMeetingQuestion(0);
+                if (tries == 0)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-entrevista-pregunta.png"));
+                }
+
+                life.AnswerMeetingQuestion(0);
+                if (tries == 0)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-entrevista-renta.png"));
+                }
+
+                life.AnswerMeetingQuestion(1);
+                life.FinishMeeting();
+                if (life.Meeting()?.Stage == MeetingStage.Offer)
+                {
+                    inPerson = true;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-entrevista-oferta.png"));
+                }
+                else
+                {
+                    // El azar de la entrevista es el de la semana: otra semana, otra suerte.
+                    NextWeekForCapture(life, content);
+                }
+            }
+
+            if (!inPerson)
+            {
+                Debug.LogWarning("Capturas: nunca ofrecieron la pega en persona; no sale pantalla-entrevista-oferta.png.");
+            }
+
+            for (int tries = 0; tries < 8; tries++)
+            {
+                if (!CiteForCapture(life, content, "empresa.tamano.grande"))
+                {
+                    break;
+                }
+
+                life.StartMeeting();
+                while (life.Meeting()?.Question != null)
+                {
+                    life.AnswerMeetingQuestion(0);
+                }
+
+                if (!life.FinishMeeting())
+                {
+                    NextWeekForCapture(life, content);
+                    continue;
+                }
+
+                // La carta oferta llega por correo la semana siguiente.
+                life.Session.Advance(1);
+                if (life.OfferLetter()?.CanReply != true && life.Session.World.Player.JobSearch?.MailPending == false)
+                {
+                    // Si esa semana pasó otro momento, la carta queda para cuando se despeje.
+                    Settle(life, content, "carrera.software.");
+                    if (life.Session.Pending == null)
+                    {
+                        life.Session.Events.StartNow(life.Session.World, MistakesLife.Core.Economy.JobMeetingRules.LetterEventId);
+                    }
+                }
+
+                if (life.OfferLetter()?.CanReply == true)
+                {
+                    return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carta-oferta.png"));
+                }
+            }
+
+            Debug.LogWarning("Capturas: no llegó la carta oferta; no sale pantalla-carta-oferta.png.");
+            return count;
+        }
+
+        /// <summary>Solo para la captura: termina lo pendiente y pasa una semana.</summary>
+        private static void NextWeekForCapture(LifePresenter life, ContentDatabase content)
+        {
+            Settle(life, content, "carrera.software.");
+            if (life.Session.Pending == null)
+            {
+                life.Session.Advance(1);
+            }
+        }
+
+        /// <summary>
+        /// Solo para la captura: lo deja citado hoy en la oficina por un aviso de software de una
+        /// empresa de ese tamaño (como si la llamada hubiera salido bien), con el momento pendiente.
+        /// </summary>
+        private static bool CiteForCapture(LifePresenter life, ContentDatabase content, string sizeId)
+        {
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (life.Session.Pending != null)
+            {
+                Settle(life, content, "carrera.software.");
+                if (life.Session.Pending != null)
+                {
+                    return false;
+                }
+            }
+
+            MistakesLife.Core.Economy.JobPosting? posting = MistakesLife.Core.Economy.JobPortalRules.Postings(world, content, player.Residence!.CountryId)
+                .FirstOrDefault(p => p.Target.StartsWith("carrera.software.", System.StringComparison.Ordinal));
+            if (posting == null)
+            {
+                return false;
+            }
+
+            var search = new MistakesLife.Core.Economy.JobSearch(posting.Target)
+            {
+                MethodId = "busqueda.forma.portales",
+                Stage = MistakesLife.Core.Economy.JobSearchStage.Interview,
+                CompanyNameId = posting.CompanyNameId,
+                PositionId = posting.PositionId,
+                PostingSalary = posting.Salary,
+            };
+            var random = new MistakesLife.Core.Randomness.GameRandom(world.Seed).Fork("captura.entrevista." + world.Date.TotalWeeks + "." + sizeId);
+            MistakesLife.Core.Characters.Character interviewer = MistakesLife.Core.Work.WorkRules.NewInterviewer(world, content, player, random);
+            search.Meeting = new MistakesLife.Core.Economy.JobMeeting(interviewer.Id, world.Date.TotalWeeks, 3, 10 * 60, sizeId);
+            player.JobSearch = search;
+
+            // Sin la marca, la búsqueda se borra al pasar la semana (si aceptó la oferta anterior, ya no la tiene).
+            Effect.Parse("jugador.marcar('buscando_trabajo')").Apply(new EventScope(world, content, player, null, readOnly: false));
+            return life.Session.Events.StartNow(world, MistakesLife.Core.Economy.JobMeetingRules.MeetingEventId) && life.Meeting() != null;
+        }
+
         /// <summary>Solo para la captura: una empresa del portal llama esta semana por un aviso que cumple, y suena el celular.</summary>
         private static bool RingForCapture(LifePresenter life, ContentDatabase content)
         {
             MistakesLife.Core.Characters.Character player = life.Session.World.Player;
             JobPortalView? portal = life.JobPortal();
             JobPostingView? posting = portal?.Postings.FirstOrDefault(p => p.Meets && p.Yours) ?? portal?.Postings.FirstOrDefault(p => p.Meets);
-            MistakesLife.Core.Economy.JobPosting? chosen = posting == null ? null
-                : MistakesLife.Core.Economy.JobPortalRules.Postings(life.Session.World, content, player.Residence!.CountryId).FirstOrDefault(p => p.Id == posting.Id);
+            // Un aviso de "cualquier trabajo": la oferta sale en la misma llamada (los de una carrera
+            // citan a la oficina, D15-3f, y esa pantalla sale en Meetings).
+            IReadOnlyList<MistakesLife.Core.Economy.JobPosting> all = MistakesLife.Core.Economy.JobPortalRules.Postings(life.Session.World, content, player.Residence!.CountryId);
+            MistakesLife.Core.Economy.JobPosting? chosen = all.FirstOrDefault(p => p.Target == MistakesLife.Core.Economy.JobSearch.AnyJob)
+                ?? (posting == null ? null : all.FirstOrDefault(p => p.Id == posting.Id));
             if (chosen == null)
             {
                 return false;

@@ -50,5 +50,42 @@
       { "id": "llamada.respuesta.muchas_cosas.trasnochar", "puntos": 2 },
       { "id": "llamada.respuesta.muchas_cosas.lo_que_llega", "puntos": 0 }
     ]
+  },
+  {
+    "id": "llamada.pregunta.presencial.dificil",
+    "tipo": "presencial",
+    "respuestas": [
+      { "id": "llamada.respuesta.dificil.concreto", "puntos": 5, "rasgo": "responsabilidad" },
+      { "id": "llamada.respuesta.dificil.grupo", "puntos": 2 },
+      { "id": "llamada.respuesta.dificil.nada", "puntos": -4 }
+    ]
+  },
+  {
+    "id": "llamada.pregunta.presencial.tres_anos",
+    "tipo": "presencial",
+    "respuestas": [
+      { "id": "llamada.respuesta.tres_anos.aqui", "puntos": 5 },
+      { "id": "llamada.respuesta.tres_anos.aprender", "puntos": 3, "rasgo": "apertura" },
+      { "id": "llamada.respuesta.tres_anos.propio", "puntos": 0, "azar": 4 }
+    ]
+  },
+  {
+    "id": "llamada.pregunta.presencial.empresa",
+    "tipo": "presencial",
+    "respuestas": [
+      { "id": "llamada.respuesta.empresa.investigue", "puntos": 5, "rasgo": "responsabilidad" },
+      { "id": "llamada.respuesta.empresa.aviso", "puntos": 1 },
+      { "id": "llamada.respuesta.empresa.poco", "puntos": 0, "rasgo": "extraversion" }
+    ]
+  },
+  {
+    "id": "llamada.pregunta.renta",
+    "tipo": "renta",
+    "respuestas": [
+      { "id": "llamada.respuesta.renta.aviso", "puntos": 0, "alza": 0 },
+      { "id": "llamada.respuesta.renta.diez", "puntos": -2, "alza": 0.10 },
+      { "id": "llamada.respuesta.renta.veinticinco", "puntos": -12, "alza": 0.25 },
+      { "id": "llamada.respuesta.renta.menos", "puntos": 4, "alza": -0.07 }
+    ]
   }
 ]

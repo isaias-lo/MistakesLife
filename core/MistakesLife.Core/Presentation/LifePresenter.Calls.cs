@@ -98,6 +98,7 @@ namespace MistakesLife.Core.Presentation
             JobCallOutcome.Hired => "ui.llamada.contratado_dicho",
             JobCallOutcome.Declined => "ui.llamada.rechazaste_dicho",
             JobCallOutcome.Withdrawn => "ui.llamada.retirada_dicho",
+            JobCallOutcome.Meeting => "ui.llamada.citacion_dicho",
             _ => "ui.llamada.rechazo_dicho",
         });
 

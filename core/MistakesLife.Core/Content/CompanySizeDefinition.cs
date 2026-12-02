@@ -25,6 +25,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("cargo_maximo")]
         public int? MaxPositionDepth { get; set; }
 
+        /// <summary>
+        /// D15-3f: si, después de una entrevista en persona, quien entrevista te ofrece la pega ahí
+        /// mismo (las empresas chicas). Si no, llega una carta oferta por correo.
+        /// </summary>
+        [JsonProperty("oferta_en_persona")]
+        public bool OfferInPerson { get; set; }
+
         /// <summary>Probabilidad de quebrar en un año normal (las fases del ciclo la multiplican con "quiebras").</summary>
         [JsonProperty("quiebra_anual")]
         public double AnnualBankruptcy { get; set; }

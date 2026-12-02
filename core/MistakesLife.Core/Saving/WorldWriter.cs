@@ -153,6 +153,20 @@ namespace MistakesLife.Core.Saving
                         Points = c.JobSearch.Call.Points,
                         Seconds = c.JobSearch.Call.Seconds,
                     },
+                    Meeting = c.JobSearch.Meeting == null ? null : new JobMeetingData
+                    {
+                        InterviewerId = c.JobSearch.Meeting.InterviewerId,
+                        Week = c.JobSearch.Meeting.Week,
+                        Day = c.JobSearch.Meeting.Day,
+                        MinuteOfDay = c.JobSearch.Meeting.MinuteOfDay,
+                        SizeId = c.JobSearch.Meeting.SizeId,
+                        Points = c.JobSearch.Meeting.Points,
+                        AskedRaise = c.JobSearch.Meeting.AskedRaise,
+                        Attended = c.JobSearch.Meeting.Attended,
+                    },
+                    OfferInPerson = c.JobSearch.OfferInPerson,
+                    OfferByMail = c.JobSearch.OfferByMail,
+                    MailPending = c.JobSearch.MailPending,
                     PortalApplications = c.JobSearch.PortalApplications.Select(a => new JobApplicationData
                     {
                         PostingId = a.PostingId,

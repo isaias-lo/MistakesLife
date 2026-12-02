@@ -173,5 +173,10 @@
   "chat.jefe.ascenso_si.resp.gracias": "Gracias por la confianza. No te voy a fallar.",
   "chat.jefe.ascenso_no": "Sé que no era la respuesta que esperabas. Sigue así y lo volvemos a conversar en unos meses.",
   "chat.jefe.ascenso_no.resp.entiendo": "Entiendo. Sigo trabajando.",
-  "chat.jefe.ascenso_no.resp.que_falta": "¿Qué me falta para lograrlo? Quiero saberlo."
+  "chat.jefe.ascenso_no.resp.que_falta": "¿Qué me falta para lograrlo? Quiero saberlo.",
+
+  "chat.madre.suerte_entrevista": "¡Me contaron que te citaron a entrevista! Mucha suerte, mi amor. Vas a estar bien.",
+  "chat.madre.suerte_entrevista.resp.gracias": "¡Gracias, mamá! Después te cuento.",
+  "chat.pareja.suerte_entrevista": "¡Suerte en la entrevista! Después me cuentas cómo te fue.",
+  "chat.pareja.suerte_entrevista.resp.te_cuento": "Gracias. Te cuento apenas salga."
 }

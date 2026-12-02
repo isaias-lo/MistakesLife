@@ -847,6 +847,83 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// D15-3f: lo que pasa en vidas que, después de una llamada que salió bien, tienen una cita en
+        /// la oficina: en una empresa chica (la oferta en persona) o grande (la carta oferta por
+        /// correo). Según la vida, piden más ahí mismo o por correo, o eligen como siempre. Si no
+        /// quedan, las citan de nuevo (hasta tres veces), para que se vean todos los momentos.
+        /// </summary>
+        public static HashSet<string> JobMeetingEvents(ContentDatabase content, int lives, int startAge = 27)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 2100 + (ulong)i, "pais.chile");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null)
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.marcar('" + Economy.JobSearchRules.SearchingFlag + "')").Apply(scope);
+                bool small = i % 2 == 0;
+                bool askMore = i % 4 < 2;
+                var decider = new AutoDecider(content);
+                var chooser = new GameRandom(world.Seed).Fork("prueba.entrevista");
+                int before = world.EventHistory.Count;
+                int journal = world.Journal.Count;
+                for (int attempt = 0; attempt < 3 && player.IsAlive && !world.Journal.Skip(journal).Any(e => e.TextKey == Economy.JobSearchRules.HiredJournal); attempt++)
+                {
+                    Cite(world, content, player, small ? "empresa.tamano.micro" : "empresa.tamano.grande", chooser);
+                    int until = world.Date.TotalWeeks + 4;
+                    while (player.IsAlive && (world.Date.TotalWeeks < until || session.Pending != null)
+                        && (player.JobSearch?.Stage ?? Economy.JobSearchStage.Searching) != Economy.JobSearchStage.Searching)
+                    {
+                        PendingEvent? pending = session.Pending;
+                        if (pending == null)
+                        {
+                            session.Advance(1);
+                            continue;
+                        }
+
+                        EventDefinition definition = content.GetEvent(pending.EventId);
+                        string? wanted = pending.EventId == Economy.JobMeetingRules.MeetingEventId ? Economy.JobMeetingRules.GoOptionKey
+                            : askMore && pending.EventId == Economy.JobMeetingRules.OfferInPersonEventId ? "opcion.busqueda.oferta_en_persona.negociar"
+                            : askMore && pending.EventId == Economy.JobMeetingRules.LetterEventId ? "opcion.busqueda.carta_oferta.pedir_mas"
+                            : null;
+                        int option = wanted == null ? -1 : pending.AvailableOptions.FirstOrDefault(o => definition.Options[o].TextKey == wanted, -1);
+                        session.Choose(option >= 0 ? option : decider.Choose(world, pending, chooser));
+                    }
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>Lo deja citado a una entrevista en la oficina esta semana, por un aviso de una carrera con título.</summary>
+        private static void Cite(World world, ContentDatabase content, Character player, string sizeId, GameRandom random)
+        {
+            IReadOnlyList<Economy.JobPosting> postings = Economy.JobPortalRules.Postings(world, content, player.Residence!.CountryId);
+            Economy.JobPosting posting = postings.First(p => p.Target != Economy.JobSearch.AnyJob && !content.GetCareer(content.GetCareerArea(p.Target).CareerId).IsOccupation);
+            var search = new Economy.JobSearch(posting.Target)
+            {
+                MethodId = "busqueda.forma.portales",
+                Stage = Economy.JobSearchStage.Interview,
+                CompanyNameId = posting.CompanyNameId,
+                PositionId = posting.PositionId,
+                PostingSalary = posting.Salary,
+            };
+            Character interviewer = Work.WorkRules.NewInterviewer(world, content, player, random);
+            search.Meeting = new Economy.JobMeeting(interviewer.Id, world.Date.TotalWeeks, 2, 10 * 60, sizeId);
+            player.JobSearch = search;
+        }
+
+        /// <summary>
         /// Lo que pasa en vidas que conocen a alguien interesante que manda en su área (D4b2) y le
         /// piden que las recomiende para un ascenso: dos acciones que el simulador no hace.
         /// </summary>

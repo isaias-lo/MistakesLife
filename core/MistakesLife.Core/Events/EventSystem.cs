@@ -166,12 +166,13 @@ namespace MistakesLife.Core.Events
 
         /// <summary>
         /// El núcleo abre un momento ahora mismo, sin esperar la semana, si se cumplen sus
-        /// condiciones (sin "con"): lo usan las llamadas del celular (D15-3e), que se viven con el
-        /// tiempo parado (la llamada que devuelves, la oferta en la misma llamada). Devuelve si pasó.
+        /// condiciones (y si es con alguien, con quien calce): lo usan las llamadas del celular
+        /// (D15-3e) y la entrevista en la oficina (D15-3f), que se viven con el tiempo parado (la
+        /// llamada que devuelves, la oferta en la misma llamada o en la misma sala). Devuelve si pasó.
         /// </summary>
         public bool StartNow(World world, string eventId)
         {
-            EventDefinition? ev = Content.Events.FirstOrDefault(e => e.Id == eventId && e.With == null);
+            EventDefinition? ev = Content.Events.FirstOrDefault(e => e.Id == eventId);
             Character player = world.Player;
             if (ev == null || !player.IsAlive || world.PendingEvents.Any(p => p.CharacterId == player.Id))
             {
@@ -241,7 +242,7 @@ namespace MistakesLife.Core.Events
         {
             foreach (EventDefinition ev in Content.Events.Where(e => e.Date != null))
             {
-                // La hora médica y la visita a una casa pasan cada vez que las pides, y el rechazo de la licencia cada vez que te la rechazan; los demás, una vez al año.
+                // La hora médica, la visita a una casa y la entrevista en la oficina pasan cada vez que las pides, y el rechazo de la licencia cada vez que te la rechazan; los demás, una vez al año.
                 if (!IsDateThisWeek(world, ev, player) || (!ev.OnPlayerDate && HappenedThisYear(world, ev, player)))
                 {
                     continue;
@@ -289,6 +290,7 @@ namespace MistakesLife.Core.Events
             || (ev.OnSickLeaveRejected && Health.SickLeaveRules.CanAppeal(player))
             || (ev.OnHouseVisit && Economy.HomeVisitRules.IsDue(world, player))
             || (ev.OnMortgageAnswer && Economy.MortgageRules.IsDue(player))
+            || (ev.OnJobMeeting && Economy.JobMeetingRules.IsDue(world, player))
             || (ev.OnFlechazoDate && FlechazoRules.IsDue(world, player));
 
         private static bool HappenedThisYear(World world, EventDefinition ev, Character player) =>
