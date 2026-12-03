@@ -539,6 +539,16 @@ namespace MistakesLife.Unity
         /// </summary>
         public static bool LightMode { get; set; }
 
+        /// <summary>
+        /// El fondo del sello de la foto carnet con el ícono de su trabajo (D15-3g, pedido de Isaias
+        /// del 02-12-2026): sigue el modo, oscuro como la pantalla en modo oscuro (nunca negro puro)
+        /// y claro en modo claro, para que el sello no sea un bloque claro sobre fondo oscuro.
+        /// </summary>
+        public static Color CarnetSeal => LightMode ? UiFactory.Hex(0xF6F1E8) : Background;
+
+        /// <summary>El borde del sello de la foto carnet, para que se separe de la foto.</summary>
+        public static Color CarnetSealEdge => LightMode ? UiFactory.Hex(0x2A2724) : UiFactory.Hex(0x4A443C);
+
         /// <summary>El fondo de Instante.</summary>
         public static Color InstanteBack => LightMode ? UiFactory.Hex(0xEEF1F8) : UiFactory.Hex(0x17130F);
 

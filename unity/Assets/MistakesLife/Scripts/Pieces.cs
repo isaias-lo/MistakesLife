@@ -728,6 +728,41 @@ namespace MistakesLife.Unity
             return inside;
         }
 
+        /// <summary>
+        /// Un aviso en una línea dentro de una tarjeta de app (la vitrina de tu búsqueda, D15-3g):
+        /// el ícono de la pega, el cargo con la empresa abajo y el sueldo a la derecha. Se toca
+        /// para abrirlo en la app. Los colores son los de la marca de la app.
+        /// </summary>
+        public static RectTransform PostingLine(Transform parent, string emoji, string title, string detail, string pay, Color ink, Color muted, UnityAction onClick)
+        {
+            RectTransform line = Line(parent, "Aviso");
+            HorizontalLayoutGroup layout = line.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(0, 0, 18, 18);
+            layout.spacing = 24;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            EmojiIcon(line, emoji, 60f);
+
+            RectTransform text = Stack(line, "Texto", 4);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI name = UiFactory.Label(text, title, TextSize.Body, ink, FontStyles.Bold);
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            TextMeshProUGUI where = UiFactory.Label(text, detail, TextSize.Note, muted);
+            where.textWrappingMode = TextWrappingModes.NoWrap;
+            where.overflowMode = TextOverflowModes.Ellipsis;
+
+            TextMeshProUGUI amount = UiFactory.Label(line, pay, TextSize.Note, ink, FontStyles.Bold, Face.Mono);
+            KeepWhole(amount);
+
+            Image touch = line.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            UnityEngine.UI.Button button = line.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = touch;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+            return line;
+        }
+
         // ─── Clasificado con foto ───
 
         /// <summary>
@@ -798,13 +833,71 @@ namespace MistakesLife.Unity
         /// proporción 3 por 4, chica. Sirve igual para tu mamá que para alguien que viste una vez.
         /// Con <paramref name="past"/> va en blanco y negro (quien ya murió).
         /// </summary>
-        public static RawImage Carnet(Transform parent, Texture? picture, int width, bool past = false)
+        public static RawImage Carnet(Transform parent, Texture? picture, int width, bool past = false, string? seal = null)
         {
             RectTransform frame = Stack(parent, "Foto carnet", 0);
             LayoutElement size = frame.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = width;
             size.flexibleWidth = 0;
-            return Photo(frame, picture, past, width * 4 / 3);
+            RawImage photo = Photo(frame, picture, past, width * 4 / 3);
+            if (!string.IsNullOrEmpty(seal))
+            {
+                Seal(frame, seal!, width * 0.46f);
+            }
+
+            return photo;
+        }
+
+        /// <summary>
+        /// El sello redondo en la esquina de abajo a la derecha de una foto carnet (D15-3g, opción B
+        /// aprobada por Isaias el 02-12-2026): el ícono de su trabajo, como un pin en la ropa, sobre
+        /// el fondo del modo (oscuro o claro). Lo que significa va escrito al lado de la foto.
+        /// </summary>
+        public static RectTransform Seal(Transform frame, string emoji, float size)
+        {
+            RectTransform seal = UiFactory.Child(frame, "Sello del trabajo");
+            seal.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            seal.anchorMin = seal.anchorMax = new Vector2(1f, 0f);
+            seal.pivot = new Vector2(1f, 0f);
+            seal.anchoredPosition = new Vector2(size * 0.12f, -size * 0.12f);
+            seal.sizeDelta = new Vector2(size, size);
+            Image edge = seal.gameObject.AddComponent<Image>();
+            edge.sprite = Icons.Get(Icons.Disc);
+            edge.color = Theme.CarnetSealEdge;
+            edge.raycastTarget = false;
+
+            RectTransform back = UiFactory.Child(seal, "Fondo del sello");
+            UiFactory.Stretch(back);
+            float rim = Mathf.Max(3f, size * 0.07f);
+            back.offsetMin = new Vector2(rim, rim);
+            back.offsetMax = new Vector2(-rim, -rim);
+            Image fill = back.gameObject.AddComponent<Image>();
+            fill.sprite = Icons.Get(Icons.Disc);
+            fill.color = Theme.CarnetSeal;
+            fill.raycastTarget = false;
+
+            RawImage icon = EmojiIcon(seal, emoji, size * 0.6f);
+            icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            icon.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            icon.rectTransform.anchoredPosition = Vector2.zero;
+            icon.GetComponent<LayoutElement>().ignoreLayout = true;
+            return seal;
+        }
+
+        /// <summary>
+        /// El ícono de tu pega o tu carrera con su nombre al lado, en letra de máquina chica (D15-3g):
+        /// va arriba de Trabajo y de Estudios. El ícono nunca va solo.
+        /// </summary>
+        public static RectTransform IconLine(Transform parent, string emoji, string text)
+        {
+            RectTransform line = Line(parent, "Icono y nombre");
+            HorizontalLayoutGroup layout = line.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 16;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            EmojiIcon(line, emoji, 48f);
+            TextMeshProUGUI label = UiFactory.Label(line, text.ToUpperInvariant(), TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            return line;
         }
 
         /// <summary>
@@ -813,7 +906,8 @@ namespace MistakesLife.Unity
         /// nada más (regla de forma 3): el resto se ve al tocarla.
         /// </summary>
         /// <param name="closeness">De 0 a 1, lo largo de la barra; negativo para no mostrarla.</param>
-        public static RectTransform PersonRow(Transform parent, Texture? picture, bool past, string name, string line, float closeness, RowTone tone, UnityAction? onClick)
+        /// <param name="seal">El ícono de su trabajo para el sello de la foto (D15-3g); null sin sello.</param>
+        public static RectTransform PersonRow(Transform parent, Texture? picture, bool past, string name, string line, float closeness, RowTone tone, UnityAction? onClick, string? seal = null)
         {
             RectTransform row = Stack(parent, "Persona", 0);
             Rule(row);
@@ -821,7 +915,7 @@ namespace MistakesLife.Unity
             HorizontalLayoutGroup layout = body.GetComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(0, 0, 20, 20);
             layout.spacing = 32;
-            Carnet(body, picture, CarnetRowWidth, past);
+            Carnet(body, picture, CarnetRowWidth, past, seal);
 
             RectTransform text = Stack(body, "Texto", 10);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
@@ -861,11 +955,12 @@ namespace MistakesLife.Unity
         /// lo unidos que son con su palabra.
         /// </summary>
         /// <param name="closeness">De 0 a 1, lo largo de la barra; negativo para no mostrarla.</param>
-        public static RectTransform PersonHead(Transform parent, Texture? picture, bool past, string name, string line, string feeling, float closeness, RowTone tone)
+        /// <param name="seal">El ícono de su trabajo para el sello de la foto (D15-3g); null sin sello.</param>
+        public static RectTransform PersonHead(Transform parent, Texture? picture, bool past, string name, string line, string feeling, float closeness, RowTone tone, string? seal = null)
         {
             RectTransform head = Line(parent, "Quien es");
             head.GetComponent<HorizontalLayoutGroup>().spacing = 36;
-            Carnet(head, picture, CarnetHeadWidth, past);
+            Carnet(head, picture, CarnetHeadWidth, past, seal);
 
             RectTransform text = Stack(head, "Texto", 12);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;

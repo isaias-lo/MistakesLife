@@ -194,9 +194,11 @@ namespace MistakesLife.Unity
         /// </summary>
         private void PersonRow(PersonRowView person, System.Action back)
         {
+            // Con sello (D15-3g), su trabajo va escrito al lado: el ícono nunca va solo.
+            string relation = person.IconWord != null ? person.Relation + " · " + person.IconWord : person.Relation;
             string line = !person.IsAlive ? person.Relation + " · " + person.Life
-                : person.Feeling.Length > 0 ? person.Relation + " · " + person.Feeling
-                : person.Relation;
+                : person.Feeling.Length > 0 ? relation + " · " + person.Feeling
+                : relation;
             int id = person.Id;
             Pieces.PersonRow(_body, _photos.Of(_presenter!, id), !person.IsAlive, person.Name + ", " + person.AgeInYears, line,
                 person.IsAlive ? person.Closeness / 100f : -1f, Tone(person), () =>
@@ -207,7 +209,7 @@ namespace MistakesLife.Unity
                         _backFromCard = back;
                         DrawCard(card, null);
                     }
-                });
+                }, person.Icon);
         }
 
         /// <summary>
@@ -222,7 +224,7 @@ namespace MistakesLife.Unity
             StartPage(presenter.Text("ui.gente.titulo"), _backFromCard ?? DrawList);
 
             Pieces.PersonHead(_body, _photos.Of(presenter, person.Id), !person.IsAlive, person.Name, card.Subtitle,
-                person.IsAlive ? Capitalized(person.Feeling) : person.Life, person.IsAlive ? person.Closeness / 100f : -1f, Tone(person));
+                person.IsAlive ? Capitalized(person.Feeling) : person.Life, person.IsAlive ? person.Closeness / 100f : -1f, Tone(person), person.Icon);
 
             if (result != null)
             {
