@@ -229,7 +229,10 @@ namespace MistakesLife.Unity
             UiFactory.Label(head, presenter.Text("ui.busqueda.para_ti", portal.Name), TextSize.Emphasis, brand.HeaderInk, TMPro.FontStyles.Bold);
 
             RectTransform list = UiFactory.Column(card, "Avisos", 28, 0);
-            var picks = portal.Postings.Where(p => !p.Applied && !p.Blocked).Take(ShowcasePostings).ToList();
+            // Primero los de tu carrera u oficio, después los que cumples (como "Nuevo para ti" en la app).
+            var picks = portal.Postings.Where(p => !p.Applied && !p.Blocked)
+                .OrderByDescending(p => p.Yours).ThenByDescending(p => p.Meets)
+                .Take(ShowcasePostings).ToList();
             foreach (JobPostingView posting in picks)
             {
                 string id = posting.Id;

@@ -1140,6 +1140,8 @@ namespace MistakesLife.Unity.Editor
             }
 
             Effect.Parse("jugador.marcar('buscando_trabajo')").Apply(scope);
+            // Busca por portales, como en el boceto (así cuentan las semanas y se ve "Por Portales de empleo").
+            Effect.Parse("jugador.buscar_trabajo('busqueda.forma.portales')").Apply(scope);
             for (int week = 0; week < 3; week++)
             {
                 life.Session.Advance(1);
