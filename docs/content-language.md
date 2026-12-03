@@ -1351,7 +1351,7 @@ Instante es la app de fotos del celular. **Nada se inventa**: cada foto nace de 
 - `id`: empieza con `foto.` y es también la clave del texto que dice qué se ve en la foto.
 - `al_anotar`: las líneas del diario que dejan la foto lista (obligatorio). Si la línea es de una carrera o de un país, la foto va en el paquete de esa carrera o país.
 - `textos`: exactamente tres claves distintas, los textos que el jugador puede elegir.
-- `pesa_en_entrevista`: si es de las fotos que una empresa mira con malos ojos cuando revisa las redes de quien postula (una fiesta). Las que ven "Todos" y no están archivadas forman "tu huella" en el perfil.
+- `pesa_en_entrevista`: si es de las fotos que una empresa mira con malos ojos cuando revisa las redes de quien postula (una fiesta). Las que ven "Todos" y no están archivadas forman "tu huella" en el perfil. Si tienes al menos una en tu huella, la probabilidad de que te llamen a una entrevista (por cualquier forma de buscar pega) se multiplica por 0,6: el 70 % de las empresas revisa las redes de quien postula y el 57 % de esas encontró algo que la hizo no contratar (CareerBuilder y The Harris Poll, 2018; `InstanteSystem.HiringFactor`).
 
 ## Llamadas del celular (llamadas/)
 

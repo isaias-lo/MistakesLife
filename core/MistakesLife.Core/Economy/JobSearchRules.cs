@@ -80,7 +80,7 @@ namespace MistakesLife.Core.Economy
             return best;
         }
 
-        /// <summary>Probabilidad de que lo llamen a una entrevista esta semana (0 a 1).</summary>
+        /// <summary>Probabilidad de que lo llamen a una entrevista esta semana (0 a 1). Baja si su Instante público tiene fotos que pesan (<see cref="Devices.InstanteSystem.HiringFactor"/>).</summary>
         public static double InterviewChance(World world, ContentDatabase content, Character character, JobSearch search)
         {
             JobSearchDefinition? rules = Definition(content, character);
@@ -113,6 +113,10 @@ namespace MistakesLife.Core.Economy
             {
                 chance *= rules.LongSearchFactor;
             }
+
+            // Muchas empresas revisan las redes de quien postula: las fotos públicas de Instante que
+            // pesan en una entrevista bajan la probabilidad de que te llamen, sea cual sea la forma de buscar.
+            chance *= Devices.InstanteSystem.HiringFactor(content, character);
 
             if (method.NeedsContact && !(search.ContactId.HasValue && world.TryGetCharacter(search.ContactId.Value, out Character? contact) && contact.IsAlive))
             {
