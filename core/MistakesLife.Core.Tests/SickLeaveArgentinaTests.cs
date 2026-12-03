@@ -184,6 +184,15 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void VidasEnArgentinaConLaburoEnBlanco_VivenLosDosAccidentes()
+        {
+            var seen = CareerAreaLives.ArgentinaAccidentEvents(Content, lives: 6);
+
+            Assert.Contains("evento.argentina.accidente.trabajo", seen);
+            Assert.Contains("evento.argentina.accidente.in_itinere", seen);
+        }
+
+        [Fact]
         public void LosAccidentesDeArgentina_TienenLugar_YVanALaArt()
         {
             foreach (string id in new[] { "evento.argentina.accidente.trabajo", "evento.argentina.accidente.in_itinere" })

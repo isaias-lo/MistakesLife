@@ -1018,6 +1018,42 @@ namespace MistakesLife.Core.Tests
             return seen;
         }
 
+        /// <summary>
+        /// Los accidentes del trabajo de Argentina (D8-2d). Las vidas al azar nacen en Chile, así que
+        /// acá se juegan vidas en Argentina hasta los 25, entran a un laburo en blanco con su equipo
+        /// y les pasa el accidente en el laburo o el in itinere (StartNow revisa sus condiciones).
+        /// </summary>
+        public static HashSet<string> ArgentinaAccidentEvents(ContentDatabase content, int lives, int startAge = 25)
+        {
+            var seen = new HashSet<string>();
+            string[] accidents = { "evento.argentina.accidente.trabajo", "evento.argentina.accidente.in_itinere" };
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 2400 + (ulong)i, "pais.argentina");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null || Health.SickLeaveRules.OnLeave(player, world.Date))
+                {
+                    continue;
+                }
+
+                player.Job = new Economy.Job(Economy.JobKind.Employee, 800000m, 1);
+                player.SetFlag(Economy.JobSearchRules.WorkingFlag);
+                // Unas semanas para que se arme su equipo (el accidente en el laburo es con su jefa).
+                PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 3);
+                int before = world.EventHistory.Count;
+                if (player.IsAlive && session.Pending == null && session.Events.StartNow(world, accidents[i % 2]))
+                {
+                    PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
         private static void Play(LifeSession session, int age)
         {
             PlayUntilWeek(session, age * GameDate.WeeksPerYear);
