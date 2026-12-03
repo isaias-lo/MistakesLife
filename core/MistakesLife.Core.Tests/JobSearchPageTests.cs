@@ -72,16 +72,20 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
-        /// Una vida que trabaja en desarrollo con su equipo armado. Si la vida llegó sin pega a ese
-        /// día, el equipo se arma igual que lo arma el juego la primera semana de un trabajo nuevo.
+        /// Una vida con pega y su equipo ya armado. El equipo se arma en la semana siguiente a
+        /// entrar, así que se avanza una semana si la vida venía sin pega.
         /// </summary>
-        private static LifeSession WithTeam()
+        private static LifeSession WorkingWithTeam()
         {
             LifeSession session = WorkTaskTests.WorkingIn("carrera.software.area.desarrollo");
-            Character player = session.World.Player;
-            if (!Work.WorkRules.InTeam(player))
+            for (int week = 0; week < 4 && !Work.WorkRules.InTeam(session.World.Player); week++)
             {
-                player.Team = Work.WorkRules.Form(session.World, session.Content, player, new Randomness.GameRandom(21));
+                while (session.Pending != null)
+                {
+                    session.Choose(session.Pending.AvailableOptions[0]);
+                }
+
+                session.Advance(1);
             }
 
             return session;
@@ -90,7 +94,7 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void ConPegaYEquipo_NoHayPaginaDeBusqueda()
         {
-            LifeSession session = WithTeam();
+            LifeSession session = WorkingWithTeam();
             Assert.True(Work.WorkRules.InTeam(session.World.Player));
             Assert.Null(new LifePresenter(session).JobSearchPage());
         }
@@ -98,7 +102,7 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void TuPega_LlevaElIconoDeSuArea_YTuEquipoElSelloDeSuTrabajo()
         {
-            LifeSession session = WithTeam();
+            LifeSession session = WorkingWithTeam();
             var presenter = new LifePresenter(session);
             Character player = session.World.Player;
 

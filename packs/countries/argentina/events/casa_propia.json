@@ -1,0 +1,80 @@
+[
+  {
+    "id": "evento.argentina.casa.visita",
+    "con": "corredor",
+    "lugar": "lugar.visita_casa",
+    "fecha": "visita_casa",
+    "condiciones": "jugador.pareja == nada",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.visita.quedarsela",
+        "tendencia": "25 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.elegir_casa()",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.visita.ofrecer_menos",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.ofrecer_casa()",
+          "persona.confianza += 1"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.visita.pensarlo",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.pensar_casa()"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.visita.seguir_buscando",
+        "tendencia": "15",
+        "efectos": [
+          "jugador.seguir_buscando_casa()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.casa.visita.con_pareja",
+    "con": "corredor",
+    "lugar": "lugar.visita_casa",
+    "fecha": "visita_casa",
+    "condiciones": "jugador.pareja != nada",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.visita.con_pareja.quedarsela",
+        "tendencia": "25 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.elegir_casa()",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.visita.con_pareja.ofrecer_menos",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.ofrecer_casa()",
+          "persona.confianza += 1"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.visita.con_pareja.pensarlo",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.pensar_casa()"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.visita.con_pareja.seguir_buscando",
+        "tendencia": "15",
+        "efectos": [
+          "jugador.seguir_buscando_casa()"
+        ]
+      }
+    ]
+  }
+]

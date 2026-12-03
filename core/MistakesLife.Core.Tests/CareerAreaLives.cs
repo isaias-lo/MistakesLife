@@ -1018,6 +1018,48 @@ namespace MistakesLife.Core.Tests
             return seen;
         }
 
+        /// <summary>
+        /// La visita a una propiedad en Argentina (D7b-1d-2), con y sin pareja. Las vidas al azar nacen
+        /// en Chile, así que acá se juegan vidas en Argentina hasta los 30 y piden una visita en Mudate.
+        /// </summary>
+        public static HashSet<string> ArgentinaHomeVisitEvents(ContentDatabase content, int lives, int startAge = 30)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 2400 + (ulong)i, "pais.argentina");
+                // La mitad va más joven, cuando casi nadie tiene pareja todavía.
+                Play(session, i % 2 == 0 ? startAge : 19);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null)
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                if (player.Phone == null)
+                {
+                    Effect.Parse("jugador.dar_celular()").Apply(scope);
+                }
+
+                Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
+                player.Routine = new Life.Routine("libre");
+                Economy.SaleListing? listing = Economy.PurchaseRules.Listings(world, content, player, "comuna.la_matanza").FirstOrDefault();
+                if (listing == null || !Economy.HomeVisitRules.CanSchedule(world, content, player))
+                {
+                    continue;
+                }
+
+                int before = world.EventHistory.Count;
+                session.ScheduleHomeVisit(listing.Id);
+                PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 3);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
         private static void Play(LifeSession session, int age)
         {
             PlayUntilWeek(session, age * GameDate.WeeksPerYear);
