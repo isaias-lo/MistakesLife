@@ -75,7 +75,41 @@ namespace MistakesLife.Core.Economy
         /// <summary>El crédito con ese pie y esos años en ese banco: el dividendo con su tasa.</summary>
         public static PurchaseQuote Quote(World world, ContentDatabase content, Character player, MortgageBankDefinition bank, double downShare, int years) =>
             PurchaseRules.Quote(world, content, player, ListingOf(player.HomePurchase ?? throw new InvalidOperationException("No está viendo ninguna casa.")),
-                downShare, years, bank.AnnualRate);
+                downShare, years, RateOf(player, bank));
+
+        /// <summary>Si le pagan el sueldo en ese banco: trabaja con contrato y su cuenta está ahí.</summary>
+        public static bool SalaryIn(Character player, MortgageBankDefinition bank) =>
+            player.Job?.Kind == JobKind.Employee && player.Account?.BankId == bank.BankId;
+
+        /// <summary>
+        /// La tasa que ese banco le cobra a esta persona por la casa que eligió: la general, o la más
+        /// baja de las rebajas que le tocan (sueldo en el banco, vivienda en las comunas del banco).
+        /// </summary>
+        public static double RateOf(Character player, MortgageBankDefinition bank)
+        {
+            double rate = bank.AnnualRate;
+            if (bank.SalaryRate is double salary && SalaryIn(player, bank))
+            {
+                rate = Math.Min(rate, salary);
+            }
+
+            if (bank.LocalRate is double local && player.HomePurchase != null && bank.LocalCommunes.Contains(player.HomePurchase.CommuneId))
+            {
+                rate = Math.Min(rate, local);
+            }
+
+            return rate;
+        }
+
+        /// <summary>
+        /// Cuánto sería esa cuota en pesos en unos años si los precios siguen subiendo como en los
+        /// últimos 12 meses (el crédito se ajusta por inflación: la cuota en la unidad no cambia).
+        /// </summary>
+        public static decimal PaymentLater(World world, Character player, decimal payment, int years)
+        {
+            double inflation = Math.Max(0, world.EconomyOf(player.Residence!.CountryId)?.InflationLast12Months ?? 0);
+            return Math.Round(payment * (decimal)Math.Pow(1 + inflation, years), 0, MidpointRounding.AwayFromZero);
+        }
 
         /// <summary>Si ya le pidió la preaprobación a ese banco (para esta casa).</summary>
         public static MortgageRequest? RequestTo(Character player, string bankId) =>
@@ -215,7 +249,7 @@ namespace MistakesLife.Core.Economy
         public static IReadOnlyList<MortgageBankDefinition> ApprovedBanks(ContentDatabase content, Character player) =>
             Banks(content, player)
                 .Where(b => RequestTo(player, b.BankId)?.Result == Approved)
-                .OrderBy(b => b.AnnualRate)
+                .OrderBy(b => RateOf(player, b))
                 .ToList();
 
         /// <summary>Ya leyó las preaprobaciones nuevas (el momento pasó): no vuelven a detener el tiempo.</summary>

@@ -3704,10 +3704,38 @@ namespace MistakesLife.Core.Presentation
                     requestable++;
                 }
 
-                banks.Add(new HomeBankView(bank.BankId, T(bank.BankId), Text("ui.mitecho.banco.tasa", Percent(bank.AnnualRate)),
-                    Text("ui.mitecho.banco.dividendo", MoneyLabel(bankQuote.Payment)), state, status, state == "aprobado"));
+                double rate = MortgageRules.RateOf(player, bank);
+                var bankView = new HomeBankView(bank.BankId, T(bank.BankId), Text("ui.mitecho.banco.tasa", Percent(rate)),
+                    Text("ui.mitecho.banco.dividendo", MoneyLabel(bankQuote.Payment)), state, status, state == "aprobado");
+                if (bank.SalaryRate is double salaryRate)
+                {
+                    // Lo que rebaja cobrar el sueldo ahí: lo tienes, o lo que pagarías si lo tuvieras.
+                    bankView.RateNote = MortgageRules.SalaryIn(player, bank)
+                        ? T("ui.mitecho.banco.con_sueldo")
+                        : rate <= salaryRate ? string.Empty : Text("ui.mitecho.banco.sin_sueldo", Percent(salaryRate));
+                }
+
+                if (bank.LocalRate is double localRate && rate >= localRate && bank.LocalCommunes.Contains(purchase.CommuneId) && !MortgageRules.SalaryIn(player, bank))
+                {
+                    bankView.RateNote = Text("ui.mitecho.banco.en_comuna", T(purchase.CommuneId));
+                }
+
+                if (terms.LaterPaymentYears > 0 && bankQuote.Payment > 0)
+                {
+                    decimal later = MortgageRules.PaymentLater(world, player, bankQuote.Payment, terms.LaterPaymentYears);
+                    bankView.NowLabel = Text("ui.mitecho.banco.cuota_ano", 1, MoneyLabel(bankQuote.Payment));
+                    bankView.LaterLabel = Text("ui.mitecho.banco.cuota_ano", terms.LaterPaymentYears + 1, MoneyLabel(later));
+                    bankView.LaterRatio = (double)(later / bankQuote.Payment);
+                }
+
+                banks.Add(bankView);
             }
 
+            // Donde el crédito se ajusta por inflación (UVA), la nota explica las dos barras de la cuota.
+            string laterNote = terms.LaterPaymentYears > 0 && banks.Count > 0
+                ? "\n\n" + Text("ui.mitecho.pagar.cuota_sube", terms.LaterPaymentYears + 1,
+                    Percent(Math.Max(0, world.EconomyOf(player.Residence!.CountryId)?.InflationLast12Months ?? 0)))
+                : string.Empty;
             string requestLabel = locked ? T("ui.mitecho.pagar.esperando")
                 : requestable == 0 ? T("ui.mitecho.pagar.todos_pedidos")
                 : requestable == 1 ? T("ui.mitecho.pagar.pedir_uno")
@@ -3725,7 +3753,7 @@ namespace MistakesLife.Core.Presentation
                 requestLabel,
                 down,
                 term,
-                T("ui.mitecho.pagar.nota"));
+                T("ui.mitecho.pagar.nota") + laterNote);
             AddDownPaymentHelp(view, down, term);
             return view;
         }

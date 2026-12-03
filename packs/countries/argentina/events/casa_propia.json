@@ -76,5 +76,28 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evento.argentina.casa.preaprobado",
+    "lugar": "lugar.casa",
+    "fecha": "preaprobacion_casa",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.preaprobado.seguir",
+        "tendencia": "40 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.aceptar_credito_casa()",
+          "jugador.felicidad += 3"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.preaprobado.esperar",
+        "condiciones": "jugador.bancos_casa_esperando > 0",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.ver_respuesta_banco()"
+        ]
+      }
+    ]
   }
 ]
