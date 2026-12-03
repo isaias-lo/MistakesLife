@@ -982,6 +982,42 @@ namespace MistakesLife.Core.Tests
             return seen;
         }
 
+        /// <summary>
+        /// Los eventos del banco en Argentina (D7b-1d-1). Las vidas al azar nacen en Chile, así que
+        /// acá se juegan vidas en Argentina hasta los 20, sin cuenta: una pide abrirla desde Tu dinero
+        /// y a la otra le llega un laburo en blanco, donde el jefe le pide el CBU.
+        /// </summary>
+        public static HashSet<string> ArgentinaBankEvents(ContentDatabase content, int lives, int startAge = 20)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 2300 + (ulong)i, "pais.argentina");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null || player.Account != null)
+                {
+                    continue;
+                }
+
+                int before = world.EventHistory.Count;
+                if (i % 2 == 0)
+                {
+                    session.Request("evento.argentina.banco.abrir_cuenta");
+                }
+                else
+                {
+                    player.Job = new Economy.Job(Economy.JobKind.Employee, 800000m, 1);
+                }
+
+                PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 4);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
         private static void Play(LifeSession session, int age)
         {
             PlayUntilWeek(session, age * GameDate.WeeksPerYear);
