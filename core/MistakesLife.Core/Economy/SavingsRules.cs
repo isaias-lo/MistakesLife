@@ -50,10 +50,15 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>
         /// La tasa anual que gana hoy ese producto, sin la variación del mes del fondo: la inflación
-        /// del país en este momento más su "tasa_real".
+        /// del país en este momento más su "tasa_real", o su "tasa_nominal" si paga fijo en pesos.
         /// </summary>
         public static double AnnualRate(World world, Character character, SavingsProductDefinition product)
         {
+            if (product.NominalRate.HasValue)
+            {
+                return product.NominalRate.Value;
+            }
+
             double inflation = character.Residence == null ? 0 : world.EconomyOf(character.Residence.CountryId)?.AnnualInflation ?? 0;
             return inflation + product.RealRate;
         }

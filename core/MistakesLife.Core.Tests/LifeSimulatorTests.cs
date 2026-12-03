@@ -65,7 +65,7 @@ namespace MistakesLife.Core.Tests
             var simulator = new LifeSimulator(RepoPacks.Content);
             SimulationReport young = null!, old = null!;
             HashSet<string> careers = null!, sick = null!, struggling = null!, careerSeeds = null!, separated = null!,
-                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!;
+                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!;
             Parallel.Invoke(
                 () => young = simulator.Run(lives: 1000, finalAge: 25),
                 // 300 hasta los 85: algunos eventos de adultos le pasan a cerca del 1 % de las vidas
@@ -117,9 +117,11 @@ namespace MistakesLife.Core.Tests
                 // Y vidas que usan Flechazo hasta la primera cita en cada lugar (el simulador no usa la app).
                 () => flechazo = CareerAreaLives.FlechazoDateEvents(RepoPacks.Content, lives: 2),
                 // Y vidas que van a la entrevista en la oficina y viven la oferta en persona y por correo.
-                () => meetings = CareerAreaLives.JobMeetingEvents(RepoPacks.Content, lives: 24));
+                () => meetings = CareerAreaLives.JobMeetingEvents(RepoPacks.Content, lives: 24),
+                // Y vidas en Argentina, que no salen al azar (se nace en Chile), para los momentos de su banco.
+                () => argentinaBank = CareerAreaLives.ArgentinaBankEvents(RepoPacks.Content, lives: 4));
 
-            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).ToArray();
+            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).ToArray();
 
             Assert.Empty(never);
         }

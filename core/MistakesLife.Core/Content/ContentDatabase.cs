@@ -2213,11 +2213,12 @@ namespace MistakesLife.Core.Content
             {
                 bool deposit = product.Kind == SavingsProductDefinition.Deposit;
                 if (!product.Id.StartsWith("ahorro.", StringComparison.Ordinal) || !kinds.Contains(product.Kind)
-                    || product.RealRate < -0.05 || product.RealRate > 0.1
+                    || product.RealRate < -0.15 || product.RealRate > 0.1
+                    || (product.NominalRate.HasValue && (product.NominalRate.Value < 0 || product.NominalRate.Value > 1 || product.RealRate != 0))
                     || deposit != (product.TermsDays.Count > 0) || product.TermsDays.Any(d => d < 7) || product.TermsDays.Distinct().Count() != product.TermsDays.Count
                     || product.AnnualSwing < 0 || product.ShockShare < 0 || product.ShockShare > 1)
                 {
-                    _errors.Add(new ContentError($"{where}, {product.Id}", "el id parte con 'ahorro.', el tipo es cuenta, deposito o fondo, la tasa_real va de -0,05 a 0,1, solo el depósito tiene plazos_dias (de 7 días o más, sin repetir) y variacion_anual y parte_golpe no son negativas (parte_golpe hasta 1)."));
+                    _errors.Add(new ContentError($"{where}, {product.Id}", "el id parte con 'ahorro.', el tipo es cuenta, deposito o fondo, la tasa_real va de -0,15 a 0,1 (o una tasa_nominal de 0 a 1, sin tasa_real), solo el depósito tiene plazos_dias (de 7 días o más, sin repetir) y variacion_anual y parte_golpe no son negativas (parte_golpe hasta 1)."));
                 }
             }
 

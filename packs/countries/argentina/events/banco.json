@@ -1,0 +1,37 @@
+[
+  {
+    "id": "evento.argentina.banco.abrir_cuenta",
+    "lugar": "lugar.dinero",
+    "a_pedido": { "texto": "accion.dinero.abrir_cuenta", "por_ano": "0.5 + jugador.responsabilidad / 100" },
+    "condiciones": "jugador.edad >= 18 && !jugador.tiene_cuenta",
+    "enfriamiento_semanas": 4,
+    "opciones": [
+      { "texto": "opcion.argentina.banco.patria", "tendencia": "40 + jugador.responsabilidad / 4",
+        "efectos": ["jugador.abrir_cuenta('banco.argentina.patria')"] },
+      { "texto": "opcion.argentina.banco.porteno", "tendencia": "25 + jugador.apertura / 4",
+        "efectos": ["jugador.abrir_cuenta('banco.argentina.porteno')"] },
+      { "texto": "opcion.argentina.banco.plata", "tendencia": "si(jugador.puede_abrir_cuenta('banco.argentina.plata'), 30 + jugador.extraversion / 4, 3)",
+        "efectos": ["jugador.abrir_cuenta('banco.argentina.plata')"] },
+      { "texto": "opcion.argentina.banco.despues", "tendencia": "(100 - jugador.responsabilidad) / 4" }
+    ]
+  },
+  {
+    "id": "evento.argentina.banco.cuenta_sueldo",
+    "con": "jefe",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.tipo_trabajo == 'dependiente' && jugador.meses_en_trabajo <= 3 && !jugador.tiene_cuenta",
+    "probabilidad_anual": 1,
+    "enfriamiento_semanas": 8,
+    "veces_maximas": 3,
+    "opciones": [
+      { "texto": "opcion.argentina.banco.sueldo.patria", "tendencia": "40 + jugador.responsabilidad / 4",
+        "efectos": ["jugador.abrir_cuenta('banco.argentina.patria')"] },
+      { "texto": "opcion.argentina.banco.sueldo.porteno", "tendencia": "25 + jugador.apertura / 4",
+        "efectos": ["jugador.abrir_cuenta('banco.argentina.porteno')"] },
+      { "texto": "opcion.argentina.banco.sueldo.plata", "tendencia": "si(jugador.puede_abrir_cuenta('banco.argentina.plata'), 30 + jugador.extraversion / 4, 3)",
+        "efectos": ["jugador.abrir_cuenta('banco.argentina.plata')"] },
+      { "texto": "opcion.argentina.banco.sueldo.la_empresa", "tendencia": "(100 - jugador.responsabilidad) / 5",
+        "efectos": ["jugador.abrir_cuenta('banco.argentina.patria')"] }
+    ]
+  }
+]

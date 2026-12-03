@@ -1,0 +1,10 @@
+[
+  { "id": "correo.argentina.banco.bienvenida", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.argentina.banco.cuenta_abierta"] },
+  { "id": "correo.argentina.banco.solicitud_rechazada", "remitente": "remitente.banco", "tema": "banco",
+    "al_anotar": ["diario.argentina.banco.rechazo_contrato", "diario.argentina.banco.rechazo_renta", "diario.argentina.banco.rechazo_edad"] },
+  { "id": "correo.argentina.banco.credito_aprobado", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.argentina.banco.credito_aprobado"] },
+  { "id": "correo.argentina.banco.tarjeta_aprobada", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.argentina.banco.tarjeta_aprobada"] },
+  { "id": "correo.argentina.banco.pago_minimo", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.argentina.banco.tarjeta_minimo"] },
+  { "id": "correo.argentina.banco.meta_cumplida", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.ahorro.meta_cumplida"] },
+  { "id": "correo.argentina.banco.plazo_fijo_vencido", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.ahorro.deposito_vencido"] }
+]
