@@ -187,8 +187,8 @@ namespace MistakesLife.Core.Economy
         /// <summary>
         /// Probabilidad de que lo llamen por esa postulación: la semanal de la forma "portales"
         /// (con su experiencia, título, edad y la economía del país) repartida entre las
-        /// postulaciones de una semana; menos si le falta experiencia; cero sin la edad,
-        /// el título o los requisitos del área.
+        /// postulaciones de una semana; menos si le falta experiencia (y si su Instante tiene fotos
+        /// públicas que pesan: ver <see cref="JobSearchRules.InterviewChance"/>); cero sin la edad, el título o los requisitos del área.
         /// </summary>
         public static double CallChance(World world, ContentDatabase content, Character character, JobPosting posting, JobSearchMethodDefinition method)
         {
