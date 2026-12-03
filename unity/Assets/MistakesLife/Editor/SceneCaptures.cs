@@ -1133,6 +1133,12 @@ namespace MistakesLife.Unity.Editor
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
             }
 
+            // A los 25 esta vida ya trabaja en software: renuncia para que Trabajo sea tu búsqueda.
+            if (life.Session.World.Player.Job != null)
+            {
+                Effect.Parse("jugador.dejar_trabajo()").Apply(scope);
+            }
+
             Effect.Parse("jugador.marcar('buscando_trabajo')").Apply(scope);
             for (int week = 0; week < 3; week++)
             {
