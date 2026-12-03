@@ -71,10 +71,30 @@ namespace MistakesLife.Core.Tests
             Assert.True(presenter.JobSearchPage()!.Searching);
         }
 
+        /// <summary>
+        /// Una vida con pega y su equipo ya armado. El equipo se arma en la semana siguiente a
+        /// entrar, así que se avanza una semana si la vida venía sin pega.
+        /// </summary>
+        private static LifeSession WorkingWithTeam()
+        {
+            LifeSession session = WorkTaskTests.WorkingIn("carrera.software.area.desarrollo");
+            for (int week = 0; week < 4 && !Work.WorkRules.InTeam(session.World.Player); week++)
+            {
+                while (session.Pending != null)
+                {
+                    session.Choose(session.Pending.AvailableOptions[0]);
+                }
+
+                session.Advance(1);
+            }
+
+            return session;
+        }
+
         [Fact]
         public void ConPegaYEquipo_NoHayPaginaDeBusqueda()
         {
-            LifeSession session = WorkTaskTests.WorkingIn("carrera.software.area.desarrollo");
+            LifeSession session = WorkingWithTeam();
             Assert.True(Work.WorkRules.InTeam(session.World.Player));
             Assert.Null(new LifePresenter(session).JobSearchPage());
         }
@@ -82,7 +102,7 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void TuPega_LlevaElIconoDeSuArea_YTuEquipoElSelloDeSuTrabajo()
         {
-            LifeSession session = WorkTaskTests.WorkingIn("carrera.software.area.desarrollo");
+            LifeSession session = WorkingWithTeam();
             var presenter = new LifePresenter(session);
             Character player = session.World.Player;
 

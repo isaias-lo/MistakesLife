@@ -167,3 +167,18 @@ Estimaciones por revisar:
 - Simplificaciones: los meses pagos cuentan por cada licencia (la ley los cuenta por cada enfermedad, y las recaídas dentro de 2 años se suman); "cargas de familia" es tener cónyuge o hijos menores; si la licencia pasa de los meses pagos, el mes entero con licencia queda sin sueldo; el juego no distingue los 10 días del empleador de los de la ART porque al trabajador le llega igual.
 - Falta: el choque de tránsito en Argentina (no encontré el total nacional de lesionados de la ANSV, solo los fallecidos), y la reforma laboral en discusión en 2026, que podría cambiar el art. 208.
 
+## Comprar casa: Mudate (D7b-1d-2, `economia.vivienda.comprar` y `ventas` de cada barrio)
+
+Bocetos aprobados por Isaias el 01-12-2026: precios en dólares, el dólar del juego sube con la inflación del juego (como la UF en Chile) y Florencio Varela sin casas en venta hasta tener un precio con fuente. Revisado el 03-12-2026.
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Departamentos en venta, precio medio por m² en octubre de 2026: Palermo US$ 3.475, Caballito US$ 2.442 (CABA US$ 2.493). Casas: Palermo US$ 3.368, CABA US$ 1.815 | [Zonaprop, Index CABA de octubre de 2026](https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/11/INDEX_CABA_REPORTE_2026-10.pdf) | Caballito: 2 ambientes (50 m²) US$ 122.000 y 3 ambientes con portero (70 m²) US$ 171.000. Palermo: depto con amenities (75 m²) US$ 261.000; PH reciclado (110 m²) US$ 370.000 y casona (350 m²) US$ 1.179.000, al precio de las casas de Palermo |
+| PH en Caballito: no encontré un precio por m² publicado | — | **Estimado**: el precio de los deptos de Caballito por la relación casas/deptos de CABA (1.815 / 2.493): US$ 1.778 el m², US$ 124.000 por 70 m² |
+| La Matanza: US$ 1.500 por m², precio de avisos (marzo de 2026) | Mercado Libre y UdeSA, vía Puebla Inmobiliaria (ya en los bocetos) | Depto en monoblock (55 m²) US$ 82.500 y casa de barrio (70 m²) US$ 105.000. Es precio pedido, no de venta |
+| Florencio Varela: solo avisos sueltos (de US$ 340 a 1.400 el m²), sin un índice | — | Sin `ventas`: no aparece en Mudate (decisión de Isaias) |
+| Dólar oficial en el Banco Nación: $1.515 para la venta (21-08-2026, el último dato que encontré) | [El Cronista, 21-08-2026](https://www.cronista.com/finanzas-mercados/dolar-hoy-a-cuanto-cotiza-el-oficial-en-los-bancos-de-la-city-este-viernes-21-de-agosto/) | `valor_unidad`: 1.515. Sube con la inflación del juego. **Por verificar** el de diciembre |
+| Crédito UVA del Banco Nación: hasta 75 % del valor, cuota hasta 25 % de los ingresos, de 15 a 30 años, 6,7 % + UVA con sueldo en el banco (noviembre de 2026; después subió la tasa) | Notas de La Nación, Ámbito e iProfesional de los bocetos; [iProfesional, el Nación subió la tasa](https://www.iprofesional.com/economia/462106-creditos-hipotecarios-uva-nacion-sube-tasa-interes-condiciones-bancos) | Para la cuota del aviso: `pie_minimo` 0,25, `maximo_dividendo_sueldo` 0,25, `tasa_anual` 0,067, `plazo_aviso` 20. La tasa se revisa en 1d-3 (el crédito UVA) |
+| Gastos de compra: 5 % a 9 % (escribano 1 a 2 % + IVA, inmobiliaria 3 a 4 % + IVA, sellos exentos por vivienda única) | Mudafy y Zabala (2026), de los bocetos | `gastos_compra`: 7 % |
+| Antigüedad en el laburo y seguros del crédito: no encontré cifras publicadas | — | **Estimado**: `meses_trabajo` 12 y `seguros_mes` 0,04 % de lo prestado, como en Chile |
+| Ofrecer menos y que el dueño acepte | Las mismas estimaciones de Chile (D7b-1b) | `rebaja_oferta` 5 %, `acepta_oferta` 0,4 |

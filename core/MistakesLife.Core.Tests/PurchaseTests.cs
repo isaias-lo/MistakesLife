@@ -242,11 +242,13 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void Argentina_TodaviaNoTieneCasasALaVenta()
+        public void Argentina_VendeCasasEnMudate_EnDolares()
         {
             LifeSession session = Adult(country: "pais.argentina");
 
-            Assert.Null(new LifePresenter(session).HomeMarket());
+            HomeMarketView? market = new LifePresenter(session).HomeMarket();
+            Assert.NotNull(market);
+            Assert.Equal("mudate", market!.Brand);
         }
 
         [Fact]
