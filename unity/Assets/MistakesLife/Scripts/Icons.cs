@@ -26,6 +26,9 @@ namespace MistakesLife.Unity
         /// <summary>Estudios y trabajo: el birrete.</summary>
         public const string Studies = "estudios";
 
+        /// <summary>Trabajo: un maletín (D15-3g; antes usaba el birrete de Estudios).</summary>
+        public const string Work = "trabajo";
+
         /// <summary>Dinero: la tarjeta.</summary>
         public const string Money = "dinero";
 
@@ -81,6 +84,8 @@ namespace MistakesLife.Unity
                         .Stroke("M3.5 19c0-3.2 2.5-5.2 5.5-5.2s5.5 2 5.5 5.2").Stroke("M14.5 14.4c.6-.2 1.3-.3 2-.3 2.4 0 4 1.6 4 4.4");
                 case Studies:
                     return new VectorIcon().Stroke("M3 9.5 12 5l9 4.5-9 4.5z").Stroke("M7 11.5V16c0 1.4 2.2 2.6 5 2.6s5-1.2 5-2.6v-4.5").Stroke("M21 9.5V15");
+                case Work:
+                    return new VectorIcon().StrokeRect(3.5f, 7.5f, 17f, 11.5f, 2.2f).Stroke("M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5").Stroke("M3.5 12.5h17").Stroke("M11 12.5v1.5h2v-1.5");
                 case Money:
                     return new VectorIcon().StrokeRect(3f, 6.5f, 18f, 12f, 2.5f).Stroke("M16 12.5h2.5").Stroke("M3 10h18");
                 case Home:

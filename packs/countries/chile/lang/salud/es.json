@@ -142,5 +142,20 @@
   "chat.colega.licencia": "Supe lo de tu licencia. Tranquilidad, aquí cubrimos lo tuyo. Mejórate.",
   "chat.colega.licencia.resp.gracias": "Gracias, de verdad. Te debo una.",
   "chat.colega.licencia_vuelta": "¡Por fin de vuelta! Te guardamos tu taza. ¿Almorzamos hoy?",
-  "chat.colega.licencia_vuelta.resp.gracias": "Dale, almorcemos. Gracias por cubrirme."
+  "chat.colega.licencia_vuelta.resp.gracias": "Dale, almorcemos. Gracias por cubrirme.",
+  "evento.chile.accidente.trabajo": "Te resbalas en la escalera de la pega y caes mal sobre el tobillo. No puedes apoyar el pie. {persona} te ve desde la puerta: \"Hay que ir a la mutual, eso es accidente del trabajo\".",
+  "opcion.accidente.trabajo.mutual": "Vas a la mutual. Te atienden, te dan licencia y la mutual paga todo.",
+  "opcion.accidente.trabajo.seguir": "\"No es nada\", dices, y terminas el día cojeando.",
+  "evento.chile.accidente.trayecto": "Camino a la pega la micro frena de golpe y te vas al suelo. Te duele la muñeca y no puedes moverla. Un pasajero te ayuda a bajar.",
+  "opcion.accidente.trayecto.mutual": "Vas a la mutual y avisas que fue camino a la pega: es accidente de trayecto y lo cubre el seguro.",
+  "opcion.accidente.trayecto.aguantar": "Te vendas la muñeca como puedes y sigues a la pega.",
+  "evento.chile.accidente.transito": "Cruzando la calle con luz verde, un auto que dobla no te ve y te pasa a llevar. Llega la ambulancia del SAMU.",
+  "opcion.accidente.transito.urgencia": "Te llevan a urgencias. El SOAP del auto cubre los gastos médicos y el médico te da licencia.",
+  "lugar.micro": "En la micro",
+  "lugar.calle": "En la calle",
+  "diario.licencia.mutual": "Tuve un accidente camino o en la pega. La mutual me dio licencia y me paga desde el primer día.",
+  "pagador.mutual": "La mutual de tu empresa",
+  "remitente.mutual": "Mutual de Seguridad",
+  "correo.licencia.mutual.asunto": "Tu licencia por accidente del trabajo",
+  "correo.licencia.mutual": "Te atendimos por un accidente cubierto por el Seguro de Accidentes del Trabajo (Ley 16.744). Te dimos licencia y nosotros pagamos el subsidio desde el primer día, sin trámites con Fonasa ni con tu isapre. Va adjunta, con su folio y los días de reposo."
 }

@@ -376,6 +376,12 @@ namespace MistakesLife.Unity
         private void DrawIdle(PlaceView place)
         {
             LifePresenter presenter = _presenter!;
+            if (place.Icon != null && place.IconLabel != null)
+            {
+                // El ícono de tu pega o tu carrera, el mismo de Vacante y Laburo (D15-3g).
+                Pieces.IconLine(_body, place.Icon, place.IconLabel);
+            }
+
             if (_group == "trabajo" && presenter.Team() is TeamView team)
             {
                 DrawWork(team);
@@ -479,7 +485,7 @@ namespace MistakesLife.Unity
                 : RowTone.Bad;
             Pieces.PersonHead(_body, _photos.Of(presenter, person.Id), false, person.Name,
                 card.Subtitle.StartsWith(role, System.StringComparison.OrdinalIgnoreCase) ? card.Subtitle : role + " · " + card.Subtitle,
-                Capitalized(person.Feeling), person.Closeness / 100f, tone);
+                Capitalized(person.Feeling), person.Closeness / 100f, tone, person.Icon);
 
             if (result != null)
             {

@@ -568,7 +568,14 @@ namespace MistakesLife.Core.Presentation
 
                 string id = cls.Section ? "lugar.sala_u" : "lugar.sala";
                 string title = Text(cls.Section ? "ui.lugar.titulo.aula" : "ui.lugar.titulo.sala", cls.Name);
-                return new PlaceView(id, title, T(cls.Section ? "ui.lugar.toca.aula" : "ui.lugar.toca.sala"), me, lead, people, things, new List<ActionView>(), null);
+                var place = new PlaceView(id, title, T(cls.Section ? "ui.lugar.toca.aula" : "ui.lugar.toca.sala"), me, lead, people, things, new List<ActionView>(), null);
+                if (cls.Section && player.Studies != null && Session.Content.TryGetCareer(player.Studies.CareerId, out CareerDefinition? career) && career!.Icon != null)
+                {
+                    place.Icon = career.Icon;
+                    place.IconLabel = T(career.Id);
+                }
+
+                return place;
             }
 
             if (group == "trabajo")
@@ -599,7 +606,17 @@ namespace MistakesLife.Core.Presentation
                         : pending == 1 ? T("ui.lugar.agenda.una") : Text("ui.lugar.agenda.varias", pending)));
                 }
 
-                return new PlaceView(WorkplacePlace, T("ui.lugar.titulo.pega"), T("ui.lugar.toca.pega"), me, lead, people, things, team.Actions, workplace);
+                var place = new PlaceView(WorkplacePlace, T("ui.lugar.titulo.pega"), T("ui.lugar.toca.pega"), me, lead, people, things, team.Actions, workplace);
+                (string? icon, string? _) = JobSeal(player);
+                Company? company = world.CompanyById(player.Job?.CompanyId);
+                if (icon != null && player.Job?.Position != null)
+                {
+                    place.Icon = icon;
+                    string position = T(player.Job.Position.PositionId);
+                    place.IconLabel = company?.NameId == null ? position : position + " · " + T(company.NameId);
+                }
+
+                return place;
             }
 
             return null;
@@ -4653,13 +4670,14 @@ namespace MistakesLife.Core.Presentation
                     ? MedicalLineView.ToneBad
                     : MedicalLineView.ToneNeutral;
             bool covered = status != Health.SickLeaveStatus.NoCoverage;
-            string payer = T(leave.PrivatePlan ? Health.SickLeaveRules.PrivatePayer : Health.SickLeaveRules.PublicPayer);
+            string payer = T(Health.SickLeaveRules.PayerOf(leave));
             string end = DateLabel(leave.End);
 
             var lines = new List<MedicalLineView>
             {
                 new MedicalLineView("licencia.dias", T("ui.licencia.dias"), Number(leave.Days),
                     !covered ? T("ui.licencia.dias.sin_subsidio")
+                    : leave.WorkRelated ? T("ui.licencia.dias.mutual")
                     : leave.Days <= rules.UnpaidUpToDays ? Text("ui.licencia.dias.corta", rules.UnpaidDays, rules.UnpaidUpToDays)
                     : Text("ui.licencia.dias.larga", rules.UnpaidUpToDays),
                     MedicalLineView.ToneNeutral),
@@ -4667,7 +4685,7 @@ namespace MistakesLife.Core.Presentation
                     Text("ui.licencia.del_al", DateLabel(leave.Start), end), MedicalLineView.ToneNeutral),
                 new MedicalLineView("licencia.causa", T("ui.licencia.causa"), T(leave.CauseId), string.Empty, MedicalLineView.ToneNeutral),
                 new MedicalLineView("licencia.paga", T("ui.licencia.quien_paga"), covered ? payer : T("ui.licencia.nadie"),
-                    covered ? T("ui.licencia.subsidio") : T("ui.licencia.sin_subsidio.por_que"),
+                    !covered ? T("ui.licencia.sin_subsidio.por_que") : leave.WorkRelated ? T("ui.licencia.subsidio.mutual") : T("ui.licencia.subsidio"),
                     covered ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad),
             };
 
@@ -6044,7 +6062,11 @@ namespace MistakesLife.Core.Presentation
         private PersonRowView InterestingRow(Character person)
         {
             PersonRowView row = Row(person, person.Job?.Position == null ? string.Empty : T(person.Job.Position.PositionId));
-            return new PersonRowView(row.Id, row.Name, row.Initials, row.AgeInYears, true, row.Relation, row.Life, 0, T("ui.gente.no_se_conocen"), LifeBarLevel.Low);
+            return new PersonRowView(row.Id, row.Name, row.Initials, row.AgeInYears, true, row.Relation, row.Life, 0, T("ui.gente.no_se_conocen"), LifeBarLevel.Low)
+            {
+                Icon = row.Icon,
+                IconWord = row.IconWord,
+            };
         }
 
         /// <summary>
@@ -6111,7 +6133,60 @@ namespace MistakesLife.Core.Presentation
                 : toward.Affection >= 60 ? LifeBarLevel.Good
                 : toward.Affection >= 40 ? LifeBarLevel.Middle
                 : LifeBarLevel.Low;
-            return new PersonRowView(person.Id, name, initials, person.AgeInYears(at), true, relation, LifeLine(person), toward.Affection, T(FeelingKey(toward)), level);
+            var row = new PersonRowView(person.Id, name, initials, person.AgeInYears(at), true, relation, LifeLine(person), toward.Affection, T(FeelingKey(toward)), level);
+            (row.Icon, row.IconWord) = JobSeal(person);
+            return row;
+        }
+
+        /// <summary>La lupa del sello de quien busca pega (D15-3g).</summary>
+        public const string SearchingIcon = "\U0001F50E";
+
+        /// <summary>
+        /// El sello de la foto carnet de alguien (D15-3g): el ícono de su pega (el del área o la
+        /// carrera, como en Vacante y Laburo; un maletín si el juego no sabe cuál), el de lo que
+        /// estudia o una lupa si busca pega, con su palabra. Nada si no anda en nada de eso.
+        /// </summary>
+        private (string? Icon, string? Word) JobSeal(Character person)
+        {
+            if (!person.IsAlive)
+            {
+                return (null, null);
+            }
+
+            string g = person.Gender == Gender.Female ? ".f" : ".m";
+            if (person.Job != null || person.WorkStatus == WorkStatus.Working)
+            {
+                if (person.Job?.Position != null && Session.Content.TryGetCareerArea(person.Job.Position.AreaId, out CareerAreaDefinition? area))
+                {
+                    string key = area!.CareerId + ".persona" + g;
+                    return (area.Icon ?? RubroIcon(area.CareerId), HasText(key) ? T(key) : T(person.Job.Position.PositionId));
+                }
+
+                return (GeneralIcon, T("ui.gente.vida.trabaja"));
+            }
+
+            // Tu jefa y tus colegas trabajan contigo: su sello es el de tu pega.
+            Character player = Session.World.Player;
+            if (person.Id != player.Id && Work.WorkRules.InTeam(player) && player.Job?.Position != null
+                && (Work.WorkRules.Boss(Session.World, player)?.Id == person.Id || Work.WorkRules.Colleagues(Session.World, player).Any(c => c.Id == person.Id))
+                && Session.Content.TryGetCareerArea(player.Job.Position.AreaId, out CareerAreaDefinition? yours))
+            {
+                return (yours!.Icon ?? RubroIcon(yours.CareerId), T("ui.gente.vida.trabaja"));
+            }
+
+            if (person.Studies != null)
+            {
+                return Session.Content.TryGetCareer(person.Studies.CareerId, out CareerDefinition? career) && career!.Icon != null
+                    ? (career.Icon, T("ui.gente.vida.estudia_algo"))
+                    : ((string?)null, (string?)null);
+            }
+
+            if (person.WorkStatus == WorkStatus.Unemployed || person.HasFlag(JobSearchRules.SearchingFlag))
+            {
+                return (SearchingIcon, T("ui.gente.vida.busca_pega"));
+            }
+
+            return (null, null);
         }
 
         /// <summary>

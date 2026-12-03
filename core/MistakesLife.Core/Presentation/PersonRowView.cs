@@ -49,5 +49,15 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>El color de la barra: verde, amarilla o roja (roja también si te guarda rencor).</summary>
         public LifeBarLevel Level { get; }
+
+        /// <summary>
+        /// El sello de la foto carnet (D15-3g, opción B aprobada por Isaias el 02-12-2026): el
+        /// ícono de lo que hace (su carrera u oficio, el mismo de Vacante y Laburo, o una lupa si
+        /// busca pega); null si no trabaja, no estudia ni busca, o si murió.
+        /// </summary>
+        public string? Icon { get; set; }
+
+        /// <summary>Lo que dice el sello en palabras ("Enfermera", "Busca pega"): va escrito al lado, nunca el ícono solo.</summary>
+        public string? IconWord { get; set; }
     }
 }

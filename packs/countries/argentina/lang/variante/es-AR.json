@@ -389,5 +389,17 @@
   "ui.mitecho.estado.contado": "La pagás al contado. Lo que sigue son los papeles y la firma con el escribano.",
   "ui.mitecho.estado.credito": "La pagás con un crédito del {0} a {1} años. Lo que sigue son los papeles y la firma con el escribano.",
   "ui.mitecho.como_pagas": "¿Cómo la pagás?",
-  "ui.mitecho.estado.visita": "Visita el {0} con {1}, de la inmobiliaria"
+  "ui.mitecho.estado.visita": "Visita el {0} con {1}, de la inmobiliaria",
+  "evento.busqueda.empezar": "Hace un tiempo que estás sin laburo y sin buscar. Te sentás con el celular y un cuaderno a pensar si es momento de empezar.",
+  "opcion.busqueda.empezar.si": "Empezás a buscar. La semana que viene decidís cómo.",
+  "opcion.busqueda.empezar.no": "Todavía no. Te das unas semanas más.",
+  "evento.busqueda.cambiar_forma_ahora": "Mirás cómo va tu búsqueda y te preguntás si la estás haciendo bien.",
+  "opcion.busqueda.cambiar_forma_ahora.seguir": "Seguís como venís.",
+  "accion.busqueda.empezar": "Empezar a buscar laburo",
+  "accion.busqueda.empezar.nota": "La semana que viene elegís cómo: portales, a mano, contactos u oficina de empleo",
+  "accion.busqueda.cambiar_forma": "Cambiar cómo buscás",
+  "accion.busqueda.cambiar_forma.nota": "Portales, pocas ofertas a mano, pedirle a un contacto o la oficina de empleo",
+  "ui.busqueda.no_buscas": "No estás buscando laburo",
+  "ui.busqueda.no_buscas_nota": "Para postularte en {0}, primero decidí buscar.",
+  "ui.busqueda.para_ti": "{0} · para vos hoy"
 }

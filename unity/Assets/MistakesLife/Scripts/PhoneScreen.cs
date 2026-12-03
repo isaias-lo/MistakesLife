@@ -100,6 +100,16 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Abre el celular en un aviso del portal de empleo (desde la vitrina de tu búsqueda, D15-3g).</summary>
+        public void ShowJobPosting(LifePresenter presenter, string postingId)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            DrawJobPosting(postingId);
+        }
+
         /// <summary>Abre el celular en la app de casas (D7b-1a): 0 los avisos, 1 el primer aviso abierto.</summary>
         public void ShowHomeMarket(LifePresenter presenter, int page)
         {
