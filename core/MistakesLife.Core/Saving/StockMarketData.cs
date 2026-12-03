@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>La bolsa de un país guardada (desde la versión 72).</summary>
+    /// <summary>La bolsa de un país guardada (desde la versión 73).</summary>
     internal sealed class StockMarketData
     {
         public string CountryId { get; set; } = string.Empty;

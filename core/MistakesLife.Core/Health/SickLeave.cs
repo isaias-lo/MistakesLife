@@ -8,8 +8,9 @@ namespace MistakesLife.Core.Health
     /// </summary>
     public sealed class SickLeave
     {
-        public SickLeave(GameDate start, int days, string causeId, int folio, bool privatePlan, decimal dailyPay, SickLeaveStatus status)
+        public SickLeave(GameDate start, int days, string causeId, int folio, bool privatePlan, decimal dailyPay, SickLeaveStatus status, bool workRelated = false)
         {
+            WorkRelated = workRelated;
             Start = start;
             Days = days;
             CauseId = causeId;
@@ -20,6 +21,12 @@ namespace MistakesLife.Core.Health
         }
 
         public GameDate Start { get; }
+
+        /// <summary>
+        /// Si es por un accidente del trabajo o de trayecto (D8-2c): la paga la mutual de la empresa
+        /// (Ley 16.744), desde el primer día y sin revisión de la COMPIN ni de la isapre.
+        /// </summary>
+        public bool WorkRelated { get; }
 
         /// <summary>Días de reposo.</summary>
         public int Days { get; }

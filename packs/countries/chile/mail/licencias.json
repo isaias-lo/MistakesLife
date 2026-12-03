@@ -1,11 +1,12 @@
 [
-  { "id": "correo.licencia.emitida", "remitente": "remitente.licencia_electronica", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.inicio"] },
-  { "id": "correo.licencia.sin_subsidio", "remitente": "remitente.licencia_electronica", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.sin_subsidio"] },
-  { "id": "correo.licencia.autorizada.compin", "remitente": "remitente.compin", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.autorizada.compin"] },
-  { "id": "correo.licencia.autorizada.isapre", "remitente": "remitente.isapre", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.autorizada.isapre"] },
-  { "id": "correo.licencia.rechazada.compin", "remitente": "remitente.compin", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.rechazada.compin"] },
-  { "id": "correo.licencia.rechazada.isapre", "remitente": "remitente.isapre", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.rechazada.isapre"] },
-  { "id": "correo.licencia.reclamo_recibido", "remitente": "remitente.reclamos_licencia", "tema": "salud", "al_anotar": ["diario.licencia.reclamo"] },
-  { "id": "correo.licencia.reclamo_ganado", "remitente": "remitente.reclamos_licencia", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.reclamo_ganado"] },
-  { "id": "correo.licencia.reclamo_perdido", "remitente": "remitente.reclamos_licencia", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.reclamo_perdido"] }
+  {"id": "correo.licencia.emitida", "remitente": "remitente.licencia_electronica", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.inicio"]},
+  {"id": "correo.licencia.sin_subsidio", "remitente": "remitente.licencia_electronica", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.sin_subsidio"]},
+  {"id": "correo.licencia.autorizada.compin", "remitente": "remitente.compin", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.autorizada.compin"]},
+  {"id": "correo.licencia.autorizada.isapre", "remitente": "remitente.isapre", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.autorizada.isapre"]},
+  {"id": "correo.licencia.rechazada.compin", "remitente": "remitente.compin", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.rechazada.compin"]},
+  {"id": "correo.licencia.rechazada.isapre", "remitente": "remitente.isapre", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.rechazada.isapre"]},
+  {"id": "correo.licencia.reclamo_recibido", "remitente": "remitente.reclamos_licencia", "tema": "salud", "al_anotar": ["diario.licencia.reclamo"]},
+  {"id": "correo.licencia.reclamo_ganado", "remitente": "remitente.reclamos_licencia", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.reclamo_ganado"]},
+  {"id": "correo.licencia.reclamo_perdido", "remitente": "remitente.reclamos_licencia", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.reclamo_perdido"]},
+  {"id": "correo.licencia.mutual", "remitente": "remitente.mutual", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.mutual"]}
 ]

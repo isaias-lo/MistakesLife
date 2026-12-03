@@ -13,7 +13,7 @@ namespace MistakesLife.Core.Saving
 
         public decimal FreelanceRetention { get; set; }
 
-        /// <summary>Lo ganado al vender en la bolsa (desde la versión 72).</summary>
+        /// <summary>Lo ganado al vender en la bolsa (desde la versión 73).</summary>
         public decimal StockGains { get; set; }
     }
 }

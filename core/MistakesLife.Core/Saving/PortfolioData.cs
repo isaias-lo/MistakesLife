@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>La cuenta en la corredora guardada (desde la versión 72).</summary>
+    /// <summary>La cuenta en la corredora guardada (desde la versión 73).</summary>
     internal sealed class PortfolioData
     {
         public int OpenedWeek { get; set; }

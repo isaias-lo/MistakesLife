@@ -24,7 +24,7 @@ namespace MistakesLife.Core.Tests
         private const string Development = "carrera.software.area.desarrollo";
 
         /// <summary>Una vida en Chile que a los 25 entra a trabajar en esa área, recién titulada.</summary>
-        private static LifeSession WorkingIn(string areaId, ulong seed = 21)
+        internal static LifeSession WorkingIn(string areaId, ulong seed = 21)
         {
             var session = new LifeSession(Content, seed, "pais.chile");
             session.TimeMachine.Enabled = false;

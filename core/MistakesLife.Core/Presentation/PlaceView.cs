@@ -59,6 +59,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Tu lugar de trabajo (qué tipo de oficina se dibuja); null en el colegio y la u.</summary>
         public WorkplaceView? Workplace { get; }
 
+        /// <summary>El ícono de tu pega o tu carrera (D15-3g), el mismo de Vacante y Laburo; null en el colegio.</summary>
+        public string? Icon { get; set; }
+
+        /// <summary>Lo que va al lado del ícono ("Analista Junior · Código Pacífico", "Ingeniería en Software"); null si no hay ícono.</summary>
+        public string? IconLabel { get; set; }
+
         /// <summary>Si es el colegio o la u (se dibuja una sala); si no, es la pega.</summary>
         public bool IsClassroom => Workplace == null;
 

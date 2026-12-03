@@ -600,6 +600,9 @@ namespace MistakesLife.Unity.Editor
             count += JobPortal(content, folder, "pais.chile", "vacante");
             count += JobPortal(content, folder, "pais.argentina", "laburo");
 
+            // D15-3g: Trabajo sin pega es "Tu búsqueda", con la vitrina de Vacante.
+            count += JobSearch(content, folder);
+
             // D15-3e: la llamada de una empresa (suena, la mini entrevista y la oferta) y la app Llamadas.
             count += Calls(content, folder);
 
@@ -1002,8 +1005,8 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-salud-" + page + ".png"), health: page);
             }
 
-            // La licencia médica (D8-2b): si la vida tiene trabajo, el médico le da 45 días de licencia por
-            // su primer diagnóstico (o un cáncer). Salen la vida con la franja roja, la pieza con el reposo
+            // La licencia médica (D8-2b, D8-2c): si la vida tiene trabajo, se accidenta en la pega y la mutual
+            // le da 18 días de licencia. Salen la vida con la franja roja, la pieza con el reposo y las muletas,
             // y el expediente con su timbre.
             if (GiveSickLeave(content, life))
             {
@@ -1109,6 +1112,49 @@ namespace MistakesLife.Unity.Editor
             BudgetCompare,
             SavingsChoose,
             Savings,
+        }
+
+        /// <summary>
+        /// Tu búsqueda (D15-3g): una vida que estudió software, a los 25, sin pega y buscando con
+        /// celular; en Trabajo se ve cuánto lleva, sus números y la vitrina con tres avisos de Vacante.
+        /// </summary>
+        private static int JobSearch(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, "carrera.software.", 25) || !Settle(life, content, "carrera.software."))
+            {
+                Debug.LogWarning("Capturas: la vida no llegó a los 25; no sale pantalla-busqueda.png.");
+                return 0;
+            }
+
+            var scope = new EventScope(life.Session.World, content, life.Session.World.Player, null, readOnly: false);
+            if (life.Session.World.Player.Phone == null)
+            {
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+            }
+
+            // A los 25 esta vida ya trabaja en software: renuncia para que Trabajo sea tu búsqueda.
+            if (life.Session.World.Player.Job != null)
+            {
+                Effect.Parse("jugador.dejar_trabajo()").Apply(scope);
+            }
+
+            Effect.Parse("jugador.marcar('buscando_trabajo')").Apply(scope);
+            // Busca por portales, como en el boceto (así cuentan las semanas y se ve "Por Portales de empleo").
+            Effect.Parse("jugador.buscar_trabajo('busqueda.forma.portales')").Apply(scope);
+            for (int week = 0; week < 3; week++)
+            {
+                life.Session.Advance(1);
+                Settle(life, content, "carrera.software.");
+            }
+
+            if (life.Phase != LifePhase.Living || life.JobSearchPage()?.Searching != true)
+            {
+                Debug.LogWarning("Capturas: la vida dejó de buscar pega; no sale pantalla-busqueda.png.");
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: TeamScreen.TeamPage);
         }
 
         /// <summary>
@@ -1757,16 +1803,22 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
-        /// <summary>Le da al jugador una licencia de 45 días, como en el boceto; false si no se pudo (sin trabajo o sin reglas).</summary>
+        /// <summary>Le da al jugador una licencia de la mutual por un accidente en la pega (D8-2c), con un contrato si no tenía pega; false si su país no tiene licencias.</summary>
         private static bool GiveSickLeave(ContentDatabase content, LifePresenter life)
         {
             MistakesLife.Core.Characters.Character player = life.Session.World.Player;
-            if (player.Job == null || player.Residence == null || content.SickLeaveRules(player.Residence.CountryId) == null)
+            if (player.Residence == null || content.SickLeaveRules(player.Residence.CountryId) == null)
             {
                 return false;
             }
 
-            Effect.Parse("jugador.dar_licencia('diagnostico.cancer', 45)")
+            if (player.Job == null)
+            {
+                // La vida de las capturas a veces no tiene pega esa semana: entra con contrato para sacar la licencia.
+                player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, 900000, 1);
+            }
+
+            Effect.Parse("jugador.dar_licencia_mutual('diagnostico.accidente_trabajo', 18)")
                 .Apply(new EventScope(life.Session.World, content, player, null, readOnly: false));
             return life.SickLeave() != null;
         }

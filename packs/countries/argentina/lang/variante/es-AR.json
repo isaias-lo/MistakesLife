@@ -344,5 +344,17 @@
   "ui.carta.empiezas": "Empezás",
   "ui.carta.liquido": "Neto aprox.",
   "ui.carta.por_correo": "Si pedís más, te responden por correo la semana siguiente.",
-  "ui.carta.responde_al_cerrar": "Cerrá el celular para responder la carta."
+  "ui.carta.responde_al_cerrar": "Cerrá el celular para responder la carta.",
+  "evento.busqueda.empezar": "Hace un tiempo que estás sin laburo y sin buscar. Te sentás con el celular y un cuaderno a pensar si es momento de empezar.",
+  "opcion.busqueda.empezar.si": "Empezás a buscar. La semana que viene decidís cómo.",
+  "opcion.busqueda.empezar.no": "Todavía no. Te das unas semanas más.",
+  "evento.busqueda.cambiar_forma_ahora": "Mirás cómo va tu búsqueda y te preguntás si la estás haciendo bien.",
+  "opcion.busqueda.cambiar_forma_ahora.seguir": "Seguís como venís.",
+  "accion.busqueda.empezar": "Empezar a buscar laburo",
+  "accion.busqueda.empezar.nota": "La semana que viene elegís cómo: portales, a mano, contactos u oficina de empleo",
+  "accion.busqueda.cambiar_forma": "Cambiar cómo buscás",
+  "accion.busqueda.cambiar_forma.nota": "Portales, pocas ofertas a mano, pedirle a un contacto o la oficina de empleo",
+  "ui.busqueda.no_buscas": "No estás buscando laburo",
+  "ui.busqueda.no_buscas_nota": "Para postularte en {0}, primero decidí buscar.",
+  "ui.busqueda.para_ti": "{0} · para vos hoy"
 }

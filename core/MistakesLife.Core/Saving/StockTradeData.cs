@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Un movimiento de la corredora guardado (desde la versión 72).</summary>
+    /// <summary>Un movimiento de la corredora guardado (desde la versión 73).</summary>
     internal sealed class StockTradeData
     {
         public int Week { get; set; }

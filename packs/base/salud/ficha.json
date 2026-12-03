@@ -1,11 +1,46 @@
 {
   "diagnosticos": [
-    { "id": "diagnostico.hipertension", "marca": "hipertension", "remedio": "remedio.losartan" },
-    { "id": "diagnostico.diabetes", "marca": "diabetes", "remedio": "remedio.metformina" },
-    { "id": "diagnostico.cancer", "marca": "tuvo_cancer" }
+    {
+      "id": "diagnostico.hipertension",
+      "marca": "hipertension",
+      "remedio": "remedio.losartan"
+    },
+    {
+      "id": "diagnostico.diabetes",
+      "marca": "diabetes",
+      "remedio": "remedio.metformina"
+    },
+    {
+      "id": "diagnostico.cancer",
+      "marca": "tuvo_cancer"
+    },
+    {
+      "id": "diagnostico.accidente_trabajo",
+      "marca": "tuvo_accidente_trabajo"
+    },
+    {
+      "id": "diagnostico.accidente_trayecto",
+      "marca": "tuvo_accidente_trayecto"
+    },
+    {
+      "id": "diagnostico.accidente_transito",
+      "marca": "tuvo_accidente_transito"
+    },
+    {
+      "id": "diagnostico.apendicitis",
+      "marca": "operado_apendice"
+    }
   ],
   "riesgos": [
-    { "id": "riesgo.alimentacion", "edad_minima": 18, "alto": "jugador.compra != nada && jugador.compra != 'compra.basica'" },
-    { "id": "riesgo.actividad_fisica", "edad_minima": 18, "alto": "jugador.veces_este_mes('accion.deporte') == 0 && jugador.servicio('servicio.transporte') != 'servicio.transporte.caminando'" }
+    {
+      "id": "riesgo.alimentacion",
+      "edad_minima": 18,
+      "alto": "jugador.compra != nada && jugador.compra != 'compra.basica'"
+    },
+    {
+      "id": "riesgo.actividad_fisica",
+      "edad_minima": 18,
+      "alto": "jugador.veces_este_mes('accion.deporte') == 0 && jugador.servicio('servicio.transporte') != 'servicio.transporte.caminando'"
+    }
   ]
 }

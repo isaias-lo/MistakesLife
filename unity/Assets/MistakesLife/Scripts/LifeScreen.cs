@@ -641,7 +641,13 @@ namespace MistakesLife.Unity
             _court = new CourtScreen(safe);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
-            _team = new TeamScreen(safe) { Changed = MailRead, OpenCard = id => _people.Show(_presenter!, id) };
+            _team = new TeamScreen(safe)
+            {
+                Changed = MailRead,
+                OpenCard = id => _people.Show(_presenter!, id),
+                OpenPortal = page => _phone.ShowJobPortal(_presenter!, page),
+                OpenPosting = id => _phone.ShowJobPosting(_presenter!, id),
+            };
             _actions = new ActionsScreen(safe) { Changed = ActionDone };
             _people = new PeopleScreen(safe) { Changed = ActionDone };
             _place = new PlaceScreen(safe, _home)
@@ -1579,7 +1585,8 @@ namespace MistakesLife.Unity
             UiFactory.Clear(_groups);
             bool living = presenter.Phase == LifePhase.Living;
             bool studies = StudiesScreen.HasStudies(presenter);
-            bool team = presenter.Team() != null;
+            // Trabajo aparece con tu pega o, sin pega, con tu búsqueda (D15-3g).
+            bool team = presenter.Team() != null || presenter.JobSearchPage() != null;
             PhoneView phone = presenter.Phone();
             bool hasPhone = phone.HasPhone || phone.HasMail;
             MoneyView money = presenter.Money();
@@ -1601,7 +1608,7 @@ namespace MistakesLife.Unity
             }
             else
             {
-                Group(Icons.Studies, presenter.Text("ui.grupo.trabajo"), living, false, () => OpenGroup(presenter, "trabajo"), Sound.PageTurn);
+                Group(Icons.Work, presenter.Text("ui.grupo.trabajo"), living, false, () => OpenGroup(presenter, "trabajo"), Sound.PageTurn);
             }
 
             Group(Icons.Money, presenter.Text("ui.grupo.dinero"), living, money.Debts.Count > 0, () => _money.Show(presenter), Sound.Register);
@@ -1620,6 +1627,13 @@ namespace MistakesLife.Unity
             if (group == "gente" && MapScreen.Has(presenter))
             {
                 _map.Show(presenter);
+                return;
+            }
+
+            // Sin pega, Trabajo es tu búsqueda con la vitrina de la app de empleo (D15-3g).
+            if (group == "trabajo" && presenter.Team() == null && presenter.JobSearchPage() != null)
+            {
+                _team.Show(presenter);
                 return;
             }
 
@@ -1778,10 +1792,10 @@ namespace MistakesLife.Unity
             _moreBody.anchoredPosition = Vector2.zero;
             UiFactory.Label(_moreBody, presenter.Text("ui.mas.titulo"), TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
             bool living = presenter.Phase == LifePhase.Living;
-            if (living && StudiesScreen.HasStudies(presenter) && presenter.Team() != null)
+            if (living && StudiesScreen.HasStudies(presenter) && (presenter.Team() != null || presenter.JobSearchPage() != null))
             {
-                // Si estudias y trabajas a la vez, Estudios va abajo y la pega aquí.
-                MoreRow(Icons.Studies, presenter.Text("ui.grupo.trabajo"), () => _team.Show(presenter));
+                // Si estudias y trabajas (o buscas pega) a la vez, Estudios va abajo y la pega aquí.
+                MoreRow(Icons.Work, presenter.Text("ui.grupo.trabajo"), () => _team.Show(presenter));
             }
 
             if (living)

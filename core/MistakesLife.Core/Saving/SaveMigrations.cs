@@ -473,9 +473,13 @@ namespace MistakesLife.Core.Saving
             // viejas no tienen citas ni ofertas en persona o por correo: se leen vacías.
             [70] = save => { },
 
-            // 71 → 72: la bolsa y la app Mercado. Las partidas viejas no tienen bolsa ni cuenta en
-            // la corredora: la bolsa abre la próxima semana con sus precios iniciales.
+            // 71 → 72: licencias por accidente del trabajo o de trayecto (D8-2c). Las licencias
+            // guardadas antes no eran por accidente: se leen como licencias comunes.
             [71] = save => { },
+
+            // 72 → 73: la bolsa y la app Mercado. Las partidas viejas no tienen bolsa ni cuenta en
+            // la corredora: la bolsa abre la próxima semana con sus precios iniciales.
+            [72] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

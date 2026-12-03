@@ -230,7 +230,7 @@ namespace MistakesLife.Core.Saving
                     throw new SaveFormatException($"Estado de licencia médica desconocido: '{leave.Status}'.");
                 }
 
-                var sickLeave = new Health.SickLeave(Date(leave.Week), leave.Days, leave.CauseId, leave.Folio, leave.PrivatePlan, leave.DailyPay, status);
+                var sickLeave = new Health.SickLeave(Date(leave.Week), leave.Days, leave.CauseId, leave.Folio, leave.PrivatePlan, leave.DailyPay, status, leave.WorkRelated);
                 sickLeave.Restore(leave.DecidedWeek.HasValue ? Date(leave.DecidedWeek.Value) : (GameDate?)null,
                     leave.AppealWeek.HasValue ? Date(leave.AppealWeek.Value) : (GameDate?)null, leave.AppealWithReport, leave.PaidDays, leave.Ended);
                 character.SickLeaves.Add(sickLeave);

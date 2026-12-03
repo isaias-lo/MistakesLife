@@ -45,7 +45,7 @@ namespace MistakesLife.Core.Saving
         [System.ComponentModel.DefaultValue(1)]
         public int NextCompanyId { get; set; } = 1;
 
-        /// <summary>Las bolsas de los países (desde la versión 72).</summary>
+        /// <summary>Las bolsas de los países (desde la versión 73).</summary>
         public List<StockMarketData> StockMarkets { get; set; } = new List<StockMarketData>();
 
         /// <summary>Las noticias del mundo (desde la versión 10).</summary>

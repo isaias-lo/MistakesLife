@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Lo que tienes de un instrumento, guardado (desde la versión 72).</summary>
+    /// <summary>Lo que tienes de un instrumento, guardado (desde la versión 73).</summary>
     internal sealed class StockHoldingData
     {
         public string InstrumentId { get; set; } = string.Empty;

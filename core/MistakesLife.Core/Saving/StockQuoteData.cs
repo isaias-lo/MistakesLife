@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>El precio de un instrumento de la bolsa guardado (desde la versión 72).</summary>
+    /// <summary>El precio de un instrumento de la bolsa guardado (desde la versión 73).</summary>
     internal sealed class StockQuoteData
     {
         public string InstrumentId { get; set; } = string.Empty;

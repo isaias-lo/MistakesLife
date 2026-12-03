@@ -363,6 +363,22 @@ Estimaciones por revisar:
 - Ganar el reclamo con un informe de tu médico (`reclamo_gana_con_informe: 0.8`): estimación; la SUSESO no publica el resultado según los antecedentes. Para un rechazo de la COMPIN (que se reclama a la SUSESO) se usa la misma tasa que para la isapre.
 - Los días de licencia por causa (cáncer con tratamiento 90, complicación de la diabetes 30) son estimaciones para que la licencia se note, como pidió Isaias.
 
+### Accidentes y operación como causa de licencia (D8-2c, 2026-12-02)
+
+| Dato | Fuente | Dónde se usa |
+|---|---|---|
+| El seguro de accidentes del trabajo y enfermedades profesionales lo paga entero el empleador a su mutual (o al ISL); cubre desde el primer día de contrato, también el accidente de trayecto (de la casa a la pega o de vuelta), paga el subsidio desde el primer día sin carencia y no lo revisa la COMPIN ni la isapre | Ley 16.744 (arts. 5, 7, 30 y 31); SUSESO; ChileAtiende | `jugador.dar_licencia_mutual`: autorizada al tiro, sin meses cotizados, sin los 3 días sin pago, la paga `pagador.mutual` |
+| Tasa de accidentes del trabajo 2023: 2,6 por cada 100 trabajadores protegidos | SUSESO, Memoria anual / Informe anual de Estadísticas de Seguridad Social 2023 | `evento.chile.accidente.trabajo`: `probabilidad_anual: 0.026` |
+| Días perdidos promedio por accidente del trabajo: 18,3 (SUSESO); 19,9 en las mutualidades (BCN) | SUSESO, Memoria anual 2023; Biblioteca del Congreso Nacional | 18 días de licencia |
+| Accidentes de trayecto: cerca de 1 por cada 100 trabajadores protegidos al año | SUSESO, minuta de accidentabilidad | `evento.chile.accidente.trayecto`: `probabilidad_anual: 0.01` |
+| Siniestros de tránsito 2023: 78.238, con 45.679 lesionados; con unos 19,6 millones de habitantes, 0,23 % de la gente se lesiona en el año | CONASET, estadísticas 2023; INE, proyección de población | `evento.chile.accidente.transito`: `probabilidad_anual: 0.0023` |
+| Apendicitis: 206 egresos hospitalarios por cada 100.000 habitantes al año (2016) | Revista chilena de cirugía, "Apendicitis aguda: análisis descriptivo" (egresos DEIS) | `evento.salud.apendicitis`: `probabilidad_anual: 0.002`, una vez en la vida |
+
+Estimaciones por revisar:
+- Los días por accidente de trayecto (24) salen aproximados de la Memoria de la SUSESO; el choque de tránsito usa los mismos 24 días porque no encontré un promedio publicado.
+- El reposo tras una apendicectomía (14 días, y 21 si esperaste y se complicó) es una estimación; no encontré una cifra pública chilena.
+- El juego no separa mutual de ISL: dice "Mutual de Seguridad" para todos.
+
 ### Tu puntaje (D6-2a, `economia.bancos.puntaje`)
 
 | Dato | Fuente | Valor en el juego |

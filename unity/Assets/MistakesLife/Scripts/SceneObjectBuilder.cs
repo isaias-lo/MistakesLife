@@ -77,6 +77,7 @@ namespace MistakesLife.Unity
             "escena.casa.bono_y_receta" => "ancla.mesa",
             "escena.casa.carpeta_isapre" => "ancla.mesa",
             "escena.casa.licencia_reposo" => "ancla.cama",
+            "escena.casa.muletas" => "ancla.cama",
             "escena.casa.bolsas_tiendas" => "ancla.cama",
             "escena.casa.sello_embargo" => "ancla.tele",
             "escena.casa.carta_tribunal" => "ancla.puerta",
@@ -486,6 +487,11 @@ namespace MistakesLife.Unity
                     kit.Box("Velador", new Vector3(1.36f, 0.26f, 0.72f), new Vector3(0.42f, 0.52f, 0.38f), Palette.Wood);
                     kit.Box("Licencia medica", new Vector3(1.29f, 0.522f, 0.66f), new Vector3(0.16f, 0.004f, 0.22f), Palette.Paper);
                     kit.Box("Caja de remedio", new Vector3(1.47f, 0.543f, 0.82f), new Vector3(0.1f, 0.045f, 0.06f), Color.white);
+                    break;
+                case "escena.casa.muletas":
+                    // Licencia por un accidente (reserva mínima del modelo de Blender): las dos muletas apoyadas en el muro, junto al velador.
+                    kit.Box("Muleta", new Vector3(1.66f, 0.48f, 0.80f), new Vector3(0.025f, 0.96f, 0.025f), new Color(0.74f, 0.76f, 0.79f));
+                    kit.Box("Muleta", new Vector3(1.78f, 0.48f, 0.79f), new Vector3(0.025f, 0.96f, 0.025f), new Color(0.74f, 0.76f, 0.79f));
                     break;
                 case "escena.casa.carpeta_isapre":
                     // Firmaste con una isapre: la carpeta del contrato de salud, parada al fondo de la mesa.
