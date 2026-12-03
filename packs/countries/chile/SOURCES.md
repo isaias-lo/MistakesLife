@@ -498,3 +498,22 @@ Leídos con búsqueda web el 2026-11-29 (el sitio de la BCN no deja leer sus pá
 | Colegios por dependencia, año 2024: Puente Alto 28 municipales, 160 subvencionados, 8 pagados (196); La Pintana 13, 56, 0 (69); Maipú 25, 157, 12 (194); Las Condes 7, 11, 41 (59) | BCN, Reportes comunales 2025 ([Puente Alto](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2025&idcom=13201), [La Pintana](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2025&idcom=13112), [Maipú](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2025&idcom=13119), [Las Condes](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2025&idcom=13114)), datos Mineduc | `ficha.colegios_*`. Los pagados salen de restar al total los municipales y subvencionados |
 | CESFAM (consultorios): Puente Alto 10, La Pintana 7, Maipú 8, Las Condes 2 | BCN, Reportes comunales 2024 (versión del 12-01-2024), datos Minsal | `ficha.consultorios`, con año 2024 |
 | Áreas verdes por habitante | **No se usa todavía**: las cifras que se encontraron son de años y métodos distintos (La Pintana 1,4 y Puente Alto 1,7 m² según SIEDU citado por País Circular; Maipú 3,5 y Las Condes 9,7 según MMA 2016) y no se pueden comparar entre sí | Pendiente de una sola fuente para las 4 comunas (SIEDU del INE) |
+
+## La bolsa: Mercado (D9c parte 1, 2026-12-03)
+
+Las empresas son inventadas, con los rubros de la Bolsa de Santiago. Los números de cada empresa (precio, beta, volatilidad, dividendo) son **estimaciones** parecidas a las de su rubro, no de una empresa real.
+
+| Dato | Fuente | Dónde queda |
+|---|---|---|
+| Remate de 9:30 a 16:00, hasta las 17:00 en verano | DCV (2014) y Rankia; conviene revisar el horario vigente de la Bolsa de Santiago | `abre_minuto`, `cierra_minuto`, `cierra_minuto_verano`, `meses_verano` |
+| 18 años para abrir una cuenta en una corredora | Mayoría de edad para firmar un contrato (Código Civil) | `edad_minima` |
+| La corredora cobra comisión más IVA (19 %) | [CMF Educa](https://www.cmfchile.cl/educa/); **el 0,5 % es una estimación**: cada corredora tiene su tarifario | `comision` 0.005, `iva_comision` 0.19 |
+| Impuesto único del 10 % a la ganancia al vender acciones con presencia bursátil | Ley 21.420 (2022), artículo 107 de la Ley de la Renta | `impuesto_unico_bolsa` 0.1 en `declaracion_anual`. El dólar no lo paga en el juego (simplificación) |
+| Las sociedades anónimas abiertas reparten al menos el 30 % de sus utilidades al año | Ley 18.046, artículo 79 | El correo del dividendo |
+| La junta ordinaria es dentro de los cuatro meses después del balance; el dividendo se paga después | Ley 18.046, artículo 56 | `semana_dividendo` 19 (mediados de mayo) |
+| La bolsa cayó más de 14 % en un día (16-03-2020) | Emol | `caida_al_entrar` 0.14 de la crisis |
+| La bolsa chilena ganó en promedio 13 % real al año desde 1990, aunque en la década de 2010 su ganancia real fue negativa | [PwC Chile, 2025](https://www.pwc.com/cl/es/Sala-de-prensa/2025/El-IPSA-y-la-teoria-del-Arbol-de-Lucas.html) y [Pauta, 2020](https://www.pauta.cl/economia/2020/01/01/resultados-bolsa-chile-siglo-xxi-decada-2010-y-ano-2019.html) | **Estimación** entre ambas: `retorno_real` 6 % en años normales, −10 % en recesión y −20 % en crisis |
+| Cuánto se mueve la bolsa en un año (volatilidad) y cuánto sigue cada empresa a la bolsa (beta) | **Sin fuente** (no encontré una cifra publicada del IPSA) | `volatilidad` 16 % normal, 25 % recesión, 35 % crisis; `beta` y `volatilidad` de cada instrumento |
+| El dólar sube con la inflación de Chile menos la de Estados Unidos (meta de 2 % de la Reserva Federal) y sube en las crisis | Paridad del poder de compra; meta de inflación de la Reserva Federal | `retorno_real_propio` −0.02 y `beta` −0.3 del dólar (la beta es **estimación**) |
+| Dólar a $950 al empezar | Cerca del dólar observado del Banco Central a fines de 2025 | `precio_inicial` del dólar |
+| De quienes entran a una empresa grande en una carrera que contrata una empresa de la bolsa, 3 de cada 10 llegan a una de la bolsa | **Del juego** (no hay un dato de cuánta gente trabaja en empresas que cotizan) | `parte_en_bolsa` 0.3 |

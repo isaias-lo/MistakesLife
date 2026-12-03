@@ -37,5 +37,12 @@ namespace MistakesLife.Core.Content
         /// <summary>Multa si no se declara a tiempo y había que pagar (0.1 = 10 % más de lo que se debía).</summary>
         [JsonProperty("multa_atraso")]
         public double LatePenalty { get; set; }
+
+        /// <summary>
+        /// El impuesto único a la ganancia al vender acciones en bolsa (0.1 = 10 %, Ley 21.420
+        /// en Chile). Se declara en la declaración anual. Si falta, esa ganancia no paga.
+        /// </summary>
+        [JsonProperty("impuesto_unico_bolsa")]
+        public double StockGainsTax { get; set; }
     }
 }

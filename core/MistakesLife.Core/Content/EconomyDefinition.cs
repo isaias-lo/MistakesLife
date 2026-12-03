@@ -84,5 +84,9 @@ namespace MistakesLife.Core.Content
         /// <summary>Los bancos donde se abre una cuenta, o null si el país no los tiene cargados (se maneja solo efectivo).</summary>
         [JsonProperty("bancos")]
         public BanksDefinition? Banks { get; set; }
+
+        /// <summary>La bolsa del país (la app Mercado), o null si el país no la tiene cargada.</summary>
+        [JsonProperty("bolsa")]
+        public StockMarketDefinition? StockMarket { get; set; }
     }
 }

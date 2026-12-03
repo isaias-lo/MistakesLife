@@ -943,6 +943,7 @@ namespace MistakesLife.Core.Content
             ValidateChats();
             ValidateInstantPhotos();
             ValidateFlechazoInterests();
+            ValidateStockMarkets();
             ValidateCallQuestions();
             ValidateChatOpeners();
             ValidateActivities();
@@ -2838,6 +2839,20 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            foreach (CountryDefinition country in _countries.Values.Where(c => c.Economy?.StockMarket != null))
+            {
+                // Lo que escribe la bolsa (Mercado): sus movimientos de la cartola, el diario y los nombres.
+                StockMarketDefinition market = country.Economy!.StockMarket!;
+                var keys = new List<string> { Economy.StockMarketRules.BuyMovement, Economy.StockMarketRules.SellMovement, Economy.StockMarketRules.DividendMovement, Economy.StockMarketRules.DividendJournal };
+                keys.AddRange(market.Sectors.Select(r => r.Id));
+                keys.AddRange(market.Instruments.Select(i => i.Id));
+                keys.AddRange(market.Instruments.Where(i => i.CompanyNameId != null).Select(i => i.CompanyNameId!));
+                foreach (string key in keys)
+                {
+                    yield return new KeyValuePair<string, string>(key, $"bolsa de {country.Id}");
+                }
+            }
+
             foreach (FlechazoInterestDefinition interest in _flechazoInterests.Values)
             {
                 yield return new KeyValuePair<string, string>(interest.Id, $"gusto {interest.Id}");
@@ -3842,6 +3857,100 @@ namespace MistakesLife.Core.Content
                 if (interest.Answers.Count != FlechazoInterestDefinition.Replies || interest.Answers.Select(a => a.Text).Distinct().Count() != interest.Answers.Count)
                 {
                     _errors.Add(new ContentError(where, $"respuestas: cada pregunta tiene {FlechazoInterestDefinition.Replies} respuestas distintas."));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Revisa la bolsa de cada país ("economia.bolsa"): sus fases son del ciclo del país, cada
+        /// instrumento tiene rubro y precio, y cada acción es de una empresa del mundo con carreras
+        /// que existen (la primera es la de su gerente general) y nombre con texto.
+        /// </summary>
+        private void ValidateStockMarkets()
+        {
+            string[] kinds = { StockInstrumentDefinition.Share, StockInstrumentDefinition.Fund, StockInstrumentDefinition.Dollar };
+            foreach (CountryDefinition country in _countries.Values)
+            {
+                StockMarketDefinition? market = country.Economy?.StockMarket;
+                if (market == null)
+                {
+                    continue;
+                }
+
+                string where = $"país {country.Id}, economia.bolsa";
+                if (market.Commission < 0 || market.Commission > 0.1 || market.CommissionVat < 0 || market.ListedShare < 0 || market.ListedShare > 1)
+                {
+                    _errors.Add(new ContentError(where, "comision va de 0 a 0.1, y iva_comision y parte_en_bolsa de 0 a 1."));
+                }
+
+                if (market.DividendWeek < 1 || market.DividendWeek > Time.GameDate.WeeksPerYear || market.OpensMinute >= market.ClosesMinute)
+                {
+                    _errors.Add(new ContentError(where, "semana_dividendo va de 1 a 52 y abre_minuto es antes de cierra_minuto."));
+                }
+
+                foreach (StockMarketPhaseDefinition phase in market.Phases)
+                {
+                    if (country.Economy?.Cycle?.Phase(phase.PhaseId) == null)
+                    {
+                        _errors.Add(new ContentError(where, $"fase '{phase.PhaseId}' no es del ciclo económico del país."));
+                    }
+
+                    if (phase.RealReturn <= -1 || phase.Volatility < 0 || phase.EntryDrop < 0 || phase.EntryDrop >= 1)
+                    {
+                        _errors.Add(new ContentError(where, $"fase '{phase.PhaseId}': retorno_real mayor que -1, volatilidad positiva y caida_al_entrar de 0 a menos de 1."));
+                    }
+                }
+
+                var tickers = new HashSet<string>();
+                var ids = new HashSet<string>();
+                foreach (StockInstrumentDefinition instrument in market.Instruments)
+                {
+                    string at = $"{where}, {instrument.Id}";
+                    if (!ids.Add(instrument.Id) || !tickers.Add(instrument.Ticker))
+                    {
+                        _errors.Add(new ContentError(at, "id o nemotecnico repetido."));
+                    }
+
+                    if (!kinds.Contains(instrument.Kind))
+                    {
+                        _errors.Add(new ContentError(at, $"tipo '{instrument.Kind}': es 'accion', 'fondo' o 'dolar'."));
+                    }
+
+                    if (market.Sectors.All(r => r.Id != instrument.SectorId))
+                    {
+                        _errors.Add(new ContentError(at, $"rubro '{instrument.SectorId}' no está en rubros."));
+                    }
+
+                    if (instrument.InitialPrice <= 0 || instrument.Volatility < 0 || instrument.DividendYield < 0 || instrument.DividendYield >= 1 || instrument.OwnRealReturn <= -1)
+                    {
+                        _errors.Add(new ContentError(at, "precio_inicial mayor que 0, volatilidad positiva, dividendo de 0 a menos de 1 y retorno_real_propio mayor que -1."));
+                    }
+
+                    if (instrument.IsShare && (instrument.CompanyNameId == null || instrument.Careers.Count == 0))
+                    {
+                        _errors.Add(new ContentError(at, "una acción dice de qué empresa es (empresa) y qué carreras trabajan ahí (carreras)."));
+                    }
+
+                    foreach (string career in instrument.Careers.Where(c => !_careers.ContainsKey(c)))
+                    {
+                        _errors.Add(new ContentError(at, $"carrera '{career}' no existe."));
+                    }
+
+                    if (_texts.ContainsKey(BaseLanguage))
+                    {
+                        foreach (string? key in new[] { instrument.Id, instrument.CompanyNameId }.Where(k => k != null && !HasText(k!)))
+                        {
+                            _errors.Add(new ContentError(at, $"falta el texto '{key}'."));
+                        }
+                    }
+                }
+
+                if (_texts.ContainsKey(BaseLanguage))
+                {
+                    foreach (StockSectorDefinition sector in market.Sectors.Where(r => !HasText(r.Id)))
+                    {
+                        _errors.Add(new ContentError(where, $"falta el texto '{sector.Id}'."));
+                    }
                 }
             }
         }

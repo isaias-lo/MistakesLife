@@ -48,6 +48,14 @@ namespace MistakesLife.Core.Tests
             JobSearch search = session.World.Player.JobSearch!;
             JobMeeting old = search.Meeting!;
             search.Meeting = new JobMeeting(old.InterviewerId, old.Week, old.Day, old.MinuteOfDay, sizeId);
+
+            // Una empresa de la bolsa siempre es grande: para probar otro tamaño, la cita es en una que no cotiza.
+            StockMarketDefinition bolsa = StockMarketRules.Definition(session.Content, "pais.chile")!;
+            if (bolsa.ListedCompany(search.CompanyNameId) != null)
+            {
+                CareerDefinition career = session.Content.GetCareer(session.Content.GetCareerArea(search.Target).CareerId);
+                search.CompanyNameId = career.CompanyNames.First(n => bolsa.ListedCompany(n) == null && session.World.Companies.All(c => c.NameId != n));
+            }
             JobCallTests.NextWeek(session);
             Assert.True(session.Events.StartNow(session.World, JobMeetingRules.MeetingEventId));
             Assert.True(session.MeetingDue);

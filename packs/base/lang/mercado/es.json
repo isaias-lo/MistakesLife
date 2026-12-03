@@ -1,0 +1,14 @@
+{
+  "bolsa.rubro.bancos": "Bancos y seguros",
+  "bolsa.rubro.mineria": "Minería",
+  "bolsa.rubro.retail": "Comercio",
+  "bolsa.rubro.energia": "Energía y agua",
+  "bolsa.rubro.forestal": "Forestal",
+  "bolsa.rubro.servicios": "Servicios y tecnología",
+  "bolsa.rubro.fondos": "Fondos y dólar",
+  "movimiento.compra_bolsa": "Compraste en la bolsa",
+  "movimiento.venta_bolsa": "Vendiste en la bolsa",
+  "movimiento.dividendo": "Te pagaron dividendos",
+  "diario.bolsa.dividendo": "Me llegaron los dividendos de mis acciones. Plata que no trabajé, pero que arriesgué.",
+  "remitente.corredora": "Tu corredora de bolsa"
+}

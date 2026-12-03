@@ -40,6 +40,14 @@ namespace MistakesLife.Core.Economy
             }
 
             string countryId = character.Residence!.CountryId;
+
+            // Las empresas de la bolsa existen desde que el país la tiene: también contratan.
+            StockMarketDefinition? market = StockMarketRules.Definition(content, countryId);
+            if (market != null)
+            {
+                StockMarketRules.Ensure(world, content, countryId);
+            }
+
             GameRandom random = world.Random.Fork("empresa.contratar." + character.Id + "." + world.Date.TotalWeeks + "." + world.Companies.Count);
             CompanySizeDefinition size = (sizeId == null ? null : companies.Size(sizeId))
                 ?? companies.Sizes[random.PickWeightedIndex(companies.Sizes.Select(s => (int)System.Math.Round(s.Weight * 1000)).ToList())];
@@ -47,8 +55,19 @@ namespace MistakesLife.Core.Economy
             // La empresa que lo entrevistó: si ya existe en su país, entra a esa; si no, se crea con ese nombre.
             if (nameId != null)
             {
-                Company? named = world.Companies.FirstOrDefault(c => c.IsOpen && c.CountryId == countryId && c.CareerId == career.Id && c.NameId == nameId && c.Id != excludeCompanyId);
+                Company? named = world.Companies.FirstOrDefault(c => c.IsOpen && c.CountryId == countryId && c.NameId == nameId && c.Id != excludeCompanyId
+                    && (c.CareerId == career.Id || StockMarketRules.Hires(content, c, career.Id)));
                 return named ?? world.CreateCompany(countryId, career.Id, size.Id, nameId);
+            }
+
+            // Quien entra a una empresa grande puede llegar a una de la bolsa que contrate su carrera.
+            if (market != null && sizeId == null && size == companies.Sizes[companies.Sizes.Count - 1])
+            {
+                List<Company> listed = StockMarketRules.Hiring(world, content, countryId, career.Id).Where(c => c.Id != excludeCompanyId).ToList();
+                if (listed.Count > 0 && random.Chance(market.ListedShare))
+                {
+                    return random.Pick(listed);
+                }
             }
 
             var withPeople = new HashSet<int>(world.Characters
@@ -65,7 +84,9 @@ namespace MistakesLife.Core.Economy
 
             var used = new HashSet<string>(world.Companies.Where(c => c.IsOpen && c.NameId != null).Select(c => c.NameId!));
             List<string> free = career.CompanyNames.Where(n => !used.Contains(n)).ToList();
-            string? name = free.Count > 0 ? random.Pick(free) : career.CompanyNames.Count > 0 ? random.Pick(career.CompanyNames) : null;
+            // Un nombre de la bolsa nunca se repite en otra empresa: es una sola.
+            List<string> own = career.CompanyNames.Where(n => market?.ListedCompany(n) == null).ToList();
+            string? name = free.Count > 0 ? random.Pick(free) : own.Count > 0 ? random.Pick(own) : null;
             return world.CreateCompany(countryId, career.Id, size.Id, name);
         }
 

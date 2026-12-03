@@ -78,6 +78,7 @@ namespace MistakesLife.Core.Game
                 .Register(new UnemploymentInsuranceSystem(content))
                 .Register(new TaxSystem(content))
                 .Register(new SavingsSystem(content))
+                .Register(new StockMarketSystem(content))
                 .Register(new CreditCardSystem(content))
                 .Register(new ExpenseSystem(content))
                 .Register(new DebtSystem(content))

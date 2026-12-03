@@ -87,7 +87,7 @@ namespace MistakesLife.Core.Economy
         {
             AnnualIncome? income = character.IncomeOf(year);
             character.ForgetIncomeUntil(year);
-            if (income == null || income.FreelanceGross == 0)
+            if (income == null || (income.FreelanceGross == 0 && (income.StockGains <= 0 || rules.StockGainsTax <= 0)))
             {
                 return;
             }

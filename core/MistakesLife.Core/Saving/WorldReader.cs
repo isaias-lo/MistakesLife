@@ -51,6 +51,20 @@ namespace MistakesLife.Core.Saving
 
             world.NextCompanyIdValue = System.Math.Max(world.NextCompanyIdValue, data.NextCompanyId);
 
+            foreach (StockMarketData m in data.StockMarkets)
+            {
+                var market = new StockMarket(m.CountryId, m.Index) { PhaseId = m.PhaseId };
+                market.Restore(m.IndexDays, m.IndexWeeks);
+                foreach (StockQuoteData q in m.Quotes)
+                {
+                    var quote = new StockQuote(q.InstrumentId, q.Price) { CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, LastDividend = q.LastDividend };
+                    quote.Restore(q.DayCloses, q.WeekCloses);
+                    market.Add(quote);
+                }
+
+                world.AddStockMarket(market);
+            }
+
             foreach (EconomyData e in data.Economies)
             {
                 var economy = new CountryEconomy(e.CountryId, e.RegimeId, e.AnnualInflation) { PhaseId = e.PhaseId };
@@ -410,6 +424,24 @@ namespace MistakesLife.Core.Saving
                 character.Chats = inbox;
             }
 
+            if (d.Portfolio != null)
+            {
+                var portfolio = new Portfolio(Date(d.Portfolio.OpenedWeek));
+                foreach (StockHoldingData h in d.Portfolio.Holdings)
+                {
+                    StockHolding holding = portfolio.Edit(h.InstrumentId);
+                    holding.Units = h.Units;
+                    holding.Cost = h.Cost;
+                }
+
+                foreach (StockTradeData t in d.Portfolio.Trades)
+                {
+                    portfolio.Add(new StockTrade(Date(t.Week), Parse<StockTradeKind>(t.Kind), t.InstrumentId, t.Units, t.Price, t.Fees, t.Gain));
+                }
+
+                character.Portfolio = portfolio;
+            }
+
             if (d.Flechazo != null)
             {
                 var account = new Devices.FlechazoAccount(Parse<Devices.FlechazoShow>(d.Flechazo.Show), d.Flechazo.MinAge, d.Flechazo.MaxAge)
@@ -501,6 +533,7 @@ namespace MistakesLife.Core.Saving
                     TaxWithheld = i.TaxWithheld,
                     FreelanceGross = i.FreelanceGross,
                     FreelanceRetention = i.FreelanceRetention,
+                    StockGains = i.StockGains,
                 });
             }
 

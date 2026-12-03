@@ -38,6 +38,18 @@ namespace MistakesLife.Core.Saving
                     ClosedWeek = co.ClosedDate?.TotalWeeks,
                 }).ToList(),
                 NextCompanyId = world.NextCompanyIdValue,
+                StockMarkets = world.StockMarkets.Select(m => new StockMarketData
+                {
+                    CountryId = m.CountryId,
+                    Index = m.Index,
+                    IndexDays = m.IndexDays.ToList(),
+                    IndexWeeks = m.IndexWeeks.ToList(),
+                    PhaseId = m.PhaseId,
+                    Quotes = m.Quotes.Values.Select(q => new StockQuoteData
+                    {
+                        InstrumentId = q.InstrumentId, Price = q.Price, DayCloses = q.DayCloses.ToList(), WeekCloses = q.WeekCloses.ToList(), CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, LastDividend = q.LastDividend,
+                    }).ToList(),
+                }).ToList(),
                 LawChanges = world.LawChanges.OrderBy(l => l.Key, System.StringComparer.Ordinal).Select(l => WriteLaw(l.Key, l.Value)).ToList(),
                 Journal = world.Journal.Select(j => new JournalData { Week = j.Date.TotalWeeks, CharacterId = j.CharacterId, TextKey = j.TextKey }).ToList(),
                 News = world.News.Select(n => new NewsData { Week = n.Date.TotalWeeks, NewsId = n.NewsId, CountryId = n.CountryId, CityId = n.CityId, TextKey = n.TextKey }).ToList(),
@@ -288,7 +300,17 @@ namespace MistakesLife.Core.Saving
                     TaxWithheld = i.TaxWithheld,
                     FreelanceGross = i.FreelanceGross,
                     FreelanceRetention = i.FreelanceRetention,
+                    StockGains = i.StockGains,
                 }).ToList(),
+                Portfolio = c.Portfolio == null ? null : new PortfolioData
+                {
+                    OpenedWeek = c.Portfolio.Opened.TotalWeeks,
+                    Holdings = c.Portfolio.Holdings.Select(h => new StockHoldingData { InstrumentId = h.InstrumentId, Units = h.Units, Cost = h.Cost }).ToList(),
+                    Trades = c.Portfolio.Trades.Select(t => new StockTradeData
+                    {
+                        Week = t.Date.TotalWeeks, Kind = t.Kind.ToString(), InstrumentId = t.InstrumentId, Units = t.Units, Price = t.Price, Fees = t.Fees, Gain = t.Gain,
+                    }).ToList(),
+                },
                 LastExpenses = WriteLines(c.LastExpenses),
                 MonthsInRed = c.MonthsInRed,
                 UnpaidBills = c.UnpaidBills,

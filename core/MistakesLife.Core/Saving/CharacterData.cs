@@ -101,6 +101,9 @@ namespace MistakesLife.Core.Saving
 
         public FlechazoAccountData? Flechazo { get; set; }
 
+        /// <summary>La cuenta en la corredora (desde la versión 72).</summary>
+        public PortfolioData? Portfolio { get; set; }
+
         /// <summary>Área del último cargo de su carrera que ya no tiene, o null.</summary>
         public string? LastAreaId { get; set; }
 

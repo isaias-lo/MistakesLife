@@ -335,6 +335,17 @@ namespace MistakesLife.Core.Worlds
 
         internal void AddEconomy(Economy.CountryEconomy economy) => _economies.Add(economy.CountryId, economy);
 
+        private readonly SortedDictionary<string, Economy.StockMarket> _stockMarkets = new SortedDictionary<string, Economy.StockMarket>(StringComparer.Ordinal);
+
+        /// <summary>Las bolsas de los países que tienen una (la app Mercado), ordenadas por país.</summary>
+        public IEnumerable<Economy.StockMarket> StockMarkets => _stockMarkets.Values;
+
+        /// <summary>La bolsa de un país, o null si todavía no existe.</summary>
+        public Economy.StockMarket? StockMarketOf(string countryId) =>
+            _stockMarkets.TryGetValue(countryId, out Economy.StockMarket? market) ? market : null;
+
+        internal void AddStockMarket(Economy.StockMarket market) => _stockMarkets.Add(market.CountryId, market);
+
         /// <summary>Generación del jugador actual: 1 para el primero, 2 para su hijo, etc.</summary>
         public int Generation => _formerPlayers.Count + 1;
 

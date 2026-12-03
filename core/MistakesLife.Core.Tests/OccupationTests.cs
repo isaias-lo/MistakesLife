@@ -79,7 +79,10 @@ namespace MistakesLife.Core.Tests
             Assert.Equal("oficio.vendedor.cargo.vendedor", Eval(world, "jugador.cargo").AsText("prueba"));
             Assert.True(Eval(world, $"jugador.puede_trabajar_en('{Restoran}')").AsBool("prueba"));
             decimal minimum = Content.GetCountry("pais.chile").Economy!.Salaries!.Minimum;
-            Assert.Equal(minimum, world.Player.Job!.BaseSalary);
+
+            // En una empresa grande, el oficio gana más que el mínimo (su "sueldo_relativo").
+            double relative = System.Math.Max(1, CompanyRules.SizeOf(world, Content, world.Player)?.SalaryRelative ?? 1);
+            Assert.Equal(System.Math.Round(minimum * (decimal)relative, System.MidpointRounding.AwayFromZero), world.Player.Job!.BaseSalary);
         }
 
         [Fact]

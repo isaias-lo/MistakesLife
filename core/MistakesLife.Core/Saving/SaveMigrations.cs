@@ -472,6 +472,10 @@ namespace MistakesLife.Core.Saving
             // 70 → 71: la entrevista en persona y la oferta según el canal (D15-3f). Las partidas
             // viejas no tienen citas ni ofertas en persona o por correo: se leen vacías.
             [70] = save => { },
+
+            // 71 → 72: la bolsa y la app Mercado. Las partidas viejas no tienen bolsa ni cuenta en
+            // la corredora: la bolsa abre la próxima semana con sus precios iniciales.
+            [71] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

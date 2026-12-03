@@ -1,0 +1,3 @@
+[
+  { "id": "correo.chile.bolsa.dividendo", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.dividendo"] }
+]

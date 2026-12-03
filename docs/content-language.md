@@ -1404,6 +1404,44 @@ Los gustos de un paquete van en `flechazo/*.json` (una lista):
 
 La cita es un momento con `"fecha": "cita_flechazo"`, `"con": "flechazo"` y el `lugar` donde la invitaste (`lugar.barrio.cafe`, `lugar.barrio.bar` o `lugar.barrio.parque`), que se elige con `jugador.lugar_cita_flechazo == 'lugar.barrio.cafe'`. Sus opciones llaman a `jugador.terminar_cita_flechazo()`: se conocieron en persona y se anota `diario.flechazo.primera_cita`, que hace que te escriba por Mensajito (`"de": "flechazo"`: la persona de tu última cita de Flechazo). Si la cita no alcanza a pasar en tres semanas, se pierde.
 
+## La bolsa: Mercado (economia.bolsa)
+
+Mercado es la app de inversiones del celular, desde los 18 años (la edad para abrir una cuenta en una corredora). La bolsa de cada país va en `economia.bolsa` de su `country.json`; si falta, el país no tiene bolsa. **Las empresas de la bolsa son empresas del mundo**: al abrirse la bolsa se crean como empresas grandes (o se toma la que ya existía con ese nombre), contratan gente de las carreras que dicen, salen en los avisos de Vacante y no quiebran ni cambian de tamaño como las demás (les pasa lo de la bolsa). Su gerente general es una persona del juego que aparece la primera vez que alguien la mira (`StockMarketRules.ManagerFor`) y deja el cargo a los 65, si se va o si muere. El Banco Nacional de la bolsa es el mismo banco donde abres tu cuenta.
+
+```json
+"bolsa": {
+  "edad_minima": 18,
+  "abre_minuto": 570, "cierra_minuto": 960, "cierra_minuto_verano": 1020, "meses_verano": [1, 2, 3, 10, 11, 12],
+  "comision": 0.005, "iva_comision": 0.19,
+  "semana_dividendo": 19,
+  "parte_en_bolsa": 0.3,
+  "indice_inicial": 1000,
+  "fases": [
+    { "fase": "economia.ciclo.normal", "retorno_real": 0.06, "volatilidad": 0.16 },
+    { "fase": "economia.ciclo.crisis", "retorno_real": -0.2, "volatilidad": 0.35, "caida_al_entrar": 0.14 }
+  ],
+  "rubros": [ { "id": "bolsa.rubro.bancos", "icono": "🏦" } ],
+  "instrumentos": [
+    { "id": "accion.chile.banco_nacional", "tipo": "accion", "nemotecnico": "NACIONAL", "rubro": "bolsa.rubro.bancos", "icono": "🏦",
+      "empresa": "banco.chile.nacional", "carreras": ["carrera.contabilidad", "carrera.software", "oficio.vendedor"],
+      "precio_inicial": 115, "beta": 0.9, "volatilidad": 0.15, "dividendo": 0.055 },
+    { "id": "dolar.chile", "tipo": "dolar", "nemotecnico": "USD", "rubro": "bolsa.rubro.fondos", "precio_inicial": 950,
+      "beta": -0.3, "volatilidad": 0.1, "retorno_real_propio": -0.02, "dividendo": 0, "impuesto_unico": false }
+  ]
+}
+```
+
+- Horario: `abre_minuto` y `cierra_minuto` son minutos del día (570 = 9:30); en los `meses_verano` cierra a `cierra_minuto_verano`.
+- `comision` es lo que cobra la corredora por compra o venta (parte del monto) y se le suma `iva_comision`.
+- Cada semana tiene cinco días de bolsa. Cada día la bolsa se mueve según la fase del ciclo económico del país (`retorno_real` al año sobre la inflación y `volatilidad` anual) y el primer día de una fase cae `caida_al_entrar` de una vez. Cada instrumento sube con la inflación del país más su `retorno_real_propio`, sigue a la bolsa según su `beta` (negativa = al revés, como el dólar) y se mueve además por su cuenta (`volatilidad`).
+- `dividendo`: lo que reparte al año como parte del precio, en la `semana_dividendo` (después de las juntas de abril). Llega a la cuenta del banco con `movimiento.dividendo`, se anota `diario.bolsa.dividendo` y el precio baja en lo mismo.
+- `parte_en_bolsa`: de quienes entran a una empresa grande en una carrera que una empresa de la bolsa contrata, qué parte llega a una de la bolsa.
+- `empresa`: la clave del nombre de la empresa del mundo (la misma de los avisos y del banco). `carreras`: quién trabaja ahí; la primera es la de su gerente general.
+- `impuesto_unico`: si la ganancia al vender paga el impuesto único de la bolsa. Se suma en el año (`AnnualIncome.StockGains`) y se cobra en la declaración anual con `impuesto_unico_bolsa` de `declaracion_anual`.
+- Textos: cada `id` de instrumento, cada `empresa` y cada rubro tienen su texto.
+
+Se compra y vende con `StockMarketRules.Buy` y `Sell` (a precio de mercado, desde la cuenta del banco). La app en el celular viene en la parte 2.
+
 ## Tu horario (actividades/)
 
 Lo que el jugador puede pegar en su horario (rediseño R2, `docs/archivo/rediseno-vida.md`). El horario tiene 14 bloques: la tarde y la noche de cada día, de lunes a domingo. La mañana no se llena: la ponen el colegio, los estudios o el trabajo. Desde los 6 años, cada vez que cambia de etapa (por ejemplo, al entrar a estudiar) y, en el colegio, cada año el día que empiezan las clases (`inicio_ano_escolar` del país), el juego le sugiere un horario y detiene el tiempo para que lo arme. El sugerido mantiene casi todo lo del horario anterior que todavía se puede hacer (70 %) y elige lo demás según su forma de ser. Después la vida sigue sola con él.
