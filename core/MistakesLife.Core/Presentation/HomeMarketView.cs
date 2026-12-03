@@ -27,6 +27,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>"Mi Techo".</summary>
         public string Name { get; }
 
+        /// <summary>La marca de la app en el país, para sus colores ("mitecho" o "mudate").</summary>
+        public string Brand { get; set; } = "mitecho";
+
         /// <summary>Las comunas donde hay casas a la venta, para filtrar.</summary>
         public IReadOnlyList<HomeMarketCommuneView> Communes { get; }
 

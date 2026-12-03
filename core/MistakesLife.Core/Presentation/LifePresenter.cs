@@ -3470,6 +3470,7 @@ namespace MistakesLife.Core.Presentation
                 Text("ui.mitecho.tienes_pie", MoneyLabel(savings), UnitLabel(terms, unitValue > 0 ? Math.Floor(savings / unitValue) : 0)))
             {
                 Visit = HomeVisit(),
+                Brand = terms.Brand,
             };
         }
 

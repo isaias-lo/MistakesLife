@@ -1,0 +1,13 @@
+{
+  "moneda.dolar": "US$ {0}",
+  "evento.argentina.casa.visita": "{persona}, de la inmobiliaria, te espera en la puerta con las llaves y te muestra la propiedad del aviso ambiente por ambiente, vacía, con la luz de la tarde entrando por las ventanas. Abre la canilla del baño para que veas la presión y te cuenta que hay otra familia interesada, como dicen siempre en las inmobiliarias. ¿Qué le decís?",
+  "opcion.argentina.casa.visita.quedarsela": "Me la quedo",
+  "opcion.argentina.casa.visita.ofrecer_menos": "Me gusta, pero ofrezco un poco menos",
+  "opcion.argentina.casa.visita.pensarlo": "Lo voy a pensar",
+  "opcion.argentina.casa.visita.seguir_buscando": "No es para mí, sigo buscando",
+  "evento.argentina.casa.visita.con_pareja": "{persona}, de la inmobiliaria, te espera en la puerta con las llaves y les muestra la propiedad del aviso ambiente por ambiente, vacía, con la luz de la tarde entrando por las ventanas. Tu pareja abre los placares, mira por la ventana y te dice bajito que le gusta, pero que piensen si llegan con la cuota. Les cuenta que hay otra familia interesada, como dicen siempre en las inmobiliarias. ¿Qué le dicen?",
+  "opcion.argentina.casa.visita.con_pareja.quedarsela": "Nos la quedamos",
+  "opcion.argentina.casa.visita.con_pareja.ofrecer_menos": "Nos gusta, pero ofrecemos un poco menos",
+  "opcion.argentina.casa.visita.con_pareja.pensarlo": "Lo charlamos en casa",
+  "opcion.argentina.casa.visita.con_pareja.seguir_buscando": "No es para nosotros, seguimos buscando"
+}

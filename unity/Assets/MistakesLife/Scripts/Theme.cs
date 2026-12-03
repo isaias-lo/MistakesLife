@@ -494,6 +494,32 @@ namespace MistakesLife.Unity
         /// <summary>La letra sobre la terracota de Mi Techo.</summary>
         public static readonly Color HomeMarketAccentInk = UiFactory.Hex(0x111111);
 
+        /// <summary>La marca de Mi Techo, la app de casas de Chile: sus mismos colores de arriba.</summary>
+        public static readonly AppBrand MiTecho = new AppBrand
+        {
+            Id = "mitecho",
+            Screen = HomeMarketScreen,
+            Card = HomeMarketCard,
+            Accent = HomeMarketAccent,
+            AccentInk = HomeMarketAccentInk,
+        };
+
+        /// <summary>
+        /// Mudate, la app de casas de Argentina (bocetos D7b-1d aprobados el 01-12-2026): celeste
+        /// porteño sobre tinta azul. El celeste sobre el fondo pasa 7:1 de contraste.
+        /// </summary>
+        public static readonly AppBrand Mudate = new AppBrand
+        {
+            Id = "mudate",
+            Screen = UiFactory.Hex(0x0F2330),
+            Card = UiFactory.Hex(0x1B3A4B),
+            Accent = UiFactory.Hex(0x6CB4D9),
+            AccentInk = UiFactory.Hex(0x0F2330),
+        };
+
+        /// <summary>La marca de la app de casas según el país (el campo "marca" de "comprar").</summary>
+        public static AppBrand HomeMarketBrand(string brand) => brand == Mudate.Id ? Mudate : MiTecho;
+
         /// <summary>El color de cada app parodia (solo cómo se ve; el amarillo queda para lo tuyo).</summary>
         public static Color App(string appId) => appId switch
         {
