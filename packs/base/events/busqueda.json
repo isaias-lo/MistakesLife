@@ -104,6 +104,77 @@
     ]
   },
   {
+    "id": "evento.busqueda.empezar",
+    "lugar": "lugar.casa",
+    "a_pedido": {
+      "texto": "accion.busqueda.empezar",
+      "por_ano": "0.2"
+    },
+    "condiciones": "!jugador.tiene('buscando_trabajo') && !jugador.trabaja && jugador.edad >= 15",
+    "enfriamiento_semanas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.busqueda.empezar.si",
+        "tendencia": "40 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.marcar('buscando_trabajo')"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.empezar.no",
+        "tendencia": "30"
+      }
+    ]
+  },
+  {
+    "id": "evento.busqueda.cambiar_forma_ahora",
+    "lugar": "lugar.casa",
+    "a_pedido": {
+      "texto": "accion.busqueda.cambiar_forma",
+      "por_ano": "0.5"
+    },
+    "condiciones": "jugador.busqueda != nada && !jugador.entrevista_pendiente && !jugador.tiene_oferta && !jugador.cita_entrevista",
+    "enfriamiento_semanas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.busqueda.cambiar_forma_ahora.seguir",
+        "tendencia": "30 + jugador.responsabilidad / 3"
+      },
+      {
+        "texto": "opcion.busqueda.como_buscar.portales",
+        "condiciones": "jugador.busqueda != 'busqueda.forma.portales'",
+        "tendencia": "35",
+        "efectos": [
+          "jugador.buscar_trabajo('busqueda.forma.portales')"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.como_buscar.a_mano",
+        "condiciones": "jugador.busqueda != 'busqueda.forma.a_mano'",
+        "tendencia": "jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.buscar_trabajo('busqueda.forma.a_mano')"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.cambiar_forma.pedir_ayuda",
+        "condiciones": "jugador.busqueda != 'busqueda.forma.contactos' && jugador.puede_buscar_con('busqueda.forma.contactos')",
+        "tendencia": "25 + jugador.extraversion / 2",
+        "efectos": [
+          "jugador.buscar_trabajo('busqueda.forma.contactos')"
+        ]
+      },
+      {
+        "texto": "opcion.busqueda.como_buscar.omil",
+        "condiciones": "jugador.busqueda != 'busqueda.forma.omil' && jugador.puede_buscar_con('busqueda.forma.omil')",
+        "tendencia": "10 + (60 - jugador.nivel_hogar) / 2",
+        "efectos": [
+          "jugador.buscar_trabajo('busqueda.forma.omil')"
+        ]
+      }
+    ]
+  },
+  {
     "id": "evento.busqueda.entrevista",
     "condiciones": "jugador.entrevista_pendiente && !jugador.entrevista_por_llamada && !jugador.cita_entrevista",
     "peso": 100,

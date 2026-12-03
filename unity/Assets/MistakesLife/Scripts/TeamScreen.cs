@@ -53,6 +53,15 @@ namespace MistakesLife.Unity
         /// <summary>La ficha completa de un colega o de tu jefa, en Tu gente.</summary>
         public System.Action<int>? OpenCard { get; set; }
 
+        /// <summary>Abre la app de empleo en el celular: 0 los avisos, 2 tus postulaciones (D15-3g).</summary>
+        public System.Action<int>? OpenPortal { get; set; }
+
+        /// <summary>Abre un aviso de la vitrina en la app de empleo (D15-3g).</summary>
+        public System.Action<string>? OpenPosting { get; set; }
+
+        /// <summary>Avisos que se ven en la vitrina de tu búsqueda.</summary>
+        private const int ShowcasePostings = 3;
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         public void Show(LifePresenter presenter) => Show(presenter, TeamPage);
@@ -112,7 +121,9 @@ namespace MistakesLife.Unity
             UiFactory.Clear(_top);
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
-            string title = presenter.Text(_page == AgendaPage ? "ui.pega.agenda" : _page == DecisionsPage ? "ui.pega.decides" : "ui.pega.titulo");
+            JobSearchPageView? search = team == null ? presenter.JobSearchPage() : null;
+            string title = search != null ? presenter.Text("ui.busqueda.titulo")
+                : presenter.Text(_page == AgendaPage ? "ui.pega.agenda" : _page == DecisionsPage ? "ui.pega.decides" : "ui.pega.titulo");
             Pieces.TopBar(_top, title, () =>
             {
                 Sounds.Play(Sound.WoodKnock);
@@ -120,7 +131,15 @@ namespace MistakesLife.Unity
             });
             if (team == null)
             {
-                UiFactory.Label(_body, presenter.Text("ui.pega.sin_equipo"), TextSize.Body, Theme.MutedInk);
+                if (search != null)
+                {
+                    DrawSearch(presenter, search);
+                }
+                else
+                {
+                    UiFactory.Label(_body, presenter.Text("ui.pega.sin_equipo"), TextSize.Body, Theme.MutedInk);
+                }
+
                 return;
             }
 
@@ -138,6 +157,94 @@ namespace MistakesLife.Unity
             }
 
             DrawDoors(presenter, team);
+        }
+
+        /// <summary>
+        /// Trabajo cuando no tienes pega (D15-3g, opción B "la vitrina de la app", aprobada por
+        /// Isaias el 02-12-2026): cuánto llevas buscando en grande con tus números, una tarjeta de
+        /// Vacante o Laburo con tres avisos para ti (cada uno se abre en la app), lo último que pasó
+        /// en un recorte, tus postulaciones y lo que puedes pedir (empezar, cambiar cómo buscas).
+        /// </summary>
+        private void DrawSearch(LifePresenter presenter, JobSearchPageView search)
+        {
+            if (search.Searching)
+            {
+                Pieces.BigNumber(_body, presenter.Text("ui.busqueda.llevas").ToUpperInvariant(), search.Weeks, search.Numbers);
+                if (search.Method != null)
+                {
+                    UiFactory.Label(_body, search.Method, TextSize.Note, Theme.MutedInk);
+                }
+            }
+            else
+            {
+                UiFactory.Label(_body, search.Weeks, TextSize.Title, Theme.Ink, TMPro.FontStyles.Normal, Face.Title);
+            }
+
+            JobPortalView? portal = presenter.Phone().HasPhone ? presenter.JobPortal() : null;
+            if (portal != null && search.Searching)
+            {
+                DrawShowcase(presenter, portal);
+            }
+            else if (portal != null)
+            {
+                UiFactory.Label(_body, presenter.Text("ui.busqueda.no_buscas_nota", portal.Name), TextSize.Body, Theme.MutedInk);
+            }
+
+            if (search.Latest != null)
+            {
+                Pieces.Clipping(_body, presenter.Text("ui.busqueda.lo_ultimo").ToUpperInvariant() + " · " + search.Latest.DateLabel, search.Latest.Text);
+            }
+
+            if (portal != null && portal.Applications.Count > 0)
+            {
+                Pieces.Row(_body, presenter.Text("ui.busqueda.postulaciones"), portal.Applications.Count + " ›", null, RowTone.Normal, () =>
+                {
+                    Sounds.Play(Sound.PencilTap);
+                    OpenPortal?.Invoke(2);
+                });
+            }
+
+            foreach (ActionView action in search.Actions)
+            {
+                string eventId = action.EventId;
+                Pieces.Row(_body, action.Label, "›", action.Note, RowTone.Normal, () =>
+                {
+                    Sounds.Play(Sound.PencilTap);
+                    if (presenter.Session.Request(eventId))
+                    {
+                        Close();
+                        Changed?.Invoke();
+                    }
+                });
+            }
+        }
+
+        /// <summary>La vitrina: la tarjeta de la app de empleo con los avisos para ti y el botón a todos.</summary>
+        private void DrawShowcase(LifePresenter presenter, JobPortalView portal)
+        {
+            AppBrand brand = Theme.JobPortalBrand(portal.Brand);
+            RectTransform card = Pieces.ShadowCard(_body, brand.Card, brand.Border, brand.Shadow, 0, 0);
+
+            RectTransform head = UiFactory.Column(card, "Marca", 28, 0, brand.Header);
+            UiFactory.Label(head, presenter.Text("ui.busqueda.para_ti", portal.Name), TextSize.Emphasis, brand.HeaderInk, TMPro.FontStyles.Bold);
+
+            RectTransform list = UiFactory.Column(card, "Avisos", 28, 0);
+            var picks = portal.Postings.Where(p => !p.Applied && !p.Blocked).Take(ShowcasePostings).ToList();
+            foreach (JobPostingView posting in picks)
+            {
+                string id = posting.Id;
+                Pieces.PostingLine(list, posting.Icon, posting.Title, posting.Company, posting.Salary, brand.Ink, brand.MutedInk, () =>
+                {
+                    Sounds.Play(Sound.PencilTap);
+                    OpenPosting?.Invoke(id);
+                });
+            }
+
+            UiFactory.MakeButton(card, presenter.Text("ui.busqueda.ver_avisos", portal.Postings.Count, portal.Name), brand.Accent, brand.AccentInk, () =>
+            {
+                Sounds.Play(Sound.PencilTap);
+                OpenPortal?.Invoke(0);
+            });
         }
 
         /// <summary>Las puertas a las otras páginas, con lo que hay en cada una.</summary>

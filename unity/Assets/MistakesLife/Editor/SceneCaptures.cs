@@ -600,6 +600,9 @@ namespace MistakesLife.Unity.Editor
             count += JobPortal(content, folder, "pais.chile", "vacante");
             count += JobPortal(content, folder, "pais.argentina", "laburo");
 
+            // D15-3g: Trabajo sin pega es "Tu búsqueda", con la vitrina de Vacante.
+            count += JobSearch(content, folder);
+
             // D15-3e: la llamada de una empresa (suena, la mini entrevista y la oferta) y la app Llamadas.
             count += Calls(content, folder);
 
@@ -1109,6 +1112,41 @@ namespace MistakesLife.Unity.Editor
             BudgetCompare,
             SavingsChoose,
             Savings,
+        }
+
+        /// <summary>
+        /// Tu búsqueda (D15-3g): una vida que estudió software, a los 25, sin pega y buscando con
+        /// celular; en Trabajo se ve cuánto lleva, sus números y la vitrina con tres avisos de Vacante.
+        /// </summary>
+        private static int JobSearch(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, "carrera.software.", 25) || !Settle(life, content, "carrera.software."))
+            {
+                Debug.LogWarning("Capturas: la vida no llegó a los 25; no sale pantalla-busqueda.png.");
+                return 0;
+            }
+
+            var scope = new EventScope(life.Session.World, content, life.Session.World.Player, null, readOnly: false);
+            if (life.Session.World.Player.Phone == null)
+            {
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+            }
+
+            Effect.Parse("jugador.marcar('buscando_trabajo')").Apply(scope);
+            for (int week = 0; week < 3; week++)
+            {
+                life.Session.Advance(1);
+                Settle(life, content, "carrera.software.");
+            }
+
+            if (life.Phase != LifePhase.Living || life.JobSearchPage()?.Searching != true)
+            {
+                Debug.LogWarning("Capturas: la vida dejó de buscar pega; no sale pantalla-busqueda.png.");
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: TeamScreen.TeamPage);
         }
 
         /// <summary>
