@@ -59,8 +59,9 @@ namespace MistakesLife.Core.Economy
                 HealthPlanDefinition? plan = health == null ? null : HealthCareRules.PlanOf(health, character);
                 decimal planPrice = plan == null ? 0 : PayrollCalculator.ToToday(HealthCareRules.PlanPrice(health!, plan, character.AgeInYears(context.Date)), economy.PriceIndex);
                 // Los días con licencia médica no los paga el empleador (D8-2a): los paga el subsidio, aparte.
+                // Donde los paga el empleador (Argentina, D8-2d), el sueldo sigue completo en los meses pagados.
                 decimal gross = job.Salary + job.VariablePay;
-                int daysOff = Health.SickLeaveRules.DaysOffLastMonth(character, context.Date);
+                int daysOff = Health.SickLeaveRules.UnpaidDaysLastMonth(world, _content, character, context.Date);
                 if (daysOff > 0)
                 {
                     gross = Math.Round(gross * (Health.SickLeaveRules.DaysPerMonth - daysOff) / Health.SickLeaveRules.DaysPerMonth, MidpointRounding.AwayFromZero);

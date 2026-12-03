@@ -3064,9 +3064,9 @@ namespace MistakesLife.Core.Content
                     }
                 }
 
-                if (SickLeaveRules(country.Id) != null)
+                if (SickLeaveRules(country.Id) is SickLeaveRulesDefinition leaveRules)
                 {
-                    foreach (string key in Health.SickLeaveRules.TextKeys)
+                    foreach (string key in Health.SickLeaveRules.TextKeys.Concat(leaveRules.EmployerPays ? Health.SickLeaveRules.EmployerTextKeys : Health.SickLeaveRules.ReviewTextKeys))
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                     }
@@ -3609,7 +3609,15 @@ namespace MistakesLife.Core.Content
                 }
             }
 
-            if (rules.ResponseWeeks < 1 || rules.AppealWindowWeeks < 1 || rules.AppealResponseWeeks < 1 || rules.MonthsContributed < 0
+            if (rules.EmployerPays)
+            {
+                // Argentina (D8-2d): sin trámite; hacen falta los meses que paga el empleador.
+                if (rules.PaidMonths < 1 || rules.PaidMonthsSenior < rules.PaidMonths || rules.SeniorityYears < 0 || rules.FamilyFactor < 1)
+                {
+                    _errors.Add(new ContentError(where, "si paga el empleador, meses_pagados es al menos 1, meses_pagados_antiguedad no es menor y por_cargas_de_familia es al menos 1."));
+                }
+            }
+            else if (rules.ResponseWeeks < 1 || rules.AppealWindowWeeks < 1 || rules.AppealResponseWeeks < 1 || rules.MonthsContributed < 0
                 || rules.UnpaidDays < 0 || rules.UnpaidUpToDays < 0)
             {
                 _errors.Add(new ContentError(where, "las semanas de respuesta y de reclamo son al menos 1, y los días y meses no son negativos."));
