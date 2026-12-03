@@ -17,6 +17,13 @@ namespace MistakesLife.Core.Content
         public string AppId { get; set; } = string.Empty;
 
         /// <summary>
+        /// La marca de la app en el país: su color ("mitecho" en Chile, "mudate" en Argentina).
+        /// Unity la busca por este nombre en Theme.cs; el nombre de la app cambia con la variante del idioma.
+        /// </summary>
+        [JsonProperty("marca")]
+        public string Brand { get; set; } = "mitecho";
+
+        /// <summary>
         /// Clave de texto de la unidad en que se publican los precios ("moneda.uf"). Los precios de
         /// "ventas" de cada comuna van en esta unidad.
         /// </summary>

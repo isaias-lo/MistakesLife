@@ -39,6 +39,9 @@ namespace MistakesLife.Unity
         private RectTransform? _layer;
         private RectTransform _screen = null!;
         private Image _screenImage = null!;
+
+        /// <summary>Los colores de la app de casas que se está mirando (cambian con el país).</summary>
+        private AppBrand _homeBrand = Theme.MiTecho;
         private TextMeshProUGUI _clock = null!;
         private RectTransform _appBar = null!;
         private Image _appBarImage = null!;
@@ -432,6 +435,15 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            HomeMarketView? homeMarket = _presenter?.HomeMarket();
+            if (homeMarket != null && app.AppId == homeMarket.AppId)
+            {
+                // El ícono de la app de casas lleva el color de su marca en el país (terracota Mi Techo, celeste Mudate).
+                AppBrand home = Theme.HomeMarketBrand(homeMarket.Brand);
+                Icon(row, app.AppId, app.Name, app.Unread, open, home.Accent, home.AccentInk);
+                return;
+            }
+
             if (app.AppId == MistakesLife.Core.Economy.JobCallRules.AppId)
             {
                 // Llamadas: el verde de Contestar, con la letra oscura (o blanca en modo claro) para que se lea.
@@ -495,8 +507,8 @@ namespace MistakesLife.Unity
                 }
 
                 HomeMarketCommuneView commune = market.Communes[i];
-                Button chip = UiFactory.MakeButton(row!, commune.Name, commune.Chosen ? Theme.HomeMarketAccent : Theme.HomeMarketCard,
-                    commune.Chosen ? Theme.HomeMarketAccentInk : Theme.Ink, () => DrawHomeMarket(commune.Id));
+                Button chip = UiFactory.MakeButton(row!, commune.Name, commune.Chosen ? _homeBrand.Accent : _homeBrand.Card,
+                    commune.Chosen ? _homeBrand.AccentInk : Theme.Ink, () => DrawHomeMarket(commune.Id));
                 chip.GetComponentInChildren<TextMeshProUGUI>().fontStyle = commune.Chosen ? FontStyles.Bold : FontStyles.Normal;
             }
 
@@ -562,7 +574,7 @@ namespace MistakesLife.Unity
             }
 
             Space(_body, 16f);
-            RectTransform sums = UiFactory.Column(_body, "Cuentas", 24, 10, Theme.HomeMarketCard);
+            RectTransform sums = UiFactory.Column(_body, "Cuentas", 24, 10, _homeBrand.Card);
             foreach (HomeSaleLineView line in sale.Lines)
             {
                 UiFactory.Label(sums, line.Label, TextSize.Note, Theme.MutedInk);
@@ -585,7 +597,7 @@ namespace MistakesLife.Unity
             else if (sale.CanSchedule)
             {
                 // Ir a verla gasta una tarde libre: lo dice el botón mismo.
-                UiFactory.MakeButton(_body, sale.ScheduleLabel, Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                UiFactory.MakeButton(_body, sale.ScheduleLabel, _homeBrand.Accent, _homeBrand.AccentInk, () =>
                 {
                     presenter.ScheduleHomeVisit(sale.Id);
                     Changed?.Invoke();
@@ -605,20 +617,20 @@ namespace MistakesLife.Unity
         private void HomeVisitCard(HomeVisitView visit, string? communeId)
         {
             LifePresenter presenter = _presenter!;
-            RectTransform card = UiFactory.Column(_body, "Tu casa", 24, 10, Theme.HomeMarketCard);
-            UiFactory.Label(card, presenter.Text("ui.mitecho.tu_casa"), TextSize.Note, Theme.HomeMarketAccent, FontStyles.Bold, Face.Mono);
+            RectTransform card = UiFactory.Column(_body, "Tu casa", 24, 10, _homeBrand.Card);
+            UiFactory.Label(card, presenter.Text("ui.mitecho.tu_casa"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
             UiFactory.Label(card, visit.Title, TextSize.Body, Theme.Ink, FontStyles.Bold);
             UiFactory.Label(card, visit.PriceLabel, TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Mono);
             UiFactory.Label(card, visit.StatusLabel, TextSize.Body, Theme.Ink);
             if (visit.CanPay)
             {
-                UiFactory.MakeButton(card, presenter.Text("ui.mitecho.como_pagas"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk,
+                UiFactory.MakeButton(card, presenter.Text("ui.mitecho.como_pagas"), _homeBrand.Accent, _homeBrand.AccentInk,
                     () => DrawHomePay(null, null, communeId));
             }
 
             if (visit.CanChoose)
             {
-                UiFactory.MakeButton(card, presenter.Text("ui.mitecho.quedarmela"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                UiFactory.MakeButton(card, presenter.Text("ui.mitecho.quedarmela"), _homeBrand.Accent, _homeBrand.AccentInk, () =>
                 {
                     presenter.ChooseHome();
                     Changed?.Invoke();
@@ -628,7 +640,7 @@ namespace MistakesLife.Unity
 
             if (visit.CanOffer)
             {
-                UiFactory.MakeButton(card, visit.OfferLabel, Theme.HomeMarketScreen, Theme.Ink, () =>
+                UiFactory.MakeButton(card, visit.OfferLabel, _homeBrand.Screen, Theme.Ink, () =>
                 {
                     presenter.OfferForHome();
                     Changed?.Invoke();
@@ -636,7 +648,7 @@ namespace MistakesLife.Unity
                 });
             }
 
-            UiFactory.MakeButton(card, presenter.Text("ui.mitecho.seguir_buscando"), Theme.HomeMarketScreen, Theme.MutedInk, () =>
+            UiFactory.MakeButton(card, presenter.Text("ui.mitecho.seguir_buscando"), _homeBrand.Screen, Theme.MutedInk, () =>
             {
                 presenter.KeepLookingForHome();
                 Changed?.Invoke();
@@ -667,11 +679,11 @@ namespace MistakesLife.Unity
             UiFactory.Label(_body, pay.PriceLabel, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
             Space(_body, 12f);
 
-            RectTransform cash = UiFactory.Column(_body, "Contado", 24, 10, Theme.HomeMarketCard);
+            RectTransform cash = UiFactory.Column(_body, "Contado", 24, 10, _homeBrand.Card);
             UiFactory.Label(cash, pay.CashLabel, TextSize.Body, Theme.Ink);
             if (pay.CanPayCash)
             {
-                UiFactory.MakeButton(cash, presenter.Text("ui.mitecho.pagar.contado_boton"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                UiFactory.MakeButton(cash, presenter.Text("ui.mitecho.pagar.contado_boton"), _homeBrand.Accent, _homeBrand.AccentInk, () =>
                 {
                     presenter.PayHomeCash();
                     Changed?.Invoke();
@@ -680,6 +692,12 @@ namespace MistakesLife.Unity
             }
 
             Space(_body, 12f);
+            if (pay.Banks.Count == 0)
+            {
+                // Un país sin bancos que den crédito para casas todavía (Argentina hasta el crédito UVA, D7b-1d-3): solo al contado.
+                return;
+            }
+
             UiFactory.Label(_body, presenter.Text("ui.mitecho.pagar.credito"), TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Title);
             HomePayChoices(presenter.Text("ui.mitecho.pagar.pie"), pay.DownOptions, pay.CanRequest, communeId);
             HomePayChoices(presenter.Text("ui.mitecho.pagar.plazo"), pay.YearOptions, pay.CanRequest, communeId);
@@ -691,17 +709,17 @@ namespace MistakesLife.Unity
 
             HomePayHelp(pay, communeId);
             Space(_body, 12f);
-            UiFactory.Label(_body, presenter.Text("ui.mitecho.pagar.bancos"), TextSize.Note, Theme.HomeMarketAccent, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(_body, presenter.Text("ui.mitecho.pagar.bancos"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
             foreach (HomeBankView bank in pay.Banks)
             {
-                RectTransform card = UiFactory.Column(_body, "Banco", 24, 8, Theme.HomeMarketCard);
+                RectTransform card = UiFactory.Column(_body, "Banco", 24, 8, _homeBrand.Card);
                 UiFactory.Label(card, bank.Name, TextSize.Body, Theme.Ink, FontStyles.Bold);
                 UiFactory.Label(card, bank.RateLabel + " · " + bank.PaymentLabel, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
                 Color ink = bank.State == "aprobado" ? Theme.Good : bank.State == "rechazado" ? Theme.Bad : Theme.Ink;
                 UiFactory.Label(card, bank.StatusLabel, TextSize.Body, ink);
                 if (bank.CanAccept)
                 {
-                    UiFactory.MakeButton(card, presenter.Text("ui.mitecho.pagar.seguir"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                    UiFactory.MakeButton(card, presenter.Text("ui.mitecho.pagar.seguir"), _homeBrand.Accent, _homeBrand.AccentInk, () =>
                     {
                         presenter.AcceptMortgage(bank.BankId);
                         Changed?.Invoke();
@@ -714,7 +732,7 @@ namespace MistakesLife.Unity
 
             if (pay.CanRequest)
             {
-                UiFactory.MakeButton(_body, pay.RequestLabel, Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                UiFactory.MakeButton(_body, pay.RequestLabel, _homeBrand.Accent, _homeBrand.AccentInk, () =>
                 {
                     presenter.RequestMortgage(pay.DownShare, pay.Years);
                     Changed?.Invoke();
@@ -750,16 +768,16 @@ namespace MistakesLife.Unity
 
             if (pay.Family.Count > 0)
             {
-                UiFactory.Label(_body, presenter.Text("ui.mitecho.ayuda.titulo"), TextSize.Note, Theme.HomeMarketAccent, FontStyles.Bold, Face.Mono);
+                UiFactory.Label(_body, presenter.Text("ui.mitecho.ayuda.titulo"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
                 foreach (HomeHelpView person in pay.Family)
                 {
-                    RectTransform card = UiFactory.Column(_body, "Familia", 24, 8, Theme.HomeMarketCard);
+                    RectTransform card = UiFactory.Column(_body, "Familia", 24, 8, _homeBrand.Card);
                     UiFactory.Label(card, person.Name, TextSize.Body, Theme.Ink, FontStyles.Bold);
                     Color ink = person.State == "ayudo" ? Theme.Good : person.State == "no_pudo" ? Theme.Bad : Theme.MutedInk;
                     UiFactory.Label(card, person.StatusLabel, TextSize.Body, ink);
                     foreach (HomeHelpAskView ask in person.Asks)
                     {
-                        UiFactory.MakeButton(card, ask.Label, Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                        UiFactory.MakeButton(card, ask.Label, _homeBrand.Accent, _homeBrand.AccentInk, () =>
                         {
                             presenter.AskFamilyForDownPayment(person.PersonId, ask.Share, pay.DownShare, pay.Years);
                             Changed?.Invoke();
@@ -773,12 +791,12 @@ namespace MistakesLife.Unity
 
             if (pay.SaveLabel != null)
             {
-                RectTransform card = UiFactory.Column(_body, "Ahorro", 24, 8, Theme.HomeMarketCard);
+                RectTransform card = UiFactory.Column(_body, "Ahorro", 24, 8, _homeBrand.Card);
                 UiFactory.Label(card, presenter.Text("ui.mitecho.ahorro.titulo"), TextSize.Body, Theme.Ink, FontStyles.Bold);
                 UiFactory.Label(card, pay.SaveLabel, TextSize.Body, Theme.MutedInk);
                 if (pay.CanSave)
                 {
-                    UiFactory.MakeButton(card, presenter.Text("ui.mitecho.ahorro.abrir"), Theme.HomeMarketAccent, Theme.HomeMarketAccentInk, () =>
+                    UiFactory.MakeButton(card, presenter.Text("ui.mitecho.ahorro.abrir"), _homeBrand.Accent, _homeBrand.AccentInk, () =>
                     {
                         presenter.SaveForDownPayment(pay.DownShare, pay.Years);
                         Changed?.Invoke();
@@ -795,8 +813,8 @@ namespace MistakesLife.Unity
             RectTransform row = AppRow(_body);
             foreach (HomePayChoiceView choice in choices)
             {
-                Button chip = UiFactory.MakeButton(row, choice.Label, choice.Chosen ? Theme.HomeMarketAccent : Theme.HomeMarketCard,
-                    choice.Chosen ? Theme.HomeMarketAccentInk : Theme.Ink, () =>
+                Button chip = UiFactory.MakeButton(row, choice.Label, choice.Chosen ? _homeBrand.Accent : _homeBrand.Card,
+                    choice.Chosen ? _homeBrand.AccentInk : Theme.Ink, () =>
                     {
                         if (open)
                         {
@@ -860,12 +878,16 @@ namespace MistakesLife.Unity
                 figure => photos.Of(figure)), page, matchIndex);
         }
 
-        /// <summary>Los colores de Mi Techo: oscuro cálido, con su terracota de techo.</summary>
+        /// <summary>
+        /// Los colores de la app de casas del país: Mi Techo oscuro cálido con su terracota de techo,
+        /// Mudate celeste porteño sobre tinta.
+        /// </summary>
         private void HomeMarketTheme()
         {
-            _screenImage.color = Theme.HomeMarketScreen;
-            _scrollImage.color = Theme.HomeMarketScreen;
-            _appBarImage.color = Theme.HomeMarketScreen;
+            _homeBrand = Theme.HomeMarketBrand(_presenter?.HomeMarket()?.Brand ?? Theme.MiTecho.Id);
+            _screenImage.color = _homeBrand.Screen;
+            _scrollImage.color = _homeBrand.Screen;
+            _appBarImage.color = _homeBrand.Screen;
             _appTitle.color = Theme.Ink;
             _clock.color = Theme.Ink;
         }
