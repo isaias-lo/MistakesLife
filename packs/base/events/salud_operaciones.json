@@ -1,0 +1,34 @@
+[
+  {
+    "id": "evento.salud.apendicitis",
+    "condiciones": "jugador.edad >= 10 && !jugador.tiene('operado_apendice')",
+    "probabilidad_anual": 0.002,
+    "lugar": "lugar.casa",
+    "dia_clave": true,
+    "tono": "grave",
+    "hora": "23:40",
+    "opciones": [
+      {
+        "texto": "opcion.apendicitis.urgencia",
+        "urgente": true,
+        "efectos": [
+          "jugador.marcar('operado_apendice')",
+          "jugador.anotar_ficha('diagnostico.apendicitis')",
+          "jugador.dar_licencia('diagnostico.apendicitis', 14)",
+          "jugador.salud -= 6"
+        ]
+      },
+      {
+        "texto": "opcion.apendicitis.esperar",
+        "tendencia": "10 + (100 - jugador.responsabilidad) / 5",
+        "efectos": [
+          "jugador.marcar('operado_apendice')",
+          "jugador.anotar_ficha('diagnostico.apendicitis')",
+          "jugador.dar_licencia('diagnostico.apendicitis', 21)",
+          "jugador.salud -= 22",
+          "jugador.felicidad -= 6"
+        ]
+      }
+    ]
+  }
+]

@@ -170,21 +170,35 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void BajoLaMeta_LlegaElLlamadoLuegoLaAmonestacionYAlFinalElDespido()
         {
-            // A los 26 ya no corre el fin de contrato de los jóvenes (18 a 24), que podría cortar la pega antes.
-            LifeSession session = WorkingIn(Vestuario, age: 26);
-            World world = session.World;
-            for (int month = 0; month < 14 && world.Player.Job != null; month++)
+            // Si la vida pierde la pega por otra razón (un despido de la empresa, una crisis, la quiebra)
+            // antes de la amonestación, se prueba otra: lo que importa es el camino de la meta.
+            string[] otherEnds = { "evento.perder_trabajo", "evento.despido_crisis", "evento.empresa.quiebra" };
+            for (ulong seed = 5; seed < 25; seed++)
             {
-                Run(world, "jugador.desempeno = 0");
-                NextMonth(session);
+                // A los 26 ya no corre el fin de contrato de los jóvenes (18 a 24), que podría cortar la pega antes.
+                LifeSession session = WorkingIn(Vestuario, seed, age: 26);
+                World world = session.World;
+                for (int month = 0; month < 14 && world.Player.Job != null; month++)
+                {
+                    Run(world, "jugador.desempeno = 0");
+                    NextMonth(session);
+                }
+
+                var history = world.EventHistory.Select(r => r.EventId).ToList();
+                if (history.Any(otherEnds.Contains))
+                {
+                    continue;
+                }
+
+                int llamado = history.IndexOf("evento.oficio.llamado");
+                int amonestacion = history.IndexOf("evento.oficio.amonestacion");
+                int despido = history.IndexOf("evento.oficio.despido");
+                Assert.True(llamado >= 0 && amonestacion > llamado && despido > amonestacion, string.Join(", ", history.Where(h => h.StartsWith("evento.oficio"))));
+                Assert.Null(world.Player.Job);
+                return;
             }
 
-            var history = world.EventHistory.Select(r => r.EventId).ToList();
-            int llamado = history.IndexOf("evento.oficio.llamado");
-            int amonestacion = history.IndexOf("evento.oficio.amonestacion");
-            int despido = history.IndexOf("evento.oficio.despido");
-            Assert.True(llamado >= 0 && amonestacion > llamado && despido > amonestacion, string.Join(", ", history.Where(h => h.StartsWith("evento.oficio"))));
-            Assert.Null(world.Player.Job);
+            Assert.Fail("Ninguna vida llegó al despido por la meta sin perder la pega antes por otra razón.");
         }
 
         [Fact]

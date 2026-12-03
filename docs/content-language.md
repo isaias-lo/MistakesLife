@@ -1145,7 +1145,7 @@ Para que la escena 3D cambie con la vida, un paquete puede traer objetos en `sce
 | `lugar` | `casa`, `barrio` o `trabajo` |
 | `condiciones` | Cuándo se ve (obligatorio). Las decisiones se pueden conectar con marcas: un efecto `jugador.marcar('tiene_perro')` y un objeto con `jugador.tiene('tiene_perro')` |
 
-Los objetos de la salud (paquete de Chile): `escena.casa.bono_y_receta` (se atendió en las últimas 4 semanas), `escena.casa.carpeta_isapre` (tiene un plan de isapre) y `escena.casa.licencia_reposo` (está con licencia médica: el velador junto a la cama con la licencia timbrada, los remedios, el vaso de agua y la lámpara, y una bandeja con té sobre la cama; D8-2b).
+Los objetos de la salud (paquete de Chile): `escena.casa.bono_y_receta` (se atendió en las últimas 4 semanas), `escena.casa.carpeta_isapre` (tiene un plan de isapre) y `escena.casa.licencia_reposo` (está con licencia médica: el velador junto a la cama con la licencia timbrada, los remedios, el vaso de agua y la lámpara, y una bandeja con té sobre la cama; D8-2b) y `escena.casa.muletas` (su licencia es por un accidente: dos muletas canadienses apoyadas en el muro, la bota ortopédica en el piso y el sobre de la radiografía en la cama; D8-2c).
 
 Los objetos que vienen de las noticias (paquete de Chile): `escena.casa.mochila_emergencia` (armó la mochila), `escena.casa.grietas` (dejó la casa sin reparar después del terremoto), `escena.casa.velas` (temporal de las últimas 2 semanas) y `escena.barrio.escombros` (terremoto de los últimos 3 meses).
 
@@ -1274,6 +1274,8 @@ La licencia la da un momento con `jugador.dar_licencia('diagnostico.x', días)` 
 - el subsidio (lo imponible de su sueldo dividido en 30, por día) se paga al autorizarla y cada comienzo de mes, como movimiento `movimiento.subsidio_licencia`.
 
 Cada paso deja una línea en el diario (`diario.licencia.inicio`, `.sin_subsidio`, `.autorizada.compin`, `.autorizada.isapre`, `.rechazada.compin`, `.rechazada.isapre`, `.reclamo`, `.reclamo_ganado`, `.reclamo_perdido`, `.vuelta`); los correos (`mail/`, con el adjunto `documento.licencia`) y los mensajes de tu gente (`chats/`) escuchan esas líneas con `al_anotar`. El rechazo es un momento con `"fecha": "licencia_rechazada"`: pasa mientras se puede reclamar, y sus opciones llaman a `jugador.reclamar_licencia(0)` (sin informe, 1 tarde), `jugador.reclamar_licencia(1)` (con informe, 2 tardes) o `jugador.no_reclamar_licencia()`.
+
+Los accidentes del trabajo y de trayecto (D8-2c, `events/salud_accidentes.json` de Chile) dan la licencia con `jugador.dar_licencia_mutual(...)`: la mutual la autoriza al tiro, la paga sin los días sin pago (`pagador.mutual`) y escribe `diario.licencia.mutual`, que trae su correo y los mensajes de tu gente. El choque de tránsito y la apendicitis (`events/salud_operaciones.json` de base) son licencias comunes. Sus causas son diagnósticos de `salud/ficha.json` (`diagnostico.accidente_trabajo`, `.accidente_trayecto`, `.accidente_transito`, `.apendicitis`).
 
 ## Mensajito (chats/)
 
@@ -1680,6 +1682,7 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.anotar_ficha('diagnostico.x')`, `jugador.anotar_ficha('diagnostico.x', 'sin_tratamiento')` | Anota un diagnóstico en la ficha médica, con la fecha de hoy y la persona del evento como el médico que lo dijo (solo efectos, D8-1) |
 | `jugador.veces_este_mes('accion.x')` | Cuántas veces hizo esa acción este mes, con quien sea |
 | `jugador.dar_licencia('diagnostico.x', días)` | El médico le da una licencia por esa causa (solo efectos, D8-2a; ver "Licencias médicas"). Sin trabajo, o en un país sin licencias, no pasa nada |
+| `jugador.dar_licencia_mutual('diagnostico.x', días)` | Licencia por un accidente del trabajo o de trayecto (D8-2c): la da y la paga la mutual (Ley 16.744), queda autorizada al tiro, sin meses cotizados y pagada desde el primer día. Con trabajo informal, sin subsidio |
 | `jugador.reclamar_licencia(0 o 1)`, `jugador.no_reclamar_licencia()` | Reclama el rechazo de su licencia (1: con informe de su médico, gasta 2 tardes; 0: 1 tarde) o lo acepta (solo efectos, D8-2a) |
 | `jugador.aceptar_credito_casa()`, `jugador.ver_respuesta_banco()` | Sigue con el crédito hipotecario del banco de menor tasa que se lo preaprobó, o solo lee la respuesta (solo efectos, D7b-1c) |
 | `jugador.elegir_casa()`, `jugador.ofrecer_casa()`, `jugador.pensar_casa()`, `jugador.seguir_buscando_casa()` | Lo que decide en la visita a una casa en venta: se la queda, ofrece menos (el dueño contesta en días), lo piensa (decide después en la app) o la deja (solo efectos, D7b-1b; es un error si no está viendo ninguna casa) |
@@ -1736,6 +1739,7 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.creditos_casa_aprobados`, `jugador.bancos_casa_esperando` | Cuántos bancos le preaprobaron el crédito de la casa que eligió, y cuántos todavía no contestan (D7b-1c) |
 | `jugador.hora_medica`, `jugador.lugar_hora` | Si su hora médica es esta semana (o ya pasó sin atenderse), y el lugar de salud de su hora (`nada` si no tiene) (D8-1b) |
 | `jugador.con_licencia`, `jugador.licencia_rechazada`, `jugador.tardes_libres` | Si está con licencia médica esta semana, si su licencia está rechazada y todavía puede reclamar (D8-2a), y cuántas tardes libres le quedan este mes |
+| `jugador.causa_licencia` | La causa (id del diagnóstico) de la licencia que tiene esta semana, o `''` si no está con licencia (D8-2c; así la pieza muestra las muletas si fue un accidente) |
 | `persona.consultas_contigo` | Cuántas veces esa persona ha atendido al jugador como médico (3 o más: su médico de cabecera) |
 | `jugador.diagnosticos_sin_tratar`, `jugador.riesgos_altos` | Cuántos diagnósticos de su ficha no se trata y cuántos riesgos por hábitos tiene altos |
 | `jugador.vecinos`, `jugador.denuncias_comuna` | Cuántos vecinos con nombre tiene (0 si no arrienda) y los delitos de mayor connotación social denunciados al año por cada 100 mil habitantes en su comuna (de la `ficha` de la comuna; 0 si no tiene el dato) |

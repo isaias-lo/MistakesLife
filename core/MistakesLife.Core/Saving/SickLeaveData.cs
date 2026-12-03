@@ -27,5 +27,8 @@ namespace MistakesLife.Core.Saving
         public int PaidDays { get; set; }
 
         public bool Ended { get; set; }
+
+        /// <summary>Si es por accidente del trabajo o de trayecto, pagada por la mutual (desde la versión 71).</summary>
+        public bool WorkRelated { get; set; }
     }
 }

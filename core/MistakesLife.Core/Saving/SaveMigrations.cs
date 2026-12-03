@@ -472,6 +472,10 @@ namespace MistakesLife.Core.Saving
             // 70 → 71: la entrevista en persona y la oferta según el canal (D15-3f). Las partidas
             // viejas no tienen citas ni ofertas en persona o por correo: se leen vacías.
             [70] = save => { },
+
+            // 71 → 72: licencias por accidente del trabajo o de trayecto (D8-2c). Las licencias
+            // guardadas antes no eran por accidente: se leen como licencias comunes.
+            [71] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

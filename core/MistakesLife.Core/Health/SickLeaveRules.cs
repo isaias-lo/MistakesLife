@@ -42,20 +42,28 @@ namespace MistakesLife.Core.Health
         public const string AppealWonJournal = "diario.licencia.reclamo_ganado";
         public const string AppealLostJournal = "diario.licencia.reclamo_perdido";
         public const string BackJournal = "diario.licencia.vuelta";
+        public const string WorkAccidentJournal = "diario.licencia.mutual";
 
         /// <summary>Las claves de texto que estas reglas usan desde el código (diario, cartola y adjunto), para revisar que existan.</summary>
         public static readonly string[] TextKeys =
         {
             StartedJournal, NoCoverageJournal, ApprovedPublicJournal, ApprovedPrivateJournal, RejectedPublicJournal, RejectedPrivateJournal,
-            AppealJournal, AppealWonJournal, AppealLostJournal, BackJournal, SubsidyMovement, PublicPayer, PrivatePayer,
+            AppealJournal, AppealWonJournal, AppealLostJournal, BackJournal, WorkAccidentJournal, SubsidyMovement, PublicPayer, PrivatePayer, WorkPayer,
             MailDefinition.SickLeaveAttachment,
         };
 
         /// <summary>Quién paga el subsidio con la previsión pública (el detalle del movimiento de la cartola).</summary>
         public const string PublicPayer = "pagador.compin";
 
+        /// <summary>Quien paga la licencia de un accidente del trabajo o de trayecto: la mutual de la empresa (Ley 16.744).</summary>
+        public const string WorkPayer = "pagador.mutual";
+
         /// <summary>Quién paga el subsidio con un plan privado.</summary>
         public const string PrivatePayer = "pagador.isapre";
+
+        /// <summary>Quién paga esa licencia: la mutual, la isapre o Fonasa (COMPIN).</summary>
+        public static string PayerOf(SickLeave leave) =>
+            leave.WorkRelated ? WorkPayer : leave.PrivatePlan ? PrivatePayer : PublicPayer;
 
         /// <summary>Su última licencia, o null.</summary>
         public static SickLeave? Last(Character character) =>
@@ -77,7 +85,7 @@ namespace MistakesLife.Core.Health
         /// Con un trabajo informal o sin los meses cotizados, la licencia no tiene subsidio. Si ya está
         /// con licencia, no se da otra. Devuelve la licencia nueva, o null si no hubo.
         /// </summary>
-        public static SickLeave? Give(World world, ContentDatabase content, Character character, string causeId, int days)
+        public static SickLeave? Give(World world, ContentDatabase content, Character character, string causeId, int days, bool workRelated = false)
         {
             if (days <= 0)
             {
@@ -96,12 +104,22 @@ namespace MistakesLife.Core.Health
                 return null;
             }
 
-            bool covered = job.Kind != JobKind.Informal && job.MonthsInJob >= rules.MonthsContributed;
+            // El seguro de accidentes del trabajo (Ley 16.744) cubre desde el primer día de contrato;
+            // la licencia común pide meses cotizados.
+            bool covered = job.Kind != JobKind.Informal && (workRelated || job.MonthsInJob >= rules.MonthsContributed);
             GameRandom random = world.Random.Fork($"licencia.folio.{character.Id}.{world.Date.TotalWeeks}");
+            bool byMutual = covered && workRelated;
             var leave = new SickLeave(world.Date, days, causeId, random.NextInt(10_000_000, 100_000_000), character.HealthPlanId != null,
-                covered ? DailyPay(world, content, character, job) : 0, covered ? SickLeaveStatus.Pending : SickLeaveStatus.NoCoverage);
+                covered ? DailyPay(world, content, character, job) : 0,
+                byMutual ? SickLeaveStatus.Approved : covered ? SickLeaveStatus.Pending : SickLeaveStatus.NoCoverage, workRelated);
+            if (byMutual)
+            {
+                // La mutual da la licencia y la paga ella misma: queda autorizada al tiro.
+                leave.DecidedDate = world.Date;
+            }
+
             character.SickLeaves.Add(leave);
-            world.WriteJournal(character.Id, covered ? StartedJournal : NoCoverageJournal);
+            world.WriteJournal(character.Id, byMutual ? WorkAccidentJournal : covered ? StartedJournal : NoCoverageJournal);
             return leave;
         }
 
@@ -133,7 +151,8 @@ namespace MistakesLife.Core.Health
         public static int PayableDays(SickLeave leave, SickLeaveRulesDefinition rules, GameDate date)
         {
             int elapsed = date >= leave.End ? leave.Days : Math.Min(leave.Days, Math.Max(0, date.WeeksSince(leave.Start)) * 7);
-            int unpaid = leave.Days <= rules.UnpaidUpToDays ? Math.Min(rules.UnpaidDays, elapsed) : 0;
+            // Por accidente del trabajo el subsidio se paga desde el primer día, aunque la licencia sea corta.
+            int unpaid = !leave.WorkRelated && leave.Days <= rules.UnpaidUpToDays ? Math.Min(rules.UnpaidDays, elapsed) : 0;
             return elapsed - unpaid;
         }
 
@@ -155,7 +174,7 @@ namespace MistakesLife.Core.Health
             leave.PaidDays += owed;
             if (amount > 0)
             {
-                character.Move(date, SubsidyMovement, amount, leave.PrivatePlan ? PrivatePayer : PublicPayer);
+                character.Move(date, SubsidyMovement, amount, PayerOf(leave));
             }
 
             return amount;

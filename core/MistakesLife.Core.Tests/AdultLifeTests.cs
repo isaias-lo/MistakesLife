@@ -55,8 +55,8 @@ namespace MistakesLife.Core.Tests
                 PlayUntil(session, legalAge + 1);
 
                 // Si quebró su empresa o perdió el trabajo justo antes (también en una crisis), ya no
-                // trabaja y no se jubila: se prueba otra vida.
-                if (!session.World.Player.IsAlive || session.World.EventHistory.Skip(before).Any(e => e.EventId == "evento.empresa.quiebra" || e.EventId == "evento.perder_trabajo" || e.EventId == "evento.despido_crisis"))
+                // trabaja y no se jubila; y si ya jubilado aceptó un pololito, vuelve a trabajar: se prueba otra vida.
+                if (!session.World.Player.IsAlive || session.World.EventHistory.Skip(before).Any(e => e.EventId == "evento.empresa.quiebra" || e.EventId == "evento.perder_trabajo" || e.EventId == "evento.despido_crisis" || e.EventId == "evento.pololito_vejez"))
                 {
                     continue;
                 }
