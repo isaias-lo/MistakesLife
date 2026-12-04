@@ -1371,11 +1371,12 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// El timbre de un papel ("Pagada", "Atrasada", "Contratado"): abajo a la derecha, girado,
+        /// El timbre de un papel ("Pagada", "Atrasada", "Contratado"): arriba a la derecha, junto al título
+        /// (ahí no tapa ningún monto), girado,
         /// con la palabra escrita (el color nunca va solo). Rojo si es malo, verde oscuro si no.
         /// </summary>
         public static RectTransform ReceiptStamp(RectTransform receipt, string text, bool bad) =>
-            Stamp(receipt, text, new Vector2(1f, 0f), new Vector2(-28f, 96f), bad ? Theme.KeyInk : Theme.GoodPaperInk, Theme.Paper, Face.Mono);
+            Stamp(receipt, text, new Vector2(1f, 1f), new Vector2(-28f, -18f), bad ? Theme.KeyInk : Theme.GoodPaperInk, Theme.Paper, Face.Mono);
 
         /// <summary>
         /// Tu plata en el tiempo (D15-3h): una línea con el cierre de cada mes, el primero y el

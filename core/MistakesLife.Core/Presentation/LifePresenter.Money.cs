@@ -29,7 +29,9 @@ namespace MistakesLife.Core.Presentation
         {
             GameDate today = Session.World.Date;
             view.Balance = player.Money;
-            view.MonthLabel = Text("ui.dinero.boleta", T("ui.mes." + today.Month));
+            // La boleta es del mes que se pagó: el de tu última liquidación si tienes sueldo.
+            int paidMonth = player.Job != null && player.LastPayslip != null ? player.LastPayslip.Date.Month : today.Month;
+            view.MonthLabel = Text("ui.dinero.boleta", T("ui.mes." + paidMonth));
             bool late = player.UnpaidBills > 0 || player.Debts.Any(d => d.Balance > 0 && d.MonthsLate > 0);
             view.Stamp = late ? MoneyView.StampLate : spent > 0 ? MoneyView.StampPaid : string.Empty;
             view.StampLabel = view.Stamp.Length == 0 ? string.Empty : T("ui.dinero.timbre." + view.Stamp);
