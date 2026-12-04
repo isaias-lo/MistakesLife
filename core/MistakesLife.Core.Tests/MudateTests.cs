@@ -119,7 +119,7 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void SinBancosParaCasas_TodaviaSoloSePagaAlContado()
+        public void ConPlataDeSobra_LaPuedePagarAlContado_EnDolares()
         {
             LifeSession session = Adult();
             World world = session.World;
@@ -131,7 +131,7 @@ namespace MistakesLife.Core.Tests
 
             HomePayView pay = new LifePresenter(session).HomePay(0.25, 20)!;
 
-            Assert.Empty(pay.Banks);
+            Assert.Equal(3, pay.Banks.Count);
             Assert.True(pay.CanPayCash);
         }
 

@@ -154,31 +154,44 @@ namespace MistakesLife.Core.Tests
             Assert.True(WorkTaskRules.QuickBad < 0 && WorkTaskRules.QuickGood > 0);
         }
 
-        [Fact]
-        public void Momento_DeLaTarea_LlegaConSuPlazo_YTuJefaLoNota()
+        /// <summary>Avanza hasta 8 semanas (contestando lo demás) y dice si llegó el momento de una tarea.</summary>
+        private static bool TaskMomentArrives(LifeSession session)
         {
-            // Una vida fija donde la tarea llega dentro de dos meses (con las semillas 23 y 24, al cambiar el azar con la bolsa y las licencias, la vida se enfermaba o su empresa quebraba antes).
-            LifeSession session = WorkingIn(Development, seed: 25);
-            ToNextMonth(session);
-            Character player = session.World.Player;
-            int before = player.Job!.Performance;
-
-            // Los otros momentos que lleguen antes (enfermarse, por ejemplo) se viven con su primera opción.
-            for (int week = 0; week < 8; week++)
+            bool IsTask() => session.Pending?.EventId.StartsWith("evento.software.tarea.", System.StringComparison.Ordinal) == true;
+            for (int week = 0; week < 8 && !IsTask() && session.World.Player.IsAlive; week++)
             {
-                while (session.Pending != null && !session.Pending.EventId.StartsWith("evento.software.tarea.", System.StringComparison.Ordinal))
+                while (session.Pending != null && !IsTask())
                 {
                     session.Choose(session.Pending.AvailableOptions[0]);
                 }
 
-                if (session.Pending != null)
+                if (session.Pending == null)
+                {
+                    session.Advance(1);
+                }
+            }
+
+            return IsTask();
+        }
+
+        [Fact]
+        public void Momento_DeLaTarea_LlegaConSuPlazo_YTuJefaLoNota()
+        {
+            // No toda vida llega a la tarea (una quiebra de la empresa o una licencia la dejan sin ella) y
+            // el azar cambia cada vez que llega contenido nuevo: se usa la primera vida a la que le toca.
+            LifeSession session = null!;
+            for (ulong seed = 24; seed < 34; seed++)
+            {
+                session = WorkingIn(Development, seed: seed);
+                ToNextMonth(session);
+                if (TaskMomentArrives(session))
                 {
                     break;
                 }
-
-                session.Advance(1);
             }
 
+            Character player = session.World.Player;
+            int before = player.Job!.Performance;
             Assert.StartsWith("evento.software.tarea.", session.Pending!.EventId);
             string text = new LifePresenter(session).Snapshot().PendingEvent!.Text;
             Assert.Contains("viernes", text);
@@ -367,7 +380,7 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void EnCien_TuJefaTeOfreceElAscenso_YEnElCargoNuevoLaBarraVuelveA60()
         {
-            LifeSession session = WorkingIn(Development, seed: 25);
+            LifeSession session = WorkingIn(Development, seed: 27);
             Character player = session.World.Player;
             player.Job!.MonthsInPosition = 40;
             player.Job.Performance = 100;

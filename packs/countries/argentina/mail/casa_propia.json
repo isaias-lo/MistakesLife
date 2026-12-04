@@ -1,0 +1,23 @@
+[
+  {"id": "correo.argentina.casa.patria.aprobado", "remitente": "remitente.banco_patria", "tema": "banco", "al_anotar": ["diario.casa.banco.patria.aprobado"]},
+  {"id": "correo.argentina.casa.patria.deudas", "remitente": "remitente.banco_patria", "tema": "banco", "al_anotar": ["diario.casa.banco.patria.deudas"]},
+  {"id": "correo.argentina.casa.patria.contrato", "remitente": "remitente.banco_patria", "tema": "banco", "al_anotar": ["diario.casa.banco.patria.contrato"]},
+  {"id": "correo.argentina.casa.patria.antiguedad", "remitente": "remitente.banco_patria", "tema": "banco", "al_anotar": ["diario.casa.banco.patria.antiguedad"]},
+  {"id": "correo.argentina.casa.patria.puntaje", "remitente": "remitente.banco_patria", "tema": "banco", "al_anotar": ["diario.casa.banco.patria.puntaje"]},
+  {"id": "correo.argentina.casa.patria.pie", "remitente": "remitente.banco_patria", "tema": "banco", "al_anotar": ["diario.casa.banco.patria.pie"]},
+  {"id": "correo.argentina.casa.patria.renta", "remitente": "remitente.banco_patria", "tema": "banco", "al_anotar": ["diario.casa.banco.patria.renta"]},
+  {"id": "correo.argentina.casa.porteno.aprobado", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.banco.porteno.aprobado"]},
+  {"id": "correo.argentina.casa.porteno.deudas", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.banco.porteno.deudas"]},
+  {"id": "correo.argentina.casa.porteno.contrato", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.banco.porteno.contrato"]},
+  {"id": "correo.argentina.casa.porteno.antiguedad", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.banco.porteno.antiguedad"]},
+  {"id": "correo.argentina.casa.porteno.puntaje", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.banco.porteno.puntaje"]},
+  {"id": "correo.argentina.casa.porteno.pie", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.banco.porteno.pie"]},
+  {"id": "correo.argentina.casa.porteno.renta", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.banco.porteno.renta"]},
+  {"id": "correo.argentina.casa.plata.aprobado", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.aprobado"]},
+  {"id": "correo.argentina.casa.plata.deudas", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.deudas"]},
+  {"id": "correo.argentina.casa.plata.contrato", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.contrato"]},
+  {"id": "correo.argentina.casa.plata.antiguedad", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.antiguedad"]},
+  {"id": "correo.argentina.casa.plata.puntaje", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.puntaje"]},
+  {"id": "correo.argentina.casa.plata.pie", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.pie"]},
+  {"id": "correo.argentina.casa.plata.renta", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.renta"]}
+]
