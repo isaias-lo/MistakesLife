@@ -58,6 +58,12 @@ namespace MistakesLife.Core.Economy
                     continue;
                 }
 
+                // Las empresas de la bolsa no quiebran ni cambian de tamaño así: les pasa lo de la bolsa.
+                if (StockMarketRules.ListedOf(_content, company) != null)
+                {
+                    continue;
+                }
+
                 CountryDefinition country = _content.GetCountry(company.CountryId);
                 CompaniesDefinition? companies = country.Economy?.Companies;
                 CompanySizeDefinition? size = companies?.Size(company.SizeId);

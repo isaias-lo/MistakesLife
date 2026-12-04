@@ -150,7 +150,8 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Momento_DeLaTarea_LlegaConSuPlazo_YTuJefaLoNota()
         {
-            LifeSession session = WorkingIn(Development, seed: 23);
+            // Con la semilla 23, la empresa de esta vida quebraba antes de la tarea (cambió el azar al llegar la bolsa).
+            LifeSession session = WorkingIn(Development, seed: 24);
             ToNextMonth(session);
             Character player = session.World.Player;
             int before = player.Job!.Performance;

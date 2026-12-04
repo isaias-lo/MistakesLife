@@ -387,7 +387,7 @@ namespace MistakesLife.Core.Tests
             string[] character =
             {
                 "Id", "FirstName", "LastName", "Sex", "Gender", "GenderIdentity", "Orientation", "BirthDate", "Personality", "Stats",
-                "MotherId", "FatherId", "SecondParentId", "Adopted", "PartnerId", "SpouseId", "Team", "UnionTypeId", "LivesWithId", "InheritedLooks", "Face", "InterestingPeople", "Instante", "Flechazo", "SharedCustody", "Residence", "HouseholdLevel", "Money", "Account", "Job", "Venture",
+                "MotherId", "FatherId", "SecondParentId", "Adopted", "PartnerId", "SpouseId", "Team", "UnionTypeId", "LivesWithId", "InheritedLooks", "Face", "InterestingPeople", "Instante", "Flechazo", "Portfolio", "SharedCustody", "Residence", "HouseholdLevel", "Money", "Account", "Job", "Venture",
                 "LastPayslip", "LastExpenses", "MonthsInRed", "UnpaidBills", "Lease", "GroceryBasketId", "Services", "HealthPlanId", "HomePurchase", "LastHealthCareDate", "MedicalRecord", "Appointment", "MedicalVisits", "SickLeaves", "PendingTaxReturn", "PensionFund", "Pension", "ReceivesUniversalPension",
                 "LastPensionPayment", "ContributedMonths", "PensionSalaryBase", "UnemploymentFund", "UnemploymentContributions", "UnemploymentSalaryBase", "UnemploymentClaim", "Griefs", "Debts", "LastDebtPayment", "Delinquent", "EducationStageId", "Flags", "Studies", "WorkStatus", "CoupleStage", "CoupleSince", "LatePartnerId", "Routine", "FreeTime", "OwnRules", "Wishes", "SchoolClass", "SchoolRecord", "Degrees",
                 "Relationships", "LastPosition", "LastJob", "PendingInheritance", "JobSearch", "Phone", "Mail", "Chats",
@@ -396,7 +396,7 @@ namespace MistakesLife.Core.Tests
             string[] world =
             {
                 "Seed", "Random", "Date", "PlayerId", "Player", "Characters", "Journal", "Seeds", "PendingEvents", "EventHistory",
-                "FormerPlayers", "Economies", "Generation", "Companies", "News", "CourtCases",
+                "FormerPlayers", "Economies", "Generation", "Companies", "StockMarkets", "News", "CourtCases",
             };
 
             Assert.Equal(character.OrderBy(n => n), PublicProperties(typeof(Characters.Character)));

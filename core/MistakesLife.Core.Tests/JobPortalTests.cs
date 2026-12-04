@@ -84,7 +84,8 @@ namespace MistakesLife.Core.Tests
                 }
 
                 Assert.True(session.Content.TryGetCareerArea(posting.Target, out CareerAreaDefinition? area), posting.Target);
-                Assert.Contains(posting.CompanyNameId, session.Content.GetCareer(area!.CareerId).CompanyNames);
+                // Las empresas de la carrera, o las de la bolsa que contratan esa carrera.
+                Assert.Contains(posting.CompanyNameId, StockMarketRules.EmployerNames(session.Content, "pais.chile", session.Content.GetCareer(area!.CareerId)));
                 Assert.Equal(area.CareerId, session.Content.GetCareerPosition(posting.PositionId!).CareerId);
             }
 
