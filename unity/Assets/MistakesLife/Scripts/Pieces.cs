@@ -1376,7 +1376,7 @@ namespace MistakesLife.Unity
         /// con la palabra escrita (el color nunca va solo). Rojo si es malo, verde oscuro si no.
         /// </summary>
         public static RectTransform ReceiptStamp(RectTransform receipt, string text, bool bad) =>
-            Stamp(receipt, text, new Vector2(1f, 1f), new Vector2(-28f, -18f), bad ? Theme.KeyInk : Theme.GoodPaperInk, Theme.Paper, Face.Mono);
+            Stamp(receipt, text, new Vector2(1f, 1f), new Vector2(-28f, 18f), bad ? Theme.KeyInk : Theme.GoodPaperInk, Theme.Paper, Face.Mono);
 
         /// <summary>
         /// Tu plata en el tiempo (D15-3h): una línea con el cierre de cada mes, el primero y el
