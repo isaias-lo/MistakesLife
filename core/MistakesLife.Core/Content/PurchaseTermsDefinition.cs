@@ -17,6 +17,14 @@ namespace MistakesLife.Core.Content
         public string AppId { get; set; } = string.Empty;
 
         /// <summary>
+        /// A cuántos años se muestra cuánto habrá subido la cuota en pesos si la inflación sigue como
+        /// el último año (5 = "año 6"). Sirve donde el crédito se ajusta por inflación y la inflación
+        /// es alta (el crédito UVA de Argentina). 0 = no se muestra.
+        /// </summary>
+        [JsonProperty("cuota_despues_anos")]
+        public int LaterPaymentYears { get; set; }
+
+        /// <summary>
         /// La marca de la app en el país: su color ("mitecho" en Chile, "mudate" en Argentina).
         /// Unity la busca por este nombre en Theme.cs; el nombre de la app cambia con la variante del idioma.
         /// </summary>

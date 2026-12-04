@@ -715,6 +715,21 @@ namespace MistakesLife.Unity
                 RectTransform card = UiFactory.Column(_body, "Banco", 24, 8, _homeBrand.Card);
                 UiFactory.Label(card, bank.Name, TextSize.Body, Theme.Ink, FontStyles.Bold);
                 UiFactory.Label(card, bank.RateLabel + " · " + bank.PaymentLabel, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+                if (bank.RateNote.Length > 0)
+                {
+                    UiFactory.Label(card, bank.RateNote, TextSize.Note, Theme.MutedInk);
+                }
+
+                if (bank.LaterLabel.Length > 0)
+                {
+                    // La cuota que sube con la inflación (crédito UVA): hoy y en unos años, cada barra con su monto.
+                    float now = Mathf.Clamp01(1f / Mathf.Max(1f, (float)bank.LaterRatio));
+                    UiFactory.Label(card, bank.NowLabel, TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+                    Pieces.Meter(card, now, RowTone.Normal);
+                    UiFactory.Label(card, bank.LaterLabel, TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+                    Pieces.Meter(card, 1f, RowTone.Normal);
+                }
+
                 Color ink = bank.State == "aprobado" ? Theme.Good : bank.State == "rechazado" ? Theme.Bad : Theme.Ink;
                 UiFactory.Label(card, bank.StatusLabel, TextSize.Body, ink);
                 if (bank.CanAccept)
