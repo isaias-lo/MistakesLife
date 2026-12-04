@@ -6,6 +6,7 @@ using MistakesLife.Core.Devices;
 using MistakesLife.Core.Economy;
 using MistakesLife.Core.Events;
 using MistakesLife.Core.Game;
+using MistakesLife.Core.Presentation;
 using MistakesLife.Core.Randomness;
 using MistakesLife.Core.Scripting;
 using MistakesLife.Core.Time;
@@ -342,6 +343,203 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(world.Player.Portfolio!.Holding(Nacional)!.Cost, player.Portfolio.Holding(Nacional)!.Cost);
             Assert.Equal(world.Player.Portfolio.Trades.Select(t => t.Kind), player.Portfolio.Trades.Select(t => t.Kind));
             Assert.Equal(world.Player.IncomeOf(world.Date.Year)!.StockGains, player.IncomeOf(world.Date.Year)!.StockGains);
+        }
+
+        // ─── Parte 2: lo que muestra la app en el celular ───
+
+        /// <summary>El inversionista con celular y unas semanas de bolsa.</summary>
+        private static LifeSession WithApp()
+        {
+            LifeSession session = Investor();
+            Character player = session.World.Player;
+            if (player.Phone == null)
+            {
+                PhoneRules.GivePhone(session.World, Content, player);
+            }
+            Play(session, 3);
+            player.Money = 5000000m;
+            return session;
+        }
+
+        [Fact]
+        public void Mercado_ApareceEnElCelularDesdeLos18_SinInstalarla()
+        {
+            LifeSession session = WithApp();
+            var presenter = new LifePresenter(session);
+            Assert.Contains(presenter.Phone().Apps, a => a.AppId == StockMarketRules.AppId);
+            Assert.NotNull(presenter.Mercado());
+
+            var young = new LifeSession(Content, 5, "pais.chile");
+            new Simulation.WeekCycle().AdvanceWeeks(young.World, 16 * GameDate.WeeksPerYear, out _);
+            PhoneRules.GivePhone(young.World, Content, young.World.Player);
+            Assert.DoesNotContain(new LifePresenter(young).Phone().Apps, a => a.AppId == StockMarketRules.AppId);
+            Assert.Null(new LifePresenter(young).Mercado());
+        }
+
+        [Fact]
+        public void Mercado_MuestraElIndiceLosCincoDiasYLosRubros_ConFlechaYPalabra()
+        {
+            LifeSession session = WithApp();
+            MercadoView view = new LifePresenter(session).Mercado()!;
+
+            Assert.Equal("Remate de lunes a viernes, de 9:30 a " + (Chile.SummerMonths.Contains(session.World.Date.Month) ? "17:00" : "16:00"), view.Schedule);
+            Assert.EndsWith("puntos", view.IndexLabel);
+            Assert.Equal(1 + StockMarket.DaysPerWeek, view.IndexDays.Count);
+            Assert.Equal(7, view.Sectors.Count);
+            Assert.Equal(18, view.Sectors.Sum(s => s.Rows.Count));
+            Assert.True(view.CanTrade);
+
+            // Nunca solo el color: la flecha y la palabra van en el texto.
+            foreach (MercadoRowView row in view.Sectors.SelectMany(s => s.Rows))
+            {
+                string word = row.Week.Sign > 0 ? "▲" : row.Week.Sign < 0 ? "▼" : "=";
+                Assert.StartsWith(word, row.Week.Label);
+                Assert.Matches("(sube|baja|igual)$", row.Week.Label);
+                Assert.StartsWith("$", row.PriceLabel);
+                Assert.DoesNotContain("ui.", row.Name + row.Sector);
+            }
+
+            Assert.All(view.Risers, r => Assert.True(r.Week.Sign > 0));
+            Assert.All(view.Fallers, r => Assert.True(r.Week.Sign < 0));
+            Assert.True(view.Risers.Count <= LifePresenter.MercadoMovers);
+        }
+
+        [Fact]
+        public void LaFichaDeUnaEmpresa_MuestraASuGerente_YATuGenteQueTrabajaAhi_YSiEsTuPega()
+        {
+            LifeSession session = WithApp();
+            World world = session.World;
+            Character player = world.Player;
+            Company bank = world.CompanyById(world.StockMarketOf("pais.chile")!.Quote(Nacional)!.CompanyId)!;
+            Character mother = world.GetCharacter(player.MotherId!.Value);
+            if (!mother.IsAlive)
+            {
+                return;
+            }
+
+            mother.Job = new Job(JobKind.Employee, 900000m, 1) { CompanyId = bank.Id };
+            player.Job = new Job(JobKind.Employee, 900000m, 1) { CompanyId = bank.Id };
+            var presenter = new LifePresenter(session);
+
+            MercadoCardView card = presenter.MercadoCard(Nacional)!;
+            Assert.Equal("Banco Nacional", card.Row.Name);
+            Assert.True(card.Row.YourJob);
+            Assert.NotNull(card.Manager);
+            Assert.Matches("^Gerent[ea] general$", card.Manager!.Role);
+            Assert.Equal(StockMarketRules.ManagerOf(world, bank)!.Id, card.Manager.PersonId);
+            MercadoPersonView mom = Assert.Single(card.People);
+            Assert.Equal(mother.Id, mom.PersonId);
+            Assert.Equal("Mamá · trabaja aquí", mom.Role);
+            Assert.Contains("%", card.DividendLabel);
+            Assert.Contains("mayo", card.DividendLabel);
+            Assert.StartsWith("Aquí trabaja gente de:", card.HiresLabel);
+            Assert.True(card.MaxUnits > 0);
+            Assert.Equal("acciones", card.UnitWord);
+
+            // Un fondo no tiene gerente ni reparte.
+            MercadoCardView fund = presenter.MercadoCard("fondo.chile.acciones_mundo")!;
+            Assert.Null(fund.Manager);
+            Assert.Equal(string.Empty, fund.DividendLabel);
+            Assert.Equal("cuotas", fund.UnitWord);
+        }
+
+        [Fact]
+        public void ComprarYVenderDesdeLaApp_MuestraElDetalleAntesDeConfirmar_YQuedaEnLoTuyo()
+        {
+            LifeSession session = WithApp();
+            World world = session.World;
+            Character player = world.Player;
+            var presenter = new LifePresenter(session);
+
+            MercadoQuoteView quote = presenter.MercadoQuote(Nacional, 1000, buying: true)!;
+            Assert.True(quote.Possible);
+            Assert.Contains("comisión de 0,5 % más IVA de 19 %", quote.FeesLabel);
+            Assert.False(presenter.MercadoQuote(Nacional, 100000000, buying: true)!.Possible);
+            Assert.Equal("No te alcanza con lo que tienes en tu cuenta.", presenter.MercadoQuote(Nacional, 100000000, buying: true)!.Problem);
+
+            decimal before = player.Money;
+            BankAnswerView bought = presenter.BuyStock(Nacional, 1000);
+            Assert.True(bought.Opened);
+            Assert.Equal("Compraste Banco Nacional", bought.Title);
+            Assert.True(player.Money < before);
+
+            MercadoView view = presenter.Mercado()!;
+            MercadoHoldingView holding = Assert.Single(view.Holdings);
+            Assert.Equal("1.000 acciones", holding.UnitsLabel);
+            Assert.StartsWith("−", holding.GainLabel);
+            Assert.Equal("Compraste Banco Nacional", view.Trades[0].Title);
+
+            world.StockMarketOf("pais.chile")!.Quote(Nacional)!.Price *= 1.5m;
+            MercadoQuoteView selling = presenter.MercadoQuote(Nacional, 1000, buying: false)!;
+            Assert.StartsWith("Ganas $", selling.GainLabel);
+            Assert.StartsWith("En la declaración de abril pagarás el 10 %", selling.TaxLabel);
+            Assert.False(presenter.MercadoQuote(Nacional, 1001, buying: false)!.Possible);
+
+            BankAnswerView sold = presenter.SellStock(Nacional, 1000);
+            Assert.True(sold.Opened);
+            view = presenter.Mercado()!;
+            Assert.Empty(view.Holdings);
+            Assert.StartsWith("Este año llevas $", view.TaxNote);
+            Assert.Equal("Vendiste Banco Nacional", view.Trades[0].Title);
+        }
+
+        [Fact]
+        public void SinCuentaEnElBanco_LaAppSeVe_PeroNoDejaComprar()
+        {
+            LifeSession session = WithApp();
+            session.World.Player.Account = null;
+            var presenter = new LifePresenter(session);
+
+            MercadoView view = presenter.Mercado()!;
+            Assert.False(view.CanTrade);
+            Assert.StartsWith("Para comprar necesitas una cuenta en el banco", view.BlockedNote);
+            Assert.False(presenter.BuyStock(Nacional, 1).Opened);
+            Assert.Equal(0, presenter.MercadoCard(Nacional)!.MaxUnits);
+        }
+
+        [Fact]
+        public void TodoLoQueSeTransaYCadaRubro_TieneUnIconoConSuImagen()
+        {
+            string icons = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(RepoPacks.Directory)!,
+                "unity", "Assets", "MistakesLife", "Resources", "Iconos");
+            var used = Chile.Instruments.Select(i => (i.Id, i.Icon)).Concat(Chile.Sectors.Select(r => (r.Id, r.Icon))).ToList();
+            foreach ((string id, string? icon) in used)
+            {
+                Assert.False(string.IsNullOrEmpty(icon), id + " no tiene \"icono\".");
+                var codes = new List<string>();
+                for (int i = 0; i < icon!.Length; i += char.IsSurrogatePair(icon, i) ? 2 : 1)
+                {
+                    int code = char.ConvertToUtf32(icon, i);
+                    if (code != 0xFE0F)
+                    {
+                        codes.Add(code.ToString("x"));
+                    }
+                }
+
+                string file = string.Join("-", codes);
+                Assert.True(System.IO.File.Exists(System.IO.Path.Combine(icons, file + ".png")), $"Falta la imagen Resources/Iconos/{file}.png del ícono de {id}.");
+            }
+        }
+
+        [Fact]
+        public void Mercado_DiceCuantasTienesYParaCuantasTeAlcanza_ConPalabras()
+        {
+            LifeSession session = WithApp();
+            var presenter = new LifePresenter(session);
+
+            MercadoCardView before = presenter.MercadoCard(Nacional)!;
+            Assert.True(before.MaxUnits > 0);
+            Assert.StartsWith("Te alcanza para ", before.MaxUnitsLabel);
+            Assert.EndsWith(" acciones", before.MaxUnitsLabel);
+            Assert.Equal(string.Empty, before.Row.UnitsLabel);
+
+            Assert.True(presenter.BuyStock(Nacional, 1200).Opened);
+
+            Assert.Equal("Tienes 1.200 acciones", presenter.MercadoCard(Nacional)!.Row.UnitsLabel);
+            MercadoQuoteView selling = presenter.MercadoQuote(Nacional, 1200, buying: false)!;
+            Assert.True(selling.Possible);
+            Assert.False(selling.Gains);
+            Assert.StartsWith("Pierdes ", selling.GainLabel);
         }
     }
 }

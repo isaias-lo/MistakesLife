@@ -2065,6 +2065,13 @@ namespace MistakesLife.Core.Presentation
                 installed.Add(purchase.AppId);
             }
 
+            // Mercado (D9c) está desde la edad de la corredora, si tu país tiene bolsa.
+            installed.Remove(StockMarketRules.AppId);
+            if (StockMarketRules.HasApp(Session.World, Session.Content, player))
+            {
+                installed.Add(StockMarketRules.AppId);
+            }
+
             foreach (string appId in installed)
             {
                 int appUnread = appId == AppView.MailAppId ? unread

@@ -1411,6 +1411,8 @@ La cita es un momento con `"fecha": "cita_flechazo"`, `"con": "flechazo"` y el `
 
 Mercado es la app de inversiones del celular, desde los 18 años (la edad para abrir una cuenta en una corredora). La bolsa de cada país va en `economia.bolsa` de su `country.json`; si falta, el país no tiene bolsa. **Las empresas de la bolsa son empresas del mundo**: al abrirse la bolsa se crean como empresas grandes (o se toma la que ya existía con ese nombre), contratan gente de las carreras que dicen, salen en los avisos de Vacante y no quiebran ni cambian de tamaño como las demás (les pasa lo de la bolsa). Su gerente general es una persona del juego que aparece la primera vez que alguien la mira (`StockMarketRules.ManagerFor`) y deja el cargo a los 65, si se va o si muere. El Banco Nacional de la bolsa es el mismo banco donde abres tu cuenta.
 
+**La app en el celular.** Mercado (`app.mercado`) no se instala: aparece sola en el celular cuando tienes la edad de `edad_minima` y tu país tiene bolsa (`StockMarketRules.HasApp`). Para comprar hace falta una cuenta en el banco. Lo que muestra sale de `LifePresenter.Mercado()`, `MercadoCard(id)` y `MercadoQuote(id, cuántas, comprar)`; sus frases van en `ui.mercado.*` (`packs/base/lang/mercado`). Cada instrumento y cada rubro lleva su `icono` (emoji) con su PNG en `unity/Assets/MistakesLife/Resources/Iconos` (la prueba `TodoLoQueSeTransaYCadaRubro_TieneUnIconoConSuImagen` avisa si falta).
+
 ```json
 "bolsa": {
   "edad_minima": 18,

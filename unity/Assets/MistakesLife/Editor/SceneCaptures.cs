@@ -615,6 +615,8 @@ namespace MistakesLife.Unity.Editor
 
             // D9b: Flechazo, la app de citas: un perfil (oscuro y claro), el match y la conversación.
             count += Flechazo(content, folder);
+            // D9c: Mercado, la app de inversiones: Hoy (oscuro y claro), la ficha de una empresa, comprar y Lo tuyo.
+            count += Mercado(content, folder);
 
             // Lo que puedes hacer con el tiempo parado: Estudios a los 14, con las tardes libres del mes.
             count += Actions(content, folder);
@@ -1214,6 +1216,66 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>
+        /// Mercado (D9c): una vida de 26 años en Chile con celular, cuenta en el banco y plata.
+        /// Hoy en modo oscuro y en modo claro, la ficha de una empresa, la página de comprar y,
+        /// después de comprar acciones, un fondo y dólares y de dejar pasar unas semanas, Lo tuyo.
+        /// </summary>
+        private static int Mercado(ContentDatabase content, string folder)
+        {
+            const string share = "accion.chile.banco_nacional";
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, null, 26) || !Settle(life, content, null))
+            {
+                Debug.LogWarning("Capturas: la vida no llegó a los 26; no sale pantalla-mercado.png.");
+                return 0;
+            }
+
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            var scope = new EventScope(life.Session.World, content, player, null, readOnly: false);
+            if (player.Phone == null)
+            {
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+            }
+
+            if (player.Account == null)
+            {
+                Effect.Parse("jugador.abrir_cuenta('banco.chile.pacifico')").Apply(scope);
+            }
+
+            player.Money = Math.Max(player.Money, 4000000m);
+            life.Session.Advance(2);
+            if (!Settle(life, content, null) || life.Mercado() == null || life.MercadoCard(share) == null)
+            {
+                Debug.LogWarning("Capturas: no hay Mercado en el celular; no sale pantalla-mercado.png.");
+                return 0;
+            }
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado.png"), phone: PhoneCapture.MercadoToday);
+            Theme.LightMode = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-claro.png"), phone: PhoneCapture.MercadoToday);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-ficha-claro.png"), phone: PhoneCapture.MercadoCard);
+            }
+            finally
+            {
+                Theme.LightMode = false;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-bolsa.png"), phone: PhoneCapture.MercadoMarket);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-ficha.png"), phone: PhoneCapture.MercadoCard);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-comprar.png"), phone: PhoneCapture.MercadoBuy);
+
+            life.BuyStock(share, Math.Max(1, life.MercadoCard(share)!.MaxUnits / 4));
+            life.BuyStock("fondo.chile.acciones_mundo", Math.Max(1, life.MercadoCard("fondo.chile.acciones_mundo")?.MaxUnits / 3 ?? 1));
+            life.BuyStock("dolar.chile", Math.Max(1, life.MercadoCard("dolar.chile")?.MaxUnits / 3 ?? 1));
+            life.Session.Advance(6);
+            Settle(life, content, null);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-lo-tuyo.png"), phone: PhoneCapture.MercadoYours);
+            return count;
+        }
+
+        /// <summary>
         /// Flechazo (D9b): una vida de 25 años en Chile con la app. Un perfil de Descubrir en modo
         /// oscuro y en modo claro; después da me gusta hasta que hay match y muestra el ¡Flechazo! y
         /// la conversación (le escribe primero).
@@ -1768,6 +1830,11 @@ namespace MistakesLife.Unity.Editor
             FlechazoDiscover,
             FlechazoMatch,
             FlechazoChat,
+            MercadoToday,
+            MercadoMarket,
+            MercadoCard,
+            MercadoBuy,
+            MercadoYours,
             Call,
             CallLog,
         }
@@ -1844,6 +1911,14 @@ namespace MistakesLife.Unity.Editor
                         int match = flechazo == null || flechazo.Matches.Count == 0 ? -1 : (flechazo.Matches.FirstOrDefault(m => m.Replies.Count > 0) ?? flechazo.Matches[0]).Index;
                         screen.OpenFlechazoForCapture(phone == PhoneCapture.FlechazoDiscover ? FlechazoScreen.Page.Discover
                             : phone == PhoneCapture.FlechazoMatch ? FlechazoScreen.Page.MatchMade : FlechazoScreen.Page.Chat, match);
+                    }
+                    else if (phone == PhoneCapture.MercadoToday || phone == PhoneCapture.MercadoMarket || phone == PhoneCapture.MercadoCard
+                        || phone == PhoneCapture.MercadoBuy || phone == PhoneCapture.MercadoYours)
+                    {
+                        screen.OpenMercadoForCapture(phone == PhoneCapture.MercadoToday ? MercadoScreen.Page.Today
+                            : phone == PhoneCapture.MercadoMarket ? MercadoScreen.Page.Market
+                            : phone == PhoneCapture.MercadoCard ? MercadoScreen.Page.Card
+                            : phone == PhoneCapture.MercadoBuy ? MercadoScreen.Page.Buy : MercadoScreen.Page.Yours, "accion.chile.banco_nacional");
                     }
                     else if (phone == PhoneCapture.HomeMarket || phone == PhoneCapture.HomeSale)
                     {

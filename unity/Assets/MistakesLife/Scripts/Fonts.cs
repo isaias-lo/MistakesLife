@@ -76,7 +76,7 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Las letras propias de cada marca de app (D15-3d, identidad propia de cada app): el
-        /// titular y el texto. Vacante usa Figtree, Laburo Space Grotesk y Flechazo Fraunces (Google Fonts, OFL; Fraunces
+        /// titular y el texto. Vacante usa Figtree, Laburo y Mercado Space Grotesk y Flechazo Fraunces (Google Fonts, OFL; Fraunces
         /// fijada en peso 700 y 600 desde su archivo variable).
         /// Los montos siguen en IBM Plex Mono, como en todo el juego.
         /// </summary>
@@ -86,6 +86,7 @@ namespace MistakesLife.Unity
             { "laburo", ("SpaceGrotesk-Bold", "SpaceGrotesk-Medium") },
             { "llamadas", ("Figtree-ExtraBold", "Figtree-SemiBold") },
             { "flechazo", ("Fraunces-Bold", "Fraunces-SemiBold") },
+            { "mercado", ("SpaceGrotesk-Bold", "SpaceGrotesk-Medium") },
         };
 
         /// <summary>La letra de titular (<paramref name="title"/>) o de texto de una marca, o null si no tiene propia.</summary>
