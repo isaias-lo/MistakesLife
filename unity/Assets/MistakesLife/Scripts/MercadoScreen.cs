@@ -248,7 +248,9 @@ namespace MistakesLife.Unity
                 Title(text, holding.Row.Name, TextSize.Emphasis, Theme.MercadoInk);
                 UiFactory.Label(text, holding.UnitsLabel, TextSize.Note, Theme.MercadoYours, FontStyles.Bold, Face.Mono);
                 UiFactory.Label(text, presenter.Text("ui.mercado.te_costo", holding.CostLabel), TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
-                UiFactory.Label(text, holding.GainLabel + "   " + holding.Gain.Label, TextSize.Note, ChangeColor(holding.Gain), FontStyles.Bold, Face.Mono);
+                // En dos líneas: junto no cabe al lado del valor y se cortaba la palabra "sube" o "baja".
+                UiFactory.Label(text, holding.GainLabel, TextSize.Note, ChangeColor(holding.Gain), FontStyles.Bold, Face.Mono);
+                UiFactory.Label(text, holding.Gain.Label, TextSize.Note, ChangeColor(holding.Gain), FontStyles.Bold, Face.Mono);
                 Right(card, holding.ValueLabel, TextSize.Emphasis, Theme.MercadoInk);
             }
 
