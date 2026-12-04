@@ -453,6 +453,25 @@
     }
   },
   {
+    "id": "chat.pareja.casa_juntos",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.casa.suma_pareja"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.casa_juntos.resp.juntos",
+        "carino": 2
+      },
+      {
+        "id": "chat.pareja.casa_juntos.resp.tranquilo"
+      }
+    ],
+    "si_no_respondes": {
+      "carino": -2
+    }
+  },
+  {
     "id": "chat.amigo.cumpleanos",
     "de": "amigo",
     "al_anotar": [

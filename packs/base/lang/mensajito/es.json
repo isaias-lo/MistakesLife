@@ -178,5 +178,8 @@
   "chat.madre.suerte_entrevista": "¡Me contaron que te citaron a entrevista! Mucha suerte, mi amor. Vas a estar bien.",
   "chat.madre.suerte_entrevista.resp.gracias": "¡Gracias, mamá! Después te cuento.",
   "chat.pareja.suerte_entrevista": "¡Suerte en la entrevista! Después me cuentas cómo te fue.",
-  "chat.pareja.suerte_entrevista.resp.te_cuento": "Gracias. Te cuento apenas salga."
+  "chat.pareja.suerte_entrevista.resp.te_cuento": "Gracias. Te cuento apenas salga.",
+  "chat.pareja.casa_juntos": "Ya junté mis liquidaciones de sueldo para el banco. Me da un poco de nervio firmar algo tan grande, pero quiero que esa casa sea de los dos.",
+  "chat.pareja.casa_juntos.resp.juntos": "A mí también. Es de los dos.",
+  "chat.pareja.casa_juntos.resp.tranquilo": "Tranqui, primero veamos qué dice el banco."
 }

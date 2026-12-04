@@ -200,6 +200,7 @@ namespace MistakesLife.Core.Saving
                     AgreedUnitPrice = home.AgreedUnitPrice,
                     DownShare = home.DownShare,
                     Years = home.Years,
+                    WithPartner = home.WithPartner,
                     PaidWith = home.PaidWith,
                 };
                 foreach (MortgageRequestData request in home.Requests ?? new List<MortgageRequestData>())

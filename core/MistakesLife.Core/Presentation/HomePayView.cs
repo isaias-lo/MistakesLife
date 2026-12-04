@@ -79,5 +79,17 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si puedes abrir la meta de ahorro por lo que te falta (ver <see cref="LifePresenter.SaveForDownPayment"/>).</summary>
         public bool CanSave { get; set; }
+
+        /// <summary>Lo que se puede hacer con el sueldo de tu pareja: "Sumar el sueldo de Camila ($ 900.000)". Vacío si no tienes con quién pedir el crédito.</summary>
+        public string PartnerLabel { get; set; } = string.Empty;
+
+        /// <summary>El texto del botón: sumarlo o pedirlo solo.</summary>
+        public string PartnerButton { get; set; } = string.Empty;
+
+        /// <summary>Si ya está sumado el sueldo de tu pareja.</summary>
+        public bool WithPartner { get; set; }
+
+        /// <summary>Si se puede cambiar ahora (no mientras los bancos revisan).</summary>
+        public bool CanTogglePartner { get; set; }
     }
 }

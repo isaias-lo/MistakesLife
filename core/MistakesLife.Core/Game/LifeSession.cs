@@ -609,6 +609,13 @@ namespace MistakesLife.Core.Game
             Economy.MortgageRules.Request(World, Content, player, downShare, years, banks);
         }
 
+        /// <summary>El jugador suma (o deja de sumar) el sueldo de su pareja al crédito de la casa (D7b-1d-4).</summary>
+        public void SetMortgagePartner(bool withPartner)
+        {
+            RequireNoPending();
+            Economy.MortgageRules.SetWithPartner(World, Content, World.Player, withPartner);
+        }
+
         /// <summary>El jugador sigue con el crédito que le preaprobó ese banco (D7b-1c).</summary>
         public void AcceptMortgage(string bankId)
         {

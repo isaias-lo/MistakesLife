@@ -98,5 +98,7 @@
   "chat.jefe.ascenso_si": "Felicitaciones por el puesto nuevo. Te lo ganaste.",
   "chat.jefe.ascenso_no": "Sé que no era la respuesta que esperabas. Seguí así y lo volvemos a hablar en unos meses.",
 
-  "chat.pareja.suerte_entrevista": "¡Suerte en la entrevista! Después me contás cómo te fue."
+  "chat.pareja.suerte_entrevista": "¡Suerte en la entrevista! Después me contás cómo te fue.",
+  "chat.pareja.casa_juntos": "Ya junté mis recibos de sueldo para el banco. Me da un poco de nervios firmar algo tan grande, pero quiero que esa casa sea de los dos.",
+  "chat.pareja.casa_juntos.resp.tranquilo": "Tranqui, primero veamos qué dice el banco."
 }

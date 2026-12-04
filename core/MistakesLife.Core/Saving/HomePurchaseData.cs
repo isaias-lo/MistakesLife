@@ -33,6 +33,8 @@ namespace MistakesLife.Core.Saving
 
         public int? Years { get; set; }
 
+        public bool WithPartner { get; set; }
+
         public List<MortgageRequestData>? Requests { get; set; }
 
         public List<FamilyHelpRequestData>? FamilyHelp { get; set; }

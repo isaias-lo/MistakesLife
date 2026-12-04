@@ -241,5 +241,134 @@ namespace MistakesLife.Core.Tests
 
             Assert.Contains("evento.argentina.casa.preaprobado", seen);
         }
+
+        /// <summary>Le pone a esa vida una pareja con la que vive y que gana eso al mes (con su liquidación).</summary>
+        private static Character AddPartner(LifeSession session, decimal net)
+        {
+            World world = session.World;
+            Character player = world.Player;
+            if (player.PartnerId is int old && world.TryGetCharacter(old, out Character? before))
+            {
+                before.PartnerId = null;
+            }
+
+            var partner = new Character(world.NextCharacterId(), "Camila", "Prueba", Sex.Female, player.BirthDate, new Personality(50, 50, 50, 50, 50), new Stats(80, 80, 50))
+            {
+                Residence = player.Residence,
+            };
+            world.AddCharacter(partner);
+            player.PartnerId = partner.Id;
+            partner.PartnerId = player.Id;
+            player.CoupleStage = CoupleStage.LivingTogether;
+            partner.CoupleStage = CoupleStage.LivingTogether;
+            if (net > 0)
+            {
+                partner.Job = new Job(JobKind.Employee, net, 1) { MonthsInJob = 24 };
+                partner.LastPayslip = new Payslip(world.Date, JobKind.Employee, net, new List<PayslipLine>(), net);
+            }
+
+            return partner;
+        }
+
+        /// <summary>Deja el sueldo del jugador justo bajo lo que pide el banco para esa cuota.</summary>
+        private static decimal LowerSalaryBelowNeeded(LifeSession session)
+        {
+            World world = session.World;
+            Character player = world.Player;
+            PurchaseQuote quote = MortgageRules.Quote(world, Content, player, Bank(session, Patria), 0.25, 20);
+            decimal needed = PurchaseRules.IncomeNeeded(Content, player, quote);
+            decimal net = System.Math.Round(needed * 0.6m);
+            player.Job = new Job(JobKind.Employee, net, 1) { MonthsInJob = 24 };
+            player.LastPayslip = new Payslip(world.Date, JobKind.Employee, net, new List<PayslipLine>(), net);
+            return net;
+        }
+
+        [Fact]
+        public void SiElSueldoNoAlcanza_SumarElDeTuPareja_HaceQueElBancoApruebe()
+        {
+            LifeSession session = WithChosenHome();
+            Character player = session.World.Player;
+            decimal net = LowerSalaryBelowNeeded(session);
+            AddPartner(session, net);
+
+            Assert.Equal("renta", MortgageRules.Evaluate(session.World, Content, player, Bank(session, Patria), 0.25, 20));
+
+            session.SetMortgagePartner(true);
+
+            Assert.True(player.HomePurchase!.WithPartner);
+            Assert.Equal(net, MortgageRules.PartnerIncome(session.World, Content, player));
+            Assert.Equal(MortgageRules.Approved, MortgageRules.Evaluate(session.World, Content, player, Bank(session, Patria), 0.25, 20));
+            Assert.Contains(session.World.Journal, j => j.TextKey == MortgageRules.WithPartnerJournal);
+            Assert.NotEmpty(Content.ChatsForJournal(MortgageRules.WithPartnerJournal));
+        }
+
+        [Fact]
+        public void SinPareja_OSiNoVivenJuntos_OSiNoGana_NoHayAQuienSumar()
+        {
+            LifeSession session = WithChosenHome();
+            World world = session.World;
+            Character player = world.Player;
+            if (player.PartnerId is int id)
+            {
+                world.GetCharacter(id).PartnerId = null;
+                player.PartnerId = null;
+            }
+
+            Assert.Null(MortgageRules.PartnerToAdd(world, Content, player));
+            Assert.Throws<System.InvalidOperationException>(() => session.SetMortgagePartner(true));
+
+            Character partner = AddPartner(session, 0);
+            partner.WorkStatus = WorkStatus.Unemployed;
+            Assert.Null(MortgageRules.PartnerToAdd(world, Content, player));
+
+            partner.WorkStatus = WorkStatus.Working;
+            Assert.NotNull(MortgageRules.PartnerToAdd(world, Content, player));
+
+            player.CoupleStage = CoupleStage.Dating;
+            partner.CoupleStage = CoupleStage.Dating;
+            Assert.Null(MortgageRules.PartnerToAdd(world, Content, player));
+        }
+
+        [Fact]
+        public void LaPantalla_OfreceSumarATuPareja_YNoDejaCambiarloMientrasLosBancosRevisan()
+        {
+            LifeSession session = WithChosenHome();
+            var presenter = new LifePresenter(session);
+            AddPartner(session, 5000000m);
+
+            HomePayView before = presenter.HomePay(0.25, 20)!;
+            Assert.Contains("Camila", before.PartnerLabel);
+            Assert.False(before.WithPartner);
+            Assert.True(before.CanTogglePartner);
+
+            presenter.SetMortgagePartner(true);
+            HomePayView with = presenter.HomePay(0.25, 20)!;
+            Assert.True(with.WithPartner);
+            Assert.Contains(with.Requirements, r => r.Label.Contains("Entre los dos"));
+
+            presenter.RequestMortgage(0.25, 20);
+            Assert.False(presenter.HomePay()!.CanTogglePartner);
+            Assert.Throws<System.InvalidOperationException>(() => session.SetMortgagePartner(false));
+        }
+
+        [Fact]
+        public void SumarATuPareja_SeGuardaYSeCarga()
+        {
+            LifeSession session = WithChosenHome();
+            AddPartner(session, 5000000m);
+            session.SetMortgagePartner(true);
+
+            LifeSession again = LifeSession.Load(Content, session.SaveToText());
+
+            Assert.True(again.World.Player.HomePurchase!.WithPartner);
+        }
+
+        [Fact]
+        public void Chile_TodaviaNoSumaElSueldoDeLaPareja()
+        {
+            var session = new LifeSession(Content, 7, "pais.chile");
+
+            Assert.False(PurchaseRules.Terms(Content, session.World.Player)!.AddsPartner);
+        }
     }
 }

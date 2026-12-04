@@ -441,5 +441,8 @@
   "evento.salud.apendicitis": "Estuviste todo el día con dolor de panza y ahora se te fue abajo a la derecha. Tenés fiebre y no podés caminar derecho.",
   "opcion.apendicitis.urgencia": "Vas a la guardia. Es apendicitis: te operan esa misma noche.",
   "opcion.apendicitis.esperar": "Te tomás algo y esperás a que se te pase. Al día siguiente estás peor y te operan de urgencia.",
-  "diagnostico.accidente_trayecto": "Lesión por accidente in itinere"
+  "diagnostico.accidente_trayecto": "Lesión por accidente in itinere",
+  "ui.mitecho.pareja.sumar": "Podés pedir el crédito con {0}, como cotitular: el banco suma su sueldo ({1}) al tuyo.",
+  "ui.mitecho.pareja.sumado": "✓ Pedís el crédito con {0}, como cotitular: el banco suma su sueldo ({1}) al tuyo. La casa y la deuda son de los dos.",
+  "ui.mitecho.pide.renta_pareja": "Sueldo en mano desde {0}. Entre los dos ganan {1}."
 }

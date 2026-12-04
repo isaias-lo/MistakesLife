@@ -3152,6 +3152,16 @@ namespace MistakesLife.Core.Content
                             }
                         }
 
+                        // D7b-1d-4: pedir el crédito sumando el sueldo de tu pareja.
+                        if (country.Economy.Housing.Purchase.AddsPartner)
+                        {
+                            yield return new KeyValuePair<string, string>(Economy.MortgageRules.WithPartnerJournal, $"país {country.Id}");
+                            foreach (string key in new[] { "ui.mitecho.pareja.sumar", "ui.mitecho.pareja.sumado", "ui.mitecho.pareja.boton", "ui.mitecho.pareja.quitar", "ui.mitecho.pide.renta_pareja" })
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+                        }
+
                         // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.
                         if (country.Economy.Housing.Purchase.DownPaymentHelp is DownPaymentHelpDefinition help)
                         {

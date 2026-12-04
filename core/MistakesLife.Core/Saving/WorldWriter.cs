@@ -385,6 +385,7 @@ namespace MistakesLife.Core.Saving
                     AgreedUnitPrice = c.HomePurchase.AgreedUnitPrice,
                     DownShare = c.HomePurchase.DownShare,
                     Years = c.HomePurchase.Years,
+                    WithPartner = c.HomePurchase.WithPartner,
                     Requests = c.HomePurchase.Requests.Count == 0 ? null : c.HomePurchase.Requests
                         .Select(r => new MortgageRequestData { BankId = r.BankId, AnswerWeek = r.AnswerDate.TotalWeeks, Result = r.Result, Seen = r.Seen }).ToList(),
                     FamilyHelp = c.HomePurchase.FamilyHelp.Count == 0 ? null : c.HomePurchase.FamilyHelp

@@ -707,6 +707,25 @@ namespace MistakesLife.Unity
                 UiFactory.Label(_body, (requirement.Met ? "✓ " : "✗ ") + requirement.Label, TextSize.Body, requirement.Met ? Theme.Good : Theme.Bad);
             }
 
+            if (pay.PartnerLabel.Length > 0)
+            {
+                // Pedir el crédito entre los dos: lo que suma el sueldo de tu pareja y el botón para cambiarlo.
+                RectTransform together = UiFactory.Column(_body, "Pareja", 24, 8, _homeBrand.Card);
+                UiFactory.Label(together, pay.PartnerLabel, TextSize.Body, pay.WithPartner ? Theme.Good : Theme.Ink);
+                if (pay.CanTogglePartner)
+                {
+                    bool add = !pay.WithPartner;
+                    UiFactory.MakeButton(together, pay.PartnerButton, _homeBrand.Accent, _homeBrand.AccentInk, () =>
+                    {
+                        presenter.SetMortgagePartner(add);
+                        Changed?.Invoke();
+                        DrawHomePay(pay.DownShare, pay.Years, communeId);
+                    });
+                }
+
+                Space(_body, 8f);
+            }
+
             HomePayHelp(pay, communeId);
             Space(_body, 12f);
             UiFactory.Label(_body, presenter.Text("ui.mitecho.pagar.bancos"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);

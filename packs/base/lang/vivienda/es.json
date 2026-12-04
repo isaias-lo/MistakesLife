@@ -301,5 +301,11 @@
   "ui.mitecho.ahorro.sin_cuenta": "Para abrir una meta de ahorro necesitas una cuenta en el banco.",
   "ui.mitecho.ahorro.sin_sueldo": "Sin sueldo es difícil juntarlo: primero necesitas una pega.",
   "ui.mitecho.ahorro.abrir": "Abrir meta para el pie",
-  "ui.mitecho.ayuda.pedir_monto": "Pedirle {0}"
+  "ui.mitecho.ayuda.pedir_monto": "Pedirle {0}",
+  "ui.mitecho.pareja.sumar": "Puedes pedir el crédito con {0}: el banco suma su sueldo ({1}) al tuyo.",
+  "ui.mitecho.pareja.sumado": "✓ Pides el crédito con {0}: el banco suma su sueldo ({1}) al tuyo. La casa y la deuda son de los dos.",
+  "ui.mitecho.pareja.boton": "Pedirlo entre los dos",
+  "ui.mitecho.pareja.quitar": "Pedirlo solo con mi sueldo",
+  "diario.casa.suma_pareja": "Decidimos pedir el crédito de la casa entre los dos, sumando los sueldos.",
+  "ui.mitecho.pide.renta_pareja": "Sueldo líquido desde {0}. Entre los dos ganan {1}."
 }
