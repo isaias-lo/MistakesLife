@@ -19,6 +19,6 @@ namespace MistakesLife.Core.Presentation
         public string Label { get; }
 
         /// <summary>1 si sube, -1 si baja, 0 si queda igual (para elegir el color, que nunca va solo).</summary>
-        public int Sign => Value > 0.00005 ? 1 : Value < -0.00005 ? -1 : 0;
+        public int Sign => Value >= 0.0005 ? 1 : Value <= -0.0005 ? -1 : 0;
     }
 }

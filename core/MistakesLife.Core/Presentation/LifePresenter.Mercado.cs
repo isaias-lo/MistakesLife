@@ -149,7 +149,7 @@ namespace MistakesLife.Core.Presentation
                 instrument.Careers.Count > 0 ? Text("ui.mercado.contrata", string.Join(", ", instrument.Careers.Select(c => InSentence(T(c))))) : string.Empty,
                 held == null ? null : MercadoHolding(row, instrument, quote, held),
                 maxUnits,
-                maxUnits > 0 ? Text("ui.mercado.alcanza", Text("ui.mercado.cantidad", MercadoNumber(maxUnits, 0), unit)) : string.Empty,
+                maxUnits > 0 ? Text("ui.mercado.alcanza", MercadoAmount(maxUnits, instrument.Kind)) : string.Empty,
                 unit);
         }
 
@@ -194,7 +194,7 @@ namespace MistakesLife.Core.Presentation
             return new MercadoQuoteView(
                 buying,
                 units,
-                Text("ui.mercado.cantidad", MercadoNumber(units, 0), unit),
+                MercadoAmount(units, instrument.Kind),
                 MercadoPrice(quote.Price),
                 MoneyLabel(amount),
                 Text("ui.mercado.comision", MoneyLabel(fees), Percent(definition.Commission), Percent(definition.CommissionVat)),
@@ -245,14 +245,14 @@ namespace MistakesLife.Core.Presentation
             bool yourJob = quote.CompanyId.HasValue && player.Job?.CompanyId == quote.CompanyId;
             return new MercadoRowView(instrument.Id, T(instrument.Id), instrument.Ticker, instrument.Icon ?? string.Empty, T(instrument.SectorId),
                 MercadoPrice(quote.Price), MercadoChange(week), units,
-                units > 0 ? Text("ui.mercado.tienes", Text("ui.mercado.cantidad", MercadoNumber(units, 0), T("ui.mercado.unidades." + instrument.Kind))) : string.Empty, yourJob);
+                units > 0 ? Text("ui.mercado.tienes", MercadoAmount(units, instrument.Kind)) : string.Empty, yourJob);
         }
 
         private MercadoHoldingView MercadoHolding(MercadoRowView row, StockInstrumentDefinition instrument, StockQuote quote, StockHolding holding)
         {
             decimal value = holding.Units * quote.Price;
             return new MercadoHoldingView(row,
-                Text("ui.mercado.cantidad", MercadoNumber(holding.Units, 0), T("ui.mercado.unidades." + instrument.Kind)),
+                MercadoAmount(holding.Units, instrument.Kind),
                 MoneyLabel(value),
                 MoneyLabel(holding.Cost),
                 MercadoSigned(value - holding.Cost),
@@ -262,7 +262,7 @@ namespace MistakesLife.Core.Presentation
         private MercadoTradeView MercadoTrade(StockMarketDefinition definition, StockTrade trade)
         {
             string name = T(trade.InstrumentId);
-            string unit = T("ui.mercado.unidades." + (definition.Instrument(trade.InstrumentId)?.Kind ?? StockInstrumentDefinition.Share));
+            string unit = T((trade.Units == 1 ? "ui.mercado.unidad." : "ui.mercado.unidades.") + (definition.Instrument(trade.InstrumentId)?.Kind ?? StockInstrumentDefinition.Share));
             string units = MercadoNumber(trade.Units, 0);
             switch (trade.Kind)
             {
@@ -328,6 +328,10 @@ namespace MistakesLife.Core.Presentation
             var format = new NumberFormatInfo { NumberGroupSeparator = T("ui.separador_miles"), NumberDecimalSeparator = T("ui.separador_decimal"), NumberDecimalDigits = decimals };
             return Math.Round(number, decimals, MidpointRounding.AwayFromZero).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), format);
         }
+
+        /// <summary>"1 acción", "1.200 acciones", "3 cuotas", "1 dólar".</summary>
+        private string MercadoAmount(int units, string kind) =>
+            Text("ui.mercado.cantidad", MercadoNumber(units, 0), T((units == 1 ? "ui.mercado.unidad." : "ui.mercado.unidades.") + kind));
 
         /// <summary>"+$12.300" o "−$4.100".</summary>
         private string MercadoSigned(decimal amount) =>

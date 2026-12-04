@@ -1223,8 +1223,9 @@ namespace MistakesLife.Unity.Editor
         private static int Mercado(ContentDatabase content, string folder)
         {
             const string share = "accion.chile.banco_nacional";
+            // La misma vida de las capturas del banco: estudia software y a los 25 ya tiene su cuenta.
             var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
-            if (!LiveUntil(life, content, null, 26) || !Settle(life, content, null))
+            if (!LiveUntil(life, content, "carrera.software.", 26) || !Settle(life, content, "carrera.software."))
             {
                 Debug.LogWarning("Capturas: la vida no llegó a los 26; no sale pantalla-mercado.png.");
                 return 0;
@@ -1237,18 +1238,20 @@ namespace MistakesLife.Unity.Editor
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
             }
 
-            if (player.Account == null)
-            {
-                Effect.Parse("jugador.abrir_cuenta('banco.chile.pacifico')").Apply(scope);
-            }
-
-            player.Money = Math.Max(player.Money, 4000000m);
             life.Session.Advance(2);
-            if (!Settle(life, content, null) || life.Mercado() == null || life.MercadoCard(share) == null)
+            if (!Settle(life, content, "carrera.software.") || life.Mercado() == null || life.MercadoCard(share) == null)
             {
                 Debug.LogWarning("Capturas: no hay Mercado en el celular; no sale pantalla-mercado.png.");
                 return 0;
             }
+
+            if (player.Account == null)
+            {
+                Debug.LogWarning("Capturas: la vida de Mercado no tiene cuenta en el banco; comprar y Lo tuyo salen sin compras.");
+            }
+
+            // Ahorros para invertir (la plata se pone al final: así nada de la vida anterior se la lleva).
+            player.Money = Math.Max(player.Money, 4000000m);
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado.png"), phone: PhoneCapture.MercadoToday);
             Theme.LightMode = true;
@@ -1270,7 +1273,7 @@ namespace MistakesLife.Unity.Editor
             life.BuyStock("fondo.chile.acciones_mundo", Math.Max(1, life.MercadoCard("fondo.chile.acciones_mundo")?.MaxUnits / 3 ?? 1));
             life.BuyStock("dolar.chile", Math.Max(1, life.MercadoCard("dolar.chile")?.MaxUnits / 3 ?? 1));
             life.Session.Advance(6);
-            Settle(life, content, null);
+            Settle(life, content, "carrera.software.");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-lo-tuyo.png"), phone: PhoneCapture.MercadoYours);
             return count;
         }

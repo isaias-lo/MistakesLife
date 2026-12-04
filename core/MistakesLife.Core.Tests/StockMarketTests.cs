@@ -533,6 +533,8 @@ namespace MistakesLife.Core.Tests
             Assert.EndsWith(" acciones", before.MaxUnitsLabel);
             Assert.Equal(string.Empty, before.Row.UnitsLabel);
 
+            Assert.Equal("1 acción", presenter.MercadoQuote(Nacional, 1, buying: true)!.UnitsLabel);
+            Assert.Equal("2 acciones", presenter.MercadoQuote(Nacional, 2, buying: true)!.UnitsLabel);
             Assert.True(presenter.BuyStock(Nacional, 1200).Opened);
 
             Assert.Equal("Tienes 1.200 acciones", presenter.MercadoCard(Nacional)!.Row.UnitsLabel);

@@ -119,7 +119,7 @@ namespace MistakesLife.Unity
 
         private static void Tab(Frame frame, RectTransform row, string text, Page page, bool chosen)
         {
-            Button tab = UiFactory.MakeButton(row, chosen ? "• " + text : text, chosen ? Theme.MercadoAccent : Theme.MercadoCard,
+            Button tab = ActionButton(row, chosen ? "• " + text : text, chosen ? Theme.MercadoAccent : Theme.MercadoCard,
                 chosen ? Theme.MercadoAccentInk : Theme.MercadoInk, () => frame.Open(page, string.Empty), TextSize.Note, 92, 8);
             Brand(tab.GetComponentInChildren<TextMeshProUGUI>(), chosen);
         }
@@ -208,7 +208,7 @@ namespace MistakesLife.Unity
             if (_answer != null)
             {
                 RectTransform answer = UiFactory.Column(frame.Body, "Lo que pasó", 20, 6, Theme.MercadoSoft);
-                Title(answer, (_answer.Opened ? "✓ " : "✕ ") + _answer.Title, TextSize.Emphasis, Theme.MercadoInk);
+                Title(answer, (_answer.Opened ? "✓ " : "× ") + _answer.Title, TextSize.Emphasis, Theme.MercadoInk);
                 if (_answer.Message.Length > 0)
                 {
                     UiFactory.Label(answer, _answer.Message, TextSize.Note, Theme.MercadoInk);
@@ -234,7 +234,7 @@ namespace MistakesLife.Unity
             if (view.Holdings.Count == 0)
             {
                 UiFactory.Label(frame.Body, presenter.Text("ui.mercado.sin_nada"), TextSize.Body, Theme.MercadoMuted);
-                UiFactory.MakeButton(frame.Body, presenter.Text("ui.mercado.la_bolsa"), Theme.MercadoAccent, Theme.MercadoAccentInk,
+                ActionButton(frame.Body, presenter.Text("ui.mercado.la_bolsa"), Theme.MercadoAccent, Theme.MercadoAccentInk,
                     () => frame.Open(Page.Market, string.Empty), TextSize.Emphasis, 110, 16);
             }
 
@@ -326,14 +326,14 @@ namespace MistakesLife.Unity
 
             string id = card.Row.InstrumentId;
             RectTransform buttons = Row(frame.Body, "Comprar y vender", 16);
-            UiFactory.MakeButton(buttons, presenter.Text("ui.mercado.comprar"), Theme.MercadoAccent, Theme.MercadoAccentInk, () =>
+            ActionButton(buttons, presenter.Text("ui.mercado.comprar"), Theme.MercadoAccent, Theme.MercadoAccentInk, () =>
             {
                 _units = 1;
                 frame.Open(Page.Buy, id);
             }, TextSize.Emphasis, 110, 16);
             if (card.Holding != null)
             {
-                UiFactory.MakeButton(buttons, presenter.Text("ui.mercado.vender"), Theme.MercadoSoft, Theme.MercadoInk, () =>
+                ActionButton(buttons, presenter.Text("ui.mercado.vender"), Theme.MercadoSoft, Theme.MercadoInk, () =>
                 {
                     _units = 1;
                     frame.Open(Page.Sell, id);
@@ -383,7 +383,7 @@ namespace MistakesLife.Unity
                 UiFactory.Label(frame.Body, card.HiresLabel, TextSize.Note, Theme.MercadoMuted);
             }
 
-            UiFactory.MakeButton(frame.Body, presenter.Text("ui.mercado.volver"), Theme.MercadoBack, Theme.MercadoMuted, () => frame.Open(Page.Market, string.Empty),
+            ActionButton(frame.Body, presenter.Text("ui.mercado.volver"), Theme.MercadoBack, Theme.MercadoMuted, () => frame.Open(Page.Market, string.Empty),
                 TextSize.Note, 92, 8);
         }
 
@@ -436,7 +436,7 @@ namespace MistakesLife.Unity
             if (limit > 0)
             {
                 string all = buying ? card.MaxUnitsLabel : presenter.Text("ui.mercado.todas");
-                UiFactory.MakeButton(amount, all, Theme.MercadoSoft, Theme.MercadoInk, () =>
+                ActionButton(amount, all, Theme.MercadoSoft, Theme.MercadoInk, () =>
                 {
                     _units = limit;
                     frame.Open(page, instrumentId);
@@ -461,11 +461,11 @@ namespace MistakesLife.Unity
             UiFactory.Label(bill, presenter.Text("ui.mercado.a_mercado"), TextSize.Note, Theme.MercadoMuted);
             if (!quote.Possible)
             {
-                UiFactory.Label(frame.Body, "✕ " + quote.Problem, TextSize.Body, Theme.MercadoDown, FontStyles.Bold);
+                UiFactory.Label(frame.Body, "× " + quote.Problem, TextSize.Body, Theme.MercadoDown, FontStyles.Bold);
             }
 
             int units = _units;
-            Button confirm = UiFactory.MakeButton(frame.Body, presenter.Text(buying ? "ui.mercado.confirmar_compra" : "ui.mercado.confirmar_venta"),
+            Button confirm = ActionButton(frame.Body, presenter.Text(buying ? "ui.mercado.confirmar_compra" : "ui.mercado.confirmar_venta"),
                 quote.Possible ? Theme.MercadoAccent : Theme.MercadoSoft, quote.Possible ? Theme.MercadoAccentInk : Theme.MercadoMuted, () =>
                 {
                     _answer = buying ? presenter.BuyStock(instrumentId, units) : presenter.SellStock(instrumentId, units);
@@ -474,7 +474,7 @@ namespace MistakesLife.Unity
                     frame.Open(Page.Yours, string.Empty);
                 }, TextSize.Emphasis, 110, 16);
             confirm.interactable = quote.Possible;
-            UiFactory.MakeButton(frame.Body, presenter.Text("ui.mercado.volver"), Theme.MercadoBack, Theme.MercadoMuted, () => frame.Open(Page.Card, instrumentId),
+            ActionButton(frame.Body, presenter.Text("ui.mercado.volver"), Theme.MercadoBack, Theme.MercadoMuted, () => frame.Open(Page.Card, instrumentId),
                 TextSize.Note, 92, 8);
         }
 
@@ -482,7 +482,7 @@ namespace MistakesLife.Unity
         {
             int next = _units + change;
             bool valid = next >= 1 && next <= Mathf.Max(1, limit);
-            Button button = UiFactory.MakeButton(row, text, Theme.MercadoSoft, valid ? Theme.MercadoInk : Theme.MercadoMuted, () =>
+            Button button = ActionButton(row, text, Theme.MercadoSoft, valid ? Theme.MercadoInk : Theme.MercadoMuted, () =>
             {
                 if (valid)
                 {
@@ -695,6 +695,14 @@ namespace MistakesLife.Unity
         private static void Kicker(RectTransform parent, string text, Color? color = null)
         {
             UiFactory.Label(parent, text, TextSize.Note, color ?? Theme.MercadoMuted, FontStyles.Bold, Face.Mono);
+        }
+
+        /// <summary>Un botón con la letra de Mercado (Space Grotesk), para que toda la app hable con la misma voz.</summary>
+        private static Button ActionButton(Transform parent, string text, Color background, Color textColor, UnityEngine.Events.UnityAction onClick, int fontSize, int minHeight, int padding)
+        {
+            Button button = UiFactory.MakeButton(parent, text, background, textColor, onClick, fontSize, minHeight, padding);
+            Brand(button.GetComponentInChildren<TextMeshProUGUI>(), true);
+            return button;
         }
 
         /// <summary>Un titular en Space Grotesk, la letra de Mercado (si falta, la del juego).</summary>

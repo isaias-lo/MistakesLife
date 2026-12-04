@@ -922,7 +922,9 @@ namespace MistakesLife.Unity
                     TMP_FontAsset? brand = Fonts.Brand("mercado", true);
                     if (brand != null)
                     {
+                        // La letra de la marca ya es gruesa: con negrita encima TextMeshPro la cambia por la del juego.
                         _appTitle.font = brand;
+                        _appTitle.fontStyle = FontStyles.Normal;
                     }
 
                     _clock.color = Theme.MercadoInk;
