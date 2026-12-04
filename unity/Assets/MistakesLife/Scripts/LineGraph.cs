@@ -11,6 +11,7 @@ namespace MistakesLife.Unity
     /// alturas van de 0 a 1; un punto se puede marcar con un cuadrado de otro color. Se dibuja
     /// con el tamaño que le da la pantalla, así sirve en cualquier celular.
     /// </summary>
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class LineGraph : MaskableGraphic
     {
         private IReadOnlyList<double> _heights = new List<double>();

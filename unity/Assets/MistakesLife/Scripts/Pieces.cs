@@ -1387,6 +1387,7 @@ namespace MistakesLife.Unity
             RectTransform column = Stack(parent, "Linea de tu plata", 8);
             RectTransform area = UiFactory.Child(column, "Linea");
             area.gameObject.AddComponent<LayoutElement>().preferredHeight = GraphHeight;
+            area.gameObject.AddComponent<CanvasRenderer>();
             LineGraph graph = area.gameObject.AddComponent<LineGraph>();
             graph.color = Theme.Good;
             graph.raycastTarget = false;
