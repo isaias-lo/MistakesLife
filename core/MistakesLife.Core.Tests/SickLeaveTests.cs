@@ -64,7 +64,7 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(0.065, Chile.PublicRejection);
             Assert.Equal(0.23, Chile.PrivateRejection);
             Assert.Equal(3, Chile.AppealWindowWeeks);
-            Assert.Null(Content.SickLeaveRules("pais.argentina"));
+            Assert.False(Chile.EmployerPays);
         }
 
         [Fact]

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "evento.argentina.accidente.trabajo",
+    "condiciones": "jugador.edad >= 18 && jugador.trabaja && jugador.tipo_trabajo == 'dependiente'",
+    "probabilidad_anual": 0.0376,
+    "lugar": "lugar.trabajo",
+    "con": "jefe",
+    "dia_clave": true,
+    "tono": "grave",
+    "enfriamiento_semanas": 26,
+    "variantes": [
+      "evento.argentina.accidente.trabajo.2",
+      "evento.argentina.accidente.trabajo.3"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.argentina.accidente.trabajo.art",
+        "urgente": true,
+        "efectos": [
+          "jugador.marcar('tuvo_accidente_trabajo')",
+          "jugador.anotar_ficha('diagnostico.accidente_trabajo')",
+          "jugador.dar_licencia_mutual('diagnostico.accidente_trabajo', 32)",
+          "jugador.salud -= 8"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.accidente.trabajo.seguir",
+        "tendencia": "10 + jugador.responsabilidad / 6",
+        "efectos": [
+          "jugador.salud -= 14",
+          "jugador.felicidad -= 4",
+          "persona.respeto += 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.accidente.in_itinere",
+    "condiciones": "jugador.edad >= 18 && jugador.trabaja && jugador.tipo_trabajo == 'dependiente' && !jugador.con_licencia",
+    "probabilidad_anual": 0.013,
+    "lugar": "lugar.micro",
+    "dia_clave": true,
+    "tono": "grave",
+    "enfriamiento_semanas": 26,
+    "variantes": [
+      "evento.argentina.accidente.in_itinere.2",
+      "evento.argentina.accidente.in_itinere.3"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.argentina.accidente.in_itinere.art",
+        "urgente": true,
+        "efectos": [
+          "jugador.marcar('tuvo_accidente_trayecto')",
+          "jugador.anotar_ficha('diagnostico.accidente_trayecto')",
+          "jugador.dar_licencia_mutual('diagnostico.accidente_trayecto', 32)",
+          "jugador.salud -= 10"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.accidente.in_itinere.aguantar",
+        "tendencia": "8 + jugador.responsabilidad / 8",
+        "efectos": [
+          "jugador.salud -= 16",
+          "jugador.felicidad -= 5"
+        ]
+      }
+    ]
+  }
+]

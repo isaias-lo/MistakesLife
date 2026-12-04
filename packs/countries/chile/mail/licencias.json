@@ -1,6 +1,6 @@
 [
   {"id": "correo.licencia.emitida", "remitente": "remitente.licencia_electronica", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.inicio"]},
-  {"id": "correo.licencia.sin_subsidio", "remitente": "remitente.licencia_electronica", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.sin_subsidio"]},
+  {"id": "correo.licencia.sin_subsidio", "remitente": "remitente.licencia_electronica", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.sin_subsidio"], "condiciones": "jugador.pais == 'pais.chile'"},
   {"id": "correo.licencia.autorizada.compin", "remitente": "remitente.compin", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.autorizada.compin"]},
   {"id": "correo.licencia.autorizada.isapre", "remitente": "remitente.isapre", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.autorizada.isapre"]},
   {"id": "correo.licencia.rechazada.compin", "remitente": "remitente.compin", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.rechazada.compin"]},

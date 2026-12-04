@@ -1267,6 +1267,9 @@ Un archivo `salud/` del paquete de un país puede traer `"licencias"`: cómo fun
 | `respuesta_semanas` | Semanas desde que empieza hasta que la autorizan o la rechazan |
 | `reclamo_plazo_semanas`, `reclamo_respuesta_semanas` | Semanas que tiene para reclamar un rechazo, y semanas hasta la respuesta del reclamo |
 | `reclamo_gana`, `reclamo_gana_con_informe` | Probabilidad de ganar el reclamo, sin y con un informe de su médico |
+| `paga_empleador` | `true` si la licencia la paga el empleador como el sueldo de siempre (Argentina, D8-2d): queda aceptada al tiro con el certificado, no hay subsidio aparte, revisión ni reclamo, y los campos de arriba no hacen falta. Escribe `diario.licencia.empleador` (o `diario.licencia.art` si fue con `dar_licencia_mutual`: un accidente del trabajo, que cubre la ART) |
+| `meses_pagados`, `meses_pagados_antiguedad`, `anios_antiguedad`, `por_cargas_de_familia` | Con `paga_empleador`: meses que sigue pagando el sueldo (Argentina: 3), los que paga desde `anios_antiguedad` años en la pega (6 desde los 5), y por cuánto se multiplican con pareja o hijos menores (2). Pasados esos meses, la liquidación deja de pagar los días con licencia |
+| `cubre_honorarios` | Si a honorarios también se paga la licencia (por defecto sí, como en Chile; en Argentina `false`: el monotributo no tiene licencia paga) |
 
 La licencia la da un momento con `jugador.dar_licencia('diagnostico.x', días)` (por ejemplo, el cáncer con tratamiento da 90 días). Sin trabajo no hay licencia. Mientras dura:
 

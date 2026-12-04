@@ -1,0 +1,4 @@
+[
+  {"id": "correo.argentina.licencia.empleador", "remitente": "remitente.recursos_humanos", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.empleador"]},
+  {"id": "correo.argentina.licencia.art", "remitente": "remitente.art", "tema": "salud", "adjunto": "documento.licencia", "al_anotar": ["diario.licencia.art"]}
+]

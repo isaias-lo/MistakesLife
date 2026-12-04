@@ -1,0 +1,10 @@
+{
+  "licencias": {
+    "paga_empleador": true,
+    "meses_pagados": 3,
+    "meses_pagados_antiguedad": 6,
+    "anios_antiguedad": 5,
+    "por_cargas_de_familia": 2,
+    "cubre_honorarios": false
+  }
+}

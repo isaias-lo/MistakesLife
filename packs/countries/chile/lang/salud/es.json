@@ -157,5 +157,9 @@
   "pagador.mutual": "La mutual de tu empresa",
   "remitente.mutual": "Mutual de Seguridad",
   "correo.licencia.mutual.asunto": "Tu licencia por accidente del trabajo",
-  "correo.licencia.mutual": "Te atendimos por un accidente cubierto por el Seguro de Accidentes del Trabajo (Ley 16.744). Te dimos licencia y nosotros pagamos el subsidio desde el primer día, sin trámites con Fonasa ni con tu isapre. Va adjunta, con su folio y los días de reposo."
+  "correo.licencia.mutual": "Te atendimos por un accidente cubierto por el Seguro de Accidentes del Trabajo (Ley 16.744). Te dimos licencia y nosotros pagamos el subsidio desde el primer día, sin trámites con Fonasa ni con tu isapre. Va adjunta, con su folio y los días de reposo.",
+  "evento.chile.accidente.trabajo.2": "Levantas una caja pesada en la pega y sientes un tirón seco en la espalda. Te quedas tieso, sin poder enderezarte. {persona} se acerca: \"No te muevas. Esto va por la mutual\".",
+  "evento.chile.accidente.trabajo.3": "Se te cierra una puerta pesada de la pega sobre la mano. Se te hincha en un minuto y no puedes cerrar el puño. {persona} ya está llamando a la mutual.",
+  "evento.chile.accidente.trayecto.2": "Bajando de la micro para ir a la pega pisas mal la cuneta y te doblas el tobillo. Se te hincha al tiro y no puedes apoyar el pie.",
+  "evento.chile.accidente.trayecto.3": "Vas caminando a la pega y una moto que se sube a la vereda te bota al suelo. Caes sobre el hombro y no puedes levantar el brazo."
 }
