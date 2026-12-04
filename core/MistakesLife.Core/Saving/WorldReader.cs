@@ -236,6 +236,24 @@ namespace MistakesLife.Core.Saving
                 character.SickLeaves.Add(sickLeave);
             }
 
+            if (d.Disability is DisabilityData disability)
+            {
+                if (!Enum.TryParse(disability.Status, out Health.DisabilityStatus disabilityStatus) || !Enum.TryParse(disability.Degree, out Health.DisabilityDegree degree))
+                {
+                    throw new SaveFormatException($"Invalidez desconocida: '{disability.Status}', '{disability.Degree}'.");
+                }
+
+                GameDate? Week(int? week) => week.HasValue ? Date(week.Value) : (GameDate?)null;
+                character.Disability = new Health.Disability(Date(disability.ProposedWeek), disability.CauseId, disability.SequelId, disabilityStatus)
+                {
+                    Degree = degree, SecondOpinion = disability.SecondOpinion, ProposalDate = Week(disability.ProposalWeek), Applied = Week(disability.AppliedWeek),
+                    Statement = disability.Statement, Hearing = Week(disability.HearingWeek), Decided = Week(disability.DecidedWeek),
+                    AppealDate = Week(disability.AppealWeek), AppealWithExam = disability.AppealWithExam, Folio = disability.Folio,
+                    LossPercent = disability.LossPercent, Pension = disability.Pension, Payer = disability.Payer, Step = disability.Step,
+                    JobSettled = disability.JobSettled,
+                };
+            }
+
             foreach (GriefData grief in d.Griefs ?? new List<GriefData>())
             {
                 character.Griefs.Add(new Grief(grief.PersonId, Date(grief.SinceWeek), grief.Relation, grief.Weight) { ReliefWeeks = grief.ReliefWeeks });
@@ -862,6 +880,7 @@ namespace MistakesLife.Core.Saving
             job.VacationDays = data.VacationDays;
             job.LeavingWeek = data.LeavingWeek;
             job.CompanyId = data.CompanyId;
+            job.HalfTime = data.HalfTime;
             foreach (WorkTaskData task in data.Tasks ?? new System.Collections.Generic.List<WorkTaskData>())
             {
                 job.Tasks.Add(new Work.WorkTask(task.Id, task.DueWeek) { Postponed = task.Postponed, Result = task.Result });

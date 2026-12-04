@@ -157,22 +157,39 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Momento_DeLaTarea_LlegaConSuPlazo_YTuJefaLoNota()
         {
-            // Con la semilla 23, la empresa de esta vida quebraba antes de la tarea (cambió el azar al llegar la bolsa).
-            LifeSession session = WorkingIn(Development, seed: 24);
-            ToNextMonth(session);
-            Character player = session.World.Player;
-            int before = player.Job!.Performance;
-
-            for (int week = 0; week < 8 && session.Pending?.EventId.StartsWith("evento.software.tarea.", System.StringComparison.Ordinal) != true; week++)
+            // La primera vida donde el momento de la tarea llega: en algunas la empresa quiebra antes o
+            // te enfermas y con licencia no pasan los momentos de la pega.
+            LifeSession session = null!;
+            Character player = null!;
+            int before = 0;
+            bool IsTask() => session.Pending?.EventId.StartsWith("evento.software.tarea.", System.StringComparison.Ordinal) == true;
+            for (ulong seed = 24; seed < 40; seed++)
             {
-                while (session.Pending != null && !session.Pending.EventId.StartsWith("evento.software.tarea.", System.StringComparison.Ordinal))
+                session = WorkingIn(Development, seed: seed);
+                ToNextMonth(session);
+                player = session.World.Player;
+                before = player.Job!.Performance;
+                for (int week = 0; week < 9 && !IsTask(); week++)
+                {
+                    while (session.Pending != null && !IsTask())
+                    {
+                        session.Choose(session.Pending.AvailableOptions[0]);
+                    }
+
+                    if (session.Pending == null)
+                    {
+                        session.Advance(1);
+                    }
+                }
+
+                while (session.Pending != null && !IsTask())
                 {
                     session.Choose(session.Pending.AvailableOptions[0]);
                 }
 
-                if (session.Pending == null)
+                if (IsTask())
                 {
-                    session.Advance(1);
+                    break;
                 }
             }
 
@@ -183,7 +200,7 @@ namespace MistakesLife.Core.Tests
 
             EventDefinition ev = Content.GetEvent(session.Pending.EventId);
             session.Choose(session.Pending.AvailableOptions.Single(i => ev.Options[i].TextKey.EndsWith(".calma", System.StringComparison.Ordinal)));
-            Assert.Contains(player.Job.Tasks, t => t.Done);
+            Assert.Contains(player.Job!.Tasks, t => t.Done);
             Assert.NotEqual(before, player.Job.Performance);
 
             TeamView team = new LifePresenter(session).Team()!;

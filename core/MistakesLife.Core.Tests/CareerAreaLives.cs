@@ -715,6 +715,62 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Los momentos de la pensión de invalidez (D8-3a): en una vida al azar nacen de una licencia
+        /// por algo grave que deja secuela, y eso le pasa a muy pocas. Acá cada vida de Chile con
+        /// contrato parte en un paso distinto del trámite: la propuesta de su médico, la citación de la
+        /// comisión, el rechazo y qué hacer con la pega (con invalidez parcial y con total).
+        /// </summary>
+        public static HashSet<string> DisabilityEvents(ContentDatabase content, int lives, int startAge = 40)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 2600 + (ulong)i, "pais.chile");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Pension.HasValue)
+                {
+                    continue;
+                }
+
+                player.Job ??= new Economy.Job(Economy.JobKind.Employee, 600000, 1) { MonthsInJob = 12 };
+                player.FreeTime = null;
+                var disability = new Health.Disability(world.Date, "diagnostico.cancer", "secuela.fatiga_cronica", Health.DisabilityStatus.Proposed);
+                switch (i % 5)
+                {
+                    case 0:
+                        disability.Step = Health.DisabilityRules.ProposalStep;
+                        break;
+                    case 1:
+                        disability.Status = Health.DisabilityStatus.Applied;
+                        disability.Applied = world.Date;
+                        break;
+                    case 2:
+                        disability.Status = Health.DisabilityStatus.Rejected;
+                        disability.Decided = world.Date;
+                        disability.Step = Health.DisabilityRules.RejectionStep;
+                        break;
+                    default:
+                        disability.Status = Health.DisabilityStatus.Approved;
+                        disability.Degree = i % 5 == 3 ? Health.DisabilityDegree.Partial : Health.DisabilityDegree.Total;
+                        disability.Decided = world.Date;
+                        disability.Pension = 300000;
+                        disability.Payer = Health.DisabilityRules.InsuredPayer;
+                        disability.Step = Health.DisabilityRules.JobStep;
+                        break;
+                }
+
+                player.Disability = disability;
+                int before = world.EventHistory.Count;
+                PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 10);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Vidas de 25 años con Flechazo que hacen match, conversan e invitan a una cita en cada
         /// lugar (café, bar y parque), para los momentos de la primera cita: el simulador no usa la app.
         /// </summary>

@@ -533,3 +533,33 @@ Las empresas son inventadas, con los rubros de la Bolsa de Santiago. Los número
 | El dólar sube con la inflación de Chile menos la de Estados Unidos (meta de 2 % de la Reserva Federal) y sube en las crisis | Paridad del poder de compra; meta de inflación de la Reserva Federal | `retorno_real_propio` −0.02 y `beta` −0.3 del dólar (la beta es **estimación**) |
 | Dólar a $950 al empezar | Cerca del dólar observado del Banco Central a fines de 2025 | `precio_inicial` del dólar |
 | De quienes entran a una empresa grande en una carrera que contrata una empresa de la bolsa, 3 de cada 10 llegan a una de la bolsa | **Del juego** (no hay un dato de cuánta gente trabaja en empresas que cotizan) | `parte_en_bolsa` 0.3 |
+
+## Pensión de invalidez (D8-3a, 2026-12-04, `salud/invalidez.json`)
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Invalidez parcial con pérdida de capacidad de trabajo de 50 % o más y menor a dos tercios; total con dos tercios o más. La decide la Comisión Médica Regional | DL 3.500, art. 4; [ChileAtiende, ficha 5262](https://www.chileatiende.gob.cl/fichas/5262-pension-de-invalidez-del-sistema-de-pensiones-afp); Superintendencia de Pensiones | `parcial_desde: 0.5`, `total_desde: 0.667` |
+| La comisión tiene 60 días para el dictamen; el primer dictamen da una pensión transitoria por tres años | Superintendencia de Pensiones, Compendio de Pensiones | `dictamen_semanas: 8`. La nueva evaluación a los tres años va en D8-3c |
+| El rechazo se reclama a la Comisión Médica Central dentro de 15 días hábiles | Superintendencia de Pensiones, Compendio, "Procedimiento de reclamo del dictamen de invalidez" | `reclamo_plazo_semanas: 3` |
+| Cubierto por el seguro de invalidez: 70 % del ingreso base con invalidez total y 50 % con parcial. Sin cobertura: 100 % y 70 % de la pensión que da el saldo propio | DL 3.500, art. 56; folletos "Pensión de invalidez" de las AFP (Habitat 2022, ProVida) | `pension_total: 0.7`, `pension_parcial: 0.5`, `sin_seguro_parcial: 0.7` |
+| El ingreso base es la suma de las remuneraciones imponibles de los últimos diez años dividida en 120 | DL 3.500, art. 57 (texto en SUSESO y en el Compendio de Pensiones) | `anios_ingreso_base: 10`; se promedia cada mes con contrato |
+| Pensión básica solidaria de invalidez: $250.275 al mes, de 18 a 64 años, para el 80 % más vulnerable, sin derecho a otra pensión. Quien tiene una pensión de invalidez menor recibe un aporte hasta ese monto | [ChileAtiende, ficha 5178](https://www.chileatiende.gob.cl/fichas/5178-pension-basica-solidaria-de-invalidez); Superintendencia de Pensiones | `pension_solidaria: 250275` |
+| Dictámenes con invalidez aprobada: 42,9 % (33.932 pronunciamientos en el semestre) | Superintendencia de Pensiones, [Informe de calificación de invalidez, primer semestre de 2024](https://www.spensiones.cl/portal/institucional/594/articles-16105_recurso_1.pdf) | `aprobacion: 0.429` |
+| Rechazos que cambian a invalidez después del reclamo del afiliado: cerca de 4,6 % | Superintendencia de Pensiones (presentación del proyecto que modifica el SIS, 2024) | `reclamo_gana: 0.046` |
+| La invalidez no es causa de despido | Código del Trabajo, art. 161 bis | El jugador decide: media jornada, seguir o dejar la pega |
+| Licencias de más de 52 semanas: la COMPIN se pronuncia sobre si la persona se recupera y la deriva a pedir la pensión de invalidez | SUSESO, Compendio de licencias médicas | Mientras dura el trámite, el médico renueva la licencia cada 30 días (`licencia_dias`) |
+
+Estimaciones por revisar (no encontré la cifra publicada o no pude abrir el documento desde acá):
+- La tasa de aprobación (42,9 %) y la del reclamo (4,6 %) salen de los resultados de un buscador, no del PDF abierto: hay que confirmarlas. No sé si el 42,9 % es de todas las solicitudes o de un grupo.
+- `parte_total: 0.7` (cuántas de las aprobadas son invalidez total), `aprobacion_fuerte: 0.25`, `aprobacion_exagera: 0.3` y `reclamo_gana_con_examen: 0.1`: sin dato. Son decisiones del jugador con un efecto razonable: hacerse el fuerte o exagerar bajan la probabilidad, y un examen nuevo la sube.
+- `cita_semanas: 3` y `reclamo_respuesta_semanas: 8`: sin plazo publicado. `precio_examen: 60000`: un examen de imágenes particular con bono, sin fuente.
+- Las probabilidades de que una licencia termine con secuela (`causas`: cáncer 0,3; infarto 0,2; diabetes complicada 0,25; choque de tránsito 0,08; accidente del trabajo o de trayecto 0,03): sin dato publicado que calce. Como referencia, las comisiones médicas ven cerca de 68.000 casos al año para unos 6 millones de cotizantes; el juego queda por debajo porque todavía no tiene las causas más comunes (salud mental y dolencias de huesos y músculos).
+
+Simplificaciones:
+- El seguro cubre a quien trabaja con contrato o a honorarios. La ley también cubre al cesante hasta 12 meses después de su última cotización (DL 3.500, art. 54); el juego todavía no lo hace, porque la invalidez nace de una licencia y sin trabajo no hay licencia.
+- La pensión solidaria se entrega sin revisar el 80 % más vulnerable: el juego no tiene Registro Social de Hogares.
+- El ingreso base no cuenta como cero los meses sin cotizar dentro de los diez años, y usa el sueldo de hoy mientras no haya promedio.
+- No se descuenta el 7 % de salud de la pensión (tampoco se hace con la jubilación). La pensión se paga desde el mes siguiente al dictamen y no se devuelve lo cobrado por licencia mientras tanto.
+- El accidente del trabajo todavía paga como los demás (por la AFP o el Estado): la pensión de la mutual (Ley 16.744: 70 % o 35 % del sueldo base) va en D8-3c, junto con la nueva evaluación a los tres años y el paso a la pensión de vejez a los 65.
+- El infarto ahora da licencia (60 días con rehabilitación, 30 sin ella): estimación, sin fuente.
+

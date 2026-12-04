@@ -480,6 +480,13 @@ namespace MistakesLife.Core.Saving
             // 72 → 73: la bolsa y la app Mercado. Las partidas viejas no tienen bolsa ni cuenta en
             // la corredora: la bolsa abre la próxima semana con sus precios iniciales.
             [72] = save => { },
+
+            // 73 → 74: la toma el crédito entre los dos (PR #251), que se une antes; acá no cambia nada.
+            [73] = save => { },
+
+            // 74 → 75: la pensión de invalidez (D8-3a). Las partidas viejas no tienen invalidez ni
+            // media jornada: se leen sin ellas.
+            [74] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

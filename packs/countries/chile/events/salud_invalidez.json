@@ -1,0 +1,162 @@
+[
+  {
+    "id": "evento.chile.invalidez.propuesta",
+    "lugar": "lugar.salud.chile.cesfam",
+    "fecha": "invalidez",
+    "condiciones": "jugador.invalidez_paso == 'propuesta'",
+    "dia_clave": true,
+    "tono": "grave",
+    "hora": "10:20",
+    "opciones": [
+      {
+        "texto": "opcion.invalidez.propuesta.pedir",
+        "tendencia": "40 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.pedir_invalidez()",
+          "jugador.felicidad -= 5"
+        ]
+      },
+      {
+        "texto": "opcion.invalidez.propuesta.volver",
+        "tendencia": "25 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.no_pedir_invalidez()",
+          "jugador.salud -= 10",
+          "jugador.felicidad -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.invalidez.propuesta.otra_opinion",
+        "condiciones": "!jugador.pidio_otra_opinion && jugador.tardes_libres >= 1",
+        "tendencia": "15 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.otra_opinion_invalidez()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.invalidez.comision",
+    "lugar": "lugar.comision_medica",
+    "fecha": "invalidez",
+    "condiciones": "jugador.invalidez_paso == 'comision'",
+    "dia_clave": true,
+    "tono": "grave",
+    "hora": "09:40",
+    "opciones": [
+      {
+        "texto": "opcion.invalidez.comision.verdad",
+        "tendencia": "50 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.declarar_invalidez('verdad')"
+        ]
+      },
+      {
+        "texto": "opcion.invalidez.comision.fuerte",
+        "tendencia": "25",
+        "efectos": [
+          "jugador.declarar_invalidez('fuerte')"
+        ]
+      },
+      {
+        "texto": "opcion.invalidez.comision.exagerar",
+        "tendencia": "10 + (100 - jugador.responsabilidad) / 5",
+        "efectos": [
+          "jugador.declarar_invalidez('exagera')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.invalidez.rechazo",
+    "lugar": "lugar.casa",
+    "fecha": "invalidez",
+    "condiciones": "jugador.invalidez_paso == 'rechazo'",
+    "dia_clave": true,
+    "tono": "grave",
+    "opciones": [
+      {
+        "texto": "opcion.invalidez.rechazo.examen",
+        "condiciones": "jugador.tardes_libres >= 2",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.reclamar_invalidez(1)"
+        ]
+      },
+      {
+        "texto": "opcion.invalidez.rechazo.reclamar",
+        "condiciones": "jugador.tardes_libres >= 1",
+        "tendencia": "30 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.reclamar_invalidez(0)"
+        ]
+      },
+      {
+        "texto": "opcion.invalidez.rechazo.no_reclamar",
+        "tendencia": "15 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.no_reclamar_invalidez()",
+          "jugador.felicidad -= 6"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.invalidez.pega.parcial",
+    "lugar": "lugar.casa",
+    "fecha": "invalidez",
+    "condiciones": "jugador.invalidez_paso == 'pega' && jugador.invalidez == 'parcial'",
+    "dia_clave": true,
+    "opciones": [
+      {
+        "texto": "opcion.invalidez.pega.media_jornada",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.media_jornada_invalidez()",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.invalidez.pega.seguir",
+        "tendencia": "20",
+        "efectos": [
+          "jugador.seguir_pega_invalidez()",
+          "jugador.salud -= 6"
+        ]
+      },
+      {
+        "texto": "opcion.invalidez.pega.dejar",
+        "tendencia": "25",
+        "efectos": [
+          "jugador.dejar_pega_invalidez()",
+          "jugador.felicidad -= 4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.invalidez.pega.total",
+    "lugar": "lugar.casa",
+    "fecha": "invalidez",
+    "condiciones": "jugador.invalidez_paso == 'pega' && jugador.invalidez == 'total'",
+    "dia_clave": true,
+    "opciones": [
+      {
+        "texto": "opcion.invalidez.pega.dejar",
+        "tendencia": "60",
+        "efectos": [
+          "jugador.dejar_pega_invalidez()",
+          "jugador.felicidad -= 4"
+        ]
+      },
+      {
+        "texto": "opcion.invalidez.pega.media_jornada",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.media_jornada_invalidez()",
+          "jugador.salud -= 4"
+        ]
+      }
+    ]
+  }
+]
