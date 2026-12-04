@@ -314,11 +314,22 @@ Deben ser **jueguitos reales**: cortos, visuales, de dedo y bien adornados. Nunc
 
 Los bocetos de minijuegos de R6e fueron rechazados por genéricos. Se rehacen con esta regla.
 
+## Vida en las pantallas: ideas de otros juegos y movimiento
+
+**Regla de Isaias del 03-12-2026:** cada vez que se hacen bocetos de una pantalla nueva o se retoca una pantalla, los bocetos traen además **ideas numeradas sacadas de otros juegos y de otras plataformas** (juegos de vida y de gestión, apps de banco, el celular de verdad), cada una con su mini boceto y de dónde viene, para que Isaias elija por número. "No importa si te demoras, pero es importante": es lo que le da vida al juego y hace que se sienta profesional. Se toma la idea de la mecánica, nunca el aspecto de otro juego; adulto, nunca infantil; con datos reales; y siempre accesible.
+
+La vida la ponen **el movimiento, los papeles de verdad y los datos que cuentan algo**, no los dibujos ni los colores chillones. Ideas aprobadas el 03-12-2026 (tablero https://claude.ai/artifact/VjSMMDzkMyxosroppXx8jm; se rechazaron la 8, metas que se llenan, y la 9, el año en doce cuadros):
+
+- **Dinero:** 1 la plata sube o baja contando; 2 tu plata en una línea de 12 meses con la causa del bajón; 3 un anillo con a dónde se va tu sueldo; 4 tu liquidación de sueldo como papel real; 5 timbres "Pagada" y "Atrasada" que golpean; 6 tu tarjeta con tu nombre y su nivel; 7 el puntaje como dial; 10 tú frente al país (solo con fuente oficial).
+- **Todo el juego:** 11 estados con su causa; 12 la hoja del calendario al avanzar; 13 avisos que bajan con el color de su app; 14 caras que reaccionan en la foto carnet; 15 la línea de tu vida con sus hitos; 16 sellos al cerrar una vida; 17 decisiones rápidas en carta que se desliza (siempre con botones también); 18 barras que se llenan y muestran cuánto cambiaron; 19 la carpeta con tus papeles reales; 20 entradas con movimiento y sonido.
+
+**Reglas del movimiento** (`unity/.../Scripts/Moves.cs`): cada movimiento dura menos de un segundo, pasa una sola vez al entrar y nunca parpadea; nada se entiende solo por el movimiento (el número final, la palabra del timbre y la línea completa quedan a la vista); y con `Moves.Enabled` apagado todo aparece ya en su lugar (irá en Configuración).
+
 ## Dinero, Dónde vives y Compras
 
 ### Dinero
 
-- **Sección propia y con vida.** Sus bocetos vienen después.
+- **Sección propia y con vida** (D15-3h, bocetos aprobados por Isaias el 03-12-2026: https://claude.ai/artifact/QxRJky9UETb6DBHRLLWxG6). **Tu dinero:** lo que tienes en grande, que sube contando; la línea de tus últimos meses; la boleta del mes en papel con su timbre; puertas a tu banco y tu presupuesto. Al tocar "Sueldo líquido" se abre **tu liquidación**. **Tu presupuesto: elegir pesa.** La pantalla solo muestra lo que elegiste; cada gasto se cambia en su hoja de decisión (fichas con precio, lo que ganas, lo que pierdes y la diferencia al mes y al año) y al confirmar sale un comprobante con timbre. Cada gasto se cambia **una vez al mes y rige desde el mes siguiente** (elegido por Isaias). **Tu banco:** tu tarjeta arriba y puertas con un dato cada una; el puntaje como dial con lo que lo sube y lo baja.
 - **El jugador arma su presupuesto.** Cada cosa que activa entrega algo positivo con una razón real: el auto da tiempo y puntualidad, el plan del celular da contacto, el gimnasio da salud, energía y gente.
 - **Productos, en orden:** cuenta, tarjeta, crédito de consumo y ahorro primero. El hipotecario llega con Dónde vives y las inversiones con Mercado. También depósito a plazo y fondo a tasa fija.
 - **Puntaje bancario de 1 a 999**, con la forma de cada país (Equifax en Chile, Veraz o BCRA en Argentina: por verificar). Estar en DICOM lo hunde.
