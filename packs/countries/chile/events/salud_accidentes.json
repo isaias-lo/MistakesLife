@@ -8,6 +8,10 @@
     "dia_clave": true,
     "tono": "grave",
     "enfriamiento_semanas": 26,
+    "variantes": [
+      "evento.chile.accidente.trabajo.2",
+      "evento.chile.accidente.trabajo.3"
+    ],
     "opciones": [
       {
         "texto": "opcion.accidente.trabajo.mutual",
@@ -38,6 +42,10 @@
     "dia_clave": true,
     "tono": "grave",
     "enfriamiento_semanas": 26,
+    "variantes": [
+      "evento.chile.accidente.trayecto.2",
+      "evento.chile.accidente.trayecto.3"
+    ],
     "opciones": [
       {
         "texto": "opcion.accidente.trayecto.mutual",

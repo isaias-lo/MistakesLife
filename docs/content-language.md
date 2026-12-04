@@ -1267,6 +1267,9 @@ Un archivo `salud/` del paquete de un país puede traer `"licencias"`: cómo fun
 | `respuesta_semanas` | Semanas desde que empieza hasta que la autorizan o la rechazan |
 | `reclamo_plazo_semanas`, `reclamo_respuesta_semanas` | Semanas que tiene para reclamar un rechazo, y semanas hasta la respuesta del reclamo |
 | `reclamo_gana`, `reclamo_gana_con_informe` | Probabilidad de ganar el reclamo, sin y con un informe de su médico |
+| `paga_empleador` | `true` si la licencia la paga el empleador como el sueldo de siempre (Argentina, D8-2d): queda aceptada al tiro con el certificado, no hay subsidio aparte, revisión ni reclamo, y los campos de arriba no hacen falta. Escribe `diario.licencia.empleador` (o `diario.licencia.art` si fue con `dar_licencia_mutual`: un accidente del trabajo, que cubre la ART) |
+| `meses_pagados`, `meses_pagados_antiguedad`, `anios_antiguedad`, `por_cargas_de_familia` | Con `paga_empleador`: meses que sigue pagando el sueldo (Argentina: 3), los que paga desde `anios_antiguedad` años en la pega (6 desde los 5), y por cuánto se multiplican con pareja o hijos menores (2). Pasados esos meses, la liquidación deja de pagar los días con licencia |
+| `cubre_honorarios` | Si a honorarios también se paga la licencia (por defecto sí, como en Chile; en Argentina `false`: el monotributo no tiene licencia paga) |
 
 La licencia la da un momento con `jugador.dar_licencia('diagnostico.x', días)` (por ejemplo, el cáncer con tratamiento da 90 días). Sin trabajo no hay licencia. Mientras dura:
 
@@ -1406,6 +1409,44 @@ Los gustos de un paquete van en `flechazo/*.json` (una lista):
 - `pregunta`: lo que te pregunta un match sobre este gusto. `respuestas`: exactamente tres, con cuánto cariño suma o resta cada una.
 
 La cita es un momento con `"fecha": "cita_flechazo"`, `"con": "flechazo"` y el `lugar` donde la invitaste (`lugar.barrio.cafe`, `lugar.barrio.bar` o `lugar.barrio.parque`), que se elige con `jugador.lugar_cita_flechazo == 'lugar.barrio.cafe'`. Sus opciones llaman a `jugador.terminar_cita_flechazo()`: se conocieron en persona y se anota `diario.flechazo.primera_cita`, que hace que te escriba por Mensajito (`"de": "flechazo"`: la persona de tu última cita de Flechazo). Si la cita no alcanza a pasar en tres semanas, se pierde.
+
+## La bolsa: Mercado (economia.bolsa)
+
+Mercado es la app de inversiones del celular, desde los 18 años (la edad para abrir una cuenta en una corredora). La bolsa de cada país va en `economia.bolsa` de su `country.json`; si falta, el país no tiene bolsa. **Las empresas de la bolsa son empresas del mundo**: al abrirse la bolsa se crean como empresas grandes (o se toma la que ya existía con ese nombre), contratan gente de las carreras que dicen, salen en los avisos de Vacante y no quiebran ni cambian de tamaño como las demás (les pasa lo de la bolsa). Su gerente general es una persona del juego que aparece la primera vez que alguien la mira (`StockMarketRules.ManagerFor`) y deja el cargo a los 65, si se va o si muere. El Banco Nacional de la bolsa es el mismo banco donde abres tu cuenta.
+
+```json
+"bolsa": {
+  "edad_minima": 18,
+  "abre_minuto": 570, "cierra_minuto": 960, "cierra_minuto_verano": 1020, "meses_verano": [1, 2, 3, 10, 11, 12],
+  "comision": 0.005, "iva_comision": 0.19,
+  "semana_dividendo": 19,
+  "parte_en_bolsa": 0.3,
+  "indice_inicial": 1000,
+  "fases": [
+    { "fase": "economia.ciclo.normal", "retorno_real": 0.06, "volatilidad": 0.16 },
+    { "fase": "economia.ciclo.crisis", "retorno_real": -0.2, "volatilidad": 0.35, "caida_al_entrar": 0.14 }
+  ],
+  "rubros": [ { "id": "bolsa.rubro.bancos", "icono": "🏦" } ],
+  "instrumentos": [
+    { "id": "accion.chile.banco_nacional", "tipo": "accion", "nemotecnico": "NACIONAL", "rubro": "bolsa.rubro.bancos", "icono": "🏦",
+      "empresa": "banco.chile.nacional", "carreras": ["carrera.contabilidad", "carrera.software", "oficio.vendedor"],
+      "precio_inicial": 115, "beta": 0.9, "volatilidad": 0.15, "dividendo": 0.055 },
+    { "id": "dolar.chile", "tipo": "dolar", "nemotecnico": "USD", "rubro": "bolsa.rubro.fondos", "precio_inicial": 950,
+      "beta": -0.3, "volatilidad": 0.1, "retorno_real_propio": -0.02, "dividendo": 0, "impuesto_unico": false }
+  ]
+}
+```
+
+- Horario: `abre_minuto` y `cierra_minuto` son minutos del día (570 = 9:30); en los `meses_verano` cierra a `cierra_minuto_verano`.
+- `comision` es lo que cobra la corredora por compra o venta (parte del monto) y se le suma `iva_comision`.
+- Cada semana tiene cinco días de bolsa. Cada día la bolsa se mueve según la fase del ciclo económico del país (`retorno_real` al año sobre la inflación y `volatilidad` anual) y el primer día de una fase cae `caida_al_entrar` de una vez. Cada instrumento sube con la inflación del país más su `retorno_real_propio`, sigue a la bolsa según su `beta` (negativa = al revés, como el dólar) y se mueve además por su cuenta (`volatilidad`).
+- `dividendo`: lo que reparte al año como parte del precio, en la `semana_dividendo` (después de las juntas de abril). Llega a la cuenta del banco con `movimiento.dividendo`, se anota `diario.bolsa.dividendo` y el precio baja en lo mismo.
+- `parte_en_bolsa`: de quienes entran a una empresa grande en una carrera que una empresa de la bolsa contrata, qué parte llega a una de la bolsa.
+- `empresa`: la clave del nombre de la empresa del mundo (la misma de los avisos y del banco). `carreras`: quién trabaja ahí; la primera es la de su gerente general.
+- `impuesto_unico`: si la ganancia al vender paga el impuesto único de la bolsa. Se suma en el año (`AnnualIncome.StockGains`) y se cobra en la declaración anual con `impuesto_unico_bolsa` de `declaracion_anual`.
+- Textos: cada `id` de instrumento, cada `empresa` y cada rubro tienen su texto.
+
+Se compra y vende con `StockMarketRules.Buy` y `Sell` (a precio de mercado, desde la cuenta del banco). La app en el celular viene en la parte 2.
 
 ## Tu horario (actividades/)
 

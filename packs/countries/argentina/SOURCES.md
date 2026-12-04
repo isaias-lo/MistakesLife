@@ -149,6 +149,24 @@ Los tres bancos son nombres propios del juego que eligió Isaias el 01-12-2026: 
 
 Simplificaciones: no hay cuenta en dólares hasta que llegue el dólar del juego (1d-2); no se cobra el IVA sobre los intereses del préstamo; la meta de viaje de Chile no tiene todavía su versión argentina con precios.
 
+## Licencias médicas (D8-2d, 2026-12-03, `salud/licencias.json`)
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Por una enfermedad o un accidente que no es del trabajo ("inculpable"), el empleador sigue pagando la remuneración: 3 meses con menos de 5 años de antigüedad y 6 meses con 5 o más; con cargas de familia, 6 y 12 | Ley de Contrato de Trabajo 20.744, art. 208 | `paga_empleador: true`, `meses_pagados: 3`, `meses_pagados_antiguedad: 6`, `anios_antiguedad: 5`, `por_cargas_de_familia: 2` |
+| El trabajador avisa y presenta el certificado; el empleador puede mandar un médico de control. No hay una entidad que autorice o rechace la licencia | LCT, arts. 209 y 210 | Queda aceptada al tiro; no hay rechazo ni reclamo |
+| Terminados los meses pagos, el empleador guarda el puesto un año más, sin sueldo | LCT, art. 211 | La liquidación deja de pagar los días con licencia; el texto del expediente lo dice |
+| Accidente del trabajo o in itinere: la ART da la atención médica gratis y la prestación por incapacidad laboral temporaria, igual a la remuneración; los primeros 10 días los paga el empleador y desde el día 11 la ART | Ley 24.557 de Riesgos del Trabajo, arts. 6 y 13 | `jugador.dar_licencia_mutual`: el sueldo sigue completo todo lo que dure; paga `pagador.art` |
+| Accidentes de trabajo y enfermedades profesionales con baja: 37,6 por cada mil trabajadores cubiertos (2024) | SRT, Informe anual de accidentabilidad laboral 2024 (resumen ejecutivo e infográfico) | `evento.argentina.accidente.trabajo`: `probabilidad_anual: 0.0376` |
+| Accidentes in itinere: 13,0 por cada mil trabajadores cubiertos (2024) | SRT, Informe anual de accidentabilidad laboral 2024 | `evento.argentina.accidente.in_itinere`: `probabilidad_anual: 0.013` |
+| El monotributista y quien trabaja sin registrar no tienen licencia paga ni ART | LCT (solo relación de dependencia); Ley 24.557 | `cubre_honorarios: false`; informal sin pago |
+
+Estimaciones por revisar:
+- Los días de baja por accidente (32): el informe infográfico de la SRT muestra "Días de baja: 32,0", pero no pude abrir el documento (la página de la SRT está bloqueada desde acá) para confirmar a qué grupo corresponde. Se usa para los dos accidentes.
+- Las dos tasas de la SRT salen de los resultados de un buscador, no del PDF abierto: hay que confirmarlas en el resumen ejecutivo 2024.
+- Simplificaciones: los meses pagos cuentan por cada licencia (la ley los cuenta por cada enfermedad, y las recaídas dentro de 2 años se suman); "cargas de familia" es tener cónyuge o hijos menores; si la licencia pasa de los meses pagos, el mes entero con licencia queda sin sueldo; el juego no distingue los 10 días del empleador de los de la ART porque al trabajador le llega igual.
+- Falta: el choque de tránsito en Argentina (no encontré el total nacional de lesionados de la ANSV, solo los fallecidos), y la reforma laboral en discusión en 2026, que podría cambiar el art. 208.
+
 ## Comprar casa: Mudate (D7b-1d-2, `economia.vivienda.comprar` y `ventas` de cada barrio)
 
 Bocetos aprobados por Isaias el 01-12-2026: precios en dólares, el dólar del juego sube con la inflación del juego (como la UF en Chile) y Florencio Varela sin casas en venta hasta tener un precio con fuente. Revisado el 03-12-2026.

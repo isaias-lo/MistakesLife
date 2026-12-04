@@ -79,7 +79,7 @@ namespace MistakesLife.Core.Economy
                 }
 
                 decimal salary = CareerLadder.Salary(SalaryBasis(salaries, career, countryId), area, position);
-                postings.Add(new JobPosting(id, random.Pick(career.CompanyNames), area.Id, position.Id, months, salary));
+                postings.Add(new JobPosting(id, random.Pick(StockMarketRules.EmployerNames(content, countryId, career)), area.Id, position.Id, months, salary));
             }
 
             return postings;

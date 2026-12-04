@@ -44,12 +44,32 @@ namespace MistakesLife.Core.Health
         public const string BackJournal = "diario.licencia.vuelta";
         public const string WorkAccidentJournal = "diario.licencia.mutual";
 
-        /// <summary>Las claves de texto que estas reglas usan desde el código (diario, cartola y adjunto), para revisar que existan.</summary>
-        public static readonly string[] TextKeys =
+        /// <summary>Le llevaste el certificado a tu empleador y te sigue pagando el sueldo (Argentina, D8-2d).</summary>
+        public const string EmployerJournal = "diario.licencia.empleador";
+
+        /// <summary>Un accidente del trabajo o in itinere: la ART se hace cargo (Argentina, Ley 24.557).</summary>
+        public const string EmployerWorkJournal = "diario.licencia.art";
+
+        /// <summary>Quién paga cuando paga el empleador, y cuando es un accidente del trabajo (la ART).</summary>
+        public const string EmployerPayer = "pagador.empleador";
+        public const string InsurerPayer = "pagador.art";
+
+        /// <summary>Las claves de texto que estas reglas usan desde el código en todo país con licencias.</summary>
+        public static readonly string[] TextKeys = { NoCoverageJournal, BackJournal, MailDefinition.SickLeaveAttachment };
+
+        /// <summary>Las que usan cuando la licencia se revisa y se paga como subsidio (Chile).</summary>
+        public static readonly string[] ReviewTextKeys =
         {
-            StartedJournal, NoCoverageJournal, ApprovedPublicJournal, ApprovedPrivateJournal, RejectedPublicJournal, RejectedPrivateJournal,
-            AppealJournal, AppealWonJournal, AppealLostJournal, BackJournal, WorkAccidentJournal, SubsidyMovement, PublicPayer, PrivatePayer, WorkPayer,
-            MailDefinition.SickLeaveAttachment,
+            StartedJournal, ApprovedPublicJournal, ApprovedPrivateJournal, RejectedPublicJournal, RejectedPrivateJournal,
+            AppealJournal, AppealWonJournal, AppealLostJournal, WorkAccidentJournal, SubsidyMovement, PublicPayer, PrivatePayer, WorkPayer,
+        };
+
+        /// <summary>Las que usan cuando la paga el empleador (Argentina), con el detalle del expediente.</summary>
+        public static readonly string[] EmployerTextKeys =
+        {
+            EmployerJournal, EmployerWorkJournal, EmployerPayer, InsurerPayer,
+            "ui.licencia.dias.empleador", "ui.licencia.dias.art", "ui.licencia.subsidio.empleador", "ui.licencia.subsidio.art",
+            "ui.licencia.cuanto.detalle.empleador", "ui.licencia.protegida.detalle.empleador",
         };
 
         /// <summary>Quién paga el subsidio con la previsión pública (el detalle del movimiento de la cartola).</summary>
@@ -64,6 +84,22 @@ namespace MistakesLife.Core.Health
         /// <summary>Quién paga esa licencia: la mutual, la isapre o Fonasa (COMPIN).</summary>
         public static string PayerOf(SickLeave leave) =>
             leave.WorkRelated ? WorkPayer : leave.PrivatePlan ? PrivatePayer : PublicPayer;
+
+        /// <summary>Quién paga esa licencia con las reglas del país: si paga el empleador, él o la ART.</summary>
+        public static string PayerOf(SickLeave leave, SickLeaveRulesDefinition rules) =>
+            !rules.EmployerPays ? PayerOf(leave) : leave.WorkRelated ? InsurerPayer : EmployerPayer;
+
+        /// <summary>
+        /// Cuántos meses de licencia te sigue pagando el empleador (Argentina, LCT art. 208): 3 con menos
+        /// de 5 años en la pega y 6 desde los 5, el doble con cargas de familia (pareja o hijos menores).
+        /// </summary>
+        public static int PaidMonths(World world, Character character, SickLeaveRulesDefinition rules)
+        {
+            int years = (character.Job?.MonthsInJob ?? 0) / 12;
+            int months = rules.SeniorityYears > 0 && years >= rules.SeniorityYears ? rules.PaidMonthsSenior : rules.PaidMonths;
+            bool family = character.SpouseId != null || CustodyRules.MinorChildren(world, character).Count > 0;
+            return family ? months * Math.Max(1, rules.FamilyFactor) : months;
+        }
 
         /// <summary>Su última licencia, o null.</summary>
         public static SickLeave? Last(Character character) =>
@@ -106,20 +142,25 @@ namespace MistakesLife.Core.Health
 
             // El seguro de accidentes del trabajo (Ley 16.744) cubre desde el primer día de contrato;
             // la licencia común pide meses cotizados.
-            bool covered = job.Kind != JobKind.Informal && (workRelated || job.MonthsInJob >= rules.MonthsContributed);
+            // En Argentina no pide meses: la paga tu empleador desde que entras, pero no al monotributo.
+            bool covered = job.Kind != JobKind.Informal && (job.Kind != JobKind.Freelance || rules.CoversFreelance)
+                && (workRelated || rules.EmployerPays || job.MonthsInJob >= rules.MonthsContributed);
             GameRandom random = world.Random.Fork($"licencia.folio.{character.Id}.{world.Date.TotalWeeks}");
-            bool byMutual = covered && workRelated;
+            bool byEmployer = covered && rules.EmployerPays;
+            bool byMutual = covered && workRelated && !byEmployer;
             var leave = new SickLeave(world.Date, days, causeId, random.NextInt(10_000_000, 100_000_000), character.HealthPlanId != null,
                 covered ? DailyPay(world, content, character, job) : 0,
                 byMutual ? SickLeaveStatus.Approved : covered ? SickLeaveStatus.Pending : SickLeaveStatus.NoCoverage, workRelated);
-            if (byMutual)
+            if (byMutual || byEmployer)
             {
-                // La mutual da la licencia y la paga ella misma: queda autorizada al tiro.
+                // La mutual la da y la paga ella misma, o la recibe tu empleador con el certificado: queda autorizada al tiro.
+                leave.Status = SickLeaveStatus.Approved;
                 leave.DecidedDate = world.Date;
             }
 
             character.SickLeaves.Add(leave);
-            world.WriteJournal(character.Id, byMutual ? WorkAccidentJournal : covered ? StartedJournal : NoCoverageJournal);
+            world.WriteJournal(character.Id, byEmployer ? (workRelated ? EmployerWorkJournal : EmployerJournal)
+                : byMutual ? WorkAccidentJournal : covered ? StartedJournal : NoCoverageJournal);
             return leave;
         }
 
@@ -159,7 +200,8 @@ namespace MistakesLife.Core.Health
         /// <summary>Paga los días del subsidio que se deben (si está autorizada). Devuelve lo que pagó.</summary>
         public static decimal Pay(Character character, SickLeave leave, SickLeaveRulesDefinition rules, GameDate date)
         {
-            if (leave.Status != SickLeaveStatus.Approved)
+            // Si paga el empleador, no hay subsidio aparte: el sueldo sigue llegando con la liquidación.
+            if (leave.Status != SickLeaveStatus.Approved || rules.EmployerPays)
             {
                 return 0;
             }
@@ -210,6 +252,28 @@ namespace MistakesLife.Core.Health
             }
 
             return covered == 0 ? 0 : covered == weeks ? DaysPerMonth : Math.Min(DaysPerMonth, covered * 7);
+        }
+
+        /// <summary>
+        /// Los días del mes que terminó que el empleador no paga por la licencia. Con subsidio (Chile)
+        /// son todos los días con licencia. Si paga el empleador (Argentina), ninguno mientras la
+        /// licencia quepa en los meses pagados; si dura más, los días con licencia de ese mes
+        /// (simplificación: el juego no parte el mes en el día justo en que se acaban). Por un accidente
+        /// del trabajo, ninguno.
+        /// </summary>
+        public static int UnpaidDaysLastMonth(World world, ContentDatabase content, Character character, GameDate date)
+        {
+            int daysOff = DaysOffLastMonth(character, date);
+            SickLeaveRulesDefinition? rules = character.Residence == null ? null : content.SickLeaveRules(character.Residence.CountryId);
+            SickLeave? last = Last(character);
+            if (daysOff == 0 || rules == null || !rules.EmployerPays || last == null || last.Status != SickLeaveStatus.Approved)
+            {
+                return daysOff;
+            }
+
+            // Por un accidente del trabajo se cobra todo el tiempo que dure (los primeros días el empleador y después la ART).
+            int paidDays = PaidMonths(world, character, rules) * DaysPerMonth;
+            return last.WorkRelated || date.WeeksSince(last.Start) * 7 <= paidDays ? 0 : daysOff;
         }
 
         /// <summary>

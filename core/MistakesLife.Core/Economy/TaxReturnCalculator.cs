@@ -21,6 +21,9 @@ namespace MistakesLife.Core.Economy
             decimal contributions = Round(income.FreelanceGross * (decimal)rules.FreelanceContributionBase * (decimal)rules.FreelanceContributionRate);
             decimal taxable = Math.Max(0, income.EmployeeTaxable + income.FreelanceGross - expenses - contributions);
             decimal tax = PayrollCalculator.ProgressiveTax(taxable, rules.Brackets, priceIndex);
+
+            // El impuesto único de la bolsa: aparte de los tramos, sobre lo ganado al vender en el año.
+            tax += Round(Math.Max(0, income.StockGains) * (decimal)rules.StockGainsTax);
             decimal credits = income.TaxWithheld + income.FreelanceRetention;
             return new TaxReturn(income.Year, taxable, tax, contributions, credits);
         }

@@ -63,6 +63,13 @@ namespace MistakesLife.Core.Tests
                 Effect.Parse(effect).Apply(scope);
             }
 
+            // Si a los 25 no tenía pega con equipo, el equipo se arma recién la semana siguiente
+            // (WorkSystem): se arma aquí, para que la vida quede siempre con su jefatura y sus colegas.
+            if (session.World.Player.Team == null)
+            {
+                session.World.Player.Team = WorkRules.Form(session.World, Content, session.World.Player, new GameRandom(seed).Fork("prueba.equipo"));
+            }
+
             return session;
         }
 
@@ -150,7 +157,8 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Momento_DeLaTarea_LlegaConSuPlazo_YTuJefaLoNota()
         {
-            LifeSession session = WorkingIn(Development, seed: 23);
+            // Con la semilla 23, la empresa de esta vida quebraba antes de la tarea (cambió el azar al llegar la bolsa).
+            LifeSession session = WorkingIn(Development, seed: 24);
             ToNextMonth(session);
             Character player = session.World.Player;
             int before = player.Job!.Performance;
@@ -210,11 +218,20 @@ namespace MistakesLife.Core.Tests
 
                 if (session.Pending == null)
                 {
+                    // Si al empezar el mes le repartieron otras tareas, vuelve a quedar solo la del IVA.
+                    if (!player.Job.Tasks.Any(t => t.Id == "tarea.contabilidad.iva" && !t.Done))
+                    {
+                        player.Job.Tasks.Clear();
+                        player.Job.Tasks.Add(new WorkTask("tarea.contabilidad.iva", session.World.Date.TotalWeeks + 1));
+                    }
+
                     session.Advance(1);
                 }
             }
 
             Assert.Equal("evento.contabilidad.tarea.iva", session.Pending?.EventId);
+            // Lo que pasó en esas semanas pudo mover cómo te ve tu jefa: las pruebas parten de 50.
+            player.Job.Performance = 50;
             return session;
         }
 

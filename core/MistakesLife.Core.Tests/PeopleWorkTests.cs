@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
+using MistakesLife.Core.Economy;
 using MistakesLife.Core.Game;
 using MistakesLife.Core.Life;
 using MistakesLife.Core.Presentation;
@@ -90,7 +91,9 @@ namespace MistakesLife.Core.Tests
             {
                 string careerId = RepoPacks.Content.GetCareerArea(p.Job!.Position!.AreaId).CareerId;
                 Assert.Contains(p.Degrees, d => RepoPacks.Content.GetCareerLevel(d).CareerId == careerId);
-                Assert.Equal(careerId, session.World.CompanyById(p.Job.CompanyId)!.CareerId);
+                // Su empresa es de su carrera, o una de la bolsa que contrata gente de su carrera.
+                Company company = session.World.CompanyById(p.Job.CompanyId)!;
+                Assert.True(company.CareerId == careerId || StockMarketRules.Hires(RepoPacks.Content, company, careerId), company.NameId);
             });
         }
 

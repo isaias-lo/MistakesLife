@@ -4698,13 +4698,15 @@ namespace MistakesLife.Core.Presentation
                     ? MedicalLineView.ToneBad
                     : MedicalLineView.ToneNeutral;
             bool covered = status != Health.SickLeaveStatus.NoCoverage;
-            string payer = T(Health.SickLeaveRules.PayerOf(leave));
+            string payer = T(Health.SickLeaveRules.PayerOf(leave, rules));
+            bool employer = rules.EmployerPays;
             string end = DateLabel(leave.End);
 
             var lines = new List<MedicalLineView>
             {
                 new MedicalLineView("licencia.dias", T("ui.licencia.dias"), Number(leave.Days),
                     !covered ? T("ui.licencia.dias.sin_subsidio")
+                    : employer ? (leave.WorkRelated ? T("ui.licencia.dias.art") : Text("ui.licencia.dias.empleador", Health.SickLeaveRules.PaidMonths(Session.World, player, rules)))
                     : leave.WorkRelated ? T("ui.licencia.dias.mutual")
                     : leave.Days <= rules.UnpaidUpToDays ? Text("ui.licencia.dias.corta", rules.UnpaidDays, rules.UnpaidUpToDays)
                     : Text("ui.licencia.dias.larga", rules.UnpaidUpToDays),
@@ -4713,7 +4715,9 @@ namespace MistakesLife.Core.Presentation
                     Text("ui.licencia.del_al", DateLabel(leave.Start), end), MedicalLineView.ToneNeutral),
                 new MedicalLineView("licencia.causa", T("ui.licencia.causa"), T(leave.CauseId), string.Empty, MedicalLineView.ToneNeutral),
                 new MedicalLineView("licencia.paga", T("ui.licencia.quien_paga"), covered ? payer : T("ui.licencia.nadie"),
-                    !covered ? T("ui.licencia.sin_subsidio.por_que") : leave.WorkRelated ? T("ui.licencia.subsidio.mutual") : T("ui.licencia.subsidio"),
+                    !covered ? T("ui.licencia.sin_subsidio.por_que")
+                        : employer ? T(leave.WorkRelated ? "ui.licencia.subsidio.art" : "ui.licencia.subsidio.empleador")
+                        : leave.WorkRelated ? T("ui.licencia.subsidio.mutual") : T("ui.licencia.subsidio"),
                     covered ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad),
             };
 
@@ -4723,7 +4727,7 @@ namespace MistakesLife.Core.Presentation
                 bool lost = status == Health.SickLeaveStatus.Rejected || status == Health.SickLeaveStatus.FinalRejected;
                 lines.Add(new MedicalLineView("licencia.cuanto", T("ui.licencia.cuanto"),
                     lost ? T("ui.licencia.cuanto.nada") : MoneyLabel(leave.DailyPay * Health.SickLeaveRules.DaysPerMonth),
-                    lost ? T("ui.licencia.cuanto.rechazada") : T("ui.licencia.cuanto.detalle") + paid,
+                    lost ? T("ui.licencia.cuanto.rechazada") : employer ? T("ui.licencia.cuanto.detalle.empleador") : T("ui.licencia.cuanto.detalle") + paid,
                     lost ? MedicalLineView.ToneBad : MedicalLineView.ToneNeutral));
             }
 
@@ -4731,7 +4735,7 @@ namespace MistakesLife.Core.Presentation
             if (active)
             {
                 lines.Add(new MedicalLineView("licencia.pega", T("ui.licencia.tu_pega"), T("ui.licencia.protegida"),
-                    T("ui.licencia.protegida.detalle"), MedicalLineView.ToneGood));
+                    T(employer ? "ui.licencia.protegida.detalle.empleador" : "ui.licencia.protegida.detalle"), MedicalLineView.ToneGood));
             }
 
             if (status == Health.SickLeaveStatus.Rejected)

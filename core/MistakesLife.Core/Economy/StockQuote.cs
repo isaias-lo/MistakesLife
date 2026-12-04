@@ -1,0 +1,91 @@
+using System.Collections.Generic;
+
+namespace MistakesLife.Core.Economy
+{
+    /// <summary>
+    /// El precio de algo que se transa en la bolsa (una acción, un fondo o el dólar), cómo
+    /// cerró cada día de la última semana y cada viernes del último año, para dibujar sus
+    /// gráficos. Las acciones de empresas también recuerdan qué empresa del mundo son y
+    /// quién es su gerente general.
+    /// </summary>
+    public sealed class StockQuote
+    {
+        /// <summary>Cuántos cierres semanales se guardan: un año.</summary>
+        public const int KeptWeeks = 52;
+
+        private readonly List<decimal> _dayCloses = new List<decimal>();
+        private readonly List<decimal> _weekCloses = new List<decimal>();
+
+        public StockQuote(string instrumentId, decimal price)
+        {
+            InstrumentId = instrumentId;
+            Price = price;
+        }
+
+        /// <summary>El instrumento (id de economia.bolsa.instrumentos).</summary>
+        public string InstrumentId { get; }
+
+        /// <summary>El último precio, en pesos del día.</summary>
+        public decimal Price { get; internal set; }
+
+        /// <summary>El cierre del viernes anterior (de donde parte la semana), o el precio si aún no hay.</summary>
+        public decimal LastWeekClose => _weekCloses.Count >= 2 ? _weekCloses[_weekCloses.Count - 2] : Price;
+
+        /// <summary>Los cierres de cada día de esta semana de bolsa (de lunes a viernes).</summary>
+        public IReadOnlyList<decimal> DayCloses => _dayCloses;
+
+        /// <summary>Los cierres de cada viernes del último año, del más antiguo al más nuevo.</summary>
+        public IReadOnlyList<decimal> WeekCloses => _weekCloses;
+
+        /// <summary>La empresa del mundo (solo acciones), o null.</summary>
+        public int? CompanyId { get; internal set; }
+
+        /// <summary>El gerente general, una persona del mundo (solo acciones), o null si todavía no hay.</summary>
+        public int? GeneralManagerId { get; internal set; }
+
+        /// <summary>El último dividendo por acción que pagó (0 si nunca).</summary>
+        public decimal LastDividend { get; internal set; }
+
+        /// <summary>Cuánto cambió el último día de bolsa (0.02 = subió 2 %).</summary>
+        public double DayChange
+        {
+            get
+            {
+                int n = _dayCloses.Count;
+                decimal before = n >= 2 ? _dayCloses[n - 2] : LastWeekClose;
+                return n == 0 || before == 0 ? 0 : (double)(_dayCloses[n - 1] / before) - 1;
+            }
+        }
+
+        /// <summary>Cuánto cambió en el año (desde el cierre semanal más antiguo guardado).</summary>
+        public double YearChange => _weekCloses.Count < 2 || _weekCloses[0] == 0 ? 0 : (double)(Price / _weekCloses[0]) - 1;
+
+        /// <summary>Empieza una semana de bolsa: se olvidan los días de la semana pasada.</summary>
+        internal void StartWeek() => _dayCloses.Clear();
+
+        /// <summary>Cierra un día de bolsa.</summary>
+        internal void Close(decimal price)
+        {
+            Price = price;
+            _dayCloses.Add(price);
+        }
+
+        /// <summary>Cierra la semana: anota el cierre del viernes.</summary>
+        internal void CloseWeek()
+        {
+            _weekCloses.Add(Price);
+            if (_weekCloses.Count > KeptWeeks)
+            {
+                _weekCloses.RemoveAt(0);
+            }
+        }
+
+        internal void Restore(IEnumerable<decimal> dayCloses, IEnumerable<decimal> weekCloses)
+        {
+            _dayCloses.Clear();
+            _dayCloses.AddRange(dayCloses);
+            _weekCloses.Clear();
+            _weekCloses.AddRange(weekCloses);
+        }
+    }
+}

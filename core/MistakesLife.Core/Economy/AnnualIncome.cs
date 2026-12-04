@@ -25,6 +25,12 @@ namespace MistakesLife.Core.Economy
         /// <summary>Lo que le retuvieron de las boletas de honorarios.</summary>
         public decimal FreelanceRetention { get; internal set; }
 
+        /// <summary>
+        /// Lo que ganó (o perdió, si es negativo) al vender acciones y fondos de la bolsa en el
+        /// año, ya restadas las comisiones. Paga el impuesto único de la bolsa al declarar.
+        /// </summary>
+        public decimal StockGains { get; internal set; }
+
         /// <summary>Suma una liquidación del año.</summary>
         public void Add(Payslip payslip)
         {

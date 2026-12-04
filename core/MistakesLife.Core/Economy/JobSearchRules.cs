@@ -235,7 +235,7 @@ namespace MistakesLife.Core.Economy
             IReadOnlyList<string> names = Array.Empty<string>();
             if (search.TargetsArea && content.TryGetCareerArea(search.Target, out CareerAreaDefinition? area))
             {
-                names = content.GetCareer(area!.CareerId).CompanyNames;
+                names = StockMarketRules.EmployerNames(content, character.Residence?.CountryId, content.GetCareer(area!.CareerId));
             }
             else if (!search.TargetsArea)
             {

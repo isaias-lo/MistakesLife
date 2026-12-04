@@ -95,7 +95,8 @@ namespace MistakesLife.Core.Events
                         .AsNumber("probabilidad_por de " + ev.Id));
                 bool happens = ev.With == null
                     ? CanHappen(world, ev, player, new EventScope(world, Content, player, null, readOnly: true)) && random.Chance(weekly)
-                    : CanRepeat(world, ev, player) && random.Chance(weekly) && TryOccur(world, context, ev, player, random);
+                    // El momento de otro país no gasta azar: así agregar uno a Argentina no cambia las vidas de Chile.
+                    : InCountry(ev, player) && CanRepeat(world, ev, player) && random.Chance(weekly) && TryOccur(world, context, ev, player, random);
                 if (happens)
                 {
                     if (ev.With == null)
@@ -558,8 +559,12 @@ namespace MistakesLife.Core.Events
             && !(definition.MaxTimes.HasValue && !definition.PerPerson && world.TimesHappened(definition.Id, player.Id) >= definition.MaxTimes.Value)
             && !InCooldown(world, definition, player.Id);
 
+        /// <summary>Si el momento es de todos los países o del país donde vive esa persona.</summary>
+        private static bool InCountry(EventDefinition definition, Character subject) =>
+            definition.CountryId == null || subject.Residence?.CountryId == definition.CountryId;
+
         private static bool Passes(EventDefinition definition, EventScope scope) =>
-            (definition.CountryId == null || scope.Subject.Residence?.CountryId == definition.CountryId)
+            InCountry(definition, scope.Subject)
             && !(Health.SickLeaveRules.OnLeave(scope.Subject, scope.World.Date) && Health.SickLeaveRules.Holds(definition))
             && (definition.CompiledConditions == null || definition.CompiledConditions.IsTrue(scope));
 

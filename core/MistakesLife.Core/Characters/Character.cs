@@ -256,6 +256,9 @@ namespace MistakesLife.Core.Characters
         /// <summary>Su cuenta de Flechazo (perfiles y matches), o null si nunca tuvo la app. Ver <see cref="Devices.FlechazoRules"/>.</summary>
         public Devices.FlechazoAccount? Flechazo { get; set; }
 
+        /// <summary>Su cuenta en la corredora (lo que tiene en la bolsa), o null si nunca compró. Ver <see cref="Economy.StockMarketRules"/>.</summary>
+        public Economy.Portfolio? Portfolio { get; set; }
+
         /// <summary>Su cuenta de Instante (fotos que subió y sus me gusta), o null si nunca tuvo la app. Ver <see cref="Devices.InstanteSystem"/>.</summary>
         public Devices.InstantAccount? Instante { get; set; }
 
@@ -266,6 +269,19 @@ namespace MistakesLife.Core.Characters
 
         /// <summary>Lo ganado en un año (para la declaración de impuestos), o null si no ganó nada.</summary>
         public Economy.AnnualIncome? IncomeOf(int year) => _incomes.Find(i => i.Year == year);
+
+        /// <summary>Lo ganado en ese año, creándolo si todavía no ganó nada.</summary>
+        public Economy.AnnualIncome IncomeFor(int year)
+        {
+            Economy.AnnualIncome? income = IncomeOf(year);
+            if (income == null)
+            {
+                income = new Economy.AnnualIncome(year);
+                _incomes.Add(income);
+            }
+
+            return income;
+        }
 
         /// <summary>Suma una liquidación a lo ganado en ese año.</summary>
         public void AddIncome(int year, Economy.Payslip payslip)
