@@ -1,0 +1,6 @@
+[
+  {"id": "chat.argentina.jefe.licencia", "de": "jefe", "al_anotar": ["diario.licencia.empleador", "diario.licencia.art"], "respuestas": [{"id": "chat.argentina.jefe.licencia.resp.archivo", "respeto": 1, "efectos": ["jugador.salud -= 1"]}, {"id": "chat.argentina.jefe.licencia.resp.reposo", "confianza": 1}]},
+  {"id": "chat.argentina.madre.licencia", "de": "madre", "al_anotar": ["diario.licencia.empleador", "diario.licencia.art"], "carino_minimo": 30, "respuestas": [{"id": "chat.argentina.madre.licencia.resp.gracias", "carino": 2}]},
+  {"id": "chat.argentina.pareja.licencia", "de": "pareja", "al_anotar": ["diario.licencia.empleador", "diario.licencia.art"], "carino_minimo": 40, "respuestas": [{"id": "chat.argentina.pareja.licencia.resp.gracias", "carino": 2, "confianza": 1}]},
+  {"id": "chat.argentina.colega.licencia", "de": "colega", "al_anotar": ["diario.licencia.empleador", "diario.licencia.art"], "carino_minimo": 40, "respuestas": [{"id": "chat.argentina.colega.licencia.resp.gracias", "carino": 1}]}
+]
