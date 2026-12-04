@@ -82,18 +82,196 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void ElegirOtraOpcion_CambiaElServicioOLaCompra()
+        public void CambiarUnGasto_RigeDesdeElMesSiguiente_YHastaEntoncesSiguesConLoQueTenias()
+        {
+            LifePresenter presenter = Adult();
+            Character player = presenter.Session.World.Player;
+
+            BudgetReceiptView receipt = presenter.SetBudgetOption("servicio.transporte.bus_y_metro")!;
+            presenter.SetBudgetOption("compra.justa");
+
+            // Este mes nada cambia: sigues con la micro y con la compra de antes.
+            Assert.Equal("servicio.transporte.bus", player.Services["servicio.transporte"]);
+            Assert.Equal("compra.basica", player.GroceryBasketId);
+            BudgetItemView transport = Item(presenter.Budget()!, "servicio.transporte");
+            Assert.True(transport.Options.Single(o => o.Id == "servicio.transporte.bus").Selected);
+            Assert.True(transport.Options.Single(o => o.Id == "servicio.transporte.bus_y_metro").Pending);
+            Assert.StartsWith("Desde ", transport.PendingLabel);
+            Assert.StartsWith("Rige desde ", receipt.FromNote);
+            Assert.Equal("Decidido", receipt.StampLabel);
+            Assert.StartsWith("-$", receipt.DifferenceLabel);
+            Assert.False(receipt.Cheaper);
+
+            // Al empezar el mes siguiente, antes de cobrar, el cambio rige.
+            StartNextMonth(presenter.Session);
+
+            Assert.Equal("servicio.transporte.bus_y_metro", player.Services["servicio.transporte"]);
+            Assert.Equal("compra.justa", player.GroceryBasketId);
+            Assert.Empty(player.PendingBudget);
+            Assert.Equal("Elegido este mes", Item(presenter.Budget()!, "servicio.transporte").SinceLabel);
+        }
+
+        [Fact]
+        public void CadaGasto_SeCambiaUnaSolaVezAlMes()
         {
             LifePresenter presenter = Adult();
 
             presenter.SetBudgetOption("servicio.transporte.bus_y_metro");
-            presenter.SetBudgetOption("compra.justa");
 
-            Character player = presenter.Session.World.Player;
-            Assert.Equal("servicio.transporte.bus_y_metro", player.Services["servicio.transporte"]);
-            Assert.Equal("compra.justa", player.GroceryBasketId);
-            Assert.True(Item(presenter.Budget()!, LifePresenter.GroceryItemId).Options.Single(o => o.Id == "compra.justa").Selected);
+            BudgetItemView transport = Item(presenter.Budget()!, "servicio.transporte");
+            Assert.False(transport.CanChange);
+            Assert.StartsWith("Ya lo cambiaste este mes", transport.LockNote);
+            Assert.Throws<System.InvalidOperationException>(() => presenter.SetBudgetOption("servicio.transporte.caminando"));
+            // Los otros gastos siguen libres.
+            Assert.True(Item(presenter.Budget()!, "servicio.cuentas").CanChange);
+
+            StartNextMonth(presenter.Session);
+
+            Assert.True(Item(presenter.Budget()!, "servicio.transporte").CanChange);
+            Assert.NotNull(presenter.SetBudgetOption("servicio.transporte.caminando"));
         }
+
+        [Fact]
+        public void ElegirLoQueYaTienes_NoCambiaNada_YLaPrimeraVezRigeAlTiro()
+        {
+            LifePresenter presenter = Adult();
+            Character player = presenter.Session.World.Player;
+
+            Assert.Null(presenter.SetBudgetOption("servicio.transporte.bus"));
+            Assert.True(Item(presenter.Budget()!, "servicio.transporte").CanChange);
+
+            // No tenía celular elegido: no hay nada que cambiar, así que rige desde ya.
+            BudgetReceiptView first = presenter.SetBudgetOption("servicio.celular.prepago")!;
+            Assert.Equal("servicio.celular.prepago", player.Services["servicio.celular"]);
+            Assert.Equal("Rige desde ya.", first.FromNote);
+            Assert.Empty(first.LeaveLabel);
+        }
+
+        [Fact]
+        public void CambiarElPlanDelCelular_QuedaEnTuDiario_YLaCompaniaTeConfirmaPorCorreo()
+        {
+            LifePresenter presenter = Adult();
+            World world = presenter.Session.World;
+            Scripting.Effect.Parse("jugador.crear_correo()").Apply(new Events.EventScope(world, Content, world.Player, null, readOnly: false));
+            world.Player.Services["servicio.celular"] = "servicio.celular.plan";
+
+            BudgetReceiptView receipt = presenter.SetBudgetOption("servicio.celular.plan_ilimitado")!;
+            Devices.MailSystem.Deliver(world, Content);
+
+            Assert.Equal("Contratado", receipt.StampLabel);
+            Assert.Contains("celular", receipt.JournalNote);
+            Assert.Contains(world.Journal, e => e.TextKey == "diario.presupuesto.celular");
+            Assert.Contains(world.Player.Mail!.Messages, m => m.MailId == "correo.servicio.celular_cambio");
+        }
+
+        [Fact]
+        public void VerElComprobanteAntesDeConfirmar_NoCambiaNada()
+        {
+            LifePresenter presenter = Adult();
+
+            BudgetReceiptView preview = presenter.PreviewBudgetOption("servicio.transporte.caminando")!;
+
+            Assert.True(preview.Cheaper);
+            Assert.StartsWith("+$", preview.DifferenceLabel);
+            Assert.Empty(presenter.Session.World.Player.PendingBudget);
+            Assert.True(Item(presenter.Budget()!, "servicio.transporte").CanChange);
+            Assert.DoesNotContain(presenter.Session.World.Journal, e => e.TextKey == "diario.presupuesto.transporte");
+        }
+
+        [Fact]
+        public void CadaGastoQueSeCambia_TieneSuIconoConSuImagen()
+        {
+            string icons = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(RepoPacks.Directory)!,
+                "unity", "Assets", "MistakesLife", "Resources", "Iconos");
+            foreach (string country in new[] { "pais.chile", "pais.argentina" })
+            {
+                EconomyDefinition economy = Content.GetCountry(country).Economy!;
+                var used = economy.Services.Where(s => s.BudgetGroup != null).Select(s => (s.Id, s.Icon)).ToList();
+                used.Add(("supermercado", economy.Groceries!.Icon));
+                foreach ((string id, string? icon) in used)
+                {
+                    Assert.False(string.IsNullOrEmpty(icon), $"{country}: {id} no tiene \"icono\".");
+                    var codes = new List<string>();
+                    for (int i = 0; i < icon!.Length; i += char.IsSurrogatePair(icon, i) ? 2 : 1)
+                    {
+                        int code = char.ConvertToUtf32(icon, i);
+                        if (code != 0xFE0F)
+                        {
+                            codes.Add(code.ToString("x"));
+                        }
+                    }
+
+                    string file = string.Join("-", codes);
+                    Assert.True(System.IO.File.Exists(System.IO.Path.Combine(icons, file + ".png")), $"Falta la imagen Resources/Iconos/{file}.png del ícono de {id}.");
+                }
+            }
+
+            Assert.Equal("\U0001F68C", Item(Adult().Budget()!, "servicio.transporte").Icon);
+        }
+
+        [Fact]
+        public void ElAnilloDelSueldo_ReparteTuSueldoEntreLoQueGastasYLoQueTeQueda()
+        {
+            BudgetView budget = Adult().Budget()!;
+
+            Assert.Contains(budget.Slices, s => s.Id == "casa");
+            Assert.Contains(budget.Slices, s => s.Id == BudgetSliceView.LeftId && s.Label.StartsWith("Te queda ", System.StringComparison.Ordinal));
+            Assert.Equal(1.0, budget.Slices.Sum(s => s.Share), 3);
+            Assert.InRange(budget.LeftPercent, 1, 99);
+            Assert.StartsWith("$", budget.Groups.First(g => g.Id == "casa").AmountLabel);
+        }
+
+        [Fact]
+        public void CadaFila_DiceLoQueTienes_LoQueTeDaYTeQuita_YCadaOpcionCuantoCambiaAlAno()
+        {
+            BudgetItemView bills = Item(Adult().Budget()!, "servicio.cuentas");
+
+            Assert.Equal("Cuidando", bills.CurrentLabel);
+            Assert.Contains(bills.Losses, l => l.Contains("frío"));
+            Assert.EndsWith("de sueldo", bills.DaysLabel);
+            Assert.EndsWith("al año", bills.Options.Single(o => o.Id == "servicio.cuentas.normal").YearLabel);
+            Assert.Empty(bills.Options.Single(o => o.Selected).YearLabel);
+        }
+
+        [Fact]
+        public void UnCambioPedido_SobreviveAlGuardarYCargar()
+        {
+            LifePresenter presenter = Adult();
+            presenter.SetBudgetOption("servicio.transporte.bus_y_metro");
+            presenter.Session.World.Player.BudgetSince["servicio.cuentas"] = 100;
+
+            LifeSession loaded = LifeSession.Load(Content, presenter.Session.SaveToText());
+
+            Assert.Equal("servicio.transporte.bus_y_metro", loaded.World.Player.PendingBudget["servicio.transporte"]);
+            Assert.Equal(100, loaded.World.Player.BudgetSince["servicio.cuentas"]);
+        }
+
+        [Fact]
+        public void AlCobrarLosGastosDelMes_LosCambiosPedidosEmpiezanARegir()
+        {
+            LifePresenter presenter = Adult();
+            LifeSession session = presenter.Session;
+            presenter.SetBudgetOption("servicio.transporte.bus_y_metro");
+
+            int month = session.World.Date.Month;
+            int guard = 0;
+            while ((session.World.Date.Month == month || session.World.Date.IsFirstWeekOfMonth) && guard++ < 12)
+            {
+                if (session.Pending != null)
+                {
+                    session.Choose(session.Pending.AvailableOptions[0]);
+                    continue;
+                }
+
+                session.Advance(1);
+            }
+
+            Assert.Empty(session.World.Player.PendingBudget);
+        }
+
+        /// <summary>Empieza el mes: lo pedido pasa a regir, como hace el cobro de los gastos (ExpenseSystem).</summary>
+        private static void StartNextMonth(LifeSession session) =>
+            BudgetRules.ApplyPending(session.World, Content, session.World.Player);
 
         [Fact]
         public void ElegirAlgoQueNoEstaEnTuPresupuesto_EsUnError()

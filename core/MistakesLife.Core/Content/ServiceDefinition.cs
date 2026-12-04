@@ -44,6 +44,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("presupuesto")]
         public string? BudgetGroup { get; set; }
 
+        /// <summary>
+        /// El emoji que lo reconoce de un vistazo en tu presupuesto (D15-3h2), siempre junto a su
+        /// nombre. Unity lo dibuja con su imagen de Resources/Iconos. Opcional.
+        /// </summary>
+        [JsonProperty("icono")]
+        public string? Icon { get; set; }
+
         [JsonProperty("opciones", Required = Required.Always)]
         public List<ServiceOptionDefinition> Options { get; set; } = new List<ServiceOptionDefinition>();
 

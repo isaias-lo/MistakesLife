@@ -173,6 +173,12 @@ namespace MistakesLife.Core.Saving
         /// <summary>La compra de comida que eligió, o null si no ha elegido.</summary>
         public string? GroceryBasketId { get; set; }
 
+        /// <summary>Cambios del presupuesto que rigen el mes que viene: gasto → opción (null en guardados viejos).</summary>
+        public Dictionary<string, string>? PendingBudget { get; set; }
+
+        /// <summary>Desde qué semana rige cada gasto del presupuesto (null en guardados viejos).</summary>
+        public Dictionary<string, int>? BudgetSince { get; set; }
+
         /// <summary>Plan de salud privado, o null si está en la previsión pública.</summary>
         public string? HealthPlanId { get; set; }
 

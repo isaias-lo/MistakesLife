@@ -988,9 +988,12 @@ namespace MistakesLife.Unity.Editor
 
             if (life.Budget() != null)
             {
-                // Tu presupuesto (D6-3b): la lista de tu mes y la hoja para comparar las opciones de un gasto.
+                // Tu presupuesto (D15-3h2): el anillo con tus gastos, la hoja de decisión de un gasto,
+                // el comprobante timbrado de un cambio y, después, la lista con ese cambio esperando su mes.
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto.png"), bank: BankCapture.Budget);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto-comparar.png"), bank: BankCapture.BudgetCompare);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto-comprobante.png"), bank: BankCapture.BudgetReceipt);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto-pendiente.png"), bank: BankCapture.Budget);
             }
             else
             {
@@ -1121,6 +1124,7 @@ namespace MistakesLife.Unity.Editor
             CardAnswer,
             Budget,
             BudgetCompare,
+            BudgetReceipt,
             SavingsChoose,
             Savings,
         }
@@ -2001,9 +2005,9 @@ namespace MistakesLife.Unity.Editor
                 {
                     screen.ShowBankNoticeForCapture();
                 }
-                else if (bank == BankCapture.Budget || bank == BankCapture.BudgetCompare)
+                else if (bank == BankCapture.Budget || bank == BankCapture.BudgetCompare || bank == BankCapture.BudgetReceipt)
                 {
-                    screen.OpenBudgetForCapture(bank == BankCapture.BudgetCompare);
+                    screen.OpenBudgetForCapture(bank == BankCapture.BudgetCompare, bank == BankCapture.BudgetReceipt);
                 }
                 else if (bank == BankCapture.SavingsChoose || bank == BankCapture.Savings)
                 {

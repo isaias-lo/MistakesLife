@@ -3019,6 +3019,17 @@ namespace MistakesLife.Core.Content
                     yield return new KeyValuePair<string, string>(option.Id, $"país {country.Id}");
                 }
 
+                // Las líneas del diario que deja cambiar un gasto del presupuesto (Economy.BudgetRules).
+                foreach (ServiceDefinition service in (country.Economy?.Services ?? new List<ServiceDefinition>()).Where(s => s.BudgetGroup != null))
+                {
+                    yield return new KeyValuePair<string, string>(Economy.BudgetRules.JournalOf(service.Id), $"país {country.Id}");
+                }
+
+                if (country.Economy?.Groceries != null)
+                {
+                    yield return new KeyValuePair<string, string>(Economy.BudgetRules.JournalOf(Economy.BudgetRules.GroceryItem), $"país {country.Id}");
+                }
+
                 foreach (GroceryBasketDefinition basket in country.Economy?.Groceries?.Baskets ?? new List<GroceryBasketDefinition>())
                 {
                     yield return new KeyValuePair<string, string>(basket.Id, $"país {country.Id}");

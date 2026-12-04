@@ -484,6 +484,10 @@ namespace MistakesLife.Core.Saving
             // 73 → 74: pedir el crédito de la casa sumando el sueldo de tu pareja (D7b-1d-4). Las
             // compras guardadas antes se pidieron solo con tu sueldo: se leen así.
             [73] = save => { },
+
+            // 74 → 75: los cambios del presupuesto rigen al mes siguiente (D15-3h2). Las partidas
+            // viejas no tienen cambios pendientes ni la fecha desde la que rige cada gasto: se leen vacíos.
+            [74] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
