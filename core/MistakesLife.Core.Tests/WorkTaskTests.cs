@@ -154,18 +154,13 @@ namespace MistakesLife.Core.Tests
             Assert.True(WorkTaskRules.QuickBad < 0 && WorkTaskRules.QuickGood > 0);
         }
 
-        [Fact]
-        public void Momento_DeLaTarea_LlegaConSuPlazo_YTuJefaLoNota()
+        /// <summary>Avanza hasta 8 semanas (contestando lo demás) y dice si llegó el momento de una tarea.</summary>
+        private static bool TaskMomentArrives(LifeSession session)
         {
-            // Con la semilla 23, la empresa de esta vida quebraba antes de la tarea (cambió el azar al llegar la bolsa).
-            LifeSession session = WorkingIn(Development, seed: 24);
-            ToNextMonth(session);
-            Character player = session.World.Player;
-            int before = player.Job!.Performance;
-
-            for (int week = 0; week < 8 && session.Pending?.EventId.StartsWith("evento.software.tarea.", System.StringComparison.Ordinal) != true; week++)
+            bool IsTask() => session.Pending?.EventId.StartsWith("evento.software.tarea.", System.StringComparison.Ordinal) == true;
+            for (int week = 0; week < 8 && !IsTask() && session.World.Player.IsAlive; week++)
             {
-                while (session.Pending != null && !session.Pending.EventId.StartsWith("evento.software.tarea.", System.StringComparison.Ordinal))
+                while (session.Pending != null && !IsTask())
                 {
                     session.Choose(session.Pending.AvailableOptions[0]);
                 }
@@ -176,6 +171,27 @@ namespace MistakesLife.Core.Tests
                 }
             }
 
+            return IsTask();
+        }
+
+        [Fact]
+        public void Momento_DeLaTarea_LlegaConSuPlazo_YTuJefaLoNota()
+        {
+            // No toda vida llega a la tarea (una quiebra de la empresa o una licencia la dejan sin ella) y
+            // el azar cambia cada vez que llega contenido nuevo: se usa la primera vida a la que le toca.
+            LifeSession session = null!;
+            for (ulong seed = 24; seed < 34; seed++)
+            {
+                session = WorkingIn(Development, seed: seed);
+                ToNextMonth(session);
+                if (TaskMomentArrives(session))
+                {
+                    break;
+                }
+            }
+
+            Character player = session.World.Player;
+            int before = player.Job!.Performance;
             Assert.StartsWith("evento.software.tarea.", session.Pending!.EventId);
             string text = new LifePresenter(session).Snapshot().PendingEvent!.Text;
             Assert.Contains("viernes", text);
