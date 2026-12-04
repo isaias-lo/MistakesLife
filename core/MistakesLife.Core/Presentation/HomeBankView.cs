@@ -36,5 +36,17 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si puede seguir con este crédito (se lo preaprobó).</summary>
         public bool CanAccept { get; }
+
+        /// <summary>Por qué esa tasa, si el banco tiene rebajas: "Con tu sueldo en el banco", o lo que cobraría con el sueldo ahí. Vacío si no hay rebajas.</summary>
+        public string RateNote { get; set; } = string.Empty;
+
+        /// <summary>La cuota de hoy, con su año: "Año 1 · $ 574.000". Vacío si el país no muestra cómo sube la cuota.</summary>
+        public string NowLabel { get; set; } = string.Empty;
+
+        /// <summary>La cuota en unos años si la inflación sigue igual: "Año 6 · $ 1.420.000".</summary>
+        public string LaterLabel { get; set; } = string.Empty;
+
+        /// <summary>Cuántas veces la cuota de hoy es la de después (2.5 = dos veces y media), para dibujar las dos barras.</summary>
+        public double LaterRatio { get; set; } = 1;
     }
 }

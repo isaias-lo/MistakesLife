@@ -182,3 +182,15 @@ Bocetos aprobados por Isaias el 01-12-2026: precios en dólares, el dólar del j
 | Gastos de compra: 5 % a 9 % (escribano 1 a 2 % + IVA, inmobiliaria 3 a 4 % + IVA, sellos exentos por vivienda única) | Mudafy y Zabala (2026), de los bocetos | `gastos_compra`: 7 % |
 | Antigüedad en el laburo y seguros del crédito: no encontré cifras publicadas | — | **Estimado**: `meses_trabajo` 12 y `seguros_mes` 0,04 % de lo prestado, como en Chile |
 | Ofrecer menos y que el dueño acepte | Las mismas estimaciones de Chile (D7b-1b) | `rebaja_oferta` 5 %, `acepta_oferta` 0,4 |
+
+## ¿Cómo la pagás?: el crédito UVA (D7b-1d-3, `economia.vivienda.comprar.bancos`)
+
+Los tres bancos del juego dan crédito hipotecario UVA. La tasa baja si cobrás el sueldo en ese banco (`tasa_con_sueldo`) y, en el Banco Porteño, si la propiedad queda en la Ciudad (`tasa_en_comunas`). Revisado el 03-12-2026.
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Banco Nación: 6,7 % + UVA para quien cobra el sueldo en el banco (vivienda única hasta 210.000 UVA), 12 % para el resto; hasta 30 años y 75 % del valor | [Ámbito, qué bancos bajaron más sus tasas](https://www.ambito.com/economia/creditos-hipotecarios-uva-2026-que-bancos-bajaron-mas-sus-tasas-y-cuales-son-los-mas-baratos-n6322581) y [El Cronista, cuál conviene](https://www.cronista.com/finanzas-mercados/nuevos-creditos-hipotecarios-uva-tasas-desde-65-plazos-y-requisitos-en-nacion-ciudad-provincia-bbva-galicia-macro-y-santander/) | Banco de la Patria: `tasa_anual` 0,12 y `tasa_con_sueldo` 0,067. **Por verificar**: un ranking de iProfesional de julio de 2026 daba 6 % con sueldo; usé el dato más nuevo |
+| Banco Ciudad: 6,5 % + UVA para la primera vivienda en la Ciudad de Buenos Aires (bonificación hasta el 31-12-2026, tope de 80 m² y 25 años); fuera de esa línea, 7,5 % con sueldo en el banco y 9,5 % el resto | Las mismas notas y [El Cronista, créditos UVA en octubre de 2026](https://www.cronista.com/economia-politica/creditos-uva-en-octubre-de-2026-cuales-son-los-bancos-con-las-tasas-mas-bajas-y-que-proporcion-cuotaingreso-piden/) | Banco Porteño: `tasa_anual` 0,095, `tasa_con_sueldo` 0,075 y `tasa_en_comunas` 0,065 en Caballito y Palermo. El juego no aplica el tope de 80 m² ni el de 25 años de esa línea, y la deja después de 2026 (**simplificación**) |
+| Bancos privados (Galicia, Santander): 7,5 % con sueldo en el banco según el comparador de El Cronista de octubre de 2026; sin sueldo, "entre 9,5 % y 11,5 %" según otras notas, que no coinciden entre sí | El Cronista (octubre de 2026) | Banco del Plata: `tasa_con_sueldo` 0,075 y `tasa_anual` 0,105. **Estimado**: 10,5 % es el medio del rango sin sueldo |
+| Puntaje mínimo de cada banco para el hipotecario | — | **Estimado**: los mismos de su préstamo personal (450, 500 y 550) |
+| La cuota en pesos sube con la UVA, que sigue a la inflación (CER) | Banco Central, definición de la UVA | `cuota_despues_anos` 5: la pantalla muestra la cuota del año 1 y la del año 6 si los precios siguen subiendo como en los últimos 12 meses del juego. No es una promesa: es una cuenta con la inflación que ya vivió el jugador |

@@ -154,45 +154,44 @@ namespace MistakesLife.Core.Tests
             Assert.True(WorkTaskRules.QuickBad < 0 && WorkTaskRules.QuickGood > 0);
         }
 
-        [Fact]
-        public void Momento_DeLaTarea_LlegaConSuPlazo_YTuJefaLoNota()
+        /// <summary>Avanza hasta 8 semanas (contestando lo demás) y dice si llegó el momento de una tarea.</summary>
+        private static bool TaskMomentArrives(LifeSession session)
         {
-            // La primera vida donde el momento de la tarea llega: en algunas la empresa quiebra antes o
-            // te enfermas y con licencia no pasan los momentos de la pega.
-            LifeSession session = null!;
-            Character player = null!;
-            int before = 0;
             bool IsTask() => session.Pending?.EventId.StartsWith("evento.software.tarea.", System.StringComparison.Ordinal) == true;
-            for (ulong seed = 24; seed < 40; seed++)
+            for (int week = 0; week < 8 && !IsTask() && session.World.Player.IsAlive; week++)
             {
-                session = WorkingIn(Development, seed: seed);
-                ToNextMonth(session);
-                player = session.World.Player;
-                before = player.Job!.Performance;
-                for (int week = 0; week < 9 && !IsTask(); week++)
-                {
-                    while (session.Pending != null && !IsTask())
-                    {
-                        session.Choose(session.Pending.AvailableOptions[0]);
-                    }
-
-                    if (session.Pending == null)
-                    {
-                        session.Advance(1);
-                    }
-                }
-
                 while (session.Pending != null && !IsTask())
                 {
                     session.Choose(session.Pending.AvailableOptions[0]);
                 }
 
-                if (IsTask())
+                if (session.Pending == null)
+                {
+                    session.Advance(1);
+                }
+            }
+
+            return IsTask();
+        }
+
+        [Fact]
+        public void Momento_DeLaTarea_LlegaConSuPlazo_YTuJefaLoNota()
+        {
+            // No toda vida llega a la tarea (una quiebra de la empresa o una licencia la dejan sin ella) y
+            // el azar cambia cada vez que llega contenido nuevo: se usa la primera vida a la que le toca.
+            LifeSession session = null!;
+            for (ulong seed = 24; seed < 34; seed++)
+            {
+                session = WorkingIn(Development, seed: seed);
+                ToNextMonth(session);
+                if (TaskMomentArrives(session))
                 {
                     break;
                 }
             }
 
+            Character player = session.World.Player;
+            int before = player.Job!.Performance;
             Assert.StartsWith("evento.software.tarea.", session.Pending!.EventId);
             string text = new LifePresenter(session).Snapshot().PendingEvent!.Text;
             Assert.Contains("viernes", text);
@@ -200,7 +199,7 @@ namespace MistakesLife.Core.Tests
 
             EventDefinition ev = Content.GetEvent(session.Pending.EventId);
             session.Choose(session.Pending.AvailableOptions.Single(i => ev.Options[i].TextKey.EndsWith(".calma", System.StringComparison.Ordinal)));
-            Assert.Contains(player.Job!.Tasks, t => t.Done);
+            Assert.Contains(player.Job.Tasks, t => t.Done);
             Assert.NotEqual(before, player.Job.Performance);
 
             TeamView team = new LifePresenter(session).Team()!;

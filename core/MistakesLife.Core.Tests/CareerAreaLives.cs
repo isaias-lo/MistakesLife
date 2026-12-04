@@ -1152,6 +1152,57 @@ namespace MistakesLife.Core.Tests
             return seen;
         }
 
+        /// <summary>
+        /// Vidas en Argentina que ya eligieron una propiedad y le piden el crédito UVA a los bancos
+        /// (D7b-1d-3): con trabajo en blanco, sueldo y ahorros, para ver el momento de la preaprobación.
+        /// </summary>
+        public static HashSet<string> ArgentinaMortgageEvents(ContentDatabase content, int lives, int startAge = 30)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 2500 + (ulong)i, "pais.argentina");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null || player.Delinquent || player.Debts.Any(d => d.MonthsLate > 0))
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                if (player.Account == null)
+                {
+                    Effect.Parse("jugador.abrir_cuenta('banco.argentina.patria')").Apply(scope);
+                }
+
+                player.Account!.CreditScore = 700;
+                player.Routine = new Life.Routine("libre");
+                Economy.SaleListing? listing = Economy.PurchaseRules.Listings(world, content, player, "comuna.la_matanza").FirstOrDefault();
+                if (listing == null)
+                {
+                    continue;
+                }
+
+                player.HomePurchase = new Economy.HomePurchase(listing.Id, listing.CommuneId, listing.TypeId, listing.UnitPrice, listing.BaseCommonFees, listing.Floor, player.Id, world.Date)
+                {
+                    Stage = Economy.HomePurchaseStage.Chosen,
+                };
+                // Con la inflación de cada vida los precios cambian: la plata y el sueldo van según el precio.
+                decimal price = Economy.MortgageRules.CashPrice(world, content, player);
+                player.Money = price;
+                decimal net = price / 10;
+                player.Job = new Economy.Job(Economy.JobKind.Employee, net, 1) { MonthsInJob = 24 };
+                player.LastPayslip = new Economy.Payslip(world.Date, Economy.JobKind.Employee, net, new List<Economy.PayslipLine>(), net);
+                int before = world.EventHistory.Count;
+                session.RequestMortgage(0.25, 20);
+                PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 4);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
         private static void Play(LifeSession session, int age)
         {
             PlayUntilWeek(session, age * GameDate.WeeksPerYear);
