@@ -157,23 +157,26 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Momento_DeLaTarea_LlegaConSuPlazo_YTuJefaLoNota()
         {
-            // Con la semilla 23, la empresa de esta vida quebraba antes de la tarea (cambió el azar al llegar la bolsa).
-            LifeSession session = WorkingIn(Development, seed: 24);
+            // Una vida fija donde la tarea llega dentro de dos meses (con las semillas 23 y 24, al cambiar el azar con la bolsa y las licencias, la vida se enfermaba o su empresa quebraba antes).
+            LifeSession session = WorkingIn(Development, seed: 25);
             ToNextMonth(session);
             Character player = session.World.Player;
             int before = player.Job!.Performance;
 
-            for (int week = 0; week < 8 && session.Pending?.EventId.StartsWith("evento.software.tarea.", System.StringComparison.Ordinal) != true; week++)
+            // Los otros momentos que lleguen antes (enfermarse, por ejemplo) se viven con su primera opción.
+            for (int week = 0; week < 8; week++)
             {
                 while (session.Pending != null && !session.Pending.EventId.StartsWith("evento.software.tarea.", System.StringComparison.Ordinal))
                 {
                     session.Choose(session.Pending.AvailableOptions[0]);
                 }
 
-                if (session.Pending == null)
+                if (session.Pending != null)
                 {
-                    session.Advance(1);
+                    break;
                 }
+
+                session.Advance(1);
             }
 
             Assert.StartsWith("evento.software.tarea.", session.Pending!.EventId);
@@ -364,7 +367,7 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void EnCien_TuJefaTeOfreceElAscenso_YEnElCargoNuevoLaBarraVuelveA60()
         {
-            LifeSession session = WorkingIn(Development, seed: 27);
+            LifeSession session = WorkingIn(Development, seed: 25);
             Character player = session.World.Player;
             player.Job!.MonthsInPosition = 40;
             player.Job.Performance = 100;
