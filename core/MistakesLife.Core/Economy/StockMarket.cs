@@ -29,7 +29,7 @@ namespace MistakesLife.Core.Economy
         /// <summary>El índice de la bolsa, en puntos.</summary>
         public double Index { get; internal set; }
 
-        /// <summary>Los cierres del índice en cada día de esta semana de bolsa.</summary>
+        /// <summary>Los cierres del índice en cada día de bolsa del último mes (los últimos cinco son esta semana).</summary>
         public IReadOnlyList<double> IndexDays => _indexDays;
 
         /// <summary>Los cierres del índice cada viernes del último año, del más antiguo al más nuevo.</summary>
@@ -46,19 +46,14 @@ namespace MistakesLife.Core.Economy
 
         internal void Add(StockQuote quote) => _quotes.Add(quote.InstrumentId, quote);
 
-        internal void StartWeek()
-        {
-            _indexDays.Clear();
-            foreach (StockQuote quote in _quotes.Values)
-            {
-                quote.StartWeek();
-            }
-        }
-
         internal void CloseIndex(double index)
         {
             Index = index;
             _indexDays.Add(index);
+            if (_indexDays.Count > StockQuote.KeptDays)
+            {
+                _indexDays.RemoveAt(0);
+            }
         }
 
         internal void CloseWeek()
