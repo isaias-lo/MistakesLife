@@ -1,0 +1,36 @@
+[
+  {
+    "id": "evento.chile.bolsa.desplome",
+    "lugar": "lugar.pieza",
+    "fecha": "desplome_bolsa",
+    "dia_clave": true,
+    "tono": "grave",
+    "opciones": [
+      {
+        "texto": "opcion.bolsa.desplome.aguantar",
+        "tendencia": "20 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.reaccionar_desplome('aguantar')",
+          "jugador.felicidad -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.bolsa.desplome.vender",
+        "tendencia": "15 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.reaccionar_desplome('vender')",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.bolsa.desplome.comprar",
+        "condiciones": "jugador.dinero > 0",
+        "tendencia": "10 + jugador.apertura / 4",
+        "efectos": [
+          "jugador.reaccionar_desplome('comprar')",
+          "jugador.felicidad -= 2"
+        ]
+      }
+    ]
+  }
+]

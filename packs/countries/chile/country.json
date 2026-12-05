@@ -503,6 +503,8 @@
       "iva_comision": 0.19,
       "semana_dividendo": 19,
       "vigencia_orden_semanas": 4,
+      "fondo_indice": "fondo.chile.acciones_chile",
+      "compra_en_desplome": 0.1,
       "parte_en_bolsa": 0.3,
       "indice_inicial": 1000,
       "fases": [

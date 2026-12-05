@@ -291,6 +291,17 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnFlechazoDate => Date == FlechazoDate;
 
+        /// <summary>
+        /// Valor de "fecha" para el desplome de la bolsa (Mercado, parte 3c): el momento pasa el mes
+        /// en que la bolsa de tu país se desploma al empezar una recesión o una crisis, si tienes algo
+        /// en ella (ver <see cref="Economy.StockMarketRules.CrashedNow"/>).
+        /// </summary>
+        public const string StockCrashDate = "desplome_bolsa";
+
+        /// <summary>Si es el momento del desplome de la bolsa.</summary>
+        [JsonIgnore]
+        public bool OnStockCrash => Date == StockCrashDate;
+
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
         public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnFlechazoDate || OnJobMeeting;

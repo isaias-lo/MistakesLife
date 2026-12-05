@@ -1,0 +1,8 @@
+[
+  {"id": "chat.pareja.desplome_aguante", "de": "pareja", "al_anotar": ["diario.bolsa.desplome.aguante"], "carino_minimo": 30, "respuestas": [{"id": "chat.pareja.desplome_aguante.resp.1", "carino": 1}, {"id": "chat.pareja.desplome_aguante.resp.2", "confianza": 1}]},
+  {"id": "chat.pareja.desplome_vendi", "de": "pareja", "al_anotar": ["diario.bolsa.desplome.vendi"], "carino_minimo": 30, "respuestas": [{"id": "chat.pareja.desplome_vendi.resp.1", "carino": 1}, {"id": "chat.pareja.desplome_vendi.resp.2", "confianza": 1}]},
+  {"id": "chat.pareja.desplome_compre", "de": "pareja", "al_anotar": ["diario.bolsa.desplome.compre"], "carino_minimo": 30, "respuestas": [{"id": "chat.pareja.desplome_compre.resp.1", "carino": 1}, {"id": "chat.pareja.desplome_compre.resp.2", "confianza": 1}]},
+  {"id": "chat.amigo.desplome_aguante", "de": "amigo", "al_anotar": ["diario.bolsa.desplome.aguante"], "carino_minimo": 40, "respuestas": [{"id": "chat.amigo.desplome_aguante.resp.1", "carino": 1}, {"id": "chat.amigo.desplome_aguante.resp.2", "confianza": 1}]},
+  {"id": "chat.padre.desplome_vendi", "de": "padre", "al_anotar": ["diario.bolsa.desplome.vendi"], "carino_minimo": 40, "respuestas": [{"id": "chat.padre.desplome_vendi.resp.1", "carino": 1}, {"id": "chat.padre.desplome_vendi.resp.2", "confianza": 1}]},
+  {"id": "chat.amigo.desplome_compre", "de": "amigo", "al_anotar": ["diario.bolsa.desplome.compre"], "carino_minimo": 40, "respuestas": [{"id": "chat.amigo.desplome_compre.resp.1", "carino": 1}, {"id": "chat.amigo.desplome_compre.resp.2", "confianza": 1}]}
+]
