@@ -43,6 +43,13 @@ namespace MistakesLife.Core.Content
         public double CommissionVat { get; set; }
 
         /// <summary>
+        /// Cuántas semanas espera una orden con precio límite antes de vencer si el precio no
+        /// llega (cada corredora pone su plazo al recibir la orden).
+        /// </summary>
+        [JsonProperty("vigencia_orden_semanas")]
+        public int OrderWeeks { get; set; } = 4;
+
+        /// <summary>
         /// Semana del año en que las empresas pagan su dividendo anual, después de la
         /// junta de accionistas de abril.
         /// </summary>

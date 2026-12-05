@@ -532,6 +532,7 @@ Las empresas son inventadas, con los rubros de la Bolsa de Santiago. Los número
 | Cuánto se mueve la bolsa en un año (volatilidad) y cuánto sigue cada empresa a la bolsa (beta) | **Sin fuente** (no encontré una cifra publicada del IPSA) | `volatilidad` 16 % normal, 25 % recesión, 35 % crisis; `beta` y `volatilidad` de cada instrumento |
 | El dólar sube con la inflación de Chile menos la de Estados Unidos (meta de 2 % de la Reserva Federal) y sube en las crisis | Paridad del poder de compra; meta de inflación de la Reserva Federal | `retorno_real_propio` −0.02 y `beta` −0.3 del dólar (la beta es **estimación**) |
 | Dólar a $950 al empezar | Cerca del dólar observado del Banco Central a fines de 2025 | `precio_inicial` del dólar |
+| Una orden con precio límite fija el precio máximo de compra o el mínimo de venta, y las que no son permanentes llevan fecha de vencimiento | [Rankia Chile](https://www.rankia.cl/blog/corredores-bolsa/7018432-orden-limite-mercado-stop-que-significan-como-usarlas) y [ficha técnica de la CMF](https://www.cmfchile.cl/sitio/seil/software-manual/ivsob/FichaTecnicaIVSOB.pdf) (campo de fecha en que la oferta pierde vigencia) | **El plazo de 4 semanas es una estimación**: cada corredora pone el suyo; no encontré uno publicado | `vigencia_orden_semanas` 4 |
 | De quienes entran a una empresa grande en una carrera que contrata una empresa de la bolsa, 3 de cada 10 llegan a una de la bolsa | **Del juego** (no hay un dato de cuánta gente trabaja en empresas que cotizan) | `parte_en_bolsa` 0.3 |
 
 ## Pedir el crédito entre los dos (D7b-1d-4, `economia.vivienda.comprar.suma_pareja`, 2026-12-05)
@@ -574,3 +575,19 @@ Simplificaciones:
 - El accidente del trabajo todavía paga como los demás (por la AFP o el Estado): la pensión de la mutual (Ley 16.744: 70 % o 35 % del sueldo base) va en D8-3c, junto con la nueva evaluación a los tres años y el paso a la pensión de vejez a los 65.
 - El infarto ahora da licencia (60 días con rehabilitación, 30 sin ella): estimación, sin fuente.
 
+
+## Los papeles de la casa: promesa, tasación y títulos (D7b-2a-1, `economia.vivienda.comprar.tramites`, 2026-12-05)
+
+Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base real y las estimaciones marcadas.
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Pasos de la compra con crédito: preaprobación, promesa de compraventa ante notario, tasación del banco, estudio de títulos, escritura, firma e inscripción en el Conservador | [CMF Educa](https://www.cmfchile.cl/educa/621/w3-article-27374.html) y [Remax, pasos para comprar](https://www.remax-first.cl/?p=5035) | Los siete pasos de "Mis trámites" |
+| La tasación y el estudio de títulos los encarga el banco y los paga quien pide el crédito (Falabella: tasación UF 2,5 y estudio de títulos UF 2,5) | [Banco Falabella, costos del hipotecario](https://content.bancofalabella.cl/documentos/Costos_Gastos_hipotecario.pdf) y [Bci, gastos operacionales](https://www.bci.cl/corporativo/preguntas-frecuentes/que-son-los-gastos-operacionales-del-credito) | El cobro llega en 2a-2 (plata para la firma). Al contado, el estudio de títulos lo hace un abogado que contratas |
+| Inscripción en el Conservador: 0,2 % del valor con tope de $264.200 y unos 7 días hábiles | [ChileAtiende](https://www.chileatiende.gob.cl/fichas/12120/1/pdf) | Va en 2a-2 |
+| La promesa es un contrato con plazo y multa; la garantía se pierde si no firmas por tu culpa (Código Civil, art. 1554 y cláusula penal) | [BCN, Código Civil](https://www.bcn.cl/leychile/navegar?idNorma=9581) | `garantia` 0,1: **estimación** (práctica de mercado, entre 5 % y 10 %) |
+| Plazo para firmar la escritura | Práctica de mercado, de memoria | `semanas_firmar` 9 (unos 60 días), `semanas_firmar_largo` 13 (90 días): **estimación** |
+| Vigencia de la preaprobación | Práctica de los bancos, de memoria | `vigencia_preaprobacion` 9 semanas (60 días): **estimación** |
+| Que los dueños acepten una cláusula o una rebaja | — | `acepta_clausula` 0,6 y `acepta_rebaja` 0,5: **estimado (diseño del juego)** |
+| Que la tasación salga bajo el precio | — | `tasacion_baja` 0,2 (1 de 5, como los bocetos) y `tasacion_baja_negociada` 0,12 si ya ofreciste menos; entre 2 % y 6 % bajo el precio: **estimado** |
+| Problemas en los títulos de casas usadas: ampliaciones sin recepción final y herencias sin posesión efectiva | Casos habituales que nombran CMF Educa y los corredores | `problema_titulos` 0,125 (1 de 8 casas usadas; no en departamentos), mitad y mitad entre los dos problemas, arreglo en 6 a 10 semanas, y el banco presta sobre el 85 % de la tasación si sigues igual: **estimado** |

@@ -1068,6 +1068,22 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: esta vida no tiene trabajo con licencias; no sale pantalla-licencia.png.");
             }
 
+            // La invalidez (D8-3b): el expediente con el trámite a medio camino y, después, con la
+            // invalidez total aprobada (la regla del porcentaje, antes y ahora, y quién te paga).
+            // Se arma a mano y se quita al final, para que no cambie las capturas que siguen.
+            if (GiveDisability(content, life, approved: false))
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez-tramite.png"), health: "invalidez");
+                GiveDisability(content, life, approved: true);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez.png"), health: "invalidez");
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez-salud.png"), health: "entrada");
+                life.Session.World.Player.Disability = null;
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: el país de esta vida no tiene pensión de invalidez; no sale pantalla-invalidez.png.");
+            }
+
             CityMapView? city = life.HousingSearch();
             if (city != null && city.Communes.Count > 0)
             {
@@ -1318,6 +1334,11 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-ficha.png"), phone: PhoneCapture.MercadoCard);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-comprar.png"), phone: PhoneCapture.MercadoBuy);
 
+            // Comprar con precio límite: 200 acciones solo si bajan un 5 %.
+            MercadoScreen.PrepareOrderForCapture(200, true, -5);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-orden-limite.png"), phone: PhoneCapture.MercadoBuy);
+            MercadoScreen.PrepareOrderForCapture(1, false, 0);
+
             // Los otros dos periodos del gráfico de línea (el de partida es el mes).
             MercadoScreen.ChartPeriod = 0;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-semana.png"), phone: PhoneCapture.MercadoToday);
@@ -1330,6 +1351,15 @@ namespace MistakesLife.Unity.Editor
             life.BuyStock("dolar.chile", Math.Max(1, life.MercadoCard("dolar.chile")?.MaxUnits / 3 ?? 1));
             life.Session.Advance(6);
             Settle(life, content, "carrera.software.");
+
+            // Dos órdenes con precio límite esperando: vender la mitad si sube 8 % y comprar más fondo si baja 6 %.
+            int held = life.Mercado()?.Holdings.FirstOrDefault(h => h.Row.InstrumentId == share)?.Row.Units ?? 0;
+            if (held > 1)
+            {
+                life.PlaceStockOrder(share, held / 2, false, 8);
+            }
+
+            life.PlaceStockOrder("fondo.chile.acciones_chile", 10, true, -6);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-lo-tuyo.png"), phone: PhoneCapture.MercadoYours);
             return count;
         }
@@ -1930,6 +1960,44 @@ namespace MistakesLife.Unity.Editor
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
         /// <summary>Le da al jugador una licencia de la mutual por un accidente en la pega (D8-2c), con un contrato si no tenía pega; false si su país no tiene licencias.</summary>
+        /// <summary>
+        /// Le pone a la vida de las capturas una invalidez por cáncer con fatiga crónica: recién pedida
+        /// (el trámite va en la comisión) o ya aprobada como total, pagada por su AFP con el seguro.
+        /// </summary>
+        private static bool GiveDisability(ContentDatabase content, LifePresenter life, bool approved)
+        {
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            if (player.Residence == null || content.DisabilityRules(player.Residence.CountryId) == null)
+            {
+                return false;
+            }
+
+            // Solo con la parte pública del núcleo: su médico la propone, la pide en la AFP y, si toca
+            // la aprobada, va a la comisión y espera el dictamen. El dictamen sale del azar de la
+            // partida: se prueba con otras fechas de la propuesta hasta que salga aprobada.
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Content.DisabilityRulesDefinition rules = content.DisabilityRules(player.Residence.CountryId)!;
+            for (int tries = 0; tries < 60; tries++)
+            {
+                var disability = new MistakesLife.Core.Health.Disability(world.Date.AddWeeks(-tries), "diagnostico.cancer", "secuela.fatiga_cronica", MistakesLife.Core.Health.DisabilityStatus.Proposed);
+                player.Disability = disability;
+                MistakesLife.Core.Health.DisabilityRules.Apply(world, player);
+                if (!approved)
+                {
+                    break;
+                }
+
+                MistakesLife.Core.Health.DisabilityRules.Testify(world, player, MistakesLife.Core.Health.Disability.Truth);
+                MistakesLife.Core.Health.DisabilityRules.Decide(world, content, player, rules);
+                if (disability.Status == MistakesLife.Core.Health.DisabilityStatus.Approved)
+                {
+                    break;
+                }
+            }
+
+            return life.Disability() != null;
+        }
+
         private static bool GiveSickLeave(ContentDatabase content, LifePresenter life)
         {
             MistakesLife.Core.Characters.Character player = life.Session.World.Player;

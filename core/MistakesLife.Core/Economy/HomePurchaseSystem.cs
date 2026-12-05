@@ -47,6 +47,7 @@ namespace MistakesLife.Core.Economy
             MortgageRules.Answer(world, _content, player);
             DownPaymentHelpRules.Answer(world, _content, player);
             PartnerLoanRules.Answer(world, _content, player);
+            PaperworkRules.Advance(world, _content, player);
         }
     }
 }
