@@ -479,6 +479,16 @@
         { "fase": "economia.ciclo.recesion", "retorno_real": -0.1, "volatilidad": 0.25, "caida_al_entrar": 0.08 },
         { "fase": "economia.ciclo.crisis", "retorno_real": -0.2, "volatilidad": 0.35, "caida_al_entrar": 0.14 }
       ],
+      "hechos": [
+        { "id": "bolsa.hecho.resultados_buenos", "semanas": [12, 13, 21, 22, 36, 37, 47, 48], "probabilidad": 0.15,
+          "probabilidad_fases": { "economia.ciclo.recesion": 0.07, "economia.ciclo.crisis": 0.04 }, "efecto_min": 0.02, "efecto_max": 0.07 },
+        { "id": "bolsa.hecho.resultados_malos", "semanas": [12, 13, 21, 22, 36, 37, 47, 48], "probabilidad": 0.12,
+          "probabilidad_fases": { "economia.ciclo.recesion": 0.25, "economia.ciclo.crisis": 0.35 }, "efecto_min": -0.08, "efecto_max": -0.02 },
+        { "id": "bolsa.hecho.contrato", "probabilidad": 0.003, "efecto_min": 0.02, "efecto_max": 0.06 },
+        { "id": "bolsa.hecho.compra_empresa", "probabilidad": 0.0015, "efecto_min": -0.03, "efecto_max": 0.04 },
+        { "id": "bolsa.hecho.huelga", "probabilidad": 0.002, "probabilidad_fases": { "economia.ciclo.recesion": 0.003, "economia.ciclo.crisis": 0.004 }, "efecto_min": -0.04, "efecto_max": -0.01 },
+        { "id": "bolsa.hecho.multa", "probabilidad": 0.001, "efecto_min": -0.05, "efecto_max": -0.015 }
+      ],
       "rubros": [
         { "id": "bolsa.rubro.bancos", "icono": "🏦" },
         { "id": "bolsa.rubro.mineria", "icono": "⛏️" },

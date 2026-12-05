@@ -16,6 +16,7 @@ namespace MistakesLife.Core.Economy
         private readonly SortedDictionary<string, StockQuote> _quotes = new SortedDictionary<string, StockQuote>(System.StringComparer.Ordinal);
         private readonly List<double> _indexDays = new List<double>();
         private readonly List<double> _indexWeeks = new List<double>();
+        private readonly List<StockMarketEvent> _events = new List<StockMarketEvent>();
 
         public StockMarket(string countryId, double index)
         {
@@ -35,6 +36,12 @@ namespace MistakesLife.Core.Economy
         /// <summary>Los cierres del índice cada viernes del último año, del más antiguo al más nuevo.</summary>
         public IReadOnlyList<double> IndexWeeks => _indexWeeks;
 
+        /// <summary>Cuántos días de bolsa han cerrado desde que abrió (para ubicar los hechos en los gráficos).</summary>
+        public int DaysClosed { get; private set; }
+
+        /// <summary>Los hechos de las empresas del último año, del más antiguo al más nuevo.</summary>
+        public IReadOnlyList<StockMarketEvent> Events => _events;
+
         /// <summary>La fase del ciclo económico de la semana pasada, o null si aún no se movió.</summary>
         public string? PhaseId { get; internal set; }
 
@@ -49,6 +56,7 @@ namespace MistakesLife.Core.Economy
         internal void CloseIndex(double index)
         {
             Index = index;
+            DaysClosed++;
             _indexDays.Add(index);
             if (_indexDays.Count > StockQuote.KeptDays)
             {
@@ -58,6 +66,7 @@ namespace MistakesLife.Core.Economy
 
         internal void CloseWeek()
         {
+            ForgetOldEvents();
             _indexWeeks.Add(Index);
             if (_indexWeeks.Count > StockQuote.KeptWeeks)
             {
@@ -68,6 +77,22 @@ namespace MistakesLife.Core.Economy
             {
                 quote.CloseWeek();
             }
+        }
+
+        /// <summary>Anota un hecho (y olvida los de hace más de un año).</summary>
+        internal void AddEvent(StockMarketEvent marketEvent)
+        {
+            _events.Add(marketEvent);
+            ForgetOldEvents();
+        }
+
+        private void ForgetOldEvents() => _events.RemoveAll(e => DaysClosed - e.Day > StockQuote.KeptWeeks * DaysPerWeek);
+
+        internal void RestoreEvents(int daysClosed, IEnumerable<StockMarketEvent> events)
+        {
+            DaysClosed = daysClosed;
+            _events.Clear();
+            _events.AddRange(events);
         }
 
         internal void Restore(IEnumerable<double> days, IEnumerable<double> weeks)

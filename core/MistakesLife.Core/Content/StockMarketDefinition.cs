@@ -79,6 +79,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("instrumentos", Required = Required.Always)]
         public List<StockInstrumentDefinition> Instruments { get; set; } = new List<StockInstrumentDefinition>();
 
+        /// <summary>Lo que les puede pasar a las empresas y mueve su precio ese día.</summary>
+        [JsonProperty("hechos")]
+        public List<StockEventDefinition> Events { get; set; } = new List<StockEventDefinition>();
+
         public StockMarketPhaseDefinition? Phase(string? phaseId) => Phases.FirstOrDefault(p => p.PhaseId == phaseId);
 
         public StockInstrumentDefinition? Instrument(string id) => Instruments.FirstOrDefault(i => i.Id == id);

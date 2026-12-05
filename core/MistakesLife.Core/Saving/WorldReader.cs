@@ -62,6 +62,8 @@ namespace MistakesLife.Core.Saving
                     market.Add(quote);
                 }
 
+                market.RestoreEvents(m.DaysClosed, m.Events.Select(e => new StockMarketEvent(Date(e.Week), e.Day, e.InstrumentId, e.EventId, e.Change)));
+
                 world.AddStockMarket(market);
             }
 
