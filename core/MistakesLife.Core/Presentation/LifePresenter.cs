@@ -2000,7 +2000,20 @@ namespace MistakesLife.Core.Presentation
             };
         }
 
-        private LifeBarView Bar(string id, int value) => new LifeBarView(id, Text("ui.barra." + id), value, LifeBarView.LevelOf(value));
+        private LifeBarView Bar(string id, int value)
+        {
+            var bar = new LifeBarView(id, Text("ui.barra." + id), value, LifeBarView.LevelOf(value));
+            if (Session.World.Player.BarsLastMonth.TryGetValue(id, out int previous))
+            {
+                bar.Previous = previous;
+                if (bar.Change != 0)
+                {
+                    bar.ChangeLabel = Text(bar.Change > 0 ? "ui.barra.cambio.sube" : "ui.barra.cambio.baja", Math.Abs(bar.Change));
+                }
+            }
+
+            return bar;
+        }
 
         /// <summary>Responde el evento pendiente con la opción en esa posición de <see cref="EventView.Options"/>.</summary>
         public void Choose(int optionPosition)

@@ -303,38 +303,7 @@ namespace MistakesLife.Unity
         /// Una fila que se desliza de lado, como los rubros de los portales de verdad (asoma el
         /// siguiente para que se note que hay más). Devuelve donde van las cosas de la fila.
         /// </summary>
-        private static RectTransform SideRow(RectTransform parent, float height)
-        {
-            RectTransform view = UiFactory.Child(parent, "Fila que se desliza");
-            view.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
-            view.gameObject.AddComponent<Image>().color = Color.clear;
-            SideScroll scroll = view.gameObject.AddComponent<SideScroll>();
-            scroll.horizontal = true;
-            scroll.vertical = false;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-
-            RectTransform viewport = UiFactory.Child(view, "Vista");
-            UiFactory.Stretch(viewport);
-            viewport.gameObject.AddComponent<RectMask2D>();
-
-            RectTransform content = UiFactory.Child(viewport, "Fila");
-            content.anchorMin = new Vector2(0f, 0f);
-            content.anchorMax = new Vector2(0f, 1f);
-            content.pivot = new Vector2(0f, 0.5f);
-            content.offsetMin = content.offsetMax = Vector2.zero;
-            HorizontalLayoutGroup layout = content.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 6;
-            layout.childAlignment = TextAnchor.UpperLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            content.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            scroll.viewport = viewport;
-            scroll.content = content;
-            return content;
-        }
+        private static RectTransform SideRow(RectTransform parent, float height) => Pieces.SideRow(parent, height, 6);
 
         /// <summary>El título de una sección ("NUEVO PARA TI") con cuántos avisos tiene a la derecha.</summary>
         private static void PortalSection(RectTransform parent, AppBrand brand, string title, string? right)

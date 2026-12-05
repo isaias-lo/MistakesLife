@@ -62,6 +62,12 @@ namespace MistakesLife.Unity
         /// <summary>Fondo vacío de las barras de 0 a 100.</summary>
         public static readonly Color BarBack = UiFactory.Hex(0x2A2724);
 
+        /// <summary>El fondo de una ficha de estado en la pantalla principal (D15-5, idea 11): un poco más clara que la hoja.</summary>
+        public static readonly Color StatusChip = UiFactory.Hex(0x221F1B);
+
+        /// <summary>La rayita que marca en una barra dónde estaba al empezar el mes (D15-5, idea 18).</summary>
+        public static readonly Color BarBefore = UiFactory.Hex(0xEDEAE4);
+
         public static readonly Color Health = UiFactory.Hex(0x4CC38A);
         public static readonly Color Happiness = UiFactory.Hex(0xE9A23B);
         public static readonly Color Smarts = UiFactory.Hex(0x9DB4D6);
