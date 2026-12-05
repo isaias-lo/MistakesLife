@@ -1,27 +1,32 @@
 #nullable enable
 
+using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Presentation;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// Tu dinero (docs/archivo/diseno-app.md, "Tu dinero"): se abre encima de la vida como el papel que
-    /// sale del cajero. Arriba, lo que tienes; después, cada movimiento del último mes con el
-    /// nombre de lo que lo causó y cuántos días de sueldo es; al final, lo que debes.
-    /// Regla de Isaias, nada se inventa: solo se dibuja lo que da LifePresenter.Money()
-    /// (lo que el núcleo de verdad cobró y pagó). Al final, "Lo que decides tú": los botones de
-    /// LifePresenter.MoneyActions() (revisar la compra, el plan, repactar...). Al apretar uno se
-    /// cierra la billetera y la decisión se toma en la carta, como cualquier momento.
+    /// Tu dinero con las piezas y con vida (D15-3h, bocetos aprobados por Isaias el 03-12-2026:
+    /// "la boleta del mes" más las ideas 1, 2, 4 y 5). A pantalla completa, con la franja Pacífico:
+    /// lo que tienes en grande, que sube contando cuando te pagaron; la línea de tus últimos meses
+    /// con la causa del bajón; la boleta del mes en papel, con su timbre "Pagada" o "Atrasada";
+    /// las puertas a tu banco y tu presupuesto; y lo que decides tú. Al tocar "Sueldo líquido" se
+    /// abre tu liquidación de sueldo. Regla de Isaias, nada se inventa: solo se dibuja lo que da
+    /// LifePresenter.Money() y LifePresenter.Payslip() (lo que el núcleo de verdad cobró y pagó).
     /// </summary>
     public sealed class MoneyScreen
     {
         private readonly Transform _parent;
         private RectTransform? _layer;
+        private RectTransform _top = null!;
         private RectTransform _body = null!;
-        private TextMeshProUGUI _closeLabel = null!;
+        private LifePresenter? _presenter;
+        private bool _payslip;
 
         public MoneyScreen(Transform parent)
         {
@@ -39,12 +44,17 @@ namespace MistakesLife.Unity
 
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
-        public void Show(LifePresenter presenter)
+        public void Show(LifePresenter presenter) => Show(presenter, false);
+
+        /// <summary>Abre Tu dinero o, con <paramref name="payslip"/>, directo tu liquidación de sueldo.</summary>
+        public void Show(LifePresenter presenter, bool payslip)
         {
             Ensure();
+            _presenter = presenter;
+            _payslip = payslip && presenter.Payslip() != null;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
-            Draw(presenter, presenter.Money());
+            Draw(true);
         }
 
         public void Close()
@@ -55,7 +65,6 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Arma una sola vez: fondo oscuro, la billetera abierta (verde) y adentro el papel con scroll.</summary>
         private void Ensure()
         {
             if (_layer != null)
@@ -63,88 +72,179 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _layer = UiFactory.Overlay(_parent, "Tu dinero", Theme.Shade);
-            RectTransform wallet = UiFactory.Column(_layer, "Billetera abierta", 28, 20, Theme.Wallet);
-            wallet.anchorMin = new Vector2(0.05f, 0.05f);
-            wallet.anchorMax = new Vector2(0.95f, 0.95f);
-            wallet.offsetMin = Vector2.zero;
-            wallet.offsetMax = Vector2.zero;
+            _layer = UiFactory.Overlay(_parent, "Tu dinero", Theme.Background);
+            VerticalLayoutGroup page = _layer.gameObject.AddComponent<VerticalLayoutGroup>();
+            page.childControlWidth = true;
+            page.childControlHeight = true;
+            page.childForceExpandWidth = true;
+            page.childForceExpandHeight = false;
 
-            _body = UiFactory.ScrollColumn(wallet, "Papel del cajero", 40, 14);
-            ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Theme.Paper;
-            Button close = UiFactory.MakeButton(wallet, string.Empty, Theme.Paper, Theme.PaperInk, Close);
-            _closeLabel = close.GetComponentInChildren<TextMeshProUGUI>();
+            _top = UiFactory.Column(_layer, "Arriba", 0, 0);
+            _body = UiFactory.ScrollColumn(_layer, "Hojas", 48, 20);
+            ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
         }
 
-        private void Draw(LifePresenter presenter, MoneyView money)
+        private void Draw(bool moving)
         {
-            _closeLabel.text = presenter.Text("ui.boton.cerrar");
+            LifePresenter presenter = _presenter!;
+            UiFactory.Clear(_top);
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
-
-            UiFactory.Label(_body, presenter.Text("ui.dinero.titulo"), TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(_body, presenter.Text(presenter.Header().Cash ? "ui.dinero.tienes_efectivo" : "ui.dinero.tienes"), TextSize.Note, Theme.PaperMutedInk);
-            UiFactory.Label(_body, money.BalanceLabel, TextSize.Amount, Theme.PaperInk, FontStyles.Bold, Face.Mono);
-            if (presenter.Bank() != null && OpenBank != null)
+            PayslipView? payslip = _payslip ? presenter.Payslip() : null;
+            if (payslip != null)
             {
-                // Con cuenta: tu banco por dentro (lo que entra en el mes y el año, la cartola, el seguro).
-                UiFactory.MakeButton(_body, presenter.Text("ui.dinero.tu_banco"), Theme.PaperOption, Theme.PaperInk, () =>
+                Pieces.TopBar(_top, presenter.Text("ui.liquidacion.tu"), () =>
                 {
                     Sounds.Play(Sound.PageTurn);
-                    Close();
-                    OpenBank(presenter);
+                    _payslip = false;
+                    Draw(false);
                 });
+                DrawPayslip(_body, presenter, payslip);
+                return;
             }
 
-            if (presenter.Budget() != null && OpenBudget != null)
+            Pieces.TopBar(_top, presenter.Text("ui.dinero.titulo"), () =>
             {
-                // Tu presupuesto: cada gasto del mes con lo que ganas y lo que pierdes al elegirlo.
-                UiFactory.MakeButton(_body, presenter.Text("ui.dinero.tu_presupuesto"), Theme.PaperOption, Theme.PaperInk, () =>
+                Sounds.Play(Sound.WoodKnock);
+                Close();
+            });
+            DrawMoney(presenter, presenter.Money(), moving);
+        }
+
+        private void DrawMoney(LifePresenter presenter, MoneyView money, bool moving)
+        {
+            // Lo que tienes, en grande. Si te pagaron, sube contando desde lo que tenías antes.
+            RectTransform big = Pieces.BigNumber(_body, presenter.Text(presenter.Header().Cash ? "ui.dinero.tienes_efectivo" : "ui.dinero.tienes").ToUpperInvariant(), money.BalanceLabel);
+            if (money.LastIncomeLabel.Length > 0)
+            {
+                TextMeshProUGUI income = UiFactory.Label(big, money.LastIncomeLabel, TextSize.Note, Theme.Good, FontStyles.Bold, Face.Mono);
+                if (moving)
                 {
-                    Sounds.Play(Sound.PageTurn);
-                    Close();
-                    OpenBudget(presenter);
-                });
+                    TextMeshProUGUI number = big.GetChild(1).GetComponent<TextMeshProUGUI>();
+                    Moves.Count(number, money.Balance - money.LastIncome, money.Balance, presenter.MoneyText);
+                    Moves.FadeIn(income.gameObject, 0.35f, 0.5f);
+                }
             }
 
-            Cut();
+            // Tu plata en el tiempo: la línea se dibuja de izquierda a derecha al entrar.
+            if (money.History.Count > 0)
+            {
+                int low = -1;
+                for (int i = 0; i < money.History.Count; i++)
+                {
+                    if (money.History[i].Low)
+                    {
+                        low = i;
+                    }
+                }
 
-            UiFactory.Label(_body, presenter.Text("ui.dinero.movimientos").ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+                Pieces.Section(_body, presenter.Text("ui.dinero.linea", money.History.Count));
+                MoneyPointView first = money.History[0];
+                MoneyPointView last = money.History[money.History.Count - 1];
+                LineGraph graph = Pieces.Graph(_body, money.History.Select(p => p.Height).ToList(), low,
+                    first.Month + " · " + first.AmountLabel, last.Month + " · " + last.AmountLabel,
+                    money.HistoryNote.Length > 0 ? money.HistoryNote : null);
+                if (moving)
+                {
+                    Moves.Run(graph.gameObject, 0.8f, t => graph.Shown = t, 0.15f);
+                }
+            }
+
+            // La boleta del mes, en papel, con su timbre.
             if (money.Lines.Count == 0)
             {
-                UiFactory.Label(_body, presenter.Text("ui.dinero.sin_movimientos"), TextSize.Body, Theme.PaperInk);
+                UiFactory.Label(_body, presenter.Text("ui.dinero.sin_movimientos"), TextSize.Body, Theme.MutedInk);
             }
-
-            foreach (MoneyLineView line in money.Lines)
+            else
             {
-                Line(line, line.IsIncome ? Theme.GoodPaperInk : Theme.KeyInk);
-            }
-
-            if (money.SpentLabel.Length > 0)
-            {
-                Cut();
-                Line(new MoneyLineView(string.Empty, presenter.Text("ui.dinero.salio"), money.SpentLabel, false, string.Empty), Theme.KeyInk);
-                if (money.DaysLabel.Length > 0)
+                var lines = new List<(string Text, string Amount, bool Income, UnityAction? OnClick)>();
+                foreach (MoneyLineView line in money.Lines)
                 {
-                    // Lo más importante del mes, con la letra a mano del jugador.
-                    UiFactory.Label(_body, money.DaysLabel, TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Hand);
+                    UnityAction? open = null;
+                    if (money.HasPayslip && line.Id == "ui.dinero.sueldo")
+                    {
+                        // Tu sueldo se abre: la liquidación con cada descuento.
+                        open = () =>
+                        {
+                            Sounds.Play(Sound.PageTurn);
+                            _payslip = true;
+                            Draw(false);
+                        };
+                    }
+
+                    lines.Add((line.Label, line.AmountLabel, line.IsIncome, open));
+                }
+
+                (string, string, bool)? total = money.SpentLabel.Length > 0 ? (presenter.Text("ui.dinero.salio"), money.SpentLabel, false) : ((string, string, bool)?)null;
+                RectTransform receipt = Pieces.Receipt(_body, money.MonthLabel, null, lines, total, money.DaysLabel.Length > 0 ? money.DaysLabel : null);
+                if (money.StampLabel.Length > 0)
+                {
+                    RectTransform stamp = Pieces.ReceiptStamp(receipt, money.StampLabel, money.Stamp == MoneyView.StampLate);
+                    if (moving)
+                    {
+                        Moves.StampHit(stamp, 0.9f);
+                    }
                 }
             }
 
             if (money.Debts.Count > 0)
             {
-                Cut();
-                UiFactory.Label(_body, presenter.Text("ui.dinero.debes").ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+                Pieces.Section(_body, presenter.Text("ui.dinero.debes"), money.Debts.Count.ToString());
                 foreach (MoneyLineView debt in money.Debts)
                 {
-                    Line(debt, Theme.PaperInk);
+                    Pieces.Row(_body, debt.Label, debt.AmountLabel, debt.Note.Length > 0 ? debt.Note : null, debt.Note.Length > 0 ? RowTone.Bad : RowTone.Normal);
                 }
+            }
+
+            // Las puertas: tu banco y tu presupuesto, cada una con su dato.
+            bool bank = presenter.Bank() != null && OpenBank != null;
+            bool budget = money.BudgetNote.Length > 0 && OpenBudget != null;
+            if (bank || budget)
+            {
+                Pieces.Section(_body, presenter.Text("ui.dinero.tu_plata"));
+            }
+
+            if (bank)
+            {
+                Pieces.Row(_body, presenter.Text("ui.dinero.banco"), "›", money.BankNote.Length > 0 ? money.BankNote : null, RowTone.Normal, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    Close();
+                    OpenBank!(presenter);
+                });
+            }
+
+            if (budget)
+            {
+                Pieces.Row(_body, presenter.Text("ui.dinero.tu_presupuesto"), "›", money.BudgetNote, RowTone.Normal, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    Close();
+                    OpenBudget!(presenter);
+                });
             }
 
             DrawActions(presenter);
         }
 
-        /// <summary>Los botones de lo que puedes decidir sobre tu plata, al final del papel.</summary>
+        /// <summary>
+        /// Tu liquidación de sueldo, como el papel que te da tu empresa: quién paga y a quién, el
+        /// bruto, cada descuento de ley y el líquido, con la frase de cuánto se llevan los descuentos.
+        /// También la dibuja el correo que la trae adjunta.
+        /// </summary>
+        public static void DrawPayslip(Transform parent, LifePresenter presenter, PayslipView payslip)
+        {
+            var lines = new List<(string Text, string Amount, bool Income, UnityAction? OnClick)>
+            {
+                (presenter.Text("ui.liquidacion.bruto"), payslip.GrossLabel, true, null),
+            };
+            lines.AddRange(payslip.Lines.Select(l => (l.Label, l.AmountLabel, l.IsIncome, (UnityAction?)null)));
+            Pieces.Receipt(parent, payslip.Title, payslip.Heading, lines,
+                (presenter.Text("ui.liquidacion.liquido"), payslip.NetLabel, true),
+                payslip.DaysNote.Length > 0 ? payslip.DaysNote : null);
+        }
+
+        /// <summary>Lo que puedes decidir sobre tu plata: una fila por cada cosa; al tocarla se toma en la carta, como cualquier momento.</summary>
         private void DrawActions(LifePresenter presenter)
         {
             var actions = presenter.MoneyActions();
@@ -153,13 +253,12 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            Cut();
-            UiFactory.Label(_body, presenter.Text("ui.dinero.decides_tu").ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            Pieces.Section(_body, presenter.Text("ui.dinero.decides_tu"), actions.Count.ToString());
             foreach (ActionView action in actions)
             {
                 string eventId = action.EventId;
                 bool opensBank = action.OpensBank && OpenBank != null;
-                UiFactory.MakeButton(_body, action.Label, Theme.PaperOption, Theme.PaperInk, () =>
+                Pieces.Row(_body, action.Label, "›", null, RowTone.Normal, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     if (opensBank)
@@ -177,34 +276,6 @@ namespace MistakesLife.Unity
                     }
                 });
             }
-        }
-
-        /// <summary>Un movimiento: el nombre a la izquierda, el monto a la derecha y, debajo, la nota chica.</summary>
-        private void Line(MoneyLineView line, Color amountColor)
-        {
-            RectTransform block = UiFactory.Column(_body, "Movimiento", 0, 2);
-            RectTransform row = UiFactory.Child(block, "Fila");
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 16;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            TextMeshProUGUI name = UiFactory.Label(row, line.Label, TextSize.Body, Theme.PaperInk);
-            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI amount = UiFactory.Label(row, line.AmountLabel, TextSize.Body, amountColor, FontStyles.Bold, Face.Mono);
-            amount.alignment = TextAlignmentOptions.TopRight;
-            if (line.Note.Length > 0)
-            {
-                UiFactory.Label(block, line.Note, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
-            }
-        }
-
-        /// <summary>La línea punteada del papel del cajero, entre una parte y otra.</summary>
-        private void Cut()
-        {
-            TextMeshProUGUI cut = UiFactory.Label(_body, new string('-', 32), TextSize.Note, Theme.PaperOption, FontStyles.Normal, Face.Mono);
-            cut.overflowMode = TextOverflowModes.Truncate;
         }
     }
 }

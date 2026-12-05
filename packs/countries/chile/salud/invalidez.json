@@ -1,0 +1,56 @@
+{
+  "invalidez": {
+    "edad_maxima": 65,
+    "parcial_desde": 0.5,
+    "total_desde": 0.667,
+    "pension_total": 0.7,
+    "pension_parcial": 0.5,
+    "anios_ingreso_base": 10,
+    "sin_seguro_parcial": 0.7,
+    "pension_solidaria": 250275,
+    "cita_semanas": 3,
+    "dictamen_semanas": 8,
+    "reclamo_plazo_semanas": 3,
+    "reclamo_respuesta_semanas": 8,
+    "aprobacion": 0.429,
+    "aprobacion_fuerte": 0.25,
+    "aprobacion_exagera": 0.3,
+    "parte_total": 0.7,
+    "reclamo_gana": 0.046,
+    "reclamo_gana_con_examen": 0.1,
+    "precio_examen": 60000,
+    "licencia_dias": 30,
+    "causas": [
+      {
+        "diagnostico": "diagnostico.cancer",
+        "secuela": "secuela.fatiga_cronica",
+        "probabilidad": 0.3
+      },
+      {
+        "diagnostico": "diagnostico.infarto",
+        "secuela": "secuela.corazon_delicado",
+        "probabilidad": 0.2
+      },
+      {
+        "diagnostico": "diagnostico.diabetes",
+        "secuela": "secuela.vision_reducida",
+        "probabilidad": 0.25
+      },
+      {
+        "diagnostico": "diagnostico.accidente_transito",
+        "secuela": "secuela.movilidad_reducida",
+        "probabilidad": 0.08
+      },
+      {
+        "diagnostico": "diagnostico.accidente_trabajo",
+        "secuela": "secuela.movilidad_reducida",
+        "probabilidad": 0.03
+      },
+      {
+        "diagnostico": "diagnostico.accidente_trayecto",
+        "secuela": "secuela.movilidad_reducida",
+        "probabilidad": 0.03
+      }
+    ]
+  }
+}

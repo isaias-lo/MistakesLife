@@ -375,9 +375,9 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre Tu dinero encima de la vida, para las capturas.</summary>
-        public void OpenMoneyForCapture()
+        public void OpenMoneyForCapture(bool payslip = false)
         {
-            _money.Show(_presenter!);
+            _money.Show(_presenter!, payslip);
         }
 
         /// <summary>Abre tu presupuesto encima de la vida, para las capturas (con <paramref name="compare"/>, la hoja para comparar el primer gasto).</summary>

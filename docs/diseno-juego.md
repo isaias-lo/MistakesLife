@@ -314,11 +314,22 @@ Deben ser **jueguitos reales**: cortos, visuales, de dedo y bien adornados. Nunc
 
 Los bocetos de minijuegos de R6e fueron rechazados por genéricos. Se rehacen con esta regla.
 
+## Vida en las pantallas: ideas de otros juegos y movimiento
+
+**Regla de Isaias del 03-12-2026:** cada vez que se hacen bocetos de una pantalla nueva o se retoca una pantalla, los bocetos traen además **ideas numeradas sacadas de otros juegos y de otras plataformas** (juegos de vida y de gestión, apps de banco, el celular de verdad), cada una con su mini boceto y de dónde viene, para que Isaias elija por número. "No importa si te demoras, pero es importante": es lo que le da vida al juego y hace que se sienta profesional. Se toma la idea de la mecánica, nunca el aspecto de otro juego; adulto, nunca infantil; con datos reales; y siempre accesible.
+
+La vida la ponen **el movimiento, los papeles de verdad y los datos que cuentan algo**, no los dibujos ni los colores chillones. Ideas aprobadas el 03-12-2026 (tablero https://claude.ai/artifact/VjSMMDzkMyxosroppXx8jm; se rechazaron la 8, metas que se llenan, y la 9, el año en doce cuadros):
+
+- **Dinero:** 1 la plata sube o baja contando; 2 tu plata en una línea de 12 meses con la causa del bajón; 3 un anillo con a dónde se va tu sueldo; 4 tu liquidación de sueldo como papel real; 5 timbres "Pagada" y "Atrasada" que golpean; 6 tu tarjeta con tu nombre y su nivel; 7 el puntaje como dial; 10 tú frente al país (solo con fuente oficial).
+- **Todo el juego:** 11 estados con su causa; 12 la hoja del calendario al avanzar; 13 avisos que bajan con el color de su app; 14 caras que reaccionan en la foto carnet; 15 la línea de tu vida con sus hitos; 16 sellos al cerrar una vida; 17 decisiones rápidas en carta que se desliza (siempre con botones también); 18 barras que se llenan y muestran cuánto cambiaron; 19 la carpeta con tus papeles reales; 20 entradas con movimiento y sonido.
+
+**Reglas del movimiento** (`unity/.../Scripts/Moves.cs`): cada movimiento dura menos de un segundo, pasa una sola vez al entrar y nunca parpadea; nada se entiende solo por el movimiento (el número final, la palabra del timbre y la línea completa quedan a la vista); y con `Moves.Enabled` apagado todo aparece ya en su lugar (irá en Configuración).
+
 ## Dinero, Dónde vives y Compras
 
 ### Dinero
 
-- **Sección propia y con vida.** Sus bocetos vienen después.
+- **Sección propia y con vida** (D15-3h, bocetos aprobados por Isaias el 03-12-2026: https://claude.ai/artifact/QxRJky9UETb6DBHRLLWxG6). **Tu dinero:** lo que tienes en grande, que sube contando; la línea de tus últimos meses; la boleta del mes en papel con su timbre; puertas a tu banco y tu presupuesto. Al tocar "Sueldo líquido" se abre **tu liquidación**. **Tu presupuesto: elegir pesa.** La pantalla solo muestra lo que elegiste; cada gasto se cambia en su hoja de decisión (fichas con precio, lo que ganas, lo que pierdes y la diferencia al mes y al año) y al confirmar sale un comprobante con timbre. Cada gasto se cambia **una vez al mes y rige desde el mes siguiente** (elegido por Isaias). **Tu banco:** tu tarjeta arriba y puertas con un dato cada una; el puntaje como dial con lo que lo sube y lo baja.
 - **El jugador arma su presupuesto.** Cada cosa que activa entrega algo positivo con una razón real: el auto da tiempo y puntualidad, el plan del celular da contacto, el gimnasio da salud, energía y gente.
 - **Productos, en orden:** cuenta, tarjeta, crédito de consumo y ahorro primero. El hipotecario llega con Dónde vives y las inversiones con Mercado. También depósito a plazo y fondo a tasa fija.
 - **Puntaje bancario de 1 a 999**, con la forma de cada país (Equifax en Chile, Veraz o BCRA en Argentina: por verificar). Estar en DICOM lo hunde.
@@ -411,6 +422,19 @@ Isaias lo pidió el 22-11-2026, después de ver la propuesta de S2 (le gustó, p
 - **Correcciones a lo de antes:** a honorarios **sí** hay licencia pagada si cotizaste en la Operación Renta (Ley 21.133, desde 2019); sin contrato (informal) no hay. En Argentina la licencia la paga el empleador, con el sueldo completo hasta 3 meses (6 si llevas más de 5 años, el doble con hijos a cargo; Ley de Contrato de Trabajo, art. 208): va en un PR aparte.
 - **La invalidez** va en una parte propia, después.
 - **Orden:** D8-2a la licencia en el núcleo; D8-2b las pantallas y la pieza en Blender; D8-2c los accidentes como causas; D8-2d Argentina; después la invalidez.
+
+### Invalidez (D8-3)
+
+**Bocetos D8-3 aprobados por Isaias el 03-12-2026** ("La idea que propones es perfecta, y me gustan tus recomendaciones"; el diseño queda sujeto a cambios; https://claude.ai/artifact/NAUsxWFpnAxQNdwP5pTqw2):
+
+- **La idea de fondo:** la invalidez no es el final de la partida. Es un cambio grande de tu vida, con su trámite, su plata y sus decisiones, y después la vida sigue (pareja, hijos, estudiar, amigos, viajar).
+- **De qué nace:** de las enfermedades graves que ya existen cuando se complican (cáncer, infarto, diabetes complicada), de un accidente grave que deja secuela y de una licencia que se alarga. Siempre pasa por tu médica, que te lo dice en la consulta; tú decides pedirla, intentar volver a la pega igual o pedir otra opinión.
+- **La comisión médica** es un momento en su sala 3D: tres médicos, tu carpeta y tu silla sola al frente. Lo que cuentas cambia el resultado: decir la verdad es lo mejor; hacerte el fuerte baja el porcentaje; exagerar puede notarse. El dictamen llega por correo semanas después (el plazo real es de 60 días) y un rechazo se reclama dentro de 15 días hábiles.
+- **La plata, por los tres caminos reales:** cotizabas en la AFP (70 % del ingreso base con invalidez total, 50 % con parcial); trabajabas sin contrato (la pensión básica solidaria de invalidez del Estado); fue un accidente de la pega (la mutual: 70 % o 35 % del sueldo base). El camino sin contrato es duro a propósito: es la consecuencia real de una decisión de años antes.
+- **Tu pega la decides tú:** la invalidez no es causa de despido (Código del Trabajo, art. 161 bis). Media jornada, seguir igual o dejarla. Los avisos inclusivos de Vacante (Ley 21.015) van después, en un PR chico aparte.
+- **La vida después:** secuelas con nombre (movilidad reducida, corazón delicado, fatiga crónica, visión reducida), cada una con lo que se ve en tu casa (silla de ruedas, bastón, barra de apoyo, o nada visible). La pantalla no queda roja para siempre: la franja es solo del trámite. A los tres años te evalúan de nuevo y lo que hiciste en esos años cambia el resultado.
+- **Argentina** va al final, con su regla real: retiro por invalidez de ANSES con un solo grado (66 % o más), sin trabajar en relación de dependencia, y la ART paga de una vez si fue en el laburo.
+- **Orden:** D8-3a la invalidez en el núcleo de Chile; D8-3b las pantallas y el 3D en Blender (con tablero de ideas de otros juegos y apps, como pidió Isaias el 04-12-2026); D8-3c la nueva evaluación a los tres años y la mutual; D8-3d Argentina; después, los avisos inclusivos en Vacante.
 
 ## Celular, correos, noticias y capítulos
 

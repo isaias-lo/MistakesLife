@@ -2160,12 +2160,14 @@ namespace MistakesLife.Core.Presentation
                 .Select(d => new MoneyLineView(d.TypeId, T(d.TypeId), MoneyLabel(d.Balance), false, d.MonthsLate > 0 ? Text("ui.dinero.atrasada", d.MonthsLate) : string.Empty))
                 .ToList();
 
-            return new MoneyView(
+            var view = new MoneyView(
                 MoneyLabel(player.Money),
                 lines,
                 spent > 0 ? "-" + MoneyLabel(spent) : string.Empty,
                 spent > 0 && perDay > 0 ? Text("ui.dinero.mes_en_dias", DaysOf(spent, perDay)) : string.Empty,
                 debts);
+            DressMoney(view, player, net, spent);
+            return view;
         }
 
         /// <summary>

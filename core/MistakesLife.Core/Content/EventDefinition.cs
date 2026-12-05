@@ -228,6 +228,18 @@ namespace MistakesLife.Core.Content
         public bool OnSickLeaveRejected => Date == SickLeaveRejectedDate;
 
         /// <summary>
+        /// Fecha "invalidez" (D8-3a): el momento pasa cuando un paso de la pensión de invalidez espera
+        /// al jugador (ver <see cref="Health.DisabilityRules.IsDue"/>): su médico se lo propone, lo cita
+        /// la comisión médica, le rechazan el dictamen o tiene que resolver su pega. Sus condiciones
+        /// dicen cuál (<c>jugador.invalidez_paso</c>).
+        /// </summary>
+        public const string DisabilityDate = "invalidez";
+
+        /// <summary>Si es un momento de la pensión de invalidez.</summary>
+        [JsonIgnore]
+        public bool OnDisabilityStep => Date == DisabilityDate;
+
+        /// <summary>
         /// Valor de "fecha" para la visita a una casa en venta (D7b-1b): el momento pasa la semana de
         /// la visita que pediste en la app de casas (o la siguiente, si esa semana pasó otro momento).
         /// </summary>
@@ -281,7 +293,7 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnFlechazoDate || OnJobMeeting;
+        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnFlechazoDate || OnJobMeeting;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

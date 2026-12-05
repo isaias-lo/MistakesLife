@@ -167,6 +167,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Sus licencias médicas (desde la versión 66 del formato).</summary>
         public List<SickLeaveData>? SickLeaves { get; set; }
 
+        /// <summary>Su invalidez (desde la versión 75), o null.</summary>
+        public DisabilityData? Disability { get; set; }
+
         /// <summary>Contrato de arriendo, o null si no arrienda.</summary>
         public LeaseData? Lease { get; set; }
 

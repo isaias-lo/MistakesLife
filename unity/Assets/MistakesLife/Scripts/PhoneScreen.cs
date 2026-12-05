@@ -1316,6 +1316,15 @@ namespace MistakesLife.Unity
                 }
             }
 
+            // D15-3h: tu liquidación de sueldo adjunta (la del último mes, que es la que el juego guarda).
+            PayslipView? payslip = message.Attachment.Length > 0 ? presenter.MailPayslip(message.Index) : null;
+            if (payslip != null)
+            {
+                Space(_body, 12f);
+                Divider(_body);
+                MoneyScreen.DrawPayslip(_body, presenter, payslip);
+            }
+
             // O la licencia médica (D8-2b), con el timbre de cómo estaba el día que llegó el correo.
             SickLeaveView? leave = message.Attachment.Length > 0 ? presenter.MailSickLeave(message.Index) : null;
             if (leave != null && OpenSickLeave != null)

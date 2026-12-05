@@ -53,5 +53,8 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Las tareas del mes en la pega (desde la versión 49, D5b).</summary>
         public System.Collections.Generic.List<WorkTaskData> Tasks { get; set; } = new System.Collections.Generic.List<WorkTaskData>();
+
+        /// <summary>Si trabaja media jornada por una invalidez (desde la versión 75).</summary>
+        public bool HalfTime { get; set; }
     }
 }

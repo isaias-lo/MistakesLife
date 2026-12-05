@@ -47,7 +47,8 @@ namespace MistakesLife.Core.Health
             if (!leave.Ended && context.Date >= leave.End)
             {
                 leave.Ended = true;
-                if (player.Job != null)
+                // Con la pensión de invalidez en trámite no vuelve: su médico le renueva la licencia (D8-3a).
+                if (player.Job != null && !DisabilityRules.KeepsOnLeave(player))
                 {
                     world.WriteJournal(player.Id, SickLeaveRules.BackJournal);
                 }

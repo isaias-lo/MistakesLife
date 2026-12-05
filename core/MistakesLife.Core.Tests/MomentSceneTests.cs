@@ -15,7 +15,12 @@ namespace MistakesLife.Core.Tests
         private static ContentDatabase Content => RepoPacks.Content;
 
         /// <summary>Lugares de momentos que todavía no tienen escena propia: la escena se queda donde estaba.</summary>
-        private static readonly string[] WithoutScene = { "lugar.dinero", "lugar.casino", "lugar.local_paes", "lugar.negocio" };
+        private static readonly string[] WithoutScene =
+        {
+            "lugar.dinero", "lugar.casino", "lugar.local_paes", "lugar.negocio",
+            // La sala de la comisión médica (D8-3a): su escena en Blender llega con las pantallas, en D8-3b.
+            "lugar.comision_medica",
+        };
 
         /// <summary>
         /// Lugares de momentos con su propia escena, que no es un lugar del barrio (la casa en venta
