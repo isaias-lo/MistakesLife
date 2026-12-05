@@ -93,7 +93,7 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(at!.World.PlayerId, photo.Id);
             Assert.True(photo.IsPlayer);
             Assert.True(photo.AgeInYears <= at.PlayerAgeInYears);
-            Assert.StartsWith(origin.When.Split('·')[1].Trim().Split(' ')[0], photo.AgeInYears.ToString());
+            Assert.StartsWith(origin.When.Split('·').Last().Trim().Split(' ')[0], photo.AgeInYears.ToString());
         }
 
         [Fact]

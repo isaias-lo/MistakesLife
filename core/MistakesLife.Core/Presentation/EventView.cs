@@ -56,7 +56,7 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Si es un día clave de buena noticia (<c>"tono": "buena"</c>): lleva la franja verde.</summary>
         public bool IsGoodNews { get; internal set; }
 
-        /// <summary>La hora en que pasa ("03:00"), si el paquete la dice (<c>hora</c>). Null si no.</summary>
+        /// <summary>La parte del día en que pasa ("en la noche"), si el paquete dice la hora (<c>hora</c>). Null si no.</summary>
         public string? Hour { get; internal set; }
 
         /// <summary>

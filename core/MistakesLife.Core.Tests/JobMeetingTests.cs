@@ -176,7 +176,7 @@ namespace MistakesLife.Core.Tests
             var presenter = new LifePresenter(session);
             MeetingView view = presenter.Meeting()!;
             Assert.Equal(MeetingStage.Arriving, view.Stage);
-            Assert.Matches(@"^(Lunes|Martes|Miércoles|Jueves|Viernes) \d{1,2}:\d\d$", view.When);
+            Assert.Matches(@"^(En la mañana|A mediodía|En la tarde|En la noche)$", view.When);
             Assert.Matches("^Sería tu jef[ae]$", view.InterviewerRole);
             Assert.Contains(session.World.Player.FirstName, Assert.Single(view.Lines).Text);
         }

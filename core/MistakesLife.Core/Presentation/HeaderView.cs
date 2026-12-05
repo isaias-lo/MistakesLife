@@ -40,7 +40,7 @@ namespace MistakesLife.Core.Presentation
         /// <summary>El mes, con mayúscula ("Marzo").</summary>
         public string Month { get; }
 
-        /// <summary>El día de esta semana ("lunes 14").</summary>
+        /// <summary>La semana del mes ("semana 1", "última semana"): el juego no cuenta días.</summary>
         public string Day { get; }
 
         /// <summary>Tu curso ("8º básico B"), tu carrera o tu pega; vacío si no estás en nada.</summary>
@@ -49,7 +49,7 @@ namespace MistakesLife.Core.Presentation
         /// <summary>La comuna donde vives ("Puente Alto"); vacío si aún no vives en ninguna.</summary>
         public string Commune { get; }
 
-        /// <summary>La fecha corta de la tira, sin el día de la semana ("18 de marzo").</summary>
+        /// <summary>La fecha corta de la tira, con el mes y la semana ("Marzo · semana 1").</summary>
         public string Date { get; }
 
         /// <summary>El año del mundo ("Año 27"); sigue creciendo con las generaciones.</summary>
