@@ -2248,6 +2248,9 @@ namespace MistakesLife.Core.Presentation
             double index = economy.PriceIndex;
             var scope = new EventScope(world, Session.Content, player, null, readOnly: true);
             var groups = BudgetGroups.ToDictionary(g => g, g => new List<BudgetItemView>());
+            var spentBy = BudgetGroups.ToDictionary(g => g, g => 0m);
+            decimal income = player.Job != null && player.LastPayslip != null ? player.LastPayslip.Net : 0;
+            decimal perDay = income / PaidDaysPerMonth;
             decimal total = 0;
 
             decimal rent = ExpenseSystem.RentShare(world, Session.Content, player, index);
@@ -2255,6 +2258,7 @@ namespace MistakesLife.Core.Presentation
             {
                 groups["casa"].Add(new BudgetItemView(player.Lease.TypeId, T(player.Lease.TypeId), MoneyLabel(rent), T("ui.presupuesto.arriendo_nota"), Array.Empty<BudgetOptionView>()));
                 total += rent;
+                spentBy["casa"] += rent;
             }
 
             decimal commonFees = ExpenseSystem.CommonFeesShare(world, player, index);
@@ -2262,6 +2266,7 @@ namespace MistakesLife.Core.Presentation
             {
                 groups["casa"].Add(new BudgetItemView(ExpenseSystem.CommonFeesLine, T(ExpenseSystem.CommonFeesLine), MoneyLabel(commonFees), T("ui.presupuesto.gastos_comunes_nota"), Array.Empty<BudgetOptionView>()));
                 total += commonFees;
+                spentBy["casa"] += commonFees;
             }
 
             GroceriesDefinition? groceries = GroceryRules.RulesFor(Session.Content, player);
@@ -2269,8 +2274,9 @@ namespace MistakesLife.Core.Presentation
             {
                 var prices = groceries.Baskets.ToDictionary(b => b.Id, b => ExpenseSystem.GroceryShare(world, Session.Content, player, b.Id, index));
                 string? chosen = player.GroceryBasketId != null && prices.ContainsKey(player.GroceryBasketId) ? player.GroceryBasketId : null;
-                groups["comida"].Add(BudgetItem(GroceryItemId, T("ui.presupuesto.super"), groceries.Baskets.Select(b => b.Id).ToList(), prices, chosen));
+                groups["comida"].Add(BudgetItem(GroceryItemId, T("ui.presupuesto.super"), groceries.Baskets.Select(b => b.Id).ToList(), prices, chosen, perDay, groceries.Icon));
                 total += chosen == null ? 0 : prices[chosen];
+                spentBy["comida"] += chosen == null ? 0 : prices[chosen];
             }
 
             foreach (ServiceDefinition service in ServiceRules.ServicesFor(Session.Content, player))
@@ -2285,7 +2291,7 @@ namespace MistakesLife.Core.Presentation
                 decimal fee = chosen == null ? 0 : prices[chosen];
                 if (service.BudgetGroup != null)
                 {
-                    groups[service.BudgetGroup].Add(BudgetItem(service.Id, T(service.Id), service.Options.Select(o => o.Id).ToList(), prices, chosen));
+                    groups[service.BudgetGroup].Add(BudgetItem(service.Id, T(service.Id), service.Options.Select(o => o.Id).ToList(), prices, chosen, perDay, service.Icon));
                 }
                 else if (fee > 0)
                 {
@@ -2294,9 +2300,8 @@ namespace MistakesLife.Core.Presentation
                 }
 
                 total += fee;
+                spentBy[service.BudgetGroup ?? "otros"] += fee;
             }
-
-            decimal income = player.Job != null && player.LastPayslip != null ? player.LastPayslip.Net : 0;
 
             // Lo que apartas del sueldo apenas llega (D6-3c) no se gasta, pero tampoco te queda
             // para el mes: se ve aparte y se resta de lo que te queda.
@@ -2307,13 +2312,18 @@ namespace MistakesLife.Core.Presentation
                 groups["ahorro"].Add(new BudgetItemView(AsideItemId, Text("ui.presupuesto.apartado", Percent(asideRate)), MoneyLabel(aside), T("ui.presupuesto.apartado_nota"), Array.Empty<BudgetOptionView>()));
             }
 
+            spentBy["ahorro"] = aside;
             decimal left = income - total - aside;
-            return new BudgetView(
+            var view = new BudgetView(
                 income > 0 ? Text("ui.presupuesto.sueldo", MoneyLabel(income)) : string.Empty,
                 income > 0 ? (int)Math.Round(total * 100 / income, MidpointRounding.AwayFromZero) : -1,
                 left < 0 ? "-" + MoneyLabel(-left) : MoneyLabel(left),
                 left < 0,
-                BudgetGroups.Where(g => groups[g].Count > 0).Select(g => new BudgetGroupView(T("ui.presupuesto.grupo." + g), groups[g])).ToList());
+                BudgetGroups.Where(g => groups[g].Count > 0)
+                    .Select(g => new BudgetGroupView(T("ui.presupuesto.grupo." + g), groups[g]) { Id = g, AmountLabel = spentBy[g] > 0 ? MoneyLabel(spentBy[g]) : string.Empty })
+                    .ToList());
+            DressBudget(view, spentBy, income, left);
+            return view;
         }
 
         // ---------- Dónde vives (D7a-3) ----------
@@ -2805,71 +2815,6 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>El id de lo que apartas del sueldo para ahorro en el presupuesto (se cambia en Tu ahorro).</summary>
         public const string AsideItemId = "ahorro.apartado";
-
-        /// <summary>
-        /// Eliges esa opción en tu presupuesto (D6-3b): una compra del súper o una opción de un
-        /// servicio que se cambia aquí. Se cobra desde el próximo mes, y lo que ganas y pierdes
-        /// con ella corre desde ya.
-        /// </summary>
-        public void SetBudgetOption(string optionId)
-        {
-            Character player = Session.World.Player;
-            BudgetView? budget = Budget();
-            bool listed = budget != null && budget.Groups.SelectMany(g => g.Items).SelectMany(i => i.Options).Any(o => o.Id == optionId);
-            if (!listed)
-            {
-                throw new ArgumentException($"'{optionId}' no se puede elegir en tu presupuesto ahora.", nameof(optionId));
-            }
-
-            if (GroceryRules.RulesFor(Session.Content, player)?.Basket(optionId) != null)
-            {
-                GroceryRules.Choose(Session.Content, player, optionId);
-            }
-            else
-            {
-                ServiceRules.Contract(Session.Content, player, optionId);
-            }
-        }
-
-        /// <summary>Un gasto con sus opciones: cada una con su precio, lo que ganas y lo que pierdes.</summary>
-        private BudgetItemView BudgetItem(string id, string label, IReadOnlyList<string> optionIds, IReadOnlyDictionary<string, decimal> prices, string? chosen)
-        {
-            var options = new List<BudgetOptionView>();
-            foreach (string optionId in optionIds)
-            {
-                var gains = new List<string>();
-                var losses = new List<string>();
-                if (chosen != null && optionId != chosen)
-                {
-                    // Comparada con lo que pagas hoy: cuánto ahorras o cuánto más pagas al mes.
-                    decimal diff = prices[optionId] - prices[chosen];
-                    if (diff < 0)
-                    {
-                        gains.Add(Text("ui.presupuesto.ahorras", MoneyLabel(-diff)));
-                    }
-                    else if (diff > 0)
-                    {
-                        losses.Add(Text("ui.presupuesto.pagas_mas", MoneyLabel(diff)));
-                    }
-                }
-
-                // Lo que de verdad pasa en el juego con ella (Economy.HouseholdChoiceRules y sus momentos).
-                // Cada opción dice lo que gana, lo que pierde o las dos cosas (en lang/, ".ganas" y ".pierdes").
-                if (HasText(optionId + ".ganas"))
-                {
-                    gains.Add(T(optionId + ".ganas"));
-                }
-
-                if (HasText(optionId + ".pierdes"))
-                {
-                    losses.Add(T(optionId + ".pierdes"));
-                }
-
-                options.Add(new BudgetOptionView(optionId, T(optionId + ".corto"), MoneyLabel(prices[optionId]), gains, losses, optionId == chosen));
-            }
-
-            return new BudgetItemView(id, label, chosen == null ? T("ui.presupuesto.sin_elegir") : MoneyLabel(prices[chosen]), string.Empty, options);
-        }
 
         /// <summary>
         /// La línea de crédito de tu cuenta (D6-2d): el cupo, cuánto usaste y cómo funciona. Null sin

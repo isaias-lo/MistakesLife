@@ -380,11 +380,18 @@ namespace MistakesLife.Unity
             _money.Show(_presenter!, payslip);
         }
 
-        /// <summary>Abre tu presupuesto encima de la vida, para las capturas (con <paramref name="compare"/>, la hoja para comparar el primer gasto).</summary>
-        public void OpenBudgetForCapture(bool compare)
+        /// <summary>
+        /// Abre tu presupuesto encima de la vida, para las capturas: con <paramref name="compare"/>, la hoja de
+        /// decisión del primer gasto; con <paramref name="receipt"/>, el comprobante timbrado de cambiarlo.
+        /// </summary>
+        public void OpenBudgetForCapture(bool compare, bool receipt = false)
         {
             _budget.Show(_presenter!);
-            if (compare)
+            if (receipt)
+            {
+                _budget.ReceiptForCapture();
+            }
+            else if (compare)
             {
                 _budget.CompareFirstForCapture();
             }

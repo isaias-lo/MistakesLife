@@ -1410,6 +1410,179 @@ namespace MistakesLife.Unity
         /// <summary>Alto de la línea de tu plata.</summary>
         private const int GraphHeight = 170;
 
+        // ─── Tu presupuesto ───
+
+        /// <summary>
+        /// El anillo de tu sueldo (D15-3h2): a la izquierda el aro partido en tramos con un número
+        /// grande al centro (cuánto te queda) y a la derecha la leyenda, un cuadrado del color de
+        /// cada tramo con su nombre y su porcentaje escritos. Devuelve el aro, para llenarlo al entrar.
+        /// </summary>
+        public static RingGraph Ring(Transform parent, IReadOnlyList<(float Share, Color Tint, string Label)> slices, string center, string under)
+        {
+            RectTransform line = Line(parent, "Anillo del sueldo");
+            line.GetComponent<HorizontalLayoutGroup>().spacing = 40;
+
+            RectTransform area = UiFactory.Child(line, "Anillo");
+            LayoutElement size = area.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = RingSize;
+            size.minHeight = size.preferredHeight = RingSize;
+            area.gameObject.AddComponent<CanvasRenderer>();
+            RingGraph ring = area.gameObject.AddComponent<RingGraph>();
+            ring.raycastTarget = false;
+            var parts = new List<(float, Color)>();
+            foreach ((float share, Color tint, string _) in slices)
+            {
+                parts.Add((share, tint));
+            }
+
+            ring.Set(parts);
+
+            RectTransform middle = Stack(area, "Centro", 0);
+            UiFactory.Stretch(middle);
+            middle.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+            TextMeshProUGUI number = UiFactory.Label(middle, center, TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Mono);
+            number.alignment = TextAlignmentOptions.Center;
+            TextMeshProUGUI word = UiFactory.Label(middle, under, TextSize.Note, Theme.MutedInk);
+            word.alignment = TextAlignmentOptions.Center;
+
+            RectTransform legend = Stack(line, "Leyenda", 10);
+            legend.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            foreach ((float _, Color tint, string label) in slices)
+            {
+                RectTransform entry = Line(legend, "Tramo");
+                entry.GetComponent<HorizontalLayoutGroup>().spacing = 16;
+                RectTransform square = UiFactory.Child(entry, "Color");
+                LayoutElement side = square.gameObject.AddComponent<LayoutElement>();
+                side.minWidth = side.preferredWidth = side.minHeight = side.preferredHeight = LegendSquare;
+                Image fill = square.gameObject.AddComponent<Image>();
+                fill.color = tint;
+                fill.raycastTarget = false;
+                UiFactory.Label(entry, label, TextSize.Note, Theme.Ink).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            return ring;
+        }
+
+        /// <summary>Lado del anillo de tu sueldo.</summary>
+        private const int RingSize = 330;
+
+        /// <summary>Lado del cuadrado de color de la leyenda del anillo.</summary>
+        private const int LegendSquare = 26;
+
+        /// <summary>
+        /// Un gasto de tu presupuesto en una fila (D15-3h2): su ícono, su nombre con lo que elegiste,
+        /// en verde con "+" lo que te da y en rojo con "−" lo que te quita, una nota (hace cuánto vives
+        /// así) y, en amarillo, el cambio que ya pediste. A la derecha lo que pagas. Aquí no se cambia
+        /// nada: con <paramref name="onClick"/> la fila entera se toca y abre su decisión.
+        /// </summary>
+        public static RectTransform ChoiceRow(Transform parent, string emoji, string title, string value, IEnumerable<string> gains, IEnumerable<string> losses,
+            string? note, string? pending, UnityAction? onClick)
+        {
+            RectTransform row = Stack(parent, "Gasto", 0);
+            Rule(row);
+            RectTransform line = Line(row, "Linea");
+            line.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 24, 24);
+            line.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
+            if (emoji.Length > 0)
+            {
+                IconTile(line, emoji, ChoiceIcon, Theme.BudgetIconTile);
+            }
+
+            RectTransform body = Stack(line, "Contenido", 4);
+            body.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(body, title, TextSize.Body, Theme.Ink);
+            foreach (string gain in gains)
+            {
+                UiFactory.Label(body, "+ " + gain, TextSize.Note, Theme.Good);
+            }
+
+            foreach (string loss in losses)
+            {
+                UiFactory.Label(body, "− " + loss, TextSize.Note, Theme.Bad);
+            }
+
+            if (!string.IsNullOrEmpty(note))
+            {
+                UiFactory.Label(body, note!, TextSize.Note, Theme.FadedInk);
+            }
+
+            if (!string.IsNullOrEmpty(pending))
+            {
+                UiFactory.Label(body, pending!, TextSize.Note, Theme.Accent, FontStyles.Bold);
+            }
+
+            TextMeshProUGUI amount = UiFactory.Label(line, onClick == null ? value : value + " ›", TextSize.Body, Theme.Ink, FontStyles.Normal, Face.Mono);
+            amount.alignment = TextAlignmentOptions.Right;
+            KeepWhole(amount);
+            if (onClick != null)
+            {
+                Image touch = row.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+                UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = touch;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(onClick);
+            }
+
+            return row;
+        }
+
+        /// <summary>Lado del cuadro del ícono de un gasto.</summary>
+        private const int ChoiceIcon = 84;
+
+        /// <summary>
+        /// Una opción de un gasto como ficha completa en papel (D15-3h2, la hoja de decisión): su
+        /// nombre y su precio, una etiqueta si es la que tienes o la que ya pediste, lo que ganas
+        /// (verde, "+") y lo que pierdes (rojo, "−") y, si se puede elegir, su botón amarillo.
+        /// Devuelve el papel.
+        /// </summary>
+        public static RectTransform OptionCard(Transform parent, string title, string price, string? tag, IEnumerable<string> gains, IEnumerable<string> losses,
+            string? button, UnityAction? onClick)
+        {
+            RectTransform card = UiFactory.Child(parent, "Opcion en papel");
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            VerticalLayoutGroup layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(32, 32, 26, 28);
+            layout.spacing = 10;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            if (!string.IsNullOrEmpty(tag))
+            {
+                UiFactory.Label(card, tag!, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+            }
+
+            RectTransform head = Line(card, "Nombre y precio");
+            TextMeshProUGUI name = UiFactory.Label(head, title, TextSize.Emphasis, Theme.PaperInk, FontStyles.UpperCase, Face.Title);
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI cost = UiFactory.Label(head, price, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+            cost.alignment = TextAlignmentOptions.Right;
+            KeepWhole(cost);
+
+            foreach (string gain in gains)
+            {
+                UiFactory.Label(card, "+ " + gain, TextSize.Body, Theme.GoodPaperInk);
+            }
+
+            foreach (string loss in losses)
+            {
+                UiFactory.Label(card, "− " + loss, TextSize.Body, Theme.BadPaperInk);
+            }
+
+            if (button != null && onClick != null)
+            {
+                Button(card, button, ButtonKind.Primary, onClick);
+            }
+
+            return card;
+        }
+
         /// <summary>
         /// Las pestañas de una lista, como las secciones de un diario ("Todos", "Pieza", "Depto"):
         /// la elegida en tinta entera con una raya amarilla abajo (lo que eliges es lo tuyo), las

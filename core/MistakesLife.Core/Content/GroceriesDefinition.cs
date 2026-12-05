@@ -18,6 +18,10 @@ namespace MistakesLife.Core.Content
         /// En Chile la canasta es por persona (1); en Argentina se mide por
         /// "adulto equivalente" y un niño come en promedio menos.
         /// </summary>
+        /// <summary>El emoji de la compra del súper en tu presupuesto (D15-3h2). Opcional.</summary>
+        [JsonProperty("icono")]
+        public string? Icon { get; set; }
+
         [JsonProperty("factor_hijo")]
         public decimal ChildFactor { get; set; } = 1;
 

@@ -330,6 +330,19 @@ namespace MistakesLife.Core.Characters
         public SortedDictionary<string, string> Services { get; } = new SortedDictionary<string, string>(StringComparer.Ordinal);
 
         /// <summary>
+        /// Los cambios de su presupuesto que pidió y todavía no rigen (D15-3h2): id del gasto
+        /// (el servicio, o "compra" para el súper) → la opción que empieza el mes que viene.
+        /// Mientras un gasto está aquí no se puede volver a cambiar: un cambio al mes.
+        /// </summary>
+        public SortedDictionary<string, string> PendingBudget { get; } = new SortedDictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Desde cuándo vive con cada gasto de su presupuesto como lo tiene (D15-3h2): id del
+        /// gasto → semana total en que empezó a regir. Sin dato si lo eligió antes de que se anotara.
+        /// </summary>
+        public SortedDictionary<string, int> BudgetSince { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>
         /// El plan de salud privado que contrató (una isapre en Chile, id de
         /// "economia.salud.planes"), o null si está en la previsión pública (Fonasa),
         /// que es la de todos mientras no contrate otra cosa.

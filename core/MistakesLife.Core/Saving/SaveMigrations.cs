@@ -489,9 +489,13 @@ namespace MistakesLife.Core.Saving
             // media jornada: se leen sin ellas.
             [74] = save => { },
 
-            // 75 → 76: los papeles de la casa (D7b-2a-1: promesa, tasación y títulos). Una compra guardada
-            // que ya sabía cómo pagarse no tiene papeles: se queda esperando la firma, como antes.
+            // 75 → 76: los cambios del presupuesto rigen al mes siguiente (D15-3h2). Las partidas
+            // viejas no tienen cambios pendientes ni la fecha desde la que rige cada gasto: se leen vacíos.
             [75] = save => { },
+
+            // 76 → 77: los papeles de la casa (D7b-2a-1: promesa, tasación y títulos). Una compra guardada
+            // que ya sabía cómo pagarse no tiene papeles: se queda esperando la firma, como antes.
+            [76] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
