@@ -124,7 +124,7 @@ Cada tarea empieza con bocetos con opciones que Isaias aprueba; recién después
 | # | Tarea | Estado |
 |---|---|---|
 | P0 | Documento de la otra parte del juego: requisitos de Google Play (prueba cerrada de 12 probadores por 14 días, API 36, AAB, clasificación, Data safety), idiomas, privacidad y condiciones, Configuración, menú inicial, anuncios y compras, respaldo y seguridad. Las 12 decisiones tomadas (cuenta personal, 18+, español/inglés/portugués desde el lanzamiento, AdMob con premio en los momentos y pantalla completa cada 20 min, Volver al pasado y Segundo aliento como compras con una prueba gratis, Chile y Argentina gratis, respaldo en Google Play Games, Supabase para contenido y compras, GitHub Pages) | Hecha (#151 y su PR de decisiones) |
-| P1 | Armado para la tienda: llave de firma fija, AAB, API objetivo 36, versionCode automático | Pendiente |
+| P1 | Armado para la tienda: llave de firma fija, AAB, API objetivo 36, versionCode automático; se quitaron Unity IAP y Analytics sin usar. Falta: guardar los secretos de la llave y cambiar el id provisional cuando estén los nombres del juego y del estudio | En revisión |
 | P2 | Textos legales en GitHub Pages (privacidad, condiciones, borrar cuenta) | Pendiente |
 | P3 | Configuración (bocetos y pantalla) | Pendiente |
 | P4 | Menú inicial nuevo (Al azar y Crear tu vida) y primera vez (edad, condiciones) | Pendiente |

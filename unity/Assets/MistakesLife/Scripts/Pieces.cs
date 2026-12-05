@@ -1638,7 +1638,7 @@ namespace MistakesLife.Unity
             rail.anchorMax = new Vector2(1f, 0.5f);
             rail.sizeDelta = new Vector2(0f, TrackRail);
             Image railImage = rail.gameObject.AddComponent<Image>();
-            railImage.color = Theme.StepNext;
+            railImage.color = Theme.PaperworkStepNext;
             railImage.raycastTarget = false;
 
             RectTransform labels = UiFactory.Child(column, "Nombres");
@@ -1650,7 +1650,7 @@ namespace MistakesLife.Unity
             for (int i = 0; i < steps.Count; i++)
             {
                 (string label, string detail, int state) = steps[i];
-                Color tint = state == 0 ? Theme.StepDone : state == 1 ? Theme.StepNow : Theme.StepNext;
+                Color tint = state == 0 ? Theme.PaperworkStepDone : state == 1 ? Theme.PaperworkStepNow : Theme.PaperworkStepNext;
                 float x = steps.Count == 1 ? 0.5f : (i + 0.5f) / steps.Count;
                 RectTransform dot = UiFactory.Child(line, "Punto");
                 dot.anchorMin = dot.anchorMax = new Vector2(x, 0.5f);
