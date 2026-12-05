@@ -20,7 +20,7 @@ namespace MistakesLife.Core.Economy
     /// <item>La firma de la escritura en la notaría: un momento con <c>"fecha": "tramite_casa"</c>.</item>
     /// <item>El INSCRITO del Conservador, semanas después, por correo: recién ahí la casa es tuya.</item>
     /// </list>
-    /// Lo que sigue (las llaves, la mudanza, el dividendo) es D7b-2a-3.
+    /// Lo que sigue (las llaves, la mudanza, el dividendo) está en <see cref="HomeKeysRules"/>.
     /// </summary>
     public static class SigningRules
     {
@@ -205,6 +205,14 @@ namespace MistakesLife.Core.Economy
             paperwork.RegistryDate = world.Date.AddWeeks(Between(random, definition.RegistryWeeks));
             player.HomePurchase!.Stage = HomePurchaseStage.Signed;
             world.WriteJournal(player.Id, SignedJournal);
+
+            // El banco le paga a los dueños: desde el mes que viene corre el dividendo (D7b-2a-3).
+            HomeKeysRules.StartMortgage(world, content, player);
+            if (HomeKeysRules.CanGiveNotice(player))
+            {
+                // Si arrienda y no ha avisado, el corredor le recuerda que el contrato pide unos meses de aviso.
+                world.WriteJournal(player.Id, HomeKeysRules.NoticeReminderJournal);
+            }
         }
 
         /// <summary>No llegó con la plata: la notaría corre la firma unas semanas. La promesa sigue corriendo.</summary>
@@ -240,7 +248,7 @@ namespace MistakesLife.Core.Economy
             {
                 if (!paperwork.Registered && paperwork.RegistryDate?.TotalWeeks <= now)
                 {
-                    Register(world, player, paperwork);
+                    Register(world, content, player, paperwork);
                 }
 
                 return;
@@ -287,7 +295,7 @@ namespace MistakesLife.Core.Economy
             }
         }
 
-        private static void Register(World world, Character player, HomePaperwork paperwork)
+        private static void Register(World world, ContentDatabase content, Character player, HomePaperwork paperwork)
         {
             GameRandom random = world.Random.Fork($"casa.inscrita.{player.Id}.{player.HomePurchase!.ListingId}");
             paperwork.Registered = true;
@@ -295,6 +303,7 @@ namespace MistakesLife.Core.Economy
             paperwork.Number = random.NextInt(10000, 90000);
             player.HomePurchase.Stage = HomePurchaseStage.Registered;
             world.WriteJournal(player.Id, RegisteredJournal);
+            HomeKeysRules.Schedule(world, content, player);
         }
 
         /// <summary>La meta del pie, si se puede sacar ya (de la cuenta o del fondo, o un depósito que ya venció).</summary>

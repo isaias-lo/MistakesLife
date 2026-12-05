@@ -95,6 +95,18 @@ namespace MistakesLife.Core.Content
         [JsonProperty("aviso_semanas")]
         public int WarningWeeks { get; set; } = 1;
 
+        /// <summary>Entre cuántas semanas después del INSCRITO el corredor entrega las llaves (D7b-2a-3).</summary>
+        [JsonProperty("semanas_llaves")]
+        public List<int> KeysWeeks { get; set; } = new List<int> { 1, 2 };
+
+        /// <summary>Con cuántos meses hay que avisarle al arrendador que te vas (D7b-2a-3); si te vas antes, pagas los que faltan.</summary>
+        [JsonProperty("aviso_arriendo_meses")]
+        public int LeaseNoticeMonths { get; set; } = 2;
+
+        /// <summary>El tipo de deuda del crédito hipotecario (de "economia.deudas"), que se paga cada mes desde la firma. Null si el país no lo tiene.</summary>
+        [JsonProperty("deuda_hipotecaria")]
+        public string? MortgageDebt { get; set; }
+
         /// <summary>Los gastos de la firma, cada uno con su nombre (D7b-2a-2).</summary>
         [JsonProperty("gastos")]
         public List<ClosingCostDefinition> Costs { get; set; } = new List<ClosingCostDefinition>();

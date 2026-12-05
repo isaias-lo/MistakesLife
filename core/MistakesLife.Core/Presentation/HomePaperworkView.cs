@@ -72,5 +72,17 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"Tus papeles" (idea 7): la promesa, la escritura y la inscripción, con su fecha o su foja.</summary>
         public IReadOnlyList<HomeSaleLineView> Papers { get; set; } = new List<HomeSaleLineView>();
+
+        /// <summary>
+        /// Tu arriendo mientras compras (D7b-2a-3): cuánto aviso pide el contrato, cuándo avisaste y cuánto
+        /// pagarías si te vas hoy. Vacío si no arriendas.
+        /// </summary>
+        public IReadOnlyList<string> Lease { get; set; } = new List<string>();
+
+        /// <summary>El botón para avisarle al arrendador que te vas; vacío si no se puede (no arriendas, ya avisaste o no firmas la promesa).</summary>
+        public string NoticeLabel { get; set; } = string.Empty;
+
+        /// <summary>El dividendo de cada mes con sus seguros, en UF y en pesos, desde la firma; vacío si la pagaste al contado.</summary>
+        public string Dividend { get; set; } = string.Empty;
     }
 }

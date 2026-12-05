@@ -70,9 +70,10 @@ namespace MistakesLife.Core.Economy
             return world.Characters.Where(c => c.IsAlive && c.Flags.Any(f => f.StartsWith(prefix, StringComparison.Ordinal))).ToList();
         }
 
-        /// <summary>Si puede pedir una visita ahora: tiene la app y no está a medio camino con otra casa.</summary>
+        /// <summary>Si puede pedir una visita ahora: tiene la app, no está a medio camino con otra casa y no tiene ya una casa propia (vender llega después).</summary>
         public static bool CanSchedule(World world, ContentDatabase content, Character player) =>
             PurchaseRules.HasApp(world, content, player)
+            && player.Home == null
             && (player.HomePurchase == null || player.HomePurchase.Stage == HomePurchaseStage.Visited);
 
         /// <summary>

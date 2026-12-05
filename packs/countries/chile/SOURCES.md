@@ -604,3 +604,13 @@ Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base 
 | Notaría | Varía por notaría; sin arancel único | `notaria` 3 UF: **estimación** |
 | Días para dar la firma y para correrla | — | `semanas_firma` 1 a 2, `semanas_correr_firma` 2, `aviso_semanas` 1: **estimado (diseño del juego)** |
 | Las foja y el número de la inscripción | — | Números al azar de cinco cifras (solo para mostrar) |
+
+## Las llaves, la mudanza y el dividendo (D7b-2a-3, `economia.vivienda.comprar.tramites` y `economia.deudas`, 2026-12-05)
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| El crédito hipotecario se paga en UF con cuota fija (dividendo), con la tasa anual dividida en 12 como en la cotización del banco | Mismo cálculo que las cotizaciones de Mi Techo (D7b-1a) | `deuda.chile.hipotecario`: `reajustable`, `tasa_nominal`, la tasa del banco que te prestó y los años que elegiste |
+| El seguro de incendio es exigido por ley en el crédito hipotecario y el de desgravamen lo exigen los bancos; van en el dividendo | [CMF Educa, seguros asociados a créditos hipotecarios](https://www.cmfchile.cl/educa/621/w3-article-1753.html), [¿Hay seguros obligatorios?](https://www.cmfchile.cl/educa/621/w3-article-27508.html) | `seguros_mes` 0,04 % de lo que se debe (el mismo de las cotizaciones) |
+| El desgravamen paga la deuda si el deudor muere | [CMF Educa, seguro de desgravamen](https://www.cmfchile.cl/educa/621/w3-propertyvalue-570.html) | `se_extingue_al_morir`: el crédito no pasa a la herencia |
+| El contrato de arriendo suele pedir avisar con 60 días; si te vas antes, pagas la renta que falta; la garantía se devuelve al entregar | Modelos de contrato y guías ([MercadoLibre](https://www.mercadolibre.cl/blog/re-guia-como-terminar-un-contrato-de-arriendo), [El Dínamo](https://www.eldinamo.cl/buen-dato/2023/11/17/como-obtener-la-devolucion-del-mes-de-garantia-en-un-arriendo/)); la ley ([Ley 18.101](https://www.bcn.cl/leychile/navegar?idNorma=29526)) deja el plazo al contrato | `aviso_arriendo_meses` 2: **estimación** (lo habitual en los contratos, no una regla de la ley) |
+| Semanas entre el INSCRITO y la entrega de las llaves | — | `semanas_llaves` 1 a 2: **estimado (diseño del juego)** |

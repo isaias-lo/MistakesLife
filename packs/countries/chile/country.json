@@ -198,6 +198,7 @@
           "vigencia_preaprobacion": 9, "semanas_tasacion": [1, 2], "tasacion_baja": 0.2, "tasacion_baja_negociada": 0.12, "baja_minima": 0.02, "baja_maxima": 0.06,
           "acepta_rebaja": 0.5, "semanas_titulos": [2, 3], "problema_titulos": 0.125, "semanas_arreglo": [6, 10], "valor_sin_ampliacion": 0.85,
           "semanas_firma": [1, 2], "semanas_correr_firma": 2, "semanas_inscripcion": [2, 4], "aviso_semanas": 1,
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "deuda_hipotecaria": "deuda.chile.hipotecario",
           "gastos": [
             { "id": "tasacion", "unidades": 2.5, "solo_credito": true },
             { "id": "titulos", "unidades": 2.5 },
@@ -448,6 +449,8 @@
         { "id": "deuda.chile.consumo", "tasa_anual": 0.3, "cuotas": 36, "cuotas_repactacion": 48, "meses_para_castigo": 6 },
         { "id": "deuda.chile.linea_credito", "tasa_anual": 0.34, "cuotas": 1, "pago_minimo": 0.05, "pago_minimo_monto": 20000, "cuotas_repactacion": 36,
           "se_paga_con_el_saldo": true, "meses_para_castigo": 6 },
+        { "id": "deuda.chile.hipotecario", "tasa_anual": 0.041, "cuotas": 300, "reajustable": true, "entrega_dinero": false, "tasa_nominal": true,
+          "seguros_mes": 0.0004, "se_extingue_al_morir": true },
         { "id": "deuda.chile.tarjeta", "tasa_anual": 0.4, "cuotas": 1, "pago_minimo": 0.05, "pago_minimo_monto": 20000,
           "entrega_dinero": false, "cuotas_repactacion": 36, "meses_para_castigo": 6 }
       ]

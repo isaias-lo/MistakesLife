@@ -118,5 +118,9 @@
   "chat.chile.casa_inscrita.madre.resp.gracias": "Gracias, mamá. Sin ti no habría podido.",
   "chat.chile.casa_inscrita.pareja": "¡Ya es nuestra! Todavía no me lo creo.",
   "chat.chile.casa_inscrita.pareja.resp.nuestra": "Nuestra casa. Ahora a llenarla.",
-  "diario.casa.tasacion.pacifico.baja": "La tasación del Banco Pacífico salió más baja que el precio de la casa."
+  "diario.casa.tasacion.pacifico.baja": "La tasación del Banco Pacífico salió más baja que el precio de la casa.",
+  "evento.chile.casa.llaves": "Es la tarde de las llaves. {persona} te espera en la puerta de tu casa, vacía, y te pasa el llavero: la de la puerta, la de la reja y la del medidor. Las piezas hacen eco. Ahora hay que decidir cuándo te cambias.",
+  "opcion.chile.casa.llaves.mudarse": "Me cambio ya, aunque pague los meses de aviso que faltan",
+  "opcion.chile.casa.llaves.mudarse_sin_arriendo": "Me cambio ya a mi casa",
+  "opcion.chile.casa.llaves.esperar": "Espero a que se cumpla el aviso del arriendo"
 }

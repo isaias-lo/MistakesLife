@@ -504,6 +504,11 @@ namespace MistakesLife.Core.Saving
             // 78 → 79: la firma de la casa (D7b-2a-2: plata para la firma, escritura e INSCRITO). Unos
             // papeles guardados listos para firmar no tienen día de firma: la notaría lo da la semana siguiente.
             [78] = save => { },
+
+            // 79 → 80: las llaves y la mudanza (D7b-2a-3): la casa que es tuya, el aviso al arrendador y la
+            // tasa propia de una deuda (el crédito hipotecario). Un guardado viejo no tiene nada de eso; una
+            // escritura firmada sin crédito hipotecario lo recibe la semana siguiente.
+            [79] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

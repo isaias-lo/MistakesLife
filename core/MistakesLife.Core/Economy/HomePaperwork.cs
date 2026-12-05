@@ -94,9 +94,12 @@ namespace MistakesLife.Core.Economy
 
         public int Number { get; set; }
 
+        /// <summary>La semana en que el corredor entrega las llaves (D7b-2a-3), o null antes del INSCRITO.</summary>
+        public GameDate? KeysDate { get; set; }
+
         /// <summary>
         /// La decisión que lo espera (detiene el tiempo): "promesa", "clausula_no", "tasacion_baja"
-        /// "titulos" o "firma"; null si no tiene nada que decidir.
+        /// "titulos", "firma" o "llaves"; null si no tiene nada que decidir.
         /// </summary>
         public string? Pending { get; set; }
 

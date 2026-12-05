@@ -32,7 +32,15 @@ namespace MistakesLife.Core.Economy
         {
             Character player = world.Player;
             HomePurchase? purchase = player.HomePurchase;
-            if (purchase == null || !player.IsAlive)
+            if (!player.IsAlive)
+            {
+                return;
+            }
+
+            // Las llaves, la mudanza y el dividendo (D7b-2a-3).
+            HomeKeysRules.Advance(world, _content, player);
+            purchase = player.HomePurchase;
+            if (purchase == null)
             {
                 return;
             }

@@ -40,5 +40,8 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Su aval, o null (desde la versión 58).</summary>
         public int? GuarantorId { get; set; }
+
+        /// <summary>La semana en que avisó que se va (D7b-2a-3), o null.</summary>
+        public int? NoticeWeek { get; set; }
     }
 }

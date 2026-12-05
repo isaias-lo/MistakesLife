@@ -52,6 +52,7 @@ namespace MistakesLife.Unity
             "escena.casa.cuentas" => "ancla.mesa",
             "escena.casa.remedios" => "ancla.mesa",
             "escena.casa.contrato_arriendo" => "ancla.mesa",
+            "escena.casa.llaves" => "ancla.mesa",
             "escena.casa.bolsas_super" => "ancla.cocina",
             "escena.casa.cartas_rechazo" => "ancla.mesa",
             "escena.casa.velas" => "ancla.mesa",
@@ -246,6 +247,12 @@ namespace MistakesLife.Unity
                         bill.transform.localRotation = Quaternion.Euler(0f, i * 17f, 0f);
                     }
 
+                    break;
+                case "escena.casa.llaves":
+                    // Vives en tu casa propia (D7b-2a-3): la carpeta de la escritura con las llaves encima (reserva mínima; el modelo es de Blender).
+                    GameObject deed = kit.Box("Carpeta de la escritura", new Vector3(-0.36f, 0.442f, 0.08f), new Vector3(0.23f, 0.004f, 0.34f), new Color(0.16f, 0.26f, 0.48f));
+                    deed.transform.localRotation = Quaternion.Euler(0f, -12f, 0f);
+                    kit.Box("Llaves", new Vector3(-0.33f, 0.447f, 0.02f), new Vector3(0.06f, 0.003f, 0.05f), new Color(0.78f, 0.62f, 0.32f));
                     break;
                 case "escena.casa.contrato_arriendo":
                     // El contrato que firmaste: una hoja sobre la mesa con tu firma en amarillo.

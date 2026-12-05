@@ -293,6 +293,11 @@ namespace MistakesLife.Core.Economy
 
             world.WriteJournal(player.Id, back ? DesistedJournal : DesistedLostJournal);
             player.HomePurchase = null;
+            if (player.Lease != null && player.Home == null)
+            {
+                // Si ya le había avisado al arrendador, conversan y se queda: el aviso no sigue corriendo.
+                player.Lease.NoticeGivenOn = null;
+            }
         }
 
         /// <summary>
@@ -447,6 +452,9 @@ namespace MistakesLife.Core.Economy
                     break;
                 case SigningRules.SigningStep:
                     SigningRules.DecideAlone(world, content, player);
+                    break;
+                case HomeKeysRules.KeysStep:
+                    HomeKeysRules.DecideAlone(world, content, player);
                     break;
             }
         }
