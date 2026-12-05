@@ -117,6 +117,12 @@ namespace MistakesLife.Unity
                     k.Box("Mesa", new Vector3(0f, 0.74f, 1.05f), new Vector3(2.4f, 0.04f, 1.1f), new Color(0.86f, 0.84f, 0.80f));
                     k.Box("Ventana", new Vector3(1.6f, 1.55f, Depth / 2f - 0.06f), new Vector3(2.5f, 1.6f, 0.02f), new Color(0.72f, 0.82f, 0.92f));
                     break;
+                case "notaria":
+                    // Reserva mínima de la notaría (el modelo de Blender es "salida.notaria"): el escritorio del notario y el estante del protocolo.
+                    Floor(k, new Color(0.46f, 0.32f, 0.20f), new Color(0.90f, 0.86f, 0.76f));
+                    k.Box("Escritorio del notario", new Vector3(0f, 0.76f, 1.35f), new Vector3(1.6f, 0.04f, 0.8f), new Color(0.28f, 0.17f, 0.10f));
+                    k.Box("Estante del protocolo", new Vector3(-2.35f, 1.1f, 2.5f), new Vector3(1.5f, 2.2f, 0.38f), new Color(0.28f, 0.17f, 0.10f));
+                    break;
                 default:
                     // La casa de tus amigos y cualquier otro lugar: un living.
                     Floor(k, new Color(0.70f, 0.55f, 0.38f), new Color(0.92f, 0.88f, 0.80f));

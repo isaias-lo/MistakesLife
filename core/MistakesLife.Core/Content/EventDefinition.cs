@@ -259,6 +259,17 @@ namespace MistakesLife.Core.Content
         public bool OnMortgageAnswer => Date == MortgageDate;
 
         /// <summary>
+        /// Valor de "fecha" para los papeles de la casa (D7b-2): el momento pasa la semana en que te
+        /// espera una decisión (firmar la promesa, la cláusula que no aceptaron, la tasación baja o un
+        /// problema en los títulos). <c>jugador.tramite_casa</c> dice cuál.
+        /// </summary>
+        public const string PaperworkDate = "tramite_casa";
+
+        /// <summary>Si el momento es una decisión de los papeles de la casa.</summary>
+        [JsonIgnore]
+        public bool OnPaperwork => Date == PaperworkDate;
+
+        /// <summary>
         /// Valor de "fecha" para una cita de Flechazo: el momento pasa la semana de la cita que la
         /// otra persona aceptó (o la siguiente, si esa semana pasó otro momento).
         /// </summary>
@@ -270,7 +281,7 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnSickLeaveRejected || OnFlechazoDate || OnJobMeeting;
+        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnFlechazoDate || OnJobMeeting;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

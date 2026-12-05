@@ -455,6 +455,21 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber(Economy.MortgageRules.ApprovedBanks(((EventScope)scope).Content, _character).Count);
                 case "bancos_casa_esperando":
                     return Value.FromNumber(_character.HomePurchase?.Requests.Count(r => r.Result == null) ?? 0);
+                case "tramite_casa":
+                    // D7b-2: la decisión de los papeles de la casa que espera esta semana ("promesa", "clausula_no", "tasacion_baja", "titulos").
+                    return TextOrNull(Economy.PaperworkRules.Due(((EventScope)scope).World, _character));
+                case "puede_firmar_promesa":
+                    return Value.FromBool(Economy.PaperworkRules.CanSignPromise(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "puede_pedir_clausula":
+                    return Value.FromBool(Economy.PaperworkRules.CanAskClause(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "puede_pedir_rebaja_casa":
+                    return Value.FromBool(Economy.PaperworkRules.CanAskDiscount(((EventScope)scope).World, _character));
+                case "puede_seguir_igual_casa":
+                    return Value.FromBool(Economy.PaperworkRules.CanGoOnAnyway(((EventScope)scope).World, _character));
+                case "casa_con_credito":
+                    return Value.FromBool(Economy.PaperworkRules.WithLoan(_character));
+                case "problema_titulos":
+                    return TextOrNull(_character.HomePurchase?.Paperwork?.TitleProblem);
                 case "hora_medica":
                     return Value.FromBool(MistakesLife.Core.Health.HealthPlaceRules.IsDue(((EventScope)scope).World, _character));
                 case "lugar_hora":
@@ -1453,6 +1468,59 @@ namespace MistakesLife.Core.Events
                     }
 
                     return Value.Null;
+                case "firmar_promesa":
+                case "pedir_rebaja_casa":
+                case "seguir_con_tasacion":
+                case "esperar_titulos":
+                case "seguir_igual_casa":
+                case "echarse_atras_casa":
+                {
+                    // Los papeles de la casa (D7b-2): lo que decides en la notaría o al leer al banco y al corredor.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Worlds.World world = ((EventScope)scope).World;
+                    Content.ContentDatabase content = ((EventScope)scope).Content;
+                    if (_character.HomePurchase?.Paperwork == null)
+                    {
+                        throw new ScriptException($"jugador.{method}(): no está haciendo los papeles de ninguna casa (momentos con \"fecha\": \"tramite_casa\").");
+                    }
+
+                    switch (method)
+                    {
+                        case "firmar_promesa":
+                            Economy.PaperworkRules.SignPromise(world, content, _character);
+                            break;
+                        case "pedir_rebaja_casa":
+                            Economy.PaperworkRules.AskDiscount(world, content, _character);
+                            break;
+                        case "seguir_con_tasacion":
+                            Economy.PaperworkRules.AcceptAppraisal(world, content, _character);
+                            break;
+                        case "esperar_titulos":
+                            Economy.PaperworkRules.WaitForTitles(world, content, _character);
+                            break;
+                        case "seguir_igual_casa":
+                            Economy.PaperworkRules.GoOnAnyway(world, content, _character);
+                            break;
+                        default:
+                            Economy.PaperworkRules.Desist(world, content, _character);
+                            break;
+                    }
+
+                    return Value.Null;
+                }
+
+                case "pedir_clausula":
+                    // La promesa (D7b-2): pedir que te devuelvan la garantía si el banco no presta ('devolucion') o más plazo ('plazo').
+                    ((EventScope)scope).RequireWritable("jugador.pedir_clausula");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text
+                        || (args[0].AsText(method) != Economy.PaperworkRules.RefundClause && args[0].AsText(method) != Economy.PaperworkRules.LongTermClause))
+                    {
+                        throw new ScriptException($"jugador.pedir_clausula(c): c es '{Economy.PaperworkRules.RefundClause}' o '{Economy.PaperworkRules.LongTermClause}'.");
+                    }
+
+                    Economy.PaperworkRules.AskClause(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method));
+                    return Value.Null;
                 case "aceptar_credito_casa":
                 case "ver_respuesta_banco":
                     // La preaprobación del crédito de la casa (D7b-1c): seguir con el banco de menor tasa que la aprobó, o solo leerla.
@@ -1465,7 +1533,7 @@ namespace MistakesLife.Core.Events
 
                     if (method == "aceptar_credito_casa")
                     {
-                        Economy.MortgageRules.Accept(((EventScope)scope).Content, _character);
+                        Economy.MortgageRules.Accept(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     }
                     else
                     {

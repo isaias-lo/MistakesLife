@@ -63,5 +63,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si ya la eligió y falta decidir cómo pagarla: abre "¿Cómo la pagas?" (D7b-1c).</summary>
         public bool CanPay { get; set; }
+
+        /// <summary>Si ya está haciendo los papeles (D7b-2): se ven en "Mis trámites" y no se puede "seguir buscando" sin echarse atrás.</summary>
+        public bool HasPaperwork { get; set; }
     }
 }

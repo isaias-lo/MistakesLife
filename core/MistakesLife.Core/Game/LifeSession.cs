@@ -587,6 +587,16 @@ namespace MistakesLife.Core.Game
             Economy.HomeVisitRules.KeepLooking(World.Player);
         }
 
+        /// <summary>
+        /// El jugador se echa atrás con la casa cuyos papeles está haciendo (D7b-2): pierde la garantía
+        /// de la promesa salvo que el problema sea de los dueños.
+        /// </summary>
+        public void DesistHome()
+        {
+            RequireNoPending();
+            Economy.PaperworkRules.Desist(World, Content, World.Player);
+        }
+
         /// <summary>El jugador paga al contado la casa que eligió (D7b-1c).</summary>
         public void PayHomeCash()
         {
@@ -627,7 +637,7 @@ namespace MistakesLife.Core.Game
         public void AcceptMortgage(string bankId)
         {
             RequireNoPending();
-            Economy.MortgageRules.Accept(Content, World.Player, bankId);
+            Economy.MortgageRules.Accept(World, Content, World.Player, bankId);
         }
 
         /// <summary>
