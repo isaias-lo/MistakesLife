@@ -936,7 +936,7 @@ namespace MistakesLife.Unity.Editor
         /// <summary>
         /// Lo que te mueve (D15-5, ideas 11 y 18): la pantalla principal con las fichas de estado y
         /// las barras con su cambio del mes, todo lo que te mueve en fichas de papel y lo que mueve
-        /// la energía. La vida es la de Tu presupuesto (26 años, sola, con pega desde hace 14 meses),
+        /// la energía. La vida es la de Tu presupuesto (26 años, sola, con pega),
         /// con un horario de tele y dormir temprano, y sus barras de cómo empezaron el mes.
         /// </summary>
         private static int Statuses(ContentDatabase content, string folder)
@@ -950,7 +950,7 @@ namespace MistakesLife.Unity.Editor
             player.SetFlag(MistakesLife.Core.Economy.HousingRules.LivesOnOwnFlag);
             player.SetFlag("trabajando");
             decimal net = MistakesLife.Core.Economy.PayrollCalculator.ToToday(850000m, index);
-            player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, net, 1) { MonthsInJob = 14 };
+            player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, net, 1);
             player.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, net, new List<MistakesLife.Core.Economy.PayslipLine>(), net);
             player.Services.Clear();
             player.Services["servicio.cuentas"] = "servicio.cuentas.normal";
