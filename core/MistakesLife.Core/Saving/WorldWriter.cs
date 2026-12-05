@@ -333,6 +333,8 @@ namespace MistakesLife.Core.Saving
                 },
                 GroceryBasketId = c.GroceryBasketId,
                 Services = new Dictionary<string, string>(c.Services),
+                PendingBudget = new Dictionary<string, string>(c.PendingBudget),
+                BudgetSince = new Dictionary<string, int>(c.BudgetSince),
                 HealthPlanId = c.HealthPlanId,
                 LastHealthCareWeek = c.LastHealthCareDate?.TotalWeeks,
                 PendingTaxReturn = c.PendingTaxReturn == null ? null : new TaxReturnData

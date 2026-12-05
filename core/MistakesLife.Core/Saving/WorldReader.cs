@@ -584,6 +584,16 @@ namespace MistakesLife.Core.Saving
                 character.Services[service.Key] = service.Value;
             }
 
+            foreach (KeyValuePair<string, string> change in d.PendingBudget ?? new Dictionary<string, string>())
+            {
+                character.PendingBudget[change.Key] = change.Value;
+            }
+
+            foreach (KeyValuePair<string, int> since in d.BudgetSince ?? new Dictionary<string, int>())
+            {
+                character.BudgetSince[since.Key] = since.Value;
+            }
+
             foreach (string flag in d.Flags)
             {
                 character.SetFlag(flag);

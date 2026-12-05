@@ -15,5 +15,11 @@ namespace MistakesLife.Core.Presentation
         public string Title { get; }
 
         public IReadOnlyList<BudgetItemView> Items { get; }
+
+        /// <summary>El id del grupo ("casa", "moverte", "tu"...), para su color y su ícono.</summary>
+        public string Id { get; set; } = string.Empty;
+
+        /// <summary>Lo que se va al mes en este grupo ("$56.629"), o vacío si nada.</summary>
+        public string AmountLabel { get; set; } = string.Empty;
     }
 }

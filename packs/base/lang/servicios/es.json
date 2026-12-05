@@ -136,5 +136,16 @@
   "servicio.celular.plan.corto": "Plan",
   "servicio.celular.plan.ganas": "Sin cortes: tu gente te encuentra",
   "servicio.celular.plan_ilimitado.corto": "Gigas libres",
-  "servicio.celular.plan_ilimitado.ganas": "Videos y redes sin pensar: un poco más de ánimo"
+  "servicio.celular.plan_ilimitado.ganas": "Videos y redes sin pensar: un poco más de ánimo",
+  "diario.presupuesto.celular": "Cambiaste lo que pagas por el celular. El cambio rige desde el mes que viene.",
+  "diario.presupuesto.internet": "Cambiaste el internet de la casa. El cambio rige desde el mes que viene.",
+  "diario.presupuesto.transporte": "Decidiste moverte de otra forma. Empieza el mes que viene.",
+  "diario.presupuesto.cuentas": "Decidiste gastar distinto en luz, agua y gas. Empieza el mes que viene.",
+  "diario.presupuesto.personales": "Decidiste gastar distinto en tus cosas. Empieza el mes que viene.",
+  "diario.presupuesto.compra": "Decidiste cambiar la compra del súper. Empieza el mes que viene.",
+  "correo.servicio.celular_cambio.asunto": "Recibimos tu cambio de plan",
+  "correo.servicio.celular_cambio": "Tu solicitud quedó registrada. El cambio rige desde tu próximo ciclo de facturación, el mes que viene. Hasta entonces sigues con lo que tienes hoy y pagas lo mismo.",
+  "remitente.compania_internet": "Tu compañía de internet",
+  "correo.servicio.internet_cambio.asunto": "Recibimos tu cambio de plan",
+  "correo.servicio.internet_cambio": "Tu solicitud quedó registrada. El cambio de velocidad rige desde tu próxima boleta, el mes que viene. Hasta entonces sigues con el plan que tienes hoy."
 }

@@ -488,6 +488,10 @@ namespace MistakesLife.Core.Saving
             // 74 → 75: la pensión de invalidez (D8-3a). Las partidas viejas no tienen invalidez ni
             // media jornada: se leen sin ellas.
             [74] = save => { },
+
+            // 75 → 76: los cambios del presupuesto rigen al mes siguiente (D15-3h2). Las partidas
+            // viejas no tienen cambios pendientes ni la fecha desde la que rige cada gasto: se leen vacíos.
+            [75] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

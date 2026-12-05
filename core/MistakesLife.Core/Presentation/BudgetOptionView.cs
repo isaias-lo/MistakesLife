@@ -36,5 +36,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si es la que tienes hoy.</summary>
         public bool Selected { get; }
+
+        /// <summary>Lo que cambia al año frente a lo que tienes hoy ("$88.512 al año"), o vacío si es igual o es la tuya.</summary>
+        public string YearLabel { get; set; } = string.Empty;
+
+        /// <summary>Si es la opción que pediste y empieza el mes que viene.</summary>
+        public bool Pending { get; set; }
     }
 }

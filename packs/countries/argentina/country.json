@@ -186,27 +186,27 @@
             "comunas": ["comuna.caballito", "comuna.palermo"], "puntaje_minimo": 500, "semanas_respuesta": 2 },
           { "banco": "banco.argentina.plata", "tasa_anual": 0.105, "tasa_con_sueldo": 0.075, "puntaje_minimo": 550, "pide_contrato": true, "semanas_respuesta": 2 }
         ] } },
-    "supermercado": {"factor_hijo": 0.68, "compras": [
+    "supermercado": {"icono": "🛒", "factor_hijo": 0.68, "compras": [
         { "id": "compra.justa", "costo_persona": 193481, "aporta": { "salud": -2 } },
         { "id": "compra.basica", "costo_persona": 239058 },
         { "id": "compra.con_antojos", "costo_persona": 284635, "aporta": { "animo": 1, "salud": -2 } }
       ] },
     "servicios": [
-      { "id": "servicio.celular", "presupuesto": "tu", "condiciones": "jugador.tiene_celular || jugador.servicio('servicio.celular') != 'servicio.celular.prepago'", "opciones": [
+      { "id": "servicio.celular", "icono": "📱", "presupuesto": "tu", "condiciones": "jugador.tiene_celular || jugador.servicio('servicio.celular') != 'servicio.celular.prepago'", "opciones": [
         { "id": "servicio.celular.prepago", "precio": 8000 },
         { "id": "servicio.celular.plan", "precio": 18300 },
         { "id": "servicio.celular.plan_ilimitado", "precio": 70406, "aporta": { "animo": 1 } }
       ] },
-      { "id": "servicio.transporte", "presupuesto": "moverte", "condiciones": "jugador.trabaja || jugador.tiene('vive_independiente')", "opciones": [
+      { "id": "servicio.transporte", "icono": "🚌", "presupuesto": "moverte", "condiciones": "jugador.trabaja || jugador.tiene('vive_independiente')", "opciones": [
         { "id": "servicio.transporte.caminando", "precio": 0, "aporta": { "salud": 2, "energia": -3 } },
         { "id": "servicio.transporte.bus", "precio": 46759 },
         { "id": "servicio.transporte.bus_y_metro", "precio": 83066 }
       ] },
-      { "id": "servicio.internet", "presupuesto": "casa", "condiciones": "jugador.tiene('vive_independiente')", "compartido": true, "opciones": [
+      { "id": "servicio.internet", "icono": "💻", "presupuesto": "casa", "condiciones": "jugador.tiene('vive_independiente')", "compartido": true, "opciones": [
         { "id": "servicio.internet.basico", "precio": 21000, "aporta": { "mente": 1 } },
         { "id": "servicio.internet.rapido", "precio": 33696, "aporta": { "mente": 2 } }
       ] },
-      { "id": "servicio.cuentas", "presupuesto": "casa", "condiciones": "jugador.tiene('vive_independiente') && !jugador.cuentas_incluidas", "compartido": true, "opciones": [
+      { "id": "servicio.cuentas", "icono": "💡", "presupuesto": "casa", "condiciones": "jugador.tiene('vive_independiente') && !jugador.cuentas_incluidas", "compartido": true, "opciones": [
         { "id": "servicio.cuentas.cuidando", "precio": 97383, "aporta": { "energia": -3, "salud": -1 }, "meses": [6, 7, 8] },
         { "id": "servicio.cuentas.normal", "precio": 174796 },
         { "id": "servicio.cuentas.sin_cuidar", "precio": 232303, "aporta": { "animo": 1 }, "meses": [6, 7, 8] }
