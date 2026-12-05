@@ -401,6 +401,15 @@ namespace MistakesLife.Core.Saving
                     Status = l.Status.ToString(), DecidedWeek = l.DecidedDate?.TotalWeeks, AppealWeek = l.AppealDate?.TotalWeeks,
                     AppealWithReport = l.AppealWithReport, PaidDays = l.PaidDays, Ended = l.Ended, WorkRelated = l.WorkRelated,
                 }).ToList(),
+                Disability = c.Disability == null ? null : new DisabilityData
+                {
+                    ProposedWeek = c.Disability.Proposed.TotalWeeks, CauseId = c.Disability.CauseId, SequelId = c.Disability.SequelId,
+                    Status = c.Disability.Status.ToString(), Degree = c.Disability.Degree.ToString(), SecondOpinion = c.Disability.SecondOpinion,
+                    ProposalWeek = c.Disability.ProposalDate?.TotalWeeks, AppliedWeek = c.Disability.Applied?.TotalWeeks, Statement = c.Disability.Statement,
+                    HearingWeek = c.Disability.Hearing?.TotalWeeks, DecidedWeek = c.Disability.Decided?.TotalWeeks, AppealWeek = c.Disability.AppealDate?.TotalWeeks,
+                    AppealWithExam = c.Disability.AppealWithExam, Folio = c.Disability.Folio, LossPercent = c.Disability.LossPercent,
+                    Pension = c.Disability.Pension, Payer = c.Disability.Payer, Step = c.Disability.Step, JobSettled = c.Disability.JobSettled,
+                },
                 UnemploymentClaim = c.UnemploymentClaim == null ? null : new UnemploymentClaimData
                 {
                     StartWeek = c.UnemploymentClaim.Start.TotalWeeks,
@@ -688,6 +697,7 @@ namespace MistakesLife.Core.Saving
             VacationDays = job.VacationDays,
             LeavingWeek = job.LeavingWeek,
             CompanyId = job.CompanyId,
+            HalfTime = job.HalfTime,
             Tasks = job.Tasks.Select(t => new WorkTaskData { Id = t.Id, DueWeek = t.DueWeek, Postponed = t.Postponed, Result = t.Result }).ToList(),
         };
     }

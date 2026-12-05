@@ -484,6 +484,10 @@ namespace MistakesLife.Core.Saving
             // 73 → 74: pedir el crédito de la casa sumando el sueldo de tu pareja (D7b-1d-4). Las
             // compras guardadas antes se pidieron solo con tu sueldo: se leen así.
             [73] = save => { },
+
+            // 74 → 75: la pensión de invalidez (D8-3a). Las partidas viejas no tienen invalidez ni
+            // media jornada: se leen sin ellas.
+            [74] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

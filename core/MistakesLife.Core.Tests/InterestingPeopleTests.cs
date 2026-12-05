@@ -213,8 +213,15 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void EnUnaEmpresaChica_SoloAparecenCargosQueExistenEnEsaEmpresa()
         {
+            // Una vida que al año sigue en su empresa chica (en algunas la empresa quiebra o pierde la pega antes).
             LifeSession session = Developer("empresa.tamano.micro");
             Weeks(session, GameDate.WeeksPerYear);
+            for (int tries = 0; tries < 20 && CompanyRules.MaxDepth(session.World, Content, session.World.Player) == null; tries++)
+            {
+                session = Developer("empresa.tamano.micro", session.World.Seed + 1);
+                Weeks(session, GameDate.WeeksPerYear);
+            }
+
             Character player = session.World.Player;
             int max = CompanyRules.MaxDepth(session.World, Content, player)!.Value;
 

@@ -29,6 +29,10 @@
     {
       "id": "diagnostico.apendicitis",
       "marca": "operado_apendice"
+    },
+    {
+      "id": "diagnostico.infarto",
+      "marca": "tuvo_infarto"
     }
   ],
   "riesgos": [
