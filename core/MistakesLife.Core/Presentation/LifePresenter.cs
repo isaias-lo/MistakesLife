@@ -1152,12 +1152,32 @@ namespace MistakesLife.Core.Presentation
             return new WorkTaskView(task.Id, T(task.Id), TaskDue(task), state, task.Done, task.Postponed && !task.Done);
         }
 
-        /// <summary>"viernes 14": el plazo de una tarea (el viernes de su semana).</summary>
+        /// <summary>
+        /// El plazo de una tarea dentro de una frase, sin días: "esta semana", "la próxima semana" o
+        /// "la semana 2 de marzo" (los textos dicen "para {plazo}", "antes de que termine {plazo}").
+        /// </summary>
+        private string DuePhrase(Work.WorkTask task)
+        {
+            int weeks = task.DueWeek - Session.World.Date.TotalWeeks;
+            if (weeks <= 0)
+            {
+                return T("ui.tarea.esta_semana");
+            }
+
+            if (weeks == 1)
+            {
+                return T("ui.tarea.proxima_semana");
+            }
+
+            var due = new GameDate(task.DueWeek);
+            return Text("ui.tarea.semana_de", WeekOfMonthLabel(due), T("ui.mes." + due.Month));
+        }
+
+        /// <summary>"marzo · semana 2": el plazo de una tarea (la semana en que vence, sin días).</summary>
         private string TaskDue(Work.WorkTask task)
         {
-            const int friday = 4;
-            int dayOfYear = new GameDate(task.DueWeek).DayOfYear + friday;
-            return T("ui.horario.dia." + friday) + " " + GameDate.DayOfMonthOf(dayOfYear).ToString(CultureInfo.InvariantCulture);
+            var due = new GameDate(task.DueWeek);
+            return Text("ui.fecha.dia", WeekOfMonthLabel(due), T("ui.mes." + due.Month));
         }
 
         /// <summary>
@@ -1298,6 +1318,22 @@ namespace MistakesLife.Core.Presentation
             date.WeeksToNextMonth == 1 ? T("ui.cabecera.ultima_semana") : Text("ui.cabecera.dia", ((date.DayOfMonth - 1) / 7) + 1);
 
         /// <summary>
+        /// El plazo de un depósito en meses o años, no en días (regla de Isaias del 05-12-2026): 30 días
+        /// es "1 mes", 90 son "3 meses" y 365 es "1 año". El banco lo cuenta en días por dentro.
+        /// </summary>
+        public string TermLabel(int days)
+        {
+            if (days >= 365 && days % 365 == 0)
+            {
+                int years = days / 365;
+                return years == 1 ? T("ui.ahorro.plazo.ano") : Text("ui.ahorro.plazo.anos", years);
+            }
+
+            int months = Math.Max(1, (int)Math.Round(days / 30.0));
+            return months == 1 ? T("ui.ahorro.plazo.mes") : Text("ui.ahorro.plazo.meses", months);
+        }
+
+        /// <summary>
         /// La parte del día de un momento ("en la mañana", "en la noche") a partir de la hora del
         /// paquete ("03:00"): da ambiente sin mostrar la hora exacta. Null si no hay hora.
         /// </summary>
@@ -1409,7 +1445,7 @@ namespace MistakesLife.Core.Presentation
             Character player = world.Player;
             int age = player.AgeInYears(world.Date);
             string ageLine = Text("ui.ficha.edad", AgeLabel(player, world.Date),
-                Text("ui.cabecera.fecha", player.BirthDate.DayOfMonth, T("ui.mes." + player.BirthDate.Month)));
+                Text("ui.cabecera.fecha", WeekOfMonthLabel(player.BirthDate), T("ui.mes." + player.BirthDate.Month)));
             var rows = new List<ProfileRowView>();
 
             SchoolClassView? cls = player.Studies == null ? SchoolClass() : null;
@@ -1562,7 +1598,7 @@ namespace MistakesLife.Core.Presentation
             Character? person = personId.HasValue ? world.GetCharacter(personId.Value) : null;
             Life.ActionOutcome outcome = Session.DoAction(actionId, personId);
             return new ActionResultView(
-                Text("ui.fecha.dia", world.Date.DayOfMonth, T("ui.mes." + world.Date.Month)),
+                Text("ui.fecha.dia", WeekOfMonthLabel(world.Date), T("ui.mes." + world.Date.Month)),
                 WithPerson(T(action.Id), person),
                 WithPerson(T(person == null && action.Alone ? action.AloneResultKey : outcome.Accepted ? action.ResultKey : action.DeclinedKey), person),
                 outcome.Changes.Select(c => Change(c.Key, c.Delta, person)).ToList(),
@@ -1888,12 +1924,11 @@ namespace MistakesLife.Core.Presentation
             return T(world.Player.Gender == Gender.Female ? "ui.estudio.estudias_sola" : "ui.estudio.estudias_solo");
         }
 
-        /// <summary>"jueves 14": el día de la prueba anunciada (cada ramo tiene su día de la semana).</summary>
+        /// <summary>"marzo · semana 2": la semana de la prueba anunciada, sin días.</summary>
         private string TestDay(CountryDefinition country, Education.SchoolRecord record)
         {
-            int weekday = Math.Abs(country.EducationStages.SelectMany(st => st.Subjects).Select(sub => sub.Id).Distinct().ToList().IndexOf(record.TestSubjectId!)) % 5;
-            int dayOfYear = new GameDate(record.TestWeek).DayOfYear + weekday;
-            return T("ui.horario.dia." + weekday) + " " + GameDate.DayOfMonthOf(dayOfYear).ToString(CultureInfo.InvariantCulture);
+            var week = new GameDate(record.TestWeek);
+            return Text("ui.fecha.dia", WeekOfMonthLabel(week), T("ui.mes." + week.Month));
         }
 
         /// <summary>"la profe Carolina" o "el profe Juan".</summary>
@@ -2262,7 +2297,7 @@ namespace MistakesLife.Core.Presentation
                 BankInitials(T(account.BankId)),
                 T(account.BankId),
                 bank == null ? string.Empty : T(bank.AccountKind),
-                Text("ui.banco.abierta", account.Opened.DayOfMonth, T("ui.mes." + account.Opened.Month), account.Opened.Year),
+                Text("ui.banco.abierta", WeekOfMonthLabel(account.Opened), T("ui.mes." + account.Opened.Month), account.Opened.Year),
                 Signed(player.Money),
                 months,
                 fund > 0 ? MoneyLabel(fund) : string.Empty,
@@ -3253,7 +3288,7 @@ namespace MistakesLife.Core.Presentation
             List<MoneyLineView> movements = account.CardMovements
                 .Reverse()
                 .Take(CardMovementsShown)
-                .Select(m => new MoneyLineView(m.Id, T(m.Id), "-" + MoneyLabel(m.Amount), false, Text("ui.cabecera.fecha", m.Date.DayOfMonth, T("ui.mes." + m.Date.Month))))
+                .Select(m => new MoneyLineView(m.Id, T(m.Id), "-" + MoneyLabel(m.Amount), false, Text("ui.cabecera.fecha", WeekOfMonthLabel(m.Date), T("ui.mes." + m.Date.Month))))
                 .ToList();
             return new CardUseView(
                 Text("ui.tarjeta.cupo_queda", MoneyLabel(Economy.CreditCardRules.Available(Session.Content, player))),
@@ -3354,7 +3389,7 @@ namespace MistakesLife.Core.Presentation
                 return new SavingsProductView(
                     p.Id,
                     T(p.Id),
-                    p.Kind == SavingsProductDefinition.Deposit ? Text("ui.ahorro.plazos", string.Join(", ", p.TermsDays.Take(p.TermsDays.Count - 1)), p.TermsDays.Last()) : HasText(p.Id + ".nota") ? T(p.Id + ".nota") : string.Empty,
+                    p.Kind == SavingsProductDefinition.Deposit ? Text("ui.ahorro.plazos", string.Join(", ", p.TermsDays.Take(p.TermsDays.Count - 1).Select(TermLabel)), TermLabel(p.TermsDays.Last())) : HasText(p.Id + ".nota") ? T(p.Id + ".nota") : string.Empty,
                     MoneyLabel(year),
                     OptionalTexts(p.Id + ".ganas", more),
                     OptionalTexts(p.Id + ".pierdes", more),
@@ -3413,8 +3448,8 @@ namespace MistakesLife.Core.Presentation
             {
                 GameDate due = goal.Maturity!.Value;
                 status = goal.WithdrawAtMaturity
-                    ? Text("ui.ahorro.al_vencer", due.DayOfMonth, T("ui.mes." + due.Month))
-                    : Text("ui.ahorro.vence", due.DayOfMonth, T("ui.mes." + due.Month));
+                    ? Text("ui.ahorro.al_vencer", WeekOfMonthLabel(due), T("ui.mes." + due.Month))
+                    : Text("ui.ahorro.vence", WeekOfMonthLabel(due), T("ui.mes." + due.Month));
             }
             else if (goal.Met)
             {
@@ -3447,7 +3482,7 @@ namespace MistakesLife.Core.Presentation
             string where = product == null
                 ? string.Empty
                 : deposit
-                    ? Text("ui.ahorro.en_plazo", InSentence(T(product.Id)), goal.TermDays)
+                    ? Text("ui.ahorro.en_plazo", InSentence(T(product.Id)), TermLabel(goal.TermDays))
                     : Text("ui.ahorro.en", InSentence(T(product.Id)));
             return new SavingsGoalView(
                 goal.Id,
@@ -3522,7 +3557,7 @@ namespace MistakesLife.Core.Presentation
                 case Economy.SavingsRules.Refusal.Locked:
                     return goal?.Maturity == null
                         ? string.Empty
-                        : Text("ui.ahorro.al_vencer", goal.Maturity.Value.DayOfMonth, T("ui.mes." + goal.Maturity.Value.Month));
+                        : Text("ui.ahorro.al_vencer", WeekOfMonthLabel(goal.Maturity.Value), T("ui.mes." + goal.Maturity.Value.Month));
                 case Economy.SavingsRules.Refusal.Empty:
                     return T("ui.ahorro.vacia");
                 default:
@@ -5004,7 +5039,7 @@ namespace MistakesLife.Core.Presentation
                 label,
                 Signed(movement.Amount),
                 movement.Amount > 0,
-                Text("ui.cabecera.fecha", movement.Date.DayOfMonth, T("ui.mes." + movement.Date.Month)));
+                Text("ui.cabecera.fecha", WeekOfMonthLabel(movement.Date), T("ui.mes." + movement.Date.Month)));
         }
 
         /// <summary>"+$742.000", "-$86.400" o "$0".</summary>
@@ -6089,7 +6124,7 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
-            string when = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), entry.Date.DayOfMonth, T("ui.mes." + entry.Date.Month));
+            string when = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(entry.Date), T("ui.mes." + entry.Date.Month));
             return new ChapterPhotoView(when, placeKey == null ? null : T(placeKey), person?.FirstName, person?.Id, placeKey);
         }
 
@@ -6108,7 +6143,7 @@ namespace MistakesLife.Core.Presentation
         private JournalLine Line(JournalEntry entry) => new JournalLine(
             AgeLabel(Session.World.Player, entry.Date),
             T(entry.TextKey),
-            string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), entry.Date.DayOfMonth, T("ui.mes." + entry.Date.Month)));
+            string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(entry.Date), T("ui.mes." + entry.Date.Month)));
 
         private EventView EventOf(PendingEvent pending)
         {
@@ -6184,7 +6219,7 @@ namespace MistakesLife.Core.Presentation
             string moment = WithPerson(T(definition.ResolvedTextKey), personName);
             string? choice = origin.OptionTextKey == null ? null : WithPerson(T(origin.OptionTextKey), personName);
             string when = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.otro_ano"),
-                string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), seed.PlantedDate.DayOfMonth, T("ui.mes." + seed.PlantedDate.Month)),
+                string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(seed.PlantedDate), T("ui.mes." + seed.PlantedDate.Month)),
                 AgeLabel(world.Player, seed.PlantedDate));
 
             // A qué foto se puede volver para cambiarlo: la última sacada antes de ese día
@@ -6285,7 +6320,7 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Marca de los textos que se cambia por la nota de esa prueba ("5,8").</summary>
         public const string MarkMark = "{nota}";
 
-        /// <summary>Marca de los textos de las tareas de la pega que se cambia por su plazo ("viernes 14", D5b).</summary>
+        /// <summary>Marca de los textos de las tareas de la pega que se cambia por su plazo ("esta semana", "la semana 2 de marzo", D5b).</summary>
         public const string DueMark = "{plazo}";
 
         /// <summary>Marca de los textos que se cambia por los puntajes de la última PAES ("NEM 612 · Ranking 680 · ...").</summary>
@@ -6322,7 +6357,14 @@ namespace MistakesLife.Core.Presentation
             {
                 Work.WorkTask? task = Work.WorkTaskRules.Pending(Session.World.Player, Session.World.Date.TotalWeeks)
                     ?? Session.World.Player.Job?.Tasks.Where(t => !t.Done).OrderBy(t => t.DueWeek).FirstOrDefault();
-                text = text.Replace(DueMark, task == null ? T("ui.tarea.esta_semana") : TaskDue(task));
+                string due = task == null ? T("ui.tarea.esta_semana") : DuePhrase(task);
+                string capital = due.Length > 0 ? char.ToUpperInvariant(due[0]) + due.Substring(1) : due;
+                if (text.StartsWith(DueMark, StringComparison.Ordinal))
+                {
+                    text = capital + text.Substring(DueMark.Length);
+                }
+
+                text = text.Replace(". " + DueMark, ". " + capital).Replace(DueMark, due);
             }
 
             if (text.Contains(AdmissionMark))
@@ -6424,7 +6466,7 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>El día de hoy para la cabecera: "Lunes 12 de marzo" (cada semana empieza un lunes).</summary>
         private string Today(GameDate date) =>
-            string.Format(CultureInfo.InvariantCulture, T("ui.fecha.hoy"), date.DayOfMonth, T("ui.mes." + date.Month));
+            string.Format(CultureInfo.InvariantCulture, T("ui.fecha.hoy"), WeekOfMonthLabel(date), T("ui.mes." + date.Month));
 
         /// <summary>
         /// Una fecha pasada como la diría una persona: "12 de marzo" si es de este año
@@ -6432,7 +6474,7 @@ namespace MistakesLife.Core.Presentation
         /// </summary>
         private string DateLabel(GameDate date)
         {
-            string day = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), date.DayOfMonth, T("ui.mes." + date.Month));
+            string day = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(date), T("ui.mes." + date.Month));
             World world = Session.World;
             if (date.Year == world.Date.Year || date < world.Player.BirthDate)
             {

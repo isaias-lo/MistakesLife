@@ -133,7 +133,7 @@ namespace MistakesLife.Core.Tests
             }
 
             Assert.NotEmpty(presenter.FullJournal());
-            Assert.All(presenter.FullJournal(), line => Assert.Contains(" de ", line.DateLabel));
+            Assert.All(presenter.FullJournal(), line => Assert.Contains("semana", line.DateLabel));
         }
     }
 }

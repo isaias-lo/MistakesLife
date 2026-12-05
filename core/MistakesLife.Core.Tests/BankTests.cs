@@ -183,7 +183,7 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(string.Empty, month.OutLabel);
             Assert.Equal("Préstamo · Crédito de consumo", month.Lines[0].Label);
             Assert.Equal("Depósito al abrir la cuenta", month.Lines[1].Label);
-            Assert.Equal(world.Date.DayOfMonth + " de " + presenter.Text("ui.mes." + world.Date.Month), month.Lines[0].Note);
+            Assert.Equal(presenter.Text("ui.mes." + world.Date.Month) + " · " + presenter.WeekOfMonthLabel(world.Date), month.Lines[0].Note);
         }
 
         [Fact]

@@ -65,6 +65,17 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void ElPlazoDeUnDeposito_SeDiceEnMesesOAnos_NoEnDias()
+        {
+            LifePresenter presenter = NewGame(5);
+
+            Assert.Equal("1 mes", presenter.TermLabel(30));
+            Assert.Equal("3 meses", presenter.TermLabel(90));
+            Assert.Equal("6 meses", presenter.TermLabel(180));
+            Assert.Equal("1 año", presenter.TermLabel(365));
+        }
+
+        [Fact]
         public void LaHoraDelMomento_SeMuestraComoParteDelDia()
         {
             LifePresenter presenter = NewGame(5);
