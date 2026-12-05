@@ -481,7 +481,8 @@ namespace MistakesLife.Core.Saving
             // la corredora: la bolsa abre la próxima semana con sus precios iniciales.
             [72] = save => { },
 
-            // 73 → 74: la toma el crédito entre los dos (PR #251), que se une antes; acá no cambia nada.
+            // 73 → 74: pedir el crédito de la casa sumando el sueldo de tu pareja (D7b-1d-4). Las
+            // compras guardadas antes se pidieron solo con tu sueldo: se leen así.
             [73] = save => { },
 
             // 74 → 75: la pensión de invalidez (D8-3a). Las partidas viejas no tienen invalidez ni

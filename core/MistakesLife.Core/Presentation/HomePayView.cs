@@ -79,5 +79,23 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si puedes abrir la meta de ahorro por lo que te falta (ver <see cref="LifePresenter.SaveForDownPayment"/>).</summary>
         public bool CanSave { get; set; }
+
+        /// <summary>En qué va pedir el crédito con tu pareja: "Puedes pedirle a Camila que firme contigo…". Vacío si no tienes con quién.</summary>
+        public string PartnerLabel { get; set; } = string.Empty;
+
+        /// <summary>Una nota más, si la hay: sin unión civil el banco pide más sueldo.</summary>
+        public string PartnerNote { get; set; } = string.Empty;
+
+        /// <summary>Lo que el banco revisa de tu pareja, cada cosa con ✓ o ✗.</summary>
+        public List<RequirementView> PartnerReview { get; } = new List<RequirementView>();
+
+        /// <summary>El texto del botón de tu pareja (vacío si ahora no hay nada que hacer).</summary>
+        public string PartnerButton { get; set; } = string.Empty;
+
+        /// <summary>Qué hace el botón: "preguntar", "sumar" o "quitar"; vacío si no hay botón.</summary>
+        public string PartnerAction { get; set; } = string.Empty;
+
+        /// <summary>Si ya está sumado el sueldo de tu pareja.</summary>
+        public bool WithPartner { get; set; }
     }
 }

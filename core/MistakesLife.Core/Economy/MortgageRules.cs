@@ -25,7 +25,7 @@ namespace MistakesLife.Core.Economy
         public const string Approved = "aprobado";
 
         /// <summary>Los motivos de rechazo, en el orden en que los revisa el banco.</summary>
-        public static readonly string[] Refusals = { "deudas", "contrato", "antiguedad", "puntaje", "pie", "renta" };
+        public static readonly string[] Refusals = { "deudas", "contrato", "antiguedad", "puntaje", "pareja", "pie", "renta" };
 
         /// <summary>El lugar del momento en que llega la preaprobación: tu casa, leyendo el correo.</summary>
         public const string AnswerPlace = "lugar.casa";
@@ -169,7 +169,7 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>
         /// Lo que contestaría hoy ese banco: "aprobado", o el primer motivo de rechazo en el orden en
-        /// que revisa (deudas atrasadas o en DICOM, contrato, meses en el trabajo, puntaje, pie, sueldo).
+        /// que revisa (deudas atrasadas o en DICOM, contrato, meses en el trabajo, puntaje, su pareja si firma con él, pie, sueldo).
         /// </summary>
         public static string Evaluate(World world, ContentDatabase content, Character player, MortgageBankDefinition bank, double downShare, int years)
         {
@@ -194,6 +194,12 @@ namespace MistakesLife.Core.Economy
             if (ScoreOf(content, player) < bank.MinScore)
             {
                 return "puntaje";
+            }
+
+            // D7b-1d-4: si lo pide entre los dos, el banco revisa también a su pareja.
+            if (player.HomePurchase?.WithPartner == true && PartnerLoanRules.Problem(world, content, player) != null)
+            {
+                return "pareja";
             }
 
             if (!Met(PurchaseRules.Requirement.DownPayment))
