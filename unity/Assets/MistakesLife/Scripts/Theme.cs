@@ -362,6 +362,29 @@ namespace MistakesLife.Unity
             _ => UiFactory.Hex(0x2E9A63),
         };
 
+        /// <summary>
+        /// La tarjeta de tu banco arriba de la pantalla (D15-3h3): del color de tu banco si no tienes
+        /// tarjeta de crédito o tienes la más básica; dorada, platino o negra (grafito, nunca negro
+        /// puro) según su nivel, como la que queda sobre la mesa en la escena. El nivel va escrito.
+        /// </summary>
+        public static Color BankCardFill(int tier, string kind) =>
+            tier >= 3 ? UiFactory.Hex(0x24252A)
+            : tier == 2 ? UiFactory.Hex(0xA7ABB2)
+            : tier == 1 ? UiFactory.Hex(0xC9A55A)
+            : BankKind(kind);
+
+        /// <summary>La letra de la tarjeta del banco: oscura sobre la dorada y la platino, clara sobre las demás.</summary>
+        public static Color BankCardInk(int tier) => tier == 1 || tier == 2 ? UiFactory.Hex(0x1A1712) : UiFactory.Hex(0xF7F4EE);
+
+        /// <summary>La letra chica de la tarjeta del banco (titular, saldo disponible).</summary>
+        public static Color BankCardMutedInk(int tier) => tier == 1 || tier == 2 ? UiFactory.Hex(0x3A3428) : UiFactory.Hex(0xDCD6CB);
+
+        /// <summary>El borde fino de la tarjeta del banco, para que la negra se vea sobre el fondo oscuro.</summary>
+        public static readonly Color BankCardEdge = UiFactory.Hex(0x4A4540);
+
+        /// <summary>El chip dorado de la tarjeta del banco.</summary>
+        public static readonly Color BankCardChip = UiFactory.Hex(0xD8BC72);
+
         /// <summary>La tarjeta de un banco: el que elegiste y el que no te abre cuenta.</summary>
         public static readonly Color OfferChosen = UiFactory.Hex(0xBDA65F);
         public static readonly Color OfferClosed = UiFactory.Hex(0xA99A7E);
