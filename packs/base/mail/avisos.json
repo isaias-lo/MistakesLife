@@ -37,7 +37,7 @@
 
   { "id": "correo.estafa.banco", "remitente": "remitente.banco_falso", "tema": "estafa" },
   { "id": "correo.trabajo.liquidacion", "remitente": "remitente.recursos_humanos", "tema": "trabajo", "cada": "mes",
-    "condiciones": "jugador.trabaja && jugador.tipo_trabajo == 'dependiente'" },
+    "condiciones": "jugador.trabaja && jugador.tipo_trabajo == 'dependiente'", "adjunto": "documento.liquidacion" },
   { "id": "correo.banco.estado_cuenta", "remitente": "remitente.banco", "tema": "banco", "cada": "mes",
     "condiciones": "jugador.tiene('tarjeta_credito')" },
   { "id": "correo.banco.boleta_celular", "remitente": "remitente.compania_celular", "tema": "banco", "cada": "mes",
