@@ -497,9 +497,17 @@ namespace MistakesLife.Core.Saving
             // órdenes esperando: se leen vacías.
             [76] = save => { },
 
-            // 77 → 78: los hechos de las empresas de la bolsa (Mercado, parte 3b). Las partidas
-            // viejas no tienen hechos ni días contados: se leen vacíos y se cuentan desde ahí.
+            // 77 → 78: los papeles de la casa (D7b-2a-1: promesa, tasación y títulos). Una compra guardada
+            // que ya sabía cómo pagarse no tiene papeles: se queda esperando la firma, como antes.
             [77] = save => { },
+
+            // 78 → 79: la firma de la casa (D7b-2a-2: plata para la firma, escritura e INSCRITO). Unos
+            // papeles guardados listos para firmar no tienen día de firma: la notaría lo da la semana siguiente.
+            [78] = save => { },
+
+            // 79 → 80: los hechos de las empresas de la bolsa (Mercado, parte 3b). Las partidas
+            // viejas no tienen hechos ni días contados: se leen vacíos y se cuentan desde ahí.
+            [79] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

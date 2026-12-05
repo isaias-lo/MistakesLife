@@ -873,6 +873,11 @@ namespace MistakesLife.Core.Presentation
                 return MeetingScene(person, captionKey);
             }
 
+            if (momentPlace == PaperworkRules.NotaryPlace)
+            {
+                return NotaryScene(person, captionKey);
+            }
+
             MapPlaceDefinition? place = Session.Content.MapPlaceOfMoment(momentPlace);
             if (place == null)
             {
@@ -919,6 +924,28 @@ namespace MistakesLife.Core.Presentation
                 : Member(interviewer, T("ui.entrevista.seria_tu_jefatura." + (interviewer.Sex == Sex.Female ? "f" : "m")), false);
             var outing = new OutingView(JobMeetingRules.MeetingPlace, JobMeetingRules.MeetingShape, where, Member(player, string.Empty, true), companion);
             return new MomentSceneView(MomentSceneView.Out, null, outing, interviewer?.Id, caption);
+        }
+
+        /// <summary>
+        /// D7b-2: la escena de la notaría, contigo y el corredor (o quien esté en el momento), con los
+        /// papeles de la promesa sobre el escritorio del notario.
+        /// </summary>
+        private MomentSceneView NotaryScene(Character? person, string? captionKey)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Character? agent = person;
+            if (agent == null && player.HomePurchase != null && world.TryGetCharacter(player.HomePurchase.AgentId, out Character? found) && found.IsAlive)
+            {
+                agent = found;
+            }
+
+            string where = agent == null ? T(PaperworkRules.NotaryPlace) : T(PaperworkRules.NotaryPlace) + " · " + Text("ui.barrio.con", agent.FirstName);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            HomeMemberView? companion = agent == null ? null
+                : Member(agent, T("ui.mitecho.corredor." + (agent.Sex == Sex.Female ? "f" : "m")), false);
+            var outing = new OutingView(PaperworkRules.NotaryPlace, PaperworkRules.NotaryShape, where, Member(player, string.Empty, true), companion);
+            return new MomentSceneView(MomentSceneView.Out, null, outing, agent?.Id, caption);
         }
 
         /// <summary>
@@ -3545,6 +3572,22 @@ namespace MistakesLife.Core.Presentation
                     stage = "oferta";
                     status = Text("ui.mitecho.estado.oferta", UnitLabel(terms, purchase.OfferUnitPrice ?? purchase.UnitPrice), agentFirst);
                     break;
+                case HomePurchaseStage.ReadyToSign:
+                    stage = "papeles";
+                    status = T("ui.mitecho.estado.listos");
+                    break;
+                case HomePurchaseStage.Signed:
+                    stage = "papeles";
+                    status = T("ui.mitecho.estado.firmada");
+                    break;
+                case HomePurchaseStage.Registered:
+                    stage = "papeles";
+                    status = T("ui.mitecho.estado.inscrita");
+                    break;
+                case HomePurchaseStage.Financed when purchase.Paperwork != null:
+                    stage = "papeles";
+                    status = T("ui.mitecho.estado.papeles");
+                    break;
                 case HomePurchaseStage.Financed:
                     stage = "decidida";
                     status = purchase.PaidWith == MortgageRules.Cash
@@ -3583,6 +3626,225 @@ namespace MistakesLife.Core.Presentation
                 seen && HomeVisitRules.CanOffer(player) ? Text("ui.mitecho.ofrecer", UnitLabel(terms, HomeVisitRules.OfferPrice(Session.Content, player))) : string.Empty)
             {
                 CanPay = MortgageRules.CanDecide(player),
+                HasPaperwork = purchase.Paperwork != null,
+            };
+        }
+
+        /// <summary>
+        /// "Mis trámites" (D7b-2): los pasos de los papeles de la casa que compras, con su símbolo, lo
+        /// que pasa en cada uno y los plazos que corren. Null si todavía no decides cómo la pagas.
+        /// </summary>
+        public HomePaperworkView? HomeProcedures()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            HomePurchase? purchase = player.HomePurchase;
+            HomePaperwork? papers = purchase?.Paperwork;
+            PurchaseTermsDefinition? terms = PurchaseRules.Terms(Session.Content, player);
+            if (purchase == null || papers == null || terms == null)
+            {
+                return null;
+            }
+
+            string agent = world.TryGetCharacter(purchase.AgentId, out Character? person) ? person.FirstName : string.Empty;
+            bool loan = PaperworkRules.WithLoan(player);
+            string? due = PaperworkRules.Due(world, player);
+            var steps = new List<PaperworkStepView>();
+            if (loan)
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Done, T("ui.tramites.preaprobacion"),
+                    papers.ApprovalExpires is GameDate expires ? Text("ui.tramites.preaprobacion.vale", T(purchase.PaidWith!), DateLabel(expires)) : T(purchase.PaidWith!)));
+            }
+
+            // La promesa.
+            string promiseState;
+            string promise;
+            if (papers.PromiseSigned)
+            {
+                promiseState = PaperworkStepView.Done;
+                promise = Text("ui.tramites.promesa.firmada", MoneyLabel(papers.Deposit), DateLabel(papers.SigningDeadline!.Value))
+                    + (papers.RefundClause ? " " + T("ui.tramites.promesa.con_devolucion") : string.Empty);
+            }
+            else if (papers.AskedClause != null)
+            {
+                promiseState = PaperworkStepView.Running;
+                promise = Text("ui.tramites.promesa.pediste." + papers.AskedClause, agent);
+            }
+            else if (due == PaperworkRules.Promise || due == PaperworkRules.ClauseRefusedStep)
+            {
+                promiseState = PaperworkStepView.Decide;
+                promise = due == PaperworkRules.ClauseRefusedStep ? T("ui.tramites.promesa.no_aceptaron") : Text("ui.tramites.promesa.hoy", agent);
+            }
+            else
+            {
+                promiseState = PaperworkStepView.Running;
+                promise = Text("ui.tramites.promesa.agendada", DateLabel(papers.PromiseDate), agent, UnitLabel(terms, PaperworkRules.DepositUnits(Session.Content, player)));
+            }
+
+            steps.Add(new PaperworkStepView(promiseState, T("ui.tramites.promesa"), promise));
+
+            // La tasación (solo con crédito: la pide el banco).
+            if (loan)
+            {
+                string state = PaperworkStepView.Waiting;
+                string detail = T("ui.tramites.tasacion.despues");
+                if (papers.AppraisalUnit is decimal appraisal)
+                {
+                    bool low = appraisal < purchase.AgreedUnitPrice;
+                    state = due == PaperworkRules.LowAppraisalStep ? PaperworkStepView.Decide : papers.DiscountAsked ? PaperworkStepView.Running : PaperworkStepView.Done;
+                    detail = papers.DiscountAsked ? Text("ui.tramites.tasacion.pediste_rebaja", UnitLabel(terms, appraisal), agent)
+                        : low ? Text("ui.tramites.tasacion.baja", UnitLabel(terms, appraisal), UnitLabel(terms, purchase.AgreedUnitPrice))
+                        : Text("ui.tramites.tasacion.ok", UnitLabel(terms, appraisal));
+                }
+                else if (papers.AppraisalDate is GameDate when)
+                {
+                    state = PaperworkStepView.Running;
+                    detail = Text("ui.tramites.tasacion.viene", DateLabel(when));
+                }
+
+                steps.Add(new PaperworkStepView(state, T("ui.tramites.tasacion"), detail));
+            }
+
+            // El estudio de títulos.
+            {
+                string state = PaperworkStepView.Waiting;
+                string detail = T(loan ? "ui.tramites.titulos.banco" : "ui.tramites.titulos.abogado");
+                if (papers.TitlesDone)
+                {
+                    state = PaperworkStepView.Done;
+                    detail = papers.TitleProblem == null ? T("ui.tramites.titulos.limpios") : Text("ui.tramites.titulos.con", T("ui.tramites.problema." + papers.TitleProblem));
+                }
+                else if (due == PaperworkRules.TitlesStep)
+                {
+                    state = PaperworkStepView.Decide;
+                    detail = Text("ui.tramites.titulos.encontro", T("ui.tramites.problema." + papers.TitleProblem));
+                }
+                else if (papers.WaitingFix && papers.TitlesDate is GameDate fix)
+                {
+                    state = PaperworkStepView.Running;
+                    detail = Text("ui.tramites.titulos.arreglando", T("ui.tramites.problema." + papers.TitleProblem), DateLabel(fix));
+                }
+                else if (papers.TitlesDate is GameDate end && papers.PromiseSigned)
+                {
+                    state = PaperworkStepView.Running;
+                    detail = Text("ui.tramites.titulos.termina", DateLabel(end));
+                }
+
+                steps.Add(new PaperworkStepView(state, T("ui.tramites.titulos"), detail));
+            }
+
+            // La plata, la firma y la inscripción (D7b-2a-2).
+            bool ready = papers.TitlesDone && !papers.Signed;
+            decimal needed = ready ? SigningRules.Needed(world, Session.Content, player) : 0;
+            decimal have = ready ? SigningRules.Available(world, Session.Content, player) : 0;
+            steps.Add(papers.Signed
+                ? new PaperworkStepView(PaperworkStepView.Done, T("ui.tramites.plata"), Text("ui.tramites.plata.pagado", MoneyLabel(papers.CostsPaid)))
+                : ready
+                    ? new PaperworkStepView(have >= needed ? PaperworkStepView.Done : PaperworkStepView.Running, T("ui.tramites.plata"),
+                        have >= needed ? T("ui.tramites.plata.alcanza") : Text("ui.tramites.plata.faltan", MoneyLabel(needed - have)))
+                    : new PaperworkStepView(PaperworkStepView.Waiting, T("ui.tramites.plata"), T("ui.tramites.plata.detalle")));
+            if (papers.Signed)
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Done, T("ui.tramites.firma"), T("ui.tramites.firma.firmada")));
+            }
+            else if (due == SigningRules.SigningStep)
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Decide, T("ui.tramites.firma"), Text("ui.tramites.promesa.hoy", agent)));
+            }
+            else if (papers.SigningDate is GameDate signing)
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Running, T("ui.tramites.firma"), Text("ui.tramites.firma.dia", DateLabel(signing))));
+            }
+            else
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Waiting, T("ui.tramites.firma"), T("ui.tramites.firma.detalle")));
+            }
+
+            steps.Add(papers.Registered
+                ? new PaperworkStepView(PaperworkStepView.Done, T("ui.tramites.inscripcion"), Text("ui.tramites.inscripcion.inscrita", Number(papers.Folio), Number(papers.Number)))
+                : papers.Signed && papers.RegistryDate is GameDate registry
+                    ? new PaperworkStepView(PaperworkStepView.Running, T("ui.tramites.inscripcion"), Text("ui.tramites.inscripcion.llega", DateLabel(registry)))
+                    : new PaperworkStepView(PaperworkStepView.Waiting, T("ui.tramites.inscripcion"), T("ui.tramites.inscripcion.detalle")));
+
+            int done = steps.Count(st => st.State == PaperworkStepView.Done);
+            var deadlines = new List<string>();
+            if (loan && papers.ApprovalExpires is GameDate approval)
+            {
+                deadlines.Add(Text("ui.tramites.plazo.preaprobacion", T(purchase.PaidWith!), DateLabel(approval), Math.Max(0, approval.WeeksSince(world.Date))));
+            }
+
+            if (papers.SigningDeadline is GameDate deadline && !papers.Signed)
+            {
+                deadlines.Add(Text("ui.tramites.plazo.firma", DateLabel(deadline), Math.Max(0, deadline.WeeksSince(world.Date))));
+            }
+
+            bool keepsDeposit = !papers.PromiseSigned || papers.WaitingFix || (papers.TitleProblem != null && !papers.TitlesDone);
+            var lines = new List<HomeSaleLineView>();
+            var reading = new List<string>();
+            decimal unit = PurchaseRules.UnitValue(world, Session.Content, player);
+            if (ready)
+            {
+                decimal down = SigningRules.DownToPay(world, Session.Content, player);
+                lines.Add(new HomeSaleLineView(T(loan ? "ui.tramites.plata.pie" : "ui.tramites.plata.pie_contado"), UnitLabel(terms, down / unit, 1)));
+                foreach (KeyValuePair<string, decimal> cost in SigningRules.Costs(world, Session.Content, player))
+                {
+                    lines.Add(new HomeSaleLineView(T(SigningRules.CostText(cost.Key)), UnitLabel(terms, cost.Value / unit, 1)));
+                }
+
+                if (papers.SigningDate != null)
+                {
+                    reading.Add(Text("ui.tramites.firma.precio", UnitLabel(terms, purchase.AgreedUnitPrice), player.FirstName + " " + player.LastName));
+                    if (loan)
+                    {
+                        MortgageBankDefinition? bank = MortgageRules.Banks(Session.Content, player).FirstOrDefault(b => b.BankId == purchase.PaidWith);
+                        double rate = bank == null ? terms.AnnualRate : MortgageRules.RateOf(player, bank);
+                        reading.Add(Text("ui.tramites.firma.credito", UnitLabel(terms, SigningRules.LoanUnits(player)), purchase.Years ?? terms.ListingTermYears,
+                            (rate * 100).ToString("0.0", CultureInfo.InvariantCulture).Replace(".", T("ui.separador_decimal"))));
+                        reading.Add(T("ui.tramites.firma.seguros"));
+                    }
+                    else
+                    {
+                        reading.Add(T("ui.tramites.firma.contado"));
+                    }
+                }
+            }
+
+            var documents = new List<HomeSaleLineView>();
+            if (papers.PromiseSigned)
+            {
+                documents.Add(new HomeSaleLineView(T("ui.tramites.papel.promesa"), MoneyLabel(papers.Deposit)));
+            }
+
+            if (papers.Signed)
+            {
+                documents.Add(new HomeSaleLineView(T("ui.tramites.papel.escritura"), UnitLabel(terms, purchase.AgreedUnitPrice)));
+            }
+
+            if (papers.Registered)
+            {
+                documents.Add(new HomeSaleLineView(T("ui.tramites.papel.inscripcion"),
+                    Text("ui.tramites.inscripcion.inscrita", Number(papers.Folio), Number(papers.Number))));
+            }
+
+            return new HomePaperworkView(
+                T(purchase.TypeId + ".titulo") + " · " + T(purchase.CommuneId),
+                UnitLabel(terms, purchase.AgreedUnitPrice),
+                steps.Count == 0 ? 0 : (double)done / steps.Count,
+                Text("ui.tramites.paso", Math.Min(done + 1, steps.Count), steps.Count),
+                steps,
+                deadlines,
+                papers.Registered ? T("ui.tramites.siguiente.llaves") : T(loan ? "ui.tramites.nota.credito" : "ui.tramites.nota.contado"))
+            {
+                DesistLabel = papers.Signed ? string.Empty
+                    : keepsDeposit ? T("ui.tramites.echarse_atras") : Text("ui.tramites.echarse_atras.pierdes", MoneyLabel(papers.Deposit)),
+                MoneyLines = lines,
+                MoneyTotal = ready ? Text("ui.tramites.plata.necesitas", UnitLabel(terms, needed / unit, 1), MoneyLabel(needed)) : string.Empty,
+                MoneyHave = ready ? Text("ui.tramites.plata.tienes", MoneyLabel(have)) : string.Empty,
+                MoneyGap = !ready ? string.Empty : have >= needed ? T("ui.tramites.plata.alcanza") : Text("ui.tramites.plata.faltan", MoneyLabel(needed - have)),
+                MoneyShort = ready && have < needed,
+                MoneyProgress = !ready || needed <= 0 ? 0 : Math.Min(1, (double)(have / needed)),
+                Reading = reading,
+                Papers = documents,
             };
         }
 
@@ -3878,6 +4140,9 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Deja la casa que estaba viendo y sigue buscando.</summary>
         public void KeepLookingForHome() => Session.KeepLookingForHome();
+
+        /// <summary>Se echa atrás con la casa cuyos papeles está haciendo (D7b-2). Ver <see cref="HomePaperworkView.DesistLabel"/>.</summary>
+        public void DesistHome() => Session.DesistHome();
 
         /// <summary>Un monto en la unidad del país: "UF 2.370" (o "UF 11,9" con un decimal).</summary>
         private string UnitLabel(PurchaseTermsDefinition terms, decimal amount, int decimals = 0)
@@ -4761,7 +5026,7 @@ namespace MistakesLife.Core.Presentation
 
             if (covered)
             {
-                string paid = leave.PaidDays > 0 ? " " + Text("ui.licencia.ya_pagados", leave.PaidDays) : string.Empty;
+                string paid = leave.PaidDays > 0 ? " " + Text("ui.licencia.ya_pagados", MoneyLabel(leave.PaidDays * leave.DailyPay)) : string.Empty;
                 bool lost = status == Health.SickLeaveStatus.Rejected || status == Health.SickLeaveStatus.FinalRejected;
                 lines.Add(new MedicalLineView("licencia.cuanto", T("ui.licencia.cuanto"),
                     lost ? T("ui.licencia.cuanto.nada") : MoneyLabel(leave.DailyPay * Health.SickLeaveRules.DaysPerMonth),
@@ -4779,7 +5044,7 @@ namespace MistakesLife.Core.Presentation
             if (status == Health.SickLeaveStatus.Rejected)
             {
                 lines.Add(new MedicalLineView("licencia.reclamo", T("ui.licencia.reclamo"), T("ui.licencia.reclamo.puedes"),
-                    Text("ui.licencia.reclamo.plazo", rules.AppealWindowWeeks), MedicalLineView.ToneBad));
+                    Text("ui.licencia.reclamo.plazo", MonthLabel((leave.DecidedDate ?? date).AddWeeks(rules.AppealWindowWeeks))), MedicalLineView.ToneBad));
             }
             else if (leave.AppealDate is GameDate appeal && date >= appeal)
             {
@@ -4793,14 +5058,173 @@ namespace MistakesLife.Core.Presentation
             string bandNote = string.Empty;
             if (active)
             {
-                int day = Math.Min(leave.Days, Math.Max(0, date.WeeksSince(leave.Start)) * 7 + 1);
-                band = Text("ui.licencia.franja", day, leave.Days);
-                bandNote = Text("ui.licencia.franja.nota", end);
+                // En meses, no en días (regla de Isaias del 05-12-2026): el jugador avanza mes a mes.
+                band = Text("ui.licencia.franja", MonthLabel(leave.End));
+                bandNote = Text("ui.licencia.franja.nota", MonthLabel(leave.End));
             }
 
             string stamp = T("ui.licencia.estado." + state);
             return new SickLeaveView(T("ui.licencia.expediente"), Text("ui.licencia.folio", leave.Folio) + (covered ? " · " + payer : string.Empty),
                 stamp, tone, lines, band, bandNote, stamp + " · " + T("ui.licencia.resumen." + state));
+        }
+
+        /// <summary>
+        /// El expediente "Tu invalidez" (D8-3b, boceto F) como está hoy, o null si nunca la pediste
+        /// (si tu médica te la propuso y no la pediste, tampoco hay expediente).
+        /// </summary>
+        public DisabilityView? Disability()
+        {
+            Character player = Session.World.Player;
+            Health.Disability? disability = player.Disability;
+            DisabilityRulesDefinition? rules = player.Residence == null ? null : Session.Content.DisabilityRules(player.Residence.CountryId);
+            if (disability == null || rules == null || disability.Applied == null)
+            {
+                return null;
+            }
+
+            return DisabilityPaper(player, disability, rules, mail: false, rejectedThen: false);
+        }
+
+        /// <summary>
+        /// El dictamen que trae adjunto un correo (su <see cref="MailView.Index"/>), como era el día que
+        /// llegó, o null si ese correo no trae un dictamen (D8-3b, boceto D).
+        /// </summary>
+        public DisabilityView? MailDisability(int index)
+        {
+            Character player = Session.World.Player;
+            if (player.Mail == null || index < 0 || index >= player.Mail.Messages.Count)
+            {
+                return null;
+            }
+
+            Devices.MailMessage message = player.Mail.Messages[index];
+            Health.Disability? disability = player.Disability;
+            DisabilityRulesDefinition? rules = player.Residence == null ? null : Session.Content.DisabilityRules(player.Residence.CountryId);
+            if (Session.Content.Mail(message.MailId)?.Attachment != MailDefinition.DisabilityRulingAttachment
+                || disability == null || rules == null || disability.Decided == null)
+            {
+                return null;
+            }
+
+            // Si después ganaste el reclamo, el correo del primer dictamen sigue diciendo que te la rechazaron.
+            bool rejectedThen = disability.Status == Health.DisabilityStatus.Approved && message.Date < disability.Decided.Value;
+            return DisabilityPaper(player, disability, rules, mail: true, rejectedThen);
+        }
+
+        private DisabilityView DisabilityPaper(Character player, Health.Disability disability, DisabilityRulesDefinition rules, bool mail, bool rejectedThen)
+        {
+            Health.DisabilityStatus status = rejectedThen ? Health.DisabilityStatus.FinalRejected : disability.Status;
+            bool approved = status == Health.DisabilityStatus.Approved;
+            bool rejected = status == Health.DisabilityStatus.Rejected || status == Health.DisabilityStatus.FinalRejected;
+            int partial = (int)Math.Ceiling(rules.PartialFrom * 100);
+            int total = (int)Math.Ceiling(rules.TotalFrom * 100);
+            string degree = disability.Degree == Health.DisabilityDegree.Total ? T("ui.invalidez.grado.total") : T("ui.invalidez.grado.parcial");
+
+            string state = approved ? (disability.Degree == Health.DisabilityDegree.Total ? "total" : "parcial") : status.ToString().ToLowerInvariant();
+            string stamp = T("ui.invalidez.estado." + state);
+            string tone = approved ? MedicalLineView.ToneGood : rejected ? MedicalLineView.ToneBad : MedicalLineView.ToneNeutral;
+
+            // La regla del porcentaje (idea 5): solo cuando ya hay dictamen.
+            int loss = rejectedThen || disability.Decided == null ? -1 : disability.LossPercent;
+            string scaleLabel = loss >= 0 ? Text("ui.invalidez.regla", loss, approved ? degree : T("ui.invalidez.estado.rejected"))
+                : rejectedThen ? Text("ui.invalidez.regla.menos", partial) : string.Empty;
+            string scaleNote = Text("ui.invalidez.regla.nota", partial);
+
+            // Los pasos del trámite (idea 1), en meses.
+            var steps = new List<DisabilityStepView>();
+            string stepNote = string.Empty;
+            if (!mail)
+            {
+                GameDate hearing = disability.Hearing ?? disability.Applied!.Value.AddWeeks(rules.HearingWeeks);
+                GameDate ruling = disability.Decided ?? hearing.AddWeeks(rules.RulingWeeks);
+                bool heard = disability.Hearing.HasValue;
+                steps.Add(new DisabilityStepView(T("ui.invalidez.paso.pedida"), MonthLabel(disability.Applied!.Value), DisabilityStepView.Done));
+                steps.Add(new DisabilityStepView(T("ui.invalidez.paso.comision"), MonthLabel(hearing), heard ? DisabilityStepView.Done : DisabilityStepView.Now));
+                steps.Add(new DisabilityStepView(T("ui.invalidez.paso.dictamen"), MonthLabel(ruling),
+                    disability.Decided.HasValue ? DisabilityStepView.Done : heard ? DisabilityStepView.Now : DisabilityStepView.Next));
+                if (disability.AppealDate is GameDate appeal)
+                {
+                    steps.Add(new DisabilityStepView(T("ui.invalidez.paso.reclamo"), MonthLabel(appeal),
+                        status == Health.DisabilityStatus.Appealed ? DisabilityStepView.Now : DisabilityStepView.Done));
+                }
+
+                stepNote = status == Health.DisabilityStatus.Applied ? Text("ui.invalidez.ahora.citacion", MonthLabel(hearing))
+                    : status == Health.DisabilityStatus.Evaluated ? Text("ui.invalidez.ahora.dictamen", MonthLabel(ruling))
+                    : status == Health.DisabilityStatus.Rejected ? Text("ui.invalidez.ahora.reclamar", MonthLabel(disability.Decided!.Value.AddWeeks(rules.AppealWindowWeeks)))
+                    : status == Health.DisabilityStatus.Appealed ? Text("ui.invalidez.ahora.reclamo", MonthLabel(disability.AppealDate!.Value.AddWeeks(rules.AppealResponseWeeks)))
+                    : string.Empty;
+            }
+
+            // Antes y ahora (idea 6) y quién te paga (idea 7): solo con la pensión aprobada.
+            var compare = new List<(string Label, string Amount)>();
+            string compareNote = string.Empty;
+            var payers = new List<DisabilityStepView>();
+            double index = Session.World.EconomyOf(player.Residence?.CountryId ?? string.Empty)?.PriceIndex ?? 1;
+            decimal pension = approved ? PayrollCalculator.ToToday(disability.Pension, index) : 0;
+            if (approved && pension > 0)
+            {
+                decimal before = PayrollCalculator.ToToday(Health.DisabilityRules.IncomeBase(player), index);
+                compare.Add((T("ui.invalidez.antes"), MoneyLabel(before)));
+                compare.Add((T("ui.invalidez.ahora"), MoneyLabel(pension)));
+                decimal gap = before - pension;
+                compareNote = gap > 0 ? Text("ui.invalidez.diferencia.menos", MoneyLabel(gap), MoneyLabel(gap * 12))
+                    : Text("ui.invalidez.diferencia.mas", MoneyLabel(-gap), MoneyLabel(-gap * 12));
+                if (player.Job is Economy.Job job && job.HalfTime && !mail)
+                {
+                    compareNote += " " + Text("ui.invalidez.mas_media_jornada", MoneyLabel(job.Salary));
+                }
+
+                payers.Add(new DisabilityStepView(T("ui.invalidez.paga.sueldo"), T("ui.invalidez.paga.sueldo.detalle"), DisabilityStepView.Done));
+                payers.Add(new DisabilityStepView(T("ui.invalidez.paga.licencia"), T("ui.invalidez.paga.licencia.detalle"), DisabilityStepView.Done));
+                payers.Add(new DisabilityStepView(T(disability.Payer), Text("ui.invalidez.paga.pension.detalle", MonthLabel(disability.Decided!.Value)), DisabilityStepView.Now));
+                string law = player.Sex == Sex.Female ? "ley.edad_jubilacion_mujeres" : "ley.edad_jubilacion_hombres";
+                int oldAge = Session.Content.GetCountry(player.Residence!.CountryId).TryGetLaw(law, out Scripting.Value age) ? (int)age.AsNumber(law) : 65;
+                payers.Add(new DisabilityStepView(T("ui.invalidez.paga.vejez"), Text("ui.invalidez.paga.vejez.detalle", oldAge), DisabilityStepView.Next));
+            }
+
+            var lines = new List<MedicalLineView>
+            {
+                new MedicalLineView("invalidez.causa", T("ui.invalidez.causa"), T(disability.CauseId), string.Empty, MedicalLineView.ToneNeutral),
+                new MedicalLineView("invalidez.secuela", T("ui.invalidez.secuela"), T(disability.SequelId), T(disability.SequelId + ".detalle"), MedicalLineView.ToneNeutral),
+            };
+            if (approved)
+            {
+                lines.Add(new MedicalLineView("invalidez.grado", T("ui.invalidez.grado"), degree, T("ui.invalidez.transitoria"), MedicalLineView.ToneNeutral));
+                lines.Add(new MedicalLineView("invalidez.paga", T("ui.invalidez.quien_paga"), T(disability.Payer), T(disability.Payer + ".detalle"), MedicalLineView.ToneNeutral));
+                if (!mail)
+                {
+                    string job = player.Job == null ? T("ui.invalidez.pega.sin") : player.Job.HalfTime ? T("ui.invalidez.pega.media") : T("ui.invalidez.pega.sigue");
+                    lines.Add(new MedicalLineView("invalidez.pega", T("ui.invalidez.tu_pega"), job, T("ui.invalidez.pega.protegida"), MedicalLineView.ToneGood));
+                }
+            }
+            else if (rejected && !mail)
+            {
+                lines.Add(new MedicalLineView("invalidez.reclamo", T("ui.invalidez.reclamo"),
+                    status == Health.DisabilityStatus.Rejected ? T("ui.invalidez.reclamo.puedes") : disability.AppealDate.HasValue ? T("ui.invalidez.reclamo.perdido") : T("ui.invalidez.reclamo.no"),
+                    status == Health.DisabilityStatus.Rejected ? Text("ui.invalidez.ahora.reclamar", MonthLabel(disability.Decided!.Value.AddWeeks(rules.AppealWindowWeeks))) : T("ui.invalidez.reclamo.de_nuevo"),
+                    MedicalLineView.ToneBad));
+            }
+
+            string subtitle = disability.Folio > 0 ? Text("ui.invalidez.folio", Number(disability.Folio)) : T("ui.invalidez.en_tramite");
+            string summary = stamp + " · " + (approved ? T(disability.Payer) : T("ui.invalidez.resumen." + state));
+            return new DisabilityView(T(mail ? "ui.invalidez.dictamen" : "ui.invalidez.titulo"), subtitle, stamp, tone, steps, stepNote,
+                loss, partial, total, scaleLabel, scaleNote, compare, compareNote, compare.Count == 0 ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad, payers, lines, summary);
+        }
+
+        /// <summary>
+        /// El mes de una fecha, sin el día (regla de Isaias del 05-12-2026: el jugador vive el tiempo por
+        /// meses): "junio", o "junio · 47 años" si es de otro año.
+        /// </summary>
+        private string MonthLabel(GameDate date)
+        {
+            string month = T("ui.mes." + date.Month);
+            World world = Session.World;
+            if (date.Year == world.Date.Year || date < world.Player.BirthDate)
+            {
+                return month;
+            }
+
+            return string.Format(CultureInfo.InvariantCulture, T("ui.fecha.otro_ano"), month, AgeLabel(world.Player, date));
         }
 
         /// <summary>

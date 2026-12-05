@@ -17,10 +17,10 @@ namespace MistakesLife.Core.Saving
 
         public List<StockQuoteData> Quotes { get; set; } = new List<StockQuoteData>();
 
-        /// <summary>Días de bolsa cerrados (desde la versión 78).</summary>
+        /// <summary>Días de bolsa cerrados (desde la versión 80).</summary>
         public int DaysClosed { get; set; }
 
-        /// <summary>Los hechos de las empresas del último año (desde la versión 78).</summary>
+        /// <summary>Los hechos de las empresas del último año (desde la versión 80).</summary>
         public List<StockMarketEventData> Events { get; set; } = new List<StockMarketEventData>();
     }
 }

@@ -44,5 +44,7 @@ namespace MistakesLife.Core.Saving
         public List<FamilyHelpRequestData>? FamilyHelp { get; set; }
 
         public string? PaidWith { get; set; }
+
+        public HomePaperworkData? Paperwork { get; set; }
     }
 }

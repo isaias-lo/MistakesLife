@@ -79,6 +79,9 @@ namespace MistakesLife.Unity
         /// <summary>Abre la licencia médica que trae adjunta un correo (D8-2b), tal como estaba ese día.</summary>
         public Action<LifePresenter, SickLeaveView>? OpenSickLeave { get; set; }
 
+        /// <summary>Abre el dictamen de invalidez que llegó adjunto, como era ese día (D8-3b).</summary>
+        public Action<LifePresenter, DisabilityView>? OpenDisability { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>Abre el celular en la pantalla de inicio (las apps), o directo en la bandeja del correo o en Mensajito.</summary>
@@ -659,12 +662,121 @@ namespace MistakesLife.Unity
                 });
             }
 
+            if (visit.HasPaperwork)
+            {
+                // Ya firmaste o vas a firmar la promesa: los papeles se siguen en "Mis trámites".
+                UiFactory.MakeButton(card, presenter.Text("ui.tramites.ver"), _homeBrand.Accent, _homeBrand.AccentInk,
+                    () => DrawHomeProcedures(communeId));
+                return;
+            }
+
             UiFactory.MakeButton(card, presenter.Text("ui.mitecho.seguir_buscando"), _homeBrand.Screen, Theme.MutedInk, () =>
             {
                 presenter.KeepLookingForHome();
                 Changed?.Invoke();
                 DrawHomeMarket(communeId);
             });
+        }
+
+        /// <summary>
+        /// "Mis trámites" (D7b-2): la línea de tiempo de los papeles de tu casa, como el seguimiento de
+        /// un pedido. Arriba cuántos pasos llevas con su barra, cada paso con su símbolo (✓ ◷ ○ !) además
+        /// del color, los plazos que corren y, al final, el botón para echarse atrás con lo que pierdes.
+        /// </summary>
+        private void DrawHomeProcedures(string? communeId)
+        {
+            LifePresenter presenter = _presenter!;
+            HomePaperworkView? papers = presenter.HomeProcedures();
+            if (papers == null)
+            {
+                DrawHomeMarket(communeId);
+                return;
+            }
+
+            Prepare(home: false, title: presenter.Text("ui.tramites.titulo"), back: () => DrawHomeMarket(communeId));
+            HomeMarketTheme();
+            RectTransform head = UiFactory.Column(_body, "Tu casa", 24, 10, _homeBrand.Card);
+            UiFactory.Label(head, papers.Title, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(head, papers.PriceLabel, TextSize.Title, Theme.Ink, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(head, papers.ProgressLabel, TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+            Pieces.Meter(head, (float)papers.Progress, RowTone.Good);
+
+            foreach (PaperworkStepView step in papers.Steps)
+            {
+                bool decide = step.State == PaperworkStepView.Decide;
+                bool done = step.State == PaperworkStepView.Done;
+                RectTransform row = UiFactory.Column(_body, "Paso", 20, 4, decide ? _homeBrand.Card : _homeBrand.Screen);
+                bool waiting = step.State == PaperworkStepView.Waiting;
+                // El símbolo dice el estado; el color solo acompaña (verde hecho, rojo te toca decidir).
+                Color symbol = decide ? Theme.Bad : done ? Theme.Good : waiting ? Theme.FadedInk : _homeBrand.Accent;
+                UiFactory.Label(row, step.Symbol, TextSize.Title, symbol, FontStyles.Bold, Face.Mono);
+                UiFactory.Label(row, step.Title, TextSize.Body, waiting ? Theme.MutedInk : Theme.Ink, FontStyles.Bold);
+                UiFactory.Label(row, step.Detail, TextSize.Note, Theme.MutedInk);
+            }
+
+            // La plata para la firma (D7b-2a-2): cada gasto por su nombre y la barra de lo que ya tienes.
+            if (papers.MoneyLines.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.plata"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform money = UiFactory.Column(_body, "Plata", 24, 8, _homeBrand.Card);
+                foreach (HomeSaleLineView line in papers.MoneyLines)
+                {
+                    UiFactory.Label(money, line.Label, TextSize.Note, Theme.MutedInk);
+                    UiFactory.Label(money, line.Value, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
+                }
+
+                UiFactory.Label(money, papers.MoneyTotal, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
+                UiFactory.Label(money, papers.MoneyHave, TextSize.Note, Theme.MutedInk);
+                Pieces.Meter(money, (float)papers.MoneyProgress, papers.MoneyShort ? RowTone.Bad : RowTone.Good);
+                UiFactory.Label(money, (papers.MoneyShort ? "✗  " : "✓  ") + papers.MoneyGap, TextSize.Body, papers.MoneyShort ? Theme.Bad : Theme.Good, FontStyles.Bold);
+            }
+
+            // Lo que vas a firmar, para leerlo antes (idea 2 del tablero).
+            if (papers.Reading.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.firma.lees"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform reading = UiFactory.Column(_body, "Escritura", 24, 8, _homeBrand.Card);
+                foreach (string part in papers.Reading)
+                {
+                    UiFactory.Label(reading, "•  " + part, TextSize.Body, Theme.Ink);
+                }
+            }
+
+            // Tus papeles (idea 7): la promesa, la escritura y la inscripción, guardadas como tarjetas.
+            if (papers.Papers.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.papeles"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                foreach (HomeSaleLineView paper in papers.Papers)
+                {
+                    RectTransform card = UiFactory.Column(_body, "Papel", 20, 4, _homeBrand.Card);
+                    UiFactory.Label(card, paper.Label, TextSize.Body, Theme.Ink, FontStyles.Bold);
+                    UiFactory.Label(card, paper.Value, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+                }
+            }
+
+            if (papers.Deadlines.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.plazos"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                foreach (string deadline in papers.Deadlines)
+                {
+                    UiFactory.Label(_body, "◷  " + deadline, TextSize.Body, Theme.Ink);
+                }
+            }
+
+            UiFactory.Label(_body, papers.Note, TextSize.Note, Theme.MutedInk);
+            if (papers.DesistLabel.Length > 0)
+            {
+                UiFactory.MakeButton(_body, papers.DesistLabel, _homeBrand.Screen, Theme.Bad, () =>
+                {
+                    presenter.DesistHome();
+                    Changed?.Invoke();
+                    DrawHomeMarket(communeId);
+                });
+            }
         }
 
         /// <summary>
@@ -1266,6 +1378,14 @@ namespace MistakesLife.Unity
             {
                 Space(_body, 12f);
                 Pieces.Row(_body, message.Attachment, leave.Stamp, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenSickLeave.Invoke(presenter, leave));
+            }
+
+            // O el dictamen de invalidez (D8-3b), con el timbre de cómo era el día que llegó el correo.
+            DisabilityView? ruling = message.Attachment.Length > 0 ? presenter.MailDisability(message.Index) : null;
+            if (ruling != null && OpenDisability != null)
+            {
+                Space(_body, 12f);
+                Pieces.Row(_body, message.Attachment, ruling.Stamp, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenDisability.Invoke(presenter, ruling));
             }
         }
 

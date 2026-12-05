@@ -1203,6 +1203,97 @@ namespace MistakesLife.Core.Tests
             return seen;
         }
 
+        /// <summary>
+        /// Vidas en Chile a los 30 con una casa usada de Maipú elegida y el crédito aceptado, que
+        /// siguen los papeles hasta el INSCRITO (D7b-2a): en la promesa piden que les devuelvan la garantía si el banco
+        /// no presta (para ver cuando los dueños dicen que no) y después contestan lo primero. Así salen
+        /// la promesa, la cláusula rechazada, la tasación baja, los títulos con problemas y la firma, que en vidas
+        /// al azar son raros (pocas compran casa y los problemas salen 1 de cada 5 u 8 veces).
+        /// </summary>
+        public static HashSet<string> ChileHomePaperworkEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3100 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null)
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
+                player.Chats ??= new Devices.ChatInbox(world.Journal.Count);
+                if (player.Account == null)
+                {
+                    Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(scope);
+                }
+
+                player.Account!.CreditScore = 700;
+                player.Money = 60000000m;
+                player.Job = new Economy.Job(Economy.JobKind.Employee, 3000000m, 1) { MonthsInJob = 24 };
+                player.LastPayslip = new Economy.Payslip(world.Date, Economy.JobKind.Employee, 3000000m, new List<Economy.PayslipLine>(), 3000000m);
+                player.Routine = new Life.Routine("libre");
+                Economy.SaleListing? listing = Economy.PurchaseRules.Listings(world, content, player, "comuna.maipu")
+                    .FirstOrDefault(l => Economy.HousingRules.FormOf(content, player, l.TypeId) == "vivienda.casa");
+                if (listing == null)
+                {
+                    continue;
+                }
+
+                var agent = new Character(world.NextCharacterId(), "Rodrigo", "Corredor", Sex.Male, player.BirthDate.AddWeeks(-10 * GameDate.WeeksPerYear),
+                    new Personality(50, 50, 50, 50, 50), new Stats(80, 80, 50)) { Residence = player.Residence };
+                world.AddCharacter(agent);
+                agent.SetFlag(Economy.HomeVisitRules.AgentFlag(player, listing.CommuneId));
+                player.HomePurchase = new Economy.HomePurchase(listing.Id, listing.CommuneId, listing.TypeId, listing.UnitPrice, listing.BaseCommonFees, listing.Floor, agent.Id, world.Date)
+                {
+                    Stage = Economy.HomePurchaseStage.Chosen,
+                    DownShare = 0.2,
+                    Years = 25,
+                };
+                player.HomePurchase.Requests.Add(new Economy.MortgageRequest("banco.chile.nacional", world.Date) { Result = Economy.MortgageRules.Approved, Seen = true });
+                Economy.MortgageRules.Accept(world, content, player, "banco.chile.nacional");
+                int before = world.EventHistory.Count;
+                bool askedClause = false;
+                for (int week = 0; week < 40 && player.HomePurchase != null && player.HomePurchase.Stage != Economy.HomePurchaseStage.Registered && player.IsAlive; week++)
+                {
+                    session.Advance(1);
+                    while (session.Pending is PendingEvent pending)
+                    {
+                        int choice = pending.AvailableOptions[0];
+                        if (pending.EventId == "evento.chile.casa.promesa" && !askedClause)
+                        {
+                            EventDefinition definition = content.GetEvent(pending.EventId);
+                            foreach (int index in pending.AvailableOptions)
+                            {
+                                if (definition.Options[index].TextKey == "opcion.chile.casa.promesa.devolucion")
+                                {
+                                    choice = index;
+                                    askedClause = true;
+                                }
+                            }
+                        }
+
+                        session.Choose(choice);
+                    }
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
         private static void Play(LifeSession session, int age)
         {
             PlayUntilWeek(session, age * GameDate.WeeksPerYear);

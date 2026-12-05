@@ -1,0 +1,35 @@
+[
+  {
+    "id": "chat.chile.casa_inscrita.madre",
+    "de": "madre",
+    "al_anotar": [
+      "diario.casa.inscrita"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.chile.casa_inscrita.madre.resp.asado",
+        "carino": 3
+      },
+      {
+        "id": "chat.chile.casa_inscrita.madre.resp.gracias",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.chile.casa_inscrita.pareja",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.casa.inscrita"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.chile.casa_inscrita.pareja.resp.nuestra",
+        "carino": 3
+      }
+    ],
+    "si_no_respondes": {
+      "carino": -2
+    }
+  }
+]

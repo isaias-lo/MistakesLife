@@ -61,14 +61,14 @@ Los datos de Google Play se revisaron el 22-11-2026. Google cambia sus reglas ca
 
 | Requisito | Qué es | Cómo estamos |
 |---|---|---|
-| **API objetivo** | Desde el 31-08-2026, las apps nuevas y sus actualizaciones deben apuntar a **Android 16 (API 36)** ([requisitos de Google](https://developer.android.com/google/play/requirements/target-sdk)). Google lo sube cada año, normalmente en agosto | `AndroidTargetSdkVersion: 0` en `ProjectSettings` (= "el más alto instalado"). Hay que fijarlo en 36 y revisar que el SDK de Android de Unity 6.6 lo traiga |
+| **API objetivo** | Desde el 31-08-2026, las apps nuevas y sus actualizaciones deben apuntar a **Android 16 (API 36)** ([requisitos de Google](https://developer.android.com/google/play/requirements/target-sdk)). Google lo sube cada año, normalmente en agosto **Listo (P1):** fijo en 36 en `ProjectSettings` y en `AndroidBuild.cs`. El armado de GitHub instala solo esa versión del SDK |
 | **API mínima** | La versión de Android más vieja que acepta el juego | 26 (Android 8). Sirve |
-| **Formato AAB** | Google Play solo acepta **Android App Bundle (.aab)**, no APK | Hoy `AndroidBuild.cs` arma APK. Hace falta un segundo armado que haga AAB para la tienda (el APK sigue para probar) |
-| **Firma con llave fija** | La app se firma con una **llave de subida** que se guarda para siempre; Google firma la versión final (Play App Signing) | Hoy cada APK se firma con una llave distinta (por eso había que desinstalar la vieja). Se crea una llave una vez y va como secreto de GitHub |
+| **Formato AAB** | Google Play solo acepta **Android App Bundle (.aab)**, no APK **Listo (P1):** `AndroidBuild.BuildStore` y el armado "AAB para Google Play" (`tienda.yml`). El APK sigue para probar |
+| **Firma con llave fija** | La app se firma con una **llave de subida** que se guarda para siempre; Google firma la versión final (Play App Signing) **Listo (P1), falta que Isaias guarde los secretos:** ver sección 2.5 |
 | **64 bits** | Obligatorio | Ya: IL2CPP y ARM64 |
 | **Páginas de 16 KB** | Apps para Android 15 o más deben funcionar en celulares con páginas de memoria de 16 KB | Unity 6 lo soporta; hay que confirmarlo con el informe de Play Console al subir |
-| **Número de versión** | Cada subida necesita un `versionCode` mayor que el anterior | Hoy fijo en 1. Se puede tomar del número de ejecución del workflow |
-| **Biblioteca de cobros** | Las compras deben usar una versión reciente de Google Play Billing | Unity IAP la trae por dentro; usar la versión de Unity IAP que pida Google ese año |
+| **Número de versión** | Cada subida necesita un `versionCode` mayor que el anterior **Listo (P1):** el número de la ejecución del armado de la tienda (1, 2, 3...), que siempre sube; la versión visible es `0.1.<ese número>` |
+| **Biblioteca de cobros** | Las compras deben usar una versión reciente de Google Play Billing Unity IAP 4.15 y Unity Analytics estaban instalados sin usarse: **se quitaron en P1** (una biblioteca de cobros vieja puede hacer que Play rechace la subida, y Analytics habría que declararlo en Data safety). En P8 se instala la versión de Unity IAP que pida Google ese año |
 
 ### 2.3 Lo que se llena en Play Console
 
@@ -87,6 +87,34 @@ Los datos de Google Play se revisaron el 22-11-2026. Google cambia sus reglas ca
 - **Apps parodia** (Instante, Mensajito, Flechazo, MiTubo): no deben usar logos ni colores de las marcas reales. Ya se hacen originales; mantenerlo.
 - **Unity Personal** es gratis mientras los ingresos del año sean menores a lo que fije Unity (hoy US$200.000); en Unity 6 la pantalla de "Made with Unity" es opcional.
 - **Verificación de desarrolladores de Android (2026):** Google empezó a exigir que todo desarrollador tenga identidad verificada, incluso para apps fuera de la tienda. Con la cuenta de Play Console verificada ya se cumple; ojo con repartir APK por fuera a probadores en algunos países.
+
+### 2.5 Armado para la tienda (P1)
+
+Hay dos armados en GitHub (pestaña **Actions**, se corren a mano con **Run workflow**):
+
+| Armado | Archivo | Para qué | Firma |
+|---|---|---|---|
+| **APK de prueba** | `apk.yml` → `AndroidBuild.Build` | Instalar directo en un celular | Con la llave fija si están los secretos (se instala encima del anterior); si no, con la de prueba de Unity |
+| **AAB para Google Play** | `tienda.yml` → `AndroidBuild.BuildStore` | Subir a Play Console | **Siempre** con la llave fija: sin ella el armado falla a propósito |
+
+Los dos usan lo mismo: nombre, id del paquete, Android mínimo 26 (Android 8), objetivo 36 (Android 16), IL2CPP y ARM64. Todo eso vive en las constantes de arriba de `unity/Assets/MistakesLife/Editor/AndroidBuild.cs`, en un solo lugar.
+
+**Llave de firma.** Es la **llave de subida**: Google firma la versión final con su propia llave (Play App Signing) y solo revisa que cada subida venga firmada con esta. Va como cuatro secretos del repositorio (Settings → Secrets and variables → Actions):
+
+| Secreto | Qué es |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | El archivo de la llave (`.keystore`) convertido a texto base64 |
+| `ANDROID_KEYSTORE_PASS` | La clave del archivo |
+| `ANDROID_KEYALIAS_NAME` | El nombre de la llave dentro del archivo (`subida`) |
+| `ANDROID_KEYALIAS_PASS` | La clave de la llave |
+
+El repositorio es **público**: la llave nunca va en git (`.gitignore` ignora `*.keystore` y `*.jks`), ni dentro de un archivo que el armado deje para descargar. Hay que guardar una copia del archivo y sus claves en un lugar seguro. Si se pierde o se filtra, el dueño de la cuenta de Play Console puede pedir a Google que **cambie la llave de subida** (la app no se pierde, porque la llave final la tiene Google).
+
+**Antes de la primera subida a Play** (no se puede cambiar después):
+1. Cambiar `ApplicationId` (hoy el provisional `com.mistakeslife.game`), `ProductName` y `CompanyName` en `AndroidBuild.cs` por los nombres elegidos (decisión 2).
+2. Correr "AAB para Google Play" y subir ese AAB en la prueba cerrada (P6).
+3. Revisar en Play Console el informe de compatibilidad (páginas de 16 KB, API objetivo).
+
 
 ---
 

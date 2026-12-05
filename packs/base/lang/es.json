@@ -592,5 +592,9 @@
   "movimiento.vence_deposito": "Venció tu depósito a plazo",
   "diario.ahorro.meta_cumplida": "Cumpliste una meta de ahorro. Juntaste lo que te propusiste.",
   "diario.ahorro.deposito_vencido": "Venció tu depósito a plazo y la plata volvió a tu cuenta.",
-  "ui.ahorro.empezar": "Empezar a ahorrar"
+  "ui.ahorro.empezar": "Empezar a ahorrar",
+  "movimiento.garantia_promesa": "Garantía de la promesa de la casa",
+  "movimiento.garantia_devuelta": "Te devolvieron la garantía de la promesa",
+  "movimiento.pie_casa": "Pie de la casa (en la notaría)",
+  "movimiento.gasto_casa": "Gasto de la compra de la casa"
 }

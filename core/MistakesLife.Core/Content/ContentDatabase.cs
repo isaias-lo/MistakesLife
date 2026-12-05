@@ -3219,6 +3219,19 @@ namespace MistakesLife.Core.Content
                             }
                         }
 
+                        // D7b-2: los papeles (promesa, tasación, títulos) y "Mis trámites".
+                        if (country.Economy.Housing.Purchase.Paperwork != null)
+                        {
+                            foreach (string key in Economy.PaperworkRules.Journals(country.Economy.Housing.Purchase.Banks.Select(b => b.BankId))
+                                .Concat(Economy.PaperworkRules.TextKeys)
+                                .Concat(Economy.SigningRules.Journals)
+                                .Concat(Economy.SigningRules.TextKeys)
+                                .Concat(country.Economy.Housing.Purchase.Paperwork.Costs.Select(c => Economy.SigningRules.CostText(c.Id))))
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+                        }
+
                         // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.
                         if (country.Economy.Housing.Purchase.DownPaymentHelp is DownPaymentHelpDefinition help)
                         {
@@ -4296,7 +4309,7 @@ namespace MistakesLife.Core.Content
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.FlechazoDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.FlechazoDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;
