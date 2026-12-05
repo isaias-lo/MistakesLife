@@ -275,10 +275,11 @@ namespace MistakesLife.Unity
             var lines = new List<(string Text, string Amount, bool Income, UnityAction? OnClick)>();
             if (view.LeaveLabel.Length > 0)
             {
-                lines.Add((presenter.Text("ui.presupuesto.dejas"), view.LeaveLabel, false, null));
+                // Lo que dejas y lo que tomas van sin color: no son plata que entra ni que sale.
+                lines.Add((presenter.Text("ui.presupuesto.dejas") + ": " + view.LeaveLabel, string.Empty, false, null));
             }
 
-            lines.Add((presenter.Text("ui.presupuesto.tomas"), view.TakeLabel, true, null));
+            lines.Add((presenter.Text("ui.presupuesto.tomas") + ": " + view.TakeLabel, string.Empty, true, null));
             if (view.DifferenceLabel.Length > 0)
             {
                 lines.Add((presenter.Text("ui.presupuesto.diferencia"), view.DifferenceLabel, view.Cheaper, null));
