@@ -123,6 +123,7 @@
   "diagnostico.accidente_trayecto": "Lesión por accidente de trayecto",
   "diagnostico.accidente_transito": "Lesiones por accidente de tránsito",
   "diagnostico.apendicitis": "Apendicitis (operada)",
+  "diagnostico.infarto": "Infarto al corazón",
   "ui.licencia.dias.mutual": "Accidente del trabajo: la mutual paga desde el día 1, aunque sea corta (Ley 16.744).",
   "ui.licencia.subsidio.mutual": "El seguro de accidentes del trabajo, que paga tu empleador. Ni Fonasa ni la isapre la revisan.",
   "evento.salud.apendicitis": "Llevas el día con dolor de guata y ahora se fue abajo a la derecha. Tienes fiebre y no aguantas caminar derecho.",

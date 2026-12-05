@@ -37,6 +37,7 @@ namespace MistakesLife.Core.Content
         private readonly List<HealthPlaceDefinition> _healthPlaces = new List<HealthPlaceDefinition>();
         private readonly List<CommuneHealthDefinition> _communeHealth = new List<CommuneHealthDefinition>();
         private readonly List<SickLeaveRulesDefinition> _sickLeaveRules = new List<SickLeaveRulesDefinition>();
+        private readonly List<DisabilityRulesDefinition> _disabilityRules = new List<DisabilityRulesDefinition>();
         private readonly Dictionary<string, List<MailDefinition>> _mailsByJournal = new Dictionary<string, List<MailDefinition>>(StringComparer.Ordinal);
         private readonly List<MailDefinition> _periodicMails = new List<MailDefinition>();
         private readonly SortedDictionary<string, ChatDefinition> _chats = new SortedDictionary<string, ChatDefinition>(StringComparer.Ordinal);
@@ -152,6 +153,9 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Cómo funcionan las licencias médicas en ese país (D8-2a), o null si todavía no las tiene.</summary>
         public SickLeaveRulesDefinition? SickLeaveRules(string countryId) => _sickLeaveRules.Find(r => r.CountryId == countryId);
+
+        /// <summary>Cómo funciona la pensión de invalidez en ese país (D8-3a), o null si su paquete no la trae.</summary>
+        public DisabilityRulesDefinition? DisabilityRules(string countryId) => _disabilityRules.Find(r => r.CountryId == countryId);
 
         /// <summary>Los riesgos por hábitos de la ficha médica (salud/, D8-1), en el orden de los paquetes.</summary>
         public IReadOnlyList<HealthRiskDefinition> HealthRisks => _healthRisks;
@@ -613,6 +617,19 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            if (file.Disability != null)
+            {
+                file.Disability.PackId = packId;
+                if (_disabilityRules.Any(r => r.PackId == packId))
+                {
+                    _errors.Add(new ContentError(sourceName, "el paquete ya tiene sus reglas de invalidez."));
+                }
+                else
+                {
+                    _disabilityRules.Add(file.Disability);
+                }
+            }
+
             foreach (HealthRiskDefinition risk in file.Risks)
             {
                 risk.PackId = packId;
@@ -882,6 +899,12 @@ namespace MistakesLife.Core.Content
             {
                 rules.CountryId = countryOfPack.TryGetValue(rules.PackId, out string? countryId) ? countryId : null;
                 ValidateSickLeaveRules(rules);
+            }
+
+            foreach (DisabilityRulesDefinition rules in _disabilityRules)
+            {
+                rules.CountryId = countryOfPack.TryGetValue(rules.PackId, out string? countryId) ? countryId : null;
+                ValidateDisabilityRules(rules);
             }
 
             foreach (CommuneHealthDefinition commune in _communeHealth)
@@ -3098,6 +3121,14 @@ namespace MistakesLife.Core.Content
                     }
                 }
 
+                if (DisabilityRules(country.Id) is DisabilityRulesDefinition disabilityRules)
+                {
+                    foreach (string key in Health.DisabilityRules.TextKeys.Concat(disabilityRules.Causes.Select(c => c.SequelId)))
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+                }
+
                 if (country.Economy?.JobSearch != null)
                 {
                     foreach (JobSearchMethodDefinition method in country.Economy.JobSearch.Methods)
@@ -3667,6 +3698,60 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>Revisa las reglas de invalidez: país, tramos, porcentajes, semanas y causas que existen.</summary>
+        private void ValidateDisabilityRules(DisabilityRulesDefinition rules)
+        {
+            string where = "invalidez del paquete " + rules.PackId;
+            if (rules.CountryId == null)
+            {
+                _errors.Add(new ContentError(where, "la invalidez va en el paquete de un país."));
+            }
+            else if (SickLeaveRules(rules.CountryId) == null)
+            {
+                _errors.Add(new ContentError(where, "un país con invalidez necesita licencias médicas: la invalidez nace de una licencia."));
+            }
+
+            double[] chances =
+            {
+                rules.PartialFrom, rules.TotalFrom, rules.TotalShare, rules.PartialShare, rules.UninsuredPartialShare, rules.Approval,
+                rules.ApprovalDownplayed, rules.ApprovalExaggerated, rules.TotalAmongApproved, rules.AppealWin, rules.AppealWinWithExam,
+            };
+            if (chances.Any(c => c < 0 || c > 1))
+            {
+                _errors.Add(new ContentError(where, "los tramos, los porcentajes y las probabilidades van entre 0 y 1."));
+            }
+
+            if (rules.PartialFrom <= 0.2 || rules.TotalFrom < rules.PartialFrom || rules.TotalFrom > 0.9)
+            {
+                _errors.Add(new ContentError(where, "parcial_desde va sobre 0,2 y total_desde entre parcial_desde y 0,9."));
+            }
+
+            if (rules.HearingWeeks < 1 || rules.RulingWeeks < 1 || rules.AppealWindowWeeks < 1 || rules.AppealResponseWeeks < 1
+                || rules.RenewalDays < 1 || rules.IncomeBaseYears < 1 || rules.MaximumAge < 18 || rules.ExamPrice < 0 || rules.SolidarityPension < 0)
+            {
+                _errors.Add(new ContentError(where, "las semanas, los días de licencia y los años son al menos 1; los montos no son negativos."));
+            }
+
+            foreach (DisabilityCauseDefinition cause in rules.Causes)
+            {
+                if (Diagnosis(cause.DiagnosisId) == null)
+                {
+                    _errors.Add(new ContentError(where, $"la causa '{cause.DiagnosisId}' no es un diagnóstico de salud/."));
+                }
+
+                CheckId(where, cause.SequelId, "secuela.");
+                if (cause.Chance < 0 || cause.Chance > 1)
+                {
+                    _errors.Add(new ContentError(where, $"la probabilidad de '{cause.DiagnosisId}' va entre 0 y 1."));
+                }
+            }
+
+            if (rules.Causes.GroupBy(c => c.DiagnosisId).Any(g => g.Count() > 1))
+            {
+                _errors.Add(new ContentError(where, "cada diagnóstico va una sola vez en causas."));
+            }
+        }
+
         private void ValidateHealthPlace(HealthPlaceDefinition place)
         {
             string where = $"lugar de salud {place.Id}";
@@ -4175,7 +4260,7 @@ namespace MistakesLife.Core.Content
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.FlechazoDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.FlechazoDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;

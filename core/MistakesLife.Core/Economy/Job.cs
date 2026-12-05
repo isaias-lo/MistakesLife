@@ -108,6 +108,9 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public double VacationDays { get; internal set; }
 
+        /// <summary>Si trabaja media jornada por una invalidez (D8-3a): su sueldo base ya es la mitad.</summary>
+        public bool HalfTime { get; internal set; }
+
         /// <summary>
         /// Si renunció con aviso: la semana (contada desde el inicio del calendario, como
         /// <see cref="Time.GameDate.TotalWeeks"/>) de su último día. Null si no ha renunciado.

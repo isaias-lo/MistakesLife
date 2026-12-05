@@ -242,6 +242,9 @@
         "texto": "opcion.infarto.rehabilitacion", "urgente": true,
         "tendencia": "jugador.responsabilidad",
         "efectos": [
+          "jugador.marcar('tuvo_infarto')",
+          "jugador.anotar_ficha('diagnostico.infarto')",
+          "jugador.dar_licencia('diagnostico.infarto', 60)",
           "jugador.salud -= 30",
           "jugador.felicidad -= 8"
         ]
@@ -250,6 +253,9 @@
         "texto": "opcion.infarto.seguir_igual",
         "tendencia": "100 - jugador.responsabilidad",
         "efectos": [
+          "jugador.marcar('tuvo_infarto')",
+          "jugador.anotar_ficha('diagnostico.infarto', 'sin_tratamiento')",
+          "jugador.dar_licencia('diagnostico.infarto', 30)",
           "jugador.salud -= 40",
           "jugador.felicidad -= 5"
         ]
