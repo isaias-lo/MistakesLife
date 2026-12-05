@@ -497,6 +497,21 @@ namespace MistakesLife.Unity
                 }
             }
 
+            if (view.Folder.Count > 0)
+            {
+                // La carpeta que llevas (idea 3): ✓ lo que ya tienes; los exámenes, si hacen falta, los pide la comisión.
+                Pieces.Section(_body, presenter.Text("ui.invalidez.la_carpeta"));
+                Pieces.Track(_body, view.Folder.Select(s => (s.Label, s.Detail, StepState(s.State))).ToList());
+                UiFactory.Label(_body, view.FolderNote, TextSize.Note, Theme.MutedInk);
+            }
+
+            if (view.Record.Count > 0)
+            {
+                // Lo que quedó en el acta (idea 4), con letra de máquina.
+                Pieces.Section(_body, presenter.Text("ui.invalidez.el_acta"));
+                Pieces.Record(_body, view.RecordTitle, view.Record, view.RecordNote);
+            }
+
             if (view.ScaleLabel.Length > 0)
             {
                 Pieces.Section(_body, presenter.Text("ui.invalidez.la_regla"));

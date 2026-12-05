@@ -500,6 +500,10 @@ namespace MistakesLife.Core.Saving
             // 77 → 78: los papeles de la casa (D7b-2a-1: promesa, tasación y títulos). Una compra guardada
             // que ya sabía cómo pagarse no tiene papeles: se queda esperando la firma, como antes.
             [77] = save => { },
+
+            // 78 → 79: quien preside la comisión médica de la invalidez (D8-3b parte 2). Una invalidez
+            // guardada queda sin esa persona: si ya estaba citada, la comisión la nombra esa misma semana.
+            [78] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

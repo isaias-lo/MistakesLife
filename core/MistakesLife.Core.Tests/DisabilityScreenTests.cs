@@ -93,7 +93,10 @@ namespace MistakesLife.Core.Tests
                 .Concat(view.Steps.SelectMany(s => new[] { s.Label, s.Detail }))
                 .Concat(view.Payers.SelectMany(s => new[] { s.Label, s.Detail }))
                 .Concat(view.Compare.SelectMany(c => new[] { c.Label, c.Amount }))
-                .Concat(view.Lines.SelectMany(l => new[] { l.Title, l.Mark, l.Detail }));
+                .Concat(view.Lines.SelectMany(l => new[] { l.Title, l.Mark, l.Detail }))
+                .Concat(view.Folder.SelectMany(s => new[] { s.Label, s.Detail }))
+                .Concat(new[] { view.FolderNote, view.RecordTitle, view.RecordNote })
+                .Concat(view.Record);
 
         private static void NoKeysNorDays(DisabilityView view)
         {
@@ -248,6 +251,82 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(-1, paper.LossPercent);
             Assert.Equal("Menos de 50 % · rechazada", paper.ScaleLabel);
             Assert.Equal("Invalidez parcial", presenter.Disability()!.Stamp);
+        }
+
+        [Fact]
+        public void LaCarpetaQueLlevas_TraeCarnetInformeYLicencias_YLosExamenesLosPideLaComision()
+        {
+            LifePresenter presenter = Worker();
+            Run(presenter, "jugador.dar_licencia('" + Cause + "', 30)");
+            Applied(presenter);
+
+            DisabilityView view = presenter.Disability()!;
+
+            Assert.Equal(new[] { "Carnet de identidad", "Informe de tu médica", "Tus licencias", "Exámenes" }, view.Folder.Select(f => f.Label));
+            Assert.Equal(DisabilityStepView.Next, view.Folder.Last().State);
+            Assert.Contains("los pide la comisión", view.Folder.Last().Detail);
+            Assert.Contains("no deciden solos", view.FolderNote);
+            Assert.Empty(view.Record);
+            Assert.Equal(string.Empty, view.RecordTitle);
+            NoKeysNorDays(view);
+        }
+
+        [Fact]
+        public void CitadoALaComision_LaSalaSeVeConQuienPreside_YLoQueContasteQuedaEnElActa()
+        {
+            LifePresenter presenter = Worker();
+            LifeSession session = presenter.Session;
+            Applied(presenter);
+
+            PendingEvent? hearing = null;
+            for (int week = 0; week < 30 && hearing == null; week++)
+            {
+                session.Advance(1);
+                while (session.Pending is PendingEvent pending)
+                {
+                    if (pending.EventId == "evento.chile.invalidez.comision")
+                    {
+                        hearing = pending;
+                        break;
+                    }
+
+                    session.Choose(pending.AvailableOptions[0]);
+                }
+            }
+
+            Assert.NotNull(hearing);
+            Disability disability = session.World.Player.Disability!;
+            Assert.NotNull(disability.BoardDoctorId);
+            MomentSceneView scene = presenter.MomentScene()!;
+            Assert.Equal(MomentSceneView.Out, scene.Scene);
+            Assert.Equal(DisabilityRules.BoardShape, scene.Outing!.Shape);
+            Assert.Equal(disability.BoardDoctorId, scene.Outing.Companion!.Id);
+            Assert.Equal("Preside la comisión", scene.Outing.Companion.Relation);
+
+            DisabilityRules.Testify(session.World, session.World.Player, Disability.Downplayed);
+            DisabilityView view = presenter.Disability()!;
+
+            Assert.Equal("Acta · Comisión Médica Regional", view.RecordTitle);
+            Assert.StartsWith("Refiere molestias leves", view.Record[0]);
+            Assert.Contains("más limitación de la que refiere", view.Record[2]);
+            Assert.StartsWith("Tres médicos · presidió ", view.RecordNote);
+            Assert.All(view.Folder, f => Assert.Equal(DisabilityStepView.Done, f.State));
+            NoKeysNorDays(view);
+        }
+
+        [Fact]
+        public void LoQueContasteConLaVerdad_QuedaEnElActaConTuSecuela()
+        {
+            LifePresenter presenter = Worker();
+            Disability disability = Applied(presenter);
+            DisabilityRules.Testify(presenter.Session.World, presenter.Session.World.Player, Disability.Truth);
+
+            DisabilityView view = presenter.Disability()!;
+
+            Assert.Equal("Refiere cansancio que no se le pasa con el descanso. Lo cuenta con calma y con ejemplos de su rutina.", view.Record[0]);
+            Assert.Equal("Trae carnet e informe de su médica tratante.", view.Record[1]);
+            Assert.Equal("Tres médicos · cada respuesta queda escrita.", view.RecordNote);
+            Assert.Null(disability.BoardDoctorId);
         }
     }
 }

@@ -575,6 +575,10 @@ Simplificaciones:
 - El accidente del trabajo todavía paga como los demás (por la AFP o el Estado): la pensión de la mutual (Ley 16.744: 70 % o 35 % del sueldo base) va en D8-3c, junto con la nueva evaluación a los tres años y el paso a la pensión de vejez a los 65.
 - El infarto ahora da licencia (60 días con rehabilitación, 30 sin ella): estimación, sin fuente.
 
+La comisión médica (D8-3b parte 2, 2026-12-05):
+- No hace falta llevar exámenes para pedir la pensión; los antecedentes que lleves se consideran pero no deciden solos, y los exámenes que hagan falta los pide la comisión, con financiamiento compartido entre el afiliado y la AFP según su ingreso ([Superintendencia de Pensiones: ¿Debo presentar antecedentes médicos?](https://www.spensiones.cl/portal/institucional/594/w3-article-2965.html)). Por eso la carpeta del juego se muestra pero no cambia la probabilidad, y los exámenes de la comisión todavía no se cobran: falta el porcentaje de copago por tramo de ingreso.
+- Quien preside la comisión es una médica o un médico de 45 a 66 años: estimación, sin fuente.
+
 
 ## Los papeles de la casa: promesa, tasación y títulos (D7b-2a-1, `economia.vivienda.comprar.tramites`, 2026-12-05)
 

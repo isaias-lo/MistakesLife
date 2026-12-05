@@ -1356,6 +1356,46 @@ namespace MistakesLife.Unity
             return card;
         }
 
+        /// <summary>
+        /// El acta (D8-3b, idea 4 de la invalidez): un papel con su encabezado y lo que quedó escrito,
+        /// con letra de máquina (la letra mono, impresa y legible), una línea por cosa dicha, y abajo
+        /// quién estaba. Así el jugador ve cómo sus palabras se volvieron un papel que otros leen.
+        /// </summary>
+        public static RectTransform Record(Transform parent, string title, IEnumerable<string> lines, string note)
+        {
+            RectTransform card = UiFactory.Child(parent, "Acta");
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            VerticalLayoutGroup layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(32, 32, 26, 28);
+            layout.spacing = 12;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            UiFactory.Label(card, title, TextSize.Note, Theme.PaperInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+            RectTransform rule = UiFactory.Child(card, "Corte");
+            Image cut = rule.gameObject.AddComponent<Image>();
+            cut.color = Theme.PaperRule;
+            cut.raycastTarget = false;
+            rule.gameObject.AddComponent<LayoutElement>().preferredHeight = 2;
+            foreach (string line in lines)
+            {
+                UiFactory.Label(card, line, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+            }
+
+            if (note.Length > 0)
+            {
+                UiFactory.Label(card, note, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            return card;
+        }
+
         /// <summary>Alto mínimo de una línea de papel que se toca (el tamaño de un botón).</summary>
         private const int TouchHeight = 88;
 

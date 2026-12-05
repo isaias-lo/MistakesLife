@@ -423,7 +423,7 @@ namespace MistakesLife.Core.Saving
                     ProposalWeek = c.Disability.ProposalDate?.TotalWeeks, AppliedWeek = c.Disability.Applied?.TotalWeeks, Statement = c.Disability.Statement,
                     HearingWeek = c.Disability.Hearing?.TotalWeeks, DecidedWeek = c.Disability.Decided?.TotalWeeks, AppealWeek = c.Disability.AppealDate?.TotalWeeks,
                     AppealWithExam = c.Disability.AppealWithExam, Folio = c.Disability.Folio, LossPercent = c.Disability.LossPercent,
-                    Pension = c.Disability.Pension, Payer = c.Disability.Payer, Step = c.Disability.Step, JobSettled = c.Disability.JobSettled,
+                    Pension = c.Disability.Pension, Payer = c.Disability.Payer, Step = c.Disability.Step, JobSettled = c.Disability.JobSettled, BoardDoctorId = c.Disability.BoardDoctorId,
                 },
                 UnemploymentClaim = c.UnemploymentClaim == null ? null : new UnemploymentClaimData
                 {

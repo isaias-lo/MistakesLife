@@ -649,6 +649,7 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-cara.png"), faceTab: "cara");
             count += WitnessCard(content, folder);
             count += MomentScenes(content, folder);
+            count += DisabilityBoard(content, folder);
             count += MomentTones(content, folder);
             return count;
         }
@@ -778,6 +779,66 @@ namespace MistakesLife.Unity.Editor
 
             Debug.LogWarning("Capturas: ningún mes dejó la escena en un lugar para pantalla-mes-escena.png.");
 
+            return count;
+        }
+
+        /// <summary>
+        /// D8-3b parte 2: la sala de la comisión médica con quien la preside (pantalla-invalidez-comision.png)
+        /// y, después de contar el caso con la verdad, el expediente con la carpeta y el acta
+        /// (pantalla-invalidez-acta.png). Usa una vida propia de Chile, de unos 40 años, para no
+        /// cambiar la vida de las otras capturas; la invalidez se pide con la parte pública del núcleo.
+        /// </summary>
+        private static int DisabilityBoard(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 7, "pais.chile"));
+            for (int step = 0; step < 800 && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 40; step++)
+            {
+                if (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(0);
+                }
+                else
+                {
+                    life.AdvanceUntilSomething();
+                }
+            }
+
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (life.Phase == LifePhase.Over || player.Residence == null || content.DisabilityRules(player.Residence.CountryId) == null)
+            {
+                Debug.LogWarning("Capturas: la vida de Chile no llegó a los 40; no sale pantalla-invalidez-comision.png.");
+                return 0;
+            }
+
+            while (life.Phase == LifePhase.Choosing)
+            {
+                life.Choose(0);
+            }
+
+            player.Disability = new MistakesLife.Core.Health.Disability(world.Date, "diagnostico.cancer", "secuela.fatiga_cronica", MistakesLife.Core.Health.DisabilityStatus.Proposed);
+            MistakesLife.Core.Health.DisabilityRules.Apply(world, player);
+            int count = 0;
+            for (int step = 0; step < 60; step++)
+            {
+                if (life.Phase != LifePhase.Choosing)
+                {
+                    life.AdvanceWeek();
+                    continue;
+                }
+
+                if (life.Session.Pending?.EventId == "evento.chile.invalidez.comision")
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez-comision.png"));
+                    life.Choose(0);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez-acta.png"), health: "invalidez");
+                    return count;
+                }
+
+                life.Choose(0);
+            }
+
+            Debug.LogWarning("Capturas: no llegó la citación de la comisión; no sale pantalla-invalidez-comision.png.");
             return count;
         }
 

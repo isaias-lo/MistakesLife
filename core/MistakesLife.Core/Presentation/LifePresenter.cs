@@ -878,6 +878,11 @@ namespace MistakesLife.Core.Presentation
                 return NotaryScene(person, captionKey);
             }
 
+            if (momentPlace == Health.DisabilityRules.BoardPlace)
+            {
+                return BoardScene(captionKey);
+            }
+
             MapPlaceDefinition? place = Session.Content.MapPlaceOfMoment(momentPlace);
             if (place == null)
             {
@@ -924,6 +929,24 @@ namespace MistakesLife.Core.Presentation
                 : Member(interviewer, T("ui.entrevista.seria_tu_jefatura." + (interviewer.Sex == Sex.Female ? "f" : "m")), false);
             var outing = new OutingView(JobMeetingRules.MeetingPlace, JobMeetingRules.MeetingShape, where, Member(player, string.Empty, true), companion);
             return new MomentSceneView(MomentSceneView.Out, null, outing, interviewer?.Id, caption);
+        }
+
+        /// <summary>
+        /// D8-3b parte 2: la sala de la comisión médica. Tú en la silla sola al frente y, de pie para
+        /// saludarte, quien preside la comisión; detrás, la mesa de los tres médicos con tu carpeta.
+        /// </summary>
+        private MomentSceneView BoardScene(string? captionKey)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Character? president = player.Disability?.BoardDoctorId is int id && world.TryGetCharacter(id, out Character? found) && found.IsAlive ? found : null;
+            string place = T(Health.DisabilityRules.BoardPlace);
+            string where = president == null ? place : place + " · " + Text("ui.barrio.con", president.FirstName);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            HomeMemberView? companion = president == null ? null
+                : Member(president, T("ui.invalidez.preside." + (president.Sex == Sex.Female ? "f" : "m")), false);
+            var outing = new OutingView(Health.DisabilityRules.BoardPlace, Health.DisabilityRules.BoardShape, where, Member(player, string.Empty, true), companion);
+            return new MomentSceneView(MomentSceneView.Out, null, outing, president?.Id, caption);
         }
 
         /// <summary>
@@ -5113,10 +5136,43 @@ namespace MistakesLife.Core.Presentation
                     MedicalLineView.ToneBad));
             }
 
+            // La carpeta que llevas (idea 3) y lo que quedó en el acta (idea 4): solo en tu expediente.
+            var folder = new List<DisabilityStepView>();
+            string folderNote = string.Empty;
+            var record = new List<string>();
+            string recordTitle = string.Empty;
+            string recordNote = string.Empty;
+            if (!mail)
+            {
+                bool heard = disability.Hearing.HasValue;
+                int leaves = player.SickLeaves.Count(l => l.CauseId == disability.CauseId);
+                folder.Add(new DisabilityStepView(T("ui.invalidez.carpeta.carnet"), T("ui.invalidez.carpeta.carnet.detalle"), DisabilityStepView.Done));
+                folder.Add(new DisabilityStepView(T("ui.invalidez.carpeta.informe"), Text("ui.invalidez.carpeta.informe.detalle", T(disability.SequelId)), DisabilityStepView.Done));
+                if (leaves > 0)
+                {
+                    folder.Add(new DisabilityStepView(T("ui.invalidez.carpeta.licencias"), Text(leaves == 1 ? "ui.invalidez.carpeta.licencias.una" : "ui.invalidez.carpeta.licencias.varias", leaves, T(disability.CauseId)), DisabilityStepView.Done));
+                }
+
+                folder.Add(new DisabilityStepView(T("ui.invalidez.carpeta.examenes"), T("ui.invalidez.carpeta.examenes.detalle"), heard ? DisabilityStepView.Done : DisabilityStepView.Next));
+                folderNote = T(heard ? "ui.invalidez.carpeta.nota.llevaste" : "ui.invalidez.carpeta.nota");
+
+                if (disability.Statement is string said)
+                {
+                    recordTitle = T("ui.invalidez.acta.titulo");
+                    record.Add(Text("ui.invalidez.acta.refiere." + said, T(disability.SequelId + ".acta")));
+                    record.Add(leaves > 0 ? Text("ui.invalidez.acta.trae.licencias", leaves) : T("ui.invalidez.acta.trae"));
+                    record.Add(T("ui.invalidez.acta.examen." + said));
+                    Character? president = disability.BoardDoctorId is int doctorId && Session.World.TryGetCharacter(doctorId, out Character? found) ? found : null;
+                    recordNote = president == null ? T("ui.invalidez.acta.nota")
+                        : Text("ui.invalidez.acta.nota.preside", T("ui.invalidez.doctor." + (president.Sex == Sex.Female ? "f" : "m")), president.LastName.Split(' ')[0]);
+                }
+            }
+
             string subtitle = disability.Folio > 0 ? Text("ui.invalidez.folio", Number(disability.Folio)) : T("ui.invalidez.en_tramite");
             string summary = stamp + " · " + (approved ? T(disability.Payer) : T("ui.invalidez.resumen." + state));
             return new DisabilityView(T(mail ? "ui.invalidez.dictamen" : "ui.invalidez.titulo"), subtitle, stamp, tone, steps, stepNote,
-                loss, partial, total, scaleLabel, scaleNote, compare, compareNote, compare.Count == 0 ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad, payers, lines, summary);
+                loss, partial, total, scaleLabel, scaleNote, compare, compareNote, compare.Count == 0 ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad, payers, lines, summary,
+                folder, folderNote, recordTitle, record, recordNote);
         }
 
         /// <summary>
