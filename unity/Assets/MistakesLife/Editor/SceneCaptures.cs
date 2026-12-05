@@ -595,6 +595,7 @@ namespace MistakesLife.Unity.Editor
 
             // Tu banco (D6-1c): elegir dónde abrir la cuenta, la respuesta, la cuenta, la cartola y el aviso.
             count += Bank(content, folder);
+            count += Budget(content, folder);
 
             // La carpeta del juzgado, con un juicio por deudas que ya avanzó unas semanas.
             count += CourtFolder(content, folder);
@@ -870,6 +871,53 @@ namespace MistakesLife.Unity.Editor
         /// Tu banco (D6-1c), en una vida de Chile: a los 18, sin cuenta, los bancos para elegir y la
         /// respuesta del primero que te abre; a los 25, la cuenta, la cartola y el aviso de lo que llegó.
         /// </summary>
+        /// <summary>
+        /// Tu presupuesto (D15-3h2): el anillo con tus gastos, la hoja de decisión de un gasto, el
+        /// comprobante timbrado de un cambio y la lista con ese cambio esperando su mes. Para que se
+        /// vean todos los grupos, la foto usa una vida armada igual que en BudgetTests: 26 años, sola
+        /// en un departamento, con sueldo, cuentas, micro, celular, gastos personales y súper.
+        /// </summary>
+        private static int Budget(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 5, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            var world = session.World;
+            new MistakesLife.Core.Simulation.WeekCycle().AdvanceWeeks(world, (26 * MistakesLife.Core.Time.GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+            var player = world.Player;
+            double index = world.EconomyOf("pais.chile")!.PriceIndex;
+            player.SetFlag(MistakesLife.Core.Economy.HousingRules.LivesOnOwnFlag);
+            player.SetFlag("trabajando");
+            decimal net = MistakesLife.Core.Economy.PayrollCalculator.ToToday(850000m, index);
+            player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, net, 1);
+            player.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, net, new List<MistakesLife.Core.Economy.PayslipLine>(), net);
+            player.Lease = new MistakesLife.Core.Economy.Lease("vivienda.departamento", player.Residence!.CommuneId, 380000m, index, 12, 0);
+            player.Services.Clear();
+            player.Services["servicio.cuentas"] = "servicio.cuentas.normal";
+            player.Services["servicio.transporte"] = "servicio.transporte.bus_y_metro";
+            player.Services["servicio.celular"] = "servicio.celular.prepago";
+            player.Services["servicio.internet"] = "servicio.internet.basico";
+            player.Services["servicio.personales"] = "servicio.personales.normal";
+            player.GroceryBasketId = "compra.basica";
+            player.BudgetSince["servicio.transporte"] = world.Date.TotalWeeks - 35;
+            var life = new LifePresenter(session);
+            int count = 0;
+            if (life.Budget() != null)
+            {
+                // Tu presupuesto (D15-3h2): el anillo con tus gastos, la hoja de decisión de un gasto,
+                // el comprobante timbrado de un cambio y, después, la lista con ese cambio esperando su mes.
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto.png"), bank: BankCapture.Budget);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto-comparar.png"), bank: BankCapture.BudgetCompare);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto-comprobante.png"), bank: BankCapture.BudgetReceipt);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto-pendiente.png"), bank: BankCapture.Budget);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: esta vida todavía no tiene presupuesto; no sale pantalla-presupuesto.png.");
+            }
+
+            return count;
+        }
+
         private static int Bank(ContentDatabase content, string folder)
         {
             var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
@@ -986,16 +1034,6 @@ namespace MistakesLife.Unity.Editor
                 }
             }
 
-            if (life.Budget() != null)
-            {
-                // Tu presupuesto (D6-3b): la lista de tu mes y la hoja para comparar las opciones de un gasto.
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto.png"), bank: BankCapture.Budget);
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-presupuesto-comparar.png"), bank: BankCapture.BudgetCompare);
-            }
-            else
-            {
-                Debug.LogWarning("Capturas: esta vida todavía no tiene presupuesto; no sale pantalla-presupuesto.png.");
-            }
 
             if (life.Savings() != null)
             {
@@ -1121,6 +1159,7 @@ namespace MistakesLife.Unity.Editor
             CardAnswer,
             Budget,
             BudgetCompare,
+            BudgetReceipt,
             SavingsChoose,
             Savings,
         }
@@ -2015,9 +2054,9 @@ namespace MistakesLife.Unity.Editor
                 {
                     screen.ShowBankNoticeForCapture();
                 }
-                else if (bank == BankCapture.Budget || bank == BankCapture.BudgetCompare)
+                else if (bank == BankCapture.Budget || bank == BankCapture.BudgetCompare || bank == BankCapture.BudgetReceipt)
                 {
-                    screen.OpenBudgetForCapture(bank == BankCapture.BudgetCompare);
+                    screen.OpenBudgetForCapture(bank == BankCapture.BudgetCompare, bank == BankCapture.BudgetReceipt);
                 }
                 else if (bank == BankCapture.SavingsChoose || bank == BankCapture.Savings)
                 {

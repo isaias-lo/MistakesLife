@@ -289,6 +289,7 @@ namespace MistakesLife.Core.Events
             ev.FixedDayOfYear.HasValue && world.Date.ContainsDayOfYear(ev.FixedDayOfYear.Value) || ev.OnBirthday
             || (ev.OnAppointment && Health.HealthPlaceRules.IsDue(world, player))
             || (ev.OnSickLeaveRejected && Health.SickLeaveRules.CanAppeal(player))
+            || (ev.OnDisabilityStep && Health.DisabilityRules.IsDue(player))
             || (ev.OnHouseVisit && Economy.HomeVisitRules.IsDue(world, player))
             || (ev.OnMortgageAnswer && Economy.MortgageRules.IsDue(player))
             || (ev.OnJobMeeting && Economy.JobMeetingRules.IsDue(world, player))

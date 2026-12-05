@@ -326,6 +326,8 @@ Lo que se paga cada mes porque el jugador lo **contrató** (el plan del celular;
 - `condiciones` (opcional): cuándo se cobra lo contratado. En el celular, el prepago solo se paga si tiene celular (si se lo robaron, no carga), pero un plan sigue llegando en la boleta.
 - `compartido` (opcional): se divide en dos si tiene pareja.
 - `presupuesto` (opcional, D6-3b): en qué grupo de tu presupuesto se ve y se cambia: `casa`, `moverte` o `tu` (la comida es la compra del súper). Cada opción de un servicio con `presupuesto`, y cada compra del súper, necesita en `lang/` su nombre corto (`<id>.corto`, como "Cuidando") y lo que ganas (`<id>.ganas`), lo que pierdes (`<id>.pierdes`) o las dos cosas, sin montos: el presupuesto agrega solo cuánto ahorras o pagas de más comparado con lo que tienes hoy. El servicio mismo necesita su nombre (`servicio.cuentas`: "Luz, agua y gas"). Sin `presupuesto`, el gasto solo se ve en el presupuesto, en "Lo demás".
+- `icono` (opcional, D15-3h2): el emoji del servicio en tu presupuesto, siempre junto a su nombre (su PNG de Twemoji va en `unity/Assets/MistakesLife/Resources/Iconos`). Todo servicio con `presupuesto` lo lleva, y `economia.supermercado` lleva el suyo (`"icono": "🛒"`); la prueba `CadaGastoQueSeCambia_TieneSuIconoConSuImagen` lo revisa.
+- **Cambiar un gasto en el presupuesto** (D15-3h2, decisión de Isaias del 04-12-2026): lo que el jugador cambia en Tu presupuesto rige desde el mes siguiente y cada gasto se cambia una sola vez al mes (`BudgetRules`; el cambio espera en `Character.PendingBudget` y empieza al cobrar los gastos del mes). La primera vez que elige un gasto rige al tiro. Cada cambio deja en el diario `diario.presupuesto.<última parte del id>` (`diario.presupuesto.celular`, `diario.presupuesto.compra`): si un correo la escucha con `al_anotar` (la compañía de celular y la de internet confirman el cambio), el comprobante lleva el timbre "Contratado"; si no, "Decidido". Un servicio nuevo con `presupuesto` necesita esa línea en `lang/` y, si en la vida real una empresa lo confirma, su correo. Lo que cambian los efectos (`jugador.contratar`, `jugador.elegir_compra`) sigue rigiendo al tiro.
 - `cantidad` (opcional): una expresión que dice por cuántos se paga cada mes. El jardín se paga por cada hijo chico (`"jugador.hijos_en_casa_entre(0, 3)"`) y el colegio por cada hijo en edad escolar (`"jugador.hijos_en_casa_entre(4, 17)"`). Si da 0, ese mes no se cobra. Si falta, se paga una vez.
 - Servicios que ya existen: `servicio.celular` (prepago, plan, plan_ilimitado) `servicio.transporte` (caminando, bus, bus_y_metro: el pasaje por 44 viajes al mes) `servicio.internet` (basico, rapido; compartido) `servicio.cuentas` (cuidando, normal, sin_cuidar: luz, agua y gas; compartido; no se cobra si el arriendo incluye las cuentas) `servicio.jardin_hijos` (en_casa, publico, particular; por cada hijo de 0 a 3 años; compartido) `servicio.colegio_hijos` (gratuito, copago, particular; por cada hijo de 4 a 17 años; compartido) y, solo en Chile, `servicio.personales` (austero, normal, gustos: ropa, salidas y cuidado personal) y `servicio.arancel` (gratuidad, familia, y por institución `pago_*`, `brecha_*` que es lo que no cubre el CAE, y `mitad_*` al pasarse de la duración formal con gratuidad; solo se cobra mientras estudia).
 - Todo país debe tener los servicios y opciones que usan los eventos.
@@ -1281,6 +1283,28 @@ Cada paso deja una línea en el diario (`diario.licencia.inicio`, `.sin_subsidio
 
 Los accidentes del trabajo y de trayecto (D8-2c, `events/salud_accidentes.json` de Chile) dan la licencia con `jugador.dar_licencia_mutual(...)`: la mutual la autoriza al tiro, la paga sin los días sin pago (`pagador.mutual`) y escribe `diario.licencia.mutual`, que trae su correo y los mensajes de tu gente. El choque de tránsito y la apendicitis (`events/salud_operaciones.json` de base) son licencias comunes. Sus causas son diagnósticos de `salud/ficha.json` (`diagnostico.accidente_trabajo`, `.accidente_trayecto`, `.accidente_transito`, `.apendicitis`).
 
+### Invalidez (D8-3a)
+
+El paquete de un país dice cómo funciona su pensión de invalidez en un archivo `salud/` con el objeto `invalidez` (en Chile, `packs/countries/chile/salud/invalidez.json`). Un país sin ese objeto no tiene invalidez; un país con invalidez necesita `licencias`, porque la invalidez nace de una licencia.
+
+| Campo | Qué dice |
+|---|---|
+| `edad_maxima` | Desde esa edad ya no se pide: corresponde la pensión de vejez (Chile: 65) |
+| `parcial_desde`, `total_desde` | Pérdida de capacidad de trabajo desde la que hay invalidez parcial (0,5) y total (dos tercios) |
+| `pension_total`, `pension_parcial` | Parte del ingreso base que paga la pensión si estabas cubierto por el seguro (0,7 y 0,5) |
+| `anios_ingreso_base` | Años de sueldos imponibles que promedia el ingreso base (10). Se va promediando cada mes con contrato |
+| `sin_seguro_parcial` | Sin seguro, la parte de la pensión de tu propio ahorro que recibes con invalidez parcial (0,7; con total, toda) |
+| `pension_solidaria` | La pensión solidaria de invalidez del Estado, al mes: si lo anterior da menos, se recibe este monto |
+| `cita_semanas`, `dictamen_semanas` | Semanas desde que la pides hasta la comisión médica, y desde la comisión hasta el dictamen |
+| `reclamo_plazo_semanas`, `reclamo_respuesta_semanas` | Semanas para reclamar un rechazo y semanas que tarda la respuesta |
+| `aprobacion`, `aprobacion_fuerte`, `aprobacion_exagera` | Probabilidad de que la aprueben si cuentas la verdad, si te haces el fuerte o si exageras |
+| `parte_total` | De las aprobadas, la parte que es invalidez total (el resto es parcial) |
+| `reclamo_gana`, `reclamo_gana_con_examen`, `precio_examen` | Probabilidad de ganar el reclamo, con un examen nuevo, y lo que cuesta ese examen |
+| `licencia_dias` | Días de cada licencia que tu médico te renueva mientras dura el trámite |
+| `causas` | Lista de `{ "diagnostico", "secuela", "probabilidad" }`: al terminar una licencia por ese diagnóstico, con esa probabilidad queda la secuela (`secuela.x`, que es también la clave de su texto) y tu médico te propone pedir la pensión |
+
+Los pasos que detienen el tiempo son momentos con `"fecha": "invalidez"`; sus condiciones dicen cuál con `jugador.invalidez_paso`: `'propuesta'` (tu médico te lo dice), `'comision'` (te cita la comisión médica), `'rechazo'` (llegó el dictamen rechazado y puedes reclamar) y `'pega'` (aprobada: qué haces con tu trabajo). Cada efecto vale solo en su paso. Cada paso deja una línea en el diario (`diario.invalidez.pedida`, `.comision`, `.aprobada.total`, `.aprobada.parcial`, `.rechazada`, `.reclamo`, `.reclamo_perdido`, `.media_jornada`, `.dejo_pega`), que escuchan los correos y los mensajes de tu gente con `al_anotar`. La pensión llega al empezar cada mes como `movimiento.pension_invalidez`. Mientras dura el trámite no se anota la vuelta a la pega: el médico renueva la licencia.
+
 ## Mensajito (chats/)
 
 Mensajito es la app de mensajes del celular. **Nadie inventado escribe**: cada mensaje lo manda una persona real de la vida del jugador (su mamá, su pareja, un amigo que conoció en un evento, un ex), y solo si siente lo que el mensaje pide. Llega por algo que pasó en la vida del jugador (una línea de su diario, como su cumpleaños) o, de vez en cuando, porque esa persona se acordó de él. Los mensajes de un paquete van en `chats/*.json` (una lista):
@@ -1730,6 +1754,10 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.dar_licencia('diagnostico.x', días)` | El médico le da una licencia por esa causa (solo efectos, D8-2a; ver "Licencias médicas"). Sin trabajo, o en un país sin licencias, no pasa nada |
 | `jugador.dar_licencia_mutual('diagnostico.x', días)` | Licencia por un accidente del trabajo o de trayecto (D8-2c): la da y la paga la mutual (Ley 16.744), queda autorizada al tiro, sin meses cotizados y pagada desde el primer día. Con trabajo informal, sin subsidio |
 | `jugador.reclamar_licencia(0 o 1)`, `jugador.no_reclamar_licencia()` | Reclama el rechazo de su licencia (1: con informe de su médico, gasta 2 tardes; 0: 1 tarde) o lo acepta (solo efectos, D8-2a) |
+| `jugador.pedir_invalidez()`, `jugador.no_pedir_invalidez()`, `jugador.otra_opinion_invalidez()` | Lo que decide cuando su médico le propone la pensión de invalidez: la pide en su AFP, vuelve a la pega con su secuela, o pide otra opinión (1 tarde, una sola vez; vuelve a decidir en 2 semanas) (solo efectos, D8-3a) |
+| `jugador.declarar_invalidez('verdad' o 'fuerte' o 'exagera')` | Lo que cuenta delante de la comisión médica: cambia la probabilidad del dictamen (solo efectos, D8-3a) |
+| `jugador.reclamar_invalidez(0 o 1)`, `jugador.no_reclamar_invalidez()` | Reclama el dictamen rechazado (1: con un examen nuevo, 2 tardes y su precio; 0: 1 tarde) o lo acepta (solo efectos, D8-3a) |
+| `jugador.media_jornada_invalidez()`, `jugador.dejar_pega_invalidez()`, `jugador.seguir_pega_invalidez()` | Con la invalidez aprobada: sigue con media jornada (la mitad del sueldo), deja la pega o sigue igual (solo efectos, D8-3a) |
 | `jugador.aceptar_credito_casa()`, `jugador.ver_respuesta_banco()` | Sigue con el crédito hipotecario del banco de menor tasa que se lo preaprobó, o solo lee la respuesta (solo efectos, D7b-1c) |
 | `jugador.elegir_casa()`, `jugador.ofrecer_casa()`, `jugador.pensar_casa()`, `jugador.seguir_buscando_casa()` | Lo que decide en la visita a una casa en venta: se la queda, ofrece menos (el dueño contesta en días), lo piensa (decide después en la app) o la deja (solo efectos, D7b-1b; es un error si no está viendo ninguna casa) |
 | `jugador.terminar_cita_flechazo()` | Se conocieron en persona en la cita de Flechazo de esta semana: anota `diario.flechazo.primera_cita` (solo efectos; es un error sin cita) |
@@ -1786,6 +1814,8 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.hora_medica`, `jugador.lugar_hora` | Si su hora médica es esta semana (o ya pasó sin atenderse), y el lugar de salud de su hora (`nada` si no tiene) (D8-1b) |
 | `jugador.con_licencia`, `jugador.licencia_rechazada`, `jugador.tardes_libres` | Si está con licencia médica esta semana, si su licencia está rechazada y todavía puede reclamar (D8-2a), y cuántas tardes libres le quedan este mes |
 | `jugador.causa_licencia` | La causa (id del diagnóstico) de la licencia que tiene esta semana, o `''` si no está con licencia (D8-2c; así la pieza muestra las muletas si fue un accidente) |
+| `jugador.invalidez_paso`, `jugador.invalidez`, `jugador.secuela` | El paso de la pensión de invalidez que espera su momento (`'propuesta'`, `'comision'`, `'rechazo'`, `'pega'` o `''`), el grado aprobado (`'parcial'`, `'total'` o `''`) y la secuela que le quedó (`'secuela.x'` o `''`) (D8-3a) |
+| `jugador.invalidez_en_tramite`, `jugador.pidio_otra_opinion` | Si la pensión está pedida, evaluada o reclamada, y si ya pidió otra opinión (D8-3a) |
 | `persona.consultas_contigo` | Cuántas veces esa persona ha atendido al jugador como médico (3 o más: su médico de cabecera) |
 | `jugador.diagnosticos_sin_tratar`, `jugador.riesgos_altos` | Cuántos diagnósticos de su ficha no se trata y cuántos riesgos por hábitos tiene altos |
 | `jugador.vecinos`, `jugador.denuncias_comuna` | Cuántos vecinos con nombre tiene (0 si no arrienda) y los delitos de mayor connotación social denunciados al año por cada 100 mil habitantes en su comuna (de la `ficha` de la comuna; 0 si no tiene el dato) |

@@ -127,6 +127,9 @@ namespace MistakesLife.Core.Economy
                 return;
             }
 
+            // Los cambios del presupuesto pedidos el mes pasado empiezan a regir antes de cobrar.
+            BudgetRules.ApplyPending(world, _content, player);
+
             var lines = new List<PayslipLine>();
             var scope = new EventScope(world, _content, player, null, readOnly: true);
             // Solo si viven juntos: con quien solo pololea, cada uno paga lo suyo.

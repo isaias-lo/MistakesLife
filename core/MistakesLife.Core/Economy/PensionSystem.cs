@@ -62,6 +62,14 @@ namespace MistakesLife.Core.Economy
                         decimal saved = payslip.Amount(account.Deduction) * (decimal)account.ShareToAccount;
                         character.PensionFund += saved / (decimal)economy.PriceIndex;
                         character.ContributedMonths++;
+
+                        // El ingreso base del seguro de invalidez (D8-3a): el promedio de sus sueldos
+                        // imponibles de los últimos años (Chile: 10, DL 3.500 art. 57).
+                        DisabilityRulesDefinition? disability = _content.DisabilityRules(character.Residence.CountryId);
+                        if (disability != null)
+                        {
+                            AddToSalaryBase(character, payslip.Taxable / (decimal)economy.PriceIndex, disability.IncomeBaseYears);
+                        }
                     }
                 }
 
@@ -158,9 +166,13 @@ namespace MistakesLife.Core.Economy
         /// Suma un mes de sueldo al promedio de los últimos años: promedio móvil
         /// que pesa un mes de anos_promedio × 12. El primer mes con aporte es el promedio.
         /// </summary>
-        public static void AddToSalaryBase(Character character, decimal realGross, PayAsYouGoPensionDefinition rules)
+        public static void AddToSalaryBase(Character character, decimal realGross, PayAsYouGoPensionDefinition rules) =>
+            AddToSalaryBase(character, realGross, rules.AverageYears);
+
+        /// <summary>Lo mismo, con los años que promedia (el ingreso base del seguro de invalidez usa los suyos).</summary>
+        public static void AddToSalaryBase(Character character, decimal realGross, int averageYears)
         {
-            int months = Math.Max(1, rules.AverageYears * 12);
+            int months = Math.Max(1, averageYears * 12);
             character.PensionSalaryBase = character.PensionSalaryBase <= 0
                 ? realGross
                 : character.PensionSalaryBase + ((realGross - character.PensionSalaryBase) / months);

@@ -30,5 +30,14 @@ namespace MistakesLife.Core.Presentation
         public bool Short { get; }
 
         public IReadOnlyList<BudgetGroupView> Groups { get; }
+
+        /// <summary>
+        /// El anillo de tu sueldo (D15-3h2): un tramo por grupo de gasto, lo que apartas y lo que
+        /// te queda, cada uno con su parte del sueldo. Vacío sin sueldo.
+        /// </summary>
+        public IReadOnlyList<BudgetSliceView> Slices { get; set; } = new List<BudgetSliceView>();
+
+        /// <summary>Qué porcentaje del sueldo te queda al mes (0 si no alcanza), o -1 sin sueldo.</summary>
+        public int LeftPercent { get; set; } = -1;
     }
 }

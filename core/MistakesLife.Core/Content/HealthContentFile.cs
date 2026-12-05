@@ -19,6 +19,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("licencias")]
         public SickLeaveRulesDefinition? SickLeave { get; set; }
 
+        /// <summary>Cómo funciona la pensión de invalidez en el país del paquete (D8-3a), o null.</summary>
+        [JsonProperty("invalidez")]
+        public DisabilityRulesDefinition? Disability { get; set; }
+
         [JsonProperty("riesgos")]
         public List<HealthRiskDefinition> Risks { get; set; } = new List<HealthRiskDefinition>();
     }

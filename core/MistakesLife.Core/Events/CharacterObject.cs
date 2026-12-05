@@ -263,6 +263,21 @@ namespace MistakesLife.Core.Events
                     return Value.FromText(MistakesLife.Core.Health.SickLeaveRules.Active(_character, ((EventScope)scope).World.Date)?.CauseId ?? string.Empty);
                 case "licencia_rechazada":
                     return Value.FromBool(MistakesLife.Core.Health.SickLeaveRules.CanAppeal(_character));
+                case "invalidez_paso":
+                    return Value.FromText(MistakesLife.Core.Health.DisabilityRules.Step(_character));
+                case "invalidez":
+                    {
+                        MistakesLife.Core.Health.DisabilityDegree degree = MistakesLife.Core.Health.DisabilityRules.DegreeOf(_character);
+                        return Value.FromText(degree == MistakesLife.Core.Health.DisabilityDegree.Total ? "total"
+                            : degree == MistakesLife.Core.Health.DisabilityDegree.Partial ? "parcial" : string.Empty);
+                    }
+
+                case "invalidez_en_tramite":
+                    return Value.FromBool(_character.Disability?.InProcess ?? false);
+                case "pidio_otra_opinion":
+                    return Value.FromBool(_character.Disability?.SecondOpinion ?? false);
+                case "secuela":
+                    return Value.FromText(_character.Disability?.SequelId ?? string.Empty);
                 case "tardes_libres":
                     return Value.FromNumber(FreeTimeRules.Left(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "companeros":
@@ -1450,6 +1465,85 @@ namespace MistakesLife.Core.Events
                     if (MistakesLife.Core.Health.SickLeaveRules.CanAppeal(_character))
                     {
                         MistakesLife.Core.Health.SickLeaveRules.AcceptRejection(_character);
+                    }
+
+                    return Value.Null;
+                case "pedir_invalidez":
+                case "no_pedir_invalidez":
+                case "otra_opinion_invalidez":
+                case "no_reclamar_invalidez":
+                case "media_jornada_invalidez":
+                case "dejar_pega_invalidez":
+                case "seguir_pega_invalidez":
+                    {
+                        // Los pasos de la pensión de invalidez (D8-3a): cada uno vale solo en su momento.
+                        NoArguments(method, args);
+                        var disabilityScope = (EventScope)scope;
+                        disabilityScope.RequireWritable("jugador." + method);
+                        string step = MistakesLife.Core.Health.DisabilityRules.Step(_character);
+                        bool jobStep = method == "media_jornada_invalidez" || method == "dejar_pega_invalidez" || method == "seguir_pega_invalidez";
+                        string expected = method == "no_reclamar_invalidez" ? MistakesLife.Core.Health.DisabilityRules.RejectionStep
+                            : jobStep ? MistakesLife.Core.Health.DisabilityRules.JobStep : MistakesLife.Core.Health.DisabilityRules.ProposalStep;
+                        if (step != expected)
+                        {
+                            return Value.Null;
+                        }
+
+                        switch (method)
+                        {
+                            case "pedir_invalidez":
+                                MistakesLife.Core.Health.DisabilityRules.Apply(disabilityScope.World, _character);
+                                break;
+                            case "no_pedir_invalidez":
+                                MistakesLife.Core.Health.DisabilityRules.Decline(_character);
+                                break;
+                            case "otra_opinion_invalidez":
+                                MistakesLife.Core.Health.DisabilityRules.AskSecondOpinion(disabilityScope.World, disabilityScope.Content, _character);
+                                break;
+                            case "no_reclamar_invalidez":
+                                MistakesLife.Core.Health.DisabilityRules.AcceptRejection(_character);
+                                break;
+                            case "media_jornada_invalidez":
+                                MistakesLife.Core.Health.DisabilityRules.GoHalfTime(disabilityScope.World, _character);
+                                break;
+                            case "dejar_pega_invalidez":
+                                MistakesLife.Core.Health.DisabilityRules.LeaveJob(disabilityScope.World, _character);
+                                break;
+                            default:
+                                MistakesLife.Core.Health.DisabilityRules.KeepJob(_character);
+                                break;
+                        }
+
+                        return Value.Null;
+                    }
+
+                case "declarar_invalidez":
+                    {
+                        string statement = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        if (System.Array.IndexOf(MistakesLife.Core.Health.Disability.Statements, statement) < 0)
+                        {
+                            throw new ScriptException($"jugador.{method}('{statement}'): usa {string.Join(", ", MistakesLife.Core.Health.Disability.Statements)}.");
+                        }
+
+                        if (MistakesLife.Core.Health.DisabilityRules.Step(_character) == MistakesLife.Core.Health.DisabilityRules.HearingStep)
+                        {
+                            MistakesLife.Core.Health.DisabilityRules.Testify(((EventScope)scope).World, _character, statement);
+                        }
+
+                        return Value.Null;
+                    }
+
+                case "reclamar_invalidez":
+                    ((EventScope)scope).RequireWritable("jugador.reclamar_invalidez");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Number)
+                    {
+                        throw new ScriptException("jugador.reclamar_invalidez: espera 1 si va con un examen nuevo o 0 si no, por ejemplo reclamar_invalidez(1).");
+                    }
+
+                    if (MistakesLife.Core.Health.DisabilityRules.Step(_character) == MistakesLife.Core.Health.DisabilityRules.RejectionStep)
+                    {
+                        MistakesLife.Core.Health.DisabilityRules.Appeal(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsNumber(method) > 0);
                     }
 
                     return Value.Null;

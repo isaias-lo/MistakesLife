@@ -167,11 +167,20 @@ namespace MistakesLife.Core.Saving
         /// <summary>Sus licencias médicas (desde la versión 66 del formato).</summary>
         public List<SickLeaveData>? SickLeaves { get; set; }
 
+        /// <summary>Su invalidez (desde la versión 75), o null.</summary>
+        public DisabilityData? Disability { get; set; }
+
         /// <summary>Contrato de arriendo, o null si no arrienda.</summary>
         public LeaseData? Lease { get; set; }
 
         /// <summary>La compra de comida que eligió, o null si no ha elegido.</summary>
         public string? GroceryBasketId { get; set; }
+
+        /// <summary>Cambios del presupuesto que rigen el mes que viene: gasto → opción (null en guardados viejos).</summary>
+        public Dictionary<string, string>? PendingBudget { get; set; }
+
+        /// <summary>Desde qué semana rige cada gasto del presupuesto (null en guardados viejos).</summary>
+        public Dictionary<string, int>? BudgetSince { get; set; }
 
         /// <summary>Plan de salud privado, o null si está en la previsión pública.</summary>
         public string? HealthPlanId { get; set; }

@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Una orden con precio límite, guardada (desde la versión 76).</summary>
+    /// <summary>Una orden con precio límite, guardada (desde la versión 77).</summary>
     internal sealed class StockOrderData
     {
         public int Week { get; set; }

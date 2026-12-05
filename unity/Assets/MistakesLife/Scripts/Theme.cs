@@ -202,6 +202,31 @@ namespace MistakesLife.Unity
         /// <summary>Tu dinero: cuero café oscuro de billetera (también la billetera dibujada del menú).</summary>
         public static readonly Color Wallet = UiFactory.Hex(0x3A2A1F);
 
+        /// <summary>
+        /// El color de cada tramo del anillo de tu sueldo (D15-3h2): tonos bajos para lo que se va
+        /// y el verde de lo que ganas para lo que te queda. Nunca van solos: cada tramo lleva su
+        /// leyenda escrita con su porcentaje.
+        /// </summary>
+        public static Color BudgetSlice(string id) => id switch
+        {
+            "casa" => BudgetHome,
+            "comida" => BudgetFood,
+            "moverte" => BudgetMove,
+            "tu" => BudgetYou,
+            "ahorro" => BudgetSaved,
+            "queda" => Good,
+            _ => FadedInk,
+        };
+
+        private static readonly Color BudgetHome = UiFactory.Hex(0xC98B5E);
+        private static readonly Color BudgetFood = UiFactory.Hex(0xE2B84A);
+        private static readonly Color BudgetMove = UiFactory.Hex(0x6FA8C9);
+        private static readonly Color BudgetYou = UiFactory.Hex(0xB58BC4);
+        private static readonly Color BudgetSaved = UiFactory.Hex(0x5E7FC4);
+
+        /// <summary>El cuadro detrás del ícono de un gasto en tu presupuesto.</summary>
+        public static readonly Color BudgetIconTile = UiFactory.Hex(0x2C2824);
+
         // ─── Pantalla principal ───
 
         /// <summary>Fondo de las barras y de la barra de grupos (boceto S1Filas).</summary>
