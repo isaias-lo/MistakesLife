@@ -2034,6 +2034,12 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            string? mortgageDebt = economy.Housing?.Purchase?.Paperwork?.MortgageDebt;
+            if (mortgageDebt != null && economy.Debts?.Type(mortgageDebt) == null)
+            {
+                _errors.Add(new ContentError($"{where}.vivienda.comprar.tramites.deuda_hipotecaria", $"la deuda '{mortgageDebt}' no está en economia.deudas."));
+            }
+
             PensionsDefinition? pensions = economy.Pensions;
             PensionAccountDefinition? account = pensions?.IndividualAccount;
             if (account != null)
@@ -3226,6 +3232,8 @@ namespace MistakesLife.Core.Content
                                 .Concat(Economy.PaperworkRules.TextKeys)
                                 .Concat(Economy.SigningRules.Journals)
                                 .Concat(Economy.SigningRules.TextKeys)
+                                .Concat(Economy.HomeKeysRules.Journals)
+                                .Concat(Economy.HomeKeysRules.TextKeys)
                                 .Concat(country.Economy.Housing.Purchase.Paperwork.Costs.Select(c => Economy.SigningRules.CostText(c.Id))))
                             {
                                 yield return new KeyValuePair<string, string>(key, $"país {country.Id}");

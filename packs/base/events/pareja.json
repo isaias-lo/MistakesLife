@@ -212,7 +212,7 @@
   {
     "id": "evento.pareja.propone_vivir_juntos",
     "con": "pareja",
-    "condiciones": "jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 39 && jugador.edad >= 20 && persona.edad >= 20 && jugador.vivienda != nada && persona.carino >= 65",
+    "condiciones": "jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 39 && jugador.edad >= 20 && persona.edad >= 20 && (jugador.vivienda != nada || jugador.casa_propia) && persona.carino >= 65",
     "probabilidad_anual": 0.5,
     "enfriamiento_semanas": 26,
     "dia_clave": true,
@@ -244,7 +244,7 @@
   {
     "id": "evento.pareja.arrendar_juntos",
     "con": "pareja",
-    "condiciones": "jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 39 && jugador.edad >= 20 && persona.edad >= 20 && jugador.vivienda == nada && !jugador.moroso && jugador.dinero >= precio(arriendo('vivienda.departamento')) / 2 && persona.carino >= 65",
+    "condiciones": "jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 39 && jugador.edad >= 20 && persona.edad >= 20 && jugador.vivienda == nada && !jugador.casa_propia && !jugador.moroso && jugador.dinero >= precio(arriendo('vivienda.departamento')) / 2 && persona.carino >= 65",
     "probabilidad_anual": 0.9,
     "enfriamiento_semanas": 26,
     "dia_clave": true,

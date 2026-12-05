@@ -186,9 +186,7 @@ namespace MistakesLife.Core.Economy
                     continue;
                 }
 
-                total += type.MinimumPaymentRate.HasValue
-                    ? DebtSystem.MinimumPayment(debt.Balance, type, priceIndex)
-                    : DebtSystem.Installment(debt.Balance, type.AnnualRate, debt.RemainingInstallments);
+                total += DebtSystem.PaymentOf(debt, type, priceIndex);
             }
 
             return total;

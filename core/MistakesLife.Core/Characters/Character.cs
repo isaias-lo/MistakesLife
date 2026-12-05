@@ -364,6 +364,9 @@ namespace MistakesLife.Core.Characters
         /// <summary>La casa que está viendo para comprar (D7b-1b), o null.</summary>
         public Economy.HomePurchase? HomePurchase { get; set; }
 
+        /// <summary>La casa que es suya, desde que le entregan las llaves (D7b-2a-3), o null.</summary>
+        public Economy.OwnedHome? Home { get; set; }
+
         /// <summary>Las consultas a las que fue (D8-1b), de la más antigua a la más nueva.</summary>
         public System.Collections.Generic.List<Health.MedicalVisit> MedicalVisits { get; } = new System.Collections.Generic.List<Health.MedicalVisit>();
 

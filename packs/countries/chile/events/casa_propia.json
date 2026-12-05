@@ -265,5 +265,41 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evento.chile.casa.llaves",
+    "con": "corredor",
+    "lugar": "lugar.visita_casa",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'llaves'",
+    "opciones": [
+      {
+        "texto": "opcion.chile.casa.llaves.mudarse_sin_arriendo",
+        "condiciones": "!jugador.puede_esperar_aviso",
+        "tendencia": "80",
+        "efectos": [
+          "jugador.mudarse_a_tu_casa()",
+          "jugador.felicidad += 6"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.llaves.mudarse",
+        "condiciones": "jugador.puede_esperar_aviso",
+        "tendencia": "20 + jugador.extraversion / 4",
+        "efectos": [
+          "jugador.mudarse_a_tu_casa()",
+          "jugador.felicidad += 5"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.llaves.esperar",
+        "condiciones": "jugador.puede_esperar_aviso",
+        "tendencia": "30 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.esperar_aviso_arriendo()",
+          "jugador.felicidad += 3"
+        ]
+      }
+    ]
   }
 ]

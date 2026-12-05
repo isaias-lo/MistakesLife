@@ -757,6 +757,37 @@ namespace MistakesLife.Unity
                 }
             }
 
+            // El dividendo de cada mes (D7b-2a-3): sale solo desde la firma.
+            if (papers.Dividend.Length > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.dividendo"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform dividend = UiFactory.Column(_body, "Dividendo", 20, 4, _homeBrand.Card);
+                UiFactory.Label(dividend, papers.Dividend, TextSize.Body, Theme.Ink);
+            }
+
+            // Tu arriendo (D7b-2a-3): el aviso que pide el contrato y el botón para avisarle al arrendador.
+            if (papers.Lease.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.arriendo"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform lease = UiFactory.Column(_body, "Arriendo", 20, 6, _homeBrand.Card);
+                foreach (string line in papers.Lease)
+                {
+                    UiFactory.Label(lease, "•  " + line, TextSize.Body, Theme.Ink);
+                }
+
+                if (papers.NoticeLabel.Length > 0)
+                {
+                    UiFactory.MakeButton(lease, papers.NoticeLabel, _homeBrand.Accent, _homeBrand.AccentInk, () =>
+                    {
+                        presenter.GiveLeaseNotice();
+                        Changed?.Invoke();
+                        DrawHomeProcedures(communeId);
+                    });
+                }
+            }
+
             if (papers.Deadlines.Count > 0)
             {
                 Space(_body, 16f);

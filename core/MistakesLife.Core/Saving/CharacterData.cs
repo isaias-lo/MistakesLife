@@ -161,6 +161,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>La casa que está viendo para comprar, o null (desde la versión 64 del formato).</summary>
         public HomePurchaseData? HomePurchase { get; set; }
 
+        /// <summary>La casa que es suya (D7b-2a-3), o null.</summary>
+        public OwnedHomeData? Home { get; set; }
+
         /// <summary>Las consultas a las que fue (desde la versión 62 del formato).</summary>
         public List<MedicalVisitData>? MedicalVisits { get; set; }
 

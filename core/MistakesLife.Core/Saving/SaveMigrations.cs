@@ -512,6 +512,11 @@ namespace MistakesLife.Core.Saving
             // 80 → 81: los hechos de las empresas de la bolsa (Mercado, parte 3b). Las partidas
             // viejas no tienen hechos ni días contados: se leen vacíos y se cuentan desde ahí.
             [80] = save => { },
+
+            // 81 → 82: las llaves y la mudanza (D7b-2a-3): la casa que es tuya, el aviso al arrendador y la
+            // tasa propia de una deuda (el crédito hipotecario). Un guardado viejo no tiene nada de eso; una
+            // escritura firmada sin crédito hipotecario lo recibe la semana siguiente.
+            [81] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

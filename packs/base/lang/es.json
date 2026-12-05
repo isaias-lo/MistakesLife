@@ -526,7 +526,7 @@
   "ui.presupuesto.apartado_nota": "no es un gasto, pero ya no está para el mes · se cambia en Tu ahorro",
   "ui.presupuesto.super": "Súper",
   "ui.presupuesto.arriendo_nota": "tu contrato · se cambia en Dónde vives",
-  "ui.presupuesto.gastos_comunes_nota": "del edificio o el condominio · van con tu arriendo",
+  "ui.presupuesto.gastos_comunes_nota": "del edificio o el condominio · cada mes",
   "ui.presupuesto.otra_parte": "se cambia en otra parte de tu vida",
   "ui.presupuesto.sin_elegir": "Sin elegir",
   "ui.presupuesto.ahorras": "Ahorras {0} al mes",
@@ -613,5 +613,8 @@
   "movimiento.garantia_promesa": "Garantía de la promesa de la casa",
   "movimiento.garantia_devuelta": "Te devolvieron la garantía de la promesa",
   "movimiento.pie_casa": "Pie de la casa (en la notaría)",
-  "movimiento.gasto_casa": "Gasto de la compra de la casa"
+  "movimiento.gasto_casa": "Gasto de la compra de la casa",
+  "movimiento.aviso_arriendo": "Arriendo de los meses de aviso",
+  "ui.ficha.casa_propia": "en tu casa propia",
+  "ui.presupuesto.dividendo_nota": "el crédito de tu casa, con sus seguros · sale solo cada mes"
 }
