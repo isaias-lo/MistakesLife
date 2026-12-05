@@ -941,6 +941,13 @@ namespace MistakesLife.Unity.Editor
 
             copy.RequestCard(best.Id);
             int count = CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-banco-tarjeta.png"), bank: BankCapture.Account);
+            // En DICOM como pasa de verdad: un crédito de consumo con cuotas atrasadas.
+            Effect.Parse("jugador.endeudarse('deuda.chile.consumo', 600000)").Apply(new EventScope(world, content, player, null, readOnly: false));
+            foreach (var debt in player.Debts)
+            {
+                debt.MonthsLate = 3;
+            }
+
             player.Delinquent = true;
             count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-banco-bloqueada.png"), bank: BankCapture.Account);
             return count;

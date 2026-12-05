@@ -2268,7 +2268,10 @@ namespace MistakesLife.Core.Presentation
             CreditScoreView? score = CreditScore();
             if (score != null)
             {
-                doors.Add(new BankDoorView(BankDoorView.Score, T("ui.puntaje.titulo"), score.Score + " · " + score.Phrase, score.Band == 0 || player.Delinquent));
+                // En el registro de morosos lo dice con su nombre ("en DICOM"), no solo con el rojo.
+                string? registry = player.Delinquent && player.Residence != null ? Session.Content.GetCountry(player.Residence.CountryId).Economy?.Banks?.Score?.Registry : null;
+                string fact = score.Score + " · " + score.Phrase + (registry != null ? " · " + Text("ui.banco.puerta.en_registro", T(registry)) : string.Empty);
+                doors.Add(new BankDoorView(BankDoorView.Score, T("ui.puntaje.titulo"), fact, score.Band == 0 || player.Delinquent));
             }
 
             if (Loan() != null || Cards() != null)

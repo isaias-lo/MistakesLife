@@ -87,6 +87,7 @@ namespace MistakesLife.Core.Tests
             Assert.False(CreditCardRules.CanCharge(Content, player, 1000m));
             Assert.True(bank.Doors.Single(d => d.Id == BankDoorView.Credit).Bad);
             Assert.True(bank.Doors.Single(d => d.Id == BankDoorView.Score).Bad);
+            Assert.EndsWith(" · en DICOM", bank.Doors.Single(d => d.Id == BankDoorView.Score).Fact);
         }
 
         [Fact]
