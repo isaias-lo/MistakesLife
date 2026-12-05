@@ -44,5 +44,142 @@
         "carino": -1
       }
     ]
+  },
+  {
+    "id": "chat.corredor.promesa_firmada",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.promesa_firmada"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.promesa_firmada.resp.gracias",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.clausula_si",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.clausula_si"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.clausula_si.resp.feliz",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.clausula_no",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.clausula_no"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.clausula_no.resp.lo_pienso"
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.rebaja_si",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.rebaja_si"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.rebaja_si.resp.feliz",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.rebaja_no",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.rebaja_no"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.rebaja_no.resp.lo_pienso"
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.titulos_ok",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.titulos.ok"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.titulos_ok.resp.gracias",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.titulos_ampliacion",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.titulos.ampliacion"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.titulos_ampliacion.resp.lo_pienso"
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.titulos_posesion",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.titulos.posesion_efectiva"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.titulos_posesion.resp.lo_pienso"
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.titulos_arreglados",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.titulos.arreglados"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.titulos_arreglados.resp.feliz",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.desisti",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.desisti"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.desisti.resp.gracias"
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.desisti_sin_garantia",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.desisti_sin_garantia"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.desisti_sin_garantia.resp.lo_se"
+      }
+    ]
   }
 ]

@@ -488,6 +488,10 @@ namespace MistakesLife.Core.Saving
             // 74 → 75: la pensión de invalidez (D8-3a). Las partidas viejas no tienen invalidez ni
             // media jornada: se leen sin ellas.
             [74] = save => { },
+
+            // 75 → 76: los papeles de la casa (D7b-2a-1: promesa, tasación y títulos). Una compra guardada
+            // que ya sabía cómo pagarse no tiene papeles: se queda esperando la firma, como antes.
+            [75] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

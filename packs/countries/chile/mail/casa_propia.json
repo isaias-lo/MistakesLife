@@ -14,5 +14,9 @@
   {"id": "correo.chile.casa.pacifico.pie", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.pie"]},
   {"id": "correo.chile.casa.pacifico.renta", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.renta"]},
   {"id": "correo.chile.casa.nacional.pareja", "remitente": "remitente.banco_nacional", "tema": "banco", "al_anotar": ["diario.casa.banco.nacional.pareja"]},
-  {"id": "correo.chile.casa.pacifico.pareja", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.pareja"]}
+  {"id": "correo.chile.casa.pacifico.pareja", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.pareja"]},
+  {"id": "correo.chile.casa.nacional.tasacion_ok", "remitente": "remitente.banco_nacional", "tema": "banco", "al_anotar": ["diario.casa.tasacion.nacional.ok"]},
+  {"id": "correo.chile.casa.nacional.tasacion_baja", "remitente": "remitente.banco_nacional", "tema": "banco", "al_anotar": ["diario.casa.tasacion.nacional.baja"]},
+  {"id": "correo.chile.casa.pacifico.tasacion_ok", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.tasacion.pacifico.ok"]},
+  {"id": "correo.chile.casa.pacifico.tasacion_baja", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.tasacion.pacifico.baja"]}
 ]
