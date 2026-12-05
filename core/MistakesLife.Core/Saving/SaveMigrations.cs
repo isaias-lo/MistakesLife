@@ -480,6 +480,10 @@ namespace MistakesLife.Core.Saving
             // 72 → 73: la bolsa y la app Mercado. Las partidas viejas no tienen bolsa ni cuenta en
             // la corredora: la bolsa abre la próxima semana con sus precios iniciales.
             [72] = save => { },
+
+            // 73 → 74: pedir el crédito de la casa sumando el sueldo de tu pareja (D7b-1d-4). Las
+            // compras guardadas antes se pidieron solo con tu sueldo: se leen así.
+            [73] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
