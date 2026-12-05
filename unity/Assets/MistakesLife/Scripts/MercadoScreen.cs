@@ -149,7 +149,6 @@ namespace MistakesLife.Unity
         private static void DrawToday(Frame frame, MercadoView view)
         {
             LifePresenter presenter = frame.Presenter;
-            UiFactory.Label(frame.Body, view.Schedule, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
 
             RectTransform index = UiFactory.Column(frame.Body, "Índice", 24, 10, Theme.MercadoCard);
             Kicker(index, presenter.Text("ui.mercado.indice"));
@@ -351,8 +350,8 @@ namespace MistakesLife.Unity
             }
 
             Title(head, card.Row.PriceLabel, TextSize.Amount, Theme.MercadoInk);
-            ChangeLine(head, presenter.Text("ui.mercado.el_ultimo_dia"), card.Day);
             ChangeLine(head, presenter.Text("ui.mercado.esta_semana"), card.Row.Week);
+            ChangeLine(head, presenter.Text("ui.mercado.en_el_mes"), card.Month);
             ChangeLine(head, presenter.Text("ui.mercado.en_el_ano"), card.Year);
             Space(head, 6f);
             Charts(frame, head, card.Charts, Page.Card, card.Row.InstrumentId);
@@ -692,8 +691,8 @@ namespace MistakesLife.Unity
                 UiFactory.Label(parent, chart.RangeLabel, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
             }
 
-            // Lo que pasó en el periodo, con el número de su marca (solo en la ficha de una empresa).
-            if (instrumentId.Length > 0 && chart.Events.Count > 0)
+            // Lo que pasó en el periodo, con el número de su marca (en el índice, solo el desplome).
+            if (chart.Events.Count > 0)
             {
                 Kicker(parent, frame.Presenter.Text("ui.mercado.lo_que_paso"));
                 foreach (MercadoEventView told in chart.Events)

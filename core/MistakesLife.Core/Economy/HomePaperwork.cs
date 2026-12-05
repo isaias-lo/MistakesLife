@@ -97,6 +97,12 @@ namespace MistakesLife.Core.Economy
         /// <summary>La semana en que el corredor entrega las llaves (D7b-2a-3), o null antes del INSCRITO.</summary>
         public GameDate? KeysDate { get; set; }
 
+        /// <summary>Si pidió el certificado de dominio vigente antes de firmar la promesa (D7b-2a-4).</summary>
+        public bool DeedChecked { get; set; }
+
+        /// <summary>Si quien vende en la promesa no es el dueño inscrito (una estafa): se sabe con el certificado o en el estudio de títulos.</summary>
+        public bool FakeSeller { get; set; }
+
         /// <summary>
         /// La decisión que lo espera (detiene el tiempo): "promesa", "clausula_no", "tasacion_baja"
         /// "titulos", "firma" o "llaves"; null si no tiene nada que decidir.

@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Un hecho de una empresa de la bolsa, guardado (desde la versión 80).</summary>
+    /// <summary>Un hecho de una empresa de la bolsa, guardado (desde la versión 81).</summary>
     internal sealed class StockMarketEventData
     {
         public int Week { get; set; }

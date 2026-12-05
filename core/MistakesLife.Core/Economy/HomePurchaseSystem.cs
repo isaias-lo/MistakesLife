@@ -47,6 +47,14 @@ namespace MistakesLife.Core.Economy
 
             if (purchase.Stage == HomePurchaseStage.VisitScheduled && context.Date.WeeksSince(purchase.VisitDate) > HomeVisitRules.MissedWeeks)
             {
+                if (purchase.NeighborVisit)
+                {
+                    // No alcanzó a volver al barrio: la casa sigue vista, como antes de pensar en el vecino.
+                    purchase.Stage = HomePurchaseStage.Visited;
+                    purchase.NeighborVisit = false;
+                    return;
+                }
+
                 player.HomePurchase = null;
                 return;
             }

@@ -518,10 +518,14 @@ namespace MistakesLife.Core.Saving
             // escritura firmada sin crédito hipotecario lo recibe la semana siguiente.
             [81] = save => { },
 
-            // 82 → 83: estados con su causa y barras que se llenan (D15-5). Las partidas viejas no
+            // 82 → 83: el vecino y el certificado de dominio (D7b-2a-4). Una casa guardada no esconde nada
+            // y nadie preguntó; unos papeles guardados no tienen certificado ni falso dueño.
+            [82] = save => { },
+
+            // 83 → 84: estados con su causa y barras que se llenan (D15-5). Las partidas viejas no
             // saben desde cuándo tienen cada estado ni cómo estaban sus barras el mes pasado: se leen
             // vacíos y se anotan al empezar el mes siguiente.
-            [82] = save => { },
+            [83] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
