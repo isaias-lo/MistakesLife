@@ -35,6 +35,10 @@ namespace MistakesLife.Core.Saving
 
         public bool WithPartner { get; set; }
 
+        public int? PartnerAnswerWeek { get; set; }
+
+        public bool? PartnerAgreed { get; set; }
+
         public List<MortgageRequestData>? Requests { get; set; }
 
         public List<FamilyHelpRequestData>? FamilyHelp { get; set; }

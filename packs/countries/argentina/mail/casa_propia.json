@@ -19,5 +19,8 @@
   {"id": "correo.argentina.casa.plata.antiguedad", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.antiguedad"]},
   {"id": "correo.argentina.casa.plata.puntaje", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.puntaje"]},
   {"id": "correo.argentina.casa.plata.pie", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.pie"]},
-  {"id": "correo.argentina.casa.plata.renta", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.renta"]}
+  {"id": "correo.argentina.casa.plata.renta", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.renta"]},
+  {"id": "correo.argentina.casa.patria.pareja", "remitente": "remitente.banco_patria", "tema": "banco", "al_anotar": ["diario.casa.banco.patria.pareja"]},
+  {"id": "correo.argentina.casa.porteno.pareja", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.banco.porteno.pareja"]},
+  {"id": "correo.argentina.casa.plata.pareja", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.pareja"]}
 ]

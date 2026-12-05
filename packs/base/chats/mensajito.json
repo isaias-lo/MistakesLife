@@ -472,6 +472,27 @@
     }
   },
   {
+    "id": "chat.pareja.casa_no",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.casa.pareja_no"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.casa_no.resp.entiendo",
+        "carino": 2,
+        "confianza": 2
+      },
+      {
+        "id": "chat.pareja.casa_no.resp.molesto",
+        "carino": -2
+      }
+    ],
+    "si_no_respondes": {
+      "carino": -2
+    }
+  },
+  {
     "id": "chat.amigo.cumpleanos",
     "de": "amigo",
     "al_anotar": [

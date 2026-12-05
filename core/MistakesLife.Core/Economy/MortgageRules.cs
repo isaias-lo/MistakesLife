@@ -25,7 +25,7 @@ namespace MistakesLife.Core.Economy
         public const string Approved = "aprobado";
 
         /// <summary>Los motivos de rechazo, en el orden en que los revisa el banco.</summary>
-        public static readonly string[] Refusals = { "deudas", "contrato", "antiguedad", "puntaje", "pie", "renta" };
+        public static readonly string[] Refusals = { "deudas", "contrato", "antiguedad", "puntaje", "pareja", "pie", "renta" };
 
         /// <summary>El lugar del momento en que llega la preaprobación: tu casa, leyendo el correo.</summary>
         public const string AnswerPlace = "lugar.casa";
@@ -76,60 +76,6 @@ namespace MistakesLife.Core.Economy
         public static PurchaseQuote Quote(World world, ContentDatabase content, Character player, MortgageBankDefinition bank, double downShare, int years) =>
             PurchaseRules.Quote(world, content, player, ListingOf(player.HomePurchase ?? throw new InvalidOperationException("No está viendo ninguna casa.")),
                 downShare, years, RateOf(player, bank));
-
-        /// <summary>La línea del diario cuando decide pedir el crédito entre los dos.</summary>
-        public const string WithPartnerJournal = "diario.casa.suma_pareja";
-
-        /// <summary>
-        /// La pareja con la que podría pedir el crédito entre los dos (D7b-1d-4): el país lo permite
-        /// (<c>suma_pareja</c>), viven juntos y ella o él tiene un ingreso. Null si no se puede.
-        /// </summary>
-        public static Character? PartnerToAdd(World world, ContentDatabase content, Character player)
-        {
-            if (PurchaseRules.Terms(content, player)?.AddsPartner != true || !Life.CoupleRules.LivesWithPartner(world, player))
-            {
-                return null;
-            }
-
-            Character partner = world.GetCharacter(player.PartnerId!.Value);
-            return RoommateRules.Income(world, content, partner) > 0 ? partner : null;
-        }
-
-        /// <summary>Lo que suma el sueldo de su pareja al crédito de la casa que eligió: 0 si no lo sumó o ya no se puede.</summary>
-        public static decimal PartnerIncome(World world, ContentDatabase content, Character player) =>
-            player.HomePurchase?.WithPartner == true && PartnerToAdd(world, content, player) is Character partner
-                ? RoommateRules.Income(world, content, partner)
-                : 0;
-
-        /// <summary>
-        /// Suma (o deja de sumar) el sueldo de su pareja al crédito. No se puede cambiar mientras hay
-        /// bancos revisando: lo que revisan es lo que se pidió.
-        /// </summary>
-        public static void SetWithPartner(World world, ContentDatabase content, Character player, bool withPartner)
-        {
-            if (!CanDecide(player))
-            {
-                throw new InvalidOperationException("Primero tiene que elegir una casa.");
-            }
-
-            HomePurchase purchase = player.HomePurchase!;
-            if (purchase.Requests.Any(r => r.Result == null))
-            {
-                throw new InvalidOperationException("Ya hay bancos revisando: espera que contesten.");
-            }
-
-            if (withPartner && PartnerToAdd(world, content, player) == null)
-            {
-                throw new InvalidOperationException("No tiene una pareja con la que pedir el crédito.");
-            }
-
-            if (withPartner && !purchase.WithPartner)
-            {
-                world.WriteJournal(player.Id, WithPartnerJournal);
-            }
-
-            purchase.WithPartner = withPartner;
-        }
 
         /// <summary>Si le pagan el sueldo en ese banco: trabaja con contrato y su cuenta está ahí.</summary>
         public static bool SalaryIn(Character player, MortgageBankDefinition bank) =>
@@ -223,7 +169,7 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>
         /// Lo que contestaría hoy ese banco: "aprobado", o el primer motivo de rechazo en el orden en
-        /// que revisa (deudas atrasadas o en DICOM, contrato, meses en el trabajo, puntaje, pie, sueldo).
+        /// que revisa (deudas atrasadas o en DICOM, contrato, meses en el trabajo, puntaje, su pareja si firma con él, pie, sueldo).
         /// </summary>
         public static string Evaluate(World world, ContentDatabase content, Character player, MortgageBankDefinition bank, double downShare, int years)
         {
@@ -248,6 +194,12 @@ namespace MistakesLife.Core.Economy
             if (ScoreOf(content, player) < bank.MinScore)
             {
                 return "puntaje";
+            }
+
+            // D7b-1d-4: si lo pide entre los dos, el banco revisa también a su pareja.
+            if (player.HomePurchase?.WithPartner == true && PartnerLoanRules.Problem(world, content, player) != null)
+            {
+                return "pareja";
             }
 
             if (!Met(PurchaseRules.Requirement.DownPayment))

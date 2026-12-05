@@ -78,5 +78,14 @@
   "diario.casa.banco.plata.renta": "El Banco del Plata no me preaprobó el crédito para la casa.",
   "evento.argentina.casa.preaprobado": "Abrís el mail en casa y lo leés dos veces: el banco te preaprobó el crédito UVA. Con eso la propiedad que elegiste deja de ser una idea. Faltan la tasación y los papeles, pero ya sabés cómo la vas a pagar.",
   "opcion.argentina.casa.preaprobado.seguir": "Seguir con este crédito",
-  "opcion.argentina.casa.preaprobado.esperar": "Esperar lo que contesten los otros bancos"
+  "opcion.argentina.casa.preaprobado.esperar": "Esperar lo que contesten los otros bancos",
+  "correo.argentina.casa.patria.pareja.asunto": "No pudimos preaprobar tu crédito hipotecario",
+  "correo.argentina.casa.patria.pareja": "Revisamos tus datos y los de tu cotitular, y por ahora no podemos preaprobar tu crédito hipotecario UVA: tu cotitular no cumple lo que pedimos (deudas al día o sin informe negativo en el Veraz, ingresos en blanco y antigüedad en su trabajo). Podés volver a pedirlo solo con tus ingresos, o cuando tu cotitular cumpla.",
+  "diario.casa.banco.patria.pareja": "El Banco de la Patria no me preaprobó el crédito: lo que revisaron de mi pareja no les alcanzó.",
+  "correo.argentina.casa.porteno.pareja.asunto": "No pudimos preaprobar tu crédito hipotecario",
+  "correo.argentina.casa.porteno.pareja": "Revisamos tus datos y los de tu cotitular, y por ahora no podemos preaprobar tu crédito hipotecario UVA: tu cotitular no cumple lo que pedimos (deudas al día o sin informe negativo en el Veraz, ingresos en blanco y antigüedad en su trabajo). Podés volver a pedirlo solo con tus ingresos, o cuando tu cotitular cumpla.",
+  "diario.casa.banco.porteno.pareja": "El Banco Porteño no me preaprobó el crédito: lo que revisaron de mi pareja no les alcanzó.",
+  "correo.argentina.casa.plata.pareja.asunto": "No pudimos preaprobar tu crédito hipotecario",
+  "correo.argentina.casa.plata.pareja": "Revisamos tus datos y los de tu cotitular, y por ahora no podemos preaprobar tu crédito hipotecario UVA: tu cotitular no cumple lo que pedimos (deudas al día o sin informe negativo en el Veraz, ingresos en blanco y antigüedad en su trabajo). Podés volver a pedirlo solo con tus ingresos, o cuando tu cotitular cumpla.",
+  "diario.casa.banco.plata.pareja": "El Banco del Plata no me preaprobó el crédito: lo que revisaron de mi pareja no les alcanzó."
 }

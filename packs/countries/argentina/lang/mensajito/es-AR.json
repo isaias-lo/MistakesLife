@@ -99,6 +99,8 @@
   "chat.jefe.ascenso_no": "Sé que no era la respuesta que esperabas. Seguí así y lo volvemos a hablar en unos meses.",
 
   "chat.pareja.suerte_entrevista": "¡Suerte en la entrevista! Después me contás cómo te fue.",
-  "chat.pareja.casa_juntos": "Ya junté mis recibos de sueldo para el banco. Me da un poco de nervios firmar algo tan grande, pero quiero que esa casa sea de los dos.",
-  "chat.pareja.casa_juntos.resp.tranquilo": "Tranqui, primero veamos qué dice el banco."
+  "chat.pareja.casa_juntos": "Lo pensé mucho y sí, firmo con vos el crédito. Ya junté mis recibos de sueldo para el banco. Me da nervios firmar algo tan grande, pero quiero que esa casa sea de los dos.",
+  "chat.pareja.casa_juntos.resp.tranquilo": "Tranqui, primero veamos qué dice el banco.",
+  "chat.pareja.casa_no": "Lo pensé mucho y todavía no me animo a firmar una deuda de tantos años. No es por vos, necesito tener más claro lo nuestro y lo de la plata. Pedilo solo con tu sueldo, o lo volvemos a charlar en un tiempo.",
+  "chat.pareja.casa_no.resp.entiendo": "Te entiendo. Lo charlamos más adelante, sin apuro."
 }

@@ -17,11 +17,11 @@ namespace MistakesLife.Core.Content
         public string AppId { get; set; } = string.Empty;
 
         /// <summary>
-        /// Si para el crédito se puede sumar el sueldo de la pareja con la que vives (cotitular del
-        /// crédito): el banco mira lo que ganan entre los dos.
+        /// Si para el crédito se puede sumar el sueldo de la pareja con la que vives (codeudora o
+        /// cotitular): el banco mira lo que ganan entre los dos. Null = no se puede.
         /// </summary>
         [JsonProperty("suma_pareja")]
-        public bool AddsPartner { get; set; }
+        public PartnerLoanDefinition? Partner { get; set; }
 
         /// <summary>
         /// A cuántos años se muestra cuánto habrá subido la cuota en pesos si la inflación sigue como

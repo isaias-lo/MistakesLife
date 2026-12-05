@@ -179,7 +179,10 @@
   "chat.madre.suerte_entrevista.resp.gracias": "¡Gracias, mamá! Después te cuento.",
   "chat.pareja.suerte_entrevista": "¡Suerte en la entrevista! Después me cuentas cómo te fue.",
   "chat.pareja.suerte_entrevista.resp.te_cuento": "Gracias. Te cuento apenas salga.",
-  "chat.pareja.casa_juntos": "Ya junté mis liquidaciones de sueldo para el banco. Me da un poco de nervio firmar algo tan grande, pero quiero que esa casa sea de los dos.",
+  "chat.pareja.casa_juntos": "Lo pensé harto y sí, firmo contigo el crédito. Ya junté mis liquidaciones para el banco. Me da nervio firmar algo tan grande, pero quiero que esa casa sea de los dos.",
   "chat.pareja.casa_juntos.resp.juntos": "A mí también. Es de los dos.",
-  "chat.pareja.casa_juntos.resp.tranquilo": "Tranqui, primero veamos qué dice el banco."
+  "chat.pareja.casa_juntos.resp.tranquilo": "Tranqui, primero veamos qué dice el banco.",
+  "chat.pareja.casa_no": "Lo pensé harto y todavía no me atrevo a firmar una deuda de tantos años. No es por ti, necesito tener más claro lo nuestro y lo de la plata. Pídelo solo con tu sueldo, o hablemos de nuevo en un tiempo.",
+  "chat.pareja.casa_no.resp.entiendo": "Te entiendo. Lo hablamos más adelante, sin apuro.",
+  "chat.pareja.casa_no.resp.molesto": "Pensé que estábamos en lo mismo."
 }

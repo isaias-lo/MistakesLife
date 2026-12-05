@@ -201,6 +201,8 @@ namespace MistakesLife.Core.Saving
                     DownShare = home.DownShare,
                     Years = home.Years,
                     WithPartner = home.WithPartner,
+                    PartnerAnswerDate = home.PartnerAnswerWeek.HasValue ? Date(home.PartnerAnswerWeek.Value) : (GameDate?)null,
+                    PartnerAgreed = home.PartnerAgreed,
                     PaidWith = home.PaidWith,
                 };
                 foreach (MortgageRequestData request in home.Requests ?? new List<MortgageRequestData>())

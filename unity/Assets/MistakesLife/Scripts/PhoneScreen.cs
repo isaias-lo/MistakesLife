@@ -709,15 +709,25 @@ namespace MistakesLife.Unity
 
             if (pay.PartnerLabel.Length > 0)
             {
-                // Pedir el crédito entre los dos: lo que suma el sueldo de tu pareja y el botón para cambiarlo.
+                // Pedir el crédito entre los dos: en qué va con tu pareja, lo que el banco revisa de ella o él y el botón.
                 RectTransform together = UiFactory.Column(_body, "Pareja", 24, 8, _homeBrand.Card);
                 UiFactory.Label(together, pay.PartnerLabel, TextSize.Body, pay.WithPartner ? Theme.Good : Theme.Ink);
-                if (pay.CanTogglePartner)
+                if (pay.PartnerNote.Length > 0)
                 {
-                    bool add = !pay.WithPartner;
+                    UiFactory.Label(together, pay.PartnerNote, TextSize.Note, Theme.MutedInk);
+                }
+
+                foreach (RequirementView check in pay.PartnerReview)
+                {
+                    UiFactory.Label(together, (check.Met ? "✓ " : "✗ ") + check.Label, TextSize.Note, check.Met ? Theme.Good : Theme.Bad);
+                }
+
+                if (pay.PartnerAction.Length > 0)
+                {
+                    string action = pay.PartnerAction;
                     UiFactory.MakeButton(together, pay.PartnerButton, _homeBrand.Accent, _homeBrand.AccentInk, () =>
                     {
-                        presenter.SetMortgagePartner(add);
+                        presenter.MortgagePartnerAction(action);
                         Changed?.Invoke();
                         DrawHomePay(pay.DownShare, pay.Years, communeId);
                     });

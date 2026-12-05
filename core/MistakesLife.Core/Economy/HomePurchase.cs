@@ -68,6 +68,12 @@ namespace MistakesLife.Core.Economy
         /// <summary>Si pide el crédito sumando el sueldo de su pareja (D7b-1d-4): el banco mira lo que ganan entre los dos.</summary>
         public bool WithPartner { get; set; }
 
+        /// <summary>La semana en que su pareja contesta si firma con él (o contestó), o null si nunca le preguntó.</summary>
+        public GameDate? PartnerAnswerDate { get; set; }
+
+        /// <summary>Lo que contestó su pareja: true firma, false no; null si no le ha contestado.</summary>
+        public bool? PartnerAgreed { get; set; }
+
         /// <summary>Las preaprobaciones que pidió, una por banco, en el orden en que las pidió.</summary>
         public List<MortgageRequest> Requests { get; } = new List<MortgageRequest>();
 
