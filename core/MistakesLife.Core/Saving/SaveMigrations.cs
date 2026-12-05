@@ -518,10 +518,14 @@ namespace MistakesLife.Core.Saving
             // escritura firmada sin crédito hipotecario lo recibe la semana siguiente.
             [81] = save => { },
 
-            // 82 → 83: los datos de la bolsa (Mercado, parte 3c-2): los hechos se deciden una semana antes
+            // 82 → 83: el vecino y el certificado de dominio (D7b-2a-4). Una casa guardada no esconde nada
+            // y nadie preguntó; unos papeles guardados no tienen certificado ni falso dueño.
+            [82] = save => { },
+
+            // 83 → 84: los datos de la bolsa (Mercado, parte 3c-2): los hechos se deciden una semana antes
             // y tu gente te los puede contar. Una partida vieja no tiene hechos por venir ni datos: la
             // primera semana no se informa ningún hecho y desde ahí se deciden con una semana de adelanto.
-            [82] = save => { },
+            [83] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

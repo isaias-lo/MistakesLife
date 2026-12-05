@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Un dato de la bolsa que alguien le contó a alguien, guardado (desde la versión 83).</summary>
+    /// <summary>Un dato de la bolsa que alguien le contó a alguien, guardado (desde la versión 84).</summary>
     internal sealed class StockTipData
     {
         public int Week { get; set; }
