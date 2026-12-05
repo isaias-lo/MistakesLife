@@ -2874,6 +2874,13 @@ namespace MistakesLife.Core.Content
                 StockMarketDefinition market = country.Economy!.StockMarket!;
                 var keys = new List<string> { Economy.StockMarketRules.BuyMovement, Economy.StockMarketRules.SellMovement, Economy.StockMarketRules.DividendMovement, Economy.StockMarketRules.DividendJournal };
                 keys.AddRange(Economy.StockMarketRules.OrderJournals);
+                keys.Add(Economy.StockMarketRules.EventJournal);
+                foreach (string happening in market.Events.Select(e => e.Id).Concat(new[] { Economy.StockMarketRules.DividendEvent, Economy.StockMarketRules.ManagerEvent }))
+                {
+                    keys.Add(happening);
+                    keys.Add(happening + ".noticia");
+                }
+
                 keys.AddRange(market.Sectors.Select(r => r.Id));
                 keys.AddRange(market.Instruments.Select(i => i.Id));
                 keys.AddRange(market.Instruments.Where(i => i.CompanyNameId != null).Select(i => i.CompanyNameId!));
@@ -4034,6 +4041,29 @@ namespace MistakesLife.Core.Content
                 if (market.OrderWeeks < 1 || market.OrderWeeks > Time.GameDate.WeeksPerYear)
                 {
                     _errors.Add(new ContentError(where, "vigencia_orden_semanas va de 1 a 52."));
+                }
+
+                var eventIds = new HashSet<string>(StringComparer.Ordinal);
+                foreach (StockEventDefinition happening in market.Events)
+                {
+                    string at = $"{where}, hecho {happening.Id}";
+                    if (!happening.Id.StartsWith("bolsa.hecho.", StringComparison.Ordinal) || !eventIds.Add(happening.Id)
+                        || happening.Id == Economy.StockMarketRules.DividendEvent || happening.Id == Economy.StockMarketRules.ManagerEvent)
+                    {
+                        _errors.Add(new ContentError(at, "el id empieza con bolsa.hecho., no se repite y no es el del dividendo ni el del gerente."));
+                    }
+
+                    if (happening.Probability < 0 || happening.Probability > 1 || happening.PhaseProbability.Values.Any(p => p < 0 || p > 1)
+                        || happening.MinEffect > happening.MaxEffect || happening.MinEffect <= -1 || happening.MaxEffect > 1
+                        || happening.Weeks.Any(w => w < 1 || w > Time.GameDate.WeeksPerYear))
+                    {
+                        _errors.Add(new ContentError(at, "probabilidad de 0 a 1, efecto_min hasta efecto_max entre -1 y 1, y semanas de 1 a 52."));
+                    }
+
+                    foreach (string phase in happening.PhaseProbability.Keys.Where(k => country.Economy?.Cycle?.Phases.All(f => f.Id != k) ?? true))
+                    {
+                        _errors.Add(new ContentError(at, $"probabilidad_fases nombra la fase {phase}, que el país no tiene."));
+                    }
                 }
 
                 foreach (StockMarketPhaseDefinition phase in market.Phases)

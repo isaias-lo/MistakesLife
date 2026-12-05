@@ -699,5 +699,143 @@ namespace MistakesLife.Core.Tests
             Assert.True(presenter.CancelStockOrder(order.Index).Opened);
             Assert.Empty(presenter.Mercado()!.Orders);
         }
+
+        // ─── Parte 3b: hechos de las empresas, con su marca en el gráfico ───
+
+        /// <summary>Una bolsa de Chile suelta (sin partida), con sus precios iniciales.</summary>
+        private static StockMarket LooseMarket()
+        {
+            var market = new StockMarket("pais.chile", 1000);
+            foreach (StockInstrumentDefinition instrument in Chile.Instruments)
+            {
+                market.Add(new StockQuote(instrument.Id, instrument.InitialPrice));
+            }
+
+            return market;
+        }
+
+        [Fact]
+        public void UnHecho_MueveElPrecioDeLaEmpresaEseDia_YQuedaAnotadoConLoQueCambio()
+        {
+            var sure = new StockMarketDefinition
+            {
+                Phases = Chile.Phases,
+                Instruments = Chile.Instruments,
+                Events = { new StockEventDefinition { Id = "bolsa.hecho.prueba", Probability = 1, MinEffect = 0.1, MaxEffect = 0.1 } },
+            };
+            StockMarket with = LooseMarket();
+            StockMarket without = LooseMarket();
+            GameDate date = new GameDate(30);
+
+            StockMarketRules.SimulateWeek(with, sure, "economia.ciclo.normal", 0.03, new GameRandom(7), date);
+            StockMarketRules.SimulateWeek(without, Chile, "economia.ciclo.normal", 0.03, new GameRandom(7));
+
+            Assert.Equal(Chile.Instruments.Count(i => i.IsShare), with.Events.Count);
+            Assert.DoesNotContain(with.Events, e => !Chile.Instrument(e.InstrumentId)!.IsShare);
+            StockMarketEvent first = with.Events[0];
+            Assert.Equal(date, first.Date);
+            double ratio = (double)(with.Quote(first.InstrumentId)!.Price / without.Quote(first.InstrumentId)!.Price);
+            Assert.InRange(ratio, 1.09, 1.11);
+            Assert.Equal((double)without.Quote("dolar.chile")!.Price, (double)with.Quote("dolar.chile")!.Price);
+            Assert.Equal(5, with.DaysClosed);
+        }
+
+        [Fact]
+        public void LosResultadosSalenSoloEnLasSemanasDeEntregarlosALaCmf_YEnUnAnoHayVariosHechos()
+        {
+            StockMarket market = LooseMarket();
+            var random = new GameRandom(3);
+            for (int week = 0; week < 2 * GameDate.WeeksPerYear; week++)
+            {
+                StockMarketRules.SimulateWeek(market, Chile, "economia.ciclo.normal", 0.03, random.Fork("semana." + week), new GameDate(week));
+            }
+
+            StockEventDefinition results = Chile.Events.First(e => e.Id == "bolsa.hecho.resultados_buenos");
+            Assert.True(market.Events.Count >= 10, $"hubo {market.Events.Count} hechos en el último año");
+            Assert.All(market.Events.Where(e => e.EventId.StartsWith("bolsa.hecho.resultados", System.StringComparison.Ordinal)),
+                e => Assert.Contains(e.Date.WeekOfYear, results.Weeks));
+            Assert.All(market.Events, e => Assert.True(market.DaysClosed - e.Day <= StockQuote.KeptWeeks * StockMarket.DaysPerWeek));
+        }
+
+        [Fact]
+        public void AQuienTieneAcciones_LeEscribeLaCorredora_CuandoSuEmpresaInformaUnHecho()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            Character player = world.Player;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            StockMarketRules.Buy(world, Content, player, Nacional, 100);
+
+            market.AddEvent(new StockMarketEvent(world.Date, market.DaysClosed, "accion.chile.minera_atacama", "bolsa.hecho.huelga", -0.02));
+            StockMarketRules.ReportEvents(world, market, world.Date);
+            Assert.DoesNotContain(StockMarketRules.EventJournal, world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+
+            market.AddEvent(new StockMarketEvent(world.Date, market.DaysClosed, Nacional, "bolsa.hecho.resultados_buenos", 0.04));
+            StockMarketRules.ReportEvents(world, market, world.Date);
+            Assert.Contains(StockMarketRules.EventJournal, world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+            MailSystem.Deliver(world, Content);
+            Assert.Contains(player.Mail!.Messages, m => m.MailId == "correo.chile.bolsa.hecho");
+        }
+
+        [Fact]
+        public void ElDividendoYElCambioDeGerente_TambienQuedanMarcados()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            StockMarketRules.SimulateWeek(market, Chile, "economia.ciclo.normal", 0.03, new GameRandom(1));
+
+            StockMarketRules.PayDividends(world, market, Chile);
+            StockMarketEvent dividend = market.Events.First(e => e.InstrumentId == Nacional && e.EventId == StockMarketRules.DividendEvent);
+            Assert.InRange(dividend.Change, -0.06, -0.05);
+
+            Company bank = world.CompanyById(market.Quote(Nacional)!.CompanyId)!;
+            Character manager = StockMarketRules.ManagerFor(world, Content, bank)!;
+            Assert.DoesNotContain(market.Events, e => e.EventId == StockMarketRules.ManagerEvent);
+            manager.Job = null;
+            StockMarketRules.EnsureManagers(world, Content, market, Chile);
+            Assert.Contains(market.Events, e => e.InstrumentId == Nacional && e.EventId == StockMarketRules.ManagerEvent);
+        }
+
+        [Fact]
+        public void LaFicha_MarcaLosHechosEnElGrafico_YLosCuentaConPalabrasYNumero()
+        {
+            LifeSession session = WithApp();
+            World world = session.World;
+            var presenter = new LifePresenter(session);
+            StockMarket market = world.StockMarketOf("pais.chile")!;
+            market.AddEvent(new StockMarketEvent(world.Date, market.DaysClosed - 3, Nacional, "bolsa.hecho.huelga", -0.025));
+
+            MercadoCardView card = presenter.MercadoCard(Nacional)!;
+            MercadoChartView week = card.Charts[0];
+            MercadoChartMarkView mark = Assert.Single(week.Marks);
+            Assert.Equal(week.Values.Count - 3, mark.Index);
+            Assert.Equal("1", mark.Label);
+            MercadoEventView told = Assert.Single(week.Events);
+            Assert.Equal("Huelga", told.Title);
+            Assert.StartsWith("El sindicato de Banco Nacional votó la huelga", told.News);
+            Assert.StartsWith("▼ 2,5 % baja", told.Change.Label);
+            Assert.Single(card.Charts[2].Events);
+            Assert.All(presenter.Mercado()!.IndexCharts, c => Assert.Empty(c.Marks));
+        }
+
+        [Fact]
+        public void LosHechosDeLaBolsa_SeGuardanYSeCargan()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            StockMarketRules.SimulateWeek(market, Chile, "economia.ciclo.normal", 0.03, new GameRandom(1));
+            market.AddEvent(new StockMarketEvent(world.Date, market.DaysClosed - 1, Nacional, "bolsa.hecho.contrato", 0.031));
+
+            StockMarket after = LifeSession.Load(Content, session.SaveToText()).World.StockMarketOf("pais.chile")!;
+            Assert.Equal(market.DaysClosed, after.DaysClosed);
+            StockMarketEvent loaded = Assert.Single(after.Events);
+            Assert.Equal("bolsa.hecho.contrato", loaded.EventId);
+            Assert.Equal(Nacional, loaded.InstrumentId);
+            Assert.Equal(0.031, loaded.Change);
+            Assert.Equal(market.DaysClosed - 1, loaded.Day);
+            Assert.Equal(world.Date, loaded.Date);
+        }
     }
 }

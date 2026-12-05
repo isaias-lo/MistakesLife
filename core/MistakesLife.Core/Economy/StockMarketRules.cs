@@ -5,6 +5,7 @@ using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Events;
 using MistakesLife.Core.Randomness;
+using MistakesLife.Core.Time;
 using MistakesLife.Core.Worlds;
 
 namespace MistakesLife.Core.Economy
@@ -60,6 +61,15 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>Las líneas del diario de las órdenes con precio límite.</summary>
         public static readonly IReadOnlyList<string> OrderJournals = new[] { OrderFilledJournal, OrderExpiredJournal, OrderVoidJournal };
+
+        /// <summary>El hecho que queda marcado cuando la empresa paga su dividendo (el precio baja en lo mismo).</summary>
+        public const string DividendEvent = "bolsa.hecho.dividendo";
+
+        /// <summary>El hecho que queda marcado cuando llega otro gerente general.</summary>
+        public const string ManagerEvent = "bolsa.hecho.gerente";
+
+        /// <summary>La línea del diario cuando una empresa de la que eres accionista informa un hecho (correo de la corredora).</summary>
+        public const string EventJournal = "diario.bolsa.hecho";
 
         /// <summary>Cuántas órdenes con precio límite puede tener esperando a la vez.</summary>
         public const int MaxOrders = 10;
@@ -481,8 +491,36 @@ namespace MistakesLife.Core.Economy
         /// crisis); cada instrumento sigue a la bolsa según su beta, sube con la inflación del
         /// país y se mueve además por su cuenta.
         /// </summary>
-        public static void SimulateWeek(StockMarket market, StockMarketDefinition definition, string? phaseId, double inflation, GameRandom random)
+        public static void SimulateWeek(StockMarket market, StockMarketDefinition definition, string? phaseId, double inflation, GameRandom random, GameDate? date = null)
         {
+            // Los hechos de la semana: a cada empresa le puede pasar uno, en un día de bolsa.
+            // Se sortean aparte para que agregar un hecho no cambie cómo se mueve el resto.
+            var happenings = new Dictionary<string, (int Day, StockEventDefinition Event, double Effect)>();
+            if (date.HasValue)
+            {
+                GameRandom luck = random.Fork("hechos");
+                foreach (StockQuote quote in market.Quotes.Values)
+                {
+                    if (definition.Instrument(quote.InstrumentId)?.IsShare != true)
+                    {
+                        continue;
+                    }
+
+                    foreach (StockEventDefinition happening in definition.Events)
+                    {
+                        if ((happening.Weeks.Count > 0 && !happening.Weeks.Contains(date.Value.WeekOfYear)) || luck.NextDouble() >= happening.ProbabilityIn(phaseId))
+                        {
+                            continue;
+                        }
+
+                        int day = (int)Math.Floor(luck.NextDouble() * StockMarket.DaysPerWeek);
+                        double effect = happening.MinEffect + (luck.NextDouble() * (happening.MaxEffect - happening.MinEffect));
+                        happenings[quote.InstrumentId] = (Math.Min(day, StockMarket.DaysPerWeek - 1), happening, effect);
+                        break;
+                    }
+                }
+            }
+
             StockMarketPhaseDefinition? phase = definition.Phase(phaseId);
             bool entering = market.PhaseId != null && phaseId != market.PhaseId;
             market.PhaseId = phaseId;
@@ -509,12 +547,43 @@ namespace MistakesLife.Core.Economy
                     }
 
                     double own = (Math.Log(1 + instrument.OwnRealReturn) / days) + (instrument.Volatility / Math.Sqrt(days) * Normal(random));
+                    bool happens = happenings.TryGetValue(quote.InstrumentId, out var happening) && happening.Day == day;
+                    if (happens)
+                    {
+                        own += Math.Log(1 + happening.Effect);
+                    }
+
                     decimal price = quote.Price * (decimal)Math.Exp(prices + (instrument.Beta * move) + own);
                     quote.Close(Math.Max(0.01m, Math.Round(price, 2, MidpointRounding.AwayFromZero)));
+                    if (happens)
+                    {
+                        market.AddEvent(new StockMarketEvent(date!.Value, market.DaysClosed - 1, quote.InstrumentId, happening.Event.Id, quote.DayChange));
+                    }
                 }
             }
 
             market.CloseWeek();
+        }
+
+        /// <summary>
+        /// A quien tiene acciones de una empresa que informó un hecho esa semana le escribe la
+        /// corredora (una línea del diario por semana). El dividendo no, porque tiene su propio correo.
+        /// </summary>
+        public static void ReportEvents(World world, StockMarket market, GameDate week)
+        {
+            var reported = new HashSet<string>(market.Events.Where(e => e.Date == week && e.EventId != DividendEvent).Select(e => e.InstrumentId), StringComparer.Ordinal);
+            if (reported.Count == 0)
+            {
+                return;
+            }
+
+            foreach (Character character in world.Characters.Where(c => c.IsAlive && c.Portfolio != null && c.Residence?.CountryId == market.CountryId).OrderBy(c => c.Id).ToList())
+            {
+                if (character.Portfolio!.Holdings.Any(h => reported.Contains(h.InstrumentId)))
+                {
+                    world.WriteJournal(character.Id, EventJournal);
+                }
+            }
         }
 
         /// <summary>
@@ -534,7 +603,9 @@ namespace MistakesLife.Core.Economy
 
                 decimal dividend = Math.Round(quote.Price * (decimal)yield, 2, MidpointRounding.AwayFromZero);
                 quote.LastDividend = dividend;
+                double drop = quote.Price <= 0 ? 0 : -(double)(Math.Min(dividend, quote.Price) / quote.Price);
                 quote.Price = Math.Max(0.01m, quote.Price - dividend);
+                market.AddEvent(new StockMarketEvent(world.Date, Math.Max(0, market.DaysClosed - 1), quote.InstrumentId, DividendEvent, drop));
                 perShare[quote.InstrumentId] = dividend;
             }
 
@@ -596,6 +667,7 @@ namespace MistakesLife.Core.Economy
                 }
 
                 quote.GeneralManagerId = NewManager(world, content, company, instrument, world.Random.Fork("bolsa.gerente." + quote.InstrumentId + "." + world.Date.TotalWeeks)).Id;
+                market.AddEvent(new StockMarketEvent(world.Date, Math.Max(0, market.DaysClosed - 1), quote.InstrumentId, ManagerEvent, 0));
             }
         }
 

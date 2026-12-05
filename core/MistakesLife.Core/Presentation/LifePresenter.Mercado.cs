@@ -145,7 +145,8 @@ namespace MistakesLife.Core.Presentation
                 T("ui.mercado.tipo." + instrument.Kind),
                 MercadoChange(quote.DayChange),
                 MercadoChange(quote.YearChange),
-                MercadoCharts(quote.DayCloses.Select(c => (double)c).ToList(), quote.WeekCloses.Select(c => (double)c).ToList(), before, v => MercadoPrice((decimal)v)),
+                MercadoCharts(quote.DayCloses.Select(c => (double)c).ToList(), quote.WeekCloses.Select(c => (double)c).ToList(), before, v => MercadoPrice((decimal)v),
+                    market.Events.Where(e => e.InstrumentId == instrumentId).ToList(), market.DaysClosed),
                 instrument.DividendYield > 0 ? Text("ui.mercado.dividendo", Percent(instrument.DividendYield), month) : string.Empty,
                 quote.LastDividend > 0 ? Text("ui.mercado.ultimo_dividendo", MercadoPrice(quote.LastDividend)) : string.Empty,
                 manager,
@@ -411,7 +412,8 @@ namespace MistakesLife.Core.Presentation
         /// con el de antes (el viernes pasado, si no hay más días guardados); el mes, los días
         /// que se guardan (un mes de bolsa; mientras haya una sola semana, es la semana); el año, los cierres de cada viernes.
         /// </summary>
-        private IReadOnlyList<MercadoChartView> MercadoCharts(IReadOnlyList<double> days, IReadOnlyList<double> weeks, double weekBefore, Func<double, string> format)
+        private IReadOnlyList<MercadoChartView> MercadoCharts(IReadOnlyList<double> days, IReadOnlyList<double> weeks, double weekBefore, Func<double, string> format,
+            IReadOnlyList<StockMarketEvent>? events = null, int daysClosed = 0)
         {
             int start = Math.Max(0, days.Count - (StockMarket.DaysPerWeek + 1));
             List<double> week = days.Skip(start).ToList();
@@ -420,19 +422,46 @@ namespace MistakesLife.Core.Presentation
                 week.Insert(0, weekBefore);
             }
 
+            events ??= Array.Empty<StockMarketEvent>();
+            List<double> month = days.Count > StockMarket.DaysPerWeek ? days.ToList() : week;
+            int lastDay = daysClosed - 1;
+            int lastWeek = lastDay / StockMarket.DaysPerWeek;
             return new[]
             {
-                MercadoChart("semana", week, format),
-                MercadoChart("mes", days.Count > StockMarket.DaysPerWeek ? days.ToList() : week, format),
-                MercadoChart("ano", weeks.ToList(), format),
+                MercadoChart("semana", week, format, events, e => week.Count - 1 - (lastDay - e.Day)),
+                MercadoChart("mes", month, format, events, e => month.Count - 1 - (lastDay - e.Day)),
+                MercadoChart("ano", weeks.ToList(), format, events, e => weeks.Count - 1 - (lastWeek - (e.Day / StockMarket.DaysPerWeek))),
             };
         }
 
-        private MercadoChartView MercadoChart(string period, List<double> values, Func<double, string> format)
+        /// <summary>
+        /// Un gráfico con las marcas de lo que pasó en su periodo: cada hecho cae en el cierre de
+        /// su día (o de su semana, en el del año), numerado en orden, y la lista lo cuenta con
+        /// palabras (la marca sola nunca dice nada).
+        /// </summary>
+        private MercadoChartView MercadoChart(string period, List<double> values, Func<double, string> format, IReadOnlyList<StockMarketEvent> events, Func<StockMarketEvent, int> indexOf)
         {
             double change = values.Count < 2 || values[0] <= 0 ? 0 : (values[values.Count - 1] / values[0]) - 1;
             string range = values.Count == 0 ? string.Empty : Text("ui.mercado.maximo_minimo", format(values.Max()), format(values.Min()));
-            return new MercadoChartView(T("ui.mercado.periodo." + period), T("ui.mercado.en_el_periodo." + period), values, MercadoChange(change), range);
+            var inside = events.Select(e => (Event: e, Index: indexOf(e))).Where(e => e.Index >= 1 && e.Index < values.Count).ToList();
+            var list = new List<MercadoEventView>();
+            var numbers = new SortedDictionary<int, List<string>>();
+            for (int i = 0; i < inside.Count; i++)
+            {
+                string number = (i + 1).ToString(CultureInfo.InvariantCulture);
+                StockMarketEvent e = inside[i].Event;
+                list.Add(new MercadoEventView(number, DateLabel(e.Date), T(e.EventId), Text(e.EventId + ".noticia", T(e.InstrumentId)), MercadoChange(e.Change)));
+                if (!numbers.TryGetValue(inside[i].Index, out List<string>? labels))
+                {
+                    labels = new List<string>();
+                    numbers.Add(inside[i].Index, labels);
+                }
+
+                labels.Add(number);
+            }
+
+            return new MercadoChartView(T("ui.mercado.periodo." + period), T("ui.mercado.en_el_periodo." + period), values, MercadoChange(change), range,
+                numbers.Select(n => new MercadoChartMarkView(n.Key, string.Join(" ", n.Value))).ToList(), list);
         }
 
         /// <summary>"1 acción", "1.200 acciones", "3 cuotas", "1 dólar".</summary>

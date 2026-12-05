@@ -2,5 +2,6 @@
   { "id": "correo.chile.bolsa.dividendo", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.dividendo"] },
   { "id": "correo.chile.bolsa.orden_cumplida", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.orden_cumplida"] },
   { "id": "correo.chile.bolsa.orden_vencida", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.orden_vencida"] },
-  { "id": "correo.chile.bolsa.orden_anulada", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.orden_anulada"] }
+  { "id": "correo.chile.bolsa.orden_anulada", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.orden_anulada"] },
+  { "id": "correo.chile.bolsa.hecho", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.hecho"] }
 ]

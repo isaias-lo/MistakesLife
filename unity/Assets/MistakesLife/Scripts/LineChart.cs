@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,7 +14,9 @@ namespace MistakesLife.Unity
     /// cortada a la altura de donde partió el periodo (para ver de un vistazo si quedó arriba o
     /// abajo) y un punto en el último cierre. Se dibuja con el ancho que le toque, sin
     /// animaciones (nada se mueve ni parpadea). Lo que significa (sube o baja, cuánto, el máximo
-    /// y el mínimo) va siempre escrito al lado: la línea sola nunca dice nada.
+    /// y el mínimo) va siempre escrito al lado: la línea sola nunca dice nada. Los hechos de una
+    /// empresa van como un punto con anillo sobre la línea y su número encima (o debajo, si el
+    /// punto está muy arriba); la lista con palabras va bajo el gráfico.
     /// </summary>
     public sealed class LineChart : MaskableGraphic
     {
@@ -21,7 +24,9 @@ namespace MistakesLife.Unity
         private const float FillAlpha = 0.22f;
 
         private readonly List<double> _values = new List<double>();
+        private readonly List<(int Index, RectTransform Label)> _marks = new List<(int Index, RectTransform Label)>();
         private Color _baseline = Color.clear;
+        private Color _mark = Color.clear;
         private float _thickness = 5f;
 
         /// <summary>
@@ -29,7 +34,8 @@ namespace MistakesLife.Unity
         /// <paramref name="line"/> (el relleno, en el mismo color más suave) y la línea cortada
         /// de partida en <paramref name="baseline"/>.
         /// </summary>
-        public static LineChart Create(Transform parent, IReadOnlyList<double> values, Color line, Color baseline, float height)
+        public static LineChart Create(Transform parent, IReadOnlyList<double> values, Color line, Color baseline, float height,
+            IReadOnlyList<(int Index, string Label)>? marks = null, Color? markColor = null)
         {
             RectTransform rect = UiFactory.Child(parent, "Gráfico de línea");
             LayoutElement size = rect.gameObject.AddComponent<LayoutElement>();
@@ -48,6 +54,24 @@ namespace MistakesLife.Unity
             chart._baseline = baseline;
             chart._thickness = Mathf.Max(4f, height / 60f);
             chart._values.AddRange(values);
+            chart._mark = markColor ?? line;
+            foreach ((int index, string text) in marks ?? Array.Empty<(int, string)>())
+            {
+                if (index < 0 || index >= values.Count)
+                {
+                    continue;
+                }
+
+                TextMeshProUGUI label = UiFactory.Label(rect, text, TextSize.Note, chart._mark, FontStyles.Bold, Face.Mono);
+                label.alignment = TextAlignmentOptions.Center;
+                RectTransform labelRect = label.rectTransform;
+                labelRect.anchorMin = labelRect.anchorMax = Vector2.zero;
+                labelRect.pivot = new Vector2(0.5f, 0.5f);
+                labelRect.sizeDelta = new Vector2(90f, 40f);
+                chart._marks.Add((index, labelRect));
+            }
+
+            chart.PlaceLabels();
             chart.SetVerticesDirty();
             return chart;
         }
@@ -62,20 +86,7 @@ namespace MistakesLife.Unity
 
             Rect area = rectTransform.rect;
             float margin = _thickness * 2f;
-            double low = double.MaxValue;
-            double high = double.MinValue;
-            foreach (double value in _values)
-            {
-                low = Math.Min(low, value);
-                high = Math.Max(high, value);
-            }
-
-            var points = new Vector2[_values.Count];
-            for (int i = 0; i < _values.Count; i++)
-            {
-                float x = area.xMin + margin + ((area.width - (2 * margin)) * i / (_values.Count - 1));
-                points[i] = new Vector2(x, Height(area, margin, _values[i], low, high));
-            }
+            Vector2[] points = Points(area, margin);
 
             // El relleno: de la línea hacia abajo, más suave mientras más abajo.
             Color top = new Color(color.r, color.g, color.b, FillAlpha * color.a);
@@ -108,6 +119,60 @@ namespace MistakesLife.Unity
 
             // El último cierre, con un punto más grande.
             Dot(vh, points[points.Length - 1], _thickness * 1.6f, color);
+
+            // Los hechos: un anillo (punto grande del color de la marca con el centro del color de la línea).
+            foreach ((int index, RectTransform _) in _marks)
+            {
+                Dot(vh, points[index], _thickness * 2.2f, _mark);
+                Dot(vh, points[index], _thickness * 1.1f, color);
+            }
+        }
+
+        protected override void OnRectTransformDimensionsChange()
+        {
+            base.OnRectTransformDimensionsChange();
+            PlaceLabels();
+        }
+
+        /// <summary>Pone cada número sobre su marca (debajo si la marca está en el cuarto de arriba).</summary>
+        private void PlaceLabels()
+        {
+            if (_values.Count < 2 || _marks.Count == 0)
+            {
+                return;
+            }
+
+            Rect area = rectTransform.rect;
+            float margin = _thickness * 2f;
+            Vector2[] points = Points(area, margin);
+            float gap = (_thickness * 2.2f) + 22f;
+            foreach ((int index, RectTransform label) in _marks)
+            {
+                Vector2 point = points[index] - new Vector2(area.xMin, area.yMin);
+                bool high = point.y > area.height * 0.75f;
+                label.anchoredPosition = new Vector2(Mathf.Clamp(point.x, 30f, Mathf.Max(30f, area.width - 30f)), point.y + (high ? -gap : gap));
+            }
+        }
+
+        /// <summary>Dónde cae cada cierre dentro del rectángulo (de izquierda a derecha, del más bajo al más alto).</summary>
+        private Vector2[] Points(Rect area, float margin)
+        {
+            double low = double.MaxValue;
+            double high = double.MinValue;
+            foreach (double value in _values)
+            {
+                low = Math.Min(low, value);
+                high = Math.Max(high, value);
+            }
+
+            var points = new Vector2[_values.Count];
+            for (int i = 0; i < _values.Count; i++)
+            {
+                float x = area.xMin + margin + ((area.width - (2 * margin)) * i / (_values.Count - 1));
+                points[i] = new Vector2(x, Height(area, margin, _values[i], low, high));
+            }
+
+            return points;
         }
 
         private static float Height(Rect area, float margin, double value, double low, double high)

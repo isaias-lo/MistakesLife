@@ -32,5 +32,7 @@
   "correo.chile.bolsa.orden_vencida.asunto": "Tu orden con precio límite venció",
   "correo.chile.bolsa.orden_vencida": "El precio no llegó al que pediste en el plazo de tu orden, así que la dimos por vencida. No se te cobró nada. Si quieres, puedes dejar otra en Mercado.",
   "correo.chile.bolsa.orden_anulada.asunto": "No pudimos cumplir tu orden",
-  "correo.chile.bolsa.orden_anulada": "El precio llegó al que pediste, pero no pudimos cumplir tu orden: para comprar no había saldo suficiente en tu cuenta del banco, o para vender ya no tenías esas acciones. La anulamos sin cobrarte nada."
+  "correo.chile.bolsa.orden_anulada": "El precio llegó al que pediste, pero no pudimos cumplir tu orden: para comprar no había saldo suficiente en tu cuenta del banco, o para vender ya no tenías esas acciones. La anulamos sin cobrarte nada.",
+  "correo.chile.bolsa.hecho.asunto": "Hecho esencial de una empresa en la que tienes acciones",
+  "correo.chile.bolsa.hecho": "Una empresa de la que eres accionista informó un hecho esencial a la CMF, y su precio se movió ese día. La noticia y la marca en el gráfico están en Mercado, en la ficha de la empresa."
 }
