@@ -168,6 +168,14 @@ namespace MistakesLife.Unity
             {
                 DrawDecision(presenter, item);
             }
+
+            // Cada hoja empieza arriba: se arma el largo de una vez y el scroll queda al principio.
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+            if (_body.GetComponentInParent<ScrollRect>() is ScrollRect scroll)
+            {
+                scroll.StopMovement();
+                scroll.verticalNormalizedPosition = 1f;
+            }
         }
 
         /// <summary>Tu presupuesto: el anillo de tu sueldo y cada gasto por grupo. Tocar un gasto abre su decisión.</summary>
