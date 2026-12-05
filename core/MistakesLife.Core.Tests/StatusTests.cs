@@ -50,7 +50,7 @@ namespace MistakesLife.Core.Tests
             Assert.Equal("Jornada de trabajo", work.Title);
             Assert.Equal("−energía", work.Effect);
             Assert.False(work.Good);
-            Assert.StartsWith("Trabajas como", work.Cause);
+            Assert.Equal("Tienes un trabajo con su jornada.", work.Cause);
             Assert.Equal("3 meses", work.Since);
             Assert.Equal("Si dejas ese trabajo.", work.Ends);
             Assert.Equal(("Energía −" + EnergyRules.Work, false), Assert.Single(work.Effects));
@@ -71,7 +71,8 @@ namespace MistakesLife.Core.Tests
             // Dormir temprano aporta energía 3, salud 1 y apariencia 1 cada noche: 7 noches.
             Assert.Equal("+energía", sleep.Effect);
             Assert.True(sleep.Good);
-            Assert.Equal("Está 7 veces a la semana en tu horario.", sleep.Cause);
+            Assert.Equal("Lo pusiste 7 veces en tu horario.", sleep.Cause);
+            Assert.Equal("Dormir temprano", sleep.Title);
             Assert.Contains(("Energía +21", true), sleep.Effects);
             Assert.Contains(("Cuida tu salud con los meses", true), sleep.Effects);
             Assert.Equal(new[] { "energia", "salud", "apariencia" }, sleep.Bars);

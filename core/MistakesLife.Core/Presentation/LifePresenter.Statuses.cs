@@ -64,8 +64,8 @@ namespace MistakesLife.Core.Presentation
             {
                 case "trabajo":
                 {
-                    string job = player.Job?.Position != null ? T(player.Job.Position.PositionId) : T("ui.ficha.trabajas");
-                    return (T("ui.estados.trabajo"), Text("ui.estados.trabajo.causa", job), T("ui.estados.trabajo.se_va"));
+                    string cause = player.Job?.Position != null ? Text("ui.estados.trabajo.causa", T(player.Job.Position.PositionId)) : T("ui.estados.trabajo.causa_sin_cargo");
+                    return (T("ui.estados.trabajo"), cause, T("ui.estados.trabajo.se_va"));
                 }
 
                 case "estudios":
@@ -90,7 +90,7 @@ namespace MistakesLife.Core.Presentation
                 case "horario":
                 {
                     int times = player.Routine?.Count(status.Subject ?? string.Empty) ?? 0;
-                    return (T(status.Subject ?? string.Empty),
+                    return (Capital(T(status.Subject ?? string.Empty)),
                         times == 1 ? T("ui.estados.horario.causa_una") : Text("ui.estados.horario.causa", times),
                         T("ui.estados.horario.se_va"));
                 }
@@ -99,7 +99,7 @@ namespace MistakesLife.Core.Presentation
                 {
                     string optionId = status.Subject ?? string.Empty;
                     string item = optionId == player.GroceryBasketId ? T("ui.presupuesto.super") : ServiceName(optionId);
-                    return (T(optionId), Text("ui.estados.gasto.causa", item), T("ui.estados.gasto.se_va"));
+                    return (Capital(T(optionId)), Text("ui.estados.gasto.causa", item), T("ui.estados.gasto.se_va"));
                 }
 
                 case "en_rojo":
@@ -120,6 +120,10 @@ namespace MistakesLife.Core.Presentation
                     return (status.Id, string.Empty, string.Empty);
             }
         }
+
+        /// <summary>El nombre de una ficha empieza con mayúscula ("Tele y series"), aunque en el horario vaya con minúscula.</summary>
+        private static string Capital(string text) =>
+            text.Length == 0 ? text : char.ToUpper(text[0], CultureInfo.InvariantCulture) + text.Substring(1);
 
         /// <summary>El nombre del gasto al que pertenece esa opción ("Luz y gas").</summary>
         private string ServiceName(string optionId)
