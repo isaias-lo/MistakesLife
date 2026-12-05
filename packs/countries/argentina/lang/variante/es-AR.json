@@ -452,5 +452,6 @@
   "ui.mitecho.pareja.no_ahora": "{0} no quiso firmar la última vez. Ya pasó un tiempo: podés volver a preguntarle.",
   "ui.mitecho.pareja.acepto": "✓ {0} aceptó firmar con vos. Con su sueldo ({1}) el banco miraría lo que ganan entre los dos.",
   "ui.mitecho.pareja.revisa.deudas": "{0} sin deudas atrasadas ni informe negativo en el Veraz",
-  "ui.mitecho.pareja.revisa.contrato": "{0} trabaja en blanco"
+  "ui.mitecho.pareja.revisa.contrato": "{0} trabaja en blanco",
+  "ui.vida_linea.toca": "Tocá un año para leer su capítulo."
 }
