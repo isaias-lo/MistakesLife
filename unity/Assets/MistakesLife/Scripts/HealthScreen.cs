@@ -501,7 +501,13 @@ namespace MistakesLife.Unity
             {
                 // La carpeta que llevas (idea 3): ✓ lo que ya tienes; los exámenes, si hacen falta, los pide la comisión.
                 Pieces.Section(_body, presenter.Text("ui.invalidez.la_carpeta"));
-                Pieces.Track(_body, view.Folder.Select(s => (s.Label, s.Detail, StepState(s.State))).ToList());
+                foreach (DisabilityStepView paper in view.Folder)
+                {
+                    bool brought = paper.State == DisabilityStepView.Done;
+                    Pieces.Row(_body, paper.Label, presenter.Text(brought ? "ui.invalidez.carpeta.llevas" : "ui.invalidez.carpeta.si_falta"), paper.Detail,
+                        brought ? RowTone.Good : RowTone.Normal);
+                }
+
                 UiFactory.Label(_body, view.FolderNote, TextSize.Note, Theme.MutedInk);
             }
 

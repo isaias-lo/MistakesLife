@@ -221,5 +221,7 @@
   "ui.invalidez.doctor.f": "la Dra.",
   "ui.invalidez.doctor.m": "el Dr.",
   "ui.invalidez.preside.f": "Preside la comisión",
-  "ui.invalidez.preside.m": "Preside la comisión"
+  "ui.invalidez.preside.m": "Preside la comisión",
+  "ui.invalidez.carpeta.llevas": "✓ En la carpeta",
+  "ui.invalidez.carpeta.si_falta": "○ Si hace falta"
 }

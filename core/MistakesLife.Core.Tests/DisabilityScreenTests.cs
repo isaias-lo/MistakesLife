@@ -310,7 +310,8 @@ namespace MistakesLife.Core.Tests
             Assert.StartsWith("Refiere molestias leves", view.Record[0]);
             Assert.Contains("más limitación de la que refiere", view.Record[2]);
             Assert.StartsWith("Tres médicos · presidió ", view.RecordNote);
-            Assert.All(view.Folder, f => Assert.Equal(DisabilityStepView.Done, f.State));
+            Assert.All(view.Folder.Take(view.Folder.Count - 1), f => Assert.Equal(DisabilityStepView.Done, f.State));
+            Assert.Equal(DisabilityStepView.Next, view.Folder.Last().State);
             NoKeysNorDays(view);
         }
 

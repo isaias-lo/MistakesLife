@@ -5245,7 +5245,7 @@ namespace MistakesLife.Core.Presentation
                     folder.Add(new DisabilityStepView(T("ui.invalidez.carpeta.licencias"), Text(leaves == 1 ? "ui.invalidez.carpeta.licencias.una" : "ui.invalidez.carpeta.licencias.varias", leaves, T(disability.CauseId)), DisabilityStepView.Done));
                 }
 
-                folder.Add(new DisabilityStepView(T("ui.invalidez.carpeta.examenes"), T("ui.invalidez.carpeta.examenes.detalle"), heard ? DisabilityStepView.Done : DisabilityStepView.Next));
+                folder.Add(new DisabilityStepView(T("ui.invalidez.carpeta.examenes"), T("ui.invalidez.carpeta.examenes.detalle"), DisabilityStepView.Next));
                 folderNote = T(heard ? "ui.invalidez.carpeta.nota.llevaste" : "ui.invalidez.carpeta.nota");
 
                 if (disability.Statement is string said)
