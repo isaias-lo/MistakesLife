@@ -62,6 +62,9 @@ namespace MistakesLife.Unity
         /// <summary>Fondo vacío de las barras de 0 a 100.</summary>
         public static readonly Color BarBack = UiFactory.Hex(0x2A2724);
 
+        /// <summary>El fondo de un aviso que baja (D15-5b, idea 13): oscuro y cálido, encima de la escena.</summary>
+        public static readonly Color NoticeCard = UiFactory.Hex(0x1F1C18);
+
         public static readonly Color Health = UiFactory.Hex(0x4CC38A);
         public static readonly Color Happiness = UiFactory.Hex(0xE9A23B);
         public static readonly Color Smarts = UiFactory.Hex(0x9DB4D6);
