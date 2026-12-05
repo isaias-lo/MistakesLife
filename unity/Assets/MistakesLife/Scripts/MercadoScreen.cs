@@ -576,7 +576,9 @@ namespace MistakesLife.Unity
                         ChartPeriod = period;
                         frame.Open(page, instrumentId);
                     }, TextSize.Note, 92, 6);
-                button.GetComponentInChildren<TextMeshProUGUI>().fontStyle = chosen ? FontStyles.Bold : FontStyles.Normal;
+                // El elegido en la letra gruesa de Mercado y los otros en la normal (con negrita encima,
+                // TextMeshPro cambiaba la letra por la del juego).
+                Brand(button.GetComponentInChildren<TextMeshProUGUI>(), chosen);
             }
 
             MercadoChartView chart = charts[ChartPeriod];
