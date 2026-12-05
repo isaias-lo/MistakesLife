@@ -82,7 +82,7 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void Cabecera_DiceElMesElDiaYLaComuna()
+        public void Cabecera_DiceElMesLaSemanaYLaComuna()
         {
             LifePresenter presenter = NewGame(5);
             presenter.AdvanceMonth();
@@ -92,7 +92,8 @@ namespace MistakesLife.Core.Tests
 
             Assert.Equal(presenter.Text("ui.mes." + date.Month), header.Month.ToLowerInvariant());
             Assert.True(char.IsUpper(header.Month[0]));
-            Assert.Contains(date.DayOfMonth.ToString(), header.Day);
+            Assert.Equal(presenter.WeekOfMonthLabel(date), header.Day);
+            Assert.Matches("^(semana [1-4]|última semana)$", header.Day);
             Assert.Equal(presenter.Text(presenter.Session.World.Player.Residence!.CommuneId), header.Commune);
         }
 

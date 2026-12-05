@@ -31,6 +31,8 @@ El núcleo sigue avanzando de a una semana por dentro; "Un mes" y "Un año" son 
 
 **Nada se cuenta en días (regla de Isaias del 05-12-2026).** El jugador vive el tiempo en meses y años (y en semanas solo si lo elige en Configuración, más adelante); nunca vive un día suelto. Por eso ninguna pantalla, correo, idea ni mecánica cuenta días: nada de "15 días hábiles", "día 9 de 30", calendarios por día ni horarios diarios. Los plazos legales en días se muestran como el mes en que vencen ("puedes reclamar hasta julio") o como "el plazo es corto". Por dentro el núcleo puede seguir midiendo en semanas.
 
+**Cómo se escribe la fecha (elegido por Isaias el 05-12-2026):** la cabecera dice el mes y la semana, "Marzo · semana 1", y la semana que cierra el mes dice "última semana" (nunca "semana 5"). En los momentos clave, el mes va grande con "semana 1 · 40 años" debajo, y la hora del paquete se muestra como la parte del día ("en la mañana", "a mediodía", "en la tarde", "en la noche"). En Vida ágil la semana podrá ocultarse cuando se programen las formas de jugar.
+
 ### Mensajes con el tiempo
 
 - Con el tiempo parado, los mensajes son en vivo: la persona contesta en ese minuto o te deja en visto.

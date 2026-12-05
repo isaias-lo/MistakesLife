@@ -1291,6 +1291,28 @@ namespace MistakesLife.Core.Presentation
         public int AdvanceYear() => AdvanceUntilSomething();
 
         /// <summary>
+        /// La semana del mes, sin contar días: "semana 1", "semana 2", ... y "última semana" para la
+        /// que cierra el mes (así nunca aparece una rara "semana 5").
+        /// </summary>
+        public string WeekOfMonthLabel(GameDate date) =>
+            date.WeeksToNextMonth == 1 ? T("ui.cabecera.ultima_semana") : Text("ui.cabecera.dia", ((date.DayOfMonth - 1) / 7) + 1);
+
+        /// <summary>
+        /// La parte del día de un momento ("en la mañana", "en la noche") a partir de la hora del
+        /// paquete ("03:00"): da ambiente sin mostrar la hora exacta. Null si no hay hora.
+        /// </summary>
+        public string? DayPartLabel(string? hour)
+        {
+            if (hour == null || hour.Length < 2 || !int.TryParse(hour.Substring(0, 2), NumberStyles.Integer, CultureInfo.InvariantCulture, out int h))
+            {
+                return null;
+            }
+
+            string part = h >= 6 && h < 12 ? "manana" : h >= 12 && h < 15 ? "mediodia" : h >= 15 && h < 20 ? "tarde" : "noche";
+            return T("ui.franja." + part);
+        }
+
+        /// <summary>
         /// Lo de arriba de la pantalla principal (docs/diseno-juego.md): el mes y el día, y en
         /// qué estás (tu curso, tu carrera o tu pega) y en qué comuna vives.
         /// </summary>
@@ -1301,9 +1323,10 @@ namespace MistakesLife.Core.Presentation
             GameDate date = world.Date;
             string month = T("ui.mes." + date.Month);
             month = month.Length > 0 ? char.ToUpperInvariant(month[0]) + month.Substring(1) : month;
-            string day = Text("ui.cabecera.dia", date.DayOfMonth);
+            // Sin días (regla de Isaias del 05-12-2026): la semana del mes, y la que cierra el mes es la "última".
+            string day = WeekOfMonthLabel(date);
             string commune = player.Residence == null ? string.Empty : T(player.Residence.CommuneId);
-            string shortDate = Text("ui.cabecera.fecha", date.DayOfMonth, T("ui.mes." + date.Month));
+            string shortDate = Text("ui.cabecera.semana", month, day);
             string year = Text("ui.cabecera.ano", date.Year);
             bool belowZero = player.Money < 0;
             string money = belowZero ? "-" + MoneyLabel(-player.Money) : MoneyLabel(player.Money);
@@ -6119,7 +6142,7 @@ namespace MistakesLife.Core.Presentation
                 AllowsRule = definition.AllowsOwnRule,
                 IsGrave = definition.KeyDay && definition.Tone == EventDefinition.ToneGrave,
                 IsGoodNews = definition.KeyDay && definition.Tone == EventDefinition.ToneGood,
-                Hour = definition.KeyDay ? definition.Hour : null,
+                Hour = definition.KeyDay ? DayPartLabel(definition.Hour) : null,
                 UrgentOptions = pending.AvailableOptions.Select(i => definition.Options[i].Urgent).ToList(),
                 Origin = seed == null ? null : OriginOf(seed),
                 QuizOption = QuizPosition(pending, definition),

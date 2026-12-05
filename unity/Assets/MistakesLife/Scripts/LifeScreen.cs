@@ -2019,9 +2019,10 @@ namespace MistakesLife.Unity
             else if (grave)
             {
                 HeaderView header = presenter.Header();
-                // Si el paquete dice la hora del momento, va la hora grande y la fecha chica debajo.
-                string big = pending!.Hour ?? header.Date;
-                string small = pending.Hour != null ? $"{header.Date} · {life.AgeLabel}" : $"{header.Year} · {life.AgeLabel}";
+                // El mes grande y, chica debajo, la semana y tu edad: el juego no cuenta días ni horas
+                // (regla de Isaias del 05-12-2026). La parte del día va en la ficha de la carta.
+                string big = header.Month;
+                string small = $"{header.Day} · {life.AgeLabel}";
                 UiFactory.Label(_momentDate, big, TextSize.Amount, Theme.Ink, FontStyles.Bold, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
                 UiFactory.Label(_momentDate, small, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
             }
