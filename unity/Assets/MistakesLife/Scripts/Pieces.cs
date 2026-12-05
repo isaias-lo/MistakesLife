@@ -1785,6 +1785,56 @@ namespace MistakesLife.Unity
             return column;
         }
 
+        // ─── Tu sueldo frente al país (D15-3h4) ───
+
+        /// <summary>
+        /// Dónde queda tu sueldo frente al país (D15-3h4, idea 10): el título ("Tu sueldo en Chile"),
+        /// una barra de lado a lado con 10 marcas (cada una es 1 de cada 10 que trabajan) llena en
+        /// amarillo (lo tuyo) hasta donde llegas, la frase que lo dice con números y la fuente
+        /// oficial. Devuelve el relleno, para que crezca al entrar.
+        /// </summary>
+        public static RectTransform CountryStanding(Transform parent, string title, float share, string sentence, string source)
+        {
+            RectTransform block = Stack(parent, "Frente al país", 12);
+            UiFactory.Label(block, title.ToUpperInvariant(), TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
+
+            RectTransform bar = UiFactory.Child(block, "Barra del país");
+            Image back = bar.gameObject.AddComponent<Image>();
+            back.color = Theme.Rule;
+            back.raycastTarget = false;
+            LayoutElement size = bar.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = CountryBarHeight;
+
+            RectTransform fill = UiFactory.Child(bar, "Hasta donde llegas");
+            UiFactory.Stretch(fill);
+            fill.anchorMax = new Vector2(Mathf.Clamp01(share), 1f);
+            Image yours = fill.gameObject.AddComponent<Image>();
+            yours.color = Theme.Accent;
+            yours.raycastTarget = false;
+
+            // Las marcas de cada décimo, encima del relleno, para contar "de cada 10" con la vista.
+            for (int i = 1; i < 10; i++)
+            {
+                RectTransform tick = UiFactory.Child(bar, "Marca");
+                tick.anchorMin = new Vector2(i / 10f, 0f);
+                tick.anchorMax = new Vector2(i / 10f, 1f);
+                tick.sizeDelta = new Vector2(CountryTickWidth, 0f);
+                Image line = tick.gameObject.AddComponent<Image>();
+                line.color = Theme.Background;
+                line.raycastTarget = false;
+            }
+
+            UiFactory.Label(block, sentence, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(block, source, TextSize.Note, Theme.MutedInk, FontStyles.Italic);
+            return fill;
+        }
+
+        /// <summary>Alto de la barra de tu sueldo frente al país.</summary>
+        private const int CountryBarHeight = 28;
+
+        /// <summary>Ancho de cada marca de la barra del país.</summary>
+        private const int CountryTickWidth = 4;
+
         // ─── Tu banco (D15-3h3) ───
 
         /// <summary>

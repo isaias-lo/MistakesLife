@@ -165,6 +165,18 @@ Cada país trae cómo funciona su dinero. El juego tiene su propio calendario, a
 
 - Todos los montos son **mensuales, brutos y en dinero de los paquetes**. El núcleo los lleva a precios de hoy con el índice de precios (como hacen la UF y la UTM en Chile).
 - `minimo` y `tipico` (la mediana): sueldos de referencia del país. `relativo_sin_titulo`: cuánto gana alguien sin título frente al típico.
+
+**Ingresos del país** (`economia.ingresos_del_pais`, opcional, D15-3h4): cuánto gana de verdad la gente que trabaja en el país, por tramos, según la encuesta oficial. Con esto la liquidación dice "Ganas más que 6 de cada 10 trabajadores". Si falta, la liquidación no te compara.
+
+```json
+"ingresos_del_pais": {
+  "fuente": "fuente.chile.esi",
+  "tramos": [ { "hasta": 100000, "porcentaje": 4.7 }, { "hasta": 200000, "porcentaje": 4.3 }, { "porcentaje": 4.3 } ]
+}
+```
+
+- `fuente`: clave de texto con el nombre de la encuesta y su año ("Encuesta Suplementaria de Ingresos 2025, INE").
+- `tramos`: del más bajo al más alto. Cada uno va desde el `hasta` del anterior (el primero desde 0) hasta su `hasta` (sin incluirlo), en ingreso **líquido** al mes de la ocupación principal y en dinero de los paquetes; el último va sin `hasta`. `porcentaje`: qué parte de los que trabajan está ahí. Tienen que sumar 100 (entre 99,5 y 100,5 por el redondeo de la fuente). Dentro de un tramo se reparte parejo; sobre el último no se inventa nada (cuenta solo a los de abajo).
 - `reajuste_meses`: cada cuánto se reajustan los sueldos según la inflación. Entre reajustes el sueldo pierde poder de compra (con inflación alta se nota mucho, como en Argentina).
 - `dependiente` y `honorarios`: descuentos de la liquidación según el tipo de trabajo. Cada uno con `id` (empieza con `descuento.`, y es la clave de su nombre en `lang/`), `tasa`, `tope` opcional (el tope imponible) y `rebaja_impuesto` (si se resta antes de calcular el impuesto).
 - `impuesto_mensual`: tramos del impuesto que se descuenta cada mes a quien tiene contrato. Cada parte del sueldo paga la tasa de su tramo. Su nombre en la liquidación es el texto `descuento.impuesto_mensual`.

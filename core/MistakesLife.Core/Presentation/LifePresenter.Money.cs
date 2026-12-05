@@ -173,7 +173,33 @@ namespace MistakesLife.Core.Presentation
             decimal discounts = payslip.Gross - payslip.Net;
             decimal perDay = payslip.Gross / PaidDaysPerMonth;
             string note = discounts > 0 && perDay > 0 ? Text("ui.liquidacion.descuentos", DaysLabel(discounts, perDay)) : string.Empty;
-            return new PayslipView(T("ui.liquidacion.titulo"), string.Join(" · ", heading), MoneyLabel(payslip.Gross), lines, MoneyLabel(payslip.Net), note);
+            var view = new PayslipView(T("ui.liquidacion.titulo"), string.Join(" · ", heading), MoneyLabel(payslip.Gross), lines, MoneyLabel(payslip.Net), note);
+            CompareWithCountry(view, payslip.Net);
+            return view;
+        }
+
+        /// <summary>
+        /// Tu sueldo frente al país (D15-3h4, idea 10): con los tramos de la encuesta oficial, cuántos
+        /// de cada 10 que trabajan ganan menos que tú. El líquido se lleva a dinero de los paquetes
+        /// (los precios de la encuesta) con el índice de precios, para que la inflación no lo engañe.
+        /// </summary>
+        private void CompareWithCountry(PayslipView view, decimal net)
+        {
+            Character player = Session.World.Player;
+            string? countryId = player.Residence?.CountryId;
+            IncomeDistributionDefinition? incomes = countryId == null ? null : Session.Content.GetCountry(countryId).Economy?.IncomeDistribution;
+            double index = countryId == null ? 1 : Session.World.EconomyOf(countryId)?.PriceIndex ?? 1;
+            if (incomes == null || index <= 0)
+            {
+                return;
+            }
+
+            double share = IncomeRankRules.ShareBelow(incomes, net / (decimal)index);
+            int tenths = Math.Min(9, (int)Math.Floor(share * 10));
+            view.CountryTitle = Text("ui.liquidacion.pais.titulo", T(countryId!));
+            view.CountryShare = share;
+            view.CountryLabel = tenths == 0 ? T("ui.liquidacion.pais.menos") : Text("ui.liquidacion.pais.mas", tenths);
+            view.CountrySource = Text("ui.liquidacion.pais.fuente", T(incomes.Source));
         }
 
         /// <summary>
