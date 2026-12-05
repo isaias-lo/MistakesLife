@@ -1291,6 +1291,126 @@ namespace MistakesLife.Unity
         // ─── Pestañas ───
 
         /// <summary>
+        /// Una boleta o un papel de verdad (D15-3h: la boleta del mes, tu liquidación): papel beige
+        /// con su título, una línea por movimiento (nombre a la izquierda, monto a la derecha, en
+        /// verde lo que entra y en rojo lo que sale, siempre con su signo), el total abajo y, si
+        /// hay, una frase a mano. Una línea con <c>OnClick</c> se toca y lleva "›". Devuelve el papel,
+        /// para ponerle encima su timbre con <see cref="ReceiptStamp"/>.
+        /// </summary>
+        public static RectTransform Receipt(Transform parent, string title, string? heading,
+            IEnumerable<(string Text, string Amount, bool Income, UnityAction? OnClick)> lines,
+            (string Text, string Amount, bool Income)? total, string? hand)
+        {
+            RectTransform card = UiFactory.Child(parent, "Boleta");
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            VerticalLayoutGroup layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(32, 32, 26, 28);
+            layout.spacing = 10;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            UiFactory.Label(card, title, TextSize.Emphasis, Theme.PaperInk, FontStyles.UpperCase, Face.Title);
+            if (!string.IsNullOrEmpty(heading))
+            {
+                UiFactory.Label(card, heading!, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            }
+
+            foreach ((string text, string amount, bool income, UnityAction? onClick) in lines)
+            {
+                RectTransform line = PaperLine(card, onClick == null ? text : text + " ›", amount, income ? Theme.GoodPaperInk : Theme.KeyInk, FontStyles.Normal);
+                if (onClick != null)
+                {
+                    Image touch = line.gameObject.AddComponent<Image>();
+                    touch.color = Color.clear;
+                    UnityEngine.UI.Button button = line.gameObject.AddComponent<UnityEngine.UI.Button>();
+                    button.targetGraphic = touch;
+                    button.transition = Selectable.Transition.None;
+                    button.onClick.AddListener(onClick);
+                    line.gameObject.AddComponent<LayoutElement>().minHeight = TouchHeight;
+                }
+
+                RectTransform rule = UiFactory.Child(card, "Corte");
+                Image cut = rule.gameObject.AddComponent<Image>();
+                cut.color = Theme.PaperRule;
+                cut.raycastTarget = false;
+                rule.gameObject.AddComponent<LayoutElement>().preferredHeight = 2;
+            }
+
+            if (total != null)
+            {
+                PaperLine(card, total.Value.Text, total.Value.Amount, total.Value.Income ? Theme.GoodPaperInk : Theme.KeyInk, FontStyles.Bold);
+            }
+
+            if (!string.IsNullOrEmpty(hand))
+            {
+                // Lo más importante del papel, con la letra a mano del jugador (una frase corta).
+                UiFactory.Label(card, hand!, TextSize.Handwriting, Theme.PaperInk, FontStyles.Normal, Face.Hand);
+            }
+
+            return card;
+        }
+
+        /// <summary>Alto mínimo de una línea de papel que se toca (el tamaño de un botón).</summary>
+        private const int TouchHeight = 88;
+
+        private static RectTransform PaperLine(Transform parent, string text, string amount, Color amountInk, FontStyles style)
+        {
+            RectTransform line = Line(parent, "Linea del papel");
+            TextMeshProUGUI label = UiFactory.Label(line, text, TextSize.Body, Theme.PaperInk, style);
+            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI value = UiFactory.Label(line, amount, TextSize.Note, amountInk, FontStyles.Bold, Face.Mono);
+            value.alignment = TextAlignmentOptions.Right;
+            KeepWhole(value);
+            return line;
+        }
+
+        /// <summary>
+        /// El timbre de un papel ("Pagada", "Atrasada", "Contratado"): arriba a la derecha, junto al título
+        /// (ahí no tapa ningún monto), girado,
+        /// con la palabra escrita (el color nunca va solo). Rojo si es malo, verde oscuro si no.
+        /// </summary>
+        public static RectTransform ReceiptStamp(RectTransform receipt, string text, bool bad) =>
+            Stamp(receipt, text, new Vector2(1f, 1f), new Vector2(-28f, 18f), bad ? Theme.KeyInk : Theme.GoodPaperInk, Theme.Paper, Face.Mono);
+
+        /// <summary>
+        /// Tu plata en el tiempo (D15-3h): una línea con el cierre de cada mes, el primero y el
+        /// último escritos debajo, y el mes en que más bajó marcado con un cuadrado rojo y su
+        /// causa en palabras. Devuelve la línea, para dibujarla de izquierda a derecha al entrar.
+        /// </summary>
+        public static LineGraph Graph(Transform parent, IReadOnlyList<double> heights, int marked, string first, string last, string? note)
+        {
+            RectTransform column = Stack(parent, "Linea de tu plata", 8);
+            RectTransform area = UiFactory.Child(column, "Linea");
+            area.gameObject.AddComponent<LayoutElement>().preferredHeight = GraphHeight;
+            area.gameObject.AddComponent<CanvasRenderer>();
+            LineGraph graph = area.gameObject.AddComponent<LineGraph>();
+            graph.color = Theme.Good;
+            graph.raycastTarget = false;
+            graph.Set(heights, marked, Theme.Bad);
+
+            RectTransform ends = Line(column, "Meses");
+            TextMeshProUGUI left = UiFactory.Label(ends, first, TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+            left.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI right = UiFactory.Label(ends, last, TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+            right.alignment = TextAlignmentOptions.Right;
+            if (!string.IsNullOrEmpty(note))
+            {
+                UiFactory.Label(column, note!, TextSize.Note, Theme.MutedInk);
+            }
+
+            return graph;
+        }
+
+        /// <summary>Alto de la línea de tu plata.</summary>
+        private const int GraphHeight = 170;
+
+        /// <summary>
         /// Las pestañas de una lista, como las secciones de un diario ("Todos", "Pieza", "Depto"):
         /// la elegida en tinta entera con una raya amarilla abajo (lo que eliges es lo tuyo), las
         /// demás apagadas. Sirven para filtrar una lista larga (regla de forma 4).

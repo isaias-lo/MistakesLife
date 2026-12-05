@@ -2133,12 +2133,14 @@ namespace MistakesLife.Core.Presentation
                 .Select(d => new MoneyLineView(d.TypeId, T(d.TypeId), MoneyLabel(d.Balance), false, d.MonthsLate > 0 ? Text("ui.dinero.atrasada", d.MonthsLate) : string.Empty))
                 .ToList();
 
-            return new MoneyView(
+            var view = new MoneyView(
                 MoneyLabel(player.Money),
                 lines,
                 spent > 0 ? "-" + MoneyLabel(spent) : string.Empty,
                 spent > 0 && perDay > 0 ? Text("ui.dinero.mes_en_dias", DaysOf(spent, perDay)) : string.Empty,
                 debts);
+            DressMoney(view, player, net, spent);
+            return view;
         }
 
         /// <summary>
@@ -3526,7 +3528,7 @@ namespace MistakesLife.Core.Presentation
                 string label = requirement.Key switch
                 {
                     PurchaseRules.Requirement.DownPayment => Text("ui.mitecho.pide.pie", UnitLabel(terms, quote.UnitDownPayment), Percent(quote.DownShare), MoneyLabel(savings)),
-                    PurchaseRules.Requirement.Income => Text("ui.mitecho.pide.renta", MoneyLabel(PurchaseRules.IncomeNeeded(Session.Content, player, quote)), MoneyLabel(quote.Net)),
+                    PurchaseRules.Requirement.Income => Text(PartnerLoanRules.PartnerIncome(Session.World, Session.Content, Session.World.Player) > 0 ? "ui.mitecho.pide.renta_pareja" : "ui.mitecho.pide.renta", MoneyLabel(PurchaseRules.IncomeNeeded(Session.Content, player, quote)), MoneyLabel(quote.Net)),
                     _ => Text("ui.mitecho.pide.antiguedad", terms.MonthsInJob, player.Job == null ? 0 : player.Job.MonthsInJob),
                 };
                 requirements.Add(new RequirementView(label, requirement.Value));
@@ -3686,7 +3688,7 @@ namespace MistakesLife.Core.Presentation
                 string label = requirement.Key switch
                 {
                     PurchaseRules.Requirement.DownPayment => Text("ui.mitecho.pide.pie", UnitLabel(terms, quote.UnitDownPayment), Percent(quote.DownShare), MoneyLabel(savings)),
-                    PurchaseRules.Requirement.Income => Text("ui.mitecho.pide.renta", MoneyLabel(PurchaseRules.IncomeNeeded(Session.Content, player, quote)), MoneyLabel(quote.Net)),
+                    PurchaseRules.Requirement.Income => Text(PartnerLoanRules.PartnerIncome(Session.World, Session.Content, Session.World.Player) > 0 ? "ui.mitecho.pide.renta_pareja" : "ui.mitecho.pide.renta", MoneyLabel(PurchaseRules.IncomeNeeded(Session.Content, player, quote)), MoneyLabel(quote.Net)),
                     _ => Text("ui.mitecho.pide.antiguedad", terms.MonthsInJob, player.Job == null ? 0 : player.Job.MonthsInJob),
                 };
                 requirements.Add(new RequirementView(label, requirement.Value));
@@ -3761,8 +3763,76 @@ namespace MistakesLife.Core.Presentation
                 down,
                 term,
                 T("ui.mitecho.pagar.nota") + laterNote);
+            if (PartnerLoanRules.Partner(world, Session.Content, player) is Character partner)
+            {
+                AddPartnerLoan(view, partner, locked);
+            }
+
             AddDownPaymentHelp(view, down, term);
             return view;
+        }
+
+        /// <summary>
+        /// Pedir el crédito entre los dos (D7b-1d-4): lo que sumaría el sueldo de tu pareja, en qué va
+        /// (sin preguntarle, esperando su respuesta, te dijo que no o firma contigo), lo que el banco
+        /// revisa de ella o él y el botón que toca.
+        /// </summary>
+        private void AddPartnerLoan(HomePayView view, Character partner, bool locked)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            HomePurchase purchase = player.HomePurchase!;
+            string name = partner.FirstName;
+            string income = MoneyLabel(RoommateRules.Income(world, Session.Content, partner));
+            view.WithPartner = purchase.WithPartner;
+            if (PartnerLoanRules.Waiting(player))
+            {
+                view.PartnerLabel = Text("ui.mitecho.pareja.esperando", name);
+            }
+            else if (purchase.PartnerAgreed == false)
+            {
+                GameDate? next = PartnerLoanRules.NextAsk(Session.Content, player);
+                bool canAsk = PartnerLoanRules.CanAsk(world, Session.Content, player);
+                view.PartnerLabel = canAsk ? Text("ui.mitecho.pareja.no_ahora", name) : Text("ui.mitecho.pareja.no", name, next == null ? string.Empty : DateLabel(next.Value));
+                if (canAsk)
+                {
+                    view.PartnerAction = "preguntar";
+                    view.PartnerButton = T("ui.mitecho.pareja.volver_a_preguntar");
+                }
+            }
+            else if (purchase.PartnerAgreed == true)
+            {
+                view.PartnerLabel = purchase.WithPartner ? Text("ui.mitecho.pareja.sumado", name, income) : Text("ui.mitecho.pareja.acepto", name, income);
+                if (!locked)
+                {
+                    view.PartnerAction = purchase.WithPartner ? "quitar" : "sumar";
+                    view.PartnerButton = T(purchase.WithPartner ? "ui.mitecho.pareja.quitar" : "ui.mitecho.pareja.boton");
+                }
+            }
+            else
+            {
+                view.PartnerLabel = Text("ui.mitecho.pareja.sumar", name, income);
+                if (PartnerLoanRules.CanAsk(world, Session.Content, player))
+                {
+                    view.PartnerAction = "preguntar";
+                    view.PartnerButton = Text("ui.mitecho.pareja.preguntar", name);
+                }
+            }
+
+            // Sin matrimonio ni unión civil, donde el banco pide más sueldo: se dice antes de preguntar.
+            if (PartnerLoanRules.OwnMinimumWithoutUnion(world, Session.Content, player, partner) is decimal own
+                && PartnerLoanRules.MinimumIncome(world, Session.Content, player, partner) is decimal joint)
+            {
+                view.PartnerNote = Text("ui.mitecho.pareja.sin_union", MoneyLabel(own), MoneyLabel(joint));
+            }
+
+            foreach (KeyValuePair<string, bool> check in PartnerLoanRules.Review(world, Session.Content, player))
+            {
+                string label = check.Key == "renta"
+                    ? Text("ui.mitecho.pareja.revisa.renta", MoneyLabel(PartnerLoanRules.MinimumIncome(world, Session.Content, player, partner) ?? 0))
+                    : Text("ui.mitecho.pareja.revisa." + check.Key, name);
+                view.PartnerReview.Add(new RequirementView(label, check.Value));
+            }
         }
 
         /// <summary>
@@ -3832,6 +3902,22 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Pide la preaprobación con ese pie y esos años a los bancos que no se la han aprobado. Ver <see cref="HomePayView.CanRequest"/>.</summary>
         public void RequestMortgage(double downShare, int years) => Session.RequestMortgage(downShare, years);
+
+        /// <summary>Suma o deja de sumar el sueldo de tu pareja, que ya aceptó firmar contigo.</summary>
+        public void SetMortgagePartner(bool withPartner) => Session.SetMortgagePartner(withPartner);
+
+        /// <summary>Lo que hace el botón de tu pareja en "¿Cómo la pagas?". Ver <see cref="HomePayView.PartnerAction"/>.</summary>
+        public void MortgagePartnerAction(string action)
+        {
+            if (action == "preguntar")
+            {
+                Session.AskMortgagePartner();
+            }
+            else
+            {
+                Session.SetMortgagePartner(action == "sumar");
+            }
+        }
 
         /// <summary>Sigue con el crédito de ese banco. Ver <see cref="HomeBankView.CanAccept"/>.</summary>
         public void AcceptMortgage(string bankId) => Session.AcceptMortgage(bankId);

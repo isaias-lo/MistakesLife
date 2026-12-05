@@ -3153,6 +3153,23 @@ namespace MistakesLife.Core.Content
                             }
                         }
 
+                        // D7b-1d-4: pedir el crédito entre los dos, con tu pareja.
+                        if (country.Economy.Housing.Purchase.Partner != null)
+                        {
+                            yield return new KeyValuePair<string, string>(Economy.PartnerLoanRules.AgreedJournal, $"país {country.Id}");
+                            yield return new KeyValuePair<string, string>(Economy.PartnerLoanRules.RefusedJournal, $"país {country.Id}");
+                            foreach (string key in new[] { "ui.mitecho.pareja.sumar", "ui.mitecho.pareja.sumado", "ui.mitecho.pareja.acepto", "ui.mitecho.pareja.esperando", "ui.mitecho.pareja.no", "ui.mitecho.pareja.no_ahora",
+                                "ui.mitecho.pareja.preguntar", "ui.mitecho.pareja.volver_a_preguntar", "ui.mitecho.pareja.boton", "ui.mitecho.pareja.quitar", "ui.mitecho.pareja.sin_union", "ui.mitecho.pide.renta_pareja" })
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+
+                            foreach (string check in Economy.PartnerLoanRules.Checks)
+                            {
+                                yield return new KeyValuePair<string, string>("ui.mitecho.pareja.revisa." + check, $"país {country.Id}");
+                            }
+                        }
+
                         // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.
                         if (country.Economy.Housing.Purchase.DownPaymentHelp is DownPaymentHelpDefinition help)
                         {

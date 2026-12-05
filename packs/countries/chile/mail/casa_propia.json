@@ -12,5 +12,7 @@
   {"id": "correo.chile.casa.pacifico.antiguedad", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.antiguedad"]},
   {"id": "correo.chile.casa.pacifico.puntaje", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.puntaje"]},
   {"id": "correo.chile.casa.pacifico.pie", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.pie"]},
-  {"id": "correo.chile.casa.pacifico.renta", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.renta"]}
+  {"id": "correo.chile.casa.pacifico.renta", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.renta"]},
+  {"id": "correo.chile.casa.nacional.pareja", "remitente": "remitente.banco_nacional", "tema": "banco", "al_anotar": ["diario.casa.banco.nacional.pareja"]},
+  {"id": "correo.chile.casa.pacifico.pareja", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.banco.pacifico.pareja"]}
 ]

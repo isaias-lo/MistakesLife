@@ -534,3 +534,15 @@ Las empresas son inventadas, con los rubros de la Bolsa de Santiago. Los número
 | Dólar a $950 al empezar | Cerca del dólar observado del Banco Central a fines de 2025 | `precio_inicial` del dólar |
 | Una orden con precio límite fija el precio máximo de compra o el mínimo de venta, y las que no son permanentes llevan fecha de vencimiento | [Rankia Chile](https://www.rankia.cl/blog/corredores-bolsa/7018432-orden-limite-mercado-stop-que-significan-como-usarlas) y [ficha técnica de la CMF](https://www.cmfchile.cl/sitio/seil/software-manual/ivsob/FichaTecnicaIVSOB.pdf) (campo de fecha en que la oferta pierde vigencia) | **El plazo de 4 semanas es una estimación**: cada corredora pone el suyo; no encontré uno publicado | `vigencia_orden_semanas` 4 |
 | De quienes entran a una empresa grande en una carrera que contrata una empresa de la bolsa, 3 de cada 10 llegan a una de la bolsa | **Del juego** (no hay un dato de cuánta gente trabaja en empresas que cotizan) | `parte_en_bolsa` 0.3 |
+
+## Pedir el crédito entre los dos (D7b-1d-4, `economia.vivienda.comprar.suma_pareja`, 2026-12-05)
+
+Pedido de Isaias del 04-12-2026: realismo y pequeños retos. Tu pareja tiene que aceptar firmar y el banco la revisa como a ti.
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Codeudor relacionado (cónyuge o conviviente civil): renta del titular desde 23 UF, del codeudor desde 16 UF, historial crediticio al día. Codeudor no relacionado (pareja sin vínculo legal): renta del titular desde 50 UF y conjunta desde 70 UF. El codeudor responde por la deuda si el titular no paga | [Bci, valida tu preaprobación](https://www.bci.cl/personas/credito-hipotecario/valida-preaprobacion) | `renta_pareja_con_union` 16, `renta_titular_sin_union` 50 y `renta_conjunta_sin_union` 70 (UF). Matrimonio o Acuerdo de Unión Civil (`union.chile.matrimonio`, `union.chile.auc`) cuentan como unión. El mínimo de 23 UF del titular solo no se aplica todavía |
+| Quién puede complementar renta: cónyuge, familiar directo o un conviviente con hijos en común | [The Clinic, complementar renta (2022)](https://www.theclinic.cl/2022/09/28/complementar-renta-la-alternativa-para-adquirir-una-propiedad/) | Por ahora solo la pareja con la que vives. Padres, hermanos o hijos como codeudores quedan para después |
+| Antigüedad y contrato del codeudor: contrato y liquidaciones de sueldo | [CMF Educa, cómo obtener un crédito hipotecario](https://www.cmfchile.cl/educa/621/w3-article-27376.html) | Se le piden los mismos `meses_trabajo` que a ti y que no trabaje informal |
+| Que tu pareja acepte firmar | — | **Estimado (diseño del juego)**: firma si te tiene cariño desde 60 y confianza desde 50; contesta en 1 semana por Mensajito y, si dice que no, puedes volver a preguntar en 8 semanas |
+

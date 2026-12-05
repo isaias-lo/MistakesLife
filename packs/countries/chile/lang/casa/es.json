@@ -71,5 +71,11 @@
   "chat.chile.ayuda_pie.padre.si.resp.devolver": "Gracias, papá. Te lo voy a devolver.",
   "chat.chile.ayuda_pie.padre.no": "Con eso no puedo, la cosa está apretada. Lo siento. Si es menos, lo vemos.",
   "chat.chile.ayuda_pie.padre.no.resp.entiendo": "Tranquilo, papá. Lo voy juntando.",
-  "chat.chile.ayuda_pie.padre.no.resp.molesto": "Ya. Como siempre, me las arreglo sin ayuda."
+  "chat.chile.ayuda_pie.padre.no.resp.molesto": "Ya. Como siempre, me las arreglo sin ayuda.",
+  "correo.chile.casa.nacional.pareja.asunto": "No pudimos preaprobar tu crédito hipotecario",
+  "correo.chile.casa.nacional.pareja": "Revisamos tus antecedentes y los de tu codeudor, y por ahora no podemos preaprobar tu crédito hipotecario: tu codeudor no cumple lo que pedimos (deudas al día, contrato, antigüedad laboral o la renta mínima). Puedes volver a pedirlo solo con tu renta, o cuando tu codeudor cumpla.",
+  "diario.casa.banco.nacional.pareja": "El Banco Nacional no me preaprobó el crédito: lo que revisaron de mi pareja no les alcanzó.",
+  "correo.chile.casa.pacifico.pareja.asunto": "No pudimos preaprobar tu crédito hipotecario",
+  "correo.chile.casa.pacifico.pareja": "Revisamos tus antecedentes y los de tu codeudor, y por ahora no podemos preaprobar tu crédito hipotecario: tu codeudor no cumple lo que pedimos (deudas al día, contrato, antigüedad laboral o la renta mínima). Puedes volver a pedirlo solo con tu renta, o cuando tu codeudor cumpla.",
+  "diario.casa.banco.pacifico.pareja": "El Banco Pacífico no me preaprobó el crédito: lo que revisaron de mi pareja no les alcanzó."
 }

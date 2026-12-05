@@ -718,6 +718,35 @@ namespace MistakesLife.Unity
                 UiFactory.Label(_body, (requirement.Met ? "✓ " : "✗ ") + requirement.Label, TextSize.Body, requirement.Met ? Theme.Good : Theme.Bad);
             }
 
+            if (pay.PartnerLabel.Length > 0)
+            {
+                // Pedir el crédito entre los dos: en qué va con tu pareja, lo que el banco revisa de ella o él y el botón.
+                RectTransform together = UiFactory.Column(_body, "Pareja", 24, 8, _homeBrand.Card);
+                UiFactory.Label(together, pay.PartnerLabel, TextSize.Body, pay.WithPartner ? Theme.Good : Theme.Ink);
+                if (pay.PartnerNote.Length > 0)
+                {
+                    UiFactory.Label(together, pay.PartnerNote, TextSize.Note, Theme.MutedInk);
+                }
+
+                foreach (RequirementView check in pay.PartnerReview)
+                {
+                    UiFactory.Label(together, (check.Met ? "✓ " : "✗ ") + check.Label, TextSize.Note, check.Met ? Theme.Good : Theme.Bad);
+                }
+
+                if (pay.PartnerAction.Length > 0)
+                {
+                    string action = pay.PartnerAction;
+                    UiFactory.MakeButton(together, pay.PartnerButton, _homeBrand.Accent, _homeBrand.AccentInk, () =>
+                    {
+                        presenter.MortgagePartnerAction(action);
+                        Changed?.Invoke();
+                        DrawHomePay(pay.DownShare, pay.Years, communeId);
+                    });
+                }
+
+                Space(_body, 8f);
+            }
+
             HomePayHelp(pay, communeId);
             Space(_body, 12f);
             UiFactory.Label(_body, presenter.Text("ui.mitecho.pagar.bancos"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
@@ -1220,6 +1249,15 @@ namespace MistakesLife.Unity
                 {
                     UiFactory.Label(_body, presenter.Text("ui.carta.responde_al_cerrar"), TextSize.Note, Theme.PaperMutedInk);
                 }
+            }
+
+            // D15-3h: tu liquidación de sueldo adjunta (la del último mes, que es la que el juego guarda).
+            PayslipView? payslip = message.Attachment.Length > 0 ? presenter.MailPayslip(message.Index) : null;
+            if (payslip != null)
+            {
+                Space(_body, 12f);
+                Divider(_body);
+                MoneyScreen.DrawPayslip(_body, presenter, payslip);
             }
 
             // O la licencia médica (D8-2b), con el timbre de cómo estaba el día que llegó el correo.

@@ -122,7 +122,7 @@ namespace MistakesLife.Core.Economy
             decimal unitPayment = loan <= 0 ? 0 : Math.Round(Annuity(loan, annualRate ?? terms.AnnualRate, years * 12) + (loan * (decimal)terms.MonthlyInsurance), 2, MidpointRounding.AwayFromZero);
             decimal payment = Math.Round(unitPayment * unitValue, MidpointRounding.AwayFromZero);
             decimal costs = Math.Round(listing.UnitPrice * unitValue * (decimal)terms.PurchaseCosts, MidpointRounding.AwayFromZero);
-            decimal net = ListingRules.NetIncome(character);
+            decimal net = ListingRules.NetIncome(character) + PartnerLoanRules.PartnerIncome(world, content, character);
             double share = net > 0 ? (double)(payment / net) : (payment > 0 ? 1 : 0);
             return new PurchaseQuote(listing.UnitPrice, unitValue, downShare, years, down, loan, unitPayment, payment, costs, net, share);
         }
