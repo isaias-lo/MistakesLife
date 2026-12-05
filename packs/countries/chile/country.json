@@ -165,6 +165,34 @@
       ]
     },
     "sueldos": { "minimo": 539000, "tipico": 760000, "relativo_sin_titulo": 0.85, "reajuste_meses": 12 },
+    "ingresos_del_pais": {
+      "fuente": "fuente.chile.esi",
+      "tramos": [
+        { "hasta": 100000, "porcentaje": 4.7 },
+        { "hasta": 200000, "porcentaje": 4.3 },
+        { "hasta": 300000, "porcentaje": 4.9 },
+        { "hasta": 400000, "porcentaje": 4.7 },
+        { "hasta": 500000, "porcentaje": 7.5 },
+        { "hasta": 600000, "porcentaje": 15.6 },
+        { "hasta": 700000, "porcentaje": 10.3 },
+        { "hasta": 800000, "porcentaje": 7.7 },
+        { "hasta": 900000, "porcentaje": 6.6 },
+        { "hasta": 1000000, "porcentaje": 4.4 },
+        { "hasta": 1100000, "porcentaje": 4.5 },
+        { "hasta": 1200000, "porcentaje": 2.6 },
+        { "hasta": 1300000, "porcentaje": 2.8 },
+        { "hasta": 1400000, "porcentaje": 1.6 },
+        { "hasta": 1500000, "porcentaje": 1.9 },
+        { "hasta": 1600000, "porcentaje": 2.0 },
+        { "hasta": 1700000, "porcentaje": 1.1 },
+        { "hasta": 1800000, "porcentaje": 1.1 },
+        { "hasta": 1900000, "porcentaje": 1.2 },
+        { "hasta": 2000000, "porcentaje": 0.9 },
+        { "hasta": 2500000, "porcentaje": 3.5 },
+        { "hasta": 3000000, "porcentaje": 1.9 },
+        { "porcentaje": 4.3 }
+      ]
+    },
     "liquidacion": {
       "dependiente": [
         { "id": "descuento.chile.afp", "tasa": 0.1115, "tope": 3500000, "rebaja_impuesto": true },
@@ -198,6 +226,7 @@
           "vigencia_preaprobacion": 9, "semanas_tasacion": [1, 2], "tasacion_baja": 0.2, "tasacion_baja_negociada": 0.12, "baja_minima": 0.02, "baja_maxima": 0.06,
           "acepta_rebaja": 0.5, "semanas_titulos": [2, 3], "problema_titulos": 0.125, "semanas_arreglo": [6, 10], "valor_sin_ampliacion": 0.85,
           "semanas_firma": [1, 2], "semanas_correr_firma": 2, "semanas_inscripcion": [2, 4], "aviso_semanas": 1,
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "deuda_hipotecaria": "deuda.chile.hipotecario",
           "gastos": [
             { "id": "tasacion", "unidades": 2.5, "solo_credito": true },
             { "id": "titulos", "unidades": 2.5 },
@@ -448,6 +477,8 @@
         { "id": "deuda.chile.consumo", "tasa_anual": 0.3, "cuotas": 36, "cuotas_repactacion": 48, "meses_para_castigo": 6 },
         { "id": "deuda.chile.linea_credito", "tasa_anual": 0.34, "cuotas": 1, "pago_minimo": 0.05, "pago_minimo_monto": 20000, "cuotas_repactacion": 36,
           "se_paga_con_el_saldo": true, "meses_para_castigo": 6 },
+        { "id": "deuda.chile.hipotecario", "tasa_anual": 0.041, "cuotas": 300, "reajustable": true, "entrega_dinero": false, "tasa_nominal": true,
+          "seguros_mes": 0.0004, "se_extingue_al_morir": true },
         { "id": "deuda.chile.tarjeta", "tasa_anual": 0.4, "cuotas": 1, "pago_minimo": 0.05, "pago_minimo_monto": 20000,
           "entrega_dinero": false, "cuotas_repactacion": 36, "meses_para_castigo": 6 }
       ]
@@ -478,6 +509,16 @@
         { "fase": "economia.ciclo.normal", "retorno_real": 0.06, "volatilidad": 0.16 },
         { "fase": "economia.ciclo.recesion", "retorno_real": -0.1, "volatilidad": 0.25, "caida_al_entrar": 0.08 },
         { "fase": "economia.ciclo.crisis", "retorno_real": -0.2, "volatilidad": 0.35, "caida_al_entrar": 0.14 }
+      ],
+      "hechos": [
+        { "id": "bolsa.hecho.resultados_buenos", "semanas": [12, 13, 21, 22, 36, 37, 47, 48], "probabilidad": 0.15,
+          "probabilidad_fases": { "economia.ciclo.recesion": 0.07, "economia.ciclo.crisis": 0.04 }, "efecto_min": 0.02, "efecto_max": 0.07 },
+        { "id": "bolsa.hecho.resultados_malos", "semanas": [12, 13, 21, 22, 36, 37, 47, 48], "probabilidad": 0.12,
+          "probabilidad_fases": { "economia.ciclo.recesion": 0.25, "economia.ciclo.crisis": 0.35 }, "efecto_min": -0.08, "efecto_max": -0.02 },
+        { "id": "bolsa.hecho.contrato", "probabilidad": 0.003, "efecto_min": 0.02, "efecto_max": 0.06 },
+        { "id": "bolsa.hecho.compra_empresa", "probabilidad": 0.0015, "efecto_min": -0.03, "efecto_max": 0.04 },
+        { "id": "bolsa.hecho.huelga", "probabilidad": 0.002, "probabilidad_fases": { "economia.ciclo.recesion": 0.003, "economia.ciclo.crisis": 0.004 }, "efecto_min": -0.04, "efecto_max": -0.01 },
+        { "id": "bolsa.hecho.multa", "probabilidad": 0.001, "efecto_min": -0.05, "efecto_max": -0.015 }
       ],
       "rubros": [
         { "id": "bolsa.rubro.bancos", "icono": "🏦" },

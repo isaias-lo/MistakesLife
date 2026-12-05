@@ -62,6 +62,8 @@ namespace MistakesLife.Core.Saving
                     market.Add(quote);
                 }
 
+                market.RestoreEvents(m.DaysClosed, m.Events.Select(e => new StockMarketEvent(Date(e.Week), e.Day, e.InstrumentId, e.EventId, e.Change)));
+
                 world.AddStockMarket(market);
             }
 
@@ -155,6 +157,7 @@ namespace MistakesLife.Core.Saving
                     BaseCommonFees = d.Lease.BaseCommonFees,
                     PrepaidMonths = d.Lease.PrepaidMonths,
                     GuarantorId = d.Lease.GuarantorId,
+                    NoticeGivenOn = Week(d.Lease.NoticeWeek),
                     RoommateAdWeek = d.Lease.RoommateAdWeek,
                 }.WithRoommates(d.Lease.RoommateIds, d.Lease.AdRoommateIds, d.Lease.ApplicantIds),
                 GroceryBasketId = d.GroceryBasketId,
@@ -192,44 +195,17 @@ namespace MistakesLife.Core.Saving
 
             if (d.HomePurchase is HomePurchaseData home)
             {
-                character.HomePurchase = new Economy.HomePurchase(home.ListingId, home.CommuneId, home.TypeId, home.UnitPrice, home.BaseCommonFees, home.Floor, home.AgentId, Date(home.VisitWeek))
+                character.HomePurchase = Purchase(home);
+            }
+
+            if (d.Home is OwnedHomeData owned)
+            {
+                character.Home = new Economy.OwnedHome(Purchase(owned.Purchase), Date(owned.KeysWeek))
                 {
-                    Stage = (Economy.HomePurchaseStage)Enum.Parse(typeof(Economy.HomePurchaseStage), home.Stage),
-                    OfferUnitPrice = home.OfferUnitPrice,
-                    AnswerDate = home.AnswerWeek.HasValue ? Date(home.AnswerWeek.Value) : (GameDate?)null,
-                    AgreedUnitPrice = home.AgreedUnitPrice,
-                    DownShare = home.DownShare,
-                    Years = home.Years,
-                    WithPartner = home.WithPartner,
-                    PartnerAnswerDate = home.PartnerAnswerWeek.HasValue ? Date(home.PartnerAnswerWeek.Value) : (GameDate?)null,
-                    PartnerAgreed = home.PartnerAgreed,
-                    PaidWith = home.PaidWith,
+                    LivesThere = owned.LivesThere,
+                    MoveDate = Week(owned.MoveWeek),
+                    MovedOn = Week(owned.MovedWeek),
                 };
-                foreach (MortgageRequestData request in home.Requests ?? new List<MortgageRequestData>())
-                {
-                    character.HomePurchase.Requests.Add(new Economy.MortgageRequest(request.BankId, Date(request.AnswerWeek)) { Result = request.Result, Seen = request.Seen });
-                }
-
-                foreach (FamilyHelpRequestData help in home.FamilyHelp ?? new List<FamilyHelpRequestData>())
-                {
-                    character.HomePurchase.FamilyHelp.Add(new Economy.FamilyHelpRequest(help.PersonId, help.Role, Date(help.AnswerWeek), help.Asked) { Amount = help.Amount });
-                }
-
-                if (home.Paperwork is HomePaperworkData papers)
-                {
-                    character.HomePurchase.Paperwork = new Economy.HomePaperwork(Date(papers.PromiseWeek))
-                    {
-                        ApprovalExpires = Week(papers.ApprovalExpiresWeek), PromiseSigned = papers.PromiseSigned, SigningDeadline = Week(papers.SigningDeadlineWeek),
-                        Deposit = papers.Deposit, RefundClause = papers.RefundClause, AskedClause = papers.AskedClause, AnswerDate = Week(papers.AnswerWeek),
-                        ClauseRefused = papers.ClauseRefused, AppraisalDate = Week(papers.AppraisalWeek), AppraisalUnit = papers.AppraisalUnit,
-                        DiscountAsked = papers.DiscountAsked, DiscountRefused = papers.DiscountRefused, TitlesDate = Week(papers.TitlesWeek),
-                        TitleProblem = papers.TitleProblem, WaitingFix = papers.WaitingFix, TitlesDone = papers.TitlesDone,
-                        Pending = papers.Pending, PendingSince = Week(papers.PendingSinceWeek),
-                        SigningDate = Week(papers.SigningWeek), Postponed = papers.Postponed, DeadlineWarned = papers.DeadlineWarned, Signed = papers.Signed,
-                        LoanUnits = papers.LoanUnits, CostsPaid = papers.CostsPaid, RegistryDate = Week(papers.RegistryWeek), Registered = papers.Registered,
-                        Folio = papers.Folio, Number = papers.Number,
-                    };
-                }
             }
 
             if (d.Appointment != null)
@@ -587,7 +563,7 @@ namespace MistakesLife.Core.Saving
 
             foreach (DebtData debt in d.Debts)
             {
-                character.AddDebt(new Debt(debt.TypeId, debt.Balance, debt.RemainingInstallments, debt.PriceIndex) { MonthsLate = debt.MonthsLate });
+                character.AddDebt(new Debt(debt.TypeId, debt.Balance, debt.RemainingInstallments, debt.PriceIndex) { MonthsLate = debt.MonthsLate, AnnualRate = debt.AnnualRate });
             }
 
             foreach (RelationshipData r in d.Relationships)
@@ -923,6 +899,51 @@ namespace MistakesLife.Core.Saving
             }
 
             return job;
+        }
+
+        /// <summary>Una compra de casa leída de un guardado.</summary>
+        private static Economy.HomePurchase Purchase(HomePurchaseData home)
+        {
+            var purchase = new Economy.HomePurchase(home.ListingId, home.CommuneId, home.TypeId, home.UnitPrice, home.BaseCommonFees, home.Floor, home.AgentId, Date(home.VisitWeek))
+            {
+                Stage = (Economy.HomePurchaseStage)Enum.Parse(typeof(Economy.HomePurchaseStage), home.Stage),
+                OfferUnitPrice = home.OfferUnitPrice,
+                AnswerDate = home.AnswerWeek.HasValue ? Date(home.AnswerWeek.Value) : (GameDate?)null,
+                AgreedUnitPrice = home.AgreedUnitPrice,
+                DownShare = home.DownShare,
+                Years = home.Years,
+                WithPartner = home.WithPartner,
+                PartnerAnswerDate = home.PartnerAnswerWeek.HasValue ? Date(home.PartnerAnswerWeek.Value) : (GameDate?)null,
+                PartnerAgreed = home.PartnerAgreed,
+                PaidWith = home.PaidWith,
+            };
+            foreach (MortgageRequestData request in home.Requests ?? new List<MortgageRequestData>())
+            {
+                purchase.Requests.Add(new Economy.MortgageRequest(request.BankId, Date(request.AnswerWeek)) { Result = request.Result, Seen = request.Seen });
+            }
+
+            foreach (FamilyHelpRequestData help in home.FamilyHelp ?? new List<FamilyHelpRequestData>())
+            {
+                purchase.FamilyHelp.Add(new Economy.FamilyHelpRequest(help.PersonId, help.Role, Date(help.AnswerWeek), help.Asked) { Amount = help.Amount });
+            }
+
+            if (home.Paperwork is HomePaperworkData papers)
+            {
+                purchase.Paperwork = new Economy.HomePaperwork(Date(papers.PromiseWeek))
+                {
+                    ApprovalExpires = Week(papers.ApprovalExpiresWeek), PromiseSigned = papers.PromiseSigned, SigningDeadline = Week(papers.SigningDeadlineWeek),
+                    Deposit = papers.Deposit, RefundClause = papers.RefundClause, AskedClause = papers.AskedClause, AnswerDate = Week(papers.AnswerWeek),
+                    ClauseRefused = papers.ClauseRefused, AppraisalDate = Week(papers.AppraisalWeek), AppraisalUnit = papers.AppraisalUnit,
+                    DiscountAsked = papers.DiscountAsked, DiscountRefused = papers.DiscountRefused, TitlesDate = Week(papers.TitlesWeek),
+                    TitleProblem = papers.TitleProblem, WaitingFix = papers.WaitingFix, TitlesDone = papers.TitlesDone,
+                    Pending = papers.Pending, PendingSince = Week(papers.PendingSinceWeek),
+                    SigningDate = Week(papers.SigningWeek), Postponed = papers.Postponed, DeadlineWarned = papers.DeadlineWarned, Signed = papers.Signed,
+                    LoanUnits = papers.LoanUnits, CostsPaid = papers.CostsPaid, RegistryDate = Week(papers.RegistryWeek), Registered = papers.Registered,
+                    Folio = papers.Folio, Number = papers.Number, KeysDate = Week(papers.KeysWeek),
+                };
+            }
+
+            return purchase;
         }
     }
 }

@@ -598,6 +598,16 @@ namespace MistakesLife.Core.Game
             Economy.PaperworkRules.Desist(World, Content, World.Player);
         }
 
+        /// <summary>
+        /// El jugador le avisa a su arrendador que se va porque compró casa (D7b-2a-3): desde hoy corren
+        /// los meses de aviso que pide el contrato.
+        /// </summary>
+        public void GiveLeaseNotice()
+        {
+            RequireNoPending();
+            Economy.HomeKeysRules.GiveNotice(World, Content, World.Player);
+        }
+
         /// <summary>El jugador paga al contado la casa que eligió (D7b-1c).</summary>
         public void PayHomeCash()
         {

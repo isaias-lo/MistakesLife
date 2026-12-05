@@ -138,6 +138,21 @@
       ]
     },
     "sueldos": { "minimo": 271571, "tipico": 800000, "relativo_sin_titulo": 0.85, "reajuste_meses": 3 },
+    "ingresos_del_pais": {
+      "fuente": "fuente.argentina.eph",
+      "tramos": [
+        { "hasta": 120000, "porcentaje": 10 },
+        { "hasta": 240000, "porcentaje": 10 },
+        { "hasta": 350000, "porcentaje": 10 },
+        { "hasta": 450000, "porcentaje": 10 },
+        { "hasta": 580000, "porcentaje": 10 },
+        { "hasta": 700000, "porcentaje": 10 },
+        { "hasta": 800000, "porcentaje": 10 },
+        { "hasta": 1000000, "porcentaje": 10 },
+        { "hasta": 1500000, "porcentaje": 10 },
+        { "porcentaje": 10 }
+      ]
+    },
     "liquidacion": {
       "dependiente": [
         { "id": "descuento.argentina.jubilacion", "tasa": 0.11, "tope": 2600000, "rebaja_impuesto": true },

@@ -36,5 +36,17 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Cuánto se llevan los descuentos: "Los descuentos son 6 días de tu sueldo".</summary>
         public string DaysNote { get; }
+
+        /// <summary>"Tu sueldo en Chile"; vacío si el país no tiene sus tramos de ingresos.</summary>
+        public string CountryTitle { get; set; } = string.Empty;
+
+        /// <summary>Qué parte de los que trabajan en el país gana menos que tú, de 0 a 1 (para la barra); -1 si no se compara.</summary>
+        public double CountryShare { get; set; } = -1;
+
+        /// <summary>"Ganas más que 6 de cada 10 trabajadores".</summary>
+        public string CountryLabel { get; set; } = string.Empty;
+
+        /// <summary>"Fuente: Encuesta Suplementaria de Ingresos 2025, INE".</summary>
+        public string CountrySource { get; set; } = string.Empty;
     }
 }

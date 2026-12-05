@@ -1,0 +1,49 @@
+[
+  {
+    "id": "chat.madre.casa_llaves",
+    "de": "madre",
+    "al_anotar": [
+      "diario.casa.llaves"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.madre.casa_llaves.resp.fotos",
+        "carino": 3
+      },
+      {
+        "id": "chat.madre.casa_llaves.resp.ven",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.madre.casa_mudanza",
+    "de": "madre",
+    "al_anotar": [
+      "diario.casa.mudanza"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.madre.casa_mudanza.resp.gracias",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.casa_mudanza",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.casa.mudanza"
+    ],
+    "condiciones": "jugador.vive_con_pareja",
+    "respuestas": [
+      {
+        "id": "chat.pareja.casa_mudanza.resp.feliz",
+        "carino": 3
+      }
+    ],
+    "si_no_respondes": {
+      "carino": -2
+    }
+  }
+]

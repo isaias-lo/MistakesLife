@@ -979,7 +979,7 @@ namespace MistakesLife.Core.Presentation
         {
             World world = Session.World;
             Character player = world.Player;
-            HomePurchase? purchase = player.HomePurchase;
+            HomePurchase? purchase = player.HomePurchase ?? player.Home?.Purchase;
             if (purchase == null)
             {
                 return null;
@@ -1484,6 +1484,7 @@ namespace MistakesLife.Core.Presentation
             if (player.Residence != null)
             {
                 string how = player.Lease != null ? T("ui.ficha.arriendas")
+                    : HomeKeysRules.LivesInOwnHome(player) ? T("ui.ficha.casa_propia")
                     : player.Flags.Contains(IndependentFlag) ? string.Empty
                     : T("ui.ficha.con_tu_familia");
                 rows.Add(Row("vive", T(player.Residence.CommuneId), how));
@@ -2414,6 +2415,16 @@ namespace MistakesLife.Core.Presentation
                 groups["casa"].Add(new BudgetItemView(player.Lease.TypeId, T(player.Lease.TypeId), MoneyLabel(rent), T("ui.presupuesto.arriendo_nota"), Array.Empty<BudgetOptionView>()));
                 total += rent;
                 spentBy["casa"] += rent;
+            }
+
+            // El dividendo de su casa (D7b-2a-3), con sus seguros: sale solo cada mes.
+            decimal dividend = HomeKeysRules.Dividend(world, Session.Content, player);
+            if (dividend > 0)
+            {
+                groups["casa"].Add(new BudgetItemView(HomeKeysRules.Mortgage(Session.Content, player)!.TypeId, T("ui.tramites.dividendo"), MoneyLabel(dividend),
+                    T("ui.presupuesto.dividendo_nota"), Array.Empty<BudgetOptionView>()));
+                total += dividend;
+                spentBy["casa"] += dividend;
             }
 
             decimal commonFees = ExpenseSystem.CommonFeesShare(world, player, index);
@@ -3650,6 +3661,7 @@ namespace MistakesLife.Core.Presentation
             PurchaseQuote quote = PurchaseRules.ListingQuote(world, Session.Content, player, listing);
             decimal savings = PurchaseRules.Savings(player);
             string scheduleWhyNot = player.HomePurchase?.ListingId == listing.Id ? T("ui.mitecho.ya_la_ves")
+                : player.Home != null ? T("ui.mitecho.ya_tienes_casa")
                 : !HomeVisitRules.CanSchedule(world, Session.Content, player) ? T("ui.mitecho.viendo_otra")
                 : Life.FreeTimeRules.Left(world, Session.Content, player) < 1 ? T("ui.mitecho.sin_tardes")
                 : string.Empty;
@@ -3702,7 +3714,8 @@ namespace MistakesLife.Core.Presentation
         {
             World world = Session.World;
             Character player = world.Player;
-            HomePurchase? purchase = player.HomePurchase;
+            OwnedHome? owned = player.HomePurchase == null ? player.Home : null;
+            HomePurchase? purchase = player.HomePurchase ?? owned?.Purchase;
             PurchaseTermsDefinition? terms = PurchaseRules.Terms(Session.Content, player);
             if (purchase == null || terms == null)
             {
@@ -3715,8 +3728,15 @@ namespace MistakesLife.Core.Presentation
             string agentJob = T("ui.mitecho.corredor." + (agent?.Sex == Sex.Female ? "f" : "m"));
             string stage;
             string status;
-            switch (purchase.Stage)
+            switch (owned != null ? (HomePurchaseStage?)null : purchase.Stage)
             {
+                case null:
+                    // Ya es tuya (D7b-2a-3): vives ahí o te mudas cuando se cumpla el aviso del arriendo.
+                    stage = "tuya";
+                    status = owned!.LivesThere ? T("ui.mitecho.estado.tuya")
+                        : owned.MoveDate is GameDate move ? Text("ui.mitecho.estado.te_mudas", DateLabel(move))
+                        : T("ui.mitecho.estado.tuya");
+                    break;
                 case HomePurchaseStage.VisitScheduled:
                     stage = "visita";
                     status = Text("ui.mitecho.estado.visita", DateLabel(purchase.VisitDate), agentFirst, agentJob);
@@ -3768,7 +3788,7 @@ namespace MistakesLife.Core.Presentation
             }
 
             // Se decide después de verla: antes de la visita, solo esperar.
-            bool seen = purchase.Stage == HomePurchaseStage.Visited;
+            bool seen = owned == null && purchase.Stage == HomePurchaseStage.Visited;
             return new HomeVisitView(
                 purchase.ListingId,
                 purchase.TypeId,
@@ -3784,7 +3804,7 @@ namespace MistakesLife.Core.Presentation
                 seen && HomeVisitRules.CanOffer(player),
                 seen && HomeVisitRules.CanOffer(player) ? Text("ui.mitecho.ofrecer", UnitLabel(terms, HomeVisitRules.OfferPrice(Session.Content, player))) : string.Empty)
             {
-                CanPay = MortgageRules.CanDecide(player),
+                CanPay = owned == null && MortgageRules.CanDecide(player),
                 HasPaperwork = purchase.Paperwork != null,
             };
         }
@@ -3797,7 +3817,8 @@ namespace MistakesLife.Core.Presentation
         {
             World world = Session.World;
             Character player = world.Player;
-            HomePurchase? purchase = player.HomePurchase;
+            OwnedHome? owned = player.HomePurchase == null ? player.Home : null;
+            HomePurchase? purchase = player.HomePurchase ?? owned?.Purchase;
             HomePaperwork? papers = purchase?.Paperwork;
             PurchaseTermsDefinition? terms = PurchaseRules.Terms(Session.Content, player);
             if (purchase == null || papers == null || terms == null)
@@ -3925,6 +3946,30 @@ namespace MistakesLife.Core.Presentation
                     ? new PaperworkStepView(PaperworkStepView.Running, T("ui.tramites.inscripcion"), Text("ui.tramites.inscripcion.llega", DateLabel(registry)))
                     : new PaperworkStepView(PaperworkStepView.Waiting, T("ui.tramites.inscripcion"), T("ui.tramites.inscripcion.detalle")));
 
+            // Las llaves y la mudanza (D7b-2a-3).
+            if (owned != null)
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Done, T("ui.tramites.llaves"), Text("ui.tramites.llaves.tienes", DateLabel(owned.KeysDate))));
+            }
+            else if (due == HomeKeysRules.KeysStep)
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Decide, T("ui.tramites.llaves"), Text("ui.tramites.llaves.hoy", agent)));
+            }
+            else if (papers.KeysDate is GameDate keys)
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Running, T("ui.tramites.llaves"), Text("ui.tramites.llaves.dia", DateLabel(keys), agent)));
+            }
+            else
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Waiting, T("ui.tramites.llaves"), T("ui.tramites.llaves.detalle")));
+            }
+
+            steps.Add(owned?.LivesThere == true
+                ? new PaperworkStepView(PaperworkStepView.Done, T("ui.tramites.mudanza"), Text("ui.tramites.mudanza.vives", DateLabel(owned.MovedOn ?? owned.KeysDate)))
+                : owned?.MoveDate is GameDate moving
+                    ? new PaperworkStepView(PaperworkStepView.Running, T("ui.tramites.mudanza"), Text("ui.tramites.mudanza.dia", DateLabel(moving)))
+                    : new PaperworkStepView(PaperworkStepView.Waiting, T("ui.tramites.mudanza"), T("ui.tramites.mudanza.detalle")));
+
             int done = steps.Count(st => st.State == PaperworkStepView.Done);
             var deadlines = new List<string>();
             if (loan && papers.ApprovalExpires is GameDate approval)
@@ -3992,7 +4037,8 @@ namespace MistakesLife.Core.Presentation
                 Text("ui.tramites.paso", Math.Min(done + 1, steps.Count), steps.Count),
                 steps,
                 deadlines,
-                papers.Registered ? T("ui.tramites.siguiente.llaves") : T(loan ? "ui.tramites.nota.credito" : "ui.tramites.nota.contado"))
+                owned != null ? T("ui.tramites.nota.tuya")
+                    : papers.Registered ? T("ui.tramites.siguiente.llaves") : T(loan ? "ui.tramites.nota.credito" : "ui.tramites.nota.contado"))
             {
                 DesistLabel = papers.Signed ? string.Empty
                     : keepsDeposit ? T("ui.tramites.echarse_atras") : Text("ui.tramites.echarse_atras.pierdes", MoneyLabel(papers.Deposit)),
@@ -4004,7 +4050,48 @@ namespace MistakesLife.Core.Presentation
                 MoneyProgress = !ready || needed <= 0 ? 0 : Math.Min(1, (double)(have / needed)),
                 Reading = reading,
                 Papers = documents,
+                Lease = LeaseNotice(player, papers),
+                NoticeLabel = HomeKeysRules.CanGiveNotice(player) ? T("ui.tramites.arriendo.avisar") : string.Empty,
+                Dividend = DividendLabel(player, terms, unit),
             };
+        }
+
+        /// <summary>Tu arriendo mientras compras (D7b-2a-3): el aviso que pide, cuándo avisaste y cuánto pagarías si te vas hoy.</summary>
+        private IReadOnlyList<string> LeaseNotice(Character player, HomePaperwork papers)
+        {
+            var lines = new List<string>();
+            if (player.Lease == null || !papers.PromiseSigned || player.Home?.LivesThere == true)
+            {
+                return lines;
+            }
+
+            World world = Session.World;
+            int months = PaperworkRules.Definition(Session.Content, player)?.LeaseNoticeMonths ?? 0;
+            lines.Add(Text("ui.tramites.arriendo.pide", months));
+            if (HomeKeysRules.NoticeEnds(Session.Content, player) is GameDate ends)
+            {
+                lines.Add(ends.TotalWeeks <= world.Date.TotalWeeks
+                    ? T("ui.tramites.arriendo.cumplido")
+                    : Text("ui.tramites.arriendo.avisaste", DateLabel(player.Lease.NoticeGivenOn!.Value), DateLabel(ends)));
+            }
+
+            int toPay = HomeKeysRules.MonthsToPay(world, Session.Content, player);
+            if (toPay > 0)
+            {
+                lines.Add(Text("ui.tramites.arriendo.pagarias", toPay, MoneyLabel(HomeKeysRules.NoticeCost(world, Session.Content, player))));
+            }
+
+            return lines;
+        }
+
+        /// <summary>El dividendo de cada mes con sus seguros, en la unidad del país y en pesos (vacío sin crédito).</summary>
+        private string DividendLabel(Character player, PurchaseTermsDefinition terms, decimal unit)
+        {
+            decimal dividend = HomeKeysRules.Dividend(Session.World, Session.Content, player);
+            Economy.Debt? mortgage = HomeKeysRules.Mortgage(Session.Content, player);
+            return dividend <= 0 || mortgage == null || unit <= 0
+                ? string.Empty
+                : Text("ui.tramites.dividendo.desde", UnitLabel(terms, dividend / unit, 1), MoneyLabel(dividend), mortgage.RemainingInstallments);
         }
 
         /// <summary>Los pies que se pueden elegir en "¿Cómo la pagas?", desde el mínimo del país.</summary>
@@ -4302,6 +4389,9 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Se echa atrás con la casa cuyos papeles está haciendo (D7b-2). Ver <see cref="HomePaperworkView.DesistLabel"/>.</summary>
         public void DesistHome() => Session.DesistHome();
+
+        /// <summary>Le avisa al arrendador que te vas (D7b-2a-3). Ver <see cref="HomePaperworkView.NoticeLabel"/>.</summary>
+        public void GiveLeaseNotice() => Session.GiveLeaseNotice();
 
         /// <summary>Un monto en la unidad del país: "UF 2.370" (o "UF 11,9" con un decimal).</summary>
         private string UnitLabel(PurchaseTermsDefinition terms, decimal amount, int decimals = 0)
@@ -7082,15 +7172,17 @@ namespace MistakesLife.Core.Presentation
             }
 
             // La escena dibuja la forma de la vivienda (pieza, depto o casa) y, si es una de las viviendas con aviso, su interior (D7a-5e).
-            string? housingForm = player.Lease == null ? null : HousingRules.FormOf(Session.Content, player, player.Lease.TypeId);
+            // Si vive en su casa propia (D7b-2a-3), es esa: la que compró, con sus muebles.
+            string? livesIn = player.Lease?.TypeId ?? (HomeKeysRules.LivesInOwnHome(player) ? player.Home!.TypeId : null);
+            string? housingForm = livesIn == null ? null : HousingRules.FormOf(Session.Content, player, livesIn);
 
             // La calle de su comuna (D7a-5d); si arrienda una vivienda con aviso, su casa en la calle es esa.
             CommuneDefinition? commune = player.Residence == null ? null : ListingRules.Commune(Session.Content, player, player.Residence.CommuneId);
-            string? ownHouse = player.Lease != null && HousingClass(player, player.Lease.TypeId).Length > 0 ? player.Lease.TypeId : null;
+            string? ownHouse = livesIn != null && HousingClass(player, livesIn).Length > 0 ? livesIn : null;
 
             // Mientras vive con su familia, la casa es la vivienda de las familias de su comuna con ese
             // nivel del hogar (D7a-5f): se ve por dentro y es su casa en la calle.
-            if (player.Lease == null && !player.HasFlag(HousingRules.LivesOnOwnFlag))
+            if (livesIn == null && !player.HasFlag(HousingRules.LivesOnOwnFlag))
             {
                 ownHouse = commune?.FamilyHomeFor(player.HouseholdLevel);
             }

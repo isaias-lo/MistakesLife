@@ -23,7 +23,7 @@ namespace MistakesLife.Core.Tests
         /// Una compra con crédito con la promesa firmada, que avanza semana a semana hasta que la notaría da
         /// el día de la firma; después se adelanta ese día a hoy, sin que pase el momento (para probar las reglas).
         /// </summary>
-        private static LifeSession AtSigning(decimal money = 60000000m)
+        internal static LifeSession AtSigning(decimal money = 60000000m)
         {
             LifeSession session = ToSigningDay(money, stopAtMoment: false);
             HomePaperwork papers = session.World.Player.HomePurchase!.Paperwork!;
@@ -217,7 +217,8 @@ namespace MistakesLife.Core.Tests
             Assert.NotEmpty(Content.MailsForJournal(SigningRules.RegisteredJournal));
             HomePaperworkView view = new LifePresenter(session).HomeProcedures()!;
             Assert.Equal(3, view.Papers.Count);
-            Assert.Equal(1, view.Progress);
+            // Lo que falta son las llaves y la mudanza (D7b-2a-3).
+            Assert.Equal(2, view.Steps.Count(st => st.State != PaperworkStepView.Done));
             Assert.Empty(view.DesistLabel);
         }
 

@@ -311,6 +311,10 @@
   "ui.banco.cada_movimiento": "Cada movimiento con su fecha",
   "ui.banco.sin_cartola": "Todavía no se mueve plata en tu cuenta.",
   "ui.banco.puerta.movimientos": "Lo que entra y sale",
+  "ui.liquidacion.pais.titulo": "Tu sueldo en {0}",
+  "ui.liquidacion.pais.mas": "Ganas más que {0} de cada 10 trabajadores",
+  "ui.liquidacion.pais.menos": "Ganas menos que 9 de cada 10 trabajadores",
+  "ui.liquidacion.pais.fuente": "Fuente: {0}",
   "ui.banco.puerta.entro": "Entró {0}",
   "ui.banco.puerta.salio": "Salió {0}",
   "ui.banco.puerta.sin_movimientos": "Sin movimientos todavía",
@@ -526,7 +530,7 @@
   "ui.presupuesto.apartado_nota": "no es un gasto, pero ya no está para el mes · se cambia en Tu ahorro",
   "ui.presupuesto.super": "Súper",
   "ui.presupuesto.arriendo_nota": "tu contrato · se cambia en Dónde vives",
-  "ui.presupuesto.gastos_comunes_nota": "del edificio o el condominio · van con tu arriendo",
+  "ui.presupuesto.gastos_comunes_nota": "del edificio o el condominio · cada mes",
   "ui.presupuesto.otra_parte": "se cambia en otra parte de tu vida",
   "ui.presupuesto.sin_elegir": "Sin elegir",
   "ui.presupuesto.ahorras": "Ahorras {0} al mes",
@@ -622,5 +626,8 @@
   "ui.ahorro.plazo.mes": "1 mes",
   "ui.ahorro.plazo.meses": "{0} meses",
   "ui.ahorro.plazo.ano": "1 año",
-  "ui.ahorro.plazo.anos": "{0} años"
+  "ui.ahorro.plazo.anos": "{0} años",
+  "movimiento.aviso_arriendo": "Arriendo de los meses de aviso",
+  "ui.ficha.casa_propia": "en tu casa propia",
+  "ui.presupuesto.dividendo_nota": "el crédito de tu casa, con sus seguros · sale solo cada mes"
 }

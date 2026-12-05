@@ -16,5 +16,11 @@ namespace MistakesLife.Core.Saving
         public string? PhaseId { get; set; }
 
         public List<StockQuoteData> Quotes { get; set; } = new List<StockQuoteData>();
+
+        /// <summary>Días de bolsa cerrados (desde la versión 80).</summary>
+        public int DaysClosed { get; set; }
+
+        /// <summary>Los hechos de las empresas del último año (desde la versión 80).</summary>
+        public List<StockMarketEventData> Events { get; set; } = new List<StockMarketEventData>();
     }
 }
