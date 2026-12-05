@@ -2890,6 +2890,7 @@ namespace MistakesLife.Core.Content
                 // Lo que escribe la bolsa (Mercado): sus movimientos de la cartola, el diario y los nombres.
                 StockMarketDefinition market = country.Economy!.StockMarket!;
                 var keys = new List<string> { Economy.StockMarketRules.BuyMovement, Economy.StockMarketRules.SellMovement, Economy.StockMarketRules.DividendMovement, Economy.StockMarketRules.DividendJournal };
+                keys.AddRange(Economy.StockMarketRules.OrderJournals);
                 keys.AddRange(market.Sectors.Select(r => r.Id));
                 keys.AddRange(market.Instruments.Select(i => i.Id));
                 keys.AddRange(market.Instruments.Where(i => i.CompanyNameId != null).Select(i => i.CompanyNameId!));
@@ -3231,6 +3232,16 @@ namespace MistakesLife.Core.Content
                             foreach (string check in Economy.PartnerLoanRules.Checks)
                             {
                                 yield return new KeyValuePair<string, string>("ui.mitecho.pareja.revisa." + check, $"país {country.Id}");
+                            }
+                        }
+
+                        // D7b-2: los papeles (promesa, tasación, títulos) y "Mis trámites".
+                        if (country.Economy.Housing.Purchase.Paperwork != null)
+                        {
+                            foreach (string key in Economy.PaperworkRules.Journals(country.Economy.Housing.Purchase.Banks.Select(b => b.BankId))
+                                .Concat(Economy.PaperworkRules.TextKeys))
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                             }
                         }
 
@@ -4072,6 +4083,11 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "semana_dividendo va de 1 a 52 y abre_minuto es antes de cierra_minuto."));
                 }
 
+                if (market.OrderWeeks < 1 || market.OrderWeeks > Time.GameDate.WeeksPerYear)
+                {
+                    _errors.Add(new ContentError(where, "vigencia_orden_semanas va de 1 a 52."));
+                }
+
                 foreach (StockMarketPhaseDefinition phase in market.Phases)
                 {
                     if (country.Economy?.Cycle?.Phase(phase.PhaseId) == null)
@@ -4323,7 +4339,7 @@ namespace MistakesLife.Core.Content
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.FlechazoDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.FlechazoDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;

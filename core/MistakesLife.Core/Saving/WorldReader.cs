@@ -214,6 +214,19 @@ namespace MistakesLife.Core.Saving
                 {
                     character.HomePurchase.FamilyHelp.Add(new Economy.FamilyHelpRequest(help.PersonId, help.Role, Date(help.AnswerWeek), help.Asked) { Amount = help.Amount });
                 }
+
+                if (home.Paperwork is HomePaperworkData papers)
+                {
+                    character.HomePurchase.Paperwork = new Economy.HomePaperwork(Date(papers.PromiseWeek))
+                    {
+                        ApprovalExpires = Week(papers.ApprovalExpiresWeek), PromiseSigned = papers.PromiseSigned, SigningDeadline = Week(papers.SigningDeadlineWeek),
+                        Deposit = papers.Deposit, RefundClause = papers.RefundClause, AskedClause = papers.AskedClause, AnswerDate = Week(papers.AnswerWeek),
+                        ClauseRefused = papers.ClauseRefused, AppraisalDate = Week(papers.AppraisalWeek), AppraisalUnit = papers.AppraisalUnit,
+                        DiscountAsked = papers.DiscountAsked, DiscountRefused = papers.DiscountRefused, TitlesDate = Week(papers.TitlesWeek),
+                        TitleProblem = papers.TitleProblem, WaitingFix = papers.WaitingFix, TitlesDone = papers.TitlesDone,
+                        Pending = papers.Pending, PendingSince = Week(papers.PendingSinceWeek),
+                    };
+                }
             }
 
             if (d.Appointment != null)
@@ -458,6 +471,11 @@ namespace MistakesLife.Core.Saving
                 foreach (StockTradeData t in d.Portfolio.Trades)
                 {
                     portfolio.Add(new StockTrade(Date(t.Week), Parse<StockTradeKind>(t.Kind), t.InstrumentId, t.Units, t.Price, t.Fees, t.Gain));
+                }
+
+                foreach (StockOrderData o in d.Portfolio.Orders)
+                {
+                    portfolio.AddOrder(new StockOrder(Date(o.Week), Parse<StockTradeKind>(o.Kind), o.InstrumentId, o.Units, o.LimitPrice));
                 }
 
                 character.Portfolio = portfolio;
@@ -817,6 +835,8 @@ namespace MistakesLife.Core.Saving
                     throw new SaveFormatException($"La ley '{law.LawId}' guardada no tiene un valor válido.");
             }
         }
+
+        private static GameDate? Week(int? week) => week.HasValue ? Date(week.Value) : (GameDate?)null;
 
         private static GameDate Date(int week)
         {

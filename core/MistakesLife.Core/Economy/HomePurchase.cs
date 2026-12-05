@@ -80,6 +80,9 @@ namespace MistakesLife.Core.Economy
         /// <summary>Lo que le pediste a tu familia para el pie de esta casa (D7b-1c2).</summary>
         public List<FamilyHelpRequest> FamilyHelp { get; } = new List<FamilyHelpRequest>();
 
+        /// <summary>Los papeles después de decidir cómo la paga (D7b-2): promesa, tasación y títulos. Null antes.</summary>
+        public HomePaperwork? Paperwork { get; set; }
+
         /// <summary>Cómo la paga, cuando ya decidió: <see cref="MortgageRules.Cash"/> o el banco del crédito. Null antes.</summary>
         public string? PaidWith { get; set; }
     }

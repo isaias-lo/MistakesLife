@@ -310,6 +310,10 @@ namespace MistakesLife.Core.Saving
                     {
                         Week = t.Date.TotalWeeks, Kind = t.Kind.ToString(), InstrumentId = t.InstrumentId, Units = t.Units, Price = t.Price, Fees = t.Fees, Gain = t.Gain,
                     }).ToList(),
+                    Orders = c.Portfolio.Orders.Select(o => new StockOrderData
+                    {
+                        Week = o.Placed.TotalWeeks, Kind = o.Kind.ToString(), InstrumentId = o.InstrumentId, Units = o.Units, LimitPrice = o.LimitPrice,
+                    }).ToList(),
                 },
                 LastExpenses = WriteLines(c.LastExpenses),
                 MonthsInRed = c.MonthsInRed,
@@ -395,6 +399,15 @@ namespace MistakesLife.Core.Saving
                     FamilyHelp = c.HomePurchase.FamilyHelp.Count == 0 ? null : c.HomePurchase.FamilyHelp
                         .Select(h => new FamilyHelpRequestData { PersonId = h.PersonId, Role = h.Role, AnswerWeek = h.AnswerDate.TotalWeeks, Asked = h.Asked, Amount = h.Amount }).ToList(),
                     PaidWith = c.HomePurchase.PaidWith,
+                    Paperwork = c.HomePurchase.Paperwork is Economy.HomePaperwork p ? new HomePaperworkData
+                    {
+                        PromiseWeek = p.PromiseDate.TotalWeeks, ApprovalExpiresWeek = p.ApprovalExpires?.TotalWeeks, PromiseSigned = p.PromiseSigned,
+                        SigningDeadlineWeek = p.SigningDeadline?.TotalWeeks, Deposit = p.Deposit, RefundClause = p.RefundClause, AskedClause = p.AskedClause,
+                        AnswerWeek = p.AnswerDate?.TotalWeeks, ClauseRefused = p.ClauseRefused, AppraisalWeek = p.AppraisalDate?.TotalWeeks,
+                        AppraisalUnit = p.AppraisalUnit, DiscountAsked = p.DiscountAsked, DiscountRefused = p.DiscountRefused,
+                        TitlesWeek = p.TitlesDate?.TotalWeeks, TitleProblem = p.TitleProblem, WaitingFix = p.WaitingFix, TitlesDone = p.TitlesDone,
+                        Pending = p.Pending, PendingSinceWeek = p.PendingSince?.TotalWeeks,
+                    } : null,
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
                 SickLeaves = c.SickLeaves.Count == 0 ? null : c.SickLeaves.Select(l => new SickLeaveData
