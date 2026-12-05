@@ -31,7 +31,7 @@
   {
     "id": "evento.oferta_trabajo_informal",
     "condiciones": "jugador.tiene('buscando_trabajo') && !jugador.titulado && jugador.edad >= 16 && jugador.edad < 65 && jugador.estudia == nada",
-    "probabilidad_anual": 0.8,
+    "probabilidad_anual": 0.99,
     "opciones": [
       {
         "texto": "opcion.oferta_trabajo_informal.aceptar",
@@ -112,7 +112,7 @@
   {
     "id": "evento.dejar_de_buscar",
     "condiciones": "jugador.tiene('buscando_trabajo') && !jugador.trabaja && jugador.estudia == nada && jugador.edad >= 18 && jugador.edad < 65",
-    "probabilidad_anual": 0.4,
+    "probabilidad_anual": 0.6,
     "enfriamiento_semanas": 52,
     "opciones": [
       {
@@ -143,7 +143,7 @@
   {
     "id": "evento.volver_a_buscar_trabajo",
     "condiciones": "jugador.tiene('sin_buscar_trabajo') && jugador.edad < 65",
-    "probabilidad_anual": 0.25,
+    "probabilidad_anual": 0.15,
     "variantes": [
       "evento.volver_a_buscar_trabajo.2",
       "evento.volver_a_buscar_trabajo.3"
@@ -162,7 +162,7 @@
   {
     "id": "evento.cuidar_hijos_en_casa",
     "condiciones": "jugador.tiene('trabajando') && jugador.hijos_menores > 0 && jugador.vive_con_pareja && jugador.edad < 55",
-    "probabilidad_anual": 0.2,
+    "probabilidad_anual": 0.3,
     "enfriamiento_semanas": 156,
     "dia_clave": true,
     "variantes": [
@@ -291,7 +291,7 @@
   {
     "id": "evento.pololito_vejez",
     "condiciones": "jugador.jubilado && !jugador.trabaja && !jugador.tiene('trabajando') && jugador.edad >= 61 && jugador.edad < 80 && jugador.salud >= 40",
-    "probabilidad_anual": 0.15,
+    "probabilidad_anual": 0.12,
     "enfriamiento_semanas": 52,
     "variantes": [
       "evento.pololito_vejez.2",

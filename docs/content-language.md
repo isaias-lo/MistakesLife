@@ -680,7 +680,7 @@ Ningún trabajo con contrato llega solo: el jugador lo busca. Primero dice qué 
   "exito_entrevista": 0.35,
   "factor_por_ano_experiencia": 0.05, "tope_experiencia": 1.5,
   "factor_titulo": 1.2,
-  "edad_dificil": 50, "factor_edad": 0.65,
+  "edad_dificil": 50, "factor_edad": 0.65, "edad_muy_dificil": 65, "factor_edad_muy_dificil": 0.3,
   "semanas_cesantia_larga": 52, "factor_cesantia_larga": 0.7,
   "meses_para_sueldo_tipico": 12,
   "carino_contacto": 50,
@@ -689,7 +689,7 @@ Ningún trabajo con contrato llega solo: el jugador lo busca. Primero dice qué 
 ```
 
 - **Formas de buscar** (`formas`): cada país trae las suyas (en Chile también la OMIL de la municipalidad). El `id` empieza con `busqueda.forma.` y es la clave de su texto. `entrevista_semanal` es la probabilidad de que lo llamen cada semana; `exito_extra` suma o resta a la probabilidad de quedar después de la entrevista (postular a todo da más llamadas pero peores; una recomendación ayuda mucho). Con `necesita_contacto`, solo se puede si tiene una amistad o un colega de 18 a 70 años que le tenga al menos `carino_contacto` de cariño: esa persona queda como `jugador.contacto`.
-- **Lo que cambia la llamada:** cada año cotizado suma `factor_por_ano_experiencia` (hasta `tope_experiencia`), un título multiplica por `factor_titulo`, postular en el área de tu electivo de especialidad por `factor_electivo` (D5a4), desde `edad_dificil` años por `factor_edad`, después de `semanas_cesantia_larga` buscando por `factor_cesantia_larga`, y la fase del ciclo por su `contratacion`.
+- **Lo que cambia la llamada:** cada año cotizado suma `factor_por_ano_experiencia` (hasta `tope_experiencia`), un título multiplica por `factor_titulo`, postular en el área de tu electivo de especialidad por `factor_electivo` (D5a4), desde `edad_dificil` años por `factor_edad` (y desde `edad_muy_dificil` además por `factor_edad_muy_dificil`: pasada la edad de jubilar casi nadie contrata con contrato), después de `semanas_cesantia_larga` buscando por `factor_cesantia_larga`, y la fase del ciclo por su `contratacion`.
 - **La entrevista:** quedar es `exito_entrevista` + `exito_extra` + los puntos de la opción (10 = 10 % más) + un poco por la extraversión, entre 5 % y 95 %. Si no queda, lo anota en el diario (`diario.busqueda.rechazo`).
 - **La oferta:** en su área entra como con `trabajar_en` (empresa, cargo y sueldo), con el contrato que pidió en `postular_en` y la `marca_trabajo` de su carrera. Fuera de su carrera entra con contrato: con el sueldo mínimo si no tiene título y cotizó menos de `meses_para_sueldo_tipico` meses, y si no con lo de `sueldo_titulo()`. Al aceptar pierde la marca `buscando_trabajo`, gana `trabajando` y se anota `diario.busqueda.nuevo_trabajo`.
 - **Negociar** (`negociacion`): con `prob_mejora` le suben el sueldo de la oferta en `mejora`; con `prob_retiro` la retiran (`diario.busqueda.oferta_retirada`) y sigue buscando; si no, la mantienen igual.
