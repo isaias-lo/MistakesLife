@@ -122,7 +122,7 @@ namespace MistakesLife.Core.Tests
             Assert.All(bank.Doors, d => Assert.False(string.IsNullOrWhiteSpace(d.Fact)));
             Assert.Equal(score.Score + " · " + score.Phrase, bank.Doors.Single(d => d.Id == BankDoorView.Score).Fact);
             Assert.Equal("No debes nada", bank.Doors.Single(d => d.Id == BankDoorView.Credit).Fact);
-            Assert.Contains("movimientos", bank.Doors[1].Fact);
+            Assert.EndsWith(": 1 movimiento", bank.Doors[1].Fact);
             Assert.DoesNotContain(bank.Doors, d => d.Bad);
         }
 
