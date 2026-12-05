@@ -6,7 +6,7 @@ namespace MistakesLife.Core.Tests
 {
     /// <summary>
     /// Que las vidas simuladas con el contenido de Chile se parezcan a los datos
-    /// reales (CASEN 2024 y ENE 2024; ver packs/countries/chile/SOURCES.md).
+    /// reales (CASEN 2022 y 2024, ENE 2024; ver packs/countries/chile/SOURCES.md).
     /// Los rangos son amplios a propósito: cuidan que nada se salga de lo real,
     /// no el número exacto.
     /// </summary>
@@ -43,43 +43,67 @@ namespace MistakesLife.Core.Tests
 
         [Fact]
         [Trait(TestKinds.Name, TestKinds.ManyLives)]
-        public void Simulador_ALos72_PocosSiguenTrabajandoYSeCuentaSoloALosVivos()
+        public void Simulador_PorTramoDeEdad_TrabajanComoEnChile()
         {
-            // 200 vidas: los mayores que trabajan informal son pocos (cerca del 3 % de los vivos)
-            // y con menos vidas que aparezcan depende de la suerte.
-            SimulationReport report = new LifeSimulator(RepoPacks.Content).Run(lives: 200, finalAge: 72);
+            // 300 vidas hasta los 85, y en cada cumpleaños se anota quién trabaja. Se compara por
+            // tramos, como la CASEN y la ENE, sumando todos los años del tramo: así el azar mueve
+            // poco el número (antes se miraba una sola edad al final y saltaba hasta 10 puntos).
+            SimulationReport report = new LifeSimulator(RepoPacks.Content).Run(lives: 300, finalAge: 85);
+            WorkByAge work = report.WorkByAge;
 
             // Quien murió no cuenta como trabajando ni como jubilado.
             Assert.True(report.Working + report.Unemployed <= report.Alive);
             Assert.True(report.Retired <= report.Alive);
-
-            // En Chile trabaja el 12,4 % de quienes tienen 70 años o más, y casi todos cobran pensión.
-            // El juego da 30,7 % desde las licencias por accidente (#248): Isaias subió el tope a 35
-            // el 04-12-2026 para no frenar el trabajo; el empleo en la vejez se calibra al final.
-            Assert.InRange(report.PercentOfAlive(report.Working), 3, 35);
             Assert.True(report.PercentOfAlive(report.Retired) >= 90);
+
+            // De 45 a 54 trabaja el 74,4 % (CASEN 2022): el resto cuida a los hijos o a un
+            // familiar, está enfermo o no encuentra trabajo.
+            Assert.InRange(work.PercentWorking(45, 54), 66, 83);
+            Assert.True(report.FinalFlags.ContainsKey("cuida_hijos_en_casa"), "Nadie se quedó en casa cuidando a los hijos.");
+
+            // De 65 a 69 trabaja el 35,9 % y de 70 y más el 12,4 % (ENE 2024). El juego mide de 70
+            // a 84; los de 85 y más casi no trabajan, así que lo real de 70 a 84 es algo más alto.
+            Assert.InRange(work.PercentWorking(65, 69), 28, 45);
+            Assert.InRange(work.PercentWorking(70, 84), 7, 19);
             Assert.True(report.FinalFlags.ContainsKey("jubilado_trabajando"), "Nadie se jubiló y siguió trabajando.");
 
-            // En Chile, la mayoría de los mayores que trabajan lo hacen sin contrato.
-            Assert.True(report.WorkingInformal > 0, "Ningún mayor trabaja informal.");
+            // En Chile, la mayoría de los mayores que trabajan lo hacen sin contrato (64,4 % de
+            // los mayores de 65, CASEN 2022). El juego todavía queda bajo eso: el piso cuida
+            // que no se pierdan los pololos de la vejez.
+            Assert.True(work.PercentInformalOfWorkers(65, 84) >= 25, "Muy pocos mayores trabajan sin contrato.");
         }
 
         [Fact]
-        [Trait(TestKinds.Name, TestKinds.ManyLives)]
-        public void Simulador_ALos45_NoTodosTrabajan()
+        public void TrabajoPorEdad_CuentaAniosVividosPorTramo()
         {
-            // 300 vidas: con 120, un cambio de contenido que solo mueve el azar movía el
-            // resultado hasta 7 puntos (de 76 % a 83 %), sin que cambiara nada de verdad.
-            SimulationReport report = new LifeSimulator(RepoPacks.Content).Run(lives: 300, finalAge: 45);
+            var work = new WorkByAge();
+            work.Record(66, working: true, informal: true, searching: false);
+            work.Record(67, working: true, informal: false, searching: false);
+            work.Record(68, working: false, informal: false, searching: true);
+            work.Record(69, working: false, informal: false, searching: false);
 
-            // En Chile trabaja cerca del 75 % de quienes tienen entre 35 y 54 años: el resto
-            // cuida a los hijos o a un familiar, está enfermo o no encuentra trabajo.
-            // Piso en 58 mientras falta calibrar el empleo (al final del rediseño): en 900 vidas
-            // el juego da cerca de 63-65 %, y estas 300 vidas caen entre 60 y 66 según el azar
-            // (con R8b, que solo cambió los precios de la infancia, bajaron de 65,4 a 60,8 sin
-            // que cambiara ninguna regla del trabajo).
-            Assert.InRange(report.PercentOfAlive(report.Working), 58, 82);
-            Assert.True(report.FinalFlags.ContainsKey("cuida_hijos_en_casa"), "Nadie se quedó en casa cuidando a los hijos.");
+            Assert.Equal(4, work.Alive(65, 69));
+            Assert.Equal(50, work.PercentWorking(65, 69));
+            Assert.Equal(50, work.PercentInformalOfWorkers(65, 69));
+            Assert.Equal(100.0 / 3, work.PercentUnemployed(65, 69), 6);
+            Assert.Equal(0, work.PercentWorking(70, 74));
+        }
+
+        [Fact]
+        public void Simulador_AnotaCadaCumpleanosSoloDeLosVivos()
+        {
+            SimulationReport report = new LifeSimulator(RepoPacks.Content).Run(lives: 5, finalAge: 25);
+
+            // Cada vida se anota una vez por edad mientras vive: nunca más de 5 por edad, y con
+            // los años solo puede bajar (los que mueren dejan de anotarse).
+            for (int age = 0; age < 25; age++)
+            {
+                Assert.InRange(report.WorkByAge.Alive(age, age), 0, 5);
+                Assert.True(report.WorkByAge.Alive(age + 1, age + 1) <= report.WorkByAge.Alive(age, age));
+            }
+
+            Assert.Equal(0, report.WorkByAge.Alive(25, 30));
+            Assert.Contains("## Trabajo por tramo de edad", report.ToMarkdown());
         }
 
         [Fact]

@@ -110,6 +110,7 @@ namespace MistakesLife.Core.Analysis
                 }
 
                 report.JobSearchHires += run.JobSearchHires;
+                report.WorkByAge.Add(run.WorkByAge);
                 searchWeeks += run.SearchWeeks;
                 searchInterviews += run.SearchInterviews;
 
@@ -379,6 +380,9 @@ namespace MistakesLife.Core.Analysis
 
             public int JobSearchHires { get; set; }
 
+            /// <summary>Trabajo en cada cumpleaños de esta vida.</summary>
+            public WorkByAge WorkByAge { get; } = new WorkByAge();
+
             public long SearchWeeks { get; set; }
 
             public long SearchInterviews { get; set; }
@@ -397,6 +401,7 @@ namespace MistakesLife.Core.Analysis
             var doctorVisits = new GameRandom(seed).Fork("simulador.salud");
             var homeVisits = new GameRandom(seed).Fork("simulador.casa");
             int target = finalAge * GameDate.WeeksPerYear;
+            int lastBirthday = -1;
 
             while (session.World.Player.IsAlive && session.World.Player.AgeInWeeks(session.World.Date) < target)
             {
@@ -418,6 +423,8 @@ namespace MistakesLife.Core.Analysis
                     continue;
                 }
 
+                lastBirthday = RecordBirthdays(session, run, lastBirthday);
+
                 // Como quien juega mira el celular seguido: avanza de a un mes y contesta sus mensajes.
                 AnswerChats(session, texter);
                 if (TakeInitiative(session, initiative))
@@ -432,6 +439,23 @@ namespace MistakesLife.Core.Analysis
             }
 
             return run;
+        }
+
+        /// <summary>
+        /// Anota el trabajo en cada cumpleaños que pasó desde la última vez (la vida avanza de a
+        /// un mes, así que cada cumpleaños se anota con cómo estaba la persona ese mes).
+        /// </summary>
+        private int RecordBirthdays(LifeSession session, LifeRun run, int lastBirthday)
+        {
+            var player = session.World.Player;
+            int age = player.AgeInYears(session.World.Date);
+            for (int birthday = lastBirthday + 1; birthday <= age; birthday++)
+            {
+                bool working = player.Job != null;
+                run.WorkByAge.Record(birthday, working, working && player.Job!.Kind == JobKind.Informal, player.HasFlag(JobSearchFlag));
+            }
+
+            return Math.Max(lastBirthday, age);
         }
 
         /// <summary>Quien juega contesta la mayoría de sus mensajes de Mensajito (3 de cada 4), con cualquier respuesta; el resto los deja en visto.</summary>

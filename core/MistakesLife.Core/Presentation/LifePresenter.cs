@@ -878,6 +878,11 @@ namespace MistakesLife.Core.Presentation
                 return NotaryScene(person, captionKey);
             }
 
+            if (momentPlace == Health.DisabilityRules.BoardPlace)
+            {
+                return BoardScene(captionKey);
+            }
+
             MapPlaceDefinition? place = Session.Content.MapPlaceOfMoment(momentPlace);
             if (place == null)
             {
@@ -924,6 +929,24 @@ namespace MistakesLife.Core.Presentation
                 : Member(interviewer, T("ui.entrevista.seria_tu_jefatura." + (interviewer.Sex == Sex.Female ? "f" : "m")), false);
             var outing = new OutingView(JobMeetingRules.MeetingPlace, JobMeetingRules.MeetingShape, where, Member(player, string.Empty, true), companion);
             return new MomentSceneView(MomentSceneView.Out, null, outing, interviewer?.Id, caption);
+        }
+
+        /// <summary>
+        /// D8-3b parte 2: la sala de la comisión médica. Tú en la silla sola al frente y, de pie para
+        /// saludarte, quien preside la comisión; detrás, la mesa de los tres médicos con tu carpeta.
+        /// </summary>
+        private MomentSceneView BoardScene(string? captionKey)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Character? president = player.Disability?.BoardDoctorId is int id && world.TryGetCharacter(id, out Character? found) && found.IsAlive ? found : null;
+            string place = T(Health.DisabilityRules.BoardPlace);
+            string where = president == null ? place : place + " · " + Text("ui.barrio.con", president.FirstName);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            HomeMemberView? companion = president == null ? null
+                : Member(president, T("ui.invalidez.preside." + (president.Sex == Sex.Female ? "f" : "m")), false);
+            var outing = new OutingView(Health.DisabilityRules.BoardPlace, Health.DisabilityRules.BoardShape, where, Member(player, string.Empty, true), companion);
+            return new MomentSceneView(MomentSceneView.Out, null, outing, president?.Id, caption);
         }
 
         /// <summary>
@@ -2211,7 +2234,7 @@ namespace MistakesLife.Core.Presentation
 
             double index = Session.World.EconomyOf(player.Residence?.CountryId ?? string.Empty)?.PriceIndex ?? 1;
             decimal fund = PayrollCalculator.ToToday(player.UnemploymentFund, index);
-            return new BankView(
+            var view = new BankView(
                 bank?.Kind ?? string.Empty,
                 BankInitials(T(account.BankId)),
                 T(account.BankId),
@@ -2222,6 +2245,80 @@ namespace MistakesLife.Core.Presentation
                 fund > 0 ? MoneyLabel(fund) : string.Empty,
                 year.Select(g => new MoneyLineView(g.Id, g.Label, "+" + MoneyLabel(g.Total), true, string.Empty)).ToList(),
                 yearTotal > 0 ? "+" + MoneyLabel(yearTotal) : string.Empty);
+
+            // La tarjeta de arriba (D15-3h3): tu nombre, tu tarjeta de crédito con su nivel y si está bloqueada.
+            view.HolderName = player.FirstName + " " + player.LastName;
+            Content.CreditCardsDefinition? cards = Economy.BankRules.BanksFor(Session.Content, player)?.Cards;
+            Content.CreditCardDefinition? card = account.Card == null ? null : cards?.Card(account.Card);
+            if (account.Card != null)
+            {
+                view.CardName = T(account.Card);
+                view.CardTier = card == null ? 0 : cards!.Cards.IndexOf(card);
+                view.CardBlocked = Economy.CreditCardRules.Blocked(player);
+            }
+
+            view.Doors = BankDoors(player, months);
+            return view;
+        }
+
+        /// <summary>
+        /// Las puertas del banco (D15-3h3), cada una con un dato de hoy: lo que entró y salió, la
+        /// cartola, el puntaje, lo que debes y tu ahorro. Solo las que tu país y tu banco tienen.
+        /// </summary>
+        private List<BankDoorView> BankDoors(Character player, IReadOnlyList<BankMonthView> months)
+        {
+            var doors = new List<BankDoorView>();
+
+            IncomeView income = Income();
+            MoneyView money = Money();
+            var moved = new List<string>();
+            if (income.TotalLabel.Length > 0)
+            {
+                moved.Add(Text("ui.banco.puerta.entro", income.TotalLabel));
+            }
+
+            if (money.SpentLabel.Length > 0)
+            {
+                moved.Add(Text("ui.banco.puerta.salio", money.SpentLabel));
+            }
+
+            doors.Add(new BankDoorView(BankDoorView.Movements, T("ui.banco.puerta.movimientos"),
+                moved.Count > 0 ? string.Join(" · ", moved) : T("ui.banco.puerta.sin_movimientos"), false));
+
+            doors.Add(new BankDoorView(BankDoorView.Statement, T("ui.banco.cartola"),
+                months.Count > 0 ? Text(months[0].Lines.Count == 1 ? "ui.banco.puerta.cartola_dato_uno" : "ui.banco.puerta.cartola_dato", months[0].Title, months[0].Lines.Count) : T("ui.banco.puerta.sin_movimientos"), false));
+
+            CreditScoreView? score = CreditScore();
+            if (score != null)
+            {
+                // En el registro de morosos lo dice con su nombre ("en DICOM"), no solo con el rojo.
+                string? registry = player.Delinquent && player.Residence != null ? Session.Content.GetCountry(player.Residence.CountryId).Economy?.Banks?.Score?.Registry : null;
+                string fact = score.Score + " · " + score.Phrase + (registry != null ? " · " + Text("ui.banco.puerta.en_registro", T(registry)) : string.Empty);
+                doors.Add(new BankDoorView(BankDoorView.Score, T("ui.puntaje.titulo"), fact, score.Band == 0 || player.Delinquent));
+            }
+
+            if (Loan() != null || Cards() != null)
+            {
+                decimal owed = player.Debts.Where(d => d.Balance > 0).Sum(d => d.Balance);
+                bool late = player.Debts.Any(d => d.Balance > 0 && d.MonthsLate > 0);
+                string fact = late ? Text("ui.banco.puerta.debes_atrasado", MoneyLabel(owed))
+                    : owed > 0 ? Text("ui.banco.puerta.debes", MoneyLabel(owed))
+                    : T("ui.banco.puerta.sin_deudas");
+                if (player.Account?.Card != null)
+                {
+                    fact += " · " + Text("ui.banco.puerta.tarjeta", T(player.Account.Card));
+                }
+
+                doors.Add(new BankDoorView(BankDoorView.Credit, T("ui.banco.puerta.credito"), fact, late || player.Delinquent));
+            }
+
+            SavingsView? savings = Savings();
+            if (savings != null)
+            {
+                doors.Add(new BankDoorView(BankDoorView.Savings, T("ui.banco.ahorro"), savings.TotalLabel, false));
+            }
+
+            return doors;
         }
 
         /// <summary>Los grupos de tu presupuesto, en el orden en que se muestran (D6-3b).</summary>
@@ -2931,7 +3028,11 @@ namespace MistakesLife.Core.Presentation
                 registry = Text("ui.puntaje.en_registro", T(rules.Registry), debt, worst.MonthsLate, MoneyLabel(worst.Balance));
             }
 
-            return new CreditScoreView(score, Economy.CreditScoreRules.Max, T(band.Phrase), rules.Bands.IndexOf(band), factors, year, registry);
+            return new CreditScoreView(score, Economy.CreditScoreRules.Max, T(band.Phrase), rules.Bands.IndexOf(band), factors, year, registry)
+            {
+                BandStarts = rules.Bands.Select(b => b.From).ToList(),
+                BandPhrases = rules.Bands.Select(b => T(b.Phrase)).ToList(),
+            };
         }
 
         /// <summary>
@@ -5205,10 +5306,43 @@ namespace MistakesLife.Core.Presentation
                     MedicalLineView.ToneBad));
             }
 
+            // La carpeta que llevas (idea 3) y lo que quedó en el acta (idea 4): solo en tu expediente.
+            var folder = new List<DisabilityStepView>();
+            string folderNote = string.Empty;
+            var record = new List<string>();
+            string recordTitle = string.Empty;
+            string recordNote = string.Empty;
+            if (!mail)
+            {
+                bool heard = disability.Hearing.HasValue;
+                int leaves = player.SickLeaves.Count(l => l.CauseId == disability.CauseId);
+                folder.Add(new DisabilityStepView(T("ui.invalidez.carpeta.carnet"), T("ui.invalidez.carpeta.carnet.detalle"), DisabilityStepView.Done));
+                folder.Add(new DisabilityStepView(T("ui.invalidez.carpeta.informe"), Text("ui.invalidez.carpeta.informe.detalle", T(disability.SequelId)), DisabilityStepView.Done));
+                if (leaves > 0)
+                {
+                    folder.Add(new DisabilityStepView(T("ui.invalidez.carpeta.licencias"), Text(leaves == 1 ? "ui.invalidez.carpeta.licencias.una" : "ui.invalidez.carpeta.licencias.varias", leaves, T(disability.CauseId)), DisabilityStepView.Done));
+                }
+
+                folder.Add(new DisabilityStepView(T("ui.invalidez.carpeta.examenes"), T("ui.invalidez.carpeta.examenes.detalle"), DisabilityStepView.Next));
+                folderNote = T(heard ? "ui.invalidez.carpeta.nota.llevaste" : "ui.invalidez.carpeta.nota");
+
+                if (disability.Statement is string said)
+                {
+                    recordTitle = T("ui.invalidez.acta.titulo");
+                    record.Add(Text("ui.invalidez.acta.refiere." + said, T(disability.SequelId + ".acta")));
+                    record.Add(leaves > 0 ? Text("ui.invalidez.acta.trae.licencias", leaves) : T("ui.invalidez.acta.trae"));
+                    record.Add(T("ui.invalidez.acta.examen." + said));
+                    Character? president = disability.BoardDoctorId is int doctorId && Session.World.TryGetCharacter(doctorId, out Character? found) ? found : null;
+                    recordNote = president == null ? T("ui.invalidez.acta.nota")
+                        : Text("ui.invalidez.acta.nota.preside", T("ui.invalidez.doctor." + (president.Sex == Sex.Female ? "f" : "m")), president.LastName.Split(' ')[0]);
+                }
+            }
+
             string subtitle = disability.Folio > 0 ? Text("ui.invalidez.folio", Number(disability.Folio)) : T("ui.invalidez.en_tramite");
             string summary = stamp + " · " + (approved ? T(disability.Payer) : T("ui.invalidez.resumen." + state));
             return new DisabilityView(T(mail ? "ui.invalidez.dictamen" : "ui.invalidez.titulo"), subtitle, stamp, tone, steps, stepNote,
-                loss, partial, total, scaleLabel, scaleNote, compare, compareNote, compare.Count == 0 ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad, payers, lines, summary);
+                loss, partial, total, scaleLabel, scaleNote, compare, compareNote, compare.Count == 0 ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad, payers, lines, summary,
+                folder, folderNote, recordTitle, record, recordNote);
         }
 
         /// <summary>

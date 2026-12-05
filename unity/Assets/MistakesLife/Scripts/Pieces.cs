@@ -1356,6 +1356,46 @@ namespace MistakesLife.Unity
             return card;
         }
 
+        /// <summary>
+        /// El acta (D8-3b, idea 4 de la invalidez): un papel con su encabezado y lo que quedó escrito,
+        /// con letra de máquina (la letra mono, impresa y legible), una línea por cosa dicha, y abajo
+        /// quién estaba. Así el jugador ve cómo sus palabras se volvieron un papel que otros leen.
+        /// </summary>
+        public static RectTransform Record(Transform parent, string title, IEnumerable<string> lines, string note)
+        {
+            RectTransform card = UiFactory.Child(parent, "Acta");
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            VerticalLayoutGroup layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(32, 32, 26, 28);
+            layout.spacing = 12;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            UiFactory.Label(card, title, TextSize.Note, Theme.PaperInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+            RectTransform rule = UiFactory.Child(card, "Corte");
+            Image cut = rule.gameObject.AddComponent<Image>();
+            cut.color = Theme.PaperRule;
+            cut.raycastTarget = false;
+            rule.gameObject.AddComponent<LayoutElement>().preferredHeight = 2;
+            foreach (string line in lines)
+            {
+                UiFactory.Label(card, line, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+            }
+
+            if (note.Length > 0)
+            {
+                UiFactory.Label(card, note, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            return card;
+        }
+
         /// <summary>Alto mínimo de una línea de papel que se toca (el tamaño de un botón).</summary>
         private const int TouchHeight = 88;
 
@@ -1784,6 +1824,146 @@ namespace MistakesLife.Unity
 
             return column;
         }
+
+        // ─── Tu banco (D15-3h3) ───
+
+        /// <summary>
+        /// La tarjeta de tu banco, arriba de todo (D15-3h3, aprobada por Isaias el 03-12-2026): el
+        /// banco y tu cuenta, el nivel de tu tarjeta de crédito escrito en la esquina, el chip, el
+        /// saldo grande y tu nombre como titular. Su color sale del nivel (ver
+        /// <see cref="Theme.BankCardFill"/>), pero el nivel siempre va escrito. Si el banco te la
+        /// bloqueó, una franja roja de lado a lado dice por qué.
+        /// </summary>
+        public static RectTransform BankCard(Transform parent, int tier, string bankKind, string bank, string account, string level,
+            string balanceCaption, string balance, string holderCaption, string holder, string? blocked)
+        {
+            Color ink = Theme.BankCardInk(tier);
+            Color muted = Theme.BankCardMutedInk(tier);
+            RectTransform edge = UiFactory.Column(parent, "Tarjeta del banco", 3, 0, Theme.BankCardEdge);
+            RectTransform card = UiFactory.Column(edge, "Frente", 44, 14, Theme.BankCardFill(tier, bankKind));
+            card.gameObject.AddComponent<LayoutElement>().minHeight = BankCardHeight;
+
+            RectTransform top = Line(card, "Banco");
+            TextMeshProUGUI name = UiFactory.Label(top, bank, TextSize.Subtitle, ink, FontStyles.Normal, Face.Title);
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (level.Length > 0)
+            {
+                TextMeshProUGUI kind = UiFactory.Label(top, level.ToUpperInvariant(), TextSize.Body, ink, FontStyles.Bold, Face.Mono);
+                kind.alignment = TextAlignmentOptions.Right;
+                KeepWhole(kind);
+            }
+
+            RectTransform middle = Line(card, "Chip");
+            RectTransform chip = UiFactory.Child(middle, "Chip");
+            UiFactory.RoundedImage(chip.gameObject, Theme.BankCardChip).raycastTarget = false;
+            LayoutElement chipSize = chip.gameObject.AddComponent<LayoutElement>();
+            chipSize.minWidth = chipSize.preferredWidth = 92;
+            chipSize.minHeight = chipSize.preferredHeight = 68;
+            UiFactory.Label(middle, account, TextSize.Note, muted).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+
+            UiFactory.Label(card, balanceCaption.ToUpperInvariant(), TextSize.Note, muted, FontStyles.Bold, Face.Mono);
+            TextMeshProUGUI amount = UiFactory.Label(card, balance, TextSize.Amount, ink, FontStyles.Bold, Face.Mono);
+            amount.textWrappingMode = TextWrappingModes.NoWrap;
+
+            RectTransform bottom = Stack(card, "Titular", 2);
+            UiFactory.Label(bottom, holderCaption.ToUpperInvariant(), TextSize.Note, muted, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(bottom, holder.ToUpperInvariant(), TextSize.Body, ink, FontStyles.Bold, Face.Mono);
+
+            if (!string.IsNullOrEmpty(blocked))
+            {
+                RectTransform band = UiFactory.Column(edge, "Bloqueada", 24, 0, Theme.Bad);
+                UiFactory.Label(band, blocked!, TextSize.Note, Theme.BreakingInk, FontStyles.Bold, Face.Mono);
+            }
+
+            return edge;
+        }
+
+        /// <summary>Alto mínimo de la tarjeta del banco (casi la forma de una tarjeta de verdad).</summary>
+        private const int BankCardHeight = 470;
+
+        /// <summary>
+        /// Una puerta de tu banco (D15-3h3, idea 3A): su nombre grande, un solo dato de hoy debajo
+        /// y una flecha. Toda la fila se toca. Si el dato es malo, va en rojo y con la palabra
+        /// que lo dice (el color nunca va solo: el dato ya dice "atrasadas" o "DICOM").
+        /// </summary>
+        public static RectTransform Door(Transform parent, string title, string fact, bool bad, UnityAction onClick)
+        {
+            RectTransform row = Stack(parent, "Puerta", 0);
+            Rule(row);
+            RectTransform line = Line(row, "Contenido");
+            line.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 26, 26);
+            RectTransform words = Stack(line, "Qué es", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(words, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(words, fact, TextSize.Note, bad ? Theme.Bad : Theme.MutedInk, bad ? FontStyles.Bold : FontStyles.Normal, Face.Mono);
+            TextMeshProUGUI arrow = UiFactory.Label(line, "›", TextSize.BigTitle, Theme.MutedInk, FontStyles.Bold);
+            KeepWhole(arrow);
+
+            Image touch = row.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = touch;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+            row.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
+            return row;
+        }
+
+        /// <summary>
+        /// El dial de tu puntaje (D15-3h3): medio aro con los tramos del país y la aguja en tu
+        /// puntaje, el número grande debajo y la frase de tu tramo. Abajo la leyenda: cada tramo
+        /// con su color, su frase y desde dónde parte; el tuyo en negrita y con
+        /// <paramref name="here"/> escrito. Devuelve el dial, para que la aguja suba al entrar.
+        /// </summary>
+        public static DialGraph Dial(Transform parent, int score, int max, IReadOnlyList<int> starts, IReadOnlyList<string> phrases, int band, string here)
+        {
+            RectTransform block = Stack(parent, "Dial del puntaje", 18);
+
+            RectTransform area = UiFactory.Child(block, "Dial");
+            LayoutElement size = area.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = DialHeight;
+            area.gameObject.AddComponent<CanvasRenderer>();
+            DialGraph dial = area.gameObject.AddComponent<DialGraph>();
+            dial.raycastTarget = false;
+            var bands = new List<(float, Color)>();
+            for (int i = 0; i < starts.Count; i++)
+            {
+                bands.Add((i == 0 ? 0f : starts[i] / (float)max, Theme.ScoreBand(i)));
+            }
+
+            dial.Set(bands, score / (float)max, Theme.Ink);
+
+            TextMeshProUGUI number = UiFactory.Label(block, score.ToString(), TextSize.Score, Theme.Ink, FontStyles.Bold, Face.Mono);
+            number.alignment = TextAlignmentOptions.Center;
+            if (band >= 0 && band < phrases.Count)
+            {
+                TextMeshProUGUI phrase = UiFactory.Label(block, phrases[band], TextSize.Subtitle, Theme.ScoreBand(band), FontStyles.Bold);
+                phrase.alignment = TextAlignmentOptions.Center;
+            }
+
+            RectTransform legend = Stack(block, "Tramos", 10);
+            for (int i = starts.Count - 1; i >= 0; i--)
+            {
+                bool yours = i == band;
+                int to = i + 1 < starts.Count ? starts[i + 1] - 1 : max;
+                RectTransform entry = Line(legend, "Tramo");
+                entry.GetComponent<HorizontalLayoutGroup>().spacing = 16;
+                RectTransform square = UiFactory.Child(entry, "Color");
+                LayoutElement side = square.gameObject.AddComponent<LayoutElement>();
+                side.minWidth = side.preferredWidth = side.minHeight = side.preferredHeight = LegendSquare;
+                Image fill = square.gameObject.AddComponent<Image>();
+                fill.color = Theme.ScoreBand(i);
+                fill.raycastTarget = false;
+                string text = phrases[i] + " · " + starts[i] + "-" + to + (yours ? " · " + here : string.Empty);
+                UiFactory.Label(entry, text, TextSize.Note, yours ? Theme.Ink : Theme.MutedInk, yours ? FontStyles.Bold : FontStyles.Normal)
+                    .gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            return dial;
+        }
+
+        /// <summary>Alto del medio aro del puntaje.</summary>
+        private const int DialHeight = 330;
 
         // ─── Ayudas de este archivo ───
 

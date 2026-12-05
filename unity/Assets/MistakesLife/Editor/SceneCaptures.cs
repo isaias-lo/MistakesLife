@@ -649,6 +649,7 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-cara.png"), faceTab: "cara");
             count += WitnessCard(content, folder);
             count += MomentScenes(content, folder);
+            count += DisabilityBoard(content, folder);
             count += MomentTones(content, folder);
             return count;
         }
@@ -778,6 +779,66 @@ namespace MistakesLife.Unity.Editor
 
             Debug.LogWarning("Capturas: ningún mes dejó la escena en un lugar para pantalla-mes-escena.png.");
 
+            return count;
+        }
+
+        /// <summary>
+        /// D8-3b parte 2: la sala de la comisión médica con quien la preside (pantalla-invalidez-comision.png)
+        /// y, después de contar el caso con la verdad, el expediente con la carpeta y el acta
+        /// (pantalla-invalidez-acta.png). Usa una vida propia de Chile, de unos 40 años, para no
+        /// cambiar la vida de las otras capturas; la invalidez se pide con la parte pública del núcleo.
+        /// </summary>
+        private static int DisabilityBoard(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 7, "pais.chile"));
+            for (int step = 0; step < 800 && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 40; step++)
+            {
+                if (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(0);
+                }
+                else
+                {
+                    life.AdvanceUntilSomething();
+                }
+            }
+
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (life.Phase == LifePhase.Over || player.Residence == null || content.DisabilityRules(player.Residence.CountryId) == null)
+            {
+                Debug.LogWarning("Capturas: la vida de Chile no llegó a los 40; no sale pantalla-invalidez-comision.png.");
+                return 0;
+            }
+
+            while (life.Phase == LifePhase.Choosing)
+            {
+                life.Choose(0);
+            }
+
+            player.Disability = new MistakesLife.Core.Health.Disability(world.Date, "diagnostico.cancer", "secuela.fatiga_cronica", MistakesLife.Core.Health.DisabilityStatus.Proposed);
+            MistakesLife.Core.Health.DisabilityRules.Apply(world, player);
+            int count = 0;
+            for (int step = 0; step < 60; step++)
+            {
+                if (life.Phase != LifePhase.Choosing)
+                {
+                    life.AdvanceWeek();
+                    continue;
+                }
+
+                if (life.Session.Pending?.EventId == "evento.chile.invalidez.comision")
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez-comision.png"));
+                    life.Choose(0);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez-acta.png"), health: "invalidez");
+                    return count;
+                }
+
+                life.Choose(0);
+            }
+
+            Debug.LogWarning("Capturas: no llegó la citación de la comisión; no sale pantalla-invalidez-comision.png.");
             return count;
         }
 
@@ -918,6 +979,41 @@ namespace MistakesLife.Unity.Editor
             return count;
         }
 
+        /// <summary>
+        /// La tarjeta de tu banco (D15-3h3) con la mejor tarjeta de crédito que le dan, y la misma
+        /// bloqueada como se vería en DICOM. Se arma en una copia de la vida, con un sueldo con
+        /// contrato, para no cambiar las demás capturas.
+        /// </summary>
+        private static int BankCard(ContentDatabase content, LifePresenter life, string folder)
+        {
+            var copy = new LifePresenter(LifeSession.Load(content, life.Session.SaveToText()));
+            var world = copy.Session.World;
+            var player = world.Player;
+            decimal net = MistakesLife.Core.Economy.PayrollCalculator.ToToday(1000000m, world.EconomyOf("pais.chile")!.PriceIndex);
+            player.SetFlag("trabajando");
+            player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, net, 1);
+            player.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, net, new List<MistakesLife.Core.Economy.PayslipLine>(), net);
+            CardOfferView? best = copy.Cards()?.Cards.LastOrDefault(c => c.Approved);
+            if (best == null)
+            {
+                Debug.LogWarning("Capturas: el banco no le da ninguna tarjeta ni con sueldo; no salen pantalla-banco-tarjeta.png ni pantalla-banco-bloqueada.png.");
+                return 0;
+            }
+
+            copy.RequestCard(best.Id);
+            int count = CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-banco-tarjeta.png"), bank: BankCapture.Account);
+            // En DICOM como pasa de verdad: un crédito de consumo con cuotas atrasadas.
+            Effect.Parse("jugador.endeudarse('deuda.chile.consumo', 600000)").Apply(new EventScope(world, content, player, null, readOnly: false));
+            foreach (var debt in player.Debts)
+            {
+                debt.MonthsLate = 3;
+            }
+
+            player.Delinquent = true;
+            count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-banco-bloqueada.png"), bank: BankCapture.Account);
+            return count;
+        }
+
         private static int Bank(ContentDatabase content, string folder)
         {
             var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
@@ -959,6 +1055,7 @@ namespace MistakesLife.Unity.Editor
 
             Settle(life, content, "carrera.software.");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-banco.png"), bank: BankCapture.Account);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-banco-movimientos.png"), bank: BankCapture.Movements);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cartola.png"), bank: BankCapture.Statement);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-puntaje.png"), bank: BankCapture.Score);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-aviso-banco.png"), bank: BankCapture.Notice);
@@ -1034,6 +1131,7 @@ namespace MistakesLife.Unity.Editor
                 }
             }
 
+            count += BankCard(content, life, folder);
 
             if (life.Savings() != null)
             {
@@ -1166,6 +1264,7 @@ namespace MistakesLife.Unity.Editor
             Choose,
             Answer,
             Account,
+            Movements,
             Statement,
             Notice,
             Score,
@@ -2140,7 +2239,7 @@ namespace MistakesLife.Unity.Editor
                 }
                 else if (bank != BankCapture.None)
                 {
-                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : 0);
+                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : 0, bank == BankCapture.Movements);
                 }
 
                 if (court)

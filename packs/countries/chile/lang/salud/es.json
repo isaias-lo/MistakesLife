@@ -233,5 +233,9 @@
   "secuela.movilidad_reducida.detalle": "Te cuesta caminar y estar mucho rato de pie.",
   "pagador.invalidez.seguro.detalle": "El seguro de invalidez que pagaba tu empleador con tu cotización: 70 % de tu ingreso base con invalidez total y 50 % con parcial.",
   "pagador.invalidez.ahorro.detalle": "No estabas cubierto por el seguro: tu pensión sale de lo que ahorraste en tu AFP.",
-  "pagador.invalidez.estado.detalle": "Tu ahorro no alcanzaba: el Estado te paga la pensión básica solidaria de invalidez, o completa hasta ese monto."
+  "pagador.invalidez.estado.detalle": "Tu ahorro no alcanzaba: el Estado te paga la pensión básica solidaria de invalidez, o completa hasta ese monto.",
+  "secuela.fatiga_cronica.acta": "cansancio que no se le pasa con el descanso",
+  "secuela.corazon_delicado.acta": "ahogo y dolor de pecho con esfuerzos chicos",
+  "secuela.vision_reducida.acta": "que ve poco de lejos y con poca luz",
+  "secuela.movilidad_reducida.acta": "que no puede estar de pie ni caminar mucho rato"
 }
