@@ -205,7 +205,7 @@ namespace MistakesLife.Core.Tests
                 request.Result = MortgageRules.Approved;
             }
 
-            MortgageRules.Accept(Content, player);
+            MortgageRules.Accept(session.World, Content, player);
 
             // El banco donde cobra el sueldo: 6,7 % contra 9,5 % y 10,5 %.
             Assert.Equal(Patria, player.HomePurchase.PaidWith);

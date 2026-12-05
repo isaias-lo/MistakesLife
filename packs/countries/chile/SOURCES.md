@@ -575,3 +575,19 @@ Simplificaciones:
 - El accidente del trabajo todavía paga como los demás (por la AFP o el Estado): la pensión de la mutual (Ley 16.744: 70 % o 35 % del sueldo base) va en D8-3c, junto con la nueva evaluación a los tres años y el paso a la pensión de vejez a los 65.
 - El infarto ahora da licencia (60 días con rehabilitación, 30 sin ella): estimación, sin fuente.
 
+
+## Los papeles de la casa: promesa, tasación y títulos (D7b-2a-1, `economia.vivienda.comprar.tramites`, 2026-12-05)
+
+Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base real y las estimaciones marcadas.
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Pasos de la compra con crédito: preaprobación, promesa de compraventa ante notario, tasación del banco, estudio de títulos, escritura, firma e inscripción en el Conservador | [CMF Educa](https://www.cmfchile.cl/educa/621/w3-article-27374.html) y [Remax, pasos para comprar](https://www.remax-first.cl/?p=5035) | Los siete pasos de "Mis trámites" |
+| La tasación y el estudio de títulos los encarga el banco y los paga quien pide el crédito (Falabella: tasación UF 2,5 y estudio de títulos UF 2,5) | [Banco Falabella, costos del hipotecario](https://content.bancofalabella.cl/documentos/Costos_Gastos_hipotecario.pdf) y [Bci, gastos operacionales](https://www.bci.cl/corporativo/preguntas-frecuentes/que-son-los-gastos-operacionales-del-credito) | El cobro llega en 2a-2 (plata para la firma). Al contado, el estudio de títulos lo hace un abogado que contratas |
+| Inscripción en el Conservador: 0,2 % del valor con tope de $264.200 y unos 7 días hábiles | [ChileAtiende](https://www.chileatiende.gob.cl/fichas/12120/1/pdf) | Va en 2a-2 |
+| La promesa es un contrato con plazo y multa; la garantía se pierde si no firmas por tu culpa (Código Civil, art. 1554 y cláusula penal) | [BCN, Código Civil](https://www.bcn.cl/leychile/navegar?idNorma=9581) | `garantia` 0,1: **estimación** (práctica de mercado, entre 5 % y 10 %) |
+| Plazo para firmar la escritura | Práctica de mercado, de memoria | `semanas_firmar` 9 (unos 60 días), `semanas_firmar_largo` 13 (90 días): **estimación** |
+| Vigencia de la preaprobación | Práctica de los bancos, de memoria | `vigencia_preaprobacion` 9 semanas (60 días): **estimación** |
+| Que los dueños acepten una cláusula o una rebaja | — | `acepta_clausula` 0,6 y `acepta_rebaja` 0,5: **estimado (diseño del juego)** |
+| Que la tasación salga bajo el precio | — | `tasacion_baja` 0,2 (1 de 5, como los bocetos) y `tasacion_baja_negociada` 0,12 si ya ofreciste menos; entre 2 % y 6 % bajo el precio: **estimado** |
+| Problemas en los títulos de casas usadas: ampliaciones sin recepción final y herencias sin posesión efectiva | Casos habituales que nombran CMF Educa y los corredores | `problema_titulos` 0,125 (1 de 8 casas usadas; no en departamentos), mitad y mitad entre los dos problemas, arreglo en 6 a 10 semanas, y el banco presta sobre el 85 % de la tasación si sigues igual: **estimado** |

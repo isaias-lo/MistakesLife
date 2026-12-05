@@ -496,6 +496,10 @@ namespace MistakesLife.Core.Saving
             // 76 → 77: órdenes con precio límite en Mercado. Las partidas viejas no tienen
             // órdenes esperando: se leen vacías.
             [76] = save => { },
+
+            // 77 → 78: los papeles de la casa (D7b-2a-1: promesa, tasación y títulos). Una compra guardada
+            // que ya sabía cómo pagarse no tiene papeles: se queda esperando la firma, como antes.
+            [77] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

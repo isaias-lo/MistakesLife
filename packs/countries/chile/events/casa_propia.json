@@ -99,5 +99,136 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evento.chile.casa.promesa",
+    "con": "corredor",
+    "lugar": "lugar.notaria",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'promesa'",
+    "opciones": [
+      {
+        "texto": "opcion.chile.casa.promesa.firmar",
+        "condiciones": "jugador.puede_firmar_promesa",
+        "tendencia": "35",
+        "efectos": [
+          "jugador.firmar_promesa()",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.promesa.devolucion",
+        "condiciones": "jugador.puede_pedir_clausula && jugador.casa_con_credito",
+        "tendencia": "20 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.pedir_clausula('devolucion')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.promesa.plazo",
+        "condiciones": "jugador.puede_pedir_clausula",
+        "tendencia": "15",
+        "efectos": [
+          "jugador.pedir_clausula('plazo')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.promesa.no_firmar",
+        "tendencia": "5",
+        "efectos": [
+          "jugador.echarse_atras_casa()",
+          "persona.confianza -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.casa.clausula_no",
+    "con": "corredor",
+    "lugar": "lugar.notaria",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'clausula_no'",
+    "opciones": [
+      {
+        "texto": "opcion.chile.casa.clausula_no.firmar",
+        "condiciones": "jugador.puede_firmar_promesa",
+        "tendencia": "45",
+        "efectos": [
+          "jugador.firmar_promesa()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.clausula_no.dejarla",
+        "tendencia": "10",
+        "efectos": [
+          "jugador.echarse_atras_casa()",
+          "jugador.felicidad -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.casa.tasacion_baja",
+    "lugar": "lugar.casa",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'tasacion_baja'",
+    "opciones": [
+      {
+        "texto": "opcion.chile.casa.tasacion_baja.rebaja",
+        "condiciones": "jugador.puede_pedir_rebaja_casa",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.pedir_rebaja_casa()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.tasacion_baja.diferencia",
+        "tendencia": "30 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.seguir_con_tasacion()",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.tasacion_baja.dejarla",
+        "tendencia": "8",
+        "efectos": [
+          "jugador.echarse_atras_casa()",
+          "jugador.felicidad -= 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.casa.titulos",
+    "con": "corredor",
+    "lugar": "lugar.casa",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'titulos'",
+    "opciones": [
+      {
+        "texto": "opcion.chile.casa.titulos.esperar",
+        "tendencia": "40 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.esperar_titulos()",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.titulos.seguir_igual",
+        "condiciones": "jugador.puede_seguir_igual_casa",
+        "tendencia": "20",
+        "efectos": [
+          "jugador.seguir_igual_casa()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.titulos.dejarla",
+        "tendencia": "12",
+        "efectos": [
+          "jugador.echarse_atras_casa()"
+        ]
+      }
+    ]
   }
 ]

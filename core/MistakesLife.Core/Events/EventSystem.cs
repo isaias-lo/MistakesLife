@@ -292,6 +292,7 @@ namespace MistakesLife.Core.Events
             || (ev.OnDisabilityStep && Health.DisabilityRules.IsDue(player))
             || (ev.OnHouseVisit && Economy.HomeVisitRules.IsDue(world, player))
             || (ev.OnMortgageAnswer && Economy.MortgageRules.IsDue(player))
+            || (ev.OnPaperwork && Economy.PaperworkRules.IsDue(world, player))
             || (ev.OnJobMeeting && Economy.JobMeetingRules.IsDue(world, player))
             || (ev.OnFlechazoDate && FlechazoRules.IsDue(world, player));
 

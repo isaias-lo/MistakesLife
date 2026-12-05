@@ -20,5 +20,11 @@ namespace MistakesLife.Core.Economy
         /// sigue son los papeles y la firma en la notaría (D7b-2).
         /// </summary>
         Financed,
+
+        /// <summary>
+        /// Los papeles están listos (D7b-2): firmó la promesa, el banco tasó y los títulos están limpios.
+        /// Lo que sigue es juntar la plata y firmar la escritura en la notaría.
+        /// </summary>
+        ReadyToSign,
     }
 }
