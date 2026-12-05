@@ -204,7 +204,7 @@
           "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "ruido_felicidad": 4,
           "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "meses_deuda_gastos_comunes": [2, 8],
           "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "certificado_dominio": 0.12,
-          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "falso_dueno": 0.02,
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "falso_dueno": 0.05,
           "gastos": [
             { "id": "tasacion", "unidades": 2.5, "solo_credito": true },
             { "id": "titulos", "unidades": 2.5 },
