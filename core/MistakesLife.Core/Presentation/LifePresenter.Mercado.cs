@@ -70,8 +70,7 @@ namespace MistakesLife.Core.Presentation
                 Text("ui.mercado.puntos", MercadoNumber((decimal)market.Index, 1)),
                 MercadoChange(indexBefore <= 0 ? 0 : (market.Index / indexBefore) - 1),
                 MercadoChange(market.IndexWeeks.Count < 2 || market.IndexWeeks[0] <= 0 ? 0 : (market.Index / market.IndexWeeks[0]) - 1),
-                new[] { indexBefore }.Concat(market.IndexDays).ToList(),
-                market.IndexWeeks.ToList(),
+                MercadoCharts(market.IndexDays, market.IndexWeeks, indexBefore, v => MercadoNumber((decimal)v, 1)),
                 phase,
                 shares.Where(r => r.Week.Sign > 0).OrderByDescending(r => r.Week.Value).Take(MercadoMovers).ToList(),
                 shares.Where(r => r.Week.Sign < 0).OrderBy(r => r.Week.Value).Take(MercadoMovers).ToList(),
@@ -140,8 +139,7 @@ namespace MistakesLife.Core.Presentation
                 T("ui.mercado.tipo." + instrument.Kind),
                 MercadoChange(quote.DayChange),
                 MercadoChange(quote.YearChange),
-                new[] { before }.Concat(quote.DayCloses.Select(c => (double)c)).ToList(),
-                quote.WeekCloses.Select(c => (double)c).ToList(),
+                MercadoCharts(quote.DayCloses.Select(c => (double)c).ToList(), quote.WeekCloses.Select(c => (double)c).ToList(), before, v => MercadoPrice((decimal)v)),
                 instrument.DividendYield > 0 ? Text("ui.mercado.dividendo", Percent(instrument.DividendYield), month) : string.Empty,
                 quote.LastDividend > 0 ? Text("ui.mercado.ultimo_dividendo", MercadoPrice(quote.LastDividend)) : string.Empty,
                 manager,
@@ -327,6 +325,35 @@ namespace MistakesLife.Core.Presentation
         {
             var format = new NumberFormatInfo { NumberGroupSeparator = T("ui.separador_miles"), NumberDecimalSeparator = T("ui.separador_decimal"), NumberDecimalDigits = decimals };
             return Math.Round(number, decimals, MidpointRounding.AwayFromZero).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), format);
+        }
+
+        /// <summary>
+        /// Los tres gráficos de línea (semana, mes y año). La semana son los últimos cinco cierres
+        /// con el de antes (el viernes pasado, si no hay más días guardados); el mes, los días
+        /// que se guardan (un mes de bolsa; mientras haya una sola semana, es la semana); el año, los cierres de cada viernes.
+        /// </summary>
+        private IReadOnlyList<MercadoChartView> MercadoCharts(IReadOnlyList<double> days, IReadOnlyList<double> weeks, double weekBefore, Func<double, string> format)
+        {
+            int start = Math.Max(0, days.Count - (StockMarket.DaysPerWeek + 1));
+            List<double> week = days.Skip(start).ToList();
+            if (days.Count <= StockMarket.DaysPerWeek)
+            {
+                week.Insert(0, weekBefore);
+            }
+
+            return new[]
+            {
+                MercadoChart("semana", week, format),
+                MercadoChart("mes", days.Count > StockMarket.DaysPerWeek ? days.ToList() : week, format),
+                MercadoChart("ano", weeks.ToList(), format),
+            };
+        }
+
+        private MercadoChartView MercadoChart(string period, List<double> values, Func<double, string> format)
+        {
+            double change = values.Count < 2 || values[0] <= 0 ? 0 : (values[values.Count - 1] / values[0]) - 1;
+            string range = values.Count == 0 ? string.Empty : Text("ui.mercado.maximo_minimo", format(values.Max()), format(values.Min()));
+            return new MercadoChartView(T("ui.mercado.periodo." + period), T("ui.mercado.en_el_periodo." + period), values, MercadoChange(change), range);
         }
 
         /// <summary>"1 acción", "1.200 acciones", "3 cuotas", "1 dólar".</summary>

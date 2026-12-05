@@ -306,7 +306,6 @@ namespace MistakesLife.Core.Economy
             double drift = phase == null ? 0 : Math.Log(1 + phase.RealReturn) / days;
             double sigma = phase == null ? 0 : phase.Volatility / Math.Sqrt(days);
             double prices = Math.Log(1 + inflation) / days;
-            market.StartWeek();
             for (int day = 0; day < StockMarket.DaysPerWeek; day++)
             {
                 double move = drift + (sigma * Normal(random));

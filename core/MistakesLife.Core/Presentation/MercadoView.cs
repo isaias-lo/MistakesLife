@@ -3,14 +3,14 @@ using System.Collections.Generic;
 namespace MistakesLife.Core.Presentation
 {
     /// <summary>
-    /// Mercado, la app de inversiones del celular: cómo está la bolsa hoy (el índice, los cinco
-    /// días de la semana, lo que más subió y bajó), todo lo que se transa por rubro, y lo tuyo
+    /// Mercado, la app de inversiones del celular: cómo está la bolsa hoy (el índice con su
+    /// gráfico de la semana, el mes o el año, lo que más subió y bajó), todo lo que se transa por rubro, y lo tuyo
     /// (lo que tienes, cuánto ganas o pierdes y tus movimientos).
     /// </summary>
     public sealed class MercadoView
     {
         public MercadoView(string appName, string schedule, string indexLabel, MercadoChangeView indexWeek, MercadoChangeView indexYear,
-            IReadOnlyList<double> indexDays, IReadOnlyList<double> indexWeeks, string phaseNote,
+            IReadOnlyList<MercadoChartView> indexCharts, string phaseNote,
             IReadOnlyList<MercadoRowView> risers, IReadOnlyList<MercadoRowView> fallers, IReadOnlyList<MercadoSectorView> sectors,
             bool canTrade, string blockedNote, string cashLabel, string totalLabel, string gainLabel, MercadoChangeView gain,
             IReadOnlyList<MercadoHoldingView> holdings, IReadOnlyList<MercadoTradeView> trades, string taxNote)
@@ -20,8 +20,7 @@ namespace MistakesLife.Core.Presentation
             IndexLabel = indexLabel;
             IndexWeek = indexWeek;
             IndexYear = indexYear;
-            IndexDays = indexDays;
-            IndexWeeks = indexWeeks;
+            IndexCharts = indexCharts;
             PhaseNote = phaseNote;
             Risers = risers;
             Fallers = fallers;
@@ -49,11 +48,8 @@ namespace MistakesLife.Core.Presentation
 
         public MercadoChangeView IndexYear { get; }
 
-        /// <summary>El cierre del viernes anterior y los cinco cierres de esta semana (para el gráfico).</summary>
-        public IReadOnlyList<double> IndexDays { get; }
-
-        /// <summary>Los cierres de cada viernes del último año.</summary>
-        public IReadOnlyList<double> IndexWeeks { get; }
+        /// <summary>Los gráficos de línea del índice: la semana, el mes y el año, en ese orden.</summary>
+        public IReadOnlyList<MercadoChartView> IndexCharts { get; }
 
         /// <summary>Si la economía está en recesión o crisis, lo dice; si no, vacío.</summary>
         public string PhaseNote { get; }

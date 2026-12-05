@@ -4,7 +4,7 @@ namespace MistakesLife.Core.Economy
 {
     /// <summary>
     /// El precio de algo que se transa en la bolsa (una acción, un fondo o el dólar), cómo
-    /// cerró cada día de la última semana y cada viernes del último año, para dibujar sus
+    /// cerró cada día del último mes y cada viernes del último año, para dibujar sus
     /// gráficos. Las acciones de empresas también recuerdan qué empresa del mundo son y
     /// quién es su gerente general.
     /// </summary>
@@ -12,6 +12,12 @@ namespace MistakesLife.Core.Economy
     {
         /// <summary>Cuántos cierres semanales se guardan: un año.</summary>
         public const int KeptWeeks = 52;
+
+        /// <summary>
+        /// Cuántos cierres diarios se guardan: un mes de bolsa (22 días, 52 semanas por 5 días
+        /// entre 12 meses) más el cierre de antes, para saber cuánto cambió en el mes.
+        /// </summary>
+        public const int KeptDays = 23;
 
         private readonly List<decimal> _dayCloses = new List<decimal>();
         private readonly List<decimal> _weekCloses = new List<decimal>();
@@ -31,7 +37,7 @@ namespace MistakesLife.Core.Economy
         /// <summary>El cierre del viernes anterior (de donde parte la semana), o el precio si aún no hay.</summary>
         public decimal LastWeekClose => _weekCloses.Count >= 2 ? _weekCloses[_weekCloses.Count - 2] : Price;
 
-        /// <summary>Los cierres de cada día de esta semana de bolsa (de lunes a viernes).</summary>
+        /// <summary>Los cierres de cada día de bolsa del último mes, del más antiguo al más nuevo (los últimos cinco son esta semana).</summary>
         public IReadOnlyList<decimal> DayCloses => _dayCloses;
 
         /// <summary>Los cierres de cada viernes del último año, del más antiguo al más nuevo.</summary>
@@ -60,14 +66,15 @@ namespace MistakesLife.Core.Economy
         /// <summary>Cuánto cambió en el año (desde el cierre semanal más antiguo guardado).</summary>
         public double YearChange => _weekCloses.Count < 2 || _weekCloses[0] == 0 ? 0 : (double)(Price / _weekCloses[0]) - 1;
 
-        /// <summary>Empieza una semana de bolsa: se olvidan los días de la semana pasada.</summary>
-        internal void StartWeek() => _dayCloses.Clear();
-
-        /// <summary>Cierra un día de bolsa.</summary>
+        /// <summary>Cierra un día de bolsa (y olvida el día que ya pasó hace más de un mes).</summary>
         internal void Close(decimal price)
         {
             Price = price;
             _dayCloses.Add(price);
+            if (_dayCloses.Count > KeptDays)
+            {
+                _dayCloses.RemoveAt(0);
+            }
         }
 
         /// <summary>Cierra la semana: anota el cierre del viernes.</summary>

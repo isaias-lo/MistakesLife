@@ -143,12 +143,21 @@ namespace MistakesLife.Core.Tests
 
             double before = market.Index;
             StockMarketRules.SimulateWeek(market, Chile, "economia.ciclo.crisis", 0.03, random);
-            double firstDay = (market.IndexDays[0] / before) - 1;
+            double firstDay = (market.IndexDays[market.IndexDays.Count - StockMarket.DaysPerWeek] / before) - 1;
 
             // 16-03-2020: la bolsa de Santiago cayó más de 14 % en un día. Más o menos el ruido de un día.
             Assert.InRange(firstDay, -0.22, -0.07);
-            Assert.Equal(StockMarket.DaysPerWeek, market.IndexDays.Count);
-            Assert.Equal(2, market.IndexWeeks.Count);
+
+            // Se guardan los días de un mes de bolsa (para el gráfico del mes), no más.
+            Assert.Equal(2 * StockMarket.DaysPerWeek, market.IndexDays.Count);
+            for (int week = 0; week < 6; week++)
+            {
+                StockMarketRules.SimulateWeek(market, Chile, "economia.ciclo.normal", 0.03, random);
+            }
+
+            Assert.Equal(StockQuote.KeptDays, market.IndexDays.Count);
+            Assert.All(market.Quotes.Values, q => Assert.Equal(StockQuote.KeptDays, q.DayCloses.Count));
+            Assert.Equal(8, market.IndexWeeks.Count);
         }
 
         [Fact]
@@ -377,14 +386,25 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void Mercado_MuestraElIndiceLosCincoDiasYLosRubros_ConFlechaYPalabra()
+        public void Mercado_MuestraElIndiceConSemanaMesYAnio_YLosRubros_ConFlechaYPalabra()
         {
             LifeSession session = WithApp();
             MercadoView view = new LifePresenter(session).Mercado()!;
 
             Assert.Equal("Remate de lunes a viernes, de 9:30 a " + (Chile.SummerMonths.Contains(session.World.Date.Month) ? "17:00" : "16:00"), view.Schedule);
             Assert.EndsWith("puntos", view.IndexLabel);
-            Assert.Equal(1 + StockMarket.DaysPerWeek, view.IndexDays.Count);
+            // Tres gráficos de línea para elegir: semana (el viernes pasado y los cinco días), mes y año.
+            Assert.Equal(new[] { "Semana", "Mes", "Año" }, view.IndexCharts.Select(c => c.Name));
+            Assert.Equal(1 + StockMarket.DaysPerWeek, view.IndexCharts[0].Values.Count);
+            Assert.InRange(view.IndexCharts[1].Values.Count, 1 + StockMarket.DaysPerWeek, StockQuote.KeptDays);
+            Assert.Equal(session.World.StockMarketOf("pais.chile")!.IndexWeeks.Count, view.IndexCharts[2].Values.Count);
+            foreach (MercadoChartView chart in view.IndexCharts)
+            {
+                Assert.Matches("(sube|baja|igual)$", chart.Change.Label);
+                Assert.StartsWith("Máx. ", chart.RangeLabel);
+                Assert.Equal(chart.Values[chart.Values.Count - 1], session.World.StockMarketOf("pais.chile")!.Index, 6);
+            }
+
             Assert.Equal(7, view.Sectors.Count);
             Assert.Equal(18, view.Sectors.Sum(s => s.Rows.Count));
             Assert.True(view.CanTrade);

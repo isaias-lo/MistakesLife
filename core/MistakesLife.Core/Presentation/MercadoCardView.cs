@@ -9,7 +9,7 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class MercadoCardView
     {
-        public MercadoCardView(MercadoRowView row, string kindLabel, MercadoChangeView day, MercadoChangeView year, IReadOnlyList<double> days, IReadOnlyList<double> weeks,
+        public MercadoCardView(MercadoRowView row, string kindLabel, MercadoChangeView day, MercadoChangeView year, IReadOnlyList<MercadoChartView> charts,
             string dividendLabel, string lastDividendLabel, MercadoPersonView? manager, IReadOnlyList<MercadoPersonView> people, string hiresLabel,
             MercadoHoldingView? holding, int maxUnits, string maxUnitsLabel, string unitWord)
         {
@@ -17,8 +17,7 @@ namespace MistakesLife.Core.Presentation
             KindLabel = kindLabel;
             Day = day;
             Year = year;
-            Days = days;
-            Weeks = weeks;
+            Charts = charts;
             DividendLabel = dividendLabel;
             LastDividendLabel = lastDividendLabel;
             Manager = manager;
@@ -40,11 +39,8 @@ namespace MistakesLife.Core.Presentation
 
         public MercadoChangeView Year { get; }
 
-        /// <summary>El cierre del viernes anterior y los cinco cierres de esta semana.</summary>
-        public IReadOnlyList<double> Days { get; }
-
-        /// <summary>Los cierres de cada viernes del último año.</summary>
-        public IReadOnlyList<double> Weeks { get; }
+        /// <summary>Sus gráficos de línea: la semana, el mes y el año, en ese orden.</summary>
+        public IReadOnlyList<MercadoChartView> Charts { get; }
 
         /// <summary>"Reparte cerca de 5,5 % al año, en mayo", o vacío si no reparte.</summary>
         public string DividendLabel { get; }

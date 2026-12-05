@@ -1217,7 +1217,8 @@ namespace MistakesLife.Unity.Editor
 
         /// <summary>
         /// Mercado (D9c): una vida de 26 años en Chile con celular, cuenta en el banco y plata.
-        /// Hoy en modo oscuro y en modo claro, la ficha de una empresa, la página de comprar y,
+        /// Hoy en modo oscuro y en modo claro, la ficha de una empresa, la página de comprar, el
+        /// gráfico de la semana y el del año, y,
         /// después de comprar acciones, un fondo y dólares y de dejar pasar unas semanas, Lo tuyo.
         /// </summary>
         private static int Mercado(ContentDatabase content, string folder)
@@ -1268,6 +1269,13 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-bolsa.png"), phone: PhoneCapture.MercadoMarket);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-ficha.png"), phone: PhoneCapture.MercadoCard);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-comprar.png"), phone: PhoneCapture.MercadoBuy);
+
+            // Los otros dos periodos del gráfico de línea (el de partida es el mes).
+            MercadoScreen.ChartPeriod = 0;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-semana.png"), phone: PhoneCapture.MercadoToday);
+            MercadoScreen.ChartPeriod = 2;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-ficha-ano.png"), phone: PhoneCapture.MercadoCard);
+            MercadoScreen.ChartPeriod = 1;
 
             life.BuyStock(share, Math.Max(1, life.MercadoCard(share)!.MaxUnits / 4));
             life.BuyStock("fondo.chile.acciones_mundo", Math.Max(1, life.MercadoCard("fondo.chile.acciones_mundo")?.MaxUnits / 3 ?? 1));

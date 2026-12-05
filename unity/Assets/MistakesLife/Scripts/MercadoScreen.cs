@@ -19,7 +19,7 @@ namespace MistakesLife.Unity
     /// empresa (quién la dirige y tu gente que trabaja ahí) y Comprar o Vender. Regla: aquí no se
     /// decide nada; se dibuja lo que da <see cref="LifePresenter.Mercado"/> y se le pasan los toques.
     /// Accesible: todo lo que sube o baja lleva su flecha y su palabra (nunca solo el color) y los
-    /// gráficos son barras quietas (nada parpadea ni corre).
+    /// gráficos de línea están quietos (nada parpadea ni corre).
     /// </summary>
     public static class MercadoScreen
     {
@@ -70,6 +70,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Cuántas vas a comprar o vender (se elige en la página de la orden).</summary>
         private static int _units = 1;
+
+        /// <summary>El periodo elegido para los gráficos: 0 la semana, 1 el mes (el de partida) y 2 el año. Se recuerda entre páginas.</summary>
+        public static int ChartPeriod { get; set; } = 1;
 
         /// <summary>Lo que contestó la corredora a tu última orden (se muestra una vez, arriba de Lo tuyo).</summary>
         private static BankAnswerView? _answer;
@@ -125,8 +128,8 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// Hoy: el índice de la bolsa con su semana y su año, la semana día a día y el año semana a
-        /// semana en barras, y las empresas que más subieron y más bajaron.
+        /// Hoy: el índice de la bolsa con su semana y su año, su gráfico de línea (la semana, el mes
+        /// o el año, a elección), y las empresas que más subieron y más bajaron.
         /// </summary>
         private static void DrawToday(Frame frame, MercadoView view)
         {
@@ -144,10 +147,7 @@ namespace MistakesLife.Unity
             }
 
             Space(index, 6f);
-            Kicker(index, presenter.Text("ui.mercado.semana_dia_a_dia"));
-            DayChart(index, view.IndexDays, presenter.Text("ui.mercado.dias").Split(','));
-            Kicker(index, presenter.Text("ui.mercado.el_ano"));
-            YearChart(index, view.IndexWeeks);
+            Charts(frame, index, view.IndexCharts, Page.Today, string.Empty);
 
             if (view.BlockedNote.Length > 0)
             {
@@ -312,10 +312,7 @@ namespace MistakesLife.Unity
             ChangeLine(head, presenter.Text("ui.mercado.esta_semana"), card.Row.Week);
             ChangeLine(head, presenter.Text("ui.mercado.en_el_ano"), card.Year);
             Space(head, 6f);
-            Kicker(head, presenter.Text("ui.mercado.semana_dia_a_dia"));
-            DayChart(head, card.Days, presenter.Text("ui.mercado.dias").Split(','));
-            Kicker(head, presenter.Text("ui.mercado.el_ano"));
-            YearChart(head, card.Weeks);
+            Charts(frame, head, card.Charts, Page.Card, card.Row.InstrumentId);
 
             if (card.Holding != null)
             {
@@ -555,83 +552,45 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// La semana día a día: una barra por día, del lunes al viernes. El alto es el cierre de ese
-        /// día (entre el menor y el mayor de la semana); arriba de cada barra va su flecha (subió o
-        /// bajó respecto del día anterior) y abajo la letra del día. El primer valor es el cierre de
-        /// la semana pasada: solo sirve para saber si el lunes subió o bajó.
+        /// El gráfico de línea con sus tres periodos para elegir (Semana, Mes y Año, pedido de
+        /// Isaias del 04-12-2026): los botones arriba (el elegido con su punto y en negrita, nunca
+        /// solo el color), la línea, y abajo cuánto cambió en el periodo con flecha y palabra y
+        /// el máximo y el mínimo escritos. La línea va verde si el periodo sube y roja si baja.
         /// </summary>
-        private static void DayChart(RectTransform parent, IReadOnlyList<double> closes, string[] days)
+        private static void Charts(Frame frame, RectTransform parent, IReadOnlyList<MercadoChartView> charts, Page page, string instrumentId)
         {
-            if (closes.Count < 2)
+            if (charts.Count == 0)
             {
                 return;
             }
 
-            (double low, double high) = Range(closes);
-            RectTransform chart = Row(parent, "Semana", 14);
-            HorizontalLayoutGroup layout = chart.GetComponent<HorizontalLayoutGroup>();
-            layout.childAlignment = TextAnchor.LowerCenter;
-            for (int i = 1; i < closes.Count; i++)
+            ChartPeriod = Mathf.Clamp(ChartPeriod, 0, charts.Count - 1);
+            RectTransform periods = Row(parent, "Periodos", 10);
+            for (int i = 0; i < charts.Count; i++)
             {
-                int sign = closes[i] > closes[i - 1] * 1.00005 ? 1 : closes[i] < closes[i - 1] * 0.99995 ? -1 : 0;
-                Color color = sign > 0 ? Theme.MercadoUp : sign < 0 ? Theme.MercadoDown : Theme.MercadoMuted;
-                RectTransform day = UiFactory.Column(chart, "Día", 0, 4);
-                day.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.LowerCenter;
-                UiFactory.Label(day, sign > 0 ? "▲" : sign < 0 ? "▼" : "=", TextSize.Note, color, FontStyles.Bold, Face.Mono).alignment = TextAlignmentOptions.Center;
-                Bar(day, color, 24f + (96f * Fraction(closes[i], low, high)));
-                UiFactory.Label(day, i - 1 < days.Length ? days[i - 1] : string.Empty, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono).alignment =
-                    TextAlignmentOptions.Center;
-            }
-        }
-
-        /// <summary>
-        /// El año semana a semana: una barrita por semana, de la más antigua (izquierda) a esta
-        /// (derecha). Las barras van todas en el mismo tono y la última en el color de Mercado; si el
-        /// año subió o bajó se lee en la línea "En el año", no aquí.
-        /// </summary>
-        private static void YearChart(RectTransform parent, IReadOnlyList<double> closes)
-        {
-            if (closes.Count < 2)
-            {
-                return;
+                int period = i;
+                bool chosen = i == ChartPeriod;
+                Button button = ActionButton(periods, chosen ? "• " + charts[i].Name : charts[i].Name, chosen ? Theme.MercadoSoft : Theme.MercadoCard,
+                    chosen ? Theme.MercadoInk : Theme.MercadoMuted, () =>
+                    {
+                        ChartPeriod = period;
+                        frame.Open(page, instrumentId);
+                    }, TextSize.Note, 92, 6);
+                button.GetComponentInChildren<TextMeshProUGUI>().fontStyle = chosen ? FontStyles.Bold : FontStyles.Normal;
             }
 
-            (double low, double high) = Range(closes);
-            RectTransform chart = Row(parent, "Año", 3);
-            chart.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.LowerCenter;
-            for (int i = 0; i < closes.Count; i++)
+            MercadoChartView chart = charts[ChartPeriod];
+            if (chart.Values.Count >= 2)
             {
-                Bar(chart, i == closes.Count - 1 ? Theme.MercadoAccent : Theme.MercadoSoft, 16f + (104f * Fraction(closes[i], low, high)));
-            }
-        }
-
-        private static void Bar(RectTransform parent, Color color, float height)
-        {
-            RectTransform bar = UiFactory.Child(parent, "Barra");
-            Image image = bar.gameObject.AddComponent<Image>();
-            image.color = color;
-            image.raycastTarget = false;
-            LayoutElement size = bar.gameObject.AddComponent<LayoutElement>();
-            size.preferredHeight = size.minHeight = height;
-            size.flexibleHeight = 0;
-            size.flexibleWidth = 1;
-        }
-
-        private static (double Low, double High) Range(IReadOnlyList<double> values)
-        {
-            double low = double.MaxValue;
-            double high = double.MinValue;
-            foreach (double value in values)
-            {
-                low = Math.Min(low, value);
-                high = Math.Max(high, value);
+                LineChart.Create(parent, chart.Values, ChangeColor(chart.Change), Theme.MercadoMuted, 300f);
             }
 
-            return (low, high);
+            ChangeLine(parent, chart.ChangeTitle, chart.Change);
+            if (chart.RangeLabel.Length > 0)
+            {
+                UiFactory.Label(parent, chart.RangeLabel, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
+            }
         }
-
-        private static float Fraction(double value, double low, double high) =>
-            high - low < 1e-9 ? 0.5f : (float)((value - low) / (high - low));
 
         /// <summary>"Esta semana" a la izquierda y "▲ 1,2 % sube" a la derecha, en su color.</summary>
         private static void ChangeLine(RectTransform parent, string title, MercadoChangeView change)
