@@ -1210,6 +1210,35 @@ namespace MistakesLife.Core.Content
             _checkedCountry = null;
         }
 
+        /// <summary>Los tramos de ingresos del país: suman cerca de 100 %, cada tope es mayor que el anterior y solo el último no tiene tope.</summary>
+        private void ValidateIncomeDistribution(string where, IncomeDistributionDefinition? incomes)
+        {
+            if (incomes == null)
+            {
+                return;
+            }
+
+            where += ", ingresos_del_pais";
+            double total = incomes.Brackets.Sum(b => b.Percent);
+            if (incomes.Brackets.Count < 2 || Math.Abs(total - 100) > 0.5)
+            {
+                _errors.Add(new ContentError(where, $"los tramos suman {total} %: tienen que sumar 100 (con el redondeo de la fuente, entre 99,5 y 100,5)."));
+            }
+
+            decimal last = 0;
+            for (int i = 0; i < incomes.Brackets.Count; i++)
+            {
+                IncomeBracketDefinition bracket = incomes.Brackets[i];
+                bool isLast = i == incomes.Brackets.Count - 1;
+                if (bracket.Percent < 0 || (isLast ? bracket.UpTo != null : bracket.UpTo == null || bracket.UpTo <= last))
+                {
+                    _errors.Add(new ContentError(where, $"el tramo {i + 1} no se entiende: cada 'hasta' es mayor que el anterior, solo el último va sin 'hasta' y ningún porcentaje es negativo."));
+                }
+
+                last = bracket.UpTo ?? last;
+            }
+        }
+
         private void ValidateCountry(CountryDefinition country)
         {
             foreach (string union in country.CivilUnions)
@@ -1219,6 +1248,7 @@ namespace MistakesLife.Core.Content
 
             string where = $"país {country.Id}";
             CheckId(where, country.Id, "pais.");
+            ValidateIncomeDistribution(where, country.Economy?.IncomeDistribution);
             if (country.SchoolYearStart != null)
             {
                 country.SchoolYearStartDay = ParseDayMonth(country.SchoolYearStart);

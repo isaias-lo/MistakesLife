@@ -165,6 +165,34 @@
       ]
     },
     "sueldos": { "minimo": 539000, "tipico": 760000, "relativo_sin_titulo": 0.85, "reajuste_meses": 12 },
+    "ingresos_del_pais": {
+      "fuente": "fuente.chile.esi",
+      "tramos": [
+        { "hasta": 100000, "porcentaje": 4.7 },
+        { "hasta": 200000, "porcentaje": 4.3 },
+        { "hasta": 300000, "porcentaje": 4.9 },
+        { "hasta": 400000, "porcentaje": 4.7 },
+        { "hasta": 500000, "porcentaje": 7.5 },
+        { "hasta": 600000, "porcentaje": 15.6 },
+        { "hasta": 700000, "porcentaje": 10.3 },
+        { "hasta": 800000, "porcentaje": 7.7 },
+        { "hasta": 900000, "porcentaje": 6.6 },
+        { "hasta": 1000000, "porcentaje": 4.4 },
+        { "hasta": 1100000, "porcentaje": 4.5 },
+        { "hasta": 1200000, "porcentaje": 2.6 },
+        { "hasta": 1300000, "porcentaje": 2.8 },
+        { "hasta": 1400000, "porcentaje": 1.6 },
+        { "hasta": 1500000, "porcentaje": 1.9 },
+        { "hasta": 1600000, "porcentaje": 2.0 },
+        { "hasta": 1700000, "porcentaje": 1.1 },
+        { "hasta": 1800000, "porcentaje": 1.1 },
+        { "hasta": 1900000, "porcentaje": 1.2 },
+        { "hasta": 2000000, "porcentaje": 0.9 },
+        { "hasta": 2500000, "porcentaje": 3.5 },
+        { "hasta": 3000000, "porcentaje": 1.9 },
+        { "porcentaje": 4.3 }
+      ]
+    },
     "liquidacion": {
       "dependiente": [
         { "id": "descuento.chile.afp", "tasa": 0.1115, "tope": 3500000, "rebaja_impuesto": true },

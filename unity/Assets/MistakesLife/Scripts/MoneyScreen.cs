@@ -242,6 +242,14 @@ namespace MistakesLife.Unity
             Pieces.Receipt(parent, payslip.Title, payslip.Heading, lines,
                 (presenter.Text("ui.liquidacion.liquido"), payslip.NetLabel, true),
                 payslip.DaysNote.Length > 0 ? payslip.DaysNote : null);
+
+            // Tu sueldo frente al país (D15-3h4): la barra crece hasta donde llegas.
+            if (payslip.CountryShare >= 0)
+            {
+                float share = (float)payslip.CountryShare;
+                RectTransform fill = Pieces.CountryStanding(parent, payslip.CountryTitle, share, payslip.CountryLabel, payslip.CountrySource);
+                Moves.Run(fill.gameObject, 0.7f, t => fill.anchorMax = new Vector2(share * t, 1f), 0.2f);
+            }
         }
 
         /// <summary>Lo que puedes decidir sobre tu plata: una fila por cada cosa; al tocarla se toma en la carta, como cualquier momento.</summary>
