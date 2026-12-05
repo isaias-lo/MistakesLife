@@ -108,7 +108,7 @@
     "lugar": "lugar.casa",
     "a_pedido": {
       "texto": "accion.busqueda.empezar",
-      "por_ano": "0.2"
+      "por_ano": "si(jugador.jubilado, 0.03, 0.2)"
     },
     "condiciones": "!jugador.tiene('buscando_trabajo') && !jugador.trabaja && jugador.edad >= 15",
     "enfriamiento_semanas": 4,
