@@ -2867,6 +2867,7 @@ namespace MistakesLife.Core.Content
                 // Lo que escribe la bolsa (Mercado): sus movimientos de la cartola, el diario y los nombres.
                 StockMarketDefinition market = country.Economy!.StockMarket!;
                 var keys = new List<string> { Economy.StockMarketRules.BuyMovement, Economy.StockMarketRules.SellMovement, Economy.StockMarketRules.DividendMovement, Economy.StockMarketRules.DividendJournal };
+                keys.AddRange(Economy.StockMarketRules.OrderJournals);
                 keys.AddRange(market.Sectors.Select(r => r.Id));
                 keys.AddRange(market.Instruments.Select(i => i.Id));
                 keys.AddRange(market.Instruments.Where(i => i.CompanyNameId != null).Select(i => i.CompanyNameId!));
@@ -4017,6 +4018,11 @@ namespace MistakesLife.Core.Content
                 if (market.DividendWeek < 1 || market.DividendWeek > Time.GameDate.WeeksPerYear || market.OpensMinute >= market.ClosesMinute)
                 {
                     _errors.Add(new ContentError(where, "semana_dividendo va de 1 a 52 y abre_minuto es antes de cierra_minuto."));
+                }
+
+                if (market.OrderWeeks < 1 || market.OrderWeeks > Time.GameDate.WeeksPerYear)
+                {
+                    _errors.Add(new ContentError(where, "vigencia_orden_semanas va de 1 a 52."));
                 }
 
                 foreach (StockMarketPhaseDefinition phase in market.Phases)

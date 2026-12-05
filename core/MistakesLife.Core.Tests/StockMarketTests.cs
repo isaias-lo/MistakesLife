@@ -563,5 +563,141 @@ namespace MistakesLife.Core.Tests
             Assert.False(selling.Gains);
             Assert.StartsWith("Pierdes ", selling.GainLabel);
         }
+
+        // ─── Parte 3a: órdenes con precio límite ───
+
+        /// <summary>Cierra los cinco días de una semana de bolsa con esos precios.</summary>
+        private static void Week(StockMarket market, string instrumentId, params decimal[] closes)
+        {
+            foreach (decimal close in closes)
+            {
+                market.Quote(instrumentId)!.Close(close);
+            }
+        }
+
+        [Fact]
+        public void OrdenDeCompraConPrecioLimite_SeCumpleElPrimerDiaQueElPrecioBaja_AlPrecioDeEseCierre_ConCorreo()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            Character player = world.Player;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            decimal before = player.Money;
+
+            Assert.Equal(StockMarketRules.Refusal.None, StockMarketRules.PlaceOrder(world, Content, player, StockTradeKind.Buy, Nacional, 100, 100m));
+            Assert.Equal(before, player.Money);
+            Assert.Single(player.Portfolio!.Orders);
+
+            Week(market, Nacional, 104m, 101m, 99.5m, 98m, 103m);
+            StockMarketRules.FillOrders(world, market, Chile);
+
+            Assert.Empty(player.Portfolio.Orders);
+            Assert.Equal(100, player.Portfolio.Holding(Nacional)!.Units);
+            Assert.Equal(99.5m, player.Portfolio.Trades.Last().Price);
+            decimal fees = StockMarketRules.Fees(Chile, 9950m);
+            Assert.Equal(before - 9950m - fees, player.Money);
+            Assert.Contains(StockMarketRules.OrderFilledJournal, world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+            MailSystem.Deliver(world, Content);
+            Assert.Contains(player.Mail!.Messages, m => m.MailId == "correo.chile.bolsa.orden_cumplida");
+        }
+
+        [Fact]
+        public void OrdenDeVentaConPrecioLimite_EsperaHastaQueSube_YNoSePuedeComprometerDosVecesLasMismasAcciones()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            Character player = world.Player;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            StockMarketRules.Buy(world, Content, player, Nacional, 300);
+            decimal price = market.Quote(Nacional)!.Price;
+            decimal limit = StockMarketRules.LimitPrice(price, 10);
+
+            Assert.Equal(StockMarketRules.Refusal.None, StockMarketRules.PlaceOrder(world, Content, player, StockTradeKind.Sell, Nacional, 200, limit));
+            Assert.Equal(StockMarketRules.Refusal.NotEnough, StockMarketRules.PlaceOrder(world, Content, player, StockTradeKind.Sell, Nacional, 101, limit));
+
+            Week(market, Nacional, price, price, price, price, price);
+            StockMarketRules.FillOrders(world, market, Chile);
+            Assert.Single(player.Portfolio!.Orders);
+            Assert.Equal(300, player.Portfolio.Holding(Nacional)!.Units);
+
+            Week(market, Nacional, price, limit + 1m, price, price, price);
+            StockMarketRules.FillOrders(world, market, Chile);
+            Assert.Empty(player.Portfolio.Orders);
+            Assert.Equal(100, player.Portfolio.Holding(Nacional)!.Units);
+            Assert.Equal(limit + 1m, player.Portfolio.Trades.Last().Price);
+            Assert.Equal(StockTradeKind.Sell, player.Portfolio.Trades.Last().Kind);
+        }
+
+        [Fact]
+        public void OrdenQueNoLlegaASuPrecio_VenceEnCuatroSemanas_SinCobrar_Y_SinPlataSeAnula()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            Character player = world.Player;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            decimal price = market.Quote(Nacional)!.Price;
+            StockMarketRules.PlaceOrder(world, Content, player, StockTradeKind.Buy, Nacional, 10, price / 2);
+            StockMarketRules.PlaceOrder(world, Content, player, StockTradeKind.Buy, Nacional, 1000, price);
+            player.Money = 100m;
+
+            Week(market, Nacional, price, price, price, price, price);
+            StockMarketRules.FillOrders(world, market, Chile);
+            Assert.Single(player.Portfolio!.Orders);
+            Assert.Equal(100m, player.Money);
+            Assert.Contains(StockMarketRules.OrderVoidJournal, world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+
+            new Simulation.WeekCycle().AdvanceWeeks(world, Chile.OrderWeeks, out _);
+            StockMarketRules.FillOrders(world, market, Chile);
+            Assert.Empty(player.Portfolio.Orders);
+            Assert.Null(player.Portfolio.Holding(Nacional));
+            Assert.Contains(StockMarketRules.OrderExpiredJournal, world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+        }
+
+        [Fact]
+        public void LasOrdenesConPrecioLimite_SeGuardanYSeCargan()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            StockMarketRules.Ensure(world, Content, "pais.chile");
+            StockMarketRules.PlaceOrder(world, Content, world.Player, StockTradeKind.Buy, Nacional, 50, 90.5m);
+
+            Character player = LifeSession.Load(Content, session.SaveToText()).World.Player;
+            StockOrder order = Assert.Single(player.Portfolio!.Orders);
+            Assert.Equal(StockTradeKind.Buy, order.Kind);
+            Assert.Equal(Nacional, order.InstrumentId);
+            Assert.Equal(50, order.Units);
+            Assert.Equal(90.5m, order.LimitPrice);
+            Assert.Equal(world.Date, order.Placed);
+        }
+
+        [Fact]
+        public void DesdeLaApp_SeDejaUnaOrdenConPrecioLimite_SeVeEnLoTuyo_YSePuedeRetirar()
+        {
+            LifeSession session = WithApp();
+            Character player = session.World.Player;
+            var presenter = new LifePresenter(session);
+            decimal price = session.World.StockMarketOf("pais.chile")!.Quote(Nacional)!.Price;
+
+            MercadoQuoteView quote = presenter.MercadoQuote(Nacional, 100, buying: true, limitSteps: -5)!;
+            Assert.True(quote.Limit);
+            Assert.True(quote.Possible);
+            Assert.Equal("5 % bajo el precio de hoy", quote.LimitLabel);
+            Assert.StartsWith("Se compra solo si el precio baja a $", quote.LimitNote);
+            Assert.False(presenter.MercadoQuote(Nacional, 100, buying: true)!.Limit);
+
+            decimal before = player.Money;
+            BankAnswerView placed = presenter.PlaceStockOrder(Nacional, 100, buying: true, limitSteps: -5);
+            Assert.True(placed.Opened);
+            Assert.Equal(before, player.Money);
+            Assert.Equal(StockMarketRules.LimitPrice(price, -5), player.Portfolio!.Orders[0].LimitPrice);
+
+            MercadoOrderView order = Assert.Single(presenter.Mercado()!.Orders);
+            Assert.Equal("Comprar 100 acciones de Banco Nacional", order.Title);
+            Assert.StartsWith("Si baja a $", order.Detail);
+            Assert.StartsWith("Vence el ", order.Expires);
+
+            Assert.True(presenter.CancelStockOrder(order.Index).Opened);
+            Assert.Empty(presenter.Mercado()!.Orders);
+        }
     }
 }
