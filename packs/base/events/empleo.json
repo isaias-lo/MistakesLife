@@ -2,7 +2,7 @@
   {
     "id": "evento.fin_contrato_joven",
     "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'dependiente' && jugador.edad >= 18 && jugador.edad < 25",
-    "probabilidad_anual": 0.14,
+    "probabilidad_anual": 0.45,
     "enfriamiento_semanas": 26,
     "opciones": [
       {

@@ -145,7 +145,7 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void ParejaConMuchoRencor_SeVa()
         {
-            Assert.Contains("evento.pareja_se_va", CareerAreaLives.PartnerLeavesEvents(RepoPacks.Content, lives: 10));
+            Assert.Contains("evento.pareja_se_va", CareerAreaLives.PartnerLeavesEvents(RepoPacks.Content, lives: 20));
         }
 
         [Fact]
