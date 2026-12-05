@@ -473,6 +473,10 @@ namespace MistakesLife.Core.Events
                 case "tramite_casa":
                     // D7b-2: la decisión de los papeles de la casa que espera esta semana ("promesa", "clausula_no", "tasacion_baja", "titulos").
                     return TextOrNull(Economy.PaperworkRules.Due(((EventScope)scope).World, _character));
+                case "puede_firmar_escritura":
+                    return Value.FromBool(Economy.SigningRules.CanSign(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "puede_correr_firma":
+                    return Value.FromBool(Economy.SigningRules.CanPostpone(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "puede_firmar_promesa":
                     return Value.FromBool(Economy.PaperworkRules.CanSignPromise(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "puede_pedir_clausula":
@@ -1520,6 +1524,31 @@ namespace MistakesLife.Core.Events
                         default:
                             Economy.PaperworkRules.Desist(world, content, _character);
                             break;
+                    }
+
+                    return Value.Null;
+                }
+
+                case "firmar_escritura":
+                case "correr_firma":
+                {
+                    // El día de la firma de la escritura (D7b-2a-2): firmar o pedir que la corran.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Worlds.World world = ((EventScope)scope).World;
+                    Content.ContentDatabase content = ((EventScope)scope).Content;
+                    if (Economy.PaperworkRules.Due(world, _character) != Economy.SigningRules.SigningStep)
+                    {
+                        throw new ScriptException($"jugador.{method}(): hoy no firma la escritura (momentos con jugador.tramite_casa == 'firma').");
+                    }
+
+                    if (method == "firmar_escritura")
+                    {
+                        Economy.SigningRules.Sign(world, content, _character);
+                    }
+                    else
+                    {
+                        Economy.SigningRules.Postpone(world, content, _character);
                     }
 
                     return Value.Null;

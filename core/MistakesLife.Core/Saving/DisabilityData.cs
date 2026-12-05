@@ -39,7 +39,7 @@ namespace MistakesLife.Core.Saving
 
         public string Payer { get; set; } = string.Empty;
 
-        /// <summary>Quien preside la comisión (desde la versión 79).</summary>
+        /// <summary>Quien preside la comisión (desde la versión 80).</summary>
         public int? BoardDoctorId { get; set; }
 
         public string Step { get; set; } = string.Empty;

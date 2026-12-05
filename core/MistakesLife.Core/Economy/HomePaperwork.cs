@@ -65,9 +65,38 @@ namespace MistakesLife.Core.Economy
         /// <summary>Si los títulos ya están limpios (o el banco aceptó seguir con lo que hay).</summary>
         public bool TitlesDone { get; set; }
 
+        /// <summary>El día de la firma de la escritura en la notaría (D7b-2a-2), o null si todavía no se da.</summary>
+        public GameDate? SigningDate { get; set; }
+
+        /// <summary>Cuántas veces se corrió la firma porque no llegó con la plata.</summary>
+        public int Postponed { get; set; }
+
+        /// <summary>Si el corredor ya avisó que la promesa está por vencer.</summary>
+        public bool DeadlineWarned { get; set; }
+
+        /// <summary>Si firmó la escritura (pagó el pie y los gastos; el banco desembolsó el crédito).</summary>
+        public bool Signed { get; set; }
+
+        /// <summary>El crédito que firmó, en la unidad del país (0 al contado).</summary>
+        public decimal LoanUnits { get; set; }
+
+        /// <summary>Lo que pagó en gastos al firmar, en pesos de ese día.</summary>
+        public decimal CostsPaid { get; set; }
+
+        /// <summary>Cuándo llega el INSCRITO del Conservador, después de firmar.</summary>
+        public GameDate? RegistryDate { get; set; }
+
+        /// <summary>Si la casa ya quedó inscrita a su nombre: recién ahí es suya.</summary>
+        public bool Registered { get; set; }
+
+        /// <summary>La foja y el número de la inscripción en el Conservador (para "Tus papeles").</summary>
+        public int Folio { get; set; }
+
+        public int Number { get; set; }
+
         /// <summary>
         /// La decisión que lo espera (detiene el tiempo): "promesa", "clausula_no", "tasacion_baja"
-        /// o "titulos"; null si no tiene nada que decidir.
+        /// "titulos" o "firma"; null si no tiene nada que decidir.
         /// </summary>
         public string? Pending { get; set; }
 

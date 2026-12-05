@@ -79,7 +79,7 @@ namespace MistakesLife.Core.Health
                     DisabilityRules.CallBoard(world, _content, player);
                     break;
                 case DisabilityStatus.Applied when disability.Step == DisabilityRules.HearingStep && disability.BoardDoctorId == null:
-                    // Partida guardada antes de la versión 79: ya estaba citada, pero sin quien preside.
+                    // Partida guardada antes de la versión 80: ya estaba citada, pero sin quien preside.
                     DisabilityRules.CallBoard(world, _content, player);
                     break;
                 case DisabilityStatus.Evaluated when world.Date.WeeksSince(disability.Hearing!.Value) >= rules.RulingWeeks:

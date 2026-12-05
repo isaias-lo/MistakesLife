@@ -595,3 +595,16 @@ Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base 
 | Que los dueños acepten una cláusula o una rebaja | — | `acepta_clausula` 0,6 y `acepta_rebaja` 0,5: **estimado (diseño del juego)** |
 | Que la tasación salga bajo el precio | — | `tasacion_baja` 0,2 (1 de 5, como los bocetos) y `tasacion_baja_negociada` 0,12 si ya ofreciste menos; entre 2 % y 6 % bajo el precio: **estimado** |
 | Problemas en los títulos de casas usadas: ampliaciones sin recepción final y herencias sin posesión efectiva | Casos habituales que nombran CMF Educa y los corredores | `problema_titulos` 0,125 (1 de 8 casas usadas; no en departamentos), mitad y mitad entre los dos problemas, arreglo en 6 a 10 semanas, y el banco presta sobre el 85 % de la tasación si sigues igual: **estimado** |
+
+## La firma de la casa: plata para la firma, escritura e INSCRITO (D7b-2a-2, `economia.vivienda.comprar.tramites`, 2026-12-05)
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Tasación UF 2,5 y estudio de títulos y borrador de escritura UF 2,5, a cargo de quien pide el crédito | [Banco Falabella, costos del hipotecario](https://content.bancofalabella.cl/documentos/Costos_Gastos_hipotecario.pdf) y [Bci, gastos operacionales](https://www.bci.cl/corporativo/preguntas-frecuentes/que-son-los-gastos-operacionales-del-credito) | `gastos`: `tasacion` 2,5 UF (solo con crédito) y `titulos` 2,5 UF (al contado, el abogado que contratas, mismo monto: **estimación**) |
+| Impuesto de timbres y estampillas: 0,066 % por mes de plazo con tope de 0,8 % del crédito (los hipotecarios llegan al tope) | DL 3.475, art. 1 n° 3; [CMF Educa](https://www.cmfchile.cl/educa/621/w3-article-27374.html) | `timbres` 0,8 % del crédito |
+| Inscripción en el Conservador: 0,2 % del valor con tope de $264.200; unos 7 días hábiles | [ChileAtiende](https://www.chileatiende.gob.cl/fichas/12120/1/pdf) | `conservador` 0,2 % del precio, tope 264.200 (en pesos de 2026: no sube con la inflación del juego, simplificación). El INSCRITO llega en `semanas_inscripcion` 2 a 4 (con el trámite del banco y la notaría: **estimación**) |
+| El dominio pasa con la inscripción en el Conservador | [BCN, Código Civil art. 686](https://www.bcn.cl/leychile/navegar?idNorma=9581) | La casa es tuya recién con el INSCRITO (`Registered`) |
+| Total de gastos de 1,2 a 2,1 % del precio | [RE/MAX First](https://www.remax-first.cl/?p=5035) | Con el depto de los bocetos (UF 2.800, crédito UF 2.240) da UF 31,5, cerca de 1,1 % |
+| Notaría | Varía por notaría; sin arancel único | `notaria` 3 UF: **estimación** |
+| Días para dar la firma y para correrla | — | `semanas_firma` 1 a 2, `semanas_correr_firma` 2, `aviso_semanas` 1: **estimado (diseño del juego)** |
+| Las foja y el número de la inscripción | — | Números al azar de cinco cifras (solo para mostrar) |

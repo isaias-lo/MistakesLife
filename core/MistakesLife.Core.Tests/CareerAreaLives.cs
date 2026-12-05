@@ -1205,9 +1205,9 @@ namespace MistakesLife.Core.Tests
 
         /// <summary>
         /// Vidas en Chile a los 30 con una casa usada de Maipú elegida y el crédito aceptado, que
-        /// siguen los papeles (D7b-2a-1): en la promesa piden que les devuelvan la garantía si el banco
+        /// siguen los papeles hasta el INSCRITO (D7b-2a): en la promesa piden que les devuelvan la garantía si el banco
         /// no presta (para ver cuando los dueños dicen que no) y después contestan lo primero. Así salen
-        /// la promesa, la cláusula rechazada, la tasación baja y los títulos con problemas, que en vidas
+        /// la promesa, la cláusula rechazada, la tasación baja, los títulos con problemas y la firma, que en vidas
         /// al azar son raros (pocas compran casa y los problemas salen 1 de cada 5 u 8 veces).
         /// </summary>
         public static HashSet<string> ChileHomePaperworkEvents(ContentDatabase content, int lives)
@@ -1265,7 +1265,7 @@ namespace MistakesLife.Core.Tests
                 Economy.MortgageRules.Accept(world, content, player, "banco.chile.nacional");
                 int before = world.EventHistory.Count;
                 bool askedClause = false;
-                for (int week = 0; week < 30 && player.HomePurchase?.Stage != Economy.HomePurchaseStage.ReadyToSign && player.IsAlive; week++)
+                for (int week = 0; week < 40 && player.HomePurchase != null && player.HomePurchase.Stage != Economy.HomePurchaseStage.Registered && player.IsAlive; week++)
                 {
                     session.Advance(1);
                     while (session.Pending is PendingEvent pending)

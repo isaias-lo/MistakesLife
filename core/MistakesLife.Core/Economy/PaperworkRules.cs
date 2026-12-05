@@ -22,7 +22,7 @@ namespace MistakesLife.Core.Economy
     /// final o una herencia sin posesión efectiva. Esperas que lo arreglen, sigues igual o te echas atrás.</item>
     /// </list>
     /// Cada decisión detiene el tiempo (momentos con <c>"fecha": "tramite_casa"</c>). Lo que sigue
-    /// (la plata para la firma, la notaría, el INSCRITO) es D7b-2a-2.
+    /// (la plata para la firma, la notaría, el INSCRITO) está en <see cref="SigningRules"/>.
     /// </summary>
     public static class PaperworkRules
     {
@@ -266,7 +266,7 @@ namespace MistakesLife.Core.Economy
             }
 
             Clear(paperwork);
-            Ready(player);
+            Ready(world, content, player);
         }
 
         /// <summary>
@@ -277,6 +277,11 @@ namespace MistakesLife.Core.Economy
         public static void Desist(World world, ContentDatabase content, Character player)
         {
             HomePaperwork paperwork = Of(player) ?? throw new InvalidOperationException("No está haciendo los papeles de ninguna casa.");
+            if (paperwork.Signed)
+            {
+                throw new InvalidOperationException("Ya firmó la escritura: la casa es suya, no se puede echar atrás.");
+            }
+
             bool back = !paperwork.PromiseSigned
                 || paperwork.WaitingFix
                 || (paperwork.TitleProblem != null && !paperwork.TitlesDone)
@@ -327,6 +332,9 @@ namespace MistakesLife.Core.Economy
             {
                 DecideAlone(world, content, player);
             }
+
+            // La firma, el aviso de la promesa por vencer y el INSCRITO (D7b-2a-2).
+            SigningRules.Advance(world, content, player);
         }
 
         private static void AnswerClause(World world, ContentDatabase content, Character player, PaperworkDefinition definition)
@@ -396,7 +404,7 @@ namespace MistakesLife.Core.Economy
             {
                 paperwork.WaitingFix = false;
                 world.WriteJournal(player.Id, TitlesFixedJournal);
-                Ready(player);
+                Ready(world, content, player);
                 return;
             }
 
@@ -411,7 +419,7 @@ namespace MistakesLife.Core.Economy
             }
 
             world.WriteJournal(player.Id, TitlesOkJournal);
-            Ready(player);
+            Ready(world, content, player);
         }
 
         /// <summary>Lo que cualquiera haría si no alcanza a decidir: firmar si puede, seguir con la tasación, esperar los títulos.</summary>
@@ -436,6 +444,9 @@ namespace MistakesLife.Core.Economy
                     break;
                 case TitlesStep:
                     WaitForTitles(world, content, player);
+                    break;
+                case SigningRules.SigningStep:
+                    SigningRules.DecideAlone(world, content, player);
                     break;
             }
         }
@@ -479,11 +490,12 @@ namespace MistakesLife.Core.Economy
             Of(player)!.TitlesDate = world.Date.AddWeeks(Between(random, Definition(content, player)!.TitleWeeks));
         }
 
-        private static void Ready(Character player)
+        private static void Ready(World world, ContentDatabase content, Character player)
         {
             HomePaperwork paperwork = Of(player)!;
             paperwork.TitlesDone = true;
             player.HomePurchase!.Stage = HomePurchaseStage.ReadyToSign;
+            SigningRules.Schedule(world, content, player);
         }
 
         private static void Ask(World world, HomePaperwork paperwork, string step)

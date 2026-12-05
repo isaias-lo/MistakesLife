@@ -225,6 +225,9 @@ namespace MistakesLife.Core.Saving
                         DiscountAsked = papers.DiscountAsked, DiscountRefused = papers.DiscountRefused, TitlesDate = Week(papers.TitlesWeek),
                         TitleProblem = papers.TitleProblem, WaitingFix = papers.WaitingFix, TitlesDone = papers.TitlesDone,
                         Pending = papers.Pending, PendingSince = Week(papers.PendingSinceWeek),
+                        SigningDate = Week(papers.SigningWeek), Postponed = papers.Postponed, DeadlineWarned = papers.DeadlineWarned, Signed = papers.Signed,
+                        LoanUnits = papers.LoanUnits, CostsPaid = papers.CostsPaid, RegistryDate = Week(papers.RegistryWeek), Registered = papers.Registered,
+                        Folio = papers.Folio, Number = papers.Number,
                     };
                 }
             }

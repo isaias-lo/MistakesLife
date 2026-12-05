@@ -293,9 +293,9 @@ namespace MistakesLife.Unity
         public static readonly Color ScaleMark = UiFactory.Hex(0xF2DC3A);
 
         /// <summary>Los pasos del trámite: listo (verde, con ✓), ahora (amarillo, con ●) y después (apagado, con ○).</summary>
-        public static readonly Color StepDone = UiFactory.Hex(0x4CC38A);
-        public static readonly Color StepNow = UiFactory.Hex(0xF2DC3A);
-        public static readonly Color StepNext = UiFactory.Hex(0x3A3631);
+        public static readonly Color PaperworkStepDone = UiFactory.Hex(0x4CC38A);
+        public static readonly Color PaperworkStepNow = UiFactory.Hex(0xF2DC3A);
+        public static readonly Color PaperworkStepNext = UiFactory.Hex(0x3A3631);
 
         // ─── Acciones con el tiempo parado ───
 
