@@ -3216,7 +3216,10 @@ namespace MistakesLife.Core.Content
                         if (country.Economy.Housing.Purchase.Paperwork != null)
                         {
                             foreach (string key in Economy.PaperworkRules.Journals(country.Economy.Housing.Purchase.Banks.Select(b => b.BankId))
-                                .Concat(Economy.PaperworkRules.TextKeys))
+                                .Concat(Economy.PaperworkRules.TextKeys)
+                                .Concat(Economy.SigningRules.Journals)
+                                .Concat(Economy.SigningRules.TextKeys)
+                                .Concat(country.Economy.Housing.Purchase.Paperwork.Costs.Select(c => Economy.SigningRules.CostText(c.Id))))
                             {
                                 yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                             }

@@ -3576,6 +3576,14 @@ namespace MistakesLife.Core.Presentation
                     stage = "papeles";
                     status = T("ui.mitecho.estado.listos");
                     break;
+                case HomePurchaseStage.Signed:
+                    stage = "papeles";
+                    status = T("ui.mitecho.estado.firmada");
+                    break;
+                case HomePurchaseStage.Registered:
+                    stage = "papeles";
+                    status = T("ui.mitecho.estado.inscrita");
+                    break;
                 case HomePurchaseStage.Financed when purchase.Paperwork != null:
                     stage = "papeles";
                     status = T("ui.mitecho.estado.papeles");
@@ -3725,10 +3733,38 @@ namespace MistakesLife.Core.Presentation
                 steps.Add(new PaperworkStepView(state, T("ui.tramites.titulos"), detail));
             }
 
-            bool ready = purchase.Stage == HomePurchaseStage.ReadyToSign;
-            steps.Add(new PaperworkStepView(ready ? PaperworkStepView.Running : PaperworkStepView.Waiting, T("ui.tramites.plata"), T("ui.tramites.plata.detalle")));
-            steps.Add(new PaperworkStepView(PaperworkStepView.Waiting, T("ui.tramites.firma"), T("ui.tramites.firma.detalle")));
-            steps.Add(new PaperworkStepView(PaperworkStepView.Waiting, T("ui.tramites.inscripcion"), T("ui.tramites.inscripcion.detalle")));
+            // La plata, la firma y la inscripción (D7b-2a-2).
+            bool ready = papers.TitlesDone && !papers.Signed;
+            decimal needed = ready ? SigningRules.Needed(world, Session.Content, player) : 0;
+            decimal have = ready ? SigningRules.Available(world, Session.Content, player) : 0;
+            steps.Add(papers.Signed
+                ? new PaperworkStepView(PaperworkStepView.Done, T("ui.tramites.plata"), Text("ui.tramites.plata.pagado", MoneyLabel(papers.CostsPaid)))
+                : ready
+                    ? new PaperworkStepView(have >= needed ? PaperworkStepView.Done : PaperworkStepView.Running, T("ui.tramites.plata"),
+                        have >= needed ? T("ui.tramites.plata.alcanza") : Text("ui.tramites.plata.faltan", MoneyLabel(needed - have)))
+                    : new PaperworkStepView(PaperworkStepView.Waiting, T("ui.tramites.plata"), T("ui.tramites.plata.detalle")));
+            if (papers.Signed)
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Done, T("ui.tramites.firma"), T("ui.tramites.firma.firmada")));
+            }
+            else if (due == SigningRules.SigningStep)
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Decide, T("ui.tramites.firma"), Text("ui.tramites.promesa.hoy", agent)));
+            }
+            else if (papers.SigningDate is GameDate signing)
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Running, T("ui.tramites.firma"), Text("ui.tramites.firma.dia", DateLabel(signing))));
+            }
+            else
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Waiting, T("ui.tramites.firma"), T("ui.tramites.firma.detalle")));
+            }
+
+            steps.Add(papers.Registered
+                ? new PaperworkStepView(PaperworkStepView.Done, T("ui.tramites.inscripcion"), Text("ui.tramites.inscripcion.inscrita", Number(papers.Folio), Number(papers.Number)))
+                : papers.Signed && papers.RegistryDate is GameDate registry
+                    ? new PaperworkStepView(PaperworkStepView.Running, T("ui.tramites.inscripcion"), Text("ui.tramites.inscripcion.llega", DateLabel(registry)))
+                    : new PaperworkStepView(PaperworkStepView.Waiting, T("ui.tramites.inscripcion"), T("ui.tramites.inscripcion.detalle")));
 
             int done = steps.Count(st => st.State == PaperworkStepView.Done);
             var deadlines = new List<string>();
@@ -3737,12 +3773,59 @@ namespace MistakesLife.Core.Presentation
                 deadlines.Add(Text("ui.tramites.plazo.preaprobacion", T(purchase.PaidWith!), DateLabel(approval), Math.Max(0, approval.WeeksSince(world.Date))));
             }
 
-            if (papers.SigningDeadline is GameDate deadline)
+            if (papers.SigningDeadline is GameDate deadline && !papers.Signed)
             {
                 deadlines.Add(Text("ui.tramites.plazo.firma", DateLabel(deadline), Math.Max(0, deadline.WeeksSince(world.Date))));
             }
 
             bool keepsDeposit = !papers.PromiseSigned || papers.WaitingFix || (papers.TitleProblem != null && !papers.TitlesDone);
+            var lines = new List<HomeSaleLineView>();
+            var reading = new List<string>();
+            decimal unit = PurchaseRules.UnitValue(world, Session.Content, player);
+            if (ready)
+            {
+                decimal down = SigningRules.DownToPay(world, Session.Content, player);
+                lines.Add(new HomeSaleLineView(T(loan ? "ui.tramites.plata.pie" : "ui.tramites.plata.pie_contado"), UnitLabel(terms, down / unit, 1)));
+                foreach (KeyValuePair<string, decimal> cost in SigningRules.Costs(world, Session.Content, player))
+                {
+                    lines.Add(new HomeSaleLineView(T(SigningRules.CostText(cost.Key)), UnitLabel(terms, cost.Value / unit, 1)));
+                }
+
+                if (papers.SigningDate != null)
+                {
+                    reading.Add(Text("ui.tramites.firma.precio", UnitLabel(terms, purchase.AgreedUnitPrice), player.FirstName + " " + player.LastName));
+                    if (loan)
+                    {
+                        MortgageBankDefinition? bank = MortgageRules.Banks(Session.Content, player).FirstOrDefault(b => b.BankId == purchase.PaidWith);
+                        double rate = bank == null ? terms.AnnualRate : MortgageRules.RateOf(player, bank);
+                        reading.Add(Text("ui.tramites.firma.credito", UnitLabel(terms, SigningRules.LoanUnits(player)), purchase.Years ?? terms.ListingTermYears,
+                            (rate * 100).ToString("0.0", CultureInfo.InvariantCulture).Replace(".", T("ui.separador_decimal"))));
+                        reading.Add(T("ui.tramites.firma.seguros"));
+                    }
+                    else
+                    {
+                        reading.Add(T("ui.tramites.firma.contado"));
+                    }
+                }
+            }
+
+            var documents = new List<HomeSaleLineView>();
+            if (papers.PromiseSigned)
+            {
+                documents.Add(new HomeSaleLineView(T("ui.tramites.papel.promesa"), MoneyLabel(papers.Deposit)));
+            }
+
+            if (papers.Signed)
+            {
+                documents.Add(new HomeSaleLineView(T("ui.tramites.papel.escritura"), UnitLabel(terms, purchase.AgreedUnitPrice)));
+            }
+
+            if (papers.Registered)
+            {
+                documents.Add(new HomeSaleLineView(T("ui.tramites.papel.inscripcion"),
+                    Text("ui.tramites.inscripcion.inscrita", Number(papers.Folio), Number(papers.Number))));
+            }
+
             return new HomePaperworkView(
                 T(purchase.TypeId + ".titulo") + " · " + T(purchase.CommuneId),
                 UnitLabel(terms, purchase.AgreedUnitPrice),
@@ -3750,9 +3833,18 @@ namespace MistakesLife.Core.Presentation
                 Text("ui.tramites.paso", Math.Min(done + 1, steps.Count), steps.Count),
                 steps,
                 deadlines,
-                T(loan ? "ui.tramites.nota.credito" : "ui.tramites.nota.contado"))
+                papers.Registered ? T("ui.tramites.siguiente.llaves") : T(loan ? "ui.tramites.nota.credito" : "ui.tramites.nota.contado"))
             {
-                DesistLabel = keepsDeposit ? T("ui.tramites.echarse_atras") : Text("ui.tramites.echarse_atras.pierdes", MoneyLabel(papers.Deposit)),
+                DesistLabel = papers.Signed ? string.Empty
+                    : keepsDeposit ? T("ui.tramites.echarse_atras") : Text("ui.tramites.echarse_atras.pierdes", MoneyLabel(papers.Deposit)),
+                MoneyLines = lines,
+                MoneyTotal = ready ? Text("ui.tramites.plata.necesitas", UnitLabel(terms, needed / unit, 1), MoneyLabel(needed)) : string.Empty,
+                MoneyHave = ready ? Text("ui.tramites.plata.tienes", MoneyLabel(have)) : string.Empty,
+                MoneyGap = !ready ? string.Empty : have >= needed ? T("ui.tramites.plata.alcanza") : Text("ui.tramites.plata.faltan", MoneyLabel(needed - have)),
+                MoneyShort = ready && have < needed,
+                MoneyProgress = !ready || needed <= 0 ? 0 : Math.Min(1, (double)(have / needed)),
+                Reading = reading,
+                Papers = documents,
             };
         }
 

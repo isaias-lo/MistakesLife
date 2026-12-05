@@ -78,5 +78,25 @@ namespace MistakesLife.Core.Content
         /// <summary>Con una ampliación sin recepción, el banco tasa la casa sin ella: esta parte del valor.</summary>
         [JsonProperty("valor_sin_ampliacion")]
         public double ValueWithoutExtension { get; set; } = 0.85;
+
+        /// <summary>Entre cuántas semanas, con los papeles listos, la notaría da el día de la firma de la escritura (D7b-2a-2).</summary>
+        [JsonProperty("semanas_firma")]
+        public List<int> SigningDayWeeks { get; set; } = new List<int> { 1, 2 };
+
+        /// <summary>Cuántas semanas se corre la firma si no llegas con la plata (sin pasarse de la fecha de la promesa).</summary>
+        [JsonProperty("semanas_correr_firma")]
+        public int PostponeWeeks { get; set; } = 2;
+
+        /// <summary>Entre cuántas semanas después de firmar llega el INSCRITO del Conservador.</summary>
+        [JsonProperty("semanas_inscripcion")]
+        public List<int> RegistryWeeks { get; set; } = new List<int> { 2, 4 };
+
+        /// <summary>Con cuántas semanas de anticipación el corredor avisa que la promesa está por vencer.</summary>
+        [JsonProperty("aviso_semanas")]
+        public int WarningWeeks { get; set; } = 1;
+
+        /// <summary>Los gastos de la firma, cada uno con su nombre (D7b-2a-2).</summary>
+        [JsonProperty("gastos")]
+        public List<ClosingCostDefinition> Costs { get; set; } = new List<ClosingCostDefinition>();
     }
 }

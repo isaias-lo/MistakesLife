@@ -40,7 +40,37 @@ namespace MistakesLife.Core.Presentation
 
         public string Note { get; }
 
-        /// <summary>Lo que dice el botón para echarse atrás, con lo que pierdes si la dejas ahora.</summary>
+        /// <summary>Lo que dice el botón para echarse atrás, con lo que pierdes si la dejas ahora; vacío después de firmar.</summary>
         public string DesistLabel { get; set; } = string.Empty;
+
+        /// <summary>
+        /// "Plata para la firma" (D7b-2a-2, idea 5 del tablero): el pie que falta y cada gasto por su nombre
+        /// ("Impuesto de timbres" y "UF 17,9"). Vacía antes de que los papeles estén listos y después de firmar.
+        /// </summary>
+        public IReadOnlyList<HomeSaleLineView> MoneyLines { get; set; } = new List<HomeSaleLineView>();
+
+        /// <summary>"Necesitas UF 311,5 · $12.150.000".</summary>
+        public string MoneyTotal { get; set; } = string.Empty;
+
+        /// <summary>"Tienes $11.000.000 en tu cuenta y en la meta del pie".</summary>
+        public string MoneyHave { get; set; } = string.Empty;
+
+        /// <summary>"Te faltan $1.150.000" o "Te alcanza".</summary>
+        public string MoneyGap { get; set; } = string.Empty;
+
+        /// <summary>Si le falta plata para la firma (la palabra va siempre con el color).</summary>
+        public bool MoneyShort { get; set; }
+
+        /// <summary>De 0 a 1: cuánto de lo que necesita ya tiene, para la barra.</summary>
+        public double MoneyProgress { get; set; }
+
+        /// <summary>
+        /// Lo que vas a firmar, para leer antes (idea 2 del tablero): el precio y tu nombre, el crédito con
+        /// sus años y su tasa, los seguros que suben el dividendo. Vacía si todavía no hay día de firma.
+        /// </summary>
+        public IReadOnlyList<string> Reading { get; set; } = new List<string>();
+
+        /// <summary>"Tus papeles" (idea 7): la promesa, la escritura y la inscripción, con su fecha o su foja.</summary>
+        public IReadOnlyList<HomeSaleLineView> Papers { get; set; } = new List<HomeSaleLineView>();
     }
 }

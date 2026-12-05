@@ -196,7 +196,15 @@
           "renta_pareja_con_union": 16, "renta_titular_sin_union": 50, "renta_conjunta_sin_union": 70 },
         "tramites": { "semanas_promesa": [1, 2], "garantia": 0.1, "semanas_firmar": 9, "semanas_firmar_largo": 13, "acepta_clausula": 0.6, "semanas_respuesta": 1,
           "vigencia_preaprobacion": 9, "semanas_tasacion": [1, 2], "tasacion_baja": 0.2, "tasacion_baja_negociada": 0.12, "baja_minima": 0.02, "baja_maxima": 0.06,
-          "acepta_rebaja": 0.5, "semanas_titulos": [2, 3], "problema_titulos": 0.125, "semanas_arreglo": [6, 10], "valor_sin_ampliacion": 0.85 },
+          "acepta_rebaja": 0.5, "semanas_titulos": [2, 3], "problema_titulos": 0.125, "semanas_arreglo": [6, 10], "valor_sin_ampliacion": 0.85,
+          "semanas_firma": [1, 2], "semanas_correr_firma": 2, "semanas_inscripcion": [2, 4], "aviso_semanas": 1,
+          "gastos": [
+            { "id": "tasacion", "unidades": 2.5, "solo_credito": true },
+            { "id": "titulos", "unidades": 2.5 },
+            { "id": "timbres", "parte_credito": 0.008 },
+            { "id": "notaria", "unidades": 3 },
+            { "id": "conservador", "parte_precio": 0.002, "tope": 264200 }
+          ] },
         "bancos": [
           { "banco": "banco.chile.nacional", "tasa_anual": 0.043, "puntaje_minimo": 450, "semanas_respuesta": 2 },
           { "banco": "banco.chile.pacifico", "tasa_anual": 0.040, "puntaje_minimo": 550, "pide_contrato": true, "semanas_respuesta": 2 }

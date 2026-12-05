@@ -40,5 +40,25 @@ namespace MistakesLife.Core.Saving
         public string? Pending { get; set; }
 
         public int? PendingSinceWeek { get; set; }
+
+        public int? SigningWeek { get; set; }
+
+        public int Postponed { get; set; }
+
+        public bool DeadlineWarned { get; set; }
+
+        public bool Signed { get; set; }
+
+        public decimal LoanUnits { get; set; }
+
+        public decimal CostsPaid { get; set; }
+
+        public int? RegistryWeek { get; set; }
+
+        public bool Registered { get; set; }
+
+        public int Folio { get; set; }
+
+        public int Number { get; set; }
     }
 }
