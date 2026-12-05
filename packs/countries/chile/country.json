@@ -199,6 +199,12 @@
           "acepta_rebaja": 0.5, "semanas_titulos": [2, 3], "problema_titulos": 0.125, "semanas_arreglo": [6, 10], "valor_sin_ampliacion": 0.85,
           "semanas_firma": [1, 2], "semanas_correr_firma": 2, "semanas_inscripcion": [2, 4], "aviso_semanas": 1,
           "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "deuda_hipotecaria": "deuda.chile.hipotecario",
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "secretos_casa": { "humedad": 0.2, "ruido": 0.15, "deuda_gastos_comunes": 0.1 },
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "arreglo_humedad": 10,
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "ruido_felicidad": 4,
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "meses_deuda_gastos_comunes": [2, 8],
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "certificado_dominio": 0.12,
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "falso_dueno": 0.02,
           "gastos": [
             { "id": "tasacion", "unidades": 2.5, "solo_credito": true },
             { "id": "titulos", "unidades": 2.5 },

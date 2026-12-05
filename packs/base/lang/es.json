@@ -616,5 +616,8 @@
   "movimiento.gasto_casa": "Gasto de la compra de la casa",
   "movimiento.aviso_arriendo": "Arriendo de los meses de aviso",
   "ui.ficha.casa_propia": "en tu casa propia",
-  "ui.presupuesto.dividendo_nota": "el crédito de tu casa, con sus seguros · sale solo cada mes"
+  "ui.presupuesto.dividendo_nota": "el crédito de tu casa, con sus seguros · sale solo cada mes",
+  "movimiento.certificado_dominio": "Certificado de dominio vigente del Conservador",
+  "movimiento.deuda_gastos_comunes": "Deuda de gastos comunes de los dueños anteriores",
+  "movimiento.arreglo_humedad": "Arreglo de la humedad de la casa"
 }

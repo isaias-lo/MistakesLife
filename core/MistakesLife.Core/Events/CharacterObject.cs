@@ -487,6 +487,21 @@ namespace MistakesLife.Core.Events
                 case "puede_esperar_aviso":
                     // El día de las llaves: arrienda y todavía le faltan meses de aviso por cumplir.
                     return Value.FromBool(Economy.HomeKeysRules.CanWaitForNotice(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "visita_vecino":
+                    // D7b-2a-4: la visita que viene es la vuelta al barrio a conversar con el vecino.
+                    return Value.FromBool(Economy.HomeVisitRules.IsNeighborVisit(_character));
+                case "puede_ofrecer_casa":
+                    return Value.FromBool(Economy.HomeVisitRules.CanOffer(_character));
+                case "puede_preguntar_vecino":
+                    return Value.FromBool(Economy.HomeVisitRules.CanAskNeighbor(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "vecino_conto":
+                    // Lo que te contó el vecino: "nada", "humedad", "ruido" o "deuda_gastos_comunes"; nada si no le preguntaste.
+                    return TextOrNull(Economy.HomeVisitRules.Told(_character));
+                case "dominio_casa":
+                    // El certificado de dominio: "" sin pedir, "pedido", "ok" o "no_calza".
+                    return Value.FromText(Economy.PaperworkRules.DeedResult(((EventScope)scope).World, _character));
+                case "puede_revisar_dominio":
+                    return Value.FromBool(Economy.PaperworkRules.CanCheckDeed(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "puede_firmar_promesa":
                     return Value.FromBool(Economy.PaperworkRules.CanSignPromise(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "puede_pedir_clausula":
@@ -1503,6 +1518,8 @@ namespace MistakesLife.Core.Events
                 case "esperar_titulos":
                 case "seguir_igual_casa":
                 case "echarse_atras_casa":
+                case "revisar_dominio":
+                case "denunciar_falso_dueno":
                 {
                     // Los papeles de la casa (D7b-2): lo que decides en la notaría o al leer al banco y al corredor.
                     NoArguments(method, args);
@@ -1530,6 +1547,12 @@ namespace MistakesLife.Core.Events
                             break;
                         case "seguir_igual_casa":
                             Economy.PaperworkRules.GoOnAnyway(world, content, _character);
+                            break;
+                        case "revisar_dominio":
+                            Economy.PaperworkRules.CheckDeed(world, content, _character);
+                            break;
+                        case "denunciar_falso_dueno":
+                            Economy.PaperworkRules.ReportFakeSeller(world, content, _character);
                             break;
                         default:
                             Economy.PaperworkRules.Desist(world, content, _character);
@@ -1708,6 +1731,7 @@ namespace MistakesLife.Core.Events
                 case "ofrecer_casa":
                 case "pensar_casa":
                 case "seguir_buscando_casa":
+                case "preguntar_vecino":
                     // La visita a una casa en venta (D7b-1b): lo que decides después de verla.
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador." + method);
@@ -1727,6 +1751,10 @@ namespace MistakesLife.Core.Events
                     else if (method == "pensar_casa")
                     {
                         Economy.HomeVisitRules.Think(_character);
+                    }
+                    else if (method == "preguntar_vecino")
+                    {
+                        Economy.HomeVisitRules.AskNeighbor(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     }
                     else
                     {

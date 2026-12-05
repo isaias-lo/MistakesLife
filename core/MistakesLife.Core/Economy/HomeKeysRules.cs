@@ -37,12 +37,19 @@ namespace MistakesLife.Core.Economy
         public const string NoticeReminderJournal = "diario.casa.avisar_arriendo";
 
         /// <summary>Las líneas del diario de las llaves y la mudanza (para revisar que tengan texto y quien las escuche).</summary>
-        public static readonly string[] Journals = { KeysJournal, MovedJournal, NoticeJournal, NoticeReminderJournal };
+        public static readonly string[] Journals = { KeysJournal, MovedJournal, NoticeJournal, NoticeReminderJournal, CommonFeesDebtJournal, DampJournal, NoiseJournal };
+
+        /// <summary>Lo que la casa escondía, cuando aparece (D7b-2a-4).</summary>
+        public const string CommonFeesDebtJournal = "diario.casa.deuda_gastos_comunes";
+        public const string DampJournal = "diario.casa.humedad";
+        public const string NoiseJournal = "diario.casa.ruido";
+        public const string CommonFeesDebtMovement = "movimiento.deuda_gastos_comunes";
+        public const string DampMovement = "movimiento.arreglo_humedad";
 
         /// <summary>Los textos de las llaves, la mudanza y el arriendo en "Mis trámites" (para revisar que existan).</summary>
         public static readonly string[] TextKeys =
         {
-            NoticeMovement, "ui.tramites.llaves", "ui.tramites.llaves.detalle", "ui.tramites.llaves.dia", "ui.tramites.llaves.hoy", "ui.tramites.llaves.tienes",
+            NoticeMovement, CommonFeesDebtMovement, DampMovement, "ui.tramites.llaves", "ui.tramites.llaves.detalle", "ui.tramites.llaves.dia", "ui.tramites.llaves.hoy", "ui.tramites.llaves.tienes",
             "ui.tramites.mudanza", "ui.tramites.mudanza.detalle", "ui.tramites.mudanza.dia", "ui.tramites.mudanza.vives", "ui.tramites.arriendo",
             "ui.tramites.arriendo.pide", "ui.tramites.arriendo.avisaste", "ui.tramites.arriendo.cumplido", "ui.tramites.arriendo.pagarias",
             "ui.tramites.arriendo.avisar", "ui.tramites.dividendo", "ui.tramites.dividendo.desde", "ui.tramites.nota.tuya", "ui.mitecho.estado.tuya",
@@ -197,6 +204,7 @@ namespace MistakesLife.Core.Economy
             player.Home = new OwnedHome(purchase, world.Date);
             player.HomePurchase = null;
             world.WriteJournal(player.Id, KeysJournal);
+            PayCommonFeesDebt(world, content, player);
             if (moveNow || !CanWaitForNotice(world, content, player))
             {
                 MoveIn(world, content, player);
@@ -245,6 +253,65 @@ namespace MistakesLife.Core.Economy
             home.MovedOn = world.Date;
             NeighborRules.MoveIn(world, content, player);
             world.WriteJournal(player.Id, MovedJournal);
+            FindSecret(world, content, player);
+        }
+
+        /// <summary>
+        /// La deuda de gastos comunes que dejaron los dueños (D7b-2a-4): en Chile la deuda sigue a la
+        /// vivienda (Ley 21.442, art. 6), así que la administración se la cobra al dueño nuevo el día de las
+        /// llaves. Si le preguntó al vecino antes de la promesa, el corredor hizo que los dueños se pusieran al día.
+        /// </summary>
+        public static decimal CommonFeesDebt(World world, ContentDatabase content, Character player)
+        {
+            OwnedHome? home = player.Home;
+            PaperworkDefinition? definition = PaperworkRules.Definition(content, player);
+            if (home == null || definition == null || home.Purchase.Secret != HomeVisitRules.CommonFeesDebt || home.Purchase.NeighborAsked
+                || home.Purchase.BaseCommonFees <= 0)
+            {
+                return 0;
+            }
+
+            GameRandom random = world.Random.Fork($"casa.deuda_gc.{player.Id}.{home.Purchase.ListingId}");
+            int months = Between(random, definition.CommonFeesDebtMonths);
+            double priceIndex = world.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+            return months * PayrollCalculator.ToToday(home.Purchase.BaseCommonFees, priceIndex);
+        }
+
+        private static void PayCommonFeesDebt(World world, ContentDatabase content, Character player)
+        {
+            decimal debt = CommonFeesDebt(world, content, player);
+            if (debt > 0)
+            {
+                player.Move(world.Date, CommonFeesDebtMovement, -debt);
+                world.WriteJournal(player.Id, CommonFeesDebtJournal);
+            }
+        }
+
+        /// <summary>
+        /// Al vivir ahí aparece lo que la casa escondía (D7b-2a-4): la humedad hay que arreglarla (se paga
+        /// el día que te mudas) y el ruido de los vecinos te quita algo de alegría. Saberlo antes por el
+        /// vecino no lo arregla: solo te dejó decidir sabiéndolo.
+        /// </summary>
+        private static void FindSecret(World world, ContentDatabase content, Character player)
+        {
+            OwnedHome home = player.Home!;
+            PaperworkDefinition? definition = PaperworkRules.Definition(content, player);
+            if (definition == null)
+            {
+                return;
+            }
+
+            if (home.Purchase.Secret == HomeVisitRules.Damp && definition.DampRepairUnits > 0)
+            {
+                decimal repair = Math.Round(definition.DampRepairUnits * PurchaseRules.UnitValue(world, content, player), 0, MidpointRounding.AwayFromZero);
+                player.Move(world.Date, DampMovement, -repair);
+                world.WriteJournal(player.Id, DampJournal);
+            }
+            else if (home.Purchase.Secret == HomeVisitRules.Noise)
+            {
+                player.Stats.Happiness -= definition.NoiseHappiness;
+                world.WriteJournal(player.Id, NoiseJournal);
+            }
         }
 
         /// <summary>

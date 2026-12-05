@@ -916,6 +916,9 @@ namespace MistakesLife.Core.Saving
                 PartnerAnswerDate = home.PartnerAnswerWeek.HasValue ? Date(home.PartnerAnswerWeek.Value) : (GameDate?)null,
                 PartnerAgreed = home.PartnerAgreed,
                 PaidWith = home.PaidWith,
+                Secret = home.Secret,
+                NeighborAsked = home.NeighborAsked,
+                NeighborVisit = home.NeighborVisit,
             };
             foreach (MortgageRequestData request in home.Requests ?? new List<MortgageRequestData>())
             {
@@ -940,6 +943,7 @@ namespace MistakesLife.Core.Saving
                     SigningDate = Week(papers.SigningWeek), Postponed = papers.Postponed, DeadlineWarned = papers.DeadlineWarned, Signed = papers.Signed,
                     LoanUnits = papers.LoanUnits, CostsPaid = papers.CostsPaid, RegistryDate = Week(papers.RegistryWeek), Registered = papers.Registered,
                     Folio = papers.Folio, Number = papers.Number, KeysDate = Week(papers.KeysWeek),
+                    DeedChecked = papers.DeedChecked, FakeSeller = papers.FakeSeller,
                 };
             }
 
