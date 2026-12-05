@@ -17,7 +17,8 @@ namespace MistakesLife.Core.Tests
 {
     /// <summary>
     /// Las pantallas de la licencia médica (D8-2b): el expediente con su timbre, el papel adjunto al
-    /// correo tal como estaba ese día y la franja "Con licencia · día X de Y" mientras dura.
+    /// correo tal como estaba ese día y la franja "Con licencia hasta julio" mientras dura (en meses,
+    /// no en días: regla de Isaias del 05-12-2026).
     /// </summary>
     public class SickLeaveScreenTests
     {
@@ -53,6 +54,8 @@ namespace MistakesLife.Core.Tests
         private static void LeaveWeeks(LifePresenter presenter, int weeks) =>
             new WeekCycle().Register(new SickLeaveSystem(Content)).Register(new MailSystem(Content)).AdvanceWeeks(presenter.Session.World, weeks);
 
+        private static string MonthOf(GameDate date) => Content.Text("ui.mes." + date.Month, "es");
+
         [Fact]
         public void SinLicencias_NoHayExpediente()
         {
@@ -60,7 +63,7 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void Recien_Emitida_ElExpedienteDiceEnTramite_ConLaFranjaDelDiaUno()
+        public void Recien_Emitida_ElExpedienteDiceEnTramite_ConLaFranjaDelMesEnQueTermina()
         {
             LifePresenter presenter = Worker();
             Run(presenter, $"jugador.dar_licencia('{Cause}', 45)");
@@ -69,7 +72,8 @@ namespace MistakesLife.Core.Tests
 
             Assert.Equal("En trámite", leave.Stamp);
             Assert.Equal(MedicalLineView.ToneNeutral, leave.StampTone);
-            Assert.Equal("Con licencia · día 1 de 45", leave.Band);
+            Assert.Equal("Con licencia hasta " + MonthOf(presenter.Session.World.Player.SickLeaves[0].End), leave.Band);
+            Assert.DoesNotContain("día", leave.Band);
             Assert.Contains("Fonasa", leave.Subtitle);
             Assert.Equal("45", leave.Lines.Single(l => l.Id == "licencia.dias").Mark);
             Assert.Contains("desde el día 1", leave.Lines.Single(l => l.Id == "licencia.dias").Detail);
@@ -77,13 +81,16 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void LaFranja_CuentaLosDias_YDesapareceAlVolver()
+        public void LaFranja_DiceElMesEnQueVuelves_YDesapareceAlVolver()
         {
             LifePresenter presenter = Worker();
             Run(presenter, $"jugador.dar_licencia('{Cause}', 30)");
 
             LeaveWeeks(presenter, 2);
-            Assert.Equal("Con licencia · día 15 de 30", presenter.SickLeave()!.Band);
+            SickLeaveView during = presenter.SickLeave()!;
+            string month = MonthOf(presenter.Session.World.Player.SickLeaves[0].End);
+            Assert.Equal("Con licencia hasta " + month, during.Band);
+            Assert.Equal("No vas a la pega: vuelves en " + month + ".", during.BandNote);
 
             LeaveWeeks(presenter, 3);
             SickLeaveView after = presenter.SickLeave()!;

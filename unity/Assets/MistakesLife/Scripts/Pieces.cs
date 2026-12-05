@@ -1620,6 +1620,171 @@ namespace MistakesLife.Unity
             return bar;
         }
 
+        // ─── La invalidez (D8-3b) ───
+
+        /// <summary>
+        /// Una línea de pasos, como cuando sigues un envío (D8-3b, idea 1 del tablero): un punto por
+        /// paso unido por una raya, con su nombre y su mes debajo. El estado va con forma y palabra,
+        /// no solo con color: ✓ listo (verde), ● ahora (amarillo y en negrita), ○ después (apagado).
+        /// </summary>
+        /// <param name="steps">Cada paso con su estado: 0 listo, 1 ahora, 2 después.</param>
+        public static RectTransform Track(Transform parent, IReadOnlyList<(string Label, string Detail, int State)> steps)
+        {
+            RectTransform column = Stack(parent, "Pasos", 8);
+            RectTransform line = UiFactory.Child(column, "Raya y puntos");
+            line.gameObject.AddComponent<LayoutElement>().preferredHeight = TrackDot;
+            RectTransform rail = UiFactory.Child(line, "Raya");
+            rail.anchorMin = new Vector2(0f, 0.5f);
+            rail.anchorMax = new Vector2(1f, 0.5f);
+            rail.sizeDelta = new Vector2(0f, TrackRail);
+            Image railImage = rail.gameObject.AddComponent<Image>();
+            railImage.color = Theme.StepNext;
+            railImage.raycastTarget = false;
+
+            RectTransform labels = UiFactory.Child(column, "Nombres");
+            HorizontalLayoutGroup row = labels.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = true;
+            row.childForceExpandHeight = false;
+            for (int i = 0; i < steps.Count; i++)
+            {
+                (string label, string detail, int state) = steps[i];
+                Color tint = state == 0 ? Theme.StepDone : state == 1 ? Theme.StepNow : Theme.StepNext;
+                float x = steps.Count == 1 ? 0.5f : (i + 0.5f) / steps.Count;
+                RectTransform dot = UiFactory.Child(line, "Punto");
+                dot.anchorMin = dot.anchorMax = new Vector2(x, 0.5f);
+                dot.sizeDelta = new Vector2(TrackDot, TrackDot);
+                Image dotImage = dot.gameObject.AddComponent<Image>();
+                dotImage.sprite = state == 1 ? Frame : Straight;
+                dotImage.type = Image.Type.Sliced;
+                dotImage.fillCenter = state != 1;
+                dotImage.color = tint;
+                dotImage.raycastTarget = false;
+
+                RectTransform cell = Stack(labels, "Paso", 2);
+                string mark = state == 0 ? "✓ " : state == 1 ? "● " : "○ ";
+                Color ink = state == 2 ? Theme.FadedInk : state == 1 ? Theme.Accent : Theme.Ink;
+                TextMeshProUGUI name = UiFactory.Label(cell, mark + label, TextSize.Note, ink, state == 1 ? FontStyles.Bold : FontStyles.Normal);
+                name.alignment = TextAlignmentOptions.Center;
+                TextMeshProUGUI when = UiFactory.Label(cell, detail, TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+                when.alignment = TextAlignmentOptions.Center;
+            }
+
+            return column;
+        }
+
+        /// <summary>Lado del punto de un paso y grosor de la raya que los une.</summary>
+        private const int TrackDot = 34;
+
+        private const int TrackRail = 4;
+
+        /// <summary>
+        /// La regla del porcentaje del dictamen (D8-3b, idea 5): una barra con los tramos de la ley
+        /// (rechazada, parcial y total), sus cortes escritos debajo y una marca amarilla en tu
+        /// porcentaje. Abajo, en palabras, el porcentaje y el grado (el color nunca va solo).
+        /// </summary>
+        /// <param name="percent">Tu pérdida de capacidad de trabajo, de 0 a 100; menos de 0 si no se sabe (sin marca).</param>
+        public static RectTransform Scale(Transform parent, int percent, int partialFrom, int totalFrom, string partialCut, string totalCut, string label, string note)
+        {
+            RectTransform column = Stack(parent, "Regla del porcentaje", 10);
+            RectTransform bar = UiFactory.Child(column, "Regla");
+            bar.gameObject.AddComponent<LayoutElement>().preferredHeight = ScaleHeight;
+            Zone(bar, 0f, partialFrom / 100f, Theme.ScaleRejected);
+            Zone(bar, partialFrom / 100f, totalFrom / 100f, Theme.ScalePartial);
+            Zone(bar, totalFrom / 100f, 1f, Theme.ScaleTotal);
+            if (percent >= 0)
+            {
+                RectTransform mark = UiFactory.Child(bar, "Tu porcentaje");
+                mark.anchorMin = new Vector2(Mathf.Clamp01(percent / 100f), -0.3f);
+                mark.anchorMax = new Vector2(Mathf.Clamp01(percent / 100f), 1.3f);
+                mark.sizeDelta = new Vector2(ScaleMarkWidth, 0f);
+                Image markImage = mark.gameObject.AddComponent<Image>();
+                markImage.color = Theme.ScaleMark;
+                markImage.raycastTarget = false;
+            }
+
+            RectTransform cuts = UiFactory.Child(column, "Cortes");
+            cuts.gameObject.AddComponent<LayoutElement>().preferredHeight = TextSize.Note + 12;
+            Cut(cuts, partialFrom, partialCut);
+            Cut(cuts, totalFrom, totalCut);
+
+            UiFactory.Label(column, label, TextSize.Emphasis, Theme.Ink, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(column, note, TextSize.Note, Theme.MutedInk);
+            return column;
+        }
+
+        private const int ScaleHeight = 40;
+
+        private const int ScaleMarkWidth = 10;
+
+        private static void Zone(RectTransform bar, float from, float to, Color color)
+        {
+            RectTransform zone = UiFactory.Child(bar, "Tramo");
+            zone.anchorMin = new Vector2(from, 0f);
+            zone.anchorMax = new Vector2(to, 1f);
+            zone.offsetMin = zone.offsetMax = Vector2.zero;
+            Image image = zone.gameObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+        }
+
+        private static void Cut(RectTransform cuts, int percent, string written)
+        {
+            TextMeshProUGUI text = UiFactory.Label(cuts, written, TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+            RectTransform rect = text.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(percent / 100f, 0.5f);
+            rect.sizeDelta = new Vector2(200f, TextSize.Note + 12);
+            text.alignment = TextAlignmentOptions.Center;
+        }
+
+        /// <summary>
+        /// Antes y ahora (D8-3b, idea 6): dos cajas lado a lado con un nombre chico y un monto en letra
+        /// de máquina (el segundo en amarillo, porque es lo tuyo de ahora), y abajo la diferencia al mes
+        /// y al año en palabras, en rojo si es menos plata.
+        /// </summary>
+        public static RectTransform Compare(Transform parent, IReadOnlyList<(string Label, string Amount)> boxes, string note, bool bad)
+        {
+            RectTransform column = Stack(parent, "Antes y ahora", 12);
+            RectTransform line = UiFactory.Child(column, "Cajas");
+            HorizontalLayoutGroup row = line.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 20;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = true;
+            row.childForceExpandHeight = true;
+            for (int i = 0; i < boxes.Count; i++)
+            {
+                RectTransform box = UiFactory.Child(line, "Caja");
+                Image frame = box.gameObject.AddComponent<Image>();
+                frame.sprite = Frame;
+                frame.type = Image.Type.Sliced;
+                frame.fillCenter = false;
+                frame.color = Theme.StrongRule;
+                frame.raycastTarget = false;
+                VerticalLayoutGroup layout = box.gameObject.AddComponent<VerticalLayoutGroup>();
+                layout.padding = new RectOffset(24, 24, 18, 20);
+                layout.spacing = 6;
+                layout.childControlWidth = true;
+                layout.childControlHeight = true;
+                layout.childForceExpandWidth = true;
+                layout.childForceExpandHeight = false;
+                UiFactory.Label(box, boxes[i].Label, TextSize.Note, Theme.FadedInk, FontStyles.UpperCase, Face.Mono);
+                TextMeshProUGUI amount = UiFactory.Label(box, boxes[i].Amount, TextSize.Title, i == boxes.Count - 1 ? Theme.Accent : Theme.Ink, FontStyles.Bold, Face.Mono);
+                amount.textWrappingMode = TextWrappingModes.NoWrap;
+                amount.enableAutoSizing = true;
+                amount.fontSizeMin = TextSize.Body;
+                amount.fontSizeMax = TextSize.Title;
+            }
+
+            if (note.Length > 0)
+            {
+                UiFactory.Label(column, note, TextSize.Body, bad ? Theme.Bad : Theme.Good, FontStyles.Normal, Face.Mono);
+            }
+
+            return column;
+        }
+
         // ─── Ayudas de este archivo ───
 
         /// <summary>Una columna sin fondo ni margen, que ocupa todo el ancho.</summary>

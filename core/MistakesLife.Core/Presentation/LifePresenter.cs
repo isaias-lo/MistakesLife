@@ -4761,7 +4761,7 @@ namespace MistakesLife.Core.Presentation
 
             if (covered)
             {
-                string paid = leave.PaidDays > 0 ? " " + Text("ui.licencia.ya_pagados", leave.PaidDays) : string.Empty;
+                string paid = leave.PaidDays > 0 ? " " + Text("ui.licencia.ya_pagados", MoneyLabel(leave.PaidDays * leave.DailyPay)) : string.Empty;
                 bool lost = status == Health.SickLeaveStatus.Rejected || status == Health.SickLeaveStatus.FinalRejected;
                 lines.Add(new MedicalLineView("licencia.cuanto", T("ui.licencia.cuanto"),
                     lost ? T("ui.licencia.cuanto.nada") : MoneyLabel(leave.DailyPay * Health.SickLeaveRules.DaysPerMonth),
@@ -4779,7 +4779,7 @@ namespace MistakesLife.Core.Presentation
             if (status == Health.SickLeaveStatus.Rejected)
             {
                 lines.Add(new MedicalLineView("licencia.reclamo", T("ui.licencia.reclamo"), T("ui.licencia.reclamo.puedes"),
-                    Text("ui.licencia.reclamo.plazo", rules.AppealWindowWeeks), MedicalLineView.ToneBad));
+                    Text("ui.licencia.reclamo.plazo", MonthLabel((leave.DecidedDate ?? date).AddWeeks(rules.AppealWindowWeeks))), MedicalLineView.ToneBad));
             }
             else if (leave.AppealDate is GameDate appeal && date >= appeal)
             {
@@ -4793,14 +4793,173 @@ namespace MistakesLife.Core.Presentation
             string bandNote = string.Empty;
             if (active)
             {
-                int day = Math.Min(leave.Days, Math.Max(0, date.WeeksSince(leave.Start)) * 7 + 1);
-                band = Text("ui.licencia.franja", day, leave.Days);
-                bandNote = Text("ui.licencia.franja.nota", end);
+                // En meses, no en días (regla de Isaias del 05-12-2026): el jugador avanza mes a mes.
+                band = Text("ui.licencia.franja", MonthLabel(leave.End));
+                bandNote = Text("ui.licencia.franja.nota", MonthLabel(leave.End));
             }
 
             string stamp = T("ui.licencia.estado." + state);
             return new SickLeaveView(T("ui.licencia.expediente"), Text("ui.licencia.folio", leave.Folio) + (covered ? " · " + payer : string.Empty),
                 stamp, tone, lines, band, bandNote, stamp + " · " + T("ui.licencia.resumen." + state));
+        }
+
+        /// <summary>
+        /// El expediente "Tu invalidez" (D8-3b, boceto F) como está hoy, o null si nunca la pediste
+        /// (si tu médica te la propuso y no la pediste, tampoco hay expediente).
+        /// </summary>
+        public DisabilityView? Disability()
+        {
+            Character player = Session.World.Player;
+            Health.Disability? disability = player.Disability;
+            DisabilityRulesDefinition? rules = player.Residence == null ? null : Session.Content.DisabilityRules(player.Residence.CountryId);
+            if (disability == null || rules == null || disability.Applied == null)
+            {
+                return null;
+            }
+
+            return DisabilityPaper(player, disability, rules, mail: false, rejectedThen: false);
+        }
+
+        /// <summary>
+        /// El dictamen que trae adjunto un correo (su <see cref="MailView.Index"/>), como era el día que
+        /// llegó, o null si ese correo no trae un dictamen (D8-3b, boceto D).
+        /// </summary>
+        public DisabilityView? MailDisability(int index)
+        {
+            Character player = Session.World.Player;
+            if (player.Mail == null || index < 0 || index >= player.Mail.Messages.Count)
+            {
+                return null;
+            }
+
+            Devices.MailMessage message = player.Mail.Messages[index];
+            Health.Disability? disability = player.Disability;
+            DisabilityRulesDefinition? rules = player.Residence == null ? null : Session.Content.DisabilityRules(player.Residence.CountryId);
+            if (Session.Content.Mail(message.MailId)?.Attachment != MailDefinition.DisabilityRulingAttachment
+                || disability == null || rules == null || disability.Decided == null)
+            {
+                return null;
+            }
+
+            // Si después ganaste el reclamo, el correo del primer dictamen sigue diciendo que te la rechazaron.
+            bool rejectedThen = disability.Status == Health.DisabilityStatus.Approved && message.Date < disability.Decided.Value;
+            return DisabilityPaper(player, disability, rules, mail: true, rejectedThen);
+        }
+
+        private DisabilityView DisabilityPaper(Character player, Health.Disability disability, DisabilityRulesDefinition rules, bool mail, bool rejectedThen)
+        {
+            Health.DisabilityStatus status = rejectedThen ? Health.DisabilityStatus.FinalRejected : disability.Status;
+            bool approved = status == Health.DisabilityStatus.Approved;
+            bool rejected = status == Health.DisabilityStatus.Rejected || status == Health.DisabilityStatus.FinalRejected;
+            int partial = (int)Math.Ceiling(rules.PartialFrom * 100);
+            int total = (int)Math.Ceiling(rules.TotalFrom * 100);
+            string degree = disability.Degree == Health.DisabilityDegree.Total ? T("ui.invalidez.grado.total") : T("ui.invalidez.grado.parcial");
+
+            string state = approved ? (disability.Degree == Health.DisabilityDegree.Total ? "total" : "parcial") : status.ToString().ToLowerInvariant();
+            string stamp = T("ui.invalidez.estado." + state);
+            string tone = approved ? MedicalLineView.ToneGood : rejected ? MedicalLineView.ToneBad : MedicalLineView.ToneNeutral;
+
+            // La regla del porcentaje (idea 5): solo cuando ya hay dictamen.
+            int loss = rejectedThen || disability.Decided == null ? -1 : disability.LossPercent;
+            string scaleLabel = loss >= 0 ? Text("ui.invalidez.regla", loss, approved ? degree : T("ui.invalidez.estado.rejected"))
+                : rejectedThen ? Text("ui.invalidez.regla.menos", partial) : string.Empty;
+            string scaleNote = Text("ui.invalidez.regla.nota", partial);
+
+            // Los pasos del trámite (idea 1), en meses.
+            var steps = new List<DisabilityStepView>();
+            string stepNote = string.Empty;
+            if (!mail)
+            {
+                GameDate hearing = disability.Hearing ?? disability.Applied!.Value.AddWeeks(rules.HearingWeeks);
+                GameDate ruling = disability.Decided ?? hearing.AddWeeks(rules.RulingWeeks);
+                bool heard = disability.Hearing.HasValue;
+                steps.Add(new DisabilityStepView(T("ui.invalidez.paso.pedida"), MonthLabel(disability.Applied!.Value), DisabilityStepView.Done));
+                steps.Add(new DisabilityStepView(T("ui.invalidez.paso.comision"), MonthLabel(hearing), heard ? DisabilityStepView.Done : DisabilityStepView.Now));
+                steps.Add(new DisabilityStepView(T("ui.invalidez.paso.dictamen"), MonthLabel(ruling),
+                    disability.Decided.HasValue ? DisabilityStepView.Done : heard ? DisabilityStepView.Now : DisabilityStepView.Next));
+                if (disability.AppealDate is GameDate appeal)
+                {
+                    steps.Add(new DisabilityStepView(T("ui.invalidez.paso.reclamo"), MonthLabel(appeal),
+                        status == Health.DisabilityStatus.Appealed ? DisabilityStepView.Now : DisabilityStepView.Done));
+                }
+
+                stepNote = status == Health.DisabilityStatus.Applied ? Text("ui.invalidez.ahora.citacion", MonthLabel(hearing))
+                    : status == Health.DisabilityStatus.Evaluated ? Text("ui.invalidez.ahora.dictamen", MonthLabel(ruling))
+                    : status == Health.DisabilityStatus.Rejected ? Text("ui.invalidez.ahora.reclamar", MonthLabel(disability.Decided!.Value.AddWeeks(rules.AppealWindowWeeks)))
+                    : status == Health.DisabilityStatus.Appealed ? Text("ui.invalidez.ahora.reclamo", MonthLabel(disability.AppealDate!.Value.AddWeeks(rules.AppealResponseWeeks)))
+                    : string.Empty;
+            }
+
+            // Antes y ahora (idea 6) y quién te paga (idea 7): solo con la pensión aprobada.
+            var compare = new List<(string Label, string Amount)>();
+            string compareNote = string.Empty;
+            var payers = new List<DisabilityStepView>();
+            double index = Session.World.EconomyOf(player.Residence?.CountryId ?? string.Empty)?.PriceIndex ?? 1;
+            decimal pension = approved ? PayrollCalculator.ToToday(disability.Pension, index) : 0;
+            if (approved && pension > 0)
+            {
+                decimal before = PayrollCalculator.ToToday(Health.DisabilityRules.IncomeBase(player), index);
+                compare.Add((T("ui.invalidez.antes"), MoneyLabel(before)));
+                compare.Add((T("ui.invalidez.ahora"), MoneyLabel(pension)));
+                decimal gap = before - pension;
+                compareNote = gap > 0 ? Text("ui.invalidez.diferencia.menos", MoneyLabel(gap), MoneyLabel(gap * 12))
+                    : Text("ui.invalidez.diferencia.mas", MoneyLabel(-gap), MoneyLabel(-gap * 12));
+                if (player.Job is Economy.Job job && job.HalfTime && !mail)
+                {
+                    compareNote += " " + Text("ui.invalidez.mas_media_jornada", MoneyLabel(job.Salary));
+                }
+
+                payers.Add(new DisabilityStepView(T("ui.invalidez.paga.sueldo"), T("ui.invalidez.paga.sueldo.detalle"), DisabilityStepView.Done));
+                payers.Add(new DisabilityStepView(T("ui.invalidez.paga.licencia"), T("ui.invalidez.paga.licencia.detalle"), DisabilityStepView.Done));
+                payers.Add(new DisabilityStepView(T(disability.Payer), Text("ui.invalidez.paga.pension.detalle", MonthLabel(disability.Decided!.Value)), DisabilityStepView.Now));
+                string law = player.Sex == Sex.Female ? "ley.edad_jubilacion_mujeres" : "ley.edad_jubilacion_hombres";
+                int oldAge = Session.Content.GetCountry(player.Residence!.CountryId).TryGetLaw(law, out Scripting.Value age) ? (int)age.AsNumber(law) : 65;
+                payers.Add(new DisabilityStepView(T("ui.invalidez.paga.vejez"), Text("ui.invalidez.paga.vejez.detalle", oldAge), DisabilityStepView.Next));
+            }
+
+            var lines = new List<MedicalLineView>
+            {
+                new MedicalLineView("invalidez.causa", T("ui.invalidez.causa"), T(disability.CauseId), string.Empty, MedicalLineView.ToneNeutral),
+                new MedicalLineView("invalidez.secuela", T("ui.invalidez.secuela"), T(disability.SequelId), T(disability.SequelId + ".detalle"), MedicalLineView.ToneNeutral),
+            };
+            if (approved)
+            {
+                lines.Add(new MedicalLineView("invalidez.grado", T("ui.invalidez.grado"), degree, T("ui.invalidez.transitoria"), MedicalLineView.ToneNeutral));
+                lines.Add(new MedicalLineView("invalidez.paga", T("ui.invalidez.quien_paga"), T(disability.Payer), T(disability.Payer + ".detalle"), MedicalLineView.ToneNeutral));
+                if (!mail)
+                {
+                    string job = player.Job == null ? T("ui.invalidez.pega.sin") : player.Job.HalfTime ? T("ui.invalidez.pega.media") : T("ui.invalidez.pega.sigue");
+                    lines.Add(new MedicalLineView("invalidez.pega", T("ui.invalidez.tu_pega"), job, T("ui.invalidez.pega.protegida"), MedicalLineView.ToneGood));
+                }
+            }
+            else if (rejected && !mail)
+            {
+                lines.Add(new MedicalLineView("invalidez.reclamo", T("ui.invalidez.reclamo"),
+                    status == Health.DisabilityStatus.Rejected ? T("ui.invalidez.reclamo.puedes") : disability.AppealDate.HasValue ? T("ui.invalidez.reclamo.perdido") : T("ui.invalidez.reclamo.no"),
+                    status == Health.DisabilityStatus.Rejected ? Text("ui.invalidez.ahora.reclamar", MonthLabel(disability.Decided!.Value.AddWeeks(rules.AppealWindowWeeks))) : T("ui.invalidez.reclamo.de_nuevo"),
+                    MedicalLineView.ToneBad));
+            }
+
+            string subtitle = disability.Folio > 0 ? Text("ui.invalidez.folio", Number(disability.Folio)) : T("ui.invalidez.en_tramite");
+            string summary = stamp + " · " + (approved ? T(disability.Payer) : T("ui.invalidez.resumen." + state));
+            return new DisabilityView(T(mail ? "ui.invalidez.dictamen" : "ui.invalidez.titulo"), subtitle, stamp, tone, steps, stepNote,
+                loss, partial, total, scaleLabel, scaleNote, compare, compareNote, compare.Count == 0 ? MedicalLineView.ToneNeutral : MedicalLineView.ToneBad, payers, lines, summary);
+        }
+
+        /// <summary>
+        /// El mes de una fecha, sin el día (regla de Isaias del 05-12-2026: el jugador vive el tiempo por
+        /// meses): "junio", o "junio · 47 años" si es de otro año.
+        /// </summary>
+        private string MonthLabel(GameDate date)
+        {
+            string month = T("ui.mes." + date.Month);
+            World world = Session.World;
+            if (date.Year == world.Date.Year || date < world.Player.BirthDate)
+            {
+                return month;
+            }
+
+            return string.Format(CultureInfo.InvariantCulture, T("ui.fecha.otro_ano"), month, AgeLabel(world.Player, date));
         }
 
         /// <summary>
