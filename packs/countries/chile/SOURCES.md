@@ -139,6 +139,18 @@ En Chile, cerca de 1 de cada 4 personas de 25 a 59 años no trabaja. La mayoría
 
 Queda pendiente: pensiones (Superintendencia de Pensiones) y mortalidad (tabla del INE más reciente).
 
+### Tercera ronda: la vejez por tramos (N15, 2026-12-05)
+
+El simulador ahora anota en cada cumpleaños si la persona trabaja, si es sin contrato y si busca, y el informe trae la tabla "Trabajo por tramo de edad". Se compara por tramos, como las encuestas, y no una sola edad al final. Medido con `dotnet run --project tools/MistakesLife.Simulator -- 200 85` (años vividos de todas las vidas en el tramo).
+
+| Dato real | Fuente | En el juego antes → ahora | Qué se ajustó |
+|---|---|---|---|
+| Ocupación por tramo 2022: 25-34, 75,0 %; 35-44, 79,1 %; 45-54, 74,4 %; 55-64, 61,3 %; 65 y más, 19,4 %. Desocupación: 25-34, 8,8 %; 35-44, 6,6 %; 45-54, 6,4 %; 55-64, 6,2 %; 65 y más, 4,6 %. Ocupación informal: 45-54, 30,7 %; 55-64, 38 %; 65 y más, 64,4 % | CASEN 2022, [Resultados Trabajo](https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2022/Resultados_Casen_Trabajo_Casen2022.xlsx), cuadros 16, 36 y 114 | 25-34: 77,1 %; 35-44: 75,8 %; 45-54: 75,8 %; 55-64: 66,7 % (sin cambios). Desocupación 25-64: 14 % a 16 % (alta, queda pendiente) | Nada todavía |
+| Ocupación 65-69: 35,9 %; 70 y más: 12,4 % | ENE 2024, Reporte 38 del Observatorio del Envejecimiento UC (ver la primera ronda) | 65-69: 44,9 % → 41,9 %; 70-84: 17,4 % → 12,4 %; sin contrato entre los mayores que trabajan: ~20 % → ~45 % (70-84: 18 % → 46,5 %) | `evento.perder_trabajo` y `evento.despido_crisis` ya no se cortan a los 65: la ley no protege de un despido por la edad, y antes nadie con contrato perdía la pega después de los 65. `evento.pololito_vejez` 0,06 → 0,15 al año (estimación ajustada con el simulador para acercarse al 12,4 % y al 64 % sin contrato) |
+| Casi ningún jubilado busca trabajo (desocupación de 65 y más: 4,6 %) | CASEN 2022 | Desocupación 70-84: 28 % → 13 % | Supuesto del simulador (no cambia el juego): quien juega empieza a buscar trabajo con 0,03 al año si ya cobra pensión, en vez de 0,2 (`a_pedido.por_ano` de `evento.busqueda.empezar`) |
+
+El 12,4 % real es de 70 y más (con los de 85 y más, que casi no trabajan); el juego mide de 70 a 84, así que lo real en ese tramo es algo más alto. **Por verificar** con el cuadro de la ENE por tramos de cinco años (70-74, 75-79). Sigue pendiente: desocupación de 25 a 64 (el doble de la real), ocupación de 15 a 24 (alta: 21,7 % y 66,2 % contra 8,8 % y 41,7 %), informalidad de 45 a 64, muertes (en 200 vidas muere el 70 % antes de los 85) y pensiones.
+
 
 ## Buscar trabajo (N11, 2026-11-10)
 
@@ -574,6 +586,10 @@ Simplificaciones:
 - No se descuenta el 7 % de salud de la pensión (tampoco se hace con la jubilación). La pensión se paga desde el mes siguiente al dictamen y no se devuelve lo cobrado por licencia mientras tanto.
 - El accidente del trabajo todavía paga como los demás (por la AFP o el Estado): la pensión de la mutual (Ley 16.744: 70 % o 35 % del sueldo base) va en D8-3c, junto con la nueva evaluación a los tres años y el paso a la pensión de vejez a los 65.
 - El infarto ahora da licencia (60 días con rehabilitación, 30 sin ella): estimación, sin fuente.
+
+La comisión médica (D8-3b parte 2, 2026-12-05):
+- No hace falta llevar exámenes para pedir la pensión; los antecedentes que lleves se consideran pero no deciden solos, y los exámenes que hagan falta los pide la comisión, con financiamiento compartido entre el afiliado y la AFP según su ingreso ([Superintendencia de Pensiones: ¿Debo presentar antecedentes médicos?](https://www.spensiones.cl/portal/institucional/594/w3-article-2965.html)). Por eso la carpeta del juego se muestra pero no cambia la probabilidad, y los exámenes de la comisión todavía no se cobran: falta el porcentaje de copago por tramo de ingreso.
+- Quien preside la comisión es una médica o un médico de 45 a 66 años: estimación, sin fuente.
 
 
 ## Los papeles de la casa: promesa, tasación y títulos (D7b-2a-1, `economia.vivienda.comprar.tramites`, 2026-12-05)

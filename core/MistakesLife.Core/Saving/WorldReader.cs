@@ -243,7 +243,7 @@ namespace MistakesLife.Core.Saving
                     Statement = disability.Statement, Hearing = Week(disability.HearingWeek), Decided = Week(disability.DecidedWeek),
                     AppealDate = Week(disability.AppealWeek), AppealWithExam = disability.AppealWithExam, Folio = disability.Folio,
                     LossPercent = disability.LossPercent, Pension = disability.Pension, Payer = disability.Payer, Step = disability.Step,
-                    JobSettled = disability.JobSettled,
+                    JobSettled = disability.JobSettled, BoardDoctorId = disability.BoardDoctorId,
                 };
             }
 

@@ -36,5 +36,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si estás en el registro de morosos: por qué deuda, desde cuándo y cuánto. Vacío si no.</summary>
         public string RegistryMessage { get; }
+
+        /// <summary>Desde qué puntaje empieza cada tramo, del más bajo al más alto (en Chile 1, 400, 600 y 800): para el dial.</summary>
+        public IReadOnlyList<int> BandStarts { get; set; } = new List<int>();
+
+        /// <summary>La frase de cada tramo, en el mismo orden que <see cref="BandStarts"/>: el dial los escribe, no solo los pinta.</summary>
+        public IReadOnlyList<string> BandPhrases { get; set; } = new List<string>();
     }
 }
