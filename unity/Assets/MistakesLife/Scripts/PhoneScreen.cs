@@ -138,6 +138,16 @@ namespace MistakesLife.Unity
             DrawFlechazo(page, matchIndex);
         }
 
+        /// <summary>Abre Mercado en una de sus páginas (para las capturas).</summary>
+        public void ShowMercado(LifePresenter presenter, MercadoScreen.Page page, string instrumentId)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            DrawMercado(page, instrumentId);
+        }
+
         public void Show(LifePresenter presenter, bool mail = false, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _presenter = presenter;
@@ -426,6 +436,7 @@ namespace MistakesLife.Unity
                 : app.AppId == InstanteScreen.AppId ? () => DrawInstante(InstanteScreen.Page.Home)
                 : app.AppId == MistakesLife.Core.Economy.JobCallRules.AppId ? (Action)DrawCallLog
                 : app.AppId == FlechazoScreen.AppId ? () => DrawFlechazo(FlechazoScreen.Page.Discover, -1)
+                : app.AppId == MercadoScreen.AppId ? () => DrawMercado(MercadoScreen.Page.Today, string.Empty)
                 : () => DrawEmptyApp(app);
             if (portal != null && app.AppId == portal.AppId)
             {
@@ -891,6 +902,37 @@ namespace MistakesLife.Unity
                 () => Changed?.Invoke(),
                 DrawConversation,
                 figure => photos.Of(figure)), page, matchIndex);
+        }
+
+        /// <summary>Mercado, la app de inversiones: se dibuja en <see cref="MercadoScreen"/>, con sus colores del modo del juego.</summary>
+        private void DrawMercado(MercadoScreen.Page page, string instrumentId)
+        {
+            PeoplePhotos photos = _peoplePhotos ??= new PeoplePhotos(_parent);
+            photos.Trim();
+            MercadoScreen.Draw(new MercadoScreen.Frame(
+                _body,
+                _presenter!,
+                title =>
+                {
+                    Prepare(home: false, title: title, back: DrawHome);
+                    _screenImage.color = Theme.MercadoBack;
+                    _scrollImage.color = Theme.MercadoBack;
+                    _appBarImage.color = Theme.MercadoBack;
+                    _appTitle.color = Theme.MercadoAccent;
+                    TMP_FontAsset? brand = Fonts.Brand("mercado", true);
+                    if (brand != null)
+                    {
+                        // La letra de la marca ya es gruesa: con negrita encima TextMeshPro la cambia por la del juego.
+                        _appTitle.font = brand;
+                        _appTitle.fontStyle = FontStyles.Normal;
+                    }
+
+                    _clock.color = Theme.MercadoInk;
+                    _back.GetComponentInChildren<TextMeshProUGUI>().color = Theme.MercadoAccent;
+                },
+                DrawMercado,
+                () => Changed?.Invoke(),
+                figure => photos.Of(figure)), page, instrumentId);
         }
 
         /// <summary>
