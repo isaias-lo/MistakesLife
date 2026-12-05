@@ -9,7 +9,7 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class MercadoView
     {
-        public MercadoView(string appName, string schedule, string indexLabel, MercadoChangeView indexWeek, MercadoChangeView indexYear,
+        public MercadoView(string appName, string indexLabel, MercadoChangeView indexWeek, MercadoChangeView indexYear,
             IReadOnlyList<MercadoChartView> indexCharts, string phaseNote,
             IReadOnlyList<MercadoRowView> risers, IReadOnlyList<MercadoRowView> fallers, IReadOnlyList<MercadoSectorView> sectors,
             bool canTrade, string blockedNote, string cashLabel, string totalLabel, string gainLabel, MercadoChangeView gain,
@@ -17,7 +17,6 @@ namespace MistakesLife.Core.Presentation
             IReadOnlyList<MercadoOrderView> orders)
         {
             AppName = appName;
-            Schedule = schedule;
             IndexLabel = indexLabel;
             IndexWeek = indexWeek;
             IndexYear = indexYear;
@@ -40,8 +39,6 @@ namespace MistakesLife.Core.Presentation
 
         public string AppName { get; }
 
-        /// <summary>El horario del remate ("Remate de lunes a viernes, de 9:30 a 16:00").</summary>
-        public string Schedule { get; }
 
         /// <summary>El índice de la bolsa, en puntos.</summary>
         public string IndexLabel { get; }

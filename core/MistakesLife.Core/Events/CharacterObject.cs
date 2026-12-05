@@ -1475,6 +1475,16 @@ namespace MistakesLife.Core.Events
                         return Value.Null;
                     }
 
+                case "reaccionar_desplome":
+                    ((EventScope)scope).RequireWritable("jugador.reaccionar_desplome");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text
+                        || (args[0].AsText(method) != Economy.StockMarketRules.CrashHold && args[0].AsText(method) != Economy.StockMarketRules.CrashSell && args[0].AsText(method) != Economy.StockMarketRules.CrashBuy))
+                    {
+                        throw new ScriptException("jugador.reaccionar_desplome: espera 'aguantar', 'vender' o 'comprar', por ejemplo reaccionar_desplome('aguantar').");
+                    }
+
+                    Economy.StockMarketRules.ReactToCrash(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method));
+                    return Value.Null;
                 case "reclamar_licencia":
                     ((EventScope)scope).RequireWritable("jugador.reclamar_licencia");
                     if (args.Length != 1 || args[0].Kind != ValueKind.Number)

@@ -2905,7 +2905,8 @@ namespace MistakesLife.Core.Content
                 var keys = new List<string> { Economy.StockMarketRules.BuyMovement, Economy.StockMarketRules.SellMovement, Economy.StockMarketRules.DividendMovement, Economy.StockMarketRules.DividendJournal };
                 keys.AddRange(Economy.StockMarketRules.OrderJournals);
                 keys.Add(Economy.StockMarketRules.EventJournal);
-                foreach (string happening in market.Events.Select(e => e.Id).Concat(new[] { Economy.StockMarketRules.DividendEvent, Economy.StockMarketRules.ManagerEvent }))
+                keys.AddRange(Economy.StockMarketRules.CrashJournals);
+                foreach (string happening in market.Events.Select(e => e.Id).Concat(new[] { Economy.StockMarketRules.DividendEvent, Economy.StockMarketRules.ManagerEvent, Economy.StockMarketRules.CrashEvent }))
                 {
                     keys.Add(happening);
                     keys.Add(happening + ".noticia");
@@ -4068,6 +4069,11 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "semana_dividendo va de 1 a 52 y abre_minuto es antes de cierra_minuto."));
                 }
 
+                if ((market.IndexFund != null && market.Instrument(market.IndexFund) == null) || market.CrashBuyShare < 0 || market.CrashBuyShare > 1)
+                {
+                    _errors.Add(new ContentError(where, "fondo_indice es un instrumento de la bolsa y compra_en_desplome va de 0 a 1."));
+                }
+
                 if (market.OrderWeeks < 1 || market.OrderWeeks > Time.GameDate.WeeksPerYear)
                 {
                     _errors.Add(new ContentError(where, "vigencia_orden_semanas va de 1 a 52."));
@@ -4342,7 +4348,7 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, "un momento con actividad, fecha o a_pedido necesita con quién (con) o dónde (lugar): sin persona ni lugar con nombre, no detiene el tiempo."));
             }
 
-            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate)
+            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate && !ev.OnStockCrash)
             {
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)

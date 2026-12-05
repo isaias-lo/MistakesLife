@@ -65,6 +65,24 @@ namespace MistakesLife.Core.Economy
         /// <summary>El hecho que queda marcado cuando la empresa paga su dividendo (el precio baja en lo mismo).</summary>
         public const string DividendEvent = "bolsa.hecho.dividendo";
 
+        /// <summary>El id con que se marcan los hechos de la bolsa entera (no de una empresa).</summary>
+        public const string IndexId = "indice";
+
+        /// <summary>
+        /// El hecho de la bolsa entera cuando se desploma al empezar una recesión o una crisis. Si
+        /// tienes algo en la bolsa, ese mes el tiempo se detiene (el momento con "fecha": "desplome_bolsa").
+        /// </summary>
+        public const string CrashEvent = "bolsa.hecho.desplome";
+
+        /// <summary>Lo que puedes hacer en el desplome y la línea del diario que deja cada cosa.</summary>
+        public const string CrashHold = "aguantar";
+
+        public const string CrashSell = "vender";
+
+        public const string CrashBuy = "comprar";
+
+        public static readonly IReadOnlyList<string> CrashJournals = new[] { "diario.bolsa.desplome.aguante", "diario.bolsa.desplome.vendi", "diario.bolsa.desplome.compre" };
+
         /// <summary>El hecho que queda marcado cuando llega otro gerente general.</summary>
         public const string ManagerEvent = "bolsa.hecho.gerente";
 
@@ -537,7 +555,13 @@ namespace MistakesLife.Core.Economy
                     move += Math.Log(1 - phase.EntryDrop);
                 }
 
+                double indexBefore = market.Index;
                 market.CloseIndex(market.Index * Math.Exp(prices + move));
+                if (day == 0 && entering && phase != null && phase.EntryDrop > 0 && date.HasValue)
+                {
+                    market.AddEvent(new StockMarketEvent(date.Value, market.DaysClosed - 1, IndexId, CrashEvent, indexBefore <= 0 ? 0 : (market.Index / indexBefore) - 1));
+                }
+
                 foreach (StockQuote quote in market.Quotes.Values)
                 {
                     StockInstrumentDefinition? instrument = definition.Instrument(quote.InstrumentId);
@@ -563,6 +587,58 @@ namespace MistakesLife.Core.Economy
             }
 
             market.CloseWeek();
+        }
+
+        /// <summary>Si esta semana la bolsa de su país se desplomó y tiene algo en ella (pasa el momento del desplome).</summary>
+        public static bool CrashedNow(World world, Character character)
+        {
+            StockMarket? market = character.Residence == null ? null : world.StockMarketOf(character.Residence.CountryId);
+            return market != null && character.Portfolio != null && character.Portfolio.Holdings.Any()
+                && market.Events.Any(e => e.EventId == CrashEvent && e.Date == world.Date);
+        }
+
+        /// <summary>
+        /// Lo que hace en el desplome: aguantar (no toca nada), vender todo lo que tiene a precio de
+        /// mercado (y retirar sus órdenes de venta) o comprar más del fondo de la bolsa del país con
+        /// la parte de su plata que dice <see cref="StockMarketDefinition.CrashBuyShare"/>. Cada cosa
+        /// deja su línea en el diario (y de ahí, el mensaje de su gente).
+        /// </summary>
+        public static void ReactToCrash(World world, ContentDatabase content, Character character, string reaction)
+        {
+            StockMarketDefinition? definition = For(content, character);
+            switch (reaction)
+            {
+                case CrashSell:
+                    foreach (StockHolding holding in character.Portfolio?.Holdings.ToList() ?? new List<StockHolding>())
+                    {
+                        Sell(world, content, character, holding.InstrumentId, holding.Units);
+                    }
+
+                    foreach (StockOrder order in character.Portfolio?.Orders.Where(o => o.Kind == StockTradeKind.Sell).ToList() ?? new List<StockOrder>())
+                    {
+                        character.Portfolio!.RemoveOrder(order);
+                    }
+
+                    world.WriteJournal(character.Id, CrashJournals[1]);
+                    return;
+                case CrashBuy:
+                    string? fund = definition?.IndexFund;
+                    StockQuote? quote = fund == null || character.Residence == null ? null : world.StockMarketOf(character.Residence.CountryId)?.Quote(fund);
+                    if (definition != null && fund != null && quote != null)
+                    {
+                        int units = MaxUnits(definition, quote.Price, Math.Max(0, character.Money) * (decimal)definition.CrashBuyShare);
+                        if (units > 0)
+                        {
+                            Buy(world, content, character, fund, units);
+                        }
+                    }
+
+                    world.WriteJournal(character.Id, CrashJournals[2]);
+                    return;
+                default:
+                    world.WriteJournal(character.Id, CrashJournals[0]);
+                    return;
+            }
         }
 
         /// <summary>
