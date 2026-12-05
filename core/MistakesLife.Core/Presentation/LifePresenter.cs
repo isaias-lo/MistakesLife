@@ -3836,6 +3836,12 @@ namespace MistakesLife.Core.Presentation
                     papers.ApprovalExpires is GameDate expires ? Text("ui.tramites.preaprobacion.vale", T(purchase.PaidWith!), DateLabel(expires)) : T(purchase.PaidWith!)));
             }
 
+            // Lo que te contó el vecino antes de la promesa (D7b-2a-4), si le preguntaste.
+            if (purchase.NeighborAsked)
+            {
+                steps.Add(new PaperworkStepView(PaperworkStepView.Done, T("ui.tramites.vecino"), T("ui.tramites.vecino." + (purchase.Secret ?? "nada"))));
+            }
+
             // La promesa.
             string promiseState;
             string promise;
@@ -3862,6 +3868,16 @@ namespace MistakesLife.Core.Presentation
             }
 
             steps.Add(new PaperworkStepView(promiseState, T("ui.tramites.promesa"), promise));
+
+            // El certificado de dominio que pediste antes de firmar la promesa (D7b-2a-4), si lo pediste.
+            if (papers.DeedChecked)
+            {
+                string deed = papers.PromiseSigned ? PaperworkRules.DeedOk : PaperworkRules.DeedResult(world, player);
+                string deedState = deed == PaperworkRules.DeedAsked ? PaperworkStepView.Running
+                    : deed == PaperworkRules.DeedMismatch ? PaperworkStepView.Decide
+                    : PaperworkStepView.Done;
+                steps.Add(new PaperworkStepView(deedState, T("ui.tramites.dominio"), T("ui.tramites.dominio." + deed)));
+            }
 
             // La tasación (solo con crédito: la pide el banco).
             if (loan)

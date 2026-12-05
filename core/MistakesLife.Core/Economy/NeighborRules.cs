@@ -27,10 +27,10 @@ namespace MistakesLife.Core.Economy
         /// <summary>La marca que lleva quien es vecino de esa persona (va en el vecino, así se guarda sola).</summary>
         public static string Flag(Character character) => "vecino_de." + (character ?? throw new ArgumentNullException(nameof(character))).Id;
 
-        /// <summary>Los vecinos vivos de esa persona mientras arrienda, en el orden en que llegaron al mundo.</summary>
+        /// <summary>Los vecinos vivos de esa persona mientras arrienda o vive en su casa propia, en el orden en que llegaron al mundo.</summary>
         public static IReadOnlyList<Character> Neighbors(World world, Character character)
         {
-            if (character.Lease == null)
+            if (character.Lease == null && character.Home?.LivesThere != true)
             {
                 return Array.Empty<Character>();
             }
@@ -73,7 +73,16 @@ namespace MistakesLife.Core.Economy
             }
 
             CommuneDefinition? commune = ListingRules.Commune(content, character, character.Residence.CommuneId);
-            for (int i = 0; i < Count; i++)
+            int first = 0;
+            if (character.Home?.LivesThere == true && character.Home.Purchase.NeighborAsked && HomeVisitRules.HouseNeighbor(world, character) is Character known)
+            {
+                // El vecino al que le preguntaste antes de comprar (D7b-2a-4) ahora es tu vecino de verdad.
+                known.ClearFlag(HomeVisitRules.HouseNeighborFlag(character));
+                known.SetFlag(flag);
+                first = 1;
+            }
+
+            for (int i = first; i < Count; i++)
             {
                 FamilyFactory.CreateNeighbor(world, content, character, commune, i).SetFlag(flag);
             }

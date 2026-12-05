@@ -45,5 +45,31 @@
     "si_no_respondes": {
       "carino": -2
     }
+  },
+  {
+    "id": "chat.madre.casa_humedad",
+    "de": "madre",
+    "al_anotar": [
+      "diario.casa.humedad"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.madre.casa_humedad.resp.gracias",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.madre.casa_ruido",
+    "de": "madre",
+    "al_anotar": [
+      "diario.casa.ruido"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.madre.casa_ruido.resp.risa",
+        "carino": 2
+      }
+    ]
   }
 ]

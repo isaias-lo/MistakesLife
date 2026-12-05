@@ -61,11 +61,25 @@ namespace MistakesLife.Core.Economy
         public const string DesistedJournal = "diario.casa.desisti";
         public const string DesistedLostJournal = "diario.casa.desisti_sin_garantia";
 
+        /// <summary>El certificado de dominio vigente (D7b-2a-4, idea 9): lo pagas en el Conservador y llega la semana siguiente.</summary>
+        public const string DeedMovement = "movimiento.certificado_dominio";
+        public const string DeedAsked = "pedido";
+        public const string DeedOk = "ok";
+        public const string DeedMismatch = "no_calza";
+
+        /// <summary>Lo que anota el diario si denuncias al falso dueño antes de firmar, y si la estafa aparece en el estudio de títulos.</summary>
+        public const string ReportedJournal = "diario.casa.denuncia_falso_dueno";
+        public const string ScammedJournal = "diario.casa.falso_dueno";
+
+        /// <summary>Cuánta felicidad se pierde al saber que la garantía se la llevó un estafador (estimación).</summary>
+        public const int ScamHappiness = 8;
+
         /// <summary>Todas las líneas del diario de los papeles (para revisar que tengan texto y quien las escuche).</summary>
         public static IEnumerable<string> Journals(IEnumerable<string> bankIds)
         {
             foreach (string key in new[] { PromiseSignedJournal, ClauseYesJournal, ClauseNoJournal, DiscountYesJournal, DiscountNoJournal,
-                TitlesOkJournal, TitlesFixedJournal, DesistedJournal, DesistedLostJournal, TitlesJournal(ExtensionProblem), TitlesJournal(InheritanceProblem) })
+                TitlesOkJournal, TitlesFixedJournal, DesistedJournal, DesistedLostJournal, TitlesJournal(ExtensionProblem), TitlesJournal(InheritanceProblem),
+                ReportedJournal, ScammedJournal })
             {
                 yield return key;
             }
@@ -89,7 +103,9 @@ namespace MistakesLife.Core.Economy
             "ui.tramites.titulos.limpios", "ui.tramites.titulos.con", "ui.tramites.titulos.encontro", "ui.tramites.titulos.arreglando",
             "ui.tramites.problema." + ExtensionProblem, "ui.tramites.problema." + InheritanceProblem, "ui.tramites.plata", "ui.tramites.plata.detalle",
             "ui.tramites.firma", "ui.tramites.firma.detalle", "ui.tramites.inscripcion", "ui.tramites.inscripcion.detalle", "ui.tramites.plazo.preaprobacion",
-            "ui.tramites.plazo.firma", "ui.tramites.nota.credito", "ui.tramites.nota.contado", "ui.tramites.echarse_atras", "ui.tramites.echarse_atras.pierdes",
+            "ui.tramites.plazo.firma", DeedMovement, "ui.tramites.dominio", "ui.tramites.dominio." + DeedAsked, "ui.tramites.dominio." + DeedOk,
+            "ui.tramites.dominio." + DeedMismatch, "ui.tramites.vecino", "ui.tramites.vecino.nada", "ui.tramites.vecino." + HomeVisitRules.Damp,
+            "ui.tramites.vecino." + HomeVisitRules.Noise, "ui.tramites.vecino." + HomeVisitRules.CommonFeesDebt, "ui.tramites.nota.credito", "ui.tramites.nota.contado", "ui.tramites.echarse_atras", "ui.tramites.echarse_atras.pierdes",
         };
 
         /// <summary>Lo que el banco escribe de la tasación: "diario.casa.tasacion.nacional.baja" o ".ok".</summary>
@@ -126,6 +142,7 @@ namespace MistakesLife.Core.Economy
 
             paperwork.Pending = Promise;
             paperwork.PendingSince = paperwork.PromiseDate;
+            paperwork.FakeSeller = world.Random.Fork($"casa.dominio.{player.Id}.{purchase.ListingId}").Chance(definition.FakeSeller);
             purchase.Paperwork = paperwork;
         }
 
@@ -195,6 +212,78 @@ namespace MistakesLife.Core.Economy
             paperwork.AskedClause = clause;
             paperwork.AnswerDate = world.Date.AddWeeks(Definition(content, player)!.AnswerWeeks);
             Clear(paperwork);
+        }
+
+        /// <summary>Lo que cuesta hoy el certificado de dominio vigente.</summary>
+        public static decimal DeedCost(World world, ContentDatabase content, Character player)
+        {
+            PaperworkDefinition definition = Definition(content, player) ?? throw new InvalidOperationException("Su país no tiene papeles de compra.");
+            return Math.Round(definition.DeedCertificateUnits * PurchaseRules.UnitValue(world, content, player), 0, MidpointRounding.AwayFromZero);
+        }
+
+        /// <summary>Si puede pedir el certificado de dominio: lo espera la promesa, no lo pidió antes y tiene con qué pagarlo.</summary>
+        public static bool CanCheckDeed(World world, ContentDatabase content, Character player)
+        {
+            return Due(world, player) == Promise && !Of(player)!.DeedChecked
+                && Definition(content, player)!.DeedCertificateUnits > 0 && player.Money >= DeedCost(world, content, player);
+        }
+
+        /// <summary>
+        /// Pide el certificado de dominio vigente al Conservador antes de firmar (D7b-2a-4, idea 9): lo paga
+        /// hoy y llega la semana siguiente; ahí vuelve a la notaría a decidir, sabiendo a nombre de quién
+        /// está inscrita la casa.
+        /// </summary>
+        public static void CheckDeed(World world, ContentDatabase content, Character player)
+        {
+            if (!CanCheckDeed(world, content, player))
+            {
+                throw new InvalidOperationException("Ahora no puede pedir el certificado de dominio.");
+            }
+
+            HomePaperwork paperwork = Of(player)!;
+            player.Move(world.Date, DeedMovement, -DeedCost(world, content, player));
+            paperwork.DeedChecked = true;
+            paperwork.PendingSince = world.Date.AddWeeks(1);
+        }
+
+        /// <summary>
+        /// Lo que dice el certificado: "" si no lo pidió, "pedido" si todavía no llega, "ok" si quien vende
+        /// es el dueño inscrito y "no_calza" si la casa está inscrita a nombre de otra persona.
+        /// </summary>
+        public static string DeedResult(World world, Character player)
+        {
+            HomePaperwork? paperwork = Of(player);
+            if (paperwork == null || !paperwork.DeedChecked)
+            {
+                return "";
+            }
+
+            if (paperwork.PendingSince is GameDate since && since.TotalWeeks > world.Date.TotalWeeks)
+            {
+                return DeedAsked;
+            }
+
+            return paperwork.FakeSeller ? DeedMismatch : DeedOk;
+        }
+
+        /// <summary>
+        /// El certificado no calza y lo denuncia a la PDI antes de firmar: no deja ninguna garantía, el
+        /// corredor lo acompaña y la casa se deja.
+        /// </summary>
+        public static void ReportFakeSeller(World world, ContentDatabase content, Character player)
+        {
+            if (DeedResult(world, player) != DeedMismatch || Of(player)!.PromiseSigned)
+            {
+                throw new InvalidOperationException("No hay un certificado que no calce antes de la promesa.");
+            }
+
+            // Todavía no firma la promesa: no dejó garantía, así que no hay nada que devolver.
+            world.WriteJournal(player.Id, ReportedJournal);
+            player.HomePurchase = null;
+            if (player.Lease != null && player.Home == null)
+            {
+                player.Lease.NoticeGivenOn = null;
+            }
         }
 
         /// <summary>Si ya hay una tasación baja esperando su decisión y todavía puede pedir que bajen el precio.</summary>
@@ -413,6 +502,12 @@ namespace MistakesLife.Core.Economy
                 return;
             }
 
+            if (paperwork.FakeSeller)
+            {
+                Scammed(world, player);
+                return;
+            }
+
             GameRandom random = world.Random.Fork($"casa.titulos.{player.Id}.{purchase.ListingId}");
             bool house = HousingRules.FormOf(content, player, purchase.TypeId) == "vivienda.casa";
             if (house && random.Chance(definition.TitleProblem))
@@ -425,6 +520,21 @@ namespace MistakesLife.Core.Economy
 
             world.WriteJournal(player.Id, TitlesOkJournal);
             Ready(world, content, player);
+        }
+
+        /// <summary>
+        /// El estudio de títulos descubre que quien firmó la promesa no es el dueño inscrito (una estafa con
+        /// carnet falso): la garantía se la llevó el estafador y la casa no se puede comprar.
+        /// </summary>
+        private static void Scammed(World world, Character player)
+        {
+            world.WriteJournal(player.Id, ScammedJournal);
+            player.Stats.Happiness -= ScamHappiness;
+            player.HomePurchase = null;
+            if (player.Lease != null && player.Home == null)
+            {
+                player.Lease.NoticeGivenOn = null;
+            }
         }
 
         /// <summary>Lo que cualquiera haría si no alcanza a decidir: firmar si puede, seguir con la tasación, esperar los títulos.</summary>

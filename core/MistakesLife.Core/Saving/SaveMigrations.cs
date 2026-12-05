@@ -517,6 +517,10 @@ namespace MistakesLife.Core.Saving
             // tasa propia de una deuda (el crédito hipotecario). Un guardado viejo no tiene nada de eso; una
             // escritura firmada sin crédito hipotecario lo recibe la semana siguiente.
             [81] = save => { },
+
+            // 82 → 83: el vecino y el certificado de dominio (D7b-2a-4). Una casa guardada no esconde nada
+            // y nadie preguntó; unos papeles guardados no tienen certificado ni falso dueño.
+            [82] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

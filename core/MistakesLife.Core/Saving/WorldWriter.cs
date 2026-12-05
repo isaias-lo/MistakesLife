@@ -732,8 +732,11 @@ namespace MistakesLife.Core.Saving
                     Pending = p.Pending, PendingSinceWeek = p.PendingSince?.TotalWeeks,
                     SigningWeek = p.SigningDate?.TotalWeeks, Postponed = p.Postponed, DeadlineWarned = p.DeadlineWarned, Signed = p.Signed,
                     LoanUnits = p.LoanUnits, CostsPaid = p.CostsPaid, RegistryWeek = p.RegistryDate?.TotalWeeks, Registered = p.Registered,
-                    Folio = p.Folio, Number = p.Number, KeysWeek = p.KeysDate?.TotalWeeks,
+                    Folio = p.Folio, Number = p.Number, KeysWeek = p.KeysDate?.TotalWeeks, DeedChecked = p.DeedChecked, FakeSeller = p.FakeSeller,
                 } : null,
+                Secret = purchase.Secret,
+                NeighborAsked = purchase.NeighborAsked,
+                NeighborVisit = purchase.NeighborVisit,
             };
         }
     }

@@ -236,5 +236,50 @@
         "carino": 1
       }
     ]
+  },
+  {
+    "id": "chat.corredor.denuncia_falso_dueno",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.denuncia_falso_dueno"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.denuncia_falso_dueno.resp.gracias",
+        "carino": 3
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.falso_dueno",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.falso_dueno"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.falso_dueno.resp.rabia"
+      },
+      {
+        "id": "chat.corredor.falso_dueno.resp.denuncia",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.deuda_gastos_comunes",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.deuda_gastos_comunes"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.deuda_gastos_comunes.resp.ok"
+      },
+      {
+        "id": "chat.corredor.deuda_gastos_comunes.resp.rabia",
+        "carino": -1
+      }
+    ]
   }
 ]
