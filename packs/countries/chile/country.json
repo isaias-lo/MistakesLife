@@ -505,6 +505,7 @@
       "vigencia_orden_semanas": 4,
       "fondo_indice": "fondo.chile.acciones_chile",
       "compra_en_desplome": 0.1,
+      "datos": { "carino_minimo": 60, "adentro": 0.25, "rumor_semana": 0.04, "rumor_cierto": 0.43, "cmf_probabilidad": 0.25, "cmf_oficio_semanas": 13, "cmf_multa_semanas": 39, "cmf_multa_veces": 2 },
       "parte_en_bolsa": 0.3,
       "indice_inicial": 1000,
       "fases": [

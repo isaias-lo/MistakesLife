@@ -223,6 +223,9 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case Economy.StockTipRules.Sender:
+                    ids.AddRange(Economy.StockTipRules.Tippers(world, character).Select(c => c.Id));
+                    break;
                 case "flechazo":
                     ids.AddRange(FlechazoRules.DatePeople(world, character).Select(c => c.Id));
                     break;

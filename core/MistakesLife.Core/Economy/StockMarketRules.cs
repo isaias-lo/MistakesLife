@@ -511,11 +511,22 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public static void SimulateWeek(StockMarket market, StockMarketDefinition definition, string? phaseId, double inflation, GameRandom random, GameDate? date = null)
         {
-            // Los hechos de la semana: a cada empresa le puede pasar uno, en un día de bolsa.
-            // Se sortean aparte para que agregar un hecho no cambie cómo se mueve el resto.
-            var happenings = new Dictionary<string, (int Day, StockEventDefinition Event, double Effect)>();
+            // Los hechos de la semana se decidieron la semana pasada (y quienes trabajan ahí ya
+            // lo sabían); ahora se deciden los de la semana que viene. A cada empresa le puede
+            // pasar uno por semana, en un día de bolsa. Se sortean aparte para que agregar un
+            // hecho no cambie cómo se mueve el resto.
+            var happenings = new Dictionary<string, (int Day, string EventId, double Effect)>();
             if (date.HasValue)
             {
+                foreach (StockUpcomingEvent upcoming in market.TakeUpcoming(date.Value))
+                {
+                    if (!happenings.ContainsKey(upcoming.InstrumentId))
+                    {
+                        happenings[upcoming.InstrumentId] = (upcoming.WeekDay, upcoming.EventId, upcoming.Effect);
+                    }
+                }
+
+                GameDate next = date.Value.AddWeeks(1);
                 GameRandom luck = random.Fork("hechos");
                 foreach (StockQuote quote in market.Quotes.Values)
                 {
@@ -526,14 +537,14 @@ namespace MistakesLife.Core.Economy
 
                     foreach (StockEventDefinition happening in definition.Events)
                     {
-                        if ((happening.Weeks.Count > 0 && !happening.Weeks.Contains(date.Value.WeekOfYear)) || luck.NextDouble() >= happening.ProbabilityIn(phaseId))
+                        if ((happening.Weeks.Count > 0 && !happening.Weeks.Contains(next.WeekOfYear)) || luck.NextDouble() >= happening.ProbabilityIn(phaseId))
                         {
                             continue;
                         }
 
                         int day = (int)Math.Floor(luck.NextDouble() * StockMarket.DaysPerWeek);
                         double effect = happening.MinEffect + (luck.NextDouble() * (happening.MaxEffect - happening.MinEffect));
-                        happenings[quote.InstrumentId] = (Math.Min(day, StockMarket.DaysPerWeek - 1), happening, effect);
+                        market.AddUpcoming(new StockUpcomingEvent(next, Math.Min(day, StockMarket.DaysPerWeek - 1), quote.InstrumentId, happening.Id, effect));
                         break;
                     }
                 }
@@ -581,7 +592,7 @@ namespace MistakesLife.Core.Economy
                     quote.Close(Math.Max(0.01m, Math.Round(price, 2, MidpointRounding.AwayFromZero)));
                     if (happens)
                     {
-                        market.AddEvent(new StockMarketEvent(date!.Value, market.DaysClosed - 1, quote.InstrumentId, happening.Event.Id, quote.DayChange));
+                        market.AddEvent(new StockMarketEvent(date!.Value, market.DaysClosed - 1, quote.InstrumentId, happening.EventId, quote.DayChange));
                     }
                 }
             }

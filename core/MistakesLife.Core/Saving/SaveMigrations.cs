@@ -517,6 +517,11 @@ namespace MistakesLife.Core.Saving
             // tasa propia de una deuda (el crédito hipotecario). Un guardado viejo no tiene nada de eso; una
             // escritura firmada sin crédito hipotecario lo recibe la semana siguiente.
             [81] = save => { },
+
+            // 82 → 83: los datos de la bolsa (Mercado, parte 3c-2): los hechos se deciden una semana antes
+            // y tu gente te los puede contar. Una partida vieja no tiene hechos por venir ni datos: la
+            // primera semana no se informa ningún hecho y desde ahí se deciden con una semana de adelanto.
+            [82] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

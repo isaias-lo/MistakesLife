@@ -370,8 +370,10 @@ namespace MistakesLife.Core.Tests
             // (unos bytes), es otra vida. Sin los eventos nuevos de la tarjeta, las vidas 1 a 6 ya pesaban entre 254 y
             // 335 KB a los 85. Con lo que ganas y pierdes con cada gasto (D6-3a: el ánimo, la salud y la
             // energía se mueven con lo que pagas, y dos momentos nuevos) la vida vuelve a cambiar y queda en
-            // unos 357 KB. El tope deja margen para el contenido nuevo sin dejar que se dispare.
-            Assert.True(bytes < 380_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
+            // unos 357 KB. Con los datos de la bolsa (Mercado 3c-2: los hechos que vienen y los datos que te
+            // cuentan, en cada foto) y la vida que cambia con ellos, llegó a unos 382 KB.
+            // El tope deja margen para el contenido nuevo sin dejar que se dispare.
+            Assert.True(bytes < 395_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
         }
 
         [Fact]
