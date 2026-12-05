@@ -185,6 +185,12 @@ namespace MistakesLife.Core.Saving
         /// <summary>Desde qué semana rige cada gasto del presupuesto (null en guardados viejos).</summary>
         public Dictionary<string, int>? BudgetSince { get; set; }
 
+        /// <summary>La carpeta de papeles (null en guardados viejos o si está vacía).</summary>
+        public List<PaperData>? Papers { get; set; }
+
+        /// <summary>Lo que la carpeta ya anotó, o null.</summary>
+        public PaperTrailData? PaperTrail { get; set; }
+
         /// <summary>Plan de salud privado, o null si está en la previsión pública.</summary>
         public string? HealthPlanId { get; set; }
 

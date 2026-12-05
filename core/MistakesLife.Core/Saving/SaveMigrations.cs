@@ -521,6 +521,10 @@ namespace MistakesLife.Core.Saving
             // 82 → 83: el vecino y el certificado de dominio (D7b-2a-4). Una casa guardada no esconde nada
             // y nadie preguntó; unos papeles guardados no tienen certificado ni falso dueño.
             [82] = save => { },
+
+            // 83 → 84: la carpeta de papeles (D15-5c). Un guardado viejo no tiene carpeta: la primera
+            // semana se anota lo que ya tiene (contrato vigente, títulos, arriendo, casa, licencias).
+            [83] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

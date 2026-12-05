@@ -1960,6 +1960,84 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// La tapa de tu carpeta (D15-5c): una carpeta de cartón con su pestaña arriba a la
+        /// izquierda, de quién es (en letra de máquina), su nombre grande y cuántos papeles tiene.
+        /// </summary>
+        public static RectTransform FolderCover(Transform parent, string owner, string title, string count)
+        {
+            RectTransform folder = Stack(parent, "Tapa de la carpeta", 0);
+
+            // La pestaña de la carpeta, del mismo cartón.
+            RectTransform tabLine = Line(folder, "Pestaña");
+            RectTransform tab = UiFactory.Child(tabLine, "Lengüeta");
+            Image tabImage = tab.gameObject.AddComponent<Image>();
+            tabImage.sprite = Straight;
+            tabImage.type = Image.Type.Sliced;
+            tabImage.color = Theme.Folder;
+            tabImage.raycastTarget = false;
+            LayoutElement tabSize = tab.gameObject.AddComponent<LayoutElement>();
+            tabSize.minWidth = tabSize.preferredWidth = FolderTabWidth;
+            tabSize.minHeight = tabSize.preferredHeight = FolderTabHeight;
+
+            RectTransform cover = Stack(folder, "Cartón", 8);
+            Image coverImage = cover.gameObject.AddComponent<Image>();
+            coverImage.sprite = Straight;
+            coverImage.type = Image.Type.Sliced;
+            coverImage.color = Theme.Folder;
+            coverImage.raycastTarget = false;
+            cover.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 28, 32);
+            UiFactory.Label(cover, owner, TextSize.Note, Theme.FolderInk, FontStyles.UpperCase, Face.Mono);
+            UiFactory.Label(cover, title, TextSize.BigTitle, Theme.FolderInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(cover, count, TextSize.Body, Theme.FolderInk, FontStyles.Bold, Face.Mono);
+            return folder;
+        }
+
+        /// <summary>
+        /// Un papel de la carpeta, cerrado (D15-5c): una hoja beige con el ícono de su pestaña, su
+        /// nombre, quién lo dio y cuándo; a la derecha su pestaña y su timbre con la palabra escrita
+        /// (en rojo si es malo: el color nunca va solo). Se toca para abrirlo.
+        /// </summary>
+        public static RectTransform PaperSlip(Transform parent, string icon, string title, string line, string tag, string stamp, bool bad, UnityAction onClick)
+        {
+            RectTransform slip = Line(parent, "Papel");
+            Image paper = slip.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            HorizontalLayoutGroup layout = slip.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(28, 28, 24, 24);
+            layout.spacing = 24;
+
+            Icons.Place(slip, icon, PaperIconSize, Theme.PaperMutedInk);
+            RectTransform words = Stack(slip, "Qué papel es", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(words, title, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
+            if (line.Length > 0)
+            {
+                UiFactory.Label(words, line, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            RectTransform side = Stack(slip, "Pestaña y timbre", 6);
+            TextMeshProUGUI tagLabel = UiFactory.Label(side, tag, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            tagLabel.alignment = TextAlignmentOptions.Right;
+            KeepWhole(tagLabel);
+            TextMeshProUGUI stampLabel = UiFactory.Label(side, stamp, TextSize.Note, bad ? Theme.BadPaperInk : Theme.GoodPaperInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            stampLabel.alignment = TextAlignmentOptions.Right;
+            KeepWhole(stampLabel);
+
+            UnityEngine.UI.Button button = slip.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = paper;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+            slip.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
+            return slip;
+        }
+
+        private const int FolderTabWidth = 240;
+        private const int FolderTabHeight = 36;
+        private const int PaperIconSize = 52;
+
+        /// <summary>
         /// El dial de tu puntaje (D15-3h3): medio aro con los tramos del país y la aguja en tu
         /// puntaje, el número grande debajo y la frase de tu tramo. Abajo la leyenda: cada tramo
         /// con su color, su frase y desde dónde parte; el tuyo en negrita y con

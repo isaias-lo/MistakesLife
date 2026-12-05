@@ -69,6 +69,12 @@ namespace MistakesLife.Unity
         /// <summary>Papel de diario viejo, beige oscuro (Isaias, 29-11-2026: sobre el fondo negro un papel casi blanco molesta a los ojos; el modo blanco tendrá el suyo): tarjetas de eventos, boletas, hojas y etiquetas de los lugares.</summary>
         public static readonly Color Paper = UiFactory.Hex(0xBCAB8C);
 
+        /// <summary>El cartón de tu carpeta de papeles (D15-5c): café claro, más oscuro que el papel para que los papeles se vean encima.</summary>
+        public static readonly Color Folder = UiFactory.Hex(0x9C7A4C);
+
+        /// <summary>Tinta sobre el cartón de la carpeta.</summary>
+        public static readonly Color FolderInk = UiFactory.Hex(0x121212);
+
         /// <summary>Tinta sobre el papel (#121212).</summary>
         public static readonly Color PaperInk = UiFactory.Hex(0x121212);
 

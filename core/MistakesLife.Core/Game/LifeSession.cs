@@ -115,7 +115,8 @@ namespace MistakesLife.Core.Game
                 .Register(new ChatSystem(content))
                 .Register(new InstanteSystem(content))
                 .Register(new FlechazoSystem(content))
-                .Register(new WishSystem(content));
+                .Register(new WishSystem(content))
+                .Register(new PaperSystem(content));
         }
 
         private static World NewWorld(ContentDatabase content, ulong seed, string? countryId)
