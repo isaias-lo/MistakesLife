@@ -49,6 +49,15 @@ namespace MistakesLife.Core.Analysis
         /// <summary>Semillas por tipo: plantadas, despertadas, resueltas y olvidadas.</summary>
         public SortedDictionary<string, SeedStats> Seeds { get; } = new SortedDictionary<string, SeedStats>(StringComparer.Ordinal);
 
+        /// <summary>Trabajo por tramo de edad, anotado en cada cumpleaños de cada vida.</summary>
+        public WorkByAge WorkByAge { get; } = new WorkByAge();
+
+        /// <summary>Tramos de edad del informe, como los de la CASEN y la ENE.</summary>
+        public static readonly (int From, int To)[] WorkAgeGroups =
+        {
+            (15, 19), (20, 24), (25, 34), (35, 44), (45, 54), (55, 64), (60, 64), (65, 69), (70, 74), (75, 79), (70, 84),
+        };
+
         /// <summary>Cuántas vidas terminan con cada marca (por ejemplo "trabaja_software").</summary>
         public SortedDictionary<string, int> FinalFlags { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
 
@@ -252,6 +261,21 @@ namespace MistakesLife.Core.Analysis
             string sizes = string.Join(", ", FinalCompanySizes.Select(s => $"{s.Key.Substring(s.Key.LastIndexOf('.') + 1)} {(inCompany == 0 ? 0 : 100.0 * s.Value / inCompany).ToString("0", ci)} %"));
             sb.AppendLine($"- Terminan en una empresa: {inCompany} vidas ({sizes}); empresas quebradas: {CompaniesClosed}");
             sb.AppendLine($"- Inflación anual promedio: {(AverageAnnualInflation * 100).ToString("0.0", ci)} %");
+            sb.AppendLine();
+            sb.AppendLine("## Trabajo por tramo de edad (en cada cumpleaños, solo los vivos)");
+            sb.AppendLine();
+            sb.AppendLine("| Tramo | Años vividos | Trabajan % | Informales (de los que trabajan) % | Desempleo % |");
+            sb.AppendLine("|---|---:|---:|---:|---:|");
+            foreach (var (from, to) in WorkAgeGroups)
+            {
+                if (WorkByAge.Alive(from, to) == 0)
+                {
+                    continue;
+                }
+
+                sb.AppendLine($"| {from} a {to} | {WorkByAge.Alive(from, to)} | {WorkByAge.PercentWorking(from, to).ToString("0.0", ci)} | {WorkByAge.PercentInformalOfWorkers(from, to).ToString("0.0", ci)} | {WorkByAge.PercentUnemployed(from, to).ToString("0.0", ci)} |");
+            }
+
             sb.AppendLine();
             sb.AppendLine("## Cómo terminan las vidas (marcas)");
             sb.AppendLine();
