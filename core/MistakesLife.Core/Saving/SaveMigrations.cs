@@ -480,6 +480,16 @@ namespace MistakesLife.Core.Saving
             // 72 → 73: la bolsa y la app Mercado. Las partidas viejas no tienen bolsa ni cuenta en
             // la corredora: la bolsa abre la próxima semana con sus precios iniciales.
             [72] = save => { },
+
+            // 73 → 74 y 74 → 75: quedaron para otros cambios que se están haciendo a la vez
+            // (el crédito de la casa entre los dos y la pensión de invalidez). Si se unen
+            // antes, sus pasos reemplazan a estos.
+            [73] = save => { },
+            [74] = save => { },
+
+            // 75 → 76: órdenes con precio límite en Mercado. Las partidas viejas no tienen
+            // órdenes esperando: se leen vacías.
+            [75] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

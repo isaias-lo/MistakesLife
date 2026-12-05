@@ -10,5 +10,8 @@ namespace MistakesLife.Core.Saving
         public List<StockHoldingData> Holdings { get; set; } = new List<StockHoldingData>();
 
         public List<StockTradeData> Trades { get; set; } = new List<StockTradeData>();
+
+        /// <summary>Las órdenes con precio límite que esperan (desde la versión 76).</summary>
+        public List<StockOrderData> Orders { get; set; } = new List<StockOrderData>();
     }
 }

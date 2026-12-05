@@ -13,7 +13,8 @@ namespace MistakesLife.Core.Presentation
             IReadOnlyList<MercadoChartView> indexCharts, string phaseNote,
             IReadOnlyList<MercadoRowView> risers, IReadOnlyList<MercadoRowView> fallers, IReadOnlyList<MercadoSectorView> sectors,
             bool canTrade, string blockedNote, string cashLabel, string totalLabel, string gainLabel, MercadoChangeView gain,
-            IReadOnlyList<MercadoHoldingView> holdings, IReadOnlyList<MercadoTradeView> trades, string taxNote)
+            IReadOnlyList<MercadoHoldingView> holdings, IReadOnlyList<MercadoTradeView> trades, string taxNote,
+            IReadOnlyList<MercadoOrderView> orders)
         {
             AppName = appName;
             Schedule = schedule;
@@ -34,6 +35,7 @@ namespace MistakesLife.Core.Presentation
             Holdings = holdings;
             Trades = trades;
             TaxNote = taxNote;
+            Orders = orders;
         }
 
         public string AppName { get; }
@@ -86,5 +88,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Lo que llevas ganado al vender este año y el impuesto que pagará en la declaración; vacío si nada.</summary>
         public string TaxNote { get; }
+
+        /// <summary>Las órdenes con precio límite que esperan, de la más antigua a la más nueva.</summary>
+        public IReadOnlyList<MercadoOrderView> Orders { get; }
     }
 }

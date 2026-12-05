@@ -46,6 +46,24 @@ namespace MistakesLife.Core.Economy
         /// <summary>La línea del diario cuando te pagan dividendos (de ahí sale el correo de la corredora).</summary>
         public const string DividendJournal = "diario.bolsa.dividendo";
 
+        /// <summary>La línea del diario cuando se cumple una orden con precio límite (correo de la corredora).</summary>
+        public const string OrderFilledJournal = "diario.bolsa.orden_cumplida";
+
+        /// <summary>La línea del diario cuando una orden con precio límite vence sin cumplirse.</summary>
+        public const string OrderExpiredJournal = "diario.bolsa.orden_vencida";
+
+        /// <summary>
+        /// La línea del diario cuando el precio llegó pero la orden no se pudo cumplir: al comprar
+        /// no había plata en tu cuenta, o al vender ya no tenías esas acciones.
+        /// </summary>
+        public const string OrderVoidJournal = "diario.bolsa.orden_anulada";
+
+        /// <summary>Las líneas del diario de las órdenes con precio límite.</summary>
+        public static readonly IReadOnlyList<string> OrderJournals = new[] { OrderFilledJournal, OrderExpiredJournal, OrderVoidJournal };
+
+        /// <summary>Cuántas órdenes con precio límite puede tener esperando a la vez.</summary>
+        public const int MaxOrders = 10;
+
         /// <summary>Edad mínima y máxima del gerente general al llegar al cargo.</summary>
         public const int ManagerMinAge = 48;
 
@@ -65,6 +83,8 @@ namespace MistakesLife.Core.Economy
             NoUnits,
             NoMoney,
             NotEnough,
+            NoPrice,
+            TooManyOrders,
         }
 
         /// <summary>La bolsa de ese país, o null si no tiene.</summary>
@@ -162,6 +182,16 @@ namespace MistakesLife.Core.Economy
         public static decimal Fees(StockMarketDefinition definition, decimal amount) =>
             Math.Round(amount * (decimal)definition.Commission * (1 + (decimal)definition.CommissionVat), MidpointRounding.AwayFromZero);
 
+        /// <summary>
+        /// El precio límite a tantos pasos de 1 % del precio de hoy (negativo: más barato), con
+        /// dos decimales si es menor que mil pesos y sin decimales si es mayor, como se transa.
+        /// </summary>
+        public static decimal LimitPrice(decimal price, int percentSteps)
+        {
+            decimal limit = price * (1 + (percentSteps / 100m));
+            return Math.Max(0.01m, Math.Round(limit, limit < 1000 ? 2 : 0, MidpointRounding.AwayFromZero));
+        }
+
         /// <summary>Cuántas unidades alcanza a comprar con esa plata, con la comisión incluida.</summary>
         public static int MaxUnits(StockMarketDefinition definition, decimal price, decimal money)
         {
@@ -232,7 +262,13 @@ namespace MistakesLife.Core.Economy
                 return Refusal.NoUnits;
             }
 
-            decimal amount = units * quote.Price;
+            return BuyAt(world, definition, character, instrumentId, units, quote.Price);
+        }
+
+        /// <summary>Compra a ese precio por unidad, con la comisión, desde su cuenta del banco.</summary>
+        private static Refusal BuyAt(World world, StockMarketDefinition definition, Character character, string instrumentId, int units, decimal price)
+        {
+            decimal amount = units * price;
             decimal fees = Fees(definition, amount);
             if (amount + fees > character.Money)
             {
@@ -244,7 +280,7 @@ namespace MistakesLife.Core.Economy
             StockHolding holding = character.Portfolio.Edit(instrumentId);
             holding.Units += units;
             holding.Cost += amount + fees;
-            character.Portfolio.Add(new StockTrade(world.Date, StockTradeKind.Buy, instrumentId, units, quote.Price, fees, 0));
+            character.Portfolio.Add(new StockTrade(world.Date, StockTradeKind.Buy, instrumentId, units, price, fees, 0));
             return Refusal.None;
         }
 
@@ -273,7 +309,14 @@ namespace MistakesLife.Core.Economy
                 return Refusal.NotEnough;
             }
 
-            decimal amount = units * quote.Price;
+            return SellAt(world, definition, instrument, character, holding, units, quote.Price);
+        }
+
+        /// <summary>Vende a ese precio por unidad; lo que gana queda para el impuesto único.</summary>
+        private static Refusal SellAt(World world, StockMarketDefinition definition, StockInstrumentDefinition instrument, Character character, StockHolding holding, int units, decimal price)
+        {
+            string instrumentId = holding.InstrumentId;
+            decimal amount = units * price;
             decimal fees = Fees(definition, amount);
             decimal cost = units == holding.Units ? holding.Cost : Math.Round(holding.Cost * units / holding.Units, 2, MidpointRounding.AwayFromZero);
             decimal gain = amount - fees - cost;
@@ -286,8 +329,150 @@ namespace MistakesLife.Core.Economy
                 character.IncomeFor(world.Date.Year).StockGains += gain;
             }
 
-            character.Portfolio.Add(new StockTrade(world.Date, StockTradeKind.Sell, instrumentId, units, quote.Price, fees, gain));
+            character.Portfolio.Add(new StockTrade(world.Date, StockTradeKind.Sell, instrumentId, units, price, fees, gain));
             return Refusal.None;
+        }
+
+        /// <summary>
+        /// Deja una orden con precio límite: comprar solo si el precio baja hasta
+        /// <paramref name="limitPrice"/>, o vender solo si sube hasta él. Al dejarla se revisa
+        /// que hoy alcance la plata (o que tenga esas acciones sin otra orden de venta encima);
+        /// la plata no se aparta: se cobra el día que se cumple.
+        /// </summary>
+        public static Refusal PlaceOrder(World world, ContentDatabase content, Character character, StockTradeKind kind, string instrumentId, int units, decimal limitPrice)
+        {
+            Refusal can = CanTrade(world, content, character);
+            if (can != Refusal.None)
+            {
+                return can;
+            }
+
+            StockMarketDefinition definition = For(content, character)!;
+            if (Ensure(world, content, character.Residence!.CountryId)!.Quote(instrumentId) == null || definition.Instrument(instrumentId) == null || kind == StockTradeKind.Dividend)
+            {
+                return Refusal.Unknown;
+            }
+
+            if (units <= 0)
+            {
+                return Refusal.NoUnits;
+            }
+
+            if (limitPrice <= 0)
+            {
+                return Refusal.NoPrice;
+            }
+
+            if (character.Portfolio != null && character.Portfolio.Orders.Count >= MaxOrders)
+            {
+                return Refusal.TooManyOrders;
+            }
+
+            if (kind == StockTradeKind.Buy)
+            {
+                decimal amount = units * limitPrice;
+                if (amount + Fees(definition, amount) > character.Money)
+                {
+                    return Refusal.NoMoney;
+                }
+            }
+            else
+            {
+                StockHolding? holding = character.Portfolio?.Holding(instrumentId);
+                if (holding == null)
+                {
+                    return Refusal.NoUnits;
+                }
+
+                if (units > holding.Units - character.Portfolio!.UnitsInSellOrders(instrumentId))
+                {
+                    return Refusal.NotEnough;
+                }
+            }
+
+            character.Portfolio ??= new Portfolio(world.Date);
+            character.Portfolio.AddOrder(new StockOrder(world.Date, kind, instrumentId, units, Math.Round(limitPrice, 2, MidpointRounding.AwayFromZero)));
+            return Refusal.None;
+        }
+
+        /// <summary>Retira una orden que todavía espera (no cobra nada).</summary>
+        public static bool CancelOrder(Character character, StockOrder order) => character.Portfolio?.RemoveOrder(order) ?? false;
+
+        /// <summary>
+        /// Después de mover la bolsa una semana, revisa las órdenes con precio límite de quienes
+        /// viven en el país: cada una se cumple al cierre del primer día de esta semana que llegó
+        /// a su precio (al comprar, al precio de ese cierre, que es igual o menor al tuyo; al
+        /// vender, igual o mayor). Si el precio llegó pero no había plata o ya no tenía las
+        /// acciones, se anula; si pasó su plazo sin llegar, vence. Cada caso escribe su línea en
+        /// el diario, de donde sale el correo de la corredora.
+        /// </summary>
+        public static void FillOrders(World world, StockMarket market, StockMarketDefinition definition)
+        {
+            foreach (Character character in world.Characters.Where(c => c.IsAlive && c.Portfolio != null && c.Portfolio.Orders.Count > 0 && c.Residence?.CountryId == market.CountryId).OrderBy(c => c.Id).ToList())
+            {
+                bool filled = false;
+                bool voided = false;
+                bool expired = false;
+                foreach (StockOrder order in character.Portfolio!.Orders.ToList())
+                {
+                    StockQuote? quote = market.Quote(order.InstrumentId);
+                    StockInstrumentDefinition? instrument = definition.Instrument(order.InstrumentId);
+                    if (quote == null || instrument == null)
+                    {
+                        character.Portfolio.RemoveOrder(order);
+                        voided = true;
+                        continue;
+                    }
+
+                    decimal? price = null;
+                    int first = Math.Max(0, quote.DayCloses.Count - StockMarket.DaysPerWeek);
+                    for (int day = first; day < quote.DayCloses.Count && price == null; day++)
+                    {
+                        if (order.FillsAt(quote.DayCloses[day]))
+                        {
+                            price = quote.DayCloses[day];
+                        }
+                    }
+
+                    if (price.HasValue)
+                    {
+                        character.Portfolio.RemoveOrder(order);
+                        Refusal done;
+                        if (order.Kind == StockTradeKind.Buy)
+                        {
+                            done = BuyAt(world, definition, character, order.InstrumentId, order.Units, price.Value);
+                        }
+                        else
+                        {
+                            StockHolding? holding = character.Portfolio.Holding(order.InstrumentId);
+                            done = holding == null || holding.Units < order.Units ? Refusal.NotEnough : SellAt(world, definition, instrument, character, holding, order.Units, price.Value);
+                        }
+
+                        filled |= done == Refusal.None;
+                        voided |= done != Refusal.None;
+                    }
+                    else if (world.Date.WeeksSince(order.Placed) >= definition.OrderWeeks)
+                    {
+                        character.Portfolio.RemoveOrder(order);
+                        expired = true;
+                    }
+                }
+
+                if (filled)
+                {
+                    world.WriteJournal(character.Id, OrderFilledJournal);
+                }
+
+                if (voided)
+                {
+                    world.WriteJournal(character.Id, OrderVoidJournal);
+                }
+
+                if (expired)
+                {
+                    world.WriteJournal(character.Id, OrderExpiredJournal);
+                }
+            }
         }
 
         /// <summary>

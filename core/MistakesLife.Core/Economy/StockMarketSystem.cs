@@ -7,7 +7,7 @@ namespace MistakesLife.Core.Economy
 {
     /// <summary>
     /// La bolsa vive aunque nadie la mire: cada semana se mueven sus cinco días de remate
-    /// según la economía del país, en la semana del dividendo las empresas reparten a sus
+    /// según la economía del país, se cumplen o vencen las órdenes con precio límite, en la semana del dividendo las empresas reparten a sus
     /// accionistas y cada empresa tiene siempre un gerente general (ver <see cref="StockMarketRules"/>).
     /// </summary>
     public sealed class StockMarketSystem : IWeeklySystem
@@ -38,6 +38,7 @@ namespace MistakesLife.Core.Economy
                 StockMarketDefinition definition = country.Economy!.StockMarket!;
                 StockMarket market = StockMarketRules.Ensure(world, _content, country.Id)!;
                 StockMarketRules.SimulateWeek(market, definition, economy.PhaseId, economy.AnnualInflation, world.Random.Fork("bolsa.semana." + country.Id + "." + context.Date.TotalWeeks));
+                StockMarketRules.FillOrders(world, market, definition);
                 if (context.Date.WeekOfYear == definition.DividendWeek)
                 {
                     StockMarketRules.PayDividends(world, market, definition);
