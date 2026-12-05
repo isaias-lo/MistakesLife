@@ -1,9 +1,9 @@
 [
   {"id": "correo.invalidez.citacion", "remitente": "remitente.afp", "tema": "salud", "al_anotar": ["diario.invalidez.pedida"], "condiciones": "jugador.pais == 'pais.chile'"},
   {"id": "correo.invalidez.en_estudio", "remitente": "remitente.comision_medica", "tema": "salud", "al_anotar": ["diario.invalidez.comision"], "condiciones": "jugador.pais == 'pais.chile'"},
-  {"id": "correo.invalidez.aprobada.total", "remitente": "remitente.comision_medica", "tema": "salud", "al_anotar": ["diario.invalidez.aprobada.total"], "condiciones": "jugador.pais == 'pais.chile'"},
-  {"id": "correo.invalidez.aprobada.parcial", "remitente": "remitente.comision_medica", "tema": "salud", "al_anotar": ["diario.invalidez.aprobada.parcial"], "condiciones": "jugador.pais == 'pais.chile'"},
-  {"id": "correo.invalidez.rechazada", "remitente": "remitente.comision_medica", "tema": "salud", "al_anotar": ["diario.invalidez.rechazada"], "condiciones": "jugador.pais == 'pais.chile'"},
+  {"id": "correo.invalidez.aprobada.total", "adjunto": "documento.dictamen_invalidez", "remitente": "remitente.comision_medica", "tema": "salud", "al_anotar": ["diario.invalidez.aprobada.total"], "condiciones": "jugador.pais == 'pais.chile'"},
+  {"id": "correo.invalidez.aprobada.parcial", "adjunto": "documento.dictamen_invalidez", "remitente": "remitente.comision_medica", "tema": "salud", "al_anotar": ["diario.invalidez.aprobada.parcial"], "condiciones": "jugador.pais == 'pais.chile'"},
+  {"id": "correo.invalidez.rechazada", "adjunto": "documento.dictamen_invalidez", "remitente": "remitente.comision_medica", "tema": "salud", "al_anotar": ["diario.invalidez.rechazada"], "condiciones": "jugador.pais == 'pais.chile'"},
   {"id": "correo.invalidez.reclamo_recibido", "remitente": "remitente.comision_medica_central", "tema": "salud", "al_anotar": ["diario.invalidez.reclamo"], "condiciones": "jugador.pais == 'pais.chile'"},
-  {"id": "correo.invalidez.reclamo_perdido", "remitente": "remitente.comision_medica_central", "tema": "salud", "al_anotar": ["diario.invalidez.reclamo_perdido"], "condiciones": "jugador.pais == 'pais.chile'"}
+  {"id": "correo.invalidez.reclamo_perdido", "adjunto": "documento.dictamen_invalidez", "remitente": "remitente.comision_medica_central", "tema": "salud", "al_anotar": ["diario.invalidez.reclamo_perdido"], "condiciones": "jugador.pais == 'pais.chile'"}
 ]
