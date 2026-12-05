@@ -2263,7 +2263,7 @@ namespace MistakesLife.Core.Presentation
                 moved.Count > 0 ? string.Join(" · ", moved) : T("ui.banco.puerta.sin_movimientos"), false));
 
             doors.Add(new BankDoorView(BankDoorView.Statement, T("ui.banco.cartola"),
-                months.Count > 0 ? Text("ui.banco.puerta.cartola_dato", months[0].Title, months[0].Lines.Count) : T("ui.banco.puerta.sin_movimientos"), false));
+                months.Count > 0 ? Text(months[0].Lines.Count == 1 ? "ui.banco.puerta.cartola_dato_uno" : "ui.banco.puerta.cartola_dato", months[0].Title, months[0].Lines.Count) : T("ui.banco.puerta.sin_movimientos"), false));
 
             CreditScoreView? score = CreditScore();
             if (score != null)

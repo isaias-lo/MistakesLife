@@ -315,6 +315,7 @@
   "ui.banco.puerta.salio": "Salió {0}",
   "ui.banco.puerta.sin_movimientos": "Sin movimientos todavía",
   "ui.banco.puerta.cartola_dato": "{0}: {1} movimientos",
+  "ui.banco.puerta.cartola_dato_uno": "{0}: 1 movimiento",
   "ui.banco.puerta.credito": "Créditos y tarjetas",
   "ui.banco.puerta.debes": "Debes {0}",
   "ui.banco.puerta.debes_atrasado": "Debes {0}, con cuotas atrasadas",
