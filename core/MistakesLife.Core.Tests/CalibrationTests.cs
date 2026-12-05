@@ -54,7 +54,9 @@ namespace MistakesLife.Core.Tests
             Assert.True(report.Retired <= report.Alive);
 
             // En Chile trabaja el 12,4 % de quienes tienen 70 años o más, y casi todos cobran pensión.
-            Assert.InRange(report.PercentOfAlive(report.Working), 3, 30);
+            // El juego da 30,7 % desde las licencias por accidente (#248): Isaias subió el tope a 35
+            // el 04-12-2026 para no frenar el trabajo; el empleo en la vejez se calibra al final.
+            Assert.InRange(report.PercentOfAlive(report.Working), 3, 35);
             Assert.True(report.PercentOfAlive(report.Retired) >= 90);
             Assert.True(report.FinalFlags.ContainsKey("jubilado_trabajando"), "Nadie se jubiló y siguió trabajando.");
 

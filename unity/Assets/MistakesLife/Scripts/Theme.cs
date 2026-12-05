@@ -530,7 +530,7 @@ namespace MistakesLife.Unity
             "app.mitubo" => UiFactory.Hex(0xD92B2B),
             "app.sonar" => UiFactory.Hex(0x1E9E7A),
             "app.banco" => UiFactory.Hex(0x0F5E73),
-            "app.mercado" => UiFactory.Hex(0x6C4AB6),
+            "app.mercado" => MercadoAccent,
             "app.vacante" => Vacante.Header,
             "app.mi_techo" => HomeMarketAccent,
             "app.llamadas" => CallAnswer,
@@ -632,6 +632,40 @@ namespace MistakesLife.Unity
             Color[] tones = LightMode ? InstanteLightPhotos : InstanteDarkPhotos;
             return tones[sum % tones.Length];
         }
+
+        // ─── Mercado, la app de inversiones (bocetos aprobados el 03-12-2026, identidad A "Pizarra") ───
+        // Sigue el modo del juego: pizarra verde oscura con menta en oscuro (nunca negro), papel
+        // verdoso con verde botella en claro. Los titulares van en Space Grotesk (Fonts.Brands["mercado"]).
+
+        /// <summary>El fondo de Mercado.</summary>
+        public static Color MercadoBack => LightMode ? UiFactory.Hex(0xF1F6F3) : UiFactory.Hex(0x11211D);
+
+        /// <summary>Una tarjeta de Mercado (el índice, una empresa, lo tuyo).</summary>
+        public static Color MercadoCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x1A302A);
+
+        /// <summary>La letra de Mercado.</summary>
+        public static Color MercadoInk => LightMode ? UiFactory.Hex(0x10241D) : UiFactory.Hex(0xE8F3EE);
+
+        /// <summary>La letra chica de Mercado (nemotécnico, rubro, notas).</summary>
+        public static Color MercadoMuted => LightMode ? UiFactory.Hex(0x47605A) : UiFactory.Hex(0xA3BDB3);
+
+        /// <summary>El color de Mercado: menta en oscuro, verde botella en claro. La página abierta, Comprar y lo que sube.</summary>
+        public static Color MercadoAccent => LightMode ? UiFactory.Hex(0x0F6B4F) : UiFactory.Hex(0x5FD3A6);
+
+        /// <summary>El texto sobre el color de Mercado.</summary>
+        public static Color MercadoAccentInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x11211D);
+
+        /// <summary>Lo que sube (siempre con su flecha y la palabra "sube").</summary>
+        public static Color MercadoUp => MercadoAccent;
+
+        /// <summary>Lo que baja (siempre con su flecha y la palabra "baja").</summary>
+        public static Color MercadoDown => LightMode ? UiFactory.Hex(0xA8321F) : UiFactory.Hex(0xFF9D8A);
+
+        /// <summary>El fondo del cuadro de un ícono, de un botón secundario y de una barra del gráfico que no se movió.</summary>
+        public static Color MercadoSoft => LightMode ? UiFactory.Hex(0xDBE8E2) : UiFactory.Hex(0x26433B);
+
+        /// <summary>Lo tuyo dentro de Mercado: la empresa donde trabajas y lo que ya tienes (amarillo, como en todo el juego).</summary>
+        public static Color MercadoYours => LightMode ? UiFactory.Hex(0x6B4A00) : UiFactory.Hex(0xF2C94C);
 
         // ─── Flechazo, la app de citas (bocetos aprobados el 01-12-2026, identidad A "Vino") ───
         // Granate profundo con rosado en modo oscuro (nunca negro) y rosado claro con vino en modo

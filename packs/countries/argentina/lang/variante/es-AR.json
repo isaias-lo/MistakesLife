@@ -441,5 +441,16 @@
   "evento.salud.apendicitis": "Estuviste todo el día con dolor de panza y ahora se te fue abajo a la derecha. Tenés fiebre y no podés caminar derecho.",
   "opcion.apendicitis.urgencia": "Vas a la guardia. Es apendicitis: te operan esa misma noche.",
   "opcion.apendicitis.esperar": "Te tomás algo y esperás a que se te pase. Al día siguiente estás peor y te operan de urgencia.",
-  "diagnostico.accidente_trayecto": "Lesión por accidente in itinere"
+  "diagnostico.accidente_trayecto": "Lesión por accidente in itinere",
+  "ui.mitecho.pareja.sumar": "Podés pedirle a {0} que firme el crédito con vos como cotitular: el banco sumaría su sueldo ({1}) al tuyo. Tiene que aceptar, y el banco también lo revisa.",
+  "ui.mitecho.pareja.sumado": "✓ Pedís el crédito con {0}, como cotitular: el banco suma su sueldo ({1}) al tuyo. La casa y la deuda son de los dos.",
+  "ui.mitecho.pide.renta_pareja": "Sueldo en mano desde {0}. Entre los dos ganan {1}.",
+  "ui.mitecho.banco.no.pareja": "✗ No: lo que revisaron de tu pareja no alcanzó",
+  "ui.mitecho.pareja.preguntar": "Preguntarle a {0} si firma conmigo",
+  "ui.mitecho.pareja.esperando": "Le preguntaste a {0} si firma con vos. Te contesta en unos días por Mensajito.",
+  "ui.mitecho.pareja.no": "✗ {0} no quiere firmar todavía. Podés volver a preguntarle desde el {1}.",
+  "ui.mitecho.pareja.no_ahora": "{0} no quiso firmar la última vez. Ya pasó un tiempo: podés volver a preguntarle.",
+  "ui.mitecho.pareja.acepto": "✓ {0} aceptó firmar con vos. Con su sueldo ({1}) el banco miraría lo que ganan entre los dos.",
+  "ui.mitecho.pareja.revisa.deudas": "{0} sin deudas atrasadas ni informe negativo en el Veraz",
+  "ui.mitecho.pareja.revisa.contrato": "{0} trabaja en blanco"
 }

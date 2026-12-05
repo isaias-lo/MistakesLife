@@ -17,6 +17,13 @@ namespace MistakesLife.Core.Content
         public string AppId { get; set; } = string.Empty;
 
         /// <summary>
+        /// Si para el crédito se puede sumar el sueldo de la pareja con la que vives (codeudora o
+        /// cotitular): el banco mira lo que ganan entre los dos. Null = no se puede.
+        /// </summary>
+        [JsonProperty("suma_pareja")]
+        public PartnerLoanDefinition? Partner { get; set; }
+
+        /// <summary>
         /// A cuántos años se muestra cuánto habrá subido la cuota en pesos si la inflación sigue como
         /// el último año (5 = "año 6"). Sirve donde el crédito se ajusta por inflación y la inflación
         /// es alta (el crédito UVA de Argentina). 0 = no se muestra.
