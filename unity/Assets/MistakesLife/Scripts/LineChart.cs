@@ -35,6 +35,13 @@ namespace MistakesLife.Unity
             LayoutElement size = rect.gameObject.AddComponent<LayoutElement>();
             size.preferredHeight = size.minHeight = height;
             size.flexibleWidth = 1;
+            // Unity no siempre agrega solo el CanvasRenderer al armar la pantalla por código
+            // (en las capturas faltaba): se agrega antes, a mano.
+            if (rect.GetComponent<CanvasRenderer>() == null)
+            {
+                rect.gameObject.AddComponent<CanvasRenderer>();
+            }
+
             LineChart chart = rect.gameObject.AddComponent<LineChart>();
             chart.raycastTarget = false;
             chart.color = line;
