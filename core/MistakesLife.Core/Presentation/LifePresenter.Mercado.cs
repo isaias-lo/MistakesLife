@@ -18,6 +18,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Cuántos movimientos tuyos muestra la app (los más nuevos).</summary>
         public const int MercadoTrades = 12;
 
+        /// <summary>Hasta cuántos pasos de 1 % sobre o bajo el precio de hoy se puede poner el límite.</summary>
+        public const int MercadoLimitSteps = 30;
+
         /// <summary>
         /// Mercado: cómo está la bolsa, lo que se transa por rubro y lo tuyo. Null si no tienes
         /// celular, si tu país no tiene bolsa o si todavía no tienes la edad de la corredora.
@@ -83,7 +86,10 @@ namespace MistakesLife.Core.Presentation
                 MercadoChange(cost <= 0 ? 0 : (double)((value - cost) / cost)),
                 holdings,
                 trades,
-                taxNote);
+                taxNote,
+                (player.Portfolio?.Orders ?? (IReadOnlyList<StockOrder>)Array.Empty<StockOrder>())
+                    .Select((o, i) => MercadoOrder(definition, market, o, i))
+                    .ToList());
         }
 
         /// <summary>La ficha de algo que se transa. Null si no hay Mercado o no existe.</summary>
@@ -151,8 +157,12 @@ namespace MistakesLife.Core.Presentation
                 unit);
         }
 
-        /// <summary>Lo que costaría comprar (o dejaría vender) esas unidades, antes de confirmar.</summary>
-        public MercadoQuoteView? MercadoQuote(string instrumentId, int units, bool buying)
+        /// <summary>
+        /// Lo que costaría comprar (o dejaría vender) esas unidades, antes de confirmar. Con
+        /// <paramref name="limitSteps"/> es una orden con precio límite a tantos pasos de 1 % del
+        /// precio de hoy (negativo: más barato); sin él, a precio de mercado.
+        /// </summary>
+        public MercadoQuoteView? MercadoQuote(string instrumentId, int units, bool buying, int? limitSteps = null)
         {
             World world = Session.World;
             Character player = world.Player;
@@ -165,18 +175,26 @@ namespace MistakesLife.Core.Presentation
             }
 
             units = Math.Max(0, units);
-            decimal amount = units * quote.Price;
+            bool limit = limitSteps.HasValue;
+            int steps = Math.Max(-MercadoLimitSteps, Math.Min(MercadoLimitSteps, limitSteps ?? 0));
+            decimal price = limit ? StockMarketRules.LimitPrice(quote.Price, steps) : quote.Price;
+            decimal amount = units * price;
             decimal fees = StockMarketRules.Fees(definition, amount);
             StockHolding? held = player.Portfolio?.Holding(instrumentId);
+            int free = held == null ? 0 : held.Units - (limit ? player.Portfolio!.UnitsInSellOrders(instrumentId) : 0);
             StockMarketRules.Refusal problem = units <= 0 ? StockMarketRules.Refusal.NoUnits
                 : buying ? (StockMarketRules.CanTrade(world, Session.Content, player) is StockMarketRules.Refusal r && r != StockMarketRules.Refusal.None ? r
                     : amount + fees > player.Money ? StockMarketRules.Refusal.NoMoney : StockMarketRules.Refusal.None)
-                : held == null ? StockMarketRules.Refusal.NoUnits : units > held.Units ? StockMarketRules.Refusal.NotEnough : StockMarketRules.Refusal.None;
+                : held == null ? StockMarketRules.Refusal.NoUnits : units > free ? StockMarketRules.Refusal.NotEnough : StockMarketRules.Refusal.None;
+            if (problem == StockMarketRules.Refusal.None && limit && (player.Portfolio?.Orders.Count ?? 0) >= StockMarketRules.MaxOrders)
+            {
+                problem = StockMarketRules.Refusal.TooManyOrders;
+            }
 
             string gainLabel = string.Empty;
             bool gains = true;
             string taxLabel = string.Empty;
-            if (!buying && held != null && units > 0 && units <= held.Units)
+            if (!buying && held != null && units > 0 && units <= free)
             {
                 decimal gain = amount - fees - (held.Cost * units / held.Units);
                 gains = gain >= 0;
@@ -193,7 +211,7 @@ namespace MistakesLife.Core.Presentation
                 buying,
                 units,
                 MercadoAmount(units, instrument.Kind),
-                MercadoPrice(quote.Price),
+                MercadoPrice(price),
                 MoneyLabel(amount),
                 Text("ui.mercado.comision", MoneyLabel(fees), Percent(definition.Commission), Percent(definition.CommissionVat)),
                 MoneyLabel(buying ? amount + fees : amount - fees),
@@ -201,7 +219,49 @@ namespace MistakesLife.Core.Presentation
                 gains,
                 taxLabel,
                 problem == StockMarketRules.Refusal.None,
-                problem == StockMarketRules.Refusal.None ? string.Empty : MercadoRefusal(problem, definition));
+                problem == StockMarketRules.Refusal.None ? string.Empty : MercadoRefusal(problem, definition),
+                limit,
+                steps,
+                !limit ? string.Empty : steps == 0 ? T("ui.mercado.limite.igual") : Text(steps < 0 ? "ui.mercado.limite.bajo" : "ui.mercado.limite.sobre", Math.Abs(steps)),
+                !limit ? string.Empty : Text(buying ? "ui.mercado.limite.nota_compra" : "ui.mercado.limite.nota_venta",
+                    MercadoPrice(price), MercadoPrice(quote.Price), MercadoDay(world.Date.AddWeeks(definition.OrderWeeks))));
+        }
+
+        /// <summary>Deja una orden con precio límite (pasos de 1 % sobre o bajo el precio de hoy).</summary>
+        public BankAnswerView PlaceStockOrder(string instrumentId, int units, bool buying, int limitSteps)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            StockMarketDefinition? definition = StockMarketRules.For(Session.Content, player);
+            StockQuote? quote = player.Residence == null ? null : world.StockMarketOf(player.Residence.CountryId)?.Quote(instrumentId);
+            if (definition == null || quote == null)
+            {
+                return new BankAnswerView(false, T("ui.mercado.no_se_pudo"), string.Empty);
+            }
+
+            int steps = Math.Max(-MercadoLimitSteps, Math.Min(MercadoLimitSteps, limitSteps));
+            decimal price = StockMarketRules.LimitPrice(quote.Price, steps);
+            StockMarketRules.Refusal refusal = StockMarketRules.PlaceOrder(world, Session.Content, player, buying ? StockTradeKind.Buy : StockTradeKind.Sell, instrumentId, units, price);
+            if (refusal != StockMarketRules.Refusal.None)
+            {
+                return new BankAnswerView(false, T("ui.mercado.no_se_pudo"), MercadoRefusal(refusal, definition));
+            }
+
+            return new BankAnswerView(true, T("ui.mercado.orden_dejada"),
+                Text(buying ? "ui.mercado.limite.nota_compra" : "ui.mercado.limite.nota_venta", MercadoPrice(price), MercadoPrice(quote.Price), MercadoDay(world.Date.AddWeeks(definition.OrderWeeks))));
+        }
+
+        /// <summary>Retira la orden que está en ese lugar de "Lo tuyo".</summary>
+        public BankAnswerView CancelStockOrder(int index)
+        {
+            Character player = Session.World.Player;
+            IReadOnlyList<StockOrder> orders = player.Portfolio?.Orders ?? (IReadOnlyList<StockOrder>)Array.Empty<StockOrder>();
+            if (index < 0 || index >= orders.Count || !StockMarketRules.CancelOrder(player, orders[index]))
+            {
+                return new BankAnswerView(false, T("ui.mercado.no_se_pudo"), string.Empty);
+            }
+
+            return new BankAnswerView(true, T("ui.mercado.orden_retirada"), T("ui.mercado.orden_retirada_detalle"));
         }
 
         /// <summary>Compras a precio de mercado, desde tu cuenta del banco.</summary>
@@ -257,6 +317,23 @@ namespace MistakesLife.Core.Presentation
                 MercadoChange(holding.Cost <= 0 ? 0 : (double)((value - holding.Cost) / holding.Cost)));
         }
 
+        /// <summary>"2 de enero": el vencimiento de una orden, que nunca está a más de un año.</summary>
+        private string MercadoDay(Time.GameDate date) =>
+            string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), date.DayOfMonth, T("ui.mes." + date.Month));
+
+        private MercadoOrderView MercadoOrder(StockMarketDefinition definition, StockMarket market, StockOrder order, int index)
+        {
+            StockInstrumentDefinition? instrument = definition.Instrument(order.InstrumentId);
+            string kind = instrument?.Kind ?? StockInstrumentDefinition.Share;
+            bool buying = order.Kind == StockTradeKind.Buy;
+            decimal today = market.Quote(order.InstrumentId)?.Price ?? 0;
+            return new MercadoOrderView(index, order.InstrumentId, instrument?.Icon ?? string.Empty,
+                Text(buying ? "ui.mercado.orden.compra" : "ui.mercado.orden.venta", MercadoAmount(order.Units, kind), T(order.InstrumentId)),
+                Text(buying ? "ui.mercado.orden.si_baja" : "ui.mercado.orden.si_sube", MercadoPrice(order.LimitPrice), MercadoPrice(today)),
+                Text("ui.mercado.orden.vence", MercadoDay(order.Placed.AddWeeks(definition.OrderWeeks))),
+                buying);
+        }
+
         private MercadoTradeView MercadoTrade(StockMarketDefinition definition, StockTrade trade)
         {
             string name = T(trade.InstrumentId);
@@ -290,6 +367,8 @@ namespace MistakesLife.Core.Presentation
                     return T("ui.mercado.no.tantas");
                 case StockMarketRules.Refusal.NoUnits:
                     return T("ui.mercado.no.cantidad");
+                case StockMarketRules.Refusal.TooManyOrders:
+                    return Text("ui.mercado.no.ordenes", StockMarketRules.MaxOrders);
                 default:
                     return T("ui.mercado.no.otro");
             }

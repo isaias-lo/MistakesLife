@@ -460,6 +460,7 @@
       "comision": 0.005,
       "iva_comision": 0.19,
       "semana_dividendo": 19,
+      "vigencia_orden_semanas": 4,
       "parte_en_bolsa": 0.3,
       "indice_inicial": 1000,
       "fases": [
