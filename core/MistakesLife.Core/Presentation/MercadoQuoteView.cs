@@ -3,7 +3,8 @@ namespace MistakesLife.Core.Presentation
     /// <summary>Lo que costaría (o dejaría) una compra o una venta, antes de confirmarla.</summary>
     public sealed class MercadoQuoteView
     {
-        public MercadoQuoteView(bool buying, int units, string unitsLabel, string priceLabel, string amountLabel, string feesLabel, string totalLabel, string gainLabel, bool gains, string taxLabel, bool possible, string problem)
+        public MercadoQuoteView(bool buying, int units, string unitsLabel, string priceLabel, string amountLabel, string feesLabel, string totalLabel, string gainLabel, bool gains, string taxLabel, bool possible, string problem,
+            bool limit, int limitSteps, string limitLabel, string limitNote)
         {
             Buying = buying;
             Units = units;
@@ -17,6 +18,10 @@ namespace MistakesLife.Core.Presentation
             TaxLabel = taxLabel;
             Possible = possible;
             Problem = problem;
+            Limit = limit;
+            LimitSteps = limitSteps;
+            LimitLabel = limitLabel;
+            LimitNote = limitNote;
         }
 
         public bool Buying { get; }
@@ -50,5 +55,17 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Por qué no se puede, o vacío.</summary>
         public string Problem { get; }
+
+        /// <summary>Si es una orden con precio límite (si no, es a precio de mercado).</summary>
+        public bool Limit { get; }
+
+        /// <summary>Cuántos pasos de 1 % sobre (o bajo, si es negativo) el precio de hoy está el límite.</summary>
+        public int LimitSteps { get; }
+
+        /// <summary>"2 % bajo el precio de hoy", o vacío si es a precio de mercado.</summary>
+        public string LimitLabel { get; }
+
+        /// <summary>Cómo y hasta cuándo espera la orden, o vacío si es a precio de mercado.</summary>
+        public string LimitNote { get; }
     }
 }

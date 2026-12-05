@@ -310,6 +310,10 @@ namespace MistakesLife.Core.Saving
                     {
                         Week = t.Date.TotalWeeks, Kind = t.Kind.ToString(), InstrumentId = t.InstrumentId, Units = t.Units, Price = t.Price, Fees = t.Fees, Gain = t.Gain,
                     }).ToList(),
+                    Orders = c.Portfolio.Orders.Select(o => new StockOrderData
+                    {
+                        Week = o.Placed.TotalWeeks, Kind = o.Kind.ToString(), InstrumentId = o.InstrumentId, Units = o.Units, LimitPrice = o.LimitPrice,
+                    }).ToList(),
                 },
                 LastExpenses = WriteLines(c.LastExpenses),
                 MonthsInRed = c.MonthsInRed,

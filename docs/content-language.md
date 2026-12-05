@@ -1446,6 +1446,7 @@ Mercado es la app de inversiones del celular, desde los 18 años (la edad para a
   "abre_minuto": 570, "cierra_minuto": 960, "cierra_minuto_verano": 1020, "meses_verano": [1, 2, 3, 10, 11, 12],
   "comision": 0.005, "iva_comision": 0.19,
   "semana_dividendo": 19,
+  "vigencia_orden_semanas": 4,
   "parte_en_bolsa": 0.3,
   "indice_inicial": 1000,
   "fases": [
@@ -1466,6 +1467,7 @@ Mercado es la app de inversiones del celular, desde los 18 años (la edad para a
 - Horario: `abre_minuto` y `cierra_minuto` son minutos del día (570 = 9:30); en los `meses_verano` cierra a `cierra_minuto_verano`.
 - `comision` es lo que cobra la corredora por compra o venta (parte del monto) y se le suma `iva_comision`.
 - Cada semana tiene cinco días de bolsa. Se guardan los cierres de los últimos 23 días (un mes de bolsa más el de antes) y de los últimos 52 viernes, para los gráficos de semana, mes y año de Mercado. Cada día la bolsa se mueve según la fase del ciclo económico del país (`retorno_real` al año sobre la inflación y `volatilidad` anual) y el primer día de una fase cae `caida_al_entrar` de una vez. Cada instrumento sube con la inflación del país más su `retorno_real_propio`, sigue a la bolsa según su `beta` (negativa = al revés, como el dólar) y se mueve además por su cuenta (`volatilidad`).
+- `vigencia_orden_semanas`: cuántas semanas espera una orden con precio límite (`StockMarketRules.PlaceOrder`). Al comprar, se cumple al cierre del primer día de bolsa en que el precio baja a tu precio o menos; al vender, cuando sube a tu precio o más (`FillOrders`, después de mover la semana). La plata no se aparta: se cobra el día que se cumple. Si ese día no hay plata o ya no tienes las acciones, se anula; si pasa su plazo, vence. Cada caso anota `diario.bolsa.orden_cumplida`, `diario.bolsa.orden_anulada` o `diario.bolsa.orden_vencida`, que llegan como correo de la corredora. Hasta 10 órdenes esperando a la vez; en la app el precio se elige en pasos de 1 % sobre o bajo el de hoy (hasta 30 %).
 - `dividendo`: lo que reparte al año como parte del precio, en la `semana_dividendo` (después de las juntas de abril). Llega a la cuenta del banco con `movimiento.dividendo`, se anota `diario.bolsa.dividendo` y el precio baja en lo mismo.
 - `parte_en_bolsa`: de quienes entran a una empresa grande en una carrera que una empresa de la bolsa contrata, qué parte llega a una de la bolsa.
 - `empresa`: la clave del nombre de la empresa del mundo (la misma de los avisos y del banco). `carreras`: quién trabaja ahí; la primera es la de su gerente general.

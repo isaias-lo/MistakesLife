@@ -1318,6 +1318,11 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-ficha.png"), phone: PhoneCapture.MercadoCard);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-comprar.png"), phone: PhoneCapture.MercadoBuy);
 
+            // Comprar con precio límite: 200 acciones solo si bajan un 5 %.
+            MercadoScreen.PrepareOrderForCapture(200, true, -5);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-orden-limite.png"), phone: PhoneCapture.MercadoBuy);
+            MercadoScreen.PrepareOrderForCapture(1, false, 0);
+
             // Los otros dos periodos del gráfico de línea (el de partida es el mes).
             MercadoScreen.ChartPeriod = 0;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-semana.png"), phone: PhoneCapture.MercadoToday);
@@ -1330,6 +1335,15 @@ namespace MistakesLife.Unity.Editor
             life.BuyStock("dolar.chile", Math.Max(1, life.MercadoCard("dolar.chile")?.MaxUnits / 3 ?? 1));
             life.Session.Advance(6);
             Settle(life, content, "carrera.software.");
+
+            // Dos órdenes con precio límite esperando: vender la mitad si sube 8 % y comprar más fondo si baja 6 %.
+            int held = life.Mercado()?.Holdings.FirstOrDefault(h => h.Row.InstrumentId == share)?.Row.Units ?? 0;
+            if (held > 1)
+            {
+                life.PlaceStockOrder(share, held / 2, false, 8);
+            }
+
+            life.PlaceStockOrder("fondo.chile.acciones_chile", 10, true, -6);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-lo-tuyo.png"), phone: PhoneCapture.MercadoYours);
             return count;
         }

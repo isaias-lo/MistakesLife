@@ -460,6 +460,11 @@ namespace MistakesLife.Core.Saving
                     portfolio.Add(new StockTrade(Date(t.Week), Parse<StockTradeKind>(t.Kind), t.InstrumentId, t.Units, t.Price, t.Fees, t.Gain));
                 }
 
+                foreach (StockOrderData o in d.Portfolio.Orders)
+                {
+                    portfolio.AddOrder(new StockOrder(Date(o.Week), Parse<StockTradeKind>(o.Kind), o.InstrumentId, o.Units, o.LimitPrice));
+                }
+
                 character.Portfolio = portfolio;
             }
 
