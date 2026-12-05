@@ -79,6 +79,9 @@ namespace MistakesLife.Unity
         /// <summary>Abre la licencia médica que trae adjunta un correo (D8-2b), tal como estaba ese día.</summary>
         public Action<LifePresenter, SickLeaveView>? OpenSickLeave { get; set; }
 
+        /// <summary>Abre el dictamen de invalidez que llegó adjunto, como era ese día (D8-3b).</summary>
+        public Action<LifePresenter, DisabilityView>? OpenDisability { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>Abre el celular en la pantalla de inicio (las apps), o directo en la bandeja del correo o en Mensajito.</summary>
@@ -1331,6 +1334,14 @@ namespace MistakesLife.Unity
             {
                 Space(_body, 12f);
                 Pieces.Row(_body, message.Attachment, leave.Stamp, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenSickLeave.Invoke(presenter, leave));
+            }
+
+            // O el dictamen de invalidez (D8-3b), con el timbre de cómo era el día que llegó el correo.
+            DisabilityView? ruling = message.Attachment.Length > 0 ? presenter.MailDisability(message.Index) : null;
+            if (ruling != null && OpenDisability != null)
+            {
+                Space(_body, 12f);
+                Pieces.Row(_body, message.Attachment, ruling.Stamp, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenDisability.Invoke(presenter, ruling));
             }
         }
 

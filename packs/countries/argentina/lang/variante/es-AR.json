@@ -432,7 +432,7 @@
   "ui.licencia.cuanto.detalle": "Por mes: lo mismo que cobrás trabajando.",
   "ui.licencia.tu_pega": "Tu laburo",
   "ui.licencia.protegida": "Protegido",
-  "ui.licencia.franja.nota": "No vas al laburo: volvés el {0}.",
+  "ui.licencia.franja.nota": "No vas al laburo: volvés en {0}.",
   "ui.licencia.estado.approved": "Aceptada",
   "ui.licencia.estado.nocoverage": "Sin sueldo",
   "ui.licencia.resumen.approved": "seguís cobrando tu sueldo",

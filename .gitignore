@@ -40,3 +40,7 @@ __pycache__/
 # y en el computador al abrir Unity. Sus .meta SÍ se guardan (Unity los identifica por ellos).
 unity/Assets/Plugins/MistakesLife/MistakesLife.Core.dll
 unity/Assets/MistakesLife/Resources/packs.bundle.json
+
+# Llave de firma de Android: nunca va en git (vive en los secretos de GitHub)
+*.keystore
+*.jks

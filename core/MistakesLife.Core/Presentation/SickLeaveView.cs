@@ -5,7 +5,7 @@ namespace MistakesLife.Core.Presentation
     /// <summary>
     /// El expediente de una licencia médica, ya traducido (D8-2b, boceto D): el papel con su folio,
     /// el timbre con su estado en palabras, los días, quién paga y cuánto, y lo que te protege.
-    /// Mientras dura, también la franja de la vida (boceto C): "Con licencia · día 12 de 45".
+    /// Mientras dura, también la franja de la vida (boceto C): "Con licencia hasta julio" (en meses, no en días).
     /// </summary>
     public sealed class SickLeaveView
     {
@@ -37,10 +37,10 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Días, fechas, causa, quién paga, cuánto, tu pega y el reclamo, cada uno con su marca en palabras.</summary>
         public IReadOnlyList<MedicalLineView> Lines { get; }
 
-        /// <summary>"Con licencia · día 12 de 45" mientras dura; vacío si ya terminó.</summary>
+        /// <summary>"Con licencia hasta julio" (en meses, no en días) mientras dura; vacío si ya terminó.</summary>
         public string Band { get; }
 
-        /// <summary>"No vas a la pega hasta el 17 de julio. Las tardes son para mejorarte." (vacío si ya terminó).</summary>
+        /// <summary>"No vas a la pega: vuelves en julio." (vacío si ya terminó).</summary>
         public string BandNote { get; }
 
         /// <summary>La línea corta para la fila de Salud: "Autorizada · Fonasa (COMPIN) paga el subsidio".</summary>

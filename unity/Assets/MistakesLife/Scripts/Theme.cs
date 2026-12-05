@@ -282,6 +282,21 @@ namespace MistakesLife.Unity
         public static readonly Color NotebookElastic = UiFactory.Hex(0x16294F);
         public static readonly Color BadgeCord = UiFactory.Hex(0x8C2E28);
 
+        // ─── La invalidez (D8-3b) ───
+
+        /// <summary>Los tramos de la regla del porcentaje del dictamen: rechazada, parcial y total (cada tramo lleva además su número escrito).</summary>
+        public static readonly Color ScaleRejected = UiFactory.Hex(0x3A3631);
+        public static readonly Color ScalePartial = UiFactory.Hex(0x6B5A2E);
+        public static readonly Color ScaleTotal = UiFactory.Hex(0x0F4C5C);
+
+        /// <summary>La marca de tu porcentaje en la regla: amarilla, porque es lo tuyo.</summary>
+        public static readonly Color ScaleMark = UiFactory.Hex(0xF2DC3A);
+
+        /// <summary>Los pasos del trámite: listo (verde, con ✓), ahora (amarillo, con ●) y después (apagado, con ○).</summary>
+        public static readonly Color PaperworkStepDone = UiFactory.Hex(0x4CC38A);
+        public static readonly Color PaperworkStepNow = UiFactory.Hex(0xF2DC3A);
+        public static readonly Color PaperworkStepNext = UiFactory.Hex(0x3A3631);
+
         // ─── Acciones con el tiempo parado ───
 
         /// <summary>Un puntito del contador de tardes ya usado (los que quedan van en amarillo).</summary>
