@@ -194,7 +194,8 @@ namespace MistakesLife.Core.Tests
             int before = player.Job!.Performance;
             Assert.StartsWith("evento.software.tarea.", session.Pending!.EventId);
             string text = new LifePresenter(session).Snapshot().PendingEvent!.Text;
-            Assert.Contains("viernes", text);
+            Assert.Contains("semana", text);
+            Assert.DoesNotContain("viernes", text);
             Assert.DoesNotContain("{plazo}", text);
 
             EventDefinition ev = Content.GetEvent(session.Pending.EventId);
@@ -206,7 +207,7 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(player.Job.Performance, team.BossView);
             Assert.False(string.IsNullOrEmpty(team.BossPhrase));
             Assert.Contains(team.Tasks, t => t.Done);
-            Assert.All(team.Tasks, t => Assert.StartsWith("viernes ", t.Due));
+            Assert.All(team.Tasks, t => Assert.Matches(@"^[a-z]+ · (semana \d|última semana)$", t.Due));
         }
 
         /// <summary>Deja como única tarea del mes la del IVA (con temas) y avanza hasta su momento.</summary>

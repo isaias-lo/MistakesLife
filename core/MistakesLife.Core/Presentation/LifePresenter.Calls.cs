@@ -216,9 +216,12 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>"Martes 14:20".</summary>
-        private string CallTime(int day, int minuteOfDay) =>
-            Text("ui.llamada.hora", T("ui.dia." + day.ToString(CultureInfo.InvariantCulture)),
-                string.Format(CultureInfo.InvariantCulture, "{0}:{1:00}", minuteOfDay / 60, minuteOfDay % 60));
+        private string CallTime(int day, int minuteOfDay)
+        {
+            // Sin día ni hora exacta (regla de Isaias del 05-12-2026): la parte del día, con mayúscula.
+            string part = DayPartLabel(string.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00}", minuteOfDay / 60, minuteOfDay % 60)) ?? string.Empty;
+            return Text("ui.llamada.hora", part.Length > 0 ? char.ToUpperInvariant(part[0]) + part.Substring(1) : part);
+        }
 
         /// <summary>"3:40".</summary>
         private static string CallClock(int seconds) =>

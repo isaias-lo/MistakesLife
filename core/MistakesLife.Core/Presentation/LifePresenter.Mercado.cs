@@ -320,7 +320,7 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"2 de enero": el vencimiento de una orden, que nunca está a más de un año.</summary>
         private string MercadoDay(Time.GameDate date) =>
-            string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), date.DayOfMonth, T("ui.mes." + date.Month));
+            string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(date), T("ui.mes." + date.Month));
 
         private MercadoOrderView MercadoOrder(StockMarketDefinition definition, StockMarket market, StockOrder order, int index)
         {

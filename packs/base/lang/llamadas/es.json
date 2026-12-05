@@ -8,7 +8,6 @@
   "correo.busqueda.llamada_perdida": "Hola. Intentamos comunicarnos contigo por tu postulación, pero no pudimos hablar. Si te sigue interesando, devuélvenos la llamada esta semana o la próxima.",
   "correo.busqueda.llamada_vencida.asunto": "Sobre tu postulación",
   "correo.busqueda.llamada_vencida": "Hola. Como no logramos hablar contigo, seguimos el proceso con otras personas. Te deseamos mucho éxito en tu búsqueda.",
-
   "llamada.pregunta.motivo": "¿Por qué te gustaría trabajar con nosotros?",
   "llamada.respuesta.motivo.aviso": "Leí el aviso con calma: me gusta lo que hacen y calzo con lo que piden.",
   "llamada.respuesta.motivo.aviso.pista": "Leíste el aviso · suma si eres responsable",
@@ -16,7 +15,6 @@
   "llamada.respuesta.motivo.necesito.pista": "Honesto · a algunas personas les gusta, a otras no",
   "llamada.respuesta.motivo.crecer": "Quiero crecer y aprender de un buen equipo.",
   "llamada.respuesta.motivo.crecer.pista": "Lo esperado",
-
   "llamada.pregunta.error": "Cuéntame de un error que hayas cometido y qué aprendiste.",
   "llamada.respuesta.error.ramo_reprobado": "Reprobé un ramo por confiarme. Lo repetí, aprendí a organizarme y lo pasé.",
   "llamada.respuesta.error.ramo_reprobado.pista": "Un error tuyo de verdad · con lo que aprendiste",
@@ -38,7 +36,6 @@
   "llamada.respuesta.error.chico.pista": "Algo chico · seguro, pero dice poco",
   "llamada.respuesta.error.ninguno": "La verdad, no recuerdo haber cometido errores graves.",
   "llamada.respuesta.error.ninguno.pista": "Suena a que no reconoces tus errores · resta",
-
   "llamada.pregunta.general.cliente": "Si alguien te reclama por algo que no fue culpa tuya, ¿qué haces?",
   "llamada.respuesta.cliente.escuchar": "Lo escucho con calma y busco cómo solucionarlo, aunque no haya sido mi culpa.",
   "llamada.respuesta.cliente.no_fue_yo": "Le explico que no fue culpa mía y que tiene que hablar con quien corresponde.",
@@ -51,13 +48,12 @@
   "llamada.respuesta.muchas_cosas.lista": "Hago una lista, parto por lo urgente y aviso a tiempo si algo no alcanza.",
   "llamada.respuesta.muchas_cosas.trasnochar": "Me quedo hasta tarde las veces que haga falta.",
   "llamada.respuesta.muchas_cosas.lo_que_llega": "Voy haciendo lo que llega primero.",
-
   "ui.dia.0": "Lunes",
   "ui.dia.1": "Martes",
   "ui.dia.2": "Miércoles",
   "ui.dia.3": "Jueves",
   "ui.dia.4": "Viernes",
-  "ui.llamada.hora": "{0} {1}",
+  "ui.llamada.hora": "{0}",
   "ui.llamada.seleccion": "Selección · {0}",
   "ui.llamada.por_aviso": "Llamada · {0}",
   "ui.llamada.postulaste_hoy": "Postulaste a este aviso esta semana",
@@ -95,7 +91,6 @@
   "ui.llamada.el_lunes": "El lunes",
   "ui.llamada.cerrar": "Listo",
   "ui.llamada.ver": "Ver la llamada",
-
   "ui.llamadas.titulo": "Llamadas",
   "ui.llamadas.vacio": "Todavía no tienes llamadas.",
   "ui.llamadas.perdida": "PERDIDA · Te dejó un mensaje",
@@ -106,7 +101,6 @@
   "ui.llamadas.devolver": "Devolver la llamada",
   "ui.llamadas.plazo_esta": "Puedes devolverla hasta el viernes",
   "ui.llamadas.plazo_proxima": "Puedes devolverla hasta el viernes de la próxima semana",
-
   "evento.busqueda.entrevista_presencial": "Hoy es tu entrevista en {empresa}. Te recibe quien sería tu jefatura, en una sala de reuniones.",
   "opcion.busqueda.entrevista_presencial.ir": "Vas a la entrevista",
   "opcion.busqueda.entrevista_presencial.faltar": "No vas",
@@ -124,7 +118,7 @@
   "evento.busqueda.carta_respuesta_mejor": "{empresa} te respondió por correo: aceptan subir el sueldo de la oferta.",
   "evento.busqueda.carta_respuesta_igual": "{empresa} te respondió por correo: el sueldo es el que es, pero la oferta sigue en pie.",
   "lugar.entrevista": "La oficina de la entrevista",
-   "diario.busqueda.citacion": "La llamada salió bien: me citaron a una entrevista en persona en la oficina.",
+  "diario.busqueda.citacion": "La llamada salió bien: me citaron a una entrevista en persona en la oficina.",
   "diario.busqueda.falto_entrevista": "No fui a la entrevista a la que me citaron y la empresa siguió con otra persona.",
   "diario.busqueda.carta_oferta": "Me llegó la carta oferta por correo.",
   "diario.busqueda.carta_respuesta": "La empresa respondió por correo a lo que le pedí de sueldo.",
@@ -168,7 +162,6 @@
   "llamada.respuesta.renta.menos": "Un poco menos",
   "llamada.respuesta.renta.menos.pista": "Más fácil quedar · ganas menos todo el año",
   "ui.llamada.citacion_dicho": "Nos gustó mucho hablar contigo. Te queremos conocer en persona: te mandamos la citación por correo.",
-
   "ui.entrevista.seria_tu_jefatura.f": "Sería tu jefa",
   "ui.entrevista.seria_tu_jefatura.m": "Sería tu jefe",
   "ui.entrevista.por_aviso": "Entrevista · {0}",
