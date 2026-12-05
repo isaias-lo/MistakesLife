@@ -26,5 +26,14 @@ namespace MistakesLife.Core.Economy
         /// Lo que sigue es juntar la plata y firmar la escritura en la notaría.
         /// </summary>
         ReadyToSign,
+
+        /// <summary>Firmó la escritura en la notaría (D7b-2a-2): espera que el Conservador la inscriba.</summary>
+        Signed,
+
+        /// <summary>
+        /// La casa quedó inscrita a su nombre (D7b-2a-2): es suya. Lo que sigue son las llaves y la
+        /// mudanza (D7b-2a-3).
+        /// </summary>
+        Registered,
     }
 }

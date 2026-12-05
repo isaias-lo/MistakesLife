@@ -230,5 +230,40 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evento.chile.casa.firma",
+    "con": "corredor",
+    "lugar": "lugar.notaria",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'firma'",
+    "opciones": [
+      {
+        "texto": "opcion.chile.casa.firma.firmar",
+        "condiciones": "jugador.puede_firmar_escritura",
+        "tendencia": "60",
+        "efectos": [
+          "jugador.firmar_escritura()",
+          "jugador.felicidad += 5"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.firma.correr",
+        "condiciones": "jugador.puede_correr_firma && !jugador.puede_firmar_escritura",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.correr_firma()",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casa.firma.dejarla",
+        "tendencia": "3",
+        "efectos": [
+          "jugador.echarse_atras_casa()",
+          "jugador.felicidad -= 4"
+        ]
+      }
+    ]
   }
 ]

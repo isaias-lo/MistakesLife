@@ -711,8 +711,52 @@ namespace MistakesLife.Unity
                 UiFactory.Label(row, step.Detail, TextSize.Note, Theme.MutedInk);
             }
 
+            // La plata para la firma (D7b-2a-2): cada gasto por su nombre y la barra de lo que ya tienes.
+            if (papers.MoneyLines.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.plata"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform money = UiFactory.Column(_body, "Plata", 24, 8, _homeBrand.Card);
+                foreach (HomeSaleLineView line in papers.MoneyLines)
+                {
+                    UiFactory.Label(money, line.Label, TextSize.Note, Theme.MutedInk);
+                    UiFactory.Label(money, line.Value, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
+                }
+
+                UiFactory.Label(money, papers.MoneyTotal, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
+                UiFactory.Label(money, papers.MoneyHave, TextSize.Note, Theme.MutedInk);
+                Pieces.Meter(money, (float)papers.MoneyProgress, papers.MoneyShort ? RowTone.Bad : RowTone.Good);
+                UiFactory.Label(money, (papers.MoneyShort ? "✗  " : "✓  ") + papers.MoneyGap, TextSize.Body, papers.MoneyShort ? Theme.Bad : Theme.Good, FontStyles.Bold);
+            }
+
+            // Lo que vas a firmar, para leerlo antes (idea 2 del tablero).
+            if (papers.Reading.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.firma.lees"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform reading = UiFactory.Column(_body, "Escritura", 24, 8, _homeBrand.Card);
+                foreach (string part in papers.Reading)
+                {
+                    UiFactory.Label(reading, "•  " + part, TextSize.Body, Theme.Ink);
+                }
+            }
+
+            // Tus papeles (idea 7): la promesa, la escritura y la inscripción, guardadas como tarjetas.
+            if (papers.Papers.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.papeles"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                foreach (HomeSaleLineView paper in papers.Papers)
+                {
+                    RectTransform card = UiFactory.Column(_body, "Papel", 20, 4, _homeBrand.Card);
+                    UiFactory.Label(card, paper.Label, TextSize.Body, Theme.Ink, FontStyles.Bold);
+                    UiFactory.Label(card, paper.Value, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+                }
+            }
+
             if (papers.Deadlines.Count > 0)
             {
+                Space(_body, 16f);
                 UiFactory.Label(_body, presenter.Text("ui.tramites.plazos"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
                 foreach (string deadline in papers.Deadlines)
                 {
