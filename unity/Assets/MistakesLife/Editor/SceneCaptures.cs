@@ -888,7 +888,7 @@ namespace MistakesLife.Unity.Editor
             player.SetFlag(MistakesLife.Core.Economy.HousingRules.LivesOnOwnFlag);
             player.SetFlag("trabajando");
             decimal net = MistakesLife.Core.Economy.PayrollCalculator.ToToday(850000m, index);
-            player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, net, 1) { MonthsInJob = 12 };
+            player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, net, 1);
             player.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, net, new List<MistakesLife.Core.Economy.PayslipLine>(), net);
             player.Lease = new MistakesLife.Core.Economy.Lease("vivienda.departamento", player.Residence!.CommuneId, 380000m, index, 12, 0);
             player.Services.Clear();
