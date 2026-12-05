@@ -183,8 +183,11 @@ namespace MistakesLife.Core.Economy
         /// la bloqueó (en el registro de morosos o con una cuota atrasada, la tarjeta no pasa).
         /// </summary>
         public static bool CanCharge(ContentDatabase content, Character character, decimal amount) =>
-            character.Account?.Card != null && amount > 0 && !character.Delinquent
-            && !character.Debts.Any(d => d.MonthsLate > 0) && amount <= Available(content, character);
+            character.Account?.Card != null && amount > 0 && !Blocked(character) && amount <= Available(content, character);
+
+        /// <summary>Si el banco le tiene bloqueada la tarjeta: está en el registro de morosos o tiene una cuota atrasada.</summary>
+        public static bool Blocked(Character character) =>
+            character.Account?.Card != null && (character.Delinquent || character.Debts.Any(d => d.MonthsLate > 0));
 
         /// <summary>
         /// Carga ese monto a la tarjeta (queda para el estado de cuenta del mes que viene). Si no se

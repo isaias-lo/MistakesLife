@@ -959,6 +959,7 @@ namespace MistakesLife.Unity.Editor
 
             Settle(life, content, "carrera.software.");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-banco.png"), bank: BankCapture.Account);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-banco-movimientos.png"), bank: BankCapture.Movements);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cartola.png"), bank: BankCapture.Statement);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-puntaje.png"), bank: BankCapture.Score);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-aviso-banco.png"), bank: BankCapture.Notice);
@@ -1027,6 +1028,14 @@ namespace MistakesLife.Unity.Editor
                     Settle(life, content, "carrera.software.");
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjeta-uso.png"), bank: BankCapture.Cards);
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "casa-tarjeta.png"));
+
+                    // Con la tarjeta en la mano: la entrada del banco con la tarjeta de su nivel, y la
+                    // misma tarjeta bloqueada como se vería si cayera en DICOM (solo para la captura).
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-banco-tarjeta.png"), bank: BankCapture.Account);
+                    bool delinquent = life.Session.World.Player.Delinquent;
+                    life.Session.World.Player.Delinquent = true;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-banco-bloqueada.png"), bank: BankCapture.Account);
+                    life.Session.World.Player.Delinquent = delinquent;
                 }
                 else
                 {
@@ -1166,6 +1175,7 @@ namespace MistakesLife.Unity.Editor
             Choose,
             Answer,
             Account,
+            Movements,
             Statement,
             Notice,
             Score,
@@ -2118,7 +2128,7 @@ namespace MistakesLife.Unity.Editor
                 }
                 else if (bank != BankCapture.None)
                 {
-                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : 0);
+                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : 0, bank == BankCapture.Movements);
                 }
 
                 if (court)
