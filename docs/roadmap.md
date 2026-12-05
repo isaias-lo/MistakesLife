@@ -126,7 +126,7 @@ Cada tarea empieza con bocetos con opciones que Isaias aprueba; recién después
 | P2 | Textos legales en GitHub Pages (privacidad, condiciones, borrar cuenta) | Pendiente |
 | P3 | Configuración (bocetos y pantalla) | Pendiente |
 | P4 | Menú inicial nuevo (Al azar y Crear tu vida) y primera vez (edad, condiciones) | Pendiente |
-| P5 | Idiomas listos para crecer (elegir idioma, informe de claves, género y plural) | Pendiente |
+| P5 | Idiomas listos para crecer (elegir idioma, informe de claves, género y plural) | En revisión: núcleo, herramienta de traducción e idioma estirado (P5a). Falta el selector en Configuración (P3) y usar el idioma estirado en las capturas |
 | P6 | Prueba cerrada en Play Console (12 probadores, 14 días) | Pendiente |
 | P7 | Inicio automático de Google Play Games, respaldo en Partidas guardadas, Supabase para lo comprado | Pendiente |
 | P8 | Compras con verificación en el servidor, tienda, reloj de arena y Segundo aliento | Pendiente |

@@ -108,7 +108,7 @@ namespace MistakesLife.Unity
             var lives = new List<LifePresenter>();
             for (int i = 0; i < BirthChoices; i++)
             {
-                lives.Add(new LifePresenter(new LifeSession(_content, first + (ulong)i * 7919UL)));
+                lives.Add(new LifePresenter(new LifeSession(_content, first + (ulong)i * 7919UL), PlayerLanguage.Of(_content)));
             }
 
             foreach (LifePresenter life in lives)
@@ -176,6 +176,6 @@ namespace MistakesLife.Unity
         }
 
         private string Text(string key, params object[] values) =>
-            values.Length == 0 ? _content.Text(key) : string.Format(System.Globalization.CultureInfo.InvariantCulture, _content.Text(key), values);
+            values.Length == 0 ? _content.Text(key, PlayerLanguage.Of(_content)) : string.Format(System.Globalization.CultureInfo.InvariantCulture, _content.Text(key, PlayerLanguage.Of(_content)), values);
     }
 }
