@@ -37,6 +37,11 @@ namespace MistakesLife.Core.Economy
             ServiceDefinition service = ServiceOf(content, character, optionId)
                 ?? throw new ScriptException($"jugador.contratar('{optionId}'): ningún servicio de su país tiene esa opción.");
             character.Services[service.Id] = optionId;
+
+            // Lo que estaba pedido para el mes que viene y la fecha de lo anterior ya no valen
+            // (quien cambia por el presupuesto vuelve a anotar la fecha: ver BudgetRules).
+            character.PendingBudget.Remove(service.Id);
+            character.BudgetSince.Remove(service.Id);
         }
 
         /// <summary>Deja de pagar ese servicio desde el próximo mes.</summary>

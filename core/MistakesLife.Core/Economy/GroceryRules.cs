@@ -42,6 +42,8 @@ namespace MistakesLife.Core.Economy
         {
             Basket(content, character, basketId, "jugador.elegir_compra");
             character.GroceryBasketId = basketId;
+            character.PendingBudget.Remove(BudgetRules.GroceryItem);
+            character.BudgetSince.Remove(BudgetRules.GroceryItem);
         }
 
         private static GroceryBasketDefinition Basket(ContentDatabase content, Character character, string basketId, string where)

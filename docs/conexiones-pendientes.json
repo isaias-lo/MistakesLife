@@ -440,6 +440,10 @@
   ],
   "momentos_sin_lugar_a_proposito": {},
   "diario_solo_recuerdo_a_proposito": {
-    "diario.deudas.prescrita": "En la vida real nadie avisa que una deuda prescribió: uno se entera solo, al ver que ya no lo cobran."
+    "diario.deudas.prescrita": "En la vida real nadie avisa que una deuda prescribió: uno se entera solo, al ver que ya no lo cobran.",
+    "diario.presupuesto.transporte": "Decidir caminar o tomar la micro no es un contrato con nadie: no hay quién te avise. Queda en tu diario y en el comprobante del presupuesto.",
+    "diario.presupuesto.cuentas": "Cuidar más o menos la luz, el agua y el gas es una decisión tuya en la casa: nadie la confirma. Se nota en la boleta del mes siguiente.",
+    "diario.presupuesto.personales": "Gastar más o menos en tus cosas no le llega a nadie por correo ni por mensaje: es un recuerdo tuyo.",
+    "diario.presupuesto.compra": "Cambiar la compra del súper es una decisión de tu casa: ningún aviso la confirma."
   }
 }
