@@ -496,6 +496,10 @@ namespace MistakesLife.Core.Saving
             // 76 → 77: órdenes con precio límite en Mercado. Las partidas viejas no tienen
             // órdenes esperando: se leen vacías.
             [76] = save => { },
+
+            // 77 → 78: los hechos de las empresas de la bolsa (Mercado, parte 3b). Las partidas
+            // viejas no tienen hechos ni días contados: se leen vacíos y se cuentan desde ahí.
+            [77] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

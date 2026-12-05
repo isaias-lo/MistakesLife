@@ -1263,6 +1263,9 @@ namespace MistakesLife.Unity.Editor
             return count;
         }
 
+        /// <summary>Lo que se abre en las capturas de la ficha y de comprar en Mercado.</summary>
+        private static string _mercadoInstrument = "accion.chile.banco_nacional";
+
         /// <summary>
         /// Mercado (D9c): una vida de 26 años en Chile con celular, cuenta en el banco y plata.
         /// Hoy en modo oscuro y en modo claro, la ficha de una empresa, la página de comprar, el
@@ -1322,6 +1325,25 @@ namespace MistakesLife.Unity.Editor
             MercadoScreen.PrepareOrderForCapture(200, true, -5);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-orden-limite.png"), phone: PhoneCapture.MercadoBuy);
             MercadoScreen.PrepareOrderForCapture(1, false, 0);
+
+            // La ficha de la empresa con más hechos marcados en el año (con su lista "Lo que pasó").
+            string? busiest = life.Mercado()?.Sectors.SelectMany(r => r.Rows)
+                .Select(r => life.MercadoCard(r.InstrumentId))
+                .Where(c => c != null && c.Charts.Count > 2 && c.Charts[2].Events.Count > 0)
+                .OrderByDescending(c => c!.Charts[2].Events.Count)
+                .FirstOrDefault()?.Row.InstrumentId;
+            if (busiest != null)
+            {
+                _mercadoInstrument = busiest;
+                MercadoScreen.ChartPeriod = 2;
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-hechos.png"), phone: PhoneCapture.MercadoCard);
+                MercadoScreen.ChartPeriod = 1;
+                _mercadoInstrument = share;
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: ninguna empresa informó hechos en el año; no sale pantalla-mercado-hechos.png.");
+            }
 
             // Los otros dos periodos del gráfico de línea (el de partida es el mes).
             MercadoScreen.ChartPeriod = 0;
@@ -1991,7 +2013,7 @@ namespace MistakesLife.Unity.Editor
                         screen.OpenMercadoForCapture(phone == PhoneCapture.MercadoToday ? MercadoScreen.Page.Today
                             : phone == PhoneCapture.MercadoMarket ? MercadoScreen.Page.Market
                             : phone == PhoneCapture.MercadoCard ? MercadoScreen.Page.Card
-                            : phone == PhoneCapture.MercadoBuy ? MercadoScreen.Page.Buy : MercadoScreen.Page.Yours, "accion.chile.banco_nacional");
+                            : phone == PhoneCapture.MercadoBuy ? MercadoScreen.Page.Buy : MercadoScreen.Page.Yours, _mercadoInstrument);
                     }
                     else if (phone == PhoneCapture.HomeMarket || phone == PhoneCapture.HomeSale)
                     {

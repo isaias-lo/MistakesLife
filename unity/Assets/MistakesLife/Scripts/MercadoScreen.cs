@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Economy;
 using MistakesLife.Core.Presentation;
 using TMPro;
@@ -681,13 +682,36 @@ namespace MistakesLife.Unity
             MercadoChartView chart = charts[ChartPeriod];
             if (chart.Values.Count >= 2)
             {
-                LineChart.Create(parent, chart.Values, ChangeColor(chart.Change), Theme.MercadoMuted, 300f);
+                LineChart.Create(parent, chart.Values, ChangeColor(chart.Change), Theme.MercadoMuted, 300f,
+                    chart.Marks.Select(m => (m.Index, m.Label)).ToList(), Theme.MercadoInk);
             }
 
             ChangeLine(parent, chart.ChangeTitle, chart.Change);
             if (chart.RangeLabel.Length > 0)
             {
                 UiFactory.Label(parent, chart.RangeLabel, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
+            }
+
+            // Lo que pasó en el periodo, con el número de su marca (solo en la ficha de una empresa).
+            if (instrumentId.Length > 0 && chart.Events.Count > 0)
+            {
+                Kicker(parent, frame.Presenter.Text("ui.mercado.lo_que_paso"));
+                foreach (MercadoEventView told in chart.Events)
+                {
+                    RectTransform row = Row(parent, "Hecho", 12);
+                    HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+                    layout.childForceExpandWidth = false;
+                    layout.childAlignment = TextAnchor.UpperLeft;
+                    TextMeshProUGUI number = UiFactory.Label(row, told.Number, TextSize.Emphasis, Theme.MercadoInk, FontStyles.Bold, Face.Mono);
+                    number.alignment = TextAlignmentOptions.Top;
+                    LayoutElement numberSize = number.gameObject.AddComponent<LayoutElement>();
+                    numberSize.preferredWidth = numberSize.minWidth = 44f;
+                    RectTransform text = UiFactory.Column(row, "Texto", 0, 2);
+                    text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    UiFactory.Label(text, told.Title, TextSize.Body, Theme.MercadoInk, FontStyles.Bold);
+                    UiFactory.Label(text, told.Date + " · " + frame.Presenter.Text("ui.mercado.hecho_dia", told.Change.Label), TextSize.Note, ChangeColor(told.Change), FontStyles.Bold, Face.Mono);
+                    UiFactory.Label(text, told.News, TextSize.Note, Theme.MercadoMuted);
+                }
             }
         }
 
