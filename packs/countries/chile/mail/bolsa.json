@@ -4,6 +4,8 @@
   { "id": "correo.chile.bolsa.orden_vencida", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.orden_vencida"] },
   { "id": "correo.chile.bolsa.orden_anulada", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.orden_anulada"] },
   { "id": "correo.chile.bolsa.hecho", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.hecho"] },
+  { "id": "correo.chile.bolsa.junta_citacion", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.junta.citacion"] },
+  { "id": "correo.chile.bolsa.junta_acta", "remitente": "remitente.corredora", "tema": "banco", "al_anotar": ["diario.bolsa.junta.acta"] },
   { "id": "correo.chile.bolsa.cmf_oficio", "remitente": "remitente.cmf", "tema": "estado", "al_anotar": ["diario.bolsa.cmf_oficio"] },
   { "id": "correo.chile.bolsa.cmf_multa", "remitente": "remitente.cmf", "tema": "estado", "al_anotar": ["diario.bolsa.cmf_multa"] },
   { "id": "correo.chile.bolsa.bono", "remitente": "remitente.recursos_humanos", "tema": "trabajo", "al_anotar": ["diario.chile.bolsa.bono"] }

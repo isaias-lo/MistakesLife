@@ -28,5 +28,8 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Los datos que la gente le contó a alguien (desde la versión 84).</summary>
         public List<StockTipData> Tips { get; set; } = new List<StockTipData>();
+
+        /// <summary>Las juntas de accionistas a las que citaron a alguien (desde la versión 88).</summary>
+        public List<StockMeetingData> Meetings { get; set; } = new List<StockMeetingData>();
     }
 }

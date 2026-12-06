@@ -2914,6 +2914,13 @@ namespace MistakesLife.Core.Content
                     keys.Add(Economy.StockTipRules.FineMovement);
                 }
 
+                if (market.Meeting != null)
+                {
+                    keys.AddRange(Economy.StockMeetingRules.Journals);
+                    keys.Add(Economy.StockMeetingRules.MeetingEvent);
+                    keys.Add(Economy.StockMeetingRules.MeetingEvent + ".noticia");
+                }
+
                 foreach (string happening in market.Events.Select(e => e.Id).Concat(new[] { Economy.StockMarketRules.DividendEvent, Economy.StockMarketRules.ManagerEvent, Economy.StockMarketRules.CrashEvent }))
                 {
                     keys.Add(happening);
@@ -4163,6 +4170,18 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "datos: adentro, rumor_semana, rumor_cierto y cmf_probabilidad van de 0 a 1; carino_minimo de 0 a 100; la multa llega después del oficio y es más que 0 veces lo ganado."));
                 }
 
+                StockMeetingDefinition? meeting = market.Meeting;
+                if (meeting != null && (meeting.NoticeWeeks < 1 || meeting.Week - meeting.NoticeWeeks < 1 || meeting.Week >= market.DividendWeek
+                    || meeting.Controller < 0 || meeting.Funds < 0 || meeting.Controller + meeting.Funds > 1 || meeting.MaxAgainst < 0 || meeting.MaxAgainst > 1 || meeting.Seats < 3))
+                {
+                    _errors.Add(new ContentError(where, "junta: la citación llega al menos una semana antes y dentro del año, la junta va antes del dividendo, controlador + fondos no pasa de 1, en_contra_max va de 0 a 1 y el directorio tiene al menos 3 sillas."));
+                }
+
+                if (market.Instruments.Any(i => i.SharesOutstanding < 0))
+                {
+                    _errors.Add(new ContentError(where, "acciones_emitidas no es negativo."));
+                }
+
                 if (market.OrderWeeks < 1 || market.OrderWeeks > Time.GameDate.WeeksPerYear)
                 {
                     _errors.Add(new ContentError(where, "vigencia_orden_semanas va de 1 a 52."));
@@ -4173,7 +4192,7 @@ namespace MistakesLife.Core.Content
                 {
                     string at = $"{where}, hecho {happening.Id}";
                     if (!happening.Id.StartsWith("bolsa.hecho.", StringComparison.Ordinal) || !eventIds.Add(happening.Id)
-                        || happening.Id == Economy.StockMarketRules.DividendEvent || happening.Id == Economy.StockMarketRules.ManagerEvent)
+                        || happening.Id == Economy.StockMarketRules.DividendEvent || happening.Id == Economy.StockMarketRules.ManagerEvent || happening.Id == Economy.StockMeetingRules.MeetingEvent)
                     {
                         _errors.Add(new ContentError(at, "el id empieza con bolsa.hecho., no se repite y no es el del dividendo ni el del gerente."));
                     }

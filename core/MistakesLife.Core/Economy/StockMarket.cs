@@ -21,6 +21,7 @@ namespace MistakesLife.Core.Economy
         private readonly List<StockMarketEvent> _events = new List<StockMarketEvent>();
         private readonly List<StockUpcomingEvent> _upcoming = new List<StockUpcomingEvent>();
         private readonly List<StockTip> _tips = new List<StockTip>();
+        private readonly List<StockMeeting> _meetings = new List<StockMeeting>();
 
         public StockMarket(string countryId, double index)
         {
@@ -51,6 +52,9 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>Los datos que la gente le contó a alguien, de los más antiguos a los más nuevos (los que siguen abiertos con la CMF no se olvidan).</summary>
         public IReadOnlyList<StockTip> Tips => _tips;
+
+        /// <summary>Las juntas de accionistas a las que citaron a alguien en el último año.</summary>
+        public IReadOnlyList<StockMeeting> Meetings => _meetings;
 
         /// <summary>La fase del ciclo económico de la semana pasada, o null si aún no se movió.</summary>
         public string? PhaseId { get; internal set; }
@@ -118,6 +122,17 @@ namespace MistakesLife.Core.Economy
             _upcoming.AddRange(upcoming);
             _tips.Clear();
             _tips.AddRange(tips);
+        }
+
+        internal void AddMeeting(StockMeeting meeting) => _meetings.Add(meeting);
+
+        /// <summary>Olvida las juntas de hace más de un año.</summary>
+        internal void ForgetOldMeetings(GameDate week) => _meetings.RemoveAll(m => week.WeeksSince(m.Date) > StockQuote.KeptWeeks);
+
+        internal void RestoreMeetings(IEnumerable<StockMeeting> meetings)
+        {
+            _meetings.Clear();
+            _meetings.AddRange(meetings);
         }
 
         private void ForgetOldEvents() => _events.RemoveAll(e => DaysClosed - e.Day > StockQuote.KeptWeeks * DaysPerWeek);

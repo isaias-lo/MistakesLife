@@ -1,0 +1,24 @@
+namespace MistakesLife.Core.Saving
+{
+    /// <summary>Una junta de accionistas a la que citaron a alguien, guardada (desde la versión 88).</summary>
+    internal sealed class StockMeetingData
+    {
+        public int CharacterId { get; set; }
+
+        public string InstrumentId { get; set; } = string.Empty;
+
+        public int Week { get; set; }
+
+        public decimal Dividend { get; set; }
+
+        public int Vote { get; set; }
+
+        public int Director { get; set; }
+
+        public bool Held { get; set; }
+
+        public int Units { get; set; }
+
+        public double InFavor { get; set; }
+    }
+}

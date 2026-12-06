@@ -14,9 +14,10 @@ namespace MistakesLife.Core.Presentation
             IReadOnlyList<MercadoRowView> risers, IReadOnlyList<MercadoRowView> fallers, IReadOnlyList<MercadoSectorView> sectors,
             bool canTrade, string blockedNote, string cashLabel, string totalLabel, string gainLabel, MercadoChangeView gain,
             IReadOnlyList<MercadoHoldingView> holdings, IReadOnlyList<MercadoTradeView> trades, string taxNote,
-            IReadOnlyList<MercadoOrderView> orders, IReadOnlyList<MercadoTipView>? tips = null)
+            IReadOnlyList<MercadoOrderView> orders, IReadOnlyList<MercadoTipView>? tips = null, IReadOnlyList<MercadoMeetingView>? meetings = null)
         {
             Tips = tips ?? new List<MercadoTipView>();
+            Meetings = meetings ?? new List<MercadoMeetingView>();
             AppName = appName;
             IndexLabel = indexLabel;
             IndexWeek = indexWeek;
@@ -92,5 +93,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Los datos que te contaron y que todavía sirven (el hecho, si es verdad, se informa esta semana).</summary>
         public IReadOnlyList<MercadoTipView> Tips { get; }
+
+        /// <summary>Las juntas de accionistas que vienen y las que se hicieron hace poco (para Hoy).</summary>
+        public IReadOnlyList<MercadoMeetingView> Meetings { get; }
     }
 }

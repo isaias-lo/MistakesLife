@@ -1617,6 +1617,25 @@ namespace MistakesLife.Unity.Editor
             life.Session.Advance(6);
             Settle(life, content, "carrera.software.");
 
+            // La junta de accionistas (Mercado, parte 4a): llega la citación de la empresa en la que
+            // tiene acciones, vota a favor del dividendo y por la persona independiente, y se ve en
+            // la ficha (la tabla, quién vota y su parte) y en Hoy.
+            MistakesLife.Core.Economy.StockMarket? junta = life.Session.World.StockMarketOf("pais.chile");
+            MistakesLife.Core.Content.StockMarketDefinition? reglas = MistakesLife.Core.Economy.StockMarketRules.For(content, player);
+            if (junta != null && reglas?.Meeting != null)
+            {
+                MistakesLife.Core.Time.GameDate citacion = life.Session.World.Date;
+                while (citacion.WeekOfYear != reglas.Meeting.Week - reglas.Meeting.NoticeWeeks)
+                {
+                    citacion = citacion.AddWeeks(1);
+                }
+
+                MistakesLife.Core.Economy.StockMeetingRules.Call(life.Session.World, content, junta, reglas, citacion);
+                life.VoteStockMeeting(share, MistakesLife.Core.Economy.StockMeetingVote.InFavor, MistakesLife.Core.Economy.StockMeetingDirector.Independent);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta.png"), phone: PhoneCapture.MercadoCard);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta-hoy.png"), phone: PhoneCapture.MercadoToday);
+            }
+
             // Dos órdenes con precio límite esperando: vender la mitad si sube 8 % y comprar más fondo si baja 6 %.
             int held = life.Mercado()?.Holdings.FirstOrDefault(h => h.Row.InstrumentId == share)?.Row.Units ?? 0;
             if (held > 1)
