@@ -387,6 +387,12 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(CoupleRules.LivesWithPartner(((EventScope)scope).World, _character));
                 case "crianza":
                     return Value.FromText(UpbringingKey(_character.Upbringing));
+                case "padres_juntos":
+                    return Value.FromBool(BirthFamilyRules.ParentsTogether(((EventScope)scope).World, _character));
+                case "vive_con_mama":
+                    return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.MotherId));
+                case "vive_con_papa":
+                    return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.FatherId));
                 case "en_viudez":
                     return Value.FromBool(CoupleRules.WeeksWidowed(((EventScope)scope).World, _character).HasValue);
                 case "semanas_viudez":

@@ -715,3 +715,8 @@ Cuáles son las más comunes:
 - La hipertensión y la diabetes bajaron su probabilidad base (0,02 → 0,016 y 0,012 → 0,009) para que, con las causas de una vida común, el promedio quede cerca de lo de antes.
 - Las licencias de cada enfermedad (influenza 7 días, lumbago 10, tendinitis 7, estrés 21, depresión 60): estimación; la pantalla las dice en semanas.
 - El momento genérico "Te enfermaste" bajó de 0,6 a 0,35 al año porque ahora la gripe y el estómago tienen su propio momento.
+
+## Tus papás se separan (familia_crecer.json)
+
+- `probabilidad_anual` 0,0085: calculada para pasar de 81 % de niños que nacen con ambos papás juntos a ~69 % que siguen con ambos a los 17 (Casen 2022, Mapa de la Niñez): 1 − (0,69/0,81)^(1/17) ≈ 0,0094, menos lo que ya baja por muerte de un papá.
+- Con quién se queda el niño (72 % mamá, 18 % papá, 10 % compartido): ESTIMADO. Casen 2022 dice que 8 de cada 10 hogares con un solo papá los encabeza la mamá; el cuidado compartido es reciente (Ley 21.302 de 2021) y poco común (CIPER, reportajes sobre tuición). Revisar con datos del Poder Judicial.
