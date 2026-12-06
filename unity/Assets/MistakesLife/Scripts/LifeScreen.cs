@@ -92,6 +92,7 @@ namespace MistakesLife.Unity
         /// <summary>Si la pantalla se armó para una captura: ahí el aviso del banco solo sale cuando se pide.</summary>
         private bool _capturing;
         private CourtScreen _court = null!;
+        private LifeLineScreen _lifeLine = null!;
         private FolderScreen _folder = null!;
         private StudiesScreen _studies = null!;
         private StudyScreen _study = null!;
@@ -307,6 +308,19 @@ namespace MistakesLife.Unity
             else
             {
                 _folder.ShowPaper(_presenter!, paper.Value);
+            }
+        }
+
+        /// <summary>Abre la línea de tu vida (o el capítulo de un año), para las capturas.</summary>
+        public void OpenLifeLineForCapture(int? year)
+        {
+            if (year == null)
+            {
+                _lifeLine.Show(_presenter!);
+            }
+            else
+            {
+                _lifeLine.ShowYear(_presenter!, year.Value);
             }
         }
 
@@ -704,6 +718,7 @@ namespace MistakesLife.Unity
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
+            _lifeLine = new LifeLineScreen(safe) { OpenJournal = () => ShowHistory(true) };
             _folder = new FolderScreen(safe);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
@@ -801,7 +816,8 @@ namespace MistakesLife.Unity
             }
             else if (id.StartsWith("escena.casa.foto", System.StringComparison.Ordinal) || id.StartsWith("escena.casa.postal", System.StringComparison.Ordinal))
             {
-                ShowHistory(true);
+                // Las fotos y postales de tu casa abren la línea de tu vida (D15-5d).
+                _lifeLine.Show(presenter);
             }
             else if (MoneyThings.Contains(id))
             {
@@ -1959,7 +1975,8 @@ namespace MistakesLife.Unity
 
             if (living)
             {
-                MoreRow(Icons.History, presenter.Text("ui.grupo.historia"), () => ShowHistory(true));
+                // Tu historia (D15-5d): la línea de tu vida, y desde ahí el diario completo.
+                MoreRow(Icons.History, presenter.Text("ui.grupo.historia"), () => _lifeLine.Show(presenter));
 
                 // Tu carpeta (D15-5c): los papeles de verdad que te dejó la vida.
                 MoreRow(Icons.Folder, presenter.Text("ui.carpeta.titulo"), () => _folder.Show(presenter));

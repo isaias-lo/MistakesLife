@@ -1960,6 +1960,76 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// Una parada de la línea de tu vida (D15-5d): la edad grande a la izquierda, un punto sobre
+        /// la línea que baja (amarillo un hito tuyo, rojo un error que vuelve, verde algo bueno que
+        /// vuelve) y a la derecha lo que pasó. Lo que vuelve lleva su palabra arriba con su flecha
+        /// ("▼ Vuelve un error"): el color nunca va solo. Se toca para abrir el capítulo de ese año.
+        /// </summary>
+        public static RectTransform LifeStop(Transform parent, string age, string text, string tag, string detail, RowTone tone, bool milestone, UnityAction onClick)
+        {
+            RectTransform row = Line(parent, "Parada");
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 18;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.padding = new RectOffset(0, 0, 0, 0);
+
+            TextMeshProUGUI ageLabel = UiFactory.Label(row, age, TextSize.Emphasis, milestone ? Theme.Ink : Theme.MutedInk, FontStyles.Bold, Face.Mono);
+            ageLabel.alignment = TextAlignmentOptions.TopRight;
+            LayoutElement ageSize = ageLabel.gameObject.AddComponent<LayoutElement>();
+            ageSize.minWidth = ageSize.preferredWidth = LifeStopAgeWidth;
+
+            // La línea que baja por toda la parada, con el punto arriba.
+            RectTransform spine = UiFactory.Child(row, "Linea de la vida");
+            LayoutElement spineSize = spine.gameObject.AddComponent<LayoutElement>();
+            spineSize.minWidth = spineSize.preferredWidth = LifeStopSpineWidth;
+            spineSize.flexibleHeight = 1;
+            RectTransform rail = UiFactory.Child(spine, "Riel");
+            Image railImage = rail.gameObject.AddComponent<Image>();
+            railImage.color = Theme.FadedInk;
+            railImage.raycastTarget = false;
+            rail.anchorMin = new Vector2(0.5f, 0f);
+            rail.anchorMax = new Vector2(0.5f, 1f);
+            rail.sizeDelta = new Vector2(LifeStopRail, 0f);
+            rail.anchoredPosition = Vector2.zero;
+            Color dot = tone == RowTone.Bad ? Theme.Bad : tone == RowTone.Good ? Theme.Good : milestone ? Theme.Accent : Theme.MutedInk;
+            Image point = Icons.Place(spine, Icons.Disc, LifeStopDot, dot);
+            RectTransform pointRect = point.rectTransform;
+            pointRect.anchorMin = pointRect.anchorMax = new Vector2(0.5f, 1f);
+            pointRect.pivot = new Vector2(0.5f, 1f);
+            pointRect.anchoredPosition = new Vector2(0f, -10f);
+
+            RectTransform words = Stack(row, "Qué pasó", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            words.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 34);
+            if (tag.Length > 0)
+            {
+                string arrow = tone == RowTone.Bad ? "▼ " : tone == RowTone.Good ? "▲ " : "↺ ";
+                UiFactory.Label(words, arrow + tag, TextSize.Note, tone == RowTone.Bad ? Theme.Bad : tone == RowTone.Good ? Theme.Good : Theme.MutedInk,
+                    FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            }
+
+            UiFactory.Label(words, text, milestone ? TextSize.Emphasis : TextSize.Body, Theme.Ink, FontStyles.Normal, milestone ? Face.Title : Face.Body);
+            if (detail.Length > 0)
+            {
+                UiFactory.Label(words, detail, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            Image touch = row.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = touch;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+            row.gameObject.AddComponent<LayoutElement>().minHeight = TouchHeight;
+            return row;
+        }
+
+        private const int LifeStopAgeWidth = 96;
+        private const int LifeStopSpineWidth = 36;
+        private const int LifeStopRail = 3;
+        private const int LifeStopDot = 26;
+
+        /// <summary>
         /// La tapa de tu carpeta (D15-5c): una carpeta de cartón con su pestaña arriba a la
         /// izquierda, de quién es (en letra de máquina), su nombre grande y cuántos papeles tiene.
         /// </summary>
