@@ -59,6 +59,8 @@ namespace MistakesLife.Core.Presentation
             "ui.paso.titulo", "ui.paso.sin_cambios", "ui.momento_clave",
             "ui.nacer.nina", "ui.nacer.nino", "ui.hogar.justo", "ui.hogar.medio", "ui.hogar.acomodado",
             "ui.inicio.titulo", "ui.inicio.lema", "ui.inicio.continuar", "ui.inicio.nueva_vida", "ui.inicio.como_jugar",
+            "ui.inicio.continuar_titulo", "ui.inicio.continuar_detalle", "ui.inicio.escena_arriba", "ui.inicio.escena_abajo",
+            "ui.inicio.tu_familia", "ui.inicio.tienda", "ui.inicio.configuracion", "ui.inicio.pronto",
             "ui.inicio.reemplazar", "ui.inicio.reemplazar_si", "ui.nacer.titulo", "ui.nacer.ayuda", "ui.nacer.elegir", "ui.nacer.otras",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
