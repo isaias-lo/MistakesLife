@@ -57,7 +57,7 @@ namespace MistakesLife.Core.Saving
                 market.Restore(m.IndexDays, m.IndexWeeks);
                 foreach (StockQuoteData q in m.Quotes)
                 {
-                    var quote = new StockQuote(q.InstrumentId, q.Price) { CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, LastDividend = q.LastDividend };
+                    var quote = new StockQuote(q.InstrumentId, q.Price) { CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, ChairId = q.ChairId, LastDividend = q.LastDividend };
                     quote.Restore(q.DayCloses, q.WeekCloses);
                     market.Add(quote);
                 }
@@ -71,7 +71,7 @@ namespace MistakesLife.Core.Saving
                     }));
                 market.RestoreMeetings(m.Meetings.Select(j => new StockMeeting(j.CharacterId, j.InstrumentId, Date(j.Week), j.Dividend)
                 {
-                    Vote = (StockMeetingVote)j.Vote, Director = (StockMeetingDirector)j.Director, Held = j.Held, Units = j.Units, InFavor = j.InFavor,
+                    Vote = (StockMeetingVote)j.Vote, Director = (StockMeetingDirector)j.Director, Held = j.Held, Units = j.Units, InFavor = j.InFavor, InPerson = j.InPerson, Question = j.Question,
                 }));
 
                 world.AddStockMarket(market);

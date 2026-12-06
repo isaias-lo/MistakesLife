@@ -572,9 +572,14 @@ namespace MistakesLife.Core.Saving
             // D8-E1c). Las recetas guardadas se leen sin compra.
             [94] = save => { },
 
-            // 95 → 96: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
-            // cartas esperando: las primeras llegan en el mes que viene.
+            // 95 → 96: ir a la junta de accionistas en persona (Mercado parte 4b). Una partida vieja no
+            // fue a ninguna y ninguna empresa tiene todavía a quien preside el directorio: llega la
+            // primera vez que vas.
             [95] = save => { },
+
+            // 96 → 97: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
+            // cartas esperando: las primeras llegan en el mes que viene.
+            [96] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

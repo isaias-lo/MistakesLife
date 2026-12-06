@@ -117,5 +117,22 @@
   "correo.chile.bolsa.junta_citacion.asunto": "Citación a junta ordinaria de accionistas",
   "correo.chile.bolsa.junta_citacion": "Las empresas de las que eres accionista citan a su junta ordinaria, que se hace en dos semanas. En la tabla van la memoria y el balance del año, el dividendo que propone el directorio, la elección del directorio, su sueldo y la empresa de auditoría. Cada acción es un voto. Puedes votar desde Mercado, en la ficha de cada empresa, o no votar.",
   "correo.chile.bolsa.junta_acta.asunto": "Acta de la junta de accionistas",
-  "correo.chile.bolsa.junta_acta": "Se hizo la junta ordinaria de las empresas de las que eres accionista. Te mandamos lo que se aprobó: el dividendo, que llega a tu cuenta en mayo, y el directorio elegido. Cómo votaste y cuánto salió a favor está en Mercado, en la ficha de cada empresa."
+  "correo.chile.bolsa.junta_acta": "Se hizo la junta ordinaria de las empresas de las que eres accionista. Te mandamos lo que se aprobó: el dividendo, que llega a tu cuenta en mayo, y el directorio elegido. Cómo votaste y cuánto salió a favor está en Mercado, en la ficha de cada empresa.",
+  "lugar.junta_accionistas": "Salón Los Andes, Hotel Cordillera",
+  "evento.chile.bolsa.junta_en_persona": "Llegas al Salón Los Andes del Hotel Cordillera. En la mesa de registro te entregan tu credencial, la memoria anual y la papeleta. {persona} preside la junta desde la tarima y el gerente general presenta el balance y el dividendo desde el atril. Al final abren la palabra a los accionistas. ¿Qué haces?",
+  "opcion.bolsa.junta.palabra_dividendo": "Pides la palabra y preguntas por qué el dividendo no es más alto y qué planes tienen para el próximo año. Tu pregunta queda en el acta.",
+  "opcion.bolsa.junta.palabra_trabajadores": "Pides la palabra y preguntas qué va a pasar con los trabajadores: si vienen despidos o cambios. Tu pregunta queda en el acta.",
+  "opcion.bolsa.junta.saludar": "Votas y, en el café de después, te acercas a saludar a {persona}. Conversan de la empresa y te pasa su tarjeta.",
+  "opcion.bolsa.junta.irse": "Votas, escuchas y te vas apenas termina.",
+  "diario.bolsa.junta.palabra": "Fui a la junta de accionistas en persona y pedí la palabra. Mi pregunta quedó en el acta.",
+  "diario.bolsa.junta.saludo": "Fui a la junta de accionistas y conocí a quien preside el directorio.",
+  "chat.presidencia_junta.saludo": "Fue un gusto conocerte en la junta. Se nota que sigues la empresa de cerca. Cuando quieras, conversamos.",
+  "chat.presidencia_junta.saludo.resp.1": "Igualmente, gracias por el tiempo.",
+  "chat.presidencia_junta.saludo.resp.2": "Me encantaría saber más de los planes de la empresa.",
+  "chat.pareja.junta_palabra": "¿¡Hablaste en la junta!? Cuéntame todo en la noche 😄",
+  "chat.pareja.junta_palabra.resp.1": "Sí, me temblaba la voz, pero lo hice.",
+  "chat.pareja.junta_palabra.resp.2": "Fue una pregunta no más, nada tan grande.",
+  "chat.amigo.junta_palabra": "¿Así que ahora vas a juntas de accionistas y hablas en público? Qué nivel 😂",
+  "chat.amigo.junta_palabra.resp.1": "Son pocas acciones, pero son votos.",
+  "chat.amigo.junta_palabra.resp.2": "La próxima vez vamos juntos."
 }

@@ -187,6 +187,13 @@ namespace MistakesLife.Core.Presentation
                     stamp = T("papel.timbre.licencia_medica." + status.ToString().ToLowerInvariant());
                     bad = status == SickLeaveStatus.Rejected || status == SickLeaveStatus.FinalRejected;
                     break;
+                case PaperRules.Meeting:
+                    // La credencial de la junta (Mercado 4b): la empresa, con cuántas acciones votaste y cuándo.
+                    line = Name(paper.Subject);
+                    lines.Add((T("ui.carpeta.linea.empresa"), line));
+                    lines.Add((T("ui.carpeta.linea.acciones"), MercadoNumber(paper.Number, 0)));
+                    lines.Add((T("ui.carpeta.linea.fecha"), when));
+                    break;
                 case PaperRules.Disability:
                     line = Name(paper.Issuer);
                     lines.Add((T("ui.carpeta.linea.causa"), line));

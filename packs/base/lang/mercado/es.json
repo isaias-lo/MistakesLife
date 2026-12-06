@@ -209,5 +209,19 @@
   "ui.mercado.junta.vas_a_votar": "Vas a votar {0} y {1}. Puedes cambiarlo hasta la semana de la junta.",
   "ui.mercado.junta.votaste": "Votaste {0} y {1}. Tu voto quedó en el acta.",
   "ui.mercado.junta.no_votaste": "No votaste en esta junta.",
-  "ui.mercado.junta.resultado": "Se aprobó el dividendo con el {0} de los votos. Directorio elegido: {1} personas de la lista del controlador y una persona independiente, que eligieron las AFP y los fondos."
+  "ui.mercado.junta.resultado": "Se aprobó el dividendo con el {0} de los votos. Directorio elegido: {1} personas de la lista del controlador y una persona independiente, que eligieron las AFP y los fondos.",
+  "ui.mercado.junta.en_persona_pregunta": "¿Vas en persona?",
+  "ui.mercado.junta.boton.ir": "Ir a la junta en persona",
+  "ui.mercado.junta.boton.no_ir": "Ya no voy: voto desde el celular",
+  "ui.mercado.junta.vas": "Vas en persona. Esa semana el tiempo se detiene en el salón de la junta.",
+  "ui.mercado.junta.fuiste": "Fuiste en persona. Tu credencial quedó en Tu carpeta.",
+  "ui.mercado.junta.pregunta.dividendo": "el dividendo y los planes del año",
+  "ui.mercado.junta.pregunta.trabajadores": "lo que va a pasar con los trabajadores",
+  "ui.mercado.junta.intervino": "Dice el acta: «Intervino {0}, accionista, que preguntó por {1}».",
+  "ui.mercado.junta.intervino_gerente": "Dice el acta: «Intervino {0}, accionista, que preguntó por {1}. Respondió el gerente general, {2}».",
+  "ui.mercado.junta.de": "Junta de {0}",
+  "ui.mercado.junta.preside.f": "Preside el directorio",
+  "ui.mercado.junta.preside.m": "Preside el directorio",
+  "ui.relacion.presidencia.f": "Preside el directorio de {0}",
+  "ui.relacion.presidencia.m": "Preside el directorio de {0}"
 }
