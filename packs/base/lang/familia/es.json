@@ -22,5 +22,16 @@
   "evento.nace_hijo.2": "Otra vez la maleta lista en la puerta, otra vez la carrera al hospital. Llega a la casa un nuevo bebé y la familia se agranda.",
   "evento.nace_hijo.3": "Esta vez sabían mejor qué esperar, pero igual no durmieron la noche anterior. Llega a casa un nuevo bebé.",
   "evento.conversar_adopcion.2": "Una pareja de amigos les cuenta cómo fue adoptar a su hija. De vuelta en la casa, ninguno de los dos puede dejar de pensar en eso.",
-  "evento.embarazo_no_planificado.2": "Hace semanas que algo no calza. El test de la farmacia lo confirma: hay un embarazo que nadie esperaba."
+  "evento.embarazo_no_planificado.2": "Hace semanas que algo no calza. El test de la farmacia lo confirma: hay un embarazo que nadie esperaba.",
+  "evento.familia.separacion_papas": "{persona} y tu mamá te sientan en el living. Hace tiempo que no estaban bien, y ahora lo dicen en voz alta: se van a separar. Uno de los dos se va de la casa.",
+  "opcion.familia.separacion_papas.con_mama": "Te quedas a vivir con tu mamá. A tu papá lo verás cuando le toque.",
+  "opcion.familia.separacion_papas.con_papa": "Te quedas a vivir con tu papá. Tu mamá se va de la casa.",
+  "opcion.familia.separacion_papas.los_dos": "Acuerdan el cuidado compartido: vivirás con los dos, un tiempo con cada uno.",
+  "diario.familia.separacion_papas": "Mis papás se separaron.",
+  "chat.padre.separacion": "Aunque ya no viva con ustedes, sigo siendo tu papá. Cuando quieras hablar, aquí estoy.",
+  "chat.padre.separacion.resp.ya": "Ya, papá.",
+  "chat.padre.separacion.resp.extrano": "Te echo de menos.",
+  "chat.madre.separacion": "Aunque ya no viva contigo, sigo siendo tu mamá. Escríbeme cuando quieras, de verdad.",
+  "chat.madre.separacion.resp.ya": "Ya, mamá.",
+  "chat.madre.separacion.resp.extrano": "Te echo de menos."
 }

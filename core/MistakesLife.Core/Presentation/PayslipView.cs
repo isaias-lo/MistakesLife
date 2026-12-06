@@ -48,5 +48,17 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"Fuente: Encuesta Suplementaria de Ingresos 2025, INE".</summary>
         public string CountrySource { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Tú hace cinco años (idea 27): 1 si hoy ganas más que entonces (ya descontada la inflación),
+        /// -1 si ganas menos, 0 si lo mismo. Solo vale si <see cref="PastLabel"/> no está vacío.
+        /// </summary>
+        public int PastDirection { get; set; }
+
+        /// <summary>"Hace 5 años ganabas $412.000; hoy $680.000". Vacío si hace cinco años no tenías sueldo.</summary>
+        public string PastLabel { get; set; } = string.Empty;
+
+        /// <summary>"Con la inflación, eso es $560.000 de hoy: ganas 21 % más".</summary>
+        public string PastNote { get; set; } = string.Empty;
     }
 }
