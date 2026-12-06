@@ -1210,6 +1210,33 @@ namespace MistakesLife.Core.Content
             _checkedCountry = null;
         }
 
+        /// <summary>Cuántas vidas logran cada sello: solo sellos que existen, cada parte entre 0 y 1, medido en alguna vida.</summary>
+        private void ValidateSealOdds(string where, SealOddsDefinition? odds)
+        {
+            if (odds == null)
+            {
+                return;
+            }
+
+            where += ", sellos";
+            if (odds.Lives <= 0)
+            {
+                _errors.Add(new ContentError(where, "'vidas' dice cuántas vidas jugó el simulador para medirlo: tiene que ser más de 0."));
+            }
+
+            foreach (KeyValuePair<string, double> share in odds.Shares)
+            {
+                if (System.Array.IndexOf(Life.SealRules.SealIds, share.Key) < 0)
+                {
+                    _errors.Add(new ContentError(where, $"no existe el sello '{share.Key}' (los sellos son {string.Join(", ", Life.SealRules.SealIds)})."));
+                }
+                else if (share.Value < 0 || share.Value > 1)
+                {
+                    _errors.Add(new ContentError(where, $"el sello '{share.Key}' dice {share.Value}: es la parte de las vidas que lo logran, de 0 a 1."));
+                }
+            }
+        }
+
         /// <summary>Los tramos de ingresos del país: suman cerca de 100 %, cada tope es mayor que el anterior y solo el último no tiene tope.</summary>
         private void ValidateIncomeDistribution(string where, IncomeDistributionDefinition? incomes)
         {
@@ -1249,6 +1276,7 @@ namespace MistakesLife.Core.Content
             string where = $"país {country.Id}";
             CheckId(where, country.Id, "pais.");
             ValidateIncomeDistribution(where, country.Economy?.IncomeDistribution);
+            ValidateSealOdds(where, country.SealOdds);
             if (country.SchoolYearStart != null)
             {
                 country.SchoolYearStartDay = ParseDayMonth(country.SchoolYearStart);

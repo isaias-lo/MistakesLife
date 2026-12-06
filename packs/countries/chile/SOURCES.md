@@ -712,6 +712,13 @@ Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base 
 - **Con abuelos (`con_abuelos` 0,23):** Casen 2022, tabla 48 de Niños, Niñas y Adolescentes: el 23 % de los hogares con menores tiene allegamiento interno (más de un núcleo en la casa).
 - **Hermanos mayores (45/33/14/8):** ESTIMADO desde la fecundidad del INE (1,16 hijos por mujer en 2023). Confirmar con el cuadro NV-8 del Anuario de Estadísticas Vitales (orden de nacimiento vivo). Años entre hermanos (2 a 6): ESTIMADO, confirmar con el cuadro NV-10 (intervalo entre nacimientos).
 
+## Cuántas vidas logran cada sello (campo "sellos", D15-6f)
+
+No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-2026 jugando 400 vidas de Chile hasta el final con el simulador (`dotnet run -c Release --project tools/MistakesLife.Simulator -- 400 105 --pais pais.chile`, sección "Sellos" del informe). Al cambiar mucho el contenido, se vuelve a medir y se copia la línea del informe.
+
+- **Excepción, `casa` 0,570: dato real, no del simulador** (decisión de Isaias del 06-12-2026). Comprar casa lo decide el jugador (ahorrar o no), y el simulador juega con decisiones automáticas que compran poco (0,285). Por eso se usa la vida real: Casen 2022, el 57 % de los hogares de Chile es propietario de su vivienda ([Minvu, resultados de vivienda Casen 2022](https://www.minvu.gob.cl/noticia/ministros-montes-y-toro-presentaron-los-resultados-de-la-encuesta-casen-el-deficit-habitacional-cuantitativo-alcanza-las-552-046-viviendas-en-el-pais/)). Al volver a medir, no copiar el `casa` del informe.
+- **`pareja`** cuenta a quien tuvo pareja alguna vez (la tiene, enviudó o le quedó un ex), no solo la pareja del final (cambio del 06-12-2026: subió de 0,470 a 0,793).
+
 ## Tus papás se separan (familia_crecer.json)
 
 - `probabilidad_anual` 0,0085: calculada para pasar de 81 % de niños que nacen con ambos papás juntos a ~69 % que siguen con ambos a los 17 (Casen 2022, Mapa de la Niñez): 1 − (0,69/0,81)^(1/17) ≈ 0,0094, menos lo que ya baja por muerte de un papá.
