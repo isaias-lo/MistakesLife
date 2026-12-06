@@ -526,6 +526,11 @@ namespace MistakesLife.Core.Saving
             // y tu gente te los puede contar. Una partida vieja no tiene hechos por venir ni datos: la
             // primera semana no se informa ningún hecho y desde ahí se deciden con una semana de adelanto.
             [83] = save => { },
+
+            // 84 → 85: estados con su causa y barras que se llenan (D15-5). Las partidas viejas no
+            // saben desde cuándo tienen cada estado ni cómo estaban sus barras el mes pasado: se leen
+            // vacíos y se anotan al empezar el mes siguiente.
+            [84] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

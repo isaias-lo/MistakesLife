@@ -597,6 +597,16 @@ namespace MistakesLife.Core.Saving
                 character.BudgetSince[since.Key] = since.Value;
             }
 
+            foreach (KeyValuePair<string, int> since in d.StatusSince ?? new Dictionary<string, int>())
+            {
+                character.StatusSince[since.Key] = since.Value;
+            }
+
+            foreach (KeyValuePair<string, int> bar in d.BarsLastMonth ?? new Dictionary<string, int>())
+            {
+                character.BarsLastMonth[bar.Key] = bar.Value;
+            }
+
             foreach (string flag in d.Flags)
             {
                 character.SetFlag(flag);
