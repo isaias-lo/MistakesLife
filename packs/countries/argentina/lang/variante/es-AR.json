@@ -513,5 +513,6 @@
   "chat.corredor.desisti_sin_garantia": "Lamento cómo terminó. Como la reserva no decía otra cosa, los dueños se quedan con la plata.",
   "chat.corredor.escritura_firmada": "¡Firmada la escritura! Felicitaciones. Ya tenés las llaves; el escribano la presenta en el Registro.",
   "chat.corredor.firma_corrida": "Hablé con la escribanía y corrimos la escritura un par de semanas. Ojo, que la reserva sigue corriendo: si se pasa la fecha, la perdés.",
-  "chat.corredor.promesa_por_vencer": "Te recuerdo que la reserva vence en una semana. Si no escrituramos antes, los dueños se pueden quedar con la plata."
+  "chat.corredor.promesa_por_vencer": "Te recuerdo que la reserva vence en una semana. Si no escrituramos antes, los dueños se pueden quedar con la plata.",
+  "ui.estados.trabajo.causa_sin_cargo": "Tenés un trabajo con su jornada."
 }
