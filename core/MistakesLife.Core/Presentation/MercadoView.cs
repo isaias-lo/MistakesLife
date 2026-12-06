@@ -14,8 +14,9 @@ namespace MistakesLife.Core.Presentation
             IReadOnlyList<MercadoRowView> risers, IReadOnlyList<MercadoRowView> fallers, IReadOnlyList<MercadoSectorView> sectors,
             bool canTrade, string blockedNote, string cashLabel, string totalLabel, string gainLabel, MercadoChangeView gain,
             IReadOnlyList<MercadoHoldingView> holdings, IReadOnlyList<MercadoTradeView> trades, string taxNote,
-            IReadOnlyList<MercadoOrderView> orders)
+            IReadOnlyList<MercadoOrderView> orders, IReadOnlyList<MercadoTipView>? tips = null)
         {
+            Tips = tips ?? new List<MercadoTipView>();
             AppName = appName;
             IndexLabel = indexLabel;
             IndexWeek = indexWeek;
@@ -88,5 +89,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Las órdenes con precio límite que esperan, de la más antigua a la más nueva.</summary>
         public IReadOnlyList<MercadoOrderView> Orders { get; }
+
+        /// <summary>Los datos que te contaron y que todavía sirven (el hecho, si es verdad, se informa esta semana).</summary>
+        public IReadOnlyList<MercadoTipView> Tips { get; }
     }
 }

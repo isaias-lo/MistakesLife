@@ -2906,6 +2906,14 @@ namespace MistakesLife.Core.Content
                 keys.AddRange(Economy.StockMarketRules.OrderJournals);
                 keys.Add(Economy.StockMarketRules.EventJournal);
                 keys.AddRange(Economy.StockMarketRules.CrashJournals);
+                if (market.Tips != null)
+                {
+                    keys.AddRange(Economy.StockTipRules.TipJournals);
+                    keys.Add(Economy.StockTipRules.QuestionJournal);
+                    keys.Add(Economy.StockTipRules.FineJournal);
+                    keys.Add(Economy.StockTipRules.FineMovement);
+                }
+
                 foreach (string happening in market.Events.Select(e => e.Id).Concat(new[] { Economy.StockMarketRules.DividendEvent, Economy.StockMarketRules.ManagerEvent, Economy.StockMarketRules.CrashEvent }))
                 {
                     keys.Add(happening);
@@ -4072,6 +4080,13 @@ namespace MistakesLife.Core.Content
                 if ((market.IndexFund != null && market.Instrument(market.IndexFund) == null) || market.CrashBuyShare < 0 || market.CrashBuyShare > 1)
                 {
                     _errors.Add(new ContentError(where, "fondo_indice es un instrumento de la bolsa y compra_en_desplome va de 0 a 1."));
+                }
+
+                StockTipDefinition? tips = market.Tips;
+                if (tips != null && (new[] { tips.Inside, tips.RumorPerWeek, tips.RumorTrue, tips.WatchdogChance }.Any(p => p < 0 || p > 1)
+                    || tips.MinAffection < 0 || tips.MinAffection > 100 || tips.QuestionWeeks < 1 || tips.FineWeeks <= tips.QuestionWeeks || tips.FineTimesGain <= 0))
+                {
+                    _errors.Add(new ContentError(where, "datos: adentro, rumor_semana, rumor_cierto y cmf_probabilidad van de 0 a 1; carino_minimo de 0 a 100; la multa llega después del oficio y es más que 0 veces lo ganado."));
                 }
 
                 if (market.OrderWeeks < 1 || market.OrderWeeks > Time.GameDate.WeeksPerYear)
