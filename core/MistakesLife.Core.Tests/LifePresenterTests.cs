@@ -38,7 +38,7 @@ namespace MistakesLife.Core.Tests
             Assert.False(string.IsNullOrWhiteSpace(snapshot.PlayerName));
             Assert.Equal(presenter.Session.Content.Text(presenter.Session.World.Player.Residence!.CommuneId) + ", Santiago, Chile", snapshot.Place);
             Assert.Equal("0 semanas", snapshot.AgeLabel);
-            Assert.Matches(@"^Lunes \d+ de [a-z]+$", snapshot.DateLabel);
+            Assert.Matches(@"^[a-z]+ · (semana \d|última semana)$", snapshot.DateLabel);
             Assert.Contains(snapshot.Family, p => p.Relation == "Mamá");
             Assert.Null(snapshot.PendingEvent);
             Assert.Equal(7UL, snapshot.Seed);

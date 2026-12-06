@@ -78,6 +78,12 @@ namespace MistakesLife.Core.Health
         /// </summary>
         public string Step { get; internal set; } = string.Empty;
 
+        /// <summary>
+        /// Quien preside la comisión médica que la evalúa (D8-3b parte 2), o null si todavía no la
+        /// citan: es la persona que se ve en la sala cuando va a contar su caso.
+        /// </summary>
+        public int? BoardDoctorId { get; internal set; }
+
         /// <summary>Si ya resolvió qué pasa con su pega después del dictamen.</summary>
         public bool JobSettled { get; internal set; }
 

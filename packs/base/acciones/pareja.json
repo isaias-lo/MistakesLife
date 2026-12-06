@@ -47,7 +47,7 @@
     "con": "pareja",
     "solo_en_ficha": true,
     "edad_minima": 18,
-    "condiciones": "jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 26 && jugador.vivienda != nada",
+    "condiciones": "jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 26 && (jugador.vivienda != nada || jugador.casa_propia)",
     "condiciones_persona": "persona.edad >= 18",
     "acepta": "persona.carino >= 65 && persona.confianza >= 50",
     "cambia": {

@@ -376,7 +376,7 @@ namespace MistakesLife.Core.Tests
             LifeSession session = WithLoan();
             var presenter = new LifePresenter(session);
             HomePaperworkView view = presenter.HomeProcedures()!;
-            Assert.Equal(7, view.Steps.Count);
+            Assert.Equal(9, view.Steps.Count); // Con las llaves y la mudanza (D7b-2a-3).
             Assert.Equal("✓", view.Steps[0].Symbol);
             Assert.Equal("◷", view.Steps[1].Symbol);
             Assert.All(view.Steps.Skip(2), s => Assert.Equal("○", s.Symbol));
@@ -433,6 +433,14 @@ namespace MistakesLife.Core.Tests
             Assert.Contains("evento.chile.casa.tasacion_baja", seen);
             Assert.Contains("evento.chile.casa.titulos", seen);
             Assert.Contains("evento.chile.casa.firma", seen);
+
+            // El vecino y el certificado de dominio (D7b-2a-4).
+            Assert.Contains("evento.chile.casa.vecino.nada", seen);
+            Assert.Contains("evento.chile.casa.vecino.humedad", seen);
+            Assert.Contains("evento.chile.casa.vecino.ruido", seen);
+            Assert.Contains("evento.chile.casa.vecino.deuda_gastos_comunes", seen);
+            Assert.Contains("evento.chile.casa.promesa.dominio_ok", seen);
+            Assert.Contains("evento.chile.casa.dominio_no_calza", seen);
         }
     }
 }

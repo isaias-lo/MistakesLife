@@ -52,6 +52,7 @@
   { "id": "correo.estudio.cambio_carrera", "remitente": "remitente.casa_estudios", "tema": "estudio", "al_anotar": ["diario.estudios.cambio_carrera"] },
   { "id": "correo.vivienda.contrato", "remitente": "remitente.arrendador", "tema": "banco", "al_anotar": ["diario.irse_de_la_casa"],
     "condiciones": "jugador.arriendo > 0" },
+  { "id": "correo.vivienda.aviso_recibido", "remitente": "remitente.arrendador", "tema": "banco", "al_anotar": ["diario.casa.aviso_arriendo"] },
   { "id": "correo.seguridad.dispositivo_nuevo", "remitente": "remitente.correo", "tema": "personal", "al_anotar": ["diario.celular.nuevo", "diario.celular.primero"] },
   { "id": "correo.personal.cumpleanos_instante", "remitente": "remitente.instante", "tema": "publicidad", "al_anotar": ["diario.cumpleanos"],
     "condiciones": "jugador.tiene_app('app.instante')" },

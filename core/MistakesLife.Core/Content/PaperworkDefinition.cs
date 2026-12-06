@@ -95,6 +95,46 @@ namespace MistakesLife.Core.Content
         [JsonProperty("aviso_semanas")]
         public int WarningWeeks { get; set; } = 1;
 
+        /// <summary>Entre cuántas semanas después del INSCRITO el corredor entrega las llaves (D7b-2a-3).</summary>
+        [JsonProperty("semanas_llaves")]
+        public List<int> KeysWeeks { get; set; } = new List<int> { 1, 2 };
+
+        /// <summary>Con cuántos meses hay que avisarle al arrendador que te vas (D7b-2a-3); si te vas antes, pagas los que faltan.</summary>
+        [JsonProperty("aviso_arriendo_meses")]
+        public int LeaseNoticeMonths { get; set; } = 2;
+
+        /// <summary>El tipo de deuda del crédito hipotecario (de "economia.deudas"), que se paga cada mes desde la firma. Null si el país no lo tiene.</summary>
+        [JsonProperty("deuda_hipotecaria")]
+        public string? MortgageDebt { get; set; }
+
+        /// <summary>
+        /// Lo que la casa esconde y te puede contar un vecino (D7b-2a-4, idea 10), con la probabilidad de
+        /// cada cosa: "humedad", "ruido" y "deuda_gastos_comunes" (solo si la vivienda paga gastos comunes).
+        /// Lo que falta para llegar a 1 es que no esconde nada.
+        /// </summary>
+        [JsonProperty("secretos_casa")]
+        public Dictionary<string, double> Secrets { get; set; } = new Dictionary<string, double>();
+
+        /// <summary>Cuánto cuesta arreglar la humedad al mudarse, en la unidad del país (UF).</summary>
+        [JsonProperty("arreglo_humedad")]
+        public decimal DampRepairUnits { get; set; }
+
+        /// <summary>Cuánta felicidad se pierde al mudarse a una casa con ruido de los vecinos.</summary>
+        [JsonProperty("ruido_felicidad")]
+        public int NoiseHappiness { get; set; }
+
+        /// <summary>Entre cuántos meses de gastos comunes deben los dueños cuando hay deuda (la deuda sigue a la vivienda).</summary>
+        [JsonProperty("meses_deuda_gastos_comunes")]
+        public List<int> CommonFeesDebtMonths { get; set; } = new List<int> { 2, 8 };
+
+        /// <summary>Cuánto cuesta el certificado de dominio vigente en el Conservador (D7b-2a-4, idea 9), en la unidad del país.</summary>
+        [JsonProperty("certificado_dominio")]
+        public decimal DeedCertificateUnits { get; set; }
+
+        /// <summary>La probabilidad de que quien vende en la promesa no sea el dueño inscrito (una estafa con carnet falso).</summary>
+        [JsonProperty("falso_dueno")]
+        public double FakeSeller { get; set; }
+
         /// <summary>Los gastos de la firma, cada uno con su nombre (D7b-2a-2).</summary>
         [JsonProperty("gastos")]
         public List<ClosingCostDefinition> Costs { get; set; } = new List<ClosingCostDefinition>();

@@ -428,10 +428,37 @@ namespace MistakesLife.Unity
             FillRow(_dock, inDock);
         }
 
-        private void AddApp(RectTransform row, AppView app)
+        /// <summary>
+        /// Abre una app como si la tocaras en el celular (D15-5b: al tocar un aviso que bajó). Con un
+        /// chat de Mensajito, abre esa conversación.
+        /// </summary>
+        public void ShowApp(LifePresenter presenter, string appId, int target)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            if (appId == ChatAppId && target >= 0)
+            {
+                DrawConversation(target);
+                return;
+            }
+
+            AppView? app = presenter.Phone().Apps.FirstOrDefault(a => a.AppId == appId);
+            if (app == null)
+            {
+                DrawHome();
+                return;
+            }
+
+            OpenAction(app)();
+        }
+
+        /// <summary>Lo que hace tocar una app: abrirla en su primera pantalla.</summary>
+        private Action OpenAction(AppView app)
         {
             JobPortalView? portal = _presenter?.JobPortal();
-            Action open = app.IsMail ? (Action)DrawInbox
+            return app.IsMail ? (Action)DrawInbox
                 : app.AppId == ChatAppId ? (Action)DrawChats
                 : app.IsBank ? (Action)DrawBankApp
                 : app.AppId == portal?.AppId ? (Action)OpenJobPortal
@@ -441,6 +468,12 @@ namespace MistakesLife.Unity
                 : app.AppId == FlechazoScreen.AppId ? () => DrawFlechazo(FlechazoScreen.Page.Discover, -1)
                 : app.AppId == MercadoScreen.AppId ? () => DrawMercado(MercadoScreen.Page.Today, string.Empty)
                 : () => DrawEmptyApp(app);
+        }
+
+        private void AddApp(RectTransform row, AppView app)
+        {
+            JobPortalView? portal = _presenter?.JobPortal();
+            Action open = OpenAction(app);
             if (portal != null && app.AppId == portal.AppId)
             {
                 // El ícono del portal lleva el color de su marca en el país (naranjo Vacante, celeste Laburo).
@@ -754,6 +787,37 @@ namespace MistakesLife.Unity
                     RectTransform card = UiFactory.Column(_body, "Papel", 20, 4, _homeBrand.Card);
                     UiFactory.Label(card, paper.Label, TextSize.Body, Theme.Ink, FontStyles.Bold);
                     UiFactory.Label(card, paper.Value, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+                }
+            }
+
+            // El dividendo de cada mes (D7b-2a-3): sale solo desde la firma.
+            if (papers.Dividend.Length > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.dividendo"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform dividend = UiFactory.Column(_body, "Dividendo", 20, 4, _homeBrand.Card);
+                UiFactory.Label(dividend, papers.Dividend, TextSize.Body, Theme.Ink);
+            }
+
+            // Tu arriendo (D7b-2a-3): el aviso que pide el contrato y el botón para avisarle al arrendador.
+            if (papers.Lease.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.arriendo"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform lease = UiFactory.Column(_body, "Arriendo", 20, 6, _homeBrand.Card);
+                foreach (string line in papers.Lease)
+                {
+                    UiFactory.Label(lease, "•  " + line, TextSize.Body, Theme.Ink);
+                }
+
+                if (papers.NoticeLabel.Length > 0)
+                {
+                    UiFactory.MakeButton(lease, papers.NoticeLabel, _homeBrand.Accent, _homeBrand.AccentInk, () =>
+                    {
+                        presenter.GiveLeaseNotice();
+                        Changed?.Invoke();
+                        DrawHomeProcedures(communeId);
+                    });
                 }
             }
 

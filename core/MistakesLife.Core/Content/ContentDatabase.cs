@@ -1210,6 +1210,35 @@ namespace MistakesLife.Core.Content
             _checkedCountry = null;
         }
 
+        /// <summary>Los tramos de ingresos del país: suman cerca de 100 %, cada tope es mayor que el anterior y solo el último no tiene tope.</summary>
+        private void ValidateIncomeDistribution(string where, IncomeDistributionDefinition? incomes)
+        {
+            if (incomes == null)
+            {
+                return;
+            }
+
+            where += ", ingresos_del_pais";
+            double total = incomes.Brackets.Sum(b => b.Percent);
+            if (incomes.Brackets.Count < 2 || Math.Abs(total - 100) > 0.5)
+            {
+                _errors.Add(new ContentError(where, $"los tramos suman {total} %: tienen que sumar 100 (con el redondeo de la fuente, entre 99,5 y 100,5)."));
+            }
+
+            decimal last = 0;
+            for (int i = 0; i < incomes.Brackets.Count; i++)
+            {
+                IncomeBracketDefinition bracket = incomes.Brackets[i];
+                bool isLast = i == incomes.Brackets.Count - 1;
+                if (bracket.Percent < 0 || (isLast ? bracket.UpTo != null : bracket.UpTo == null || bracket.UpTo <= last))
+                {
+                    _errors.Add(new ContentError(where, $"el tramo {i + 1} no se entiende: cada 'hasta' es mayor que el anterior, solo el último va sin 'hasta' y ningún porcentaje es negativo."));
+                }
+
+                last = bracket.UpTo ?? last;
+            }
+        }
+
         private void ValidateCountry(CountryDefinition country)
         {
             foreach (string union in country.CivilUnions)
@@ -1219,6 +1248,7 @@ namespace MistakesLife.Core.Content
 
             string where = $"país {country.Id}";
             CheckId(where, country.Id, "pais.");
+            ValidateIncomeDistribution(where, country.Economy?.IncomeDistribution);
             if (country.SchoolYearStart != null)
             {
                 country.SchoolYearStartDay = ParseDayMonth(country.SchoolYearStart);
@@ -2032,6 +2062,12 @@ namespace MistakesLife.Core.Content
                 {
                     _errors.Add(new ContentError($"{where}.gastos.deuda_por_deficit", $"la deuda '{expenses.DeficitDebt}' no está en economia.deudas."));
                 }
+            }
+
+            string? mortgageDebt = economy.Housing?.Purchase?.Paperwork?.MortgageDebt;
+            if (mortgageDebt != null && economy.Debts?.Type(mortgageDebt) == null)
+            {
+                _errors.Add(new ContentError($"{where}.vivienda.comprar.tramites.deuda_hipotecaria", $"la deuda '{mortgageDebt}' no está en economia.deudas."));
             }
 
             PensionsDefinition? pensions = economy.Pensions;
@@ -2868,6 +2904,22 @@ namespace MistakesLife.Core.Content
                 StockMarketDefinition market = country.Economy!.StockMarket!;
                 var keys = new List<string> { Economy.StockMarketRules.BuyMovement, Economy.StockMarketRules.SellMovement, Economy.StockMarketRules.DividendMovement, Economy.StockMarketRules.DividendJournal };
                 keys.AddRange(Economy.StockMarketRules.OrderJournals);
+                keys.Add(Economy.StockMarketRules.EventJournal);
+                keys.AddRange(Economy.StockMarketRules.CrashJournals);
+                if (market.Tips != null)
+                {
+                    keys.AddRange(Economy.StockTipRules.TipJournals);
+                    keys.Add(Economy.StockTipRules.QuestionJournal);
+                    keys.Add(Economy.StockTipRules.FineJournal);
+                    keys.Add(Economy.StockTipRules.FineMovement);
+                }
+
+                foreach (string happening in market.Events.Select(e => e.Id).Concat(new[] { Economy.StockMarketRules.DividendEvent, Economy.StockMarketRules.ManagerEvent, Economy.StockMarketRules.CrashEvent }))
+                {
+                    keys.Add(happening);
+                    keys.Add(happening + ".noticia");
+                }
+
                 keys.AddRange(market.Sectors.Select(r => r.Id));
                 keys.AddRange(market.Instruments.Select(i => i.Id));
                 keys.AddRange(market.Instruments.Where(i => i.CompanyNameId != null).Select(i => i.CompanyNameId!));
@@ -3219,6 +3271,8 @@ namespace MistakesLife.Core.Content
                                 .Concat(Economy.PaperworkRules.TextKeys)
                                 .Concat(Economy.SigningRules.Journals)
                                 .Concat(Economy.SigningRules.TextKeys)
+                                .Concat(Economy.HomeKeysRules.Journals)
+                                .Concat(Economy.HomeKeysRules.TextKeys)
                                 .Concat(country.Economy.Housing.Purchase.Paperwork.Costs.Select(c => Economy.SigningRules.CostText(c.Id))))
                             {
                                 yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
@@ -4023,9 +4077,44 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "semana_dividendo va de 1 a 52 y abre_minuto es antes de cierra_minuto."));
                 }
 
+                if ((market.IndexFund != null && market.Instrument(market.IndexFund) == null) || market.CrashBuyShare < 0 || market.CrashBuyShare > 1)
+                {
+                    _errors.Add(new ContentError(where, "fondo_indice es un instrumento de la bolsa y compra_en_desplome va de 0 a 1."));
+                }
+
+                StockTipDefinition? tips = market.Tips;
+                if (tips != null && (new[] { tips.Inside, tips.RumorPerWeek, tips.RumorTrue, tips.WatchdogChance }.Any(p => p < 0 || p > 1)
+                    || tips.MinAffection < 0 || tips.MinAffection > 100 || tips.QuestionWeeks < 1 || tips.FineWeeks <= tips.QuestionWeeks || tips.FineTimesGain <= 0))
+                {
+                    _errors.Add(new ContentError(where, "datos: adentro, rumor_semana, rumor_cierto y cmf_probabilidad van de 0 a 1; carino_minimo de 0 a 100; la multa llega después del oficio y es más que 0 veces lo ganado."));
+                }
+
                 if (market.OrderWeeks < 1 || market.OrderWeeks > Time.GameDate.WeeksPerYear)
                 {
                     _errors.Add(new ContentError(where, "vigencia_orden_semanas va de 1 a 52."));
+                }
+
+                var eventIds = new HashSet<string>(StringComparer.Ordinal);
+                foreach (StockEventDefinition happening in market.Events)
+                {
+                    string at = $"{where}, hecho {happening.Id}";
+                    if (!happening.Id.StartsWith("bolsa.hecho.", StringComparison.Ordinal) || !eventIds.Add(happening.Id)
+                        || happening.Id == Economy.StockMarketRules.DividendEvent || happening.Id == Economy.StockMarketRules.ManagerEvent)
+                    {
+                        _errors.Add(new ContentError(at, "el id empieza con bolsa.hecho., no se repite y no es el del dividendo ni el del gerente."));
+                    }
+
+                    if (happening.Probability < 0 || happening.Probability > 1 || happening.PhaseProbability.Values.Any(p => p < 0 || p > 1)
+                        || happening.MinEffect > happening.MaxEffect || happening.MinEffect <= -1 || happening.MaxEffect > 1
+                        || happening.Weeks.Any(w => w < 1 || w > Time.GameDate.WeeksPerYear))
+                    {
+                        _errors.Add(new ContentError(at, "probabilidad de 0 a 1, efecto_min hasta efecto_max entre -1 y 1, y semanas de 1 a 52."));
+                    }
+
+                    foreach (string phase in happening.PhaseProbability.Keys.Where(k => country.Economy?.Cycle?.Phases.All(f => f.Id != k) ?? true))
+                    {
+                        _errors.Add(new ContentError(at, $"probabilidad_fases nombra la fase {phase}, que el país no tiene."));
+                    }
                 }
 
                 foreach (StockMarketPhaseDefinition phase in market.Phases)
@@ -4274,7 +4363,7 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, "un momento con actividad, fecha o a_pedido necesita con quién (con) o dónde (lugar): sin persona ni lugar con nombre, no detiene el tiempo."));
             }
 
-            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate)
+            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate && !ev.OnStockCrash)
             {
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)

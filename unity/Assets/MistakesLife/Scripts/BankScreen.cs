@@ -994,7 +994,7 @@ namespace MistakesLife.Unity
                 foreach (int days in product.TermsDays)
                 {
                     int term = days;
-                    Button button = UiFactory.MakeButton(terms, presenter.Text("ui.ahorro.plazo", term), Theme.Accent, Theme.AccentText, () => OpenGoal(presenter, goalId, productId, term), TextSize.Note, 0, 14);
+                    Button button = UiFactory.MakeButton(terms, presenter.TermLabel(term), Theme.Accent, Theme.AccentText, () => OpenGoal(presenter, goalId, productId, term), TextSize.Note, 0, 14);
                     button.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1;
                 }
             }

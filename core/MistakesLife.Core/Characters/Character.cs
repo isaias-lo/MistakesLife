@@ -343,6 +343,18 @@ namespace MistakesLife.Core.Characters
         public SortedDictionary<string, int> BudgetSince { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
 
         /// <summary>
+        /// Desde cuándo tiene cada estado que le mueve las barras (D15-5, ver <see cref="Life.StatusRules"/>):
+        /// id del estado → semana total del mes en que se vio por primera vez. Los que ya no tiene se olvidan.
+        /// </summary>
+        public SortedDictionary<string, int> StatusSince { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Cómo estaban sus barras al empezar este mes (D15-5, idea 18): id de la barra → valor.
+        /// Vacío hasta el primer mes que se anota (ver <see cref="Life.StatusSystem"/>).
+        /// </summary>
+        public SortedDictionary<string, int> BarsLastMonth { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>
         /// El plan de salud privado que contrató (una isapre en Chile, id de
         /// "economia.salud.planes"), o null si está en la previsión pública (Fonasa),
         /// que es la de todos mientras no contrate otra cosa.
@@ -363,6 +375,9 @@ namespace MistakesLife.Core.Characters
 
         /// <summary>La casa que está viendo para comprar (D7b-1b), o null.</summary>
         public Economy.HomePurchase? HomePurchase { get; set; }
+
+        /// <summary>La casa que es suya, desde que le entregan las llaves (D7b-2a-3), o null.</summary>
+        public Economy.OwnedHome? Home { get; set; }
 
         /// <summary>Las consultas a las que fue (D8-1b), de la más antigua a la más nueva.</summary>
         public System.Collections.Generic.List<Health.MedicalVisit> MedicalVisits { get; } = new System.Collections.Generic.List<Health.MedicalVisit>();

@@ -403,7 +403,7 @@
       },
       {
         "texto": "opcion.corte_de_agua.mama",
-        "condiciones": "jugador.vivienda != nada && jugador.madre != nada && jugador.madre.vivo",
+        "condiciones": "(jugador.vivienda != nada || jugador.casa_propia) && jugador.madre != nada && jugador.madre.vivo",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.madre.carino += 3"

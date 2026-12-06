@@ -49,6 +49,14 @@ namespace MistakesLife.Core.Saving
                     {
                         InstrumentId = q.InstrumentId, Price = q.Price, DayCloses = q.DayCloses.ToList(), WeekCloses = q.WeekCloses.ToList(), CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, LastDividend = q.LastDividend,
                     }).ToList(),
+                    DaysClosed = m.DaysClosed,
+                    Events = m.Events.Select(e => new StockMarketEventData { Week = e.Date.TotalWeeks, Day = e.Day, InstrumentId = e.InstrumentId, EventId = e.EventId, Change = e.Change }).ToList(),
+                    Upcoming = m.Upcoming.Select(u => new StockUpcomingEventData { Week = u.Date.TotalWeeks, WeekDay = u.WeekDay, InstrumentId = u.InstrumentId, EventId = u.EventId, Effect = u.Effect }).ToList(),
+                    Tips = m.Tips.Select(t => new StockTipData
+                    {
+                        Week = t.Date.TotalWeeks, ToId = t.ToId, FromId = t.FromId, InstrumentId = t.InstrumentId, Up = t.Up, Inside = t.Inside, Real = t.Real,
+                        Gain = t.Gain, Checked = t.Checked, CaseOpenedWeek = t.CaseOpened?.TotalWeeks, Questioned = t.Questioned, Fine = t.Fine,
+                    }).ToList(),
                 }).ToList(),
                 LawChanges = world.LawChanges.OrderBy(l => l.Key, System.StringComparer.Ordinal).Select(l => WriteLaw(l.Key, l.Value)).ToList(),
                 Journal = world.Journal.Select(j => new JournalData { Week = j.Date.TotalWeeks, CharacterId = j.CharacterId, TextKey = j.TextKey }).ToList(),
@@ -334,11 +342,14 @@ namespace MistakesLife.Core.Saving
                     BaseCommonFees = c.Lease.BaseCommonFees,
                     PrepaidMonths = c.Lease.PrepaidMonths,
                     GuarantorId = c.Lease.GuarantorId,
+                    NoticeWeek = c.Lease.NoticeGivenOn?.TotalWeeks,
                 },
                 GroceryBasketId = c.GroceryBasketId,
                 Services = new Dictionary<string, string>(c.Services),
                 PendingBudget = new Dictionary<string, string>(c.PendingBudget),
                 BudgetSince = new Dictionary<string, int>(c.BudgetSince),
+                StatusSince = c.StatusSince.Count == 0 ? null : new Dictionary<string, int>(c.StatusSince),
+                BarsLastMonth = c.BarsLastMonth.Count == 0 ? null : new Dictionary<string, int>(c.BarsLastMonth),
                 HealthPlanId = c.HealthPlanId,
                 LastHealthCareWeek = c.LastHealthCareDate?.TotalWeeks,
                 PendingTaxReturn = c.PendingTaxReturn == null ? null : new TaxReturnData
@@ -375,42 +386,14 @@ namespace MistakesLife.Core.Saving
                     PlaceId = e.PlaceId,
                 }).ToList(),
                 Appointment = c.Appointment == null ? null : new MedicalVisitData { Week = c.Appointment.Date.TotalWeeks, PlaceId = c.Appointment.PlaceId, DoctorId = c.Appointment.DoctorId },
-                HomePurchase = c.HomePurchase == null ? null : new HomePurchaseData
+                HomePurchase = c.HomePurchase == null ? null : PurchaseData(c.HomePurchase),
+                Home = c.Home == null ? null : new OwnedHomeData
                 {
-                    ListingId = c.HomePurchase.ListingId,
-                    CommuneId = c.HomePurchase.CommuneId,
-                    TypeId = c.HomePurchase.TypeId,
-                    UnitPrice = c.HomePurchase.UnitPrice,
-                    BaseCommonFees = c.HomePurchase.BaseCommonFees,
-                    Floor = c.HomePurchase.Floor,
-                    AgentId = c.HomePurchase.AgentId,
-                    VisitWeek = c.HomePurchase.VisitDate.TotalWeeks,
-                    Stage = c.HomePurchase.Stage.ToString(),
-                    OfferUnitPrice = c.HomePurchase.OfferUnitPrice,
-                    AnswerWeek = c.HomePurchase.AnswerDate?.TotalWeeks,
-                    AgreedUnitPrice = c.HomePurchase.AgreedUnitPrice,
-                    DownShare = c.HomePurchase.DownShare,
-                    Years = c.HomePurchase.Years,
-                    WithPartner = c.HomePurchase.WithPartner,
-                    PartnerAnswerWeek = c.HomePurchase.PartnerAnswerDate?.TotalWeeks,
-                    PartnerAgreed = c.HomePurchase.PartnerAgreed,
-                    Requests = c.HomePurchase.Requests.Count == 0 ? null : c.HomePurchase.Requests
-                        .Select(r => new MortgageRequestData { BankId = r.BankId, AnswerWeek = r.AnswerDate.TotalWeeks, Result = r.Result, Seen = r.Seen }).ToList(),
-                    FamilyHelp = c.HomePurchase.FamilyHelp.Count == 0 ? null : c.HomePurchase.FamilyHelp
-                        .Select(h => new FamilyHelpRequestData { PersonId = h.PersonId, Role = h.Role, AnswerWeek = h.AnswerDate.TotalWeeks, Asked = h.Asked, Amount = h.Amount }).ToList(),
-                    PaidWith = c.HomePurchase.PaidWith,
-                    Paperwork = c.HomePurchase.Paperwork is Economy.HomePaperwork p ? new HomePaperworkData
-                    {
-                        PromiseWeek = p.PromiseDate.TotalWeeks, ApprovalExpiresWeek = p.ApprovalExpires?.TotalWeeks, PromiseSigned = p.PromiseSigned,
-                        SigningDeadlineWeek = p.SigningDeadline?.TotalWeeks, Deposit = p.Deposit, RefundClause = p.RefundClause, AskedClause = p.AskedClause,
-                        AnswerWeek = p.AnswerDate?.TotalWeeks, ClauseRefused = p.ClauseRefused, AppraisalWeek = p.AppraisalDate?.TotalWeeks,
-                        AppraisalUnit = p.AppraisalUnit, DiscountAsked = p.DiscountAsked, DiscountRefused = p.DiscountRefused,
-                        TitlesWeek = p.TitlesDate?.TotalWeeks, TitleProblem = p.TitleProblem, WaitingFix = p.WaitingFix, TitlesDone = p.TitlesDone,
-                        Pending = p.Pending, PendingSinceWeek = p.PendingSince?.TotalWeeks,
-                        SigningWeek = p.SigningDate?.TotalWeeks, Postponed = p.Postponed, DeadlineWarned = p.DeadlineWarned, Signed = p.Signed,
-                        LoanUnits = p.LoanUnits, CostsPaid = p.CostsPaid, RegistryWeek = p.RegistryDate?.TotalWeeks, Registered = p.Registered,
-                        Folio = p.Folio, Number = p.Number,
-                    } : null,
+                    Purchase = PurchaseData(c.Home.Purchase),
+                    KeysWeek = c.Home.KeysDate.TotalWeeks,
+                    LivesThere = c.Home.LivesThere,
+                    MoveWeek = c.Home.MoveDate?.TotalWeeks,
+                    MovedWeek = c.Home.MovedOn?.TotalWeeks,
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
                 SickLeaves = c.SickLeaves.Count == 0 ? null : c.SickLeaves.Select(l => new SickLeaveData
@@ -426,7 +409,7 @@ namespace MistakesLife.Core.Saving
                     ProposalWeek = c.Disability.ProposalDate?.TotalWeeks, AppliedWeek = c.Disability.Applied?.TotalWeeks, Statement = c.Disability.Statement,
                     HearingWeek = c.Disability.Hearing?.TotalWeeks, DecidedWeek = c.Disability.Decided?.TotalWeeks, AppealWeek = c.Disability.AppealDate?.TotalWeeks,
                     AppealWithExam = c.Disability.AppealWithExam, Folio = c.Disability.Folio, LossPercent = c.Disability.LossPercent,
-                    Pension = c.Disability.Pension, Payer = c.Disability.Payer, Step = c.Disability.Step, JobSettled = c.Disability.JobSettled,
+                    Pension = c.Disability.Pension, Payer = c.Disability.Payer, Step = c.Disability.Step, JobSettled = c.Disability.JobSettled, BoardDoctorId = c.Disability.BoardDoctorId,
                 },
                 UnemploymentClaim = c.UnemploymentClaim == null ? null : new UnemploymentClaimData
                 {
@@ -495,6 +478,7 @@ namespace MistakesLife.Core.Saving
                     RemainingInstallments = d.RemainingInstallments,
                     MonthsLate = d.MonthsLate,
                     PriceIndex = d.PriceIndex,
+                    AnnualRate = d.AnnualRate,
                 }).ToList(),
                 LastDebtPayment = c.LastDebtPayment,
                 Delinquent = c.Delinquent,
@@ -718,5 +702,50 @@ namespace MistakesLife.Core.Saving
             HalfTime = job.HalfTime,
             Tasks = job.Tasks.Select(t => new WorkTaskData { Id = t.Id, DueWeek = t.DueWeek, Postponed = t.Postponed, Result = t.Result }).ToList(),
         };
+
+        /// <summary>Una compra de casa guardada (la que está viendo o la de la casa que ya es suya).</summary>
+        private static HomePurchaseData PurchaseData(Economy.HomePurchase purchase)
+        {
+            return new HomePurchaseData
+            {
+                ListingId = purchase.ListingId,
+                CommuneId = purchase.CommuneId,
+                TypeId = purchase.TypeId,
+                UnitPrice = purchase.UnitPrice,
+                BaseCommonFees = purchase.BaseCommonFees,
+                Floor = purchase.Floor,
+                AgentId = purchase.AgentId,
+                VisitWeek = purchase.VisitDate.TotalWeeks,
+                Stage = purchase.Stage.ToString(),
+                OfferUnitPrice = purchase.OfferUnitPrice,
+                AnswerWeek = purchase.AnswerDate?.TotalWeeks,
+                AgreedUnitPrice = purchase.AgreedUnitPrice,
+                DownShare = purchase.DownShare,
+                Years = purchase.Years,
+                WithPartner = purchase.WithPartner,
+                PartnerAnswerWeek = purchase.PartnerAnswerDate?.TotalWeeks,
+                PartnerAgreed = purchase.PartnerAgreed,
+                Requests = purchase.Requests.Count == 0 ? null : purchase.Requests
+                    .Select(r => new MortgageRequestData { BankId = r.BankId, AnswerWeek = r.AnswerDate.TotalWeeks, Result = r.Result, Seen = r.Seen }).ToList(),
+                FamilyHelp = purchase.FamilyHelp.Count == 0 ? null : purchase.FamilyHelp
+                    .Select(h => new FamilyHelpRequestData { PersonId = h.PersonId, Role = h.Role, AnswerWeek = h.AnswerDate.TotalWeeks, Asked = h.Asked, Amount = h.Amount }).ToList(),
+                PaidWith = purchase.PaidWith,
+                Paperwork = purchase.Paperwork is Economy.HomePaperwork p ? new HomePaperworkData
+                {
+                    PromiseWeek = p.PromiseDate.TotalWeeks, ApprovalExpiresWeek = p.ApprovalExpires?.TotalWeeks, PromiseSigned = p.PromiseSigned,
+                    SigningDeadlineWeek = p.SigningDeadline?.TotalWeeks, Deposit = p.Deposit, RefundClause = p.RefundClause, AskedClause = p.AskedClause,
+                    AnswerWeek = p.AnswerDate?.TotalWeeks, ClauseRefused = p.ClauseRefused, AppraisalWeek = p.AppraisalDate?.TotalWeeks,
+                    AppraisalUnit = p.AppraisalUnit, DiscountAsked = p.DiscountAsked, DiscountRefused = p.DiscountRefused,
+                    TitlesWeek = p.TitlesDate?.TotalWeeks, TitleProblem = p.TitleProblem, WaitingFix = p.WaitingFix, TitlesDone = p.TitlesDone,
+                    Pending = p.Pending, PendingSinceWeek = p.PendingSince?.TotalWeeks,
+                    SigningWeek = p.SigningDate?.TotalWeeks, Postponed = p.Postponed, DeadlineWarned = p.DeadlineWarned, Signed = p.Signed,
+                    LoanUnits = p.LoanUnits, CostsPaid = p.CostsPaid, RegistryWeek = p.RegistryDate?.TotalWeeks, Registered = p.Registered,
+                    Folio = p.Folio, Number = p.Number, KeysWeek = p.KeysDate?.TotalWeeks, DeedChecked = p.DeedChecked, FakeSeller = p.FakeSeller,
+                } : null,
+                Secret = purchase.Secret,
+                NeighborAsked = purchase.NeighborAsked,
+                NeighborVisit = purchase.NeighborVisit,
+            };
+        }
     }
 }

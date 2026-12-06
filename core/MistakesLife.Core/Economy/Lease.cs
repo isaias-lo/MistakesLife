@@ -95,6 +95,12 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public int PrepaidMonths { get; set; }
 
+        /// <summary>
+        /// La semana en que le avisó al arrendador que se va (D7b-2a-3), o null si no ha avisado. El
+        /// contrato pide avisar con unos meses; si se va antes de que se cumplan, paga los que faltan.
+        /// </summary>
+        public Time.GameDate? NoticeGivenOn { get; set; }
+
         /// <summary>Quién es su aval (id de personaje), o null si arrendó sin aval (D7a).</summary>
         public int? GuarantorId { get; set; }
 

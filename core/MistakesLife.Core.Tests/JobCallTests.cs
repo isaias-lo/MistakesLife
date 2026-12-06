@@ -344,7 +344,7 @@ namespace MistakesLife.Core.Tests
                 Assert.Equal(PhoneCallStage.Ringing, ringing.Stage);
                 Assert.Equal(session.World.Player.JobSearch!.Call!.CallerName, ringing.CallerName);
                 Assert.Equal(2, ringing.CallerInitials.Length);
-                Assert.Matches(@"^(Lunes|Martes|Miércoles|Jueves|Viernes) \d{1,2}:\d\d$", ringing.When);
+                Assert.Matches(@"^(En la mañana|A mediodía|En la tarde|En la noche)$", ringing.When);
                 Assert.StartsWith("Selección · ", ringing.Role);
                 Assert.Contains(session.World.Player.FirstName, Assert.Single(ringing.Transcript).Text);
 

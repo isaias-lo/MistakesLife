@@ -36,5 +36,7 @@
   "ui.tarea.saber.alguna": "Salió, pero con errores que te tuvieron que corregir.",
   "ui.tarea.saber.ninguna": "Salió mal: había que saberlo y no lo tenías claro.",
   "ui.tarea.saber.preguntas": "Tres preguntas de tus ramos: si aciertas, sale mejor que con calma",
-  "ui.tarea.saber.titulo": "Con lo que sabes"
+  "ui.tarea.saber.titulo": "Con lo que sabes",
+  "ui.tarea.proxima_semana": "la próxima semana",
+  "ui.tarea.semana_de": "la {0} de {1}"
 }

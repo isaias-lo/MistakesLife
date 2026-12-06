@@ -60,5 +60,13 @@ namespace MistakesLife.Core.Saving
         public int Folio { get; set; }
 
         public int Number { get; set; }
+
+        /// <summary>La semana en que entregan las llaves (D7b-2a-3), o null.</summary>
+        public int? KeysWeek { get; set; }
+
+        /// <summary>El certificado de dominio y si quien vende no es el dueño (D7b-2a-4).</summary>
+        public bool DeedChecked { get; set; }
+
+        public bool FakeSeller { get; set; }
     }
 }

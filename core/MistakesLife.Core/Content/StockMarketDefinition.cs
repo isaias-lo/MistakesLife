@@ -79,6 +79,22 @@ namespace MistakesLife.Core.Content
         [JsonProperty("instrumentos", Required = Required.Always)]
         public List<StockInstrumentDefinition> Instruments { get; set; } = new List<StockInstrumentDefinition>();
 
+        /// <summary>El fondo que sigue a la bolsa del país (el que se compra en el desplome si eliges comprar más).</summary>
+        [JsonProperty("fondo_indice")]
+        public string? IndexFund { get; set; }
+
+        /// <summary>Qué parte de la plata de tu cuenta se usa si eliges comprar más en el desplome (de 0 a 1).</summary>
+        [JsonProperty("compra_en_desplome")]
+        public double CrashBuyShare { get; set; } = 0.1;
+
+        /// <summary>Lo que les puede pasar a las empresas y mueve su precio ese día.</summary>
+        /// <summary>Los datos que cuenta tu gente y lo que hace la CMF con quien usa uno de adentro (null: nadie cuenta nada).</summary>
+        [JsonProperty("datos")]
+        public StockTipDefinition? Tips { get; set; }
+
+        [JsonProperty("hechos")]
+        public List<StockEventDefinition> Events { get; set; } = new List<StockEventDefinition>();
+
         public StockMarketPhaseDefinition? Phase(string? phaseId) => Phases.FirstOrDefault(p => p.PhaseId == phaseId);
 
         public StockInstrumentDefinition? Instrument(string id) => Instruments.FirstOrDefault(i => i.Id == id);

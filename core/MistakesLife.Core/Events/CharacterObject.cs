@@ -477,6 +477,31 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(Economy.SigningRules.CanSign(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "puede_correr_firma":
                     return Value.FromBool(Economy.SigningRules.CanPostpone(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "casa_propia":
+                    // D7b-2a-3: vive en la casa que compró (no basta con tener las llaves).
+                    return Value.FromBool(Economy.HomeKeysRules.LivesInOwnHome(_character));
+                case "tiene_casa_propia":
+                    return Value.FromBool(_character.Home != null);
+                case "puede_avisar_arriendo":
+                    return Value.FromBool(Economy.HomeKeysRules.CanGiveNotice(_character));
+                case "puede_esperar_aviso":
+                    // El día de las llaves: arrienda y todavía le faltan meses de aviso por cumplir.
+                    return Value.FromBool(Economy.HomeKeysRules.CanWaitForNotice(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "visita_vecino":
+                    // D7b-2a-4: la visita que viene es la vuelta al barrio a conversar con el vecino.
+                    return Value.FromBool(Economy.HomeVisitRules.IsNeighborVisit(_character));
+                case "puede_ofrecer_casa":
+                    return Value.FromBool(Economy.HomeVisitRules.CanOffer(_character));
+                case "puede_preguntar_vecino":
+                    return Value.FromBool(Economy.HomeVisitRules.CanAskNeighbor(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "vecino_conto":
+                    // Lo que te contó el vecino: "nada", "humedad", "ruido" o "deuda_gastos_comunes"; nada si no le preguntaste.
+                    return TextOrNull(Economy.HomeVisitRules.Told(_character));
+                case "dominio_casa":
+                    // El certificado de dominio: "" sin pedir, "pedido", "ok" o "no_calza".
+                    return Value.FromText(Economy.PaperworkRules.DeedResult(((EventScope)scope).World, _character));
+                case "puede_revisar_dominio":
+                    return Value.FromBool(Economy.PaperworkRules.CanCheckDeed(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "puede_firmar_promesa":
                     return Value.FromBool(Economy.PaperworkRules.CanSignPromise(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "puede_pedir_clausula":
@@ -1465,6 +1490,16 @@ namespace MistakesLife.Core.Events
                         return Value.Null;
                     }
 
+                case "reaccionar_desplome":
+                    ((EventScope)scope).RequireWritable("jugador.reaccionar_desplome");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text
+                        || (args[0].AsText(method) != Economy.StockMarketRules.CrashHold && args[0].AsText(method) != Economy.StockMarketRules.CrashSell && args[0].AsText(method) != Economy.StockMarketRules.CrashBuy))
+                    {
+                        throw new ScriptException("jugador.reaccionar_desplome: espera 'aguantar', 'vender' o 'comprar', por ejemplo reaccionar_desplome('aguantar').");
+                    }
+
+                    Economy.StockMarketRules.ReactToCrash(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method));
+                    return Value.Null;
                 case "reclamar_licencia":
                     ((EventScope)scope).RequireWritable("jugador.reclamar_licencia");
                     if (args.Length != 1 || args[0].Kind != ValueKind.Number)
@@ -1493,6 +1528,8 @@ namespace MistakesLife.Core.Events
                 case "esperar_titulos":
                 case "seguir_igual_casa":
                 case "echarse_atras_casa":
+                case "revisar_dominio":
+                case "denunciar_falso_dueno":
                 {
                     // Los papeles de la casa (D7b-2): lo que decides en la notaría o al leer al banco y al corredor.
                     NoArguments(method, args);
@@ -1520,6 +1557,12 @@ namespace MistakesLife.Core.Events
                             break;
                         case "seguir_igual_casa":
                             Economy.PaperworkRules.GoOnAnyway(world, content, _character);
+                            break;
+                        case "revisar_dominio":
+                            Economy.PaperworkRules.CheckDeed(world, content, _character);
+                            break;
+                        case "denunciar_falso_dueno":
+                            Economy.PaperworkRules.ReportFakeSeller(world, content, _character);
                             break;
                         default:
                             Economy.PaperworkRules.Desist(world, content, _character);
@@ -1553,6 +1596,35 @@ namespace MistakesLife.Core.Events
 
                     return Value.Null;
                 }
+
+                case "mudarse_a_tu_casa":
+                case "esperar_aviso_arriendo":
+                {
+                    // El día de las llaves (D7b-2a-3): mudarse ya o cuando se cumpla el aviso del arriendo.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Worlds.World world = ((EventScope)scope).World;
+                    Content.ContentDatabase content = ((EventScope)scope).Content;
+                    if (Economy.PaperworkRules.Due(world, _character) != Economy.HomeKeysRules.KeysStep)
+                    {
+                        throw new ScriptException($"jugador.{method}(): hoy no le entregan las llaves (momentos con jugador.tramite_casa == 'llaves').");
+                    }
+
+                    Economy.HomeKeysRules.TakeKeys(world, content, _character, moveNow: method == "mudarse_a_tu_casa");
+                    return Value.Null;
+                }
+
+                case "avisar_arriendo":
+                    // Le avisa al arrendador que se va porque compró casa (D7b-2a-3).
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.avisar_arriendo");
+                    if (!Economy.HomeKeysRules.CanGiveNotice(_character))
+                    {
+                        throw new ScriptException("jugador.avisar_arriendo(): no arrienda, ya avisó o no ha firmado la promesa de su casa (revisa jugador.puede_avisar_arriendo).");
+                    }
+
+                    Economy.HomeKeysRules.GiveNotice(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
 
                 case "pedir_clausula":
                     // La promesa (D7b-2): pedir que te devuelvan la garantía si el banco no presta ('devolucion') o más plazo ('plazo').
@@ -1669,6 +1741,7 @@ namespace MistakesLife.Core.Events
                 case "ofrecer_casa":
                 case "pensar_casa":
                 case "seguir_buscando_casa":
+                case "preguntar_vecino":
                     // La visita a una casa en venta (D7b-1b): lo que decides después de verla.
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador." + method);
@@ -1688,6 +1761,10 @@ namespace MistakesLife.Core.Events
                     else if (method == "pensar_casa")
                     {
                         Economy.HomeVisitRules.Think(_character);
+                    }
+                    else if (method == "preguntar_vecino")
+                    {
+                        Economy.HomeVisitRules.AskNeighbor(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     }
                     else
                     {
