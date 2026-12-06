@@ -522,9 +522,14 @@ namespace MistakesLife.Core.Saving
             // y nadie preguntó; unos papeles guardados no tienen certificado ni falso dueño.
             [82] = save => { },
 
-            // 83 → 84: la carpeta de papeles (D15-5c). Un guardado viejo no tiene carpeta: la primera
-            // semana se anota lo que ya tiene (contrato vigente, títulos, arriendo, casa, licencias).
+            // 83 → 84: los datos de la bolsa (Mercado, parte 3c-2): los hechos se deciden una semana antes
+            // y tu gente te los puede contar. Una partida vieja no tiene hechos por venir ni datos: la
+            // primera semana no se informa ningún hecho y desde ahí se deciden con una semana de adelanto.
             [83] = save => { },
+
+            // 84 → 85: la carpeta de papeles (D15-5c). Un guardado viejo no tiene carpeta: la primera
+            // semana se anota lo que ya tiene (contrato vigente, títulos, arriendo, casa, licencias).
+            [84] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

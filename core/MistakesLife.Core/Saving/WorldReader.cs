@@ -63,6 +63,12 @@ namespace MistakesLife.Core.Saving
                 }
 
                 market.RestoreEvents(m.DaysClosed, m.Events.Select(e => new StockMarketEvent(Date(e.Week), e.Day, e.InstrumentId, e.EventId, e.Change)));
+                market.RestoreTips(
+                    m.Upcoming.Select(u => new StockUpcomingEvent(Date(u.Week), u.WeekDay, u.InstrumentId, u.EventId, u.Effect)),
+                    m.Tips.Select(t => new StockTip(Date(t.Week), t.ToId, t.FromId, t.InstrumentId, t.Up, t.Inside, t.Real)
+                    {
+                        Gain = t.Gain, Checked = t.Checked, CaseOpened = t.CaseOpenedWeek.HasValue ? Date(t.CaseOpenedWeek.Value) : (GameDate?)null, Questioned = t.Questioned, Fine = t.Fine,
+                    }));
 
                 world.AddStockMarket(market);
             }

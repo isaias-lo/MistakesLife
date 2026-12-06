@@ -51,6 +51,12 @@ namespace MistakesLife.Core.Saving
                     }).ToList(),
                     DaysClosed = m.DaysClosed,
                     Events = m.Events.Select(e => new StockMarketEventData { Week = e.Date.TotalWeeks, Day = e.Day, InstrumentId = e.InstrumentId, EventId = e.EventId, Change = e.Change }).ToList(),
+                    Upcoming = m.Upcoming.Select(u => new StockUpcomingEventData { Week = u.Date.TotalWeeks, WeekDay = u.WeekDay, InstrumentId = u.InstrumentId, EventId = u.EventId, Effect = u.Effect }).ToList(),
+                    Tips = m.Tips.Select(t => new StockTipData
+                    {
+                        Week = t.Date.TotalWeeks, ToId = t.ToId, FromId = t.FromId, InstrumentId = t.InstrumentId, Up = t.Up, Inside = t.Inside, Real = t.Real,
+                        Gain = t.Gain, Checked = t.Checked, CaseOpenedWeek = t.CaseOpened?.TotalWeeks, Questioned = t.Questioned, Fine = t.Fine,
+                    }).ToList(),
                 }).ToList(),
                 LawChanges = world.LawChanges.OrderBy(l => l.Key, System.StringComparer.Ordinal).Select(l => WriteLaw(l.Key, l.Value)).ToList(),
                 Journal = world.Journal.Select(j => new JournalData { Week = j.Date.TotalWeeks, CharacterId = j.CharacterId, TextKey = j.TextKey }).ToList(),

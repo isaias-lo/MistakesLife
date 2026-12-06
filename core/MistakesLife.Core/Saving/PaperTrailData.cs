@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Lo que la carpeta ya anotó, guardado (desde la versión 84 del formato).</summary>
+    /// <summary>Lo que la carpeta ya anotó, guardado (desde la versión 85 del formato).</summary>
     internal sealed class PaperTrailData
     {
         public bool ContractOpen { get; set; }
