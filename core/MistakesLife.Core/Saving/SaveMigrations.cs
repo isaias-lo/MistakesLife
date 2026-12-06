@@ -567,6 +567,10 @@ namespace MistakesLife.Core.Saving
             // 93 → 94: la ficha médica guarda las causas que vio el médico (enfermedades comunes,
             // parte 1). Las líneas guardadas no tienen causas: se leen vacías.
             [93] = save => { },
+
+            // 94 → 95: la ficha médica guarda dónde sacó el remedio y cuánto pagó (remedios con precio,
+            // D8-E1c). Las recetas guardadas se leen sin compra.
+            [94] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

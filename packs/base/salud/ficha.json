@@ -66,6 +66,7 @@
     {
       "id": "diagnostico.resfrio",
       "marca": "tuvo_resfrio",
+      "remedio": "remedio.paracetamol",
       "agudo": true,
       "causas": [
         {
@@ -93,6 +94,7 @@
     {
       "id": "diagnostico.influenza",
       "marca": "tuvo_influenza",
+      "remedio": "remedio.paracetamol",
       "agudo": true,
       "causas": [
         {
@@ -132,6 +134,7 @@
     {
       "id": "diagnostico.lumbago",
       "marca": "tuvo_lumbago",
+      "remedio": "remedio.ketoprofeno",
       "agudo": true,
       "causas": [
         {
@@ -154,6 +157,7 @@
     {
       "id": "diagnostico.tendinitis",
       "marca": "tuvo_tendinitis",
+      "remedio": "remedio.ibuprofeno",
       "agudo": true,
       "causas": [
         {
@@ -171,6 +175,7 @@
     {
       "id": "diagnostico.estres",
       "marca": "tuvo_estres",
+      "remedio": "remedio.sertralina",
       "agudo": true,
       "causas": [
         {
@@ -193,6 +198,7 @@
     {
       "id": "diagnostico.depresion",
       "marca": "tuvo_depresion",
+      "remedio": "remedio.sertralina",
       "agudo": true,
       "causas": [
         {
@@ -220,6 +226,7 @@
     {
       "id": "diagnostico.insomnio",
       "marca": "tuvo_insomnio",
+      "remedio": "remedio.zopiclona",
       "agudo": true,
       "causas": [
         {

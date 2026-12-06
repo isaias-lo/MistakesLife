@@ -60,5 +60,18 @@ namespace MistakesLife.Core.Health
         /// en el orden del paquete. Vacío si el diagnóstico no tiene causas o no tenía ninguna.
         /// </summary>
         public IReadOnlyList<string> Causes { get; }
+
+        /// <summary>
+        /// Dónde sacó el remedio de esta receta (D8-E1c): una forma del paquete
+        /// (<c>forma.bioequivalente</c>, <c>forma.marca</c>, <c>forma.popular</c>), <see cref="FromClinic"/> si
+        /// se lo dio el consultorio, o null si todavía no lo compra.
+        /// </summary>
+        public string? MedicineForm { get; set; }
+
+        /// <summary>Lo que pagó por el remedio, en pesos de ese día (0 si fue gratis o no lo compró).</summary>
+        public decimal MedicinePaid { get; set; }
+
+        /// <summary>El consultorio le entregó el remedio gratis.</summary>
+        public const string FromClinic = "forma.cesfam";
     }
 }

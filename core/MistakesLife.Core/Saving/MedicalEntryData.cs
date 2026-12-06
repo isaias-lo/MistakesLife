@@ -17,5 +17,11 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Las causas que vio el médico (desde la versión 94); null si no había.</summary>
         public List<string>? Causes { get; set; }
+
+        /// <summary>Dónde sacó el remedio (desde la versión 95); null si no lo compró.</summary>
+        public string? MedicineForm { get; set; }
+
+        /// <summary>Lo que pagó por el remedio (desde la versión 95).</summary>
+        public decimal MedicinePaid { get; set; }
     }
 }
