@@ -299,6 +299,28 @@ namespace MistakesLife.Core.Content
             return dash > 0 ? language.Substring(0, dash) : language;
         }
 
+        /// <summary>Los textos de un idioma tal como vienen en sus archivos (sin respaldo); vacío si no tiene.</summary>
+        public IReadOnlyDictionary<string, string> TextsOf(string language) =>
+            _texts.TryGetValue(language, out Dictionary<string, string>? table) ? table : new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Agrega textos de un idioma armados en código (como el idioma estirado de prueba,
+        /// <see cref="StretchedLanguage"/>). Un texto que ya existe se reemplaza.
+        /// </summary>
+        public void AddTexts(string language, IEnumerable<KeyValuePair<string, string>> texts)
+        {
+            if (!_texts.TryGetValue(language, out Dictionary<string, string>? table))
+            {
+                table = new Dictionary<string, string>(StringComparer.Ordinal);
+                _texts.Add(language, table);
+            }
+
+            foreach (KeyValuePair<string, string> entry in texts)
+            {
+                table[entry.Key] = entry.Value;
+            }
+        }
+
         /// <summary>
         /// Agrega textos de un idioma desde un archivo lang/&lt;idioma&gt;.json
         /// (un objeto clave → texto).
@@ -1096,6 +1118,7 @@ namespace MistakesLife.Core.Content
             if (_texts.ContainsKey(BaseLanguage))
             {
                 ValidateTexts();
+                ValidateTranslations();
             }
 
             foreach (SeedTypeDefinition seed in _seedTypes.Values.Where(s => s.PossibleEvents.Count == 0))
@@ -3459,6 +3482,46 @@ namespace MistakesLife.Core.Content
                     if (GeneralLanguage(variant.Value) != variant.Key || variant.Value == variant.Key)
                     {
                         _errors.Add(new ContentError($"país {country.Id}", $"variantes_idioma: '{variant.Value}' no es una variante de '{variant.Key}' (por ejemplo, \"es\": \"es-CL\")."));
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Revisa las traducciones (P5): todo texto de otro idioma o variante tiene que existir en
+        /// el idioma base, y tiene que conservar los mismos huecos (<c>{0}</c>, <c>{persona}</c>)
+        /// que el texto en español, para que el juego no muestre llaves sueltas ni pierda un nombre.
+        /// Una variante de país (<c>es-AR</c>) puede omitir un hueco, pero no agregar uno.
+        /// </summary>
+        private void ValidateTranslations()
+        {
+            Dictionary<string, string> baseTable = _texts[BaseLanguage];
+            foreach (KeyValuePair<string, Dictionary<string, string>> language in _texts.Where(t => t.Key != BaseLanguage))
+            {
+                bool variant = GeneralLanguage(language.Key) != language.Key;
+                foreach (KeyValuePair<string, string> entry in language.Value)
+                {
+                    if (!baseTable.TryGetValue(entry.Key, out string? original))
+                    {
+                        if (!variant)
+                        {
+                            _errors.Add(new ContentError($"idioma {language.Key}", $"el texto '{entry.Key}' no existe en '{BaseLanguage}': una traducción solo traduce textos que ya existen."));
+                        }
+
+                        continue;
+                    }
+
+                    IReadOnlyList<string> holes = TextHoles.Of(original);
+                    IReadOnlyList<string> translatedHoles = TextHoles.Of(entry.Value);
+                    string expected = string.Join(" ", holes);
+                    string found = string.Join(" ", translatedHoles);
+
+                    // Una variante del país puede dejar fuera un dato ("de la inmobiliaria" en vez del nombre);
+                    // una traducción no, y ninguna puede pedir un hueco que el español no llena.
+                    bool wrong = variant ? translatedHoles.Any(h => !holes.Contains(h)) : expected != found;
+                    if (wrong)
+                    {
+                        _errors.Add(new ContentError($"idioma {language.Key}", $"el texto '{entry.Key}' tiene los huecos [{found}] y en '{BaseLanguage}' tiene [{expected}]: una traducción conserva los mismos huecos."));
                     }
                 }
             }
