@@ -26,9 +26,9 @@ namespace MistakesLife.Unity
         private static readonly Vector3 LookFrom = new Vector3(0.45f, 0.42f, -1f).normalized;
 
         /// <summary>Adónde mira: a la altura del pecho de las personas, que están adelante.</summary>
-        private static readonly Vector3 LookAt = new Vector3(0f, 0.95f, -0.4f);
+        private static readonly Vector3 LookAt = new Vector3(0f, 0.8f, -0.9f);
 
-        private const float Distance = 7.2f;
+        private const float Distance = 4.6f;
 
         /// <summary>El fondo de la foto, fuera de los muros del lugar.</summary>
         private static readonly Color Background = new Color(0.18f, 0.16f, 0.14f);

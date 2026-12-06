@@ -32,6 +32,7 @@ namespace MistakesLife.Core.Presentation
 
             // Un hito por año: el título de su capítulo, si ese año tuvo uno.
             var used = new HashSet<string>(StringComparer.Ordinal);
+            string? lastPhoto = null;
             for (int year = player.BirthDate.Year; year <= world.Date.Year; year++)
             {
                 ChapterTitleDefinition? title = BestTitle(year, used, out JournalEntry? best, out Character? person);
@@ -41,9 +42,22 @@ namespace MistakesLife.Core.Presentation
                 }
 
                 used.Add(T(title.TitleKey));
+
+                // La foto de ese año (idea 26). Si es el mismo lugar con la misma persona que la foto
+                // anterior, no se repite: la línea no se llena de fotos iguales.
+                YearPhotoView? photo = YearPhoto(year);
+                string? place = photo == null ? null : photo.Scene.Shape + "|" + (photo.Scene.Companion?.Id.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "-");
+                if (place != null && place == lastPhoto)
+                {
+                    photo = null;
+                }
+                else if (place != null)
+                {
+                    lastPhoto = place;
+                }
                 int age = Math.Max(0, player.AgeInYears(best.Date));
                 entries.Add((best.Date.TotalWeeks, new LifeLineEntryView(year, age, age.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    WithPerson(T(title.TitleKey), person?.FirstName), LineMilestone, string.Empty, string.Empty, YearPhoto(year))));
+                    WithPerson(T(title.TitleKey), person?.FirstName), LineMilestone, string.Empty, string.Empty, photo)));
             }
 
             // Lo que volvió de tu pasado: cada semilla tuya que despertó, con la decisión de donde viene.

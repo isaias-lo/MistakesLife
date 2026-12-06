@@ -84,6 +84,20 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void DosAnosSeguidosEnElMismoLugarConLaMismaPersona_LaFotoNoSeRepite()
+        {
+            LifePresenter presenter = Lived(30);
+            string? last = null;
+
+            foreach (LifeLineEntryView entry in presenter.LifeLine().Entries.Where(e => e.Photo != null))
+            {
+                string place = entry.Photo!.Scene.Shape + "|" + (entry.Photo.Scene.Companion?.Id.ToString() ?? "-");
+                Assert.NotEqual(last, place);
+                last = place;
+            }
+        }
+
+        [Fact]
         public void UnAnoSinMomentosConLugar_NoTieneFoto_NoSeInventa()
         {
             LifePresenter presenter = Lived(30);
@@ -91,7 +105,11 @@ namespace MistakesLife.Core.Tests
             foreach (LifeLineEntryView entry in presenter.LifeLine().Entries.Where(e => e.Kind == LifePresenter.LineMilestone && e.Photo == null))
             {
                 MomentSceneView chapterScene = presenter.ChapterScene(presenter.Chapter(entry.Year));
-                Assert.True(chapterScene.Scene != MomentSceneView.Out, entry.Year + " tenía una salida y no salió su foto.");
+                if (chapterScene.Scene == MomentSceneView.Out)
+                {
+                    // Solo puede faltar si repite la foto del año anterior.
+                    Assert.NotNull(presenter.YearPhoto(entry.Year));
+                }
             }
         }
 
