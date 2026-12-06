@@ -69,6 +69,10 @@ namespace MistakesLife.Core.Saving
                     {
                         Gain = t.Gain, Checked = t.Checked, CaseOpened = t.CaseOpenedWeek.HasValue ? Date(t.CaseOpenedWeek.Value) : (GameDate?)null, Questioned = t.Questioned, Fine = t.Fine,
                     }));
+                market.RestoreMeetings(m.Meetings.Select(j => new StockMeeting(j.CharacterId, j.InstrumentId, Date(j.Week), j.Dividend)
+                {
+                    Vote = (StockMeetingVote)j.Vote, Director = (StockMeetingDirector)j.Director, Held = j.Held, Units = j.Units, InFavor = j.InFavor,
+                }));
 
                 world.AddStockMarket(market);
             }

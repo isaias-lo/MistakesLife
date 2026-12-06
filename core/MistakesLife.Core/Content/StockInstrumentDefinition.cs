@@ -66,6 +66,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("dividendo")]
         public double DividendYield { get; set; }
 
+        /// <summary>Cuántas acciones tiene la empresa en total (para saber qué parte de los votos son tuyos). 0 = no se sabe.</summary>
+        [JsonProperty("acciones_emitidas")]
+        public long SharesOutstanding { get; set; }
+
         /// <summary>Si la ganancia al venderla paga el impuesto único de la bolsa (en Chile, Ley 21.420).</summary>
         [JsonProperty("impuesto_unico")]
         public bool SoleTax { get; set; } = true;

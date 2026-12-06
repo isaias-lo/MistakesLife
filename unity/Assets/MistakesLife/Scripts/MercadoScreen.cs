@@ -178,6 +178,16 @@ namespace MistakesLife.Unity
                 }
             }
 
+            if (view.Meetings.Count > 0)
+            {
+                Space(frame.Body, 6f);
+                Kicker(frame.Body, presenter.Text("ui.mercado.junta.titulo").ToUpperInvariant(), Theme.MercadoYours);
+                foreach (MercadoMeetingView meeting in view.Meetings)
+                {
+                    Meeting(frame, meeting, true, Page.Today, string.Empty);
+                }
+            }
+
             Movers(frame, presenter.Text("ui.mercado.mas_subio"), view.Risers, presenter.Text("ui.mercado.nada_subio"));
             Movers(frame, presenter.Text("ui.mercado.mas_bajo"), view.Fallers, presenter.Text("ui.mercado.nada_bajo"));
         }
@@ -422,6 +432,12 @@ namespace MistakesLife.Unity
             {
                 Kicker(frame.Body, presenter.Text("ui.mercado.datos"), Theme.MercadoYours);
                 Tip(frame, card.Tip, false);
+            }
+
+            if (card.Meeting != null)
+            {
+                Kicker(frame.Body, presenter.Text("ui.mercado.junta.titulo").ToUpperInvariant(), Theme.MercadoYours);
+                Meeting(frame, card.Meeting, false, Page.Card, instrumentId);
             }
 
             if (card.Manager != null)
@@ -679,6 +695,109 @@ namespace MistakesLife.Unity
             }
 
             Moves.FadeIn(card.gameObject);
+        }
+
+        /// <summary>
+        /// La junta de accionistas de una empresa en la que tienes acciones (parte 4a): cuándo es,
+        /// la tabla, el dividendo que proponen y lo que te tocaría, quién tiene los votos (cada
+        /// parte con su nombre y su cifra, nunca solo el largo de la barra), cuánto se necesita para
+        /// poner a alguien en el directorio, y los botones para votar desde el celular. En Hoy sale
+        /// corta, con el botón para ir a la empresa. Entra con un fundido corto (se apaga con los movimientos).
+        /// </summary>
+        private static void Meeting(Frame frame, MercadoMeetingView meeting, bool compact, Page page, string instrumentId)
+        {
+            LifePresenter presenter = frame.Presenter;
+            RectTransform card = UiFactory.Column(frame.Body, "Junta", 20, 10, Theme.MercadoCard);
+            Kicker(card, meeting.Name.ToUpperInvariant(), Theme.MercadoYours);
+            Title(card, meeting.DateLabel, TextSize.Emphasis, Theme.MercadoInk);
+            if (meeting.Held)
+            {
+                UiFactory.Label(card, "✓ " + presenter.Text("ui.mercado.junta.hecha"), TextSize.Note, Theme.MercadoMuted, FontStyles.Bold, Face.Mono);
+            }
+
+            if (!compact)
+            {
+                Kicker(card, presenter.Text("ui.mercado.junta.tabla"));
+                for (int i = 0; i < meeting.Agenda.Count; i++)
+                {
+                    UiFactory.Label(card, (i + 1) + ". " + meeting.Agenda[i], TextSize.Note, Theme.MercadoInk);
+                }
+            }
+
+            RectTransform dividend = UiFactory.Column(card, "Dividendo", 16, 0, Theme.MercadoSoft);
+            UiFactory.Label(dividend, meeting.DividendLabel, TextSize.Note, Theme.MercadoInk);
+
+            if (!compact)
+            {
+                Kicker(card, presenter.Text("ui.mercado.junta.quien_vota"));
+                foreach (MercadoOwnerView owner in meeting.Owners)
+                {
+                    Owner(card, owner);
+                }
+
+                UiFactory.Label(card, meeting.SeatLabel, TextSize.Note, Theme.MercadoMuted);
+            }
+
+            if (meeting.CanVote && !compact)
+            {
+                Kicker(card, presenter.Text("ui.mercado.junta.dividendo_pregunta"));
+                RectTransform votes = Row(card, "Voto del dividendo", 8);
+                VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.a_favor"), meeting, StockMeetingVote.InFavor, meeting.Director, meeting.Vote == StockMeetingVote.InFavor, page, instrumentId);
+                VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.en_contra"), meeting, StockMeetingVote.Against, meeting.Director, meeting.Vote == StockMeetingVote.Against, page, instrumentId);
+                VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.abstencion"), meeting, StockMeetingVote.Abstain, meeting.Director, meeting.Vote == StockMeetingVote.Abstain, page, instrumentId);
+                Kicker(card, presenter.Text("ui.mercado.junta.directorio_pregunta"));
+                RectTransform seats = Row(card, "Voto del directorio", 8);
+                VoteButton(frame, seats, presenter.Text("ui.mercado.junta.boton.independiente"), meeting, meeting.Vote, StockMeetingDirector.Independent, meeting.Director == StockMeetingDirector.Independent, page, instrumentId);
+                VoteButton(frame, seats, presenter.Text("ui.mercado.junta.boton.controlador"), meeting, meeting.Vote, StockMeetingDirector.Controller, meeting.Director == StockMeetingDirector.Controller, page, instrumentId);
+            }
+
+            UiFactory.Label(card, meeting.VoteLabel, TextSize.Note, meeting.Vote != StockMeetingVote.None || meeting.Director != StockMeetingDirector.None ? Theme.MercadoYours : Theme.MercadoMuted, FontStyles.Bold);
+            if (meeting.ResultLabel.Length > 0)
+            {
+                UiFactory.Label(card, meeting.ResultLabel, TextSize.Note, Theme.MercadoInk);
+            }
+
+            if (compact)
+            {
+                string id = meeting.InstrumentId;
+                ActionButton(card, presenter.Text("ui.mercado.dato.ver"), Theme.MercadoBack, Theme.MercadoInk, () => frame.Open(Page.Card, id), TextSize.Note, 92, 8);
+            }
+
+            Moves.FadeIn(card.gameObject);
+        }
+
+        /// <summary>Quién tiene los votos: su nombre y su parte escrita, y debajo una barra quieta con su largo (la tuya en el color de lo tuyo y siempre visible).</summary>
+        private static void Owner(RectTransform parent, MercadoOwnerView owner)
+        {
+            RectTransform line = Row(parent, "Quién vota", 12);
+            UiFactory.Label(line, owner.Label, TextSize.Note, owner.IsPlayer ? Theme.MercadoYours : Theme.MercadoInk, owner.IsPlayer ? FontStyles.Bold : FontStyles.Normal);
+            Right(line, owner.ShareLabel, TextSize.Note, owner.IsPlayer ? Theme.MercadoYours : Theme.MercadoInk);
+            RectTransform bar = Row(parent, "Barra", 0);
+            bar.gameObject.AddComponent<LayoutElement>().preferredHeight = 14f;
+            float share = Mathf.Clamp01((float)owner.Share);
+            RectTransform fill = UiFactory.Child(bar, "Parte");
+            UiFactory.RoundedImage(fill.gameObject, owner.IsPlayer ? Theme.MercadoYours : Theme.MercadoMuted).raycastTarget = false;
+            LayoutElement fillSize = fill.gameObject.AddComponent<LayoutElement>();
+            fillSize.flexibleWidth = share;
+            fillSize.minWidth = owner.IsPlayer || share > 0 ? 10f : 0f;
+            fillSize.preferredHeight = 14f;
+            RectTransform rest = UiFactory.Child(bar, "Resto");
+            UiFactory.RoundedImage(rest.gameObject, Theme.MercadoSoft).raycastTarget = false;
+            LayoutElement restSize = rest.gameObject.AddComponent<LayoutElement>();
+            restSize.flexibleWidth = 1f - share;
+            restSize.preferredHeight = 14f;
+        }
+
+        /// <summary>Un botón de voto: el elegido lleva su punto y va en negrita (nunca solo el color). Votar no gasta nada y se puede cambiar.</summary>
+        private static void VoteButton(Frame frame, RectTransform row, string text, MercadoMeetingView meeting, StockMeetingVote vote, StockMeetingDirector director, bool chosen, Page page, string instrumentId)
+        {
+            string id = meeting.InstrumentId;
+            Button button = ActionButton(row, chosen ? "• " + text : text, chosen ? Theme.MercadoSoft : Theme.MercadoBack, chosen ? Theme.MercadoInk : Theme.MercadoMuted, () =>
+            {
+                frame.Presenter.VoteStockMeeting(id, vote, director);
+                frame.Open(page, instrumentId);
+            }, TextSize.Note, 96, 8);
+            Brand(button.GetComponentInChildren<TextMeshProUGUI>(), chosen);
         }
 
         /// <summary>Una persona de la empresa: su foto carnet, su nombre y qué hace ahí. Tu gente lleva su estrella.</summary>
