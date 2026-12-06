@@ -24,7 +24,22 @@ namespace MistakesLife.Core.Life
     public static class StatusRules
     {
         /// <summary>Los tipos de estado.</summary>
-        public static readonly string[] Kinds = { "trabajo", "estudios", "hijos_chicos", "enfermedad", "horario", "gasto", "en_rojo", "duelo" };
+        public static readonly string[] Kinds = { "trabajo", "estudios", "hijos_chicos", "enfermedad", "cansancio", "horario", "gasto", "en_rojo", "duelo" };
+
+        /// <summary>
+        /// Estados que se agravan (idea 33, aprobada por Isaias el 06-12-2026): si el cansancio sigue,
+        /// a los 2 meses ya estás "cansado" y a los 6 "agotado", y conviene ver a un médico.
+        /// </summary>
+        public const int TiredMonths = 2;
+
+        /// <summary>Desde cuántos meses seguidos de cansancio estás agotado (idea 33).</summary>
+        public const int ExhaustedMonths = 6;
+
+        /// <summary>
+        /// La etapa del cansancio según los meses que lleva: 0 recién empieza (poca energía), 1 cansado,
+        /// 2 agotado. Se cuenta en meses del calendario, nunca en días.
+        /// </summary>
+        public static int TiredStage(int months) => months >= ExhaustedMonths ? 2 : months >= TiredMonths ? 1 : 0;
 
         /// <summary>Las barras que se mueven con puntos contados (las demás, de a un punto al mes).</summary>
         public static readonly string[] Counted = { "felicidad", "inteligencia", "energia" };
@@ -76,6 +91,13 @@ namespace MistakesLife.Core.Life
             {
                 Add(statuses, character, "enfermedad", "enfermedad", null, null, null,
                     new StatusEffect("energia", -((EnergyRules.SickBelow - character.Stats.Health) / 2)));
+            }
+
+            if (character.Stats.Energy < EnergyRules.TiredBelow)
+            {
+                // El cansancio (idea 33): con poca energía rindes menos en el estudio y la pega (EnergyRules.TiredPenalty).
+                Add(statuses, character, "cansancio", "cansancio", null, null, null,
+                    new StatusEffect("inteligencia", -Math.Max(1, EnergyRules.TiredPenalty(character))));
             }
 
             Routine? routine = character.Routine;

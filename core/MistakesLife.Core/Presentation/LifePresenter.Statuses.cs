@@ -38,7 +38,18 @@ namespace MistakesLife.Core.Presentation
                 ? Duration(StatusRules.MonthsBetween(from, world.Date))
                 : T("ui.estados.este_mes");
             (string title, string cause, string ends) = Words(world, player, status);
-            return new StatusView(status.Id, title, effect, good, cause, since, ends, effects, bars);
+            var view = new StatusView(status.Id, title, effect, good, cause, since, ends, effects, bars);
+            if (status.Kind == "cansancio")
+            {
+                // Estados que se agravan (idea 33): el nombre sube de etapa con los meses.
+                int months = status.Since is GameDate start ? StatusRules.MonthsBetween(start, world.Date) : 0;
+                view.Stage = StatusRules.TiredStage(months);
+                view.SeeDoctor = view.Stage == 2;
+                view.StageNote = view.Stage == 2 ? Text("ui.estados.cansancio.medico", StatusRules.ExhaustedMonths)
+                    : view.Stage == 1 ? Text("ui.estados.cansancio.agrava", StatusRules.ExhaustedMonths) : string.Empty;
+            }
+
+            return view;
         }
 
         private string EffectLine(LifeStatus status, StatusEffect effect)
@@ -86,6 +97,14 @@ namespace MistakesLife.Core.Presentation
 
                 case "enfermedad":
                     return (T("ui.estados.enfermedad"), Text("ui.estados.enfermedad.causa", player.Stats.Health), Text("ui.estados.enfermedad.se_va", EnergyRules.SickBelow));
+
+                case "cansancio":
+                {
+                    int months = status.Since is GameDate start ? StatusRules.MonthsBetween(start, world.Date) : 0;
+                    string female = player.Gender == Gender.Female ? "_f" : string.Empty;
+                    return (T("ui.estados.cansancio." + StatusRules.TiredStage(months) + female),
+                        Text("ui.estados.cansancio.causa", player.Stats.Energy), Text("ui.estados.cansancio.se_va", EnergyRules.TiredBelow));
+                }
 
                 case "horario":
                 {

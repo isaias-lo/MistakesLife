@@ -202,5 +202,19 @@ namespace MistakesLife.Core.Tests
             // Con esa pensión todavía recibe la PGU completa.
             Assert.Equal(rules.UniversalPension!.Amount, PensionCalculator.UniversalPension(pension, rules.UniversalPension));
         }
+
+        [Fact]
+        public void Chile_MismaPlata_LaMujerQueCobraMasAnios_TienePensionMasBaja()
+        {
+            // INE 2024: a los 60 una mujer vive ~27 años más; a los 65 un hombre, ~19.
+            PensionAccountDefinition account = RepoPacks.Content.GetCountry("pais.chile").Economy!.Pensions!.IndividualAccount!;
+            const decimal fund = 50_000_000m;
+
+            Assert.Equal(27, account.YearsFor(Characters.Sex.Female));
+            Assert.Equal(19, account.YearsFor(Characters.Sex.Male));
+            Assert.Equal(account.PensionYears, account.YearsFor(null));
+            Assert.True(PensionCalculator.MonthlyPension(fund, account, Characters.Sex.Female)
+                < PensionCalculator.MonthlyPension(fund, account, Characters.Sex.Male));
+        }
     }
 }
