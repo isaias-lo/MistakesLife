@@ -65,6 +65,12 @@ namespace MistakesLife.Unity
         /// <summary>El fondo de un aviso que baja (D15-5b, idea 13): oscuro y cálido, encima de la escena.</summary>
         public static readonly Color NoticeCard = UiFactory.Hex(0x1F1C18);
 
+        /// <summary>El fondo de una ficha de estado en la pantalla principal (D15-5, idea 11): un poco más clara que la hoja.</summary>
+        public static readonly Color StatusChip = UiFactory.Hex(0x221F1B);
+
+        /// <summary>La rayita que marca en una barra dónde estaba al empezar el mes (D15-5, idea 18).</summary>
+        public static readonly Color BarBefore = UiFactory.Hex(0xEDEAE4);
+
         public static readonly Color Health = UiFactory.Hex(0x4CC38A);
         public static readonly Color Happiness = UiFactory.Hex(0xE9A23B);
         public static readonly Color Smarts = UiFactory.Hex(0x9DB4D6);

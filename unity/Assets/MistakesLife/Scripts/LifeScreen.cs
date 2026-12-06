@@ -80,6 +80,10 @@ namespace MistakesLife.Unity
         private string? _callOpenedFor;
         private MoneyScreen _money = null!;
         private BudgetScreen _budget = null!;
+        private StatusScreen _status = null!;
+
+        // Lo último que mostró cada barra: se mueve desde ahí solo si cambió (una vez, nunca en bucle).
+        private readonly Dictionary<string, int> _barsShown = new Dictionary<string, int>();
         private HousingScreen _housing = null!;
         private HealthScreen _health = null!;
         private BankScreen _bank = null!;
@@ -397,6 +401,20 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Abre lo que te mueve, para las capturas: todo (con la primera ficha arriba) o lo de una barra.</summary>
+        public void OpenStatusesForCapture(string? bar)
+        {
+            LifeBarView? view = bar == null ? null : _presenter!.LifeBars().FirstOrDefault(b => b.Id == bar);
+            if (view != null)
+            {
+                _status.ShowBar(_presenter!, view);
+            }
+            else
+            {
+                _status.Show(_presenter!, null);
+            }
+        }
+
         /// <summary>Abre Salud encima de la vida, para las capturas: "entrada", "lugar" o "ficha" (D8-1c).</summary>
         public void OpenHealthForCapture(string page)
         {
@@ -667,6 +685,7 @@ namespace MistakesLife.Unity
                 OpenPhone = () => _phone.Show(_presenter!),
             };
             _budget = new BudgetScreen(safe);
+            _status = new StatusScreen(safe);
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
@@ -1557,6 +1576,10 @@ namespace MistakesLife.Unity
         /// Las barras de la vida (boceto S1Filas): cada una con su ícono propio, su nombre, la
         /// barra verde, amarilla o roja y su porcentaje. Solo en un mes normal: cuando hay que
         /// decidir algo, la carta ocupa su lugar.
+        /// D15-5 (ideas 11 y 18): arriba, las fichas de lo que te mueve (se deslizan de lado y cada
+        /// una abre de dónde viene); cada barra deja una rayita donde estaba al empezar el mes, dice
+        /// con su flecha cuánto cambió y se llena desde lo último que mostró. Tocar una barra abre
+        /// lo que la mueve.
         /// </summary>
         private void DrawBars(LifePresenter presenter, LifeSnapshot life)
         {
@@ -1568,6 +1591,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            DrawStatuses(presenter);
             foreach (LifeBarView bar in presenter.LifeBars())
             {
                 RectTransform row = UiFactory.Child(_bars, bar.Label);
@@ -1593,14 +1617,85 @@ namespace MistakesLife.Unity
                 RectTransform fill = UiFactory.Child(back, "Relleno");
                 fill.gameObject.AddComponent<Image>().color = LevelColor(bar.Level);
                 UiFactory.Stretch(fill);
-                // Una barra en 0 se ve vacía, como debe.
-                fill.anchorMax = new Vector2(Mathf.Clamp01(bar.Value / 100f), 1f);
-                fill.gameObject.SetActive(bar.Value > 0);
+                float to = Mathf.Clamp01(bar.Value / 100f);
+                fill.anchorMax = new Vector2(to, 1f);
 
-                TextMeshProUGUI percent = UiFactory.Label(row, bar.Value.ToString(), TextSize.Body, Theme.Ink, FontStyles.Normal, Face.Mono);
+                // Una barra en 0 se ve vacía, como debe.
+                fill.gameObject.SetActive(bar.Value > 0);
+                if (bar.Previous is int before && before != bar.Value)
+                {
+                    // La rayita de dónde estaba al empezar el mes.
+                    RectTransform mark = UiFactory.Child(back, "Mes pasado");
+                    mark.gameObject.AddComponent<Image>().color = Theme.BarBefore;
+                    float at = Mathf.Clamp01(before / 100f);
+                    mark.anchorMin = new Vector2(at, -0.35f);
+                    mark.anchorMax = new Vector2(at, 1.35f);
+                    mark.sizeDelta = new Vector2(4f, 0f);
+                }
+
+                // Se llena desde lo último que mostró, solo si cambió.
+                if (_barsShown.TryGetValue(bar.Id, out int shown) && shown != bar.Value && bar.Value > 0)
+                {
+                    float from = Mathf.Clamp01(shown / 100f);
+                    Moves.Run(fill.gameObject, 0.6f, t => fill.anchorMax = new Vector2(Mathf.Lerp(from, to, t), 1f));
+                }
+
+                _barsShown[bar.Id] = bar.Value;
+
+                RectTransform end = UiFactory.Child(row, "Porcentaje");
+                HorizontalLayoutGroup endLayout = end.gameObject.AddComponent<HorizontalLayoutGroup>();
+                endLayout.spacing = 8;
+                endLayout.childAlignment = TextAnchor.MiddleRight;
+                endLayout.childControlWidth = true;
+                endLayout.childControlHeight = true;
+                endLayout.childForceExpandWidth = false;
+                endLayout.childForceExpandHeight = false;
+                LayoutElement endSize = end.gameObject.AddComponent<LayoutElement>();
+                endSize.minWidth = endSize.preferredWidth = 170;
+                if (bar.Change != 0)
+                {
+                    Pieces.Arrow(end, bar.Change > 0, bar.Change > 0 ? Theme.Good : Theme.Bad, 22f);
+                }
+
+                TextMeshProUGUI percent = UiFactory.Label(end, bar.Value.ToString(), TextSize.Body, Theme.Ink, FontStyles.Normal, Face.Mono);
                 percent.alignment = TextAlignmentOptions.Right;
-                LayoutElement percentSize = percent.gameObject.AddComponent<LayoutElement>();
-                percentSize.minWidth = percentSize.preferredWidth = 110;
+
+                // Toda la fila se toca: abre lo que mueve esa barra.
+                Image touch = row.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+                Button button = row.gameObject.AddComponent<Button>();
+                button.targetGraphic = touch;
+                button.transition = Selectable.Transition.None;
+                LifeBarView tapped = bar;
+                button.onClick.AddListener(() => _status.ShowBar(presenter, tapped));
+            }
+        }
+
+        /// <summary>
+        /// Las fichas de lo que te mueve (idea 11), en una fila que se desliza de lado: las que más
+        /// pesan primero y, si hay más, una ficha para verlas todas.
+        /// </summary>
+        private void DrawStatuses(LifePresenter presenter)
+        {
+            IReadOnlyList<StatusView> statuses = presenter.Statuses();
+            if (statuses.Count == 0)
+            {
+                return;
+            }
+
+            RectTransform strip = Pieces.SideRow(_bars, Pieces.ButtonHeight * 0.75f, 14);
+            foreach (StatusView status in statuses.Take(LifePresenter.StatusesOnHome))
+            {
+                string id = status.Id;
+                Pieces.StatusChip(strip, status.Title, status.Effect, status.Good, () => _status.Show(presenter, id));
+            }
+
+            if (statuses.Count > LifePresenter.StatusesOnHome)
+            {
+                UnityEngine.UI.Button all = Pieces.Button(strip, presenter.Text("ui.estados.ver_todos", statuses.Count), ButtonKind.Secondary, () => _status.Show(presenter, null));
+                LayoutElement allSize = all.GetComponent<LayoutElement>();
+                allSize.minWidth = 380;
+                allSize.minHeight = Pieces.ButtonHeight * 0.75f;
             }
         }
 

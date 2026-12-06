@@ -348,6 +348,8 @@ namespace MistakesLife.Core.Saving
                 Services = new Dictionary<string, string>(c.Services),
                 PendingBudget = new Dictionary<string, string>(c.PendingBudget),
                 BudgetSince = new Dictionary<string, int>(c.BudgetSince),
+                StatusSince = c.StatusSince.Count == 0 ? null : new Dictionary<string, int>(c.StatusSince),
+                BarsLastMonth = c.BarsLastMonth.Count == 0 ? null : new Dictionary<string, int>(c.BarsLastMonth),
                 HealthPlanId = c.HealthPlanId,
                 LastHealthCareWeek = c.LastHealthCareDate?.TotalWeeks,
                 PendingTaxReturn = c.PendingTaxReturn == null ? null : new TaxReturnData
