@@ -2,11 +2,12 @@ namespace MistakesLife.Core.Presentation
 {
     /// <summary>
     /// "Esto viene de acá": la foto del día en que nació lo que hoy vuelve. Fecha y edad,
-    /// lugar y persona, qué pasaba y qué elegiste. Todos los textos ya vienen en el idioma del jugador.
+    /// lugar y persona, qué pasaba y qué elegiste. Solo se
+    /// cuenta: frente a la decisión de hoy no se ofrece volver a ese día (se decide). Todos los textos ya vienen en el idioma del jugador.
     /// </summary>
     public sealed class SeedOriginView
     {
-        public SeedOriginView(string title, string when, string? place, string? person, string moment, string? choice, int? snapshotId, string? goBackLabel)
+        public SeedOriginView(string title, string when, string? place, string? person, string moment, string? choice)
         {
             Title = title;
             When = when;
@@ -14,8 +15,6 @@ namespace MistakesLife.Core.Presentation
             Person = person;
             Moment = moment;
             Choice = choice;
-            SnapshotId = snapshotId;
-            GoBackLabel = goBackLabel;
         }
 
         /// <summary>El título de la tarjeta ("Esto viene de acá").</summary>
@@ -37,18 +36,9 @@ namespace MistakesLife.Core.Presentation
         public string? Choice { get; }
 
         /// <summary>
-        /// La foto de la máquina del tiempo a la que se puede volver para cambiarlo (la de esa
-        /// decisión o la del comienzo de esa etapa); null si ya no se puede volver.
-        /// </summary>
-        public int? SnapshotId { get; }
-
-        /// <summary>
         /// Tú, como eras ese día (tu cara con la edad de entonces), para la foto en blanco y negro
         /// del recorte. Unity solo la dibuja.
         /// </summary>
         public HomeMemberView? Photo { get; internal set; }
-
-        /// <summary>El texto del botón para volver ("Volver a tus 9 años"); null si no se puede volver.</summary>
-        public string? GoBackLabel { get; }
     }
 }

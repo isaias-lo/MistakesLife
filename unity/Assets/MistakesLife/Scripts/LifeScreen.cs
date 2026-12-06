@@ -68,6 +68,9 @@ namespace MistakesLife.Unity
         /// <summary>Si la parte de abajo muestra la lista de momentos para volver al pasado.</summary>
         private bool _pickingMoment;
 
+        /// <summary>El momento elegido en la lista de Volver al pasado, mientras se pregunta si de verdad vuelves.</summary>
+        private int? _confirmMoment;
+
         /// <summary>El capítulo del año que se acaba de cerrar, mientras se muestra en la hoja.</summary>
         private ChapterView? _chapter;
         private ContentDatabase? _content;
@@ -549,6 +552,7 @@ namespace MistakesLife.Unity
             _presenter = life;
             _journal.Clear();
             _pickingMoment = false;
+            _confirmMoment = null;
             _lastStep = null;
             _presenter.TakeNewJournal();
             _presenter.TakeNewNews();
@@ -2452,8 +2456,8 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// "Esto viene de acá": el recorte de diario del día en que empezó lo que hoy vuelve
-        /// (cuándo, dónde, con quién, qué pasó y qué elegiste), en papel, y, si se puede, el botón
-        /// para volver a ese día ahí mismo.
+        /// (cuándo, dónde, con quién, qué pasó y qué elegiste), en papel. Solo se cuenta: frente
+        /// a una decisión no se vuelve al pasado, se decide (Isaias, 06-12-2026).
         /// </summary>
         private void DrawOrigin(RectTransform card, SeedOriginView origin)
         {
@@ -2482,10 +2486,6 @@ namespace MistakesLife.Unity
                 Pieces.Clipping(card, string.Join(" · ", where), text);
             }
 
-            if (origin.GoBackLabel != null)
-            {
-                Pieces.Button(card, origin.GoBackLabel, ButtonKind.Secondary, GoBackToOrigin);
-            }
         }
 
         /// <summary>
@@ -2525,6 +2525,14 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Abre Volver al pasado con la pregunta del primer momento, para las capturas.</summary>
+        public void AskGoBackForCapture()
+        {
+            _pickingMoment = true;
+            _confirmMoment = 0;
+            Refresh();
+        }
+
         /// <summary>Deja el timbre puesto, para las capturas.</summary>
         public void ShowStampForCapture() => ShowStamp();
 
@@ -2553,38 +2561,59 @@ namespace MistakesLife.Unity
             return true;
         }
 
-        /// <summary>Vuelve al pasado justo frente al error: al día de la foto "Esto viene de acá".</summary>
-        private void GoBackToOrigin()
-        {
-            _presenter!.GoBackToOrigin();
-            _pickingMoment = false;
-            _chapter = null;
-            _lastStep = null;
-            ReloadJournal();
-            Refresh();
-            Save();
-        }
-
-        /// <summary>Volver al pasado: las cargas que quedan y un botón por cada momento al que se puede volver.</summary>
+        /// <summary>
+        /// Volver al pasado: las cargas que quedan y un botón por cada momento al que se puede volver.
+        /// Al tocar uno se pregunta antes de gastar la carga (Isaias, 06-12-2026).
+        /// </summary>
         private void DrawMoments(LifePresenter presenter)
         {
             TimeTravelView travel = presenter.TimeTravel();
+            if (_confirmMoment is int chosen && chosen < travel.Moments.Count)
+            {
+                DrawGoBackConfirmation(presenter, travel.Moments[chosen], chosen);
+                return;
+            }
+
             UiFactory.Label(_sheetBody, presenter.Text("ui.pasado.titulo"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
             UiFactory.Label(_sheetBody, travel.ChargesLabel, TextSize.Note, Theme.MutedInk);
             for (int i = 0; i < travel.Moments.Count; i++)
             {
                 int moment = i;
-                UiFactory.MakeButton(_sheetBody, travel.Moments[i].Label, Theme.Option, Theme.Ink, () => GoBack(moment));
+                UiFactory.MakeButton(_sheetBody, travel.Moments[i].Label, Theme.Option, Theme.Ink, () => AskGoBack(moment));
             }
 
             UiFactory.MakeButton(_sheetBody, presenter.Text("ui.boton.cancelar"), Theme.Card, Theme.MutedInk, () => PickMoment(false));
         }
 
         /// <summary>
+        /// La pregunta antes de volver: a qué edad, cuántas cargas quedan y que lo vivido después
+        /// se borra. "Sí, volver" gasta la carga; "Me quedo aquí" vuelve a la lista sin gastar nada.
+        /// </summary>
+        private void DrawGoBackConfirmation(LifePresenter presenter, MomentView moment, int position)
+        {
+            UiFactory.Label(_sheetBody, presenter.Text("ui.pasado.titulo"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_sheetBody, moment.Label, TextSize.Body, Theme.Ink);
+            UiFactory.Label(_sheetBody, moment.Confirmation, TextSize.Note, Theme.MutedInk);
+            Pieces.Button(_sheetBody, presenter.Text("ui.pasado.confirmar_si"), ButtonKind.Primary, () => GoBack(position));
+            Pieces.Button(_sheetBody, presenter.Text("ui.pasado.confirmar_no"), ButtonKind.Secondary, () =>
+            {
+                _confirmMoment = null;
+                Refresh();
+            });
+        }
+
+        /// <summary>Elige un momento de la lista: primero se pregunta, todavía no se gasta la carga.</summary>
+        private void AskGoBack(int moment)
+        {
+            _confirmMoment = moment;
+            Refresh();
+        }
+
+        /// <summary>
         /// Los botones (boceto S1Filas, diseño 1 de los tres botones): el círculo chico de Volver
         /// al pasado con sus cargas (solo si hay cargas y un momento al que volver), "Seguir un
         /// mes" ancho y amarillo, y "Un año" al lado. Los dos se detienen si pasa algo importante.
-        /// Cuando hay que decidir algo o la vida terminó, Volver al pasado va como botón ancho.
+        /// Frente a una decisión no aparece; cuando la vida terminó, va como botón ancho.
         /// </summary>
         private void DrawActions(LifePresenter presenter, LifeSnapshot life)
         {
@@ -2602,9 +2631,11 @@ namespace MistakesLife.Unity
             }
 
             TimeTravelView travel = presenter.TimeTravel();
-            // En un momento clave no se ofrece volver al pasado (Isaias, 29-11-2026): se vive.
-            bool keyMoment = life.Phase == LifePhase.Choosing && life.PendingEvent != null && life.PendingEvent.IsKeyMoment;
-            if (life.Phase != LifePhase.Living && travel.CanGoBack && !keyMoment)
+            // Frente a una decisión no se ofrece volver al pasado: se decide (Isaias, 29-11 y
+            // 06-12-2026). Volver al pasado vive en la pantalla principal (el círculo junto a
+            // "Seguir un mes") y, cuando la vida terminó, como botón ancho para deshacer el final.
+            bool lifeEnded = life.Phase == LifePhase.Over || life.Phase == LifePhase.ChoosingHeir;
+            if (lifeEnded && travel.CanGoBack)
             {
                 Pieces.Button(_footer, presenter.Text("ui.boton.volver_pasado"), ButtonKind.Secondary, () => PickMoment(true));
             }
@@ -2781,6 +2812,7 @@ namespace MistakesLife.Unity
         private void PickMoment(bool picking)
         {
             _pickingMoment = picking;
+            _confirmMoment = null;
             Refresh();
         }
 
@@ -2788,6 +2820,7 @@ namespace MistakesLife.Unity
         {
             _presenter!.GoBack(moment);
             _pickingMoment = false;
+            _confirmMoment = null;
             _checkMonth = true;
             _monthWeeks = 0;
             _chapter = null;

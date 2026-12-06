@@ -229,9 +229,18 @@ namespace MistakesLife.Core.Game
         /// en su diario y, si la foto es de antes de una decisión, la opción que
         /// eligió la otra vez queda en <see cref="TimeMachine.PreviousChoice"/>.
         /// </summary>
-        /// <exception cref="InvalidOperationException">Si no quedan cargas, la etapa ya se volvió a vivir o la foto no existe.</exception>
+        /// <remarks>
+        /// Con una decisión por delante no se vuelve al pasado: se decide (Isaias, 06-12-2026).
+        /// Volver al pasado es para deshacer una decisión ya tomada, desde la pantalla principal.
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Si hay una decisión pendiente, no quedan cargas, la etapa ya se volvió a vivir o la foto no existe.</exception>
         public void GoBack(int snapshotId)
         {
+            if (!CanGoBackNow)
+            {
+                throw new InvalidOperationException("Hay una decisión pendiente: primero se decide, después se puede volver al pasado.");
+            }
+
             WorldSnapshot snapshot = TimeMachine.Snapshots.FirstOrDefault(s => s.Id == snapshotId)
                 ?? throw new InvalidOperationException($"No hay una foto del mundo número {snapshotId}.");
 
@@ -255,6 +264,12 @@ namespace MistakesLife.Core.Game
 
             World.WriteJournal(World.PlayerId, previous.HasValue ? JournalIntuitionDecision : JournalIntuition);
         }
+
+        /// <summary>
+        /// Si en este momento se puede ofrecer volver al pasado: solo cuando no hay una decisión
+        /// esperando. Frente a una decisión el jugador solo decide.
+        /// </summary>
+        public bool CanGoBackNow => Pending == null;
 
         /// <summary>Diario al volver al pasado.</summary>
         public const string JournalIntuition = "diario.intuicion";
