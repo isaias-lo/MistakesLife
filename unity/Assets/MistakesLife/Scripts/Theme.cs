@@ -835,5 +835,10 @@ namespace MistakesLife.Unity
         public static Color CallMissedBack => LightMode ? UiFactory.Hex(0xFBE4E3) : UiFactory.Hex(0x3A2626);
 
         public static Color CallMissed => LightMode ? UiFactory.Hex(0xB3261E) : UiFactory.Hex(0xFF9A9D);
+
+        // ─── Tu pieza de la invalidez (D8-3b parte 3) ───
+
+        /// <summary>El fondo de la palabra "Antes" o "Ahora" sobre una foto: oscuro y un poco transparente.</summary>
+        public static readonly Color PhotoTag = new Color(0.075f, 0.067f, 0.059f, 0.8f);
     }
 }

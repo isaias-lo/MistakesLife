@@ -183,6 +183,14 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(DisabilityAidStatus.Rejected, aid.Status);
             Assert.Equal(DisabilityAidRules.IncomeReason, aid.RejectionReason);
             Assert.Contains("ingresos", presenter.DisabilityAidSheet(Wheelchair)!.Status);
+
+            // La respuesta llega por correo con la resolución adjunta, que abre la hoja de la silla.
+            Weeks(presenter, 1);
+            var messages = presenter.Session.World.Player.Mail!.Messages.ToList();
+            int answer = messages.FindIndex(m => m.MailId == "correo.invalidez.ayuda.rechazada");
+            Assert.True(answer >= 0);
+            Assert.Equal(Wheelchair, presenter.MailStateAid(answer));
+            Assert.Null(presenter.MailStateAid(messages.FindIndex(m => m.MailId == "correo.invalidez.ayuda.postulacion")));
         }
 
         [Fact]
@@ -279,6 +287,18 @@ namespace MistakesLife.Core.Tests
             DisabilityAid chair = DisabilityAidRules.Find(player, Wheelchair)!;
             Assert.Equal(DisabilityAid.State, chair.Way);
             Assert.Equal(DisabilityAidRules.Find(presenter.Session.World.Player, Wheelchair)!.Status, chair.Status);
+        }
+
+        [Fact]
+        public void CadaAyuda_TieneSuObjetoEnLaEscenaDeLaCasa()
+        {
+            var scene = System.IO.File.ReadAllText(System.IO.Path.Combine(RepoPacks.Directory, "countries", "chile", "scene", "salud.json"));
+            foreach (DisabilityAidDefinition aid in Content.DisabilityRules("pais.chile")!.Aids)
+            {
+                string id = LifePresenter.AidSceneId(aid.Id);
+                Assert.Contains("\"" + id + "\"", scene);
+                Assert.Contains("tiene_ayuda('" + aid.Id + "')", scene);
+            }
         }
     }
 }

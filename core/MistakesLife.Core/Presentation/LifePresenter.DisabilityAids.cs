@@ -31,7 +31,7 @@ namespace MistakesLife.Core.Presentation
                 bool have = entry?.Status == DisabilityAidStatus.Have;
                 string stamp = entry == null ? string.Empty : T("ui.ayuda.estado." + StatusKey(entry));
                 bool canChoose = !have && entry?.Status != DisabilityAidStatus.Applied;
-                return new DisabilityAidRowView(a.Id, T(a.Id), T(a.Id + ".detalle"), stamp, have, canChoose);
+                return new DisabilityAidRowView(a.Id, T(a.Id), T(a.Id + ".detalle"), stamp, have, canChoose, AidSceneId(a.Id));
             }).ToList();
 
             IReadOnlyList<string> restored = DisabilityAidRules.Restored(Session.Content, player);
@@ -42,6 +42,9 @@ namespace MistakesLife.Core.Presentation
             return new DisabilityHomeView(T("ui.ayuda.tu_pieza"), T(sequel.Id), aids, chips,
                 restored.Count > 0 ? T("ui.ayuda.volviste.nota") : string.Empty, aids.Any(a => a.Have));
         }
+
+        /// <summary>El objeto de la escena de una ayuda: "ayuda.silla_ruedas" se ve como "escena.casa.silla_ruedas".</summary>
+        public static string AidSceneId(string aidId) => "escena.casa." + aidId.Substring(aidId.IndexOf('.') + 1);
 
         private static string StatusKey(DisabilityAid entry) => entry.Status switch
         {
@@ -125,6 +128,33 @@ namespace MistakesLife.Core.Presentation
             CountryEconomy? economy = player.Residence == null ? null : Session.World.EconomyOf(player.Residence.CountryId);
             decimal income = (player.Job?.BaseSalary ?? 0) + (player.Disability?.Status == DisabilityStatus.Approved ? player.Disability.Pension : 0);
             return economy == null ? income : PayrollCalculator.ToToday(income, economy.PriceIndex);
+        }
+
+        /// <summary>
+        /// La ayuda de la que habla la resolución de Senadis que trae adjunta un correo (su
+        /// <see cref="MailView.Index"/>), o null si ese correo no trae una (D8-3b parte 3, boceto C).
+        /// </summary>
+        public string? MailStateAid(int index)
+        {
+            Character player = Session.World.Player;
+            if (player.Mail == null || player.Disability == null || index < 0 || index >= player.Mail.Messages.Count)
+            {
+                return null;
+            }
+
+            Devices.MailMessage message = player.Mail.Messages[index];
+            if (Session.Content.Mail(message.MailId)?.Attachment != MailDefinition.StateAidAttachment)
+            {
+                return null;
+            }
+
+            // La última postulación que ya tenía respuesta cuando llegó el correo.
+            return player.Disability.Aids
+                .Where(a => a.Way == DisabilityAid.State && a.Applied != null && a.Applied.Value <= message.Date
+                    && (a.Status == DisabilityAidStatus.Have || a.Status == DisabilityAidStatus.Rejected))
+                .OrderByDescending(a => a.Applied!.Value)
+                .Select(a => a.AidId)
+                .FirstOrDefault();
         }
 
         /// <summary>Compra la ayuda, nueva o usada.</summary>

@@ -3,8 +3,9 @@ namespace MistakesLife.Core.Presentation
     /// <summary>Una ayuda técnica en "Tu pieza" (D8-3b parte 3): qué es, para qué sirve y en qué va.</summary>
     public sealed class DisabilityAidRowView
     {
-        public DisabilityAidRowView(string id, string name, string detail, string stamp, bool have, bool canChoose)
+        public DisabilityAidRowView(string id, string name, string detail, string stamp, bool have, bool canChoose, string sceneId)
         {
+            SceneId = sceneId;
             Id = id;
             Name = name;
             Detail = detail;
@@ -27,6 +28,9 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si ya la tiene.</summary>
         public bool Have { get; }
+
+        /// <summary>El objeto de la escena de la casa que la muestra ("escena.casa.silla_ruedas"), para la foto de tu pieza.</summary>
+        public string SceneId { get; }
 
         /// <summary>Si se puede abrir para elegir cómo conseguirla.</summary>
         public bool CanChoose { get; }
