@@ -552,9 +552,13 @@ namespace MistakesLife.Core.Saving
             // juntas: la primera citación llega en marzo o abril.
             [89] = save => { },
 
-            // 90 → 91: tu firma (idea 34). Una partida vieja no tiene firma: la pide el primer papel
-            // que se firma al abrirlo en tu carpeta.
+            // 90 → 91: tu año en cifras (ideas 25 y 27). Una partida vieja no tiene libro de años: empieza
+            // a contar desde hoy y el primer año que se anota es el que está corriendo.
             [90] = save => { },
+
+            // 91 → 92: tu firma (idea 34). Una partida vieja no tiene firma: la pide el primer papel
+            // que se firma al abrirlo en tu carpeta.
+            [91] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

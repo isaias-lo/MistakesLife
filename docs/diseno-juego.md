@@ -33,6 +33,15 @@ El núcleo sigue avanzando de a una semana por dentro; "Un mes" y "Un año" son 
 
 **Cómo se escribe la fecha (elegido por Isaias el 05-12-2026):** la cabecera dice el mes y la semana, "Marzo · semana 1", y la semana que cierra el mes dice "última semana" (nunca "semana 5"). En los momentos clave, el mes va grande con "semana 1 · 40 años" debajo, y la hora del paquete se muestra como la parte del día ("en la mañana", "a mediodía", "en la tarde", "en la noche"). En Vida ágil la semana podrá ocultarse cuando se programen las formas de jugar.
 
+### Dos formas de vivir: Vida intensa y Vida ágil (acuerdo con Isaias del 05-12-2026)
+
+El jugador elige al crear la vida (paso "¿Cómo la vives?" de la ficha de Nueva vida) y puede cambiarla en Configuración; el cambio rige al cerrar el año.
+
+- **Vida intensa:** semana a semana y mes a mes. Más decisiones, más responsabilidades y más uso de los módulos: el jugador hace casi todo.
+- **Vida ágil:** mes a mes y año a año. El simulador decide las cosas chicas **según los rasgos del personaje y lo que el jugador eligió antes**, nunca al azar (ley del proyecto), y el capítulo del año muestra "lo que hiciste por costumbre". Solo lo importante detiene el tiempo y la semana se puede ocultar en la fecha.
+- Las dos viven **el mismo mundo con las mismas leyes**: no es un modo fácil. Los "ajustes finos" de Configuración dejan elegir, cosa por cosa, si decide el jugador ("Yo") o la costumbre.
+- Los nombres se eligieron para que las dos suenen a vida vivida ("Narrador" se descartó porque suena a no vivirla).
+
 ### Mensajes con el tiempo
 
 - Con el tiempo parado, los mensajes son en vivo: la persona contesta en ese minuto o te deja en visto.
@@ -46,7 +55,7 @@ Es un **botón circular chico** al lado de los botones de avanzar, y **solo apar
 
 **Cambio del 21-11-2026 (ver `docs/publicacion.md`, decisión 8):** el círculo es un **ícono de reloj de arena** sin texto. Al tocarlo se abre un cuadro "Volver al pasado" con los momentos a los que se puede volver y las cargas que quedan. Es una compra, con una sola prueba gratis en todo el juego (con un anuncio, en la primera muerte), junto con **Segundo aliento**, que te salva de una muerte con secuelas reales.
 
-**Regla del 06-12-2026 (Isaias):** Volver al pasado es para volver a **antes de una decisión ya tomada**. Frente a una decisión pendiente no aparece nunca: ni el botón abajo, ni dentro de "Esto viene de acá" (el recorte solo cuenta de dónde viene). Vive siempre en la pantalla principal y, cuando la vida terminó, como botón para deshacer el final. **Antes de gastar una carga se pregunta:** "¿Vuelves a tus 17 años? Gastas una de tus 3 cargas. Todo lo que viviste después se borra y solo te queda una intuición. Esa etapa de tu vida ya no se podrá volver a vivir." con "Sí, volver" y "Me quedo aquí". Configuración tendrá la opción de no preguntar (la diseña el hilo del menú y Configuración).
+**Regla del 06-12-2026 (Isaias):** Volver al pasado es para volver a **antes de una decisión ya tomada**. Frente a una decisión pendiente no aparece nunca: ni el botón abajo, ni dentro de "Esto viene de acá" (el recorte solo cuenta de dónde viene). Vive siempre en la pantalla principal y, cuando la vida terminó, como botón para deshacer el final. **Antes de gastar una carga se pregunta:** "¿Vuelves a tus 17 años? Gastas una de tus 3 cargas. Todo lo que viviste después se borra y solo te queda una intuición. Esa etapa de tu vida ya no se podrá volver a vivir." con "Sí, volver" y "Me quedo aquí". Configuración tiene la opción de no preguntar (pestaña Tu vida, encendida por defecto; diseño aprobado el 06-12-2026, ver `docs/publicacion.md` sección 5).
 
 ## Pantalla principal, barras, íconos y letras
 
