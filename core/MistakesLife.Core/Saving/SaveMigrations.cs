@@ -527,13 +527,20 @@ namespace MistakesLife.Core.Saving
             // primera semana no se informa ningún hecho y desde ahí se deciden con una semana de adelanto.
             [83] = save => { },
 
-            // 84 → 88: las versiones 85 a 87 las usan otros cambios que se están haciendo
-            // en paralelo (Dinero y Salud); al unirse, cada uno reemplaza su paso vacío.
-            // 87 → 88: aparece con quién se cría cada persona ("upbringing"). Si falta, se
-            // crió con sus papás, como todas las vidas de antes.
+            // 84 → 85: estados con su causa y barras que se llenan (D15-5). Las partidas viejas no
+            // saben desde cuándo tienen cada estado ni cómo estaban sus barras el mes pasado: se leen
+            // vacíos y se anotan al empezar el mes siguiente.
             [84] = save => { },
+
+            // 85 → 86: la carpeta de papeles (D15-5c). Un guardado viejo no tiene carpeta: la primera
+            // semana se anota lo que ya tiene (contrato vigente, títulos, arriendo, casa, licencias).
             [85] = save => { },
+
+            // 86 → 87: reservada para Salud, que se está haciendo en paralelo; al unirse, reemplaza este paso vacío.
             [86] = save => { },
+
+            // 87 → 88: aparece con quién se cría cada persona ("upbringing", familias distintas al nacer). Si
+            // falta, se crió con sus papás, como todas las vidas de antes.
             [87] = save => { },
         };
 
