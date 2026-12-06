@@ -6671,6 +6671,16 @@ namespace MistakesLife.Core.Presentation
             AddClose(mother, T("ui.relacion.madre"));
             AddClose(father, T("ui.relacion.padre"));
             AddClose(Find(player.SecondParentId), T(Find(player.SecondParentId)?.Gender == Gender.Female ? "ui.relacion.madre" : "ui.relacion.padre"));
+            // Padrastro o madrastra: la pareja nueva de tu mamá o tu papá (familias F2b).
+            foreach ((Character? parent, Character? other) in new[] { (mother, father), (father, mother) })
+            {
+                Character? stepParent = parent != null && parent.IsAlive ? Find(parent.PartnerId) : null;
+                if (stepParent != null && stepParent.Id != other?.Id)
+                {
+                    AddClose(stepParent, T(StepParentKey(stepParent, parent == mother)));
+                }
+            }
+
             AddClose(Find(player.PartnerId), T("ui.relacion.pareja"));
             if (player.LatePartnerId.HasValue && Find(player.LatePartnerId) is Character late && !late.IsAlive)
             {
@@ -7158,6 +7168,12 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>Los hermanos y hermanas: hijos de la misma mamá o del mismo papá.</summary>
+        /// <summary>La relación con la pareja nueva de tu mamá o tu papá: padrastro, madrastra o, si no es ni hombre ni mujer, "pareja de tu mamá".</summary>
+        private static string StepParentKey(Character stepParent, bool ofMother) =>
+            stepParent.Gender == Gender.Female ? "ui.relacion.madrastra"
+            : stepParent.Gender == Gender.Male ? "ui.relacion.padrastro"
+            : ofMother ? "ui.relacion.pareja_de_mama" : "ui.relacion.pareja_de_papa";
+
         private IEnumerable<Character> Siblings(Character player)
         {
             World world = Session.World;
