@@ -1238,6 +1238,21 @@ namespace MistakesLife.Unity.Editor
                 player.Chats.Receive(mother, world.Date, "chat.madre.llegaste", false);
                 player.Move(world.Date, "movimiento.devolucion_impuestos", 84500m);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-avisos.png"), bank: BankCapture.Notice);
+
+                // Avisos agrupados (D15-6e, idea 31): escriben su mamá y su papá, llegan tres
+                // correos y dos movimientos; cada app baja en un solo aviso con cuántas cosas trae.
+                Effect.Parse("jugador.recibir_correo('correo.casa.cuentas_vencidas')").Apply(scope);
+                Effect.Parse("jugador.recibir_correo('correo.servicio.celular_cambio')").Apply(scope);
+                Effect.Parse("jugador.recibir_correo('correo.casa.cuentas_vencidas')").Apply(scope);
+                player.Chats.Receive(mother, world.Date, "chat.madre.almuerzo_domingo", false);
+                if (player.FatherId is int father)
+                {
+                    player.Chats.Receive(father, world.Date, "chat.padre.partido", false);
+                }
+
+                player.Move(world.Date, "movimiento.propinas", 12000m);
+                player.Move(world.Date, "movimiento.devolucion_garantia", 250000m);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-avisos-agrupados.png"), bank: BankCapture.Notice);
             }
             if (life.Phone().HasPhone)
             {
@@ -2290,6 +2305,32 @@ namespace MistakesLife.Unity.Editor
             if (open != null)
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta-papel.png"), folderPaper: open.Index);
+            }
+
+            // Papeles que vencen y tu firma (ideas 29 y 34): el arriendo con dos meses por delante, abierto
+            // sin firma (el recuadro para trazarla) y después firmado con trazos de ejemplo.
+            if (player.Lease != null)
+            {
+                player.Lease.MonthsLeft = 2;
+                int lease = player.Papers.FindLastIndex(p => p.Kind == MistakesLife.Core.Life.PaperRules.Lease);
+                if (lease >= 0)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta-vence.png"), folderPaper: -1);
+                    player.Signature = null;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta-firmar.png"), folderPaper: lease);
+                    var strokes = new List<IReadOnlyList<(float X, float Y)>>();
+                    var first = new List<(float X, float Y)>();
+                    for (int i = 0; i <= 40; i++)
+                    {
+                        float t = i / 40f;
+                        first.Add((0.08f + (t * 0.55f), 0.45f + (0.25f * Mathf.Sin(t * 9f)) * (1f - (t * 0.5f))));
+                    }
+
+                    strokes.Add(first);
+                    strokes.Add(new List<(float X, float Y)> { (0.55f, 0.3f), (0.7f, 0.62f), (0.86f, 0.38f) });
+                    life.SaveSignature(strokes);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta-firmado.png"), folderPaper: lease);
+                }
             }
 
             return count;

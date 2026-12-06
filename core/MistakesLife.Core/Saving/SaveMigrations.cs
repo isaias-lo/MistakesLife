@@ -559,6 +559,10 @@ namespace MistakesLife.Core.Saving
             // 91 → 92: la flecha de cómo va cada relación (idea 28). Una partida vieja no sabe cómo
             // estaba tu gente el mes pasado: se anota al empezar el mes siguiente y desde ahí hay flecha.
             [91] = save => { },
+
+            // 92 → 93: tu firma (idea 34). Una partida vieja no tiene firma: la pide el primer papel
+            // que se firma al abrirlo en tu carpeta.
+            [92] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
