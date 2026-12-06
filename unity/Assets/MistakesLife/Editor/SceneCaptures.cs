@@ -115,6 +115,23 @@ namespace MistakesLife.Unity.Editor
             return presenter.Session.PlayerAgeInYears >= age;
         }
 
+        /// <summary>
+        /// Avanza semanas respondiendo antes los momentos que esperan (eligiendo como <see cref="Pick"/>):
+        /// las enfermedades comunes pueden dejar un momento pendiente en cualquier semana.
+        /// </summary>
+        private static void AdvanceSettled(LifePresenter life, ContentDatabase content, int weeks)
+        {
+            for (int week = 0; week < weeks; week++)
+            {
+                if (!Settle(life, content, null))
+                {
+                    return;
+                }
+
+                life.Session.Advance(1);
+            }
+        }
+
         /// <summary>Si la vida puede estudiar un ramo ahora: hay clases, un ramo con preguntas y una tarde libre.</summary>
         private static bool CanStudy(LifePresenter presenter) =>
             presenter.Phase == LifePhase.Living && presenter.StudySubjects().Any(s => s.CanStudy);
@@ -662,6 +679,7 @@ namespace MistakesLife.Unity.Editor
             count += WitnessCard(content, folder);
             count += MomentScenes(content, folder);
             count += DisabilityBoard(content, folder);
+            count += StockMeetingRoom(content, folder);
             count += MomentTones(content, folder);
             return count;
         }
@@ -824,6 +842,91 @@ namespace MistakesLife.Unity.Editor
 
             Debug.LogWarning("Capturas: ningún mes dejó la escena en un lugar para pantalla-mes-escena.png.");
 
+            return count;
+        }
+
+        /// <summary>
+        /// Mercado 4b: el salón del hotel el día de la junta de accionistas, con quien preside el
+        /// directorio (pantalla-mercado-junta-salon.png), y la ficha de la empresa después de pedir la
+        /// palabra, con lo que dice el acta (pantalla-mercado-junta-acta.png). Usa una vida propia
+        /// de Chile, de 30 años, con acciones del Banco Nacional, que decide ir en persona.
+        /// </summary>
+        private static int StockMeetingRoom(ContentDatabase content, string folder)
+        {
+            const string share = "accion.chile.banco_nacional";
+            var life = new LifePresenter(new LifeSession(content, 3500, "pais.chile"));
+            for (int step = 0; step < 800 && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 30; step++)
+            {
+                if (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(0);
+                }
+                else
+                {
+                    life.AdvanceUntilSomething();
+                }
+            }
+
+            while (life.Phase == LifePhase.Choosing)
+            {
+                life.Choose(0);
+            }
+
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (life.Phase == LifePhase.Over || player.Residence?.CountryId != "pais.chile")
+            {
+                Debug.LogWarning("Capturas: la vida de Chile no llegó a los 30; no sale pantalla-mercado-junta-salon.png.");
+                return 0;
+            }
+
+            var scope = new EventScope(world, content, player, null, readOnly: false);
+            Effect.Parse("jugador.dar_celular()").Apply(scope);
+            MistakesLife.Core.Devices.PhoneRules.CreateMail(world, player);
+            if (player.Account == null)
+            {
+                Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(scope);
+            }
+
+            player.Money = 3000000m;
+            MistakesLife.Core.Economy.StockMarketRules.Ensure(world, content, "pais.chile");
+            MistakesLife.Core.Economy.StockMarketRules.Buy(world, content, player, share, 800);
+            int count = 0;
+            for (int step = 0; step < 80; step++)
+            {
+                if (life.Phase != LifePhase.Choosing)
+                {
+                    if (MistakesLife.Core.Economy.StockMeetingRules.Pending(world, player, share) is MistakesLife.Core.Economy.StockMeeting meeting && !meeting.InPerson)
+                    {
+                        life.GoToStockMeeting(share, true);
+                    }
+
+                    life.AdvanceWeek();
+                    continue;
+                }
+
+                if (life.Session.Pending?.EventId == "evento.chile.bolsa.junta_en_persona")
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta-salon.png"));
+                    life.Choose(0);
+                    _mercadoInstrument = share;
+                    MercadoScreen.ShowMeetingForCapture = true;
+                    try
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta-acta.png"), phone: PhoneCapture.MercadoCard);
+                    }
+                    finally
+                    {
+                        MercadoScreen.ShowMeetingForCapture = false;
+                    }
+
+                    return count;
+                }
+
+                life.Choose(0);
+            }
+
+            Debug.LogWarning("Capturas: no llegó la junta en persona; no sale pantalla-mercado-junta-salon.png.");
             return count;
         }
 
@@ -1351,6 +1454,18 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-salud-" + page + ".png"), health: page);
             }
 
+            // Enfermedades comunes (parte 1): la médica dice que es lumbago y por qué, con lo que vio de
+            // esta vida (aquí, sin energía). Sin licencia, para no tapar la de la mutual de abajo.
+            {
+                MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+                int energy = player.Stats.Energy;
+                player.Stats.Energy = 20;
+                Effect.Parse("jugador.anotar_ficha('diagnostico.lumbago')")
+                    .Apply(new EventScope(life.Session.World, content, player, null, readOnly: false));
+                player.Stats.Energy = energy;
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-consulta.png"), health: "consulta");
+            }
+
             // La licencia médica (D8-2b, D8-2c): si la vida tiene trabajo, se accidenta en la pega y la mutual
             // le da 18 días de licencia. Salen la vida con la franja roja, la pieza con el reposo y las muletas,
             // y el expediente con su timbre.
@@ -1570,7 +1685,7 @@ namespace MistakesLife.Unity.Editor
             Effect.Parse("jugador.buscar_trabajo('busqueda.forma.portales')").Apply(scope);
             for (int week = 0; week < 3; week++)
             {
-                life.Session.Advance(1);
+                AdvanceSettled(life, content, 1);
                 Settle(life, content, "carrera.software.");
             }
 
@@ -1629,7 +1744,7 @@ namespace MistakesLife.Unity.Editor
             // Para que se vea "Nuevo para ti": una semana con avisos de su carrera.
             for (int week = 0; week < 8 && !(life.JobPortal()?.Postings.Any(p => p.Yours) ?? true); week++)
             {
-                life.Session.Advance(1);
+                AdvanceSettled(life, content, 1);
                 Settle(life, content, "carrera.software.");
             }
 
@@ -1666,7 +1781,7 @@ namespace MistakesLife.Unity.Editor
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
             }
 
-            life.Session.Advance(2);
+            AdvanceSettled(life, content, 2);
             if (!Settle(life, content, "carrera.software.") || life.Mercado() == null || life.MercadoCard(share) == null)
             {
                 Debug.LogWarning("Capturas: no hay Mercado en el celular; no sale pantalla-mercado.png.");
@@ -1746,7 +1861,7 @@ namespace MistakesLife.Unity.Editor
             life.BuyStock(share, Math.Max(1, life.MercadoCard(share)!.MaxUnits / 4));
             life.BuyStock("fondo.chile.acciones_mundo", Math.Max(1, life.MercadoCard("fondo.chile.acciones_mundo")?.MaxUnits / 3 ?? 1));
             life.BuyStock("dolar.chile", Math.Max(1, life.MercadoCard("dolar.chile")?.MaxUnits / 3 ?? 1));
-            life.Session.Advance(6);
+            AdvanceSettled(life, content, 6);
             Settle(life, content, "carrera.software.");
 
             // La junta de accionistas (Mercado, parte 4a): llega la citación de la empresa en la que
@@ -1809,7 +1924,7 @@ namespace MistakesLife.Unity.Editor
             }
 
             Effect.Parse("jugador.instalar_app('app.flechazo')").Apply(scope);
-            life.Session.Advance(1);
+            AdvanceSettled(life, content, 1);
             if (!Settle(life, content, null) || life.Flechazo() == null || life.Flechazo()!.Profiles.Count == 0)
             {
                 Debug.LogWarning("Capturas: Flechazo no tiene perfiles; no sale pantalla-flechazo.png.");
@@ -1839,7 +1954,7 @@ namespace MistakesLife.Unity.Editor
 
                 if (life.Flechazo()!.Matches.Count == 0)
                 {
-                    life.Session.Advance(1);
+                    AdvanceSettled(life, content, 1);
                     Settle(life, content, null);
                 }
             }
@@ -2028,7 +2143,7 @@ namespace MistakesLife.Unity.Editor
                 }
 
                 // La carta oferta llega por correo la semana siguiente.
-                life.Session.Advance(1);
+                AdvanceSettled(life, content, 1);
                 if (life.OfferLetter()?.CanReply != true && life.Session.World.Player.JobSearch?.MailPending == false)
                 {
                     // Si esa semana pasó otro momento, la carta queda para cuando se despeje.
@@ -2349,6 +2464,14 @@ namespace MistakesLife.Unity.Editor
 
             player.SickLeaves.Add(new MistakesLife.Core.Health.SickLeave(session.World.Date, 14, "diagnostico.apendicitis", 4812733, false, 20000m,
                 MistakesLife.Core.Health.SickLeaveStatus.Approved));
+
+            // La vida puede llegar a los 30 con un momento esperando (un resfrío, por ejemplo): se
+            // responde antes de avanzar la semana.
+            if (!Settle(life, content, null))
+            {
+                return 0;
+            }
+
             session.Advance(1);
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta.png"), folderPaper: -1);

@@ -77,7 +77,8 @@ namespace MistakesLife.Core.Tests
             var reasons = presenter.People().Close.Where(p => p.IsAlive)
                 .Select(p => presenter.PersonMood(p.Id)!.Reason).ToList();
             Assert.Contains(reasons, r => r.EndsWith(")"));
-            Assert.DoesNotContain(reasons, r => r.Contains("día"));
+            // Nunca una cuenta de días ("hace 3 días"); una opción elegida sí puede decir "al día siguiente".
+            Assert.DoesNotContain(reasons, r => System.Text.RegularExpressions.Regex.IsMatch(r, @"\d+ días?\b"));
         }
 
         [Fact]

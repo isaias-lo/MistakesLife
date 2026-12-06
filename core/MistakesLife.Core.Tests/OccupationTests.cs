@@ -45,14 +45,19 @@ namespace MistakesLife.Core.Tests
 
         private static EventScope Scope(World world) => new EventScope(world, Content, world.Player, null, readOnly: false);
 
-        /// <summary>Avanza semanas eligiendo siempre la primera opción, o las de una lista de eventos.</summary>
+        /// <summary>
+        /// Avanza semanas eligiendo la primera opción que no da licencia médica: los meses con
+        /// licencia no cuentan para la pega, y un resfrío puede salir en cualquier vida.
+        /// </summary>
         private static void Weeks(LifeSession session, int weeks)
         {
             for (int i = 0; i < weeks && session.World.Player.IsAlive; i++)
             {
                 while (session.Pending != null)
                 {
-                    session.Choose(session.Pending.AvailableOptions[0]);
+                    EventDefinition ev = Content.GetEvent(session.Pending.EventId);
+                    session.Choose(session.Pending.AvailableOptions.FirstOrDefault(o => !ev.Options[o].Effects.Any(e => e.Contains("dar_licencia")),
+                        session.Pending.AvailableOptions[0]));
                 }
 
                 session.Advance(1);

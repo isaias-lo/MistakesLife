@@ -122,6 +122,15 @@ namespace MistakesLife.Core.Life
             }
 
             trail.Disability = ruling ?? trail.Disability;
+
+            // La credencial de cada junta de accionistas a la que fuiste en persona (Mercado 4b, idea 14).
+            foreach (StockMeeting meeting in StockMeetingRules.Of(world, character).Where(m => m.InPerson && m.Held && m.Units > 0).Reverse())
+            {
+                if (!character.Papers.Any(p => p.Kind == PaperRules.Meeting && p.Week == meeting.Date.TotalWeeks && p.Subject == meeting.InstrumentId))
+                {
+                    character.Papers.Add(new Paper(PaperRules.Meeting, meeting.Date.TotalWeeks, meeting.InstrumentId, null, meeting.Units));
+                }
+            }
         }
 
         private static string? CompanyName(World world, int? companyId) => world.CompanyById(companyId)?.NameId;

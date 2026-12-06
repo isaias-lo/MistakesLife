@@ -17,6 +17,8 @@ namespace MistakesLife.Core.Saving
 
         public int? GeneralManagerId { get; set; }
 
+        public int? ChairId { get; set; }
+
         public decimal LastDividend { get; set; }
     }
 }

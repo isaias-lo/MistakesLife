@@ -313,6 +313,17 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnStockEmployerEvent => Date == StockEmployerDate;
 
+        /// <summary>
+        /// Valor de "fecha" para la junta de accionistas en persona (Mercado, parte 4b): el momento
+        /// pasa la semana de la junta si decidiste ir al salón del hotel (ver
+        /// <see cref="Economy.StockMeetingRules.InPersonNow"/>).
+        /// </summary>
+        public const string StockMeetingDate = "junta_accionistas";
+
+        /// <summary>Si es el momento de la junta de accionistas en persona.</summary>
+        [JsonIgnore]
+        public bool OnStockMeeting => Date == StockMeetingDate;
+
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
         public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnFlechazoDate || OnJobMeeting;

@@ -891,6 +891,11 @@ namespace MistakesLife.Core.Presentation
                 return BoardScene(captionKey);
             }
 
+            if (momentPlace == StockMeetingRules.MeetingPlace)
+            {
+                return StockMeetingScene(person, captionKey);
+            }
+
             MapPlaceDefinition? place = Session.Content.MapPlaceOfMoment(momentPlace);
             if (place == null)
             {
@@ -955,6 +960,26 @@ namespace MistakesLife.Core.Presentation
                 : Member(president, T("ui.invalidez.preside." + (president.Sex == Sex.Female ? "f" : "m")), false);
             var outing = new OutingView(Health.DisabilityRules.BoardPlace, Health.DisabilityRules.BoardShape, where, Member(player, string.Empty, true), companion);
             return new MomentSceneView(MomentSceneView.Out, null, outing, president?.Id, caption);
+        }
+
+        /// <summary>
+        /// Mercado 4b: el salón del hotel donde se hace la junta de accionistas a la que fuiste en
+        /// persona. Tú en una de las sillas y, de pie junto a la mesa del directorio, quien la preside.
+        /// </summary>
+        private MomentSceneView StockMeetingScene(Character? person, string? captionKey)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Character? chair = person ?? StockMeetingRules.Chair(world, player);
+            StockMeeting? meeting = StockMeetingRules.InPersonMoment(world, player);
+            string place = meeting == null ? T(StockMeetingRules.MeetingPlace)
+                : T(StockMeetingRules.MeetingPlace) + " · " + Text("ui.mercado.junta.de", T(meeting.InstrumentId));
+            string where = chair == null ? place : place + " · " + Text("ui.barrio.con", chair.FirstName);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            HomeMemberView? companion = chair == null ? null
+                : Member(chair, T("ui.mercado.junta.preside." + (chair.Sex == Sex.Female ? "f" : "m")), false);
+            var outing = new OutingView(StockMeetingRules.MeetingPlace, StockMeetingRules.MeetingShape, where, Member(player, string.Empty, true), companion);
+            return new MomentSceneView(MomentSceneView.Out, null, outing, chair?.Id, caption);
         }
 
         /// <summary>
@@ -5711,6 +5736,19 @@ namespace MistakesLife.Core.Presentation
             foreach (KeyValuePair<DiagnosisDefinition, Health.MedicalEntry?> pair in Health.MedicalRecordRules.Diagnoses(content, player, until))
             {
                 Health.MedicalEntry? entry = pair.Value;
+                if (pair.Key.Acute && entry != null)
+                {
+                    // Lo que va y viene (un resfrío, un lumbago): cuántas veces y la última, sin remedio diario.
+                    int times = player.MedicalRecord.Count(e => e.DiagnosisId == pair.Key.Id && e.Date.TotalWeeks <= until.TotalWeeks);
+                    string last = DateLabel(entry.Date);
+                    bool recent = until.WeeksSince(entry.Date) < ConsultWeeks;
+                    diagnoses.Add(new MedicalLineView(pair.Key.Id, T(pair.Key.Id),
+                        recent ? T("ui.ficha.estado." + entry.State) : T("ui.ficha.estado.agudo"),
+                        times == 1 ? Text("ui.ficha.una_vez", last) : Text("ui.ficha.veces", times, last),
+                        recent && entry.State == Health.MedicalEntry.Untreated ? MedicalLineView.ToneBad : MedicalLineView.ToneNeutral));
+                    continue;
+                }
+
                 GameDate? since = Health.MedicalRecordRules.Since(player, pair.Key.Id);
                 string when = since.HasValue ? Text("ui.ficha.desde", DateLabel(since.Value)) : T("ui.ficha.sin_fecha");
                 Character? doctor = entry?.DoctorId == null ? null : world.Characters.FirstOrDefault(c => c.Id == entry.DoctorId.Value);
@@ -7207,6 +7245,11 @@ namespace MistakesLife.Core.Presentation
             {
                 bool current = Work.WorkRules.InTeam(player) && Work.WorkRules.Colleagues(world, player).Any(c => c.Id == person.Id);
                 return current ? T("ui.relacion.colega") : T("ui.relacion.ex_colega" + g);
+            }
+
+            if (StockMeetingRules.ChairedInstrument(world, person) is string chaired)
+            {
+                return Text("ui.relacion.presidencia" + g, T(chaired));
             }
 
             if (person.HasFlag(Devices.FlechazoRules.MetFlag(player)))

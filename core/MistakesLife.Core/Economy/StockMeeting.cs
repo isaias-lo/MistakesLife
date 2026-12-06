@@ -42,6 +42,18 @@ namespace MistakesLife.Core.Economy
         /// <summary>Qué parte de los votos aprobó el dividendo (después de la junta).</summary>
         public double InFavor { get; internal set; }
 
+        /// <summary>
+        /// Si va (o fue) a la junta en persona, al salón del hotel (parte 4b). Esa semana el tiempo
+        /// se detiene ahí, con quien preside el directorio.
+        /// </summary>
+        public bool InPerson { get; internal set; }
+
+        /// <summary>
+        /// Por qué preguntó al pedir la palabra en la junta (<see cref="StockMeetingRules.QuestionDividend"/>
+        /// o <see cref="StockMeetingRules.QuestionWorkers"/>), o null si no habló. Sale en el acta.
+        /// </summary>
+        public string? Question { get; internal set; }
+
         /// <summary>Si votó (desde el celular) antes de la junta.</summary>
         public bool Voted => Vote != StockMeetingVote.None || Director != StockMeetingDirector.None;
     }
