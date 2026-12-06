@@ -93,6 +93,9 @@ namespace MistakesLife.Unity
         /// <summary>Tinta sobre el papel (#121212).</summary>
         public static readonly Color PaperInk = UiFactory.Hex(0x121212);
 
+        /// <summary>La tinta de tu firma: azul de lápiz pasta, como se firma un papel de verdad (idea 34).</summary>
+        public static readonly Color SignatureInk = UiFactory.Hex(0x1B2F6B);
+
         /// <summary>Tinta suave sobre el papel.</summary>
         public static readonly Color PaperMutedInk = UiFactory.Hex(0x3F3A33);
 

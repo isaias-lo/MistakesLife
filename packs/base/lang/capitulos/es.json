@@ -96,5 +96,11 @@
   "capitulo.viaje_con_pareja": "El año del viaje juntos",
   "capitulo.casa_propia": "El año en que la casa quedó a mi nombre",
   "capitulo.llaves": "El año en que recibí las llaves de mi casa",
-  "capitulo.familia.separacion_papas": "El año en que mis papás se separaron"
+  "capitulo.familia.separacion_papas": "El año en que mis papás se separaron",
+  "capitulo.familia.nuevo_hermano": "El año en que llegó la guagua",
+  "capitulo.familia.hermano_papa": "El año en que mi papá tuvo otra guagua",
+  "capitulo.familia.pareja_mama": "El año en que mi mamá rehízo su vida",
+  "capitulo.familia.pareja_papa": "El año en que mi papá rehízo su vida",
+  "capitulo.familia.sin_papas_familia": "El año en que me fui con mis abuelos",
+  "capitulo.familia.sin_papas_residencia": "El año en que me fui a una residencia"
 }
