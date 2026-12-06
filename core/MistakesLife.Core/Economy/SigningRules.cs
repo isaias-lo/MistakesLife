@@ -112,12 +112,20 @@ namespace MistakesLife.Core.Economy
             var costs = new List<KeyValuePair<string, decimal>>();
             foreach (ClosingCostDefinition cost in definition.Costs)
             {
-                if (cost.LoanOnly && !loan)
+                if ((cost.LoanOnly && !loan) || (cost.Communes.Count > 0 && !cost.Communes.Contains(purchase.CommuneId)))
                 {
                     continue;
                 }
 
-                decimal units = cost.Units + (purchase.AgreedUnitPrice * (decimal)cost.PriceShare) + (loanUnits * (decimal)cost.LoanShare);
+                decimal priceUnits = purchase.AgreedUnitPrice;
+                if (cost.ExemptUpTo > 0 && unit > 0)
+                {
+                    // Exenta hasta un precio: se cobra solo por lo que lo pasa.
+                    double priceIndex = world.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+                    priceUnits = Math.Max(0, purchase.AgreedUnitPrice - (PayrollCalculator.ToToday(cost.ExemptUpTo, priceIndex) / unit));
+                }
+
+                decimal units = cost.Units + (priceUnits * (decimal)cost.PriceShare) + (loanUnits * (decimal)cost.LoanShare);
                 decimal pesos = Math.Round(units * unit, 0, MidpointRounding.AwayFromZero);
                 if (cost.Cap > 0)
                 {
@@ -208,7 +216,7 @@ namespace MistakesLife.Core.Economy
 
             // El banco le paga a los dueños: desde el mes que viene corre el dividendo (D7b-2a-3).
             HomeKeysRules.StartMortgage(world, content, player);
-            if (HomeKeysRules.CanGiveNotice(player))
+            if (HomeKeysRules.CanGiveNotice(player) && HomeKeysRules.HasNoticeMonths(content, player))
             {
                 // Si arrienda y no ha avisado, el corredor le recuerda que el contrato pide unos meses de aviso.
                 world.WriteJournal(player.Id, HomeKeysRules.NoticeReminderJournal);
