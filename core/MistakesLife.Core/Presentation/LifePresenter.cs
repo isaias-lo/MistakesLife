@@ -5192,8 +5192,18 @@ namespace MistakesLife.Core.Presentation
             return days == 0 ? T("ui.dinero.menos_de_un_dia") : days == 1 ? T("ui.dinero.un_dia") : Text("ui.dinero.dias", days);
         }
 
-        private static int DaysOf(decimal amount, decimal perDay) =>
-            (int)Math.Round(amount / perDay, 0, MidpointRounding.AwayFromZero);
+        private static int DaysOf(decimal amount, decimal perDay)
+        {
+            // Con un gasto diario casi cero (por ejemplo, al final de una vida) la división
+            // pasa del tope de un int: se queda en el tope en vez de caerse.
+            if (perDay > 0 && amount / int.MaxValue >= perDay)
+            {
+                return int.MaxValue;
+            }
+
+            decimal days = Math.Round(amount / perDay, 0, MidpointRounding.AwayFromZero);
+            return days >= int.MaxValue ? int.MaxValue : days <= int.MinValue ? int.MinValue : (int)days;
+        }
 
         /// <summary>
         /// La bandeja de correo del jugador, del más nuevo al más viejo, como mucho
