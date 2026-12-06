@@ -15,11 +15,12 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>
         /// La pensión fija mensual que paga un fondo durante los años de pensión del
-        /// país, ganando su rentabilidad mientras se paga (como una renta vitalicia).
+        /// país (los de su sexo, si el país los separa), ganando su rentabilidad mientras
+        /// se paga (como una renta vitalicia).
         /// </summary>
-        public static decimal MonthlyPension(decimal fund, PensionAccountDefinition rules)
+        public static decimal MonthlyPension(decimal fund, PensionAccountDefinition rules, Characters.Sex? sex = null)
         {
-            int months = Math.Max(1, rules.PensionYears * 12);
+            int months = Math.Max(1, rules.YearsFor(sex) * 12);
             double rate = MonthlyReturn(rules.RealAnnualReturn);
             if (fund <= 0)
             {
