@@ -91,6 +91,38 @@ namespace MistakesLife.Core.Life
         }
 
         /// <summary>
+        /// Si su mamá y su papá viven y son pareja entre ellos (jugador.padres_juntos): todavía no se
+        /// separan. Falso si falta uno de los dos.
+        /// </summary>
+        public static bool ParentsTogether(World world, Character child)
+        {
+            if (!child.MotherId.HasValue || !child.FatherId.HasValue
+                || !world.TryGetCharacter(child.MotherId.Value, out Character? mother)
+                || !world.TryGetCharacter(child.FatherId.Value, out Character? father))
+            {
+                return false;
+            }
+
+            return mother.IsAlive && father.IsAlive && mother.PartnerId == father.Id;
+        }
+
+        /// <summary>
+        /// Si vive en la casa de ese papá o esa mamá (jugador.vive_con_mama, .vive_con_papa): no si
+        /// lo cría su familia o una residencia, ni si el papá no existe o murió; si sus papás están
+        /// separados, según con quién quedó (ver <see cref="CustodyRules.LivesWith"/>).
+        /// </summary>
+        public static bool LivesWithParent(World world, Character child, int? parentId)
+        {
+            if (!parentId.HasValue || child.Upbringing == Upbringing.Relatives || child.Upbringing == Upbringing.Residence
+                || !world.TryGetCharacter(parentId.Value, out Character? parent) || !parent.IsAlive)
+            {
+                return false;
+            }
+
+            return CustodyRules.LivesWith(world, child, parent);
+        }
+
+        /// <summary>
         /// Crea a la mamá y al papá de <paramref name="parent"/>, de la edad que tendrían según
         /// las edades reales de las madres del país, y los une como pareja. En los países de dos
         /// apellidos, el primero viene del abuelo y el segundo de la abuela.

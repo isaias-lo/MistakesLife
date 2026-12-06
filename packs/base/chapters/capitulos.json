@@ -513,5 +513,10 @@
     "diario": "diario.casa.llaves",
     "titulo": "capitulo.llaves",
     "peso": 9
+  },
+  {
+    "diario": "diario.familia.separacion_papas",
+    "titulo": "capitulo.familia.separacion_papas",
+    "peso": 8
   }
 ]

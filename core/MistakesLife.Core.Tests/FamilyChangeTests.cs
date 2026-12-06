@@ -1,0 +1,173 @@
+using System.Linq;
+using MistakesLife.Core.Characters;
+using MistakesLife.Core.Content;
+using MistakesLife.Core.Events;
+using MistakesLife.Core.Game;
+using MistakesLife.Core.Life;
+using MistakesLife.Core.Scripting;
+using MistakesLife.Core.Time;
+using MistakesLife.Core.Worlds;
+using Xunit;
+
+namespace MistakesLife.Core.Tests
+{
+    /// <summary>La familia cambia mientras creces (familias distintas, parte 2): la separación de tus papás.</summary>
+    public class FamilyChangeTests
+    {
+        private static ContentDatabase Content => RepoPacks.Content;
+
+        /// <summary>Una vida chilena que nace con mamá y papá juntos.</summary>
+        private static LifeSession WithBothParents()
+        {
+            for (ulong seed = 1; ; seed++)
+            {
+                var session = new LifeSession(Content, seed, "pais.chile");
+                if (BirthFamilyRules.ParentsTogether(session.World, session.World.Player))
+                {
+                    return session;
+                }
+            }
+        }
+
+        private static bool Check(World world, string condition) =>
+            Expression.Parse(condition).IsTrue(new EventScope(world, Content, world.Player, null, readOnly: true));
+
+        /// <summary>Aplica los efectos de una opción del momento de la separación, con el papá como "persona".</summary>
+        private static void Separate(World world, int option)
+        {
+            EventDefinition ev = Content.GetEvent("evento.chile.familia.separacion_papas");
+            Character father = world.GetCharacter(world.Player.FatherId!.Value);
+            var scope = new EventScope(world, Content, world.Player, null, readOnly: false, father);
+            foreach (string effect in ev.Options[option].Effects)
+            {
+                Effect.Parse(effect).Apply(scope);
+            }
+        }
+
+        [Fact]
+        public void PapasJuntos_ViveConLosDos()
+        {
+            World world = WithBothParents().World;
+            Assert.True(Check(world, "jugador.padres_juntos && jugador.vive_con_mama && jugador.vive_con_papa"));
+        }
+
+        [Fact]
+        public void SeSeparan_YTeQuedasConTuMama_YaNoVivesConTuPapa()
+        {
+            World world = WithBothParents().World;
+            Separate(world, 0);
+            Assert.True(Check(world, "!jugador.padres_juntos && jugador.vive_con_mama && !jugador.vive_con_papa"));
+            Character mother = world.GetCharacter(world.Player.MotherId!.Value);
+            Assert.Null(mother.PartnerId);
+            Assert.Contains(world.Journal, e => e.TextKey == "diario.familia.separacion_papas");
+        }
+
+        [Fact]
+        public void SeSeparan_YTeQuedasConTuPapa_YaNoVivesConTuMama()
+        {
+            World world = WithBothParents().World;
+            Separate(world, 1);
+            Assert.True(Check(world, "jugador.vive_con_papa && !jugador.vive_con_mama"));
+        }
+
+        [Fact]
+        public void SeSeparan_ConCuidadoCompartido_VivesConLosDos()
+        {
+            World world = WithBothParents().World;
+            Separate(world, 2);
+            Assert.True(Check(world, "!jugador.padres_juntos && jugador.vive_con_papa && jugador.vive_con_mama"));
+        }
+
+        [Fact]
+        public void SeSeparan_TusHermanosQuedanContigo()
+        {
+            for (ulong seed = 1; seed < 400; seed++)
+            {
+                var session = new LifeSession(Content, seed, "pais.chile");
+                World world = session.World;
+                Character? sibling = world.Characters.FirstOrDefault(c => c.Id != world.Player.Id && c.MotherId == world.Player.MotherId && c.FatherId == world.Player.FatherId);
+                if (sibling == null || !BirthFamilyRules.ParentsTogether(world, world.Player))
+                {
+                    continue;
+                }
+
+                Separate(world, 0);
+                Assert.Equal(world.Player.MotherId, sibling.LivesWithId);
+                return;
+            }
+
+            Assert.Fail("No hubo una vida con hermanos y papás juntos.");
+        }
+
+        [Fact]
+        public void SinPapaReconocido_NoHaySeparacion()
+        {
+            for (ulong seed = 1; ; seed++)
+            {
+                var session = new LifeSession(Content, seed, "pais.chile");
+                if (!session.World.Player.FatherId.HasValue)
+                {
+                    Assert.False(Check(session.World, "jugador.padres_juntos"));
+                    Assert.True(Check(session.World, "jugador.vive_con_mama && !jugador.vive_con_papa"));
+                    return;
+                }
+            }
+        }
+
+        [Fact]
+        public void ConSuAbuela_NoViveConSusPapas()
+        {
+            for (ulong seed = 1; ; seed++)
+            {
+                var session = new LifeSession(Content, seed, "pais.chile");
+                if (session.World.Player.Upbringing == Upbringing.Relatives)
+                {
+                    Assert.True(Check(session.World, "!jugador.vive_con_mama && !jugador.vive_con_papa && jugador.crianza == 'familia'"));
+                    return;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Meta real (Mapa de la Niñez, Casen 2022): a los 17, cerca del 69 % vive con sus dos papás.
+        /// Al nacer son el 81 %; las separaciones (y alguna muerte) bajan esa parte con los años.
+        /// </summary>
+        [Fact]
+        [Trait(TestKinds.Name, TestKinds.ManyLives)]
+        public void ALos17_CercaDelSetentaPorCiento_SigueConSusDosPapas()
+        {
+            const int lives = 300;
+            int together = 0;
+            int alive = 0;
+            for (ulong seed = 1; seed <= lives; seed++)
+            {
+                var session = new LifeSession(Content, seed * 31, "pais.chile");
+                int target = 17 * GameDate.WeeksPerYear;
+                while (session.World.Player.IsAlive && session.World.Player.AgeInWeeks(session.World.Date) < target)
+                {
+                    if (session.Pending != null)
+                    {
+                        session.Choose(session.Pending.AvailableOptions[0]);
+                        continue;
+                    }
+
+                    session.Advance(target - session.World.Player.AgeInWeeks(session.World.Date));
+                }
+
+                if (!session.World.Player.IsAlive)
+                {
+                    continue;
+                }
+
+                alive++;
+                if (BirthFamilyRules.ParentsTogether(session.World, session.World.Player))
+                {
+                    together++;
+                }
+            }
+
+            double share = together / (double)alive;
+            Assert.InRange(share, 0.62, 0.77);
+        }
+    }
+}

@@ -194,7 +194,28 @@ namespace MistakesLife.Core.Characters
 
             Money += amount;
             Account?.Add(new Economy.BankMovement(date, id, amount, detail));
+            if (!Economy.MoneyFlows.IsTransfer(id))
+            {
+                // Para tu año en cifras: lo que entra es ganar y lo que sale es gastar.
+                if (amount > 0)
+                {
+                    YearEarned += amount;
+                }
+                else
+                {
+                    YearSpent -= amount;
+                }
+            }
         }
+
+        /// <summary>Lo que ganaste en lo que va del año (ideas 25 y 27); se anota en <see cref="YearBook"/> al cerrar el año.</summary>
+        public decimal YearEarned { get; set; }
+
+        /// <summary>Lo que gastaste en lo que va del año (ideas 25 y 27).</summary>
+        public decimal YearSpent { get; set; }
+
+        /// <summary>Cómo te fue con la plata en cada año que ya cerró, del más viejo al más nuevo.</summary>
+        public List<Economy.YearRecord> YearBook { get; } = new List<Economy.YearRecord>();
 
         private Economy.Job? _job;
 
