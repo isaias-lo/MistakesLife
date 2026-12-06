@@ -102,6 +102,20 @@ namespace MistakesLife.Unity
         /// <summary>Botones sobre el papel: el mismo papel, un poco más oscuro.</summary>
         public static readonly Color PaperOption = UiFactory.Hex(0xB1A081);
 
+        // ─── Ficha de Nueva vida (P4b, la ficha del Registro Civil) ───
+
+        /// <summary>El fondo de la opción elegida en la ficha de Nueva vida: el papel un poco más claro.</summary>
+        public static readonly Color BirthChosen = UiFactory.Hex(0xCDBE9F);
+
+        /// <summary>El relleno del timbre elegido en la ficha de Nueva vida: Pacífico muy suave sobre el papel.</summary>
+        public static readonly Color BirthStampFill = new Color(0.059f, 0.298f, 0.361f, 0.10f);
+
+        /// <summary>El borde de la foto de cada opción de la ficha: blanco papel, como una foto pegada.</summary>
+        public static readonly Color BirthPhotoEdge = UiFactory.Hex(0xF4EEE2);
+
+        /// <summary>El paso que todavía no llega en la barrita de pasos de la ficha (sobre Pacífico).</summary>
+        public static readonly Color BirthStepNext = UiFactory.Hex(0x3E7484);
+
         /// <summary>Líneas finas sobre el papel (separan los semestres de la malla).</summary>
         public static readonly Color PaperRule = UiFactory.Hex(0xAA997B);
 
