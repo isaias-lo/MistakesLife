@@ -26,5 +26,14 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>El gesto de la foto carnet: "sonrisa", "enojo", "pena" o vacío (cara tranquila).</summary>
         public string Expression { get; }
+
+        /// <summary>
+        /// Cómo va la relación desde el mes pasado (idea 28): 1 mejora, -1 empeora, 0 igual. Solo vale si
+        /// <see cref="TrendWord"/> no está vacío (el primer mes todavía no hay con qué comparar).
+        /// </summary>
+        public int Trend { get; set; }
+
+        /// <summary>"mejora", "igual" o "empeora": la flecha nunca va sola.</summary>
+        public string TrendWord { get; set; } = string.Empty;
     }
 }

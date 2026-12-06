@@ -29,10 +29,23 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
-            string kind = MoodKind(RelationshipRules.Feelings(world, person, player));
+            Relationship feelings = RelationshipRules.Feelings(world, person, player);
+            string kind = MoodKind(feelings);
             string word = T("ui.cara." + kind + (person.Gender == Gender.Female ? "_f" : string.Empty));
-            return new PersonMoodView(kind, word, MoodReason(player, person), ExpressionOf(kind));
+            var view = new PersonMoodView(kind, word, MoodReason(player, person), ExpressionOf(kind));
+            if (player.FeelingsLastMonth.TryGetValue(person.Id, out int before))
+            {
+                // La flecha (idea 28): un cambio chico no cuenta, como la moral de un jugador que no se mueve por un día.
+                int change = StatusSystem.FeelingScore(feelings) - before;
+                view.Trend = change >= TrendStep ? 1 : change <= -TrendStep ? -1 : 0;
+                view.TrendWord = T("ui.cara.va." + (view.Trend > 0 ? "mejora" : view.Trend < 0 ? "empeora" : "igual"));
+            }
+
+            return view;
         }
+
+        /// <summary>Cuántos puntos tiene que cambiar el cariño (menos el rencor) en un mes para que la flecha suba o baje.</summary>
+        public const int TrendStep = 3;
 
         /// <summary>
         /// El ánimo con el jugador, con los mismos cortes que la palabra de Tu gente: el rencor que

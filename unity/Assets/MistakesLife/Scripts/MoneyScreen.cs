@@ -339,6 +339,13 @@ namespace MistakesLife.Unity
                 RectTransform fill = Pieces.CountryStanding(parent, payslip.CountryTitle, share, payslip.CountryLabel, payslip.CountrySource);
                 Moves.Run(fill.gameObject, 0.7f, t => fill.anchorMax = new Vector2(share * t, 1f), 0.2f);
             }
+
+            // Tú hace cinco años (idea 27): tu sueldo de entonces y el de hoy, ya descontada la inflación.
+            if (payslip.PastLabel.Length > 0)
+            {
+                Pieces.Section(parent, presenter.Text("ui.liquidacion.antes.titulo", LifePresenter.PastYears));
+                Pieces.Trend(parent, payslip.PastDirection, false, payslip.PastLabel, payslip.PastNote);
+            }
         }
 
         /// <summary>Lo que puedes decidir sobre tu plata: una fila por cada cosa; al tocarla se toma en la carta, como cualquier momento.</summary>
