@@ -599,6 +599,7 @@ namespace MistakesLife.Unity.Editor
 
             // La carpeta del juzgado, con un juicio por deudas que ya avanzó unas semanas.
             count += CourtFolder(content, folder);
+            count += ClosedFile(content, folder);
 
             // Los estudios: la libreta y el curso del colegio, y la libreta, la sección y la malla de la U.
             count += Studies(content, folder);
@@ -2036,6 +2037,24 @@ namespace MistakesLife.Unity.Editor
             }
 
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-juzgado.png"), court: true);
+        }
+
+        /// <summary>
+        /// El expediente cerrado con los sellos de una vida (D15-5f): una vida en Chile jugada hasta
+        /// que termina, con lo que logró timbrado y lo que faltó escrito "no logrado".
+        /// </summary>
+        private static int ClosedFile(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 2, "pais.chile");
+            var life = new LifePresenter(session);
+            LiveUntil(life, content, null, 120);
+            if (life.Phase != LifePhase.ChoosingHeir && life.Phase != LifePhase.Over)
+            {
+                Debug.LogWarning("Capturas: la vida no terminó; pantalla-sellos.png no sale.");
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-sellos.png"));
         }
 
         /// <summary>Qué parte del celular se abre encima de la vida en una captura.</summary>
