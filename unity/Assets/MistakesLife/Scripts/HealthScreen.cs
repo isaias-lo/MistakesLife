@@ -675,7 +675,7 @@ namespace MistakesLife.Unity
         private void DrawConsult(LifePresenter presenter, ConsultView consult)
         {
             Pieces.TopBar(_top, presenter.Text("ui.consulta.titulo"), Back);
-            Pieces.Header(_body, consult.Doctor, consult.Title);
+            Pieces.Header(_body, consult.Doctor + " · " + consult.When, consult.Title);
             var lines = new List<string>();
             if (consult.Rest.Length > 0)
             {
@@ -687,7 +687,8 @@ namespace MistakesLife.Unity
                 lines.Add(consult.Medicine);
             }
 
-            RectTransform paper = Pieces.Record(_body, presenter.Text("ui.ficha.titulo") + " · " + consult.When,
+            // La fecha va arriba, con el médico: en el papel el timbre la taparía.
+            RectTransform paper = Pieces.Record(_body, presenter.Text("ui.ficha.titulo"),
                 lines.Count > 0 ? lines : new List<string> { consult.Title }, string.Empty);
             Pieces.ReceiptStamp(paper, presenter.Text("ui.consulta.timbre"), bad: true);
             Pieces.Section(_body, presenter.Text("ui.consulta.por_que"), presenter.Text("ui.consulta.lo_dice"));
