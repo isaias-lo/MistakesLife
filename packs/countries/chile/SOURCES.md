@@ -695,3 +695,8 @@ Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base 
 - **Familia (50) y residencia (20):** Defensoría de la Niñez, Informe Anual 2025: 15.384 niños en cuidado alternativo, 10.259 en familias de acogida (73 % familia extensa) y 5.125 en residencias; el 8,1 % de los de residencias tiene entre 0 y 1 año (~400 bebés) frente a ~154.000 nacimientos en 2024 (INE). La ley que creó Mejor Niñez busca que ningún menor de 3 años viva en una residencia.
 - **Con abuelos (`con_abuelos` 0,23):** Casen 2022, tabla 48 de Niños, Niñas y Adolescentes: el 23 % de los hogares con menores tiene allegamiento interno (más de un núcleo en la casa).
 - **Hermanos mayores (45/33/14/8):** ESTIMADO desde la fecundidad del INE (1,16 hijos por mujer en 2023). Confirmar con el cuadro NV-8 del Anuario de Estadísticas Vitales (orden de nacimiento vivo). Años entre hermanos (2 a 6): ESTIMADO, confirmar con el cuadro NV-10 (intervalo entre nacimientos).
+
+## Tus papás se separan (familia_crecer.json)
+
+- `probabilidad_anual` 0,0085: calculada para pasar de 81 % de niños que nacen con ambos papás juntos a ~69 % que siguen con ambos a los 17 (Casen 2022, Mapa de la Niñez): 1 − (0,69/0,81)^(1/17) ≈ 0,0094, menos lo que ya baja por muerte de un papá.
+- Con quién se queda el niño (72 % mamá, 18 % papá, 10 % compartido): ESTIMADO. Casen 2022 dice que 8 de cada 10 hogares con un solo papá los encabeza la mamá; el cuidado compartido es reciente (Ley 21.302 de 2021) y poco común (CIPER, reportajes sobre tuición). Revisar con datos del Poder Judicial.
