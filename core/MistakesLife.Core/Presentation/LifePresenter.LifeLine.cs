@@ -43,7 +43,7 @@ namespace MistakesLife.Core.Presentation
                 used.Add(T(title.TitleKey));
                 int age = Math.Max(0, player.AgeInYears(best.Date));
                 entries.Add((best.Date.TotalWeeks, new LifeLineEntryView(year, age, age.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    WithPerson(T(title.TitleKey), person?.FirstName), LineMilestone, string.Empty, string.Empty)));
+                    WithPerson(T(title.TitleKey), person?.FirstName), LineMilestone, string.Empty, string.Empty, YearPhoto(year))));
             }
 
             // Lo que volvió de tu pasado: cada semilla tuya que despertó, con la decisión de donde viene.
@@ -74,6 +74,51 @@ namespace MistakesLife.Core.Presentation
             int now = player.AgeInYears(world.Date);
             return new LifeLineView(T("ui.vida_linea.titulo"), Text("ui.vida_linea.rango", Math.Max(0, now)),
                 entries.OrderBy(e => e.Week).Select(e => e.Entry).ToList(), T("ui.vida_linea.toca"));
+        }
+    
+        /// <summary>
+        /// La foto de un año (D15-6g, idea 26): el lugar del momento que más lo marcó, en 3D, contigo
+        /// y su persona con la edad que tenían ese año. Null si ese año no pasó nada con lugar, o si
+        /// pasó en tu sala de clases (que no tiene un modelo del lugar entero): no se inventa una foto.
+        /// Un año en la pega se ve en la sala de reuniones de la empresa.
+        /// </summary>
+        public YearPhotoView? YearPhoto(int year)
+        {
+            MomentSceneView? scene = LivedScene(Chapter(year));
+            if (scene == null)
+            {
+                return null;
+            }
+
+            World world = Session.World;
+            string? shape = scene.Scene == MomentSceneView.Out && scene.Outing != null ? scene.Outing.Shape
+                : scene.Scene == MomentSceneView.Home || scene.Scene == MomentSceneView.Visit ? HomePhotoShape
+                : scene.Scene == MomentSceneView.Section && scene.Place?.Workplace != null ? WorkPhotoShape
+                : null;
+            if (shape == null)
+            {
+                return null;
+            }
+
+            int yearsAgo = Math.Max(0, world.Date.Year - year);
+            Character? companion = scene.PersonId.HasValue && world.TryGetCharacter(scene.PersonId.Value, out Character? found) ? found : null;
+            var outing = new OutingView(scene.Outing?.PlaceId ?? HomePhotoShape, shape, scene.Caption,
+                MemberYearsAgo(world.Player, true, yearsAgo), companion == null ? null : MemberYearsAgo(companion, false, yearsAgo));
+            return new YearPhotoView(outing, scene.Caption);
+        }
+
+        /// <summary>La forma de una casa por dentro ("salida.casa"), para la foto de un año que pasó en casa.</summary>
+        public const string HomePhotoShape = "casa";
+
+        /// <summary>La forma de la pega para la foto ("salida.sala_reuniones": la sala de la empresa).</summary>
+        public const string WorkPhotoShape = "sala_reuniones";
+
+        /// <summary>Una figura con la edad que tenía hace unos años (en la foto de ese año).</summary>
+        private HomeMemberView MemberYearsAgo(Character character, bool isPlayer, int yearsAgo)
+        {
+            HomeMemberView now = Member(character, string.Empty, isPlayer);
+            int age = Math.Max(0, now.AgeInYears - yearsAgo);
+            return new HomeMemberView(now.Id, now.Name, now.Relation, age, StageOf(age), now.IsFemale, isPlayer, now.Happiness) { Face = now.Face };
         }
     }
 }
