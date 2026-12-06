@@ -1959,6 +1959,9 @@ namespace MistakesLife.Unity
             return row;
         }
 
+        /// <summary>Ancho que deja libre la línea de arriba del expediente cerrado, para el timbre.</summary>
+        private const float ClosedFileStampRoom = 270f;
+
         /// <summary>
         /// El expediente cerrado de una vida (D15-5f, idea 16): papel beige con "Expediente
         /// cerrado" y los años, el nombre grande, cuánto vivió y un sello por línea. Lo logrado va
@@ -1977,7 +1980,10 @@ namespace MistakesLife.Unity
             paper.raycastTarget = false;
             file.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 26, 30);
 
-            UiFactory.Label(file, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            // La línea de arriba deja libre la esquina donde cae el timbre "Cerrado", para que no tape los años.
+            TextMeshProUGUI head = UiFactory.Label(file, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            head.textWrappingMode = TextWrappingModes.Normal;
+            head.margin = new Vector4(0f, 0f, ClosedFileStampRoom, 0f);
             UiFactory.Label(file, name, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
             UiFactory.Label(file, lived, TextSize.Body, Theme.PaperInk);
             RuleOf(file, Theme.PaperRule, 2);
