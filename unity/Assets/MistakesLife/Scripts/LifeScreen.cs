@@ -87,11 +87,12 @@ namespace MistakesLife.Unity
         private HousingScreen _housing = null!;
         private HealthScreen _health = null!;
         private BankScreen _bank = null!;
-        private BankNotice _bankNotice = null!;
+        private NoticeStack _notices = null!;
 
         /// <summary>Si la pantalla se armó para una captura: ahí el aviso del banco solo sale cuando se pide.</summary>
         private bool _capturing;
         private CourtScreen _court = null!;
+        private FolderScreen _folder = null!;
         private StudiesScreen _studies = null!;
         private StudyScreen _study = null!;
         private TeamScreen _team = null!;
@@ -296,6 +297,19 @@ namespace MistakesLife.Unity
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
         }
 
+        /// <summary>Abre tu carpeta de papeles (o uno de sus papeles), para las capturas.</summary>
+        public void OpenFolderForCapture(int? paper)
+        {
+            if (paper == null)
+            {
+                _folder.Show(_presenter!);
+            }
+            else
+            {
+                _folder.ShowPaper(_presenter!, paper.Value);
+            }
+        }
+
         /// <summary>Abre la carpeta del juzgado encima de la vida, para las capturas.</summary>
         public void OpenCourtForCapture()
         {
@@ -489,7 +503,7 @@ namespace MistakesLife.Unity
         /// <summary>Muestra el aviso del banco con lo que llegó, para las capturas.</summary>
         public void ShowBankNoticeForCapture()
         {
-            _bankNotice.Show(_presenter!);
+            _notices.Show(_presenter!);
         }
 
         /// <summary>Gira la maqueta, para las capturas (la vista desde otro lado).</summary>
@@ -669,13 +683,28 @@ namespace MistakesLife.Unity
             _phone = new PhoneScreen(safe) { Changed = MailRead, CallChanged = CallChanged, OpenBank = presenter => _bank.Show(presenter), OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record),
                 OpenSickLeave = (presenter, leave) => _health.ShowLeave(presenter, leave), OpenDisability = (presenter, ruling) => _health.ShowDisability(presenter, ruling) };
             _bank = new BankScreen(safe) { Changed = BankChanged };
-            _bankNotice = new BankNotice(safe, this);
+            _notices = new NoticeStack(safe)
+            {
+                Open = notice =>
+                {
+                    if (notice.AppId == AppView.BankAppId)
+                    {
+                        _bank.Show(_presenter!);
+                    }
+                    else
+                    {
+                        _phone.ShowApp(_presenter!, notice.AppId, notice.Target);
+                    }
+                },
+                OpenPhone = () => _phone.Show(_presenter!),
+            };
             _budget = new BudgetScreen(safe);
             _status = new StatusScreen(safe);
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
+            _folder = new FolderScreen(safe);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
             _team = new TeamScreen(safe)
@@ -1374,7 +1403,7 @@ namespace MistakesLife.Unity
             // Si te llegó plata a la cuenta en este paso, baja el aviso del banco.
             if (!_capturing)
             {
-                _bankNotice.Show(presenter);
+                _notices.Show(presenter);
             }
         }
 
@@ -1931,6 +1960,9 @@ namespace MistakesLife.Unity
             if (living)
             {
                 MoreRow(Icons.History, presenter.Text("ui.grupo.historia"), () => ShowHistory(true));
+
+                // Tu carpeta (D15-5c): los papeles de verdad que te dejó la vida.
+                MoreRow(Icons.Folder, presenter.Text("ui.carpeta.titulo"), () => _folder.Show(presenter));
             }
 
             MoreRow(Icons.Menu, presenter.Text("ui.mas.menu"), ShowMenu);

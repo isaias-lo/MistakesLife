@@ -600,6 +600,7 @@ namespace MistakesLife.Unity.Editor
 
             // La carpeta del juzgado, con un juicio por deudas que ya avanzó unas semanas.
             count += CourtFolder(content, folder);
+            count += PapersFolder(content, folder);
 
             // Los estudios: la libreta y el curso del colegio, y la libreta, la sección y la malla de la U.
             count += Studies(content, folder);
@@ -1089,8 +1090,8 @@ namespace MistakesLife.Unity.Editor
                 return count;
             }
 
-            // Lo que llegue desde aquí es lo que avisa el banco.
-            life.TakeBankNotices();
+            // Lo que llegue desde aquí es lo que avisan el banco y las apps (D15-5b).
+            life.TakeNotices();
             for (int week = 0; week < 5; week++)
             {
                 if (life.Phase == LifePhase.Choosing)
@@ -1107,6 +1108,26 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cartola.png"), bank: BankCapture.Statement);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-puntaje.png"), bank: BankCapture.Score);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-aviso-banco.png"), bank: BankCapture.Notice);
+
+            // Los avisos que bajan (D15-5b): un correo, un mensaje de su mamá y un depósito, juntos.
+            if (life.Phone().HasPhone && life.Session.World.Player.MotherId is int mother)
+            {
+                var world = life.Session.World;
+                var player = world.Player;
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                life.TakeNotices();
+                if (player.Mail == null)
+                {
+                    Effect.Parse("jugador.crear_correo()").Apply(scope);
+                }
+
+                Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
+                player.Chats ??= new MistakesLife.Core.Devices.ChatInbox(0);
+                Effect.Parse("jugador.recibir_correo('correo.casa.cuentas_vencidas')").Apply(scope);
+                player.Chats.Receive(mother, world.Date, "chat.madre.llegaste", false);
+                player.Move(world.Date, "movimiento.devolucion_impuestos", 84500m);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-avisos.png"), bank: BankCapture.Notice);
+            }
             if (life.Phone().HasPhone)
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-banco.png"), phone: PhoneCapture.Bank);
@@ -2086,6 +2107,42 @@ namespace MistakesLife.Unity.Editor
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-juzgado.png"), court: true);
         }
 
+        /// <summary>
+        /// Tu carpeta de papeles (D15-5c): una vida en Chile hasta los 30, con lo que su vida dejó
+        /// (sus licencias del colegio, sus contratos) más un arriendo y una licencia médica, para
+        /// que se vean varias pestañas. Después, el primer papel de trabajo abierto con su timbre.
+        /// </summary>
+        private static int PapersFolder(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 1, "pais.chile");
+            var life = new LifePresenter(session);
+            if (!LiveUntil(life, content, null, 30))
+            {
+                return 0;
+            }
+
+            MistakesLife.Core.Characters.Character player = session.World.Player;
+            if (player.Lease == null && player.Residence != null)
+            {
+                player.Lease = new MistakesLife.Core.Economy.Lease("vivienda.departamento", player.Residence.CommuneId, 380000m,
+                    session.World.EconomyOf("pais.chile")!.PriceIndex, 12, 0);
+            }
+
+            player.SickLeaves.Add(new MistakesLife.Core.Health.SickLeave(session.World.Date, 14, "diagnostico.apendicitis", 4812733, false, 20000m,
+                MistakesLife.Core.Health.SickLeaveStatus.Approved));
+            session.Advance(1);
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta.png"), folderPaper: -1);
+            FolderView papers = life.Folder(null);
+            PaperView? open = papers.Papers.FirstOrDefault(p => p.Group == "trabajo") ?? papers.Papers.FirstOrDefault();
+            if (open != null)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta-papel.png"), folderPaper: open.Index);
+            }
+
+            return count;
+        }
+
         /// <summary>Qué parte del celular se abre encima de la vida en una captura.</summary>
         private enum PhoneCapture
         {
@@ -2201,7 +2258,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -2313,6 +2370,11 @@ namespace MistakesLife.Unity.Editor
                 if (court)
                 {
                     screen.OpenCourtForCapture();
+                }
+
+                if (folderPaper >= -1)
+                {
+                    screen.OpenFolderForCapture(folderPaper == -1 ? (int?)null : folderPaper);
                 }
 
                 if (studies >= 0)

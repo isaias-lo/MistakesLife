@@ -1960,6 +1960,84 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// La tapa de tu carpeta (D15-5c): una carpeta de cartón con su pestaña arriba a la
+        /// izquierda, de quién es (en letra de máquina), su nombre grande y cuántos papeles tiene.
+        /// </summary>
+        public static RectTransform FolderCover(Transform parent, string owner, string title, string count)
+        {
+            RectTransform folder = Stack(parent, "Tapa de la carpeta", 0);
+
+            // La pestaña de la carpeta, del mismo cartón.
+            RectTransform tabLine = Line(folder, "Pestaña");
+            RectTransform tab = UiFactory.Child(tabLine, "Lengüeta");
+            Image tabImage = tab.gameObject.AddComponent<Image>();
+            tabImage.sprite = Straight;
+            tabImage.type = Image.Type.Sliced;
+            tabImage.color = Theme.Folder;
+            tabImage.raycastTarget = false;
+            LayoutElement tabSize = tab.gameObject.AddComponent<LayoutElement>();
+            tabSize.minWidth = tabSize.preferredWidth = FolderTabWidth;
+            tabSize.minHeight = tabSize.preferredHeight = FolderTabHeight;
+
+            RectTransform cover = Stack(folder, "Cartón", 8);
+            Image coverImage = cover.gameObject.AddComponent<Image>();
+            coverImage.sprite = Straight;
+            coverImage.type = Image.Type.Sliced;
+            coverImage.color = Theme.Folder;
+            coverImage.raycastTarget = false;
+            cover.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 28, 32);
+            UiFactory.Label(cover, owner, TextSize.Note, Theme.FolderInk, FontStyles.UpperCase, Face.Mono);
+            UiFactory.Label(cover, title, TextSize.BigTitle, Theme.FolderInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(cover, count, TextSize.Body, Theme.FolderInk, FontStyles.Bold, Face.Mono);
+            return folder;
+        }
+
+        /// <summary>
+        /// Un papel de la carpeta, cerrado (D15-5c): una hoja beige con el ícono de su pestaña, su
+        /// nombre, quién lo dio y cuándo; a la derecha su pestaña y su timbre con la palabra escrita
+        /// (en rojo si es malo: el color nunca va solo). Se toca para abrirlo.
+        /// </summary>
+        public static RectTransform PaperSlip(Transform parent, string icon, string title, string line, string tag, string stamp, bool bad, UnityAction onClick)
+        {
+            RectTransform slip = Line(parent, "Papel");
+            Image paper = slip.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            HorizontalLayoutGroup layout = slip.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(28, 28, 24, 24);
+            layout.spacing = 24;
+
+            Icons.Place(slip, icon, PaperIconSize, Theme.PaperMutedInk);
+            RectTransform words = Stack(slip, "Qué papel es", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(words, title, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
+            if (line.Length > 0)
+            {
+                UiFactory.Label(words, line, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            RectTransform side = Stack(slip, "Pestaña y timbre", 6);
+            TextMeshProUGUI tagLabel = UiFactory.Label(side, tag, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            tagLabel.alignment = TextAlignmentOptions.Right;
+            KeepWhole(tagLabel);
+            TextMeshProUGUI stampLabel = UiFactory.Label(side, stamp, TextSize.Note, bad ? Theme.BadPaperInk : Theme.GoodPaperInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            stampLabel.alignment = TextAlignmentOptions.Right;
+            KeepWhole(stampLabel);
+
+            UnityEngine.UI.Button button = slip.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = paper;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+            slip.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
+            return slip;
+        }
+
+        private const int FolderTabWidth = 240;
+        private const int FolderTabHeight = 36;
+        private const int PaperIconSize = 52;
+
+        /// <summary>
         /// El dial de tu puntaje (D15-3h3): medio aro con los tramos del país y la aguja en tu
         /// puntaje, el número grande debajo y la frase de tu tramo. Abajo la leyenda: cada tramo
         /// con su color, su frase y desde dónde parte; el tuyo en negrita y con
@@ -2018,6 +2096,68 @@ namespace MistakesLife.Unity
         // ─── Ayudas de este archivo ───
 
         /// <summary>Una columna sin fondo ni margen, que ocupa todo el ancho.</summary>
+        // ─── Avisos que bajan (D15-5b, idea 13) ───
+
+        /// <summary>
+        /// Un aviso del celular que baja arriba de la pantalla: a la izquierda la franja con el
+        /// color de su app; el nombre de la app escrito (el color nunca va solo), de quién viene y
+        /// qué dice; a la derecha la cruz para cerrarlo, del tamaño de un botón. Tocar el aviso
+        /// lo abre. <paramref name="onClose"/> recibe el aviso, para quitarlo.
+        /// </summary>
+        public static RectTransform Notice(Transform parent, Color app, string appName, string from, string text, string closeLabel,
+            UnityAction onTap, UnityAction<RectTransform> onClose)
+        {
+            RectTransform card = UiFactory.Child(parent, "Aviso");
+            Image back = card.gameObject.AddComponent<Image>();
+            back.sprite = Straight;
+            back.type = Image.Type.Sliced;
+            back.color = Theme.NoticeCard;
+            HorizontalLayoutGroup layout = card.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(0, 8, 0, 0);
+            layout.spacing = 22;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+
+            RectTransform stripe = UiFactory.Child(card, "Color de la app");
+            Image stripeImage = stripe.gameObject.AddComponent<Image>();
+            stripeImage.color = app;
+            stripeImage.raycastTarget = false;
+            LayoutElement stripeSize = stripe.gameObject.AddComponent<LayoutElement>();
+            stripeSize.minWidth = stripeSize.preferredWidth = 12;
+
+            RectTransform words = Stack(card, "Qué dice", 4);
+            words.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 20, 22);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            string head = from.Length > 0 ? appName + " · " + from : appName;
+            TextMeshProUGUI name = UiFactory.Label(words, head, TextSize.Note, Theme.MutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            UiFactory.Label(words, text, TextSize.Body, Theme.Ink);
+
+            UnityEngine.UI.Button open = card.gameObject.AddComponent<UnityEngine.UI.Button>();
+            open.targetGraphic = back;
+            open.onClick.AddListener(onTap);
+
+            RectTransform cross = UiFactory.Child(card, closeLabel);
+            Image crossBack = cross.gameObject.AddComponent<Image>();
+            crossBack.color = Color.clear;
+            LayoutElement crossSize = cross.gameObject.AddComponent<LayoutElement>();
+            crossSize.minWidth = crossSize.preferredWidth = TouchHeight;
+            crossSize.minHeight = TouchHeight;
+            crossSize.flexibleHeight = 0;
+            TextMeshProUGUI mark = UiFactory.Label(cross, "×", TextSize.BigTitle, Theme.MutedInk);
+            mark.alignment = TextAlignmentOptions.Center;
+            UiFactory.Stretch(mark.rectTransform);
+            UnityEngine.UI.Button close = cross.gameObject.AddComponent<UnityEngine.UI.Button>();
+            close.targetGraphic = crossBack;
+            close.transition = Selectable.Transition.None;
+            close.onClick.AddListener(() => onClose(card));
+            return card;
+        }
+
         // ─── Lo que te mueve (D15-5, ideas 11 y 18) ───
 
         /// <summary>
