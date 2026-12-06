@@ -79,6 +79,8 @@ namespace MistakesLife.Unity
             "escena.casa.carpeta_isapre" => "ancla.mesa",
             "escena.casa.licencia_reposo" => "ancla.cama",
             "escena.casa.muletas" => "ancla.cama",
+            "escena.casa.resfriado" => "ancla.cama",
+            "escena.casa.guatero" => "ancla.cama",
             "escena.casa.silla_ruedas" => "ancla.cama",
             "escena.casa.baston" => "ancla.cama",
             "escena.casa.barra_apoyo" => "ancla.cama",
@@ -506,6 +508,15 @@ namespace MistakesLife.Unity
                     // Licencia por un accidente (reserva mínima del modelo de Blender): las dos muletas apoyadas en el muro, junto al velador.
                     kit.Box("Muleta", new Vector3(1.66f, 0.48f, 0.80f), new Vector3(0.025f, 0.96f, 0.025f), new Color(0.74f, 0.76f, 0.79f));
                     kit.Box("Muleta", new Vector3(1.78f, 0.48f, 0.79f), new Vector3(0.025f, 0.96f, 0.025f), new Color(0.74f, 0.76f, 0.79f));
+                    break;
+                case "escena.casa.resfriado":
+                    // Resfrío o influenza (reserva mínima del modelo de Blender): la caja de pañuelos sobre la cama y el basurero al lado.
+                    kit.Box("Caja de panuelos", new Vector3(0.02f, 0.57f, 0.35f), new Vector3(0.24f, 0.1f, 0.12f), new Color(0.62f, 0.76f, 0.88f));
+                    kit.Box("Basurero", new Vector3(-0.75f, 0.14f, 0.45f), new Vector3(0.22f, 0.28f, 0.22f), new Color(0.55f, 0.58f, 0.62f));
+                    break;
+                case "escena.casa.guatero":
+                    // Lumbago (reserva mínima del modelo de Blender): el guatero con su funda tejida sobre la cama.
+                    kit.Box("Guatero", new Vector3(0.42f, 0.55f, 0.25f), new Vector3(0.22f, 0.05f, 0.3f), new Color(0.80f, 0.62f, 0.50f));
                     break;
                 case "escena.casa.silla_ruedas":
                     // Ayuda técnica de la invalidez (reserva mínima del modelo de Blender): la silla junto a la cama.
