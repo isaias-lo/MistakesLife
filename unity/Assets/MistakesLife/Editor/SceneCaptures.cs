@@ -115,6 +115,23 @@ namespace MistakesLife.Unity.Editor
             return presenter.Session.PlayerAgeInYears >= age;
         }
 
+        /// <summary>
+        /// Avanza semanas respondiendo antes los momentos que esperan (eligiendo como <see cref="Pick"/>):
+        /// las enfermedades comunes pueden dejar un momento pendiente en cualquier semana.
+        /// </summary>
+        private static void AdvanceSettled(LifePresenter life, ContentDatabase content, int weeks)
+        {
+            for (int week = 0; week < weeks; week++)
+            {
+                if (!Settle(life, content, null))
+                {
+                    return;
+                }
+
+                life.Session.Advance(1);
+            }
+        }
+
         /// <summary>Si la vida puede estudiar un ramo ahora: hay clases, un ramo con preguntas y una tarde libre.</summary>
         private static bool CanStudy(LifePresenter presenter) =>
             presenter.Phase == LifePhase.Living && presenter.StudySubjects().Any(s => s.CanStudy);
@@ -1503,7 +1520,7 @@ namespace MistakesLife.Unity.Editor
             Effect.Parse("jugador.buscar_trabajo('busqueda.forma.portales')").Apply(scope);
             for (int week = 0; week < 3; week++)
             {
-                life.Session.Advance(1);
+                AdvanceSettled(life, content, 1);
                 Settle(life, content, "carrera.software.");
             }
 
@@ -1562,7 +1579,7 @@ namespace MistakesLife.Unity.Editor
             // Para que se vea "Nuevo para ti": una semana con avisos de su carrera.
             for (int week = 0; week < 8 && !(life.JobPortal()?.Postings.Any(p => p.Yours) ?? true); week++)
             {
-                life.Session.Advance(1);
+                AdvanceSettled(life, content, 1);
                 Settle(life, content, "carrera.software.");
             }
 
@@ -1599,7 +1616,7 @@ namespace MistakesLife.Unity.Editor
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
             }
 
-            life.Session.Advance(2);
+            AdvanceSettled(life, content, 2);
             if (!Settle(life, content, "carrera.software.") || life.Mercado() == null || life.MercadoCard(share) == null)
             {
                 Debug.LogWarning("Capturas: no hay Mercado en el celular; no sale pantalla-mercado.png.");
@@ -1679,7 +1696,7 @@ namespace MistakesLife.Unity.Editor
             life.BuyStock(share, Math.Max(1, life.MercadoCard(share)!.MaxUnits / 4));
             life.BuyStock("fondo.chile.acciones_mundo", Math.Max(1, life.MercadoCard("fondo.chile.acciones_mundo")?.MaxUnits / 3 ?? 1));
             life.BuyStock("dolar.chile", Math.Max(1, life.MercadoCard("dolar.chile")?.MaxUnits / 3 ?? 1));
-            life.Session.Advance(6);
+            AdvanceSettled(life, content, 6);
             Settle(life, content, "carrera.software.");
 
             // La junta de accionistas (Mercado, parte 4a): llega la citación de la empresa en la que
@@ -1734,7 +1751,7 @@ namespace MistakesLife.Unity.Editor
             }
 
             Effect.Parse("jugador.instalar_app('app.flechazo')").Apply(scope);
-            life.Session.Advance(1);
+            AdvanceSettled(life, content, 1);
             if (!Settle(life, content, null) || life.Flechazo() == null || life.Flechazo()!.Profiles.Count == 0)
             {
                 Debug.LogWarning("Capturas: Flechazo no tiene perfiles; no sale pantalla-flechazo.png.");
@@ -1764,7 +1781,7 @@ namespace MistakesLife.Unity.Editor
 
                 if (life.Flechazo()!.Matches.Count == 0)
                 {
-                    life.Session.Advance(1);
+                    AdvanceSettled(life, content, 1);
                     Settle(life, content, null);
                 }
             }
@@ -1953,7 +1970,7 @@ namespace MistakesLife.Unity.Editor
                 }
 
                 // La carta oferta llega por correo la semana siguiente.
-                life.Session.Advance(1);
+                AdvanceSettled(life, content, 1);
                 if (life.OfferLetter()?.CanReply != true && life.Session.World.Player.JobSearch?.MailPending == false)
                 {
                     // Si esa semana pasó otro momento, la carta queda para cuando se despeje.
@@ -2274,6 +2291,14 @@ namespace MistakesLife.Unity.Editor
 
             player.SickLeaves.Add(new MistakesLife.Core.Health.SickLeave(session.World.Date, 14, "diagnostico.apendicitis", 4812733, false, 20000m,
                 MistakesLife.Core.Health.SickLeaveStatus.Approved));
+
+            // La vida puede llegar a los 30 con un momento esperando (un resfrío, por ejemplo): se
+            // responde antes de avanzar la semana.
+            if (!Settle(life, content, null))
+            {
+                return 0;
+            }
+
             session.Advance(1);
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta.png"), folderPaper: -1);
