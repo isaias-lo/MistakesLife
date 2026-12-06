@@ -456,7 +456,8 @@ namespace MistakesLife.Unity
             }
             else
             {
-                _status.Show(_presenter!, null);
+                // Sin barra con ese nombre, es un estado: esa ficha primero (el cansancio que se agrava).
+                _status.Show(_presenter!, bar);
             }
         }
 
@@ -732,7 +733,7 @@ namespace MistakesLife.Unity
                 OpenPhone = () => _phone.Show(_presenter!),
             };
             _budget = new BudgetScreen(safe);
-            _status = new StatusScreen(safe);
+            _status = new StatusScreen(safe) { OpenHealth = presenter => _health.Show(presenter) };
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };

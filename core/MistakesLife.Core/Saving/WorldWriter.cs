@@ -366,6 +366,7 @@ namespace MistakesLife.Core.Saving
                     MonthlyPay = y.MonthlyPay,
                     PriceIndex = y.PriceIndex,
                 }).ToList(),
+                FeelingsLastMonth = c.FeelingsLastMonth.Count == 0 ? null : new Dictionary<int, int>(c.FeelingsLastMonth),
                 Papers = c.Papers.Count == 0 ? null : c.Papers.Select(p => new PaperData
                 {
                     Kind = p.Kind,
