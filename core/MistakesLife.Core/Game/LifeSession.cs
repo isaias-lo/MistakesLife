@@ -65,6 +65,7 @@ namespace MistakesLife.Core.Game
             Events = new EventSystem(content, eventRules);
             _routine = new RoutineSystem(content);
             _cycle = new WeekCycle()
+                .Register(new StatusSystem(content))
                 .Register(new Education.SchoolSystem(content))
                 .Register(_routine)
                 .Register(new EconomySystem(content))
@@ -115,7 +116,8 @@ namespace MistakesLife.Core.Game
                 .Register(new ChatSystem(content))
                 .Register(new InstanteSystem(content))
                 .Register(new FlechazoSystem(content))
-                .Register(new WishSystem(content));
+                .Register(new WishSystem(content))
+                .Register(new PaperSystem(content));
         }
 
         private static World NewWorld(ContentDatabase content, ulong seed, string? countryId)
@@ -603,6 +605,26 @@ namespace MistakesLife.Core.Game
             Economy.HomeVisitRules.KeepLooking(World.Player);
         }
 
+        /// <summary>
+        /// El jugador se echa atrás con la casa cuyos papeles está haciendo (D7b-2): pierde la garantía
+        /// de la promesa salvo que el problema sea de los dueños.
+        /// </summary>
+        public void DesistHome()
+        {
+            RequireNoPending();
+            Economy.PaperworkRules.Desist(World, Content, World.Player);
+        }
+
+        /// <summary>
+        /// El jugador le avisa a su arrendador que se va porque compró casa (D7b-2a-3): desde hoy corren
+        /// los meses de aviso que pide el contrato.
+        /// </summary>
+        public void GiveLeaseNotice()
+        {
+            RequireNoPending();
+            Economy.HomeKeysRules.GiveNotice(World, Content, World.Player);
+        }
+
         /// <summary>El jugador paga al contado la casa que eligió (D7b-1c).</summary>
         public void PayHomeCash()
         {
@@ -643,7 +665,7 @@ namespace MistakesLife.Core.Game
         public void AcceptMortgage(string bankId)
         {
             RequireNoPending();
-            Economy.MortgageRules.Accept(Content, World.Player, bankId);
+            Economy.MortgageRules.Accept(World, Content, World.Player, bankId);
         }
 
         /// <summary>

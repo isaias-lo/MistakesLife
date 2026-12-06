@@ -9,14 +9,15 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class MercadoView
     {
-        public MercadoView(string appName, string schedule, string indexLabel, MercadoChangeView indexWeek, MercadoChangeView indexYear,
+        public MercadoView(string appName, string indexLabel, MercadoChangeView indexWeek, MercadoChangeView indexYear,
             IReadOnlyList<MercadoChartView> indexCharts, string phaseNote,
             IReadOnlyList<MercadoRowView> risers, IReadOnlyList<MercadoRowView> fallers, IReadOnlyList<MercadoSectorView> sectors,
             bool canTrade, string blockedNote, string cashLabel, string totalLabel, string gainLabel, MercadoChangeView gain,
-            IReadOnlyList<MercadoHoldingView> holdings, IReadOnlyList<MercadoTradeView> trades, string taxNote)
+            IReadOnlyList<MercadoHoldingView> holdings, IReadOnlyList<MercadoTradeView> trades, string taxNote,
+            IReadOnlyList<MercadoOrderView> orders, IReadOnlyList<MercadoTipView>? tips = null)
         {
+            Tips = tips ?? new List<MercadoTipView>();
             AppName = appName;
-            Schedule = schedule;
             IndexLabel = indexLabel;
             IndexWeek = indexWeek;
             IndexYear = indexYear;
@@ -34,12 +35,11 @@ namespace MistakesLife.Core.Presentation
             Holdings = holdings;
             Trades = trades;
             TaxNote = taxNote;
+            Orders = orders;
         }
 
         public string AppName { get; }
 
-        /// <summary>El horario del remate ("Remate de lunes a viernes, de 9:30 a 16:00").</summary>
-        public string Schedule { get; }
 
         /// <summary>El índice de la bolsa, en puntos.</summary>
         public string IndexLabel { get; }
@@ -86,5 +86,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Lo que llevas ganado al vender este año y el impuesto que pagará en la declaración; vacío si nada.</summary>
         public string TaxNote { get; }
+
+        /// <summary>Las órdenes con precio límite que esperan, de la más antigua a la más nueva.</summary>
+        public IReadOnlyList<MercadoOrderView> Orders { get; }
+
+        /// <summary>Los datos que te contaron y que todavía sirven (el hecho, si es verdad, se informa esta semana).</summary>
+        public IReadOnlyList<MercadoTipView> Tips { get; }
     }
 }

@@ -52,5 +52,23 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Lo que tienes en tu cuenta del Seguro de Cesantía a precios de hoy; vacío si no tienes nada ahí.</summary>
         public string UnemploymentFundLabel { get; }
+
+        /// <summary>Tu nombre como va en la tarjeta del banco ("Camila Rojas").</summary>
+        public string HolderName { get; set; } = string.Empty;
+
+        /// <summary>El nombre de tu tarjeta de crédito ("Gold"); vacío si no tienes.</summary>
+        public string CardName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// El nivel de tu tarjeta de crédito entre las de tu país, desde 0 (la más básica: en Chile
+        /// la Clásica, después Gold, Platinum y Black), o -1 si no tienes. Para su color.
+        /// </summary>
+        public int CardTier { get; set; } = -1;
+
+        /// <summary>Si el banco te bloqueó la tarjeta: estás en el registro de morosos o tienes una cuota atrasada.</summary>
+        public bool CardBlocked { get; set; }
+
+        /// <summary>Las puertas del banco, cada una con su dato de hoy (ver <see cref="BankDoorView"/>).</summary>
+        public IReadOnlyList<BankDoorView> Doors { get; set; } = new List<BankDoorView>();
     }
 }

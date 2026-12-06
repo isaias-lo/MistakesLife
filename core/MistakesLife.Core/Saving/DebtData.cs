@@ -12,5 +12,8 @@ namespace MistakesLife.Core.Saving
         public int MonthsLate { get; set; }
 
         public double PriceIndex { get; set; }
+
+        /// <summary>La tasa propia de la deuda (un crédito hipotecario, D7b-2a-3), o null si es la del tipo.</summary>
+        public double? AnnualRate { get; set; }
     }
 }

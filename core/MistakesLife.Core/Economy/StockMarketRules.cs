@@ -5,6 +5,7 @@ using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Events;
 using MistakesLife.Core.Randomness;
+using MistakesLife.Core.Time;
 using MistakesLife.Core.Worlds;
 
 namespace MistakesLife.Core.Economy
@@ -46,6 +47,51 @@ namespace MistakesLife.Core.Economy
         /// <summary>La línea del diario cuando te pagan dividendos (de ahí sale el correo de la corredora).</summary>
         public const string DividendJournal = "diario.bolsa.dividendo";
 
+        /// <summary>La línea del diario cuando se cumple una orden con precio límite (correo de la corredora).</summary>
+        public const string OrderFilledJournal = "diario.bolsa.orden_cumplida";
+
+        /// <summary>La línea del diario cuando una orden con precio límite vence sin cumplirse.</summary>
+        public const string OrderExpiredJournal = "diario.bolsa.orden_vencida";
+
+        /// <summary>
+        /// La línea del diario cuando el precio llegó pero la orden no se pudo cumplir: al comprar
+        /// no había plata en tu cuenta, o al vender ya no tenías esas acciones.
+        /// </summary>
+        public const string OrderVoidJournal = "diario.bolsa.orden_anulada";
+
+        /// <summary>Las líneas del diario de las órdenes con precio límite.</summary>
+        public static readonly IReadOnlyList<string> OrderJournals = new[] { OrderFilledJournal, OrderExpiredJournal, OrderVoidJournal };
+
+        /// <summary>El hecho que queda marcado cuando la empresa paga su dividendo (el precio baja en lo mismo).</summary>
+        public const string DividendEvent = "bolsa.hecho.dividendo";
+
+        /// <summary>El id con que se marcan los hechos de la bolsa entera (no de una empresa).</summary>
+        public const string IndexId = "indice";
+
+        /// <summary>
+        /// El hecho de la bolsa entera cuando se desploma al empezar una recesión o una crisis. Si
+        /// tienes algo en la bolsa, ese mes el tiempo se detiene (el momento con "fecha": "desplome_bolsa").
+        /// </summary>
+        public const string CrashEvent = "bolsa.hecho.desplome";
+
+        /// <summary>Lo que puedes hacer en el desplome y la línea del diario que deja cada cosa.</summary>
+        public const string CrashHold = "aguantar";
+
+        public const string CrashSell = "vender";
+
+        public const string CrashBuy = "comprar";
+
+        public static readonly IReadOnlyList<string> CrashJournals = new[] { "diario.bolsa.desplome.aguante", "diario.bolsa.desplome.vendi", "diario.bolsa.desplome.compre" };
+
+        /// <summary>El hecho que queda marcado cuando llega otro gerente general.</summary>
+        public const string ManagerEvent = "bolsa.hecho.gerente";
+
+        /// <summary>La línea del diario cuando una empresa de la que eres accionista informa un hecho (correo de la corredora).</summary>
+        public const string EventJournal = "diario.bolsa.hecho";
+
+        /// <summary>Cuántas órdenes con precio límite puede tener esperando a la vez.</summary>
+        public const int MaxOrders = 10;
+
         /// <summary>Edad mínima y máxima del gerente general al llegar al cargo.</summary>
         public const int ManagerMinAge = 48;
 
@@ -65,6 +111,8 @@ namespace MistakesLife.Core.Economy
             NoUnits,
             NoMoney,
             NotEnough,
+            NoPrice,
+            TooManyOrders,
         }
 
         /// <summary>La bolsa de ese país, o null si no tiene.</summary>
@@ -162,6 +210,16 @@ namespace MistakesLife.Core.Economy
         public static decimal Fees(StockMarketDefinition definition, decimal amount) =>
             Math.Round(amount * (decimal)definition.Commission * (1 + (decimal)definition.CommissionVat), MidpointRounding.AwayFromZero);
 
+        /// <summary>
+        /// El precio límite a tantos pasos de 1 % del precio de hoy (negativo: más barato), con
+        /// dos decimales si es menor que mil pesos y sin decimales si es mayor, como se transa.
+        /// </summary>
+        public static decimal LimitPrice(decimal price, int percentSteps)
+        {
+            decimal limit = price * (1 + (percentSteps / 100m));
+            return Math.Max(0.01m, Math.Round(limit, limit < 1000 ? 2 : 0, MidpointRounding.AwayFromZero));
+        }
+
         /// <summary>Cuántas unidades alcanza a comprar con esa plata, con la comisión incluida.</summary>
         public static int MaxUnits(StockMarketDefinition definition, decimal price, decimal money)
         {
@@ -232,7 +290,13 @@ namespace MistakesLife.Core.Economy
                 return Refusal.NoUnits;
             }
 
-            decimal amount = units * quote.Price;
+            return BuyAt(world, definition, character, instrumentId, units, quote.Price);
+        }
+
+        /// <summary>Compra a ese precio por unidad, con la comisión, desde su cuenta del banco.</summary>
+        private static Refusal BuyAt(World world, StockMarketDefinition definition, Character character, string instrumentId, int units, decimal price)
+        {
+            decimal amount = units * price;
             decimal fees = Fees(definition, amount);
             if (amount + fees > character.Money)
             {
@@ -244,7 +308,7 @@ namespace MistakesLife.Core.Economy
             StockHolding holding = character.Portfolio.Edit(instrumentId);
             holding.Units += units;
             holding.Cost += amount + fees;
-            character.Portfolio.Add(new StockTrade(world.Date, StockTradeKind.Buy, instrumentId, units, quote.Price, fees, 0));
+            character.Portfolio.Add(new StockTrade(world.Date, StockTradeKind.Buy, instrumentId, units, price, fees, 0));
             return Refusal.None;
         }
 
@@ -273,7 +337,14 @@ namespace MistakesLife.Core.Economy
                 return Refusal.NotEnough;
             }
 
-            decimal amount = units * quote.Price;
+            return SellAt(world, definition, instrument, character, holding, units, quote.Price);
+        }
+
+        /// <summary>Vende a ese precio por unidad; lo que gana queda para el impuesto único.</summary>
+        private static Refusal SellAt(World world, StockMarketDefinition definition, StockInstrumentDefinition instrument, Character character, StockHolding holding, int units, decimal price)
+        {
+            string instrumentId = holding.InstrumentId;
+            decimal amount = units * price;
             decimal fees = Fees(definition, amount);
             decimal cost = units == holding.Units ? holding.Cost : Math.Round(holding.Cost * units / holding.Units, 2, MidpointRounding.AwayFromZero);
             decimal gain = amount - fees - cost;
@@ -286,8 +357,150 @@ namespace MistakesLife.Core.Economy
                 character.IncomeFor(world.Date.Year).StockGains += gain;
             }
 
-            character.Portfolio.Add(new StockTrade(world.Date, StockTradeKind.Sell, instrumentId, units, quote.Price, fees, gain));
+            character.Portfolio.Add(new StockTrade(world.Date, StockTradeKind.Sell, instrumentId, units, price, fees, gain));
             return Refusal.None;
+        }
+
+        /// <summary>
+        /// Deja una orden con precio límite: comprar solo si el precio baja hasta
+        /// <paramref name="limitPrice"/>, o vender solo si sube hasta él. Al dejarla se revisa
+        /// que hoy alcance la plata (o que tenga esas acciones sin otra orden de venta encima);
+        /// la plata no se aparta: se cobra el día que se cumple.
+        /// </summary>
+        public static Refusal PlaceOrder(World world, ContentDatabase content, Character character, StockTradeKind kind, string instrumentId, int units, decimal limitPrice)
+        {
+            Refusal can = CanTrade(world, content, character);
+            if (can != Refusal.None)
+            {
+                return can;
+            }
+
+            StockMarketDefinition definition = For(content, character)!;
+            if (Ensure(world, content, character.Residence!.CountryId)!.Quote(instrumentId) == null || definition.Instrument(instrumentId) == null || kind == StockTradeKind.Dividend)
+            {
+                return Refusal.Unknown;
+            }
+
+            if (units <= 0)
+            {
+                return Refusal.NoUnits;
+            }
+
+            if (limitPrice <= 0)
+            {
+                return Refusal.NoPrice;
+            }
+
+            if (character.Portfolio != null && character.Portfolio.Orders.Count >= MaxOrders)
+            {
+                return Refusal.TooManyOrders;
+            }
+
+            if (kind == StockTradeKind.Buy)
+            {
+                decimal amount = units * limitPrice;
+                if (amount + Fees(definition, amount) > character.Money)
+                {
+                    return Refusal.NoMoney;
+                }
+            }
+            else
+            {
+                StockHolding? holding = character.Portfolio?.Holding(instrumentId);
+                if (holding == null)
+                {
+                    return Refusal.NoUnits;
+                }
+
+                if (units > holding.Units - character.Portfolio!.UnitsInSellOrders(instrumentId))
+                {
+                    return Refusal.NotEnough;
+                }
+            }
+
+            character.Portfolio ??= new Portfolio(world.Date);
+            character.Portfolio.AddOrder(new StockOrder(world.Date, kind, instrumentId, units, Math.Round(limitPrice, 2, MidpointRounding.AwayFromZero)));
+            return Refusal.None;
+        }
+
+        /// <summary>Retira una orden que todavía espera (no cobra nada).</summary>
+        public static bool CancelOrder(Character character, StockOrder order) => character.Portfolio?.RemoveOrder(order) ?? false;
+
+        /// <summary>
+        /// Después de mover la bolsa una semana, revisa las órdenes con precio límite de quienes
+        /// viven en el país: cada una se cumple al cierre del primer día de esta semana que llegó
+        /// a su precio (al comprar, al precio de ese cierre, que es igual o menor al tuyo; al
+        /// vender, igual o mayor). Si el precio llegó pero no había plata o ya no tenía las
+        /// acciones, se anula; si pasó su plazo sin llegar, vence. Cada caso escribe su línea en
+        /// el diario, de donde sale el correo de la corredora.
+        /// </summary>
+        public static void FillOrders(World world, StockMarket market, StockMarketDefinition definition)
+        {
+            foreach (Character character in world.Characters.Where(c => c.IsAlive && c.Portfolio != null && c.Portfolio.Orders.Count > 0 && c.Residence?.CountryId == market.CountryId).OrderBy(c => c.Id).ToList())
+            {
+                bool filled = false;
+                bool voided = false;
+                bool expired = false;
+                foreach (StockOrder order in character.Portfolio!.Orders.ToList())
+                {
+                    StockQuote? quote = market.Quote(order.InstrumentId);
+                    StockInstrumentDefinition? instrument = definition.Instrument(order.InstrumentId);
+                    if (quote == null || instrument == null)
+                    {
+                        character.Portfolio.RemoveOrder(order);
+                        voided = true;
+                        continue;
+                    }
+
+                    decimal? price = null;
+                    int first = Math.Max(0, quote.DayCloses.Count - StockMarket.DaysPerWeek);
+                    for (int day = first; day < quote.DayCloses.Count && price == null; day++)
+                    {
+                        if (order.FillsAt(quote.DayCloses[day]))
+                        {
+                            price = quote.DayCloses[day];
+                        }
+                    }
+
+                    if (price.HasValue)
+                    {
+                        character.Portfolio.RemoveOrder(order);
+                        Refusal done;
+                        if (order.Kind == StockTradeKind.Buy)
+                        {
+                            done = BuyAt(world, definition, character, order.InstrumentId, order.Units, price.Value);
+                        }
+                        else
+                        {
+                            StockHolding? holding = character.Portfolio.Holding(order.InstrumentId);
+                            done = holding == null || holding.Units < order.Units ? Refusal.NotEnough : SellAt(world, definition, instrument, character, holding, order.Units, price.Value);
+                        }
+
+                        filled |= done == Refusal.None;
+                        voided |= done != Refusal.None;
+                    }
+                    else if (world.Date.WeeksSince(order.Placed) >= definition.OrderWeeks)
+                    {
+                        character.Portfolio.RemoveOrder(order);
+                        expired = true;
+                    }
+                }
+
+                if (filled)
+                {
+                    world.WriteJournal(character.Id, OrderFilledJournal);
+                }
+
+                if (voided)
+                {
+                    world.WriteJournal(character.Id, OrderVoidJournal);
+                }
+
+                if (expired)
+                {
+                    world.WriteJournal(character.Id, OrderExpiredJournal);
+                }
+            }
         }
 
         /// <summary>
@@ -296,8 +509,47 @@ namespace MistakesLife.Core.Economy
         /// crisis); cada instrumento sigue a la bolsa según su beta, sube con la inflación del
         /// país y se mueve además por su cuenta.
         /// </summary>
-        public static void SimulateWeek(StockMarket market, StockMarketDefinition definition, string? phaseId, double inflation, GameRandom random)
+        public static void SimulateWeek(StockMarket market, StockMarketDefinition definition, string? phaseId, double inflation, GameRandom random, GameDate? date = null)
         {
+            // Los hechos de la semana se decidieron la semana pasada (y quienes trabajan ahí ya
+            // lo sabían); ahora se deciden los de la semana que viene. A cada empresa le puede
+            // pasar uno por semana, en un día de bolsa. Se sortean aparte para que agregar un
+            // hecho no cambie cómo se mueve el resto.
+            var happenings = new Dictionary<string, (int Day, string EventId, double Effect)>();
+            if (date.HasValue)
+            {
+                foreach (StockUpcomingEvent upcoming in market.TakeUpcoming(date.Value))
+                {
+                    if (!happenings.ContainsKey(upcoming.InstrumentId))
+                    {
+                        happenings[upcoming.InstrumentId] = (upcoming.WeekDay, upcoming.EventId, upcoming.Effect);
+                    }
+                }
+
+                GameDate next = date.Value.AddWeeks(1);
+                GameRandom luck = random.Fork("hechos");
+                foreach (StockQuote quote in market.Quotes.Values)
+                {
+                    if (definition.Instrument(quote.InstrumentId)?.IsShare != true)
+                    {
+                        continue;
+                    }
+
+                    foreach (StockEventDefinition happening in definition.Events)
+                    {
+                        if ((happening.Weeks.Count > 0 && !happening.Weeks.Contains(next.WeekOfYear)) || luck.NextDouble() >= happening.ProbabilityIn(phaseId))
+                        {
+                            continue;
+                        }
+
+                        int day = (int)Math.Floor(luck.NextDouble() * StockMarket.DaysPerWeek);
+                        double effect = happening.MinEffect + (luck.NextDouble() * (happening.MaxEffect - happening.MinEffect));
+                        market.AddUpcoming(new StockUpcomingEvent(next, Math.Min(day, StockMarket.DaysPerWeek - 1), quote.InstrumentId, happening.Id, effect));
+                        break;
+                    }
+                }
+            }
+
             StockMarketPhaseDefinition? phase = definition.Phase(phaseId);
             bool entering = market.PhaseId != null && phaseId != market.PhaseId;
             market.PhaseId = phaseId;
@@ -314,7 +566,13 @@ namespace MistakesLife.Core.Economy
                     move += Math.Log(1 - phase.EntryDrop);
                 }
 
+                double indexBefore = market.Index;
                 market.CloseIndex(market.Index * Math.Exp(prices + move));
+                if (day == 0 && entering && phase != null && phase.EntryDrop > 0 && date.HasValue)
+                {
+                    market.AddEvent(new StockMarketEvent(date.Value, market.DaysClosed - 1, IndexId, CrashEvent, indexBefore <= 0 ? 0 : (market.Index / indexBefore) - 1));
+                }
+
                 foreach (StockQuote quote in market.Quotes.Values)
                 {
                     StockInstrumentDefinition? instrument = definition.Instrument(quote.InstrumentId);
@@ -324,12 +582,95 @@ namespace MistakesLife.Core.Economy
                     }
 
                     double own = (Math.Log(1 + instrument.OwnRealReturn) / days) + (instrument.Volatility / Math.Sqrt(days) * Normal(random));
+                    bool happens = happenings.TryGetValue(quote.InstrumentId, out var happening) && happening.Day == day;
+                    if (happens)
+                    {
+                        own += Math.Log(1 + happening.Effect);
+                    }
+
                     decimal price = quote.Price * (decimal)Math.Exp(prices + (instrument.Beta * move) + own);
                     quote.Close(Math.Max(0.01m, Math.Round(price, 2, MidpointRounding.AwayFromZero)));
+                    if (happens)
+                    {
+                        market.AddEvent(new StockMarketEvent(date!.Value, market.DaysClosed - 1, quote.InstrumentId, happening.EventId, quote.DayChange));
+                    }
                 }
             }
 
             market.CloseWeek();
+        }
+
+        /// <summary>Si esta semana la bolsa de su país se desplomó y tiene algo en ella (pasa el momento del desplome).</summary>
+        public static bool CrashedNow(World world, Character character)
+        {
+            StockMarket? market = character.Residence == null ? null : world.StockMarketOf(character.Residence.CountryId);
+            return market != null && character.Portfolio != null && character.Portfolio.Holdings.Any()
+                && market.Events.Any(e => e.EventId == CrashEvent && e.Date == world.Date);
+        }
+
+        /// <summary>
+        /// Lo que hace en el desplome: aguantar (no toca nada), vender todo lo que tiene a precio de
+        /// mercado (y retirar sus órdenes de venta) o comprar más del fondo de la bolsa del país con
+        /// la parte de su plata que dice <see cref="StockMarketDefinition.CrashBuyShare"/>. Cada cosa
+        /// deja su línea en el diario (y de ahí, el mensaje de su gente).
+        /// </summary>
+        public static void ReactToCrash(World world, ContentDatabase content, Character character, string reaction)
+        {
+            StockMarketDefinition? definition = For(content, character);
+            switch (reaction)
+            {
+                case CrashSell:
+                    foreach (StockHolding holding in character.Portfolio?.Holdings.ToList() ?? new List<StockHolding>())
+                    {
+                        Sell(world, content, character, holding.InstrumentId, holding.Units);
+                    }
+
+                    foreach (StockOrder order in character.Portfolio?.Orders.Where(o => o.Kind == StockTradeKind.Sell).ToList() ?? new List<StockOrder>())
+                    {
+                        character.Portfolio!.RemoveOrder(order);
+                    }
+
+                    world.WriteJournal(character.Id, CrashJournals[1]);
+                    return;
+                case CrashBuy:
+                    string? fund = definition?.IndexFund;
+                    StockQuote? quote = fund == null || character.Residence == null ? null : world.StockMarketOf(character.Residence.CountryId)?.Quote(fund);
+                    if (definition != null && fund != null && quote != null)
+                    {
+                        int units = MaxUnits(definition, quote.Price, Math.Max(0, character.Money) * (decimal)definition.CrashBuyShare);
+                        if (units > 0)
+                        {
+                            Buy(world, content, character, fund, units);
+                        }
+                    }
+
+                    world.WriteJournal(character.Id, CrashJournals[2]);
+                    return;
+                default:
+                    world.WriteJournal(character.Id, CrashJournals[0]);
+                    return;
+            }
+        }
+
+        /// <summary>
+        /// A quien tiene acciones de una empresa que informó un hecho esa semana le escribe la
+        /// corredora (una línea del diario por semana). El dividendo no, porque tiene su propio correo.
+        /// </summary>
+        public static void ReportEvents(World world, StockMarket market, GameDate week)
+        {
+            var reported = new HashSet<string>(market.Events.Where(e => e.Date == week && e.EventId != DividendEvent).Select(e => e.InstrumentId), StringComparer.Ordinal);
+            if (reported.Count == 0)
+            {
+                return;
+            }
+
+            foreach (Character character in world.Characters.Where(c => c.IsAlive && c.Portfolio != null && c.Residence?.CountryId == market.CountryId).OrderBy(c => c.Id).ToList())
+            {
+                if (character.Portfolio!.Holdings.Any(h => reported.Contains(h.InstrumentId)))
+                {
+                    world.WriteJournal(character.Id, EventJournal);
+                }
+            }
         }
 
         /// <summary>
@@ -349,7 +690,9 @@ namespace MistakesLife.Core.Economy
 
                 decimal dividend = Math.Round(quote.Price * (decimal)yield, 2, MidpointRounding.AwayFromZero);
                 quote.LastDividend = dividend;
+                double drop = quote.Price <= 0 ? 0 : -(double)(Math.Min(dividend, quote.Price) / quote.Price);
                 quote.Price = Math.Max(0.01m, quote.Price - dividend);
+                market.AddEvent(new StockMarketEvent(world.Date, Math.Max(0, market.DaysClosed - 1), quote.InstrumentId, DividendEvent, drop));
                 perShare[quote.InstrumentId] = dividend;
             }
 
@@ -411,6 +754,7 @@ namespace MistakesLife.Core.Economy
                 }
 
                 quote.GeneralManagerId = NewManager(world, content, company, instrument, world.Random.Fork("bolsa.gerente." + quote.InstrumentId + "." + world.Date.TotalWeeks)).Id;
+                market.AddEvent(new StockMarketEvent(world.Date, Math.Max(0, market.DaysClosed - 1), quote.InstrumentId, ManagerEvent, 0));
             }
         }
 

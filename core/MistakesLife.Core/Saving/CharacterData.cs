@@ -161,6 +161,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>La casa que está viendo para comprar, o null (desde la versión 64 del formato).</summary>
         public HomePurchaseData? HomePurchase { get; set; }
 
+        /// <summary>La casa que es suya (D7b-2a-3), o null.</summary>
+        public OwnedHomeData? Home { get; set; }
+
         /// <summary>Las consultas a las que fue (desde la versión 62 del formato).</summary>
         public List<MedicalVisitData>? MedicalVisits { get; set; }
 
@@ -181,6 +184,18 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Desde qué semana rige cada gasto del presupuesto (null en guardados viejos).</summary>
         public Dictionary<string, int>? BudgetSince { get; set; }
+
+        /// <summary>Desde qué semana tiene cada estado (null en guardados viejos).</summary>
+        public Dictionary<string, int>? StatusSince { get; set; }
+
+        /// <summary>Cómo estaban sus barras al empezar el mes (null en guardados viejos).</summary>
+        public Dictionary<string, int>? BarsLastMonth { get; set; }
+
+        /// <summary>La carpeta de papeles (null en guardados viejos o si está vacía).</summary>
+        public List<PaperData>? Papers { get; set; }
+
+        /// <summary>Lo que la carpeta ya anotó, o null.</summary>
+        public PaperTrailData? PaperTrail { get; set; }
 
         /// <summary>Plan de salud privado, o null si está en la previsión pública.</summary>
         public string? HealthPlanId { get; set; }

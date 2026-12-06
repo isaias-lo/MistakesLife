@@ -21,6 +21,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("sueldos")]
         public SalaryDefinition? Salaries { get; set; }
 
+        /// <summary>Cuánto gana la gente que trabaja en el país, por tramos (encuesta oficial). Si falta, la liquidación no te compara con el país.</summary>
+        [JsonProperty("ingresos_del_pais")]
+        public IncomeDistributionDefinition? IncomeDistribution { get; set; }
+
         /// <summary>Descuentos e impuesto de la liquidación de sueldo. Si falta, el sueldo llega entero.</summary>
         [JsonProperty("liquidacion")]
         public PayrollDefinition Payroll { get; set; } = new PayrollDefinition();

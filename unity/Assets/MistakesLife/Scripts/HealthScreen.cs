@@ -26,6 +26,7 @@ namespace MistakesLife.Unity
             Place,
             Record,
             Leave,
+            Disability,
         }
 
         /// <summary>Alto de la foto del consultorio por dentro.</summary>
@@ -54,6 +55,9 @@ namespace MistakesLife.Unity
 
         // La licencia que llegó adjunta en un correo (como estaba ese día); null es la licencia de hoy.
         private SickLeaveView? _mailLeave;
+
+        // El dictamen que llegó adjunto en un correo (como era ese día); null es tu invalidez de hoy.
+        private DisabilityView? _mailDisability;
 
         /// <param name="parent">Dónde va la pantalla.</param>
         /// <param name="studioOwner">Dueño del estudio donde se saca la foto 3D de cada consultorio.</param>
@@ -103,7 +107,18 @@ namespace MistakesLife.Unity
             Redraw();
         }
 
-        /// <summary>Para las capturas: abre "entrada", "lugar" (el primer lugar donde atenderse, con su primer médico elegido), "ficha" o "licencia".</summary>
+        /// <summary>
+        /// Abre el expediente "Tu invalidez" (D8-3b, boceto F) o el dictamen que llegó adjunto en un
+        /// correo, como era ese día (boceto D).
+        /// </summary>
+        public void ShowDisability(LifePresenter presenter, DisabilityView? fromMail = null)
+        {
+            Open(presenter, Page.Disability);
+            _mailDisability = fromMail;
+            Redraw();
+        }
+
+        /// <summary>Para las capturas: abre "entrada", "lugar" (el primer lugar donde atenderse, con su primer médico elegido), "ficha", "licencia" o "invalidez".</summary>
         public void OpenForCapture(LifePresenter presenter, string page)
         {
             HealthView health = presenter.HealthSection();
@@ -120,7 +135,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            Open(presenter, page == "ficha" ? Page.Record : page == "licencia" ? Page.Leave : Page.Home);
+            Open(presenter, page == "ficha" ? Page.Record : page == "licencia" ? Page.Leave : page == "invalidez" ? Page.Disability : Page.Home);
         }
 
         public void Close()
@@ -141,6 +156,7 @@ namespace MistakesLife.Unity
             _booked = false;
             _mailRecord = null;
             _mailLeave = null;
+            _mailDisability = null;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             Redraw();
@@ -212,6 +228,18 @@ namespace MistakesLife.Unity
                     }
 
                     break;
+                case Page.Disability:
+                    DisabilityView? disability = _mailDisability ?? presenter.Disability();
+                    if (disability != null)
+                    {
+                        DrawDisability(presenter, disability);
+                    }
+                    else
+                    {
+                        DrawHome(presenter);
+                    }
+
+                    break;
                 default:
                     DrawHome(presenter);
                     break;
@@ -267,6 +295,12 @@ namespace MistakesLife.Unity
             if (leave != null)
             {
                 Pieces.Row(_body, presenter.Text("ui.licencia.tu_licencia"), "›", leave.Summary, RowTone.Normal, () => Go(Page.Leave));
+            }
+
+            DisabilityView? disabilityRow = presenter.Disability();
+            if (disabilityRow != null)
+            {
+                Pieces.Row(_body, presenter.Text("ui.invalidez.tu_invalidez"), "›", disabilityRow.Summary, RowTone.Normal, () => Go(Page.Disability));
             }
 
             if (health.Commune.Count > 0)
@@ -439,6 +473,79 @@ namespace MistakesLife.Unity
                 UiFactory.Label(_body, leave.BandNote, TextSize.Body, Theme.MutedInk);
             }
         }
+
+        /// <summary>
+        /// "Tu invalidez" (D8-3b, boceto F con las ideas que eligió Isaias el 05-12-2026): el papel con
+        /// su timbre, los pasos del trámite como un envío (1), la regla del porcentaje del dictamen (5),
+        /// antes y ahora (6), quién te paga en cada etapa (7) y lo demás del expediente. El dictamen
+        /// del correo es el mismo papel, sin los pasos ni lo que pasa hoy. Todo va en meses, nunca en días.
+        /// </summary>
+        private void DrawDisability(LifePresenter presenter, DisabilityView view)
+        {
+            Pieces.TopBar(_top, presenter.Text("ui.grupo.salud"), Back);
+            RectTransform head = Pieces.Header(_body, view.Subtitle, view.Title);
+            Color ink = view.StampTone == MedicalLineView.ToneBad ? Theme.Bad : view.StampTone == MedicalLineView.ToneGood ? Theme.Good : Theme.StampClosed;
+            Pieces.Stamp(head, view.Stamp, new Vector2(1f, 0f), new Vector2(-12f, 8f), ink, Theme.StampBack, Face.Mono);
+
+            if (view.Steps.Count > 0)
+            {
+                Pieces.Section(_body, presenter.Text("ui.invalidez.el_tramite"));
+                Pieces.Track(_body, view.Steps.Select(s => (s.Label, s.Detail, StepState(s.State))).ToList());
+                if (view.StepNote.Length > 0)
+                {
+                    UiFactory.Label(_body, view.StepNote, TextSize.Body, Theme.Ink);
+                }
+            }
+
+            if (view.Folder.Count > 0)
+            {
+                // La carpeta que llevas (idea 3): ✓ lo que ya tienes; los exámenes, si hacen falta, los pide la comisión.
+                Pieces.Section(_body, presenter.Text("ui.invalidez.la_carpeta"));
+                foreach (DisabilityStepView paper in view.Folder)
+                {
+                    bool brought = paper.State == DisabilityStepView.Done;
+                    Pieces.Row(_body, paper.Label, presenter.Text(brought ? "ui.invalidez.carpeta.llevas" : "ui.invalidez.carpeta.si_falta"), paper.Detail,
+                        brought ? RowTone.Good : RowTone.Normal);
+                }
+
+                UiFactory.Label(_body, view.FolderNote, TextSize.Note, Theme.MutedInk);
+            }
+
+            if (view.Record.Count > 0)
+            {
+                // Lo que quedó en el acta (idea 4), con letra de máquina.
+                Pieces.Section(_body, presenter.Text("ui.invalidez.el_acta"));
+                Pieces.Record(_body, view.RecordTitle, view.Record, view.RecordNote);
+            }
+
+            if (view.ScaleLabel.Length > 0)
+            {
+                Pieces.Section(_body, presenter.Text("ui.invalidez.la_regla"));
+                Pieces.Scale(_body, view.LossPercent, view.PartialFrom, view.TotalFrom,
+                    presenter.Text("ui.invalidez.corte", view.PartialFrom), presenter.Text("ui.invalidez.corte", view.TotalFrom), view.ScaleLabel, view.ScaleNote);
+            }
+
+            if (view.Compare.Count > 0)
+            {
+                Pieces.Section(_body, presenter.Text("ui.invalidez.antes_y_ahora"));
+                Pieces.Compare(_body, view.Compare, view.CompareNote, view.CompareTone == MedicalLineView.ToneBad);
+            }
+
+            if (view.Payers.Count > 0)
+            {
+                Pieces.Section(_body, presenter.Text("ui.invalidez.quien_te_paga"));
+                Pieces.Track(_body, view.Payers.Select(s => (s.Label, s.Detail, StepState(s.State))).ToList());
+            }
+
+            Pieces.Rule(_body);
+            foreach (MedicalLineView line in view.Lines)
+            {
+                Line(line);
+            }
+        }
+
+        private static int StepState(string state) =>
+            state == DisabilityStepView.Done ? 0 : state == DisabilityStepView.Now ? 1 : 2;
 
         /// <summary>Una línea de la ficha: el nombre, su marca a la derecha (en rojo solo lo malo, siempre con palabra) y el detalle.</summary>
         private void Line(MedicalLineView line)

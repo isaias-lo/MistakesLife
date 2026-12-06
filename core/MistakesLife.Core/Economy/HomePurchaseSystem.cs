@@ -32,13 +32,29 @@ namespace MistakesLife.Core.Economy
         {
             Character player = world.Player;
             HomePurchase? purchase = player.HomePurchase;
-            if (purchase == null || !player.IsAlive)
+            if (!player.IsAlive)
+            {
+                return;
+            }
+
+            // Las llaves, la mudanza y el dividendo (D7b-2a-3).
+            HomeKeysRules.Advance(world, _content, player);
+            purchase = player.HomePurchase;
+            if (purchase == null)
             {
                 return;
             }
 
             if (purchase.Stage == HomePurchaseStage.VisitScheduled && context.Date.WeeksSince(purchase.VisitDate) > HomeVisitRules.MissedWeeks)
             {
+                if (purchase.NeighborVisit)
+                {
+                    // No alcanzó a volver al barrio: la casa sigue vista, como antes de pensar en el vecino.
+                    purchase.Stage = HomePurchaseStage.Visited;
+                    purchase.NeighborVisit = false;
+                    return;
+                }
+
                 player.HomePurchase = null;
                 return;
             }
@@ -47,6 +63,7 @@ namespace MistakesLife.Core.Economy
             MortgageRules.Answer(world, _content, player);
             DownPaymentHelpRules.Answer(world, _content, player);
             PartnerLoanRules.Answer(world, _content, player);
+            PaperworkRules.Advance(world, _content, player);
         }
     }
 }

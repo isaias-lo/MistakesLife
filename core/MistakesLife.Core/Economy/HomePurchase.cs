@@ -45,8 +45,8 @@ namespace MistakesLife.Core.Economy
         /// <summary>El corredor que la muestra (una persona con nombre de la ciudad).</summary>
         public int AgentId { get; }
 
-        /// <summary>La semana de la visita.</summary>
-        public GameDate VisitDate { get; }
+        /// <summary>La semana de la visita (o de la vuelta al barrio a preguntarle a un vecino).</summary>
+        public GameDate VisitDate { get; set; }
 
         public HomePurchaseStage Stage { get; set; } = HomePurchaseStage.VisitScheduled;
 
@@ -80,7 +80,22 @@ namespace MistakesLife.Core.Economy
         /// <summary>Lo que le pediste a tu familia para el pie de esta casa (D7b-1c2).</summary>
         public List<FamilyHelpRequest> FamilyHelp { get; } = new List<FamilyHelpRequest>();
 
+        /// <summary>Los papeles después de decidir cómo la paga (D7b-2): promesa, tasación y títulos. Null antes.</summary>
+        public HomePaperwork? Paperwork { get; set; }
+
         /// <summary>Cómo la paga, cuando ya decidió: <see cref="MortgageRules.Cash"/> o el banco del crédito. Null antes.</summary>
         public string? PaidWith { get; set; }
+
+        /// <summary>
+        /// Lo que la casa esconde (D7b-2a-4): "humedad", "ruido", "deuda_gastos_comunes" o null si nada.
+        /// Sale del aviso al pedir la visita; se sabe si le preguntas a un vecino o al vivir ahí.
+        /// </summary>
+        public string? Secret { get; set; }
+
+        /// <summary>Si le preguntó a un vecino de la casa antes de la promesa (sabe lo que esconde).</summary>
+        public bool NeighborAsked { get; set; }
+
+        /// <summary>Si la vuelta al barrio a conversar con el vecino todavía no pasa (la visita que viene es esa).</summary>
+        public bool NeighborVisit { get; set; }
     }
 }

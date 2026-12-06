@@ -18,6 +18,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Cuántos movimientos tuyos muestra la app (los más nuevos).</summary>
         public const int MercadoTrades = 12;
 
+        /// <summary>Hasta cuántos pasos de 1 % sobre o bajo el precio de hoy se puede poner el límite.</summary>
+        public const int MercadoLimitSteps = 30;
+
         /// <summary>
         /// Mercado: cómo está la bolsa, lo que se transa por rubro y lo tuyo. Null si no tienes
         /// celular, si tu país no tiene bolsa o si todavía no tienes la edad de la corredora.
@@ -66,11 +69,11 @@ namespace MistakesLife.Core.Presentation
             string phase = market.PhaseId != null && definition.Phase(market.PhaseId)?.RealReturn < 0 ? T("ui.mercado.fase." + market.PhaseId.Substring(market.PhaseId.LastIndexOf('.') + 1)) : string.Empty;
             return new MercadoView(
                 T(StockMarketRules.AppId),
-                MercadoSchedule(definition, world.Date.Month),
                 Text("ui.mercado.puntos", MercadoNumber((decimal)market.Index, 1)),
                 MercadoChange(indexBefore <= 0 ? 0 : (market.Index / indexBefore) - 1),
                 MercadoChange(market.IndexWeeks.Count < 2 || market.IndexWeeks[0] <= 0 ? 0 : (market.Index / market.IndexWeeks[0]) - 1),
-                MercadoCharts(market.IndexDays, market.IndexWeeks, indexBefore, v => MercadoNumber((decimal)v, 1)),
+                MercadoCharts(market.IndexDays, market.IndexWeeks, indexBefore, v => MercadoNumber((decimal)v, 1),
+                    market.Events.Where(e => e.InstrumentId == StockMarketRules.IndexId).ToList(), market.DaysClosed),
                 phase,
                 shares.Where(r => r.Week.Sign > 0).OrderByDescending(r => r.Week.Value).Take(MercadoMovers).ToList(),
                 shares.Where(r => r.Week.Sign < 0).OrderBy(r => r.Week.Value).Take(MercadoMovers).ToList(),
@@ -83,7 +86,37 @@ namespace MistakesLife.Core.Presentation
                 MercadoChange(cost <= 0 ? 0 : (double)((value - cost) / cost)),
                 holdings,
                 trades,
-                taxNote);
+                taxNote,
+                (player.Portfolio?.Orders ?? (IReadOnlyList<StockOrder>)Array.Empty<StockOrder>())
+                    .Select((o, i) => MercadoOrder(definition, market, o, i))
+                    .ToList(),
+                StockTipRules.ActiveTips(world, player).Select(MercadoTip).Where(t => t != null).Select(t => t!).ToList());
+        }
+
+        /// <summary>Un dato que te contaron, como tarjeta: quién, lo que dijo y lo que arriesgas si lo usas.</summary>
+        private MercadoTipView? MercadoTip(StockTip tip)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            if (!world.TryGetCharacter(tip.FromId, out Character? person))
+            {
+                return null;
+            }
+
+            string name = T(tip.InstrumentId);
+            string relation = ContactRelation(player, person);
+            string kind = tip.Inside ? "adentro" : "rumor";
+            string direction = tip.Up ? "sube" : "baja";
+            return new MercadoTipView(
+                tip.InstrumentId,
+                name,
+                new MercadoPersonView(person.Id, FullName(person), tip.Inside ? Text("ui.mercado.trabaja_aqui", relation) : relation, Member(person, relation, isPlayer: false)),
+                Text("ui.mercado.dato." + kind + "." + direction, name),
+                tip.Up,
+                T("ui.mercado.dato.dice_" + direction),
+                tip.Inside,
+                T("ui.mercado.dato." + kind),
+                T("ui.mercado.dato.aviso_" + kind));
         }
 
         /// <summary>La ficha de algo que se transa. Null si no hay Mercado o no existe.</summary>
@@ -134,12 +167,14 @@ namespace MistakesLife.Core.Presentation
             double before = (double)quote.LastWeekClose;
             int maxUnits = StockMarketRules.CanTrade(world, Session.Content, player) == StockMarketRules.Refusal.None ? StockMarketRules.MaxUnits(definition, quote.Price, player.Money) : 0;
             string unit = T("ui.mercado.unidades." + instrument.Kind);
+            IReadOnlyList<MercadoChartView> charts = MercadoCharts(quote.DayCloses.Select(c => (double)c).ToList(), quote.WeekCloses.Select(c => (double)c).ToList(), before,
+                v => MercadoPrice((decimal)v), market.Events.Where(e => e.InstrumentId == instrumentId).ToList(), market.DaysClosed);
             return new MercadoCardView(
                 row,
                 T("ui.mercado.tipo." + instrument.Kind),
-                MercadoChange(quote.DayChange),
+                charts[1].Change,
                 MercadoChange(quote.YearChange),
-                MercadoCharts(quote.DayCloses.Select(c => (double)c).ToList(), quote.WeekCloses.Select(c => (double)c).ToList(), before, v => MercadoPrice((decimal)v)),
+                charts,
                 instrument.DividendYield > 0 ? Text("ui.mercado.dividendo", Percent(instrument.DividendYield), month) : string.Empty,
                 quote.LastDividend > 0 ? Text("ui.mercado.ultimo_dividendo", MercadoPrice(quote.LastDividend)) : string.Empty,
                 manager,
@@ -148,11 +183,16 @@ namespace MistakesLife.Core.Presentation
                 held == null ? null : MercadoHolding(row, instrument, quote, held),
                 maxUnits,
                 maxUnits > 0 ? Text("ui.mercado.alcanza", MercadoAmount(maxUnits, instrument.Kind)) : string.Empty,
-                unit);
+                unit,
+                StockTipRules.Active(world, player, instrumentId) is StockTip tip ? MercadoTip(tip) : null);
         }
 
-        /// <summary>Lo que costaría comprar (o dejaría vender) esas unidades, antes de confirmar.</summary>
-        public MercadoQuoteView? MercadoQuote(string instrumentId, int units, bool buying)
+        /// <summary>
+        /// Lo que costaría comprar (o dejaría vender) esas unidades, antes de confirmar. Con
+        /// <paramref name="limitSteps"/> es una orden con precio límite a tantos pasos de 1 % del
+        /// precio de hoy (negativo: más barato); sin él, a precio de mercado.
+        /// </summary>
+        public MercadoQuoteView? MercadoQuote(string instrumentId, int units, bool buying, int? limitSteps = null)
         {
             World world = Session.World;
             Character player = world.Player;
@@ -165,18 +205,26 @@ namespace MistakesLife.Core.Presentation
             }
 
             units = Math.Max(0, units);
-            decimal amount = units * quote.Price;
+            bool limit = limitSteps.HasValue;
+            int steps = Math.Max(-MercadoLimitSteps, Math.Min(MercadoLimitSteps, limitSteps ?? 0));
+            decimal price = limit ? StockMarketRules.LimitPrice(quote.Price, steps) : quote.Price;
+            decimal amount = units * price;
             decimal fees = StockMarketRules.Fees(definition, amount);
             StockHolding? held = player.Portfolio?.Holding(instrumentId);
+            int free = held == null ? 0 : held.Units - (limit ? player.Portfolio!.UnitsInSellOrders(instrumentId) : 0);
             StockMarketRules.Refusal problem = units <= 0 ? StockMarketRules.Refusal.NoUnits
                 : buying ? (StockMarketRules.CanTrade(world, Session.Content, player) is StockMarketRules.Refusal r && r != StockMarketRules.Refusal.None ? r
                     : amount + fees > player.Money ? StockMarketRules.Refusal.NoMoney : StockMarketRules.Refusal.None)
-                : held == null ? StockMarketRules.Refusal.NoUnits : units > held.Units ? StockMarketRules.Refusal.NotEnough : StockMarketRules.Refusal.None;
+                : held == null ? StockMarketRules.Refusal.NoUnits : units > free ? StockMarketRules.Refusal.NotEnough : StockMarketRules.Refusal.None;
+            if (problem == StockMarketRules.Refusal.None && limit && (player.Portfolio?.Orders.Count ?? 0) >= StockMarketRules.MaxOrders)
+            {
+                problem = StockMarketRules.Refusal.TooManyOrders;
+            }
 
             string gainLabel = string.Empty;
             bool gains = true;
             string taxLabel = string.Empty;
-            if (!buying && held != null && units > 0 && units <= held.Units)
+            if (!buying && held != null && units > 0 && units <= free)
             {
                 decimal gain = amount - fees - (held.Cost * units / held.Units);
                 gains = gain >= 0;
@@ -193,7 +241,7 @@ namespace MistakesLife.Core.Presentation
                 buying,
                 units,
                 MercadoAmount(units, instrument.Kind),
-                MercadoPrice(quote.Price),
+                MercadoPrice(price),
                 MoneyLabel(amount),
                 Text("ui.mercado.comision", MoneyLabel(fees), Percent(definition.Commission), Percent(definition.CommissionVat)),
                 MoneyLabel(buying ? amount + fees : amount - fees),
@@ -201,7 +249,49 @@ namespace MistakesLife.Core.Presentation
                 gains,
                 taxLabel,
                 problem == StockMarketRules.Refusal.None,
-                problem == StockMarketRules.Refusal.None ? string.Empty : MercadoRefusal(problem, definition));
+                problem == StockMarketRules.Refusal.None ? string.Empty : MercadoRefusal(problem, definition),
+                limit,
+                steps,
+                !limit ? string.Empty : steps == 0 ? T("ui.mercado.limite.igual") : Text(steps < 0 ? "ui.mercado.limite.bajo" : "ui.mercado.limite.sobre", Math.Abs(steps)),
+                !limit ? string.Empty : Text(buying ? "ui.mercado.limite.nota_compra" : "ui.mercado.limite.nota_venta",
+                    MercadoPrice(price), MercadoPrice(quote.Price), MercadoSpan(definition.OrderWeeks)));
+        }
+
+        /// <summary>Deja una orden con precio límite (pasos de 1 % sobre o bajo el precio de hoy).</summary>
+        public BankAnswerView PlaceStockOrder(string instrumentId, int units, bool buying, int limitSteps)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            StockMarketDefinition? definition = StockMarketRules.For(Session.Content, player);
+            StockQuote? quote = player.Residence == null ? null : world.StockMarketOf(player.Residence.CountryId)?.Quote(instrumentId);
+            if (definition == null || quote == null)
+            {
+                return new BankAnswerView(false, T("ui.mercado.no_se_pudo"), string.Empty);
+            }
+
+            int steps = Math.Max(-MercadoLimitSteps, Math.Min(MercadoLimitSteps, limitSteps));
+            decimal price = StockMarketRules.LimitPrice(quote.Price, steps);
+            StockMarketRules.Refusal refusal = StockMarketRules.PlaceOrder(world, Session.Content, player, buying ? StockTradeKind.Buy : StockTradeKind.Sell, instrumentId, units, price);
+            if (refusal != StockMarketRules.Refusal.None)
+            {
+                return new BankAnswerView(false, T("ui.mercado.no_se_pudo"), MercadoRefusal(refusal, definition));
+            }
+
+            return new BankAnswerView(true, T("ui.mercado.orden_dejada"),
+                Text(buying ? "ui.mercado.limite.nota_compra" : "ui.mercado.limite.nota_venta", MercadoPrice(price), MercadoPrice(quote.Price), MercadoSpan(definition.OrderWeeks)));
+        }
+
+        /// <summary>Retira la orden que está en ese lugar de "Lo tuyo".</summary>
+        public BankAnswerView CancelStockOrder(int index)
+        {
+            Character player = Session.World.Player;
+            IReadOnlyList<StockOrder> orders = player.Portfolio?.Orders ?? (IReadOnlyList<StockOrder>)Array.Empty<StockOrder>();
+            if (index < 0 || index >= orders.Count || !StockMarketRules.CancelOrder(player, orders[index]))
+            {
+                return new BankAnswerView(false, T("ui.mercado.no_se_pudo"), string.Empty);
+            }
+
+            return new BankAnswerView(true, T("ui.mercado.orden_retirada"), T("ui.mercado.orden_retirada_detalle"));
         }
 
         /// <summary>Compras a precio de mercado, desde tu cuenta del banco.</summary>
@@ -257,6 +347,38 @@ namespace MistakesLife.Core.Presentation
                 MercadoChange(holding.Cost <= 0 ? 0 : (double)((value - holding.Cost) / holding.Cost)));
         }
 
+        /// <summary>
+        /// "Enero" si es de este año y "enero · 25 años" (la edad que tenías) si es de otro: el juego
+        /// mide meses y años, nunca días (regla de Isaias del 05-12-2026).
+        /// </summary>
+        private string MercadoMonth(Time.GameDate date)
+        {
+            string month = T("ui.mes." + date.Month);
+            World world = Session.World;
+            return date.Year == world.Date.Year || date < world.Player.BirthDate
+                ? month
+                : string.Format(CultureInfo.InvariantCulture, T("ui.fecha.otro_ano"), month, AgeLabel(world.Player, date));
+        }
+
+        /// <summary>"un mes", "2 meses" o "3 semanas": cuánto espera una orden (cuatro semanas son un mes).</summary>
+        private string MercadoSpan(int weeks) =>
+            weeks == 4 ? T("ui.mercado.un_mes")
+            : weeks % 4 == 0 ? Text("ui.mercado.meses", weeks / 4)
+            : Text("ui.mercado.semanas", weeks);
+
+        private MercadoOrderView MercadoOrder(StockMarketDefinition definition, StockMarket market, StockOrder order, int index)
+        {
+            StockInstrumentDefinition? instrument = definition.Instrument(order.InstrumentId);
+            string kind = instrument?.Kind ?? StockInstrumentDefinition.Share;
+            bool buying = order.Kind == StockTradeKind.Buy;
+            decimal today = market.Quote(order.InstrumentId)?.Price ?? 0;
+            return new MercadoOrderView(index, order.InstrumentId, instrument?.Icon ?? string.Empty,
+                Text(buying ? "ui.mercado.orden.compra" : "ui.mercado.orden.venta", MercadoAmount(order.Units, kind), T(order.InstrumentId)),
+                Text(buying ? "ui.mercado.orden.si_baja" : "ui.mercado.orden.si_sube", MercadoPrice(order.LimitPrice), MercadoPrice(today)),
+                Text("ui.mercado.orden.vence", MercadoMonth(order.Placed.AddWeeks(definition.OrderWeeks))),
+                buying);
+        }
+
         private MercadoTradeView MercadoTrade(StockMarketDefinition definition, StockTrade trade)
         {
             string name = T(trade.InstrumentId);
@@ -290,20 +412,12 @@ namespace MistakesLife.Core.Presentation
                     return T("ui.mercado.no.tantas");
                 case StockMarketRules.Refusal.NoUnits:
                     return T("ui.mercado.no.cantidad");
+                case StockMarketRules.Refusal.TooManyOrders:
+                    return Text("ui.mercado.no.ordenes", StockMarketRules.MaxOrders);
                 default:
                     return T("ui.mercado.no.otro");
             }
         }
-
-        /// <summary>"Remate de lunes a viernes, de 9:30 a 16:00" (en los meses de verano cierra más tarde).</summary>
-        private string MercadoSchedule(StockMarketDefinition definition, int month)
-        {
-            int closes = definition.SummerClosesMinute.HasValue && definition.SummerMonths.Contains(month) ? definition.SummerClosesMinute.Value : definition.ClosesMinute;
-            return Text("ui.mercado.horario", MercadoHour(definition.OpensMinute), MercadoHour(closes));
-        }
-
-        private static string MercadoHour(int minute) =>
-            (minute / 60).ToString(CultureInfo.InvariantCulture) + ":" + (minute % 60).ToString("00", CultureInfo.InvariantCulture);
 
         /// <summary>El mes en que cae esa semana del año.</summary>
         private static int GameDateMonthOfWeek(int weekOfYear) =>
@@ -332,7 +446,8 @@ namespace MistakesLife.Core.Presentation
         /// con el de antes (el viernes pasado, si no hay más días guardados); el mes, los días
         /// que se guardan (un mes de bolsa; mientras haya una sola semana, es la semana); el año, los cierres de cada viernes.
         /// </summary>
-        private IReadOnlyList<MercadoChartView> MercadoCharts(IReadOnlyList<double> days, IReadOnlyList<double> weeks, double weekBefore, Func<double, string> format)
+        private IReadOnlyList<MercadoChartView> MercadoCharts(IReadOnlyList<double> days, IReadOnlyList<double> weeks, double weekBefore, Func<double, string> format,
+            IReadOnlyList<StockMarketEvent>? events = null, int daysClosed = 0)
         {
             int start = Math.Max(0, days.Count - (StockMarket.DaysPerWeek + 1));
             List<double> week = days.Skip(start).ToList();
@@ -341,19 +456,46 @@ namespace MistakesLife.Core.Presentation
                 week.Insert(0, weekBefore);
             }
 
+            events ??= Array.Empty<StockMarketEvent>();
+            List<double> month = days.Count > StockMarket.DaysPerWeek ? days.ToList() : week;
+            int lastDay = daysClosed - 1;
+            int lastWeek = lastDay / StockMarket.DaysPerWeek;
             return new[]
             {
-                MercadoChart("semana", week, format),
-                MercadoChart("mes", days.Count > StockMarket.DaysPerWeek ? days.ToList() : week, format),
-                MercadoChart("ano", weeks.ToList(), format),
+                MercadoChart("semana", week, format, events, e => week.Count - 1 - (lastDay - e.Day)),
+                MercadoChart("mes", month, format, events, e => month.Count - 1 - (lastDay - e.Day)),
+                MercadoChart("ano", weeks.ToList(), format, events, e => weeks.Count - 1 - (lastWeek - (e.Day / StockMarket.DaysPerWeek))),
             };
         }
 
-        private MercadoChartView MercadoChart(string period, List<double> values, Func<double, string> format)
+        /// <summary>
+        /// Un gráfico con las marcas de lo que pasó en su periodo: cada hecho cae en el cierre de
+        /// su día (o de su semana, en el del año), numerado en orden, y la lista lo cuenta con
+        /// palabras (la marca sola nunca dice nada).
+        /// </summary>
+        private MercadoChartView MercadoChart(string period, List<double> values, Func<double, string> format, IReadOnlyList<StockMarketEvent> events, Func<StockMarketEvent, int> indexOf)
         {
             double change = values.Count < 2 || values[0] <= 0 ? 0 : (values[values.Count - 1] / values[0]) - 1;
             string range = values.Count == 0 ? string.Empty : Text("ui.mercado.maximo_minimo", format(values.Max()), format(values.Min()));
-            return new MercadoChartView(T("ui.mercado.periodo." + period), T("ui.mercado.en_el_periodo." + period), values, MercadoChange(change), range);
+            var inside = events.Select(e => (Event: e, Index: indexOf(e))).Where(e => e.Index >= 1 && e.Index < values.Count).ToList();
+            var list = new List<MercadoEventView>();
+            var numbers = new SortedDictionary<int, List<string>>();
+            for (int i = 0; i < inside.Count; i++)
+            {
+                string number = (i + 1).ToString(CultureInfo.InvariantCulture);
+                StockMarketEvent e = inside[i].Event;
+                list.Add(new MercadoEventView(number, MercadoMonth(e.Date), T(e.EventId), Text(e.EventId + ".noticia", e.InstrumentId == StockMarketRules.IndexId ? string.Empty : T(e.InstrumentId)), MercadoChange(e.Change)));
+                if (!numbers.TryGetValue(inside[i].Index, out List<string>? labels))
+                {
+                    labels = new List<string>();
+                    numbers.Add(inside[i].Index, labels);
+                }
+
+                labels.Add(number);
+            }
+
+            return new MercadoChartView(T("ui.mercado.periodo." + period), T("ui.mercado.en_el_periodo." + period), values, MercadoChange(change), range,
+                numbers.Select(n => new MercadoChartMarkView(n.Key, string.Join(" ", n.Value))).ToList(), list);
         }
 
         /// <summary>"1 acción", "1.200 acciones", "3 cuotas", "1 dólar".</summary>

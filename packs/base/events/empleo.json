@@ -291,7 +291,7 @@
   {
     "id": "evento.pololito_vejez",
     "condiciones": "jugador.jubilado && !jugador.trabaja && !jugador.tiene('trabajando') && jugador.edad >= 61 && jugador.edad < 80 && jugador.salud >= 40",
-    "probabilidad_anual": 0.06,
+    "probabilidad_anual": 0.15,
     "enfriamiento_semanas": 52,
     "variantes": [
       "evento.pololito_vejez.2",

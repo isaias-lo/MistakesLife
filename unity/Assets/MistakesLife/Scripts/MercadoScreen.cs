@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Economy;
 using MistakesLife.Core.Presentation;
 using TMPro;
@@ -71,8 +72,22 @@ namespace MistakesLife.Unity
         /// <summary>Cuántas vas a comprar o vender (se elige en la página de la orden).</summary>
         private static int _units = 1;
 
+        /// <summary>Si la orden es con precio límite (si no, al precio de hoy).</summary>
+        private static bool _limit;
+
+        /// <summary>El precio límite, en pasos de 1 % sobre (o bajo, si es negativo) el precio de hoy.</summary>
+        private static int _limitSteps;
+
         /// <summary>El periodo elegido para los gráficos: 0 la semana, 1 el mes (el de partida) y 2 el año. Se recuerda entre páginas.</summary>
         public static int ChartPeriod { get; set; } = 1;
+
+        /// <summary>Deja elegida una orden (cuántas, y si es con precio límite y a cuántos pasos de 1 %), para las capturas.</summary>
+        public static void PrepareOrderForCapture(int units, bool limit, int limitSteps)
+        {
+            _units = units;
+            _limit = limit;
+            _limitSteps = limitSteps;
+        }
 
         /// <summary>Lo que contestó la corredora a tu última orden (se muestra una vez, arriba de Lo tuyo).</summary>
         private static BankAnswerView? _answer;
@@ -134,7 +149,6 @@ namespace MistakesLife.Unity
         private static void DrawToday(Frame frame, MercadoView view)
         {
             LifePresenter presenter = frame.Presenter;
-            UiFactory.Label(frame.Body, view.Schedule, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
 
             RectTransform index = UiFactory.Column(frame.Body, "Índice", 24, 10, Theme.MercadoCard);
             Kicker(index, presenter.Text("ui.mercado.indice"));
@@ -152,6 +166,16 @@ namespace MistakesLife.Unity
             if (view.BlockedNote.Length > 0)
             {
                 Note(frame.Body, view.BlockedNote);
+            }
+
+            if (view.Tips.Count > 0)
+            {
+                Space(frame.Body, 6f);
+                Kicker(frame.Body, presenter.Text("ui.mercado.datos"), Theme.MercadoYours);
+                foreach (MercadoTipView tip in view.Tips)
+                {
+                    Tip(frame, tip, true);
+                }
             }
 
             Movers(frame, presenter.Text("ui.mercado.mas_subio"), view.Risers, presenter.Text("ui.mercado.nada_subio"));
@@ -254,6 +278,34 @@ namespace MistakesLife.Unity
                 Right(card, holding.ValueLabel, TextSize.Emphasis, Theme.MercadoInk);
             }
 
+            if (view.Orders.Count > 0)
+            {
+                Space(frame.Body, 6f);
+                Kicker(frame.Body, presenter.Text("ui.mercado.ordenes"));
+                foreach (MercadoOrderView order in view.Orders)
+                {
+                    int index = order.Index;
+                    RectTransform card = Row(frame.Body, "Orden", 16);
+                    UiFactory.RoundedImage(card.gameObject, Theme.MercadoCard).raycastTarget = false;
+                    HorizontalLayoutGroup layout = card.GetComponent<HorizontalLayoutGroup>();
+                    layout.padding = new RectOffset(16, 16, 16, 16);
+                    layout.childForceExpandWidth = false;
+                    layout.childAlignment = TextAnchor.MiddleLeft;
+                    Tile(card, order.Icon);
+                    RectTransform text = UiFactory.Column(card, "Texto", 0, 4);
+                    text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    Title(text, order.Title, TextSize.Body, Theme.MercadoInk);
+                    UiFactory.Label(text, order.Detail, TextSize.Note, Theme.MercadoYours, FontStyles.Bold, Face.Mono);
+                    UiFactory.Label(text, order.Expires, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
+                    ActionButton(card, presenter.Text("ui.mercado.orden.retirar"), Theme.MercadoSoft, Theme.MercadoInk, () =>
+                    {
+                        _answer = presenter.CancelStockOrder(index);
+                        frame.Changed();
+                        frame.Open(Page.Yours, string.Empty);
+                    }, TextSize.Note, 92, 12);
+                }
+            }
+
             if (view.TaxNote.Length > 0)
             {
                 Note(frame.Body, view.TaxNote);
@@ -308,8 +360,8 @@ namespace MistakesLife.Unity
             }
 
             Title(head, card.Row.PriceLabel, TextSize.Amount, Theme.MercadoInk);
-            ChangeLine(head, presenter.Text("ui.mercado.el_ultimo_dia"), card.Day);
             ChangeLine(head, presenter.Text("ui.mercado.esta_semana"), card.Row.Week);
+            ChangeLine(head, presenter.Text("ui.mercado.en_el_mes"), card.Month);
             ChangeLine(head, presenter.Text("ui.mercado.en_el_ano"), card.Year);
             Space(head, 6f);
             Charts(frame, head, card.Charts, Page.Card, card.Row.InstrumentId);
@@ -328,6 +380,8 @@ namespace MistakesLife.Unity
             ActionButton(buttons, presenter.Text("ui.mercado.comprar"), Theme.MercadoAccent, Theme.MercadoAccentInk, () =>
             {
                 _units = 1;
+                _limit = false;
+                _limitSteps = 0;
                 frame.Open(Page.Buy, id);
             }, TextSize.Emphasis, 110, 16);
             if (card.Holding != null)
@@ -335,6 +389,8 @@ namespace MistakesLife.Unity
                 ActionButton(buttons, presenter.Text("ui.mercado.vender"), Theme.MercadoSoft, Theme.MercadoInk, () =>
                 {
                     _units = 1;
+                    _limit = false;
+                    _limitSteps = 0;
                     frame.Open(Page.Sell, id);
                 }, TextSize.Emphasis, 110, 16);
             }
@@ -360,6 +416,12 @@ namespace MistakesLife.Unity
                 {
                     UiFactory.Label(dividend, card.LastDividendLabel, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
                 }
+            }
+
+            if (card.Tip != null)
+            {
+                Kicker(frame.Body, presenter.Text("ui.mercado.datos"), Theme.MercadoYours);
+                Tip(frame, card.Tip, false);
             }
 
             if (card.Manager != null)
@@ -403,7 +465,8 @@ namespace MistakesLife.Unity
 
             int limit = buying ? card.MaxUnits : card.Row.Units;
             _units = Mathf.Clamp(_units, 1, Mathf.Max(1, limit));
-            MercadoQuoteView? quote = presenter.MercadoQuote(instrumentId, _units, buying);
+            _limitSteps = Mathf.Clamp(_limitSteps, -LifePresenter.MercadoLimitSteps, LifePresenter.MercadoLimitSteps);
+            MercadoQuoteView? quote = presenter.MercadoQuote(instrumentId, _units, buying, _limit ? _limitSteps : (int?)null);
             if (quote == null)
             {
                 DrawMarket(frame, view);
@@ -420,6 +483,22 @@ namespace MistakesLife.Unity
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             Title(name, presenter.Text(buying ? "ui.mercado.comprar" : "ui.mercado.vender") + " " + card.Row.Name, TextSize.Subtitle, Theme.MercadoInk);
             UiFactory.Label(name, card.Row.Ticker + " · " + card.Row.PriceLabel, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
+
+            // Al precio de hoy o con precio límite: dos botones, el elegido marcado con punto y letra gruesa.
+            RectTransform kinds = Row(frame.Body, "Tipo de orden", 10);
+            OrderKind(frame, kinds, presenter.Text("ui.mercado.tipo.mercado"), false, page, instrumentId);
+            OrderKind(frame, kinds, presenter.Text("ui.mercado.tipo.limite"), true, page, instrumentId);
+
+            if (quote.Limit)
+            {
+                RectTransform price = UiFactory.Column(frame.Body, "Tu precio", 24, 10, Theme.MercadoCard);
+                Kicker(price, presenter.Text("ui.mercado.limite.titulo"));
+                Title(price, quote.PriceLabel, TextSize.BigTitle, Theme.MercadoInk).alignment = TextAlignmentOptions.Center;
+                UiFactory.Label(price, quote.LimitLabel, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono).alignment = TextAlignmentOptions.Center;
+                RectTransform steps = Row(price, "Más o menos", 10);
+                PriceStep(frame, steps, presenter.Text("ui.mercado.limite.mas_barato"), -1, page, instrumentId);
+                PriceStep(frame, steps, presenter.Text("ui.mercado.limite.mas_caro"), 1, page, instrumentId);
+            }
 
             RectTransform amount = UiFactory.Column(frame.Body, "Cuántas", 24, 12, Theme.MercadoCard);
             Kicker(amount, presenter.Text("ui.mercado.cuantas"));
@@ -457,24 +536,58 @@ namespace MistakesLife.Unity
                 UiFactory.Label(bill, quote.TaxLabel, TextSize.Note, Theme.MercadoMuted);
             }
 
-            UiFactory.Label(bill, presenter.Text("ui.mercado.a_mercado"), TextSize.Note, Theme.MercadoMuted);
+            UiFactory.Label(bill, quote.Limit ? quote.LimitNote : presenter.Text("ui.mercado.a_mercado"), TextSize.Note, Theme.MercadoMuted);
             if (!quote.Possible)
             {
                 UiFactory.Label(frame.Body, "× " + quote.Problem, TextSize.Body, Theme.MercadoDown, FontStyles.Bold);
             }
 
             int units = _units;
-            Button confirm = ActionButton(frame.Body, presenter.Text(buying ? "ui.mercado.confirmar_compra" : "ui.mercado.confirmar_venta"),
+            bool withLimit = quote.Limit;
+            int limitSteps = quote.LimitSteps;
+            string confirmText = withLimit ? presenter.Text("ui.mercado.dejar_orden") : presenter.Text(buying ? "ui.mercado.confirmar_compra" : "ui.mercado.confirmar_venta");
+            Button confirm = ActionButton(frame.Body, confirmText,
                 quote.Possible ? Theme.MercadoAccent : Theme.MercadoSoft, quote.Possible ? Theme.MercadoAccentInk : Theme.MercadoMuted, () =>
                 {
-                    _answer = buying ? presenter.BuyStock(instrumentId, units) : presenter.SellStock(instrumentId, units);
+                    _answer = withLimit ? presenter.PlaceStockOrder(instrumentId, units, buying, limitSteps)
+                        : buying ? presenter.BuyStock(instrumentId, units) : presenter.SellStock(instrumentId, units);
                     _units = 1;
+                    _limit = false;
+                    _limitSteps = 0;
                     frame.Changed();
                     frame.Open(Page.Yours, string.Empty);
                 }, TextSize.Emphasis, 110, 16);
             confirm.interactable = quote.Possible;
             ActionButton(frame.Body, presenter.Text("ui.mercado.volver"), Theme.MercadoBack, Theme.MercadoMuted, () => frame.Open(Page.Card, instrumentId),
                 TextSize.Note, 92, 8);
+        }
+
+        /// <summary>Un botón para elegir si la orden es al precio de hoy o con precio límite.</summary>
+        private static void OrderKind(Frame frame, RectTransform row, string text, bool limit, Page page, string instrumentId)
+        {
+            bool chosen = _limit == limit;
+            Button button = ActionButton(row, chosen ? "• " + text : text, chosen ? Theme.MercadoSoft : Theme.MercadoCard, chosen ? Theme.MercadoInk : Theme.MercadoMuted, () =>
+            {
+                _limit = limit;
+                frame.Open(page, instrumentId);
+            }, TextSize.Note, 96, 8);
+            Brand(button.GetComponentInChildren<TextMeshProUGUI>(), chosen);
+        }
+
+        /// <summary>Sube o baja el precio límite en 1 % (hasta 30 % sobre o bajo el precio de hoy).</summary>
+        private static void PriceStep(Frame frame, RectTransform row, string text, int change, Page page, string instrumentId)
+        {
+            int next = _limitSteps + change;
+            bool valid = Mathf.Abs(next) <= LifePresenter.MercadoLimitSteps;
+            Button button = ActionButton(row, text, Theme.MercadoSoft, valid ? Theme.MercadoInk : Theme.MercadoMuted, () =>
+            {
+                if (valid)
+                {
+                    _limitSteps = next;
+                    frame.Open(page, instrumentId);
+                }
+            }, TextSize.Body, 96, 8);
+            button.interactable = valid;
         }
 
         private static void Step(Frame frame, RectTransform row, string text, int change, int limit, Page page, string instrumentId)
@@ -528,6 +641,44 @@ namespace MistakesLife.Unity
             rightSize.minWidth = 300f;
             UiFactory.Label(right, row.PriceLabel, TextSize.Body, Theme.MercadoInk, FontStyles.Bold, Face.Mono).alignment = TextAlignmentOptions.TopRight;
             UiFactory.Label(right, row.Week.Label, TextSize.Note, ChangeColor(row.Week), FontStyles.Bold, Face.Mono).alignment = TextAlignmentOptions.TopRight;
+        }
+
+        /// <summary>
+        /// Un dato que te contó alguien de tu gente, como su mensaje: su foto y su nombre, lo que
+        /// te dijo en un globo, si dice que sube o baja (flecha y palabra, no solo el color), si
+        /// es de adentro o un rumor, y lo que arriesgas si lo usas. En Hoy lleva el botón para
+        /// ir a la empresa. Entra con un fundido corto (se apaga con los movimientos).
+        /// </summary>
+        private static void Tip(Frame frame, MercadoTipView tip, bool withLink)
+        {
+            LifePresenter presenter = frame.Presenter;
+            RectTransform card = UiFactory.Column(frame.Body, "Dato", 20, 10, Theme.MercadoCard);
+            RectTransform head = Row(card, "Quién", 16);
+            HorizontalLayoutGroup layout = head.GetComponent<HorizontalLayoutGroup>();
+            layout.childForceExpandWidth = false;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            RectTransform photo = UiFactory.Column(head, "Foto", 0, 0);
+            LayoutElement size = photo.gameObject.AddComponent<LayoutElement>();
+            size.preferredWidth = size.minWidth = 130f;
+            size.flexibleWidth = 0;
+            Pieces.Photo(photo, frame.Photo(tip.Person.Figure), false, 170);
+            RectTransform who = UiFactory.Column(head, "Texto", 0, 4);
+            who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            Kicker(who, tip.KindLabel.ToUpperInvariant() + " · " + tip.InstrumentName, tip.Inside ? Theme.MercadoYours : Theme.MercadoMuted);
+            Title(who, tip.Person.Name, TextSize.Emphasis, Theme.MercadoInk);
+            UiFactory.Label(who, tip.Person.Role, TextSize.Note, Theme.MercadoMuted);
+
+            RectTransform bubble = UiFactory.Column(card, "Globo", 20, 0, Theme.MercadoSoft);
+            UiFactory.Label(bubble, tip.Quote, TextSize.Body, Theme.MercadoInk);
+            UiFactory.Label(card, tip.DirectionLabel, TextSize.Body, tip.Up ? Theme.MercadoUp : Theme.MercadoDown, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(card, (tip.Inside ? "⚠ " : string.Empty) + tip.Warning, TextSize.Note, tip.Inside ? Theme.MercadoDown : Theme.MercadoMuted);
+            if (withLink)
+            {
+                string id = tip.InstrumentId;
+                ActionButton(card, presenter.Text("ui.mercado.dato.ver"), Theme.MercadoBack, Theme.MercadoInk, () => frame.Open(Page.Card, id), TextSize.Note, 92, 8);
+            }
+
+            Moves.FadeIn(card.gameObject);
         }
 
         /// <summary>Una persona de la empresa: su foto carnet, su nombre y qué hace ahí. Tu gente lleva su estrella.</summary>
@@ -584,13 +735,36 @@ namespace MistakesLife.Unity
             MercadoChartView chart = charts[ChartPeriod];
             if (chart.Values.Count >= 2)
             {
-                LineChart.Create(parent, chart.Values, ChangeColor(chart.Change), Theme.MercadoMuted, 300f);
+                LineChart.Create(parent, chart.Values, ChangeColor(chart.Change), Theme.MercadoMuted, 300f,
+                    chart.Marks.Select(m => (m.Index, m.Label)).ToList(), Theme.MercadoInk);
             }
 
             ChangeLine(parent, chart.ChangeTitle, chart.Change);
             if (chart.RangeLabel.Length > 0)
             {
                 UiFactory.Label(parent, chart.RangeLabel, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
+            }
+
+            // Lo que pasó en el periodo, con el número de su marca (en el índice, solo el desplome).
+            if (chart.Events.Count > 0)
+            {
+                Kicker(parent, frame.Presenter.Text("ui.mercado.lo_que_paso"));
+                foreach (MercadoEventView told in chart.Events)
+                {
+                    RectTransform row = Row(parent, "Hecho", 12);
+                    HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+                    layout.childForceExpandWidth = false;
+                    layout.childAlignment = TextAnchor.UpperLeft;
+                    TextMeshProUGUI number = UiFactory.Label(row, told.Number, TextSize.Emphasis, Theme.MercadoInk, FontStyles.Bold, Face.Mono);
+                    number.alignment = TextAlignmentOptions.Top;
+                    LayoutElement numberSize = number.gameObject.AddComponent<LayoutElement>();
+                    numberSize.preferredWidth = numberSize.minWidth = 44f;
+                    RectTransform text = UiFactory.Column(row, "Texto", 0, 2);
+                    text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    UiFactory.Label(text, told.Title, TextSize.Body, Theme.MercadoInk, FontStyles.Bold);
+                    UiFactory.Label(text, told.Date + " · " + frame.Presenter.Text("ui.mercado.hecho_dia", told.Change.Label), TextSize.Note, ChangeColor(told.Change), FontStyles.Bold, Face.Mono);
+                    UiFactory.Label(text, told.News, TextSize.Note, Theme.MercadoMuted);
+                }
             }
         }
 

@@ -248,7 +248,7 @@
   },
   {
     "id": "evento.despido_crisis",
-    "condiciones": "jugador.tiene('trabajando') && jugador.edad >= 18 && jugador.edad < 65 && mundo.ciclo != 'economia.ciclo.normal'",
+    "condiciones": "jugador.tiene('trabajando') && jugador.edad >= 18 && mundo.ciclo != 'economia.ciclo.normal'",
     "probabilidad_anual": 0.07,
     "enfriamiento_semanas": 52,
     "dia_clave": true,

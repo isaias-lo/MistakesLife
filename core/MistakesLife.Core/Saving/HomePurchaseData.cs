@@ -44,5 +44,14 @@ namespace MistakesLife.Core.Saving
         public List<FamilyHelpRequestData>? FamilyHelp { get; set; }
 
         public string? PaidWith { get; set; }
+
+        public HomePaperworkData? Paperwork { get; set; }
+
+        /// <summary>Lo que la casa esconde y si se lo preguntó a un vecino (D7b-2a-4).</summary>
+        public string? Secret { get; set; }
+
+        public bool NeighborAsked { get; set; }
+
+        public bool NeighborVisit { get; set; }
     }
 }

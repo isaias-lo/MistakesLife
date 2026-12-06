@@ -426,6 +426,7 @@ namespace MistakesLife.Core.Economy
                 GuarantorId = guarantor?.Id,
             };
             character.SetFlag(HousingRules.LivesOnOwnFlag);
+            HousingRules.LeaveOwnHome(character);
             MoveTo(world, content, character, listing.CommuneId);
             NeighborRules.MoveIn(world, content, character);
             world.WriteJournal(character.Id, MovedJournal);

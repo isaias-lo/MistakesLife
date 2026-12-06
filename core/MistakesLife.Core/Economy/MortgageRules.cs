@@ -70,6 +70,7 @@ namespace MistakesLife.Core.Economy
 
             player.HomePurchase!.PaidWith = Cash;
             player.HomePurchase.Stage = HomePurchaseStage.Financed;
+            PaperworkRules.Start(world, content, player);
         }
 
         /// <summary>El crédito con ese pie y esos años en ese banco: el dividendo con su tasa.</summary>
@@ -272,9 +273,9 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>
         /// Sigue con el crédito de ese banco (o, sin banco, con el de menor tasa de los que le aprobaron):
-        /// queda decidido cómo la paga; lo que sigue son los papeles (D7b-2).
+        /// queda decidido cómo la paga; empiezan los papeles (D7b-2, <see cref="PaperworkRules"/>).
         /// </summary>
-        public static void Accept(ContentDatabase content, Character player, string? bankId = null)
+        public static void Accept(World world, ContentDatabase content, Character player, string? bankId = null)
         {
             if (!CanDecide(player))
             {
@@ -288,6 +289,7 @@ namespace MistakesLife.Core.Economy
             MarkSeen(player);
             player.HomePurchase!.PaidWith = bank.BankId;
             player.HomePurchase.Stage = HomePurchaseStage.Financed;
+            PaperworkRules.Start(world, content, player);
         }
 
         /// <summary>Su puntaje de crédito (el inicial del país si todavía no tiene cuenta).</summary>

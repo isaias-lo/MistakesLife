@@ -65,6 +65,7 @@ namespace MistakesLife.Core.Economy
             character.Move(world.Date, "movimiento.garantia", -deposit, typeId);
             character.Lease = new Lease(typeId, character.Residence.CommuneId, baseRent, priceIndex, rules.TermMonths, deposit);
             character.SetFlag(LivesOnOwnFlag);
+            LeaveOwnHome(character);
             NeighborRules.MoveIn(world, content, character);
             return character.Lease;
         }
@@ -83,6 +84,19 @@ namespace MistakesLife.Core.Economy
             character.SetFlag(LivesOnOwnFlag);
             NeighborRules.MoveIn(world, content, character);
             return character.Lease;
+        }
+
+        /// <summary>
+        /// Si arrienda otra vivienda mientras tiene su casa propia, deja de vivir en ella (sigue siendo
+        /// suya y paga sus gastos comunes y su dividendo, D7b-2a-3).
+        /// </summary>
+        public static void LeaveOwnHome(Character character)
+        {
+            if (character.Home != null)
+            {
+                character.Home.LivesThere = false;
+                character.Home.MoveDate = null;
+            }
         }
 
         /// <summary>Renueva el contrato por otro plazo, con el mismo arriendo (sigue reajustándose).</summary>

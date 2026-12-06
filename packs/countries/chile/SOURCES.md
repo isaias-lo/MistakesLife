@@ -29,6 +29,7 @@
 | Informalidad laboral cerca de 27 % de los ocupados (sin contrato ni cotizaciones) | INE, Encuesta Nacional de Empleo, de memoria | `evento.oferta_trabajo_informal` y `jugador.trabajar(sueldo, 'informal')`. Por verificar |
 | Sueldo mínimo $539.000 (desde enero de 2026; $529.000 desde mayo de 2025) | Ley 21.751, vía [Dirección del Trabajo](https://www.dt.gob.cl) | `economia.sueldos.minimo`. De memoria, por verificar |
 | Sueldo típico $760.000 bruto: la mediana del ingreso de la ocupación principal es cerca de $611.000 líquidos (ESI 2024), que con los descuentos de un trabajador con contrato son unos $760.000 brutos | INE, Encuesta Suplementaria de Ingresos | `economia.sueldos.tipico`. Estimación por revisar con la ESI más reciente |
+| Tramos de ingresos de los ocupados (ingreso neto de la ocupación principal) en 2025: 20 tramos de $100.000 hasta $2.000.000 y después $2.000.000-$2.500.000, $2.500.000-$3.000.000 y más de $3.000.000 (4,7 %, 4,3 %, 4,9 %, 4,7 %, 7,5 %, 15,6 %, 10,3 %, 7,7 %, 6,6 %, 4,4 %, 4,5 %, 2,6 %, 2,8 %, 1,6 %, 1,9 %, 2,0 %, 1,1 %, 1,1 %, 1,2 %, 0,9 %, 3,5 %, 1,9 %, 4,3 %); mediana $680.000 | [INE, ESI 2025, presentación de resultados (lámina 19)](https://www.ine.gob.cl/docs/default-source/conferencias/2026/ppt_cc_esi2025.pdf), publicada el 14-07-2026 | `economia.ingresos_del_pais` (D15-3h4): tu sueldo frente al país en la liquidación. Se usan tal cual, en pesos de fines de 2025 |
 | Cotización AFP 10 % más comisión (promedio cerca de 1,15 %), salud 7 %, seguro de cesantía 0,6 % (contrato indefinido); tope imponible 87,8 UF (unos $3.500.000) y 131,9 UF para cesantía | DL 3.500, Ley 19.728, [Superintendencia de Pensiones](https://www.spensiones.cl) | `economia.liquidacion.dependiente`. Las cotizaciones del empleador de la reforma de 2025 no se descuentan del sueldo |
 | Retención de honorarios 15,25 % en 2026 (sube de a poco hasta 17 % en 2028) | Ley 21.133, [SII](https://www.sii.cl) | `economia.liquidacion.honorarios` |
 | Impuesto único de segunda categoría: exento hasta 13,5 UTM, luego 4 %, 8 %, 13,5 %, 23 %, 30,4 %, 35 % y 40 % (desde 310 UTM), con UTM de $69.000 | Ley sobre Impuesto a la Renta, art. 43, [SII](https://www.sii.cl) | `economia.liquidacion.impuesto_mensual` |
@@ -138,6 +139,18 @@ En Chile, cerca de 1 de cada 4 personas de 25 a 59 años no trabaja. La mayoría
 | Ocupación a los 70 y más: 12,4 % | ENE 2024 | A los 72: 15 % → 17 %; a los 77: 4 % → 8 % | Con los pololitos |
 
 Queda pendiente: pensiones (Superintendencia de Pensiones) y mortalidad (tabla del INE más reciente).
+
+### Tercera ronda: la vejez por tramos (N15, 2026-12-05)
+
+El simulador ahora anota en cada cumpleaños si la persona trabaja, si es sin contrato y si busca, y el informe trae la tabla "Trabajo por tramo de edad". Se compara por tramos, como las encuestas, y no una sola edad al final. Medido con `dotnet run --project tools/MistakesLife.Simulator -- 200 85` (años vividos de todas las vidas en el tramo).
+
+| Dato real | Fuente | En el juego antes → ahora | Qué se ajustó |
+|---|---|---|---|
+| Ocupación por tramo 2022: 25-34, 75,0 %; 35-44, 79,1 %; 45-54, 74,4 %; 55-64, 61,3 %; 65 y más, 19,4 %. Desocupación: 25-34, 8,8 %; 35-44, 6,6 %; 45-54, 6,4 %; 55-64, 6,2 %; 65 y más, 4,6 %. Ocupación informal: 45-54, 30,7 %; 55-64, 38 %; 65 y más, 64,4 % | CASEN 2022, [Resultados Trabajo](https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2022/Resultados_Casen_Trabajo_Casen2022.xlsx), cuadros 16, 36 y 114 | 25-34: 77,1 %; 35-44: 75,8 %; 45-54: 75,8 %; 55-64: 66,7 % (sin cambios). Desocupación 25-64: 14 % a 16 % (alta, queda pendiente) | Nada todavía |
+| Ocupación 65-69: 35,9 %; 70 y más: 12,4 % | ENE 2024, Reporte 38 del Observatorio del Envejecimiento UC (ver la primera ronda) | 65-69: 44,9 % → 41,9 %; 70-84: 17,4 % → 12,4 %; sin contrato entre los mayores que trabajan: ~20 % → ~45 % (70-84: 18 % → 46,5 %) | `evento.perder_trabajo` y `evento.despido_crisis` ya no se cortan a los 65: la ley no protege de un despido por la edad, y antes nadie con contrato perdía la pega después de los 65. `evento.pololito_vejez` 0,06 → 0,15 al año (estimación ajustada con el simulador para acercarse al 12,4 % y al 64 % sin contrato) |
+| Casi ningún jubilado busca trabajo (desocupación de 65 y más: 4,6 %) | CASEN 2022 | Desocupación 70-84: 28 % → 13 % | Supuesto del simulador (no cambia el juego): quien juega empieza a buscar trabajo con 0,03 al año si ya cobra pensión, en vez de 0,2 (`a_pedido.por_ano` de `evento.busqueda.empezar`) |
+
+El 12,4 % real es de 70 y más (con los de 85 y más, que casi no trabajan); el juego mide de 70 a 84, así que lo real en ese tramo es algo más alto. **Por verificar** con el cuadro de la ENE por tramos de cinco años (70-74, 75-79). Sigue pendiente: desocupación de 25 a 64 (el doble de la real), ocupación de 15 a 24 (alta: 21,7 % y 66,2 % contra 8,8 % y 41,7 %), informalidad de 45 a 64, muertes (en 200 vidas muere el 70 % antes de los 85) y pensiones.
 
 
 ## Buscar trabajo (N11, 2026-11-10)
@@ -532,7 +545,16 @@ Las empresas son inventadas, con los rubros de la Bolsa de Santiago. Los número
 | Cuánto se mueve la bolsa en un año (volatilidad) y cuánto sigue cada empresa a la bolsa (beta) | **Sin fuente** (no encontré una cifra publicada del IPSA) | `volatilidad` 16 % normal, 25 % recesión, 35 % crisis; `beta` y `volatilidad` de cada instrumento |
 | El dólar sube con la inflación de Chile menos la de Estados Unidos (meta de 2 % de la Reserva Federal) y sube en las crisis | Paridad del poder de compra; meta de inflación de la Reserva Federal | `retorno_real_propio` −0.02 y `beta` −0.3 del dólar (la beta es **estimación**) |
 | Dólar a $950 al empezar | Cerca del dólar observado del Banco Central a fines de 2025 | `precio_inicial` del dólar |
+| Una orden con precio límite fija el precio máximo de compra o el mínimo de venta, y las que no son permanentes llevan fecha de vencimiento | [Rankia Chile](https://www.rankia.cl/blog/corredores-bolsa/7018432-orden-limite-mercado-stop-que-significan-como-usarlas) y [ficha técnica de la CMF](https://www.cmfchile.cl/sitio/seil/software-manual/ivsob/FichaTecnicaIVSOB.pdf) (campo de fecha en que la oferta pierde vigencia) | **El plazo de 4 semanas es una estimación**: cada corredora pone el suyo; no encontré uno publicado | `vigencia_orden_semanas` 4 |
+| Las empresas entregan sus estados financieros a la CMF hasta 60 días después de marzo y septiembre, 75 después de junio y 90 después del cierre del año | [CMF, NCG 431 (2019)](https://www.cmfchile.cl/portal/prensa/625/w4-article-25911.html) | `semanas` de los resultados en `hechos`: las dos semanas antes de cada plazo (12-13, 21-22, 36-37, 47-48) |
+| Lo que puede cambiar el precio (una compra, un juicio, un cambio de gerente) se informa a la CMF como hecho esencial y es público | Ley 18.045, artículo 10; [CMF Educa](https://www.cmfchile.cl/educa/) | Los `hechos` y su correo de la corredora |
+| Cuántas veces le pasa cada hecho a una empresa y cuánto mueve su precio ese día | **Estimación** (no encontré un dato publicado de la bolsa de Santiago) | `probabilidad`, `probabilidad_fases`, `efecto_min` y `efecto_max` de cada hecho: resultados buenos 15 % por semana de resultados (+2 a +7 %), malos 12 % (−2 a −8 %, más en recesión y crisis), contrato grande, compra de otra empresa, huelga y multa entre 1 y 4 veces cada mil semanas |
 | De quienes entran a una empresa grande en una carrera que contrata una empresa de la bolsa, 3 de cada 10 llegan a una de la bolsa | **Del juego** (no hay un dato de cuánta gente trabaja en empresas que cotizan) | `parte_en_bolsa` 0.3 |
+| Quien trabaja en una empresa no puede usar ni contar lo que sabe antes de que sea público; usarlo para comprar o vender es delito y la CMF lo multa | Ley 18.045, artículo 165 (deber de reserva, prohibición de uso y deber de abstención); casos de la CMF: [UF 15.000 al gerente de Cencosud](https://www.diarioconstitucional.cl/2026/02/15/corte-suprema-confirma-multa-de-uf-15-000-aplicada-por-la-cmf-a-ejecutivo-de-cencosud-por-uso-de-informacion-privilegiada/), [UF 6.000 y UF 1.000 en otros casos](https://www.cmfchile.cl/portal/prensa/615/w3-article-51678.html) | Los `datos` de adentro (`adentro`), el oficio y la multa de la CMF |
+| Los rumores de compra de empresas publicados en la prensa se cumplieron 43 % de las veces (en un año) | [Pound y Zeckhauser, "Clearly Heard on the Street", Journal of Business, 1990](https://rzeckhauser.scholars.harvard.edu/publications/clearly-heard-street-effect-takeover-rumors-stock-prices) | `rumor_cierto` 0.43. **Estimación**: en el juego el rumor se cumple (o no) la semana siguiente |
+| Cuán seguido alguien de tu gente cuenta lo que sabe de su pega, cuán seguido corre un rumor, cuánto te tienen que querer | **Estimación** (no hay datos) | `adentro` 0.25 por hecho que viene, `rumor_semana` 0.04 (unos dos al año), `carino_minimo` 60 |
+| La multa de la CMF puede llegar a 15.000 UF, o a una parte del valor de la operación, o al **doble de los beneficios obtenidos** con la operación irregular (la CMF elige y fija el monto) | Decreto Ley 3.538, artículo 36 (texto de la Ley 21.000), [letra c](https://iura.cl/21000/36); [BCN](https://www.bcn.cl/leychile/navegar?idNorma=1100517). Casos reales: UF 1.000, 6.000 y 15.000, todos de ejecutivos | **Real:** `cmf_multa_veces` 2, el doble de lo que ganaste o dejaste de perder (letra c, en su máximo). **Del juego:** usar siempre la letra c y su máximo, porque el jugador opera montos chicos; no verifiqué el porcentaje exacto de la letra b |
+| Cuán seguido la CMF descubre a quien usa información privilegiada y cuánto tarda | **Estimación** (no hay una tasa publicada de casos descubiertos ni un plazo fijo) | `cmf_probabilidad` 0.25, oficio a las 13 semanas y multa a las 39 |
 
 ## Pedir el crédito entre los dos (D7b-1d-4, `economia.vivienda.comprar.suma_pareja`, 2026-12-05)
 
@@ -574,3 +596,58 @@ Simplificaciones:
 - El accidente del trabajo todavía paga como los demás (por la AFP o el Estado): la pensión de la mutual (Ley 16.744: 70 % o 35 % del sueldo base) va en D8-3c, junto con la nueva evaluación a los tres años y el paso a la pensión de vejez a los 65.
 - El infarto ahora da licencia (60 días con rehabilitación, 30 sin ella): estimación, sin fuente.
 
+La comisión médica (D8-3b parte 2, 2026-12-05):
+- No hace falta llevar exámenes para pedir la pensión; los antecedentes que lleves se consideran pero no deciden solos, y los exámenes que hagan falta los pide la comisión, con financiamiento compartido entre el afiliado y la AFP según su ingreso ([Superintendencia de Pensiones: ¿Debo presentar antecedentes médicos?](https://www.spensiones.cl/portal/institucional/594/w3-article-2965.html)). Por eso la carpeta del juego se muestra pero no cambia la probabilidad, y los exámenes de la comisión todavía no se cobran: falta el porcentaje de copago por tramo de ingreso.
+- Quien preside la comisión es una médica o un médico de 45 a 66 años: estimación, sin fuente.
+
+
+## Los papeles de la casa: promesa, tasación y títulos (D7b-2a-1, `economia.vivienda.comprar.tramites`, 2026-12-05)
+
+Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base real y las estimaciones marcadas.
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Pasos de la compra con crédito: preaprobación, promesa de compraventa ante notario, tasación del banco, estudio de títulos, escritura, firma e inscripción en el Conservador | [CMF Educa](https://www.cmfchile.cl/educa/621/w3-article-27374.html) y [Remax, pasos para comprar](https://www.remax-first.cl/?p=5035) | Los siete pasos de "Mis trámites" |
+| La tasación y el estudio de títulos los encarga el banco y los paga quien pide el crédito (Falabella: tasación UF 2,5 y estudio de títulos UF 2,5) | [Banco Falabella, costos del hipotecario](https://content.bancofalabella.cl/documentos/Costos_Gastos_hipotecario.pdf) y [Bci, gastos operacionales](https://www.bci.cl/corporativo/preguntas-frecuentes/que-son-los-gastos-operacionales-del-credito) | El cobro llega en 2a-2 (plata para la firma). Al contado, el estudio de títulos lo hace un abogado que contratas |
+| Inscripción en el Conservador: 0,2 % del valor con tope de $264.200 y unos 7 días hábiles | [ChileAtiende](https://www.chileatiende.gob.cl/fichas/12120/1/pdf) | Va en 2a-2 |
+| La promesa es un contrato con plazo y multa; la garantía se pierde si no firmas por tu culpa (Código Civil, art. 1554 y cláusula penal) | [BCN, Código Civil](https://www.bcn.cl/leychile/navegar?idNorma=9581) | `garantia` 0,1: **estimación** (práctica de mercado, entre 5 % y 10 %) |
+| Plazo para firmar la escritura | Práctica de mercado, de memoria | `semanas_firmar` 9 (unos 60 días), `semanas_firmar_largo` 13 (90 días): **estimación** |
+| Vigencia de la preaprobación | Práctica de los bancos, de memoria | `vigencia_preaprobacion` 9 semanas (60 días): **estimación** |
+| Que los dueños acepten una cláusula o una rebaja | — | `acepta_clausula` 0,6 y `acepta_rebaja` 0,5: **estimado (diseño del juego)** |
+| Que la tasación salga bajo el precio | — | `tasacion_baja` 0,2 (1 de 5, como los bocetos) y `tasacion_baja_negociada` 0,12 si ya ofreciste menos; entre 2 % y 6 % bajo el precio: **estimado** |
+| Problemas en los títulos de casas usadas: ampliaciones sin recepción final y herencias sin posesión efectiva | Casos habituales que nombran CMF Educa y los corredores | `problema_titulos` 0,125 (1 de 8 casas usadas; no en departamentos), mitad y mitad entre los dos problemas, arreglo en 6 a 10 semanas, y el banco presta sobre el 85 % de la tasación si sigues igual: **estimado** |
+
+## La firma de la casa: plata para la firma, escritura e INSCRITO (D7b-2a-2, `economia.vivienda.comprar.tramites`, 2026-12-05)
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Tasación UF 2,5 y estudio de títulos y borrador de escritura UF 2,5, a cargo de quien pide el crédito | [Banco Falabella, costos del hipotecario](https://content.bancofalabella.cl/documentos/Costos_Gastos_hipotecario.pdf) y [Bci, gastos operacionales](https://www.bci.cl/corporativo/preguntas-frecuentes/que-son-los-gastos-operacionales-del-credito) | `gastos`: `tasacion` 2,5 UF (solo con crédito) y `titulos` 2,5 UF (al contado, el abogado que contratas, mismo monto: **estimación**) |
+| Impuesto de timbres y estampillas: 0,066 % por mes de plazo con tope de 0,8 % del crédito (los hipotecarios llegan al tope) | DL 3.475, art. 1 n° 3; [CMF Educa](https://www.cmfchile.cl/educa/621/w3-article-27374.html) | `timbres` 0,8 % del crédito |
+| Inscripción en el Conservador: 0,2 % del valor con tope de $264.200; unos 7 días hábiles | [ChileAtiende](https://www.chileatiende.gob.cl/fichas/12120/1/pdf) | `conservador` 0,2 % del precio, tope 264.200 (en pesos de 2026: no sube con la inflación del juego, simplificación). El INSCRITO llega en `semanas_inscripcion` 2 a 4 (con el trámite del banco y la notaría: **estimación**) |
+| El dominio pasa con la inscripción en el Conservador | [BCN, Código Civil art. 686](https://www.bcn.cl/leychile/navegar?idNorma=9581) | La casa es tuya recién con el INSCRITO (`Registered`) |
+| Total de gastos de 1,2 a 2,1 % del precio | [RE/MAX First](https://www.remax-first.cl/?p=5035) | Con el depto de los bocetos (UF 2.800, crédito UF 2.240) da UF 31,5, cerca de 1,1 % |
+| Notaría | Varía por notaría; sin arancel único | `notaria` 3 UF: **estimación** |
+| Días para dar la firma y para correrla | — | `semanas_firma` 1 a 2, `semanas_correr_firma` 2, `aviso_semanas` 1: **estimado (diseño del juego)** |
+| Las foja y el número de la inscripción | — | Números al azar de cinco cifras (solo para mostrar) |
+
+## Las llaves, la mudanza y el dividendo (D7b-2a-3, `economia.vivienda.comprar.tramites` y `economia.deudas`, 2026-12-05)
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| El crédito hipotecario se paga en UF con cuota fija (dividendo), con la tasa anual dividida en 12 como en la cotización del banco | Mismo cálculo que las cotizaciones de Mi Techo (D7b-1a) | `deuda.chile.hipotecario`: `reajustable`, `tasa_nominal`, la tasa del banco que te prestó y los años que elegiste |
+| El seguro de incendio es exigido por ley en el crédito hipotecario y el de desgravamen lo exigen los bancos; van en el dividendo | [CMF Educa, seguros asociados a créditos hipotecarios](https://www.cmfchile.cl/educa/621/w3-article-1753.html), [¿Hay seguros obligatorios?](https://www.cmfchile.cl/educa/621/w3-article-27508.html) | `seguros_mes` 0,04 % de lo que se debe (el mismo de las cotizaciones) |
+| El desgravamen paga la deuda si el deudor muere | [CMF Educa, seguro de desgravamen](https://www.cmfchile.cl/educa/621/w3-propertyvalue-570.html) | `se_extingue_al_morir`: el crédito no pasa a la herencia |
+| El contrato de arriendo suele pedir avisar con 60 días; si te vas antes, pagas la renta que falta; la garantía se devuelve al entregar | Modelos de contrato y guías ([MercadoLibre](https://www.mercadolibre.cl/blog/re-guia-como-terminar-un-contrato-de-arriendo), [El Dínamo](https://www.eldinamo.cl/buen-dato/2023/11/17/como-obtener-la-devolucion-del-mes-de-garantia-en-un-arriendo/)); la ley ([Ley 18.101](https://www.bcn.cl/leychile/navegar?idNorma=29526)) deja el plazo al contrato | `aviso_arriendo_meses` 2: **estimación** (lo habitual en los contratos, no una regla de la ley) |
+| Semanas entre el INSCRITO y la entrega de las llaves | — | `semanas_llaves` 1 a 2: **estimado (diseño del juego)** |
+
+## El vecino y el certificado de dominio (D7b-2a-4, `economia.vivienda.comprar.tramites`, 2026-12-05)
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| En un condominio, la deuda de gastos comunes sigue a la vivienda: el dueño nuevo responde por lo que se debía antes de comprar; el vendedor debe declarar en la escritura si está al día, pero omitirlo no anula la venta | [Ley 21.442, art. 6](https://www.bcn.cl/leychile/navegar?idNorma=1174663); [RE/MAX First](https://www.remax-first.cl/gastos-comunes-ley-21442-chile/); [Diario Constitucional](https://www.diarioconstitucional.cl/2026/07/09/la-evolucion-de-la-copropiedad-inmobiliaria-en-chile-una-mirada-critica-desde-la-ley-n-21-442-y-el-derecho-comparado-por-joaquin-guerrero-reyes/) | Se cobra el día de las llaves (`movimiento.deuda_gastos_comunes`), salvo que le hayas preguntado al vecino antes de la promesa |
+| Cuántos meses deben los dueños cuando hay deuda | — | `meses_deuda_gastos_comunes` 2 a 8: **estimación** |
+| Qué tan seguido una casa usada esconde humedad, ruido de vecinos o deuda de gastos comunes | — | `secretos_casa` humedad 20 %, ruido 15 %, deuda 10 % (solo viviendas con gastos comunes): **estimación** |
+| Cuánto cuesta tratar la humedad (sellar, ventilar, repintar con antihongos) | — | `arreglo_humedad` UF 10: **estimación** |
+| Cuánta alegría quita el ruido de los vecinos al mudarse | — | `ruido_felicidad` 4: **estimación (diseño del juego)** |
+| El certificado de dominio vigente (copia con vigencia) se pide en línea al Conservador y cuesta $4.600 | [ChileAtiende, ficha 436](https://www.chileatiende.gob.cl/fichas/436-copia-de-inscripcion-con-vigencia-o-dominio-vigente-del-registro-de-propiedad) | `certificado_dominio` UF 0,12 (≈ $4.600) y llega la semana siguiente |
+| En Chile hay estafas en que alguien vende una propiedad con carnet falso haciéndose pasar por el dueño | [Meganoticias, Zapallar 2025](https://www.meganoticias.cl/nacional/491375-abogado-parcela-zapallar-fraude-notaria-santiago-centro-pdp-8-7-2025.html); [The Clinic](https://www.theclinic.cl/2025/07/14/firmaron-ante-notario-con-cedulas-falsas-y-traspasaron-terreno-de-1-500-millones-en-zapallar-el-metodo-de-estafa-que-abre-dudas-sobre-la-seguridad-notarial/); [T13, 2026](https://www.t13.cl/noticia/nacional/notario-acusado-suplantacion-identidad-venta-irregular-dos-casas-1000-millones-14-4-2026) | `falso_dueno` 5 % de las compras: **estimación, decisión de Isaias del 05-12-2026** (no hay estadística pública; es un reto del juego para crear preocupación, en la vida real es más raro). Si no pides el certificado, lo descubre el estudio de títulos y pierdes la garantía |

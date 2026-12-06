@@ -271,6 +271,17 @@ namespace MistakesLife.Core.Content
         public bool OnMortgageAnswer => Date == MortgageDate;
 
         /// <summary>
+        /// Valor de "fecha" para los papeles de la casa (D7b-2): el momento pasa la semana en que te
+        /// espera una decisión (firmar la promesa, la cláusula que no aceptaron, la tasación baja o un
+        /// problema en los títulos). <c>jugador.tramite_casa</c> dice cuál.
+        /// </summary>
+        public const string PaperworkDate = "tramite_casa";
+
+        /// <summary>Si el momento es una decisión de los papeles de la casa.</summary>
+        [JsonIgnore]
+        public bool OnPaperwork => Date == PaperworkDate;
+
+        /// <summary>
         /// Valor de "fecha" para una cita de Flechazo: el momento pasa la semana de la cita que la
         /// otra persona aceptó (o la siguiente, si esa semana pasó otro momento).
         /// </summary>
@@ -280,9 +291,20 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnFlechazoDate => Date == FlechazoDate;
 
+        /// <summary>
+        /// Valor de "fecha" para el desplome de la bolsa (Mercado, parte 3c): el momento pasa el mes
+        /// en que la bolsa de tu país se desploma al empezar una recesión o una crisis, si tienes algo
+        /// en ella (ver <see cref="Economy.StockMarketRules.CrashedNow"/>).
+        /// </summary>
+        public const string StockCrashDate = "desplome_bolsa";
+
+        /// <summary>Si es el momento del desplome de la bolsa.</summary>
+        [JsonIgnore]
+        public bool OnStockCrash => Date == StockCrashDate;
+
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnSickLeaveRejected || OnDisabilityStep || OnFlechazoDate || OnJobMeeting;
+        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnFlechazoDate || OnJobMeeting;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

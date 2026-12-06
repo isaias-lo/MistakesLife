@@ -391,7 +391,6 @@ namespace MistakesLife.Core.Tests
             LifeSession session = WithApp();
             MercadoView view = new LifePresenter(session).Mercado()!;
 
-            Assert.Equal("Remate de lunes a viernes, de 9:30 a " + (Chile.SummerMonths.Contains(session.World.Date.Month) ? "17:00" : "16:00"), view.Schedule);
             Assert.EndsWith("puntos", view.IndexLabel);
             // Tres gráficos de línea para elegir: semana (el viernes pasado y los cinco días), mes y año.
             Assert.Equal(new[] { "Semana", "Mes", "Año" }, view.IndexCharts.Select(c => c.Name));
@@ -562,6 +561,368 @@ namespace MistakesLife.Core.Tests
             Assert.True(selling.Possible);
             Assert.False(selling.Gains);
             Assert.StartsWith("Pierdes ", selling.GainLabel);
+        }
+
+        // ─── Parte 3a: órdenes con precio límite ───
+
+        /// <summary>Cierra los cinco días de una semana de bolsa con esos precios.</summary>
+        private static void Week(StockMarket market, string instrumentId, params decimal[] closes)
+        {
+            foreach (decimal close in closes)
+            {
+                market.Quote(instrumentId)!.Close(close);
+            }
+        }
+
+        [Fact]
+        public void OrdenDeCompraConPrecioLimite_SeCumpleElPrimerDiaQueElPrecioBaja_AlPrecioDeEseCierre_ConCorreo()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            Character player = world.Player;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            decimal before = player.Money;
+
+            Assert.Equal(StockMarketRules.Refusal.None, StockMarketRules.PlaceOrder(world, Content, player, StockTradeKind.Buy, Nacional, 100, 100m));
+            Assert.Equal(before, player.Money);
+            Assert.Single(player.Portfolio!.Orders);
+
+            Week(market, Nacional, 104m, 101m, 99.5m, 98m, 103m);
+            StockMarketRules.FillOrders(world, market, Chile);
+
+            Assert.Empty(player.Portfolio.Orders);
+            Assert.Equal(100, player.Portfolio.Holding(Nacional)!.Units);
+            Assert.Equal(99.5m, player.Portfolio.Trades.Last().Price);
+            decimal fees = StockMarketRules.Fees(Chile, 9950m);
+            Assert.Equal(before - 9950m - fees, player.Money);
+            Assert.Contains(StockMarketRules.OrderFilledJournal, world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+            MailSystem.Deliver(world, Content);
+            Assert.Contains(player.Mail!.Messages, m => m.MailId == "correo.chile.bolsa.orden_cumplida");
+        }
+
+        [Fact]
+        public void OrdenDeVentaConPrecioLimite_EsperaHastaQueSube_YNoSePuedeComprometerDosVecesLasMismasAcciones()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            Character player = world.Player;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            StockMarketRules.Buy(world, Content, player, Nacional, 300);
+            decimal price = market.Quote(Nacional)!.Price;
+            decimal limit = StockMarketRules.LimitPrice(price, 10);
+
+            Assert.Equal(StockMarketRules.Refusal.None, StockMarketRules.PlaceOrder(world, Content, player, StockTradeKind.Sell, Nacional, 200, limit));
+            Assert.Equal(StockMarketRules.Refusal.NotEnough, StockMarketRules.PlaceOrder(world, Content, player, StockTradeKind.Sell, Nacional, 101, limit));
+
+            Week(market, Nacional, price, price, price, price, price);
+            StockMarketRules.FillOrders(world, market, Chile);
+            Assert.Single(player.Portfolio!.Orders);
+            Assert.Equal(300, player.Portfolio.Holding(Nacional)!.Units);
+
+            Week(market, Nacional, price, limit + 1m, price, price, price);
+            StockMarketRules.FillOrders(world, market, Chile);
+            Assert.Empty(player.Portfolio.Orders);
+            Assert.Equal(100, player.Portfolio.Holding(Nacional)!.Units);
+            Assert.Equal(limit + 1m, player.Portfolio.Trades.Last().Price);
+            Assert.Equal(StockTradeKind.Sell, player.Portfolio.Trades.Last().Kind);
+        }
+
+        [Fact]
+        public void OrdenQueNoLlegaASuPrecio_VenceEnCuatroSemanas_SinCobrar_Y_SinPlataSeAnula()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            Character player = world.Player;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            decimal price = market.Quote(Nacional)!.Price;
+            StockMarketRules.PlaceOrder(world, Content, player, StockTradeKind.Buy, Nacional, 10, price / 2);
+            StockMarketRules.PlaceOrder(world, Content, player, StockTradeKind.Buy, Nacional, 1000, price);
+            player.Money = 100m;
+
+            Week(market, Nacional, price, price, price, price, price);
+            StockMarketRules.FillOrders(world, market, Chile);
+            Assert.Single(player.Portfolio!.Orders);
+            Assert.Equal(100m, player.Money);
+            Assert.Contains(StockMarketRules.OrderVoidJournal, world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+
+            new Simulation.WeekCycle().AdvanceWeeks(world, Chile.OrderWeeks, out _);
+            StockMarketRules.FillOrders(world, market, Chile);
+            Assert.Empty(player.Portfolio.Orders);
+            Assert.Null(player.Portfolio.Holding(Nacional));
+            Assert.Contains(StockMarketRules.OrderExpiredJournal, world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+        }
+
+        [Fact]
+        public void LasOrdenesConPrecioLimite_SeGuardanYSeCargan()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            StockMarketRules.Ensure(world, Content, "pais.chile");
+            StockMarketRules.PlaceOrder(world, Content, world.Player, StockTradeKind.Buy, Nacional, 50, 90.5m);
+
+            Character player = LifeSession.Load(Content, session.SaveToText()).World.Player;
+            StockOrder order = Assert.Single(player.Portfolio!.Orders);
+            Assert.Equal(StockTradeKind.Buy, order.Kind);
+            Assert.Equal(Nacional, order.InstrumentId);
+            Assert.Equal(50, order.Units);
+            Assert.Equal(90.5m, order.LimitPrice);
+            Assert.Equal(world.Date, order.Placed);
+        }
+
+        [Fact]
+        public void DesdeLaApp_SeDejaUnaOrdenConPrecioLimite_SeVeEnLoTuyo_YSePuedeRetirar()
+        {
+            LifeSession session = WithApp();
+            Character player = session.World.Player;
+            var presenter = new LifePresenter(session);
+            decimal price = session.World.StockMarketOf("pais.chile")!.Quote(Nacional)!.Price;
+
+            MercadoQuoteView quote = presenter.MercadoQuote(Nacional, 100, buying: true, limitSteps: -5)!;
+            Assert.True(quote.Limit);
+            Assert.True(quote.Possible);
+            Assert.Equal("5 % bajo el precio de hoy", quote.LimitLabel);
+            Assert.StartsWith("Se compra solo si el precio baja a $", quote.LimitNote);
+            Assert.False(presenter.MercadoQuote(Nacional, 100, buying: true)!.Limit);
+
+            decimal before = player.Money;
+            BankAnswerView placed = presenter.PlaceStockOrder(Nacional, 100, buying: true, limitSteps: -5);
+            Assert.True(placed.Opened);
+            Assert.Equal(before, player.Money);
+            Assert.Equal(StockMarketRules.LimitPrice(price, -5), player.Portfolio!.Orders[0].LimitPrice);
+
+            MercadoOrderView order = Assert.Single(presenter.Mercado()!.Orders);
+            Assert.Equal("Comprar 100 acciones de Banco Nacional", order.Title);
+            Assert.StartsWith("Si baja a $", order.Detail);
+            Assert.StartsWith("Vence en ", order.Expires);
+            Assert.Contains("si no llega en un mes", quote.LimitNote);
+
+            Assert.True(presenter.CancelStockOrder(order.Index).Opened);
+            Assert.Empty(presenter.Mercado()!.Orders);
+        }
+
+        // ─── Parte 3b: hechos de las empresas, con su marca en el gráfico ───
+
+        /// <summary>Una bolsa de Chile suelta (sin partida), con sus precios iniciales.</summary>
+        private static StockMarket LooseMarket()
+        {
+            var market = new StockMarket("pais.chile", 1000);
+            foreach (StockInstrumentDefinition instrument in Chile.Instruments)
+            {
+                market.Add(new StockQuote(instrument.Id, instrument.InitialPrice));
+            }
+
+            return market;
+        }
+
+        [Fact]
+        public void UnHecho_MueveElPrecioDeLaEmpresaEseDia_YQuedaAnotadoConLoQueCambio()
+        {
+            var sure = new StockMarketDefinition
+            {
+                Phases = Chile.Phases,
+                Instruments = Chile.Instruments,
+                Events = { new StockEventDefinition { Id = "bolsa.hecho.prueba", Probability = 1, MinEffect = 0.1, MaxEffect = 0.1 } },
+            };
+            StockMarket with = LooseMarket();
+            StockMarket without = LooseMarket();
+            GameDate date = new GameDate(30);
+
+            // Los hechos se deciden una semana antes (y quienes trabajan ahí ya lo saben).
+            StockMarketRules.SimulateWeek(with, sure, "economia.ciclo.normal", 0.03, new GameRandom(6), date.AddWeeks(-1));
+            StockMarketRules.SimulateWeek(without, Chile, "economia.ciclo.normal", 0.03, new GameRandom(6));
+            Assert.Empty(with.Events);
+            Assert.Equal(Chile.Instruments.Count(i => i.IsShare), with.Upcoming.Count);
+            Assert.All(with.Upcoming, u => Assert.Equal(date, u.Date));
+
+            StockMarketRules.SimulateWeek(with, sure, "economia.ciclo.normal", 0.03, new GameRandom(7), date);
+            StockMarketRules.SimulateWeek(without, Chile, "economia.ciclo.normal", 0.03, new GameRandom(7));
+
+            Assert.Equal(Chile.Instruments.Count(i => i.IsShare), with.Events.Count);
+            Assert.DoesNotContain(with.Events, e => !Chile.Instrument(e.InstrumentId)!.IsShare);
+            StockMarketEvent first = with.Events[0];
+            Assert.Equal(date, first.Date);
+            double ratio = (double)(with.Quote(first.InstrumentId)!.Price / without.Quote(first.InstrumentId)!.Price);
+            Assert.InRange(ratio, 1.09, 1.11);
+            Assert.Equal((double)without.Quote("dolar.chile")!.Price, (double)with.Quote("dolar.chile")!.Price);
+            Assert.Equal(10, with.DaysClosed);
+        }
+
+        [Fact]
+        public void LosResultadosSalenSoloEnLasSemanasDeEntregarlosALaCmf_YEnUnAnoHayVariosHechos()
+        {
+            StockMarket market = LooseMarket();
+            var random = new GameRandom(3);
+            for (int week = 0; week < 2 * GameDate.WeeksPerYear; week++)
+            {
+                StockMarketRules.SimulateWeek(market, Chile, "economia.ciclo.normal", 0.03, random.Fork("semana." + week), new GameDate(week));
+            }
+
+            StockEventDefinition results = Chile.Events.First(e => e.Id == "bolsa.hecho.resultados_buenos");
+            Assert.True(market.Events.Count >= 10, $"hubo {market.Events.Count} hechos en el último año");
+            Assert.All(market.Events.Where(e => e.EventId.StartsWith("bolsa.hecho.resultados", System.StringComparison.Ordinal)),
+                e => Assert.Contains(e.Date.WeekOfYear, results.Weeks));
+            Assert.All(market.Events, e => Assert.True(market.DaysClosed - e.Day <= StockQuote.KeptWeeks * StockMarket.DaysPerWeek));
+        }
+
+        [Fact]
+        public void AQuienTieneAcciones_LeEscribeLaCorredora_CuandoSuEmpresaInformaUnHecho()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            Character player = world.Player;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            StockMarketRules.Buy(world, Content, player, Nacional, 100);
+
+            market.AddEvent(new StockMarketEvent(world.Date, market.DaysClosed, "accion.chile.minera_atacama", "bolsa.hecho.huelga", -0.02));
+            StockMarketRules.ReportEvents(world, market, world.Date);
+            Assert.DoesNotContain(StockMarketRules.EventJournal, world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+
+            market.AddEvent(new StockMarketEvent(world.Date, market.DaysClosed, Nacional, "bolsa.hecho.resultados_buenos", 0.04));
+            StockMarketRules.ReportEvents(world, market, world.Date);
+            Assert.Contains(StockMarketRules.EventJournal, world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+            MailSystem.Deliver(world, Content);
+            Assert.Contains(player.Mail!.Messages, m => m.MailId == "correo.chile.bolsa.hecho");
+        }
+
+        [Fact]
+        public void ElDividendoYElCambioDeGerente_TambienQuedanMarcados()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            StockMarketRules.SimulateWeek(market, Chile, "economia.ciclo.normal", 0.03, new GameRandom(1));
+
+            StockMarketRules.PayDividends(world, market, Chile);
+            StockMarketEvent dividend = market.Events.First(e => e.InstrumentId == Nacional && e.EventId == StockMarketRules.DividendEvent);
+            Assert.InRange(dividend.Change, -0.06, -0.05);
+
+            Company bank = world.CompanyById(market.Quote(Nacional)!.CompanyId)!;
+            Character manager = StockMarketRules.ManagerFor(world, Content, bank)!;
+            Assert.DoesNotContain(market.Events, e => e.EventId == StockMarketRules.ManagerEvent);
+            manager.Job = null;
+            StockMarketRules.EnsureManagers(world, Content, market, Chile);
+            Assert.Contains(market.Events, e => e.InstrumentId == Nacional && e.EventId == StockMarketRules.ManagerEvent);
+        }
+
+        [Fact]
+        public void LaFicha_MarcaLosHechosEnElGrafico_YLosCuentaConPalabrasYNumero()
+        {
+            LifeSession session = WithApp();
+            World world = session.World;
+            var presenter = new LifePresenter(session);
+            StockMarket market = world.StockMarketOf("pais.chile")!;
+            market.AddEvent(new StockMarketEvent(world.Date, market.DaysClosed - 3, Nacional, "bolsa.hecho.huelga", -0.025));
+
+            MercadoCardView card = presenter.MercadoCard(Nacional)!;
+            MercadoChartView week = card.Charts[0];
+            MercadoChartMarkView mark = Assert.Single(week.Marks);
+            Assert.Equal(week.Values.Count - 3, mark.Index);
+            Assert.Equal("1", mark.Label);
+            MercadoEventView told = Assert.Single(week.Events);
+            Assert.Equal("Huelga", told.Title);
+            Assert.StartsWith("El sindicato de Banco Nacional votó la huelga", told.News);
+            Assert.StartsWith("▼ 2,5 % baja", told.Change.Label);
+            Assert.Single(card.Charts[2].Events);
+            Assert.All(presenter.Mercado()!.IndexCharts, c => Assert.Empty(c.Marks));
+        }
+
+        [Fact]
+        public void LosHechosDeLaBolsa_SeGuardanYSeCargan()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            StockMarketRules.SimulateWeek(market, Chile, "economia.ciclo.normal", 0.03, new GameRandom(1));
+            market.AddEvent(new StockMarketEvent(world.Date, market.DaysClosed - 1, Nacional, "bolsa.hecho.contrato", 0.031));
+
+            StockMarket after = LifeSession.Load(Content, session.SaveToText()).World.StockMarketOf("pais.chile")!;
+            Assert.Equal(market.DaysClosed, after.DaysClosed);
+            StockMarketEvent loaded = Assert.Single(after.Events);
+            Assert.Equal("bolsa.hecho.contrato", loaded.EventId);
+            Assert.Equal(Nacional, loaded.InstrumentId);
+            Assert.Equal(0.031, loaded.Change);
+            Assert.Equal(market.DaysClosed - 1, loaded.Day);
+            Assert.Equal(world.Date, loaded.Date);
+        }
+
+        // ─── Parte 3c: el desplome de la bolsa como momento ───
+
+        [Fact]
+        public void AlEntrarEnCrisis_LaBolsaSeDesploma_YQuedaMarcadoEnElIndice()
+        {
+            StockMarket market = LooseMarket();
+            StockMarketRules.SimulateWeek(market, Chile, "economia.ciclo.normal", 0.03, new GameRandom(2), new GameDate(10));
+            Assert.DoesNotContain(market.Events, e => e.EventId == StockMarketRules.CrashEvent);
+
+            StockMarketRules.SimulateWeek(market, Chile, "economia.ciclo.crisis", 0.03, new GameRandom(3), new GameDate(11));
+
+            StockMarketEvent crash = Assert.Single(market.Events, e => e.EventId == StockMarketRules.CrashEvent);
+            Assert.Equal(StockMarketRules.IndexId, crash.InstrumentId);
+            Assert.True(crash.Change < -0.1, $"cayó {crash.Change:P1}");
+        }
+
+        /// <summary>El inversionista con algo en la bolsa, el mes en que se desploma.</summary>
+        private static (LifeSession Session, StockMarket Market) Crash()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            StockMarketRules.Buy(world, Content, world.Player, Nacional, 1000);
+            market.AddEvent(new StockMarketEvent(world.Date, market.DaysClosed, StockMarketRules.IndexId, StockMarketRules.CrashEvent, -0.14));
+            return (session, market);
+        }
+
+        [Fact]
+        public void ElDesplome_DetieneElTiempoEnTuPieza_SoloSiTienesAlgoEnLaBolsa()
+        {
+            (LifeSession session, _) = Crash();
+            World world = session.World;
+            Assert.True(StockMarketRules.CrashedNow(world, world.Player));
+            EventDefinition moment = Content.Events.Single(e => e.OnStockCrash);
+            Assert.Equal("lugar.pieza", moment.Place);
+            Assert.True(moment.KeyDay);
+
+            StockMarketRules.Sell(world, Content, world.Player, Nacional, 1000);
+            Assert.False(StockMarketRules.CrashedNow(world, world.Player));
+        }
+
+        [Fact]
+        public void EnElDesplome_VenderLoVendeTodo_ComprarUsaLaDecimaParteDeTuPlata_YTuParejaTeEscribe()
+        {
+            (LifeSession session, _) = Crash();
+            World world = session.World;
+            Character player = world.Player;
+
+            StockMarketRules.ReactToCrash(world, Content, player, StockMarketRules.CrashBuy);
+            StockHolding fund = player.Portfolio!.Holding(Chile.IndexFund!)!;
+            Assert.True(fund.Cost <= 5000000m * 0.1m && fund.Cost > 5000000m * 0.09m, $"puso {fund.Cost}");
+            Assert.Contains("diario.bolsa.desplome.compre", world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+
+            StockMarketRules.ReactToCrash(world, Content, player, StockMarketRules.CrashSell);
+            Assert.Empty(player.Portfolio.Holdings);
+            Assert.Contains("diario.bolsa.desplome.vendi", world.Journal.Where(j => j.CharacterId == player.Id).Select(j => j.TextKey));
+
+            Assert.All(StockMarketRules.CrashJournals, j => Assert.Contains(Content.ChatsForJournal(j), c => c.From == "pareja"));
+        }
+
+        [Fact]
+        public void SiElPaisEntraEnCrisis_ElMomentoDelDesplomeLlegaEseMes()
+        {
+            LifeSession session = Investor();
+            World world = session.World;
+            StockMarket market = StockMarketRules.Ensure(world, Content, "pais.chile")!;
+            StockMarketRules.Buy(world, Content, world.Player, Nacional, 1000);
+            Play(session, 1);
+            while (session.Pending != null)
+            {
+                session.Choose(session.Pending.AvailableOptions[0]);
+            }
+
+            world.EconomyOf("pais.chile")!.PhaseId = "economia.ciclo.crisis";
+            session.Advance(1);
+
+            Assert.Contains(market.Events, e => e.EventId == StockMarketRules.CrashEvent);
+            Assert.Contains(world.PendingEvents, p => p.CharacterId == world.PlayerId && p.EventId == "evento.chile.bolsa.desplome");
         }
     }
 }
