@@ -1331,6 +1331,84 @@ namespace MistakesLife.Core.Tests
             return seen;
         }
 
+        /// <summary>
+        /// Vidas en Argentina a los 30 con una propiedad elegida (la mitad en La Matanza y la mitad en Caballito)
+        /// y el crédito UVA del Banco de la Patria aceptado, que siguen los papeles hasta la escritura y las
+        /// llaves (D7b-2b): la reserva, la tasación baja, la inhibición del vendedor y la firma en la escribanía.
+        /// </summary>
+        public static HashSet<string> ArgentinaHomePaperworkEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3300 + (ulong)i, "pais.argentina");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null)
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
+                player.Chats ??= new Devices.ChatInbox(world.Journal.Count);
+                if (player.Account == null || player.Account.BankId != "banco.argentina.patria")
+                {
+                    player.Account = null;
+                    Effect.Parse("jugador.abrir_cuenta('banco.argentina.patria')").Apply(scope);
+                }
+
+                player.Account!.CreditScore = 700;
+                player.Routine = new Life.Routine("libre");
+                string commune = i % 2 == 0 ? "comuna.la_matanza" : "comuna.caballito";
+                Economy.SaleListing? listing = Economy.PurchaseRules.Listings(world, content, player, commune).FirstOrDefault();
+                if (listing == null)
+                {
+                    continue;
+                }
+
+                var agent = new Character(world.NextCharacterId(), "Martín", "Inmobiliaria", Sex.Male, player.BirthDate.AddWeeks(-10 * GameDate.WeeksPerYear),
+                    new Personality(50, 50, 50, 50, 50), new Stats(80, 80, 50)) { Residence = player.Residence };
+                world.AddCharacter(agent);
+                agent.SetFlag(Economy.HomeVisitRules.AgentFlag(player, listing.CommuneId));
+                player.HomePurchase = new Economy.HomePurchase(listing.Id, listing.CommuneId, listing.TypeId, listing.UnitPrice, listing.BaseCommonFees, listing.Floor, agent.Id, world.Date)
+                {
+                    Stage = Economy.HomePurchaseStage.Chosen,
+                    DownShare = 0.25,
+                    Years = 20,
+                };
+                // Con la inflación de cada vida los precios cambian: la plata y el sueldo van según el precio.
+                decimal price = Economy.MortgageRules.CashPrice(world, content, player);
+                player.Money = price;
+                decimal net = price / 10;
+                player.Job = new Economy.Job(Economy.JobKind.Employee, net, 1) { MonthsInJob = 24 };
+                player.LastPayslip = new Economy.Payslip(world.Date, Economy.JobKind.Employee, net, new List<Economy.PayslipLine>(), net);
+                player.HomePurchase.Requests.Add(new Economy.MortgageRequest("banco.argentina.patria", world.Date) { Result = Economy.MortgageRules.Approved, Seen = true });
+                Economy.MortgageRules.Accept(world, content, player, "banco.argentina.patria");
+                int before = world.EventHistory.Count;
+                for (int week = 0; week < 50 && player.Home == null && player.HomePurchase != null && player.IsAlive; week++)
+                {
+                    session.Advance(1);
+                    while (session.Pending is PendingEvent pending)
+                    {
+                        session.Choose(pending.AvailableOptions[0]);
+                    }
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
         private static void Play(LifeSession session, int age)
         {
             PlayUntilWeek(session, age * GameDate.WeeksPerYear);

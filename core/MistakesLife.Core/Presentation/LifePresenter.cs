@@ -4067,7 +4067,7 @@ namespace MistakesLife.Core.Presentation
                 Reading = reading,
                 Papers = documents,
                 Lease = LeaseNotice(player, papers),
-                NoticeLabel = HomeKeysRules.CanGiveNotice(player) ? T("ui.tramites.arriendo.avisar") : string.Empty,
+                NoticeLabel = HomeKeysRules.CanGiveNotice(player) && HomeKeysRules.HasNoticeMonths(Session.Content, player) ? T("ui.tramites.arriendo.avisar") : string.Empty,
                 Dividend = DividendLabel(player, terms, unit),
             };
         }
@@ -4083,6 +4083,18 @@ namespace MistakesLife.Core.Presentation
 
             World world = Session.World;
             int months = PaperworkRules.Definition(Session.Content, player)?.LeaseNoticeMonths ?? 0;
+            if (months == 0)
+            {
+                // Argentina: sin aviso; si te vas antes de que termine el contrato pagas una multa.
+                decimal fine = HomeKeysRules.NoticeCost(world, Session.Content, player);
+                if (fine > 0)
+                {
+                    lines.Add(Text("ui.tramites.arriendo.multa", player.Lease.MonthsLeft, MoneyLabel(fine)));
+                }
+
+                return lines;
+            }
+
             lines.Add(Text("ui.tramites.arriendo.pide", months));
             if (HomeKeysRules.NoticeEnds(Session.Content, player) is GameDate ends)
             {

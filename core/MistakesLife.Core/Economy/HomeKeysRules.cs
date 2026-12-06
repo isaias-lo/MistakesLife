@@ -46,10 +46,13 @@ namespace MistakesLife.Core.Economy
         public const string CommonFeesDebtMovement = "movimiento.deuda_gastos_comunes";
         public const string DampMovement = "movimiento.arreglo_humedad";
 
+        /// <summary>La multa por dejar el alquiler antes de que termine el contrato (Argentina, D7b-2b).</summary>
+        public const string BreakMovement = "movimiento.rescision_alquiler";
+
         /// <summary>Los textos de las llaves, la mudanza y el arriendo en "Mis trámites" (para revisar que existan).</summary>
         public static readonly string[] TextKeys =
         {
-            NoticeMovement, CommonFeesDebtMovement, DampMovement, "ui.tramites.llaves", "ui.tramites.llaves.detalle", "ui.tramites.llaves.dia", "ui.tramites.llaves.hoy", "ui.tramites.llaves.tienes",
+            NoticeMovement, CommonFeesDebtMovement, DampMovement, BreakMovement, "ui.tramites.arriendo.multa", "ui.tramites.llaves", "ui.tramites.llaves.detalle", "ui.tramites.llaves.dia", "ui.tramites.llaves.hoy", "ui.tramites.llaves.tienes",
             "ui.tramites.mudanza", "ui.tramites.mudanza.detalle", "ui.tramites.mudanza.dia", "ui.tramites.mudanza.vives", "ui.tramites.arriendo",
             "ui.tramites.arriendo.pide", "ui.tramites.arriendo.avisaste", "ui.tramites.arriendo.cumplido", "ui.tramites.arriendo.pagarias",
             "ui.tramites.arriendo.avisar", "ui.tramites.dividendo", "ui.tramites.dividendo.desde", "ui.tramites.nota.tuya", "ui.mitecho.estado.tuya",
@@ -126,6 +129,10 @@ namespace MistakesLife.Core.Economy
             return DebtSystem.PaymentOf(next, type, priceIndex);
         }
 
+        /// <summary>Si el contrato de su país pide meses de aviso (Chile); en Argentina no hay aviso, hay multa por irse antes.</summary>
+        public static bool HasNoticeMonths(ContentDatabase content, Character player) =>
+            (PaperworkRules.Definition(content, player)?.LeaseNoticeMonths ?? 0) > 0;
+
         /// <summary>Con cuántas semanas hay que avisarle al arrendador (los meses del contrato).</summary>
         public static int NoticeWeeks(ContentDatabase content, Character player) =>
             (int)Math.Ceiling((PaperworkRules.Definition(content, player)?.LeaseNoticeMonths ?? 0) * WeeksPerMonth);
@@ -172,13 +179,20 @@ namespace MistakesLife.Core.Economy
         /// <summary>Lo que pagaría de arriendo si se va hoy, a precios de hoy (su parte, si lo comparte).</summary>
         public static decimal NoticeCost(World world, ContentDatabase content, Character player)
         {
+            double priceIndex = world.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+            double breakShare = PaperworkRules.Definition(content, player)?.LeaseBreakShare ?? 0;
+            if (breakShare > 0 && player.Lease != null)
+            {
+                // Argentina (art. 1221): te puedes ir cuando quieras pagando una parte de lo que falta del contrato.
+                return Math.Round((decimal)breakShare * player.Lease.MonthsLeft * ExpenseSystem.RentShare(world, content, player, priceIndex), 0, MidpointRounding.AwayFromZero);
+            }
+
             int months = MonthsToPay(world, content, player);
             if (months == 0)
             {
                 return 0;
             }
 
-            double priceIndex = world.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
             return months * ExpenseSystem.RentShare(world, content, player, priceIndex);
         }
 
@@ -239,7 +253,7 @@ namespace MistakesLife.Core.Economy
                 decimal cost = NoticeCost(world, content, player);
                 if (cost > 0)
                 {
-                    player.Move(world.Date, NoticeMovement, -cost, player.Lease.TypeId);
+                    player.Move(world.Date, HasNoticeMonths(content, player) ? NoticeMovement : BreakMovement, -cost, player.Lease.TypeId);
                 }
 
                 player.Lease.ClearRoommates();

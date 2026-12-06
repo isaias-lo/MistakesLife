@@ -632,5 +632,6 @@
   "ui.presupuesto.dividendo_nota": "el crédito de tu casa, con sus seguros · sale solo cada mes",
   "movimiento.certificado_dominio": "Certificado de dominio vigente del Conservador",
   "movimiento.deuda_gastos_comunes": "Deuda de gastos comunes de los dueños anteriores",
-  "movimiento.arreglo_humedad": "Arreglo de la humedad de la casa"
+  "movimiento.arreglo_humedad": "Arreglo de la humedad de la casa",
+  "movimiento.rescision_alquiler": "Multa por dejar el alquiler antes de que termine el contrato"
 }
