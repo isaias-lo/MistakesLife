@@ -28,6 +28,18 @@ namespace MistakesLife.Core.Presentation
 
         public LifeBarLevel Level { get; }
 
+        /// <summary>
+        /// Cómo estaba al empezar el mes (D15-5, idea 18), o null si todavía no se anotó: la barra
+        /// se llena desde ahí y deja una rayita en ese valor.
+        /// </summary>
+        public int? Previous { get; set; }
+
+        /// <summary>Cuánto cambió desde que empezó el mes (0 si no se sabe).</summary>
+        public int Change => Previous.HasValue ? Value - Previous.Value : 0;
+
+        /// <summary>El cambio en palabras: "+4 este mes", "−6 este mes" o vacío si no cambió.</summary>
+        public string ChangeLabel { get; set; } = string.Empty;
+
         /// <summary>El nivel de un valor de 0 a 100.</summary>
         public static LifeBarLevel LevelOf(int value) =>
             value >= GoodFrom ? LifeBarLevel.Good : value >= MiddleFrom ? LifeBarLevel.Middle : LifeBarLevel.Low;
