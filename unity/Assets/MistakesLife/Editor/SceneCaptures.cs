@@ -675,6 +675,7 @@ namespace MistakesLife.Unity.Editor
             count += WitnessCard(content, folder);
             count += MomentScenes(content, folder);
             count += DisabilityBoard(content, folder);
+            count += StockMeetingRoom(content, folder);
             count += MomentTones(content, folder);
             return count;
         }
@@ -837,6 +838,91 @@ namespace MistakesLife.Unity.Editor
 
             Debug.LogWarning("Capturas: ningún mes dejó la escena en un lugar para pantalla-mes-escena.png.");
 
+            return count;
+        }
+
+        /// <summary>
+        /// Mercado 4b: el salón del hotel el día de la junta de accionistas, con quien preside el
+        /// directorio (pantalla-mercado-junta-salon.png), y la ficha de la empresa después de pedir la
+        /// palabra, con lo que dice el acta (pantalla-mercado-junta-acta.png). Usa una vida propia
+        /// de Chile, de 30 años, con acciones del Banco Nacional, que decide ir en persona.
+        /// </summary>
+        private static int StockMeetingRoom(ContentDatabase content, string folder)
+        {
+            const string share = "accion.chile.banco_nacional";
+            var life = new LifePresenter(new LifeSession(content, 3500, "pais.chile"));
+            for (int step = 0; step < 800 && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 30; step++)
+            {
+                if (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(0);
+                }
+                else
+                {
+                    life.AdvanceUntilSomething();
+                }
+            }
+
+            while (life.Phase == LifePhase.Choosing)
+            {
+                life.Choose(0);
+            }
+
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (life.Phase == LifePhase.Over || player.Residence?.CountryId != "pais.chile")
+            {
+                Debug.LogWarning("Capturas: la vida de Chile no llegó a los 30; no sale pantalla-mercado-junta-salon.png.");
+                return 0;
+            }
+
+            var scope = new EventScope(world, content, player, null, readOnly: false);
+            Effect.Parse("jugador.dar_celular()").Apply(scope);
+            MistakesLife.Core.Devices.PhoneRules.CreateMail(world, player);
+            if (player.Account == null)
+            {
+                Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(scope);
+            }
+
+            player.Money = 3000000m;
+            MistakesLife.Core.Economy.StockMarketRules.Ensure(world, content, "pais.chile");
+            MistakesLife.Core.Economy.StockMarketRules.Buy(world, content, player, share, 800);
+            int count = 0;
+            for (int step = 0; step < 80; step++)
+            {
+                if (life.Phase != LifePhase.Choosing)
+                {
+                    if (MistakesLife.Core.Economy.StockMeetingRules.Pending(world, player, share) is MistakesLife.Core.Economy.StockMeeting meeting && !meeting.InPerson)
+                    {
+                        life.GoToStockMeeting(share, true);
+                    }
+
+                    life.AdvanceWeek();
+                    continue;
+                }
+
+                if (life.Session.Pending?.EventId == "evento.chile.bolsa.junta_en_persona")
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta-salon.png"));
+                    life.Choose(0);
+                    _mercadoInstrument = share;
+                    MercadoScreen.ShowMeetingForCapture = true;
+                    try
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta-acta.png"), phone: PhoneCapture.MercadoCard);
+                    }
+                    finally
+                    {
+                        MercadoScreen.ShowMeetingForCapture = false;
+                    }
+
+                    return count;
+                }
+
+                life.Choose(0);
+            }
+
+            Debug.LogWarning("Capturas: no llegó la junta en persona; no sale pantalla-mercado-junta-salon.png.");
             return count;
         }
 

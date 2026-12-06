@@ -47,7 +47,7 @@ namespace MistakesLife.Core.Saving
                     PhaseId = m.PhaseId,
                     Quotes = m.Quotes.Values.Select(q => new StockQuoteData
                     {
-                        InstrumentId = q.InstrumentId, Price = q.Price, DayCloses = q.DayCloses.ToList(), WeekCloses = q.WeekCloses.ToList(), CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, LastDividend = q.LastDividend,
+                        InstrumentId = q.InstrumentId, Price = q.Price, DayCloses = q.DayCloses.ToList(), WeekCloses = q.WeekCloses.ToList(), CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, ChairId = q.ChairId, LastDividend = q.LastDividend,
                     }).ToList(),
                     DaysClosed = m.DaysClosed,
                     Events = m.Events.Select(e => new StockMarketEventData { Week = e.Date.TotalWeeks, Day = e.Day, InstrumentId = e.InstrumentId, EventId = e.EventId, Change = e.Change }).ToList(),
@@ -60,7 +60,7 @@ namespace MistakesLife.Core.Saving
                     Meetings = m.Meetings.Select(j => new StockMeetingData
                     {
                         CharacterId = j.CharacterId, InstrumentId = j.InstrumentId, Week = j.Date.TotalWeeks, Dividend = j.Dividend, Vote = (int)j.Vote, Director = (int)j.Director,
-                        Held = j.Held, Units = j.Units, InFavor = j.InFavor,
+                        Held = j.Held, Units = j.Units, InFavor = j.InFavor, InPerson = j.InPerson, Question = j.Question,
                     }).ToList(),
                 }).ToList(),
                 LawChanges = world.LawChanges.OrderBy(l => l.Key, System.StringComparer.Ordinal).Select(l => WriteLaw(l.Key, l.Value)).ToList(),

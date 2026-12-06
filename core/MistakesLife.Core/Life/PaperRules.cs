@@ -8,7 +8,7 @@ namespace MistakesLife.Core.Life
     /// en la vida real los produce: firmar un contrato con una empresa (no hay contrato en un
     /// trabajo informal ni a honorarios), irse de esa pega (el finiquito), titularse, terminar el
     /// colegio, arrendar, recibir las llaves de su casa, una licencia médica o el dictamen de la
-    /// pensión de invalidez. Los anota <see cref="PaperSystem"/>.
+    /// pensión de invalidez, o ir a una junta de accionistas. Los anota <see cref="PaperSystem"/>.
     /// </summary>
     public static class PaperRules
     {
@@ -21,11 +21,14 @@ namespace MistakesLife.Core.Life
         public const string SickLeave = "licencia_medica";
         public const string Disability = "invalidez";
 
+        /// <summary>La credencial de una junta de accionistas a la que fuiste en persona (Mercado 4b, idea 14).</summary>
+        public const string Meeting = "junta";
+
         /// <summary>Todos los papeles que puede haber.</summary>
-        public static readonly string[] Kinds = { Contract, Severance, Degree, School, Lease, Deed, SickLeave, Disability };
+        public static readonly string[] Kinds = { Contract, Severance, Degree, School, Lease, Deed, SickLeave, Disability, Meeting };
 
         /// <summary>Las pestañas de la carpeta, en orden.</summary>
-        public static readonly string[] Groups = { "trabajo", "estudios", "casa", "salud" };
+        public static readonly string[] Groups = { "trabajo", "estudios", "casa", "dinero", "salud" };
 
         /// <summary>En qué pestaña va cada papel.</summary>
         public static string GroupOf(string kind)
@@ -41,6 +44,8 @@ namespace MistakesLife.Core.Life
                 case Lease:
                 case Deed:
                     return "casa";
+                case Meeting:
+                    return "dinero";
                 default:
                     return "salud";
             }
