@@ -15,6 +15,19 @@ namespace MistakesLife.Core.Tests
     {
         private static ContentDatabase Content => RepoPacks.Content;
 
+        /// <summary>La primera vida desde <paramref name="seed"/> cuyo papá la reconoció (existe en el mundo).</summary>
+        private static LifeSession WithFather(ulong seed)
+        {
+            while (true)
+            {
+                var session = new LifeSession(Content, seed++);
+                if (session.World.Player.FatherId.HasValue)
+                {
+                    return session;
+                }
+            }
+        }
+
         /// <summary>Un hijo más de la mamá y el papá del jugador, para ver qué puede salir.</summary>
         private static Character Sibling(World world, Sex sex)
         {
@@ -38,6 +51,11 @@ namespace MistakesLife.Core.Tests
                 session.Advance(1);
                 World world = session.World;
                 Character player = world.Player;
+                if (!player.FatherId.HasValue)
+                {
+                    continue; // sin papá reconocido (familias distintas al nacer)
+                }
+
                 Face face = player.Face!;
                 Face mother = world.GetCharacter(player.MotherId!.Value).Face!;
                 Face father = world.GetCharacter(player.FatherId!.Value).Face!;
@@ -55,7 +73,7 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Rostro_DosPapasDeOjosCafeQueTraenAzul_PuedenTenerHijosDeOjosAzules()
         {
-            var session = new LifeSession(Content, 4);
+            var session = WithFather(4);
             World world = session.World;
             Character player = world.Player;
             Face mother = session.FaceOf(world.GetCharacter(player.MotherId!.Value));
@@ -101,13 +119,18 @@ namespace MistakesLife.Core.Tests
 
                 World world = session.World;
                 Face mother = world.GetCharacter(world.Player.MotherId!.Value).Face!;
-                Face father = world.GetCharacter(world.Player.FatherId!.Value).Face!;
                 Assert.True(world.Player.Face!.Chosen);
                 Assert.Contains(EyeColor.Green, new[] { mother.EyesFromMother, mother.EyesFromFather });
-                Assert.Contains(EyeColor.Green, new[] { father.EyesFromMother, father.EyesFromFather });
                 Assert.Contains(HairColor.Red, new[] { mother.HairFromMother, mother.HairFromFather });
-                Assert.Contains(HairColor.Red, new[] { father.HairFromMother, father.HairFromFather });
                 Assert.InRange(mother.SkinTone, 90 - FaceRules.SkinSpread, 100);
+                if (!world.Player.FatherId.HasValue)
+                {
+                    continue; // sin papá reconocido: no hay papá que calce
+                }
+
+                Face father = world.GetCharacter(world.Player.FatherId!.Value).Face!;
+                Assert.Contains(EyeColor.Green, new[] { father.EyesFromMother, father.EyesFromFather });
+                Assert.Contains(HairColor.Red, new[] { father.HairFromMother, father.HairFromFather });
                 Assert.InRange(father.SkinTone, 90 - FaceRules.SkinSpread, 100);
             }
         }

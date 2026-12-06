@@ -153,6 +153,7 @@ namespace MistakesLife.Core.Saving
                 InheritedLooks = d.InheritedLooks,
                 Face = FaceOf(d.Face),
                 SharedCustody = d.SharedCustody,
+                Upbringing = d.Upbringing == null ? Upbringing.Parents : Parse<Upbringing>(d.Upbringing),
                 HouseholdLevel = d.HouseholdLevel,
                 Money = d.Money,
                 MonthsInRed = d.MonthsInRed,

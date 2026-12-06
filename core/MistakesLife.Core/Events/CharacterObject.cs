@@ -385,6 +385,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber(CoupleRules.WeeksInStage(((EventScope)scope).World, _character));
                 case "vive_con_pareja":
                     return Value.FromBool(CoupleRules.LivesWithPartner(((EventScope)scope).World, _character));
+                case "crianza":
+                    return Value.FromText(UpbringingKey(_character.Upbringing));
                 case "en_viudez":
                     return Value.FromBool(CoupleRules.WeeksWidowed(((EventScope)scope).World, _character).HasValue);
                 case "semanas_viudez":
@@ -932,6 +934,22 @@ namespace MistakesLife.Core.Events
         {
             return _viewer ?? throw new ScriptException(
                 $"{member} solo se usa en otra persona a la que se llega desde alguien (es sobre lo que siente por él), por ejemplo jugador.madre.{member} o jugador.amigo.{member}.");
+        }
+
+        /// <summary>Con quién se cría, como texto del lenguaje de condiciones (jugador.crianza).</summary>
+        public static string UpbringingKey(Upbringing upbringing)
+        {
+            switch (upbringing)
+            {
+                case Upbringing.WithGrandparents:
+                    return "con_abuelos";
+                case Upbringing.Relatives:
+                    return "familia";
+                case Upbringing.Residence:
+                    return "residencia";
+                default:
+                    return "padres";
+            }
         }
 
         /// <summary>Clave de la etapa con su pareja (jugador.etapa_pareja).</summary>

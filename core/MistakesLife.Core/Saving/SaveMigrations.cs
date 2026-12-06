@@ -539,6 +539,10 @@ namespace MistakesLife.Core.Saving
             // 86 → 87: las ayudas técnicas de la invalidez (D8-3b parte 3). Una invalidez guardada no
             // tiene ayudas: la persona las compra o las postula desde hoy.
             [86] = save => { },
+
+            // 87 → 88: aparece con quién se cría cada persona ("upbringing", familias distintas al nacer). Si
+            // falta, se crió con sus papás, como todas las vidas de antes.
+            [87] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

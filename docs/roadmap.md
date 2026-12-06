@@ -355,6 +355,17 @@ Diagnóstico completo (2026-11-03): [Qué le falta al núcleo de MistakesLife](h
 | S4 | Listas de espera de la red pública para especialistas y cirugías | Pendiente |
 | S5 | Estilo de vida que enferma o protege (tabaco, alcohol, sedentarismo, comida) según las decisiones del jugador | Pendiente |
 
+## Familias distintas al nacer (pedido de Isaias del 05-12-2026)
+
+La familia empieza al nacer con las proporciones reales del país y cambia con los años por razones reales (Isaias eligió esto el 06-12-2026). Ideas aprobadas para las pantallas: árbol familiar, ficha del Registro Civil al nacer, foto familiar que cambia, hermanos que ayudan o compiten, tu pieza en 3D y carpeta del caso.
+
+| Tarea | Qué incluye | Estado |
+|---|---|---|
+| F1 | Con quién naces (`familia_al_nacer` en country.json, `Life/BirthFamilyRules.cs`): mamá y papá juntos, solo mamá (a veces sin papá reconocido), solo papá, tu abuela como familia de acogida o una residencia; a veces en la casa de los abuelos; hermanos mayores. `jugador.crianza`, guardado versión 88. Si armas tu cara, tus papás y abuelos biológicos se te parecen | Hecha |
+| F2 | La familia cambia en la infancia: separación de tus papás, padrastro o madrastra, pensión de alimentos, tuición, muerte de uno de ellos, hermanos menores. Textos que dicen "tus papás" según con quién vives. Meta: a los 17, ~69 % con ambos (Mapa de la Niñez) | Pendiente |
+| F3 | Cuidado del Estado: familia de acogida, residencia (Mejor Niñez / hogar convivencial), adopción y egreso a los 18 con las ayudas reales (Ley 27.364 en Argentina) | Pendiente |
+| F4 | Pantallas y 3D en Blender (residencia, casa de los abuelos, pieza compartida), con bocetos y tablero de ideas antes de programar | Pendiente |
+
 ## Forma de trabajar (detalle en `docs/trabajo-en-paralelo.md`)
 
 | Tarea | Qué incluye | Estado |
