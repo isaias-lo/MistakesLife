@@ -498,5 +498,10 @@
   "ui.tramites.vecino.nada": "Casa seca, vecinos tranquilos y los dueños al día",
   "ui.tramites.vecino.humedad": "En invierno salen manchas de humedad que los dueños pintaron",
   "ui.tramites.vecino.ruido": "El vecino hace fiestas casi todos los fines de semana",
-  "ui.tramites.vecino.deuda_gastos_comunes": "Los dueños deben gastos comunes: el corredor les pidió ponerse al día"
+  "ui.tramites.vecino.deuda_gastos_comunes": "Los dueños deben gastos comunes: el corredor les pidió ponerse al día",
+  "diario.casa.titulos.inhibicion": "El escribano pidió los certificados y el vendedor está inhibido: tiene una deuda que le impide vender hasta que la levante.",
+  "ui.tramites.problema.inhibicion": "una inhibición del vendedor",
+  "ui.tramites.arriendo.multa": "Te quedan {0} meses de contrato. Si te vas antes, pagas el 10 % de lo que falta: {1}",
+  "chat.corredor.titulos_inhibicion": "Me llamó el escribano: el vendedor está inhibido por una deuda y así no puede escriturar. Dice que la va a levantar, pero eso demora.",
+  "chat.corredor.titulos_inhibicion.resp.lo_pienso": "Uf. Dejame pensar qué hago."
 }

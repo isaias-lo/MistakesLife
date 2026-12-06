@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
 
 namespace MistakesLife.Core.Content
@@ -33,5 +34,17 @@ namespace MistakesLife.Core.Content
         /// <summary>Si solo se cobra cuando compras con crédito (la tasación la pide el banco).</summary>
         [JsonProperty("solo_credito")]
         public bool LoanOnly { get; set; }
+
+        /// <summary>
+        /// Hasta qué precio la compra no paga este gasto, en pesos de los paquetes (se reajusta con los precios):
+        /// sobre ese monto, "parte_precio" se cobra solo por lo que lo pasa (D7b-2b: el impuesto de sellos de la
+        /// Ciudad de Buenos Aires con la exención de vivienda única). 0 = sin exención.
+        /// </summary>
+        [JsonProperty("exento_hasta")]
+        public decimal ExemptUpTo { get; set; }
+
+        /// <summary>Las comunas (o barrios) donde se cobra este gasto; vacío = en todas.</summary>
+        [JsonProperty("comunas")]
+        public List<string> Communes { get; set; } = new List<string>();
     }
 }

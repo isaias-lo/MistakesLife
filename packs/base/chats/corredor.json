@@ -281,5 +281,17 @@
         "carino": -1
       }
     ]
+  },
+  {
+    "id": "chat.corredor.titulos_inhibicion",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.titulos.inhibicion"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.titulos_inhibicion.resp.lo_pienso"
+      }
+    ]
   }
 ]

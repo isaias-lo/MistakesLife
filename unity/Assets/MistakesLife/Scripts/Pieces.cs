@@ -1959,6 +1959,52 @@ namespace MistakesLife.Unity
             return row;
         }
 
+        /// <summary>Ancho que deja libre la línea de arriba del expediente cerrado, para el timbre.</summary>
+        private const float ClosedFileStampRoom = 270f;
+
+        /// <summary>
+        /// El expediente cerrado de una vida (D15-5f, idea 16): papel beige con "Expediente
+        /// cerrado" y los años, el nombre grande, cuánto vivió y un sello por línea. Lo logrado va
+        /// en verde oscuro, en negrita y con su marca (■); lo que faltó va con su marca vacía (□) y
+        /// la palabra "no logrado" escrita: el color nunca va solo. Devuelve los sellos logrados,
+        /// para que caigan uno tras otro.
+        /// </summary>
+        public static List<RectTransform> ClosedFile(Transform parent, string kicker, string name, string lived,
+            IEnumerable<(string Label, bool Done)> seals, string count, string notDone, out RectTransform file)
+        {
+            file = Stack(parent, "Expediente cerrado", 10);
+            Image paper = file.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            file.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 26, 30);
+
+            // La línea de arriba deja libre la esquina donde cae el timbre "Cerrado", para que no tape los años.
+            TextMeshProUGUI head = UiFactory.Label(file, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            head.textWrappingMode = TextWrappingModes.Normal;
+            head.margin = new Vector4(0f, 0f, ClosedFileStampRoom, 0f);
+            UiFactory.Label(file, name, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(file, lived, TextSize.Body, Theme.PaperInk);
+            RuleOf(file, Theme.PaperRule, 2);
+
+            var stamped = new List<RectTransform>();
+            foreach ((string label, bool done) in seals)
+            {
+                TextMeshProUGUI line = done
+                    ? UiFactory.Label(file, "■ " + label, TextSize.Emphasis, Theme.GoodPaperInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono)
+                    : UiFactory.Label(file, "□ " + label + " · " + notDone, TextSize.Body, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+                if (done)
+                {
+                    stamped.Add(line.rectTransform);
+                }
+            }
+
+            RuleOf(file, Theme.PaperRule, 2);
+            UiFactory.Label(file, count, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            return stamped;
+        }
+
         /// <summary>
         /// La hoja del calendario del mes (D15-5e, idea 12): papel beige con los agujeros del
         /// anillado arriba, el mes grande, el año y tu edad, y lo que trae el mes con un punto por
