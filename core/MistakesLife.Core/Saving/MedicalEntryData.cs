@@ -15,7 +15,7 @@ namespace MistakesLife.Core.Saving
 
         public string? PlaceId { get; set; }
 
-        /// <summary>Las causas que vio el médico (desde la versión 90); null si no había.</summary>
+        /// <summary>Las causas que vio el médico (desde la versión 91); null si no había.</summary>
         public List<string>? Causes { get; set; }
     }
 }

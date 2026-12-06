@@ -92,6 +92,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("datos")]
         public StockTipDefinition? Tips { get; set; }
 
+        /// <summary>La junta ordinaria de accionistas de cada año, o null si el país no la tiene.</summary>
+        [JsonProperty("junta")]
+        public StockMeetingDefinition? Meeting { get; set; }
+
         [JsonProperty("hechos")]
         public List<StockEventDefinition> Events { get; set; } = new List<StockEventDefinition>();
 
