@@ -25,6 +25,20 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void Simulador_DensidadDeCotizacion_SeparaMujeresYHombres()
+        {
+            // 8 vidas hasta los 66: la densidad de todos queda entre la de las mujeres y la de los hombres.
+            SimulationReport report = new LifeSimulator(RepoPacks.Content).Run(lives: 8, finalAge: 66);
+
+            Assert.InRange(report.WomenContributionDensity, 0.0, 1.0);
+            Assert.InRange(report.MenContributionDensity, 0.0, 1.0);
+            double low = System.Math.Min(report.WomenContributionDensity, report.MenContributionDensity);
+            double high = System.Math.Max(report.WomenContributionDensity, report.MenContributionDensity);
+            Assert.InRange(report.AverageContributionDensity, low - 1e-9, high + 1e-9);
+            Assert.Contains("(mujeres ", report.ToMarkdown());
+        }
+
+        [Fact]
         public void Simulador_VidasAlMismoTiempo_DaElMismoInformeQueDeAUna()
         {
             // 9 vidas con 2 a la vez: así se juegan en más de una tanda (de 8) y la última queda a medias.

@@ -176,6 +176,16 @@ Sigue pendiente: ocupación de 55 a 64 (71 % contra 61 %) y de 20 a 24 (78 % con
 
 Sigue pendiente: ocupación de 55 a 64 (67 % contra 61 %) y de 20 a 24 (71 % contra 42 %), informalidad de 25 a 64, desocupación de 65 y más, y los meses cotizados (65 % contra 54 %).
 
+### Sexta ronda: las mujeres cotizan menos (N18, 2026-12-06)
+
+| Dato real | Fuente | En el juego antes → ahora | Qué se ajustó |
+|---|---|---|---|
+| Densidad de cotización desde la afiliación: mujeres 49,6 %, hombres 57,9 % (junio 2024); nuevas pensionadas 46 % y nuevos pensionados 65 % (marzo 2026) | Superintendencia de Pensiones, Informe de Género ([Hacienda](https://www.hacienda.cl/noticias-y-eventos/noticias/reforma-previsional-superintendencia-de-pensiones-presenta-datos-de-brecha-de)); análisis FEN U. de Chile (2026) | Meses cotizados de los 18 a los 65: mujeres 56 % y hombres 60 % → mujeres 55 % y hombres 65 % (400 vidas hasta los 66) | Lo de abajo. El simulador ahora separa la densidad por sexo |
+| El 95 % de quienes están fuera de la fuerza de trabajo por razones familiares permanentes son mujeres (1.330.547 mujeres y 69.835 hombres, mar-may 2023) | ENE del INE, en el [informe de género de OCEC UDP](https://ocec.udp.cl/cms/wp-content/uploads/2023/07/Informe-UDP-Género-VF.pdf) | El momento de dejar la pega para cuidar a los hijos llegaba igual a todos (0,3 al año) | `evento.cuidar_hijos_en_casa`: `probabilidad_por` 0,57 al año para las mujeres y 0,03 para los hombres (19 a 1, el promedio sigue en 0,3). Decide el jugador: un hombre también puede quedarse. Decisión de Isaias (06-12-2026) |
+| 7 de cada 10 personas cuidadoras de adultos con dependencia son mujeres | [ENDIDE 2022, informe de personas cuidadoras](https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/endide/Informe_ENDIDE_PersonasCuidadoras.pdf) (Ministerio de Desarrollo Social) | El momento de dejar la pega para cuidar a la mamá o al papá llegaba igual a todos (0,3) | `evento.cuidar_familiar`: 0,42 al año las mujeres y 0,18 los hombres (7 a 3, promedio 0,3) |
+
+Las mujeres del juego siguen cotizando algo más que las reales (55 % contra 46-50 %): cuántas eligen quedarse en casa depende de la personalidad (la tendencia del simulador), no del mundo. Sigue pendiente: ocupación de 55 a 64 (69 % contra 61 %), de 20 a 24, informalidad de 35 a 64 y desocupación de 65 y más.
+
 ## Buscar trabajo (N11, 2026-11-10)
 
 El trabajo con contrato ya no llega solo: se busca (`economia.busqueda_trabajo` en `country.json`, eventos en `packs/base/events/busqueda.json`). Lo que sale de datos y lo que es estimación:
