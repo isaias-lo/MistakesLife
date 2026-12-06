@@ -10,8 +10,12 @@ namespace MistakesLife.Core.Presentation
     public sealed class ConsultView
     {
         public ConsultView(string diagnosisId, string title, string doctor, string when, string rest, string medicine,
-            IReadOnlyList<ConsultCauseView> causes, string advice)
+            IReadOnlyList<ConsultCauseView> causes, string advice, string medicineBox = "",
+            IReadOnlyList<MedicineChoiceView>? medicineChoices = null, string medicineBought = "")
         {
+            MedicineBox = medicineBox;
+            MedicineChoices = medicineChoices ?? new List<MedicineChoiceView>();
+            MedicineBought = medicineBought;
             DiagnosisId = diagnosisId;
             Title = title;
             Doctor = doctor;
@@ -45,5 +49,14 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Lo que te recomienda, o vacío si no viste ninguna causa.</summary>
         public string Advice { get; }
+
+        /// <summary>La caja que se compra ("16 comprimidos de 500 mg"), o vacío si el remedio no tiene precio.</summary>
+        public string MedicineBox { get; }
+
+        /// <summary>Dónde sacar el remedio si todavía no lo saca (D8-E1c); vacío si ya lo sacó o no tiene precio.</summary>
+        public IReadOnlyList<MedicineChoiceView> MedicineChoices { get; }
+
+        /// <summary>Dónde lo sacó y cuánto pagó ("Lo compraste bioequivalente · $1.399"), o vacío.</summary>
+        public string MedicineBought { get; }
     }
 }

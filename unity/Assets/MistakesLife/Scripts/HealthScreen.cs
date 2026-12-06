@@ -691,6 +691,7 @@ namespace MistakesLife.Unity
             RectTransform paper = Pieces.Record(_body, presenter.Text("ui.ficha.titulo"),
                 lines.Count > 0 ? lines : new List<string> { consult.Title }, string.Empty);
             Pieces.ReceiptStamp(paper, presenter.Text("ui.consulta.timbre"), bad: true);
+            DrawMedicine(presenter, consult);
             Pieces.Section(_body, presenter.Text("ui.consulta.por_que"), presenter.Text("ui.consulta.lo_dice"));
             Pieces.CauseList(_body, consult.Causes.Select(c => (c.Text, c.Active)).ToList());
             UiFactory.Label(_body, consult.Advice, TextSize.Note, Theme.MutedInk);
@@ -701,6 +702,42 @@ namespace MistakesLife.Unity
         /// conseguirla en su papel con el precio, lo que pesa en tu mes y, si la da el Estado, lo que
         /// piden con ✓ o ✗. Al elegir, vuelve a tu pieza.
         /// </summary>
+        /// <summary>
+        /// Tu remedio (D8-E1c, idea 29): dónde sacar la receta, cada forma con su precio y para qué
+        /// sirve; o, si ya la sacaste, dónde y cuánto pagaste.
+        /// </summary>
+        private void DrawMedicine(LifePresenter presenter, ConsultView consult)
+        {
+            if (consult.MedicineBought.Length > 0)
+            {
+                Pieces.Section(_body, presenter.Text("ui.remedio.titulo"), consult.Medicine);
+                Pieces.Row(_body, consult.MedicineBought, null, null, RowTone.Normal);
+                return;
+            }
+
+            if (consult.MedicineChoices.Count == 0)
+            {
+                return;
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.remedio.donde"), consult.MedicineBox);
+            foreach (MedicineChoiceView choice in consult.MedicineChoices)
+            {
+                string formId = choice.FormId;
+                string note = choice.CanBuy ? choice.Detail : choice.Note;
+                Pieces.Row(_body, choice.Name, choice.Price, note, choice.CanBuy ? RowTone.Normal : RowTone.Bad,
+                    choice.CanBuy ? () => BuyMedicine(presenter, formId) : (UnityEngine.Events.UnityAction?)null);
+            }
+        }
+
+        private void BuyMedicine(LifePresenter presenter, string formId)
+        {
+            presenter.BuyMedicine(formId);
+            Sounds.Play(Sound.Stamp);
+            Changed?.Invoke();
+            Redraw();
+        }
+
         private void DrawAid(LifePresenter presenter, DisabilityAidSheetView sheet)
         {
             Pieces.TopBar(_top, presenter.Text("ui.ayuda.tu_pieza"), Back);

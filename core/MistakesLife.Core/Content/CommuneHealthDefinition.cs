@@ -28,6 +28,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("fuente")]
         public string? Source { get; set; }
 
+        /// <summary>Si la comuna tiene farmacia popular (D8-E1c): sus vecinos compran ahí los remedios más baratos.</summary>
+        [JsonProperty("farmacia_popular")]
+        public bool PopularPharmacy { get; set; }
+
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
     }

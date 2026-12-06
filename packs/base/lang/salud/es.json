@@ -318,5 +318,20 @@
   "ui.ficha.estado.agudo": "Ya pasó",
   "ui.ficha.veces": "{0} veces · la última, {1}",
   "ui.ficha.una_vez": "Una vez · {0}",
-  "ui.consulta.timbre": "Diagnóstico"
+  "ui.consulta.timbre": "Diagnóstico",
+  "remedio.paracetamol": "Paracetamol 500 mg",
+  "remedio.paracetamol.dosis": "1 cada 8 horas, mientras dure",
+  "remedio.ibuprofeno": "Ibuprofeno 600 mg",
+  "remedio.ibuprofeno.dosis": "1 cada 8 horas, con comida, por una semana",
+  "remedio.ketoprofeno": "Ketoprofeno 150 mg",
+  "remedio.ketoprofeno.dosis": "1 al día, con comida, por diez días",
+  "remedio.sertralina": "Sertralina 50 mg",
+  "remedio.sertralina.dosis": "1 en la mañana, por al menos seis meses",
+  "remedio.zopiclona": "Zopiclona 7,5 mg",
+  "remedio.zopiclona.dosis": "1 antes de dormir, solo unas semanas",
+  "ui.remedio.titulo": "Tu remedio",
+  "ui.remedio.donde": "Dónde lo sacas",
+  "ui.remedio.no_alcanza": "No te alcanza",
+  "ui.remedio.del_consultorio": "Te lo dieron gratis en la farmacia del consultorio.",
+  "ui.remedio.compraste": "Lo compraste: {0} · {1}"
 }

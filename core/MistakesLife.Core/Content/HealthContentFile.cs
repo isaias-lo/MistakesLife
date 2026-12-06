@@ -23,6 +23,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("invalidez")]
         public DisabilityRulesDefinition? Disability { get; set; }
 
+        /// <summary>Los remedios en las farmacias del país del paquete, con sus precios (D8-E1c).</summary>
+        [JsonProperty("remedios")]
+        public List<MedicineDefinition> Medicines { get; set; } = new List<MedicineDefinition>();
+
         [JsonProperty("riesgos")]
         public List<HealthRiskDefinition> Risks { get; set; } = new List<HealthRiskDefinition>();
     }

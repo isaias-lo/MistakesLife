@@ -38,6 +38,7 @@ namespace MistakesLife.Core.Content
         private readonly List<CommuneHealthDefinition> _communeHealth = new List<CommuneHealthDefinition>();
         private readonly List<SickLeaveRulesDefinition> _sickLeaveRules = new List<SickLeaveRulesDefinition>();
         private readonly List<DisabilityRulesDefinition> _disabilityRules = new List<DisabilityRulesDefinition>();
+        private readonly List<MedicineDefinition> _medicines = new List<MedicineDefinition>();
         private readonly Dictionary<string, List<MailDefinition>> _mailsByJournal = new Dictionary<string, List<MailDefinition>>(StringComparer.Ordinal);
         private readonly List<MailDefinition> _periodicMails = new List<MailDefinition>();
         private readonly SortedDictionary<string, ChatDefinition> _chats = new SortedDictionary<string, ChatDefinition>(StringComparer.Ordinal);
@@ -156,6 +157,9 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Cómo funciona la pensión de invalidez en ese país (D8-3a), o null si su paquete no la trae.</summary>
         public DisabilityRulesDefinition? DisabilityRules(string countryId) => _disabilityRules.Find(r => r.CountryId == countryId);
+
+        /// <summary>Un remedio en las farmacias de un país (D8-E1c), o null si ese país no lo tiene con precio.</summary>
+        public MedicineDefinition? Medicine(string countryId, string medicineId) => _medicines.Find(m => m.CountryId == countryId && m.Id == medicineId);
 
         /// <summary>Los riesgos por hábitos de la ficha médica (salud/, D8-1), en el orden de los paquetes.</summary>
         public IReadOnlyList<HealthRiskDefinition> HealthRisks => _healthRisks;
@@ -630,6 +634,18 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            foreach (MedicineDefinition medicine in file.Medicines)
+            {
+                medicine.PackId = packId;
+                if (_medicines.Any(m => m.PackId == packId && m.Id == medicine.Id))
+                {
+                    _errors.Add(new ContentError($"{sourceName} [{medicine.Id}]", "remedio repetido en el paquete."));
+                    continue;
+                }
+
+                _medicines.Add(medicine);
+            }
+
             foreach (HealthRiskDefinition risk in file.Risks)
             {
                 risk.PackId = packId;
@@ -905,6 +921,12 @@ namespace MistakesLife.Core.Content
             {
                 rules.CountryId = countryOfPack.TryGetValue(rules.PackId, out string? countryId) ? countryId : null;
                 ValidateDisabilityRules(rules);
+            }
+
+            foreach (MedicineDefinition medicine in _medicines)
+            {
+                medicine.CountryId = countryOfPack.TryGetValue(medicine.PackId, out string? countryId) ? countryId : null;
+                ValidateMedicine(medicine);
             }
 
             foreach (CommuneHealthDefinition commune in _communeHealth)
@@ -3259,6 +3281,17 @@ namespace MistakesLife.Core.Content
                     }
                 }
 
+                List<MedicineDefinition> medicines = _medicines.Where(m => m.CountryId == country.Id).ToList();
+                if (medicines.Count > 0)
+                {
+                    // Remedios con precio (D8-E1c): la caja de cada remedio y el nombre de cada forma.
+                    foreach (string key in Health.MedicineRules.TextKeys.Concat(medicines.Select(m => m.Id + ".caja"))
+                        .Concat(medicines.SelectMany(m => m.Forms.Select(f => f.Id))).Distinct())
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+                }
+
                 if (country.Economy?.JobSearch != null)
                 {
                     foreach (JobSearchMethodDefinition method in country.Economy.JobSearch.Methods)
@@ -3774,7 +3807,7 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): esa app no existe (packs/*/apps/)."));
                 }
 
-                if ((reference.Function == ".riesgo_enfermedad" || reference.Function == ".semanas_desde_diagnostico") && !_diagnoses.ContainsKey(reference.Argument))
+                if ((reference.Function == ".riesgo_enfermedad" || reference.Function == ".semanas_desde_diagnostico" || reference.Function == ".retirar_remedio") && !_diagnoses.ContainsKey(reference.Argument))
                 {
                     _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): ese diagnóstico no existe (packs/*/salud/)."));
                 }
@@ -4015,6 +4048,40 @@ namespace MistakesLife.Core.Content
             if (place.WaitWeeks < 0)
             {
                 _errors.Add(new ContentError(where, "espera_semanas no puede ser negativa."));
+            }
+        }
+
+        private void ValidateMedicine(MedicineDefinition medicine)
+        {
+            string where = $"remedio {medicine.Id}";
+            CheckId(where, medicine.Id, "remedio.");
+            if (medicine.CountryId == null)
+            {
+                _errors.Add(new ContentError(where, "los remedios con precio van en el paquete de un país."));
+            }
+
+            if (medicine.Forms.Count == 0)
+            {
+                _errors.Add(new ContentError(where, "falta al menos una forma de comprarlo."));
+            }
+
+            foreach (MedicineFormDefinition form in medicine.Forms)
+            {
+                CheckId(where, form.Id, "forma.");
+                if (form.Price <= 0)
+                {
+                    _errors.Add(new ContentError($"{where}, {form.Id}", "el precio tiene que ser mayor que 0."));
+                }
+            }
+
+            if (medicine.Forms.GroupBy(f => f.Id).Any(g => g.Count() > 1))
+            {
+                _errors.Add(new ContentError(where, "una forma está repetida."));
+            }
+
+            if (!_diagnoses.Values.Any(d => d.Medicine == medicine.Id))
+            {
+                _errors.Add(new ContentError(where, "ningún diagnóstico receta este remedio."));
             }
         }
 
