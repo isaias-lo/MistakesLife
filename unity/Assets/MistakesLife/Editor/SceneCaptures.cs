@@ -1025,11 +1025,15 @@ namespace MistakesLife.Unity.Editor
 
             // La flecha de cómo va cada relación (idea 28): el mes pasado tu gente estaba un poco distinta.
             MistakesLife.Core.Life.StatusSystem.RememberFeelings(world, player);
-            int moved = 0;
-            foreach (int id in player.FeelingsLastMonth.Keys.ToList())
+            // Tu mamá está mejor contigo que el mes pasado y tu papá peor; el resto, igual.
+            if (player.MotherId is int mom && player.FeelingsLastMonth.ContainsKey(mom))
             {
-                player.FeelingsLastMonth[id] += moved % 3 == 0 ? -6 : moved % 3 == 1 ? 6 : 0;
-                moved++;
+                player.FeelingsLastMonth[mom] -= 6;
+            }
+
+            if (player.FatherId is int dad && player.FeelingsLastMonth.ContainsKey(dad))
+            {
+                player.FeelingsLastMonth[dad] += 6;
             }
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente-flechas.png"), people: 0);

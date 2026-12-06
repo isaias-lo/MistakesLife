@@ -64,8 +64,10 @@ namespace MistakesLife.Core.Life
             player.FeelingsLastMonth.Clear();
             foreach (Character other in world.Characters)
             {
-                // Cada persona que te conoce o que conoces: tu familia, tus amigos, tu pareja, tus colegas.
-                if (other.IsAlive && other.Id != player.Id && (other.RelationshipWith(player.Id) != null || player.RelationshipWith(other.Id) != null))
+                // Cada persona que te conoce o que conoces: tu familia (aunque nunca haya cambiado lo
+                // que siente por ti, y por eso no tenga nada guardado), tus amigos, tu pareja, tus colegas.
+                if (other.IsAlive && other.Id != player.Id && (other.RelationshipWith(player.Id) != null || player.RelationshipWith(other.Id) != null
+                    || RelationshipRules.IsFamily(world, other, player)))
                 {
                     player.FeelingsLastMonth[other.Id] = FeelingScore(RelationshipRules.Feelings(world, other, player));
                 }

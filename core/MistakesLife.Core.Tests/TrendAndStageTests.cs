@@ -109,5 +109,20 @@ namespace MistakesLife.Core.Tests
 
             Assert.DoesNotContain(presenter.Statuses(), s => s.Id == "cansancio");
         }
+    
+        [Fact]
+        public void TuMamaSinNadaGuardado_IgualTieneSuFlecha()
+        {
+            var session = new LifeSession(RepoPacks.Content, 5, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            World world = session.World;
+            var presenter = new LifePresenter(session);
+            int mother = world.Player.MotherId!.Value;
+
+            StatusSystem.RememberFeelings(world, world.Player);
+
+            Assert.True(world.Player.FeelingsLastMonth.ContainsKey(mother));
+            Assert.Equal("igual", presenter.PersonMood(mother)!.TrendWord);
+        }
     }
 }
