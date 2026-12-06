@@ -5191,7 +5191,12 @@ namespace MistakesLife.Core.Presentation
         }
 
         private static int DaysOf(decimal amount, decimal perDay) =>
-            (int)Math.Round(amount / perDay, 0, MidpointRounding.AwayFromZero);
+            // Con un sueldo de unos pocos pesos (una pega que recién parte o se cortó) la cuenta se
+            // dispara: se tope en MaxDays para no pasarse de un int.
+            (int)Math.Min(MaxDays, Math.Round(amount / perDay, 0, MidpointRounding.AwayFromZero));
+
+        /// <summary>El tope de días de trabajo que se muestran por un gasto.</summary>
+        private const decimal MaxDays = 9999m;
 
         /// <summary>
         /// La bandeja de correo del jugador, del más nuevo al más viejo, como mucho
