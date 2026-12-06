@@ -79,6 +79,13 @@ namespace MistakesLife.Unity
             "escena.casa.carpeta_isapre" => "ancla.mesa",
             "escena.casa.licencia_reposo" => "ancla.cama",
             "escena.casa.muletas" => "ancla.cama",
+            "escena.casa.silla_ruedas" => "ancla.cama",
+            "escena.casa.baston" => "ancla.cama",
+            "escena.casa.barra_apoyo" => "ancla.cama",
+            "escena.casa.baston_guiador" => "ancla.cama",
+            "escena.casa.silla_brazos" => "ancla.cama",
+            "escena.casa.lupa_luz" => "ancla.mesa",
+            "escena.casa.tensiometro" => "ancla.mesa",
             "escena.casa.bolsas_tiendas" => "ancla.cama",
             "escena.casa.sello_embargo" => "ancla.tele",
             "escena.casa.carta_tribunal" => "ancla.puerta",
@@ -499,6 +506,32 @@ namespace MistakesLife.Unity
                     // Licencia por un accidente (reserva mínima del modelo de Blender): las dos muletas apoyadas en el muro, junto al velador.
                     kit.Box("Muleta", new Vector3(1.66f, 0.48f, 0.80f), new Vector3(0.025f, 0.96f, 0.025f), new Color(0.74f, 0.76f, 0.79f));
                     kit.Box("Muleta", new Vector3(1.78f, 0.48f, 0.79f), new Vector3(0.025f, 0.96f, 0.025f), new Color(0.74f, 0.76f, 0.79f));
+                    break;
+                case "escena.casa.silla_ruedas":
+                    // Ayuda técnica de la invalidez (reserva mínima del modelo de Blender): la silla junto a la cama.
+                    kit.Box("Asiento de la silla", new Vector3(1.56f, 0.5f, -0.35f), new Vector3(0.44f, 0.05f, 0.46f), new Color(0.12f, 0.16f, 0.28f));
+                    kit.Box("Respaldo de la silla", new Vector3(1.82f, 0.75f, -0.35f), new Vector3(0.03f, 0.36f, 0.46f), new Color(0.12f, 0.16f, 0.28f));
+                    break;
+                case "escena.casa.baston":
+                case "escena.casa.baston_guiador":
+                    // Ayuda técnica (reserva mínima): el bastón apoyado en el borde de la cama.
+                    kit.Box("Baston", new Vector3(1.16f, 0.45f, 0.6f), new Vector3(0.02f, 0.9f, 0.02f), id == "escena.casa.baston" ? new Color(0.30f, 0.32f, 0.36f) : Color.white);
+                    break;
+                case "escena.casa.barra_apoyo":
+                    // Ayuda técnica (reserva mínima): la barra de apoyo en el muro de la cabecera.
+                    kit.Box("Barra de apoyo", new Vector3(1.55f, 0.85f, 0.96f), new Vector3(0.8f, 0.03f, 0.03f), new Color(0.80f, 0.82f, 0.85f));
+                    break;
+                case "escena.casa.silla_brazos":
+                    // Ayuda técnica (reserva mínima): la silla con brazos junto a la cama.
+                    kit.Box("Silla con brazos", new Vector3(1.55f, 0.47f, -0.35f), new Vector3(0.46f, 0.06f, 0.46f), new Color(0.35f, 0.50f, 0.45f));
+                    break;
+                case "escena.casa.lupa_luz":
+                    // Ayuda técnica (reserva mínima): la lámpara con lupa sobre la mesa.
+                    kit.Box("Lupa con luz", new Vector3(-0.05f, 0.77f, 0.15f), new Vector3(0.18f, 0.02f, 0.18f), Color.white);
+                    break;
+                case "escena.casa.tensiometro":
+                    // Ayuda técnica (reserva mínima): el tensiómetro sobre la mesa.
+                    kit.Box("Tensiometro", new Vector3(0.3f, 0.47f, -0.2f), new Vector3(0.11f, 0.06f, 0.14f), Color.white);
                     break;
                 case "escena.casa.carpeta_isapre":
                     // Firmaste con una isapre: la carpeta del contrato de salud, parada al fondo de la mesa.

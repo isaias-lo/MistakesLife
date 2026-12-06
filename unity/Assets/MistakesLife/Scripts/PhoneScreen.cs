@@ -82,6 +82,9 @@ namespace MistakesLife.Unity
         /// <summary>Abre el dictamen de invalidez que llegó adjunto, como era ese día (D8-3b).</summary>
         public Action<LifePresenter, DisabilityView>? OpenDisability { get; set; }
 
+        /// <summary>Abre la hoja de una ayuda técnica (la resolución de Senadis adjunta en un correo).</summary>
+        public Action<LifePresenter, string>? OpenAid { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>Abre el celular en la pantalla de inicio (las apps), o directo en la bandeja del correo o en Mensajito.</summary>
@@ -1450,6 +1453,17 @@ namespace MistakesLife.Unity
             {
                 Space(_body, 12f);
                 Pieces.Row(_body, message.Attachment, ruling.Stamp, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenDisability.Invoke(presenter, ruling));
+            }
+
+            // O la resolución de Senadis (D8-3b parte 3): abre la hoja de esa ayuda, con su timbre de hoy.
+            string? aidId = message.Attachment.Length > 0 ? presenter.MailStateAid(message.Index) : null;
+            DisabilityAidSheetView? aidSheet = aidId == null ? null : presenter.DisabilityAidSheet(aidId);
+            if (aidId != null && aidSheet != null && OpenAid != null)
+            {
+                string id = aidId;
+                Action<LifePresenter, string> openAid = OpenAid;
+                Space(_body, 12f);
+                Pieces.Row(_body, message.Attachment, aidSheet.Status, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => openAid.Invoke(presenter, id));
             }
         }
 

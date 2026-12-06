@@ -429,6 +429,11 @@ namespace MistakesLife.Core.Saving
                     HearingWeek = c.Disability.Hearing?.TotalWeeks, DecidedWeek = c.Disability.Decided?.TotalWeeks, AppealWeek = c.Disability.AppealDate?.TotalWeeks,
                     AppealWithExam = c.Disability.AppealWithExam, Folio = c.Disability.Folio, LossPercent = c.Disability.LossPercent,
                     Pension = c.Disability.Pension, Payer = c.Disability.Payer, Step = c.Disability.Step, JobSettled = c.Disability.JobSettled, BoardDoctorId = c.Disability.BoardDoctorId,
+                    Aids = c.Disability.Aids.Count == 0 ? null : c.Disability.Aids.Select(a => new DisabilityAidData
+                    {
+                        AidId = a.AidId, Way = a.Way, RequestedWeek = a.Requested.TotalWeeks, Status = a.Status.ToString(),
+                        AppliedWeek = a.Applied?.TotalWeeks, GotWeek = a.Got?.TotalWeeks, RejectionReason = a.RejectionReason,
+                    }).ToList(),
                 },
                 UnemploymentClaim = c.UnemploymentClaim == null ? null : new UnemploymentClaimData
                 {

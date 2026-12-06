@@ -536,7 +536,8 @@ namespace MistakesLife.Core.Saving
             // semana se anota lo que ya tiene (contrato vigente, títulos, arriendo, casa, licencias).
             [85] = save => { },
 
-            // 86 → 87: reservada para Salud, que se está haciendo en paralelo; al unirse, reemplaza este paso vacío.
+            // 86 → 87: las ayudas técnicas de la invalidez (D8-3b parte 3). Una invalidez guardada no
+            // tiene ayudas: la persona las compra o las postula desde hoy.
             [86] = save => { },
 
             // 87 → 88: aparece con quién se cría cada persona ("upbringing", familias distintas al nacer). Si

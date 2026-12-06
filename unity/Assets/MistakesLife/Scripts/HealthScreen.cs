@@ -27,7 +27,12 @@ namespace MistakesLife.Unity
             Record,
             Leave,
             Disability,
+            Room,
+            Aid,
         }
+
+        /// <summary>Alto de la foto de tu pieza, antes y ahora.</summary>
+        private const int RoomPhoto = 500;
 
         /// <summary>Alto de la foto del consultorio por dentro.</summary>
         private const int PlacePhoto = 520;
@@ -38,6 +43,10 @@ namespace MistakesLife.Unity
         private readonly Transform _parent;
         private readonly Transform _studioOwner;
         private HousingPhotos? _photos;
+        private RoomAidPhotos? _roomPhotos;
+
+        // La ayuda técnica cuya hoja se está mirando (D8-3b parte 3).
+        private string _aidId = string.Empty;
         private RectTransform? _layer;
         private RectTransform _top = null!;
         private RectTransform _body = null!;
@@ -118,6 +127,13 @@ namespace MistakesLife.Unity
             Redraw();
         }
 
+        /// <summary>Abre la hoja de una ayuda técnica, por ejemplo desde la resolución de Senadis del correo.</summary>
+        public void ShowAid(LifePresenter presenter, string aidId)
+        {
+            _aidId = aidId;
+            Open(presenter, Page.Aid);
+        }
+
         /// <summary>Para las capturas: abre "entrada", "lugar" (el primer lugar donde atenderse, con su primer médico elegido), "ficha", "licencia" o "invalidez".</summary>
         public void OpenForCapture(LifePresenter presenter, string page)
         {
@@ -135,7 +151,17 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            Open(presenter, page == "ficha" ? Page.Record : page == "licencia" ? Page.Leave : page == "invalidez" ? Page.Disability : Page.Home);
+            if (page == "ayuda")
+            {
+                // La hoja de la primera ayuda que todavía se puede elegir.
+                DisabilityAidRowView? first = presenter.DisabilityHome()?.Aids.FirstOrDefault(a => a.CanChoose);
+                _aidId = first?.Id ?? string.Empty;
+                Open(presenter, first != null ? Page.Aid : Page.Room);
+                return;
+            }
+
+            Open(presenter, page == "ficha" ? Page.Record : page == "licencia" ? Page.Leave : page == "invalidez" ? Page.Disability
+                : page == "pieza" ? Page.Room : Page.Home);
         }
 
         public void Close()
@@ -233,6 +259,30 @@ namespace MistakesLife.Unity
                     if (disability != null)
                     {
                         DrawDisability(presenter, disability);
+                    }
+                    else
+                    {
+                        DrawHome(presenter);
+                    }
+
+                    break;
+                case Page.Room:
+                    DisabilityHomeView? room = presenter.DisabilityHome();
+                    if (room != null)
+                    {
+                        DrawRoom(presenter, room);
+                    }
+                    else
+                    {
+                        DrawHome(presenter);
+                    }
+
+                    break;
+                case Page.Aid:
+                    DisabilityAidSheetView? sheet = presenter.DisabilityAidSheet(_aidId);
+                    if (sheet != null)
+                    {
+                        DrawAid(presenter, sheet);
                     }
                     else
                     {
@@ -497,6 +547,14 @@ namespace MistakesLife.Unity
                 }
             }
 
+            if (_mailDisability == null && presenter.DisabilityHome() is DisabilityHomeView room)
+            {
+                // Tu pieza (D8-3b parte 3): las ayudas técnicas y lo que puedes y no puedes hacer.
+                Pieces.Section(_body, room.Title);
+                Pieces.Row(_body, presenter.Text("ui.ayuda.lo_que_ayudaria"), "›",
+                    string.Join(" · ", room.Aids.Select(a => a.Have ? "✓ " + a.Name : a.Name)), room.Changed ? RowTone.Good : RowTone.Normal, () => Go(Page.Room));
+            }
+
             if (view.Folder.Count > 0)
             {
                 // La carpeta que llevas (idea 3): ✓ lo que ya tienes; los exámenes, si hacen falta, los pide la comisión.
@@ -542,6 +600,102 @@ namespace MistakesLife.Unity
             {
                 Line(line);
             }
+        }
+
+        /// <summary>
+        /// Tu pieza (D8-3b parte 3, boceto A con las ideas 15 y 17): la pieza en 3D antes y ahora (con
+        /// la raya que se arrastra), las ayudas que sirven para tu secuela con su estado en palabras, y
+        /// las fichas de lo que puedes y no puedes hacer. Antes de tener alguna ayuda, una sola foto.
+        /// </summary>
+        private void DrawRoom(LifePresenter presenter, DisabilityHomeView room)
+        {
+            Pieces.TopBar(_top, presenter.Text("ui.invalidez.tu_invalidez"), Back);
+            Pieces.Header(_body, room.Sequel, room.Title);
+            _roomPhotos ??= new RoomAidPhotos(_studioOwner);
+            Texture before = _roomPhotos.Get(new string[0]);
+            if (room.Changed)
+            {
+                Texture after = _roomPhotos.Get(room.Aids.Where(a => a.Have).Select(a => a.SceneId).ToList());
+                Pieces.BeforeAfter(_body, before, after, presenter.Text("ui.ayuda.antes"), presenter.Text("ui.ayuda.ahora"), RoomPhoto);
+            }
+            else
+            {
+                Pieces.Photo(_body, before, false, RoomPhoto);
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.ayuda.lo_que_ayudaria"));
+            foreach (DisabilityAidRowView aid in room.Aids)
+            {
+                string id = aid.Id;
+                string mark = aid.Stamp.Length > 0 ? aid.Stamp : presenter.Text("ui.ayuda.elegir") + " ›";
+                UnityAction? open = aid.CanChoose ? new UnityAction(() => { _aidId = id; Go(Page.Aid); }) : null;
+                Pieces.Row(_body, aid.Name, mark, aid.Detail, aid.Have ? RowTone.Good : RowTone.Normal, open);
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.ayuda.puedes_y_no"));
+            Pieces.AbilityChips(_body, room.Chips.Select(c => (c.Label, ChipKind(c.Kind))).ToList());
+            if (room.ChipsNote.Length > 0)
+            {
+                UiFactory.Label(_body, room.ChipsNote, TextSize.Note, Theme.MutedInk);
+            }
+        }
+
+        private static int ChipKind(string kind) =>
+            kind == DisabilityChipView.Can ? 0 : kind == DisabilityChipView.Cannot ? 1 : 2;
+
+        /// <summary>
+        /// La hoja de una ayuda (D8-3b parte 3, boceto B, idea 16 "pagar o esperar"): cada forma de
+        /// conseguirla en su papel con el precio, lo que pesa en tu mes y, si la da el Estado, lo que
+        /// piden con ✓ o ✗. Al elegir, vuelve a tu pieza.
+        /// </summary>
+        private void DrawAid(LifePresenter presenter, DisabilityAidSheetView sheet)
+        {
+            Pieces.TopBar(_top, presenter.Text("ui.ayuda.tu_pieza"), Back);
+            Pieces.Header(_body, presenter.Text("ui.ayuda.como_la_consigues"), sheet.Name);
+            UiFactory.Label(_body, sheet.Detail, TextSize.Body, Theme.Ink);
+            if (sheet.Status.Length > 0)
+            {
+                UiFactory.Label(_body, sheet.Status, TextSize.Body, Theme.Accent, TMPro.FontStyles.Bold);
+            }
+
+            foreach (DisabilityAidWayView way in sheet.Ways)
+            {
+                string chosen = way.Way;
+                string button = presenter.Text(chosen == "nueva" ? "ui.ayuda.comprar_nueva" : chosen == "usada" ? "ui.ayuda.comprar_usada" : "ui.ayuda.postular");
+                Pieces.OptionCard(_body, way.Title, way.Price, null, new[] { way.Detail },
+                    way.Enabled ? new string[0] : new[] { way.DisabledNote }, way.Enabled ? button : null,
+                    way.Enabled ? new UnityAction(() => Choose(presenter, sheet.Id, chosen)) : null);
+            }
+
+            if (sheet.Weight.Length > 0)
+            {
+                UiFactory.Label(_body, sheet.Weight, TextSize.Note, Theme.MutedInk);
+            }
+
+            if (sheet.Requirements.Count > 0)
+            {
+                Pieces.Section(_body, presenter.Text("ui.ayuda.requisitos"));
+                foreach (string requirement in sheet.Requirements)
+                {
+                    UiFactory.Label(_body, requirement, TextSize.Body, Theme.Ink);
+                }
+            }
+        }
+
+        private void Choose(LifePresenter presenter, string aidId, string way)
+        {
+            if (way == "estado")
+            {
+                presenter.ApplyDisabilityAid(aidId);
+            }
+            else
+            {
+                presenter.BuyDisabilityAid(aidId, way == "usada");
+            }
+
+            Sounds.Play(Sound.Stamp);
+            Changed?.Invoke();
+            Back();
         }
 
         private static int StepState(string state) =>

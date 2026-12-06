@@ -107,6 +107,11 @@ namespace MistakesLife.Unity
             }
 
             Dictionary<string, float> keys = Keys(face, age);
+            // El gesto de la foto carnet (D15-5g): cómo está esa persona contigo.
+            if (member.Expression.Length > 0)
+            {
+                keys[member.Expression] = ExpressionWeight(member.Expression);
+            }
             foreach (GameObject piece in head)
             {
                 foreach (SkinnedMeshRenderer skinned in piece.GetComponentsInChildren<SkinnedMeshRenderer>())
@@ -216,6 +221,12 @@ namespace MistakesLife.Unity
                 ["edad"] = Mathf.Clamp((age - 45) * 2.5f, 0f, 100f),
             };
         }
+
+        /// <summary>
+        /// Cuánto se nota cada gesto (de 0 a 100): la sonrisa y el enojo enteros, la pena de quien
+        /// está distante a medias, para que se lea como frialdad y no como llanto.
+        /// </summary>
+        public static float ExpressionWeight(string expression) => expression == "pena" ? 60f : 100f;
 
         /// <summary>El color de piel para un tono de 0 (muy claro) a 100 (muy oscuro).</summary>
         public static Color SkinColor(int tone)

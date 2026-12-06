@@ -59,6 +59,11 @@ namespace MistakesLife.Core.Tests
             // De 45 a 54 trabaja el 74,4 % (CASEN 2022): el resto cuida a los hijos o a un
             // familiar, está enfermo o no encuentra trabajo.
             Assert.InRange(work.PercentWorking(45, 54), 66, 83);
+
+            // Desocupación de 25 a 64: entre 6,2 % y 8,8 % según el tramo (CASEN 2022). Antes de
+            // N16 el juego daba ~15 %, porque la llamada, la entrevista y la oferta esperaban su
+            // turno entre los momentos al azar y la búsqueda se alargaba meses.
+            Assert.InRange(work.PercentUnemployed(25, 64), 4, 12);
             Assert.True(report.FinalFlags.ContainsKey("cuida_hijos_en_casa"), "Nadie se quedó en casa cuidando a los hijos.");
 
             // De 65 a 69 trabaja el 35,9 % y de 70 y más el 12,4 % (ENE 2024). El juego mide de 70

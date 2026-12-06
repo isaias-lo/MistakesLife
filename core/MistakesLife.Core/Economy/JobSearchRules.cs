@@ -109,6 +109,11 @@ namespace MistakesLife.Core.Economy
                 chance *= rules.AgeFactor;
             }
 
+            if (rules.VeryHardAge.HasValue && character.AgeInYears(world.Date) >= rules.VeryHardAge.Value)
+            {
+                chance *= rules.VeryHardAgeFactor;
+            }
+
             if (rules.LongSearchWeeks.HasValue && search.Weeks >= rules.LongSearchWeeks.Value)
             {
                 chance *= rules.LongSearchFactor;

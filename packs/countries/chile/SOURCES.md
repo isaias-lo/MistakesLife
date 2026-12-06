@@ -152,6 +152,18 @@ El simulador ahora anota en cada cumpleaños si la persona trabaja, si es sin co
 
 El 12,4 % real es de 70 y más (con los de 85 y más, que casi no trabajan); el juego mide de 70 a 84, así que lo real en ese tramo es algo más alto. **Por verificar** con el cuadro de la ENE por tramos de cinco años (70-74, 75-79). Sigue pendiente: desocupación de 25 a 64 (el doble de la real), ocupación de 15 a 24 (alta: 21,7 % y 66,2 % contra 8,8 % y 41,7 %), informalidad de 45 a 64, muertes (en 200 vidas muere el 70 % antes de los 85) y pensiones.
 
+### Cuarta ronda: el desempleo de 25 a 64 (N16, 2026-12-05)
+
+| Dato real | Fuente | En el juego antes → ahora | Qué se ajustó |
+|---|---|---|---|
+| Desocupación 2022: 25-34, 8,8 %; 35-44, 6,6 %; 45-54, 6,4 %; 55-64, 6,2 % | CASEN 2022, cuadro 36 (ver la tercera ronda) | 25-34: 15,8 % → 9,2 %; 35-44: 14,3 % → 9,3 %; 45-54: 14,1 % → 7,4 %; 55-64: 14,6 % → 9,4 % | La llamada, la entrevista, la oferta, la contraoferta y elegir cómo buscar (`events/busqueda.json`) pasan con `"probabilidad_anual": 1`, la semana en que corresponden. Antes competían por `peso` con todos los momentos al azar (20 % por semana repartido entre todos) y cada paso podía esperar meses |
+| Un desempleado demora en promedio 7,2 meses en encontrar trabajo; los mayores de 50, 11,3 meses | OCEC UDP con datos de la ENE (trimestre dic. 2025 - feb. 2026), en [Meganoticias (31-03-2026)](https://www.meganoticias.cl/nacional/518388-desempleo-chile-supera-medio-ano-busqueda-laboral-31-03-2026.html) | — | `busqueda_trabajo.edad_dificil` 55 → 50 y `factor_edad` 0,8 → 0,6 (7,2 / 11,3 ≈ 0,64) |
+| Lo que dependía de la búsqueda lenta | Estimaciones ajustadas con el simulador (200 vidas hasta los 65) | Ocupación 25-34: 76,6 % → 80,8 % (real 75 %); 35-44: 76,4 % → 74,6 % (79,1 %); 45-54: 76,5 % → 80,3 % (74,4 %); 55-64: 68,4 % → 71,4 % (61,3 %). Informales entre los que trabajan: 18-24 % → 14-21 % (real 23-38 %) | `evento.oferta_trabajo_informal` 0,8 → 0,99; `evento.dejar_de_buscar` 0,4 → 0,6; `evento.volver_a_buscar_trabajo` 0,25 → 0,15; `evento.cuidar_hijos_en_casa` 0,2 → 0,3 |
+| Pasada la edad de jubilar casi nadie contrata con contrato: el 56 % a 64 % de los mayores de 65 que trabajan lo hace sin contrato | INE (ENE jul-sep 2026, 56 %), CASEN 2022 (64,4 %) | Con la búsqueda más rápida, de 65 a 69 trabajaba 45,7 %. Ahora: 65-69, 39,9 % (real 35,9 %); 70-84, 12,6 % (real 12,4 % de 70 y más); sin contrato de 70 a 84, 63,2 % (real 64,4 % de 65 y más) | `busqueda_trabajo.edad_muy_dificil` 65 con `factor_edad_muy_dificil` 0,3 (**estimación** ajustada con el simulador; no encontré una tasa de contratación por edad) y `evento.pololito_vejez` 0,15 → 0,12 |
+| Desocupación de 20 a 24: 21,5 % (CASEN 2022); a los 25-29 trabaja cerca del 70 % | CASEN 2022, cuadros 16 y 36; Escuela de Gobierno UC (ver N7) | Con la búsqueda más rápida, a los 25 trabajaba 84 % (400 vidas). Ahora: a los 25, 74,5 %; desocupación de 20 a 24, 21,5 % | `evento.fin_contrato_joven` 0,14 → 0,45 al año: los jóvenes entran sobre todo con contratos cortos que se terminan (**estimación** ajustada con el simulador; por verificar con la duración de los contratos a plazo fijo y por obra del Seguro de Cesantía) |
+
+Sigue pendiente: ocupación de 55 a 64 (71 % contra 61 %) y de 20 a 24 (78 % contra 42 %), informalidad de 25 a 64 (14-21 % contra 23-38 %), desocupación de 65 y más (~11 % contra 4,6 %), muertes y pensiones.
+
 
 ## Buscar trabajo (N11, 2026-11-10)
 
@@ -555,6 +567,9 @@ Las empresas son inventadas, con los rubros de la Bolsa de Santiago. Los número
 | Cuán seguido alguien de tu gente cuenta lo que sabe de su pega, cuán seguido corre un rumor, cuánto te tienen que querer | **Estimación** (no hay datos) | `adentro` 0.25 por hecho que viene, `rumor_semana` 0.04 (unos dos al año), `carino_minimo` 60 |
 | La multa de la CMF puede llegar a 15.000 UF, o a una parte del valor de la operación, o al **doble de los beneficios obtenidos** con la operación irregular (la CMF elige y fija el monto) | Decreto Ley 3.538, artículo 36 (texto de la Ley 21.000), [letra c](https://iura.cl/21000/36); [BCN](https://www.bcn.cl/leychile/navegar?idNorma=1100517). Casos reales: UF 1.000, 6.000 y 15.000, todos de ejecutivos | **Real:** `cmf_multa_veces` 2, el doble de lo que ganaste o dejaste de perder (letra c, en su máximo). **Del juego:** usar siempre la letra c y su máximo, porque el jugador opera montos chicos; no verifiqué el porcentaje exacto de la letra b |
 | Cuán seguido la CMF descubre a quien usa información privilegiada y cuánto tarda | **Estimación** (no hay una tasa publicada de casos descubiertos ni un plazo fijo) | `cmf_probabilidad` 0.25, oficio a las 13 semanas y multa a las 39 |
+| Despido por necesidades de la empresa cuando la empresa anda mal, con aviso e indemnización por años de servicio | Código del Trabajo, arts. 161, 162 y 163 (ver más arriba) | El despido del recorte usa la marca `despedido_necesidades` y el finiquito que ya existe |
+| Cuán seguido una empresa que informa malos resultados, una multa o una huelga anuncia despidos, y a cuántos les toca | **Estimación** (no hay un dato publicado de la bolsa de Santiago) | `probabilidad_anual` 0.4 del rumor de recorte (cada vez que la empresa informa uno de esos hechos, una vez al año como mucho); la lista llega entre 4 semanas y un año después (`semilla.chile.bolsa.recorte`, fuerza 40); te toca 35 de cada 100 veces, o 24 si le pusiste más empeño (pesos 35, 65 y 45) |
+| Bono por resultados | **Estimación**: no es obligatorio por ley (la gratificación legal del art. 47 es otra cosa); muchas empresas grandes lo pagan cuando les va bien | `probabilidad_anual` 0.5 cuando la empresa informa buenos resultados; un sueldo líquido |
 
 ## Pedir el crédito entre los dos (D7b-1d-4, `economia.vivienda.comprar.suma_pareja`, 2026-12-05)
 
@@ -581,6 +596,26 @@ Pedido de Isaias del 04-12-2026: realismo y pequeños retos. Tu pareja tiene que
 | Rechazos que cambian a invalidez después del reclamo del afiliado: cerca de 4,6 % | Superintendencia de Pensiones (presentación del proyecto que modifica el SIS, 2024) | `reclamo_gana: 0.046` |
 | La invalidez no es causa de despido | Código del Trabajo, art. 161 bis | El jugador decide: media jornada, seguir o dejar la pega |
 | Licencias de más de 52 semanas: la COMPIN se pronuncia sobre si la persona se recupera y la deriva a pedir la pensión de invalidez | SUSESO, Compendio de licencias médicas | Mientras dura el trámite, el médico renueva la licencia cada 30 días (`licencia_dias`) |
+
+## Ayudas técnicas de la invalidez (D8-3b parte 3, 2026-12-06, `salud/invalidez.json`: `secuelas`, `ayudas`, `ayuda_estado`)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Silla de ruedas estándar plegable: $73.990 a $144.990 nueva | [Lider](https://www.lider.cl/ip/salud-y-bienestar/silla-de-ruedas-estandar/07249386148249), [Easy](https://www.easy.cl/silla-de-ruedas-standard-plegable-gris-mk00e8i7ux/p) (diciembre de 2026) | `precio: 110000` (el medio del rango) |
+| Bastón ortopédico de aluminio: $6.990 a $29.990 | Falabella, Paris (diciembre de 2026) | `precio: 15000` |
+| Barra de apoyo de acero inoxidable: $8.390 a $48.990 | [Sodimac](https://www.sodimac.cl/sodimac-cl/category/scat922150/Seguridad-Bano-y-Movilidad-Reducida) (diciembre de 2026) | `precio: 30000` (con tornillos) |
+| Lupa con luz LED: $15.729 a $40.990 | Lider, Mercado Libre, Falabella (diciembre de 2026) | `precio: 29000` |
+| Ayudas técnicas de Senadis: se postula una vez al año (convocatoria 2026 del 5 de marzo al 7 de abril), con inscripción en el Registro Nacional de la Discapacidad, estar en el 70 % más vulnerable del Registro Social de Hogares (requisito nuevo de 2026) e indicación médica; se pueden pedir hasta dos ayudas; están las sillas de ruedas | [ChileAtiende, Programa regular de ayudas técnicas](https://www.chileatiende.gob.cl/fichas/140696-programa-regular-de-ayudas-tecnicas), [Ventanilla Única Social](https://www.ventanillaunicasocial.gob.cl/ficha/acceso/ayudas-tecnicas-personas-discapacidad) | `meses_postulacion: [3, 4]`, `tramo_ingresos: 0.7` |
+| Entre el 28 % y el 35 % de las personas de 65 años o más se cae cada año | OMS, Informe mundial sobre la prevención de las caídas en la vejez (2007) | `caidas_al_ano: 0.3` en movilidad reducida y fatiga crónica |
+
+Estimaciones de las ayudas técnicas (marcadas en los bocetos que aprobó Isaias el 05-12-2026):
+- `precio_usada: 80000` de la silla: avisos de segunda mano de 2022 y 2023 en Yapo pedían cerca de $105.000, en precios de esos años.
+- Precio del bastón guiador ($15.000), la silla con brazos ($60.000) y el tensiómetro ($30.000): sin fuente todavía.
+- Senadis: `mes_respuesta: 8` (agosto) y `aprobacion: 0.6` (los cupos alcanzan para algunos): sin dato publicado del plazo ni de cuántos aprueban.
+- El tramo del Registro Social de Hogares se estima con el ingreso de la persona (sueldo y pensión) frente a los tramos de la ESI (`ingresos_del_pais`): el registro real mira el hogar entero.
+- La inscripción en el Registro Nacional de la Discapacidad se da por hecha con la invalidez aprobada (el trámite propio llega con la credencial, idea 13).
+- Lo que cambia: sin silla o bastón no pasan los momentos fuera de la casa (plaza, micro, carrete); sin lupa el desempeño en la pega baja 10 puntos al mes (`sin_ella_rindes_menos`); la barra baja las caídas a la mitad (`baja_caidas: 0.5`). Son traducciones al juego de lo que hace cada ayuda, sin una cifra publicada.
+- Para personas con invalidez de cualquier edad se usa la cifra de caídas de la OMS para mayores de 65.
 
 Estimaciones por revisar (no encontré la cifra publicada o no pude abrir el documento desde acá):
 - La tasa de aprobación (42,9 %) y la del reclamo (4,6 %) salen de los resultados de un buscador, no del PDF abierto: hay que confirmarlas. No sé si el 42,9 % es de todas las solicitudes o de un grupo.

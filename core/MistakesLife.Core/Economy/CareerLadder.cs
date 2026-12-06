@@ -107,8 +107,12 @@ namespace MistakesLife.Core.Economy
             return job;
         }
 
-        /// <summary>Pasa un mes en el cargo: suma experiencia y el desempeño se acerca a lo que rinde su personalidad.</summary>
-        public static void AdvanceMonth(Character character)
+        /// <summary>
+        /// Pasa un mes en el cargo: suma experiencia y el desempeño se acerca a lo que rinde su
+        /// personalidad. Con <paramref name="content"/>, una invalidez sin la ayuda que le sirve
+        /// (la lupa con luz) también le baja lo que rinde (D8-3b parte 3).
+        /// </summary>
+        public static void AdvanceMonth(Character character, Content.ContentDatabase? content = null)
         {
             Job? job = character.Job;
             if (job?.Position == null)
@@ -118,7 +122,8 @@ namespace MistakesLife.Core.Economy
 
             job.MonthsInPosition++;
             // Cansado se rinde menos en la pega (Life.EnergyRules).
-            int target = BasePerformance + character.Personality.Conscientiousness / 2 - Life.EnergyRules.TiredPenalty(character);
+            int target = BasePerformance + character.Personality.Conscientiousness / 2 - Life.EnergyRules.TiredPenalty(character)
+                - (content == null ? 0 : Health.DisabilityAidRules.WorkPenalty(content, character));
             job.Performance += Math.Sign(target - job.Performance);
         }
     }

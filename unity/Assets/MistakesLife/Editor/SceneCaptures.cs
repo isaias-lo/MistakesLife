@@ -602,6 +602,7 @@ namespace MistakesLife.Unity.Editor
             count += CourtFolder(content, folder);
             count += PapersFolder(content, folder);
             count += LifeLine(content, folder);
+            count += ClosedFile(content, folder);
             count += MonthSheet(content, folder);
 
             // Los estudios: la libreta y el curso del colegio, y la libreta, la sección y la malla de la U.
@@ -645,6 +646,8 @@ namespace MistakesLife.Unity.Editor
             }
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vida.png"));
+            // Volver al pasado: la pregunta antes de gastar la carga, desde la pantalla principal.
+            count += GoBackAsk(content, folder);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-diario.png"), news: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo.png"), chapter: true);
             count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu.png"));
@@ -656,6 +659,39 @@ namespace MistakesLife.Unity.Editor
             count += DisabilityBoard(content, folder);
             count += MomentTones(content, folder);
             return count;
+        }
+
+        /// <summary>
+        /// Volver al pasado (Isaias, 06-12-2026): solo en la pantalla principal y siempre preguntando
+        /// antes de gastar la carga. Juega una vida hasta los 16 decidiendo la primera opción y
+        /// saca la pantalla con la pregunta abierta.
+        /// </summary>
+        private static int GoBackAsk(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 7));
+            for (int step = 0; step < 900 && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 16; step++)
+            {
+                if (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(0);
+                    continue;
+                }
+
+                life.AdvanceUntilSomething();
+            }
+
+            while (life.Phase == LifePhase.Choosing)
+            {
+                life.Choose(0);
+            }
+
+            if (!life.TimeTravel().CanGoBack)
+            {
+                Debug.LogWarning("Capturas: la vida no tiene a qué momento volver; no sale pantalla-pasado-preguntar.png.");
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pasado-preguntar.png"), goBackAsk: true);
         }
 
         /// <summary>
@@ -1246,6 +1282,28 @@ namespace MistakesLife.Unity.Editor
                 GiveDisability(content, life, approved: true);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez.png"), health: "invalidez");
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez-salud.png"), health: "entrada");
+
+                // Tu pieza (D8-3b parte 3): la hoja de la primera ayuda (pagar o esperar) y, después de
+                // comprar la barra y la silla con brazos, la pieza antes y ahora con las fichas.
+                if (life.DisabilityHome() != null)
+                {
+                    MistakesLife.Core.Characters.Character owner = life.Session.World.Player;
+                    decimal money = owner.Money;
+                    owner.Money += 500000;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pieza-ayuda.png"), health: "ayuda");
+                    foreach (DisabilityAidRowView aid in life.DisabilityHome()!.Aids)
+                    {
+                        MistakesLife.Core.Health.DisabilityAidRules.Buy(life.Session.World, content, owner, aid.Id, used: false);
+                    }
+
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pieza.png"), health: "pieza");
+                    owner.Money = money;
+                }
+                else
+                {
+                    Debug.LogWarning("Capturas: la invalidez no trae ayudas técnicas; no sale pantalla-pieza.png.");
+                }
+
                 life.Session.World.Player.Disability = null;
             }
             else
@@ -2189,6 +2247,24 @@ namespace MistakesLife.Unity.Editor
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-hoja-mes.png"), monthSheet: true);
         }
 
+        /// <summary>
+        /// El expediente cerrado con los sellos de una vida (D15-5f): una vida en Chile jugada hasta
+        /// que termina, con lo que logró timbrado y lo que faltó escrito "no logrado".
+        /// </summary>
+        private static int ClosedFile(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 2, "pais.chile");
+            var life = new LifePresenter(session);
+            LiveUntil(life, content, null, 120);
+            if (life.Phase != LifePhase.ChoosingHeir && life.Phase != LifePhase.Over)
+            {
+                Debug.LogWarning("Capturas: la vida no terminó; pantalla-sellos.png no sale.");
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-sellos.png"));
+        }
+
         /// <summary>Qué parte del celular se abre encima de la vida en una captura.</summary>
         private enum PhoneCapture
         {
@@ -2304,7 +2380,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -2384,6 +2460,11 @@ namespace MistakesLife.Unity.Editor
                 if (stamp)
                 {
                     screen.ShowStampForCapture();
+                }
+
+                if (goBackAsk)
+                {
+                    screen.AskGoBackForCapture();
                 }
 
                 if (chapter && !screen.ShowChapterForCapture())
