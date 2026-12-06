@@ -157,6 +157,7 @@ namespace MistakesLife.Core.Saving
                 InheritedLooks = d.InheritedLooks,
                 Face = FaceOf(d.Face),
                 SharedCustody = d.SharedCustody,
+                Upbringing = d.Upbringing == null ? Upbringing.Parents : Parse<Upbringing>(d.Upbringing),
                 HouseholdLevel = d.HouseholdLevel,
                 Money = d.Money,
                 MonthsInRed = d.MonthsInRed,
@@ -585,7 +586,7 @@ namespace MistakesLife.Core.Saving
 
             foreach (DebtData debt in d.Debts)
             {
-                character.AddDebt(new Debt(debt.TypeId, debt.Balance, debt.RemainingInstallments, debt.PriceIndex) { MonthsLate = debt.MonthsLate, AnnualRate = debt.AnnualRate });
+                character.AddDebt(new Debt(debt.TypeId, debt.Balance, debt.RemainingInstallments, debt.PriceIndex) { MonthsLate = debt.MonthsLate, AnnualRate = debt.AnnualRate, TotalInstallments = debt.TotalInstallments });
             }
 
             foreach (RelationshipData r in d.Relationships)

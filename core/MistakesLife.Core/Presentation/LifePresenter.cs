@@ -2264,6 +2264,7 @@ namespace MistakesLife.Core.Presentation
                 spent > 0 && perDay > 0 ? Text("ui.dinero.mes_en_dias", DaysOf(spent, perDay)) : string.Empty,
                 debts);
             DressMoney(view, player, net, spent);
+            PlanMoney(view, player, spent);
             return view;
         }
 
@@ -6786,7 +6787,15 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
-            return person.IsAlive ? Member(person, string.Empty, isPlayer: false) : MemberAt(person, person.DeathDate ?? Session.World.Date);
+            if (!person.IsAlive)
+            {
+                return MemberAt(person, person.DeathDate ?? Session.World.Date);
+            }
+
+            // La foto carnet lleva el gesto de cómo está contigo (D15-5g).
+            HomeMemberView figure = Member(person, string.Empty, isPlayer: false);
+            figure.Expression = PersonMood(personId)?.Expression ?? string.Empty;
+            return figure;
         }
 
         /// <summary>La ficha de una persona (D4a); null si no existe.</summary>

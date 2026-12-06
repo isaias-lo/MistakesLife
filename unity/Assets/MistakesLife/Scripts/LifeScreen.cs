@@ -420,9 +420,13 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre Tu dinero encima de la vida, para las capturas.</summary>
-        public void OpenMoneyForCapture(bool payslip = false)
+        public void OpenMoneyForCapture(bool payslip = false, bool end = false)
         {
             _money.Show(_presenter!, payslip);
+            if (end)
+            {
+                _money.ScrollToEnd();
+            }
         }
 
         /// <summary>

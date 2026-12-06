@@ -593,8 +593,10 @@
       "tope_experiencia": 1.5,
       "factor_titulo": 1.2,
       "factor_electivo": 1.25,
-      "edad_dificil": 55,
-      "factor_edad": 0.8,
+      "edad_dificil": 50,
+      "factor_edad": 0.6,
+      "edad_muy_dificil": 65,
+      "factor_edad_muy_dificil": 0.3,
       "semanas_cesantia_larga": 52,
       "factor_cesantia_larga": 0.7,
       "meses_para_sueldo_tipico": 12,
@@ -604,6 +606,7 @@
     }
   },
   "familia_no_jugada": { "pareja_anual": 0.15, "hijo_anual": 0.07, "separacion_anual": 0.03, "adopcion_anual": 0.03, "edad_pareja_min": 18, "edad_fertil_max": 44, "max_hijos": 3 },
+  "familia_al_nacer": { "con_quien": { "ambos": 8100, "solo_mama": 1800, "solo_papa": 30, "familia": 50, "residencia": 20 }, "papa_no_reconoce": 0.61, "con_abuelos": 0.23, "hermanos_mayores": [45, 33, 14, 8], "anos_entre_hermanos_min": 2, "anos_entre_hermanos_max": 6 },
   "trabajo_de_la_gente": {
     "edad_min": 15,
     "edades": [

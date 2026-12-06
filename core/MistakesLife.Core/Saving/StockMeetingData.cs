@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Una junta de accionistas a la que citaron a alguien, guardada (desde la versión 88).</summary>
+    /// <summary>Una junta de accionistas a la que citaron a alguien, guardada (desde la versión 90).</summary>
     internal sealed class StockMeetingData
     {
         public int CharacterId { get; set; }

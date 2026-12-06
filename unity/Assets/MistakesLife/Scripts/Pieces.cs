@@ -2404,6 +2404,38 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// Una tendencia en una línea (idea 22 de Dinero): la flecha de hacia dónde fue, la frase que
+        /// lo dice con palabras ("gastaste 12 % más") y abajo una nota apagada (lo que más cambió).
+        /// La flecha hacia arriba va en rojo si subir es malo (gastar más) y en verde si es bueno; sin
+        /// cambio no lleva flecha. La frase siempre dice "más" o "menos": el color nunca va solo.
+        /// </summary>
+        /// <param name="direction">1 sube, -1 baja, 0 igual.</param>
+        /// <param name="upIsBad">Si subir es lo malo (los gastos) y no lo bueno (los ahorros).</param>
+        public static RectTransform Trend(Transform parent, int direction, bool upIsBad, string sentence, string? note)
+        {
+            RectTransform block = Stack(parent, "Tendencia", 6);
+            RectTransform line = Line(block, "Flecha y frase");
+            line.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+            if (direction != 0)
+            {
+                bool bad = (direction > 0) == upIsBad;
+                Arrow(line, direction > 0, bad ? Theme.Bad : Theme.Good, TrendArrowSize);
+            }
+
+            TextMeshProUGUI text = UiFactory.Label(line, sentence, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (!string.IsNullOrEmpty(note))
+            {
+                UiFactory.Label(block, note!, TextSize.Note, Theme.MutedInk);
+            }
+
+            return block;
+        }
+
+        /// <summary>Tamaño de la flecha de una tendencia.</summary>
+        private const float TrendArrowSize = 26f;
+
+        /// <summary>
         /// Una ficha de estado (idea 11): la flecha, su nombre y lo principal que hace
         /// ("Hijos chicos en casa · −energía"). Toda la ficha se toca y abre de dónde viene.
         /// </summary>

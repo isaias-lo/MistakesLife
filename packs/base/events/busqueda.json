@@ -2,7 +2,7 @@
   {
     "id": "evento.busqueda.como_buscar",
     "condiciones": "jugador.tiene('buscando_trabajo') && jugador.busqueda == nada && jugador.edad >= 15 && (!jugador.titulado || jugador.busca_en != nada)",
-    "peso": 100,
+    "probabilidad_anual": 1,
     "variantes": [
       "evento.busqueda.como_buscar.2",
       "evento.busqueda.como_buscar.3",
@@ -177,7 +177,7 @@
   {
     "id": "evento.busqueda.entrevista",
     "condiciones": "jugador.entrevista_pendiente && !jugador.entrevista_por_llamada && !jugador.cita_entrevista",
-    "peso": 100,
+    "probabilidad_anual": 1,
     "variantes": [
       "evento.busqueda.entrevista.2",
       "evento.busqueda.entrevista.3",
@@ -221,7 +221,7 @@
     "id": "evento.busqueda.llamada",
     "lugar": "lugar.casa",
     "condiciones": "jugador.llamada_entrante",
-    "peso": 100,
+    "probabilidad_anual": 1,
     "opciones": [
       {
         "texto": "opcion.busqueda.llamada.contestar",
@@ -243,7 +243,7 @@
   {
     "id": "evento.busqueda.oferta",
     "condiciones": "jugador.tiene_oferta && !jugador.oferta_negociada && !jugador.oferta_en_persona && !jugador.oferta_por_correo",
-    "peso": 100,
+    "probabilidad_anual": 1,
     "variantes": [
       "evento.busqueda.oferta.2",
       "evento.busqueda.oferta.3"
@@ -289,7 +289,7 @@
   {
     "id": "evento.busqueda.contraoferta_mejor",
     "condiciones": "jugador.tiene_oferta && jugador.oferta_negociada && jugador.oferta_mejorada && !jugador.oferta_en_persona && !jugador.oferta_por_correo",
-    "peso": 100,
+    "probabilidad_anual": 1,
     "opciones": [
       {
         "texto": "opcion.busqueda.contraoferta.aceptar",
@@ -323,7 +323,7 @@
   {
     "id": "evento.busqueda.contraoferta_igual",
     "condiciones": "jugador.tiene_oferta && jugador.oferta_negociada && !jugador.oferta_mejorada && !jugador.oferta_en_persona && !jugador.oferta_por_correo",
-    "peso": 100,
+    "probabilidad_anual": 1,
     "opciones": [
       {
         "texto": "opcion.busqueda.contraoferta.aceptar_igual",

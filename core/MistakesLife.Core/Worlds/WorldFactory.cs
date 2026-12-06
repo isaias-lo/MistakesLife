@@ -77,9 +77,15 @@ namespace MistakesLife.Core.Worlds
             string motherSecond = random.Pick(country.Names.Surnames);
             string fatherSecond = random.Pick(country.Names.Surnames);
 
+            // Con quién nace (ver Life.BirthFamilyRules): con su propio azar, para no mover el resto.
+            GameRandom familyRandom = world.Random.Fork("mundo.familia_al_nacer");
+            Life.BirthStart start = Life.BirthFamilyRules.Choose(country.BirthFamily, familyRandom);
+
             Character mother = NewPerson(world, random, random.Pick(country.Names.Female), Surnames(country, motherSurname, motherSecond), Sex.Female, BirthDateForAge(world.Date, motherAge, random));
             Character father = NewPerson(world, random, random.Pick(country.Names.Male), Surnames(country, fatherSurname, fatherSecond), Sex.Male, BirthDateForAge(world.Date, fatherAge, random));
-            foreach (Character parent in new[] { mother, father })
+            // Un papá que no lo reconoce no queda en su vida: no entra al mundo.
+            Character[] parents = start.FatherKnown ? new[] { mother, father } : new[] { mother };
+            foreach (Character parent in parents)
             {
                 parent.Residence = residence;
                 parent.HouseholdLevel = householdLevel;
@@ -87,17 +93,19 @@ namespace MistakesLife.Core.Worlds
                 world.AddCharacter(parent);
             }
 
-            // El jugador.
+            // El jugador. Sin papá reconocido lleva los apellidos de su mamá.
             Sex sex = RandomSex(random);
             string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
-            Character player = NewPerson(world, random, firstName, Surnames(country, fatherSurname, motherSurname), sex, world.Date);
+            string lastName = start.FatherKnown ? Surnames(country, fatherSurname, motherSurname) : mother.LastName;
+            Character player = NewPerson(world, random, firstName, lastName, sex, world.Date);
             player.MotherId = mother.Id;
-            player.FatherId = father.Id;
+            player.FatherId = start.FatherKnown ? father.Id : (int?)null;
             player.Residence = residence;
             player.HouseholdLevel = householdLevel;
             Life.Diversity.AssignAtBirth(player, country, random);
             world.AddCharacter(player);
             world.SetPlayer(player.Id);
+            Life.BirthFamilyRules.Arrange(world, country, player, mother, start.FatherKnown ? father : null, start, familyRandom);
             world.WriteJournal(player.Id, "diario.nacimiento");
             return world;
         }

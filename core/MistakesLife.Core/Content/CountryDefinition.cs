@@ -108,6 +108,13 @@ namespace MistakesLife.Core.Content
         public FamilyRatesDefinition? NonPlayedFamily { get; set; }
 
         /// <summary>
+        /// Con quién nace el jugador y cuántos hermanos mayores tiene (datos reales del país).
+        /// Si falta, nace con mamá y papá juntos, sin hermanos.
+        /// </summary>
+        [JsonProperty("familia_al_nacer")]
+        public BirthFamilyDefinition? BirthFamily { get; set; }
+
+        /// <summary>
         /// En qué anda la gente que nadie juega: si trabaja (y en qué pega del juego), busca
         /// pega, estudia o está jubilada (ver <see cref="PeopleWorkDefinition"/>). Si falta, el
         /// juego no les pone nada.
