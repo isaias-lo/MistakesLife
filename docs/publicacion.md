@@ -228,7 +228,22 @@ Lo que **no** va en Configuración: nada que cambie las reglas de la vida (dific
 
 Dónde se guarda: en el celular, aparte de la partida, salvo la forma de vivir y los ajustes finos, que son de cada vida y viajan con su guardado. Si el respaldo está activo, viajan juntos.
 
-Ideas 26 a 37 del tablero (perfiles de un toque, muestra en vivo, cambio pendiente con timbre, ver qué pierdes antes de volver, buscador, etc.): esperan la elección de Isaias.
+**Ideas aprobadas del tablero (26 a 37, todas, Isaias 06-12-2026):**
+
+| # | Idea | Tomada de |
+|---|---|---|
+| 26 | Perfiles de un toque en Ver mejor: Como viene, Leer más fácil, Todo quieto | Accesibilidad de The Last of Us Parte II |
+| 27 | La muestra del diario cambia en vivo al mover la letra o el contraste | Tamaño de texto de Android y iPhone |
+| 28 | Cambio pendiente con timbre PENDIENTE hasta cerrar el año, que se puede anular | Órdenes de fin de temporada de Football Manager |
+| 29 | Cada ajuste dice en una línea qué hará el juego, sin llamarlo fácil ni difícil | Modo asistido de Celeste |
+| 30 | Antes de Volver al pasado, ver cuántos meses se borran y lo bueno que también se va | Pulso Divino de Fire Emblem: Three Houses |
+| 31 | Buscador en Configuración | Ajustes de Android |
+| 32 | "Volver a como venía" al fondo de cada pestaña | Ajustes de juegos de PC |
+| 33 | La pestaña suena a hoja de archivador y vibra corto (se apaga con sonido y vibración) | Apps de notas |
+| 34 | Respaldo con fecha, tamaño y botón Respaldar ahora | Respaldo de WhatsApp |
+| 35 | Filtros para daltonismo con la misma muestra del diario (además de que el color nunca va solo) | Modos de color de Fortnite |
+| 36 | Lo de Ver mejor queda en tu cuenta: en un celular nuevo el juego ya abre a tu medida | Sincronización de ajustes de Steam |
+| 37 | Primera vez en tres preguntas: idioma, mayor de 18 y "¿Cómo lees mejor?" con la muestra | Configuración inicial de los celulares |
 
 ---
 
