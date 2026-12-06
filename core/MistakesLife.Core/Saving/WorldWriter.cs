@@ -364,6 +364,7 @@ namespace MistakesLife.Core.Saving
                     Issuer = p.Issuer,
                     Number = p.Number,
                 }).ToList(),
+                Signature = c.Signature,
                 PaperTrail = c.PaperTrail == null ? null : new PaperTrailData
                 {
                     ContractOpen = c.PaperTrail.ContractOpen,
