@@ -65,6 +65,7 @@ namespace MistakesLife.Core.Game
             Events = new EventSystem(content, eventRules);
             _routine = new RoutineSystem(content);
             _cycle = new WeekCycle()
+                .Register(new StatusSystem(content))
                 .Register(new Education.SchoolSystem(content))
                 .Register(_routine)
                 .Register(new EconomySystem(content))
@@ -115,7 +116,8 @@ namespace MistakesLife.Core.Game
                 .Register(new ChatSystem(content))
                 .Register(new InstanteSystem(content))
                 .Register(new FlechazoSystem(content))
-                .Register(new WishSystem(content));
+                .Register(new WishSystem(content))
+                .Register(new PaperSystem(content));
         }
 
         private static World NewWorld(ContentDatabase content, ulong seed, string? countryId)

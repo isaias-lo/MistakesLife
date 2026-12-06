@@ -527,8 +527,13 @@ namespace MistakesLife.Core.Saving
             // primera semana no se informa ningún hecho y desde ahí se deciden con una semana de adelanto.
             [83] = save => { },
 
-            // 84 → 85 y 85 → 86: reservadas para el hilo de Dinero (las reemplaza su PR al unirse).
+            // 84 → 85: estados con su causa y barras que se llenan (D15-5). Las partidas viejas no
+            // saben desde cuándo tienen cada estado ni cómo estaban sus barras el mes pasado: se leen
+            // vacíos y se anotan al empezar el mes siguiente.
             [84] = save => { },
+
+            // 85 → 86: la carpeta de papeles (D15-5c). Un guardado viejo no tiene carpeta: la primera
+            // semana se anota lo que ya tiene (contrato vigente, títulos, arriendo, casa, licencias).
             [85] = save => { },
 
             // 86 → 87: las ayudas técnicas de la invalidez (D8-3b parte 3). Una invalidez guardada no

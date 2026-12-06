@@ -62,12 +62,27 @@ namespace MistakesLife.Unity
         /// <summary>Fondo vacío de las barras de 0 a 100.</summary>
         public static readonly Color BarBack = UiFactory.Hex(0x2A2724);
 
+        /// <summary>El fondo de un aviso que baja (D15-5b, idea 13): oscuro y cálido, encima de la escena.</summary>
+        public static readonly Color NoticeCard = UiFactory.Hex(0x1F1C18);
+
+        /// <summary>El fondo de una ficha de estado en la pantalla principal (D15-5, idea 11): un poco más clara que la hoja.</summary>
+        public static readonly Color StatusChip = UiFactory.Hex(0x221F1B);
+
+        /// <summary>La rayita que marca en una barra dónde estaba al empezar el mes (D15-5, idea 18).</summary>
+        public static readonly Color BarBefore = UiFactory.Hex(0xEDEAE4);
+
         public static readonly Color Health = UiFactory.Hex(0x4CC38A);
         public static readonly Color Happiness = UiFactory.Hex(0xE9A23B);
         public static readonly Color Smarts = UiFactory.Hex(0x9DB4D6);
 
         /// <summary>Papel de diario viejo, beige oscuro (Isaias, 29-11-2026: sobre el fondo negro un papel casi blanco molesta a los ojos; el modo blanco tendrá el suyo): tarjetas de eventos, boletas, hojas y etiquetas de los lugares.</summary>
         public static readonly Color Paper = UiFactory.Hex(0xBCAB8C);
+
+        /// <summary>El cartón de tu carpeta de papeles (D15-5c): café claro, más oscuro que el papel para que los papeles se vean encima.</summary>
+        public static readonly Color Folder = UiFactory.Hex(0x9C7A4C);
+
+        /// <summary>Tinta sobre el cartón de la carpeta.</summary>
+        public static readonly Color FolderInk = UiFactory.Hex(0x121212);
 
         /// <summary>Tinta sobre el papel (#121212).</summary>
         public static readonly Color PaperInk = UiFactory.Hex(0x121212);
