@@ -1,6 +1,5 @@
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
-using MistakesLife.Core.Life;
 using MistakesLife.Core.Simulation;
 using MistakesLife.Core.Worlds;
 
@@ -55,18 +54,7 @@ namespace MistakesLife.Core.Economy
 
             if (rental.ListedWeek is int listed && context.Date.TotalWeeks - listed >= HomeRentalRules.ApplicantWeeks(_content, player))
             {
-                rental.ListedWeek = null;
-                rental.ApplicantIds.Clear();
-                int count = HomeRentalRules.ApplicantCount(_content, player);
-                for (int i = 0; i < count; i++)
-                {
-                    rental.ApplicantIds.Add(FamilyFactory.CreateTenantApplicant(world, _content, player, i).Id);
-                }
-
-                if (count > 0)
-                {
-                    world.WriteJournal(player.Id, HomeRentalRules.ApplicantsJournal);
-                }
+                HomeRentalRules.ReceiveApplicants(world, _content, player);
             }
         }
     }

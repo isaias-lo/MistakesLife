@@ -1549,9 +1549,7 @@ namespace MistakesLife.Unity.Editor
             player.Home.LivesThere = false;
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendar.png"), housing: "arrendar", housingCommune: communeId);
             MistakesLife.Core.Economy.HomeRentalRules.List(world, content, player, 1, 1, true);
-            var system = new MistakesLife.Core.Economy.HomeRentalSystem(content);
-            player.Home.Rental!.ListedWeek = world.Date.TotalWeeks - 4;
-            system.Tick(world, new MistakesLife.Core.Simulation.WeekContext(world.Date, world.Random.Fork("capturas.arriendo")));
+            MistakesLife.Core.Economy.HomeRentalRules.ReceiveApplicants(world, content, player);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendar-postulantes.png"), housing: "arrendar", housingCommune: communeId);
             IReadOnlyList<MistakesLife.Core.Characters.Character> applicants = MistakesLife.Core.Economy.HomeRentalRules.Applicants(world, player);
             if (applicants.Count > 0)

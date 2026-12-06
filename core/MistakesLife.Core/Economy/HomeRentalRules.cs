@@ -297,6 +297,32 @@ namespace MistakesLife.Core.Economy
             return definition == null || step < 0 || step >= definition.ApplicantsByPrice.Count ? 0 : definition.ApplicantsByPrice[step];
         }
 
+        /// <summary>
+        /// Le escriben los postulantes de su aviso (lo llama <see cref="HomeRentalSystem"/> cuando pasan las
+        /// semanas del aviso): tantos como dice su precio, y se anota en el diario (llega el correo de la app).
+        /// </summary>
+        public static void ReceiveApplicants(World world, ContentDatabase content, Character player)
+        {
+            HomeRental? rental = player.Home?.Rental;
+            if (rental == null || rental.TenantId != null)
+            {
+                return;
+            }
+
+            rental.ListedWeek = null;
+            rental.ApplicantIds.Clear();
+            int count = ApplicantCount(content, player);
+            for (int i = 0; i < count; i++)
+            {
+                rental.ApplicantIds.Add(FamilyFactory.CreateTenantApplicant(world, content, player, i).Id);
+            }
+
+            if (count > 0)
+            {
+                world.WriteJournal(player.Id, ApplicantsJournal);
+            }
+        }
+
         /// <summary>Quienes le escribieron por su aviso y siguen disponibles.</summary>
         public static IReadOnlyList<Character> Applicants(World world, Character player)
         {
