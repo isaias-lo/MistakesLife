@@ -1205,6 +1205,76 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Mercado 3c-1: vidas en Chile que tienen algo en la bolsa cuando el país entra en recesión,
+        /// para el momento del desplome (el simulador no compra acciones, así que no sale al azar).
+        /// Cada vida elige otra opción del momento: aguantar, vender o comprar más.
+        /// </summary>
+        public static HashSet<string> StockCrashEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3300 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                Economy.CountryEconomy? economy = world.EconomyOf("pais.chile");
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile" || economy == null)
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+                player.Job = new Economy.Job(Economy.JobKind.Employee, 1500000m, 1) { MonthsInJob = 24 };
+                player.LastPayslip = new Economy.Payslip(world.Date, Economy.JobKind.Employee, 1500000m, new List<Economy.PayslipLine>(), 1500000m);
+                if (player.Account == null)
+                {
+                    Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(scope);
+                }
+
+                player.Money = 5000000m;
+                Economy.StockMarketRules.Ensure(world, content, "pais.chile");
+                if (Economy.StockMarketRules.Buy(world, content, player, "fondo.chile.acciones_chile", 100) != Economy.StockMarketRules.Refusal.None)
+                {
+                    continue;
+                }
+
+                // Una semana de bolsa con la economía como está, y después entra en recesión (o en crisis,
+                // si ya estaba en recesión): el primer día la bolsa se desploma.
+                int before = world.EventHistory.Count;
+                bool entered = false;
+                int target = world.Date.TotalWeeks + 6;
+                while (player.IsAlive && world.Date.TotalWeeks < target)
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        session.Choose(pending.AvailableOptions[i % pending.AvailableOptions.Count]);
+                        continue;
+                    }
+
+                    if (!entered && world.StockMarketOf("pais.chile")?.PhaseId != null)
+                    {
+                        economy.PhaseId = economy.PhaseId == "economia.ciclo.recesion" ? "economia.ciclo.crisis" : "economia.ciclo.recesion";
+                        entered = true;
+                    }
+
+                    session.Advance(1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Vidas en Chile a los 30 con una casa usada de Maipú elegida y el crédito aceptado, que
         /// siguen los papeles hasta el INSCRITO (D7b-2a). Una de cada tres parte desde la visita y le pregunta a un vecino; otra
         /// pide el certificado de dominio (D7b-2a-4). En la promesa piden que les devuelvan la garantía si el banco

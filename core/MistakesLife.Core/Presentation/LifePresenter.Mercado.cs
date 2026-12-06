@@ -89,7 +89,34 @@ namespace MistakesLife.Core.Presentation
                 taxNote,
                 (player.Portfolio?.Orders ?? (IReadOnlyList<StockOrder>)Array.Empty<StockOrder>())
                     .Select((o, i) => MercadoOrder(definition, market, o, i))
-                    .ToList());
+                    .ToList(),
+                StockTipRules.ActiveTips(world, player).Select(MercadoTip).Where(t => t != null).Select(t => t!).ToList());
+        }
+
+        /// <summary>Un dato que te contaron, como tarjeta: quién, lo que dijo y lo que arriesgas si lo usas.</summary>
+        private MercadoTipView? MercadoTip(StockTip tip)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            if (!world.TryGetCharacter(tip.FromId, out Character? person))
+            {
+                return null;
+            }
+
+            string name = T(tip.InstrumentId);
+            string relation = ContactRelation(player, person);
+            string kind = tip.Inside ? "adentro" : "rumor";
+            string direction = tip.Up ? "sube" : "baja";
+            return new MercadoTipView(
+                tip.InstrumentId,
+                name,
+                new MercadoPersonView(person.Id, FullName(person), tip.Inside ? Text("ui.mercado.trabaja_aqui", relation) : relation, Member(person, relation, isPlayer: false)),
+                Text("ui.mercado.dato." + kind + "." + direction, name),
+                tip.Up,
+                T("ui.mercado.dato.dice_" + direction),
+                tip.Inside,
+                T("ui.mercado.dato." + kind),
+                T("ui.mercado.dato.aviso_" + kind));
         }
 
         /// <summary>La ficha de algo que se transa. Null si no hay Mercado o no existe.</summary>
@@ -156,7 +183,8 @@ namespace MistakesLife.Core.Presentation
                 held == null ? null : MercadoHolding(row, instrument, quote, held),
                 maxUnits,
                 maxUnits > 0 ? Text("ui.mercado.alcanza", MercadoAmount(maxUnits, instrument.Kind)) : string.Empty,
-                unit);
+                unit,
+                StockTipRules.Active(world, player, instrumentId) is StockTip tip ? MercadoTip(tip) : null);
         }
 
         /// <summary>

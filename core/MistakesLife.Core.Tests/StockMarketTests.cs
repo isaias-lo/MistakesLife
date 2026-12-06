@@ -727,6 +727,13 @@ namespace MistakesLife.Core.Tests
             StockMarket without = LooseMarket();
             GameDate date = new GameDate(30);
 
+            // Los hechos se deciden una semana antes (y quienes trabajan ahí ya lo saben).
+            StockMarketRules.SimulateWeek(with, sure, "economia.ciclo.normal", 0.03, new GameRandom(6), date.AddWeeks(-1));
+            StockMarketRules.SimulateWeek(without, Chile, "economia.ciclo.normal", 0.03, new GameRandom(6));
+            Assert.Empty(with.Events);
+            Assert.Equal(Chile.Instruments.Count(i => i.IsShare), with.Upcoming.Count);
+            Assert.All(with.Upcoming, u => Assert.Equal(date, u.Date));
+
             StockMarketRules.SimulateWeek(with, sure, "economia.ciclo.normal", 0.03, new GameRandom(7), date);
             StockMarketRules.SimulateWeek(without, Chile, "economia.ciclo.normal", 0.03, new GameRandom(7));
 
@@ -737,7 +744,7 @@ namespace MistakesLife.Core.Tests
             double ratio = (double)(with.Quote(first.InstrumentId)!.Price / without.Quote(first.InstrumentId)!.Price);
             Assert.InRange(ratio, 1.09, 1.11);
             Assert.Equal((double)without.Quote("dolar.chile")!.Price, (double)with.Quote("dolar.chile")!.Price);
-            Assert.Equal(5, with.DaysClosed);
+            Assert.Equal(10, with.DaysClosed);
         }
 
         [Fact]

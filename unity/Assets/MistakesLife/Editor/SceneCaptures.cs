@@ -1461,6 +1461,21 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: ninguna empresa informó hechos en el año; no sale pantalla-mercado-hechos.png.");
             }
 
+            // Un dato de adentro (Mercado, parte 3c-2): su mamá trabaja en el banco y le cuenta que
+            // se viene algo bueno. Se ve en Hoy ("Te contaron") y en la ficha, con la advertencia.
+            MistakesLife.Core.Economy.StockMarket? bolsa = life.Session.World.StockMarketOf("pais.chile");
+            int? motherId = player.MotherId;
+            if (bolsa != null && motherId.HasValue && life.Session.World.TryGetCharacter(motherId.Value, out MistakesLife.Core.Characters.Character? mother) && mother.IsAlive)
+            {
+                MistakesLife.Core.Economy.StockTipRules.TellNow(life.Session.World, bolsa, player, mother, share, true, true, life.Session.World.Date.AddWeeks(-1));
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-dato.png"), phone: PhoneCapture.MercadoToday);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-dato-ficha.png"), phone: PhoneCapture.MercadoCard);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: la vida de Mercado no tiene mamá viva; no sale pantalla-mercado-dato.png.");
+            }
+
             // Los otros dos periodos del gráfico de línea (el de partida es el mes).
             MercadoScreen.ChartPeriod = 0;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-semana.png"), phone: PhoneCapture.MercadoToday);
