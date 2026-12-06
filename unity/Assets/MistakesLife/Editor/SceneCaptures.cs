@@ -2297,6 +2297,17 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-linea-vida-ano.png"), lifeLineYear: open.Year);
             }
 
+            // La foto del año (D15-6g): el año con foto más reciente, con alguien si se puede.
+            LifeLineEntryView? photo = line.Entries.LastOrDefault(e => e.Photo?.Scene.Companion != null) ?? line.Entries.LastOrDefault(e => e.Photo != null);
+            if (photo != null)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-linea-vida-foto.png"), lifeLineYear: photo.Year);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: la vida no tiene ningún año con foto; no sale pantalla-linea-vida-foto.png.");
+            }
+
             return count;
         }
 

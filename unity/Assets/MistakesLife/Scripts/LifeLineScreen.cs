@@ -11,19 +11,24 @@ namespace MistakesLife.Unity
     /// La línea de tu vida (D15-5d, idea 15 aprobada por Isaias el 05-12-2026). A pantalla
     /// completa: tus hitos por edad sobre una línea que baja, con lo que volvió de tu pasado
     /// marcado con su palabra. Tocar un año abre su capítulo (los meses de tu diario como
-    /// recortes). Abajo, el diario completo de siempre. Se abre desde "Más → Tu historia".
+    /// recortes). Cada año trae su foto en 3D: el momento que más lo marcó, con su gente (D15-6g,
+    /// idea 26, YearPhotos). Abajo, el diario completo de siempre. Se abre desde "Más → Tu historia".
     /// Solo dibuja lo que da el núcleo (LifePresenter.LifeLine y Chapter): nada se inventa aquí.
     /// </summary>
     public sealed class LifeLineScreen
     {
         private readonly Transform _parent;
+        private readonly Transform _studioOwner;
+        private YearPhotos? _photos;
         private RectTransform? _layer;
         private RectTransform _top = null!;
         private RectTransform _body = null!;
 
-        public LifeLineScreen(Transform parent)
+        /// <param name="studioOwner">Dueño del estudio donde se sacan las fotos de cada año (lejos de la escena).</param>
+        public LifeLineScreen(Transform parent, Transform studioOwner)
         {
             _parent = parent;
+            _studioOwner = studioOwner;
         }
 
         /// <summary>Lo que se hace al tocar "Leer el diario completo".</summary>
@@ -47,7 +52,14 @@ namespace MistakesLife.Unity
                 int year = entry.Year;
                 RowTone tone = entry.Kind == LifePresenter.LineError ? RowTone.Bad : entry.Kind == LifePresenter.LineGood ? RowTone.Good : RowTone.Normal;
                 RectTransform stop = Pieces.LifeStop(stops, entry.AgeLabel, entry.Text, entry.Tag, entry.Detail, tone,
-                    entry.Kind == LifePresenter.LineMilestone, () => ShowYear(presenter, year));
+                    entry.Kind == LifePresenter.LineMilestone, () => ShowYear(presenter, year), out RectTransform words);
+
+                // La foto de ese año (idea 26): el momento que más lo marcó, en 3D, con su gente.
+                if (entry.Photo != null)
+                {
+                    _photos ??= new YearPhotos(_studioOwner);
+                    Pieces.YearPhoto(words, _photos.Get(entry.Photo), entry.Photo.Caption);
+                }
 
                 // Las paradas aparecen de arriba abajo, una sola vez (se apaga en Configuración).
                 Moves.FadeIn(stop.gameObject, 0.25f, Mathf.Min(0.04f * order++, 1.2f));
@@ -77,6 +89,13 @@ namespace MistakesLife.Unity
             });
             UiFactory.Label(_body, chapter.AgeLabel, TextSize.Note, Theme.MutedInk, TMPro.FontStyles.UpperCase, Face.Mono);
             UiFactory.Label(_body, chapter.Title, TextSize.Title, Theme.Ink, TMPro.FontStyles.Normal, Face.Title);
+            YearPhotoView? photo = presenter.YearPhoto(year);
+            if (photo != null)
+            {
+                _photos ??= new YearPhotos(_studioOwner);
+                Pieces.YearPhoto(_body, _photos.Get(photo), photo.Caption);
+            }
+
             foreach (ChapterMonthView month in chapter.Months)
             {
                 Pieces.Clipping(_body, month.Month, string.Join(" ", month.Lines));
@@ -91,6 +110,7 @@ namespace MistakesLife.Unity
             {
                 Sounds.Play(Sound.WoodKnock);
                 _layer.gameObject.SetActive(false);
+                _photos?.Clear();
             }
         }
 
