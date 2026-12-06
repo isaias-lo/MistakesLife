@@ -213,3 +213,14 @@ Revisado el 06-12-2026. Lo que no tiene fuente va marcado como **estimado**.
 | Escritura e hipoteca se firman el mismo día en la escribanía y la posesión se da ese día | Práctica de las escribanías (Colegio de Escribanos) | `semanas_inscripcion` [0] y `semanas_llaves` [0] |
 | Alquiler: el inquilino puede irse cuando quiera; si se va antes de terminar, paga el 10 % de lo que falta del contrato | DNU 70/2023, art. 1221 del Código Civil y Comercial | `aviso_arriendo_meses` 0 y `multa_rescision` 0,1 |
 | Crédito UVA como deuda: 6,7 % + UVA a 30 años, con seguros | Ver "¿Cómo la pagás?" arriba | `deuda.argentina.hipotecario_uva` |
+
+## Retos al comprar (D7b-2b-2, `tramites`)
+
+Revisado el 06-12-2026.
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Estafas con la seña o la reserva: avisos con fotos de propiedades reales y un falso dueño que pide plata para "reservar" | Defensoría del Pueblo bonaerense y [Infobae, cómo evitar estafas inmobiliarias](https://www.infobae.com/economia/2024/09/12/como-evitar-estafas-inmobiliarias-una-guia-esencial-para-comprar-una-casa-sin-riesgos/), que recomienda verificar la titularidad en el Registro de la Propiedad antes de pagar; [La Nación, una falsa reserva](https://www.lanacion.com.ar/seguridad/una-falsa-reserva-dos-jovenes-estafados-y-un-departamento-saqueado-el-caso-que-expone-una-nueva-nid05082025/) | `falso_dueno` 0,05: **estimado**, no hay estadística pública (el mismo 5 % que Isaias eligió para Chile) |
+| Informe N° 1 de dominio y gravámenes del Registro de la Propiedad Inmueble de la Capital: 20 módulos (Disposición 6/2026); el valor del módulo no lo encontré. Un sitio privado lo da entre $15.000 y $30.000 (abril de 2026) | [Argentina.gob.ar, Informe N° 1](https://www.argentina.gob.ar/servicio/tramitar-informe-ndeg-1-dominio-y-gravamenes), [RPI, Disposición 6/2026](https://www.colegio-escribanos.org.ar/noticias/2026_07_22_RPI-Disp-6-26-Anexo.pdf), [Roomix](https://roomix.ai/blog/informes-dominio-inhibicion) | **Estimado**: `certificado_dominio` US$ 15 (unos $22.700) |
+| Lo que la propiedad esconde (humedad tapada, ruido) | — | **Estimado**, como en Chile: humedad 20 %, ruido 15 %, arreglo de la humedad US$ 400 (`arreglo_humedad`, parecido a las UF 10 de Chile), ruido −4 de felicidad |
+| Deuda de expensas: el escribano pide al administrador el certificado de deuda antes de escriturar (art. 2067 del Código Civil y Comercial) | Código Civil y Comercial | Sin el secreto "deuda_gastos_comunes" en Argentina |

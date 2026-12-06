@@ -1449,9 +1449,15 @@ namespace MistakesLife.Core.Tests
                     new Personality(50, 50, 50, 50, 50), new Stats(80, 80, 50)) { Residence = player.Residence };
                 world.AddCharacter(agent);
                 agent.SetFlag(Economy.HomeVisitRules.AgentFlag(player, listing.CommuneId));
+                // Como en Chile: una de cada tres vuelve a preguntarle a un vecino (D7b-2b-2) y otra pide el informe de
+                // dominio antes de la reserva; la mitad de esas se topa con un falso dueño.
+                bool neighbor = i % 3 == 0;
+                bool deed = i % 3 == 1;
+                string?[] secrets = { null, Economy.HomeVisitRules.Damp, Economy.HomeVisitRules.Noise };
                 player.HomePurchase = new Economy.HomePurchase(listing.Id, listing.CommuneId, listing.TypeId, listing.UnitPrice, listing.BaseCommonFees, listing.Floor, agent.Id, world.Date)
                 {
-                    Stage = Economy.HomePurchaseStage.Chosen,
+                    Stage = neighbor ? Economy.HomePurchaseStage.VisitScheduled : Economy.HomePurchaseStage.Chosen,
+                    Secret = neighbor ? secrets[(i / 3) % secrets.Length] : null,
                     DownShare = 0.25,
                     Years = 20,
                 };
@@ -1461,15 +1467,52 @@ namespace MistakesLife.Core.Tests
                 decimal net = price / 10;
                 player.Job = new Economy.Job(Economy.JobKind.Employee, net, 1) { MonthsInJob = 24 };
                 player.LastPayslip = new Economy.Payslip(world.Date, Economy.JobKind.Employee, net, new List<Economy.PayslipLine>(), net);
-                player.HomePurchase.Requests.Add(new Economy.MortgageRequest("banco.argentina.patria", world.Date) { Result = Economy.MortgageRules.Approved, Seen = true });
-                Economy.MortgageRules.Accept(world, content, player, "banco.argentina.patria");
                 int before = world.EventHistory.Count;
+                bool accepted = false;
                 for (int week = 0; week < 50 && player.Home == null && player.HomePurchase != null && player.IsAlive; week++)
                 {
+                    if (!accepted && player.HomePurchase.Stage == Economy.HomePurchaseStage.Chosen)
+                    {
+                        player.HomePurchase.DownShare = 0.25;
+                        player.HomePurchase.Years = 20;
+                        player.HomePurchase.Requests.Add(new Economy.MortgageRequest("banco.argentina.patria", world.Date) { Result = Economy.MortgageRules.Approved, Seen = true });
+                        Economy.MortgageRules.Accept(world, content, player, "banco.argentina.patria");
+                        accepted = true;
+                        if (deed && player.HomePurchase.Paperwork != null)
+                        {
+                            player.HomePurchase.Paperwork.FakeSeller = i % 6 == 4;
+                        }
+                    }
+
                     session.Advance(1);
                     while (session.Pending is PendingEvent pending)
                     {
-                        session.Choose(pending.AvailableOptions[0]);
+                        int choice = pending.AvailableOptions[0];
+                        string? wanted = null;
+                        if (pending.EventId.StartsWith("evento.argentina.casa.visita", StringComparison.Ordinal))
+                        {
+                            wanted = pending.EventId.EndsWith("con_pareja", StringComparison.Ordinal)
+                                ? "opcion.argentina.casa.visita.con_pareja.preguntar_vecino" : "opcion.argentina.casa.visita.preguntar_vecino";
+                        }
+                        else if (pending.EventId.StartsWith("evento.argentina.casa.vecino.", StringComparison.Ordinal))
+                        {
+                            wanted = pending.EventId.EndsWith(".nada", StringComparison.Ordinal) ? "opcion.argentina.casa.vecino.quedarsela" : "opcion.argentina.casa.vecino.quedarsela_igual";
+                        }
+                        else if (pending.EventId == "evento.argentina.casa.reserva" && deed)
+                        {
+                            wanted = "opcion.argentina.casa.reserva.revisar_dominio";
+                        }
+
+                        EventDefinition definition = content.GetEvent(pending.EventId);
+                        foreach (int index in pending.AvailableOptions)
+                        {
+                            if (wanted != null && definition.Options[index].TextKey == wanted)
+                            {
+                                choice = index;
+                            }
+                        }
+
+                        session.Choose(choice);
                     }
                 }
 
