@@ -93,6 +93,7 @@ namespace MistakesLife.Unity
         private bool _capturing;
         private CourtScreen _court = null!;
         private LifeLineScreen _lifeLine = null!;
+        private FolderScreen _folder = null!;
         private StudiesScreen _studies = null!;
         private StudyScreen _study = null!;
         private TeamScreen _team = null!;
@@ -295,6 +296,19 @@ namespace MistakesLife.Unity
         public void OpenPhoneForCapture(bool mail, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
+        }
+
+        /// <summary>Abre tu carpeta de papeles (o uno de sus papeles), para las capturas.</summary>
+        public void OpenFolderForCapture(int? paper)
+        {
+            if (paper == null)
+            {
+                _folder.Show(_presenter!);
+            }
+            else
+            {
+                _folder.ShowPaper(_presenter!, paper.Value);
+            }
         }
 
         /// <summary>Abre la línea de tu vida (o el capítulo de un año), para las capturas.</summary>
@@ -705,6 +719,7 @@ namespace MistakesLife.Unity
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
             _lifeLine = new LifeLineScreen(safe) { OpenJournal = () => ShowHistory(true) };
+            _folder = new FolderScreen(safe);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
             _team = new TeamScreen(safe)
@@ -1962,6 +1977,9 @@ namespace MistakesLife.Unity
             {
                 // Tu historia (D15-5d): la línea de tu vida, y desde ahí el diario completo.
                 MoreRow(Icons.History, presenter.Text("ui.grupo.historia"), () => _lifeLine.Show(presenter));
+
+                // Tu carpeta (D15-5c): los papeles de verdad que te dejó la vida.
+                MoreRow(Icons.Folder, presenter.Text("ui.carpeta.titulo"), () => _folder.Show(presenter));
             }
 
             MoreRow(Icons.Menu, presenter.Text("ui.mas.menu"), ShowMenu);

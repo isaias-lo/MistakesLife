@@ -453,6 +453,20 @@
   "ui.mitecho.pareja.acepto": "✓ {0} aceptó firmar con vos. Con su sueldo ({1}) el banco miraría lo que ganan entre los dos.",
   "ui.mitecho.pareja.revisa.deudas": "{0} sin deudas atrasadas ni informe negativo en el Veraz",
   "ui.mitecho.pareja.revisa.contrato": "{0} trabaja en blanco",
-  "ui.vida_linea.toca": "Tocá un año para leer su capítulo.",
-  "ui.estados.trabajo.causa_sin_cargo": "Tenés un trabajo con su jornada."
+  "ui.carpeta.vacia": "Tu carpeta está vacía. Acá quedan los papeles que te deja la vida: un contrato, un título, una escritura.",
+  "ui.carpeta.vacia_pestana": "Todavía no tenés papeles de este tipo.",
+  "ui.carpeta.toca": "Tocá un papel para verlo completo.",
+  "ui.carpeta.linea.comuna": "Barrio",
+  "papel.finiquito": "Liquidación final y certificado de trabajo",
+  "papel.timbre.finiquito": "Entregado",
+  "papel.arriendo": "Contrato de alquiler",
+  "papel.timbre.escritura": "Inscripta",
+  "papel.timbre.licencia_escolar": "Aprobado",
+  "papel.nota.contrato": "Te lo piden para alquilar o pedir un crédito: muestra que trabajás en blanco.",
+  "papel.nota.finiquito": "Te lo da la empresa al irte. Con el certificado de trabajo pedís la prestación por desempleo en la ANSES.",
+  "papel.nota.licencia_escolar": "Te lo piden para entrar a la universidad, a un terciario o a muchos trabajos.",
+  "papel.nota.arriendo": "Muestra dónde vivís y cuánto pagás. Te lo piden para muchos trámites.",
+  "papel.nota.escritura": "Inscripta en el Registro de la Propiedad Inmueble: la casa es tuya.",
+  "ui.estados.trabajo.causa_sin_cargo": "Tenés un trabajo con su jornada.",
+  "ui.vida_linea.toca": "Tocá un año para leer su capítulo."
 }
