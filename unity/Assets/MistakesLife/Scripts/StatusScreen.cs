@@ -31,6 +31,9 @@ namespace MistakesLife.Unity
 
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
+        /// <summary>Abre tu salud (el agotamiento que pide ver a un médico, idea 33).</summary>
+        public System.Action<LifePresenter>? OpenHealth { get; set; }
+
         /// <summary>Abre todo lo que te mueve, con <paramref name="first"/> (si hay) arriba.</summary>
         public void Show(LifePresenter presenter, string? first)
         {
@@ -91,6 +94,23 @@ namespace MistakesLife.Unity
 
             // Las fichas entran una tras otra, una sola vez (se apaga en Configuración).
             Moves.FadeIn(card.gameObject, 0.3f, 0.08f * order);
+
+            // Un estado que se agrava (idea 33): lo que viene si sigue, y si ya se agravó, la puerta al médico.
+            if (status.StageNote.Length > 0)
+            {
+                UiFactory.Label(_body, (status.SeeDoctor ? "▼ " : string.Empty) + status.StageNote, TextSize.Body,
+                    status.SeeDoctor ? Theme.Bad : Theme.MutedInk, status.SeeDoctor ? TMPro.FontStyles.Bold : TMPro.FontStyles.Normal);
+            }
+
+            if (status.SeeDoctor && OpenHealth != null)
+            {
+                Pieces.Row(_body, presenter.Text("ui.estados.cansancio.pedir_hora"), "›", null, RowTone.Bad, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    Close();
+                    OpenHealth(presenter);
+                });
+            }
         }
 
         private void Open()
