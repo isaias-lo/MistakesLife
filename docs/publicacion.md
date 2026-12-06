@@ -213,55 +213,69 @@ Probadores nativos de inglés y de portugués leen y avisan lo que suena raro. L
 
 ## 5. Configuración
 
-Una sola pantalla, limpia, con secciones. Lo que propongo que tenga (los bocetos vienen después, con opciones):
+**Diseño aprobado por Isaias el 06-12-2026** (hilo "Diseñar menú inicial y Configuración", bocetos en el lienzo https://claude.ai/artifact/HKXuYuiGphDh3bXkZXVWL6, fila "Configuración"). Configuración es una **carpeta de archivador con cuatro pestañas**, del papel beige del juego sobre el azul Pacífico, con modo oscuro y claro. Cada fila tiene su nombre, una línea que dice qué hace y su control; los interruptores dicen "SÍ" o "NO" adentro, para no depender del color.
 
-| Sección | Qué tiene |
+| Pestaña | Qué tiene |
 |---|---|
-| **Juego** | Idioma · Estilo de íconos (A línea fina, B color, C objetos; ya acordado) · Confirmar antes de "Un año" · Ver otra vez "Cómo se juega" |
-| **Lectura** | Tamaño de letra (normal, grande, muy grande) · Contraste alto. Responde al pedido de que todo se lea fácil |
-| **Sonido** | Efectos · Música (si llega) · Vibración (ya existe `Haptics`) |
-| **Avisos** | Notificaciones del celular (por ejemplo, "te escribió tu mamá" cuando el juego está cerrado). Apagadas por defecto y pedidas solo cuando tengan sentido; Android 13+ exige pedir permiso |
-| **Cuenta y respaldo** | Tu cuenta de Google Play Games (entra sola) · Respaldar mi vida (sí/no) · Respaldar ahora · Última copia (fecha) · Recuperar una copia · Borrar mis datos |
-| **Compras** | Lo que tienes · Restaurar compras (obligatorio en la práctica) |
-| **Privacidad** | Preferencias de anuncios (el formulario de consentimiento) · Enviar informes de errores sí/no · Política de privacidad · Condiciones |
-| **Ayuda** | Contacto (correo de soporte) · Ayuda real si lo necesitas (líneas de ayuda del país) |
-| **Acerca de** | Versión · Créditos · Licencias de letras (Archivo Black, Source Serif 4, IBM Plex Mono y Gochi Hand: OFL, ya en `Licencias/`) |
+| **Básico** | Idioma · Cómo se ve: oscuro o claro (cada uno con su muestra) · Estilo de íconos (el ya acordado) · Sonido: efectos, música y vibración · Avisos fuera del juego (apagados por defecto; Android 13+ pide permiso) |
+| **Ver mejor** | Un recorte del diario que cambia en vivo mientras ajustas · Tamaño de letra · Todo en letra impresa (sin letra a mano, ni en notas cortas) · Alto contraste · Menos movimiento (todo aparece quieto; el menú muestra su imagen quieta en vez del video) · Leer en voz alta (con la voz del celular) · Nada exige rapidez: siempre hay botón |
+| **Tu vida** | **Tu forma de vivir:** Vida intensa o Vida ágil (ver "Dos formas de vivir" en `docs/diseno-juego.md`). El cambio rige al cerrar el año y, mientras tanto, la carpeta muestra un timbre **PENDIENTE**. **Ajustes finos, para expertos:** en cada cosa chica (súper y cuentas, correos y Mensajito, salir con tu gente, cambios del presupuesto, buscar trabajo) eliges **"Yo"** o **"Costumbre"** (el juego decide como lo has hecho tú). **Qué te detiene el tiempo:** trabajo, plata, salud, amor, familia, estudios y tu gente; lo que se apaga llega igual al diario. Los momentos clave te detienen siempre. **Momentos difíciles:** avisar antes (muerte, violencia, salud grave) y mostrar la línea de ayuda del país (Chile: *4141, Línea de Prevención del Suicidio del Minsal, gratis y a toda hora). **Preguntar antes de Volver al pasado:** encendido por defecto; la pregunta muestra a qué mes vuelves, qué se borra (también lo bueno) y cuántas cargas usas |
+| **Cuenta** | Google Play Games (la vida se respalda sola) · Compras: sin anuncios, cargas de Volver al pasado, recuperar mis compras · Cómo se juega · Privacidad y condiciones · Borrar mis datos (también en la nube) · Versión y créditos (licencias de letras en `Licencias/`) |
 
-Lo que **no** va en Configuración: nada que cambie las reglas de la vida (dificultad, plata inicial, "modo fácil"), porque rompería la ley del proyecto. Si algún día hay modos, se elige al crear la vida y se declara.
+**Descartado por Isaias:** mostrar la fuente de cada dato en el juego ("el jugador tiene que vivirlo nomás"). Las fuentes siguen en los paquetes y en los documentos.
 
-Dónde se guarda: en el celular (`PlayerPrefs` o un archivo propio), aparte de la partida. Si el respaldo está activo, viaja junto con la partida.
+Lo que **no** va en Configuración: nada que cambie las reglas de la vida (dificultad, plata inicial, "modo fácil"), porque rompería la ley del proyecto. Vida intensa y Vida ágil no cambian el mundo ni sus leyes: solo cambian quién decide las cosas chicas y cada cuánto se detiene el tiempo.
+
+Dónde se guarda: en el celular, aparte de la partida, salvo la forma de vivir y los ajustes finos, que son de cada vida y viajan con su guardado. Si el respaldo está activo, viajan juntos.
+
+Ideas 26 a 37 del tablero (perfiles de un toque, muestra en vivo, cambio pendiente con timbre, ver qué pierdes antes de volver, buscador, etc.): esperan la elección de Isaias.
 
 ---
 
 ## 6. Menú inicial
 
+**Diseño aprobado por Isaias el 05 y 06-12-2026** (mismo hilo y lienzo).
+
 ### 6.1 Lo que ya existe
 
-`StartMenu.cs`: título, lema, "Continuar: Ana Pérez, 34 años", "Nueva vida" (elige entre 3 nacimientos), "Cómo se juega" y el aviso antes de perder una vida en curso. Es una base, pero no tiene diseño aprobado (`docs/diseno-juego.md` lo dejó "para más adelante").
+`StartMenu.cs`: título, lema, "Continuar: Ana Pérez, 34 años", "Nueva vida" (elige entre 3 nacimientos), "Cómo se juega" y el aviso antes de perder una vida en curso. Se reemplaza por lo de abajo.
 
-### 6.2 Qué debería tener
+### 6.2 La portada: dos vidas partidas (diseño A)
 
-1. **Continuar** (la vida en curso, con nombre, edad, ciudad y la fecha del juego).
-2. **Nueva vida**, con dos caminos (decisión 9):
-   - **Al azar:** un toque y estás naciendo, sin preguntas, como en BitLife.
-   - **Crear tu vida:** nombre, género, país, ciudad, comuna (que es la clase social: Puente Alto, La Pintana, Maipú, Las Condes) y la cara y el cuerpo del personaje que se ven en 3D. Para que siga siendo real, **la familia se arma acorde**: la mamá y el papá se parecen a lo que elegiste, porque la apariencia se hereda. El cuerpo es el punto de partida: después cambia con los hábitos, el deporte y la edad.
-3. **Tu historia familiar:** las vidas pasadas y el legado (quién vino antes, qué dejó). Es lo que hace que el juego se sienta como una familia real y no partidas sueltas.
-4. **Tienda** (sin anuncios, Volver al pasado, expansiones).
-5. **Configuración.**
-6. **Cómo se juega.**
+- **Arriba, "Una vida que salió así":** una calle de casas grandes con torres y la cordillera, de día. **Abajo, "Y otra que salió así":** una población al atardecer, con cables, faroles, blocks y gente esperando la micro. Abajo va con dignidad ("vida apretada"), nunca como "lo feo": muchos jugadores nacen en un barrio así.
+- **Al medio, el menú:** el nombre del juego, el lema "Lo que elijas hoy puede volver años después." (cambia `ui.inicio.lema`), **Continuar** (nombre, edad, comuna y fecha del juego) y **Nueva vida** en amarillo. Abajo, la barra: Tu familia, Tienda, Configuración y Cómo se juega.
+- **Las dos escenas son un video de Blender en bucle** de 15 segundos: la gente camina, los autos pasan y las hojas se mueven con el viento. Con "Menos movimiento" se muestra la imagen quieta. Los scripts y cómo se renderiza están en `tools/blender/menu/`. Isaias pidió mejorar más adelante cómo camina la gente (movimiento grabado de personas reales).
 
-### 6.3 La primera vez que se abre
+### 6.3 Nueva vida: la ficha del Registro Civil (diseño 2)
+
+Una ficha de papel beige con timbres sobre el azul Pacífico, **una pregunta por pantalla**, texto corto y una imagen 3D en cada opción. Tres pasos y el botón "Nacer":
+
+1. **¿Cómo naces?**
+   - **AL AZAR** (la primera opción, la de verdad): el país (Chile o Argentina), la ciudad, el barrio, la clase social y, cuando existan, los talentos salen al azar **con la probabilidad real de nacer ahí** (las estadísticas vitales oficiales: nacimientos por comuna del INE en Chile y por departamento o partido de la DEIS del Ministerio de Salud en Argentina). La familia también sale al azar con datos reales (hilo "Diseñar familias distintas al nacer").
+   - **CREAR TU VIDA:** para quien ya probó el azar y quiere ver el juego desde otra perspectiva (ver 6.4).
+2. **¿Desde cuándo la vives?**
+   - **DESDE QUE NACE:** vives tu infancia.
+   - **DESDE LOS 18:** el simulador vive tu infancia con las mismas reglas reales y te la muestra en **"Tu infancia en un minuto"**: un capítulo por año, en fotos, que se puede saltar. Empiezas en un momento real del país: en Chile, el último año de enseñanza media con la PAES por delante; en Argentina, el fin del secundario (la universidad pública tiene ingreso irrestricto). Llegas con tu libreta de notas y lo que viviste.
+3. **¿Cómo la vives?** **VIDA INTENSA** (tú decides casi todo) o **VIDA ÁGIL** (solo lo importante te detiene).
+
+### 6.4 Crear tu vida
+
+La misma ficha, con una fila por dato y **un dado en cada fila** para dejarla al azar: país, ciudad, comuna (la clase social sale de la comuna), nombre, sexo y familia. "Armar mi cara" abre el editor de la cara (B8). Si personalizas la cara, **tu familia biológica se parece a ti**, porque la apariencia se hereda. La fila "Talento" llega con los paquetes de talentos. Descartado por Isaias: ver a tus papás mientras armas la cara (idea 15), porque la familia puede ser otra (sin padres, un hogar, solo mamá o papá, padrastro o madrastra).
+
+### 6.5 Caminos y Sellos
+
+- **Caminos:** retos de vida dentro del juego ya empezado, no un modo de inicio. Al cumplir 18 (y en otros momentos de tu vida) el juego te ofrece metas reales según tu situación, por ejemplo "Primera generación: titúlate siendo el primero de tu familia", "Casa propia antes de los 40" o "Sin deudas a los 30". Cada camino trae su dato real con su fuente (Mineduc, Casen, CMF) y sus hitos. Llevas hasta dos a la vez y se ven chicos en la cabecera.
+- **Sellos:** al cerrar una vida, los sellos caen sobre su ficha en **Tu familia** (los caminos cumplidos y otros, como "Se levantó de una quiebra"). Algunos son secretos: los descubres viviendo. Los difíciles también son logros de Google Play Games.
+- **Nada de famosos reales.** Más adelante, "historias de vida" con trayectorias comunes y reales.
+
+Ideas aprobadas del tablero (14 a 25, menos la 15): dado por fila, probabilidad real de nacer ahí, infancia que pasa sola como recuerdos y fotos que se revelan (quietas con "Menos movimiento"), libreta de notas real, caminos en la cabecera y con hitos, sellos que golpean el papel, comparar sellos con tu familia, sellos como logros de Play Games y sellos secretos.
+
+### 6.6 La primera vez que se abre
 
 1. Idioma (si el del celular no existe).
 2. **Confirmar la edad** ("Este juego es para mayores de 18") y aceptar condiciones con enlaces.
 3. Formulario de consentimiento de anuncios, solo donde la ley lo pide (Europa, Reino Unido, algunos estados de EE.UU.). AdMob lo trae listo (UMP).
 4. Directo a "Nueva vida". El respaldo se ofrece después, no al inicio.
-
-### 6.4 Opciones de estilo para bocetear (a elegir)
-
-- **A. La maqueta viva:** la escena 3D del barrio o la casa de la vida en curso detrás, con el menú encima en papel limpio. Si no hay vida, el barrio vacío de día. *Recomendada:* continúa la idea aprobada de "tu vida es una maqueta viva".
-- **B. El álbum familiar:** el menú como la tapa de un álbum de fotos con la familia; "Continuar" es la última foto.
-- **C. Pantalla limpia tipo BitLife:** fondo de color, botones grandes, nada más. La más rápida y clara, pero con menos personalidad.
 
 ---
 
@@ -440,8 +454,8 @@ Cada paso es un PR, después de conversar y (si tiene pantalla) aprobar bocetos.
 | P0 | Este documento, conversado y con las 12 decisiones tomadas | — |
 | P1 | Armado para la tienda: llave de firma fija como secreto, AAB además del APK, API objetivo 36, `versionCode` automático | Nombre del estudio y del juego (decisión 2) para el id definitivo; lo demás se puede preparar antes |
 | P2 | Textos legales en GitHub Pages: privacidad, condiciones, borrar cuenta (español primero) | Decisiones 3, 10, 12 |
-| P3 | Configuración (bocetos y luego pantalla): idioma, letra, sonido, privacidad, acerca de | Bocetos aprobados |
-| P4 | Menú inicial nuevo (Al azar y Crear tu vida) y primera vez (edad, condiciones) | Bocetos aprobados |
+| P3 | Configuración: carpeta con pestañas Básico, Ver mejor, Tu vida y Cuenta (partes P3a, P3b y P3c en el roadmap) | Bocetos aprobados el 06-12-2026; P3b después de P4a; P3c con P7 y P8 |
+| P4 | Portada con video, Nueva vida (ficha en tres pasos), Crear tu vida, Vida intensa y Vida ágil, Desde los 18, Caminos y Sellos (partes P4a a P4f en el roadmap) | Bocetos aprobados el 05 y 06-12-2026 |
 | P5 | Idiomas listos para crecer: elegir idioma, informe de claves que faltan, forma de género y plural, idioma de prueba estirado en las capturas | Decisión 5 |
 | P6 | Prueba cerrada en Play Console con 12 probadores por 14 días (lo hace Isaias, con una guía paso a paso) | P1, P2 |
 | P7 | Inicio automático de Google Play Games, respaldo en Partidas guardadas y Supabase para lo comprado | — |
