@@ -563,6 +563,11 @@ namespace MistakesLife.Core.Saving
             // 92 → 93: tu firma (idea 34). Una partida vieja no tiene firma: la pide el primer papel
             // que se firma al abrirlo en tu carpeta.
             [92] = save => { },
+
+            // 93 → 94: ir a la junta de accionistas en persona (Mercado parte 4b). Una partida vieja no
+            // fue a ninguna y ninguna empresa tiene todavía a quien preside el directorio: llega la
+            // primera vez que vas.
+            [93] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

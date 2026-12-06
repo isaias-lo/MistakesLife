@@ -1,0 +1,52 @@
+[
+  {
+    "id": "evento.chile.bolsa.junta_en_persona",
+    "con": "presidencia_junta",
+    "lugar": "lugar.junta_accionistas",
+    "fecha": "junta_accionistas",
+    "dia_clave": true,
+    "opciones": [
+      {
+        "texto": "opcion.bolsa.junta.palabra_dividendo",
+        "tendencia": "10 + jugador.extraversion / 3",
+        "efectos": [
+          "jugador.junta_palabra('dividendo')",
+          "persona.respeto += 6",
+          "persona.confianza += 2",
+          "diario('diario.bolsa.junta.palabra')",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.bolsa.junta.palabra_trabajadores",
+        "tendencia": "10 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.junta_palabra('trabajadores')",
+          "persona.respeto += 4",
+          "persona.carino += 2",
+          "diario('diario.bolsa.junta.palabra')",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.bolsa.junta.saludar",
+        "tendencia": "15 + jugador.extraversion / 4",
+        "efectos": [
+          "jugador.junta_saludar()",
+          "persona.carino += 8",
+          "persona.confianza += 6",
+          "persona.respeto += 3",
+          "diario('diario.bolsa.junta.saludo')",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.bolsa.junta.irse",
+        "tendencia": "20",
+        "efectos": [
+          "jugador.energia += 2"
+        ]
+      }
+    ]
+  }
+]

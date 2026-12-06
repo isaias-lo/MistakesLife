@@ -20,5 +20,11 @@ namespace MistakesLife.Core.Saving
         public int Units { get; set; }
 
         public double InFavor { get; set; }
+
+        /// <summary>Si fue en persona (desde la versión 94).</summary>
+        public bool InPerson { get; set; }
+
+        /// <summary>Por qué preguntó al pedir la palabra, o null (desde la versión 94).</summary>
+        public string? Question { get; set; }
     }
 }

@@ -797,6 +797,33 @@ namespace MistakesLife.Unity
                 UiFactory.Label(card, meeting.ResultLabel, TextSize.Note, Theme.MercadoInk);
             }
 
+            // Parte 4b: ir en persona al salón del hotel (opcional; se va a una sola junta) y, después, lo que dice el acta de ti.
+            if (meeting.CanGoInPerson && !compact)
+            {
+                string id = meeting.InstrumentId;
+                bool going = meeting.InPerson;
+                Kicker(card, presenter.Text("ui.mercado.junta.en_persona_pregunta"));
+                Button go = ActionButton(card, presenter.Text(going ? "ui.mercado.junta.boton.no_ir" : "ui.mercado.junta.boton.ir"), going ? Theme.MercadoBack : Theme.MercadoSoft,
+                    going ? Theme.MercadoMuted : Theme.MercadoInk, () =>
+                    {
+                        presenter.GoToStockMeeting(id, !going);
+                        frame.Open(page, instrumentId);
+                    }, TextSize.Note, 96, 8);
+                Brand(go.GetComponentInChildren<TextMeshProUGUI>(), !going);
+            }
+
+            if (meeting.InPersonLabel.Length > 0)
+            {
+                UiFactory.Label(card, "✓ " + meeting.InPersonLabel, TextSize.Note, Theme.MercadoYours, FontStyles.Bold, Face.Mono);
+            }
+
+            if (meeting.SpokeLabel.Length > 0)
+            {
+                RectTransform minutes = UiFactory.Column(card, "Acta", 16, 0, Theme.MercadoSoft);
+                _meetingCard = minutes;
+                UiFactory.Label(minutes, meeting.SpokeLabel, TextSize.Note, Theme.MercadoInk);
+            }
+
             if (compact)
             {
                 string id = meeting.InstrumentId;
