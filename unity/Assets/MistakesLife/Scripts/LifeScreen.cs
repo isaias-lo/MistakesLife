@@ -95,6 +95,13 @@ namespace MistakesLife.Unity
         /// <summary>Si la pantalla se armó para una captura: ahí el aviso del banco solo sale cuando se pide.</summary>
         private bool _capturing;
         private CourtScreen _court = null!;
+
+        // La hoja del calendario (D15-5e): qué mes ya se vio, si hay que mostrar la del mes nuevo y cuál se va.
+        private string? _sheetKey;
+        private bool _sheetFresh;
+        private string _sheetGoneMonth = string.Empty;
+        private string _sheetGoneYear = string.Empty;
+        private RectTransform? _monthSheet;
         private LifeLineScreen _lifeLine = null!;
         private FolderScreen _folder = null!;
         private StudiesScreen _studies = null!;
@@ -1566,6 +1573,10 @@ namespace MistakesLife.Unity
                 });
             }
 
+            // La hoja del mes va arriba de lo que pasó, dentro de la hoja que se desliza: así
+            // nunca aprieta la escena ni las barras (en un celular chico la hoja tiene scroll).
+            DrawMonthSheet(presenter);
+
             var lines = new List<JournalLine>(_lastNews);
             if (lines.Count == 0 && _journal.Count > 0)
             {
@@ -2135,6 +2146,107 @@ namespace MistakesLife.Unity
                 TextMeshProUGUI changes = UiFactory.Label(_summary, string.Join("     ", parts), TextSize.Body, Theme.Ink, FontStyles.Bold);
                 changes.richText = true;
             }
+        }
+
+        /// <summary>
+        /// La hoja del calendario (D15-5e, idea 12): al empezar un mes nuevo, su hoja con lo que
+        /// trae (cuotas, cumpleaños, contratos que terminan) baja grande encima de la pantalla, como
+        /// en el boceto, con la hoja del mes anterior que se va. Se va cuando la tocas (nada se va
+        /// solo: no exige rapidez). Después queda en "Lo que pasa" una línea con la hoja del mes,
+        /// que la vuelve a abrir. Así nunca aprieta la escena ni las barras en un celular bajo.
+        /// </summary>
+        private void DrawMonthSheet(LifePresenter presenter)
+        {
+            MonthSheetView sheet = presenter.MonthSheet();
+            if (_sheetKey == null)
+            {
+                // Al abrir la partida no se muestra: la hoja sale cuando cambia el mes.
+                _sheetKey = sheet.Key;
+                _sheetGoneMonth = sheet.Month;
+                _sheetGoneYear = sheet.YearLine;
+                return;
+            }
+
+            if (sheet.Key != _sheetKey)
+            {
+                _sheetKey = sheet.Key;
+                _sheetFresh = true;
+                OpenMonthSheet(presenter, true);
+                _sheetGoneMonth = sheet.Month;
+                _sheetGoneYear = sheet.YearLine;
+            }
+
+            if (!_sheetFresh)
+            {
+                return;
+            }
+
+            string line = sheet.Items.Count == 0 ? sheet.Empty
+                : sheet.Items.Count == 1 ? sheet.Items[0].Text
+                : presenter.Text("ui.hoja.y_mas", sheet.Items[0].Text, sheet.Items.Count - 1);
+            Pieces.Clipping(_sheetBody, sheet.Month + " · " + presenter.Text("ui.hoja.este_mes"), line, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                OpenMonthSheet(presenter, false);
+            });
+        }
+
+        /// <summary>La hoja del mes, grande encima de todo; con <paramref name="turn"/> la del mes que pasó se va encima.</summary>
+        private void OpenMonthSheet(LifePresenter presenter, bool turn)
+        {
+            if (_monthSheet != null)
+            {
+                Destroy(_monthSheet.gameObject);
+            }
+
+            MonthSheetView sheet = presenter.MonthSheet();
+            RectTransform overlay = UiFactory.Overlay(_safe, "Hoja del mes", Theme.Shade);
+            _monthSheet = overlay;
+            VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(48, 48, 48, 48);
+            layout.spacing = 24;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            RectTransform page = Pieces.CalendarSheet(overlay, sheet.Month, sheet.YearLine, sheet.Heading,
+                sheet.Items.Select(i => (i.Text, i.Bad)), sheet.Empty);
+            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.hoja.toca_seguir"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+            hint.alignment = TextAlignmentOptions.Center;
+
+            if (turn && _sheetGoneMonth.Length > 0)
+            {
+                // La hoja del mes que pasó, encima de la nueva, se va.
+                RectTransform gone = Pieces.CalendarSheet(page, _sheetGoneMonth, _sheetGoneYear, string.Empty,
+                    System.Array.Empty<(string, bool)>(), string.Empty);
+                gone.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                gone.anchorMin = Vector2.zero;
+                gone.anchorMax = Vector2.one;
+                gone.offsetMin = Vector2.zero;
+                gone.offsetMax = Vector2.zero;
+                Moves.PageAway(gone);
+                Sounds.Play(Sound.PageTurn);
+            }
+
+            // Tocar en cualquier parte la saca: la hoja se va como una página.
+            UnityEngine.UI.Button close = overlay.gameObject.AddComponent<UnityEngine.UI.Button>();
+            close.targetGraphic = overlay.GetComponent<Image>();
+            close.transition = Selectable.Transition.None;
+            close.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                Moves.PageAway(overlay, 0.45f, 0f);
+                _monthSheet = null;
+            });
+        }
+
+        /// <summary>Muestra la hoja del mes de ahora sin esperar a que cambie, para las capturas.</summary>
+        public void ShowMonthSheetForCapture()
+        {
+            _sheetKey = "captura";
+            Refresh();
         }
 
         /// <summary>

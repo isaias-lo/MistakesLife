@@ -788,5 +788,18 @@
   "ui.vida_linea.de_cuando": "De cuando tenías {0}",
   "ui.vida_linea.de_este_ano": "De este mismo año",
   "ui.vida_linea.diario": "Leer el diario completo",
-  "ui.vida_linea.capitulo": "Capítulo de tus {0}"
+  "ui.vida_linea.capitulo": "Capítulo de tus {0}",
+  "ui.hoja.ano": "Año {0} · tienes {1} años",
+  "ui.hoja.este_mes": "Este mes",
+  "ui.hoja.nada": "Un mes sin nada anotado.",
+  "ui.hoja.cuota_atrasada": "Tienes atrasada la cuota de {0}",
+  "ui.hoja.cuota": "Cuota de {0}: te quedan {1}",
+  "ui.hoja.ultima_cuota": "Última cuota de {0}",
+  "ui.hoja.termina_arriendo": "Termina tu contrato de arriendo",
+  "ui.hoja.termina_trabajo": "Tu último mes en el trabajo",
+  "ui.hoja.tu_cumple": "Cumples {0}",
+  "ui.hoja.cumple": "{0} cumple {1} · {2}",
+  "ui.hoja.se_va": "La hoja de {0} se va",
+  "ui.hoja.y_mas": "{0} y {1} más",
+  "ui.hoja.toca_seguir": "Toca la hoja para seguir."
 }

@@ -1960,6 +1960,74 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// La hoja del calendario del mes (D15-5e, idea 12): papel beige con los agujeros del
+        /// anillado arriba, el mes grande, el año y tu edad, y lo que trae el mes con un punto por
+        /// línea (lo atrasado en rojo y con su palabra: el color nunca va solo). Sin días.
+        /// </summary>
+        public static RectTransform CalendarSheet(Transform parent, string month, string yearLine, string heading,
+            IEnumerable<(string Text, bool Bad)> items, string empty)
+        {
+            RectTransform sheet = Stack(parent, "Hoja del calendario", 6);
+            Image paper = sheet.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            sheet.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 12, 20);
+
+            // Los agujeros del anillado: la hoja es de un calendario de pared.
+            RectTransform rings = Line(sheet, "Anillado");
+            HorizontalLayoutGroup ringLayout = rings.GetComponent<HorizontalLayoutGroup>();
+            ringLayout.childAlignment = TextAnchor.MiddleCenter;
+            ringLayout.spacing = CalendarRingGap;
+            for (int i = 0; i < CalendarRings; i++)
+            {
+                Icons.Place(rings, Icons.Disc, CalendarRingSize, Theme.Background);
+            }
+
+            // El mes grande y, a su lado, el año y tu edad: en una sola línea, para que la hoja
+            // sea baja y deje ver lo que pasó debajo.
+            RectTransform top = Line(sheet, "Mes");
+            HorizontalLayoutGroup topLayout = top.GetComponent<HorizontalLayoutGroup>();
+            topLayout.childAlignment = TextAnchor.LowerLeft;
+            topLayout.spacing = 20;
+            TextMeshProUGUI monthLabel = UiFactory.Label(top, month, TextSize.BigTitle, Theme.PaperInk, FontStyles.UpperCase, Face.Title);
+            KeepWhole(monthLabel);
+            TextMeshProUGUI year = UiFactory.Label(top, yearLine, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            year.textWrappingMode = TextWrappingModes.Normal;
+            year.alignment = TextAlignmentOptions.BottomRight;
+            year.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+
+            bool any = false;
+            foreach ((string text, bool bad) in items)
+            {
+                if (!any)
+                {
+                    RuleOf(sheet, Theme.PaperRule, 2);
+                    if (heading.Length > 0)
+                    {
+                        UiFactory.Label(sheet, heading, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+                    }
+                }
+
+                any = true;
+                UiFactory.Label(sheet, (bad ? "▼ " : "· ") + text, TextSize.Body, bad ? Theme.BadPaperInk : Theme.PaperInk, bad ? FontStyles.Bold : FontStyles.Normal);
+            }
+
+            if (!any && empty.Length > 0)
+            {
+                RuleOf(sheet, Theme.PaperRule, 2);
+                UiFactory.Label(sheet, empty, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            return sheet;
+        }
+
+        private const int CalendarRings = 6;
+        private const int CalendarRingSize = 14;
+        private const int CalendarRingGap = 96;
+
+        /// <summary>
         /// Una parada de la línea de tu vida (D15-5d): la edad grande a la izquierda, un punto sobre
         /// la línea que baja (amarillo un hito tuyo, rojo un error que vuelve, verde algo bueno que
         /// vuelve) y a la derecha lo que pasó. Lo que vuelve lleva su palabra arriba con su flecha
@@ -2237,7 +2305,9 @@ namespace MistakesLife.Unity
         public static RectTransform SideRow(Transform parent, float height, int spacing)
         {
             RectTransform view = UiFactory.Child(parent, "Fila que se desliza");
-            view.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            // Su alto no se aprieta aunque falte espacio: si no, las fichas se cortan encima de las barras.
+            LayoutElement rowSize = view.gameObject.AddComponent<LayoutElement>();
+            rowSize.minHeight = rowSize.preferredHeight = height;
             view.gameObject.AddComponent<Image>().color = Color.clear;
             SideScroll scroll = view.gameObject.AddComponent<SideScroll>();
             scroll.horizontal = true;
