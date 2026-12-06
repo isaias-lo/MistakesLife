@@ -56,6 +56,30 @@ namespace MistakesLife.Unity
             Run(target, seconds, t => group.alpha = t, delay);
         }
 
+        /// <summary>
+        /// La hoja del calendario del mes que pasó se va (D15-5e): sube un poco, se gira apenas y se
+        /// desvanece, una sola vez; al final queda escondida.
+        /// </summary>
+        public static void PageAway(RectTransform page, float seconds = 0.6f, float delay = 0.15f)
+        {
+            CanvasGroup group = Group(page.gameObject);
+            group.blocksRaycasts = false;
+            Vector2 start = page.anchoredPosition;
+            Run(page.gameObject, seconds, t =>
+            {
+                group.alpha = 1f - t;
+                page.anchoredPosition = start + new Vector2(0f, PageLift * t);
+                page.localRotation = Quaternion.Euler(0f, 0f, -PageTurn * t);
+                if (t >= 1f)
+                {
+                    page.gameObject.SetActive(false);
+                }
+            }, delay);
+        }
+
+        private const float PageLift = 140f;
+        private const float PageTurn = 5f;
+
         /// <summary>El timbre cae: llega grande y transparente y queda en su tamaño con el golpe.</summary>
         public static void StampHit(RectTransform stamp, float delay = 0.5f)
         {

@@ -99,5 +99,139 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evento.argentina.casa.reserva",
+    "con": "corredor",
+    "lugar": "lugar.visita_casa",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'promesa'",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.reserva.firmar",
+        "condiciones": "jugador.puede_firmar_promesa",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.firmar_promesa()",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.reserva.no_firmar",
+        "tendencia": "5",
+        "efectos": [
+          "jugador.echarse_atras_casa()",
+          "persona.confianza -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.casa.tasacion_baja",
+    "lugar": "lugar.casa",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'tasacion_baja'",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.tasacion_baja.rebaja",
+        "condiciones": "jugador.puede_pedir_rebaja_casa",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.pedir_rebaja_casa()"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.tasacion_baja.diferencia",
+        "tendencia": "30 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.seguir_con_tasacion()",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.tasacion_baja.dejarla",
+        "tendencia": "8",
+        "efectos": [
+          "jugador.echarse_atras_casa()",
+          "jugador.felicidad -= 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.casa.titulos",
+    "con": "corredor",
+    "lugar": "lugar.casa",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'titulos'",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.titulos.esperar",
+        "tendencia": "40 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.esperar_titulos()",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.titulos.dejarla",
+        "tendencia": "15",
+        "efectos": [
+          "jugador.echarse_atras_casa()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.casa.firma",
+    "con": "corredor",
+    "lugar": "lugar.notaria",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'firma'",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.firma.firmar",
+        "condiciones": "jugador.puede_firmar_escritura",
+        "tendencia": "60",
+        "efectos": [
+          "jugador.firmar_escritura()",
+          "jugador.felicidad += 5"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.firma.correr",
+        "condiciones": "jugador.puede_correr_firma && !jugador.puede_firmar_escritura",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.correr_firma()",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.firma.dejarla",
+        "tendencia": "3",
+        "efectos": [
+          "jugador.echarse_atras_casa()",
+          "jugador.felicidad -= 4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.casa.llaves",
+    "con": "corredor",
+    "lugar": "lugar.visita_casa",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'llaves'",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.llaves.mudarse",
+        "tendencia": "80",
+        "efectos": [
+          "jugador.mudarse_a_tu_casa()",
+          "jugador.felicidad += 6"
+        ]
+      }
+    ]
   }
 ]
