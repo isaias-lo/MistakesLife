@@ -348,6 +348,8 @@ namespace MistakesLife.Core.Saving
                 Services = new Dictionary<string, string>(c.Services),
                 PendingBudget = new Dictionary<string, string>(c.PendingBudget),
                 BudgetSince = new Dictionary<string, int>(c.BudgetSince),
+                StatusSince = c.StatusSince.Count == 0 ? null : new Dictionary<string, int>(c.StatusSince),
+                BarsLastMonth = c.BarsLastMonth.Count == 0 ? null : new Dictionary<string, int>(c.BarsLastMonth),
                 Papers = c.Papers.Count == 0 ? null : c.Papers.Select(p => new PaperData
                 {
                     Kind = p.Kind,

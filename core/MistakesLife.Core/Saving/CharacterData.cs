@@ -185,6 +185,12 @@ namespace MistakesLife.Core.Saving
         /// <summary>Desde qué semana rige cada gasto del presupuesto (null en guardados viejos).</summary>
         public Dictionary<string, int>? BudgetSince { get; set; }
 
+        /// <summary>Desde qué semana tiene cada estado (null en guardados viejos).</summary>
+        public Dictionary<string, int>? StatusSince { get; set; }
+
+        /// <summary>Cómo estaban sus barras al empezar el mes (null en guardados viejos).</summary>
+        public Dictionary<string, int>? BarsLastMonth { get; set; }
+
         /// <summary>La carpeta de papeles (null en guardados viejos o si está vacía).</summary>
         public List<PaperData>? Papers { get; set; }
 

@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Un papel de la carpeta guardado (desde la versión 85 del formato).</summary>
+    /// <summary>Un papel de la carpeta guardado (desde la versión 86 del formato).</summary>
     internal sealed class PaperData
     {
         public string Kind { get; set; } = string.Empty;
