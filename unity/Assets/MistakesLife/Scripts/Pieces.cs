@@ -2305,7 +2305,9 @@ namespace MistakesLife.Unity
         public static RectTransform SideRow(Transform parent, float height, int spacing)
         {
             RectTransform view = UiFactory.Child(parent, "Fila que se desliza");
-            view.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            // Su alto no se aprieta aunque falte espacio: si no, las fichas se cortan encima de las barras.
+            LayoutElement rowSize = view.gameObject.AddComponent<LayoutElement>();
+            rowSize.minHeight = rowSize.preferredHeight = height;
             view.gameObject.AddComponent<Image>().color = Color.clear;
             SideScroll scroll = view.gameObject.AddComponent<SideScroll>();
             scroll.horizontal = true;
