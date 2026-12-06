@@ -2446,6 +2446,80 @@ namespace MistakesLife.Unity
         public static RectTransform Notice(Transform parent, Color app, string appName, string from, string text, string closeLabel,
             UnityAction onTap, UnityAction<RectTransform> onClose)
         {
+            string head = from.Length > 0 ? appName + " · " + from : appName;
+            RectTransform? card = null;
+            card = NoticeCard(parent, app, head, words => UiFactory.Label(words, text, TextSize.Body, Theme.Ink),
+                closeLabel, onTap, () => onClose(card!));
+            return card;
+        }
+
+        /// <summary>
+        /// Avisos agrupados (D15-6e, idea 31 aprobada por Isaias el 06-12-2026, de las notificaciones
+        /// agrupadas de iOS): varias cosas de la misma app bajan juntas en un solo aviso, con cuántas
+        /// son junto al nombre ("Mensajito · 3 mensajes"), una línea por persona o movimiento y
+        /// "y N más" si quedan fuera. Debajo asoman dos hojas, como un mazo de avisos: el número
+        /// siempre va escrito, las hojas solo acompañan. Devuelve el grupo entero (para cerrarlo).
+        /// </summary>
+        public static RectTransform NoticeGroup(Transform parent, Color app, string appName, string countLabel,
+            IReadOnlyList<string> froms, IReadOnlyList<string> texts, string more, string closeLabel,
+            UnityAction onTap, UnityAction<RectTransform> onClose)
+        {
+            RectTransform group = Stack(parent, "Avisos agrupados", 0);
+            VerticalLayoutGroup layout = group.GetComponent<VerticalLayoutGroup>();
+            layout.childControlWidth = true;
+            layout.childForceExpandWidth = true;
+
+            string head = countLabel.Length > 0 ? appName + " · " + countLabel : appName;
+            NoticeCard(group, app, head, words =>
+            {
+                for (int i = 0; i < froms.Count && i < texts.Count; i++)
+                {
+                    TextMeshProUGUI line = UiFactory.Label(words, "<b>" + froms[i] + "</b>   " + texts[i], TextSize.Body, Theme.Ink);
+                    line.richText = true;
+                    line.textWrappingMode = TextWrappingModes.NoWrap;
+                    line.overflowMode = TextOverflowModes.Ellipsis;
+                }
+
+                if (more.Length > 0)
+                {
+                    UiFactory.Label(words, more, TextSize.Note, Theme.MutedInk, FontStyles.Italic);
+                }
+            }, closeLabel, onTap, () => onClose(group));
+
+            NoticeSheet(group, NoticeSheetInset, Theme.NoticeSheet);
+            NoticeSheet(group, NoticeSheetInset * 2, Theme.NoticeSheetBack);
+            return group;
+        }
+
+        /// <summary>Cuánto se entra cada hoja que asoma bajo un aviso agrupado, de cada lado.</summary>
+        private const int NoticeSheetInset = 22;
+
+        /// <summary>Alto de cada hoja que asoma bajo un aviso agrupado.</summary>
+        private const float NoticeSheetHeight = 9f;
+
+        private static void NoticeSheet(Transform group, int inset, Color color)
+        {
+            RectTransform row = UiFactory.Child(group, "Hoja debajo");
+            HorizontalLayoutGroup rowLayout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.padding = new RectOffset(inset, inset, 0, 0);
+            rowLayout.childControlWidth = true;
+            rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = true;
+            rowLayout.childForceExpandHeight = true;
+            LayoutElement rowSize = row.gameObject.AddComponent<LayoutElement>();
+            rowSize.minHeight = rowSize.preferredHeight = NoticeSheetHeight;
+            RectTransform sheet = UiFactory.Child(row, "Hoja");
+            Image image = sheet.gameObject.AddComponent<Image>();
+            image.sprite = Straight;
+            image.type = Image.Type.Sliced;
+            image.color = color;
+            image.raycastTarget = false;
+        }
+
+        /// <summary>La tarjeta de un aviso: franja con el color de la app, su nombre escrito, lo que dice y la cruz.</summary>
+        private static RectTransform NoticeCard(Transform parent, Color app, string head, System.Action<RectTransform> fillWords,
+            string closeLabel, UnityAction onTap, UnityAction onClose)
+        {
             RectTransform card = UiFactory.Child(parent, "Aviso");
             Image back = card.gameObject.AddComponent<Image>();
             back.sprite = Straight;
@@ -2470,11 +2544,10 @@ namespace MistakesLife.Unity
             RectTransform words = Stack(card, "Qué dice", 4);
             words.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 20, 22);
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            string head = from.Length > 0 ? appName + " · " + from : appName;
             TextMeshProUGUI name = UiFactory.Label(words, head, TextSize.Note, Theme.MutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.overflowMode = TextOverflowModes.Ellipsis;
-            UiFactory.Label(words, text, TextSize.Body, Theme.Ink);
+            fillWords(words);
 
             UnityEngine.UI.Button open = card.gameObject.AddComponent<UnityEngine.UI.Button>();
             open.targetGraphic = back;
@@ -2493,7 +2566,7 @@ namespace MistakesLife.Unity
             UnityEngine.UI.Button close = cross.gameObject.AddComponent<UnityEngine.UI.Button>();
             close.targetGraphic = crossBack;
             close.transition = Selectable.Transition.None;
-            close.onClick.AddListener(() => onClose(card));
+            close.onClick.AddListener(onClose);
             return card;
         }
 
