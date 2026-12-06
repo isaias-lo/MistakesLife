@@ -572,9 +572,14 @@ namespace MistakesLife.Core.Saving
             // D8-E1c). Las recetas guardadas se leen sin compra.
             [94] = save => { },
 
-            // 95 → 96: arrendar tu casa propia (D7b-3b). Una casa guardada no tiene aviso ni arrendatario:
-            // se lee sin arriendo y el dueño la publica cuando quiera.
+            // 95 → 96: ir a la junta de accionistas en persona (Mercado parte 4b). Una partida vieja no
+            // fue a ninguna y ninguna empresa tiene todavía a quien preside el directorio: llega la
+            // primera vez que vas.
             [95] = save => { },
+
+            // 96 → 97: arrendar tu casa propia (D7b-3b). Una casa guardada no tiene aviso ni arrendatario:
+            // se lee sin arriendo y el dueño la publica cuando quiera.
+            [96] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

@@ -1575,6 +1575,19 @@ namespace MistakesLife.Core.Events
                     ((EventScope)scope).RequireWritable("jugador.vender_acciones_tu_empresa");
                     Economy.StockMarketRules.SellEmployerShares(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
+                case "junta_palabra":
+                    ((EventScope)scope).RequireWritable("jugador.junta_palabra");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text || !Economy.StockMeetingRules.Questions.Contains(args[0].AsText(method)))
+                    {
+                        throw new ScriptException("jugador.junta_palabra: espera 'dividendo' o 'trabajadores', por ejemplo junta_palabra('dividendo').");
+                    }
+
+                    Economy.StockMeetingRules.Speak(((EventScope)scope).World, _character, args[0].AsText(method));
+                    return Value.Null;
+                case "junta_saludar":
+                    ((EventScope)scope).RequireWritable("jugador.junta_saludar");
+                    Economy.StockMeetingRules.Greet(((EventScope)scope).World, _character);
+                    return Value.Null;
                 case "reaccionar_desplome":
                     ((EventScope)scope).RequireWritable("jugador.reaccionar_desplome");
                     if (args.Length != 1 || args[0].Kind != ValueKind.Text

@@ -26,7 +26,7 @@ namespace MistakesLife.Core.Tests
         /// Lugares de momentos con su propia escena, que no es un lugar del barrio (la casa en venta
         /// que vas a ver y la sala de reuniones de la entrevista en persona, D15-3f).
         /// </summary>
-        private static readonly string[] OwnScene = { MistakesLife.Core.Economy.HomeVisitRules.VisitPlace, MistakesLife.Core.Economy.JobMeetingRules.MeetingPlace, MistakesLife.Core.Economy.PaperworkRules.NotaryPlace };
+        private static readonly string[] OwnScene = { MistakesLife.Core.Economy.HomeVisitRules.VisitPlace, MistakesLife.Core.Economy.JobMeetingRules.MeetingPlace, MistakesLife.Core.Economy.PaperworkRules.NotaryPlace, MistakesLife.Core.Economy.StockMeetingRules.MeetingPlace };
 
         [Fact]
         public void TodoLugarDeMomento_TieneSuLugarEnElBarrio_OEstaEnLaListaSinEscena()

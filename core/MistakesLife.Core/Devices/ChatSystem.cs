@@ -239,6 +239,14 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case "presidencia_junta":
+                    // Mercado 4b: quien preside el directorio de la empresa a cuya junta fuiste en persona.
+                    if (Economy.StockMeetingRules.Chair(world, character) is Character chair)
+                    {
+                        ids.Add(chair.Id);
+                    }
+
+                    break;
                 case Economy.StockTipRules.Sender:
                     ids.AddRange(Economy.StockTipRules.Tippers(world, character).Select(c => c.Id));
                     break;
