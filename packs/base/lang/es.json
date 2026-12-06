@@ -799,5 +799,22 @@
   "ui.hoja.cumple": "{0} cumple {1} · {2}",
   "ui.hoja.se_va": "La hoja de {0} se va",
   "ui.hoja.y_mas": "{0} y {1} más",
-  "ui.hoja.toca_seguir": "Toca la hoja para seguir."
+  "ui.hoja.toca_seguir": "Toca la hoja para seguir.",
+  "ui.sellos.cerrado": "Expediente cerrado · año {0} – año {1}",
+  "ui.sellos.vivio": "Vivió {0} años. Sellos de su vida:",
+  "ui.sellos.cuenta": "{0} de {1} sellos de esta vida",
+  "ui.sellos.no_logrado": "no logrado",
+  "ui.sello.pareja": "Tuvo pareja",
+  "ui.sello.hijos": "Padre",
+  "ui.sello.hijos_f": "Madre",
+  "ui.sello.nietos": "Abuelo",
+  "ui.sello.nietos_f": "Abuela",
+  "ui.sello.titulo": "Titulado",
+  "ui.sello.titulo_f": "Titulada",
+  "ui.sello.casa": "Casa propia",
+  "ui.sello.sin_deudas": "Sin deudas al final",
+  "ui.sello.jubilo": "Jubilado",
+  "ui.sello.jubilo_f": "Jubilada",
+  "ui.sello.ochenta": "Llegó a los 80",
+  "ui.sellos.timbre": "Cerrado"
 }

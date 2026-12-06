@@ -93,6 +93,9 @@ namespace MistakesLife.Unity
         private bool _capturing;
         private CourtScreen _court = null!;
 
+        // De quién ya cayeron los sellos (D15-5f): caen una sola vez por vida.
+        private string? _closedFileShown;
+
         // La hoja del calendario (D15-5e): qué mes ya se vio, si hay que mostrar la del mes nuevo y cuál se va.
         private string? _sheetKey;
         private bool _sheetFresh;
@@ -1531,6 +1534,7 @@ namespace MistakesLife.Unity
                     DrawEventCard(presenter, life);
                     break;
                 case LifePhase.ChoosingHeir:
+                    DrawClosedFile(presenter);
                     UiFactory.Label(_sheetBody, presenter.Text("ui.legado"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
                     for (int i = 0; i < life.Heirs.Count; i++)
                     {
@@ -1541,12 +1545,37 @@ namespace MistakesLife.Unity
 
                     break;
                 case LifePhase.Over:
+                    DrawClosedFile(presenter);
                     UiFactory.Label(_sheetBody, presenter.Text("ui.fin"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
                     break;
                 default:
                     DrawWeek(presenter, life);
                     break;
             }
+        }
+
+        /// <summary>
+        /// El expediente cerrado de la vida que terminó (D15-5f, idea 16): sus sellos caen uno tras
+        /// otro, una sola vez, y el timbre "Cerrado" al final (todo se apaga en Configuración).
+        /// </summary>
+        private void DrawClosedFile(LifePresenter presenter)
+        {
+            ClosedFileView closed = presenter.ClosedFile();
+            List<RectTransform> stamped = Pieces.ClosedFile(_sheetBody, closed.Kicker, closed.Name, closed.Lived,
+                closed.Seals.Select(s => (s.Label, s.Done)), closed.Count, closed.NotDone, out RectTransform file);
+            RectTransform stamp = Pieces.ReceiptStamp(file, presenter.Text("ui.sellos.timbre"), false);
+            if (_closedFileShown == closed.Name)
+            {
+                return;
+            }
+
+            _closedFileShown = closed.Name;
+            for (int i = 0; i < stamped.Count; i++)
+            {
+                Moves.StampHit(stamped[i], 0.4f + (0.25f * i));
+            }
+
+            Moves.StampHit(stamp, 0.4f + (0.25f * stamped.Count) + 0.2f);
         }
 
         /// <summary>
