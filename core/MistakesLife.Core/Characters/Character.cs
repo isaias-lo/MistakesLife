@@ -394,6 +394,12 @@ namespace MistakesLife.Core.Characters
         public SortedDictionary<string, int> BarsLastMonth { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
 
         /// <summary>
+        /// Cómo estaba contigo cada persona de tu vida al empezar este mes (idea 28): id de la persona →
+        /// su cariño menos su rencor hacia ti. Vacío hasta el primer mes que se anota.
+        /// </summary>
+        public SortedDictionary<int, int> FeelingsLastMonth { get; } = new SortedDictionary<int, int>();
+
+        /// <summary>
         /// El plan de salud privado que contrató (una isapre en Chile, id de
         /// "economia.salud.planes"), o null si está en la previsión pública (Fonasa),
         /// que es la de todos mientras no contrate otra cosa.
