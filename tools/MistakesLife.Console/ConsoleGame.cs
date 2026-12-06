@@ -248,7 +248,7 @@ namespace MistakesLife.ConsoleGame
             return _session.Text(direction > 0 ? "ui.horario.sube" : direction < 0 ? "ui.horario.baja" : "ui.horario.igual");
         }
 
-        private bool CanGoBack() => _session.TimeMachine.Snapshots.Any(_session.TimeMachine.CanGoBackTo);
+        private bool CanGoBack() => _session.CanGoBackNow && _session.TimeMachine.Snapshots.Any(_session.TimeMachine.CanGoBackTo);
 
         /// <summary>
         /// Volver al pasado: muestra las fotos del mundo a las que se puede volver
@@ -287,6 +287,16 @@ namespace MistakesLife.ConsoleGame
 
                 if (int.TryParse(answer.Trim(), out int number) && number >= 1 && number <= snapshots.Count)
                 {
+                    // Se pregunta antes de gastar la carga.
+                    _output.Write(machine.Charges <= 1
+                        ? $"¿Vuelves a tus {snapshots[number - 1].PlayerAgeInYears} años? Es tu última carga y lo que viviste después se borra (s para volver): "
+                        : $"¿Vuelves a tus {snapshots[number - 1].PlayerAgeInYears} años? Gastas una de tus {machine.Charges} cargas y lo que viviste después se borra (s para volver): ");
+                    string? sure = _input.ReadLine();
+                    if (sure == null || sure.Trim().ToLowerInvariant() != "s")
+                    {
+                        continue;
+                    }
+
                     _session.GoBack(snapshots[number - 1].Id);
                     _output.WriteLine();
                     _output.WriteLine($"=== Vuelves al pasado: {DateLabel()} ===");
@@ -590,35 +600,14 @@ namespace MistakesLife.ConsoleGame
                 _output.WriteLine("  (Con ! al final, por ejemplo 1!, lo haces siempre: si vuelve a pasar, no te pregunto.)");
             }
 
-            if (origin?.GoBackLabel != null)
-            {
-                _output.WriteLine($"  (o escribe o: {origin.GoBackLabel})");
-            }
-
             while (true)
             {
-                _output.Write(CanGoBack() ? "Elige una opción (o v para volver al pasado): " : "Elige una opción: ");
+                // Frente a una decisión no se vuelve al pasado: se decide.
+                _output.Write("Elige una opción: ");
                 string? answer = _input.ReadLine();
                 if (answer == null)
                 {
                     return false;
-                }
-
-                if (answer.Trim().ToLowerInvariant() == "o" && origin?.GoBackLabel != null)
-                {
-                    presenter.GoBackToOrigin();
-                    _output.WriteLine("Vuelves a ese día. Algo te dice que esta vez lo pienses mejor.");
-                    return true;
-                }
-
-                if (answer.Trim().ToLowerInvariant() == "v" && CanGoBack())
-                {
-                    if (AskGoBack())
-                    {
-                        return true;
-                    }
-
-                    continue;
                 }
 
                 string picked = answer.Trim();

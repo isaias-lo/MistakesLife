@@ -641,6 +641,8 @@ namespace MistakesLife.Unity.Editor
             }
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vida.png"));
+            // Volver al pasado: la pregunta antes de gastar la carga, desde la pantalla principal.
+            count += GoBackAsk(content, folder);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-diario.png"), news: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo.png"), chapter: true);
             count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu.png"));
@@ -651,6 +653,39 @@ namespace MistakesLife.Unity.Editor
             count += MomentScenes(content, folder);
             count += MomentTones(content, folder);
             return count;
+        }
+
+        /// <summary>
+        /// Volver al pasado (Isaias, 06-12-2026): solo en la pantalla principal y siempre preguntando
+        /// antes de gastar la carga. Juega una vida hasta los 16 decidiendo la primera opción y
+        /// saca la pantalla con la pregunta abierta.
+        /// </summary>
+        private static int GoBackAsk(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 7));
+            for (int step = 0; step < 900 && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 16; step++)
+            {
+                if (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(0);
+                    continue;
+                }
+
+                life.AdvanceUntilSomething();
+            }
+
+            while (life.Phase == LifePhase.Choosing)
+            {
+                life.Choose(0);
+            }
+
+            if (!life.TimeTravel().CanGoBack)
+            {
+                Debug.LogWarning("Capturas: la vida no tiene a qué momento volver; no sale pantalla-pasado-preguntar.png.");
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pasado-preguntar.png"), goBackAsk: true);
         }
 
         /// <summary>
@@ -1949,7 +1984,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, bool goBackAsk = false)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -2024,6 +2059,11 @@ namespace MistakesLife.Unity.Editor
                 if (stamp)
                 {
                     screen.ShowStampForCapture();
+                }
+
+                if (goBackAsk)
+                {
+                    screen.AskGoBackForCapture();
                 }
 
                 if (chapter && !screen.ShowChapterForCapture())

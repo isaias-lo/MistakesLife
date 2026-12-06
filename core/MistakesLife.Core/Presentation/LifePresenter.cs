@@ -65,7 +65,8 @@ namespace MistakesLife.Core.Presentation
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
             "ui.dinero.salio", "ui.dinero.mes_en_dias", "ui.dinero.dias", "ui.dinero.un_dia", "ui.dinero.menos_de_un_dia", "ui.dinero.debes", "ui.dinero.atrasada",
             "ui.cosas.tu_gente", "ui.cosas.volver", "ui.vista.girar",
-            "ui.origen.titulo", "ui.origen.elegiste", "ui.origen.volver",
+            "ui.origen.titulo", "ui.origen.elegiste",
+            "ui.pasado.confirmar", "ui.pasado.confirmar_ultima", "ui.pasado.confirmar_si", "ui.pasado.confirmar_no",
             "ui.capitulo.nacer", "ui.capitulo.cumpli", "ui.capitulo.titulo", "ui.capitulo.abierto",
         };
 
@@ -1912,9 +1913,10 @@ namespace MistakesLife.Core.Presentation
         public TimeTravelView TimeTravel()
         {
             TimeMachine machine = Session.TimeMachine;
+            // Frente a una decisión no se vuelve al pasado: se decide (ver LifeSession.CanGoBackNow).
             var moments = machine.Snapshots
-                .Where(machine.CanGoBackTo)
-                .Select(s => new MomentView(s.Id, s.PlayerAgeInYears, MomentLabel(s)))
+                .Where(s => Session.CanGoBackNow && machine.CanGoBackTo(s))
+                .Select(s => new MomentView(s.Id, s.PlayerAgeInYears, MomentLabel(s), MomentConfirmation(s, machine.Charges)))
                 .ToList();
             return new TimeTravelView(machine.Charges, Text("ui.pasado.cargas", machine.Charges), moments);
         }
@@ -5606,23 +5608,13 @@ namespace MistakesLife.Core.Presentation
                 string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), seed.PlantedDate.DayOfMonth, T("ui.mes." + seed.PlantedDate.Month)),
                 AgeLabel(world.Player, seed.PlantedDate));
 
-            // A qué foto se puede volver para cambiarlo: la última sacada antes de ese día
-            // (la de esa misma decisión, si era día clave, o el comienzo de esa etapa).
-            TimeMachine machine = Session.TimeMachine;
-            WorldSnapshot? snapshot = machine.Snapshots
-                .Where(s => s.PlayerId == world.PlayerId && s.Date <= seed.PlantedDate && machine.CanGoBackTo(s))
-                .OrderBy(s => s.Date)
-                .LastOrDefault();
-
             return new SeedOriginView(
                 T("ui.origen.titulo"),
                 when,
                 origin.PlaceKey == null ? null : T(origin.PlaceKey),
                 person == null ? null : PersonInMoment(definition, person),
                 WithTest(moment),
-                choice == null ? null : Text("ui.origen.elegiste", choice),
-                snapshot?.Id,
-                snapshot == null ? null : Text("ui.origen.volver", snapshot.PlayerAgeInYears))
+                choice == null ? null : Text("ui.origen.elegiste", choice))
             {
                 Photo = MemberAt(world.Player, seed.PlantedDate),
             };
@@ -5636,21 +5628,6 @@ namespace MistakesLife.Core.Presentation
             {
                 Face = FaceRules.Peek(Session.World, Session.Content, character),
             };
-        }
-
-        /// <summary>
-        /// Vuelve al pasado justo frente al error: a la foto que ofrece
-        /// <see cref="SeedOriginView.SnapshotId"/> del momento que se está viendo. Gasta una carga.
-        /// </summary>
-        public void GoBackToOrigin()
-        {
-            int? snapshotId = Session.Pending == null ? null : EventOf(Session.Pending).Origin?.SnapshotId;
-            if (!snapshotId.HasValue)
-            {
-                throw new InvalidOperationException("Este momento no tiene un día al que volver.");
-            }
-
-            Session.GoBack(snapshotId.Value);
         }
 
         /// <summary>
@@ -5796,6 +5773,11 @@ namespace MistakesLife.Core.Presentation
 
             return string.Join(", ", names.Take(names.Count - 1)) + T("ui.lista.y") + names[names.Count - 1];
         }
+
+        /// <summary>La pregunta antes de volver: con la última carga lo dice, para que no sea sorpresa.</summary>
+        private string MomentConfirmation(WorldSnapshot snapshot, int charges) => charges <= 1
+            ? Text("ui.pasado.confirmar_ultima", snapshot.PlayerAgeInYears)
+            : Text("ui.pasado.confirmar", snapshot.PlayerAgeInYears, charges);
 
         private string MomentLabel(WorldSnapshot snapshot) => snapshot.Kind == SnapshotKind.StageStart
             ? Text("ui.pasado.etapa", snapshot.PlayerAgeInYears, T(snapshot.StageId))

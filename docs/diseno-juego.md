@@ -38,9 +38,11 @@ El núcleo sigue avanzando de a una semana por dentro; "Un mes" y "Un año" son 
 
 ### Volver al pasado
 
-Es un **botón circular chico** al lado de los botones de avanzar, y **solo aparece si el jugador lo compró**. También sigue apareciendo frente al error que vuelve, como ya existe. Isaias vio 8 formas de ordenar los tres botones y eligió la 1: el círculo chico de Volver al pasado, "Seguir un mes" ancho y "Un año" al lado (boceto M1Ancho, y S1Filas con las barras). Mientras no exista la tienda, el círculo aparece si quedan cargas y un momento al que volver.
+Es un **botón circular chico** al lado de los botones de avanzar, y **solo aparece si el jugador lo compró**. Isaias vio 8 formas de ordenar los tres botones y eligió la 1: el círculo chico de Volver al pasado, "Seguir un mes" ancho y "Un año" al lado (boceto M1Ancho, y S1Filas con las barras). Mientras no exista la tienda, el círculo aparece si quedan cargas y un momento al que volver.
 
 **Cambio del 21-11-2026 (ver `docs/publicacion.md`, decisión 8):** el círculo es un **ícono de reloj de arena** sin texto. Al tocarlo se abre un cuadro "Volver al pasado" con los momentos a los que se puede volver y las cargas que quedan. Es una compra, con una sola prueba gratis en todo el juego (con un anuncio, en la primera muerte), junto con **Segundo aliento**, que te salva de una muerte con secuelas reales.
+
+**Regla del 06-12-2026 (Isaias):** Volver al pasado es para volver a **antes de una decisión ya tomada**. Frente a una decisión pendiente no aparece nunca: ni el botón abajo, ni dentro de "Esto viene de acá" (el recorte solo cuenta de dónde viene). Vive siempre en la pantalla principal y, cuando la vida terminó, como botón para deshacer el final. **Antes de gastar una carga se pregunta:** "¿Vuelves a tus 17 años? Gastas una de tus 3 cargas. Todo lo que viviste después se borra y solo te queda una intuición. Esa etapa de tu vida ya no se podrá volver a vivir." con "Sí, volver" y "Me quedo aquí". Configuración tendrá la opción de no preguntar (la diseña el hilo del menú y Configuración).
 
 ## Pantalla principal, barras, íconos y letras
 
@@ -463,7 +465,7 @@ Al centro de la pantalla y con animación, en dos tamaños:
 
 - **Capítulos del año** al centro, impactantes.
 - **Diario de decisiones** escondido, para quien quiera revisarlo.
-- **El error que vuelve**, con Volver al pasado ahí mismo.
+- **El error que vuelve**, con el recorte de dónde viene (Volver al pasado no se ofrece ahí: frente a una decisión se decide).
 
 ## Trámites y leyes, delitos y cárcel
 
