@@ -1089,8 +1089,8 @@ namespace MistakesLife.Unity.Editor
                 return count;
             }
 
-            // Lo que llegue desde aquí es lo que avisa el banco.
-            life.TakeBankNotices();
+            // Lo que llegue desde aquí es lo que avisan el banco y las apps (D15-5b).
+            life.TakeNotices();
             for (int week = 0; week < 5; week++)
             {
                 if (life.Phase == LifePhase.Choosing)
@@ -1107,6 +1107,26 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cartola.png"), bank: BankCapture.Statement);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-puntaje.png"), bank: BankCapture.Score);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-aviso-banco.png"), bank: BankCapture.Notice);
+
+            // Los avisos que bajan (D15-5b): un correo, un mensaje de su mamá y un depósito, juntos.
+            if (life.Phone().HasPhone && life.Session.World.Player.MotherId is int mother)
+            {
+                var world = life.Session.World;
+                var player = world.Player;
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                life.TakeNotices();
+                if (player.Mail == null)
+                {
+                    Effect.Parse("jugador.crear_correo()").Apply(scope);
+                }
+
+                Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
+                player.Chats ??= new MistakesLife.Core.Devices.ChatInbox(0);
+                Effect.Parse("jugador.recibir_correo('correo.casa.cuentas_vencidas')").Apply(scope);
+                player.Chats.Receive(mother, world.Date, "chat.madre.llegaste", false);
+                player.Move(world.Date, "movimiento.devolucion_impuestos", 84500m);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-avisos.png"), bank: BankCapture.Notice);
+            }
             if (life.Phone().HasPhone)
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-banco.png"), phone: PhoneCapture.Bank);

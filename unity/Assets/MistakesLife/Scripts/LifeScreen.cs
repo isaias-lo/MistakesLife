@@ -87,7 +87,7 @@ namespace MistakesLife.Unity
         private HousingScreen _housing = null!;
         private HealthScreen _health = null!;
         private BankScreen _bank = null!;
-        private BankNotice _bankNotice = null!;
+        private NoticeStack _notices = null!;
 
         /// <summary>Si la pantalla se armó para una captura: ahí el aviso del banco solo sale cuando se pide.</summary>
         private bool _capturing;
@@ -489,7 +489,7 @@ namespace MistakesLife.Unity
         /// <summary>Muestra el aviso del banco con lo que llegó, para las capturas.</summary>
         public void ShowBankNoticeForCapture()
         {
-            _bankNotice.Show(_presenter!);
+            _notices.Show(_presenter!);
         }
 
         /// <summary>Gira la maqueta, para las capturas (la vista desde otro lado).</summary>
@@ -669,7 +669,21 @@ namespace MistakesLife.Unity
             _phone = new PhoneScreen(safe) { Changed = MailRead, CallChanged = CallChanged, OpenBank = presenter => _bank.Show(presenter), OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record),
                 OpenSickLeave = (presenter, leave) => _health.ShowLeave(presenter, leave), OpenDisability = (presenter, ruling) => _health.ShowDisability(presenter, ruling) };
             _bank = new BankScreen(safe) { Changed = BankChanged };
-            _bankNotice = new BankNotice(safe, this);
+            _notices = new NoticeStack(safe)
+            {
+                Open = notice =>
+                {
+                    if (notice.AppId == AppView.BankAppId)
+                    {
+                        _bank.Show(_presenter!);
+                    }
+                    else
+                    {
+                        _phone.ShowApp(_presenter!, notice.AppId, notice.Target);
+                    }
+                },
+                OpenPhone = () => _phone.Show(_presenter!),
+            };
             _budget = new BudgetScreen(safe);
             _status = new StatusScreen(safe);
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
@@ -1374,7 +1388,7 @@ namespace MistakesLife.Unity
             // Si te llegó plata a la cuenta en este paso, baja el aviso del banco.
             if (!_capturing)
             {
-                _bankNotice.Show(presenter);
+                _notices.Show(presenter);
             }
         }
 
