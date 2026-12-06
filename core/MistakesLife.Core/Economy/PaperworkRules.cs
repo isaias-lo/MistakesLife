@@ -22,7 +22,7 @@ namespace MistakesLife.Core.Economy
     /// final o una herencia sin posesión efectiva. Esperas que lo arreglen, sigues igual o te echas atrás.</item>
     /// </list>
     /// Cada decisión detiene el tiempo (momentos con <c>"fecha": "tramite_casa"</c>). Lo que sigue
-    /// (la plata para la firma, la notaría, el INSCRITO) es D7b-2a-2.
+    /// (la plata para la firma, la notaría, el INSCRITO) está en <see cref="SigningRules"/>.
     /// </summary>
     public static class PaperworkRules
     {
@@ -38,6 +38,9 @@ namespace MistakesLife.Core.Economy
         /// <summary>Los problemas que puede encontrar el estudio de títulos.</summary>
         public const string ExtensionProblem = "ampliacion";
         public const string InheritanceProblem = "posesion_efectiva";
+
+        /// <summary>El vendedor está inhibido (D7b-2b, Argentina): no puede vender hasta levantar la inhibición.</summary>
+        public const string InhibitionProblem = "inhibicion";
 
         /// <summary>El lugar de la promesa: la notaría.</summary>
         public const string NotaryPlace = "lugar.notaria";
@@ -61,11 +64,25 @@ namespace MistakesLife.Core.Economy
         public const string DesistedJournal = "diario.casa.desisti";
         public const string DesistedLostJournal = "diario.casa.desisti_sin_garantia";
 
+        /// <summary>El certificado de dominio vigente (D7b-2a-4, idea 9): lo pagas en el Conservador y llega la semana siguiente.</summary>
+        public const string DeedMovement = "movimiento.certificado_dominio";
+        public const string DeedAsked = "pedido";
+        public const string DeedOk = "ok";
+        public const string DeedMismatch = "no_calza";
+
+        /// <summary>Lo que anota el diario si denuncias al falso dueño antes de firmar, y si la estafa aparece en el estudio de títulos.</summary>
+        public const string ReportedJournal = "diario.casa.denuncia_falso_dueno";
+        public const string ScammedJournal = "diario.casa.falso_dueno";
+
+        /// <summary>Cuánta felicidad se pierde al saber que la garantía se la llevó un estafador (estimación).</summary>
+        public const int ScamHappiness = 8;
+
         /// <summary>Todas las líneas del diario de los papeles (para revisar que tengan texto y quien las escuche).</summary>
         public static IEnumerable<string> Journals(IEnumerable<string> bankIds)
         {
             foreach (string key in new[] { PromiseSignedJournal, ClauseYesJournal, ClauseNoJournal, DiscountYesJournal, DiscountNoJournal,
-                TitlesOkJournal, TitlesFixedJournal, DesistedJournal, DesistedLostJournal, TitlesJournal(ExtensionProblem), TitlesJournal(InheritanceProblem) })
+                TitlesOkJournal, TitlesFixedJournal, DesistedJournal, DesistedLostJournal, TitlesJournal(ExtensionProblem), TitlesJournal(InheritanceProblem), TitlesJournal(InhibitionProblem),
+                ReportedJournal, ScammedJournal })
             {
                 yield return key;
             }
@@ -87,9 +104,11 @@ namespace MistakesLife.Core.Economy
             "ui.tramites.tasacion", "ui.tramites.tasacion.despues", "ui.tramites.tasacion.viene", "ui.tramites.tasacion.ok", "ui.tramites.tasacion.baja",
             "ui.tramites.tasacion.pediste_rebaja", "ui.tramites.titulos", "ui.tramites.titulos.banco", "ui.tramites.titulos.abogado", "ui.tramites.titulos.termina",
             "ui.tramites.titulos.limpios", "ui.tramites.titulos.con", "ui.tramites.titulos.encontro", "ui.tramites.titulos.arreglando",
-            "ui.tramites.problema." + ExtensionProblem, "ui.tramites.problema." + InheritanceProblem, "ui.tramites.plata", "ui.tramites.plata.detalle",
+            "ui.tramites.problema." + ExtensionProblem, "ui.tramites.problema." + InheritanceProblem, "ui.tramites.problema." + InhibitionProblem, "ui.tramites.plata", "ui.tramites.plata.detalle",
             "ui.tramites.firma", "ui.tramites.firma.detalle", "ui.tramites.inscripcion", "ui.tramites.inscripcion.detalle", "ui.tramites.plazo.preaprobacion",
-            "ui.tramites.plazo.firma", "ui.tramites.nota.credito", "ui.tramites.nota.contado", "ui.tramites.echarse_atras", "ui.tramites.echarse_atras.pierdes",
+            "ui.tramites.plazo.firma", DeedMovement, "ui.tramites.dominio", "ui.tramites.dominio." + DeedAsked, "ui.tramites.dominio." + DeedOk,
+            "ui.tramites.dominio." + DeedMismatch, "ui.tramites.vecino", "ui.tramites.vecino.nada", "ui.tramites.vecino." + HomeVisitRules.Damp,
+            "ui.tramites.vecino." + HomeVisitRules.Noise, "ui.tramites.vecino." + HomeVisitRules.CommonFeesDebt, "ui.tramites.nota.credito", "ui.tramites.nota.contado", "ui.tramites.echarse_atras", "ui.tramites.echarse_atras.pierdes",
         };
 
         /// <summary>Lo que el banco escribe de la tasación: "diario.casa.tasacion.nacional.baja" o ".ok".</summary>
@@ -126,6 +145,7 @@ namespace MistakesLife.Core.Economy
 
             paperwork.Pending = Promise;
             paperwork.PendingSince = paperwork.PromiseDate;
+            paperwork.FakeSeller = world.Random.Fork($"casa.dominio.{player.Id}.{purchase.ListingId}").Chance(definition.FakeSeller);
             purchase.Paperwork = paperwork;
         }
 
@@ -152,13 +172,18 @@ namespace MistakesLife.Core.Economy
         public static decimal DepositAmount(World world, ContentDatabase content, Character player)
         {
             HomePurchase purchase = player.HomePurchase ?? throw new InvalidOperationException("No está viendo ninguna casa.");
-            PaperworkDefinition definition = Definition(content, player) ?? throw new InvalidOperationException("Su país no tiene papeles de compra.");
-            return Math.Round(purchase.AgreedUnitPrice * (decimal)definition.Deposit * PurchaseRules.UnitValue(world, content, player), 0, MidpointRounding.AwayFromZero);
+            Definition(content, player);
+            return Math.Round(DepositUnits(content, player) * PurchaseRules.UnitValue(world, content, player), 0, MidpointRounding.AwayFromZero);
         }
 
         /// <summary>La garantía en la unidad del país (UF), para mostrarla.</summary>
-        public static decimal DepositUnits(ContentDatabase content, Character player) =>
-            Math.Round(player.HomePurchase!.AgreedUnitPrice * (decimal)Definition(content, player)!.Deposit, 0, MidpointRounding.AwayFromZero);
+        public static decimal DepositUnits(ContentDatabase content, Character player)
+        {
+            PaperworkDefinition definition = Definition(content, player) ?? throw new InvalidOperationException("Su país no tiene papeles de compra.");
+            return definition.DepositUnits > 0
+                ? definition.DepositUnits
+                : Math.Round(player.HomePurchase!.AgreedUnitPrice * (decimal)definition.Deposit, 0, MidpointRounding.AwayFromZero);
+        }
 
         /// <summary>Si puede firmar la promesa ahora: la espera esa decisión y tiene la garantía en la cuenta.</summary>
         public static bool CanSignPromise(World world, ContentDatabase content, Character player)
@@ -197,6 +222,78 @@ namespace MistakesLife.Core.Economy
             Clear(paperwork);
         }
 
+        /// <summary>Lo que cuesta hoy el certificado de dominio vigente.</summary>
+        public static decimal DeedCost(World world, ContentDatabase content, Character player)
+        {
+            PaperworkDefinition definition = Definition(content, player) ?? throw new InvalidOperationException("Su país no tiene papeles de compra.");
+            return Math.Round(definition.DeedCertificateUnits * PurchaseRules.UnitValue(world, content, player), 0, MidpointRounding.AwayFromZero);
+        }
+
+        /// <summary>Si puede pedir el certificado de dominio: lo espera la promesa, no lo pidió antes y tiene con qué pagarlo.</summary>
+        public static bool CanCheckDeed(World world, ContentDatabase content, Character player)
+        {
+            return Due(world, player) == Promise && !Of(player)!.DeedChecked
+                && Definition(content, player)!.DeedCertificateUnits > 0 && player.Money >= DeedCost(world, content, player);
+        }
+
+        /// <summary>
+        /// Pide el certificado de dominio vigente al Conservador antes de firmar (D7b-2a-4, idea 9): lo paga
+        /// hoy y llega la semana siguiente; ahí vuelve a la notaría a decidir, sabiendo a nombre de quién
+        /// está inscrita la casa.
+        /// </summary>
+        public static void CheckDeed(World world, ContentDatabase content, Character player)
+        {
+            if (!CanCheckDeed(world, content, player))
+            {
+                throw new InvalidOperationException("Ahora no puede pedir el certificado de dominio.");
+            }
+
+            HomePaperwork paperwork = Of(player)!;
+            player.Move(world.Date, DeedMovement, -DeedCost(world, content, player));
+            paperwork.DeedChecked = true;
+            paperwork.PendingSince = world.Date.AddWeeks(1);
+        }
+
+        /// <summary>
+        /// Lo que dice el certificado: "" si no lo pidió, "pedido" si todavía no llega, "ok" si quien vende
+        /// es el dueño inscrito y "no_calza" si la casa está inscrita a nombre de otra persona.
+        /// </summary>
+        public static string DeedResult(World world, Character player)
+        {
+            HomePaperwork? paperwork = Of(player);
+            if (paperwork == null || !paperwork.DeedChecked)
+            {
+                return "";
+            }
+
+            if (paperwork.PendingSince is GameDate since && since.TotalWeeks > world.Date.TotalWeeks)
+            {
+                return DeedAsked;
+            }
+
+            return paperwork.FakeSeller ? DeedMismatch : DeedOk;
+        }
+
+        /// <summary>
+        /// El certificado no calza y lo denuncia a la PDI antes de firmar: no deja ninguna garantía, el
+        /// corredor lo acompaña y la casa se deja.
+        /// </summary>
+        public static void ReportFakeSeller(World world, ContentDatabase content, Character player)
+        {
+            if (DeedResult(world, player) != DeedMismatch || Of(player)!.PromiseSigned)
+            {
+                throw new InvalidOperationException("No hay un certificado que no calce antes de la promesa.");
+            }
+
+            // Todavía no firma la promesa: no dejó garantía, así que no hay nada que devolver.
+            world.WriteJournal(player.Id, ReportedJournal);
+            player.HomePurchase = null;
+            if (player.Lease != null && player.Home == null)
+            {
+                player.Lease.NoticeGivenOn = null;
+            }
+        }
+
         /// <summary>Si ya hay una tasación baja esperando su decisión y todavía puede pedir que bajen el precio.</summary>
         public static bool CanAskDiscount(World world, Character player) =>
             Due(world, player) == LowAppraisalStep && !Of(player)!.DiscountRefused;
@@ -226,7 +323,8 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>Si el problema de los títulos deja seguir igual: una ampliación (el banco la tasa sin ella), o pagando al contado.</summary>
         public static bool CanGoOnAnyway(World world, Character player) =>
-            Due(world, player) == TitlesStep && (Of(player)!.TitleProblem == ExtensionProblem || !WithLoan(player));
+            Due(world, player) == TitlesStep
+            && (Of(player)!.TitleProblem == ExtensionProblem || (!WithLoan(player) && Of(player)!.TitleProblem != InhibitionProblem));
 
         /// <summary>Espera que los dueños arreglen los títulos: la fecha para firmar se corre lo que se demoren.</summary>
         public static void WaitForTitles(World world, ContentDatabase content, Character player)
@@ -266,7 +364,7 @@ namespace MistakesLife.Core.Economy
             }
 
             Clear(paperwork);
-            Ready(player);
+            Ready(world, content, player);
         }
 
         /// <summary>
@@ -277,6 +375,11 @@ namespace MistakesLife.Core.Economy
         public static void Desist(World world, ContentDatabase content, Character player)
         {
             HomePaperwork paperwork = Of(player) ?? throw new InvalidOperationException("No está haciendo los papeles de ninguna casa.");
+            if (paperwork.Signed)
+            {
+                throw new InvalidOperationException("Ya firmó la escritura: la casa es suya, no se puede echar atrás.");
+            }
+
             bool back = !paperwork.PromiseSigned
                 || paperwork.WaitingFix
                 || (paperwork.TitleProblem != null && !paperwork.TitlesDone)
@@ -288,6 +391,11 @@ namespace MistakesLife.Core.Economy
 
             world.WriteJournal(player.Id, back ? DesistedJournal : DesistedLostJournal);
             player.HomePurchase = null;
+            if (player.Lease != null && player.Home == null)
+            {
+                // Si ya le había avisado al arrendador, conversan y se queda: el aviso no sigue corriendo.
+                player.Lease.NoticeGivenOn = null;
+            }
         }
 
         /// <summary>
@@ -327,6 +435,9 @@ namespace MistakesLife.Core.Economy
             {
                 DecideAlone(world, content, player);
             }
+
+            // La firma, el aviso de la promesa por vencer y el INSCRITO (D7b-2a-2).
+            SigningRules.Advance(world, content, player);
         }
 
         private static void AnswerClause(World world, ContentDatabase content, Character player, PaperworkDefinition definition)
@@ -396,22 +507,44 @@ namespace MistakesLife.Core.Economy
             {
                 paperwork.WaitingFix = false;
                 world.WriteJournal(player.Id, TitlesFixedJournal);
-                Ready(player);
+                Ready(world, content, player);
+                return;
+            }
+
+            if (paperwork.FakeSeller)
+            {
+                Scammed(world, player);
                 return;
             }
 
             GameRandom random = world.Random.Fork($"casa.titulos.{player.Id}.{purchase.ListingId}");
             bool house = HousingRules.FormOf(content, player, purchase.TypeId) == "vivienda.casa";
-            if (house && random.Chance(definition.TitleProblem))
+            IReadOnlyList<string> problems = definition.TitleProblemTypes.Count > 0 ? definition.TitleProblemTypes : new[] { ExtensionProblem, InheritanceProblem };
+            if ((house || !definition.TitleProblemsHousesOnly) && random.Chance(definition.TitleProblem))
             {
-                paperwork.TitleProblem = random.Chance(0.5) ? ExtensionProblem : InheritanceProblem;
+                paperwork.TitleProblem = problems.Count == 2 ? (random.Chance(0.5) ? problems[0] : problems[1]) : problems[random.NextInt(0, problems.Count)];
                 world.WriteJournal(player.Id, TitlesJournal(paperwork.TitleProblem));
                 Ask(world, paperwork, TitlesStep);
                 return;
             }
 
             world.WriteJournal(player.Id, TitlesOkJournal);
-            Ready(player);
+            Ready(world, content, player);
+        }
+
+        /// <summary>
+        /// El estudio de títulos descubre que quien firmó la promesa no es el dueño inscrito (una estafa con
+        /// carnet falso): la garantía se la llevó el estafador y la casa no se puede comprar.
+        /// </summary>
+        private static void Scammed(World world, Character player)
+        {
+            world.WriteJournal(player.Id, ScammedJournal);
+            player.Stats.Happiness -= ScamHappiness;
+            player.HomePurchase = null;
+            if (player.Lease != null && player.Home == null)
+            {
+                player.Lease.NoticeGivenOn = null;
+            }
         }
 
         /// <summary>Lo que cualquiera haría si no alcanza a decidir: firmar si puede, seguir con la tasación, esperar los títulos.</summary>
@@ -436,6 +569,12 @@ namespace MistakesLife.Core.Economy
                     break;
                 case TitlesStep:
                     WaitForTitles(world, content, player);
+                    break;
+                case SigningRules.SigningStep:
+                    SigningRules.DecideAlone(world, content, player);
+                    break;
+                case HomeKeysRules.KeysStep:
+                    HomeKeysRules.DecideAlone(world, content, player);
                     break;
             }
         }
@@ -479,11 +618,12 @@ namespace MistakesLife.Core.Economy
             Of(player)!.TitlesDate = world.Date.AddWeeks(Between(random, Definition(content, player)!.TitleWeeks));
         }
 
-        private static void Ready(Character player)
+        private static void Ready(World world, ContentDatabase content, Character player)
         {
             HomePaperwork paperwork = Of(player)!;
             paperwork.TitlesDone = true;
             player.HomePurchase!.Stage = HomePurchaseStage.ReadyToSign;
+            SigningRules.Schedule(world, content, player);
         }
 
         private static void Ask(World world, HomePaperwork paperwork, string step)

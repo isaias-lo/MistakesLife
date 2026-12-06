@@ -20,7 +20,7 @@
   {
     "id": "escribir.madre.almuerzo",
     "para": "madre",
-    "condiciones": "jugador.edad >= 18 && jugador.vivienda != nada",
+    "condiciones": "jugador.edad >= 18 && (jugador.vivienda != nada || jugador.casa_propia)",
     "respuestas": [
       {
         "id": "escribir.madre.almuerzo.resp.si",

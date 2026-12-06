@@ -3,19 +3,21 @@ using System.Collections.Generic;
 namespace MistakesLife.Core.Presentation
 {
     /// <summary>
-    /// La ficha de algo que se transa en Mercado: su precio, cómo le fue en el día, la semana y
+    /// La ficha de algo que se transa en Mercado: su precio, cómo le fue en la semana, el mes y
     /// el año, sus gráficos, su dividendo, y si es una empresa, su gerente general y quién de tu
     /// gente trabaja ahí. También lo que tienes de ella y cuánto alcanzas a comprar.
     /// </summary>
     public sealed class MercadoCardView
     {
-        public MercadoCardView(MercadoRowView row, string kindLabel, MercadoChangeView day, MercadoChangeView year, IReadOnlyList<MercadoChartView> charts,
+        public MercadoCardView(MercadoRowView row, string kindLabel, MercadoChangeView month, MercadoChangeView year, IReadOnlyList<MercadoChartView> charts,
             string dividendLabel, string lastDividendLabel, MercadoPersonView? manager, IReadOnlyList<MercadoPersonView> people, string hiresLabel,
-            MercadoHoldingView? holding, int maxUnits, string maxUnitsLabel, string unitWord)
+            MercadoHoldingView? holding, int maxUnits, string maxUnitsLabel, string unitWord, MercadoTipView? tip = null, MercadoMeetingView? meeting = null)
         {
+            Tip = tip;
+            Meeting = meeting;
             Row = row;
             KindLabel = kindLabel;
-            Day = day;
+            Month = month;
             Year = year;
             Charts = charts;
             DividendLabel = dividendLabel;
@@ -34,8 +36,8 @@ namespace MistakesLife.Core.Presentation
         /// <summary>"Acción", "Fondo" o "Moneda".</summary>
         public string KindLabel { get; }
 
-        /// <summary>Cómo le fue el último día de bolsa.</summary>
-        public MercadoChangeView Day { get; }
+        /// <summary>Cómo le fue en el último mes de bolsa.</summary>
+        public MercadoChangeView Month { get; }
 
         public MercadoChangeView Year { get; }
 
@@ -68,5 +70,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"acciones", "cuotas" o "dólares".</summary>
         public string UnitWord { get; }
+
+        /// <summary>El dato que te contaron de esta empresa y que todavía sirve, o null.</summary>
+        public MercadoTipView? Tip { get; }
+
+        /// <summary>La junta de accionistas de esta empresa a la que te citaron (la que viene o la última), o null.</summary>
+        public MercadoMeetingView? Meeting { get; }
     }
 }

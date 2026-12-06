@@ -62,12 +62,27 @@ namespace MistakesLife.Unity
         /// <summary>Fondo vacío de las barras de 0 a 100.</summary>
         public static readonly Color BarBack = UiFactory.Hex(0x2A2724);
 
+        /// <summary>El fondo de un aviso que baja (D15-5b, idea 13): oscuro y cálido, encima de la escena.</summary>
+        public static readonly Color NoticeCard = UiFactory.Hex(0x1F1C18);
+
+        /// <summary>El fondo de una ficha de estado en la pantalla principal (D15-5, idea 11): un poco más clara que la hoja.</summary>
+        public static readonly Color StatusChip = UiFactory.Hex(0x221F1B);
+
+        /// <summary>La rayita que marca en una barra dónde estaba al empezar el mes (D15-5, idea 18).</summary>
+        public static readonly Color BarBefore = UiFactory.Hex(0xEDEAE4);
+
         public static readonly Color Health = UiFactory.Hex(0x4CC38A);
         public static readonly Color Happiness = UiFactory.Hex(0xE9A23B);
         public static readonly Color Smarts = UiFactory.Hex(0x9DB4D6);
 
         /// <summary>Papel de diario viejo, beige oscuro (Isaias, 29-11-2026: sobre el fondo negro un papel casi blanco molesta a los ojos; el modo blanco tendrá el suyo): tarjetas de eventos, boletas, hojas y etiquetas de los lugares.</summary>
         public static readonly Color Paper = UiFactory.Hex(0xBCAB8C);
+
+        /// <summary>El cartón de tu carpeta de papeles (D15-5c): café claro, más oscuro que el papel para que los papeles se vean encima.</summary>
+        public static readonly Color Folder = UiFactory.Hex(0x9C7A4C);
+
+        /// <summary>Tinta sobre el cartón de la carpeta.</summary>
+        public static readonly Color FolderInk = UiFactory.Hex(0x121212);
 
         /// <summary>Tinta sobre el papel (#121212).</summary>
         public static readonly Color PaperInk = UiFactory.Hex(0x121212);
@@ -293,9 +308,9 @@ namespace MistakesLife.Unity
         public static readonly Color ScaleMark = UiFactory.Hex(0xF2DC3A);
 
         /// <summary>Los pasos del trámite: listo (verde, con ✓), ahora (amarillo, con ●) y después (apagado, con ○).</summary>
-        public static readonly Color StepDone = UiFactory.Hex(0x4CC38A);
-        public static readonly Color StepNow = UiFactory.Hex(0xF2DC3A);
-        public static readonly Color StepNext = UiFactory.Hex(0x3A3631);
+        public static readonly Color PaperworkStepDone = UiFactory.Hex(0x4CC38A);
+        public static readonly Color PaperworkStepNow = UiFactory.Hex(0xF2DC3A);
+        public static readonly Color PaperworkStepNext = UiFactory.Hex(0x3A3631);
 
         // ─── Acciones con el tiempo parado ───
 
@@ -361,6 +376,29 @@ namespace MistakesLife.Unity
             2 => UiFactory.Hex(0x4CC38A),
             _ => UiFactory.Hex(0x2E9A63),
         };
+
+        /// <summary>
+        /// La tarjeta de tu banco arriba de la pantalla (D15-3h3): del color de tu banco si no tienes
+        /// tarjeta de crédito o tienes la más básica; dorada, platino o negra (grafito, nunca negro
+        /// puro) según su nivel, como la que queda sobre la mesa en la escena. El nivel va escrito.
+        /// </summary>
+        public static Color BankCardFill(int tier, string kind) =>
+            tier >= 3 ? UiFactory.Hex(0x24252A)
+            : tier == 2 ? UiFactory.Hex(0xA7ABB2)
+            : tier == 1 ? UiFactory.Hex(0xC9A55A)
+            : BankKind(kind);
+
+        /// <summary>La letra de la tarjeta del banco: oscura sobre la dorada y la platino, clara sobre las demás.</summary>
+        public static Color BankCardInk(int tier) => tier == 1 || tier == 2 ? UiFactory.Hex(0x1A1712) : UiFactory.Hex(0xF7F4EE);
+
+        /// <summary>La letra chica de la tarjeta del banco (titular, saldo disponible).</summary>
+        public static Color BankCardMutedInk(int tier) => tier == 1 || tier == 2 ? UiFactory.Hex(0x3A3428) : UiFactory.Hex(0xDCD6CB);
+
+        /// <summary>El borde fino de la tarjeta del banco, para que la negra se vea sobre el fondo oscuro.</summary>
+        public static readonly Color BankCardEdge = UiFactory.Hex(0x4A4540);
+
+        /// <summary>El chip dorado de la tarjeta del banco.</summary>
+        public static readonly Color BankCardChip = UiFactory.Hex(0xD8BC72);
 
         /// <summary>La tarjeta de un banco: el que elegiste y el que no te abre cuenta.</summary>
         public static readonly Color OfferChosen = UiFactory.Hex(0xBDA65F);
@@ -797,5 +835,10 @@ namespace MistakesLife.Unity
         public static Color CallMissedBack => LightMode ? UiFactory.Hex(0xFBE4E3) : UiFactory.Hex(0x3A2626);
 
         public static Color CallMissed => LightMode ? UiFactory.Hex(0xB3261E) : UiFactory.Hex(0xFF9A9D);
+
+        // ─── Tu pieza de la invalidez (D8-3b parte 3) ───
+
+        /// <summary>El fondo de la palabra "Antes" o "Ahora" sobre una foto: oscuro y un poco transparente.</summary>
+        public static readonly Color PhotoTag = new Color(0.075f, 0.067f, 0.059f, 0.8f);
     }
 }

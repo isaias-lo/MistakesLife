@@ -56,7 +56,8 @@ namespace MistakesLife.Unity
         /// </summary>
         public Texture Of(HomeMemberView figure)
         {
-            string key = figure.Id + "|" + figure.AgeInYears;
+            // La foto se vuelve a sacar si cambia el gesto (D15-5g): cómo está contigo.
+            string key = figure.Id + "|" + figure.AgeInYears + "|" + figure.Expression;
             if (_photos.TryGetValue(key, out RenderTexture? photo) && photo != null)
             {
                 return photo;

@@ -1,0 +1,111 @@
+# Arma el AAB (Android App Bundle) que se sube a Google Play, en la nube.
+# Se corre a mano: pestaña "Actions" → "AAB para Google Play" → "Run workflow".
+# El archivo queda para descargar al final de la ejecución (sección "Artifacts") y se
+# sube a mano en Play Console (ver docs/publicacion.md, "Armado para la tienda").
+#
+# Usa los mismos secretos de Unity que el APK de prueba (apk.yml) y además los cuatro
+# de la llave de firma fija. Sin la llave, el armado falla a propósito: Google Play
+# no acepta un AAB firmado con otra llave.
+#   ANDROID_KEYSTORE_BASE64 → el archivo de la llave (.keystore) convertido a texto base64
+#   ANDROID_KEYSTORE_PASS   → la clave del archivo de la llave
+#   ANDROID_KEYALIAS_NAME   → el nombre (alias) de la llave dentro del archivo
+#   ANDROID_KEYALIAS_PASS   → la clave de la llave
+#
+# Número de versión: cada subida a Google Play necesita un versionCode mayor que el
+# anterior. Se usa el número de esta ejecución (1, 2, 3...), que siempre sube, y la
+# versión que ve el jugador es 0.1.<ese número>.
+name: AAB para Google Play
+
+on:
+  workflow_dispatch:
+
+jobs:
+  android:
+    name: Armar AAB para Google Play
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Revisar que esté la llave de firma
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ALIAS: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          ALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$KEYSTORE_PASS" ] || [ -z "$ALIAS" ] || [ -z "$ALIAS_PASS" ]; then
+            echo "::error::Faltan secretos de la llave de firma (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS). Ver 'Llave de firma' en docs/publicacion.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      # El núcleo compilado y el archivo de paquetes no se guardan en git: se arman aquí,
+      # antes de abrir Unity (ver docs/trabajo-en-paralelo.md).
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Armar núcleo y paquetes para Unity
+        run: dotnet run --project tools/MistakesLife.UnityExport --configuration Release
+
+      # Android pesa mucho: se borran herramientas que la máquina trae y no usamos.
+      # Va después de armar el núcleo porque borra .NET.
+      - name: Liberar espacio en disco
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - uses: actions/cache@v4
+        with:
+          path: unity/Library
+          key: Library-Android-${{ hashFiles('unity/Assets/**', 'unity/Packages/**') }}
+          restore-keys: Library-Android-
+
+      # Igual que en apk.yml: si Unity muere al arrancar (código 137), se prueba una vez más.
+      - uses: game-ci/unity-builder@v4
+        id: primer_intento
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          unityVersion: auto
+          targetPlatform: Android
+          buildMethod: MistakesLife.Unity.Editor.AndroidBuild.BuildStore
+          buildName: MistakesLife
+          androidExportType: androidAppBundle
+          versioning: Custom
+          version: 0.1.${{ github.run_number }}
+          androidVersionCode: ${{ github.run_number }}
+          androidKeystoreName: mistakeslife.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+
+      - uses: game-ci/unity-builder@v4
+        if: steps.primer_intento.outcome == 'failure'
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          unityVersion: auto
+          targetPlatform: Android
+          buildMethod: MistakesLife.Unity.Editor.AndroidBuild.BuildStore
+          buildName: MistakesLife
+          androidExportType: androidAppBundle
+          versioning: Custom
+          version: 0.1.${{ github.run_number }}
+          androidVersionCode: ${{ github.run_number }}
+          androidKeystoreName: mistakeslife.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MistakesLife-aab-0.1.${{ github.run_number }}
+          path: build/Android

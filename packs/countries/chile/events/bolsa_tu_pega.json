@@ -1,0 +1,146 @@
+[
+  {
+    "id": "evento.chile.bolsa.rumor_recorte",
+    "con": "equipo",
+    "lugar": "lugar.trabajo",
+    "fecha": "hecho_tu_empresa",
+    "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'dependiente' && (jugador.hecho_tu_empresa == 'bolsa.hecho.resultados_malos' || jugador.hecho_tu_empresa == 'bolsa.hecho.multa' || jugador.hecho_tu_empresa == 'bolsa.hecho.huelga')",
+    "probabilidad_anual": 0.4,
+    "dia_clave": true,
+    "tono": "grave",
+    "opciones": [
+      {
+        "texto": "opcion.chile.bolsa.recorte.seguir",
+        "tendencia": "20 + jugador.amabilidad / 4",
+        "efectos": [
+          "plantar('semilla.chile.bolsa.recorte')",
+          "diario('diario.chile.bolsa.recorte')",
+          "jugador.felicidad -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.chile.bolsa.recorte.empeno",
+        "tendencia": "15 + jugador.responsabilidad / 3",
+        "efectos": [
+          "plantar('semilla.chile.bolsa.recorte')",
+          "jugador.marcar('empeno_recorte')",
+          "diario('diario.chile.bolsa.recorte')",
+          "jugador.energia -= 6",
+          "jugador.felicidad -= 4"
+        ]
+      },
+      {
+        "texto": "opcion.chile.bolsa.recorte.vender",
+        "condiciones": "jugador.acciones_tu_empresa > 0",
+        "tendencia": "10 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.vender_acciones_tu_empresa()",
+          "plantar('semilla.chile.bolsa.recorte')",
+          "diario('diario.chile.bolsa.recorte')",
+          "jugador.felicidad -= 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.bolsa.despido_recorte",
+    "semilla": "semilla.chile.bolsa.recorte",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.tiene('trabajando') && jugador.empresa_en_bolsa",
+    "peso": 35,
+    "dia_clave": true,
+    "tono": "grave",
+    "opciones": [
+      {
+        "texto": "opcion.perder_trabajo.buscar",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.desmarcar('trabajando')",
+          "jugador.desmarcar('empeno_recorte')",
+          "jugador.marcar('despedido_necesidades')",
+          "jugador.dejar_trabajo()",
+          "jugador.marcar('buscando_trabajo')",
+          "diario('diario.chile.bolsa.despido_recorte')",
+          "jugador.felicidad -= 8"
+        ]
+      },
+      {
+        "texto": "opcion.perder_trabajo.descansar",
+        "tendencia": "jugador.neuroticismo",
+        "efectos": [
+          "jugador.desmarcar('trabajando')",
+          "jugador.desmarcar('empeno_recorte')",
+          "jugador.marcar('despedido_necesidades')",
+          "jugador.dejar_trabajo()",
+          "jugador.marcar('buscando_trabajo')",
+          "diario('diario.chile.bolsa.despido_recorte')",
+          "jugador.felicidad -= 12"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.bolsa.salvaste_recorte",
+    "semilla": "semilla.chile.bolsa.recorte",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.tiene('trabajando') && jugador.empresa_en_bolsa",
+    "peso": 65,
+    "opciones": [
+      {
+        "texto": "opcion.chile.bolsa.salvaste.respirar",
+        "efectos": [
+          "jugador.desmarcar('empeno_recorte')",
+          "diario('diario.chile.bolsa.salvaste_recorte')",
+          "jugador.felicidad += 4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.bolsa.salvaste_por_empeno",
+    "semilla": "semilla.chile.bolsa.recorte",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.tiene('trabajando') && jugador.empresa_en_bolsa && jugador.tiene('empeno_recorte')",
+    "peso": 45,
+    "opciones": [
+      {
+        "texto": "opcion.chile.bolsa.salvaste.agradecer",
+        "efectos": [
+          "jugador.desmarcar('empeno_recorte')",
+          "diario('diario.chile.bolsa.salvaste_recorte')",
+          "jugador.felicidad += 5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.bolsa.bono_resultados",
+    "con": "jefe",
+    "lugar": "lugar.trabajo",
+    "fecha": "hecho_tu_empresa",
+    "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'dependiente' && jugador.hecho_tu_empresa == 'bolsa.hecho.resultados_buenos'",
+    "probabilidad_anual": 0.5,
+    "dia_clave": true,
+    "tono": "buena",
+    "opciones": [
+      {
+        "texto": "opcion.chile.bolsa.bono.ahorrar",
+        "tendencia": "20 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.dinero += jugador.sueldo_liquido",
+          "diario('diario.chile.bolsa.bono')",
+          "jugador.felicidad += 5"
+        ]
+      },
+      {
+        "texto": "opcion.chile.bolsa.bono.darse_gusto",
+        "tendencia": "15 + jugador.extraversion / 3",
+        "efectos": [
+          "jugador.dinero += jugador.sueldo_liquido * 0.7",
+          "diario('diario.chile.bolsa.bono')",
+          "jugador.felicidad += 9"
+        ]
+      }
+    ]
+  }
+]

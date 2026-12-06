@@ -1,4 +1,5 @@
 {
+  "fuente.chile.esi": "Encuesta Suplementaria de Ingresos 2025, INE",
   "evento.primeros_pasos": "Te sueltas del sillón y das tus primeros pasos. En la casa todos aplauden.",
   "evento.primera_palabra": "Llevas días balbuceando. Hoy, por fin, dices tu primera palabra.",
   "opcion.primera_palabra.mama": "\"Mamá\".",
@@ -229,5 +230,7 @@
   "vivienda.casa_condominio.titulo": "Casa en condominio",
   "vivienda.casa_piscina": "Arriendo de la casa",
   "vivienda.casa_piscina.titulo": "Casa grande con jardín y piscina",
-  "moneda.uf": "UF {0}"
+  "moneda.uf": "UF {0}",
+  "papel.licencia_escolar.etapa.chile.basica": "Licencia de Educación Básica",
+  "papel.licencia_escolar.etapa.chile.media": "Licencia de Enseñanza Media"
 }

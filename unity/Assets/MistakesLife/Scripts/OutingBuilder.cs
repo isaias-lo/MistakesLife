@@ -123,6 +123,12 @@ namespace MistakesLife.Unity
                     k.Box("Escritorio del notario", new Vector3(0f, 0.76f, 1.35f), new Vector3(1.6f, 0.04f, 0.8f), new Color(0.28f, 0.17f, 0.10f));
                     k.Box("Estante del protocolo", new Vector3(-2.35f, 1.1f, 2.5f), new Vector3(1.5f, 2.2f, 0.38f), new Color(0.28f, 0.17f, 0.10f));
                     break;
+                case "comision_medica":
+                    // Reserva mínima de la comisión médica (el modelo de Blender es "salida.comision_medica"): la mesa de los tres médicos y la silla sola.
+                    Floor(k, new Color(0.62f, 0.63f, 0.62f), new Color(0.93f, 0.93f, 0.90f));
+                    k.Box("Mesa de la comisión", new Vector3(0f, 0.74f, 1.5f), new Vector3(2.4f, 0.04f, 0.8f), new Color(0.80f, 0.74f, 0.62f));
+                    k.Box("Silla sola", new Vector3(0f, 0.46f, 0.45f), new Vector3(0.46f, 0.07f, 0.44f), new Color(0.36f, 0.38f, 0.40f));
+                    break;
                 default:
                     // La casa de tus amigos y cualquier otro lugar: un living.
                     Floor(k, new Color(0.70f, 0.55f, 0.38f), new Color(0.92f, 0.88f, 0.80f));

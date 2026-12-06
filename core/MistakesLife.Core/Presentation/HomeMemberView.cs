@@ -45,6 +45,9 @@ namespace MistakesLife.Core.Presentation
         /// </summary>
         public Characters.Face? Face { get; set; }
 
+        /// <summary>El gesto de su foto carnet (D15-5g): "sonrisa", "enojo", "pena" o vacío (tranquilo).</summary>
+        public string Expression { get; set; } = string.Empty;
+
         /// <summary>Estatura en metros con que se dibuja (ver <see cref="FigureHeights"/>).</summary>
         public double Height => FigureHeights.Height(Id, AgeInYears, IsFemale);
 

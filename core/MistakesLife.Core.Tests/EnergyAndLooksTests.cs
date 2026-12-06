@@ -125,6 +125,11 @@ namespace MistakesLife.Core.Tests
                 World world = session.World;
                 Character player = world.Player;
                 Assert.True(player.InheritedLooks.HasValue);
+                if (!player.FatherId.HasValue)
+                {
+                    continue; // sin papá reconocido (familias distintas al nacer)
+                }
+
                 Character mother = world.GetCharacter(player.MotherId!.Value);
                 Character father = world.GetCharacter(player.FatherId!.Value);
                 int average = (mother.InheritedLooks!.Value + father.InheritedLooks!.Value) / 2;

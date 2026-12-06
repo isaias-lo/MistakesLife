@@ -52,6 +52,15 @@ namespace MistakesLife.Core.Health
         /// <summary>Semanas hasta volver donde tu médico después de pedir otra opinión.</summary>
         public const int SecondOpinionWeeks = 2;
 
+        /// <summary>D8-3b parte 2: la sala de la comisión médica (lugar del momento y su forma 3D).</summary>
+        public const string BoardPlace = "lugar.comision_medica";
+        public const string BoardShape = "comision_medica";
+
+        /// <summary>Quien preside la comisión: médica o médico con años de oficio, de hogar acomodado.</summary>
+        public const int BoardDoctorMinAge = 45;
+        public const int BoardDoctorMaxAge = 66;
+        public const int BoardDoctorHousehold = 75;
+
         /// <summary>Las claves de texto que estas reglas usan desde el código en un país con invalidez.</summary>
         public static readonly string[] TextKeys =
         {
@@ -208,6 +217,33 @@ namespace MistakesLife.Core.Health
             disability.SecondOpinion = true;
             disability.ProposalDate = world.Date.AddWeeks(SecondOpinionWeeks);
             disability.Step = string.Empty;
+        }
+
+        /// <summary>
+        /// La citación de la comisión médica (D8-3b parte 2): nombra a quien la preside, una médica o
+        /// un médico de entre 45 y 66 años, que es la persona que se ve en la sala cuando el jugador va
+        /// a contar su caso. Se conocen ahí: no queda ningún lazo.
+        /// </summary>
+        public static void CallBoard(World world, ContentDatabase content, Character character)
+        {
+            Disability? disability = character.Disability;
+            if (disability == null || disability.BoardDoctorId != null || character.Residence == null)
+            {
+                return;
+            }
+
+            GameRandom random = world.Random.Fork($"invalidez.comision.{character.Id}.{disability.Proposed.TotalWeeks}");
+            CountryDefinition country = content.GetCountry(character.Residence.CountryId);
+            Sex sex = WorldFactory.RandomSex(random);
+            string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
+            string lastName = WorldFactory.Surnames(country, random.Pick(country.Names.Surnames), random.Pick(country.Names.Surnames));
+            int age = random.NextInt(BoardDoctorMinAge, BoardDoctorMaxAge + 1);
+            Character doctor = WorldFactory.NewPerson(world, random, firstName, lastName, sex, WorldFactory.BirthDateForAge(world.Date, age, random));
+            doctor.Residence = character.Residence;
+            doctor.HouseholdLevel = Math.Max(0, Math.Min(100, BoardDoctorHousehold + random.NextInt(-10, 11)));
+            Diversity.AssignAtBirth(doctor, country, random);
+            world.AddCharacter(doctor);
+            disability.BoardDoctorId = doctor.Id;
         }
 
         /// <summary>Lo que cuenta delante de la comisión médica (<see cref="Disability.Statements"/>).</summary>

@@ -22,5 +22,12 @@
   {"id": "correo.argentina.casa.plata.renta", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.renta"]},
   {"id": "correo.argentina.casa.patria.pareja", "remitente": "remitente.banco_patria", "tema": "banco", "al_anotar": ["diario.casa.banco.patria.pareja"]},
   {"id": "correo.argentina.casa.porteno.pareja", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.banco.porteno.pareja"]},
-  {"id": "correo.argentina.casa.plata.pareja", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.pareja"]}
+  {"id": "correo.argentina.casa.plata.pareja", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.banco.plata.pareja"]},
+  {"id": "correo.argentina.casa.patria.tasacion_ok", "remitente": "remitente.banco_patria", "tema": "banco", "al_anotar": ["diario.casa.tasacion.patria.ok"]},
+  {"id": "correo.argentina.casa.patria.tasacion_baja", "remitente": "remitente.banco_patria", "tema": "banco", "al_anotar": ["diario.casa.tasacion.patria.baja"]},
+  {"id": "correo.argentina.casa.porteno.tasacion_ok", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.tasacion.porteno.ok"]},
+  {"id": "correo.argentina.casa.porteno.tasacion_baja", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.tasacion.porteno.baja"]},
+  {"id": "correo.argentina.casa.plata.tasacion_ok", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.tasacion.plata.ok"]},
+  {"id": "correo.argentina.casa.plata.tasacion_baja", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.tasacion.plata.baja"]},
+  {"id": "correo.argentina.casa.escritura", "remitente": "remitente.escribania", "tema": "banco", "al_anotar": ["diario.casa.inscrita"]}
 ]

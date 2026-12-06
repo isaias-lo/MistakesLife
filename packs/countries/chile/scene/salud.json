@@ -2,5 +2,12 @@
   { "id": "escena.casa.bono_y_receta", "lugar": "casa", "condiciones": "jugador.semanas_desde_atencion <= 4" },
   { "id": "escena.casa.carpeta_isapre", "lugar": "casa", "condiciones": "jugador.prevision_privada" },
   { "id": "escena.casa.licencia_reposo", "lugar": "casa", "condiciones": "jugador.con_licencia" },
-  { "id": "escena.casa.muletas", "lugar": "casa", "condiciones": "jugador.causa_licencia == 'diagnostico.accidente_trabajo' || jugador.causa_licencia == 'diagnostico.accidente_trayecto' || jugador.causa_licencia == 'diagnostico.accidente_transito'" }
+  { "id": "escena.casa.muletas", "lugar": "casa", "condiciones": "jugador.causa_licencia == 'diagnostico.accidente_trabajo' || jugador.causa_licencia == 'diagnostico.accidente_trayecto' || jugador.causa_licencia == 'diagnostico.accidente_transito'" },
+  { "id": "escena.casa.silla_ruedas", "lugar": "casa", "condiciones": "jugador.tiene_ayuda('ayuda.silla_ruedas')" },
+  { "id": "escena.casa.baston", "lugar": "casa", "condiciones": "jugador.tiene_ayuda('ayuda.baston')" },
+  { "id": "escena.casa.barra_apoyo", "lugar": "casa", "condiciones": "jugador.tiene_ayuda('ayuda.barra_apoyo')" },
+  { "id": "escena.casa.lupa_luz", "lugar": "casa", "condiciones": "jugador.tiene_ayuda('ayuda.lupa_luz')" },
+  { "id": "escena.casa.baston_guiador", "lugar": "casa", "condiciones": "jugador.tiene_ayuda('ayuda.baston_guiador')" },
+  { "id": "escena.casa.silla_brazos", "lugar": "casa", "condiciones": "jugador.tiene_ayuda('ayuda.silla_brazos')" },
+  { "id": "escena.casa.tensiometro", "lugar": "casa", "condiciones": "jugador.tiene_ayuda('ayuda.tensiometro')" }
 ]

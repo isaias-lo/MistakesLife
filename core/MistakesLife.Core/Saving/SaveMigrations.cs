@@ -500,6 +500,57 @@ namespace MistakesLife.Core.Saving
             // 77 → 78: los papeles de la casa (D7b-2a-1: promesa, tasación y títulos). Una compra guardada
             // que ya sabía cómo pagarse no tiene papeles: se queda esperando la firma, como antes.
             [77] = save => { },
+
+            // 78 → 79: la firma de la casa (D7b-2a-2: plata para la firma, escritura e INSCRITO). Unos
+            // papeles guardados listos para firmar no tienen día de firma: la notaría lo da la semana siguiente.
+            [78] = save => { },
+
+            // 79 → 80: quien preside la comisión médica de la invalidez (D8-3b parte 2). Una invalidez
+            // guardada queda sin esa persona: si ya estaba citada, la comisión la nombra esa misma semana.
+            [79] = save => { },
+
+            // 80 → 81: los hechos de las empresas de la bolsa (Mercado, parte 3b). Las partidas
+            // viejas no tienen hechos ni días contados: se leen vacíos y se cuentan desde ahí.
+            [80] = save => { },
+
+            // 81 → 82: las llaves y la mudanza (D7b-2a-3): la casa que es tuya, el aviso al arrendador y la
+            // tasa propia de una deuda (el crédito hipotecario). Un guardado viejo no tiene nada de eso; una
+            // escritura firmada sin crédito hipotecario lo recibe la semana siguiente.
+            [81] = save => { },
+
+            // 82 → 83: el vecino y el certificado de dominio (D7b-2a-4). Una casa guardada no esconde nada
+            // y nadie preguntó; unos papeles guardados no tienen certificado ni falso dueño.
+            [82] = save => { },
+
+            // 83 → 84: los datos de la bolsa (Mercado, parte 3c-2): los hechos se deciden una semana antes
+            // y tu gente te los puede contar. Una partida vieja no tiene hechos por venir ni datos: la
+            // primera semana no se informa ningún hecho y desde ahí se deciden con una semana de adelanto.
+            [83] = save => { },
+
+            // 84 → 85: estados con su causa y barras que se llenan (D15-5). Las partidas viejas no
+            // saben desde cuándo tienen cada estado ni cómo estaban sus barras el mes pasado: se leen
+            // vacíos y se anotan al empezar el mes siguiente.
+            [84] = save => { },
+
+            // 85 → 86: la carpeta de papeles (D15-5c). Un guardado viejo no tiene carpeta: la primera
+            // semana se anota lo que ya tiene (contrato vigente, títulos, arriendo, casa, licencias).
+            [85] = save => { },
+
+            // 86 → 87: las ayudas técnicas de la invalidez (D8-3b parte 3). Una invalidez guardada no
+            // tiene ayudas: la persona las compra o las postula desde hoy.
+            [86] = save => { },
+
+            // 87 → 88: aparece con quién se cría cada persona ("upbringing", familias distintas al nacer). Si
+            // falta, se crió con sus papás, como todas las vidas de antes.
+            [87] = save => { },
+
+            // 88 → 89: las deudas con cuenta regresiva (idea 23 de Dinero). Una deuda guardada no sabe
+            // con cuántas cuotas empezó: se lee con 0 y Tu dinero muestra solo las que le quedan.
+            [88] = save => { },
+
+            // 89 → 90: las juntas de accionistas (Mercado parte 4a). Una bolsa guardada no tiene
+            // juntas: la primera citación llega en marzo o abril.
+            [89] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

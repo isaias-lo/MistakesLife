@@ -159,7 +159,7 @@ namespace MistakesLife.Core.Economy
             else
             {
                 debt.Balance += quote.Amount + quote.Tax;
-                debt.RemainingInstallments = months;
+                debt.StartPlan(months);
             }
 
             character.Move(world.Date, LoanMovement, quote.Amount, loan.Debt);
@@ -186,9 +186,7 @@ namespace MistakesLife.Core.Economy
                     continue;
                 }
 
-                total += type.MinimumPaymentRate.HasValue
-                    ? DebtSystem.MinimumPayment(debt.Balance, type, priceIndex)
-                    : DebtSystem.Installment(debt.Balance, type.AnnualRate, debt.RemainingInstallments);
+                total += DebtSystem.PaymentOf(debt, type, priceIndex);
             }
 
             return total;

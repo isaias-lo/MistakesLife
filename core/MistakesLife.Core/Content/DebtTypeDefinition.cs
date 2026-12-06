@@ -86,5 +86,19 @@ namespace MistakesLife.Core.Content
 
         [JsonIgnore]
         public Expression? CompiledPaymentCondition { get; set; }
+
+        /// <summary>
+        /// Si la tasa del mes es la anual dividida en 12, como la cobran los créditos hipotecarios en UF
+        /// (D7b-2a-3); si no, la tasa del mes es la que, sumada mes a mes, da la anual.
+        /// </summary>
+        [JsonProperty("tasa_nominal")]
+        public bool NominalRate { get; set; }
+
+        /// <summary>
+        /// Los seguros que se pagan con cada cuota, como parte de lo que se debe (0.0004 = 0,04 % al mes):
+        /// el desgravamen y el de incendio del dividendo (D7b-2a-3). No bajan la deuda.
+        /// </summary>
+        [JsonProperty("seguros_mes")]
+        public double MonthlyInsurance { get; set; }
     }
 }

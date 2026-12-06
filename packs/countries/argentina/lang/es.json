@@ -1,4 +1,5 @@
 {
+  "fuente.argentina.eph": "Encuesta Permanente de Hogares, cuarto trimestre de 2024, INDEC",
   "pais.argentina": "Argentina",
   "ciudad.buenos_aires": "Buenos Aires",
   "comuna.la_matanza": "La Matanza",
@@ -71,5 +72,7 @@
   "vivienda.ph_reciclado": "Alquiler del PH",
   "vivienda.ph_reciclado.titulo": "PH reciclado con terraza",
   "vivienda.casona": "Alquiler de la casa",
-  "vivienda.casona.titulo": "Casona con jardín"
+  "vivienda.casona.titulo": "Casona con jardín",
+  "papel.licencia_escolar.etapa.argentina.primaria": "Certificado de primaria completa",
+  "papel.licencia_escolar.etapa.argentina.secundaria": "Título secundario"
 }

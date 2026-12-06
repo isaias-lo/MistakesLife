@@ -7,6 +7,11 @@
 #   UNITY_EMAIL    → el correo de la cuenta de Unity
 #   UNITY_PASSWORD → la contraseña de la cuenta de Unity
 # Guía: https://game.ci/docs/github/activation
+#
+# Si además están los cuatro secretos de la llave de firma fija (ANDROID_KEYSTORE_BASE64,
+# ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS; ver "Llave de firma"
+# en docs/publicacion.md), el APK se firma con ella y se instala encima del anterior sin
+# desinstalar. Sin ellos se firma con la llave de prueba de Unity, como antes.
 name: APK de prueba
 
 on:
@@ -57,6 +62,11 @@ jobs:
           targetPlatform: Android
           buildMethod: MistakesLife.Unity.Editor.AndroidBuild.Build
           buildName: MistakesLife
+          androidKeystoreName: mistakeslife.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
 
       - uses: game-ci/unity-builder@v4
         if: steps.primer_intento.outcome == 'failure'
@@ -71,6 +81,11 @@ jobs:
           targetPlatform: Android
           buildMethod: MistakesLife.Unity.Editor.AndroidBuild.Build
           buildName: MistakesLife
+          androidKeystoreName: mistakeslife.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
 
       - uses: actions/upload-artifact@v4
         with:

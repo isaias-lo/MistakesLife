@@ -39,7 +39,8 @@ ANCHO = [0.0, 0.18, 0.32, 0.50, 0.63, 0.70, 0.73, 0.75, 0.76, 0.74, 0.65, 0.50, 
 ADELANTE = [0.0, 0.50, 0.74, 0.82, 0.86, 0.87, 0.86, 0.86, 0.89, 0.87, 0.78, 0.60, 0.34, 0.0]
 ATRAS = [0.0, 0.12, 0.22, 0.36, 0.56, 0.80, 0.94, 1.00, 1.02, 1.00, 0.90, 0.68, 0.38, 0.0]
 
-BASE = dict(ancho=1.0, mandibula=1.0, menton=0.0, nariz=1.0, nariz_ancho=1.0, labios=1.0, pomulos=1.0)
+BASE = dict(ancho=1.0, mandibula=1.0, menton=0.0, nariz=1.0, nariz_ancho=1.0, labios=1.0, pomulos=1.0,
+            sonrisa=0.0, enojo=0.0, pena=0.0)
 
 # Cada llave es cuánto cambian los rasgos al ponerla en 100.
 LLAVES = {
@@ -50,7 +51,14 @@ LLAVES = {
     "nariz_chica": dict(nariz=0.65, nariz_ancho=0.9),
     "labios_gruesos": dict(labios=1.4),
     "pomulos": dict(pomulos=1.7),
+    # Gestos (D15-5g, idea 14): la cara de tu gente cambia según cómo está contigo. La cabeza, el
+    # pelo, la barba y las cejas tienen las mismas tres llaves, así el gesto calza en toda la cara.
+    "sonrisa": dict(sonrisa=1.0),
+    "enojo": dict(enojo=1.0),
+    "pena": dict(pena=1.0),
 }
+
+GESTOS = ("sonrisa", "enojo", "pena")
 
 OJO_X, OJO_Z, OJO_R = 0.29, 0.06, 0.135
 IRIS_CORTE = 0.83                          # el iris es el casquete de adelante del ojo...
@@ -109,7 +117,44 @@ def forma_cabeza(rasgos):
     fr = np.clip(-cy, 0, 1) ** 2
 
     dy = _relieve(x, z, R) * fr
+    gx, gz, gy = _gesto(x, z, R)
+    x = x + gx * fr
+    z = z + gz * fr
+    dy = dy + gy * fr
     return np.stack([x, y - dy, z], 1)
+
+
+def _gesto(x, z, R):
+    """Cuánto se mueve cada punto de la cara (de frente, en radios) con el gesto: (hacia el lado,
+    hacia arriba, hacia afuera). Gestos sobrios de adulto, nunca de caricatura:
+    - sonrisa: las comisuras suben y se abren y las mejillas suben un poco.
+    - enojo: las comisuras bajan, la punta de adentro de las cejas baja y se arruga el entrecejo.
+    - pena: las comisuras bajan y la punta de adentro de las cejas sube."""
+    def g(px, pz, s, sz=None):
+        sz = s if sz is None else sz
+        return np.exp(-((x - px) ** 2 / (2 * s * s) + (z - pz) ** 2 / (2 * sz * sz)))
+
+    sonrisa, enojo, pena = R["sonrisa"], R["enojo"], R["pena"]
+    gx = np.zeros_like(x)
+    gz = np.zeros_like(x)
+    gy = np.zeros_like(x)
+    for lado in (-1, 1):
+        comisura = g(lado * 0.21, -0.515, 0.065, 0.05)
+        gz += comisura * (0.095 * sonrisa - 0.055 * enojo - 0.075 * pena)
+        gx += lado * comisura * 0.045 * sonrisa
+        mejilla = g(lado * 0.40, -0.24, 0.12, 0.10)
+        gz += mejilla * 0.045 * sonrisa
+        gy += mejilla * 0.035 * sonrisa
+        ceja = g(lado * 0.15, 0.21, 0.07, 0.06)
+        gz += ceja * (-0.075 * enojo + 0.070 * pena)
+    gy += g(0, 0.17, 0.05, 0.05) * (-0.025 * enojo)   # el entrecejo se hunde un poco
+    return gx, gz, gy
+
+
+def _gesto_en(px, pz, R):
+    """El gesto en un solo punto de la cara (para las cejas, que van encima de la piel)."""
+    gx, gz, gy = _gesto(np.array([px]), np.array([pz]), R)
+    return float(gx[0]), float(gz[0]), float(gy[0])
 
 
 def _relieve(x, z, R):
@@ -631,19 +676,30 @@ def ojos():
 
 
 def cejas(gruesas):
-    """Cejas: una tira que sigue la frente y se afina hacia afuera."""
+    """Cejas: una tira que sigue la frente y se afina hacia afuera. Tienen las llaves de los gestos
+    (sonrisa, enojo, pena) para moverse con la piel; las de la forma de la cara no les hacen falta."""
     P = forma_cabeza({})
-    bm = bmesh.new()
     grosor = 0.034 if gruesas else 0.022
-    for lado in (-1, 1):
-        filas = []
-        for j in range(11):
-            u = (j - 5) / 5
-            px = lado * (OJO_X + 0.03 + u * 0.13)
-            pz = 0.205 + 0.03 * (1 - u * u) - 0.012 * u
-            yy = _superficie(P, px, pz, 0.03) - 0.006
-            g = grosor * (1.1 - 0.5 * max(0.0, u))
-            filas.append([bm.verts.new((px, yy - dy, pz + dz)) for dz, dy in ((-g, 0.0), (0.0, 0.012), (g, 0.0))])
+
+    def puntos(rasgos):
+        R = dict(BASE, **rasgos)
+        todos = []
+        for lado in (-1, 1):
+            for j in range(11):
+                u = (j - 5) / 5
+                px = lado * (OJO_X + 0.03 + u * 0.13)
+                pz = 0.205 + 0.03 * (1 - u * u) - 0.012 * u
+                yy = _superficie(P, px, pz, 0.03) - 0.006
+                g = grosor * (1.1 - 0.5 * max(0.0, u))
+                gx, gz, gy = _gesto_en(px, pz, R)
+                for dz, dy in ((-g, 0.0), (0.0, 0.012), (g, 0.0)):
+                    todos.append((px + gx, yy - dy - gy, pz + dz + gz))
+        return np.array(todos)
+
+    bm = bmesh.new()
+    verts = [bm.verts.new(p) for p in puntos({})]
+    for lado in range(2):
+        filas = [verts[(lado * 11 + j) * 3:(lado * 11 + j) * 3 + 3] for j in range(11)]
         for a, b in zip(filas, filas[1:]):
             for k in range(2):
                 bm.faces.new((a[k], b[k], b[k + 1], a[k + 1]))
@@ -652,6 +708,12 @@ def cejas(gruesas):
         v.co = _a_unity(np.array([v.co[:]]), R_CABEZA)[0]
     obj = _malla("Cejas gruesas" if gruesas else "Cejas finas", bm, [c.material("pelo", (1, 1, 1), aspereza=0.6)])
     bm.free()
+
+    obj.shape_key_add(name="Basis")
+    for nombre in GESTOS:
+        llave = obj.shape_key_add(name=nombre)
+        llave.data.foreach_set("co", _a_unity(puntos(LLAVES[nombre]), R_CABEZA).astype(np.float32).ravel())
+        llave.value = 0.0
     return obj
 
 

@@ -53,6 +53,17 @@ namespace MistakesLife.Core.Content
         [JsonProperty("factor_edad")]
         public double AgeFactor { get; set; } = 1;
 
+        /// <summary>
+        /// Desde qué edad casi nadie contrata con contrato (pasada la edad de jubilar). Si falta, nunca.
+        /// Se suma a <see cref="HardAge"/>: desde esa edad se multiplican los dos factores.
+        /// </summary>
+        [JsonProperty("edad_muy_dificil")]
+        public int? VeryHardAge { get; set; }
+
+        /// <summary>Cuánto más baja la llamada desde <see cref="VeryHardAge"/> (0.3 = 70 % menos).</summary>
+        [JsonProperty("factor_edad_muy_dificil")]
+        public double VeryHardAgeFactor { get; set; } = 1;
+
         /// <summary>Semanas buscando desde las que se nota la cesantía larga en el currículum. Si falta, nunca.</summary>
         [JsonProperty("semanas_cesantia_larga")]
         public int? LongSearchWeeks { get; set; }

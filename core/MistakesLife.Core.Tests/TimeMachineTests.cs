@@ -42,6 +42,16 @@ namespace MistakesLife.Core.Tests
             return false;
         }
 
+        /// <summary>Responde las decisiones que queden esperando: frente a una decisión no se vuelve al pasado.</summary>
+        private static void DecidePending(LifeSession session)
+        {
+            var decider = new AutoDecider(session.Content);
+            while (session.Pending != null && session.World.Player.IsAlive)
+            {
+                session.Choose(Decide(session, decider, session.Pending));
+            }
+        }
+
         private static int Decide(LifeSession session, AutoDecider decider, PendingEvent pending)
         {
             var chooser = new GameRandom(session.World.Seed).Fork("prueba." + session.World.Date.TotalWeeks + "." + session.World.EventHistory.Count);
@@ -167,6 +177,7 @@ namespace MistakesLife.Core.Tests
             int chosen = keyDay.AvailableOptions.Last();
             session.Choose(chosen);
             session.Advance(GameDate.WeeksPerYear);
+            DecidePending(session);
 
             session.GoBack(before.Id);
 
@@ -259,6 +270,7 @@ namespace MistakesLife.Core.Tests
             int position = keyDay.AvailableOptions.Count - 1;
             presenter.Choose(position);
             session.Advance(GameDate.WeeksPerYear);
+            DecidePending(session);
 
             TimeTravelView travel = presenter.TimeTravel();
             WorldSnapshot before = session.TimeMachine.Snapshots.Single(s => s.Kind == SnapshotKind.BeforeDecision);
@@ -267,6 +279,65 @@ namespace MistakesLife.Core.Tests
             presenter.GoBack(moment);
 
             Assert.Equal(position, presenter.Snapshot().PendingEvent!.IntuitionOption);
+        }
+
+        [Fact]
+        public void VolverAlPasado_FrenteAUnaDecision_NoSeOfreceNiSePuede()
+        {
+            // Isaias, 06-12-2026: con una decisión por delante no se vuelve al pasado, se decide.
+            var session = new LifeSession(RepoPacks.Content, 11);
+            Assert.True(PlayUntilAge(session, 8));
+            while (session.Pending == null && session.World.Player.IsAlive)
+            {
+                session.Advance(1);
+            }
+
+            Assert.NotNull(session.Pending);
+            WorldSnapshot allowed = session.TimeMachine.Snapshots.First(session.TimeMachine.CanGoBackTo);
+            var presenter = new LifePresenter(session);
+
+            Assert.False(session.CanGoBackNow);
+            Assert.False(presenter.TimeTravel().CanGoBack);
+            Assert.Throws<InvalidOperationException>(() => session.GoBack(allowed.Id));
+            Assert.Equal(TimeMachine.StartingCharges, session.TimeMachine.Charges);
+        }
+
+        [Fact]
+        public void VolverAlPasado_EnUnMomentoClave_NoSeOfrece()
+        {
+            LifeSession session = PlayUntilKeyDay(out _);
+
+            Assert.False(new LifePresenter(session).TimeTravel().CanGoBack);
+        }
+
+        [Fact]
+        public void VolverAlPasado_DespuesDeDecidir_VuelveAOfrecerseEnLaPantallaPrincipal()
+        {
+            LifeSession session = PlayUntilKeyDay(out PendingEvent keyDay);
+            var presenter = new LifePresenter(session);
+
+            presenter.Choose(keyDay.AvailableOptions.Count - 1);
+
+            Assert.Null(session.Pending);
+            Assert.True(session.CanGoBackNow);
+            Assert.True(presenter.TimeTravel().CanGoBack);
+        }
+
+        [Fact]
+        public void VolverAlPasado_CadaMomento_PreguntaAntesConSuEdadYLaCarga()
+        {
+            var session = new LifeSession(RepoPacks.Content, 11);
+            Assert.True(PlayUntilAge(session, 20));
+
+            TimeTravelView travel = new LifePresenter(session).TimeTravel();
+
+            Assert.NotEmpty(travel.Moments);
+            Assert.All(travel.Moments, m =>
+            {
+                Assert.StartsWith($"¿Vuelves a tus {m.AgeInYears} años?", m.Confirmation);
+                Assert.Contains("última carga", m.Confirmation);
+                Assert.DoesNotContain("día", m.Confirmation);
+            });
         }
 
         [Fact]
@@ -295,7 +366,8 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(session.TimeMachine.Snapshots.Select(s => (s.Id, s.Kind, s.Date, s.StageId, s.EventId)), loaded.TimeMachine.Snapshots.Select(s => (s.Id, s.Kind, s.Date, s.StageId, s.EventId)));
             Assert.Equal(keyDay.AvailableOptions.Last(), loaded.TimeMachine.PreviousChoice(loaded.Pending!));
 
-            // Una foto cargada sirve para volver igual que antes de guardar.
+            // Una foto cargada sirve para volver igual que antes de guardar (después de decidir).
+            DecidePending(loaded);
             WorldSnapshot birth = loaded.TimeMachine.Snapshots.First();
             loaded.GoBack(birth.Id);
             Assert.Equal(0, loaded.World.Player.AgeInWeeks(loaded.World.Date));
@@ -370,8 +442,11 @@ namespace MistakesLife.Core.Tests
             // (unos bytes), es otra vida. Sin los eventos nuevos de la tarjeta, las vidas 1 a 6 ya pesaban entre 254 y
             // 335 KB a los 85. Con lo que ganas y pierdes con cada gasto (D6-3a: el ánimo, la salud y la
             // energía se mueven con lo que pagas, y dos momentos nuevos) la vida vuelve a cambiar y queda en
-            // unos 357 KB. El tope deja margen para el contenido nuevo sin dejar que se dispare.
-            Assert.True(bytes < 380_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
+            // unos 357 KB. Con los datos de la bolsa (Mercado 3c-2: los hechos que vienen y los datos que te
+            // cuentan, en cada foto) y la vida que cambia con ellos, llegó a unos 382 KB. Con lo que pasa en tu
+            // pega cuando tu empresa es de la bolsa (Mercado 3d: recorte y bono) la vida vuelve a cambiar y
+            // queda en unos 397 KB. El tope deja margen para el contenido nuevo sin dejar que se dispare.
+            Assert.True(bytes < 410_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
         }
 
         [Fact]

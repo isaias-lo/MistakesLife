@@ -39,6 +39,7 @@
   { "id": "escena.casa.foto_recuerdo", "lugar": "casa", "condiciones": "(jugador.madre != nada && !jugador.madre.vivo) || (jugador.padre != nada && !jugador.padre.vivo)" },
   { "id": "escena.casa.mecedora", "lugar": "casa", "condiciones": "jugador.jubilado" },
   { "id": "escena.casa.contrato_arriendo", "lugar": "casa", "condiciones": "jugador.vivienda != nada" },
+  { "id": "escena.casa.llaves", "lugar": "casa", "condiciones": "jugador.casa_propia" },
   { "id": "escena.casa.bolsas_super", "lugar": "casa", "condiciones": "jugador.tiene('vive_independiente') && jugador.compra != nada" },
   { "id": "escena.casa.bebidas", "lugar": "casa", "condiciones": "jugador.tiene('vive_independiente') && jugador.compra == 'compra.con_antojos'" },
   { "id": "escena.casa.tarjeta_transporte", "lugar": "casa", "condiciones": "jugador.servicio('servicio.transporte') == 'servicio.transporte.bus' || jugador.servicio('servicio.transporte') == 'servicio.transporte.bus_y_metro'" },

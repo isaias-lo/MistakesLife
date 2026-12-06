@@ -24,7 +24,7 @@
     "de": "madre",
     "probabilidad": 0.05,
     "carino_minimo": 45,
-    "condiciones": "jugador.edad >= 18 && jugador.vivienda != nada",
+    "condiciones": "jugador.edad >= 18 && (jugador.vivienda != nada || jugador.casa_propia)",
     "respuestas": [
       {
         "id": "chat.madre.almuerzo_domingo.resp.si",

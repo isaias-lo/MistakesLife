@@ -48,7 +48,7 @@ namespace MistakesLife.Core.Tests
         public void Consola_VolverAlPasado_VuelveAlNacimientoYDejaUnaIntuicion()
         {
             // Antes de los 6 años: después, armar el horario y lo que quiero piden otras respuestas.
-            string output = Play(3, string.Concat(Enumerable.Repeat("\n1\n", 12)) + "v\n1\nq\n");
+            string output = Play(3, string.Concat(Enumerable.Repeat("\n1\n", 12)) + "v\n1\ns\nq\n");
 
             Assert.Contains("Te quedan 1 cargas para volver al pasado.", output);
             Assert.Contains("=== Vuelves al pasado: 0 semanas", output);

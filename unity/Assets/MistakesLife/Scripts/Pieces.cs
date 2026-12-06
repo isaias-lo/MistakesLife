@@ -47,6 +47,9 @@ namespace MistakesLife.Unity
         /// <summary>Grosor de la línea fina de las filas y de la cabecera.</summary>
         private const int ThinLine = 2;
 
+        /// <summary>Ancho de la raya amarilla de antes y ahora.</summary>
+        private const int BeforeAfterLine = 8;
+
         /// <summary>Lado de la foto cuadrada de un recorte del pasado.</summary>
         private const int PastPhotoSide = 240;
 
@@ -1356,6 +1359,46 @@ namespace MistakesLife.Unity
             return card;
         }
 
+        /// <summary>
+        /// El acta (D8-3b, idea 4 de la invalidez): un papel con su encabezado y lo que quedó escrito,
+        /// con letra de máquina (la letra mono, impresa y legible), una línea por cosa dicha, y abajo
+        /// quién estaba. Así el jugador ve cómo sus palabras se volvieron un papel que otros leen.
+        /// </summary>
+        public static RectTransform Record(Transform parent, string title, IEnumerable<string> lines, string note)
+        {
+            RectTransform card = UiFactory.Child(parent, "Acta");
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            VerticalLayoutGroup layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(32, 32, 26, 28);
+            layout.spacing = 12;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            UiFactory.Label(card, title, TextSize.Note, Theme.PaperInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+            RectTransform rule = UiFactory.Child(card, "Corte");
+            Image cut = rule.gameObject.AddComponent<Image>();
+            cut.color = Theme.PaperRule;
+            cut.raycastTarget = false;
+            rule.gameObject.AddComponent<LayoutElement>().preferredHeight = 2;
+            foreach (string line in lines)
+            {
+                UiFactory.Label(card, line, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+            }
+
+            if (note.Length > 0)
+            {
+                UiFactory.Label(card, note, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            return card;
+        }
+
         /// <summary>Alto mínimo de una línea de papel que se toca (el tamaño de un botón).</summary>
         private const int TouchHeight = 88;
 
@@ -1638,7 +1681,7 @@ namespace MistakesLife.Unity
             rail.anchorMax = new Vector2(1f, 0.5f);
             rail.sizeDelta = new Vector2(0f, TrackRail);
             Image railImage = rail.gameObject.AddComponent<Image>();
-            railImage.color = Theme.StepNext;
+            railImage.color = Theme.PaperworkStepNext;
             railImage.raycastTarget = false;
 
             RectTransform labels = UiFactory.Child(column, "Nombres");
@@ -1650,7 +1693,7 @@ namespace MistakesLife.Unity
             for (int i = 0; i < steps.Count; i++)
             {
                 (string label, string detail, int state) = steps[i];
-                Color tint = state == 0 ? Theme.StepDone : state == 1 ? Theme.StepNow : Theme.StepNext;
+                Color tint = state == 0 ? Theme.PaperworkStepDone : state == 1 ? Theme.PaperworkStepNow : Theme.PaperworkStepNext;
                 float x = steps.Count == 1 ? 0.5f : (i + 0.5f) / steps.Count;
                 RectTransform dot = UiFactory.Child(line, "Punto");
                 dot.anchorMin = dot.anchorMax = new Vector2(x, 0.5f);
@@ -1785,9 +1828,830 @@ namespace MistakesLife.Unity
             return column;
         }
 
+        // ─── Tu sueldo frente al país (D15-3h4) ───
+
+        /// <summary>
+        /// Dónde queda tu sueldo frente al país (D15-3h4, idea 10): el título ("Tu sueldo en Chile"),
+        /// una barra de lado a lado con 10 marcas (cada una es 1 de cada 10 que trabajan) llena en
+        /// amarillo (lo tuyo) hasta donde llegas, la frase que lo dice con números y la fuente
+        /// oficial. Devuelve el relleno, para que crezca al entrar.
+        /// </summary>
+        public static RectTransform CountryStanding(Transform parent, string title, float share, string sentence, string source)
+        {
+            RectTransform block = Stack(parent, "Frente al país", 12);
+            UiFactory.Label(block, title.ToUpperInvariant(), TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
+
+            RectTransform bar = UiFactory.Child(block, "Barra del país");
+            Image back = bar.gameObject.AddComponent<Image>();
+            back.color = Theme.Rule;
+            back.raycastTarget = false;
+            LayoutElement size = bar.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = CountryBarHeight;
+
+            RectTransform fill = UiFactory.Child(bar, "Hasta donde llegas");
+            UiFactory.Stretch(fill);
+            fill.anchorMax = new Vector2(Mathf.Clamp01(share), 1f);
+            Image yours = fill.gameObject.AddComponent<Image>();
+            yours.color = Theme.Accent;
+            yours.raycastTarget = false;
+
+            // Las marcas de cada décimo, encima del relleno, para contar "de cada 10" con la vista.
+            for (int i = 1; i < 10; i++)
+            {
+                RectTransform tick = UiFactory.Child(bar, "Marca");
+                tick.anchorMin = new Vector2(i / 10f, 0f);
+                tick.anchorMax = new Vector2(i / 10f, 1f);
+                tick.sizeDelta = new Vector2(CountryTickWidth, 0f);
+                Image line = tick.gameObject.AddComponent<Image>();
+                line.color = Theme.Background;
+                line.raycastTarget = false;
+            }
+
+            UiFactory.Label(block, sentence, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(block, source, TextSize.Note, Theme.MutedInk, FontStyles.Italic);
+            return fill;
+        }
+
+        /// <summary>Alto de la barra de tu sueldo frente al país.</summary>
+        private const int CountryBarHeight = 28;
+
+        /// <summary>Ancho de cada marca de la barra del país.</summary>
+        private const int CountryTickWidth = 4;
+
+        // ─── Tu banco (D15-3h3) ───
+
+        /// <summary>
+        /// La tarjeta de tu banco, arriba de todo (D15-3h3, aprobada por Isaias el 03-12-2026): el
+        /// banco y tu cuenta, el nivel de tu tarjeta de crédito escrito en la esquina, el chip, el
+        /// saldo grande y tu nombre como titular. Su color sale del nivel (ver
+        /// <see cref="Theme.BankCardFill"/>), pero el nivel siempre va escrito. Si el banco te la
+        /// bloqueó, una franja roja de lado a lado dice por qué.
+        /// </summary>
+        public static RectTransform BankCard(Transform parent, int tier, string bankKind, string bank, string account, string level,
+            string balanceCaption, string balance, string holderCaption, string holder, string? blocked)
+        {
+            Color ink = Theme.BankCardInk(tier);
+            Color muted = Theme.BankCardMutedInk(tier);
+            RectTransform edge = UiFactory.Column(parent, "Tarjeta del banco", 3, 0, Theme.BankCardEdge);
+            RectTransform card = UiFactory.Column(edge, "Frente", 44, 14, Theme.BankCardFill(tier, bankKind));
+            card.gameObject.AddComponent<LayoutElement>().minHeight = BankCardHeight;
+
+            RectTransform top = Line(card, "Banco");
+            TextMeshProUGUI name = UiFactory.Label(top, bank, TextSize.Subtitle, ink, FontStyles.Normal, Face.Title);
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (level.Length > 0)
+            {
+                TextMeshProUGUI kind = UiFactory.Label(top, level.ToUpperInvariant(), TextSize.Body, ink, FontStyles.Bold, Face.Mono);
+                kind.alignment = TextAlignmentOptions.Right;
+                KeepWhole(kind);
+            }
+
+            RectTransform middle = Line(card, "Chip");
+            RectTransform chip = UiFactory.Child(middle, "Chip");
+            UiFactory.RoundedImage(chip.gameObject, Theme.BankCardChip).raycastTarget = false;
+            LayoutElement chipSize = chip.gameObject.AddComponent<LayoutElement>();
+            chipSize.minWidth = chipSize.preferredWidth = 92;
+            chipSize.minHeight = chipSize.preferredHeight = 68;
+            UiFactory.Label(middle, account, TextSize.Note, muted).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+
+            UiFactory.Label(card, balanceCaption.ToUpperInvariant(), TextSize.Note, muted, FontStyles.Bold, Face.Mono);
+            TextMeshProUGUI amount = UiFactory.Label(card, balance, TextSize.Amount, ink, FontStyles.Bold, Face.Mono);
+            amount.textWrappingMode = TextWrappingModes.NoWrap;
+
+            RectTransform bottom = Stack(card, "Titular", 2);
+            UiFactory.Label(bottom, holderCaption.ToUpperInvariant(), TextSize.Note, muted, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(bottom, holder.ToUpperInvariant(), TextSize.Body, ink, FontStyles.Bold, Face.Mono);
+
+            if (!string.IsNullOrEmpty(blocked))
+            {
+                RectTransform band = UiFactory.Column(edge, "Bloqueada", 24, 0, Theme.Bad);
+                UiFactory.Label(band, blocked!, TextSize.Note, Theme.BreakingInk, FontStyles.Bold, Face.Mono);
+            }
+
+            return edge;
+        }
+
+        /// <summary>Alto mínimo de la tarjeta del banco (casi la forma de una tarjeta de verdad).</summary>
+        private const int BankCardHeight = 470;
+
+        /// <summary>
+        /// Una puerta de tu banco (D15-3h3, idea 3A): su nombre grande, un solo dato de hoy debajo
+        /// y una flecha. Toda la fila se toca. Si el dato es malo, va en rojo y con la palabra
+        /// que lo dice (el color nunca va solo: el dato ya dice "atrasadas" o "DICOM").
+        /// </summary>
+        public static RectTransform Door(Transform parent, string title, string fact, bool bad, UnityAction onClick)
+        {
+            RectTransform row = Stack(parent, "Puerta", 0);
+            Rule(row);
+            RectTransform line = Line(row, "Contenido");
+            line.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 26, 26);
+            RectTransform words = Stack(line, "Qué es", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(words, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(words, fact, TextSize.Note, bad ? Theme.Bad : Theme.MutedInk, bad ? FontStyles.Bold : FontStyles.Normal, Face.Mono);
+            TextMeshProUGUI arrow = UiFactory.Label(line, "›", TextSize.BigTitle, Theme.MutedInk, FontStyles.Bold);
+            KeepWhole(arrow);
+
+            Image touch = row.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = touch;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+            row.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
+            return row;
+        }
+
+        /// <summary>Ancho que deja libre la línea de arriba del expediente cerrado, para el timbre.</summary>
+        private const float ClosedFileStampRoom = 270f;
+
+        /// <summary>
+        /// El expediente cerrado de una vida (D15-5f, idea 16): papel beige con "Expediente
+        /// cerrado" y los años, el nombre grande, cuánto vivió y un sello por línea. Lo logrado va
+        /// en verde oscuro, en negrita y con su marca (■); lo que faltó va con su marca vacía (□) y
+        /// la palabra "no logrado" escrita: el color nunca va solo. Devuelve los sellos logrados,
+        /// para que caigan uno tras otro.
+        /// </summary>
+        public static List<RectTransform> ClosedFile(Transform parent, string kicker, string name, string lived,
+            IEnumerable<(string Label, bool Done)> seals, string count, string notDone, out RectTransform file)
+        {
+            file = Stack(parent, "Expediente cerrado", 10);
+            Image paper = file.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            file.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 26, 30);
+
+            // La línea de arriba deja libre la esquina donde cae el timbre "Cerrado", para que no tape los años.
+            TextMeshProUGUI head = UiFactory.Label(file, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            head.textWrappingMode = TextWrappingModes.Normal;
+            head.margin = new Vector4(0f, 0f, ClosedFileStampRoom, 0f);
+            UiFactory.Label(file, name, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(file, lived, TextSize.Body, Theme.PaperInk);
+            RuleOf(file, Theme.PaperRule, 2);
+
+            var stamped = new List<RectTransform>();
+            foreach ((string label, bool done) in seals)
+            {
+                TextMeshProUGUI line = done
+                    ? UiFactory.Label(file, "■ " + label, TextSize.Emphasis, Theme.GoodPaperInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono)
+                    : UiFactory.Label(file, "□ " + label + " · " + notDone, TextSize.Body, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+                if (done)
+                {
+                    stamped.Add(line.rectTransform);
+                }
+            }
+
+            RuleOf(file, Theme.PaperRule, 2);
+            UiFactory.Label(file, count, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            return stamped;
+        }
+
+        /// <summary>
+        /// La hoja del calendario del mes (D15-5e, idea 12): papel beige con los agujeros del
+        /// anillado arriba, el mes grande, el año y tu edad, y lo que trae el mes con un punto por
+        /// línea (lo atrasado en rojo y con su palabra: el color nunca va solo). Sin días.
+        /// </summary>
+        public static RectTransform CalendarSheet(Transform parent, string month, string yearLine, string heading,
+            IEnumerable<(string Text, bool Bad)> items, string empty)
+        {
+            RectTransform sheet = Stack(parent, "Hoja del calendario", 6);
+            Image paper = sheet.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            sheet.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 12, 20);
+
+            // Los agujeros del anillado: la hoja es de un calendario de pared.
+            RectTransform rings = Line(sheet, "Anillado");
+            HorizontalLayoutGroup ringLayout = rings.GetComponent<HorizontalLayoutGroup>();
+            ringLayout.childAlignment = TextAnchor.MiddleCenter;
+            ringLayout.spacing = CalendarRingGap;
+            for (int i = 0; i < CalendarRings; i++)
+            {
+                Icons.Place(rings, Icons.Disc, CalendarRingSize, Theme.Background);
+            }
+
+            // El mes grande y, a su lado, el año y tu edad: en una sola línea, para que la hoja
+            // sea baja y deje ver lo que pasó debajo.
+            RectTransform top = Line(sheet, "Mes");
+            HorizontalLayoutGroup topLayout = top.GetComponent<HorizontalLayoutGroup>();
+            topLayout.childAlignment = TextAnchor.LowerLeft;
+            topLayout.spacing = 20;
+            TextMeshProUGUI monthLabel = UiFactory.Label(top, month, TextSize.BigTitle, Theme.PaperInk, FontStyles.UpperCase, Face.Title);
+            KeepWhole(monthLabel);
+            TextMeshProUGUI year = UiFactory.Label(top, yearLine, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            year.textWrappingMode = TextWrappingModes.Normal;
+            year.alignment = TextAlignmentOptions.BottomRight;
+            year.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+
+            bool any = false;
+            foreach ((string text, bool bad) in items)
+            {
+                if (!any)
+                {
+                    RuleOf(sheet, Theme.PaperRule, 2);
+                    if (heading.Length > 0)
+                    {
+                        UiFactory.Label(sheet, heading, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+                    }
+                }
+
+                any = true;
+                UiFactory.Label(sheet, (bad ? "▼ " : "· ") + text, TextSize.Body, bad ? Theme.BadPaperInk : Theme.PaperInk, bad ? FontStyles.Bold : FontStyles.Normal);
+            }
+
+            if (!any && empty.Length > 0)
+            {
+                RuleOf(sheet, Theme.PaperRule, 2);
+                UiFactory.Label(sheet, empty, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            return sheet;
+        }
+
+        private const int CalendarRings = 6;
+        private const int CalendarRingSize = 14;
+        private const int CalendarRingGap = 96;
+
+        /// <summary>
+        /// Una parada de la línea de tu vida (D15-5d): la edad grande a la izquierda, un punto sobre
+        /// la línea que baja (amarillo un hito tuyo, rojo un error que vuelve, verde algo bueno que
+        /// vuelve) y a la derecha lo que pasó. Lo que vuelve lleva su palabra arriba con su flecha
+        /// ("▼ Vuelve un error"): el color nunca va solo. Se toca para abrir el capítulo de ese año.
+        /// </summary>
+        public static RectTransform LifeStop(Transform parent, string age, string text, string tag, string detail, RowTone tone, bool milestone, UnityAction onClick)
+        {
+            RectTransform row = Line(parent, "Parada");
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 18;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.padding = new RectOffset(0, 0, 0, 0);
+
+            TextMeshProUGUI ageLabel = UiFactory.Label(row, age, TextSize.Emphasis, milestone ? Theme.Ink : Theme.MutedInk, FontStyles.Bold, Face.Mono);
+            ageLabel.alignment = TextAlignmentOptions.TopRight;
+            LayoutElement ageSize = ageLabel.gameObject.AddComponent<LayoutElement>();
+            ageSize.minWidth = ageSize.preferredWidth = LifeStopAgeWidth;
+
+            // La línea que baja por toda la parada, con el punto arriba.
+            RectTransform spine = UiFactory.Child(row, "Linea de la vida");
+            LayoutElement spineSize = spine.gameObject.AddComponent<LayoutElement>();
+            spineSize.minWidth = spineSize.preferredWidth = LifeStopSpineWidth;
+            spineSize.flexibleHeight = 1;
+            RectTransform rail = UiFactory.Child(spine, "Riel");
+            Image railImage = rail.gameObject.AddComponent<Image>();
+            railImage.color = Theme.FadedInk;
+            railImage.raycastTarget = false;
+            rail.anchorMin = new Vector2(0.5f, 0f);
+            rail.anchorMax = new Vector2(0.5f, 1f);
+            rail.sizeDelta = new Vector2(LifeStopRail, 0f);
+            rail.anchoredPosition = Vector2.zero;
+            Color dot = tone == RowTone.Bad ? Theme.Bad : tone == RowTone.Good ? Theme.Good : milestone ? Theme.Accent : Theme.MutedInk;
+            Image point = Icons.Place(spine, Icons.Disc, LifeStopDot, dot);
+            RectTransform pointRect = point.rectTransform;
+            pointRect.anchorMin = pointRect.anchorMax = new Vector2(0.5f, 1f);
+            pointRect.pivot = new Vector2(0.5f, 1f);
+            pointRect.anchoredPosition = new Vector2(0f, -10f);
+
+            RectTransform words = Stack(row, "Qué pasó", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            words.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 34);
+            if (tag.Length > 0)
+            {
+                string arrow = tone == RowTone.Bad ? "▼ " : tone == RowTone.Good ? "▲ " : "↺ ";
+                UiFactory.Label(words, arrow + tag, TextSize.Note, tone == RowTone.Bad ? Theme.Bad : tone == RowTone.Good ? Theme.Good : Theme.MutedInk,
+                    FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            }
+
+            UiFactory.Label(words, text, milestone ? TextSize.Emphasis : TextSize.Body, Theme.Ink, FontStyles.Normal, milestone ? Face.Title : Face.Body);
+            if (detail.Length > 0)
+            {
+                UiFactory.Label(words, detail, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            Image touch = row.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = touch;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+            row.gameObject.AddComponent<LayoutElement>().minHeight = TouchHeight;
+            return row;
+        }
+
+        private const int LifeStopAgeWidth = 96;
+        private const int LifeStopSpineWidth = 36;
+        private const int LifeStopRail = 3;
+        private const int LifeStopDot = 26;
+
+        /// <summary>
+        /// La tapa de tu carpeta (D15-5c): una carpeta de cartón con su pestaña arriba a la
+        /// izquierda, de quién es (en letra de máquina), su nombre grande y cuántos papeles tiene.
+        /// </summary>
+        public static RectTransform FolderCover(Transform parent, string owner, string title, string count)
+        {
+            RectTransform folder = Stack(parent, "Tapa de la carpeta", 0);
+
+            // La pestaña de la carpeta, del mismo cartón.
+            RectTransform tabLine = Line(folder, "Pestaña");
+            RectTransform tab = UiFactory.Child(tabLine, "Lengüeta");
+            Image tabImage = tab.gameObject.AddComponent<Image>();
+            tabImage.sprite = Straight;
+            tabImage.type = Image.Type.Sliced;
+            tabImage.color = Theme.Folder;
+            tabImage.raycastTarget = false;
+            LayoutElement tabSize = tab.gameObject.AddComponent<LayoutElement>();
+            tabSize.minWidth = tabSize.preferredWidth = FolderTabWidth;
+            tabSize.minHeight = tabSize.preferredHeight = FolderTabHeight;
+
+            RectTransform cover = Stack(folder, "Cartón", 8);
+            Image coverImage = cover.gameObject.AddComponent<Image>();
+            coverImage.sprite = Straight;
+            coverImage.type = Image.Type.Sliced;
+            coverImage.color = Theme.Folder;
+            coverImage.raycastTarget = false;
+            cover.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 28, 32);
+            UiFactory.Label(cover, owner, TextSize.Note, Theme.FolderInk, FontStyles.UpperCase, Face.Mono);
+            UiFactory.Label(cover, title, TextSize.BigTitle, Theme.FolderInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(cover, count, TextSize.Body, Theme.FolderInk, FontStyles.Bold, Face.Mono);
+            return folder;
+        }
+
+        /// <summary>
+        /// Un papel de la carpeta, cerrado (D15-5c): una hoja beige con el ícono de su pestaña, su
+        /// nombre, quién lo dio y cuándo; a la derecha su pestaña y su timbre con la palabra escrita
+        /// (en rojo si es malo: el color nunca va solo). Se toca para abrirlo.
+        /// </summary>
+        public static RectTransform PaperSlip(Transform parent, string icon, string title, string line, string tag, string stamp, bool bad, UnityAction onClick)
+        {
+            RectTransform slip = Line(parent, "Papel");
+            Image paper = slip.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            HorizontalLayoutGroup layout = slip.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(28, 28, 24, 24);
+            layout.spacing = 24;
+
+            Icons.Place(slip, icon, PaperIconSize, Theme.PaperMutedInk);
+            RectTransform words = Stack(slip, "Qué papel es", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(words, title, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
+            if (line.Length > 0)
+            {
+                UiFactory.Label(words, line, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            RectTransform side = Stack(slip, "Pestaña y timbre", 6);
+            TextMeshProUGUI tagLabel = UiFactory.Label(side, tag, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            tagLabel.alignment = TextAlignmentOptions.Right;
+            KeepWhole(tagLabel);
+            TextMeshProUGUI stampLabel = UiFactory.Label(side, stamp, TextSize.Note, bad ? Theme.BadPaperInk : Theme.GoodPaperInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            stampLabel.alignment = TextAlignmentOptions.Right;
+            KeepWhole(stampLabel);
+
+            UnityEngine.UI.Button button = slip.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = paper;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+            slip.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
+            return slip;
+        }
+
+        private const int FolderTabWidth = 240;
+        private const int FolderTabHeight = 36;
+        private const int PaperIconSize = 52;
+
+        /// <summary>
+        /// El dial de tu puntaje (D15-3h3): medio aro con los tramos del país y la aguja en tu
+        /// puntaje, el número grande debajo y la frase de tu tramo. Abajo la leyenda: cada tramo
+        /// con su color, su frase y desde dónde parte; el tuyo en negrita y con
+        /// <paramref name="here"/> escrito. Devuelve el dial, para que la aguja suba al entrar.
+        /// </summary>
+        public static DialGraph Dial(Transform parent, int score, int max, IReadOnlyList<int> starts, IReadOnlyList<string> phrases, int band, string here)
+        {
+            RectTransform block = Stack(parent, "Dial del puntaje", 18);
+
+            RectTransform area = UiFactory.Child(block, "Dial");
+            LayoutElement size = area.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = DialHeight;
+            area.gameObject.AddComponent<CanvasRenderer>();
+            DialGraph dial = area.gameObject.AddComponent<DialGraph>();
+            dial.raycastTarget = false;
+            var bands = new List<(float, Color)>();
+            for (int i = 0; i < starts.Count; i++)
+            {
+                bands.Add((i == 0 ? 0f : starts[i] / (float)max, Theme.ScoreBand(i)));
+            }
+
+            dial.Set(bands, score / (float)max, Theme.Ink);
+
+            TextMeshProUGUI number = UiFactory.Label(block, score.ToString(), TextSize.Score, Theme.Ink, FontStyles.Bold, Face.Mono);
+            number.alignment = TextAlignmentOptions.Center;
+            if (band >= 0 && band < phrases.Count)
+            {
+                TextMeshProUGUI phrase = UiFactory.Label(block, phrases[band], TextSize.Subtitle, Theme.ScoreBand(band), FontStyles.Bold);
+                phrase.alignment = TextAlignmentOptions.Center;
+            }
+
+            RectTransform legend = Stack(block, "Tramos", 10);
+            for (int i = starts.Count - 1; i >= 0; i--)
+            {
+                bool yours = i == band;
+                int to = i + 1 < starts.Count ? starts[i + 1] - 1 : max;
+                RectTransform entry = Line(legend, "Tramo");
+                entry.GetComponent<HorizontalLayoutGroup>().spacing = 16;
+                RectTransform square = UiFactory.Child(entry, "Color");
+                LayoutElement side = square.gameObject.AddComponent<LayoutElement>();
+                side.minWidth = side.preferredWidth = side.minHeight = side.preferredHeight = LegendSquare;
+                Image fill = square.gameObject.AddComponent<Image>();
+                fill.color = Theme.ScoreBand(i);
+                fill.raycastTarget = false;
+                string text = phrases[i] + " · " + starts[i] + "-" + to + (yours ? " · " + here : string.Empty);
+                UiFactory.Label(entry, text, TextSize.Note, yours ? Theme.Ink : Theme.MutedInk, yours ? FontStyles.Bold : FontStyles.Normal)
+                    .gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            return dial;
+        }
+
+        /// <summary>Alto del medio aro del puntaje.</summary>
+        private const int DialHeight = 330;
+
         // ─── Ayudas de este archivo ───
 
         /// <summary>Una columna sin fondo ni margen, que ocupa todo el ancho.</summary>
+        // ─── Avisos que bajan (D15-5b, idea 13) ───
+
+        /// <summary>
+        /// Un aviso del celular que baja arriba de la pantalla: a la izquierda la franja con el
+        /// color de su app; el nombre de la app escrito (el color nunca va solo), de quién viene y
+        /// qué dice; a la derecha la cruz para cerrarlo, del tamaño de un botón. Tocar el aviso
+        /// lo abre. <paramref name="onClose"/> recibe el aviso, para quitarlo.
+        /// </summary>
+        public static RectTransform Notice(Transform parent, Color app, string appName, string from, string text, string closeLabel,
+            UnityAction onTap, UnityAction<RectTransform> onClose)
+        {
+            RectTransform card = UiFactory.Child(parent, "Aviso");
+            Image back = card.gameObject.AddComponent<Image>();
+            back.sprite = Straight;
+            back.type = Image.Type.Sliced;
+            back.color = Theme.NoticeCard;
+            HorizontalLayoutGroup layout = card.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(0, 8, 0, 0);
+            layout.spacing = 22;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+
+            RectTransform stripe = UiFactory.Child(card, "Color de la app");
+            Image stripeImage = stripe.gameObject.AddComponent<Image>();
+            stripeImage.color = app;
+            stripeImage.raycastTarget = false;
+            LayoutElement stripeSize = stripe.gameObject.AddComponent<LayoutElement>();
+            stripeSize.minWidth = stripeSize.preferredWidth = 12;
+
+            RectTransform words = Stack(card, "Qué dice", 4);
+            words.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 20, 22);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            string head = from.Length > 0 ? appName + " · " + from : appName;
+            TextMeshProUGUI name = UiFactory.Label(words, head, TextSize.Note, Theme.MutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            UiFactory.Label(words, text, TextSize.Body, Theme.Ink);
+
+            UnityEngine.UI.Button open = card.gameObject.AddComponent<UnityEngine.UI.Button>();
+            open.targetGraphic = back;
+            open.onClick.AddListener(onTap);
+
+            RectTransform cross = UiFactory.Child(card, closeLabel);
+            Image crossBack = cross.gameObject.AddComponent<Image>();
+            crossBack.color = Color.clear;
+            LayoutElement crossSize = cross.gameObject.AddComponent<LayoutElement>();
+            crossSize.minWidth = crossSize.preferredWidth = TouchHeight;
+            crossSize.minHeight = TouchHeight;
+            crossSize.flexibleHeight = 0;
+            TextMeshProUGUI mark = UiFactory.Label(cross, "×", TextSize.BigTitle, Theme.MutedInk);
+            mark.alignment = TextAlignmentOptions.Center;
+            UiFactory.Stretch(mark.rectTransform);
+            UnityEngine.UI.Button close = cross.gameObject.AddComponent<UnityEngine.UI.Button>();
+            close.targetGraphic = crossBack;
+            close.transition = Selectable.Transition.None;
+            close.onClick.AddListener(() => onClose(card));
+            return card;
+        }
+
+        // ─── Lo que te mueve (D15-5, ideas 11 y 18) ───
+
+        /// <summary>
+        /// Una fila que se desliza de lado (asoma lo siguiente para que se note que hay más), dentro
+        /// de una pantalla que se desliza hacia abajo. Devuelve donde van las cosas de la fila.
+        /// </summary>
+        public static RectTransform SideRow(Transform parent, float height, int spacing)
+        {
+            RectTransform view = UiFactory.Child(parent, "Fila que se desliza");
+            // Su alto no se aprieta aunque falte espacio: si no, las fichas se cortan encima de las barras.
+            LayoutElement rowSize = view.gameObject.AddComponent<LayoutElement>();
+            rowSize.minHeight = rowSize.preferredHeight = height;
+            view.gameObject.AddComponent<Image>().color = Color.clear;
+            SideScroll scroll = view.gameObject.AddComponent<SideScroll>();
+            scroll.horizontal = true;
+            scroll.vertical = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+
+            RectTransform viewport = UiFactory.Child(view, "Vista");
+            UiFactory.Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            RectTransform content = UiFactory.Child(viewport, "Fila");
+            content.anchorMin = new Vector2(0f, 0f);
+            content.anchorMax = new Vector2(0f, 1f);
+            content.pivot = new Vector2(0f, 0.5f);
+            content.offsetMin = content.offsetMax = Vector2.zero;
+            HorizontalLayoutGroup layout = content.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            content.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            scroll.viewport = viewport;
+            scroll.content = content;
+            return content;
+        }
+
+        /// <summary>
+        /// La flecha de lo que sube o baja: un triángulo hacia arriba (bueno) o hacia abajo (malo),
+        /// en verde o rojo. La forma dice la dirección, así el color nunca va solo.
+        /// </summary>
+        public static Pointer Arrow(Transform parent, bool up, Color color, float size)
+        {
+            RectTransform box = UiFactory.Child(parent, up ? "Sube" : "Baja");
+            Pointer pointer = box.gameObject.AddComponent<Pointer>();
+            pointer.Up = up;
+            pointer.color = color;
+            pointer.raycastTarget = false;
+            LayoutElement fit = box.gameObject.AddComponent<LayoutElement>();
+            fit.minWidth = fit.preferredWidth = size;
+            fit.minHeight = fit.preferredHeight = size * 0.8f;
+            return pointer;
+        }
+
+        /// <summary>
+        /// Una tendencia en una línea (idea 22 de Dinero): la flecha de hacia dónde fue, la frase que
+        /// lo dice con palabras ("gastaste 12 % más") y abajo una nota apagada (lo que más cambió).
+        /// La flecha hacia arriba va en rojo si subir es malo (gastar más) y en verde si es bueno; sin
+        /// cambio no lleva flecha. La frase siempre dice "más" o "menos": el color nunca va solo.
+        /// </summary>
+        /// <param name="direction">1 sube, -1 baja, 0 igual.</param>
+        /// <param name="upIsBad">Si subir es lo malo (los gastos) y no lo bueno (los ahorros).</param>
+        public static RectTransform Trend(Transform parent, int direction, bool upIsBad, string sentence, string? note)
+        {
+            RectTransform block = Stack(parent, "Tendencia", 6);
+            RectTransform line = Line(block, "Flecha y frase");
+            line.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+            if (direction != 0)
+            {
+                bool bad = (direction > 0) == upIsBad;
+                Arrow(line, direction > 0, bad ? Theme.Bad : Theme.Good, TrendArrowSize);
+            }
+
+            TextMeshProUGUI text = UiFactory.Label(line, sentence, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (!string.IsNullOrEmpty(note))
+            {
+                UiFactory.Label(block, note!, TextSize.Note, Theme.MutedInk);
+            }
+
+            return block;
+        }
+
+        /// <summary>Tamaño de la flecha de una tendencia.</summary>
+        private const float TrendArrowSize = 26f;
+
+        /// <summary>
+        /// Una ficha de estado (idea 11): la flecha, su nombre y lo principal que hace
+        /// ("Hijos chicos en casa · −energía"). Toda la ficha se toca y abre de dónde viene.
+        /// </summary>
+        public static RectTransform StatusChip(Transform parent, string title, string effect, bool good, UnityAction onClick)
+        {
+            RectTransform chip = UiFactory.Child(parent, "Ficha de estado");
+            Image back = UiFactory.RoundedImage(chip.gameObject, Theme.StatusChip);
+            HorizontalLayoutGroup layout = chip.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(26, 30, 14, 14);
+            layout.spacing = 14;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            Arrow(chip, good, good ? Theme.Good : Theme.Bad, 26f);
+            TextMeshProUGUI name = UiFactory.Label(chip, title, TextSize.Note, Theme.Ink, FontStyles.Bold);
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            TextMeshProUGUI what = UiFactory.Label(chip, effect, TextSize.Note, good ? Theme.Good : Theme.Bad, FontStyles.Normal, Face.Mono);
+            what.textWrappingMode = TextWrappingModes.NoWrap;
+
+            UnityEngine.UI.Button button = chip.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = back;
+            button.onClick.AddListener(onClick);
+            chip.gameObject.AddComponent<LayoutElement>().minHeight = TouchHeight;
+            return chip;
+        }
+
+        /// <summary>
+        /// La ficha de expediente de un estado (idea 11), en papel: su nombre, de qué viene, cuánto
+        /// lleva, cómo se va y lo que te hace (una línea por barra, con su flecha), y abajo de qué
+        /// expediente es. Todo impreso y legible: nada de letra a mano en textos largos.
+        /// </summary>
+        public static RectTransform StatusCard(Transform parent, string title, IEnumerable<(string Label, string Value)> lines,
+            string effectsLabel, IEnumerable<(string Text, bool Good)> effects, string foot)
+        {
+            RectTransform card = UiFactory.Child(parent, "Ficha del estado");
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            VerticalLayoutGroup layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(32, 32, 26, 26);
+            layout.spacing = 12;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            UiFactory.Label(card, title, TextSize.Emphasis, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            foreach ((string label, string value) in lines)
+            {
+                if (value.Length == 0)
+                {
+                    continue;
+                }
+
+                RectTransform pair = Stack(card, label, 2);
+                UiFactory.Label(pair, label, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+                UiFactory.Label(pair, value, TextSize.Body, Theme.PaperInk);
+            }
+
+            RectTransform does = Stack(card, effectsLabel, 4);
+            UiFactory.Label(does, effectsLabel, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            foreach ((string text, bool good) in effects)
+            {
+                RectTransform line = Line(does, text);
+                line.GetComponent<HorizontalLayoutGroup>().spacing = 14;
+                Arrow(line, good, good ? Theme.GoodPaperInk : Theme.BadPaperInk, 24f);
+                UiFactory.Label(line, text, TextSize.Body, good ? Theme.GoodPaperInk : Theme.BadPaperInk, FontStyles.Bold);
+            }
+
+            RectTransform rule = UiFactory.Child(card, "Corte");
+            Image cut = rule.gameObject.AddComponent<Image>();
+            cut.color = Theme.PaperRule;
+            cut.raycastTarget = false;
+            rule.gameObject.AddComponent<LayoutElement>().preferredHeight = 2;
+            UiFactory.Label(card, foot, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            return card;
+        }
+
+        /// <summary>
+        /// Antes y ahora de una foto (D8-3b parte 3, idea 15): las dos fotos encima, con una raya
+        /// amarilla que se arrastra (o se toca donde quieras) para ver más de una o de la otra. A la
+        /// izquierda de la raya se ve el antes y a la derecha el ahora, cada lado con su palabra.
+        /// </summary>
+        public static RectTransform BeforeAfter(Transform parent, Texture before, Texture after, string beforeLabel, string afterLabel, int height)
+        {
+            RectTransform frame = UiFactory.Child(parent, "Antes y ahora");
+            frame.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            RectTransform left = UiFactory.Child(frame, "Antes");
+            UiFactory.Stretch(left);
+            RawImage beforeImage = left.gameObject.AddComponent<RawImage>();
+            beforeImage.texture = before;
+            beforeImage.raycastTarget = false;
+
+            RectTransform right = UiFactory.Child(frame, "Ahora");
+            UiFactory.Stretch(right);
+            RawImage afterImage = right.gameObject.AddComponent<RawImage>();
+            afterImage.texture = after;
+            afterImage.raycastTarget = false;
+
+            RectTransform rail = UiFactory.Child(frame, "Raya");
+            UiFactory.Stretch(rail);
+            Slider slider = rail.gameObject.AddComponent<Slider>();
+            Image touch = rail.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            RectTransform area = UiFactory.Child(rail, "Recorrido");
+            UiFactory.Stretch(area);
+            RectTransform handle = UiFactory.Child(area, "Manilla");
+            handle.anchorMin = new Vector2(0f, 0f);
+            handle.anchorMax = new Vector2(0f, 1f);
+            handle.sizeDelta = new Vector2(BeforeAfterLine, 0f);
+            Image line = handle.gameObject.AddComponent<Image>();
+            line.color = Theme.Accent;
+            RectTransform knob = UiFactory.Child(handle, "Perilla");
+            knob.anchorMin = knob.anchorMax = new Vector2(0.5f, 0.5f);
+            knob.sizeDelta = new Vector2(TouchHeight, TouchHeight);
+            UiFactory.RoundedImage(knob.gameObject, Theme.Accent);
+            TextMeshProUGUI arrows = UiFactory.Label(knob, "‹ ›", TextSize.Body, Theme.AccentText, FontStyles.Bold);
+            UiFactory.Stretch((RectTransform)arrows.transform);
+            arrows.alignment = TextAlignmentOptions.Center;
+            slider.targetGraphic = line;
+            slider.handleRect = handle;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.transition = Selectable.Transition.None;
+
+            void Show(float split)
+            {
+                right.anchorMin = new Vector2(split, 0f);
+                afterImage.uvRect = new Rect(split, 0f, 1f - split, 1f);
+            }
+
+            slider.onValueChanged.AddListener(Show);
+            slider.value = 0.5f;
+            Show(0.5f);
+
+            Corner(frame, beforeLabel, 0f, Theme.Ink);
+            Corner(frame, afterLabel, 1f, Theme.Accent);
+            return frame;
+        }
+
+        /// <summary>La palabra de un lado de <see cref="BeforeAfter"/>, en su esquina de arriba sobre un fondo oscuro.</summary>
+        private static void Corner(RectTransform frame, string text, float side, Color ink)
+        {
+            RectTransform tag = UiFactory.Child(frame, text);
+            tag.anchorMin = tag.anchorMax = tag.pivot = new Vector2(side, 1f);
+            tag.anchoredPosition = new Vector2(side == 0f ? 12f : -12f, -12f);
+            Image back = tag.gameObject.AddComponent<Image>();
+            back.color = Theme.PhotoTag;
+            back.raycastTarget = false;
+            HorizontalLayoutGroup layout = tag.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(12, 12, 6, 6);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            ContentSizeFitter fit = tag.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            UiFactory.Label(tag, text, TextSize.Note, ink, FontStyles.Bold | FontStyles.UpperCase, Face.Mono).raycastTarget = false;
+        }
+
+        /// <summary>
+        /// Las fichas de lo que puedes y no puedes hacer (D8-3b parte 3, ideas 9 y 17), dos por fila.
+        /// Cada una con su marca y su borde: ✓ verde lo que puedes, × roja y tachada lo que no, ↺
+        /// amarilla lo que volviste a poder gracias a algo que conseguiste. Nunca solo el color.
+        /// </summary>
+        /// <param name="chips">Cada ficha con su tipo: 0 puedes, 1 no puedes, 2 volviste a poder.</param>
+        public static RectTransform AbilityChips(Transform parent, IReadOnlyList<(string Label, int Kind)> chips)
+        {
+            RectTransform column = Stack(parent, "Fichas", 10);
+            RectTransform? row = null;
+            for (int i = 0; i < chips.Count; i++)
+            {
+                if (i % 2 == 0)
+                {
+                    row = Line(column, "Fila de fichas");
+                    HorizontalLayoutGroup rowLayout = row.GetComponent<HorizontalLayoutGroup>();
+                    rowLayout.spacing = 10;
+                    rowLayout.childForceExpandWidth = true;
+                }
+
+                (string label, int kind) = chips[i];
+                Color ink = kind == 0 ? Theme.Good : kind == 1 ? Theme.Bad : Theme.Accent;
+                RectTransform chip = UiFactory.Child(row!, "Ficha");
+                Image border = chip.gameObject.AddComponent<Image>();
+                border.sprite = Frame;
+                border.type = Image.Type.Sliced;
+                border.color = ink;
+                border.raycastTarget = false;
+                HorizontalLayoutGroup layout = chip.gameObject.AddComponent<HorizontalLayoutGroup>();
+                layout.padding = new RectOffset(20, 20, 14, 14);
+                layout.childControlWidth = true;
+                layout.childControlHeight = true;
+                LayoutElement size = chip.gameObject.AddComponent<LayoutElement>();
+                size.preferredWidth = 1;
+                size.flexibleWidth = 1;
+                size.minHeight = TouchHeight;
+                layout.spacing = 10;
+                layout.childForceExpandWidth = false;
+
+                // La marca va en la letra de máquina, la única de las nuestras que trae ✓, × y ↺.
+                string mark = kind == 0 ? "✓" : kind == 1 ? "×" : "↺";
+                Color markInk = kind == 1 ? Theme.MutedInk : Theme.Ink;
+                TextMeshProUGUI sign = UiFactory.Label(chip, mark, TextSize.Note, markInk, FontStyles.Bold, Face.Mono);
+                sign.raycastTarget = false;
+                sign.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0;
+                FontStyles style = kind == 1 ? FontStyles.Strikethrough : FontStyles.Bold;
+                TextMeshProUGUI words = UiFactory.Label(chip, label, TextSize.Note, markInk, style);
+                words.raycastTarget = false;
+                words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            return column;
+        }
+
         private static RectTransform Stack(Transform parent, string name, int spacing)
         {
             RectTransform column = UiFactory.Child(parent, name);
