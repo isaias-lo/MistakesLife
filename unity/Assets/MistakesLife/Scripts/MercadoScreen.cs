@@ -89,6 +89,12 @@ namespace MistakesLife.Unity
             _limitSteps = limitSteps;
         }
 
+        /// <summary>Para las capturas: deja la pantalla bajada hasta la tarjeta de la junta de accionistas.</summary>
+        public static bool ShowMeetingForCapture { get; set; }
+
+        /// <summary>La tarjeta de la junta dibujada en esta página (para bajar hasta ella en las capturas).</summary>
+        private static RectTransform? _meetingCard;
+
         /// <summary>Lo que contestó la corredora a tu última orden (se muestra una vez, arriba de Lo tuyo).</summary>
         private static BankAnswerView? _answer;
 
@@ -103,6 +109,7 @@ namespace MistakesLife.Unity
             }
 
             Tabs(frame, page);
+            _meetingCard = null;
             switch (page)
             {
                 case Page.Market:
@@ -122,6 +129,35 @@ namespace MistakesLife.Unity
                     DrawToday(frame, view);
                     break;
             }
+
+            if (ShowMeetingForCapture && _meetingCard != null)
+            {
+                ScrollTo(frame.Body, _meetingCard);
+            }
+        }
+
+        /// <summary>Baja la lista hasta que esa tarjeta quede arriba (solo para las capturas: en el juego, el jugador baja con el dedo).</summary>
+        private static void ScrollTo(RectTransform body, RectTransform target)
+        {
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+            ScrollRect? scroll = body.GetComponentInParent<ScrollRect>();
+            if (scroll == null)
+            {
+                return;
+            }
+
+            RectTransform viewport = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;
+            float hidden = body.rect.height - viewport.rect.height;
+            if (hidden <= 0f)
+            {
+                return;
+            }
+
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            float top = body.rect.yMax - body.InverseTransformPoint(corners[1]).y;
+            scroll.verticalNormalizedPosition = Mathf.Clamp01(1f - ((top - 40f) / hidden));
         }
 
         /// <summary>Las tres páginas arriba; la abierta va en el color de Mercado, en negrita y con un punto (nunca solo el color).</summary>
@@ -708,6 +744,7 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = frame.Presenter;
             RectTransform card = UiFactory.Column(frame.Body, "Junta", 20, 10, Theme.MercadoCard);
+            _meetingCard ??= card;
             Kicker(card, meeting.Name.ToUpperInvariant(), Theme.MercadoYours);
             Title(card, meeting.DateLabel, TextSize.Emphasis, Theme.MercadoInk);
             if (meeting.Held)
