@@ -2115,9 +2115,9 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError($"{where}.jubilacion.cuenta_individual", $"el descuento '{account.Deduction}' no está en liquidacion.dependiente."));
                 }
 
-                if (account.ShareToAccount < 0 || account.ShareToAccount > 1 || account.FreelanceRate < 0 || account.FreelanceRate > 1 || account.RealAnnualReturn <= -1 || account.PensionYears < 1)
+                if (account.ShareToAccount < 0 || account.ShareToAccount > 1 || account.FreelanceRate < 0 || account.FreelanceRate > 1 || account.RealAnnualReturn <= -1 || account.PensionYears < 1 || account.WomenPensionYears < 1 || account.MenPensionYears < 1)
                 {
-                    _errors.Add(new ContentError($"{where}.jubilacion.cuenta_individual", "parte_a_la_cuenta y tasa_honorarios de 0 a 1, rentabilidad_real_anual mayor que -1 y anos_de_pension desde 1."));
+                    _errors.Add(new ContentError($"{where}.jubilacion.cuenta_individual", "parte_a_la_cuenta y tasa_honorarios de 0 a 1, rentabilidad_real_anual mayor que -1 y anos_de_pension (también los de mujeres y hombres) desde 1."));
                 }
             }
 

@@ -128,5 +128,22 @@
   "opcion.argentina.casa.firma.correr": "No me alcanza: pido correr la escritura",
   "opcion.argentina.casa.firma.dejarla": "Me echo atrás",
   "evento.argentina.casa.llaves": "Sales de la escribanía con las llaves en la mano y {persona} te acompaña a la propiedad vacía. Tus pasos hacen eco en el living. Es tuya. ¿Qué hacés?",
-  "opcion.argentina.casa.llaves.mudarse": "Me mudo cuanto antes"
+  "opcion.argentina.casa.llaves.mudarse": "Me mudo cuanto antes",
+  "opcion.argentina.casa.visita.preguntar_vecino": "Antes de decidir, vuelvo otra tarde a preguntarle a un vecino",
+  "opcion.argentina.casa.visita.con_pareja.preguntar_vecino": "Volvemos otra tarde a preguntarle a un vecino",
+  "evento.argentina.casa.vecino.nada": "Volvés a la cuadra un sábado a la tarde. {persona}, que vive al lado hace años, está barriendo la vereda y te saluda. Te cuenta que la propiedad es seca, que el barrio es tranquilo y que los dueños son buena gente. ¿Qué hacés con la propiedad?",
+  "evento.argentina.casa.vecino.humedad": "Volvés a la cuadra un sábado a la tarde. {persona}, que vive al lado, baja la voz cuando le preguntás: en invierno las paredes del dormitorio se llenan de manchas, y los dueños pintaron justo antes de publicarla. Arreglar la humedad de verdad sale plata. ¿Qué hacés con la propiedad?",
+  "evento.argentina.casa.vecino.ruido": "Volvés a la cuadra un sábado a la tarde. {persona}, que vive al lado, se ríe cuando le preguntás si es tranquilo: el vecino del otro lado pone cumbia fuerte casi todos los fines de semana, hasta tarde. ¿Qué hacés con la propiedad?",
+  "opcion.argentina.casa.vecino.quedarsela": "Me la quedo, me gustó el barrio",
+  "opcion.argentina.casa.vecino.quedarsela_igual": "Me la quedo igual, ya sé a lo que voy",
+  "opcion.argentina.casa.vecino.ofrecer_menos": "Ofrezco menos de lo que piden",
+  "opcion.argentina.casa.vecino.pensarlo": "Lo pienso con calma",
+  "opcion.argentina.casa.vecino.seguir_buscando": "Sigo buscando otra propiedad",
+  "opcion.argentina.casa.reserva.revisar_dominio": "Antes de dejar los dólares, pido un informe de dominio al Registro de la Propiedad",
+  "evento.argentina.casa.reserva.dominio_ok": "Llegó el informe de dominio del Registro de la Propiedad. Lo ponés al lado del formulario de reserva y lo leés línea por línea: la propiedad está a nombre de los mismos dueños, con el mismo DNI. {persona} sonríe: «Así da gusto». Todo coincide. ¿Qué hacés?",
+  "opcion.argentina.casa.reserva.dominio_ok.firmar": "Firmo la reserva y dejo los dólares",
+  "opcion.argentina.casa.reserva.dominio_ok.no_firmar": "No firmo, me echo atrás",
+  "evento.argentina.casa.dominio_no_calza": "Llegó el informe de dominio del Registro de la Propiedad y algo no coincide: la propiedad está a nombre de otra persona, no de quien dice ser el dueño. {persona} llama al «dueño» y el teléfono ya no contesta. Todavía no dejaste ni un dólar. ¿Qué hacés?",
+  "opcion.argentina.casa.dominio_no_calza.denunciar": "Hago la denuncia en la fiscalía con la inmobiliaria y dejo esta propiedad",
+  "opcion.argentina.casa.dominio_no_calza.irse": "Me voy y dejo esta propiedad"
 }

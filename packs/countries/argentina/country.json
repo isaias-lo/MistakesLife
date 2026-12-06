@@ -201,6 +201,7 @@
           "problemas_titulos_tipos": ["inhibicion"], "problemas_solo_casas": false, "semanas_arreglo": [6, 10], "valor_sin_ampliacion": 1,
           "semanas_firma": [1, 2], "semanas_correr_firma": 2, "semanas_inscripcion": [0], "aviso_semanas": 1, "semanas_llaves": [0],
           "aviso_arriendo_meses": 0, "multa_rescision": 0.1, "deuda_hipotecaria": "deuda.argentina.hipotecario_uva",
+          "secretos_casa": { "humedad": 0.2, "ruido": 0.15 }, "arreglo_humedad": 400, "ruido_felicidad": 4, "certificado_dominio": 15, "falso_dueno": 0.05,
           "gastos": [
             { "id": "escribano", "parte_precio": 0.0242 },
             { "id": "sellos", "parte_precio": 0.0175, "exento_hasta": 226100000, "comunas": ["comuna.caballito", "comuna.palermo"] },

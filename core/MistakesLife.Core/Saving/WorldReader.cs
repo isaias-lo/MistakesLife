@@ -624,6 +624,18 @@ namespace MistakesLife.Core.Saving
                 character.BarsLastMonth[bar.Key] = bar.Value;
             }
 
+            character.YearEarned = d.YearEarned;
+            character.YearSpent = d.YearSpent;
+            foreach (YearRecordData year in d.YearBook ?? new List<YearRecordData>())
+            {
+                character.YearBook.Add(new YearRecord(year.Year, year.Earned, year.Spent, year.MonthlyPay, year.PriceIndex));
+            }
+
+            foreach (KeyValuePair<int, int> feeling in d.FeelingsLastMonth ?? new Dictionary<int, int>())
+            {
+                character.FeelingsLastMonth[feeling.Key] = feeling.Value;
+            }
+
             foreach (PaperData paper in d.Papers ?? new List<PaperData>())
             {
                 character.Papers.Add(new Paper(paper.Kind, paper.Week, paper.Subject, paper.Issuer, paper.Number));

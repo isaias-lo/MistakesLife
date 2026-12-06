@@ -1017,6 +1017,26 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vida-estados.png"));
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estados.png"), statuses: "todo");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estados-energia.png"), statuses: "energia");
+
+            // Estados que se agravan (idea 33): siete meses con la energía bajo 30 ya es agotamiento.
+            player.Stats.Energy = 18;
+            player.StatusSince["cansancio"] = world.Date.TotalWeeks - 31;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estados-agotado.png"), statuses: "cansancio");
+
+            // La flecha de cómo va cada relación (idea 28): el mes pasado tu gente estaba un poco distinta.
+            MistakesLife.Core.Life.StatusSystem.RememberFeelings(world, player);
+            // Tu mamá está mejor contigo que el mes pasado y tu papá peor; el resto, igual.
+            if (player.MotherId is int mom && player.FeelingsLastMonth.ContainsKey(mom))
+            {
+                player.FeelingsLastMonth[mom] -= 6;
+            }
+
+            if (player.FatherId is int dad && player.FeelingsLastMonth.ContainsKey(dad))
+            {
+                player.FeelingsLastMonth[dad] += 6;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente-flechas.png"), people: 0);
             return count;
         }
 
@@ -2316,7 +2336,29 @@ namespace MistakesLife.Unity.Editor
             MistakesLife.Core.Characters.Character player = session.World.Player;
             player.AddDebt(new MistakesLife.Core.Economy.Debt("deuda.chile.consumo", 500000m, 9, 1));
             player.AddDebt(new MistakesLife.Core.Economy.Debt("deuda.chile.linea_credito", 120000m, 4, 1) { MonthsLate = 1 });
-            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-hoja-mes.png"), monthSheet: true);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-hoja-mes.png"), monthSheet: true);
+
+            // Tu año en cifras (idea 25), el papel que viene después de la hoja de enero.
+            if (life.YearInNumbers(session.World.Date.Year - 1) != null)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ano-en-cifras.png"), yearSheet: true);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: el año pasado no tiene nada que contar; no sale pantalla-ano-en-cifras.png.");
+            }
+
+            // Tú hace cinco años (idea 27), en la liquidación, si hace cinco años ya tenía sueldo.
+            if (life.Payslip()?.PastLabel.Length > 0)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-liquidacion-antes.png"), money: true, payslip: true, moneyEnd: true);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: hace cinco años esta vida no tenía sueldo; no sale pantalla-liquidacion-antes.png.");
+            }
+
+            return count;
         }
 
         /// <summary>
@@ -2452,7 +2494,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -2584,6 +2626,11 @@ namespace MistakesLife.Unity.Editor
                 if (monthSheet)
                 {
                     screen.ShowMonthSheetForCapture();
+                }
+
+                if (yearSheet)
+                {
+                    screen.ShowYearForCapture();
                 }
 
                 if (studies >= 0)

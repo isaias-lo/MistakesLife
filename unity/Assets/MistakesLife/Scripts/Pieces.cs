@@ -5,6 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace MistakesLife.Unity
 {
@@ -910,7 +911,10 @@ namespace MistakesLife.Unity
         /// </summary>
         /// <param name="closeness">De 0 a 1, lo largo de la barra; negativo para no mostrarla.</param>
         /// <param name="seal">El ícono de su trabajo para el sello de la foto (D15-3g); null sin sello.</param>
-        public static RectTransform PersonRow(Transform parent, Texture? picture, bool past, string name, string line, float closeness, RowTone tone, UnityAction? onClick, string? seal = null)
+        /// <param name="trend">Cómo va la relación desde el mes pasado (idea 28): 1 mejora, -1 empeora, 0 igual; null sin flecha.</param>
+        /// <param name="trendWord">La palabra de la flecha ("mejora"), que siempre va con ella.</param>
+        public static RectTransform PersonRow(Transform parent, Texture? picture, bool past, string name, string line, float closeness, RowTone tone, UnityAction? onClick, string? seal = null,
+            int? trend = null, string trendWord = "")
         {
             RectTransform row = Stack(parent, "Persona", 0);
             Rule(row);
@@ -922,9 +926,25 @@ namespace MistakesLife.Unity
 
             RectTransform text = Stack(body, "Texto", 10);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI title = UiFactory.Label(text, name, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            RectTransform head = Line(text, "Nombre y flecha");
+            head.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+            TextMeshProUGUI title = UiFactory.Label(head, name, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
             title.textWrappingMode = TextWrappingModes.NoWrap;
             title.overflowMode = TextOverflowModes.Ellipsis;
+            title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (trend.HasValue && trendWord.Length > 0)
+            {
+                // Cómo va la relación (idea 28): la flecha y su palabra, como la moral de un jugador.
+                Color ink = trend.Value > 0 ? Theme.Good : trend.Value < 0 ? Theme.Bad : Theme.MutedInk;
+                if (trend.Value != 0)
+                {
+                    Arrow(head, trend.Value > 0, ink, TrendArrowSize);
+                }
+
+                TextMeshProUGUI word = UiFactory.Label(head, trendWord, TextSize.Note, ink, FontStyles.Normal, Face.Mono);
+                KeepWhole(word);
+            }
+
             if (line.Length > 0)
             {
                 TextMeshProUGUI second = UiFactory.Label(text, line, TextSize.Note, Theme.MutedInk);
@@ -2072,6 +2092,67 @@ namespace MistakesLife.Unity
             return sheet;
         }
 
+        /// <summary>
+        /// Tu año en cifras (idea 25): un papel que llega después de la hoja de enero. Arriba el año y
+        /// tu edad, el título grande y, en letra de máquina, lo que ganaste, gastaste y te quedó; abajo,
+        /// con quién más viviste, el título de tu año y lo que volvió de tu pasado. Lo bueno lleva ▲ y
+        /// lo malo ▼ además de su color, y cada línea dice con palabras qué es.
+        /// </summary>
+        /// <param name="money">Qué es, el monto y su tono (1 bueno, -1 malo, 0 ninguno).</param>
+        /// <param name="life">Lo mismo, para lo que viviste.</param>
+        public static RectTransform YearSheet(Transform parent, string kicker, string title,
+            IEnumerable<(string Label, string Value, int Tone)> money, IEnumerable<(string Label, string Value, int Tone)> life)
+        {
+            RectTransform sheet = Stack(parent, "Tu año en cifras", 10);
+            Image paper = sheet.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            sheet.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 28, 32);
+
+            UiFactory.Label(sheet, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            TextMeshProUGUI head = UiFactory.Label(sheet, title, TextSize.BigTitle, Theme.PaperInk, FontStyles.UpperCase, Face.Title);
+            head.textWrappingMode = TextWrappingModes.Normal;
+
+            bool first = true;
+            foreach ((string label, string value, int tone) in money)
+            {
+                if (first)
+                {
+                    RuleOf(sheet, Theme.PaperRule, 2);
+                    first = false;
+                }
+
+                RectTransform line = Line(sheet, "Cifra");
+                Color ink = tone > 0 ? Theme.GoodPaperInk : tone < 0 ? Theme.BadPaperInk : Theme.PaperInk;
+                TextMeshProUGUI name = UiFactory.Label(line, Marked(label, tone), TextSize.Body, ink, tone != 0 ? FontStyles.Bold : FontStyles.Normal);
+                name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                TextMeshProUGUI amount = UiFactory.Label(line, value, TextSize.Emphasis, ink, FontStyles.Bold, Face.Mono);
+                amount.alignment = TextAlignmentOptions.Right;
+                KeepWhole(amount);
+            }
+
+            first = true;
+            foreach ((string label, string value, int tone) in life)
+            {
+                if (first)
+                {
+                    RuleOf(sheet, Theme.PaperRule, 2);
+                    first = false;
+                }
+
+                Color ink = tone > 0 ? Theme.GoodPaperInk : tone < 0 ? Theme.BadPaperInk : Theme.PaperMutedInk;
+                UiFactory.Label(sheet, Marked(label, tone).ToUpperInvariant(), TextSize.Note, ink, FontStyles.Bold, Face.Mono);
+                UiFactory.Label(sheet, value, TextSize.Body, Theme.PaperInk);
+            }
+
+            return sheet;
+        }
+
+        /// <summary>"▲ Te quedó", "▼ Volvió un error": la forma dice si es bueno o malo, no solo el color.</summary>
+        private static string Marked(string label, int tone) => tone > 0 ? "▲ " + label : tone < 0 ? "▼ " + label : label;
+
         private const int CalendarRings = 6;
         private const int CalendarRingSize = 14;
         private const int CalendarRingGap = 96;
@@ -2838,6 +2919,83 @@ namespace MistakesLife.Unity
             float distance = Mathf.Sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
             float toEdge = Mathf.Min(Mathf.Min(px - min, max - px), Mathf.Min(py - min, max - py));
             return radius > 0f && distance > 0f ? Mathf.Clamp01(radius - distance + 0.5f) : Mathf.Clamp01(toEdge + 0.5f);
+        }
+
+        // ─── Escena en video (portada del menú, P4e) ───
+
+        /// <summary>
+        /// Una escena de la portada: la imagen quieta de Resources/<paramref name="still"/> y, encima,
+        /// su video en bucle (Resources/<paramref name="clip"/>, hecho en Blender con
+        /// tools/blender/menu). El video aparece recién cuando está listo, así nunca se ve negro.
+        /// Con el movimiento apagado (<see cref="Moves.Enabled"/>) queda solo la imagen quieta.
+        /// Las dos llenan el espacio sin estirarse; <paramref name="focusY"/> dice qué parte del
+        /// alto queda a la vista (0 abajo, 1 arriba). La leyenda va en una esquina, en letra de máquina.
+        /// </summary>
+        public static RectTransform LoopingScene(Transform parent, string still, string clip, float focusY, string caption, bool captionBottomRight, long startFrame = 0)
+        {
+            RectTransform rect = UiFactory.Child(parent, "Escena");
+            rect.gameObject.AddComponent<RectMask2D>();
+            Image back = rect.gameObject.AddComponent<Image>();
+            back.color = Theme.PhotoEmpty;
+            back.raycastTarget = false;
+
+            Texture2D? picture = Resources.Load<Texture2D>(still);
+            RawImage stillImage = CoverImage(rect, "Imagen quieta", picture, focusY);
+
+            VideoClip? video = Moves.Enabled ? Resources.Load<VideoClip>(clip) : null;
+            if (video != null && Application.isPlaying)
+            {
+                var texture = new RenderTexture((int)video.width, (int)video.height, 0);
+                RawImage moving = CoverImage(rect, "Video", texture, focusY);
+                moving.enabled = false;
+                VideoPlayer player = moving.gameObject.AddComponent<VideoPlayer>();
+                player.playOnAwake = false;
+                player.source = VideoSource.VideoClip;
+                player.clip = video;
+                player.isLooping = true;
+                player.audioOutputMode = VideoAudioOutputMode.None;
+                player.renderMode = VideoRenderMode.RenderTexture;
+                player.targetTexture = texture;
+                player.prepareCompleted += ready =>
+                {
+                    // El video parte en el mismo cuadro que la imagen quieta: no se nota el cambio.
+                    ready.frame = startFrame;
+                    moving.enabled = true;
+                    ready.Play();
+                };
+                player.Prepare();
+                stillImage.gameObject.SetActive(true);
+            }
+
+            RectTransform tag = UiFactory.Child(rect, "Leyenda");
+            Vector2 corner = captionBottomRight ? new Vector2(1f, 0f) : new Vector2(0f, 1f);
+            tag.anchorMin = tag.anchorMax = tag.pivot = corner;
+            tag.anchoredPosition = captionBottomRight ? new Vector2(-36f, 32f) : new Vector2(36f, -36f);
+            tag.gameObject.AddComponent<Image>().color = Theme.StampBack;
+            HorizontalLayoutGroup pad = tag.gameObject.AddComponent<HorizontalLayoutGroup>();
+            pad.padding = new RectOffset(20, 20, 10, 10);
+            pad.childControlWidth = true;
+            pad.childControlHeight = true;
+            ContentSizeFitter fit = tag.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            TextMeshProUGUI text = UiFactory.Label(tag, caption, TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            return rect;
+        }
+
+        private static RawImage CoverImage(RectTransform parent, string name, Texture? picture, float focusY)
+        {
+            RectTransform rect = UiFactory.Child(parent, name);
+            UiFactory.Stretch(rect);
+            RawImage image = rect.gameObject.AddComponent<RawImage>();
+            image.texture = picture;
+            image.color = picture == null ? Theme.PhotoEmpty : Color.white;
+            image.raycastTarget = false;
+            CoverCrop crop = rect.gameObject.AddComponent<CoverCrop>();
+            crop.SourceAspect = picture != null && picture.height > 0 ? (float)picture.width / picture.height : 1f;
+            crop.FocusY = focusY;
+            return image;
         }
     }
 }
