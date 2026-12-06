@@ -2887,6 +2887,15 @@ namespace MistakesLife.Core.Content
                 yield return new KeyValuePair<string, string>(app.Id, $"app {app.Id}");
             }
 
+            foreach (DiagnosisDefinition diagnosis in _diagnoses.Values)
+            {
+                foreach (DiagnosisCauseDefinition cause in diagnosis.Causes)
+                {
+                    yield return new KeyValuePair<string, string>(cause.Id, $"diagnóstico {diagnosis.Id}");
+                    yield return new KeyValuePair<string, string>(cause.Id + ".bien", $"diagnóstico {diagnosis.Id}");
+                }
+            }
+
             foreach (QuestionSetDefinition set in _questionSets)
             {
                 foreach (QuestionUnitDefinition unit in set.Units)
@@ -3765,6 +3774,11 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): esa app no existe (packs/*/apps/)."));
                 }
 
+                if ((reference.Function == ".riesgo_enfermedad" || reference.Function == ".semanas_desde_diagnostico") && !_diagnoses.ContainsKey(reference.Argument))
+                {
+                    _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): ese diagnóstico no existe (packs/*/salud/)."));
+                }
+
                 if (reference.Function == "." + CharacterObject.NoteRecordMethod)
                 {
                     if (!_diagnoses.ContainsKey(reference.Argument))
@@ -4018,6 +4032,22 @@ namespace MistakesLife.Core.Content
                 if (diagnosis.Medicine != null)
                 {
                     CheckId(where, diagnosis.Medicine, "remedio.");
+                }
+
+                foreach (DiagnosisCauseDefinition cause in diagnosis.Causes)
+                {
+                    string causeWhere = $"{where}, causa {cause.Id}";
+                    CheckId(causeWhere, cause.Id, "causa.");
+                    cause.CompiledWhen = CompileCondition(causeWhere, cause.When);
+                    if (cause.Factor <= 0)
+                    {
+                        _errors.Add(new ContentError(causeWhere, "por tiene que ser mayor que 0."));
+                    }
+                }
+
+                if (diagnosis.Causes.GroupBy(c => c.Id).Any(g => g.Count() > 1))
+                {
+                    _errors.Add(new ContentError(where, "una causa está repetida."));
                 }
             }
 

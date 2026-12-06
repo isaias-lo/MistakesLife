@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using MistakesLife.Core.Time;
 
 namespace MistakesLife.Core.Health
@@ -19,7 +20,7 @@ namespace MistakesLife.Core.Health
         /// <summary>Los estados que puede tener un diagnóstico.</summary>
         public static readonly string[] States = { Treated, Untreated };
 
-        public MedicalEntry(string diagnosisId, GameDate date, string state, int? doctorId, string? placeId)
+        public MedicalEntry(string diagnosisId, GameDate date, string state, int? doctorId, string? placeId, IReadOnlyList<string>? causes = null)
         {
             if (string.IsNullOrWhiteSpace(diagnosisId))
             {
@@ -36,6 +37,7 @@ namespace MistakesLife.Core.Health
             State = state;
             DoctorId = doctorId;
             PlaceId = placeId;
+            Causes = causes ?? Array.Empty<string>();
         }
 
         /// <summary>Id del diagnóstico (<c>diagnostico.hipertension</c>).</summary>
@@ -52,5 +54,11 @@ namespace MistakesLife.Core.Health
 
         /// <summary>Dónde se lo dijeron (un lugar de atención), o null.</summary>
         public string? PlaceId { get; }
+
+        /// <summary>
+        /// Las causas de su vida que el médico vio ese día (ids de <c>causa.</c> de ese diagnóstico),
+        /// en el orden del paquete. Vacío si el diagnóstico no tiene causas o no tenía ninguna.
+        /// </summary>
+        public IReadOnlyList<string> Causes { get; }
     }
 }

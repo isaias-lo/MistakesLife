@@ -5731,6 +5731,19 @@ namespace MistakesLife.Core.Presentation
             foreach (KeyValuePair<DiagnosisDefinition, Health.MedicalEntry?> pair in Health.MedicalRecordRules.Diagnoses(content, player, until))
             {
                 Health.MedicalEntry? entry = pair.Value;
+                if (pair.Key.Acute && entry != null)
+                {
+                    // Lo que va y viene (un resfrío, un lumbago): cuántas veces y la última, sin remedio diario.
+                    int times = player.MedicalRecord.Count(e => e.DiagnosisId == pair.Key.Id && e.Date.TotalWeeks <= until.TotalWeeks);
+                    string last = DateLabel(entry.Date);
+                    bool recent = until.WeeksSince(entry.Date) < ConsultWeeks;
+                    diagnoses.Add(new MedicalLineView(pair.Key.Id, T(pair.Key.Id),
+                        recent ? T("ui.ficha.estado." + entry.State) : T("ui.ficha.estado.agudo"),
+                        times == 1 ? Text("ui.ficha.una_vez", last) : Text("ui.ficha.veces", times, last),
+                        recent && entry.State == Health.MedicalEntry.Untreated ? MedicalLineView.ToneBad : MedicalLineView.ToneNeutral));
+                    continue;
+                }
+
                 GameDate? since = Health.MedicalRecordRules.Since(player, pair.Key.Id);
                 string when = since.HasValue ? Text("ui.ficha.desde", DateLabel(since.Value)) : T("ui.ficha.sin_fecha");
                 Character? doctor = entry?.DoctorId == null ? null : world.Characters.FirstOrDefault(c => c.Id == entry.DoctorId.Value);
