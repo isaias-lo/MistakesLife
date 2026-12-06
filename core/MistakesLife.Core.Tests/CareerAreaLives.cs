@@ -1112,6 +1112,36 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// La separación de los papás en Argentina (familias F2a). Las vidas al azar nacen en Chile,
+        /// así que acá se juegan niños en Argentina hasta los 8 y, si sus papás siguen juntos, les
+        /// pasa la separación (StartNow revisa sus condiciones).
+        /// </summary>
+        public static HashSet<string> ArgentinaParentsSplitEvents(ContentDatabase content, int lives, int startAge = 8)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 2500 + (ulong)i, "pais.argentina");
+                Play(session, startAge);
+                World world = session.World;
+                if (!world.Player.IsAlive || session.Pending != null)
+                {
+                    continue;
+                }
+
+                int before = world.EventHistory.Count;
+                if (session.Events.StartNow(world, "evento.argentina.familia.separacion_papas"))
+                {
+                    PlayUntilWeek(session, world.Player.AgeInWeeks(world.Date) + 1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// La visita a una propiedad en Argentina (D7b-1d-2), con y sin pareja. Las vidas al azar nacen
         /// en Chile, así que acá se juegan vidas en Argentina hasta los 30 y piden una visita en Mudate.
         /// </summary>

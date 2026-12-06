@@ -230,3 +230,8 @@ Revisado el 06-12-2026.
 - **ESTIMADO casi entero:** se usan las proporciones de Chile al nacer, porque las tablas oficiales (DEIS, Anuario de Estadísticas Vitales 2023: situación conyugal de la madre y orden de nacimiento) no se pudieron bajar. Referencia de la Ciudad de Buenos Aires 2022: 65 % de los niños vive con ambos padres y 29,6 % solo con la madre ([Puntal](https://www.puntal.com.ar/familia/en-8-cada-10-hogares-monoparentales-la-mujer-es-jefa-hogar-n218538)).
 - **Familia (4) y residencia (5):** SENAF y UNICEF, relevamiento 2020: 9.754 niños sin cuidados parentales, 58,5 % en hogares (residencias) y 41 % con familia extensa o referentes ([UNICEF Argentina](https://www.unicef.org/argentina/informes/situaci%C3%B3n-de-ni%C3%B1os-ni%C3%B1as-y-adolescentes-sin-cuidados-parentales-en-argentina)). Son unas cinco veces menos que en Chile por niño, y así se escalaron.
 - **Por revisar:** `papa_no_reconoce`, `con_abuelos` y `hermanos_mayores` vienen de Chile.
+
+## Tus papás se separan (familia_crecer.json)
+
+- `probabilidad_anual` 0,013: calculada para pasar de ~82 % al nacer a ~65 % con ambos papás a los 17, como en la Encuesta Anual de Hogares de CABA 2022 (65 % con ambos, 29,6 % solo con la mamá). ESTIMADO para todo el país: falta el dato nacional del INDEC.
+- Con quién se queda (72 % mamá, 18 % papá, 10 % compartido): ESTIMADO, igual que en Chile; el Código Civil y Comercial (art. 650-651) prefiere el cuidado compartido, pero en la práctica la mayoría vive con la mamá.

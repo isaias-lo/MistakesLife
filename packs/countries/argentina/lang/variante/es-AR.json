@@ -551,5 +551,14 @@
   "ui.tramites.dominio.pedido": "Lo pediste al Registro de la Propiedad: llega la semana que viene",
   "ui.tramites.dominio.ok": "La propiedad está a nombre de quien te la vende: todo coincide",
   "ui.tramites.dominio.no_calza": "La propiedad está a nombre de otra persona, no de quien te la vende",
-  "ui.tramites.vecino.nada": "Propiedad seca, vecinos tranquilos"
+  "ui.tramites.vecino.nada": "Propiedad seca, vecinos tranquilos",
+  "opcion.familia.separacion_papas.con_mama": "Te quedás a vivir con tu mamá. A tu papá lo vas a ver cuando le toque.",
+  "opcion.familia.separacion_papas.con_papa": "Te quedás a vivir con tu papá. Tu mamá se va de la casa.",
+  "opcion.familia.separacion_papas.los_dos": "Acuerdan el cuidado compartido: vas a vivir con los dos, un tiempo con cada uno.",
+  "chat.padre.separacion": "Aunque ya no viva con ustedes, sigo siendo tu papá. Cuando quieras hablar, acá estoy.",
+  "chat.padre.separacion.resp.ya": "Dale, pa.",
+  "chat.padre.separacion.resp.extrano": "Te extraño.",
+  "chat.madre.separacion": "Aunque ya no viva con vos, sigo siendo tu mamá. Escribime cuando quieras, en serio.",
+  "chat.madre.separacion.resp.ya": "Dale, ma.",
+  "chat.madre.separacion.resp.extrano": "Te extraño."
 }
