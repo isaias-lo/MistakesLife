@@ -1616,6 +1616,19 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            BirthFamilyDefinition? birth = country.BirthFamily;
+            if (birth != null)
+            {
+                bool badKey = birth.Homes.Keys.Any(k => !BirthFamilyDefinition.HomeKeys.Contains(k));
+                bool badWeights = birth.Homes.Values.Any(w => w < 0) || birth.Homes.Values.Sum() <= 0
+                    || birth.OlderSiblings.Count == 0 || birth.OlderSiblings.Any(w => w < 0) || birth.OlderSiblings.Sum() <= 0;
+                bool badRate = birth.FatherUnknown < 0 || birth.FatherUnknown > 1 || birth.WithGrandparents < 0 || birth.WithGrandparents > 1;
+                if (badKey || badWeights || badRate || birth.SiblingGapMin < 1 || birth.SiblingGapMax < birth.SiblingGapMin)
+                {
+                    _errors.Add(new ContentError($"{where}, familia_al_nacer", "con_quien usa solo " + string.Join(", ", BirthFamilyDefinition.HomeKeys) + " con pesos no negativos que suman más de 0; hermanos_mayores trae pesos no negativos que suman más de 0; papa_no_reconoce y con_abuelos van de 0 a 1; anos_entre_hermanos_min desde 1 y _max no menor que _min."));
+                }
+            }
+
             if (country.PeopleWork != null)
             {
                 ValidatePeopleWork($"{where}, trabajo_de_la_gente", country.PeopleWork);
@@ -2914,6 +2927,13 @@ namespace MistakesLife.Core.Content
                     keys.Add(Economy.StockTipRules.FineMovement);
                 }
 
+                if (market.Meeting != null)
+                {
+                    keys.AddRange(Economy.StockMeetingRules.Journals);
+                    keys.Add(Economy.StockMeetingRules.MeetingEvent);
+                    keys.Add(Economy.StockMeetingRules.MeetingEvent + ".noticia");
+                }
+
                 foreach (string happening in market.Events.Select(e => e.Id).Concat(new[] { Economy.StockMarketRules.DividendEvent, Economy.StockMarketRules.ManagerEvent, Economy.StockMarketRules.CrashEvent }))
                 {
                     keys.Add(happening);
@@ -3176,7 +3196,11 @@ namespace MistakesLife.Core.Content
 
                 if (DisabilityRules(country.Id) is DisabilityRulesDefinition disabilityRules)
                 {
-                    foreach (string key in Health.DisabilityRules.TextKeys.Concat(disabilityRules.Causes.Select(c => c.SequelId)))
+                    foreach (string key in Health.DisabilityRules.TextKeys.Concat(disabilityRules.Causes.Select(c => c.SequelId))
+                        .Concat(disabilityRules.Aids.Count > 0 ? Health.DisabilityAidRules.TextKeys : Array.Empty<string>())
+                        .Concat(disabilityRules.Aids.SelectMany(a => new[] { a.Id, a.Id + ".detalle" }))
+                        .Concat(disabilityRules.Sequels.SelectMany(q => q.Can.Concat(q.Cannot)))
+                        .Concat(disabilityRules.StateAid == null ? Array.Empty<string>() : new[] { disabilityRules.StateAid.Id }))
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                     }
@@ -3818,6 +3842,76 @@ namespace MistakesLife.Core.Content
             {
                 _errors.Add(new ContentError(where, "cada diagnóstico va una sola vez en causas."));
             }
+
+            ValidateDisabilityAids(where, rules);
+        }
+
+        /// <summary>Las secuelas, las ayudas técnicas y la ayuda del Estado de la invalidez (D8-3b parte 3).</summary>
+        private void ValidateDisabilityAids(string where, DisabilityRulesDefinition rules)
+        {
+            var sequels = new HashSet<string>(rules.Causes.Select(c => c.SequelId));
+            foreach (DisabilitySequelDefinition sequel in rules.Sequels)
+            {
+                if (!sequels.Contains(sequel.Id))
+                {
+                    _errors.Add(new ContentError(where, $"la secuela '{sequel.Id}' no sale de ninguna causa."));
+                }
+
+                if (sequel.YearlyFallRisk < 0 || sequel.YearlyFallRisk > 1)
+                {
+                    _errors.Add(new ContentError(where, $"caidas_al_ano de '{sequel.Id}' va entre 0 y 1."));
+                }
+
+                foreach (string chip in sequel.Can.Concat(sequel.Cannot))
+                {
+                    CheckId(where, chip, "ficha.");
+                }
+            }
+
+            if (rules.Sequels.GroupBy(s => s.Id).Any(g => g.Count() > 1) || rules.Aids.GroupBy(a => a.Id).Any(g => g.Count() > 1))
+            {
+                _errors.Add(new ContentError(where, "cada secuela y cada ayuda van una sola vez."));
+            }
+
+            foreach (DisabilityAidDefinition aid in rules.Aids)
+            {
+                CheckId(where, aid.Id, "ayuda.");
+                if (aid.SequelIds.Count == 0 || aid.SequelIds.Any(s => !sequels.Contains(s)))
+                {
+                    _errors.Add(new ContentError(where, $"la ayuda '{aid.Id}' necesita secuelas que salgan de las causas."));
+                }
+
+                if (aid.Degree.Length > 0 && aid.Degree != "total" && aid.Degree != "parcial")
+                {
+                    _errors.Add(new ContentError(where, $"el grado de '{aid.Id}' es 'total', 'parcial' o vacío."));
+                }
+
+                if (aid.Price <= 0 || aid.UsedPrice < 0 || aid.UsedPrice >= aid.Price || aid.WorkPenalty < 0 || aid.FallReduction < 0 || aid.FallReduction > 1)
+                {
+                    _errors.Add(new ContentError(where, $"'{aid.Id}': el precio va sobre 0, la usada más barata que la nueva, y baja_caidas entre 0 y 1."));
+                }
+
+                if (aid.Restores.Length > 0 && !rules.Sequels.Any(s => aid.SequelIds.Contains(s.Id) && s.Cannot.Contains(aid.Restores)))
+                {
+                    _errors.Add(new ContentError(where, $"'{aid.Id}' devuelve '{aid.Restores}', que no está en lo que no puedes de su secuela."));
+                }
+
+                if (aid.StateFunded && rules.StateAid == null)
+                {
+                    _errors.Add(new ContentError(where, $"'{aid.Id}' la financia el Estado, pero el país no tiene ayuda_estado."));
+                }
+            }
+
+            if (rules.StateAid is StateAidProgramDefinition program)
+            {
+                CheckId(where, program.Id, "programa.");
+                if (program.ApplicationMonths.Count == 0 || program.ApplicationMonths.Any(m => m < 1 || m > 12) || program.AnswerMonth < 1 || program.AnswerMonth > 12
+                    || program.ApplicationMonths.Contains(program.AnswerMonth) || program.AnswerMonth < program.ApplicationMonths.Max()
+                    || program.IncomeShare <= 0 || program.IncomeShare > 1 || program.Approval < 0 || program.Approval > 1)
+                {
+                    _errors.Add(new ContentError(where, "ayuda_estado: meses de 1 a 12, la respuesta el mismo año después de postular, tramo y aprobación entre 0 y 1."));
+                }
+            }
         }
 
         private void ValidateHealthPlace(HealthPlaceDefinition place)
@@ -4089,6 +4183,18 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "datos: adentro, rumor_semana, rumor_cierto y cmf_probabilidad van de 0 a 1; carino_minimo de 0 a 100; la multa llega después del oficio y es más que 0 veces lo ganado."));
                 }
 
+                StockMeetingDefinition? meeting = market.Meeting;
+                if (meeting != null && (meeting.NoticeWeeks < 1 || meeting.Week - meeting.NoticeWeeks < 1 || meeting.Week >= market.DividendWeek
+                    || meeting.Controller < 0 || meeting.Funds < 0 || meeting.Controller + meeting.Funds > 1 || meeting.MaxAgainst < 0 || meeting.MaxAgainst > 1 || meeting.Seats < 3))
+                {
+                    _errors.Add(new ContentError(where, "junta: la citación llega al menos una semana antes y dentro del año, la junta va antes del dividendo, controlador + fondos no pasa de 1, en_contra_max va de 0 a 1 y el directorio tiene al menos 3 sillas."));
+                }
+
+                if (market.Instruments.Any(i => i.SharesOutstanding < 0))
+                {
+                    _errors.Add(new ContentError(where, "acciones_emitidas no es negativo."));
+                }
+
                 if (market.OrderWeeks < 1 || market.OrderWeeks > Time.GameDate.WeeksPerYear)
                 {
                     _errors.Add(new ContentError(where, "vigencia_orden_semanas va de 1 a 52."));
@@ -4099,7 +4205,7 @@ namespace MistakesLife.Core.Content
                 {
                     string at = $"{where}, hecho {happening.Id}";
                     if (!happening.Id.StartsWith("bolsa.hecho.", StringComparison.Ordinal) || !eventIds.Add(happening.Id)
-                        || happening.Id == Economy.StockMarketRules.DividendEvent || happening.Id == Economy.StockMarketRules.ManagerEvent)
+                        || happening.Id == Economy.StockMarketRules.DividendEvent || happening.Id == Economy.StockMarketRules.ManagerEvent || happening.Id == Economy.StockMeetingRules.MeetingEvent)
                     {
                         _errors.Add(new ContentError(at, "el id empieza con bolsa.hecho., no se repite y no es el del dividendo ni el del gerente."));
                     }
@@ -4363,7 +4469,7 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, "un momento con actividad, fecha o a_pedido necesita con quién (con) o dónde (lugar): sin persona ni lugar con nombre, no detiene el tiempo."));
             }
 
-            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate && !ev.OnStockCrash)
+            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate && !ev.OnStockCrash && !ev.OnStockEmployerEvent)
             {
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)

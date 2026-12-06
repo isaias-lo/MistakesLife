@@ -596,12 +596,14 @@ namespace MistakesLife.Unity.Editor
             // Tu banco (D6-1c): elegir dónde abrir la cuenta, la respuesta, la cuenta, la cartola y el aviso.
             count += Bank(content, folder);
             count += Budget(content, folder);
+            count += MoneyPlan(content, folder);
             count += Statuses(content, folder);
 
             // La carpeta del juzgado, con un juicio por deudas que ya avanzó unas semanas.
             count += CourtFolder(content, folder);
             count += PapersFolder(content, folder);
             count += LifeLine(content, folder);
+            count += ClosedFile(content, folder);
             count += MonthSheet(content, folder);
 
             // Los estudios: la libreta y el curso del colegio, y la libreta, la sección y la malla de la U.
@@ -645,6 +647,8 @@ namespace MistakesLife.Unity.Editor
             }
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vida.png"));
+            // Volver al pasado: la pregunta antes de gastar la carga, desde la pantalla principal.
+            count += GoBackAsk(content, folder);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-diario.png"), news: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo.png"), chapter: true);
             count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu.png"));
@@ -656,6 +660,39 @@ namespace MistakesLife.Unity.Editor
             count += DisabilityBoard(content, folder);
             count += MomentTones(content, folder);
             return count;
+        }
+
+        /// <summary>
+        /// Volver al pasado (Isaias, 06-12-2026): solo en la pantalla principal y siempre preguntando
+        /// antes de gastar la carga. Juega una vida hasta los 16 decidiendo la primera opción y
+        /// saca la pantalla con la pregunta abierta.
+        /// </summary>
+        private static int GoBackAsk(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 7));
+            for (int step = 0; step < 900 && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 16; step++)
+            {
+                if (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(0);
+                    continue;
+                }
+
+                life.AdvanceUntilSomething();
+            }
+
+            while (life.Phase == LifePhase.Choosing)
+            {
+                life.Choose(0);
+            }
+
+            if (!life.TimeTravel().CanGoBack)
+            {
+                Debug.LogWarning("Capturas: la vida no tiene a qué momento volver; no sale pantalla-pasado-preguntar.png.");
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pasado-preguntar.png"), goBackAsk: true);
         }
 
         /// <summary>
@@ -989,6 +1026,58 @@ namespace MistakesLife.Unity.Editor
         /// vean todos los grupos, la foto usa una vida armada igual que en BudgetTests: 26 años, sola
         /// en un departamento, con sueldo, cuentas, micro, celular, gastos personales y súper.
         /// </summary>
+        /// <summary>
+        /// Lo que viene con tu plata (ideas 21 a 24 de Dinero): una vida de 26 años que arrienda, con un
+        /// crédito de consumo a medio pagar, la tarjeta y cuatro meses de cuenta. Arriba sale su colchón y
+        /// lo que se cobra el mes que viene; abajo, su mes contra el anterior y sus deudas con cuenta regresiva.
+        /// </summary>
+        private static int MoneyPlan(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 5, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            var world = session.World;
+            new MistakesLife.Core.Simulation.WeekCycle().AdvanceWeeks(world, (26 * MistakesLife.Core.Time.GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+            var player = world.Player;
+            double index = world.EconomyOf("pais.chile")!.PriceIndex;
+            player.SetFlag(MistakesLife.Core.Economy.HousingRules.LivesOnOwnFlag);
+            decimal net = MistakesLife.Core.Economy.PayrollCalculator.ToToday(850000m, index);
+            player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, net, 1);
+            player.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, net, new List<MistakesLife.Core.Economy.PayslipLine>(), net);
+            player.Lease = new MistakesLife.Core.Economy.Lease("vivienda.departamento", player.Residence!.CommuneId, 380000m, index, 12, 0);
+            decimal rent = MistakesLife.Core.Economy.PayrollCalculator.ToToday(380000m, index);
+            decimal bus = MistakesLife.Core.Economy.PayrollCalculator.ToToday(48000m, index);
+            decimal food = MistakesLife.Core.Economy.PayrollCalculator.ToToday(160000m, index);
+            player.LastExpenses = new List<MistakesLife.Core.Economy.PayslipLine>
+            {
+                new MistakesLife.Core.Economy.PayslipLine("vivienda.departamento", rent),
+                new MistakesLife.Core.Economy.PayslipLine("servicio.transporte.bus_y_metro", bus),
+                new MistakesLife.Core.Economy.PayslipLine("compra.basica", food),
+            };
+
+            // Cuatro meses de cuenta: sueldo, arriendo, micro y súper; el último mes, más gastos personales.
+            MistakesLife.Core.Time.GameDate today = world.Date;
+            MistakesLife.Core.Time.GameDate Back(int months) => today.AddWeeks(-(months * MistakesLife.Core.Time.GameDate.WeeksPerYear / 12) - 1);
+            player.Account = new MistakesLife.Core.Economy.BankAccount("banco.chile.nacional", Back(5));
+            for (int month = 4; month >= 1; month--)
+            {
+                player.Move(Back(month), MistakesLife.Core.Economy.PayrollSystem.SalaryMovement, net);
+                player.Move(Back(month), "vivienda.departamento", -rent);
+                player.Move(Back(month), "servicio.transporte.bus_y_metro", -bus);
+                player.Move(Back(month), "compra.basica", -food);
+            }
+
+            player.Move(Back(1), "servicio.personales.normal", -MistakesLife.Core.Economy.PayrollCalculator.ToToday(90000m, index));
+            player.Money = MistakesLife.Core.Economy.PayrollCalculator.ToToday(1450000m, index);
+            var loan = new MistakesLife.Core.Economy.Debt("deuda.chile.consumo", MistakesLife.Core.Economy.PayrollCalculator.ToToday(1900000m, index), 36, index) { RemainingInstallments = 22 };
+            player.AddDebt(loan);
+            player.AddDebt(new MistakesLife.Core.Economy.Debt("deuda.chile.tarjeta", MistakesLife.Core.Economy.PayrollCalculator.ToToday(240000m, index), 1, index));
+
+            var life = new LifePresenter(session);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-plan.png"), money: true);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-deudas.png"), money: true, moneyEnd: true);
+            return count;
+        }
+
         private static int Budget(ContentDatabase content, string folder)
         {
             var session = new LifeSession(content, 5, "pais.chile");
@@ -1246,6 +1335,28 @@ namespace MistakesLife.Unity.Editor
                 GiveDisability(content, life, approved: true);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez.png"), health: "invalidez");
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez-salud.png"), health: "entrada");
+
+                // Tu pieza (D8-3b parte 3): la hoja de la primera ayuda (pagar o esperar) y, después de
+                // comprar la barra y la silla con brazos, la pieza antes y ahora con las fichas.
+                if (life.DisabilityHome() != null)
+                {
+                    MistakesLife.Core.Characters.Character owner = life.Session.World.Player;
+                    decimal money = owner.Money;
+                    owner.Money += 500000;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pieza-ayuda.png"), health: "ayuda");
+                    foreach (DisabilityAidRowView aid in life.DisabilityHome()!.Aids)
+                    {
+                        MistakesLife.Core.Health.DisabilityAidRules.Buy(life.Session.World, content, owner, aid.Id, used: false);
+                    }
+
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pieza.png"), health: "pieza");
+                    owner.Money = money;
+                }
+                else
+                {
+                    Debug.LogWarning("Capturas: la invalidez no trae ayudas técnicas; no sale pantalla-pieza.png.");
+                }
+
                 life.Session.World.Player.Disability = null;
             }
             else
@@ -1558,6 +1669,25 @@ namespace MistakesLife.Unity.Editor
             life.BuyStock("dolar.chile", Math.Max(1, life.MercadoCard("dolar.chile")?.MaxUnits / 3 ?? 1));
             life.Session.Advance(6);
             Settle(life, content, "carrera.software.");
+
+            // La junta de accionistas (Mercado, parte 4a): llega la citación de la empresa en la que
+            // tiene acciones, vota a favor del dividendo y por la persona independiente, y se ve en
+            // la ficha (la tabla, quién vota y su parte) y en Hoy.
+            MistakesLife.Core.Economy.StockMarket? junta = life.Session.World.StockMarketOf("pais.chile");
+            MistakesLife.Core.Content.StockMarketDefinition? reglas = MistakesLife.Core.Economy.StockMarketRules.For(content, player);
+            if (junta != null && reglas?.Meeting != null)
+            {
+                MistakesLife.Core.Time.GameDate citacion = life.Session.World.Date;
+                while (citacion.WeekOfYear != reglas.Meeting.Week - reglas.Meeting.NoticeWeeks)
+                {
+                    citacion = citacion.AddWeeks(1);
+                }
+
+                MistakesLife.Core.Economy.StockMeetingRules.Call(life.Session.World, content, junta, reglas, citacion);
+                life.VoteStockMeeting(share, MistakesLife.Core.Economy.StockMeetingVote.InFavor, MistakesLife.Core.Economy.StockMeetingDirector.Independent);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta.png"), phone: PhoneCapture.MercadoCard);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta-hoy.png"), phone: PhoneCapture.MercadoToday);
+            }
 
             // Dos órdenes con precio límite esperando: vender la mitad si sube 8 % y comprar más fondo si baja 6 %.
             int held = life.Mercado()?.Holdings.FirstOrDefault(h => h.Row.InstrumentId == share)?.Row.Units ?? 0;
@@ -2189,6 +2319,24 @@ namespace MistakesLife.Unity.Editor
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-hoja-mes.png"), monthSheet: true);
         }
 
+        /// <summary>
+        /// El expediente cerrado con los sellos de una vida (D15-5f): una vida en Chile jugada hasta
+        /// que termina, con lo que logró timbrado y lo que faltó escrito "no logrado".
+        /// </summary>
+        private static int ClosedFile(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 2, "pais.chile");
+            var life = new LifePresenter(session);
+            LiveUntil(life, content, null, 120);
+            if (life.Phase != LifePhase.ChoosingHeir && life.Phase != LifePhase.Over)
+            {
+                Debug.LogWarning("Capturas: la vida no terminó; pantalla-sellos.png no sale.");
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-sellos.png"));
+        }
+
         /// <summary>Qué parte del celular se abre encima de la vida en una captura.</summary>
         private enum PhoneCapture
         {
@@ -2304,7 +2452,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -2358,7 +2506,7 @@ namespace MistakesLife.Unity.Editor
 
                 if (money)
                 {
-                    screen.OpenMoneyForCapture(payslip);
+                    screen.OpenMoneyForCapture(payslip, moneyEnd);
                 }
 
                 if (health != null)
@@ -2384,6 +2532,11 @@ namespace MistakesLife.Unity.Editor
                 if (stamp)
                 {
                     screen.ShowStampForCapture();
+                }
+
+                if (goBackAsk)
+                {
+                    screen.AskGoBackForCapture();
                 }
 
                 if (chapter && !screen.ShowChapterForCapture())

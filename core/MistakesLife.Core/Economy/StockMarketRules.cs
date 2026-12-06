@@ -608,6 +608,44 @@ namespace MistakesLife.Core.Economy
                 && market.Events.Any(e => e.EventId == CrashEvent && e.Date == world.Date);
         }
 
+        /// <summary>La acción de la empresa donde trabaja, si es de la bolsa de su país; null si no.</summary>
+        public static StockQuote? EmployerQuote(World world, Character character)
+        {
+            int? companyId = character.Job?.CompanyId;
+            StockMarket? market = character.Residence == null || !companyId.HasValue ? null : world.StockMarketOf(character.Residence.CountryId);
+            return market?.Quotes.Values.FirstOrDefault(q => q.CompanyId == companyId);
+        }
+
+        /// <summary>
+        /// El hecho que informó esta semana la empresa de la bolsa donde trabaja (resultados, huelga,
+        /// multa, contrato, compra), o null. El dividendo y el cambio de gerente no cuentan: no
+        /// cambian nada en tu pega (Mercado, parte 3d).
+        /// </summary>
+        public static string? EmployerEventNow(World world, Character character)
+        {
+            StockQuote? quote = EmployerQuote(world, character);
+            StockMarket? market = quote == null ? null : world.StockMarketOf(character.Residence!.CountryId);
+            return market?.Events.LastOrDefault(e => e.Date == world.Date && e.InstrumentId == quote!.InstrumentId && e.EventId != DividendEvent && e.EventId != ManagerEvent)?.EventId;
+        }
+
+        /// <summary>Vende todas las acciones que tiene de la empresa donde trabaja (y retira sus órdenes de venta de ellas).</summary>
+        public static void SellEmployerShares(World world, ContentDatabase content, Character character)
+        {
+            StockQuote? quote = EmployerQuote(world, character);
+            StockHolding? holding = quote == null ? null : character.Portfolio?.Holding(quote.InstrumentId);
+            if (holding == null)
+            {
+                return;
+            }
+
+            foreach (StockOrder order in character.Portfolio!.Orders.Where(o => o.Kind == StockTradeKind.Sell && o.InstrumentId == holding.InstrumentId).ToList())
+            {
+                character.Portfolio.RemoveOrder(order);
+            }
+
+            Sell(world, content, character, holding.InstrumentId, holding.Units);
+        }
+
         /// <summary>
         /// Lo que hace en el desplome: aguantar (no toca nada), vender todo lo que tiene a precio de
         /// mercado (y retirar sus órdenes de venta) o comprar más del fondo de la bolsa del país con
@@ -654,11 +692,11 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>
         /// A quien tiene acciones de una empresa que informó un hecho esa semana le escribe la
-        /// corredora (una línea del diario por semana). El dividendo no, porque tiene su propio correo.
+        /// corredora (una línea del diario por semana). El dividendo y la junta no, porque tienen su propio correo.
         /// </summary>
         public static void ReportEvents(World world, StockMarket market, GameDate week)
         {
-            var reported = new HashSet<string>(market.Events.Where(e => e.Date == week && e.EventId != DividendEvent).Select(e => e.InstrumentId), StringComparer.Ordinal);
+            var reported = new HashSet<string>(market.Events.Where(e => e.Date == week && e.EventId != DividendEvent && e.EventId != StockMeetingRules.MeetingEvent).Select(e => e.InstrumentId), StringComparer.Ordinal);
             if (reported.Count == 0)
             {
                 return;

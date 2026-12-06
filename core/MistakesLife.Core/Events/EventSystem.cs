@@ -295,7 +295,8 @@ namespace MistakesLife.Core.Events
             || (ev.OnPaperwork && Economy.PaperworkRules.IsDue(world, player))
             || (ev.OnJobMeeting && Economy.JobMeetingRules.IsDue(world, player))
             || (ev.OnFlechazoDate && FlechazoRules.IsDue(world, player))
-            || (ev.OnStockCrash && Economy.StockMarketRules.CrashedNow(world, player));
+            || (ev.OnStockCrash && Economy.StockMarketRules.CrashedNow(world, player))
+            || (ev.OnStockEmployerEvent && Economy.StockMarketRules.EmployerEventNow(world, player) != null);
 
         private static bool HappenedThisYear(World world, EventDefinition ev, Character player) =>
             world.EventHistory.Any(r => r.EventId == ev.Id && r.CharacterId == player.Id && world.Date.WeeksSince(r.Date) < GameDate.WeeksPerYear);
@@ -569,6 +570,7 @@ namespace MistakesLife.Core.Events
         private static bool Passes(EventDefinition definition, EventScope scope) =>
             InCountry(definition, scope.Subject)
             && !(Health.SickLeaveRules.OnLeave(scope.Subject, scope.World.Date) && Health.SickLeaveRules.Holds(definition))
+            && !Health.DisabilityAidRules.Holds(scope.Content, scope.Subject, definition)
             && (definition.CompiledConditions == null || definition.CompiledConditions.IsTrue(scope));
 
         private static bool HasHappened(World world, string eventId, int characterId) =>

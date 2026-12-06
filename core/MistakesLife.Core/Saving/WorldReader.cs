@@ -69,6 +69,10 @@ namespace MistakesLife.Core.Saving
                     {
                         Gain = t.Gain, Checked = t.Checked, CaseOpened = t.CaseOpenedWeek.HasValue ? Date(t.CaseOpenedWeek.Value) : (GameDate?)null, Questioned = t.Questioned, Fine = t.Fine,
                     }));
+                market.RestoreMeetings(m.Meetings.Select(j => new StockMeeting(j.CharacterId, j.InstrumentId, Date(j.Week), j.Dividend)
+                {
+                    Vote = (StockMeetingVote)j.Vote, Director = (StockMeetingDirector)j.Director, Held = j.Held, Units = j.Units, InFavor = j.InFavor,
+                }));
 
                 world.AddStockMarket(market);
             }
@@ -153,6 +157,7 @@ namespace MistakesLife.Core.Saving
                 InheritedLooks = d.InheritedLooks,
                 Face = FaceOf(d.Face),
                 SharedCustody = d.SharedCustody,
+                Upbringing = d.Upbringing == null ? Upbringing.Parents : Parse<Upbringing>(d.Upbringing),
                 HouseholdLevel = d.HouseholdLevel,
                 Money = d.Money,
                 MonthsInRed = d.MonthsInRed,
@@ -253,6 +258,18 @@ namespace MistakesLife.Core.Saving
                     LossPercent = disability.LossPercent, Pension = disability.Pension, Payer = disability.Payer, Step = disability.Step,
                     JobSettled = disability.JobSettled, BoardDoctorId = disability.BoardDoctorId,
                 };
+                foreach (DisabilityAidData aid in disability.Aids ?? new List<DisabilityAidData>())
+                {
+                    if (!Enum.TryParse(aid.Status, out Health.DisabilityAidStatus aidStatus))
+                    {
+                        throw new SaveFormatException($"Ayuda técnica desconocida: '{aid.Status}'.");
+                    }
+
+                    character.Disability.Aids.Add(new Health.DisabilityAid(aid.AidId, aid.Way, Date(aid.RequestedWeek), aidStatus)
+                    {
+                        Applied = Week(aid.AppliedWeek), Got = Week(aid.GotWeek), RejectionReason = aid.RejectionReason,
+                    });
+                }
             }
 
             foreach (GriefData grief in d.Griefs ?? new List<GriefData>())
@@ -569,7 +586,7 @@ namespace MistakesLife.Core.Saving
 
             foreach (DebtData debt in d.Debts)
             {
-                character.AddDebt(new Debt(debt.TypeId, debt.Balance, debt.RemainingInstallments, debt.PriceIndex) { MonthsLate = debt.MonthsLate, AnnualRate = debt.AnnualRate });
+                character.AddDebt(new Debt(debt.TypeId, debt.Balance, debt.RemainingInstallments, debt.PriceIndex) { MonthsLate = debt.MonthsLate, AnnualRate = debt.AnnualRate, TotalInstallments = debt.TotalInstallments });
             }
 
             foreach (RelationshipData r in d.Relationships)

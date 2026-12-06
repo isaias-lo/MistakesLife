@@ -278,6 +278,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(_character.Disability?.SecondOpinion ?? false);
                 case "secuela":
                     return Value.FromText(_character.Disability?.SequelId ?? string.Empty);
+                case "riesgo_caida_casa":
+                    return Value.FromNumber(MistakesLife.Core.Health.DisabilityAidRules.HomeFallRisk(((EventScope)scope).Content, _character));
                 case "tardes_libres":
                     return Value.FromNumber(FreeTimeRules.Left(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "companeros":
@@ -383,6 +385,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber(CoupleRules.WeeksInStage(((EventScope)scope).World, _character));
                 case "vive_con_pareja":
                     return Value.FromBool(CoupleRules.LivesWithPartner(((EventScope)scope).World, _character));
+                case "crianza":
+                    return Value.FromText(UpbringingKey(_character.Upbringing));
                 case "en_viudez":
                     return Value.FromBool(CoupleRules.WeeksWidowed(((EventScope)scope).World, _character).HasValue);
                 case "semanas_viudez":
@@ -477,6 +481,17 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(Economy.SigningRules.CanSign(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "puede_correr_firma":
                     return Value.FromBool(Economy.SigningRules.CanPostpone(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "hecho_tu_empresa":
+                    // Mercado 3d: lo que informó esta semana tu empresa, si es de la bolsa ('' si nada).
+                    return Value.FromText(Economy.StockMarketRules.EmployerEventNow(((EventScope)scope).World, _character) ?? string.Empty);
+                case "empresa_en_bolsa":
+                    return Value.FromBool(Economy.StockMarketRules.EmployerQuote(((EventScope)scope).World, _character) != null);
+                case "acciones_tu_empresa":
+                    {
+                        Economy.StockQuote? quote = Economy.StockMarketRules.EmployerQuote(((EventScope)scope).World, _character);
+                        return Value.FromNumber(quote == null ? 0 : _character.Portfolio?.Holding(quote.InstrumentId)?.Units ?? 0);
+                    }
+
                 case "casa_propia":
                     // D7b-2a-3: vive en la casa que compró (no basta con tener las llaves).
                     return Value.FromBool(Economy.HomeKeysRules.LivesInOwnHome(_character));
@@ -919,6 +934,22 @@ namespace MistakesLife.Core.Events
         {
             return _viewer ?? throw new ScriptException(
                 $"{member} solo se usa en otra persona a la que se llega desde alguien (es sobre lo que siente por él), por ejemplo jugador.madre.{member} o jugador.amigo.{member}.");
+        }
+
+        /// <summary>Con quién se cría, como texto del lenguaje de condiciones (jugador.crianza).</summary>
+        public static string UpbringingKey(Upbringing upbringing)
+        {
+            switch (upbringing)
+            {
+                case Upbringing.WithGrandparents:
+                    return "con_abuelos";
+                case Upbringing.Relatives:
+                    return "familia";
+                case Upbringing.Residence:
+                    return "residencia";
+                default:
+                    return "padres";
+            }
         }
 
         /// <summary>Clave de la etapa con su pareja (jugador.etapa_pareja).</summary>
@@ -1490,6 +1521,10 @@ namespace MistakesLife.Core.Events
                         return Value.Null;
                     }
 
+                case "vender_acciones_tu_empresa":
+                    ((EventScope)scope).RequireWritable("jugador.vender_acciones_tu_empresa");
+                    Economy.StockMarketRules.SellEmployerShares(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
                 case "reaccionar_desplome":
                     ((EventScope)scope).RequireWritable("jugador.reaccionar_desplome");
                     if (args.Length != 1 || args[0].Kind != ValueKind.Text
@@ -2243,6 +2278,9 @@ namespace MistakesLife.Core.Events
             {
                 case "tiene":
                     return Value.FromBool(_character.HasFlag(flag));
+                case "tiene_ayuda":
+                    // Si tiene esa ayuda técnica de la invalidez (D8-3b parte 3): silla de ruedas, bastón...
+                    return Value.FromBool(MistakesLife.Core.Health.DisabilityAidRules.Has(_character, flag));
                 case "cursa":
                     // Si ese ramo está en la malla del semestre que cursa (D5a4).
                     return Value.FromBool(_character.Studies is CareerStudies taking
