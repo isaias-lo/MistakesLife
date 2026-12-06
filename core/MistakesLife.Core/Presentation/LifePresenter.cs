@@ -2264,6 +2264,7 @@ namespace MistakesLife.Core.Presentation
                 spent > 0 && perDay > 0 ? Text("ui.dinero.mes_en_dias", DaysOf(spent, perDay)) : string.Empty,
                 debts);
             DressMoney(view, player, net, spent);
+            PlanMoney(view, player, spent);
             return view;
         }
 

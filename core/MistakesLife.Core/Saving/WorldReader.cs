@@ -582,7 +582,7 @@ namespace MistakesLife.Core.Saving
 
             foreach (DebtData debt in d.Debts)
             {
-                character.AddDebt(new Debt(debt.TypeId, debt.Balance, debt.RemainingInstallments, debt.PriceIndex) { MonthsLate = debt.MonthsLate, AnnualRate = debt.AnnualRate });
+                character.AddDebt(new Debt(debt.TypeId, debt.Balance, debt.RemainingInstallments, debt.PriceIndex) { MonthsLate = debt.MonthsLate, AnnualRate = debt.AnnualRate, TotalInstallments = debt.TotalInstallments });
             }
 
             foreach (RelationshipData r in d.Relationships)
