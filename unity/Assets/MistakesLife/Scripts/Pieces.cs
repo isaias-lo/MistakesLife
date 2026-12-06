@@ -1417,6 +1417,7 @@ namespace MistakesLife.Unity
             {
                 RectTransform box = UiFactory.Child(block, "Trazos");
                 box.gameObject.AddComponent<LayoutElement>().preferredHeight = SignatureHeight;
+                box.gameObject.AddComponent<CanvasRenderer>();
                 SignatureInk ink = box.gameObject.AddComponent<SignatureInk>();
                 ink.color = Theme.SignatureInk;
                 ink.raycastTarget = false;
@@ -1456,6 +1457,7 @@ namespace MistakesLife.Unity
 
             RectTransform area = UiFactory.Child(box, "Trazos");
             UiFactory.Stretch(area);
+            area.gameObject.AddComponent<CanvasRenderer>();
             SignatureInk ink = area.gameObject.AddComponent<SignatureInk>();
             ink.color = Theme.SignatureInk;
             ink.Drawable = true;
