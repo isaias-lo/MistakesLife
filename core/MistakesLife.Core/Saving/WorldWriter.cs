@@ -356,6 +356,16 @@ namespace MistakesLife.Core.Saving
                 BudgetSince = new Dictionary<string, int>(c.BudgetSince),
                 StatusSince = c.StatusSince.Count == 0 ? null : new Dictionary<string, int>(c.StatusSince),
                 BarsLastMonth = c.BarsLastMonth.Count == 0 ? null : new Dictionary<string, int>(c.BarsLastMonth),
+                YearEarned = c.YearEarned,
+                YearSpent = c.YearSpent,
+                YearBook = c.YearBook.Count == 0 ? null : c.YearBook.Select(y => new YearRecordData
+                {
+                    Year = y.Year,
+                    Earned = y.Earned,
+                    Spent = y.Spent,
+                    MonthlyPay = y.MonthlyPay,
+                    PriceIndex = y.PriceIndex,
+                }).ToList(),
                 Papers = c.Papers.Count == 0 ? null : c.Papers.Select(p => new PaperData
                 {
                     Kind = p.Kind,

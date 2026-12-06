@@ -175,6 +175,7 @@ namespace MistakesLife.Core.Presentation
             string note = discounts > 0 && perDay > 0 ? Text("ui.liquidacion.descuentos", DaysLabel(discounts, perDay)) : string.Empty;
             var view = new PayslipView(T("ui.liquidacion.titulo"), string.Join(" · ", heading), MoneyLabel(payslip.Gross), lines, MoneyLabel(payslip.Net), note);
             CompareWithCountry(view, payslip.Net);
+            CompareWithPast(view, payslip.Net);
             return view;
         }
 
