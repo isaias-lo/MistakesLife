@@ -716,3 +716,9 @@ Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base 
 
 - `probabilidad_anual` 0,0085: calculada para pasar de 81 % de niños que nacen con ambos papás juntos a ~69 % que siguen con ambos a los 17 (Casen 2022, Mapa de la Niñez): 1 − (0,69/0,81)^(1/17) ≈ 0,0094, menos lo que ya baja por muerte de un papá.
 - Con quién se queda el niño (72 % mamá, 18 % papá, 10 % compartido): ESTIMADO. Casen 2022 dice que 8 de cada 10 hogares con un solo papá los encabeza la mamá; el cuidado compartido es reciente (Ley 21.302 de 2021) y poco común (CIPER, reportajes sobre tuición). Revisar con datos del Poder Judicial.
+
+## La familia sigue cambiando (familia_crecer.json, F2b)
+
+- Hermanos menores (`nuevo_hermano`, `hermano_papa`) 0,11 al año, con 2 años entre hermanos y la mamá hasta los 42: calibrado con el simulador para que la cantidad de hermanos menores se parezca a la de hermanos mayores (en una población estable, ser el menor es tan común como ser el mayor): ~45 % sin hermanos menores. ESTIMADO, igual que los hermanos mayores (falta la tabla de orden de nacimiento del INE).
+- Pareja nueva de tu mamá o tu papá (`pareja_mama`, `pareja_papa`) 0,08 al año mientras eres menor y no están juntos: ESTIMADO. Con eso, ~1 de cada 4 vidas conoce a un padrastro o madrastra antes de los 18; un estudio de la UDD sobre familias reconstituidas en Chile da entre 18 % (quintil más rico) y 34 % (más pobre).
+- Quedarse sin papás (`sin_papas`): sale solo de la mortalidad real de los papás. Con abuelos vivos, 73 % se va con su familia y 27 % a una residencia, como el cuidado alternativo de Mejor Niñez (73 % familias de acogida extensas); sin abuelos, a una residencia (los tíos todavía no existen en el juego).
