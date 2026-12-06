@@ -796,5 +796,7 @@
   "ui.hoja.termina_trabajo": "Tu último mes en el trabajo",
   "ui.hoja.tu_cumple": "Cumples {0}",
   "ui.hoja.cumple": "{0} cumple {1} · {2}",
-  "ui.hoja.se_va": "La hoja de {0} se va"
+  "ui.hoja.se_va": "La hoja de {0} se va",
+  "ui.hoja.y_mas": "{0} y {1} más",
+  "ui.hoja.toca_seguir": "Toca la hoja para seguir."
 }

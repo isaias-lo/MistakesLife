@@ -96,9 +96,9 @@ namespace MistakesLife.Unity
         // La hoja del calendario (D15-5e): qué mes ya se vio, si hay que mostrar la del mes nuevo y cuál se va.
         private string? _sheetKey;
         private bool _sheetFresh;
-        private bool _sheetAnimate;
         private string _sheetGoneMonth = string.Empty;
         private string _sheetGoneYear = string.Empty;
+        private RectTransform? _monthSheet;
         private LifeLineScreen _lifeLine = null!;
         private FolderScreen _folder = null!;
         private StudiesScreen _studies = null!;
@@ -2142,13 +2142,14 @@ namespace MistakesLife.Unity
                 TextMeshProUGUI changes = UiFactory.Label(_summary, string.Join("     ", parts), TextSize.Body, Theme.Ink, FontStyles.Bold);
                 changes.richText = true;
             }
-
         }
 
         /// <summary>
         /// La hoja del calendario (D15-5e, idea 12): al empezar un mes nuevo, su hoja con lo que
-        /// trae (cuotas, cumpleaños, contratos que terminan) arriba de lo que pasa, y la hoja del
-        /// mes anterior se va encima, una sola vez. No pide un toque más: el mes sigue con tu botón.
+        /// trae (cuotas, cumpleaños, contratos que terminan) baja grande encima de la pantalla, como
+        /// en el boceto, con la hoja del mes anterior que se va. Se va cuando la tocas (nada se va
+        /// solo: no exige rapidez). Después queda en "Lo que pasa" una línea con la hoja del mes,
+        /// que la vuelve a abrir. Así nunca aprieta la escena ni las barras en un celular bajo.
         /// </summary>
         private void DrawMonthSheet(LifePresenter presenter)
         {
@@ -2166,7 +2167,9 @@ namespace MistakesLife.Unity
             {
                 _sheetKey = sheet.Key;
                 _sheetFresh = true;
-                _sheetAnimate = true;
+                OpenMonthSheet(presenter, true);
+                _sheetGoneMonth = sheet.Month;
+                _sheetGoneYear = sheet.YearLine;
             }
 
             if (!_sheetFresh)
@@ -2174,9 +2177,42 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            RectTransform page = Pieces.CalendarSheet(_sheetBody, sheet.Month, sheet.YearLine, sheet.Heading,
+            string line = sheet.Items.Count == 0 ? sheet.Empty
+                : sheet.Items.Count == 1 ? sheet.Items[0].Text
+                : presenter.Text("ui.hoja.y_mas", sheet.Items[0].Text, sheet.Items.Count - 1);
+            Pieces.Clipping(_sheetBody, sheet.Month + " · " + presenter.Text("ui.hoja.este_mes"), line, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                OpenMonthSheet(presenter, false);
+            });
+        }
+
+        /// <summary>La hoja del mes, grande encima de todo; con <paramref name="turn"/> la del mes que pasó se va encima.</summary>
+        private void OpenMonthSheet(LifePresenter presenter, bool turn)
+        {
+            if (_monthSheet != null)
+            {
+                Destroy(_monthSheet.gameObject);
+            }
+
+            MonthSheetView sheet = presenter.MonthSheet();
+            RectTransform overlay = UiFactory.Overlay(_safe, "Hoja del mes", Theme.Shade);
+            _monthSheet = overlay;
+            VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(48, 48, 48, 48);
+            layout.spacing = 24;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            RectTransform page = Pieces.CalendarSheet(overlay, sheet.Month, sheet.YearLine, sheet.Heading,
                 sheet.Items.Select(i => (i.Text, i.Bad)), sheet.Empty);
-            if (_sheetAnimate && _sheetGoneMonth.Length > 0)
+            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.hoja.toca_seguir"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+            hint.alignment = TextAlignmentOptions.Center;
+
+            if (turn && _sheetGoneMonth.Length > 0)
             {
                 // La hoja del mes que pasó, encima de la nueva, se va.
                 RectTransform gone = Pieces.CalendarSheet(page, _sheetGoneMonth, _sheetGoneYear, string.Empty,
@@ -2190,9 +2226,16 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
             }
 
-            _sheetAnimate = false;
-            _sheetGoneMonth = sheet.Month;
-            _sheetGoneYear = sheet.YearLine;
+            // Tocar en cualquier parte la saca: la hoja se va como una página.
+            UnityEngine.UI.Button close = overlay.gameObject.AddComponent<UnityEngine.UI.Button>();
+            close.targetGraphic = overlay.GetComponent<Image>();
+            close.transition = Selectable.Transition.None;
+            close.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                Moves.PageAway(overlay, 0.45f, 0f);
+                _monthSheet = null;
+            });
         }
 
         /// <summary>Muestra la hoja del mes de ahora sin esperar a que cambie, para las capturas.</summary>

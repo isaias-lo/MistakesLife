@@ -473,5 +473,6 @@
   "ui.hoja.cuota_atrasada": "Tenés atrasada la cuota de {0}",
   "ui.hoja.cuota": "Cuota de {0}: te quedan {1}",
   "ui.hoja.termina_arriendo": "Termina tu contrato de alquiler",
-  "ui.hoja.tu_cumple": "Cumplís {0}"
+  "ui.hoja.tu_cumple": "Cumplís {0}",
+  "ui.hoja.toca_seguir": "Tocá la hoja para seguir."
 }
