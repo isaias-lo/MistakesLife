@@ -704,3 +704,8 @@ Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base 
 ## Cuántas vidas logran cada sello (campo "sellos", D15-6f)
 
 No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-2026 jugando 400 vidas de Chile hasta el final con el simulador (`dotnet run -c Release --project tools/MistakesLife.Simulator -- 400 105 --pais pais.chile`, sección "Sellos" del informe). Al cambiar mucho el contenido, se vuelve a medir y se copia la línea del informe.
+
+## Tus papás se separan (familia_crecer.json)
+
+- `probabilidad_anual` 0,0085: calculada para pasar de 81 % de niños que nacen con ambos papás juntos a ~69 % que siguen con ambos a los 17 (Casen 2022, Mapa de la Niñez): 1 − (0,69/0,81)^(1/17) ≈ 0,0094, menos lo que ya baja por muerte de un papá.
+- Con quién se queda el niño (72 % mamá, 18 % papá, 10 % compartido): ESTIMADO. Casen 2022 dice que 8 de cada 10 hogares con un solo papá los encabeza la mamá; el cuidado compartido es reciente (Ley 21.302 de 2021) y poco común (CIPER, reportajes sobre tuición). Revisar con datos del Poder Judicial.

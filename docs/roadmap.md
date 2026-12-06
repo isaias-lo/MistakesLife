@@ -365,7 +365,9 @@ La familia empieza al nacer con las proporciones reales del país y cambia con l
 | Tarea | Qué incluye | Estado |
 |---|---|---|
 | F1 | Con quién naces (`familia_al_nacer` en country.json, `Life/BirthFamilyRules.cs`): mamá y papá juntos, solo mamá (a veces sin papá reconocido), solo papá, tu abuela como familia de acogida o una residencia; a veces en la casa de los abuelos; hermanos mayores. `jugador.crianza`, guardado versión 88. Si armas tu cara, tus papás y abuelos biológicos se te parecen | Hecha |
-| F2 | La familia cambia en la infancia: separación de tus papás, padrastro o madrastra, pensión de alimentos, tuición, muerte de uno de ellos, hermanos menores. Textos que dicen "tus papás" según con quién vives. Meta: a los 17, ~69 % con ambos (Mapa de la Niñez) | Pendiente |
+| F2a | Tus papás se separan en la infancia: momento con decisión de con quién te quedas (mamá, papá o cuidado compartido), capítulo del año y mensajes del papá o mamá que se va. Tasa calibrada para que a los 17 ~69 % siga con ambos (Casen 2022; Argentina CABA 65 %). Prueba de muchas vidas que lo revisa | Hecha |
+| F2b | Padrastro o madrastra (y hermanastros), pensión de alimentos (Registro de Deudores / REDAM), hermanos menores, con quién te quedas si muere uno de tus papás, textos "tus papás" según con quién vives | Pendiente |
+| F2c | Herencia: al morir un familiar que te elige, ficha "Lo que heredaste" (plata, casa, auto) con bienes reales de la familia, testamento con su límite legal (cuarta de libre disposición en Chile, quinto en Argentina), notaría o escribanía en 3D; en "Desde los 18" se explica por qué tienes esa plata | Pendiente |
 | F3 | Cuidado del Estado: familia de acogida, residencia (Mejor Niñez / hogar convivencial), adopción y egreso a los 18 con las ayudas reales (Ley 27.364 en Argentina) | Pendiente |
 | F4 | Pantallas y 3D en Blender (residencia, casa de los abuelos, pieza compartida), con bocetos y tablero de ideas antes de programar | Pendiente |
 
