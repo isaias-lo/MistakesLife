@@ -457,5 +457,6 @@
   "ui.hoja.cuota_atrasada": "Tenés atrasada la cuota de {0}",
   "ui.hoja.cuota": "Cuota de {0}: te quedan {1}",
   "ui.hoja.termina_arriendo": "Termina tu contrato de alquiler",
-  "ui.hoja.tu_cumple": "Cumplís {0}"
+  "ui.hoja.tu_cumple": "Cumplís {0}",
+  "ui.estados.trabajo.causa_sin_cargo": "Tenés un trabajo con su jornada."
 }
