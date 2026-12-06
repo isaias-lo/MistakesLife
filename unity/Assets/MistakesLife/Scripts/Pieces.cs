@@ -3054,6 +3054,39 @@ namespace MistakesLife.Unity
             return column;
         }
 
+        /// <summary>
+        /// Por qué te pasó (enfermedades comunes, parte 1): una ficha por causa que nombra la médica,
+        /// con ▲ y borde rojo lo que subió el riesgo, y ✓ con borde verde lo que estaba bien. La marca va
+        /// con la letra de máquina y el texto siempre se lee: el color nunca va solo.
+        /// </summary>
+        public static RectTransform CauseList(Transform parent, IReadOnlyList<(string Text, bool Up)> causes)
+        {
+            RectTransform column = Stack(parent, "Causas", 10);
+            foreach ((string text, bool up) in causes)
+            {
+                RectTransform chip = UiFactory.Child(column, "Causa");
+                Image border = chip.gameObject.AddComponent<Image>();
+                border.sprite = Frame;
+                border.type = Image.Type.Sliced;
+                border.color = up ? Theme.Bad : Theme.Good;
+                border.raycastTarget = false;
+                HorizontalLayoutGroup layout = chip.gameObject.AddComponent<HorizontalLayoutGroup>();
+                layout.padding = new RectOffset(20, 20, 14, 14);
+                layout.spacing = 12;
+                layout.childControlWidth = true;
+                layout.childControlHeight = true;
+                layout.childForceExpandWidth = false;
+                chip.gameObject.AddComponent<LayoutElement>().minHeight = TouchHeight;
+                TextMeshProUGUI sign = UiFactory.Label(chip, up ? "▲" : "✓", TextSize.Note, up ? Theme.Bad : Theme.Good, FontStyles.Bold, Face.Mono);
+                sign.raycastTarget = false;
+                TextMeshProUGUI words = UiFactory.Label(chip, text, TextSize.Body, up ? Theme.Ink : Theme.MutedInk);
+                words.raycastTarget = false;
+                words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            return column;
+        }
+
         private static RectTransform Stack(Transform parent, string name, int spacing)
         {
             RectTransform column = UiFactory.Child(parent, name);

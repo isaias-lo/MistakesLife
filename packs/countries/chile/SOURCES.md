@@ -712,6 +712,21 @@ Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base 
 - **Con abuelos (`con_abuelos` 0,23):** Casen 2022, tabla 48 de Niños, Niñas y Adolescentes: el 23 % de los hogares con menores tiene allegamiento interno (más de un núcleo en la casa).
 - **Hermanos mayores (45/33/14/8):** ESTIMADO desde la fecundidad del INE (1,16 hijos por mujer en 2023). Confirmar con el cuadro NV-8 del Anuario de Estadísticas Vitales (orden de nacimiento vivo). Años entre hermanos (2 a 6): ESTIMADO, confirmar con el cuadro NV-10 (intervalo entre nacimientos).
 
+## Enfermedades comunes con causa (enfermedades comunes parte 1, 2026-12-06, `events/salud_enfermedades.json` de Chile y `salud/ficha.json` de base)
+
+Cuáles son las más comunes:
+- Licencias médicas 2024 (SUSESO, citado por La Tercera, licencias autorizadas): salud mental 30,2 %, musculoesqueléticas 17,6 %, respiratorias 16,2 %. https://www.latercera.com/pulso/noticia/licencias-medicas-subieron-21-en-2024-impulsadas-unicamente-por-trabajadores-afiliados-a-fonasa/7ETRP5L6LBHR5GVUGKHWV5V7ZU/
+- Licencias curativas de isapres 2024 (Superintendencia de Salud): salud mental 24,5 %, respiratorias 21,1 %. https://www.superdesalud.gob.cl/app/uploads/2026/03/iii-informe-de-lm-por-diagnostico-sistema-isapre.pdf
+- Encuesta Nacional de Salud 2016-2017 (MINSAL): hipertensión 27,6 %, diabetes 12,3 %, obesidad 34,4 %, depresión 6,2 %. https://ipsuss.cl/ipsuss/site/docs/20171122/20171122142253/ens_2016_17_primeros_resultados.pdf
+- La influenza circula en invierno (campaña de invierno, MINSAL): por eso el momento de la influenza solo pasa de mayo a septiembre. https://www.minsal.cl/campana-de-invierno-2024-influenza-es-el-virus-de-mayor-circulacion-en-la-semana-epidemiologica-18/
+
+**ESTIMACIONES (por confirmar):**
+- La probabilidad al año de cada momento (resfrío 0,25; influenza 0,12 en los meses de invierno; gastroenteritis 0,08; lumbago 0,06; tendinitis 0,03; estrés y ansiedad 0,06; depresión 0,03; insomnio 0,05) se estimó con el peso de cada grupo en las licencias y la prevalencia de la ENS: es lo que hace que la persona se detenga o vaya al médico, no cada molestia.
+- Cuánto multiplica cada causa (`por` en `salud/ficha.json` de base: invierno ×2, hijos en el jardín ×1,5, micro llena ×1,2, sin energía ×1,5, verano ×1,5, mala alimentación ×1,4-1,5, cargar peso ×2,5, sin deporte ×1,3-1,5, computador todo el día ×2, bandejas ×1,5, cuentas atrasadas ×1,3-2, pega agotadora ×1,5, buscando pega ×1,5, duelo ×2,5, cesantía larga ×2, soledad ×1,8, estrés reciente ×2, turnos de noche ×1,5, mayor de 65 ×1,5): la dirección sale de los estudios (la carga física y el lumbago, el desempleo y la depresión), el número es una estimación.
+- La hipertensión y la diabetes bajaron su probabilidad base (0,02 → 0,016 y 0,012 → 0,009) para que, con las causas de una vida común, el promedio quede cerca de lo de antes.
+- Las licencias de cada enfermedad (influenza 7 días, lumbago 10, tendinitis 7, estrés 21, depresión 60): estimación; la pantalla las dice en semanas.
+- El momento genérico "Te enfermaste" bajó de 0,6 a 0,35 al año porque ahora la gripe y el estómago tienen su propio momento.
+
 ## Cuántas vidas logran cada sello (campo "sellos", D15-6f)
 
 No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-2026 jugando 400 vidas de Chile hasta el final con el simulador (`dotnet run -c Release --project tools/MistakesLife.Simulator -- 400 105 --pais pais.chile`, sección "Sellos" del informe). Al cambiar mucho el contenido, se vuelve a medir y se copia la línea del informe.
@@ -747,3 +762,17 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 - `pension_fijada` 0,5 al año mientras vives solo con tu mamá y tu papá vive: ESTIMADO (no hay dato de cuántas separaciones llegan a una pensión fijada por el tribunal).
 - `pension_no_llego` 0,24 al año: calibrado con el simulador para que ~84 % de las vidas con pensión fijada vivan al menos un mes sin pago, la cifra de adeudamiento de las pensiones decretadas que citan el Poder Judicial y el Ministerio de la Mujer (estudio de 2024 en Dialnet). Registro Nacional de Deudores de Pensiones de Alimentos (Ley 21.389): más de 112 mil deudores en 2023, 97 % hombres; impide sacar licencia de conducir y pasaporte y retiene la devolución de impuestos (ChileAtiende).
 - Duración: hasta los 21, o 28 si estudia; mínimo 40 % del ingreso mínimo por un hijo y 30 % por cada uno si son dos o más (Ley 14.908).
+
+## Remedios con precio (D8-E1c, idea 29, 2026-12-06, `salud/remedios.json` y `comunas` de `salud/lugares.json`)
+
+Precios de la caja en pesos chilenos. Las páginas de las farmacias no dicen la fecha del precio: se tomaron en diciembre de 2026 desde los resultados del buscador.
+
+- **Paracetamol 500 mg, 16 comprimidos.** Bioequivalente: $1.399 en Salcobrand (https://salcobrand.cl/products/paracetamol-b-500-mg-16-comprimidos). El más barato del estudio del Sernac (precios de abril a agosto de 2022, publicado en 2023) fue $360 en una farmacia de bajo costo; se usa como precio de la farmacia popular (https://www.latercera.com/servicios/noticia/hasta-25000-mas-caro-revisa-las-diferencias-de-precios-en-los-medicamentos-mas-usados/RZO5WHDZIVDA7PHDZU3NQSG2RI/). **Estimación:** de marca $3.490 (no se encontró el precio de Kitadol o Panadol en la misma caja).
+- **Ibuprofeno 600 mg, 20 comprimidos.** Bioequivalente: $3.199 en Salcobrand (https://salcobrand.cl/products/opko-ibuprofeno-b-600mg-20-comprimidos). **Estimaciones:** de marca $5.990 y farmacia popular $1.100 (un tercio del bioequivalente).
+- **Ketoprofeno 150 mg de liberación prolongada, 10 comprimidos.** Bioequivalente (Dolostat BI): $16.599; de marca (Profenid): $21.999, los dos en Salcobrand (https://salcobrand.cl/t/medicamentos/dolor-fiebre-y-antiflamatorios/antiinflamatorio/ketoprofeno). **Estimación:** farmacia popular $5.500 (un tercio del bioequivalente).
+- **Sertralina 50 mg, 30 comprimidos.** Bioequivalente: $3.499 en Salcobrand (https://salcobrand.cl/products/sertralina-b-50mg-30-comprimidos-recubiertos). De marca (Altruline): $35.990 en un listado de precios sin fecha (https://web.zurich.cl/collahuasi/pdf/form_bioeq_colla.pdf). **Estimación:** farmacia popular $1.500.
+- **Zopiclona 7,5 mg, 30 comprimidos.** Bioequivalente: entre $1.115 y $6.290 en el estudio del Sernac de 2023 (https://www.sernac.cl/portal/619/w3-article-70603.html); se usa $6.290 para una cadena y $1.115 para la farmacia popular. **Estimación:** de marca $12.990.
+- **Farmacia popular.** Puente Alto tiene la suya (Farmacia Solidaria, Balmaceda 265); las farmacias populares venden con receta y carnet, y sus precios pueden ser hasta 20 veces más bajos (T13, https://www.t13.cl/noticia/nacional/estas-son-comunas-farmacias-populares-y-planean-hacerlo). Las otras comunas del paquete quedan sin farmacia popular hasta confirmar la suya. Los requisitos cambian por comuna (en algunas hay que inscribirse antes): el juego pide solo vivir en la comuna.
+- **Gratis en el consultorio.** **Estimación:** el paracetamol, el ibuprofeno y la sertralina se entregan en la farmacia del Cesfam a quien se atiende ahí (arsenal de la atención primaria); el ketoprofeno y la zopiclona no, y se compran. Por confirmar con el arsenal farmacológico vigente.
+- **Lo que hace el remedio.** **Estimación:** tomarlo devuelve 3 puntos de salud (la enfermedad pasa más rápido y duele menos). El bioequivalente sirve igual que el de marca (así lo exige el ISP para llamarlo bioequivalente); el juego no les da efectos distintos.
+- La gastroenteritis no tiene remedio con precio: se trata con líquido y reposo.
