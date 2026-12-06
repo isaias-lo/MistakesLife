@@ -70,7 +70,7 @@ namespace MistakesLife.Unity
                     line = "▼ " + paper.Expires + " · " + line;
                 }
 
-                RectTransform slip = Pieces.PaperSlip(_body, IconOf(paper.Group), paper.Title, line, paper.GroupLabel, paper.Stamp, paper.Bad || paper.Expires.Length > 0,
+                RectTransform slip = Pieces.PaperSlip(_body, IconOf(paper.Group), paper.Title, line, paper.GroupLabel, paper.Stamp, paper.Bad,
                     () => ShowPaper(presenter, shown.Index));
 
                 // Los papeles salen de la carpeta uno tras otro, una sola vez (se apaga en Configuración).
