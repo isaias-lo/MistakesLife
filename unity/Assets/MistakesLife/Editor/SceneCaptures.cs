@@ -1312,6 +1312,18 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-salud-" + page + ".png"), health: page);
             }
 
+            // Enfermedades comunes (parte 1): la médica dice que es lumbago y por qué, con lo que vio de
+            // esta vida (aquí, sin energía). Sin licencia, para no tapar la de la mutual de abajo.
+            {
+                MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+                int energy = player.Stats.Energy;
+                player.Stats.Energy = 20;
+                Effect.Parse("jugador.anotar_ficha('diagnostico.lumbago')")
+                    .Apply(new EventScope(life.Session.World, content, player, null, readOnly: false));
+                player.Stats.Energy = energy;
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-consulta.png"), health: "consulta");
+            }
+
             // La licencia médica (D8-2b, D8-2c): si la vida tiene trabajo, se accidenta en la pega y la mutual
             // le da 18 días de licencia. Salen la vida con la franja roja, la pieza con el reposo y las muletas,
             // y el expediente con su timbre.

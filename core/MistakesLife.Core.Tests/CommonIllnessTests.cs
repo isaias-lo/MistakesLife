@@ -136,6 +136,25 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void EnLaPieza_LosPanuelosYElGuatero_SeVenMientrasDuraLaEnfermedad()
+        {
+            LifePresenter presenter = Adult(30);
+            World world = presenter.Session.World;
+            Assert.DoesNotContain("escena.casa.resfriado", presenter.Snapshot().Home.SceneObjects);
+
+            Run(world, "jugador.anotar_ficha('diagnostico.resfrio')");
+            Run(world, "jugador.anotar_ficha('diagnostico.lumbago')");
+            var sick = presenter.Snapshot().Home.SceneObjects;
+            new WeekCycle().AdvanceWeeks(world, 4);
+            var later = presenter.Snapshot().Home.SceneObjects;
+
+            Assert.Contains("escena.casa.resfriado", sick);
+            Assert.Contains("escena.casa.guatero", sick);
+            Assert.DoesNotContain("escena.casa.resfriado", later);
+            Assert.DoesNotContain("escena.casa.guatero", later);
+        }
+
+        [Fact]
         public void LasCausas_SeGuardanYSeLeen()
         {
             LifePresenter presenter = Adult(30);

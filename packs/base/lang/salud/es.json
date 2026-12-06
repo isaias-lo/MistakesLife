@@ -317,5 +317,6 @@
   "ui.consulta.sin_causas": "Nada de tu vida lo empujó: a veces pasa igual.",
   "ui.ficha.estado.agudo": "Ya pasó",
   "ui.ficha.veces": "{0} veces · la última, {1}",
-  "ui.ficha.una_vez": "Una vez · {0}"
+  "ui.ficha.una_vez": "Una vez · {0}",
+  "ui.consulta.timbre": "Diagnóstico"
 }

@@ -3,6 +3,8 @@
   { "id": "escena.casa.carpeta_isapre", "lugar": "casa", "condiciones": "jugador.prevision_privada" },
   { "id": "escena.casa.licencia_reposo", "lugar": "casa", "condiciones": "jugador.con_licencia" },
   { "id": "escena.casa.muletas", "lugar": "casa", "condiciones": "jugador.causa_licencia == 'diagnostico.accidente_trabajo' || jugador.causa_licencia == 'diagnostico.accidente_trayecto' || jugador.causa_licencia == 'diagnostico.accidente_transito'" },
+  { "id": "escena.casa.resfriado", "lugar": "casa", "condiciones": "jugador.semanas_desde_diagnostico('diagnostico.resfrio') < 2 || jugador.semanas_desde_diagnostico('diagnostico.influenza') < 2" },
+  { "id": "escena.casa.guatero", "lugar": "casa", "condiciones": "jugador.semanas_desde_diagnostico('diagnostico.lumbago') < 3" },
   { "id": "escena.casa.silla_ruedas", "lugar": "casa", "condiciones": "jugador.tiene_ayuda('ayuda.silla_ruedas')" },
   { "id": "escena.casa.baston", "lugar": "casa", "condiciones": "jugador.tiene_ayuda('ayuda.baston')" },
   { "id": "escena.casa.barra_apoyo", "lugar": "casa", "condiciones": "jugador.tiene_ayuda('ayuda.barra_apoyo')" },

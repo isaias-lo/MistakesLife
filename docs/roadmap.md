@@ -92,7 +92,8 @@ Cada tarea empieza con bocetos con opciones que Isaias aprueba; recién después
 | D8-3b-4 | Invalidez, pantallas parte 3 (Unity): "Tu pieza" en el expediente con la foto de antes y ahora (deslizador), las ayudas que te servirían y las fichas de lo que puedes, no puedes y volviste a poder; la hoja de cada ayuda (nueva, usada o postular a Senadis, con requisitos); la resolución de Senadis adjunta en el correo | Hecha (#281) |
 | D8-3b-5 | Idea 18: tu casa te pone a prueba (piso sin ascensor, escalones), con el hilo de Dónde vives | Pendiente |
 | D8-E1 | Enfermedades comunes, parte 1 (núcleo): 10 enfermedades con nombre, frecuencia real de Chile y causas de tu vida (energía, pega, comida, deporte, invierno, deudas, duelo, soledad); la ficha guarda lo que vio el médico y la consulta dice el nombre y el porqué; 8 momentos nuevos de Chile con síntomas. Guardado v91 | En revisión |
-| D8-E1b | Enfermedades comunes, parte 1 (Unity): página "Tu última consulta" en Salud, objetos 3D de la pieza (pañuelos, guatero, pastillero) e idea 29 (remedios en la farmacia con precio real) | Pendiente |
+| D8-E1b | Enfermedades comunes, parte 1 (Unity): página "Tu última consulta" en Salud (la médica dice el nombre y por qué, con ▲ lo que subió el riesgo y ✓ lo que estaba bien) y en la pieza los pañuelos (resfrío o influenza) y el guatero (lumbago), hechos en Blender | En revisión (#294) |
+| D8-E1c | Enfermedades comunes, parte 1: idea 29, remedios en la farmacia con precio real (genérico, de marca o farmacia popular; el gasto sale en Tu dinero) y el pastillero en la pieza | Pendiente |
 | D8-E2 | Enfermedades comunes, parte 2: la noche (carrete y calle: caída, choque, asalto, robo del celular) | Pendiente |
 | D8-E3 | Enfermedades comunes, parte 3: contagio por tu gente (idea 25), vacuna de invierno (idea 26), tu hijo enfermo y quién falta (idea 27) | Pendiente |
 | D8-E4 | Enfermedades comunes, parte 4: enfermedades de la pega | Pendiente |
