@@ -820,6 +820,7 @@ Con quién nace el jugador y cuántos hermanos mayores tiene, con los datos real
 - En las condiciones, `jugador.crianza` vale `"padres"`, `"con_abuelos"`, `"familia"` o `"residencia"`.
 - Si falta el campo, se nace con mamá y papá juntos, sin hermanos.
 - La familia cambia con los años: el momento `evento.<pais>.familia.separacion_papas` separa a tus papás mientras eres menor (`jugador.padres_juntos`), con quién te quedas según la tendencia real (mamá, papá o cuidado compartido), y queda en el capítulo y en Mensajito.
+- Después llegan más cambios (familias F2b): `evento.<pais>.familia.nuevo_hermano` (tu mamá tiene una guagua con tu papá o con su pareja nueva), `pareja_mama` y `pareja_papa` (te presentan a su pareja nueva: padrastro o madrastra), `hermano_papa` (un medio hermano por parte de tu papá) y `sin_papas` (si mueren los dos, o el único que tenías, una jueza decide si te vas con tus abuelos o a una residencia).
 
 ### Diversidad (campo `diversidad` de country.json)
 
@@ -1956,6 +1957,7 @@ Cada persona siente algo por cada otra: **cariño, confianza, respeto y rencor**
 | `jugador.crianza` | Con quién se cría: `"padres"`, `"con_abuelos"`, `"familia"` o `"residencia"` (ver "Familia al nacer") |
 | `jugador.padres_juntos` | Verdadero si su mamá y su papá viven y siguen siendo pareja |
 | `jugador.vive_con_mama`, `jugador.vive_con_papa` | Verdadero si vive con ese papá o mamá (tuición o cuidado compartido); falso si se cría con familia o en residencia |
+| `jugador.abuelos_vivos` | Cuántos abuelos vivos tiene (papás de su mamá y de su papá) |
 | `jugador.en_viudez`, `jugador.semanas_viudez` | Si su última pareja murió y no tiene otra (aunque no estuvieran casados), y hace cuántas semanas (0 si no) |
 | `persona.te_puede_gustar` | Si el jugador podría invitarla a salir: los dos sin pareja, no son familia, al jugador le puede gustar por su orientación, y tienen edad (desde los 14; un menor solo con otro menor de hasta 2 años de diferencia). Si a ella le gusta el jugador no se sabe hasta preguntar |
 | `persona.manda_en_tu_area` | Si trabaja en tu misma empresa y en tu misma área con un cargo más alto que el tuyo (D4b2): quien te puede recomendar para un ascenso |
@@ -1991,6 +1993,8 @@ Cada persona siente algo por cada otra: **cariño, confianza, respeto y rencor**
 | `jugador.salir_con()` | Empiezan a salir con la persona del evento o la acción (revisa antes `persona.pueden_salir`; si eran ex, dejan de serlo) (solo efectos) |
 | `jugador.pololear()`, `jugador.convivir()` | Pasan a pololear o a vivir juntos, los dos (la pareja se viene a su casa). Si ya estaban más adelante no cambia nada (solo efectos) |
 | `jugador.formar_pareja()` | Crea una pareja de la nada que ya vive con él. **Ningún evento lo usa** (regla de Isaias: nada inventado); queda para las pruebas y para la gente que nadie juega (solo efectos) |
+| `jugador.madre.nueva_pareja()`, `jugador.padre.nueva_pareja()` | Tu mamá o tu papá (gente que nadie juega) empieza con una pareja nueva, del género que le atrae: en Tu gente sale como padrastro o madrastra. Falla si se usa con el jugador, que forma pareja solo saliendo con alguien (solo efectos) |
+| `jugador.criarse_con('familia')`, `jugador.criarse_con('residencia')` | Pasa a criarse con su familia (abuelos o tíos) o en una residencia, cuando se queda sin papás que lo cuiden (solo efectos) |
 
 Al empezar, sin que haya pasado nada: madres o padres e hijos sienten cariño 75, confianza 65, respeto 55; hermanos 60, 55, 45; la pareja 75, 60, 55; cualquier otra persona 30, 30, 30; nadie siente rencor. Un amigo nuevo empieza con cariño 55, un colega con respeto 50 y un rival con rencor 45. Al terminar una pareja (no al morir), quedan como ex con lo que sentían.
 

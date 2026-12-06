@@ -212,6 +212,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Lo que la carpeta ya anotó, o null.</summary>
         public PaperTrailData? PaperTrail { get; set; }
 
+        /// <summary>Tu firma (null si no firmas todavía o en guardados viejos).</summary>
+        public string? Signature { get; set; }
+
         /// <summary>Plan de salud privado, o null si está en la previsión pública.</summary>
         public string? HealthPlanId { get; set; }
 

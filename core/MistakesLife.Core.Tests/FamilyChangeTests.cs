@@ -17,12 +17,13 @@ namespace MistakesLife.Core.Tests
         private static ContentDatabase Content => RepoPacks.Content;
 
         /// <summary>Una vida chilena que nace con mamá y papá juntos.</summary>
-        private static LifeSession WithBothParents()
+        private static LifeSession WithBothParents(bool withGrandparents = false)
         {
             for (ulong seed = 1; ; seed++)
             {
                 var session = new LifeSession(Content, seed, "pais.chile");
-                if (BirthFamilyRules.ParentsTogether(session.World, session.World.Player))
+                if (BirthFamilyRules.ParentsTogether(session.World, session.World.Player)
+                    && (!withGrandparents || BirthFamilyRules.LivingGrandparents(session.World, session.World.Player) > 0))
                 {
                     return session;
                 }
@@ -33,16 +34,23 @@ namespace MistakesLife.Core.Tests
             Expression.Parse(condition).IsTrue(new EventScope(world, Content, world.Player, null, readOnly: true));
 
         /// <summary>Aplica los efectos de una opción del momento de la separación, con el papá como "persona".</summary>
-        private static void Separate(World world, int option)
+        private static void Separate(World world, int option) =>
+            Apply(world, "evento.chile.familia.separacion_papas", option, world.GetCharacter(world.Player.FatherId!.Value));
+
+        /// <summary>Aplica los efectos de una opción de un momento, con esa persona.</summary>
+        private static void Apply(World world, string eventId, int option, Character? person)
         {
-            EventDefinition ev = Content.GetEvent("evento.chile.familia.separacion_papas");
-            Character father = world.GetCharacter(world.Player.FatherId!.Value);
-            var scope = new EventScope(world, Content, world.Player, null, readOnly: false, father);
+            EventDefinition ev = Content.GetEvent(eventId);
+            var scope = new EventScope(world, Content, world.Player, null, readOnly: false, person);
             foreach (string effect in ev.Options[option].Effects)
             {
                 Effect.Parse(effect).Apply(scope);
             }
         }
+
+        private static Character Mother(World world) => world.GetCharacter(world.Player.MotherId!.Value);
+
+        private static Character Father(World world) => world.GetCharacter(world.Player.FatherId!.Value);
 
         [Fact]
         public void PapasJuntos_ViveConLosDos()
@@ -168,6 +176,83 @@ namespace MistakesLife.Core.Tests
 
             double share = together / (double)alive;
             Assert.InRange(share, 0.62, 0.77);
+        }
+
+        [Fact]
+        public void TuMamaTieneParejaNueva_EnTuGenteSaleComoPadrastroOMadrastra()
+        {
+            LifeSession session = WithBothParents();
+            World world = session.World;
+            Separate(world, 0);
+            Assert.True(Check(world, "jugador.madre.pareja == nada"));
+
+            Apply(world, "evento.chile.familia.pareja_mama", 0, Mother(world));
+
+            Character partner = world.GetCharacter(Mother(world).PartnerId!.Value);
+            Assert.NotEqual(Father(world).Id, partner.Id);
+            Assert.Contains(world.Journal, e => e.TextKey == "diario.familia.pareja_mama");
+            // Sigues separado de tu papá y viviendo con tu mamá.
+            Assert.True(Check(world, "!jugador.padres_juntos && jugador.vive_con_mama"));
+            var people = new Presentation.LifePresenter(session).People();
+            string[] stepKeys = { "Padrastro", "Madrastra", "Pareja de tu mamá" };
+            Assert.Contains(people.Close, row => row.Id == partner.Id && stepKeys.Contains(row.Relation));
+        }
+
+        [Fact]
+        public void NuevaPareja_NoSirveParaElJugador()
+        {
+            World world = WithBothParents().World;
+            var scope = new EventScope(world, Content, world.Player, null, readOnly: false);
+            Assert.Throws<ScriptException>(() => Effect.Parse("jugador.nueva_pareja()").Apply(scope));
+        }
+
+        [Fact]
+        public void LlegaUnHermanoMenor_TienesUnHermanoMasEnLaCasa()
+        {
+            World world = WithBothParents().World;
+            int before = world.ChildrenOf(Mother(world).Id).Count();
+
+            Apply(world, "evento.chile.familia.nuevo_hermano", 0, Mother(world));
+
+            Character baby = world.ChildrenOf(Mother(world).Id).OrderBy(c => c.BirthDate.TotalWeeks).Last();
+            Assert.Equal(before + 1, world.ChildrenOf(Mother(world).Id).Count());
+            Assert.Equal(world.Player.FatherId, baby.FatherId);
+            Assert.Contains(world.Journal, e => e.TextKey == "diario.familia.nuevo_hermano");
+        }
+
+        [Fact]
+        public void MuerenTusPapas_ConAbuelos_TeVasConTuFamilia()
+        {
+            World world = WithBothParents(withGrandparents: true).World;
+            Mother(world).Die(world.Date);
+            Father(world).Die(world.Date);
+            Assert.True(Check(world, "!jugador.vive_con_mama && !jugador.vive_con_papa && jugador.abuelos_vivos > 0"));
+
+            Apply(world, "evento.chile.familia.sin_papas", 0, Mother(world));
+
+            Assert.Equal(Upbringing.Relatives, world.Player.Upbringing);
+            Assert.True(Check(world, "jugador.crianza == 'familia'"));
+        }
+
+        [Fact]
+        public void MuerenTusPapas_SinFamilia_VasAUnaResidencia()
+        {
+            World world = WithBothParents().World;
+            Mother(world).Die(world.Date);
+            Father(world).Die(world.Date);
+
+            Apply(world, "evento.chile.familia.sin_papas", 1, Mother(world));
+
+            Assert.Equal(Upbringing.Residence, world.Player.Upbringing);
+        }
+
+        [Fact]
+        public void MuereSoloUnoDeTusPapas_SigueElOtro_YNoHayJuez()
+        {
+            World world = WithBothParents().World;
+            Mother(world).Die(world.Date);
+            Assert.True(Check(world, "jugador.vive_con_papa"));
+            Assert.False(Check(world, Content.GetEvent("evento.chile.familia.sin_papas").Conditions!));
         }
     }
 }

@@ -641,6 +641,7 @@ namespace MistakesLife.Core.Saving
                 character.Papers.Add(new Paper(paper.Kind, paper.Week, paper.Subject, paper.Issuer, paper.Number));
             }
 
+            character.Signature = d.Signature;
             if (d.PaperTrail != null)
             {
                 character.PaperTrail = new PaperTrail
