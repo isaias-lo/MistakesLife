@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.juntarse_con_amigos",
+    "carta": true,
     "con": "amigo",
     "condiciones": "jugador.edad >= 12",
     "probabilidad_anual": 0.45,
@@ -36,6 +37,7 @@
   },
   {
     "id": "evento.pelea_amigo",
+    "carta": true,
     "con": "amigo",
     "condiciones": "jugador.edad >= 10",
     "probabilidad_anual": 0.12,
@@ -79,6 +81,7 @@
   },
   {
     "id": "evento.amigo_pide_plata",
+    "carta": true,
     "con": "amigo",
     "condiciones": "jugador.edad >= 18 && jugador.dinero > precio(150000) && !semilla('semilla.presto_plata_amigo').activa",
     "probabilidad_anual": 0.12,
@@ -281,6 +284,7 @@
   },
   {
     "id": "evento.discusion_adolescente",
+    "carta": true,
     "con": "madre",
     "condiciones": "jugador.edad >= 13 && jugador.edad < 18",
     "probabilidad_anual": 0.35,
@@ -312,6 +316,7 @@
   },
   {
     "id": "evento.visitar_mama",
+    "carta": true,
     "con": "madre",
     "condiciones": "jugador.edad >= 20 && persona.edad >= 50",
     "probabilidad_anual": 0.3,
@@ -344,6 +349,7 @@
   },
   {
     "id": "evento.visitar_papa",
+    "carta": true,
     "con": "padre",
     "condiciones": "jugador.edad >= 20 && persona.edad >= 50",
     "probabilidad_anual": 0.25,
@@ -376,6 +382,7 @@
   },
   {
     "id": "evento.discusion_plata_pareja",
+    "carta": true,
     "con": "pareja",
     "condiciones": "jugador.vive_con_pareja && jugador.meses_en_rojo >= 2",
     "probabilidad_anual": 0.6,
@@ -409,6 +416,7 @@
   },
   {
     "id": "evento.detalle_pareja",
+    "carta": true,
     "con": "pareja",
     "probabilidad_anual": 0.3,
     "enfriamiento_semanas": 52,
@@ -458,6 +466,7 @@
   },
   {
     "id": "evento.ex_escribe",
+    "carta": true,
     "con": "ex",
     "condiciones": "jugador.pareja == nada && persona.carino >= 50 && jugador.edad < 60",
     "probabilidad_anual": 0.1,

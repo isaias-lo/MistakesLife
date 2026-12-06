@@ -29,6 +29,7 @@
   },
   {
     "id": "evento.psicologia.amigos_consejo",
+    "carta": true,
     "condiciones": "jugador.estudia == 'carrera.psicologia' && jugador.semestres_aprobados >= 1",
     "peso": 8,
     "unico": true,
@@ -52,6 +53,7 @@
   },
   {
     "id": "evento.psicologia.terapia_propia",
+    "carta": true,
     "condiciones": "jugador.estudia == 'carrera.psicologia' && jugador.semestres_aprobados >= 3",
     "peso": 8,
     "unico": true,

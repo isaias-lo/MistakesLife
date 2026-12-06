@@ -176,6 +176,7 @@
   },
   {
     "id": "evento.control_medico",
+    "carta": true,
     "veces_maximas": 3,
     "condiciones": "jugador.edad >= 40 && !jugador.tiene('controla_salud')",
     "probabilidad_anual": 0.3,

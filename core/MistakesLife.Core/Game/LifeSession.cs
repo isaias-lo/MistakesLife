@@ -8,6 +8,7 @@ using MistakesLife.Core.Economy;
 using MistakesLife.Core.Education;
 using MistakesLife.Core.Events;
 using MistakesLife.Core.Life;
+using MistakesLife.Core.Randomness;
 using MistakesLife.Core.Saving;
 using MistakesLife.Core.Seeds;
 using MistakesLife.Core.Simulation;
@@ -174,6 +175,39 @@ namespace MistakesLife.Core.Game
         /// <summary>El evento que espera la decisión del jugador, si lo hay.</summary>
         public PendingEvent? Pending => World.PendingEvents.FirstOrDefault(p => p.CharacterId == World.PlayerId);
 
+        /// <summary>
+        /// Las decisiones chicas del mes que esperan como cartas (D15-7, idea 17), en el orden en
+        /// que llegaron. No detienen el tiempo: se juntan y se responden al cerrar el mes.
+        /// </summary>
+        public IReadOnlyList<PendingEvent> Cards => World.Cards.Where(c => c.CharacterId == World.PlayerId).ToList();
+
+        /// <summary>Responde una carta del mes (su posición en <see cref="Cards"/>) con una de sus dos opciones.</summary>
+        public void ChooseCard(int cardIndex, int optionIndex)
+        {
+            IReadOnlyList<PendingEvent> cards = Cards;
+            if (cardIndex < 0 || cardIndex >= cards.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(cardIndex), "No hay una carta en esa posición.");
+            }
+
+            Events.ChooseCard(World, cards[cardIndex], optionIndex);
+        }
+
+        /// <summary>
+        /// Las cartas que quedaron sin responder al seguir avanzando se deciden por costumbre: según
+        /// los rasgos del personaje (la tendencia de cada opción), nunca al azar puro. La pantalla
+        /// siempre pide responderlas; esto es para el simulador y para quien sigue sin mirar.
+        /// </summary>
+        private void DecideCardsByHabit()
+        {
+            var decider = new Decisions.AutoDecider(Content);
+            foreach (PendingEvent card in Cards)
+            {
+                GameRandom random = World.Random.Fork($"cartas.{card.EventId}.{World.Date.TotalWeeks}");
+                Events.ChooseCard(World, card, decider.Choose(World, card, random));
+            }
+        }
+
         public int PlayerAgeInYears => World.Player.AgeInYears(World.Date);
 
         /// <summary>
@@ -193,6 +227,7 @@ namespace MistakesLife.Core.Game
                 FinishStudy();
             }
 
+            DecideCardsByHabit();
             Study = null;
             CallInterview = null;
             MeetingInterview = null;
@@ -338,6 +373,11 @@ namespace MistakesLife.Core.Game
             foreach (PendingEvent pending in World.PendingEvents.Where(p => p.CharacterId == deceased.Id).ToList())
             {
                 World.RemovePendingEvent(pending);
+            }
+
+            foreach (PendingEvent card in World.Cards.Where(p => p.CharacterId == deceased.Id).ToList())
+            {
+                World.RemoveCard(card);
             }
 
             World.Seeds.PassToHeir(deceased.Id, heir.Id);

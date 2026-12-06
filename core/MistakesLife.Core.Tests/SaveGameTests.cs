@@ -395,7 +395,7 @@ namespace MistakesLife.Core.Tests
             };
             string[] world =
             {
-                "Seed", "Random", "Date", "PlayerId", "Player", "Characters", "Journal", "Seeds", "PendingEvents", "EventHistory",
+                "Seed", "Random", "Date", "PlayerId", "Player", "Characters", "Journal", "Seeds", "PendingEvents", "Cards", "EventHistory",
                 "FormerPlayers", "Economies", "Generation", "Companies", "StockMarkets", "News", "CourtCases",
             };
 

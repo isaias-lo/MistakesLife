@@ -2224,6 +2224,91 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// Una decisión chica en carta (D15-7, ideas 17 y 32, de Reigns): un papel con cuándo llegó,
+        /// "Decisión pequeña · no detiene el tiempo", quién te pregunta en grande, lo que pasa y, al pie,
+        /// las dos opciones (la primera con su flecha a la izquierda, la segunda a la derecha) y los
+        /// puntos de lo que mueve, cada uno con su ícono y su palabra (nunca solo un color), sin decir
+        /// si sube o baja. La carta se puede deslizar: devuelve su <see cref="CardSwipe"/>.
+        /// </summary>
+        public static CardSwipe DecisionCard(Transform parent, string when, string kicker, string? who, string text, string? remembered,
+            string left, string right, string touchTitle, IEnumerable<(string Id, string Label)> touches,
+            out TextMeshProUGUI leftLabel, out TextMeshProUGUI rightLabel)
+        {
+            RectTransform card = Stack(parent, "Carta", 14);
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 28, 28);
+
+            UiFactory.Label(card, when, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            UiFactory.Label(card, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            RuleOf(card, Theme.PaperRule, 2);
+            if (!string.IsNullOrEmpty(who))
+            {
+                UiFactory.Label(card, who!, TextSize.Title, Theme.PaperInk, FontStyles.UpperCase, Face.Title);
+            }
+
+            UiFactory.Label(card, text, TextSize.Emphasis, Theme.PaperInk, FontStyles.Normal);
+            if (!string.IsNullOrEmpty(remembered))
+            {
+                // "Esto se recuerda": aunque sea chica, lo que elijas puede volver años después.
+                UiFactory.Label(card, remembered!, TextSize.Note, Theme.PaperInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            }
+
+            RuleOf(card, Theme.PaperRule, 2);
+
+            // Las dos opciones al pie: a qué lado va cada una.
+            RectTransform sides = Line(card, "Lados");
+            leftLabel = UiFactory.Label(sides, "← " + left, TextSize.Note, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+            leftLabel.textWrappingMode = TextWrappingModes.Normal;
+            leftLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            rightLabel = UiFactory.Label(sides, right + " →", TextSize.Note, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+            rightLabel.textWrappingMode = TextWrappingModes.Normal;
+            rightLabel.alignment = TextAlignmentOptions.TopRight;
+            rightLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+
+            // Idea 32: los puntos con lo que mueve.
+            RectTransform dots = Line(card, "Lo que mueve");
+            HorizontalLayoutGroup dotsLayout = dots.GetComponent<HorizontalLayoutGroup>();
+            dotsLayout.spacing = 18;
+            dotsLayout.childAlignment = TextAnchor.MiddleLeft;
+            UiFactory.Label(dots, touchTitle, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            foreach ((string id, string label) in touches)
+            {
+                RectTransform dot = Line(dots, "Punto " + id);
+                dot.GetComponent<HorizontalLayoutGroup>().spacing = 6;
+                Icons.Place(dot, TouchIcon(id), CardTouchIcon, Theme.PaperInk);
+                UiFactory.Label(dot, label, TextSize.Note, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+            }
+
+            return card.gameObject.AddComponent<CardSwipe>();
+        }
+
+        /// <summary>Lado del ícono de cada punto de lo que mueve una carta.</summary>
+        private const float CardTouchIcon = 30f;
+
+        /// <summary>El ícono de lo que mueve una carta: el de su sección cuando la hay; si no, un punto.</summary>
+        private static string TouchIcon(string id)
+        {
+            switch (id)
+            {
+                case "dinero":
+                    return Icons.Money;
+                case "salud":
+                    return Icons.Health;
+                case "gente":
+                    return Icons.People;
+                case "pega":
+                    return Icons.Work;
+                case "estudio":
+                    return Icons.Studies;
+                default:
+                    return Icons.Disc;
+            }
+        }
+
+        /// <summary>
         /// Tu año en cifras (idea 25): un papel que llega después de la hoja de enero. Arriba el año y
         /// tu edad, el título grande y, en letra de máquina, lo que ganaste, gastaste y te quedó; abajo,
         /// con quién más viviste, el título de tu año y lo que volvió de tu pasado. Lo bueno lleva ▲ y

@@ -431,6 +431,16 @@ namespace MistakesLife.Core.Analysis
                     continue;
                 }
 
+                // Las cartas del mes (decisiones chicas, D15-7): una parada para todas.
+                if (session.Cards.Count > 0)
+                {
+                    run.Stops[PaceStage(session.PlayerAgeInYears)]++;
+                    while (session.Cards.Count > 0)
+                    {
+                        session.ChooseCard(0, decider.Choose(session.World, session.Cards[0], chooser));
+                    }
+                }
+
                 lastBirthday = RecordBirthdays(session, run, lastBirthday);
 
                 // Como quien juega mira el celular seguido: avanza de a un mes y contesta sus mensajes.

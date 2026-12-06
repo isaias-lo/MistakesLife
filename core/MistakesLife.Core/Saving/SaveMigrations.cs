@@ -563,6 +563,10 @@ namespace MistakesLife.Core.Saving
             // 92 → 93: tu firma (idea 34). Una partida vieja no tiene firma: la pide el primer papel
             // que se firma al abrirlo en tu carpeta.
             [92] = save => { },
+
+            // 93 → 94: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
+            // cartas esperando: las primeras llegan en el mes que viene.
+            [93] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

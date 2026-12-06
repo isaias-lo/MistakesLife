@@ -37,6 +37,7 @@
   },
   {
     "id": "evento.berrinche_feria",
+    "carta": true,
     "variantes": ["evento.berrinche_feria.2", "evento.berrinche_feria.3"],
     "condiciones": "jugador.edad >= 2 && jugador.edad < 5",
     "peso": 15,
@@ -60,6 +61,7 @@
   },
   {
     "id": "evento.primer_dia_jardin",
+    "carta": true,
     "condiciones": "jugador.etapa == 'etapa.chile.nivel_medio'",
     "peso": 80,
     "unico": true,
@@ -82,6 +84,7 @@
   },
   {
     "id": "evento.compartir_juguete",
+    "carta": true,
     "condiciones": "jugador.edad >= 3 && jugador.edad < 6",
     "peso": 15,
     "unico": true,
@@ -199,6 +202,7 @@
   },
   {
     "id": "evento.computador_en_casa",
+    "carta": true,
     "condiciones": "jugador.edad >= 9 && jugador.edad < 14 && jugador.nivel_hogar >= 25",
     "peso": 10,
     "unico": true,
@@ -222,6 +226,7 @@
   },
   {
     "id": "evento.taller_robotica",
+    "carta": true,
     "condiciones": "jugador.edad >= 10 && jugador.edad < 14 && jugador.inteligencia >= 45",
     "peso": 8,
     "unico": true,
@@ -254,6 +259,7 @@
   },
   {
     "id": "evento.temblor_adulto",
+    "carta": true,
     "condiciones": "noticia_reciente('noticia.chile.temblor', 2) && jugador.edad >= 18",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 260,
@@ -1091,6 +1097,7 @@
   },
   {
     "id": "evento.ofrecen_pito",
+    "carta": true,
     "condiciones": "jugador.edad >= 14 && jugador.edad < 18",
     "peso": 5,
     "unico": true,

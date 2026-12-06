@@ -101,6 +101,7 @@
   },
   {
     "id": "evento.roomie.buena_onda",
+    "carta": true,
     "con": "companero_casa",
     "lugar": "lugar.casa",
     "condiciones": "persona.llego_por_aviso && persona.amabilidad >= 60 && persona.carino < 60",

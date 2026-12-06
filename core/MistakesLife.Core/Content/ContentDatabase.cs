@@ -1043,6 +1043,17 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "tono va solo en un dia_clave: los momentos de rutina hablan tranquilos."));
                 }
 
+                if (ev.Card && (ev.KeyDay || ev.SeedType != null || ev.IsScheduled || ev.Options.Count != 2 || ev.CareerOptions
+                    || EventDefinition.IsNewPersonRole(ev.With)))
+                {
+                    _errors.Add(new ContentError(where, "carta va solo en un momento de rutina con dos opciones: sin dia_clave, semilla, fecha, a_pedido, actividad, opciones_carreras ni alguien nuevo."));
+                }
+
+                if (ev.Card && MistakesLife.Core.Events.CardTouches.Of(ev).Count == 0)
+                {
+                    _errors.Add(new ContentError(where, "una carta tiene que mover algo de tu vida (dinero, energía, ánimo, salud, tu gente, la pega o el estudio): sus puntos al pie salen de ahí."));
+                }
+
                 if (ev.PerPerson && ev.With == null)
                 {
                     _errors.Add(new ContentError(where, "por_persona necesita con: cuenta las veces con cada persona."));

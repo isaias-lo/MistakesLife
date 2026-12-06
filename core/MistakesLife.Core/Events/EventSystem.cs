@@ -46,6 +46,7 @@ namespace MistakesLife.Core.Events
         public void Tick(World world, WeekContext context)
         {
             Character player = world.Player;
+            DropStaleCards(world);
             if (!player.IsAlive || world.PendingEvents.Any(p => p.CharacterId == player.Id))
             {
                 return;
@@ -520,7 +521,93 @@ namespace MistakesLife.Core.Events
                 return;
             }
 
-            world.AddPendingEvent(new PendingEvent(definition.Id, subject.Id, world.Date, seed?.Id, options, person?.Id));
+            // Una decisión chica que llega sola en la semana (no la que el jugador pide) es una carta:
+            // no detiene el tiempo y espera al cierre del mes, como mucho MaxCardsPerMonth.
+            var pending = new PendingEvent(definition.Id, subject.Id, world.Date, seed?.Id, options, person?.Id);
+            if (context != null && definition.Card && seed == null && subject.Id == world.PlayerId && options.Count == 2
+                && world.Cards.Count(c => c.CharacterId == subject.Id) < MaxCardsPerMonth)
+            {
+                world.AddCard(pending);
+                return;
+            }
+
+            world.AddPendingEvent(pending);
+        }
+
+        /// <summary>
+        /// Una carta que ya no corresponde se cae sin pasar nada: su persona murió o lo que la hizo
+        /// posible ya no es así (perdiste la pega antes de responder lo de la pega).
+        /// </summary>
+        private void DropStaleCards(World world)
+        {
+            foreach (PendingEvent card in world.Cards.ToList())
+            {
+                if (!StillFits(world, card))
+                {
+                    world.RemoveCard(card);
+                }
+            }
+        }
+
+        /// <summary>Si la carta todavía calza: su persona sigue viva y las condiciones del evento se cumplen.</summary>
+        private bool StillFits(World world, PendingEvent card)
+        {
+            if (!world.TryGetCharacter(card.CharacterId, out Character? subject) || subject == null || !subject.IsAlive
+                || !Content.TryGetEvent(card.EventId, out EventDefinition? definition) || definition == null)
+            {
+                return false;
+            }
+
+            Character? person = PersonOf(world, card);
+            if (card.PersonId.HasValue && (person == null || !person.IsAlive))
+            {
+                return false;
+            }
+
+            var condition = definition.CompiledConditions;
+            return condition == null || condition.IsTrue(new EventScope(world, Content, subject, null, readOnly: true, person));
+        }
+
+        /// <summary>Cuántas cartas pueden esperar a la vez (las del mes): el boceto muestra "2 de 4".</summary>
+        public const int MaxCardsPerMonth = 4;
+
+        /// <summary>
+        /// El jugador responde una carta (D15-7): como <see cref="Choose"/>, pero la carta sale de la mano
+        /// del mes. Lo que pasa se aplica ahora, al responderla.
+        /// </summary>
+        public void ChooseCard(World world, PendingEvent card, int optionIndex)
+        {
+            if (!world.Cards.Contains(card))
+            {
+                throw new InvalidOperationException("Esa carta no está esperando.");
+            }
+
+            if (!card.AvailableOptions.Contains(optionIndex))
+            {
+                throw new ArgumentOutOfRangeException(nameof(optionIndex), "Esa opción no está disponible.");
+            }
+
+            EventDefinition definition = Content.GetEvent(card.EventId);
+            Character subject = world.GetCharacter(card.CharacterId);
+            bool fits = StillFits(world, card);
+            world.RemoveCard(card);
+            if (!fits)
+            {
+                // La carta ya no corresponde (su persona no está, o perdiste lo que la hacía posible): se cae.
+                return;
+            }
+
+            Character? person = PersonOf(world, card);
+
+            var condition = definition.Options[optionIndex].CompiledConditions;
+            if (condition != null && !condition.IsTrue(new EventScope(world, Content, subject, null, readOnly: true, person)))
+            {
+                // Desde que llegó la carta algo cambió y esa opción ya no se puede: se anota sin efectos.
+                Finish(world, definition, subject, null, optionIndex, person?.Id);
+                return;
+            }
+
+            ApplyOption(world, definition, subject, null, person, optionIndex);
         }
 
         private static void Finish(World world, EventDefinition definition, Character subject, Seed? seed, int? option, int? personId = null)
@@ -561,7 +648,9 @@ namespace MistakesLife.Core.Events
         private static bool CanRepeat(World world, EventDefinition definition, Character player) =>
             !(definition.Unique && HasHappened(world, definition.Id, player.Id))
             && !(definition.MaxTimes.HasValue && !definition.PerPerson && world.TimesHappened(definition.Id, player.Id) >= definition.MaxTimes.Value)
-            && !InCooldown(world, definition, player.Id);
+            && !InCooldown(world, definition, player.Id)
+            // Una carta que todavía espera respuesta no vuelve a llegar el mismo mes.
+            && !(definition.Card && world.Cards.Any(c => c.EventId == definition.Id && c.CharacterId == player.Id));
 
         /// <summary>Si el momento es de todos los países o del país donde vive esa persona.</summary>
         private static bool InCountry(EventDefinition definition, Character subject) =>
