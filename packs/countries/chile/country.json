@@ -639,5 +639,9 @@
   "vida_previa": [
     { "edad": 18, "marcas": ["egresado_media", "decidio_futuro"] },
     { "edad": 28, "marcas": ["vive_independiente"], "vivienda": "vivienda.departamento", "compra": "compra.basica" }
-  ]
+  ],
+  "sellos": {
+    "vidas": 400,
+    "logran": { "pareja": 0.793, "hijos": 0.703, "nietos": 0.503, "titulo": 0.473, "casa": 0.570, "sin_deudas": 1.000, "jubilo": 0.820, "ochenta": 0.480 }
+  }
 }

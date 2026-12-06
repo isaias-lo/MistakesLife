@@ -1572,7 +1572,8 @@ namespace MistakesLife.Unity
         {
             ClosedFileView closed = presenter.ClosedFile();
             List<RectTransform> stamped = Pieces.ClosedFile(_sheetBody, closed.Kicker, closed.Name, closed.Lived,
-                closed.Seals.Select(s => (s.Label, s.Done)), closed.Count, closed.NotDone, out RectTransform file);
+                closed.Seals.Select((s, i) => (s.Label, s.Done, i < closed.Odds.Count ? closed.Odds[i] : string.Empty)),
+                closed.Count, closed.NotDone, closed.OddsSource, out RectTransform file);
             RectTransform stamp = Pieces.ReceiptStamp(file, presenter.Text("ui.sellos.timbre"), false);
             if (_closedFileShown == closed.Name)
             {

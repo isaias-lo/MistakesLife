@@ -48,6 +48,13 @@ namespace MistakesLife.Core.Economy
                 deceased.RemoveDebt(debt);
             }
 
+            // Las deudas pasan a la herencia, pero el expediente cerrado tiene que saber que murió
+            // con ellas (sello "sin deudas al final", D15-5f).
+            if (debts > 0)
+            {
+                deceased.SetFlag(Life.SealRules.DiedInDebtFlag);
+            }
+
             // Lo ahorrado en el banco (D6-3c) también se hereda: el banco lo entrega a los herederos.
             decimal saved = 0;
             if (deceased.Account != null)
