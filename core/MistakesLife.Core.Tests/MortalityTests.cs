@@ -60,23 +60,24 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void ProbabilidadSemanal_RepetidaUnAnio_DaLaProbabilidadAnualDeLaTabla()
+        public void ProbabilidadSemanal_RepetidaUnAnio_DaLaProbabilidadAnualDeLaTablaParaQuienEstaSano()
         {
             CountryDefinition country = Country(@"{ ""edad"": 0, ""femenino"": 0.1, ""masculino"": 0.1 }");
 
             double weekly = MortalitySystem.WeeklyDeathProbability(country, Person(Sex.Female, 80), new GameDate(30 * GameDate.WeeksPerYear));
             double survivesYear = Math.Pow(1 - weekly, GameDate.WeeksPerYear);
 
-            Assert.Equal(0.1, 1 - survivesYear, 6);
+            Assert.Equal(0.1 * MortalitySystem.HealthyRiskMultiplier, 1 - survivesYear, 6);
         }
 
         [Fact]
         public void SaludMuyMala_MultiplicaElRiesgo_HastaDiezVecesConSaludCero()
         {
-            Assert.Equal(1, MortalitySystem.HealthRiskMultiplier(100));
-            Assert.Equal(1, MortalitySystem.HealthRiskMultiplier(40));
-            Assert.Equal(5.5, MortalitySystem.HealthRiskMultiplier(20), 6);
-            Assert.Equal(10, MortalitySystem.HealthRiskMultiplier(0));
+            // La tabla es el promedio de sanos y enfermos: quien está sano muere un poco menos.
+            Assert.Equal(0.8, MortalitySystem.HealthRiskMultiplier(100), 6);
+            Assert.Equal(0.8, MortalitySystem.HealthRiskMultiplier(40), 6);
+            Assert.Equal(5.4, MortalitySystem.HealthRiskMultiplier(20), 6);
+            Assert.Equal(10, MortalitySystem.HealthRiskMultiplier(0), 6);
         }
 
         [Fact]
@@ -98,9 +99,9 @@ namespace MistakesLife.Core.Tests
         {
             CountryDefinition chile = RepoPacks.Content.GetCountry("pais.chile");
 
-            // INE 2011: 81,4 años las mujeres y 76,0 los hombres.
-            Assert.InRange(LifeExpectancy(chile, Sex.Female), 80.5, 82.5);
-            Assert.InRange(LifeExpectancy(chile, Sex.Male), 75, 77);
+            // INE, tablas de mortalidad 1992-2050 (base 2017), año 2024: 84,3 años las mujeres y 78,9 los hombres.
+            Assert.InRange(LifeExpectancy(chile, Sex.Female), 83.3, 85.3);
+            Assert.InRange(LifeExpectancy(chile, Sex.Male), 77.9, 79.9);
         }
 
         [Fact]
