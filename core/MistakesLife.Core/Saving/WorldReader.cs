@@ -620,6 +620,13 @@ namespace MistakesLife.Core.Saving
                 character.BarsLastMonth[bar.Key] = bar.Value;
             }
 
+            character.YearEarned = d.YearEarned;
+            character.YearSpent = d.YearSpent;
+            foreach (YearRecordData year in d.YearBook ?? new List<YearRecordData>())
+            {
+                character.YearBook.Add(new YearRecord(year.Year, year.Earned, year.Spent, year.MonthlyPay, year.PriceIndex));
+            }
+
             foreach (PaperData paper in d.Papers ?? new List<PaperData>())
             {
                 character.Papers.Add(new Paper(paper.Kind, paper.Week, paper.Subject, paper.Issuer, paper.Number));

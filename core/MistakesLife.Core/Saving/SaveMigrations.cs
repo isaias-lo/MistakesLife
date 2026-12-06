@@ -547,6 +547,10 @@ namespace MistakesLife.Core.Saving
             // 88 → 89: las deudas con cuenta regresiva (idea 23 de Dinero). Una deuda guardada no sabe
             // con cuántas cuotas empezó: se lee con 0 y Tu dinero muestra solo las que le quedan.
             [88] = save => { },
+
+            // 89 → 90: tu año en cifras (ideas 25 y 27). Una partida vieja no tiene libro de años: empieza
+            // a contar desde hoy y el primer año que se anota es el que está corriendo.
+            [89] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

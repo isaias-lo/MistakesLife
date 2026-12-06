@@ -2273,7 +2273,56 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 Moves.PageAway(overlay, 0.45f, 0f);
                 _monthSheet = null;
+                if (turn)
+                {
+                    // En enero, detrás de la hoja viene tu año en cifras (idea 25).
+                    OpenYearSheet(presenter);
+                }
             });
+        }
+
+        /// <summary>
+        /// Tu año en cifras (idea 25), grande encima de todo, después de la hoja de enero: lo que
+        /// ganaste, gastaste y te quedó, con quién más viviste y lo que volvió de tu pasado. Se va al tocarlo.
+        /// </summary>
+        private void OpenYearSheet(LifePresenter presenter, YearInNumbersView? shown = null)
+        {
+            YearInNumbersView? year = shown ?? presenter.YearInNumbers();
+            if (year == null)
+            {
+                return;
+            }
+
+            RectTransform overlay = UiFactory.Overlay(_safe, "Tu año en cifras", Theme.Shade);
+            VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(48, 48, 48, 48);
+            layout.spacing = 24;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            RectTransform page = Pieces.YearSheet(overlay, year.Kicker, year.Title,
+                year.Money.Select(l => (l.Label, l.Value, l.Tone)), year.Life.Select(l => (l.Label, l.Value, l.Tone)));
+            Moves.FadeIn(page.gameObject, 0.35f, 0.1f);
+            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.ano.toca_seguir"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+            hint.alignment = TextAlignmentOptions.Center;
+
+            UnityEngine.UI.Button close = overlay.gameObject.AddComponent<UnityEngine.UI.Button>();
+            close.targetGraphic = overlay.GetComponent<Image>();
+            close.transition = Selectable.Transition.None;
+            close.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                Moves.PageAway(overlay, 0.45f, 0f);
+            });
+        }
+
+        /// <summary>Muestra tu año en cifras sin esperar a enero de verdad, para las capturas.</summary>
+        public void ShowYearForCapture()
+        {
+            OpenYearSheet(_presenter!, _presenter!.YearInNumbers(_presenter.Session.World.Date.Year - 1));
         }
 
         /// <summary>Muestra la hoja del mes de ahora sin esperar a que cambie, para las capturas.</summary>
