@@ -716,3 +716,15 @@ Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base 
 
 - `probabilidad_anual` 0,0085: calculada para pasar de 81 % de niños que nacen con ambos papás juntos a ~69 % que siguen con ambos a los 17 (Casen 2022, Mapa de la Niñez): 1 − (0,69/0,81)^(1/17) ≈ 0,0094, menos lo que ya baja por muerte de un papá.
 - Con quién se queda el niño (72 % mamá, 18 % papá, 10 % compartido): ESTIMADO. Casen 2022 dice que 8 de cada 10 hogares con un solo papá los encabeza la mamá; el cuidado compartido es reciente (Ley 21.302 de 2021) y poco común (CIPER, reportajes sobre tuición). Revisar con datos del Poder Judicial.
+
+## Tu casa: lo que vale y las contribuciones (D7b-3a, `economia.vivienda.comprar.valor_casa` e `impuestos_casa`, 2026-12-06)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Índice de Precios de Vivienda del Banco Central (sale de compraventas reales del SII): +2,9 % en un año al primer trimestre de 2026 (casas 2,9 %, departamentos 3,0 %) | [Banco Central, IPV](https://www.bcentral.cl/contenido/-/detalle/C38Dndice-de-precios-de-vivienda-en-chile-metodologia-y-resultados-4); [The Clinic, 30-10-2026](https://www.theclinic.cl/2026/10/30/precio-de-las-viviendas-volvio-a-subir-informe-revela-aumento-de-3-durante-el-segundo-trimestre-de-este-ano/) | `alza_anual` 0,029 (en UF) |
+| Cuánto cambia un año de otro | — | `variacion_anual` ±0,03 y `rango` ±5 %: **estimación** |
+| Contribuciones: monto exento de las viviendas $61.711.570 (2.º semestre 2026, se reajusta cada semestre con el IPC); se pagan en 4 cuotas: abril, junio, septiembre y noviembre | [SII, reajustes y exenciones](https://www.sii.cl/ayudas/ayudas_por_servicios/2242-reajustes_exenciones-2468.html); [ChileAtiende](https://www.chileatiende.gob.cl/fichas/3229-pago-de-contribuciones-de-bienes-raices-en-sii) | `exento` 61.711.570, `meses` [4, 6, 9, 11] |
+| Tasa 0,893 % sobre el avalúo afecto hasta $169.144.585 (1.º semestre 2026) y 1,042 % sobre lo que pasa | CNN Chile sobre el reavalúo 2026; SII | `tramos`: hasta 173.880.633 (el tope del 1.º semestre por el reajuste de 1,028 del 2.º, como el exento) al 0,893 %, sobre eso 1,042 % (**por verificar** la tasa del segundo tramo) |
+| El avalúo fiscal es menor que el precio de mercado | — | `parte_avaluo` 0,45: **estimación** (no hay una cifra pública de la relación) |
+| Desde 2027, la vivienda principal de quien tiene 65 años o más no paga contribuciones, sin tope de avalúo (Ley 21.850, publicada el 17-10-2026) | [Diario Constitucional](https://www.diarioconstitucional.cl/2026/08/08/se-elimina-contribuciones-a-la-vivienda-principal-de-mayores-de-65-anos/); [Carey](https://www.carey.cl/reforma-tributaria/beneficios-a-la-vivienda) | `exento_desde_edad` 65, solo si vives ahí. La declaración jurada al SII se supone hecha (**simplificación**) |
+| La Tesorería envía los cupones y cobra lo que no se paga con reajustes e intereses | [ChileAtiende, cobranza judicial](https://www.chileatiende.gob.cl/fichas/4285-pagar-deudas-de-bienes-raices-en-cobranza-judicial) | Correo de `remitente.tesoreria` cada abril. La cobranza y el remate van en D7b-3d |

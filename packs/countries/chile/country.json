@@ -222,6 +222,8 @@
         "semanas_visita": 1, "rebaja_oferta": 0.05, "semanas_respuesta_oferta": 2, "acepta_oferta": 0.4, "acepta_por_sobreprecio": 3,
         "suma_pareja": { "semanas_respuesta": 1, "semanas_volver_a_preguntar": 8, "carino_minimo": 60, "confianza_minima": 50,
           "renta_pareja_con_union": 16, "renta_titular_sin_union": 50, "renta_conjunta_sin_union": 70 },
+        "valor_casa": { "alza_anual": 0.029, "variacion_anual": 0.03, "rango": 0.05 },
+        "impuestos_casa": [ { "id": "impuesto.chile.contribuciones", "parte_avaluo": 0.45, "exento": 61711570, "tramos": [ { "hasta": 173880633, "tasa": 0.00893 }, { "tasa": 0.01042 } ], "meses": [4, 6, 9, 11], "exento_desde_edad": 65 } ],
         "tramites": { "semanas_promesa": [1, 2], "garantia": 0.1, "semanas_firmar": 9, "semanas_firmar_largo": 13, "acepta_clausula": 0.6, "semanas_respuesta": 1,
           "vigencia_preaprobacion": 9, "semanas_tasacion": [1, 2], "tasacion_baja": 0.2, "tasacion_baja_negociada": 0.12, "baja_minima": 0.02, "baja_maxima": 0.06,
           "acepta_rebaja": 0.5, "semanas_titulos": [2, 3], "problema_titulos": 0.125, "semanas_arreglo": [6, 10], "valor_sin_ampliacion": 0.85,

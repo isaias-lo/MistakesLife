@@ -1026,6 +1026,52 @@ namespace MistakesLife.Unity
             return bar;
         }
 
+        /// <summary>Alto de la barra de Tu casa (D7b-3a) y lado del cuadrito de color de sus palabras.</summary>
+        private const int EquityHeight = 22;
+
+        private const int EquitySwatch = 22;
+
+        /// <summary>
+        /// Lo tuyo y lo del banco (D7b-3a, idea 1 de la sección Casa): una barra gruesa con tu parte de la
+        /// casa en amarillo (lo tuyo) y la del banco en gris, que crece una vez al abrir (se puede apagar,
+        /// Moves). Abajo, las dos partes en palabras con su cuadrito (el color nunca va solo).
+        /// </summary>
+        /// <param name="mine">De 0 a 1, la parte que es tuya.</param>
+        public static RectTransform Equity(Transform parent, float mine, string mineLabel, string bankLabel)
+        {
+            RectTransform column = Stack(parent, "Lo tuyo y lo del banco", 10);
+            RectTransform bar = UiFactory.Child(column, "Barra");
+            Image back = bar.gameObject.AddComponent<Image>();
+            back.color = Theme.EquityBank;
+            back.raycastTarget = false;
+            LayoutElement size = bar.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = EquityHeight;
+            RectTransform fill = UiFactory.Child(bar, "Tuyo");
+            UiFactory.Stretch(fill);
+            Image color = fill.gameObject.AddComponent<Image>();
+            color.color = Theme.Accent;
+            color.raycastTarget = false;
+            float target = Mathf.Clamp01(mine);
+            fill.gameObject.SetActive(target > 0f);
+            Moves.Run(fill.gameObject, 0.9f, t => fill.anchorMax = new Vector2(target * t, 1f), 0.2f);
+            EquityWord(column, Theme.Accent, mineLabel);
+            EquityWord(column, Theme.EquityBank, bankLabel);
+            return column;
+        }
+
+        private static void EquityWord(Transform parent, Color swatch, string text)
+        {
+            RectTransform line = Line(parent, "Parte");
+            line.GetComponent<HorizontalLayoutGroup>().spacing = 12;
+            RectTransform square = UiFactory.Child(line, "Cuadrito");
+            Image fill = square.gameObject.AddComponent<Image>();
+            fill.color = swatch;
+            fill.raycastTarget = false;
+            LayoutElement squareSize = square.gameObject.AddComponent<LayoutElement>();
+            squareSize.minWidth = squareSize.preferredWidth = squareSize.minHeight = squareSize.preferredHeight = EquitySwatch;
+            UiFactory.Label(line, text, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+        }
+
         /// <summary>
         /// Algo que se mide, en una fila (un ramo y cuánto lo dominas): línea fina arriba, el nombre
         /// con su valor en letra de máquina a la derecha (tu promedio), abajo una línea apagada (lo

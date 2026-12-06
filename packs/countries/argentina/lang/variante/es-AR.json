@@ -560,5 +560,14 @@
   "chat.padre.separacion.resp.extrano": "Te extraño.",
   "chat.madre.separacion": "Aunque ya no viva con vos, sigo siendo tu mamá. Escribime cuando quieras, en serio.",
   "chat.madre.separacion.resp.ya": "Dale, ma.",
-  "chat.madre.separacion.resp.extrano": "Te extraño."
+  "chat.madre.separacion.resp.extrano": "Te extraño.",
+  "ui.casa.te_mudas": "Te mudás en {0}, cuando termine tu alquiler",
+  "ui.casa.vives_aqui": "Vivís acá",
+  "ui.casa.no_vives_aqui": "Por ahora no vivís acá",
+  "ui.casa.quedan_anos": "Te quedan {0} años",
+  "ui.casa.impuesto.jubilado": "Jubilado en tu única vivienda: no pagás",
+  "ui.casa.impuesto.bajo_tope": "Tu valuación no pasa el mínimo exento ({0})",
+  "ui.casa.papeles": "Tus papeles están en Mis trámites del celular",
+  "ui.casa.arriendas": "Mientras tanto alquilás: {0}",
+  "ui.casa.dividendo_atrasado": "{0} meses atrasada"
 }
