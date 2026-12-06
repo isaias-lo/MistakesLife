@@ -4363,7 +4363,7 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, "un momento con actividad, fecha o a_pedido necesita con quién (con) o dónde (lugar): sin persona ni lugar con nombre, no detiene el tiempo."));
             }
 
-            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate && !ev.OnStockCrash)
+            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate && !ev.OnStockCrash && !ev.OnStockEmployerEvent)
             {
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)

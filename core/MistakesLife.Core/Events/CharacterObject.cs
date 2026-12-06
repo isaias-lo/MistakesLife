@@ -477,6 +477,17 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(Economy.SigningRules.CanSign(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "puede_correr_firma":
                     return Value.FromBool(Economy.SigningRules.CanPostpone(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "hecho_tu_empresa":
+                    // Mercado 3d: lo que informó esta semana tu empresa, si es de la bolsa ('' si nada).
+                    return Value.FromText(Economy.StockMarketRules.EmployerEventNow(((EventScope)scope).World, _character) ?? string.Empty);
+                case "empresa_en_bolsa":
+                    return Value.FromBool(Economy.StockMarketRules.EmployerQuote(((EventScope)scope).World, _character) != null);
+                case "acciones_tu_empresa":
+                    {
+                        Economy.StockQuote? quote = Economy.StockMarketRules.EmployerQuote(((EventScope)scope).World, _character);
+                        return Value.FromNumber(quote == null ? 0 : _character.Portfolio?.Holding(quote.InstrumentId)?.Units ?? 0);
+                    }
+
                 case "casa_propia":
                     // D7b-2a-3: vive en la casa que compró (no basta con tener las llaves).
                     return Value.FromBool(Economy.HomeKeysRules.LivesInOwnHome(_character));
@@ -1490,6 +1501,10 @@ namespace MistakesLife.Core.Events
                         return Value.Null;
                     }
 
+                case "vender_acciones_tu_empresa":
+                    ((EventScope)scope).RequireWritable("jugador.vender_acciones_tu_empresa");
+                    Economy.StockMarketRules.SellEmployerShares(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
                 case "reaccionar_desplome":
                     ((EventScope)scope).RequireWritable("jugador.reaccionar_desplome");
                     if (args.Length != 1 || args[0].Kind != ValueKind.Text
