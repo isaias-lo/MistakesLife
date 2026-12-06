@@ -640,6 +640,6 @@
   ],
   "sellos": {
     "vidas": 400,
-    "logran": { "pareja": 0.470, "hijos": 0.738, "nietos": 0.520, "titulo": 0.435, "casa": 0.200, "sin_deudas": 0.988, "jubilo": 0.830, "ochenta": 0.478 }
+    "logran": { "pareja": 0.793, "hijos": 0.703, "nietos": 0.503, "titulo": 0.473, "casa": 0.570, "sin_deudas": 1.000, "jubilo": 0.820, "ochenta": 0.480 }
   }
 }

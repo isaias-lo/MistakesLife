@@ -25,6 +25,16 @@ namespace MistakesLife.Core.Life
         /// </summary>
         public const string DiedInDebtFlag = "murio_con_deudas";
 
+        /// <summary>
+        /// Si tuvo pareja alguna vez en la vida: la tiene hoy, enviudó o le quedó un ex
+        /// (al separarse quedan como ex, ver FamilyFactory.EndPartnership). Antes solo miraba
+        /// la pareja del final, y quien se separó y no volvió a emparejarse perdía el sello.
+        /// </summary>
+        public static bool HadPartner(Character player) =>
+            player.PartnerId.HasValue
+            || player.LatePartnerId.HasValue
+            || player.Relationships.Any(r => r.Bond == RelationshipBond.Ex);
+
         /// <summary>Qué sellos logró el jugador: al morir, o hasta hoy si sigue vivo.</summary>
         public static Dictionary<string, bool> Achieved(World world)
         {
@@ -33,7 +43,7 @@ namespace MistakesLife.Core.Life
             List<Character> children = world.ChildrenOf(player.Id).ToList();
             return new Dictionary<string, bool>
             {
-                ["pareja"] = player.PartnerId.HasValue || player.LatePartnerId.HasValue,
+                ["pareja"] = HadPartner(player),
                 ["hijos"] = children.Count > 0,
                 ["nietos"] = children.Any(c => world.ChildrenOf(c.Id).Count > 0),
                 ["titulo"] = player.Degrees.Count > 0,

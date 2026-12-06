@@ -102,5 +102,24 @@ namespace MistakesLife.Core.Tests
             Assert.Contains(ex.Errors, e => e.Message.Contains("no existe el sello 'yate'"));
             Assert.Contains(ex.Errors, e => e.Message.Contains("'casa' dice 1.5"));
         }
+        [Fact]
+        public void QuienSeSeparoYNoVolvioAEmparejarse_IgualTuvoPareja()
+        {
+            var session = new LifeSession(RepoPacks.Content, 5, "pais.chile");
+            World world = session.World;
+            new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+            if (world.Player.PartnerId.HasValue)
+            {
+                FamilyFactory.EndPartnership(world, world.Player);
+            }
+
+            Assert.False(SealRules.Achieved(world)["pareja"]);
+
+            FamilyFactory.CreatePartner(world, session.Content, world.Player);
+            FamilyFactory.EndPartnership(world, world.Player, breakUp: true);
+
+            Assert.Null(world.Player.PartnerId);
+            Assert.True(SealRules.Achieved(world)["pareja"]);
+        }
     }
 }
