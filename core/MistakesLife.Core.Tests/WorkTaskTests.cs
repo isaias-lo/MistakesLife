@@ -211,6 +211,17 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// La primera opción que no da licencia médica: con licencia la semana es en la casa y el
+        /// momento de la tarea no llega (un resfrío o un lumbago pueden salir en cualquier vida).
+        /// </summary>
+        private static int WithoutLeave(LifeSession session)
+        {
+            EventDefinition ev = Content.GetEvent(session.Pending!.EventId);
+            return session.Pending.AvailableOptions.FirstOrDefault(i => !ev.Options[i].Effects.Any(e => e.Contains("dar_licencia")),
+                session.Pending.AvailableOptions[0]);
+        }
+
+        /// <summary>
         /// Deja como única tarea del mes la del IVA (con temas) y avanza hasta su momento. Si en esa vida
         /// la empresa quiebra o el jugador pierde la pega antes del momento, prueba con la vida siguiente:
         /// la prueba no depende de una sola semilla.
@@ -250,11 +261,11 @@ namespace MistakesLife.Core.Tests
             player.Job.Tasks.Clear();
             player.Job.Tasks.Add(new WorkTask("tarea.contabilidad.iva", session.World.Date.TotalWeeks + 1));
             player.Job.Performance = 50;
-            for (int week = 0; week < 6 && session.Pending?.EventId != "evento.contabilidad.tarea.iva"; week++)
+            for (int week = 0; week < 12 && session.Pending?.EventId != "evento.contabilidad.tarea.iva"; week++)
             {
                 while (session.Pending != null && session.Pending.EventId != "evento.contabilidad.tarea.iva")
                 {
-                    session.Choose(session.Pending.AvailableOptions[0]);
+                    session.Choose(WithoutLeave(session));
                 }
 
                 if (player.Job == null)
@@ -264,8 +275,9 @@ namespace MistakesLife.Core.Tests
 
                 if (session.Pending == null)
                 {
-                    // Si al empezar el mes le repartieron otras tareas, vuelve a quedar solo la del IVA.
-                    if (!player.Job.Tasks.Any(t => t.Id == "tarea.contabilidad.iva" && !t.Done))
+                    // Vuelve a quedar solo la del IVA, para la semana que viene (si al empezar el mes le
+                    // repartieron otras, o si otro momento de esa semana, como un resfrío, la dejó pasar).
+                    if (!player.Job.Tasks.Any(t => t.Id == "tarea.contabilidad.iva" && !t.Done && t.DueWeek >= session.World.Date.TotalWeeks))
                     {
                         player.Job.Tasks.Clear();
                         player.Job.Tasks.Add(new WorkTask("tarea.contabilidad.iva", session.World.Date.TotalWeeks + 1));
@@ -281,7 +293,7 @@ namespace MistakesLife.Core.Tests
             }
 
             // Lo que pasó en esas semanas pudo mover cómo te ve tu jefa: las pruebas parten de 50.
-            player.Job.Performance = 50;
+            player.Job!.Performance = 50;
             return session;
         }
 

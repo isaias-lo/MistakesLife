@@ -1539,6 +1539,17 @@ namespace MistakesLife.Core.Events
                     MistakesLife.Core.Health.MedicalRecordRules.Note(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method),
                         args.Length == 2 ? args[1].AsText(method) : MistakesLife.Core.Health.MedicalEntry.Treated, ((EventScope)scope).Person, null);
                     return Value.Null;
+                case "retirar_remedio":
+                    // D8-E1c: en la opción del Cesfam, la farmacia del consultorio entrega gratis el
+                    // remedio de la receta, si lo tiene; si no, la receta se compra en la farmacia.
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text || ((EventScope)scope).Content.Diagnosis(args[0].AsText(method)) == null)
+                    {
+                        throw new ScriptException($"jugador.{method}: espera el diagnóstico de la receta, por ejemplo {method}('diagnostico.lumbago').");
+                    }
+
+                    MistakesLife.Core.Health.MedicineRules.FromClinic(((EventScope)scope).Content, _character, args[0].AsText(method));
+                    return Value.Null;
                 case "dar_licencia":
                 case "dar_licencia_mutual":
                     {
@@ -1866,6 +1877,13 @@ namespace MistakesLife.Core.Events
 
                     MistakesLife.Core.Health.HealthPlaceRules.Attend(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
+                case "riesgo_enfermedad":
+                    // Enfermedades comunes (parte 1): por cuánto multiplican hoy su riesgo las causas que tiene.
+                    string sickId = EventScope.SingleText("jugador." + method, args);
+                    return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.RiskFactor(((EventScope)scope).World, ((EventScope)scope).Content, _character, sickId));
+                case "semanas_desde_diagnostico":
+                    string sinceId = EventScope.SingleText("jugador." + method, args);
+                    return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.WeeksSince(_character, sinceId, ((EventScope)scope).World.Date) ?? NeverAttendedWeeks);
                 case "riesgo":
                     string riskId = EventScope.SingleText("jugador." + method, args);
                     var risk = MistakesLife.Core.Health.MedicalRecordRules.Risks(((EventScope)scope).World, ((EventScope)scope).Content, _character)

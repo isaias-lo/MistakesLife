@@ -586,6 +586,18 @@ namespace MistakesLife.Core.Game
             Health.DisabilityAidRules.Buy(World, Content, World.Player, aidId, used);
         }
 
+        /// <summary>
+        /// El jugador compra el remedio de su última receta de ese diagnóstico en esa forma (D8-E1c):
+        /// bioequivalente, de marca o en la farmacia popular.
+        /// </summary>
+        public void BuyMedicine(string diagnosisId, string formId)
+        {
+            RequireNoPending();
+            Health.MedicalEntry entry = World.Player.MedicalRecord.LastOrDefault(e => e.DiagnosisId == diagnosisId)
+                ?? throw new InvalidOperationException($"La ficha no tiene {diagnosisId}.");
+            Health.MedicineRules.Buy(World, Content, World.Player, entry, formId);
+        }
+
         /// <summary>El jugador postula una ayuda técnica a la ayuda del Estado (D8-3b parte 3).</summary>
         public void ApplyDisabilityAid(string aidId)
         {

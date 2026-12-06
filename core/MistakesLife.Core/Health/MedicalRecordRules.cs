@@ -50,13 +50,52 @@ namespace MistakesLife.Core.Health
                 throw new ScriptException($"jugador.anotar_ficha('{diagnosisId}', '{state}'): ese estado no existe (usa {string.Join(", ", MedicalEntry.States)}).");
             }
 
+            DiagnosisDefinition definition = content.Diagnosis(diagnosisId)!;
             MedicalEntry? last = Latest(character, diagnosisId, world.Date);
-            if (last != null && last.State == state)
+            bool again = definition.Acute && last != null && last.Date.TotalWeeks < world.Date.TotalWeeks;
+            if (last != null && last.State == state && !again)
             {
                 return;
             }
 
-            character.MedicalRecord.Add(new MedicalEntry(diagnosisId, world.Date, state, doctor?.Id, placeId));
+            character.MedicalRecord.Add(new MedicalEntry(diagnosisId, world.Date, state, doctor?.Id, placeId,
+                ActiveCauses(world, content, character, definition).Select(c => c.Id).ToList()));
+        }
+
+        /// <summary>Las causas de ese diagnóstico que tiene hoy, en el orden del paquete.</summary>
+        public static IReadOnlyList<DiagnosisCauseDefinition> ActiveCauses(World world, ContentDatabase content, Character character, DiagnosisDefinition diagnosis)
+        {
+            if (diagnosis.Causes.Count == 0)
+            {
+                return Array.Empty<DiagnosisCauseDefinition>();
+            }
+
+            var scope = new EventScope(world, content, character, null, readOnly: true);
+            return diagnosis.Causes
+                .Where(c => c.CompiledWhen != null && c.CompiledWhen.Evaluate(scope).AsBool(c.Id))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Por cuánto se multiplica hoy su riesgo de enfermarse de eso: el producto de las causas que
+        /// tiene (1 si no tiene ninguna). Los eventos lo usan con <c>probabilidad_por</c>.
+        /// </summary>
+        public static double RiskFactor(World world, ContentDatabase content, Character character, string diagnosisId)
+        {
+            DiagnosisDefinition? diagnosis = content.Diagnosis(diagnosisId);
+            if (diagnosis == null)
+            {
+                throw new ScriptException($"jugador.riesgo_enfermedad('{diagnosisId}'): ese diagnóstico no existe (packs/*/salud/).");
+            }
+
+            return ActiveCauses(world, content, character, diagnosis).Aggregate(1.0, (factor, cause) => factor * cause.Factor);
+        }
+
+        /// <summary>Cuántas semanas pasaron desde la última vez que le dijeron ese diagnóstico, o null si nunca.</summary>
+        public static int? WeeksSince(Character character, string diagnosisId, GameDate now)
+        {
+            MedicalEntry? last = Latest(character, diagnosisId, now);
+            return last == null ? (int?)null : now.WeeksSince(last.Date);
         }
 
         /// <summary>La última línea de ese diagnóstico hasta esa fecha, o null.</summary>

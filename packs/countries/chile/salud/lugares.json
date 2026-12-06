@@ -19,7 +19,7 @@
     }
   ],
   "comunas": [
-    { "comuna": "comuna.puente_alto", "esperanza_vida_mujeres": 80.42, "esperanza_vida_hombres": 75.34, "anio": 2015, "fuente": "fuente.salud.comision_pensiones" },
+    { "comuna": "comuna.puente_alto", "farmacia_popular": true, "esperanza_vida_mujeres": 80.42, "esperanza_vida_hombres": 75.34, "anio": 2015, "fuente": "fuente.salud.comision_pensiones" },
     { "comuna": "comuna.la_pintana", "fuente": "fuente.salud.comision_pensiones" },
     { "comuna": "comuna.maipu", "esperanza_vida_mujeres": 80.52, "esperanza_vida_hombres": 75.57, "anio": 2015, "fuente": "fuente.salud.comision_pensiones" },
     { "comuna": "comuna.las_condes", "esperanza_vida_mujeres": 85.03, "esperanza_vida_hombres": 79.54, "anio": 2015, "fuente": "fuente.salud.comision_pensiones" }

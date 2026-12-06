@@ -254,5 +254,36 @@ namespace MistakesLife.Core.Tests
             Assert.True(Check(world, "jugador.vive_con_papa"));
             Assert.False(Check(world, Content.GetEvent("evento.chile.familia.sin_papas").Conditions!));
         }
+
+        [Fact]
+        public void TeQuedasConTuMama_SeFijaLaPension_YDespuesPuedeNoLlegar()
+        {
+            LifeSession session = WithBothParents();
+            World world = session.World;
+            // La pensión se fija desde que el niño tiene 2 años (antes no vive el momento).
+            new Simulation.WeekCycle().AdvanceWeeks(world, 3 * GameDate.WeeksPerYear, out _);
+            if (!BirthFamilyRules.ParentsTogether(world, world.Player))
+            {
+                return;
+            }
+
+            Separate(world, 0);
+            Assert.True(Check(world, Content.GetEvent("evento.chile.familia.pension_fijada").Conditions!));
+            Assert.False(Check(world, Content.GetEvent("evento.chile.familia.pension_no_llego").Conditions!));
+
+            Apply(world, "evento.chile.familia.pension_fijada", 0, Mother(world));
+
+            Assert.True(Check(world, Content.GetEvent("evento.chile.familia.pension_no_llego").Conditions!));
+            Apply(world, "evento.chile.familia.pension_no_llego", 1, Mother(world));
+            Assert.Contains(world.Journal, e => e.TextKey == "diario.familia.pension_no_llego");
+        }
+
+        [Fact]
+        public void ConCuidadoCompartido_NoHayPensionQueFijar()
+        {
+            World world = WithBothParents().World;
+            Separate(world, 2);
+            Assert.False(Check(world, Content.GetEvent("evento.chile.familia.pension_fijada").Conditions!));
+        }
     }
 }

@@ -1,0 +1,49 @@
+{
+  "remedios": [
+    {
+      "id": "remedio.paracetamol",
+      "en_cesfam": true,
+      "formas": [
+        { "id": "forma.popular", "precio": 360 },
+        { "id": "forma.bioequivalente", "precio": 1399 },
+        { "id": "forma.marca", "precio": 3490 }
+      ]
+    },
+    {
+      "id": "remedio.ibuprofeno",
+      "en_cesfam": true,
+      "formas": [
+        { "id": "forma.popular", "precio": 1100 },
+        { "id": "forma.bioequivalente", "precio": 3199 },
+        { "id": "forma.marca", "precio": 5990 }
+      ]
+    },
+    {
+      "id": "remedio.ketoprofeno",
+      "en_cesfam": false,
+      "formas": [
+        { "id": "forma.popular", "precio": 5500 },
+        { "id": "forma.bioequivalente", "precio": 16599 },
+        { "id": "forma.marca", "precio": 21999 }
+      ]
+    },
+    {
+      "id": "remedio.sertralina",
+      "en_cesfam": true,
+      "formas": [
+        { "id": "forma.popular", "precio": 1500 },
+        { "id": "forma.bioequivalente", "precio": 3499 },
+        { "id": "forma.marca", "precio": 35990 }
+      ]
+    },
+    {
+      "id": "remedio.zopiclona",
+      "en_cesfam": false,
+      "formas": [
+        { "id": "forma.popular", "precio": 1115 },
+        { "id": "forma.bioequivalente", "precio": 6290 },
+        { "id": "forma.marca", "precio": 12990 }
+      ]
+    }
+  ]
+}

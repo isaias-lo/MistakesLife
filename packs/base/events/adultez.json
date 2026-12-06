@@ -203,7 +203,8 @@
   {
     "id": "evento.diagnostico_hipertension",
     "condiciones": "jugador.edad >= 40 && !jugador.tiene('hipertension')",
-    "probabilidad_anual": 0.02,
+    "probabilidad_anual": 0.016,
+    "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.hipertension')",
     "dia_clave": true,
     "tono": "grave",
     "hora": "11:20",
@@ -265,7 +266,8 @@
   {
     "id": "evento.diagnostico_diabetes",
     "condiciones": "jugador.edad >= 45 && !jugador.tiene('diabetes')",
-    "probabilidad_anual": 0.012,
+    "probabilidad_anual": 0.009,
+    "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.diabetes')",
     "dia_clave": true,
     "tono": "grave",
     "hora": "10:10",

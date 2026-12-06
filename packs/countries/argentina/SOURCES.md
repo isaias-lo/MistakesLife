@@ -263,3 +263,9 @@ Revisado el 06-12-2026.
 | La referencia del dueño anterior a veces no dice la verdad | — | `referencia_miente` 0,2: **estimación** |
 | Edad de los interesados | — | `edad_postulantes` [24, 60]: **estimación** |
 | Ganancias por el alquiler | — | Todavía no se cobra (**simplificación**: el juego no tiene Ganancias de personas) |
+
+## Cuota alimentaria (familia_crecer.json, F2d)
+
+- `pension_fijada` 0,5 al año: ESTIMADO, como en Chile.
+- `pension_no_llego` 0,15 al año: calibrado para que ~68 % de las vidas con cuota no la reciban o la reciban irregular, como UNICEF Argentina (julio 2024: 56 % de las madres no recibe la cuota y 68 % si se suman quienes la reciben de forma irregular; el 61 % de los casos por mala relación).
+- Duración: hasta los 21, o 25 si estudia (Código Civil y Comercial, arts. 658 y 663). Registro de Deudores Alimentarios Morosos (CABA, Ley 269): no se puede sacar el registro de conducir ni abrir cuentas.

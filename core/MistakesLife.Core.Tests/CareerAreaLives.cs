@@ -768,8 +768,37 @@ namespace MistakesLife.Core.Tests
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
             }
 
+            // La caída en la casa (D8-3b parte 3) pasa unas 0,3 veces al año con la secuela: en 10
+            // semanas dependía de la suerte (y de cuántos momentos más tenía esa vida). Se siguen
+            // vidas con la pensión aprobada, hasta dos años cada una, hasta que pase.
+            for (int i = 0; i < 20 && !seen.Contains(HomeFallEvent); i++)
+            {
+                var session = new LifeSession(content, 2700 + (ulong)i, "pais.chile");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Pension.HasValue)
+                {
+                    continue;
+                }
+
+                player.Disability = new Health.Disability(world.Date, "diagnostico.cancer", "secuela.movilidad_reducida", Health.DisabilityStatus.Approved)
+                {
+                    Degree = Health.DisabilityDegree.Total,
+                    Decided = world.Date,
+                    Pension = 300000,
+                    Payer = Health.DisabilityRules.InsuredPayer,
+                    Step = Health.DisabilityRules.JobStep,
+                };
+                int before = world.EventHistory.Count;
+                PlayUntilWeek(session, player.AgeInWeeks(world.Date) + (2 * GameDate.WeeksPerYear));
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
             return seen;
         }
+
+        private const string HomeFallEvent = "evento.chile.invalidez.caida_casa";
 
         /// <summary>
         /// Vidas de 25 años con Flechazo que hacen match, conversan e invitan a una cita en cada
@@ -1122,7 +1151,7 @@ namespace MistakesLife.Core.Tests
         {
             var seen = new HashSet<string>();
             string prefix = "evento." + country.Substring("pais.".Length) + ".familia.";
-            string[] steps = { "nuevo_hermano", "separacion_papas", "pareja_mama", "pareja_papa", "hermano_papa" };
+            string[] steps = { "nuevo_hermano", "separacion_papas", "pension_fijada", "pension_no_llego", "pareja_mama", "pareja_papa", "hermano_papa" };
             for (int i = 0; i < lives; i++)
             {
                 var session = new LifeSession(content, 2500 + (ulong)i, country);

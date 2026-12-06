@@ -548,5 +548,15 @@
     "diario": "diario.familia.sin_papas_residencia",
     "titulo": "capitulo.familia.sin_papas_residencia",
     "peso": 10
+  },
+  {
+    "diario": "diario.familia.pension_fijada",
+    "titulo": "capitulo.familia.pension_fijada",
+    "peso": 2
+  },
+  {
+    "diario": "diario.familia.pension_no_llego",
+    "titulo": "capitulo.familia.pension_no_llego",
+    "peso": 4
   }
 ]
