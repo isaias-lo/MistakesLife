@@ -15,6 +15,14 @@ namespace MistakesLife.Core.Education
     {
         public const string SystemId = "sistema.carreras";
 
+        private readonly Content.ContentDatabase? _content;
+
+        /// <summary>Con el contenido, lo que rinde en la pega también mira sus ayudas técnicas (D8-3b parte 3).</summary>
+        public CareerSystem(Content.ContentDatabase? content = null)
+        {
+            _content = content;
+        }
+
         public string Id => SystemId;
 
         public WeekPhase Phase => WeekPhase.Systems;
@@ -33,7 +41,7 @@ namespace MistakesLife.Core.Education
 
             foreach (Character worker in world.Characters.Where(c => c.IsAlive && c.Job?.Position != null).OrderBy(c => c.Id))
             {
-                Economy.CareerLadder.AdvanceMonth(worker);
+                Economy.CareerLadder.AdvanceMonth(worker, _content);
             }
         }
     }

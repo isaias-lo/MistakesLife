@@ -1282,6 +1282,28 @@ namespace MistakesLife.Unity.Editor
                 GiveDisability(content, life, approved: true);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez.png"), health: "invalidez");
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-invalidez-salud.png"), health: "entrada");
+
+                // Tu pieza (D8-3b parte 3): la hoja de la primera ayuda (pagar o esperar) y, después de
+                // comprar la barra y la silla con brazos, la pieza antes y ahora con las fichas.
+                if (life.DisabilityHome() != null)
+                {
+                    MistakesLife.Core.Characters.Character owner = life.Session.World.Player;
+                    decimal money = owner.Money;
+                    owner.Money += 500000;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pieza-ayuda.png"), health: "ayuda");
+                    foreach (DisabilityAidRowView aid in life.DisabilityHome()!.Aids)
+                    {
+                        MistakesLife.Core.Health.DisabilityAidRules.Buy(life.Session.World, content, owner, aid.Id, used: false);
+                    }
+
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pieza.png"), health: "pieza");
+                    owner.Money = money;
+                }
+                else
+                {
+                    Debug.LogWarning("Capturas: la invalidez no trae ayudas técnicas; no sale pantalla-pieza.png.");
+                }
+
                 life.Session.World.Player.Disability = null;
             }
             else

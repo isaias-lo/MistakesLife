@@ -88,5 +88,33 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evento.chile.invalidez.caida_casa",
+    "condiciones": "jugador.invalidez != '' && !jugador.con_licencia",
+    "probabilidad_anual": 1,
+    "probabilidad_por": "jugador.riesgo_caida_casa",
+    "lugar": "lugar.casa",
+    "dia_clave": true,
+    "tono": "grave",
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.invalidez.caida_casa.pedir_ayuda",
+        "urgente": true,
+        "efectos": [
+          "jugador.salud -= 5",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.invalidez.caida_casa.solo",
+        "tendencia": "8 + jugador.neuroticismo / 10",
+        "efectos": [
+          "jugador.salud -= 10",
+          "jugador.felicidad -= 5"
+        ]
+      }
+    ]
   }
 ]

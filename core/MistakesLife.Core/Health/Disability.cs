@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MistakesLife.Core.Time;
 
 namespace MistakesLife.Core.Health
@@ -83,6 +84,9 @@ namespace MistakesLife.Core.Health
         /// citan: es la persona que se ve en la sala cuando va a contar su caso.
         /// </summary>
         public int? BoardDoctorId { get; internal set; }
+
+        /// <summary>Sus ayudas técnicas: las que tiene y las que postuló (D8-3b parte 3).</summary>
+        public List<DisabilityAid> Aids { get; } = new List<DisabilityAid>();
 
         /// <summary>Si ya resolvió qué pasa con su pega después del dictamen.</summary>
         public bool JobSettled { get; internal set; }

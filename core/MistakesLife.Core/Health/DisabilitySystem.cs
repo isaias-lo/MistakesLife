@@ -52,6 +52,7 @@ namespace MistakesLife.Core.Health
             }
 
             Advance(world, player, disability, rules);
+            DisabilityAidRules.Advance(world, _content, player);
             if (DisabilityRules.KeepsOnLeave(player) && last != null && player.Job != null
                 && !SickLeaveRules.OnLeave(player, context.Date))
             {

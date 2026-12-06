@@ -535,6 +535,10 @@ namespace MistakesLife.Core.Saving
             // 85 → 86: la carpeta de papeles (D15-5c). Un guardado viejo no tiene carpeta: la primera
             // semana se anota lo que ya tiene (contrato vigente, títulos, arriendo, casa, licencias).
             [85] = save => { },
+
+            // 86 → 87: las ayudas técnicas de la invalidez (D8-3b parte 3). Una invalidez guardada no
+            // tiene ayudas: la persona las compra o las postula desde hoy.
+            [86] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

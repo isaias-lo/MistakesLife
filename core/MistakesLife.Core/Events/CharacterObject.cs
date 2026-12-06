@@ -278,6 +278,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(_character.Disability?.SecondOpinion ?? false);
                 case "secuela":
                     return Value.FromText(_character.Disability?.SequelId ?? string.Empty);
+                case "riesgo_caida_casa":
+                    return Value.FromNumber(MistakesLife.Core.Health.DisabilityAidRules.HomeFallRisk(((EventScope)scope).Content, _character));
                 case "tardes_libres":
                     return Value.FromNumber(FreeTimeRules.Left(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "companeros":
@@ -2243,6 +2245,9 @@ namespace MistakesLife.Core.Events
             {
                 case "tiene":
                     return Value.FromBool(_character.HasFlag(flag));
+                case "tiene_ayuda":
+                    // Si tiene esa ayuda técnica de la invalidez (D8-3b parte 3): silla de ruedas, bastón...
+                    return Value.FromBool(MistakesLife.Core.Health.DisabilityAidRules.Has(_character, flag));
                 case "cursa":
                     // Si ese ramo está en la malla del semestre que cursa (D5a4).
                     return Value.FromBool(_character.Studies is CareerStudies taking

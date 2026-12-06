@@ -569,6 +569,7 @@ namespace MistakesLife.Core.Events
         private static bool Passes(EventDefinition definition, EventScope scope) =>
             InCountry(definition, scope.Subject)
             && !(Health.SickLeaveRules.OnLeave(scope.Subject, scope.World.Date) && Health.SickLeaveRules.Holds(definition))
+            && !Health.DisabilityAidRules.Holds(scope.Content, scope.Subject, definition)
             && (definition.CompiledConditions == null || definition.CompiledConditions.IsTrue(scope));
 
         private static bool HasHappened(World world, string eventId, int characterId) =>

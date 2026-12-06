@@ -582,6 +582,26 @@ Pedido de Isaias del 04-12-2026: realismo y pequeños retos. Tu pareja tiene que
 | La invalidez no es causa de despido | Código del Trabajo, art. 161 bis | El jugador decide: media jornada, seguir o dejar la pega |
 | Licencias de más de 52 semanas: la COMPIN se pronuncia sobre si la persona se recupera y la deriva a pedir la pensión de invalidez | SUSESO, Compendio de licencias médicas | Mientras dura el trámite, el médico renueva la licencia cada 30 días (`licencia_dias`) |
 
+## Ayudas técnicas de la invalidez (D8-3b parte 3, 2026-12-06, `salud/invalidez.json`: `secuelas`, `ayudas`, `ayuda_estado`)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Silla de ruedas estándar plegable: $73.990 a $144.990 nueva | [Lider](https://www.lider.cl/ip/salud-y-bienestar/silla-de-ruedas-estandar/07249386148249), [Easy](https://www.easy.cl/silla-de-ruedas-standard-plegable-gris-mk00e8i7ux/p) (diciembre de 2026) | `precio: 110000` (el medio del rango) |
+| Bastón ortopédico de aluminio: $6.990 a $29.990 | Falabella, Paris (diciembre de 2026) | `precio: 15000` |
+| Barra de apoyo de acero inoxidable: $8.390 a $48.990 | [Sodimac](https://www.sodimac.cl/sodimac-cl/category/scat922150/Seguridad-Bano-y-Movilidad-Reducida) (diciembre de 2026) | `precio: 30000` (con tornillos) |
+| Lupa con luz LED: $15.729 a $40.990 | Lider, Mercado Libre, Falabella (diciembre de 2026) | `precio: 29000` |
+| Ayudas técnicas de Senadis: se postula una vez al año (convocatoria 2026 del 5 de marzo al 7 de abril), con inscripción en el Registro Nacional de la Discapacidad, estar en el 70 % más vulnerable del Registro Social de Hogares (requisito nuevo de 2026) e indicación médica; se pueden pedir hasta dos ayudas; están las sillas de ruedas | [ChileAtiende, Programa regular de ayudas técnicas](https://www.chileatiende.gob.cl/fichas/140696-programa-regular-de-ayudas-tecnicas), [Ventanilla Única Social](https://www.ventanillaunicasocial.gob.cl/ficha/acceso/ayudas-tecnicas-personas-discapacidad) | `meses_postulacion: [3, 4]`, `tramo_ingresos: 0.7` |
+| Entre el 28 % y el 35 % de las personas de 65 años o más se cae cada año | OMS, Informe mundial sobre la prevención de las caídas en la vejez (2007) | `caidas_al_ano: 0.3` en movilidad reducida y fatiga crónica |
+
+Estimaciones de las ayudas técnicas (marcadas en los bocetos que aprobó Isaias el 05-12-2026):
+- `precio_usada: 80000` de la silla: avisos de segunda mano de 2022 y 2023 en Yapo pedían cerca de $105.000, en precios de esos años.
+- Precio del bastón guiador ($15.000), la silla con brazos ($60.000) y el tensiómetro ($30.000): sin fuente todavía.
+- Senadis: `mes_respuesta: 8` (agosto) y `aprobacion: 0.6` (los cupos alcanzan para algunos): sin dato publicado del plazo ni de cuántos aprueban.
+- El tramo del Registro Social de Hogares se estima con el ingreso de la persona (sueldo y pensión) frente a los tramos de la ESI (`ingresos_del_pais`): el registro real mira el hogar entero.
+- La inscripción en el Registro Nacional de la Discapacidad se da por hecha con la invalidez aprobada (el trámite propio llega con la credencial, idea 13).
+- Lo que cambia: sin silla o bastón no pasan los momentos fuera de la casa (plaza, micro, carrete); sin lupa el desempeño en la pega baja 10 puntos al mes (`sin_ella_rindes_menos`); la barra baja las caídas a la mitad (`baja_caidas: 0.5`). Son traducciones al juego de lo que hace cada ayuda, sin una cifra publicada.
+- Para personas con invalidez de cualquier edad se usa la cifra de caídas de la OMS para mayores de 65.
+
 Estimaciones por revisar (no encontré la cifra publicada o no pude abrir el documento desde acá):
 - La tasa de aprobación (42,9 %) y la del reclamo (4,6 %) salen de los resultados de un buscador, no del PDF abierto: hay que confirmarlas. No sé si el 42,9 % es de todas las solicitudes o de un grupo.
 - `parte_total: 0.7` (cuántas de las aprobadas son invalidez total), `aprobacion_fuerte: 0.25`, `aprobacion_exagera: 0.3` y `reclamo_gana_con_examen: 0.1`: sin dato. Son decisiones del jugador con un efecto razonable: hacerse el fuerte o exagerar bajan la probabilidad, y un examen nuevo la sube.
