@@ -92,7 +92,7 @@ namespace MistakesLife.Unity
         /// <summary>Para las capturas: deja la pantalla bajada hasta la tarjeta de la junta de accionistas.</summary>
         public static bool ShowMeetingForCapture { get; set; }
 
-        /// <summary>La tarjeta de la junta dibujada en esta página (para bajar hasta ella en las capturas).</summary>
+        /// <summary>Hasta dónde bajar en las capturas: la tarjeta de la junta en Hoy, y en la ficha quién vota (para que se vean los botones de votar).</summary>
         private static RectTransform? _meetingCard;
 
         /// <summary>Lo que contestó la corredora a tu última orden (se muestra una vez, arriba de Lo tuyo).</summary>
@@ -767,9 +767,11 @@ namespace MistakesLife.Unity
             if (!compact)
             {
                 Kicker(card, presenter.Text("ui.mercado.junta.quien_vota"));
+                RectTransform owners = UiFactory.Column(card, "Quién vota", 0, 10);
+                _meetingCard = owners;
                 foreach (MercadoOwnerView owner in meeting.Owners)
                 {
-                    Owner(card, owner);
+                    Owner(owners, owner);
                 }
 
                 UiFactory.Label(card, meeting.SeatLabel, TextSize.Note, Theme.MercadoMuted);
