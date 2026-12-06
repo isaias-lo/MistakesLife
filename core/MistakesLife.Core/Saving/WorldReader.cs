@@ -597,6 +597,35 @@ namespace MistakesLife.Core.Saving
                 character.BudgetSince[since.Key] = since.Value;
             }
 
+            foreach (KeyValuePair<string, int> since in d.StatusSince ?? new Dictionary<string, int>())
+            {
+                character.StatusSince[since.Key] = since.Value;
+            }
+
+            foreach (KeyValuePair<string, int> bar in d.BarsLastMonth ?? new Dictionary<string, int>())
+            {
+                character.BarsLastMonth[bar.Key] = bar.Value;
+            }
+
+            foreach (PaperData paper in d.Papers ?? new List<PaperData>())
+            {
+                character.Papers.Add(new Paper(paper.Kind, paper.Week, paper.Subject, paper.Issuer, paper.Number));
+            }
+
+            if (d.PaperTrail != null)
+            {
+                character.PaperTrail = new PaperTrail
+                {
+                    ContractOpen = d.PaperTrail.ContractOpen,
+                    ContractCompany = d.PaperTrail.ContractCompany,
+                    Degrees = d.PaperTrail.Degrees,
+                    Lease = d.PaperTrail.Lease,
+                    Home = d.PaperTrail.Home,
+                    Disability = d.PaperTrail.Disability,
+                    SchoolStage = d.PaperTrail.SchoolStage,
+                };
+            }
+
             foreach (string flag in d.Flags)
             {
                 character.SetFlag(flag);

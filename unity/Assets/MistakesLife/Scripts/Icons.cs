@@ -65,6 +65,9 @@ namespace MistakesLife.Unity
         /// <summary>Tu plata de niño, en efectivo (D6-1a): una moneda.</summary>
         public const string Coin = "moneda";
 
+        /// <summary>Tu carpeta de papeles (D15-5c): una carpeta con su pestaña.</summary>
+        public const string Folder = "carpeta";
+
         /// <summary>Un círculo lleno, para el fondo de los íconos de las barras.</summary>
         public const string Disc = "disco";
 
@@ -108,6 +111,8 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M5 7h14").Stroke("M5 12h14").Stroke("M5 17h14");
                 case Disc:
                     return new VectorIcon().FillCircle(12f, 12f, 12f);
+                case Folder:
+                    return new VectorIcon().Stroke("M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2H19a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z").Stroke("M3.5 10.5h17");
                 case Bill:
                     return new VectorIcon().StrokeRect(2f, 6f, 20f, 12f, 1.8f).StrokeCircle(12f, 12f, 3f)
                         .FillCircle(5.5f, 9.5f, 1f).FillCircle(18.5f, 14.5f, 1f);
