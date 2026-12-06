@@ -9,6 +9,9 @@ namespace MistakesLife.Core.Saving
 
         public int RemainingInstallments { get; set; }
 
+        /// <summary>Las cuotas del plan de pago (idea 23 de Dinero); 0 en guardados de antes de la versión 88.</summary>
+        public int TotalInstallments { get; set; }
+
         public int MonthsLate { get; set; }
 
         public double PriceIndex { get; set; }

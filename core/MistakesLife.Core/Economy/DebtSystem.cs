@@ -242,7 +242,7 @@ namespace MistakesLife.Core.Economy
                 }
 
                 debt.MonthsLate = 0;
-                debt.RemainingInstallments = type.RescheduleInstallments.Value;
+                debt.StartPlan(type.RescheduleInstallments.Value);
                 count++;
             }
 
@@ -267,7 +267,7 @@ namespace MistakesLife.Core.Economy
             else
             {
                 debt.Balance += amount;
-                debt.RemainingInstallments = type.Installments;
+                debt.StartPlan(type.Installments);
             }
 
             if (type.GivesMoney)

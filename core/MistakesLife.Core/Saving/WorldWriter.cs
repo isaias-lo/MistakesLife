@@ -499,6 +499,7 @@ namespace MistakesLife.Core.Saving
                     TypeId = d.TypeId,
                     Balance = d.Balance,
                     RemainingInstallments = d.RemainingInstallments,
+                    TotalInstallments = d.TotalInstallments,
                     MonthsLate = d.MonthsLate,
                     PriceIndex = d.PriceIndex,
                     AnnualRate = d.AnnualRate,

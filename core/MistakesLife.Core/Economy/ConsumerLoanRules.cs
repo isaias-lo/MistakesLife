@@ -159,7 +159,7 @@ namespace MistakesLife.Core.Economy
             else
             {
                 debt.Balance += quote.Amount + quote.Tax;
-                debt.RemainingInstallments = months;
+                debt.StartPlan(months);
             }
 
             character.Move(world.Date, LoanMovement, quote.Amount, loan.Debt);

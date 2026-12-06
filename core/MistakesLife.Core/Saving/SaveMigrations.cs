@@ -539,6 +539,10 @@ namespace MistakesLife.Core.Saving
             // 86 → 87: las ayudas técnicas de la invalidez (D8-3b parte 3). Una invalidez guardada no
             // tiene ayudas: la persona las compra o las postula desde hoy.
             [86] = save => { },
+
+            // 87 → 88: las deudas con cuenta regresiva (idea 23 de Dinero). Una deuda guardada no sabe
+            // con cuántas cuotas empezó: se lee con 0 y Tu dinero muestra solo las que le quedan.
+            [87] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

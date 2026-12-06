@@ -12,7 +12,9 @@ namespace MistakesLife.Unity
 {
     /// <summary>
     /// Tu dinero con las piezas y con vida (D15-3h, bocetos aprobados por Isaias el 03-12-2026:
-    /// "la boleta del mes" más las ideas 1, 2, 4 y 5). A pantalla completa, con la franja Pacífico:
+    /// "la boleta del mes" más las ideas 1, 2, 4 y 5; y las ideas 21 a 24 aprobadas el 06-12-2026:
+    /// tu colchón en meses, lo que se cobra el mes que viene, tu mes contra el anterior y tus deudas
+    /// con cuenta regresiva). A pantalla completa, con la franja Pacífico:
     /// lo que tienes en grande, que sube contando cuando te pagaron; la línea de tus últimos meses
     /// con la causa del bajón; la boleta del mes en papel, con su timbre "Pagada" o "Atrasada";
     /// las puertas a tu banco y tu presupuesto; y lo que decides tú. Al tocar "Sueldo líquido" se
@@ -55,6 +57,17 @@ namespace MistakesLife.Unity
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             Draw(true);
+        }
+
+        /// <summary>Para las capturas: baja hasta el final de Tu dinero (tu mes contra el anterior y lo que debes).</summary>
+        public void ScrollToEnd()
+        {
+            Canvas.ForceUpdateCanvases();
+            ScrollRect? scroll = _body.GetComponentInParent<ScrollRect>();
+            if (scroll != null)
+            {
+                scroll.verticalNormalizedPosition = 0f;
+            }
         }
 
         public void Close()
@@ -126,6 +139,9 @@ namespace MistakesLife.Unity
                 }
             }
 
+            DrawCushion(presenter, money, moving);
+            DrawDue(money);
+
             // Tu plata en el tiempo: la línea se dibuja de izquierda a derecha al entrar.
             if (money.History.Count > 0)
             {
@@ -148,6 +164,12 @@ namespace MistakesLife.Unity
                 {
                     Moves.Run(graph.gameObject, 0.8f, t => graph.Shown = t, 0.15f);
                 }
+            }
+
+            // Tu mes contra el anterior (idea 22): la flecha y la frase con "más" o "menos".
+            if (money.TrendLabel.Length > 0)
+            {
+                Pieces.Trend(_body, money.TrendDirection, true, money.TrendLabel, money.TrendNote.Length > 0 ? money.TrendNote : null);
             }
 
             // La boleta del mes, en papel, con su timbre.
@@ -187,12 +209,24 @@ namespace MistakesLife.Unity
                 }
             }
 
-            if (money.Debts.Count > 0)
+            // Lo que debes (idea 23): cada deuda con su cuenta regresiva y la barra de lo pagado.
+            if (money.DebtPlans.Count > 0)
             {
-                Pieces.Section(_body, presenter.Text("ui.dinero.debes"), money.Debts.Count.ToString());
-                foreach (MoneyLineView debt in money.Debts)
+                Pieces.Section(_body, presenter.Text("ui.dinero.debes"), money.DebtPlans.Count.ToString());
+                foreach (DebtPlanView debt in money.DebtPlans)
                 {
-                    Pieces.Row(_body, debt.Label, debt.AmountLabel, debt.Note.Length > 0 ? debt.Note : null, debt.Note.Length > 0 ? RowTone.Bad : RowTone.Normal);
+                    RowTone tone = debt.Late ? RowTone.Bad : RowTone.Normal;
+                    if (debt.PaidShare < 0)
+                    {
+                        Pieces.Row(_body, debt.Label, debt.BalanceLabel, debt.Plan, tone);
+                        continue;
+                    }
+
+                    RectTransform row = Pieces.MeterRow(_body, debt.Label, debt.BalanceLabel, debt.Plan, debt.Left, (float)debt.PaidShare, tone, null);
+                    if (moving)
+                    {
+                        GrowMeter(row, (float)debt.PaidShare, 0.4f);
+                    }
                 }
             }
 
@@ -225,6 +259,61 @@ namespace MistakesLife.Unity
             }
 
             DrawActions(presenter);
+        }
+
+        /// <summary>
+        /// Tu colchón (idea 21): cuántos meses vives sin sueldo con lo que tienes, con su palabra
+        /// ("corto", "justo", "bien") y la barra que se llena a los seis meses que recomiendan.
+        /// </summary>
+        private void DrawCushion(LifePresenter presenter, MoneyView money, bool moving)
+        {
+            if (money.CushionLabel.Length == 0)
+            {
+                return;
+            }
+
+            RowTone tone = money.CushionLevel == MoneyView.CushionShort ? RowTone.Bad
+                : money.CushionLevel == MoneyView.CushionFine ? RowTone.Good
+                : RowTone.Normal;
+            float share = (float)money.CushionShare;
+            RectTransform row = Pieces.MeterRow(_body, presenter.Text("ui.dinero.colchon"), money.CushionLabel,
+                presenter.Text("ui.dinero.colchon.nota"), money.CushionWord, share, tone, null);
+            if (moving)
+            {
+                GrowMeter(row, share, 0.3f);
+            }
+        }
+
+        /// <summary>
+        /// Lo que se cobra el mes que viene (idea 24): el arriendo, las cuotas y las cuentas
+        /// atrasadas, cada una con su monto, y al final si te alcanza o cuánto te falta. Sin días.
+        /// </summary>
+        private void DrawDue(MoneyView money)
+        {
+            if (money.Due.Count == 0)
+            {
+                return;
+            }
+
+            Pieces.Section(_body, money.DueTitle);
+            foreach (MoneyLineView line in money.Due)
+            {
+                Pieces.Row(_body, line.Label, line.AmountLabel, line.Note.Length > 0 ? line.Note : null, line.Note.Length > 0 ? RowTone.Bad : RowTone.Normal);
+            }
+
+            UiFactory.Label(_body, money.DueNote, TextSize.Body, money.DueShort ? Theme.Bad : Theme.Good, FontStyles.Bold);
+        }
+
+        /// <summary>La barra de una fila con barra crece desde cero hasta su largo, una sola vez.</summary>
+        private static void GrowMeter(RectTransform row, float share, float delay)
+        {
+            RectTransform? fill = row.GetComponentsInChildren<RectTransform>(true).FirstOrDefault(r => r.name == "Relleno");
+            if (fill == null || share <= 0f)
+            {
+                return;
+            }
+
+            Moves.Run(fill.gameObject, 0.6f, t => fill.anchorMax = new Vector2(share * t, 1f), delay);
         }
 
         /// <summary>
