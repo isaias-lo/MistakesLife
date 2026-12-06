@@ -1197,7 +1197,7 @@ Para que la escena 3D cambie con la vida, un paquete puede traer objetos en `sce
 | `lugar` | `casa`, `barrio` o `trabajo` |
 | `condiciones` | Cuándo se ve (obligatorio). Las decisiones se pueden conectar con marcas: un efecto `jugador.marcar('tiene_perro')` y un objeto con `jugador.tiene('tiene_perro')` |
 
-Los objetos de la salud (paquete de Chile): `escena.casa.bono_y_receta` (se atendió en las últimas 4 semanas), `escena.casa.carpeta_isapre` (tiene un plan de isapre) y `escena.casa.licencia_reposo` (está con licencia médica: el velador junto a la cama con la licencia timbrada, los remedios, el vaso de agua y la lámpara, y una bandeja con té sobre la cama; D8-2b) y `escena.casa.muletas` (su licencia es por un accidente: dos muletas canadienses apoyadas en el muro, la bota ortopédica en el piso y el sobre de la radiografía en la cama; D8-2c).
+Los objetos de la salud (paquete de Chile): `escena.casa.bono_y_receta` (se atendió en las últimas 4 semanas), `escena.casa.carpeta_isapre` (tiene un plan de isapre) y `escena.casa.licencia_reposo` (está con licencia médica: el velador junto a la cama con la licencia timbrada, los remedios, el vaso de agua y la lámpara, y una bandeja con té sobre la cama; D8-2b) y `escena.casa.muletas` (su licencia es por un accidente: dos muletas canadienses apoyadas en el muro, la bota ortopédica en el piso y el sobre de la radiografía en la cama; D8-2c). Las enfermedades comunes (D8-E1b): `escena.casa.resfriado` (resfrío o influenza en las últimas 2 semanas: la caja de pañuelos y los pañuelos usados sobre la cama, y el basurero al lado) y `escena.casa.guatero` (lumbago en las últimas 3 semanas: el guatero con funda tejida sobre la cama y la caja del antiinflamatorio).
 
 Los objetos que vienen de las noticias (paquete de Chile): `escena.casa.mochila_emergencia` (armó la mochila), `escena.casa.grietas` (dejó la casa sin reparar después del terremoto), `escena.casa.velas` (temporal de las últimas 2 semanas) y `escena.barrio.escombros` (terremoto de los últimos 3 meses).
 
@@ -1261,11 +1261,23 @@ La ficha médica (D8-1) es el papel donde queda lo que los médicos le dijeron a
 | `diagnosticos[].id` | Id estable: `diagnostico.<nombre>`. Es la clave de su nombre en lang/ |
 | `diagnosticos[].marca` | La marca que los eventos ya ponen con ese diagnóstico. Una vida que la tenía antes de existir la ficha lo muestra igual, sin fecha |
 | `diagnosticos[].remedio` | Opcional. El remedio diario del tratamiento (`remedio.<nombre>`, con su nombre en lang/ y `id.dosis`). Sale en la ficha mientras se trata |
+| `diagnosticos[].agudo` | Opcional (enfermedades comunes, parte 1). `true` en lo que va y viene (un resfrío, un lumbago): cada vez que un médico lo dice queda una línea nueva, y la ficha muestra cuántas veces y la última, sin remedio diario |
+| `diagnosticos[].causas` | Opcional. Lo de la vida del jugador que sube el riesgo: `{ "id": "causa.pega_de_carga", "si": "jugador.oficio == 'oficio.maestro'", "por": 2.5 }`. `si` es una condición sobre `jugador` y `mundo`; `por` multiplica el riesgo (de un estudio, o marcado como estimación en SOURCES.md). Lo que dice el médico cuando la ve es la clave `causa.x` en lang/, y `causa.x.bien` cuando está bien. El momento de la enfermedad usa `"probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.x')"`, y `anotar_ficha` guarda las causas que tenía ese día: la consulta (`LifePresenter.LastConsult()`) las dice |
 | `riesgos[].id` | Id estable: `riesgo.<nombre>`. Sus líneas son `id.alto` e `id.bajo` |
 | `riesgos[].edad_minima` | Desde qué edad se mira |
 | `riesgos[].alto` | Cuándo el riesgo es alto, con lo que el jugador ya decidió (qué compra, cómo se mueve). Nunca se inventa un hábito |
 
 Un evento anota un diagnóstico con `jugador.anotar_ficha('diagnostico.x')` (o con `'sin_tratamiento'` como segundo valor) siempre después de que un médico lo dice: si el evento es con alguien (`con`), esa persona queda como quien lo dijo. La ficha solo crece y no repite una línea igual a la anterior.
+
+**Remedios con precio** (D8-E1c, idea 29). El archivo `salud/remedios.json` del paquete de un país lista lo que cuesta cada remedio en sus farmacias, y la consulta ofrece dónde sacarlo:
+
+| Campo | Qué es |
+|---|---|
+| `remedios[].id` | El `remedio.x` de un diagnóstico (tiene que recetarlo alguno). Su caja es la clave `remedio.x.caja` en lang/ del país |
+| `remedios[].en_cesfam` | `true` si la farmacia del consultorio lo entrega gratis: la opción del Cesfam del momento lleva `jugador.retirar_remedio('diagnostico.x')` |
+| `remedios[].formas` | Lista de `{ "id": "forma.bioequivalente", "precio": 1399 }` (precio de la caja en pesos del paquete, que se llevan a hoy con el índice de precios). `forma.popular` solo sale si la comuna donde vive tiene `"farmacia_popular": true` en `comunas` de `salud/`. Cada forma tiene su nombre `forma.x` y su explicación `forma.x.detalle` en lang/ del país |
+
+Comprar (`LifePresenter.BuyMedicine(forma)`) paga la caja hoy (movimiento `movimiento.farmacia` en Tu dinero) y devuelve 3 de salud; sacarlo gratis en el consultorio también. La ficha guarda dónde lo sacó y cuánto pagó.
 
 ### Dónde atenderse y la salud de la comuna (D8-1b)
 
@@ -1808,6 +1820,7 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `copago('atencion.x')`, `jugador.puede_atenderse('atencion.x')` | Lo que pagaría por esa atención con su previsión (dinero de los paquetes), y si su previsión le deja atenderse ahí |
 | `jugador.atenderse('atencion.x')` | Se atiende: paga el copago (queda en la cartola del mes) y se anota la fecha. Es un error si no puede atenderse ahí (solo efectos) |
 | `jugador.anotar_ficha('diagnostico.x')`, `jugador.anotar_ficha('diagnostico.x', 'sin_tratamiento')` | Anota un diagnóstico en la ficha médica, con la fecha de hoy y la persona del evento como el médico que lo dijo (solo efectos, D8-1) |
+| `jugador.retirar_remedio('diagnostico.x')` | En la opción del consultorio: si su farmacia tiene el remedio de esa receta (`en_cesfam`), se lo da gratis; si no, la receta queda para comprarla en la farmacia (solo efectos, D8-E1c) |
 | `jugador.veces_este_mes('accion.x')` | Cuántas veces hizo esa acción este mes, con quien sea |
 | `jugador.dar_licencia('diagnostico.x', días)` | El médico le da una licencia por esa causa (solo efectos, D8-2a; ver "Licencias médicas"). Sin trabajo, o en un país sin licencias, no pasa nada |
 | `jugador.dar_licencia_mutual('diagnostico.x', días)` | Licencia por un accidente del trabajo o de trayecto (D8-2c): la da y la paga la mutual (Ley 16.744), queda autorizada al tiro, sin meses cotizados y pagada desde el primer día. Con trabajo informal, sin subsidio |
@@ -1822,6 +1835,8 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.cita_flechazo`, `jugador.lugar_cita_flechazo` | Si tiene una cita de Flechazo esta semana, y en qué lugar (`lugar.barrio.cafe`, `bar` o `parque`; nada si no tiene) |
 | `jugador.atender_hora()` | Se atiende en su hora médica: paga lo que cobra ese médico con su previsión y la consulta queda anotada (solo efectos, D8-1b; es un error sin hora) |
 | `jugador.riesgo('riesgo.x')` | `'alto'` o `'bajo'` según su ficha, o `nada` si a su edad todavía no se mira |
+| `jugador.riesgo_enfermedad('diagnostico.x')` | Por cuánto multiplican hoy su riesgo de esa enfermedad las causas que tiene (el producto de sus `por`; 1 si no tiene ninguna) |
+| `jugador.semanas_desde_diagnostico('diagnostico.x')` | Semanas desde la última vez que un médico le dijo eso (9999 si nunca) |
 | `jugador.semanas_desde_atencion` | Semanas desde su última atención (9999 si nunca) |
 | `jugador.arrendar('tipo')` | Firma un contrato de ese tipo de vivienda en su comuna: deja la garantía (y recupera la del contrato anterior, si tenía) y vive por su cuenta (solo efectos) |
 | `jugador.renovar_arriendo()`, `jugador.dejar_arriendo()` | Renueva el contrato por otro plazo, o lo deja: recupera la garantía y vuelve a vivir con su familia (solo efectos) |

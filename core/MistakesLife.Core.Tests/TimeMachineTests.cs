@@ -451,6 +451,7 @@ namespace MistakesLife.Core.Tests
             // unos 446 KB. La familia que cambia en la infancia (familias F2b: hermanos menores y la pareja nueva
             // de tu mamá o tu papá, gente con nombre que sigue en cada foto) sumó ~11 % en promedio al medirla
             // antes de N17 (de 382 a 425 KB en las vidas 1 a 6); esta queda en unos 512 KB.
+            // Las enfermedades comunes (parte 1) suman su línea en la ficha, sus licencias y sus correos.
             // El tope deja margen para el contenido nuevo sin dejar que se dispare.
             Assert.True(bytes < 560_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
         }

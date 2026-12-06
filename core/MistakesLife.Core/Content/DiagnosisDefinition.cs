@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
 
 namespace MistakesLife.Core.Content
@@ -27,6 +28,21 @@ namespace MistakesLife.Core.Content
         /// </summary>
         [JsonProperty("remedio")]
         public string? Medicine { get; set; }
+
+        /// <summary>
+        /// Una enfermedad que va y viene (un resfrío, un lumbago): cada vez que el médico la dice
+        /// queda una línea nueva en la ficha. Las crónicas (la hipertensión) se anotan una vez.
+        /// </summary>
+        [JsonProperty("agudo")]
+        public bool Acute { get; set; }
+
+        /// <summary>
+        /// Lo de la vida del jugador que sube su riesgo (cargar peso, el invierno, las deudas). El
+        /// evento que la trae lo usa con <c>jugador.riesgo_enfermedad('diagnostico.x')</c> y el
+        /// médico las nombra al decir el diagnóstico.
+        /// </summary>
+        [JsonProperty("causas")]
+        public List<DiagnosisCauseDefinition> Causes { get; set; } = new List<DiagnosisCauseDefinition>();
 
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
