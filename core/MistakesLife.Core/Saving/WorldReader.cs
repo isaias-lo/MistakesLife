@@ -253,6 +253,18 @@ namespace MistakesLife.Core.Saving
                     LossPercent = disability.LossPercent, Pension = disability.Pension, Payer = disability.Payer, Step = disability.Step,
                     JobSettled = disability.JobSettled, BoardDoctorId = disability.BoardDoctorId,
                 };
+                foreach (DisabilityAidData aid in disability.Aids ?? new List<DisabilityAidData>())
+                {
+                    if (!Enum.TryParse(aid.Status, out Health.DisabilityAidStatus aidStatus))
+                    {
+                        throw new SaveFormatException($"Ayuda técnica desconocida: '{aid.Status}'.");
+                    }
+
+                    character.Disability.Aids.Add(new Health.DisabilityAid(aid.AidId, aid.Way, Date(aid.RequestedWeek), aidStatus)
+                    {
+                        Applied = Week(aid.AppliedWeek), Got = Week(aid.GotWeek), RejectionReason = aid.RejectionReason,
+                    });
+                }
             }
 
             foreach (GriefData grief in d.Griefs ?? new List<GriefData>())

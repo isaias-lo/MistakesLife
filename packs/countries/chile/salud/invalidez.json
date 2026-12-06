@@ -51,6 +51,156 @@
         "secuela": "secuela.movilidad_reducida",
         "probabilidad": 0.03
       }
-    ]
+    ],
+    "secuelas": [
+      {
+        "id": "secuela.movilidad_reducida",
+        "puedes": [
+          "ficha.invalidez.trabajo_sentado",
+          "ficha.invalidez.desde_casa"
+        ],
+        "no_puedes": [
+          "ficha.invalidez.salir_barrio",
+          "ficha.invalidez.cargar_peso",
+          "ficha.invalidez.turnos_pie"
+        ],
+        "caidas_al_ano": 0.3
+      },
+      {
+        "id": "secuela.vision_reducida",
+        "puedes": [
+          "ficha.invalidez.trabajo_voz",
+          "ficha.invalidez.letra_grande"
+        ],
+        "no_puedes": [
+          "ficha.invalidez.leer_letra_chica",
+          "ficha.invalidez.manejar",
+          "ficha.invalidez.turnos_noche"
+        ],
+        "caidas_al_ano": 0.0
+      },
+      {
+        "id": "secuela.fatiga_cronica",
+        "puedes": [
+          "ficha.invalidez.media_jornada",
+          "ficha.invalidez.trabajo_sentado"
+        ],
+        "no_puedes": [
+          "ficha.invalidez.jornada_completa",
+          "ficha.invalidez.turnos_largos"
+        ],
+        "caidas_al_ano": 0.3
+      },
+      {
+        "id": "secuela.corazon_delicado",
+        "puedes": [
+          "ficha.invalidez.trabajo_oficina",
+          "ficha.invalidez.caminar_tranquilo"
+        ],
+        "no_puedes": [
+          "ficha.invalidez.cargar_peso",
+          "ficha.invalidez.esfuerzos_grandes"
+        ],
+        "caidas_al_ano": 0.0
+      }
+    ],
+    "ayudas": [
+      {
+        "id": "ayuda.silla_ruedas",
+        "secuelas": [
+          "secuela.movilidad_reducida"
+        ],
+        "grado": "total",
+        "precio": 110000,
+        "precio_usada": 80000,
+        "ayuda_estado": true,
+        "devuelve": "ficha.invalidez.salir_barrio",
+        "sin_ella_no_pasan": [
+          "lugar.plaza",
+          "lugar.cancha",
+          "lugar.carrete",
+          "lugar.calle",
+          "lugar.micro",
+          "lugar.casino",
+          "lugar.casa_amigo",
+          "lugar.barrio.parque",
+          "lugar.barrio.cafe",
+          "lugar.barrio.bar"
+        ]
+      },
+      {
+        "id": "ayuda.baston",
+        "secuelas": [
+          "secuela.movilidad_reducida"
+        ],
+        "grado": "parcial",
+        "precio": 15000,
+        "ayuda_estado": true,
+        "devuelve": "ficha.invalidez.salir_barrio",
+        "sin_ella_no_pasan": [
+          "lugar.plaza",
+          "lugar.cancha",
+          "lugar.carrete",
+          "lugar.calle",
+          "lugar.micro",
+          "lugar.casino",
+          "lugar.casa_amigo",
+          "lugar.barrio.parque",
+          "lugar.barrio.cafe",
+          "lugar.barrio.bar"
+        ]
+      },
+      {
+        "id": "ayuda.barra_apoyo",
+        "secuelas": [
+          "secuela.movilidad_reducida",
+          "secuela.fatiga_cronica"
+        ],
+        "precio": 30000,
+        "baja_caidas": 0.5
+      },
+      {
+        "id": "ayuda.lupa_luz",
+        "secuelas": [
+          "secuela.vision_reducida"
+        ],
+        "precio": 29000,
+        "ayuda_estado": true,
+        "devuelve": "ficha.invalidez.leer_letra_chica",
+        "sin_ella_rindes_menos": 10
+      },
+      {
+        "id": "ayuda.baston_guiador",
+        "secuelas": [
+          "secuela.vision_reducida"
+        ],
+        "precio": 15000,
+        "ayuda_estado": true
+      },
+      {
+        "id": "ayuda.silla_brazos",
+        "secuelas": [
+          "secuela.fatiga_cronica"
+        ],
+        "precio": 60000
+      },
+      {
+        "id": "ayuda.tensiometro",
+        "secuelas": [
+          "secuela.corazon_delicado"
+        ],
+        "precio": 30000
+      }
+    ],
+    "ayuda_estado": {
+      "id": "programa.chile.senadis",
+      "meses_postulacion": [
+        3,
+        4
+      ],
+      "mes_respuesta": 8,
+      "tramo_ingresos": 0.7,
+      "aprobacion": 0.6
+    }
   }
 }

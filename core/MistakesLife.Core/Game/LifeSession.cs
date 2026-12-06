@@ -87,7 +87,7 @@ namespace MistakesLife.Core.Game
                 .Register(new Education.StudySystem(content))
                 .Register(new Education.GradeSystem(content))
                 .Register(new Education.StudentCouncilSystem(content))
-                .Register(new CareerSystem())
+                .Register(new CareerSystem(content))
                 .Register(new Education.UniversitySystem(content))
                 .Register(new CompanySystem(content))
                 .Register(new JobSearchSystem(content))
@@ -558,6 +558,20 @@ namespace MistakesLife.Core.Game
             }
 
             Health.HealthPlaceRules.Book(World, Content, World.Player, placeId, doctorId);
+        }
+
+        /// <summary>El jugador compra una ayuda técnica para su invalidez, nueva o usada (D8-3b parte 3).</summary>
+        public void BuyDisabilityAid(string aidId, bool used)
+        {
+            RequireNoPending();
+            Health.DisabilityAidRules.Buy(World, Content, World.Player, aidId, used);
+        }
+
+        /// <summary>El jugador postula una ayuda técnica a la ayuda del Estado (D8-3b parte 3).</summary>
+        public void ApplyDisabilityAid(string aidId)
+        {
+            RequireNoPending();
+            Health.DisabilityAidRules.Apply(World, Content, World.Player, aidId);
         }
 
         /// <summary>El jugador pide una visita a una casa en venta de la app de casas (D7b-1b): gasta una tarde libre.</summary>

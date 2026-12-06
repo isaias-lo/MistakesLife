@@ -3176,7 +3176,11 @@ namespace MistakesLife.Core.Content
 
                 if (DisabilityRules(country.Id) is DisabilityRulesDefinition disabilityRules)
                 {
-                    foreach (string key in Health.DisabilityRules.TextKeys.Concat(disabilityRules.Causes.Select(c => c.SequelId)))
+                    foreach (string key in Health.DisabilityRules.TextKeys.Concat(disabilityRules.Causes.Select(c => c.SequelId))
+                        .Concat(disabilityRules.Aids.Count > 0 ? Health.DisabilityAidRules.TextKeys : Array.Empty<string>())
+                        .Concat(disabilityRules.Aids.SelectMany(a => new[] { a.Id, a.Id + ".detalle" }))
+                        .Concat(disabilityRules.Sequels.SelectMany(q => q.Can.Concat(q.Cannot)))
+                        .Concat(disabilityRules.StateAid == null ? Array.Empty<string>() : new[] { disabilityRules.StateAid.Id }))
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                     }
@@ -3817,6 +3821,76 @@ namespace MistakesLife.Core.Content
             if (rules.Causes.GroupBy(c => c.DiagnosisId).Any(g => g.Count() > 1))
             {
                 _errors.Add(new ContentError(where, "cada diagnóstico va una sola vez en causas."));
+            }
+
+            ValidateDisabilityAids(where, rules);
+        }
+
+        /// <summary>Las secuelas, las ayudas técnicas y la ayuda del Estado de la invalidez (D8-3b parte 3).</summary>
+        private void ValidateDisabilityAids(string where, DisabilityRulesDefinition rules)
+        {
+            var sequels = new HashSet<string>(rules.Causes.Select(c => c.SequelId));
+            foreach (DisabilitySequelDefinition sequel in rules.Sequels)
+            {
+                if (!sequels.Contains(sequel.Id))
+                {
+                    _errors.Add(new ContentError(where, $"la secuela '{sequel.Id}' no sale de ninguna causa."));
+                }
+
+                if (sequel.YearlyFallRisk < 0 || sequel.YearlyFallRisk > 1)
+                {
+                    _errors.Add(new ContentError(where, $"caidas_al_ano de '{sequel.Id}' va entre 0 y 1."));
+                }
+
+                foreach (string chip in sequel.Can.Concat(sequel.Cannot))
+                {
+                    CheckId(where, chip, "ficha.");
+                }
+            }
+
+            if (rules.Sequels.GroupBy(s => s.Id).Any(g => g.Count() > 1) || rules.Aids.GroupBy(a => a.Id).Any(g => g.Count() > 1))
+            {
+                _errors.Add(new ContentError(where, "cada secuela y cada ayuda van una sola vez."));
+            }
+
+            foreach (DisabilityAidDefinition aid in rules.Aids)
+            {
+                CheckId(where, aid.Id, "ayuda.");
+                if (aid.SequelIds.Count == 0 || aid.SequelIds.Any(s => !sequels.Contains(s)))
+                {
+                    _errors.Add(new ContentError(where, $"la ayuda '{aid.Id}' necesita secuelas que salgan de las causas."));
+                }
+
+                if (aid.Degree.Length > 0 && aid.Degree != "total" && aid.Degree != "parcial")
+                {
+                    _errors.Add(new ContentError(where, $"el grado de '{aid.Id}' es 'total', 'parcial' o vacío."));
+                }
+
+                if (aid.Price <= 0 || aid.UsedPrice < 0 || aid.UsedPrice >= aid.Price || aid.WorkPenalty < 0 || aid.FallReduction < 0 || aid.FallReduction > 1)
+                {
+                    _errors.Add(new ContentError(where, $"'{aid.Id}': el precio va sobre 0, la usada más barata que la nueva, y baja_caidas entre 0 y 1."));
+                }
+
+                if (aid.Restores.Length > 0 && !rules.Sequels.Any(s => aid.SequelIds.Contains(s.Id) && s.Cannot.Contains(aid.Restores)))
+                {
+                    _errors.Add(new ContentError(where, $"'{aid.Id}' devuelve '{aid.Restores}', que no está en lo que no puedes de su secuela."));
+                }
+
+                if (aid.StateFunded && rules.StateAid == null)
+                {
+                    _errors.Add(new ContentError(where, $"'{aid.Id}' la financia el Estado, pero el país no tiene ayuda_estado."));
+                }
+            }
+
+            if (rules.StateAid is StateAidProgramDefinition program)
+            {
+                CheckId(where, program.Id, "programa.");
+                if (program.ApplicationMonths.Count == 0 || program.ApplicationMonths.Any(m => m < 1 || m > 12) || program.AnswerMonth < 1 || program.AnswerMonth > 12
+                    || program.ApplicationMonths.Contains(program.AnswerMonth) || program.AnswerMonth < program.ApplicationMonths.Max()
+                    || program.IncomeShare <= 0 || program.IncomeShare > 1 || program.Approval < 0 || program.Approval > 1)
+                {
+                    _errors.Add(new ContentError(where, "ayuda_estado: meses de 1 a 12, la respuesta el mismo año después de postular, tramo y aprobación entre 0 y 1."));
+                }
             }
         }
 

@@ -203,6 +203,37 @@ def esfera(nombre, centro, radio, mat, escala=(1.0, 1.0, 1.0), lados=24):
     return obj
 
 
+def aro(nombre, centro, radio, grueso, mat, eje="x", lados=32):
+    """Aro (toro) medido en Unity: una rueda o un aro de lupa. `eje` es el eje de Unity que lo
+    atraviesa (el eje de la rueda)."""
+    bm = bmesh.new()
+    pasos = 8
+    verts = []
+    for i in range(lados):
+        a = 2 * math.pi * i / lados
+        fila = []
+        for j in range(pasos):
+            b = 2 * math.pi * j / pasos
+            r = radio + grueso * math.cos(b)
+            fila.append(bm.verts.new((r * math.cos(a), r * math.sin(a), grueso * math.sin(b))))
+        verts.append(fila)
+    for i in range(lados):
+        for j in range(pasos):
+            bm.faces.new((verts[i][j], verts[(i + 1) % lados][j], verts[(i + 1) % lados][(j + 1) % pasos], verts[i][(j + 1) % pasos]))
+    malla = bpy.data.meshes.new(nombre)
+    bm.to_mesh(malla)
+    bm.free()
+    obj = _objeto(nombre, malla, mat)
+    obj.location = unity(*centro)
+    # El aro nace acostado en el plano xy de Blender (su eje es la z de Blender = la y de Unity).
+    if eje == "x":
+        obj.rotation_euler = (0, math.pi / 2, 0)
+    elif eje == "z":
+        obj.rotation_euler = (math.pi / 2, 0, 0)
+    obj.data.shade_smooth()
+    return obj
+
+
 def uv_cubo(obj, escala=1.0):
     """Proyección de cubo para que la textura caiga pareja en todas las caras."""
     bpy.context.view_layer.objects.active = obj

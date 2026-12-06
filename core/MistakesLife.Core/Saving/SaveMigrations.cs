@@ -526,6 +526,14 @@ namespace MistakesLife.Core.Saving
             // y tu gente te los puede contar. Una partida vieja no tiene hechos por venir ni datos: la
             // primera semana no se informa ningún hecho y desde ahí se deciden con una semana de adelanto.
             [83] = save => { },
+
+            // 84 → 85 y 85 → 86: reservadas para el hilo de Dinero (las reemplaza su PR al unirse).
+            [84] = save => { },
+            [85] = save => { },
+
+            // 86 → 87: las ayudas técnicas de la invalidez (D8-3b parte 3). Una invalidez guardada no
+            // tiene ayudas: la persona las compra o las postula desde hoy.
+            [86] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

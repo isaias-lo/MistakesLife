@@ -44,6 +44,9 @@ namespace MistakesLife.Core.Saving
 
         public string Step { get; set; } = string.Empty;
 
+        /// <summary>Las ayudas técnicas (desde la versión 87), o null si no tiene.</summary>
+        public System.Collections.Generic.List<DisabilityAidData>? Aids { get; set; }
+
         public bool JobSettled { get; set; }
     }
 }

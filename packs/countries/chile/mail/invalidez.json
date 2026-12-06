@@ -5,5 +5,9 @@
   {"id": "correo.invalidez.aprobada.parcial", "adjunto": "documento.dictamen_invalidez", "remitente": "remitente.comision_medica", "tema": "salud", "al_anotar": ["diario.invalidez.aprobada.parcial"], "condiciones": "jugador.pais == 'pais.chile'"},
   {"id": "correo.invalidez.rechazada", "adjunto": "documento.dictamen_invalidez", "remitente": "remitente.comision_medica", "tema": "salud", "al_anotar": ["diario.invalidez.rechazada"], "condiciones": "jugador.pais == 'pais.chile'"},
   {"id": "correo.invalidez.reclamo_recibido", "remitente": "remitente.comision_medica_central", "tema": "salud", "al_anotar": ["diario.invalidez.reclamo"], "condiciones": "jugador.pais == 'pais.chile'"},
-  {"id": "correo.invalidez.reclamo_perdido", "adjunto": "documento.dictamen_invalidez", "remitente": "remitente.comision_medica_central", "tema": "salud", "al_anotar": ["diario.invalidez.reclamo_perdido"], "condiciones": "jugador.pais == 'pais.chile'"}
+  {"id": "correo.invalidez.reclamo_perdido", "adjunto": "documento.dictamen_invalidez", "remitente": "remitente.comision_medica_central", "tema": "salud", "al_anotar": ["diario.invalidez.reclamo_perdido"], "condiciones": "jugador.pais == 'pais.chile'"},
+  {"id": "correo.invalidez.ayuda.boleta", "remitente": "remitente.ortopedia", "tema": "salud", "al_anotar": ["diario.invalidez.ayuda.compro"], "condiciones": "jugador.pais == 'pais.chile'"},
+  {"id": "correo.invalidez.ayuda.postulacion", "remitente": "remitente.senadis", "tema": "salud", "al_anotar": ["diario.invalidez.ayuda.postulo"], "condiciones": "jugador.pais == 'pais.chile'"},
+  {"id": "correo.invalidez.ayuda.aprobada", "remitente": "remitente.senadis", "tema": "salud", "al_anotar": ["diario.invalidez.ayuda.aprobada"], "condiciones": "jugador.pais == 'pais.chile'"},
+  {"id": "correo.invalidez.ayuda.rechazada", "remitente": "remitente.senadis", "tema": "salud", "al_anotar": ["diario.invalidez.ayuda.rechazada"], "condiciones": "jugador.pais == 'pais.chile'"}
 ]
