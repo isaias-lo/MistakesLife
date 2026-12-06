@@ -291,6 +291,28 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnFlechazoDate => Date == FlechazoDate;
 
+        /// <summary>
+        /// Valor de "fecha" para el desplome de la bolsa (Mercado, parte 3c): el momento pasa el mes
+        /// en que la bolsa de tu país se desploma al empezar una recesión o una crisis, si tienes algo
+        /// en ella (ver <see cref="Economy.StockMarketRules.CrashedNow"/>).
+        /// </summary>
+        public const string StockCrashDate = "desplome_bolsa";
+
+        /// <summary>Si es el momento del desplome de la bolsa.</summary>
+        [JsonIgnore]
+        public bool OnStockCrash => Date == StockCrashDate;
+
+        /// <summary>
+        /// Valor de "fecha" para lo que pasa en tu pega cuando tu empresa es de la bolsa e informa un
+        /// hecho (Mercado, parte 3d): el momento pasa esa semana; sus condiciones miran cuál fue con
+        /// <c>jugador.hecho_tu_empresa</c> (ver <see cref="Economy.StockMarketRules.EmployerEventNow"/>).
+        /// </summary>
+        public const string StockEmployerDate = "hecho_tu_empresa";
+
+        /// <summary>Si es un momento de lo que informó tu empresa de la bolsa.</summary>
+        [JsonIgnore]
+        public bool OnStockEmployerEvent => Date == StockEmployerDate;
+
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
         public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnFlechazoDate || OnJobMeeting;

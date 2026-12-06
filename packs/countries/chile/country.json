@@ -165,6 +165,34 @@
       ]
     },
     "sueldos": { "minimo": 539000, "tipico": 760000, "relativo_sin_titulo": 0.85, "reajuste_meses": 12 },
+    "ingresos_del_pais": {
+      "fuente": "fuente.chile.esi",
+      "tramos": [
+        { "hasta": 100000, "porcentaje": 4.7 },
+        { "hasta": 200000, "porcentaje": 4.3 },
+        { "hasta": 300000, "porcentaje": 4.9 },
+        { "hasta": 400000, "porcentaje": 4.7 },
+        { "hasta": 500000, "porcentaje": 7.5 },
+        { "hasta": 600000, "porcentaje": 15.6 },
+        { "hasta": 700000, "porcentaje": 10.3 },
+        { "hasta": 800000, "porcentaje": 7.7 },
+        { "hasta": 900000, "porcentaje": 6.6 },
+        { "hasta": 1000000, "porcentaje": 4.4 },
+        { "hasta": 1100000, "porcentaje": 4.5 },
+        { "hasta": 1200000, "porcentaje": 2.6 },
+        { "hasta": 1300000, "porcentaje": 2.8 },
+        { "hasta": 1400000, "porcentaje": 1.6 },
+        { "hasta": 1500000, "porcentaje": 1.9 },
+        { "hasta": 1600000, "porcentaje": 2.0 },
+        { "hasta": 1700000, "porcentaje": 1.1 },
+        { "hasta": 1800000, "porcentaje": 1.1 },
+        { "hasta": 1900000, "porcentaje": 1.2 },
+        { "hasta": 2000000, "porcentaje": 0.9 },
+        { "hasta": 2500000, "porcentaje": 3.5 },
+        { "hasta": 3000000, "porcentaje": 1.9 },
+        { "porcentaje": 4.3 }
+      ]
+    },
     "liquidacion": {
       "dependiente": [
         { "id": "descuento.chile.afp", "tasa": 0.1115, "tope": 3500000, "rebaja_impuesto": true },
@@ -196,7 +224,22 @@
           "renta_pareja_con_union": 16, "renta_titular_sin_union": 50, "renta_conjunta_sin_union": 70 },
         "tramites": { "semanas_promesa": [1, 2], "garantia": 0.1, "semanas_firmar": 9, "semanas_firmar_largo": 13, "acepta_clausula": 0.6, "semanas_respuesta": 1,
           "vigencia_preaprobacion": 9, "semanas_tasacion": [1, 2], "tasacion_baja": 0.2, "tasacion_baja_negociada": 0.12, "baja_minima": 0.02, "baja_maxima": 0.06,
-          "acepta_rebaja": 0.5, "semanas_titulos": [2, 3], "problema_titulos": 0.125, "semanas_arreglo": [6, 10], "valor_sin_ampliacion": 0.85 },
+          "acepta_rebaja": 0.5, "semanas_titulos": [2, 3], "problema_titulos": 0.125, "semanas_arreglo": [6, 10], "valor_sin_ampliacion": 0.85,
+          "semanas_firma": [1, 2], "semanas_correr_firma": 2, "semanas_inscripcion": [2, 4], "aviso_semanas": 1,
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "deuda_hipotecaria": "deuda.chile.hipotecario",
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "secretos_casa": { "humedad": 0.2, "ruido": 0.15, "deuda_gastos_comunes": 0.1 },
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "arreglo_humedad": 10,
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "ruido_felicidad": 4,
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "meses_deuda_gastos_comunes": [2, 8],
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "certificado_dominio": 0.12,
+          "semanas_llaves": [1, 2], "aviso_arriendo_meses": 2, "falso_dueno": 0.05,
+          "gastos": [
+            { "id": "tasacion", "unidades": 2.5, "solo_credito": true },
+            { "id": "titulos", "unidades": 2.5 },
+            { "id": "timbres", "parte_credito": 0.008 },
+            { "id": "notaria", "unidades": 3 },
+            { "id": "conservador", "parte_precio": 0.002, "tope": 264200 }
+          ] },
         "bancos": [
           { "banco": "banco.chile.nacional", "tasa_anual": 0.043, "puntaje_minimo": 450, "semanas_respuesta": 2 },
           { "banco": "banco.chile.pacifico", "tasa_anual": 0.040, "puntaje_minimo": 550, "pide_contrato": true, "semanas_respuesta": 2 }
@@ -440,6 +483,8 @@
         { "id": "deuda.chile.consumo", "tasa_anual": 0.3, "cuotas": 36, "cuotas_repactacion": 48, "meses_para_castigo": 6 },
         { "id": "deuda.chile.linea_credito", "tasa_anual": 0.34, "cuotas": 1, "pago_minimo": 0.05, "pago_minimo_monto": 20000, "cuotas_repactacion": 36,
           "se_paga_con_el_saldo": true, "meses_para_castigo": 6 },
+        { "id": "deuda.chile.hipotecario", "tasa_anual": 0.041, "cuotas": 300, "reajustable": true, "entrega_dinero": false, "tasa_nominal": true,
+          "seguros_mes": 0.0004, "se_extingue_al_morir": true },
         { "id": "deuda.chile.tarjeta", "tasa_anual": 0.4, "cuotas": 1, "pago_minimo": 0.05, "pago_minimo_monto": 20000,
           "entrega_dinero": false, "cuotas_repactacion": 36, "meses_para_castigo": 6 }
       ]
@@ -463,13 +508,27 @@
       "comision": 0.005,
       "iva_comision": 0.19,
       "semana_dividendo": 19,
+      "junta": { "semana": 16, "aviso_semanas": 2, "controlador": 0.52, "fondos": 0.18, "en_contra_max": 0.04, "sillas": 7 },
       "vigencia_orden_semanas": 4,
+      "fondo_indice": "fondo.chile.acciones_chile",
+      "compra_en_desplome": 0.1,
+      "datos": { "carino_minimo": 60, "adentro": 0.25, "rumor_semana": 0.04, "rumor_cierto": 0.43, "cmf_probabilidad": 0.25, "cmf_oficio_semanas": 13, "cmf_multa_semanas": 39, "cmf_multa_veces": 2 },
       "parte_en_bolsa": 0.3,
       "indice_inicial": 1000,
       "fases": [
         { "fase": "economia.ciclo.normal", "retorno_real": 0.06, "volatilidad": 0.16 },
         { "fase": "economia.ciclo.recesion", "retorno_real": -0.1, "volatilidad": 0.25, "caida_al_entrar": 0.08 },
         { "fase": "economia.ciclo.crisis", "retorno_real": -0.2, "volatilidad": 0.35, "caida_al_entrar": 0.14 }
+      ],
+      "hechos": [
+        { "id": "bolsa.hecho.resultados_buenos", "semanas": [12, 13, 21, 22, 36, 37, 47, 48], "probabilidad": 0.15,
+          "probabilidad_fases": { "economia.ciclo.recesion": 0.07, "economia.ciclo.crisis": 0.04 }, "efecto_min": 0.02, "efecto_max": 0.07 },
+        { "id": "bolsa.hecho.resultados_malos", "semanas": [12, 13, 21, 22, 36, 37, 47, 48], "probabilidad": 0.12,
+          "probabilidad_fases": { "economia.ciclo.recesion": 0.25, "economia.ciclo.crisis": 0.35 }, "efecto_min": -0.08, "efecto_max": -0.02 },
+        { "id": "bolsa.hecho.contrato", "probabilidad": 0.003, "efecto_min": 0.02, "efecto_max": 0.06 },
+        { "id": "bolsa.hecho.compra_empresa", "probabilidad": 0.0015, "efecto_min": -0.03, "efecto_max": 0.04 },
+        { "id": "bolsa.hecho.huelga", "probabilidad": 0.002, "probabilidad_fases": { "economia.ciclo.recesion": 0.003, "economia.ciclo.crisis": 0.004 }, "efecto_min": -0.04, "efecto_max": -0.01 },
+        { "id": "bolsa.hecho.multa", "probabilidad": 0.001, "efecto_min": -0.05, "efecto_max": -0.015 }
       ],
       "rubros": [
         { "id": "bolsa.rubro.bancos", "icono": "🏦" },
@@ -481,21 +540,21 @@
         { "id": "bolsa.rubro.fondos", "icono": "📊" }
       ],
       "instrumentos": [
-        { "id": "accion.chile.banco_nacional", "tipo": "accion", "nemotecnico": "NACIONAL", "rubro": "bolsa.rubro.bancos", "icono": "🏦", "empresa": "banco.chile.nacional", "carreras": ["carrera.contabilidad", "carrera.software", "oficio.vendedor", "carrera.psicologia"], "precio_inicial": 115, "beta": 0.9, "volatilidad": 0.15, "dividendo": 0.055 },
-        { "id": "accion.chile.banco_pacifico", "tipo": "accion", "nemotecnico": "PACIFICO", "rubro": "bolsa.rubro.bancos", "icono": "🏦", "empresa": "banco.chile.pacifico", "carreras": ["carrera.contabilidad", "carrera.software", "oficio.vendedor"], "precio_inicial": 48, "beta": 1.0, "volatilidad": 0.17, "dividendo": 0.05 },
-        { "id": "accion.chile.seguros_andes", "tipo": "accion", "nemotecnico": "SANDES", "rubro": "bolsa.rubro.bancos", "icono": "🛡️", "empresa": "empresa.bolsa.seguros_andes", "carreras": ["carrera.contabilidad", "oficio.vendedor", "carrera.psicologia"], "precio_inicial": 1850, "beta": 0.8, "volatilidad": 0.18, "dividendo": 0.045 },
-        { "id": "accion.chile.minera_atacama", "tipo": "accion", "nemotecnico": "MATACAMA", "rubro": "bolsa.rubro.mineria", "icono": "⛏️", "empresa": "empresa.bolsa.minera_atacama", "carreras": ["carrera.contabilidad", "oficio.maestro", "carrera.software"], "precio_inicial": 2400, "beta": 1.4, "volatilidad": 0.3, "dividendo": 0.035 },
-        { "id": "accion.chile.litio_salar_grande", "tipo": "accion", "nemotecnico": "LITIO", "rubro": "bolsa.rubro.mineria", "icono": "🔋", "empresa": "empresa.bolsa.litio_salar_grande", "carreras": ["carrera.contabilidad", "oficio.maestro", "carrera.software"], "precio_inicial": 38500, "beta": 1.5, "volatilidad": 0.38, "dividendo": 0.03 },
-        { "id": "accion.chile.supermercados_andinos", "tipo": "accion", "nemotecnico": "ANDINOS", "rubro": "bolsa.rubro.retail", "icono": "🛒", "empresa": "empresa.general.supermercados_andinos", "carreras": ["carrera.contabilidad", "oficio.vendedor", "carrera.software"], "precio_inicial": 1950, "beta": 1.1, "volatilidad": 0.22, "dividendo": 0.025 },
-        { "id": "accion.chile.farmacias_cordillera", "tipo": "accion", "nemotecnico": "FCORDI", "rubro": "bolsa.rubro.retail", "icono": "💊", "empresa": "empresa.general.farmacias_cordillera", "carreras": ["carrera.contabilidad", "oficio.vendedor"], "precio_inicial": 1200, "beta": 0.9, "volatilidad": 0.2, "dividendo": 0.03 },
-        { "id": "accion.chile.multitiendas_alameda", "tipo": "accion", "nemotecnico": "ALAMEDA", "rubro": "bolsa.rubro.retail", "icono": "🛍️", "empresa": "empresa.bolsa.multitiendas_alameda", "carreras": ["carrera.contabilidad", "oficio.vendedor", "carrera.software", "carrera.psicologia"], "precio_inicial": 3300, "beta": 1.3, "volatilidad": 0.28, "dividendo": 0.02 },
-        { "id": "accion.chile.energia_andina", "tipo": "accion", "nemotecnico": "ENANDINA", "rubro": "bolsa.rubro.energia", "icono": "⚡", "empresa": "empresa.bolsa.energia_andina", "carreras": ["carrera.contabilidad", "oficio.maestro", "carrera.software"], "precio_inicial": 62, "beta": 0.6, "volatilidad": 0.16, "dividendo": 0.055 },
-        { "id": "accion.chile.aguas_valle_central", "tipo": "accion", "nemotecnico": "AGUAS", "rubro": "bolsa.rubro.energia", "icono": "💧", "empresa": "empresa.bolsa.aguas_valle_central", "carreras": ["carrera.contabilidad", "oficio.maestro"], "precio_inicial": 310, "beta": 0.5, "volatilidad": 0.13, "dividendo": 0.06 },
-        { "id": "accion.chile.forestal_araucania", "tipo": "accion", "nemotecnico": "FARAUCO", "rubro": "bolsa.rubro.forestal", "icono": "🌲", "empresa": "empresa.bolsa.forestal_araucania", "carreras": ["carrera.contabilidad", "oficio.maestro"], "precio_inicial": 1500, "beta": 1.1, "volatilidad": 0.24, "dividendo": 0.03 },
-        { "id": "accion.chile.celulosa_biobio", "tipo": "accion", "nemotecnico": "CELBIO", "rubro": "bolsa.rubro.forestal", "icono": "📦", "empresa": "empresa.bolsa.celulosa_biobio", "carreras": ["carrera.contabilidad", "oficio.maestro", "carrera.software"], "precio_inicial": 4200, "beta": 1.2, "volatilidad": 0.26, "dividendo": 0.025 },
-        { "id": "accion.chile.cordillera_digital", "tipo": "accion", "nemotecnico": "CORDIG", "rubro": "bolsa.rubro.servicios", "icono": "💻", "empresa": "empresa.software.cordillera_digital", "carreras": ["carrera.software", "carrera.contabilidad", "carrera.psicologia"], "precio_inicial": 1050, "beta": 1.2, "volatilidad": 0.3, "dividendo": 0.015 },
-        { "id": "accion.chile.hotel_cordillera", "tipo": "accion", "nemotecnico": "HOTCORD", "rubro": "bolsa.rubro.servicios", "icono": "🏨", "empresa": "empresa.garzon.hotel_cordillera", "carreras": ["carrera.contabilidad", "oficio.garzon", "oficio.vendedor"], "precio_inicial": 520, "beta": 1.1, "volatilidad": 0.25, "dividendo": 0.03 },
-        { "id": "accion.chile.logistica_austral", "tipo": "accion", "nemotecnico": "LAUSTRAL", "rubro": "bolsa.rubro.servicios", "icono": "🚚", "empresa": "empresa.general.logistica_austral", "carreras": ["carrera.contabilidad", "oficio.vendedor", "carrera.software"], "precio_inicial": 880, "beta": 1.0, "volatilidad": 0.22, "dividendo": 0.03 },
+        { "id": "accion.chile.banco_nacional", "tipo": "accion", "nemotecnico": "NACIONAL", "rubro": "bolsa.rubro.bancos", "icono": "🏦", "empresa": "banco.chile.nacional", "carreras": ["carrera.contabilidad", "carrera.software", "oficio.vendedor", "carrera.psicologia"], "precio_inicial": 115, "beta": 0.9, "volatilidad": 0.15, "dividendo": 0.055, "acciones_emitidas": 101017081114 },
+        { "id": "accion.chile.banco_pacifico", "tipo": "accion", "nemotecnico": "PACIFICO", "rubro": "bolsa.rubro.bancos", "icono": "🏦", "empresa": "banco.chile.pacifico", "carreras": ["carrera.contabilidad", "carrera.software", "oficio.vendedor"], "precio_inicial": 48, "beta": 1.0, "volatilidad": 0.17, "dividendo": 0.05, "acciones_emitidas": 188446126794 },
+        { "id": "accion.chile.seguros_andes", "tipo": "accion", "nemotecnico": "SANDES", "rubro": "bolsa.rubro.bancos", "icono": "🛡️", "empresa": "empresa.bolsa.seguros_andes", "carreras": ["carrera.contabilidad", "oficio.vendedor", "carrera.psicologia"], "precio_inicial": 1850, "beta": 0.8, "volatilidad": 0.18, "dividendo": 0.045, "acciones_emitidas": 1500000000 },
+        { "id": "accion.chile.minera_atacama", "tipo": "accion", "nemotecnico": "MATACAMA", "rubro": "bolsa.rubro.mineria", "icono": "⛏️", "empresa": "empresa.bolsa.minera_atacama", "carreras": ["carrera.contabilidad", "oficio.maestro", "carrera.software"], "precio_inicial": 2400, "beta": 1.4, "volatilidad": 0.3, "dividendo": 0.035, "acciones_emitidas": 2000000000 },
+        { "id": "accion.chile.litio_salar_grande", "tipo": "accion", "nemotecnico": "LITIO", "rubro": "bolsa.rubro.mineria", "icono": "🔋", "empresa": "empresa.bolsa.litio_salar_grande", "carreras": ["carrera.contabilidad", "oficio.maestro", "carrera.software"], "precio_inicial": 38500, "beta": 1.5, "volatilidad": 0.38, "dividendo": 0.03, "acciones_emitidas": 263196524 },
+        { "id": "accion.chile.supermercados_andinos", "tipo": "accion", "nemotecnico": "ANDINOS", "rubro": "bolsa.rubro.retail", "icono": "🛒", "empresa": "empresa.general.supermercados_andinos", "carreras": ["carrera.contabilidad", "oficio.vendedor", "carrera.software"], "precio_inicial": 1950, "beta": 1.1, "volatilidad": 0.22, "dividendo": 0.025, "acciones_emitidas": 2800000000 },
+        { "id": "accion.chile.farmacias_cordillera", "tipo": "accion", "nemotecnico": "FCORDI", "rubro": "bolsa.rubro.retail", "icono": "💊", "empresa": "empresa.general.farmacias_cordillera", "carreras": ["carrera.contabilidad", "oficio.vendedor"], "precio_inicial": 1200, "beta": 0.9, "volatilidad": 0.2, "dividendo": 0.03, "acciones_emitidas": 1000000000 },
+        { "id": "accion.chile.multitiendas_alameda", "tipo": "accion", "nemotecnico": "ALAMEDA", "rubro": "bolsa.rubro.retail", "icono": "🛍️", "empresa": "empresa.bolsa.multitiendas_alameda", "carreras": ["carrera.contabilidad", "oficio.vendedor", "carrera.software", "carrera.psicologia"], "precio_inicial": 3300, "beta": 1.3, "volatilidad": 0.28, "dividendo": 0.02, "acciones_emitidas": 2500000000 },
+        { "id": "accion.chile.energia_andina", "tipo": "accion", "nemotecnico": "ENANDINA", "rubro": "bolsa.rubro.energia", "icono": "⚡", "empresa": "empresa.bolsa.energia_andina", "carreras": ["carrera.contabilidad", "oficio.maestro", "carrera.software"], "precio_inicial": 62, "beta": 0.6, "volatilidad": 0.16, "dividendo": 0.055, "acciones_emitidas": 69166557220 },
+        { "id": "accion.chile.aguas_valle_central", "tipo": "accion", "nemotecnico": "AGUAS", "rubro": "bolsa.rubro.energia", "icono": "💧", "empresa": "empresa.bolsa.aguas_valle_central", "carreras": ["carrera.contabilidad", "oficio.maestro"], "precio_inicial": 310, "beta": 0.5, "volatilidad": 0.13, "dividendo": 0.06, "acciones_emitidas": 6118965160 },
+        { "id": "accion.chile.forestal_araucania", "tipo": "accion", "nemotecnico": "FARAUCO", "rubro": "bolsa.rubro.forestal", "icono": "🌲", "empresa": "empresa.bolsa.forestal_araucania", "carreras": ["carrera.contabilidad", "oficio.maestro"], "precio_inicial": 1500, "beta": 1.1, "volatilidad": 0.24, "dividendo": 0.03, "acciones_emitidas": 2000000000 },
+        { "id": "accion.chile.celulosa_biobio", "tipo": "accion", "nemotecnico": "CELBIO", "rubro": "bolsa.rubro.forestal", "icono": "📦", "empresa": "empresa.bolsa.celulosa_biobio", "carreras": ["carrera.contabilidad", "oficio.maestro", "carrera.software"], "precio_inicial": 4200, "beta": 1.2, "volatilidad": 0.26, "dividendo": 0.025, "acciones_emitidas": 1200000000 },
+        { "id": "accion.chile.cordillera_digital", "tipo": "accion", "nemotecnico": "CORDIG", "rubro": "bolsa.rubro.servicios", "icono": "💻", "empresa": "empresa.software.cordillera_digital", "carreras": ["carrera.software", "carrera.contabilidad", "carrera.psicologia"], "precio_inicial": 1050, "beta": 1.2, "volatilidad": 0.3, "dividendo": 0.015, "acciones_emitidas": 600000000 },
+        { "id": "accion.chile.hotel_cordillera", "tipo": "accion", "nemotecnico": "HOTCORD", "rubro": "bolsa.rubro.servicios", "icono": "🏨", "empresa": "empresa.garzon.hotel_cordillera", "carreras": ["carrera.contabilidad", "oficio.garzon", "oficio.vendedor"], "precio_inicial": 520, "beta": 1.1, "volatilidad": 0.25, "dividendo": 0.03, "acciones_emitidas": 900000000 },
+        { "id": "accion.chile.logistica_austral", "tipo": "accion", "nemotecnico": "LAUSTRAL", "rubro": "bolsa.rubro.servicios", "icono": "🚚", "empresa": "empresa.general.logistica_austral", "carreras": ["carrera.contabilidad", "oficio.vendedor", "carrera.software"], "precio_inicial": 880, "beta": 1.0, "volatilidad": 0.22, "dividendo": 0.03, "acciones_emitidas": 1500000000 },
         { "id": "fondo.chile.acciones_chile", "tipo": "fondo", "nemotecnico": "FONDOCHILE", "rubro": "bolsa.rubro.fondos", "icono": "📊", "precio_inicial": 1000, "beta": 1.0, "volatilidad": 0.02, "retorno_real_propio": 0.035, "dividendo": 0 },
         { "id": "fondo.chile.acciones_mundo", "tipo": "fondo", "nemotecnico": "FONDOMUNDO", "rubro": "bolsa.rubro.fondos", "icono": "🌎", "precio_inicial": 1000, "beta": 0.3, "volatilidad": 0.14, "retorno_real_propio": 0.05, "dividendo": 0 },
         { "id": "dolar.chile", "tipo": "dolar", "nemotecnico": "USD", "rubro": "bolsa.rubro.fondos", "icono": "💵", "precio_inicial": 950, "beta": -0.3, "volatilidad": 0.1, "retorno_real_propio": -0.02, "dividendo": 0, "impuesto_unico": false }
@@ -534,8 +593,10 @@
       "tope_experiencia": 1.5,
       "factor_titulo": 1.2,
       "factor_electivo": 1.25,
-      "edad_dificil": 55,
-      "factor_edad": 0.8,
+      "edad_dificil": 50,
+      "factor_edad": 0.6,
+      "edad_muy_dificil": 65,
+      "factor_edad_muy_dificil": 0.3,
       "semanas_cesantia_larga": 52,
       "factor_cesantia_larga": 0.7,
       "meses_para_sueldo_tipico": 12,
@@ -545,6 +606,7 @@
     }
   },
   "familia_no_jugada": { "pareja_anual": 0.15, "hijo_anual": 0.07, "separacion_anual": 0.03, "adopcion_anual": 0.03, "edad_pareja_min": 18, "edad_fertil_max": 44, "max_hijos": 3 },
+  "familia_al_nacer": { "con_quien": { "ambos": 8100, "solo_mama": 1800, "solo_papa": 30, "familia": 50, "residencia": 20 }, "papa_no_reconoce": 0.61, "con_abuelos": 0.23, "hermanos_mayores": [45, 33, 14, 8], "anos_entre_hermanos_min": 2, "anos_entre_hermanos_max": 6 },
   "trabajo_de_la_gente": {
     "edad_min": 15,
     "edades": [

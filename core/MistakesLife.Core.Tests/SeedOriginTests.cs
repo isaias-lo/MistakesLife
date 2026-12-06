@@ -93,7 +93,7 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(at!.World.PlayerId, photo.Id);
             Assert.True(photo.IsPlayer);
             Assert.True(photo.AgeInYears <= at.PlayerAgeInYears);
-            Assert.StartsWith(origin.When.Split('·')[1].Trim().Split(' ')[0], photo.AgeInYears.ToString());
+            Assert.StartsWith(origin.When.Split('·').Last().Trim().Split(' ')[0], photo.AgeInYears.ToString());
         }
 
         [Fact]
@@ -119,23 +119,19 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void VolverAlOrigen_VuelveAAntesDeEseDiaYGastaUnaCarga()
+        public void Origen_SoloSeCuenta_FrenteALaDecisionNoSeVuelveAlPasado()
         {
             LifeSession? found = null;
             Play(1, 60, (session, view) =>
             {
-                found = view.Origin?.SnapshotId != null ? session : null;
+                found = view.Origin != null ? session : null;
                 return found != null;
             });
             LifeSession session = Assert.IsType<LifeSession>(found);
-            Seed seed = session.World.Seeds.Get(session.Pending!.SeedId!.Value)!;
-            GameDate planted = seed.PlantedDate;
             int charges = session.TimeMachine.Charges;
 
-            new LifePresenter(session).GoBackToOrigin();
-
-            Assert.True(session.World.Date <= planted, $"Volvió al {session.World.Date}, después del día del error ({planted}).");
-            Assert.Equal(charges - 1, session.TimeMachine.Charges);
+            Assert.False(new LifePresenter(session).TimeTravel().CanGoBack);
+            Assert.Equal(charges, session.TimeMachine.Charges);
         }
 
         /// <summary>

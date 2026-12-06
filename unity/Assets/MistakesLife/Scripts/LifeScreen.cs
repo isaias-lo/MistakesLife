@@ -68,6 +68,9 @@ namespace MistakesLife.Unity
         /// <summary>Si la parte de abajo muestra la lista de momentos para volver al pasado.</summary>
         private bool _pickingMoment;
 
+        /// <summary>El momento elegido en la lista de Volver al pasado, mientras se pregunta si de verdad vuelves.</summary>
+        private int? _confirmMoment;
+
         /// <summary>El capítulo del año que se acaba de cerrar, mientras se muestra en la hoja.</summary>
         private ChapterView? _chapter;
         private ContentDatabase? _content;
@@ -80,14 +83,30 @@ namespace MistakesLife.Unity
         private string? _callOpenedFor;
         private MoneyScreen _money = null!;
         private BudgetScreen _budget = null!;
+        private StatusScreen _status = null!;
+
+        // Lo último que mostró cada barra: se mueve desde ahí solo si cambió (una vez, nunca en bucle).
+        private readonly Dictionary<string, int> _barsShown = new Dictionary<string, int>();
         private HousingScreen _housing = null!;
         private HealthScreen _health = null!;
         private BankScreen _bank = null!;
-        private BankNotice _bankNotice = null!;
+        private NoticeStack _notices = null!;
 
         /// <summary>Si la pantalla se armó para una captura: ahí el aviso del banco solo sale cuando se pide.</summary>
         private bool _capturing;
         private CourtScreen _court = null!;
+
+        // De quién ya cayeron los sellos (D15-5f): caen una sola vez por vida.
+        private string? _closedFileShown;
+
+        // La hoja del calendario (D15-5e): qué mes ya se vio, si hay que mostrar la del mes nuevo y cuál se va.
+        private string? _sheetKey;
+        private bool _sheetFresh;
+        private string _sheetGoneMonth = string.Empty;
+        private string _sheetGoneYear = string.Empty;
+        private RectTransform? _monthSheet;
+        private LifeLineScreen _lifeLine = null!;
+        private FolderScreen _folder = null!;
         private StudiesScreen _studies = null!;
         private StudyScreen _study = null!;
         private TeamScreen _team = null!;
@@ -292,6 +311,32 @@ namespace MistakesLife.Unity
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
         }
 
+        /// <summary>Abre tu carpeta de papeles (o uno de sus papeles), para las capturas.</summary>
+        public void OpenFolderForCapture(int? paper)
+        {
+            if (paper == null)
+            {
+                _folder.Show(_presenter!);
+            }
+            else
+            {
+                _folder.ShowPaper(_presenter!, paper.Value);
+            }
+        }
+
+        /// <summary>Abre la línea de tu vida (o el capítulo de un año), para las capturas.</summary>
+        public void OpenLifeLineForCapture(int? year)
+        {
+            if (year == null)
+            {
+                _lifeLine.Show(_presenter!);
+            }
+            else
+            {
+                _lifeLine.ShowYear(_presenter!, year.Value);
+            }
+        }
+
         /// <summary>Abre la carpeta del juzgado encima de la vida, para las capturas.</summary>
         public void OpenCourtForCapture()
         {
@@ -375,9 +420,13 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre Tu dinero encima de la vida, para las capturas.</summary>
-        public void OpenMoneyForCapture(bool payslip = false)
+        public void OpenMoneyForCapture(bool payslip = false, bool end = false)
         {
             _money.Show(_presenter!, payslip);
+            if (end)
+            {
+                _money.ScrollToEnd();
+            }
         }
 
         /// <summary>
@@ -397,6 +446,20 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Abre lo que te mueve, para las capturas: todo (con la primera ficha arriba) o lo de una barra.</summary>
+        public void OpenStatusesForCapture(string? bar)
+        {
+            LifeBarView? view = bar == null ? null : _presenter!.LifeBars().FirstOrDefault(b => b.Id == bar);
+            if (view != null)
+            {
+                _status.ShowBar(_presenter!, view);
+            }
+            else
+            {
+                _status.Show(_presenter!, null);
+            }
+        }
+
         /// <summary>Abre Salud encima de la vida, para las capturas: "entrada", "lugar" o "ficha" (D8-1c).</summary>
         public void OpenHealthForCapture(string page)
         {
@@ -410,9 +473,14 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre tu banco encima de la vida, para las capturas: la cuenta, la cartola, o los bancos para elegir (y con <paramref name="answer"/>, la respuesta del primero que te abre).</summary>
-        public void OpenBankForCapture(bool statement, bool answer, bool score = false, int loan = 0, int cards = 0)
+        public void OpenBankForCapture(bool statement, bool answer, bool score = false, int loan = 0, int cards = 0, bool movements = false)
         {
             _bank.Show(_presenter!, statement);
+            if (movements)
+            {
+                _bank.ShowMovementsForCapture();
+            }
+
             if (answer)
             {
                 _bank.OpenFirstForCapture();
@@ -466,7 +534,7 @@ namespace MistakesLife.Unity
         /// <summary>Muestra el aviso del banco con lo que llegó, para las capturas.</summary>
         public void ShowBankNoticeForCapture()
         {
-            _bankNotice.Show(_presenter!);
+            _notices.Show(_presenter!);
         }
 
         /// <summary>Gira la maqueta, para las capturas (la vista desde otro lado).</summary>
@@ -488,6 +556,7 @@ namespace MistakesLife.Unity
             _presenter = life;
             _journal.Clear();
             _pickingMoment = false;
+            _confirmMoment = null;
             _lastStep = null;
             _presenter.TakeNewJournal();
             _presenter.TakeNewNews();
@@ -644,14 +713,32 @@ namespace MistakesLife.Unity
             BuildNews(safe);
             BuildMore(safe);
             _phone = new PhoneScreen(safe) { Changed = MailRead, CallChanged = CallChanged, OpenBank = presenter => _bank.Show(presenter), OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record),
-                OpenSickLeave = (presenter, leave) => _health.ShowLeave(presenter, leave), OpenDisability = (presenter, ruling) => _health.ShowDisability(presenter, ruling) };
+                OpenSickLeave = (presenter, leave) => _health.ShowLeave(presenter, leave), OpenDisability = (presenter, ruling) => _health.ShowDisability(presenter, ruling),
+                OpenAid = (presenter, aidId) => _health.ShowAid(presenter, aidId) };
             _bank = new BankScreen(safe) { Changed = BankChanged };
-            _bankNotice = new BankNotice(safe, this);
+            _notices = new NoticeStack(safe)
+            {
+                Open = notice =>
+                {
+                    if (notice.AppId == AppView.BankAppId)
+                    {
+                        _bank.Show(_presenter!);
+                    }
+                    else
+                    {
+                        _phone.ShowApp(_presenter!, notice.AppId, notice.Target);
+                    }
+                },
+                OpenPhone = () => _phone.Show(_presenter!),
+            };
             _budget = new BudgetScreen(safe);
+            _status = new StatusScreen(safe);
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
+            _lifeLine = new LifeLineScreen(safe) { OpenJournal = () => ShowHistory(true) };
+            _folder = new FolderScreen(safe);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
             _team = new TeamScreen(safe)
@@ -748,7 +835,8 @@ namespace MistakesLife.Unity
             }
             else if (id.StartsWith("escena.casa.foto", System.StringComparison.Ordinal) || id.StartsWith("escena.casa.postal", System.StringComparison.Ordinal))
             {
-                ShowHistory(true);
+                // Las fotos y postales de tu casa abren la línea de tu vida (D15-5d).
+                _lifeLine.Show(presenter);
             }
             else if (MoneyThings.Contains(id))
             {
@@ -1350,7 +1438,7 @@ namespace MistakesLife.Unity
             // Si te llegó plata a la cuenta en este paso, baja el aviso del banco.
             if (!_capturing)
             {
-                _bankNotice.Show(presenter);
+                _notices.Show(presenter);
             }
         }
 
@@ -1455,6 +1543,7 @@ namespace MistakesLife.Unity
                     DrawEventCard(presenter, life);
                     break;
                 case LifePhase.ChoosingHeir:
+                    DrawClosedFile(presenter);
                     UiFactory.Label(_sheetBody, presenter.Text("ui.legado"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
                     for (int i = 0; i < life.Heirs.Count; i++)
                     {
@@ -1465,12 +1554,37 @@ namespace MistakesLife.Unity
 
                     break;
                 case LifePhase.Over:
+                    DrawClosedFile(presenter);
                     UiFactory.Label(_sheetBody, presenter.Text("ui.fin"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
                     break;
                 default:
                     DrawWeek(presenter, life);
                     break;
             }
+        }
+
+        /// <summary>
+        /// El expediente cerrado de la vida que terminó (D15-5f, idea 16): sus sellos caen uno tras
+        /// otro, una sola vez, y el timbre "Cerrado" al final (todo se apaga en Configuración).
+        /// </summary>
+        private void DrawClosedFile(LifePresenter presenter)
+        {
+            ClosedFileView closed = presenter.ClosedFile();
+            List<RectTransform> stamped = Pieces.ClosedFile(_sheetBody, closed.Kicker, closed.Name, closed.Lived,
+                closed.Seals.Select(s => (s.Label, s.Done)), closed.Count, closed.NotDone, out RectTransform file);
+            RectTransform stamp = Pieces.ReceiptStamp(file, presenter.Text("ui.sellos.timbre"), false);
+            if (_closedFileShown == closed.Name)
+            {
+                return;
+            }
+
+            _closedFileShown = closed.Name;
+            for (int i = 0; i < stamped.Count; i++)
+            {
+                Moves.StampHit(stamped[i], 0.4f + (0.25f * i));
+            }
+
+            Moves.StampHit(stamp, 0.4f + (0.25f * stamped.Count) + 0.2f);
         }
 
         /// <summary>
@@ -1492,6 +1606,10 @@ namespace MistakesLife.Unity
                     _health.ShowLeave(presenter);
                 });
             }
+
+            // La hoja del mes va arriba de lo que pasó, dentro de la hoja que se desliza: así
+            // nunca aprieta la escena ni las barras (en un celular chico la hoja tiene scroll).
+            DrawMonthSheet(presenter);
 
             var lines = new List<JournalLine>(_lastNews);
             if (lines.Count == 0 && _journal.Count > 0)
@@ -1538,6 +1656,10 @@ namespace MistakesLife.Unity
         /// Las barras de la vida (boceto S1Filas): cada una con su ícono propio, su nombre, la
         /// barra verde, amarilla o roja y su porcentaje. Solo en un mes normal: cuando hay que
         /// decidir algo, la carta ocupa su lugar.
+        /// D15-5 (ideas 11 y 18): arriba, las fichas de lo que te mueve (se deslizan de lado y cada
+        /// una abre de dónde viene); cada barra deja una rayita donde estaba al empezar el mes, dice
+        /// con su flecha cuánto cambió y se llena desde lo último que mostró. Tocar una barra abre
+        /// lo que la mueve.
         /// </summary>
         private void DrawBars(LifePresenter presenter, LifeSnapshot life)
         {
@@ -1549,6 +1671,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            DrawStatuses(presenter);
             foreach (LifeBarView bar in presenter.LifeBars())
             {
                 RectTransform row = UiFactory.Child(_bars, bar.Label);
@@ -1574,14 +1697,85 @@ namespace MistakesLife.Unity
                 RectTransform fill = UiFactory.Child(back, "Relleno");
                 fill.gameObject.AddComponent<Image>().color = LevelColor(bar.Level);
                 UiFactory.Stretch(fill);
-                // Una barra en 0 se ve vacía, como debe.
-                fill.anchorMax = new Vector2(Mathf.Clamp01(bar.Value / 100f), 1f);
-                fill.gameObject.SetActive(bar.Value > 0);
+                float to = Mathf.Clamp01(bar.Value / 100f);
+                fill.anchorMax = new Vector2(to, 1f);
 
-                TextMeshProUGUI percent = UiFactory.Label(row, bar.Value.ToString(), TextSize.Body, Theme.Ink, FontStyles.Normal, Face.Mono);
+                // Una barra en 0 se ve vacía, como debe.
+                fill.gameObject.SetActive(bar.Value > 0);
+                if (bar.Previous is int before && before != bar.Value)
+                {
+                    // La rayita de dónde estaba al empezar el mes.
+                    RectTransform mark = UiFactory.Child(back, "Mes pasado");
+                    mark.gameObject.AddComponent<Image>().color = Theme.BarBefore;
+                    float at = Mathf.Clamp01(before / 100f);
+                    mark.anchorMin = new Vector2(at, -0.35f);
+                    mark.anchorMax = new Vector2(at, 1.35f);
+                    mark.sizeDelta = new Vector2(4f, 0f);
+                }
+
+                // Se llena desde lo último que mostró, solo si cambió.
+                if (_barsShown.TryGetValue(bar.Id, out int shown) && shown != bar.Value && bar.Value > 0)
+                {
+                    float from = Mathf.Clamp01(shown / 100f);
+                    Moves.Run(fill.gameObject, 0.6f, t => fill.anchorMax = new Vector2(Mathf.Lerp(from, to, t), 1f));
+                }
+
+                _barsShown[bar.Id] = bar.Value;
+
+                RectTransform end = UiFactory.Child(row, "Porcentaje");
+                HorizontalLayoutGroup endLayout = end.gameObject.AddComponent<HorizontalLayoutGroup>();
+                endLayout.spacing = 8;
+                endLayout.childAlignment = TextAnchor.MiddleRight;
+                endLayout.childControlWidth = true;
+                endLayout.childControlHeight = true;
+                endLayout.childForceExpandWidth = false;
+                endLayout.childForceExpandHeight = false;
+                LayoutElement endSize = end.gameObject.AddComponent<LayoutElement>();
+                endSize.minWidth = endSize.preferredWidth = 170;
+                if (bar.Change != 0)
+                {
+                    Pieces.Arrow(end, bar.Change > 0, bar.Change > 0 ? Theme.Good : Theme.Bad, 22f);
+                }
+
+                TextMeshProUGUI percent = UiFactory.Label(end, bar.Value.ToString(), TextSize.Body, Theme.Ink, FontStyles.Normal, Face.Mono);
                 percent.alignment = TextAlignmentOptions.Right;
-                LayoutElement percentSize = percent.gameObject.AddComponent<LayoutElement>();
-                percentSize.minWidth = percentSize.preferredWidth = 110;
+
+                // Toda la fila se toca: abre lo que mueve esa barra.
+                Image touch = row.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+                Button button = row.gameObject.AddComponent<Button>();
+                button.targetGraphic = touch;
+                button.transition = Selectable.Transition.None;
+                LifeBarView tapped = bar;
+                button.onClick.AddListener(() => _status.ShowBar(presenter, tapped));
+            }
+        }
+
+        /// <summary>
+        /// Las fichas de lo que te mueve (idea 11), en una fila que se desliza de lado: las que más
+        /// pesan primero y, si hay más, una ficha para verlas todas.
+        /// </summary>
+        private void DrawStatuses(LifePresenter presenter)
+        {
+            IReadOnlyList<StatusView> statuses = presenter.Statuses();
+            if (statuses.Count == 0)
+            {
+                return;
+            }
+
+            RectTransform strip = Pieces.SideRow(_bars, Pieces.ButtonHeight * 0.75f, 14);
+            foreach (StatusView status in statuses.Take(LifePresenter.StatusesOnHome))
+            {
+                string id = status.Id;
+                Pieces.StatusChip(strip, status.Title, status.Effect, status.Good, () => _status.Show(presenter, id));
+            }
+
+            if (statuses.Count > LifePresenter.StatusesOnHome)
+            {
+                UnityEngine.UI.Button all = Pieces.Button(strip, presenter.Text("ui.estados.ver_todos", statuses.Count), ButtonKind.Secondary, () => _status.Show(presenter, null));
+                LayoutElement allSize = all.GetComponent<LayoutElement>();
+                allSize.minWidth = 380;
+                allSize.minHeight = Pieces.ButtonHeight * 0.75f;
             }
         }
 
@@ -1830,7 +2024,11 @@ namespace MistakesLife.Unity
 
             if (living)
             {
-                MoreRow(Icons.History, presenter.Text("ui.grupo.historia"), () => ShowHistory(true));
+                // Tu historia (D15-5d): la línea de tu vida, y desde ahí el diario completo.
+                MoreRow(Icons.History, presenter.Text("ui.grupo.historia"), () => _lifeLine.Show(presenter));
+
+                // Tu carpeta (D15-5c): los papeles de verdad que te dejó la vida.
+                MoreRow(Icons.Folder, presenter.Text("ui.carpeta.titulo"), () => _folder.Show(presenter));
             }
 
             MoreRow(Icons.Menu, presenter.Text("ui.mas.menu"), ShowMenu);
@@ -1985,6 +2183,107 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// La hoja del calendario (D15-5e, idea 12): al empezar un mes nuevo, su hoja con lo que
+        /// trae (cuotas, cumpleaños, contratos que terminan) baja grande encima de la pantalla, como
+        /// en el boceto, con la hoja del mes anterior que se va. Se va cuando la tocas (nada se va
+        /// solo: no exige rapidez). Después queda en "Lo que pasa" una línea con la hoja del mes,
+        /// que la vuelve a abrir. Así nunca aprieta la escena ni las barras en un celular bajo.
+        /// </summary>
+        private void DrawMonthSheet(LifePresenter presenter)
+        {
+            MonthSheetView sheet = presenter.MonthSheet();
+            if (_sheetKey == null)
+            {
+                // Al abrir la partida no se muestra: la hoja sale cuando cambia el mes.
+                _sheetKey = sheet.Key;
+                _sheetGoneMonth = sheet.Month;
+                _sheetGoneYear = sheet.YearLine;
+                return;
+            }
+
+            if (sheet.Key != _sheetKey)
+            {
+                _sheetKey = sheet.Key;
+                _sheetFresh = true;
+                OpenMonthSheet(presenter, true);
+                _sheetGoneMonth = sheet.Month;
+                _sheetGoneYear = sheet.YearLine;
+            }
+
+            if (!_sheetFresh)
+            {
+                return;
+            }
+
+            string line = sheet.Items.Count == 0 ? sheet.Empty
+                : sheet.Items.Count == 1 ? sheet.Items[0].Text
+                : presenter.Text("ui.hoja.y_mas", sheet.Items[0].Text, sheet.Items.Count - 1);
+            Pieces.Clipping(_sheetBody, sheet.Month + " · " + presenter.Text("ui.hoja.este_mes"), line, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                OpenMonthSheet(presenter, false);
+            });
+        }
+
+        /// <summary>La hoja del mes, grande encima de todo; con <paramref name="turn"/> la del mes que pasó se va encima.</summary>
+        private void OpenMonthSheet(LifePresenter presenter, bool turn)
+        {
+            if (_monthSheet != null)
+            {
+                Destroy(_monthSheet.gameObject);
+            }
+
+            MonthSheetView sheet = presenter.MonthSheet();
+            RectTransform overlay = UiFactory.Overlay(_safe, "Hoja del mes", Theme.Shade);
+            _monthSheet = overlay;
+            VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(48, 48, 48, 48);
+            layout.spacing = 24;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            RectTransform page = Pieces.CalendarSheet(overlay, sheet.Month, sheet.YearLine, sheet.Heading,
+                sheet.Items.Select(i => (i.Text, i.Bad)), sheet.Empty);
+            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.hoja.toca_seguir"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+            hint.alignment = TextAlignmentOptions.Center;
+
+            if (turn && _sheetGoneMonth.Length > 0)
+            {
+                // La hoja del mes que pasó, encima de la nueva, se va.
+                RectTransform gone = Pieces.CalendarSheet(page, _sheetGoneMonth, _sheetGoneYear, string.Empty,
+                    System.Array.Empty<(string, bool)>(), string.Empty);
+                gone.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                gone.anchorMin = Vector2.zero;
+                gone.anchorMax = Vector2.one;
+                gone.offsetMin = Vector2.zero;
+                gone.offsetMax = Vector2.zero;
+                Moves.PageAway(gone);
+                Sounds.Play(Sound.PageTurn);
+            }
+
+            // Tocar en cualquier parte la saca: la hoja se va como una página.
+            UnityEngine.UI.Button close = overlay.gameObject.AddComponent<UnityEngine.UI.Button>();
+            close.targetGraphic = overlay.GetComponent<Image>();
+            close.transition = Selectable.Transition.None;
+            close.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                Moves.PageAway(overlay, 0.45f, 0f);
+                _monthSheet = null;
+            });
+        }
+
+        /// <summary>Muestra la hoja del mes de ahora sin esperar a que cambie, para las capturas.</summary>
+        public void ShowMonthSheetForCapture()
+        {
+            _sheetKey = "captura";
+            Refresh();
+        }
+
+        /// <summary>
         /// Lo que rodea a un momento (D15-2b). En un día clave grave la escena ocupa toda la parte
         /// de arriba: se esconden la franja con tu nombre y tu plata y la fecha, que pasa a ir grande
         /// sobre la escena, y entre la escena y la hoja va la franja roja "Última hora". En una
@@ -2014,9 +2313,10 @@ namespace MistakesLife.Unity
             else if (grave)
             {
                 HeaderView header = presenter.Header();
-                // Si el paquete dice la hora del momento, va la hora grande y la fecha chica debajo.
-                string big = pending!.Hour ?? header.Date;
-                string small = pending.Hour != null ? $"{header.Date} · {life.AgeLabel}" : $"{header.Year} · {life.AgeLabel}";
+                // El mes grande y, chica debajo, la semana y tu edad: el juego no cuenta días ni horas
+                // (regla de Isaias del 05-12-2026). La parte del día va en la ficha de la carta.
+                string big = header.Month;
+                string small = $"{header.Day} · {life.AgeLabel}";
                 UiFactory.Label(_momentDate, big, TextSize.Amount, Theme.Ink, FontStyles.Bold, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
                 UiFactory.Label(_momentDate, small, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
             }
@@ -2161,8 +2461,8 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// "Esto viene de acá": el recorte de diario del día en que empezó lo que hoy vuelve
-        /// (cuándo, dónde, con quién, qué pasó y qué elegiste), en papel, y, si se puede, el botón
-        /// para volver a ese día ahí mismo.
+        /// (cuándo, dónde, con quién, qué pasó y qué elegiste), en papel. Solo se cuenta: frente
+        /// a una decisión no se vuelve al pasado, se decide (Isaias, 06-12-2026).
         /// </summary>
         private void DrawOrigin(RectTransform card, SeedOriginView origin)
         {
@@ -2191,10 +2491,6 @@ namespace MistakesLife.Unity
                 Pieces.Clipping(card, string.Join(" · ", where), text);
             }
 
-            if (origin.GoBackLabel != null)
-            {
-                Pieces.Button(card, origin.GoBackLabel, ButtonKind.Secondary, GoBackToOrigin);
-            }
         }
 
         /// <summary>
@@ -2234,6 +2530,14 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Abre Volver al pasado con la pregunta del primer momento, para las capturas.</summary>
+        public void AskGoBackForCapture()
+        {
+            _pickingMoment = true;
+            _confirmMoment = 0;
+            Refresh();
+        }
+
         /// <summary>Deja el timbre puesto, para las capturas.</summary>
         public void ShowStampForCapture() => ShowStamp();
 
@@ -2262,38 +2566,59 @@ namespace MistakesLife.Unity
             return true;
         }
 
-        /// <summary>Vuelve al pasado justo frente al error: al día de la foto "Esto viene de acá".</summary>
-        private void GoBackToOrigin()
-        {
-            _presenter!.GoBackToOrigin();
-            _pickingMoment = false;
-            _chapter = null;
-            _lastStep = null;
-            ReloadJournal();
-            Refresh();
-            Save();
-        }
-
-        /// <summary>Volver al pasado: las cargas que quedan y un botón por cada momento al que se puede volver.</summary>
+        /// <summary>
+        /// Volver al pasado: las cargas que quedan y un botón por cada momento al que se puede volver.
+        /// Al tocar uno se pregunta antes de gastar la carga (Isaias, 06-12-2026).
+        /// </summary>
         private void DrawMoments(LifePresenter presenter)
         {
             TimeTravelView travel = presenter.TimeTravel();
+            if (_confirmMoment is int chosen && chosen < travel.Moments.Count)
+            {
+                DrawGoBackConfirmation(presenter, travel.Moments[chosen], chosen);
+                return;
+            }
+
             UiFactory.Label(_sheetBody, presenter.Text("ui.pasado.titulo"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
             UiFactory.Label(_sheetBody, travel.ChargesLabel, TextSize.Note, Theme.MutedInk);
             for (int i = 0; i < travel.Moments.Count; i++)
             {
                 int moment = i;
-                UiFactory.MakeButton(_sheetBody, travel.Moments[i].Label, Theme.Option, Theme.Ink, () => GoBack(moment));
+                UiFactory.MakeButton(_sheetBody, travel.Moments[i].Label, Theme.Option, Theme.Ink, () => AskGoBack(moment));
             }
 
             UiFactory.MakeButton(_sheetBody, presenter.Text("ui.boton.cancelar"), Theme.Card, Theme.MutedInk, () => PickMoment(false));
         }
 
         /// <summary>
+        /// La pregunta antes de volver: a qué edad, cuántas cargas quedan y que lo vivido después
+        /// se borra. "Sí, volver" gasta la carga; "Me quedo aquí" vuelve a la lista sin gastar nada.
+        /// </summary>
+        private void DrawGoBackConfirmation(LifePresenter presenter, MomentView moment, int position)
+        {
+            UiFactory.Label(_sheetBody, presenter.Text("ui.pasado.titulo"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_sheetBody, moment.Label, TextSize.Body, Theme.Ink);
+            UiFactory.Label(_sheetBody, moment.Confirmation, TextSize.Note, Theme.MutedInk);
+            Pieces.Button(_sheetBody, presenter.Text("ui.pasado.confirmar_si"), ButtonKind.Primary, () => GoBack(position));
+            Pieces.Button(_sheetBody, presenter.Text("ui.pasado.confirmar_no"), ButtonKind.Secondary, () =>
+            {
+                _confirmMoment = null;
+                Refresh();
+            });
+        }
+
+        /// <summary>Elige un momento de la lista: primero se pregunta, todavía no se gasta la carga.</summary>
+        private void AskGoBack(int moment)
+        {
+            _confirmMoment = moment;
+            Refresh();
+        }
+
+        /// <summary>
         /// Los botones (boceto S1Filas, diseño 1 de los tres botones): el círculo chico de Volver
         /// al pasado con sus cargas (solo si hay cargas y un momento al que volver), "Seguir un
         /// mes" ancho y amarillo, y "Un año" al lado. Los dos se detienen si pasa algo importante.
-        /// Cuando hay que decidir algo o la vida terminó, Volver al pasado va como botón ancho.
+        /// Frente a una decisión no aparece; cuando la vida terminó, va como botón ancho.
         /// </summary>
         private void DrawActions(LifePresenter presenter, LifeSnapshot life)
         {
@@ -2311,9 +2636,11 @@ namespace MistakesLife.Unity
             }
 
             TimeTravelView travel = presenter.TimeTravel();
-            // En un momento clave no se ofrece volver al pasado (Isaias, 29-11-2026): se vive.
-            bool keyMoment = life.Phase == LifePhase.Choosing && life.PendingEvent != null && life.PendingEvent.IsKeyMoment;
-            if (life.Phase != LifePhase.Living && travel.CanGoBack && !keyMoment)
+            // Frente a una decisión no se ofrece volver al pasado: se decide (Isaias, 29-11 y
+            // 06-12-2026). Volver al pasado vive en la pantalla principal (el círculo junto a
+            // "Seguir un mes") y, cuando la vida terminó, como botón ancho para deshacer el final.
+            bool lifeEnded = life.Phase == LifePhase.Over || life.Phase == LifePhase.ChoosingHeir;
+            if (lifeEnded && travel.CanGoBack)
             {
                 Pieces.Button(_footer, presenter.Text("ui.boton.volver_pasado"), ButtonKind.Secondary, () => PickMoment(true));
             }
@@ -2490,6 +2817,7 @@ namespace MistakesLife.Unity
         private void PickMoment(bool picking)
         {
             _pickingMoment = picking;
+            _confirmMoment = null;
             Refresh();
         }
 
@@ -2497,6 +2825,7 @@ namespace MistakesLife.Unity
         {
             _presenter!.GoBack(moment);
             _pickingMoment = false;
+            _confirmMoment = null;
             _checkMonth = true;
             _monthWeeks = 0;
             _chapter = null;

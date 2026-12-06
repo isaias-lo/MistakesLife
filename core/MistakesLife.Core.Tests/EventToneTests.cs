@@ -89,7 +89,7 @@ namespace MistakesLife.Core.Tests
                         Assert.Equal(definition.KeyDay && definition.Tone == EventDefinition.ToneGrave, view.IsGrave);
                         Assert.Equal(definition.KeyDay && definition.Tone == EventDefinition.ToneGood, view.IsGoodNews);
                         Assert.False(view.IsGrave && view.IsGoodNews);
-                        Assert.Equal(definition.KeyDay ? definition.Hour : null, view.Hour);
+                        Assert.Equal(definition.KeyDay ? presenter.DayPartLabel(definition.Hour) : null, view.Hour);
                         Assert.Equal(view.Options.Count, view.UrgentOptions.Count);
                         checkedEvents++;
                         presenter.Choose(0);

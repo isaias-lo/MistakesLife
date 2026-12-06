@@ -110,7 +110,7 @@ namespace MistakesLife.Core.Economy
                     debt.Balance *= (decimal)(priceIndex / debt.PriceIndex);
                 }
 
-                debt.Balance = Round(debt.Balance * (1 + (decimal)MonthlyRate(type.AnnualRate)));
+                debt.Balance = Round(debt.Balance * (1 + (decimal)MonthlyRateOf(debt, type)));
             }
 
             debt.PriceIndex = priceIndex;
@@ -121,7 +121,7 @@ namespace MistakesLife.Core.Economy
 
             decimal installment = type.MinimumPaymentRate.HasValue
                 ? MinimumPayment(debt.Balance, type, priceIndex)
-                : Installment(debt.Balance, type.AnnualRate, debt.RemainingInstallments);
+                : InstallmentOf(debt, type);
             if (type.PaysFromBalance)
             {
                 // El banco se lleva todo lo que haya, aunque no alcance al mínimo.
@@ -132,18 +132,47 @@ namespace MistakesLife.Core.Economy
                 return swept;
             }
 
-            if (character.Money < installment)
+            // Los seguros del dividendo (D7b-2a-3) se pagan con la cuota, pero no bajan la deuda.
+            decimal insurance = InsuranceOf(debt, type);
+            if (character.Money < installment + insurance)
             {
                 debt.MonthsLate++;
                 return 0;
             }
 
-            character.Move(date, "movimiento.pago_deuda", -installment, debt.TypeId);
+            character.Move(date, "movimiento.pago_deuda", -(installment + insurance), debt.TypeId);
             debt.Balance -= installment;
             debt.RemainingInstallments = Math.Max(1, debt.RemainingInstallments - 1);
             debt.MonthsLate = 0;
-            return installment;
+            return installment + insurance;
         }
+
+        /// <summary>
+        /// La tasa del mes de esa deuda: la propia (la que dio el banco) o la del tipo; dividida en 12 si
+        /// el tipo cobra la tasa nominal, como un crédito hipotecario.
+        /// </summary>
+        public static double MonthlyRateOf(Debt debt, DebtTypeDefinition type)
+        {
+            double annual = debt.AnnualRate ?? type.AnnualRate;
+            return type.NominalRate ? annual / 12 : MonthlyRate(annual);
+        }
+
+        /// <summary>La cuota fija de esa deuda en las cuotas que le quedan, con su tasa (sin los seguros).</summary>
+        public static decimal InstallmentOf(Debt debt, DebtTypeDefinition type) =>
+            InstallmentAt(debt.Balance, MonthlyRateOf(debt, type), debt.RemainingInstallments);
+
+        /// <summary>Los seguros que se pagan con la cuota (0 si el tipo no tiene).</summary>
+        public static decimal InsuranceOf(Debt debt, DebtTypeDefinition type) =>
+            type.MonthlyInsurance > 0 && debt.Balance > 0 ? Round(debt.Balance * (decimal)type.MonthlyInsurance) : 0;
+
+        /// <summary>
+        /// Lo que se le cobra al mes por esa deuda a precios de hoy: la cuota con sus seguros, o el pago
+        /// mínimo de una rotativa (para el presupuesto y lo que miran los bancos).
+        /// </summary>
+        public static decimal PaymentOf(Debt debt, DebtTypeDefinition type, double priceIndex) =>
+            type.MinimumPaymentRate.HasValue
+                ? MinimumPayment(debt.Balance, type, priceIndex)
+                : InstallmentOf(debt, type) + InsuranceOf(debt, type);
 
         /// <summary>
         /// Si el banco ya castigó la deuda (lleva "meses_para_castigo" meses seguidos
@@ -159,14 +188,17 @@ namespace MistakesLife.Core.Economy
         /// La cuota fija que paga la deuda en las cuotas que quedan (con la última,
         /// todo lo que se debe).
         /// </summary>
-        public static decimal Installment(decimal balance, double annualRate, int remaining)
+        public static decimal Installment(decimal balance, double annualRate, int remaining) =>
+            InstallmentAt(balance, MonthlyRate(annualRate), remaining);
+
+        /// <summary>La cuota fija con una tasa del mes ya calculada.</summary>
+        private static decimal InstallmentAt(decimal balance, double rate, int remaining)
         {
             if (remaining <= 1)
             {
                 return balance;
             }
 
-            double rate = MonthlyRate(annualRate);
             if (rate <= 0)
             {
                 return Round(balance / remaining);
@@ -210,7 +242,7 @@ namespace MistakesLife.Core.Economy
                 }
 
                 debt.MonthsLate = 0;
-                debt.RemainingInstallments = type.RescheduleInstallments.Value;
+                debt.StartPlan(type.RescheduleInstallments.Value);
                 count++;
             }
 
@@ -235,7 +267,7 @@ namespace MistakesLife.Core.Economy
             else
             {
                 debt.Balance += amount;
-                debt.RemainingInstallments = type.Installments;
+                debt.StartPlan(type.Installments);
             }
 
             if (type.GivesMoney)

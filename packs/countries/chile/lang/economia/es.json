@@ -72,5 +72,6 @@
   "correo.chile.afc.retiro.asunto": "Retiro de tu Cuenta Individual de Cesantía",
   "correo.chile.afc.retiro": "Como te pensionaste, depositamos en un solo pago todo el saldo de tu Cuenta Individual de Cesantía.",
   "correo.chile.trabajo.finiquito.asunto": "Copia de tu finiquito",
-  "correo.chile.trabajo.finiquito": "Adjuntamos la copia de tu finiquito firmado ante ministro de fe, con el detalle de lo que se te pagó. Guárdala: es el comprobante de que se te pagó todo lo que se te debía."
+  "correo.chile.trabajo.finiquito": "Adjuntamos la copia de tu finiquito firmado ante ministro de fe, con el detalle de lo que se te pagó. Guárdala: es el comprobante de que se te pagó todo lo que se te debía.",
+  "deuda.chile.hipotecario": "Crédito hipotecario"
 }

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "semilla.chile.bolsa.recorte",
+    "tipo": "negativa",
+    "fuerza": 40,
+    "vence_anios": 1,
+    "dormir_min_semanas": 4,
+    "condiciones": "jugador.tiene('trabajando') && jugador.empresa_en_bolsa"
+  }
+]

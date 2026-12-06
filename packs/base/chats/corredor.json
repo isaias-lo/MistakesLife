@@ -181,5 +181,117 @@
         "id": "chat.corredor.desisti_sin_garantia.resp.lo_se"
       }
     ]
+  },
+  {
+    "id": "chat.corredor.escritura_firmada",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.escritura_firmada"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.escritura_firmada.resp.gracias",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.firma_corrida",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.firma_corrida"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.firma_corrida.resp.junto",
+        "carino": 1
+      },
+      {
+        "id": "chat.corredor.firma_corrida.resp.apuro"
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.avisar_arriendo",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.avisar_arriendo"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.avisar_arriendo.resp.ok",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.promesa_por_vencer",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.promesa_por_vencer"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.promesa_por_vencer.resp.ok",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.denuncia_falso_dueno",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.denuncia_falso_dueno"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.denuncia_falso_dueno.resp.gracias",
+        "carino": 3
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.falso_dueno",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.falso_dueno"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.falso_dueno.resp.rabia"
+      },
+      {
+        "id": "chat.corredor.falso_dueno.resp.denuncia",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.deuda_gastos_comunes",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.deuda_gastos_comunes"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.deuda_gastos_comunes.resp.ok"
+      },
+      {
+        "id": "chat.corredor.deuda_gastos_comunes.resp.rabia",
+        "carino": -1
+      }
+    ]
+  },
+  {
+    "id": "chat.corredor.titulos_inhibicion",
+    "de": "corredor",
+    "al_anotar": [
+      "diario.casa.titulos.inhibicion"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.corredor.titulos_inhibicion.resp.lo_pienso"
+      }
+    ]
   }
 ]

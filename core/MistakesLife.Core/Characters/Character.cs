@@ -125,6 +125,12 @@ namespace MistakesLife.Core.Characters
         /// <summary>Si sus papás separados acordaron el cuidado compartido: vive con los dos.</summary>
         public bool SharedCustody { get; set; }
 
+        /// <summary>
+        /// Con quién se cría de niño: con sus papás, con ellos en la casa de los abuelos, con su
+        /// familia sin sus papás o en una residencia (ver <see cref="Characters.Upbringing"/>).
+        /// </summary>
+        public Upbringing Upbringing { get; set; }
+
         private readonly SortedDictionary<int, Relationship> _relationships = new SortedDictionary<int, Relationship>();
 
         /// <summary>
@@ -342,6 +348,24 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public SortedDictionary<string, int> BudgetSince { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
 
+        /// <summary>Su carpeta de papeles (D15-5c): contratos, finiquitos, títulos, escrituras y licencias, del más viejo al más nuevo.</summary>
+        public List<Paper> Papers { get; } = new List<Paper>();
+
+        /// <summary>Lo que la carpeta ya anotó, o null si todavía no la empieza (ver <see cref="Life.PaperSystem"/>).</summary>
+        public PaperTrail? PaperTrail { get; set; }
+
+        /// <summary>
+        /// Desde cuándo tiene cada estado que le mueve las barras (D15-5, ver <see cref="Life.StatusRules"/>):
+        /// id del estado → semana total del mes en que se vio por primera vez. Los que ya no tiene se olvidan.
+        /// </summary>
+        public SortedDictionary<string, int> StatusSince { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Cómo estaban sus barras al empezar este mes (D15-5, idea 18): id de la barra → valor.
+        /// Vacío hasta el primer mes que se anota (ver <see cref="Life.StatusSystem"/>).
+        /// </summary>
+        public SortedDictionary<string, int> BarsLastMonth { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
         /// <summary>
         /// El plan de salud privado que contrató (una isapre en Chile, id de
         /// "economia.salud.planes"), o null si está en la previsión pública (Fonasa),
@@ -363,6 +387,9 @@ namespace MistakesLife.Core.Characters
 
         /// <summary>La casa que está viendo para comprar (D7b-1b), o null.</summary>
         public Economy.HomePurchase? HomePurchase { get; set; }
+
+        /// <summary>La casa que es suya, desde que le entregan las llaves (D7b-2a-3), o null.</summary>
+        public Economy.OwnedHome? Home { get; set; }
 
         /// <summary>Las consultas a las que fue (D8-1b), de la más antigua a la más nueva.</summary>
         public System.Collections.Generic.List<Health.MedicalVisit> MedicalVisits { get; } = new System.Collections.Generic.List<Health.MedicalVisit>();

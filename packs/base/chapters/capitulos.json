@@ -503,5 +503,20 @@
     "diario": "diario.pareja.te_engano",
     "titulo": "capitulo.pareja.te_engano",
     "peso": 8
+  },
+  {
+    "diario": "diario.casa.inscrita",
+    "titulo": "capitulo.casa_propia",
+    "peso": 8
+  },
+  {
+    "diario": "diario.casa.llaves",
+    "titulo": "capitulo.llaves",
+    "peso": 9
+  },
+  {
+    "diario": "diario.familia.separacion_papas",
+    "titulo": "capitulo.familia.separacion_papas",
+    "peso": 8
   }
 ]

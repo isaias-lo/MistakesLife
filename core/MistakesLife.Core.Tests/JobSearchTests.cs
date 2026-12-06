@@ -131,14 +131,19 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void ProbabilidadDeEntrevista_DesdeLos55EsMenor()
+        public void ProbabilidadDeEntrevista_DesdeLos50EsMenorYDesdeLos65MuchoMenor()
         {
             LifeSession young = Searching(Portales);
             LifeSession older = Searching(Portales);
-            AgeTo(older, 56);
+            LifeSession retired = Searching(Portales);
+            AgeTo(older, 51);
+            AgeTo(retired, 66);
+            double Chance(LifeSession s) => JobSearchRules.InterviewChance(s.World, s.Content, s.World.Player, s.World.Player.JobSearch!);
 
-            Assert.True(JobSearchRules.InterviewChance(older.World, older.Content, older.World.Player, older.World.Player.JobSearch!)
-                < JobSearchRules.InterviewChance(young.World, young.Content, young.World.Player, young.World.Player.JobSearch!));
+            // Los mayores de 50 demoran 11,3 meses en encontrar trabajo contra 7,2 del promedio
+            // (OCEC UDP con la ENE); pasada la edad de jubilar, casi nadie contrata con contrato.
+            Assert.True(Chance(older) < Chance(young));
+            Assert.True(Chance(retired) < Chance(older) * 0.5);
         }
 
         [Fact]

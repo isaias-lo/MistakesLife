@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Economy;
 using MistakesLife.Core.Presentation;
 using TMPro;
@@ -148,7 +149,6 @@ namespace MistakesLife.Unity
         private static void DrawToday(Frame frame, MercadoView view)
         {
             LifePresenter presenter = frame.Presenter;
-            UiFactory.Label(frame.Body, view.Schedule, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
 
             RectTransform index = UiFactory.Column(frame.Body, "Índice", 24, 10, Theme.MercadoCard);
             Kicker(index, presenter.Text("ui.mercado.indice"));
@@ -166,6 +166,26 @@ namespace MistakesLife.Unity
             if (view.BlockedNote.Length > 0)
             {
                 Note(frame.Body, view.BlockedNote);
+            }
+
+            if (view.Tips.Count > 0)
+            {
+                Space(frame.Body, 6f);
+                Kicker(frame.Body, presenter.Text("ui.mercado.datos"), Theme.MercadoYours);
+                foreach (MercadoTipView tip in view.Tips)
+                {
+                    Tip(frame, tip, true);
+                }
+            }
+
+            if (view.Meetings.Count > 0)
+            {
+                Space(frame.Body, 6f);
+                Kicker(frame.Body, presenter.Text("ui.mercado.junta.titulo").ToUpperInvariant(), Theme.MercadoYours);
+                foreach (MercadoMeetingView meeting in view.Meetings)
+                {
+                    Meeting(frame, meeting, true, Page.Today, string.Empty);
+                }
             }
 
             Movers(frame, presenter.Text("ui.mercado.mas_subio"), view.Risers, presenter.Text("ui.mercado.nada_subio"));
@@ -350,8 +370,8 @@ namespace MistakesLife.Unity
             }
 
             Title(head, card.Row.PriceLabel, TextSize.Amount, Theme.MercadoInk);
-            ChangeLine(head, presenter.Text("ui.mercado.el_ultimo_dia"), card.Day);
             ChangeLine(head, presenter.Text("ui.mercado.esta_semana"), card.Row.Week);
+            ChangeLine(head, presenter.Text("ui.mercado.en_el_mes"), card.Month);
             ChangeLine(head, presenter.Text("ui.mercado.en_el_ano"), card.Year);
             Space(head, 6f);
             Charts(frame, head, card.Charts, Page.Card, card.Row.InstrumentId);
@@ -406,6 +426,18 @@ namespace MistakesLife.Unity
                 {
                     UiFactory.Label(dividend, card.LastDividendLabel, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
                 }
+            }
+
+            if (card.Tip != null)
+            {
+                Kicker(frame.Body, presenter.Text("ui.mercado.datos"), Theme.MercadoYours);
+                Tip(frame, card.Tip, false);
+            }
+
+            if (card.Meeting != null)
+            {
+                Kicker(frame.Body, presenter.Text("ui.mercado.junta.titulo").ToUpperInvariant(), Theme.MercadoYours);
+                Meeting(frame, card.Meeting, false, Page.Card, instrumentId);
             }
 
             if (card.Manager != null)
@@ -627,6 +659,147 @@ namespace MistakesLife.Unity
             UiFactory.Label(right, row.Week.Label, TextSize.Note, ChangeColor(row.Week), FontStyles.Bold, Face.Mono).alignment = TextAlignmentOptions.TopRight;
         }
 
+        /// <summary>
+        /// Un dato que te contó alguien de tu gente, como su mensaje: su foto y su nombre, lo que
+        /// te dijo en un globo, si dice que sube o baja (flecha y palabra, no solo el color), si
+        /// es de adentro o un rumor, y lo que arriesgas si lo usas. En Hoy lleva el botón para
+        /// ir a la empresa. Entra con un fundido corto (se apaga con los movimientos).
+        /// </summary>
+        private static void Tip(Frame frame, MercadoTipView tip, bool withLink)
+        {
+            LifePresenter presenter = frame.Presenter;
+            RectTransform card = UiFactory.Column(frame.Body, "Dato", 20, 10, Theme.MercadoCard);
+            RectTransform head = Row(card, "Quién", 16);
+            HorizontalLayoutGroup layout = head.GetComponent<HorizontalLayoutGroup>();
+            layout.childForceExpandWidth = false;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            RectTransform photo = UiFactory.Column(head, "Foto", 0, 0);
+            LayoutElement size = photo.gameObject.AddComponent<LayoutElement>();
+            size.preferredWidth = size.minWidth = 130f;
+            size.flexibleWidth = 0;
+            Pieces.Photo(photo, frame.Photo(tip.Person.Figure), false, 170);
+            RectTransform who = UiFactory.Column(head, "Texto", 0, 4);
+            who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            Kicker(who, tip.KindLabel.ToUpperInvariant() + " · " + tip.InstrumentName, tip.Inside ? Theme.MercadoYours : Theme.MercadoMuted);
+            Title(who, tip.Person.Name, TextSize.Emphasis, Theme.MercadoInk);
+            UiFactory.Label(who, tip.Person.Role, TextSize.Note, Theme.MercadoMuted);
+
+            RectTransform bubble = UiFactory.Column(card, "Globo", 20, 0, Theme.MercadoSoft);
+            UiFactory.Label(bubble, tip.Quote, TextSize.Body, Theme.MercadoInk);
+            UiFactory.Label(card, tip.DirectionLabel, TextSize.Body, tip.Up ? Theme.MercadoUp : Theme.MercadoDown, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(card, (tip.Inside ? "⚠ " : string.Empty) + tip.Warning, TextSize.Note, tip.Inside ? Theme.MercadoDown : Theme.MercadoMuted);
+            if (withLink)
+            {
+                string id = tip.InstrumentId;
+                ActionButton(card, presenter.Text("ui.mercado.dato.ver"), Theme.MercadoBack, Theme.MercadoInk, () => frame.Open(Page.Card, id), TextSize.Note, 92, 8);
+            }
+
+            Moves.FadeIn(card.gameObject);
+        }
+
+        /// <summary>
+        /// La junta de accionistas de una empresa en la que tienes acciones (parte 4a): cuándo es,
+        /// la tabla, el dividendo que proponen y lo que te tocaría, quién tiene los votos (cada
+        /// parte con su nombre y su cifra, nunca solo el largo de la barra), cuánto se necesita para
+        /// poner a alguien en el directorio, y los botones para votar desde el celular. En Hoy sale
+        /// corta, con el botón para ir a la empresa. Entra con un fundido corto (se apaga con los movimientos).
+        /// </summary>
+        private static void Meeting(Frame frame, MercadoMeetingView meeting, bool compact, Page page, string instrumentId)
+        {
+            LifePresenter presenter = frame.Presenter;
+            RectTransform card = UiFactory.Column(frame.Body, "Junta", 20, 10, Theme.MercadoCard);
+            Kicker(card, meeting.Name.ToUpperInvariant(), Theme.MercadoYours);
+            Title(card, meeting.DateLabel, TextSize.Emphasis, Theme.MercadoInk);
+            if (meeting.Held)
+            {
+                UiFactory.Label(card, "✓ " + presenter.Text("ui.mercado.junta.hecha"), TextSize.Note, Theme.MercadoMuted, FontStyles.Bold, Face.Mono);
+            }
+
+            if (!compact)
+            {
+                Kicker(card, presenter.Text("ui.mercado.junta.tabla"));
+                for (int i = 0; i < meeting.Agenda.Count; i++)
+                {
+                    UiFactory.Label(card, (i + 1) + ". " + meeting.Agenda[i], TextSize.Note, Theme.MercadoInk);
+                }
+            }
+
+            RectTransform dividend = UiFactory.Column(card, "Dividendo", 16, 0, Theme.MercadoSoft);
+            UiFactory.Label(dividend, meeting.DividendLabel, TextSize.Note, Theme.MercadoInk);
+
+            if (!compact)
+            {
+                Kicker(card, presenter.Text("ui.mercado.junta.quien_vota"));
+                foreach (MercadoOwnerView owner in meeting.Owners)
+                {
+                    Owner(card, owner);
+                }
+
+                UiFactory.Label(card, meeting.SeatLabel, TextSize.Note, Theme.MercadoMuted);
+            }
+
+            if (meeting.CanVote && !compact)
+            {
+                Kicker(card, presenter.Text("ui.mercado.junta.dividendo_pregunta"));
+                RectTransform votes = Row(card, "Voto del dividendo", 8);
+                VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.a_favor"), meeting, StockMeetingVote.InFavor, meeting.Director, meeting.Vote == StockMeetingVote.InFavor, page, instrumentId);
+                VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.en_contra"), meeting, StockMeetingVote.Against, meeting.Director, meeting.Vote == StockMeetingVote.Against, page, instrumentId);
+                VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.abstencion"), meeting, StockMeetingVote.Abstain, meeting.Director, meeting.Vote == StockMeetingVote.Abstain, page, instrumentId);
+                Kicker(card, presenter.Text("ui.mercado.junta.directorio_pregunta"));
+                RectTransform seats = Row(card, "Voto del directorio", 8);
+                VoteButton(frame, seats, presenter.Text("ui.mercado.junta.boton.independiente"), meeting, meeting.Vote, StockMeetingDirector.Independent, meeting.Director == StockMeetingDirector.Independent, page, instrumentId);
+                VoteButton(frame, seats, presenter.Text("ui.mercado.junta.boton.controlador"), meeting, meeting.Vote, StockMeetingDirector.Controller, meeting.Director == StockMeetingDirector.Controller, page, instrumentId);
+            }
+
+            UiFactory.Label(card, meeting.VoteLabel, TextSize.Note, meeting.Vote != StockMeetingVote.None || meeting.Director != StockMeetingDirector.None ? Theme.MercadoYours : Theme.MercadoMuted, FontStyles.Bold);
+            if (meeting.ResultLabel.Length > 0)
+            {
+                UiFactory.Label(card, meeting.ResultLabel, TextSize.Note, Theme.MercadoInk);
+            }
+
+            if (compact)
+            {
+                string id = meeting.InstrumentId;
+                ActionButton(card, presenter.Text("ui.mercado.dato.ver"), Theme.MercadoBack, Theme.MercadoInk, () => frame.Open(Page.Card, id), TextSize.Note, 92, 8);
+            }
+
+            Moves.FadeIn(card.gameObject);
+        }
+
+        /// <summary>Quién tiene los votos: su nombre y su parte escrita, y debajo una barra quieta con su largo (la tuya en el color de lo tuyo y siempre visible).</summary>
+        private static void Owner(RectTransform parent, MercadoOwnerView owner)
+        {
+            RectTransform line = Row(parent, "Quién vota", 12);
+            UiFactory.Label(line, owner.Label, TextSize.Note, owner.IsPlayer ? Theme.MercadoYours : Theme.MercadoInk, owner.IsPlayer ? FontStyles.Bold : FontStyles.Normal);
+            Right(line, owner.ShareLabel, TextSize.Note, owner.IsPlayer ? Theme.MercadoYours : Theme.MercadoInk);
+            RectTransform bar = Row(parent, "Barra", 0);
+            bar.gameObject.AddComponent<LayoutElement>().preferredHeight = 14f;
+            float share = Mathf.Clamp01((float)owner.Share);
+            RectTransform fill = UiFactory.Child(bar, "Parte");
+            UiFactory.RoundedImage(fill.gameObject, owner.IsPlayer ? Theme.MercadoYours : Theme.MercadoMuted).raycastTarget = false;
+            LayoutElement fillSize = fill.gameObject.AddComponent<LayoutElement>();
+            fillSize.flexibleWidth = share;
+            fillSize.minWidth = owner.IsPlayer || share > 0 ? 10f : 0f;
+            fillSize.preferredHeight = 14f;
+            RectTransform rest = UiFactory.Child(bar, "Resto");
+            UiFactory.RoundedImage(rest.gameObject, Theme.MercadoSoft).raycastTarget = false;
+            LayoutElement restSize = rest.gameObject.AddComponent<LayoutElement>();
+            restSize.flexibleWidth = 1f - share;
+            restSize.preferredHeight = 14f;
+        }
+
+        /// <summary>Un botón de voto: el elegido lleva su punto y va en negrita (nunca solo el color). Votar no gasta nada y se puede cambiar.</summary>
+        private static void VoteButton(Frame frame, RectTransform row, string text, MercadoMeetingView meeting, StockMeetingVote vote, StockMeetingDirector director, bool chosen, Page page, string instrumentId)
+        {
+            string id = meeting.InstrumentId;
+            Button button = ActionButton(row, chosen ? "• " + text : text, chosen ? Theme.MercadoSoft : Theme.MercadoBack, chosen ? Theme.MercadoInk : Theme.MercadoMuted, () =>
+            {
+                frame.Presenter.VoteStockMeeting(id, vote, director);
+                frame.Open(page, instrumentId);
+            }, TextSize.Note, 96, 8);
+            Brand(button.GetComponentInChildren<TextMeshProUGUI>(), chosen);
+        }
+
         /// <summary>Una persona de la empresa: su foto carnet, su nombre y qué hace ahí. Tu gente lleva su estrella.</summary>
         private static void Person(Frame frame, MercadoPersonView person, bool yours)
         {
@@ -681,13 +854,36 @@ namespace MistakesLife.Unity
             MercadoChartView chart = charts[ChartPeriod];
             if (chart.Values.Count >= 2)
             {
-                LineChart.Create(parent, chart.Values, ChangeColor(chart.Change), Theme.MercadoMuted, 300f);
+                LineChart.Create(parent, chart.Values, ChangeColor(chart.Change), Theme.MercadoMuted, 300f,
+                    chart.Marks.Select(m => (m.Index, m.Label)).ToList(), Theme.MercadoInk);
             }
 
             ChangeLine(parent, chart.ChangeTitle, chart.Change);
             if (chart.RangeLabel.Length > 0)
             {
                 UiFactory.Label(parent, chart.RangeLabel, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
+            }
+
+            // Lo que pasó en el periodo, con el número de su marca (en el índice, solo el desplome).
+            if (chart.Events.Count > 0)
+            {
+                Kicker(parent, frame.Presenter.Text("ui.mercado.lo_que_paso"));
+                foreach (MercadoEventView told in chart.Events)
+                {
+                    RectTransform row = Row(parent, "Hecho", 12);
+                    HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+                    layout.childForceExpandWidth = false;
+                    layout.childAlignment = TextAnchor.UpperLeft;
+                    TextMeshProUGUI number = UiFactory.Label(row, told.Number, TextSize.Emphasis, Theme.MercadoInk, FontStyles.Bold, Face.Mono);
+                    number.alignment = TextAlignmentOptions.Top;
+                    LayoutElement numberSize = number.gameObject.AddComponent<LayoutElement>();
+                    numberSize.preferredWidth = numberSize.minWidth = 44f;
+                    RectTransform text = UiFactory.Column(row, "Texto", 0, 2);
+                    text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    UiFactory.Label(text, told.Title, TextSize.Body, Theme.MercadoInk, FontStyles.Bold);
+                    UiFactory.Label(text, told.Date + " · " + frame.Presenter.Text("ui.mercado.hecho_dia", told.Change.Label), TextSize.Note, ChangeColor(told.Change), FontStyles.Bold, Face.Mono);
+                    UiFactory.Label(text, told.News, TextSize.Note, Theme.MercadoMuted);
+                }
             }
         }
 

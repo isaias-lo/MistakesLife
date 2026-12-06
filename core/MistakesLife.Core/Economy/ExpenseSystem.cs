@@ -67,11 +67,24 @@ namespace MistakesLife.Core.Economy
             return Split(world, player, rent);
         }
 
-        /// <summary>Los gastos comunes que le tocan al mes, a precios de hoy, divididos como el arriendo (D7a).</summary>
-        public static decimal CommonFeesShare(World world, Character player, double priceIndex) =>
-            player.Lease == null || player.Lease.BaseCommonFees <= 0
+        /// <summary>
+        /// Los gastos comunes que le tocan al mes, a precios de hoy, divididos como el arriendo (D7a). Los
+        /// de su casa propia los paga desde que tiene las llaves, viva ahí o no (D7b-2a-3).
+        /// </summary>
+        public static decimal CommonFeesShare(World world, Character player, double priceIndex)
+        {
+            decimal fees = player.Lease == null || player.Lease.BaseCommonFees <= 0
                 ? 0
                 : Split(world, player, PayrollCalculator.ToToday(player.Lease.BaseCommonFees, priceIndex));
+            OwnedHome? home = player.Home;
+            if (home != null && home.Purchase.BaseCommonFees > 0)
+            {
+                decimal own = PayrollCalculator.ToToday(home.Purchase.BaseCommonFees, priceIndex);
+                fees += home.LivesThere ? Split(world, player, own) : own;
+            }
+
+            return fees;
+        }
 
         /// <summary>Divide un gasto de la casa entre quienes viven y pagan ahí: él, su pareja si viven juntos y cada roomie.</summary>
         private static decimal Split(World world, Character player, decimal amount)
@@ -162,13 +175,13 @@ namespace MistakesLife.Core.Economy
                     lines.Add(new PayslipLine(player.Lease.TypeId, rent));
                     player.Move(context.Date, player.Lease.TypeId, -rent);
                 }
+            }
 
-                decimal fees = CommonFeesShare(world, player, economy.PriceIndex);
-                if (fees > 0)
-                {
-                    lines.Add(new PayslipLine(CommonFeesLine, fees));
-                    player.Move(context.Date, CommonFeesLine, -fees);
-                }
+            decimal fees = housing == null ? 0 : CommonFeesShare(world, player, economy.PriceIndex);
+            if (fees > 0)
+            {
+                lines.Add(new PayslipLine(CommonFeesLine, fees));
+                player.Move(context.Date, CommonFeesLine, -fees);
             }
 
             if (player.GroceryBasketId != null && player.HasFlag(HousingRules.LivesOnOwnFlag) && GroceryRules.RulesFor(_content, player)?.Basket(player.GroceryBasketId) != null)

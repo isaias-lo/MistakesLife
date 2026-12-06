@@ -52,6 +52,7 @@ namespace MistakesLife.Core.Health
             }
 
             Advance(world, player, disability, rules);
+            DisabilityAidRules.Advance(world, _content, player);
             if (DisabilityRules.KeepsOnLeave(player) && last != null && player.Job != null
                 && !SickLeaveRules.OnLeave(player, context.Date))
             {
@@ -76,6 +77,11 @@ namespace MistakesLife.Core.Health
                     break;
                 case DisabilityStatus.Applied when disability.Step.Length == 0 && world.Date.WeeksSince(disability.Applied!.Value) >= rules.HearingWeeks:
                     disability.Step = DisabilityRules.HearingStep;
+                    DisabilityRules.CallBoard(world, _content, player);
+                    break;
+                case DisabilityStatus.Applied when disability.Step == DisabilityRules.HearingStep && disability.BoardDoctorId == null:
+                    // Partida guardada antes de la versión 80: ya estaba citada, pero sin quien preside.
+                    DisabilityRules.CallBoard(world, _content, player);
                     break;
                 case DisabilityStatus.Evaluated when world.Date.WeeksSince(disability.Hearing!.Value) >= rules.RulingWeeks:
                     DisabilityRules.Decide(world, _content, player, rules);

@@ -82,6 +82,9 @@ namespace MistakesLife.Unity
         /// <summary>Abre el dictamen de invalidez que llegó adjunto, como era ese día (D8-3b).</summary>
         public Action<LifePresenter, DisabilityView>? OpenDisability { get; set; }
 
+        /// <summary>Abre la hoja de una ayuda técnica (la resolución de Senadis adjunta en un correo).</summary>
+        public Action<LifePresenter, string>? OpenAid { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>Abre el celular en la pantalla de inicio (las apps), o directo en la bandeja del correo o en Mensajito.</summary>
@@ -428,10 +431,37 @@ namespace MistakesLife.Unity
             FillRow(_dock, inDock);
         }
 
-        private void AddApp(RectTransform row, AppView app)
+        /// <summary>
+        /// Abre una app como si la tocaras en el celular (D15-5b: al tocar un aviso que bajó). Con un
+        /// chat de Mensajito, abre esa conversación.
+        /// </summary>
+        public void ShowApp(LifePresenter presenter, string appId, int target)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            if (appId == ChatAppId && target >= 0)
+            {
+                DrawConversation(target);
+                return;
+            }
+
+            AppView? app = presenter.Phone().Apps.FirstOrDefault(a => a.AppId == appId);
+            if (app == null)
+            {
+                DrawHome();
+                return;
+            }
+
+            OpenAction(app)();
+        }
+
+        /// <summary>Lo que hace tocar una app: abrirla en su primera pantalla.</summary>
+        private Action OpenAction(AppView app)
         {
             JobPortalView? portal = _presenter?.JobPortal();
-            Action open = app.IsMail ? (Action)DrawInbox
+            return app.IsMail ? (Action)DrawInbox
                 : app.AppId == ChatAppId ? (Action)DrawChats
                 : app.IsBank ? (Action)DrawBankApp
                 : app.AppId == portal?.AppId ? (Action)OpenJobPortal
@@ -441,6 +471,12 @@ namespace MistakesLife.Unity
                 : app.AppId == FlechazoScreen.AppId ? () => DrawFlechazo(FlechazoScreen.Page.Discover, -1)
                 : app.AppId == MercadoScreen.AppId ? () => DrawMercado(MercadoScreen.Page.Today, string.Empty)
                 : () => DrawEmptyApp(app);
+        }
+
+        private void AddApp(RectTransform row, AppView app)
+        {
+            JobPortalView? portal = _presenter?.JobPortal();
+            Action open = OpenAction(app);
             if (portal != null && app.AppId == portal.AppId)
             {
                 // El ícono del portal lleva el color de su marca en el país (naranjo Vacante, celeste Laburo).
@@ -714,8 +750,83 @@ namespace MistakesLife.Unity
                 UiFactory.Label(row, step.Detail, TextSize.Note, Theme.MutedInk);
             }
 
+            // La plata para la firma (D7b-2a-2): cada gasto por su nombre y la barra de lo que ya tienes.
+            if (papers.MoneyLines.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.plata"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform money = UiFactory.Column(_body, "Plata", 24, 8, _homeBrand.Card);
+                foreach (HomeSaleLineView line in papers.MoneyLines)
+                {
+                    UiFactory.Label(money, line.Label, TextSize.Note, Theme.MutedInk);
+                    UiFactory.Label(money, line.Value, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
+                }
+
+                UiFactory.Label(money, papers.MoneyTotal, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
+                UiFactory.Label(money, papers.MoneyHave, TextSize.Note, Theme.MutedInk);
+                Pieces.Meter(money, (float)papers.MoneyProgress, papers.MoneyShort ? RowTone.Bad : RowTone.Good);
+                UiFactory.Label(money, (papers.MoneyShort ? "✗  " : "✓  ") + papers.MoneyGap, TextSize.Body, papers.MoneyShort ? Theme.Bad : Theme.Good, FontStyles.Bold);
+            }
+
+            // Lo que vas a firmar, para leerlo antes (idea 2 del tablero).
+            if (papers.Reading.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.firma.lees"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform reading = UiFactory.Column(_body, "Escritura", 24, 8, _homeBrand.Card);
+                foreach (string part in papers.Reading)
+                {
+                    UiFactory.Label(reading, "•  " + part, TextSize.Body, Theme.Ink);
+                }
+            }
+
+            // Tus papeles (idea 7): la promesa, la escritura y la inscripción, guardadas como tarjetas.
+            if (papers.Papers.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.papeles"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                foreach (HomeSaleLineView paper in papers.Papers)
+                {
+                    RectTransform card = UiFactory.Column(_body, "Papel", 20, 4, _homeBrand.Card);
+                    UiFactory.Label(card, paper.Label, TextSize.Body, Theme.Ink, FontStyles.Bold);
+                    UiFactory.Label(card, paper.Value, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+                }
+            }
+
+            // El dividendo de cada mes (D7b-2a-3): sale solo desde la firma.
+            if (papers.Dividend.Length > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.dividendo"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform dividend = UiFactory.Column(_body, "Dividendo", 20, 4, _homeBrand.Card);
+                UiFactory.Label(dividend, papers.Dividend, TextSize.Body, Theme.Ink);
+            }
+
+            // Tu arriendo (D7b-2a-3): el aviso que pide el contrato y el botón para avisarle al arrendador.
+            if (papers.Lease.Count > 0)
+            {
+                Space(_body, 16f);
+                UiFactory.Label(_body, presenter.Text("ui.tramites.arriendo"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
+                RectTransform lease = UiFactory.Column(_body, "Arriendo", 20, 6, _homeBrand.Card);
+                foreach (string line in papers.Lease)
+                {
+                    UiFactory.Label(lease, "•  " + line, TextSize.Body, Theme.Ink);
+                }
+
+                if (papers.NoticeLabel.Length > 0)
+                {
+                    UiFactory.MakeButton(lease, papers.NoticeLabel, _homeBrand.Accent, _homeBrand.AccentInk, () =>
+                    {
+                        presenter.GiveLeaseNotice();
+                        Changed?.Invoke();
+                        DrawHomeProcedures(communeId);
+                    });
+                }
+            }
+
             if (papers.Deadlines.Count > 0)
             {
+                Space(_body, 16f);
                 UiFactory.Label(_body, presenter.Text("ui.tramites.plazos"), TextSize.Note, _homeBrand.Accent, FontStyles.Bold, Face.Mono);
                 foreach (string deadline in papers.Deadlines)
                 {
@@ -1342,6 +1453,17 @@ namespace MistakesLife.Unity
             {
                 Space(_body, 12f);
                 Pieces.Row(_body, message.Attachment, ruling.Stamp, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenDisability.Invoke(presenter, ruling));
+            }
+
+            // O la resolución de Senadis (D8-3b parte 3): abre la hoja de esa ayuda, con su timbre de hoy.
+            string? aidId = message.Attachment.Length > 0 ? presenter.MailStateAid(message.Index) : null;
+            DisabilityAidSheetView? aidSheet = aidId == null ? null : presenter.DisabilityAidSheet(aidId);
+            if (aidId != null && aidSheet != null && OpenAid != null)
+            {
+                string id = aidId;
+                Action<LifePresenter, string> openAid = OpenAid;
+                Space(_body, 12f);
+                Pieces.Row(_body, message.Attachment, aidSheet.Status, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => openAid.Invoke(presenter, id));
             }
         }
 

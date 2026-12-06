@@ -32,16 +32,59 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void Tira_DiceLaFechaSinElDiaDeLaSemana_YElAnoDelMundo()
+        public void Tira_DiceElMesYLaSemana_SinDias_YElAnoDelMundo()
         {
             LifePresenter presenter = NewGame(5);
             presenter.AdvanceMonth();
             HeaderView header = presenter.Header();
             GameDate date = presenter.Session.World.Date;
 
-            Assert.Equal(date.DayOfMonth + " de " + presenter.Text("ui.mes." + date.Month), header.Date);
+            Assert.Equal(header.Month + " · " + header.Day, header.Date);
+            Assert.StartsWith(header.Month + " · semana 1", header.Date);
             Assert.DoesNotContain("lunes", header.Date);
             Assert.Equal("Año " + date.Year, header.Year);
+        }
+
+        [Fact]
+        public void LaSemanaQueCierraElMes_DiceUltimaSemana_YNuncaSemana5()
+        {
+            LifePresenter presenter = NewGame(5);
+            var seen = new System.Collections.Generic.HashSet<string>();
+            for (int week = 0; week < 60; week++)
+            {
+                GameDate date = presenter.Session.World.Date;
+                string label = presenter.WeekOfMonthLabel(date);
+                Assert.Equal(date.WeeksToNextMonth == 1, label == "última semana");
+                Assert.NotEqual("semana 5", label);
+                seen.Add(label);
+                new MistakesLife.Core.Simulation.WeekCycle().AdvanceWeeks(presenter.Session.World, 1);
+            }
+
+            Assert.Contains("semana 1", seen);
+            Assert.Contains("última semana", seen);
+        }
+
+        [Fact]
+        public void ElPlazoDeUnDeposito_SeDiceEnMesesOAnos_NoEnDias()
+        {
+            LifePresenter presenter = NewGame(5);
+
+            Assert.Equal("1 mes", presenter.TermLabel(30));
+            Assert.Equal("3 meses", presenter.TermLabel(90));
+            Assert.Equal("6 meses", presenter.TermLabel(180));
+            Assert.Equal("1 año", presenter.TermLabel(365));
+        }
+
+        [Fact]
+        public void LaHoraDelMomento_SeMuestraComoParteDelDia()
+        {
+            LifePresenter presenter = NewGame(5);
+
+            Assert.Equal("en la noche", presenter.DayPartLabel("03:00"));
+            Assert.Equal("en la mañana", presenter.DayPartLabel("09:40"));
+            Assert.Equal("a mediodía", presenter.DayPartLabel("13:10"));
+            Assert.Equal("en la tarde", presenter.DayPartLabel("18:30"));
+            Assert.Null(presenter.DayPartLabel(null));
         }
 
         [Fact]

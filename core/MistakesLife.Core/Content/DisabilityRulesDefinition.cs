@@ -99,6 +99,18 @@ namespace MistakesLife.Core.Content
         [JsonProperty("causas")]
         public List<DisabilityCauseDefinition> Causes { get; set; } = new List<DisabilityCauseDefinition>();
 
+        /// <summary>Lo que cada secuela deja hacer y lo que no (D8-3b parte 3).</summary>
+        [JsonProperty("secuelas")]
+        public List<DisabilitySequelDefinition> Sequels { get; set; } = new List<DisabilitySequelDefinition>();
+
+        /// <summary>Las ayudas técnicas para vivir con una secuela (D8-3b parte 3).</summary>
+        [JsonProperty("ayudas")]
+        public List<DisabilityAidDefinition> Aids { get; set; } = new List<DisabilityAidDefinition>();
+
+        /// <summary>La ayuda del Estado para comprarlas, o null si el país no la tiene.</summary>
+        [JsonProperty("ayuda_estado")]
+        public StateAidProgramDefinition? StateAid { get; set; }
+
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
 

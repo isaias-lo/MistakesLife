@@ -39,7 +39,13 @@ namespace MistakesLife.Core.Saving
 
         public string Payer { get; set; } = string.Empty;
 
+        /// <summary>Quien preside la comisión (desde la versión 80).</summary>
+        public int? BoardDoctorId { get; set; }
+
         public string Step { get; set; } = string.Empty;
+
+        /// <summary>Las ayudas técnicas (desde la versión 87), o null si no tiene.</summary>
+        public System.Collections.Generic.List<DisabilityAidData>? Aids { get; set; }
 
         public bool JobSettled { get; set; }
     }

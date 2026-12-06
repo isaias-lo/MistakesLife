@@ -13,7 +13,8 @@ namespace MistakesLife.Core.Presentation
         public DisabilityView(string title, string subtitle, string stamp, string stampTone, IReadOnlyList<DisabilityStepView> steps,
             string stepNote, int lossPercent, int partialFrom, int totalFrom, string scaleLabel, string scaleNote,
             IReadOnlyList<(string Label, string Amount)> compare, string compareNote, string compareTone,
-            IReadOnlyList<DisabilityStepView> payers, IReadOnlyList<MedicalLineView> lines, string summary)
+            IReadOnlyList<DisabilityStepView> payers, IReadOnlyList<MedicalLineView> lines, string summary,
+            IReadOnlyList<DisabilityStepView> folder, string folderNote, string recordTitle, IReadOnlyList<string> record, string recordNote)
         {
             Title = title;
             Subtitle = subtitle;
@@ -32,6 +33,11 @@ namespace MistakesLife.Core.Presentation
             Payers = payers;
             Lines = lines;
             Summary = summary;
+            Folder = folder;
+            FolderNote = folderNote;
+            RecordTitle = recordTitle;
+            Record = record;
+            RecordNote = recordNote;
         }
 
         /// <summary>"Tu invalidez" o "Dictamen de invalidez".</summary>
@@ -81,6 +87,25 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Lo demás del expediente: la causa, tu secuela, el grado, tu pega y el reclamo.</summary>
         public IReadOnlyList<MedicalLineView> Lines { get; }
+
+        /// <summary>
+        /// La carpeta que llevas a la comisión (idea 3, D8-3b parte 2): tu carnet, el informe de tu
+        /// médica, tus licencias por la misma causa y los exámenes (que pide la comisión si hacen
+        /// falta). Vacía en el papel del correo.
+        /// </summary>
+        public IReadOnlyList<DisabilityStepView> Folder { get; }
+
+        /// <summary>"Los papeles ayudan, pero no deciden solos: la comisión te examina."</summary>
+        public string FolderNote { get; }
+
+        /// <summary>"Acta · Comisión Médica Regional", o vacío si todavía no vas a la comisión.</summary>
+        public string RecordTitle { get; }
+
+        /// <summary>Lo que quedó escrito en el acta (idea 4): lo que contaste, con letra de máquina.</summary>
+        public IReadOnlyList<string> Record { get; }
+
+        /// <summary>"Tres médicos · presidió la Dra. Fuentes".</summary>
+        public string RecordNote { get; }
 
         /// <summary>La línea corta para la fila de Salud: "Invalidez total · tu AFP te paga la pensión".</summary>
         public string Summary { get; }

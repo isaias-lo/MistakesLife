@@ -138,6 +138,21 @@
       ]
     },
     "sueldos": { "minimo": 271571, "tipico": 800000, "relativo_sin_titulo": 0.85, "reajuste_meses": 3 },
+    "ingresos_del_pais": {
+      "fuente": "fuente.argentina.eph",
+      "tramos": [
+        { "hasta": 120000, "porcentaje": 10 },
+        { "hasta": 240000, "porcentaje": 10 },
+        { "hasta": 350000, "porcentaje": 10 },
+        { "hasta": 450000, "porcentaje": 10 },
+        { "hasta": 580000, "porcentaje": 10 },
+        { "hasta": 700000, "porcentaje": 10 },
+        { "hasta": 800000, "porcentaje": 10 },
+        { "hasta": 1000000, "porcentaje": 10 },
+        { "hasta": 1500000, "porcentaje": 10 },
+        { "porcentaje": 10 }
+      ]
+    },
     "liquidacion": {
       "dependiente": [
         { "id": "descuento.argentina.jubilacion", "tasa": 0.11, "tope": 2600000, "rebaja_impuesto": true },
@@ -179,6 +194,19 @@
         "gastos_compra": 0.07, "avisos_por_vivienda": 2, "variacion_precio": 0.08, "edad_app": 18,
         "semanas_visita": 1, "rebaja_oferta": 0.05, "semanas_respuesta_oferta": 2, "acepta_oferta": 0.4, "acepta_por_sobreprecio": 3,
         "cuota_despues_anos": 5,
+        "tramites": {
+          "semanas_promesa": [1, 2], "garantia_unidades": 2000, "semanas_firmar": 13, "semanas_firmar_largo": 13, "acepta_clausula": 0,
+          "semanas_respuesta": 1, "vigencia_preaprobacion": 13, "semanas_tasacion": [1, 2], "tasacion_baja": 0.2, "tasacion_baja_negociada": 0.12,
+          "baja_minima": 0.02, "baja_maxima": 0.06, "acepta_rebaja": 0.5, "semanas_titulos": [1, 2], "problema_titulos": 0.1,
+          "problemas_titulos_tipos": ["inhibicion"], "problemas_solo_casas": false, "semanas_arreglo": [6, 10], "valor_sin_ampliacion": 1,
+          "semanas_firma": [1, 2], "semanas_correr_firma": 2, "semanas_inscripcion": [0], "aviso_semanas": 1, "semanas_llaves": [0],
+          "aviso_arriendo_meses": 0, "multa_rescision": 0.1, "deuda_hipotecaria": "deuda.argentina.hipotecario_uva",
+          "gastos": [
+            { "id": "escribano", "parte_precio": 0.0242 },
+            { "id": "sellos", "parte_precio": 0.0175, "exento_hasta": 226100000, "comunas": ["comuna.caballito", "comuna.palermo"] },
+            { "id": "sellos_provincia", "parte_precio": 0.01, "comunas": ["comuna.la_matanza", "comuna.florencio_varela"] }
+          ]
+        },
         "suma_pareja": { "semanas_respuesta": 1, "semanas_volver_a_preguntar": 8, "carino_minimo": 60, "confianza_minima": 50 },
         "bancos": [
           { "banco": "banco.argentina.patria", "tasa_anual": 0.12, "tasa_con_sueldo": 0.067, "puntaje_minimo": 450, "semanas_respuesta": 2 },
@@ -252,7 +280,9 @@
         { "id": "deuda.argentina.descubierto", "tasa_anual": 0.9, "cuotas": 1, "pago_minimo": 0.05, "pago_minimo_monto": 15000, "cuotas_repactacion": 36,
           "se_paga_con_el_saldo": true, "meses_para_castigo": 12 },
         { "id": "deuda.argentina.tarjeta", "tasa_anual": 0.8, "cuotas": 1, "pago_minimo": 0.05, "pago_minimo_monto": 15000,
-          "entrega_dinero": false, "cuotas_repactacion": 24, "meses_para_castigo": 12 }
+          "entrega_dinero": false, "cuotas_repactacion": 24, "meses_para_castigo": 12 },
+        { "id": "deuda.argentina.hipotecario_uva", "tasa_anual": 0.067, "cuotas": 360, "reajustable": true, "entrega_dinero": false,
+          "tasa_nominal": true, "seguros_mes": 0.0004, "se_extingue_al_morir": true }
       ]
     },
     "bancos": {
@@ -381,6 +411,7 @@
     }
   },
   "familia_no_jugada": { "pareja_anual": 0.15, "hijo_anual": 0.06, "separacion_anual": 0.03, "adopcion_anual": 0.03, "edad_pareja_min": 18, "edad_fertil_max": 44, "max_hijos": 3 },
+  "familia_al_nacer": { "con_quien": { "ambos": 8161, "solo_mama": 1800, "solo_papa": 30, "familia": 4, "residencia": 5 }, "papa_no_reconoce": 0.61, "con_abuelos": 0.23, "hermanos_mayores": [45, 33, 14, 8], "anos_entre_hermanos_min": 2, "anos_entre_hermanos_max": 6 },
   "rostros": { "piel": [20, 35, 28, 12, 4, 1], "ojos": [45, 28, 13, 14], "pelo": [30, 40, 20, 9, 1], "miopes_por_mil": 250 },
   "diversidad": {
     "orientaciones": { "heterosexual": 910, "homosexual": 30, "bisexual": 50, "asexual": 10 },

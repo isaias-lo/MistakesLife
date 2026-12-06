@@ -210,6 +210,14 @@ namespace MistakesLife.Core.Devices
                 case "vecino":
                     ids.AddRange(Economy.NeighborRules.Neighbors(world, character).Select(c => c.Id));
                     break;
+                case "vecino_casa":
+                    // D7b-2a-4: quien vive al lado de la casa que estás viendo y te contó lo que esconde.
+                    if (Economy.HomeVisitRules.HouseNeighbor(world, character) is Character houseNeighbor)
+                    {
+                        ids.Add(houseNeighbor.Id);
+                    }
+
+                    break;
                 case "medico":
                     ids.AddRange(Health.HealthPlaceRules.Doctors(world, character).Select(c => c.Id));
                     break;
@@ -222,6 +230,9 @@ namespace MistakesLife.Core.Devices
                         ids.Add(interviewer.Id);
                     }
 
+                    break;
+                case Economy.StockTipRules.Sender:
+                    ids.AddRange(Economy.StockTipRules.Tippers(world, character).Select(c => c.Id));
                     break;
                 case "flechazo":
                     ids.AddRange(FlechazoRules.DatePeople(world, character).Select(c => c.Id));

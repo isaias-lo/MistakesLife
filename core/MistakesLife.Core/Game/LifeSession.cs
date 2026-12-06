@@ -65,6 +65,7 @@ namespace MistakesLife.Core.Game
             Events = new EventSystem(content, eventRules);
             _routine = new RoutineSystem(content);
             _cycle = new WeekCycle()
+                .Register(new StatusSystem(content))
                 .Register(new Education.SchoolSystem(content))
                 .Register(_routine)
                 .Register(new EconomySystem(content))
@@ -87,7 +88,7 @@ namespace MistakesLife.Core.Game
                 .Register(new Education.StudySystem(content))
                 .Register(new Education.GradeSystem(content))
                 .Register(new Education.StudentCouncilSystem(content))
-                .Register(new CareerSystem())
+                .Register(new CareerSystem(content))
                 .Register(new Education.UniversitySystem(content))
                 .Register(new CompanySystem(content))
                 .Register(new JobSearchSystem(content))
@@ -115,7 +116,8 @@ namespace MistakesLife.Core.Game
                 .Register(new ChatSystem(content))
                 .Register(new InstanteSystem(content))
                 .Register(new FlechazoSystem(content))
-                .Register(new WishSystem(content));
+                .Register(new WishSystem(content))
+                .Register(new PaperSystem(content));
         }
 
         private static World NewWorld(ContentDatabase content, ulong seed, string? countryId)
@@ -227,9 +229,18 @@ namespace MistakesLife.Core.Game
         /// en su diario y, si la foto es de antes de una decisión, la opción que
         /// eligió la otra vez queda en <see cref="TimeMachine.PreviousChoice"/>.
         /// </summary>
-        /// <exception cref="InvalidOperationException">Si no quedan cargas, la etapa ya se volvió a vivir o la foto no existe.</exception>
+        /// <remarks>
+        /// Con una decisión por delante no se vuelve al pasado: se decide (Isaias, 06-12-2026).
+        /// Volver al pasado es para deshacer una decisión ya tomada, desde la pantalla principal.
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Si hay una decisión pendiente, no quedan cargas, la etapa ya se volvió a vivir o la foto no existe.</exception>
         public void GoBack(int snapshotId)
         {
+            if (!CanGoBackNow)
+            {
+                throw new InvalidOperationException("Hay una decisión pendiente: primero se decide, después se puede volver al pasado.");
+            }
+
             WorldSnapshot snapshot = TimeMachine.Snapshots.FirstOrDefault(s => s.Id == snapshotId)
                 ?? throw new InvalidOperationException($"No hay una foto del mundo número {snapshotId}.");
 
@@ -253,6 +264,12 @@ namespace MistakesLife.Core.Game
 
             World.WriteJournal(World.PlayerId, previous.HasValue ? JournalIntuitionDecision : JournalIntuition);
         }
+
+        /// <summary>
+        /// Si en este momento se puede ofrecer volver al pasado: solo cuando no hay una decisión
+        /// esperando. Frente a una decisión el jugador solo decide.
+        /// </summary>
+        public bool CanGoBackNow => Pending == null;
 
         /// <summary>Diario al volver al pasado.</summary>
         public const string JournalIntuition = "diario.intuicion";
@@ -560,6 +577,20 @@ namespace MistakesLife.Core.Game
             Health.HealthPlaceRules.Book(World, Content, World.Player, placeId, doctorId);
         }
 
+        /// <summary>El jugador compra una ayuda técnica para su invalidez, nueva o usada (D8-3b parte 3).</summary>
+        public void BuyDisabilityAid(string aidId, bool used)
+        {
+            RequireNoPending();
+            Health.DisabilityAidRules.Buy(World, Content, World.Player, aidId, used);
+        }
+
+        /// <summary>El jugador postula una ayuda técnica a la ayuda del Estado (D8-3b parte 3).</summary>
+        public void ApplyDisabilityAid(string aidId)
+        {
+            RequireNoPending();
+            Health.DisabilityAidRules.Apply(World, Content, World.Player, aidId);
+        }
+
         /// <summary>El jugador pide una visita a una casa en venta de la app de casas (D7b-1b): gasta una tarde libre.</summary>
         public void ScheduleHomeVisit(string listingId)
         {
@@ -596,6 +627,16 @@ namespace MistakesLife.Core.Game
         {
             RequireNoPending();
             Economy.PaperworkRules.Desist(World, Content, World.Player);
+        }
+
+        /// <summary>
+        /// El jugador le avisa a su arrendador que se va porque compró casa (D7b-2a-3): desde hoy corren
+        /// los meses de aviso que pide el contrato.
+        /// </summary>
+        public void GiveLeaseNotice()
+        {
+            RequireNoPending();
+            Economy.HomeKeysRules.GiveNotice(World, Content, World.Player);
         }
 
         /// <summary>El jugador paga al contado la casa que eligió (D7b-1c).</summary>
