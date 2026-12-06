@@ -5746,7 +5746,7 @@ namespace MistakesLife.Core.Presentation
                     other.Id,
                     ContactName(player, other),
                     ContactRelation(player, other),
-                    Shorten(T(last.TextKey)),
+                    Shorten(ChatText(player, chat.OtherId, last)),
                     last.FromPlayer,
                     WhenLabel(Session.World.Date.WeeksSince(last.Date)),
                     chat.Unread,
@@ -5755,6 +5755,23 @@ namespace MistakesLife.Core.Presentation
             }
 
             return views;
+        }
+
+        /// <summary>
+        /// El texto de un mensaje de Mensajito. Un dato de la bolsa ("{empresa}") dice de qué
+        /// empresa es: la del dato que esa persona le contó esa semana.
+        /// </summary>
+        private string ChatText(Character player, int otherId, Devices.ChatMessage message)
+        {
+            string text = T(message.TextKey);
+            if (message.FromPlayer || !text.Contains("{empresa}"))
+            {
+                return text;
+            }
+
+            StockMarket? market = player.Residence == null ? null : Session.World.StockMarketOf(player.Residence.CountryId);
+            StockTip? tip = market?.Tips.LastOrDefault(t => t.ToId == player.Id && t.FromId == otherId && t.Date == message.Date);
+            return text.Replace("{empresa}", tip == null ? T("ui.mercado.una_empresa") : T(tip.InstrumentId));
         }
 
         /// <summary>La conversación con esa persona, o null si no hay. Abrirla no la marca como vista: para eso, <see cref="ReadChat"/>.</summary>
@@ -5769,7 +5786,7 @@ namespace MistakesLife.Core.Presentation
             }
 
             var bubbles = (chat?.Messages ?? (IReadOnlyList<Devices.ChatMessage>)Array.Empty<Devices.ChatMessage>())
-                .Select(m => new ChatBubbleView(T(m.TextKey), m.FromPlayer, WhenLabel(Session.World.Date.WeeksSince(m.Date))))
+                .Select(m => new ChatBubbleView(ChatText(player, otherId, m), m.FromPlayer, WhenLabel(Session.World.Date.WeeksSince(m.Date))))
                 .ToList();
             ChatDefinition? awaiting = chat?.AwaitingReply == null ? null : Session.Content.Chat(chat.AwaitingReply);
             bool eventFirst = Session.Pending != null;

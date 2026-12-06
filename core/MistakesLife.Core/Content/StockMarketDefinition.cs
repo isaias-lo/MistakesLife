@@ -88,6 +88,10 @@ namespace MistakesLife.Core.Content
         public double CrashBuyShare { get; set; } = 0.1;
 
         /// <summary>Lo que les puede pasar a las empresas y mueve su precio ese día.</summary>
+        /// <summary>Los datos que cuenta tu gente y lo que hace la CMF con quien usa uno de adentro (null: nadie cuenta nada).</summary>
+        [JsonProperty("datos")]
+        public StockTipDefinition? Tips { get; set; }
+
         [JsonProperty("hechos")]
         public List<StockEventDefinition> Events { get; set; } = new List<StockEventDefinition>();
 
