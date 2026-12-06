@@ -183,6 +183,15 @@ Cada país trae cómo funciona su dinero. El juego tiene su propio calendario, a
 - Al empezar cada mes, quien tiene trabajo recibe el **líquido** (bruto menos descuentos) en su dinero, y queda guardada su liquidación.
 - Si un evento usa `sueldo_minimo()`, `sueldo_tipico()` o `sueldo_titulo()`, todo país debe tener `sueldos`.
 
+**Cuántas vidas logran cada sello** (`sellos`, al primer nivel de country.json, opcional, D15-6f): lo que pasa **en el juego**, no en la vida real. Con esto cada sello del expediente cerrado dice "Lo logran 8 de cada 10 vidas" o "Lo logra 1 de cada 12 vidas". Si falta, los sellos no lo dicen.
+
+```json
+"sellos": { "vidas": 400, "logran": { "pareja": 0.470, "casa": 0.200 } }
+```
+
+- `vidas`: cuántas vidas jugó el simulador para medirlo. `logran`: por id de sello (`pareja`, `hijos`, `nietos`, `titulo`, `casa`, `sin_deudas`, `jubilo`, `ochenta`), qué parte de las vidas lo logra, de 0 a 1.
+- Se mide con `dotnet run -c Release --project tools/MistakesLife.Simulator -- 400 105 --pais pais.x` (vidas hasta el final): la sección "Sellos" del informe trae la línea lista para copiar. Se vuelve a medir cuando el contenido cambia mucho.
+
 #### Gastos del mes (`economia.gastos`)
 
 ```json
