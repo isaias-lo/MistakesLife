@@ -57,6 +57,11 @@ namespace MistakesLife.Core.Saving
                         Week = t.Date.TotalWeeks, ToId = t.ToId, FromId = t.FromId, InstrumentId = t.InstrumentId, Up = t.Up, Inside = t.Inside, Real = t.Real,
                         Gain = t.Gain, Checked = t.Checked, CaseOpenedWeek = t.CaseOpened?.TotalWeeks, Questioned = t.Questioned, Fine = t.Fine,
                     }).ToList(),
+                    Meetings = m.Meetings.Select(j => new StockMeetingData
+                    {
+                        CharacterId = j.CharacterId, InstrumentId = j.InstrumentId, Week = j.Date.TotalWeeks, Dividend = j.Dividend, Vote = (int)j.Vote, Director = (int)j.Director,
+                        Held = j.Held, Units = j.Units, InFavor = j.InFavor,
+                    }).ToList(),
                 }).ToList(),
                 LawChanges = world.LawChanges.OrderBy(l => l.Key, System.StringComparer.Ordinal).Select(l => WriteLaw(l.Key, l.Value)).ToList(),
                 Journal = world.Journal.Select(j => new JournalData { Week = j.Date.TotalWeeks, CharacterId = j.CharacterId, TextKey = j.TextKey }).ToList(),

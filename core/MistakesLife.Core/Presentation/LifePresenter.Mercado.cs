@@ -90,7 +90,8 @@ namespace MistakesLife.Core.Presentation
                 (player.Portfolio?.Orders ?? (IReadOnlyList<StockOrder>)Array.Empty<StockOrder>())
                     .Select((o, i) => MercadoOrder(definition, market, o, i))
                     .ToList(),
-                StockTipRules.ActiveTips(world, player).Select(MercadoTip).Where(t => t != null).Select(t => t!).ToList());
+                StockTipRules.ActiveTips(world, player).Select(MercadoTip).Where(t => t != null).Select(t => t!).ToList(),
+                MercadoMeetings(definition));
         }
 
         /// <summary>Un dato que te contaron, como tarjeta: quién, lo que dijo y lo que arriesgas si lo usas.</summary>
@@ -184,7 +185,8 @@ namespace MistakesLife.Core.Presentation
                 maxUnits,
                 maxUnits > 0 ? Text("ui.mercado.alcanza", MercadoAmount(maxUnits, instrument.Kind)) : string.Empty,
                 unit,
-                StockTipRules.Active(world, player, instrumentId) is StockTip tip ? MercadoTip(tip) : null);
+                StockTipRules.Active(world, player, instrumentId) is StockTip tip ? MercadoTip(tip) : null,
+                MercadoMeetingOf(definition, instrumentId));
         }
 
         /// <summary>

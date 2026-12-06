@@ -113,5 +113,9 @@
   "chat.pareja.salvaste_recorte.resp.2": "Me da pena por los que se fueron.",
   "chat.pareja.bono": "¿Te pagaron bono? ¡Bien merecido!",
   "chat.pareja.bono.resp.1": "Sí, por fin algo bueno de la bolsa.",
-  "chat.pareja.bono.resp.2": "Lo vamos a guardar, por si acaso."
+  "chat.pareja.bono.resp.2": "Lo vamos a guardar, por si acaso.",
+  "correo.chile.bolsa.junta_citacion.asunto": "Citación a junta ordinaria de accionistas",
+  "correo.chile.bolsa.junta_citacion": "Las empresas de las que eres accionista citan a su junta ordinaria, que se hace en dos semanas. En la tabla van la memoria y el balance del año, el dividendo que propone el directorio, la elección del directorio, su sueldo y la empresa de auditoría. Cada acción es un voto. Puedes votar desde Mercado, en la ficha de cada empresa, o no votar.",
+  "correo.chile.bolsa.junta_acta.asunto": "Acta de la junta de accionistas",
+  "correo.chile.bolsa.junta_acta": "Se hizo la junta ordinaria de las empresas de las que eres accionista. Te mandamos lo que se aprobó: el dividendo, que llega a tu cuenta en mayo, y el directorio elegido. Cómo votaste y cuánto salió a favor está en Mercado, en la ficha de cada empresa."
 }

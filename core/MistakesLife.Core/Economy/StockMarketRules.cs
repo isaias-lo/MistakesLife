@@ -692,11 +692,11 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>
         /// A quien tiene acciones de una empresa que informó un hecho esa semana le escribe la
-        /// corredora (una línea del diario por semana). El dividendo no, porque tiene su propio correo.
+        /// corredora (una línea del diario por semana). El dividendo y la junta no, porque tienen su propio correo.
         /// </summary>
         public static void ReportEvents(World world, StockMarket market, GameDate week)
         {
-            var reported = new HashSet<string>(market.Events.Where(e => e.Date == week && e.EventId != DividendEvent).Select(e => e.InstrumentId), StringComparer.Ordinal);
+            var reported = new HashSet<string>(market.Events.Where(e => e.Date == week && e.EventId != DividendEvent && e.EventId != StockMeetingRules.MeetingEvent).Select(e => e.InstrumentId), StringComparer.Ordinal);
             if (reported.Count == 0)
             {
                 return;
