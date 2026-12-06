@@ -428,10 +428,37 @@ namespace MistakesLife.Unity
             FillRow(_dock, inDock);
         }
 
-        private void AddApp(RectTransform row, AppView app)
+        /// <summary>
+        /// Abre una app como si la tocaras en el celular (D15-5b: al tocar un aviso que bajó). Con un
+        /// chat de Mensajito, abre esa conversación.
+        /// </summary>
+        public void ShowApp(LifePresenter presenter, string appId, int target)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            if (appId == ChatAppId && target >= 0)
+            {
+                DrawConversation(target);
+                return;
+            }
+
+            AppView? app = presenter.Phone().Apps.FirstOrDefault(a => a.AppId == appId);
+            if (app == null)
+            {
+                DrawHome();
+                return;
+            }
+
+            OpenAction(app)();
+        }
+
+        /// <summary>Lo que hace tocar una app: abrirla en su primera pantalla.</summary>
+        private Action OpenAction(AppView app)
         {
             JobPortalView? portal = _presenter?.JobPortal();
-            Action open = app.IsMail ? (Action)DrawInbox
+            return app.IsMail ? (Action)DrawInbox
                 : app.AppId == ChatAppId ? (Action)DrawChats
                 : app.IsBank ? (Action)DrawBankApp
                 : app.AppId == portal?.AppId ? (Action)OpenJobPortal
@@ -441,6 +468,12 @@ namespace MistakesLife.Unity
                 : app.AppId == FlechazoScreen.AppId ? () => DrawFlechazo(FlechazoScreen.Page.Discover, -1)
                 : app.AppId == MercadoScreen.AppId ? () => DrawMercado(MercadoScreen.Page.Today, string.Empty)
                 : () => DrawEmptyApp(app);
+        }
+
+        private void AddApp(RectTransform row, AppView app)
+        {
+            JobPortalView? portal = _presenter?.JobPortal();
+            Action open = OpenAction(app);
             if (portal != null && app.AppId == portal.AppId)
             {
                 // El ícono del portal lleva el color de su marca en el país (naranjo Vacante, celeste Laburo).
