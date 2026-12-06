@@ -601,6 +601,7 @@ namespace MistakesLife.Unity.Editor
             // La carpeta del juzgado, con un juicio por deudas que ya avanzó unas semanas.
             count += CourtFolder(content, folder);
             count += PapersFolder(content, folder);
+            count += LifeLine(content, folder);
             count += MonthSheet(content, folder);
 
             // Los estudios: la libreta y el curso del colegio, y la libreta, la sección y la malla de la U.
@@ -2145,6 +2146,31 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>
+        /// La línea de tu vida (D15-5d): una vida en Chile jugada hasta los 30 con sus decisiones,
+        /// para que se vean sus hitos y algún error que vuelve. Después, el capítulo de un año
+        /// con un error que volvió (o el último hito) abierto.
+        /// </summary>
+        private static int LifeLine(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 1, "pais.chile");
+            var life = new LifePresenter(session);
+            if (!LiveUntil(life, content, null, 30))
+            {
+                return 0;
+            }
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-linea-vida.png"), lifeLineYear: -1);
+            LifeLineView line = life.LifeLine();
+            LifeLineEntryView? open = line.Entries.LastOrDefault(e => e.Kind == LifePresenter.LineError) ?? line.Entries.LastOrDefault();
+            if (open != null)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-linea-vida-ano.png"), lifeLineYear: open.Year);
+            }
+
+            return count;
+        }
+
+        /// <summary>
         /// La hoja del calendario (D15-5e): una vida en Chile hasta los 30 con una cuota atrasada
         /// y otra al día, para que la hoja del mes traiga lo que pesa.
         /// </summary>
@@ -2278,7 +2304,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, bool monthSheet = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -2395,6 +2421,11 @@ namespace MistakesLife.Unity.Editor
                 if (folderPaper >= -1)
                 {
                     screen.OpenFolderForCapture(folderPaper == -1 ? (int?)null : folderPaper);
+                }
+
+                if (lifeLineYear >= -1)
+                {
+                    screen.OpenLifeLineForCapture(lifeLineYear == -1 ? (int?)null : lifeLineYear);
                 }
 
                 if (monthSheet)
