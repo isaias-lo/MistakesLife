@@ -526,6 +526,15 @@ namespace MistakesLife.Core.Saving
             // y tu gente te los puede contar. Una partida vieja no tiene hechos por venir ni datos: la
             // primera semana no se informa ningún hecho y desde ahí se deciden con una semana de adelanto.
             [83] = save => { },
+
+            // 84 → 88: las versiones 85 a 87 las usan otros cambios que se están haciendo
+            // en paralelo (Dinero y Salud); al unirse, cada uno reemplaza su paso vacío.
+            // 87 → 88: aparece con quién se cría cada persona ("upbringing"). Si falta, se
+            // crió con sus papás, como todas las vidas de antes.
+            [84] = save => { },
+            [85] = save => { },
+            [86] = save => { },
+            [87] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

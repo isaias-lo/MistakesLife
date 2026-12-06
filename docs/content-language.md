@@ -793,6 +793,23 @@ Los descendientes del linaje que nadie juega (hijos, nietos y bisnietos de los j
 - Cuando a un hijo del jugador le nace un hijo, el jugador escribe `diario.nace_nieta` o `diario.nace_nieto`.
 - Si falta el campo, los parientes no forman familia.
 
+### Familia al nacer (campo `familia_al_nacer` de country.json)
+
+Con quién nace el jugador y cuántos hermanos mayores tiene, con los datos reales del país (fuentes en el SOURCES.md del país). Lo decide `Life/BirthFamilyRules.cs` al crear la vida:
+
+```json
+"familia_al_nacer": { "con_quien": { "ambos": 8100, "solo_mama": 1800, "solo_papa": 30, "familia": 50, "residencia": 20 },
+                      "papa_no_reconoce": 0.61, "con_abuelos": 0.23, "hermanos_mayores": [45, 33, 14, 8],
+                      "anos_entre_hermanos_min": 2, "anos_entre_hermanos_max": 6 }
+```
+
+- `con_quien`: pesos (por ejemplo, por cada diez mil nacimientos). `ambos` = mamá y papá juntos (son pareja); `solo_mama` y `solo_papa` = vive con uno (queda en "con quién vive", como tras una separación); `familia` = lo cría su abuela, la mamá de su mamá (familia de acogida); `residencia` = vive en una residencia del Estado.
+- `papa_no_reconoce`: de quienes nacen sin su papá en la casa, qué parte no tiene papá reconocido: el papá no existe en el mundo y lleva los apellidos de su mamá.
+- `con_abuelos`: de quienes viven con su mamá o su papá, qué parte vive en la casa de sus abuelos (allegados). Se crean los papás de quien lo cría.
+- `hermanos_mayores`: pesos de tener 0, 1, 2, 3... hermanos mayores (hijos de la misma mamá y del mismo papá, si se conoce). Nacen cada `anos_entre_hermanos_min` a `_max` años, nunca antes de que su mamá tuviera `edad_madre_min`.
+- En las condiciones, `jugador.crianza` vale `"padres"`, `"con_abuelos"`, `"familia"` o `"residencia"`.
+- Si falta el campo, se nace con mamá y papá juntos, sin hermanos.
+
 ### Diversidad (campo `diversidad` de country.json)
 
 En qué proporción nace cada orientación sexual e identidad de género en el país, según encuestas. Son pesos (por cada mil personas):
@@ -1919,6 +1936,7 @@ Cada persona siente algo por cada otra: **cariño, confianza, respeto y rencor**
 | `jugador.etapa_pareja` | En qué van con su pareja (D4d1): `'saliendo'` (se están conociendo), `'pololeo'` (pareja formal, cada uno en su casa), `'convive'` (viven juntos: comparten la comida, los gastos y la herencia), o `nada` sin pareja. Una pareja de antes de D4d1 (o de la gente que nadie juega) vive junta. Casarse o unirse (`jugador.unirse`) es aparte: los deja viviendo juntos |
 | `jugador.semanas_en_etapa` | Semanas desde que empezaron la etapa de hoy |
 | `jugador.vive_con_pareja` | Si vive con su pareja: lo que piden los hijos, las cuentas de la casa, la suegra en la casa |
+| `jugador.crianza` | Con quién se cría: `"padres"`, `"con_abuelos"`, `"familia"` o `"residencia"` (ver "Familia al nacer") |
 | `jugador.en_viudez`, `jugador.semanas_viudez` | Si su última pareja murió y no tiene otra (aunque no estuvieran casados), y hace cuántas semanas (0 si no) |
 | `persona.te_puede_gustar` | Si el jugador podría invitarla a salir: los dos sin pareja, no son familia, al jugador le puede gustar por su orientación, y tienen edad (desde los 14; un menor solo con otro menor de hasta 2 años de diferencia). Si a ella le gusta el jugador no se sabe hasta preguntar |
 | `persona.manda_en_tu_area` | Si trabaja en tu misma empresa y en tu misma área con un cargo más alto que el tuyo (D4b2): quien te puede recomendar para un ascenso |

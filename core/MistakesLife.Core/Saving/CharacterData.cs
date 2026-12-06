@@ -65,6 +65,9 @@ namespace MistakesLife.Core.Saving
 
         public bool SharedCustody { get; set; }
 
+        /// <summary>Con quién se crió (desde la versión 88; null = con sus papás).</summary>
+        public string? Upbringing { get; set; }
+
         /// <summary>El último trabajo que dejó, o null (desde la versión 16).</summary>
         public JobData? LastJob { get; set; }
 

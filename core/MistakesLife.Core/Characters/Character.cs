@@ -125,6 +125,12 @@ namespace MistakesLife.Core.Characters
         /// <summary>Si sus papás separados acordaron el cuidado compartido: vive con los dos.</summary>
         public bool SharedCustody { get; set; }
 
+        /// <summary>
+        /// Con quién se cría de niño: con sus papás, con ellos en la casa de los abuelos, con su
+        /// familia sin sus papás o en una residencia (ver <see cref="Characters.Upbringing"/>).
+        /// </summary>
+        public Upbringing Upbringing { get; set; }
+
         private readonly SortedDictionary<int, Relationship> _relationships = new SortedDictionary<int, Relationship>();
 
         /// <summary>
