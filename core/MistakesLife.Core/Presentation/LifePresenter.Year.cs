@@ -39,6 +39,13 @@ namespace MistakesLife.Core.Presentation
 
             var money = new List<YearLineView>();
             YearRecord? record = player.YearBook.LastOrDefault(r => r.Year == year);
+            if (record == null && year == world.Date.Year - 1 && world.Date.WeekOfYear == 1)
+            {
+                // La primera semana de enero se ve antes de que el libro de años cierre el año (eso
+                // pasa al jugar esa semana): lo que llevas contado es justo el año que terminó.
+                record = new YearRecord(year, player.YearEarned, player.YearSpent, 0, 1);
+            }
+
             if (record != null && (record.Earned > 0 || record.Spent > 0))
             {
                 money.Add(new YearLineView(T("ui.ano.ganaste"), MoneyLabel(record.Earned), 0));

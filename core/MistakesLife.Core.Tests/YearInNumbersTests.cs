@@ -176,5 +176,28 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(70m, after.YearEarned);
             Assert.Equal(20m, after.YearSpent);
         }
+    
+        [Fact]
+        public void LaPrimeraSemanaDeEnero_AntesDeCerrarElLibro_YaMuestraLaPlataDelAnoQueTermino()
+        {
+            var session = new LifeSession(RepoPacks.Content, 5, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            var presenter = new LifePresenter(session);
+            World world = session.World;
+            while (world.Date.WeekOfYear != 1 || world.Date.Year == world.Player.BirthDate.Year)
+            {
+                world.AdvanceWeek();
+            }
+
+            int now = world.Date.Year;
+            Assert.DoesNotContain(world.Player.YearBook, r => r.Year == now - 1);
+            world.Player.YearEarned = 900000m;
+            world.Player.YearSpent = 400000m;
+
+            YearInNumbersView year = presenter.YearInNumbers()!;
+
+            Assert.Equal(new[] { "Ganaste", "Gastaste", "Te quedó" }, year.Money.Select(l => l.Label));
+            Assert.Equal("$500.000", year.Money.Last().Value);
+        }
     }
 }
