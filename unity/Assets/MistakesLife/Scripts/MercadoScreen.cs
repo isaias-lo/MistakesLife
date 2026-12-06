@@ -781,6 +781,7 @@ namespace MistakesLife.Unity
             {
                 Kicker(card, presenter.Text("ui.mercado.junta.dividendo_pregunta"));
                 RectTransform votes = Row(card, "Voto del dividendo", 8);
+                _meetingCard = votes;
                 VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.a_favor"), meeting, StockMeetingVote.InFavor, meeting.Director, meeting.Vote == StockMeetingVote.InFavor, page, instrumentId);
                 VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.en_contra"), meeting, StockMeetingVote.Against, meeting.Director, meeting.Vote == StockMeetingVote.Against, page, instrumentId);
                 VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.abstencion"), meeting, StockMeetingVote.Abstain, meeting.Director, meeting.Vote == StockMeetingVote.Abstain, page, instrumentId);
@@ -812,6 +813,7 @@ namespace MistakesLife.Unity
             UiFactory.Label(line, owner.Label, TextSize.Note, owner.IsPlayer ? Theme.MercadoYours : Theme.MercadoInk, owner.IsPlayer ? FontStyles.Bold : FontStyles.Normal);
             Right(line, owner.ShareLabel, TextSize.Note, owner.IsPlayer ? Theme.MercadoYours : Theme.MercadoInk);
             RectTransform bar = Row(parent, "Barra", 0);
+            bar.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             bar.gameObject.AddComponent<LayoutElement>().preferredHeight = 14f;
             float share = Mathf.Clamp01((float)owner.Share);
             RectTransform fill = UiFactory.Child(bar, "Parte");
