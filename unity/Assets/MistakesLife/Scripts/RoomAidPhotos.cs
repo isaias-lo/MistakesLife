@@ -56,7 +56,7 @@ namespace MistakesLife.Unity
             Light sun = new GameObject("Luz de tu pieza").AddComponent<Light>();
             sun.transform.SetParent(_root, false);
             sun.type = LightType.Directional;
-            sun.intensity = 0.95f;
+            sun.intensity = 0.7f;
             sun.cullingMask = 1 << Layer;
             sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 

@@ -2408,7 +2408,7 @@ namespace MistakesLife.Unity
             knob.anchorMin = knob.anchorMax = new Vector2(0.5f, 0.5f);
             knob.sizeDelta = new Vector2(TouchHeight, TouchHeight);
             UiFactory.RoundedImage(knob.gameObject, Theme.Accent);
-            TextMeshProUGUI arrows = UiFactory.Label(knob, "⟷", TextSize.Body, Theme.AccentText, FontStyles.Bold);
+            TextMeshProUGUI arrows = UiFactory.Label(knob, "‹ ›", TextSize.Body, Theme.AccentText, FontStyles.Bold);
             UiFactory.Stretch((RectTransform)arrows.transform);
             arrows.alignment = TextAlignmentOptions.Center;
             slider.targetGraphic = line;
@@ -2452,7 +2452,7 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Las fichas de lo que puedes y no puedes hacer (D8-3b parte 3, ideas 9 y 17), dos por fila.
-        /// Cada una con su marca y su borde: ✓ verde lo que puedes, ✗ roja y tachada lo que no, ↺
+        /// Cada una con su marca y su borde: ✓ verde lo que puedes, × roja y tachada lo que no, ↺
         /// amarilla lo que volviste a poder gracias a algo que conseguiste. Nunca solo el color.
         /// </summary>
         /// <param name="chips">Cada ficha con su tipo: 0 puedes, 1 no puedes, 2 volviste a poder.</param>
@@ -2486,9 +2486,19 @@ namespace MistakesLife.Unity
                 size.preferredWidth = 1;
                 size.flexibleWidth = 1;
                 size.minHeight = TouchHeight;
-                string mark = kind == 0 ? "✓ " : kind == 1 ? "✗ " : "↺ ";
+                layout.spacing = 10;
+                layout.childForceExpandWidth = false;
+
+                // La marca va en la letra de máquina, la única de las nuestras que trae ✓, × y ↺.
+                string mark = kind == 0 ? "✓" : kind == 1 ? "×" : "↺";
+                Color ink = kind == 1 ? Theme.MutedInk : Theme.Ink;
+                TextMeshProUGUI sign = UiFactory.Label(chip, mark, TextSize.Note, ink, FontStyles.Bold, Face.Mono);
+                sign.raycastTarget = false;
+                sign.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0;
                 FontStyles style = kind == 1 ? FontStyles.Strikethrough : FontStyles.Bold;
-                UiFactory.Label(chip, mark + label, TextSize.Note, kind == 1 ? Theme.MutedInk : Theme.Ink, style).raycastTarget = false;
+                TextMeshProUGUI words = UiFactory.Label(chip, label, TextSize.Note, ink, style);
+                words.raycastTarget = false;
+                words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             }
 
             return column;
