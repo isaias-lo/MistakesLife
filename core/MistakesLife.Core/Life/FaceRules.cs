@@ -214,23 +214,23 @@ namespace MistakesLife.Core.Life
             GameRandom random = new GameRandom(world.Seed).Fork("rostro." + person.Id);
             FacePopulationDefinition? people = PeopleOf(world, content, person);
 
-            // Un hijo adoptado no hereda de quienes lo adoptaron: sus papás biológicos no están en el mundo.
-            Face? mother = person.Adopted ? null : ParentFace(world, content, person.MotherId, store);
-            Face? father = person.Adopted ? null : ParentFace(world, content, person.FatherId, store);
-
+            // Si el jugador armó su cara, su familia biológica sale "al revés" desde ella: sus papás
+            // desde su cara y sus abuelos (si existen) desde la cara de su papá o su mamá. Se mira
+            // antes que a los papás de esta persona, para no dar vueltas en círculo.
             Face face;
-            Face? child = ChosenChild(world, person);
-            if (mother == null && father == null && child != null)
+            (Face? child, bool asMother) = ChosenLine(world, content, person, store);
+            if (child != null)
             {
-                face = FromChild(child, person.Id == world.Player.MotherId, people, random);
-            }
-            else if (mother == null && father == null)
-            {
-                face = FromPeople(people, random, MyopicParents(null, null));
+                face = FromChild(child, asMother, people, random);
             }
             else
             {
-                face = FromParents(mother, father, people, random);
+                // Un hijo adoptado no hereda de quienes lo adoptaron: sus papás biológicos no están en el mundo.
+                Face? mother = person.Adopted ? null : ParentFace(world, content, person.MotherId, store);
+                Face? father = person.Adopted ? null : ParentFace(world, content, person.FatherId, store);
+                face = mother == null && father == null
+                    ? FromPeople(people, random, MyopicParents(null, null))
+                    : FromParents(mother, father, people, random);
             }
 
             PickStyle(face, person.Gender, random);
@@ -247,16 +247,34 @@ namespace MistakesLife.Core.Life
             return store ? Ensure(world, content, parent) : Peek(world, content, parent);
         }
 
-        /// <summary>La cara que eligió el jugador, si esta persona es su mamá o su papá biológico.</summary>
-        private static Face? ChosenChild(World world, Character person)
+        /// <summary>
+        /// Si el jugador armó su cara y esta persona es su mamá o su papá biológico, la cara del
+        /// jugador; si es la mamá o el papá de uno de ellos (su abuelo), la cara de ese papá. Junto
+        /// con si es la mamá (de quien hereda los colores "de la mamá"). Si no, null.
+        /// </summary>
+        private static (Face? Child, bool AsMother) ChosenLine(World world, ContentDatabase content, Character person, bool store)
         {
             Character player = world.Player;
             if (player.Face == null || !player.Face.Chosen || player.Adopted || player.Id == person.Id)
             {
-                return null;
+                return (null, false);
             }
 
-            return player.MotherId == person.Id || player.FatherId == person.Id ? player.Face : null;
+            if (player.MotherId == person.Id || player.FatherId == person.Id)
+            {
+                return (player.Face, player.MotherId == person.Id);
+            }
+
+            foreach (int? parentId in new[] { player.MotherId, player.FatherId })
+            {
+                if (parentId.HasValue && world.TryGetCharacter(parentId.Value, out Character? parent) && !parent.Adopted
+                    && (parent.MotherId == person.Id || parent.FatherId == person.Id))
+                {
+                    return (ParentFace(world, content, parentId, store), parent.MotherId == person.Id);
+                }
+            }
+
+            return (null, false);
         }
 
         private static Face FromPeople(FacePopulationDefinition? people, GameRandom random, int myopicParents)
@@ -439,20 +457,31 @@ namespace MistakesLife.Core.Life
             return countryId == null ? null : content.Countries.FirstOrDefault(c => c.Id == countryId)?.Faces;
         }
 
-        /// <summary>Los papás biológicos del jugador y todos sus otros descendientes (hermanos, sobrinos).</summary>
+        /// <summary>Los papás y abuelos biológicos del jugador y todos sus otros descendientes (hermanos, tíos, sobrinos).</summary>
         private static List<Character> BloodFamily(World world, Character player)
         {
             HashSet<int> family = new HashSet<int>();
             if (!player.Adopted)
             {
-                if (player.MotherId.HasValue)
+                foreach (int? parentId in new[] { player.MotherId, player.FatherId })
                 {
-                    family.Add(player.MotherId.Value);
-                }
+                    if (!parentId.HasValue)
+                    {
+                        continue;
+                    }
 
-                if (player.FatherId.HasValue)
-                {
-                    family.Add(player.FatherId.Value);
+                    family.Add(parentId.Value);
+                    // Sus abuelos, si existen (los que lo crían o en cuya casa vive).
+                    if (world.TryGetCharacter(parentId.Value, out Character? parent) && !parent.Adopted)
+                    {
+                        foreach (int? grandparentId in new[] { parent.MotherId, parent.FatherId })
+                        {
+                            if (grandparentId.HasValue)
+                            {
+                                family.Add(grandparentId.Value);
+                            }
+                        }
+                    }
                 }
             }
 

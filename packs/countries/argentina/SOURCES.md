@@ -213,3 +213,9 @@ Revisado el 06-12-2026. Lo que no tiene fuente va marcado como **estimado**.
 | Escritura e hipoteca se firman el mismo día en la escribanía y la posesión se da ese día | Práctica de las escribanías (Colegio de Escribanos) | `semanas_inscripcion` [0] y `semanas_llaves` [0] |
 | Alquiler: el inquilino puede irse cuando quiera; si se va antes de terminar, paga el 10 % de lo que falta del contrato | DNU 70/2023, art. 1221 del Código Civil y Comercial | `aviso_arriendo_meses` 0 y `multa_rescision` 0,1 |
 | Crédito UVA como deuda: 6,7 % + UVA a 30 años, con seguros | Ver "¿Cómo la pagás?" arriba | `deuda.argentina.hipotecario_uva` |
+
+## Con quién naces (`familia_al_nacer`, familias distintas parte 1, 2026-12-06)
+
+- **ESTIMADO casi entero:** se usan las proporciones de Chile al nacer, porque las tablas oficiales (DEIS, Anuario de Estadísticas Vitales 2023: situación conyugal de la madre y orden de nacimiento) no se pudieron bajar. Referencia de la Ciudad de Buenos Aires 2022: 65 % de los niños vive con ambos padres y 29,6 % solo con la madre ([Puntal](https://www.puntal.com.ar/familia/en-8-cada-10-hogares-monoparentales-la-mujer-es-jefa-hogar-n218538)).
+- **Familia (4) y residencia (5):** SENAF y UNICEF, relevamiento 2020: 9.754 niños sin cuidados parentales, 58,5 % en hogares (residencias) y 41 % con familia extensa o referentes ([UNICEF Argentina](https://www.unicef.org/argentina/informes/situaci%C3%B3n-de-ni%C3%B1os-ni%C3%B1as-y-adolescentes-sin-cuidados-parentales-en-argentina)). Son unas cinco veces menos que en Chile por niño, y así se escalaron.
+- **Por revisar:** `papa_no_reconoce`, `con_abuelos` y `hermanos_mayores` vienen de Chile.

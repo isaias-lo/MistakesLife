@@ -123,6 +123,7 @@ namespace MistakesLife.Core.Saving
                 UnionTypeId = c.UnionTypeId,
                 LivesWithId = c.LivesWithId,
                 SharedCustody = c.SharedCustody,
+                Upbringing = c.Upbringing == Upbringing.Parents ? null : c.Upbringing.ToString(),
                 CountryId = c.Residence?.CountryId,
                 CityId = c.Residence?.CityId,
                 CommuneId = c.Residence?.CommuneId,
