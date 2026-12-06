@@ -3407,6 +3407,7 @@ namespace MistakesLife.Unity
 
             RectTransform words = Stack(option, "Texto", 20);
             words.GetComponent<VerticalLayoutGroup>().childForceExpandWidth = false;
+            words.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
             RectTransform stamp = UiFactory.Child(words, "Timbre");
@@ -3426,12 +3427,19 @@ namespace MistakesLife.Unity
             line1.color = chosen ? Theme.Brand : Theme.PaperFaded;
             line1.raycastTarget = false;
             HorizontalLayoutGroup pad = stamp.gameObject.AddComponent<HorizontalLayoutGroup>();
-            pad.padding = new RectOffset(32, 32, 18, 18);
+            pad.padding = new RectOffset(32, 32, 0, 0);
             pad.childControlWidth = true;
             pad.childControlHeight = true;
             pad.childForceExpandWidth = false;
+            pad.childForceExpandHeight = false;
+            pad.childAlignment = TextAnchor.MiddleLeft;
+            // Alto fijo de botón: el timbre no se estira con el alto de la foto.
+            LayoutElement stampSize = stamp.gameObject.AddComponent<LayoutElement>();
+            stampSize.minHeight = stampSize.preferredHeight = ButtonHeight;
+            stampSize.flexibleHeight = 0;
             TextMeshProUGUI name = UiFactory.Label(stamp, title, TextSize.Emphasis, chosen ? Theme.Brand : Theme.PaperMutedInk, FontStyles.UpperCase, Face.Title);
             name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.alignment = TextAlignmentOptions.MidlineLeft;
 
             UiFactory.Label(words, line, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Body);
             if (chosen)
