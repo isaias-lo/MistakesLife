@@ -152,6 +152,18 @@ El simulador ahora anota en cada cumpleaños si la persona trabaja, si es sin co
 
 El 12,4 % real es de 70 y más (con los de 85 y más, que casi no trabajan); el juego mide de 70 a 84, así que lo real en ese tramo es algo más alto. **Por verificar** con el cuadro de la ENE por tramos de cinco años (70-74, 75-79). Sigue pendiente: desocupación de 25 a 64 (el doble de la real), ocupación de 15 a 24 (alta: 21,7 % y 66,2 % contra 8,8 % y 41,7 %), informalidad de 45 a 64, muertes (en 200 vidas muere el 70 % antes de los 85) y pensiones.
 
+### Cuarta ronda: el desempleo de 25 a 64 (N16, 2026-12-05)
+
+| Dato real | Fuente | En el juego antes → ahora | Qué se ajustó |
+|---|---|---|---|
+| Desocupación 2022: 25-34, 8,8 %; 35-44, 6,6 %; 45-54, 6,4 %; 55-64, 6,2 % | CASEN 2022, cuadro 36 (ver la tercera ronda) | 25-34: 15,8 % → 9,2 %; 35-44: 14,3 % → 9,3 %; 45-54: 14,1 % → 7,4 %; 55-64: 14,6 % → 9,4 % | La llamada, la entrevista, la oferta, la contraoferta y elegir cómo buscar (`events/busqueda.json`) pasan con `"probabilidad_anual": 1`, la semana en que corresponden. Antes competían por `peso` con todos los momentos al azar (20 % por semana repartido entre todos) y cada paso podía esperar meses |
+| Un desempleado demora en promedio 7,2 meses en encontrar trabajo; los mayores de 50, 11,3 meses | OCEC UDP con datos de la ENE (trimestre dic. 2025 - feb. 2026), en [Meganoticias (31-03-2026)](https://www.meganoticias.cl/nacional/518388-desempleo-chile-supera-medio-ano-busqueda-laboral-31-03-2026.html) | — | `busqueda_trabajo.edad_dificil` 55 → 50 y `factor_edad` 0,8 → 0,6 (7,2 / 11,3 ≈ 0,64) |
+| Lo que dependía de la búsqueda lenta | Estimaciones ajustadas con el simulador (200 vidas hasta los 65) | Ocupación 25-34: 76,6 % → 80,8 % (real 75 %); 35-44: 76,4 % → 74,6 % (79,1 %); 45-54: 76,5 % → 80,3 % (74,4 %); 55-64: 68,4 % → 71,4 % (61,3 %). Informales entre los que trabajan: 18-24 % → 14-21 % (real 23-38 %) | `evento.oferta_trabajo_informal` 0,8 → 0,99; `evento.dejar_de_buscar` 0,4 → 0,6; `evento.volver_a_buscar_trabajo` 0,25 → 0,15; `evento.cuidar_hijos_en_casa` 0,2 → 0,3 |
+| Pasada la edad de jubilar casi nadie contrata con contrato: el 56 % a 64 % de los mayores de 65 que trabajan lo hace sin contrato | INE (ENE jul-sep 2026, 56 %), CASEN 2022 (64,4 %) | Con la búsqueda más rápida, de 65 a 69 trabajaba 45,7 %. Ahora: 65-69, 39,9 % (real 35,9 %); 70-84, 12,6 % (real 12,4 % de 70 y más); sin contrato de 70 a 84, 63,2 % (real 64,4 % de 65 y más) | `busqueda_trabajo.edad_muy_dificil` 65 con `factor_edad_muy_dificil` 0,3 (**estimación** ajustada con el simulador; no encontré una tasa de contratación por edad) y `evento.pololito_vejez` 0,15 → 0,12 |
+| Desocupación de 20 a 24: 21,5 % (CASEN 2022); a los 25-29 trabaja cerca del 70 % | CASEN 2022, cuadros 16 y 36; Escuela de Gobierno UC (ver N7) | Con la búsqueda más rápida, a los 25 trabajaba 84 % (400 vidas). Ahora: a los 25, 74,5 %; desocupación de 20 a 24, 21,5 % | `evento.fin_contrato_joven` 0,14 → 0,45 al año: los jóvenes entran sobre todo con contratos cortos que se terminan (**estimación** ajustada con el simulador; por verificar con la duración de los contratos a plazo fijo y por obra del Seguro de Cesantía) |
+
+Sigue pendiente: ocupación de 55 a 64 (71 % contra 61 %) y de 20 a 24 (78 % contra 42 %), informalidad de 25 a 64 (14-21 % contra 23-38 %), desocupación de 65 y más (~11 % contra 4,6 %), muertes y pensiones.
+
 
 ## Buscar trabajo (N11, 2026-11-10)
 
