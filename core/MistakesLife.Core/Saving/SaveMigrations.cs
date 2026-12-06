@@ -543,6 +543,10 @@ namespace MistakesLife.Core.Saving
             // 87 → 88: aparece con quién se cría cada persona ("upbringing", familias distintas al nacer). Si
             // falta, se crió con sus papás, como todas las vidas de antes.
             [87] = save => { },
+
+            // 88 → 89: las deudas con cuenta regresiva (idea 23 de Dinero). Una deuda guardada no sabe
+            // con cuántas cuotas empezó: se lee con 0 y Tu dinero muestra solo las que le quedan.
+            [88] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

@@ -66,6 +66,57 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Lo que dice la puerta a tu presupuesto: "Gastas el 9 % de tu sueldo". Vacío sin presupuesto.</summary>
         public string BudgetNote { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Tu colchón (idea 21): cuántos meses vives con lo que tienes si mañana te quedas sin sueldo,
+        /// con tus gastos del último mes ("3 meses", "Menos de un mes"). Vacío si no tienes gastos.
+        /// </summary>
+        public string CushionLabel { get; set; } = string.Empty;
+
+        /// <summary>Cómo está tu colchón: <see cref="CushionShort"/>, <see cref="CushionTight"/> o <see cref="CushionFine"/>.</summary>
+        public string CushionLevel { get; set; } = string.Empty;
+
+        /// <summary>La palabra del colchón ("corto", "justo", "bien"), para que el color no vaya solo.</summary>
+        public string CushionWord { get; set; } = string.Empty;
+
+        /// <summary>Lo largo de la barra del colchón, de 0 a 1 (lleno a los seis meses que recomiendan).</summary>
+        public double CushionShare { get; set; }
+
+        /// <summary>
+        /// Tu mes contra el anterior (idea 22): 1 si gastaste más, -1 si gastaste menos, 0 si casi lo
+        /// mismo. Solo vale si <see cref="TrendLabel"/> no está vacío.
+        /// </summary>
+        public int TrendDirection { get; set; }
+
+        /// <summary>"En noviembre gastaste 12 % más que en octubre". Vacío sin dos meses completos con gastos.</summary>
+        public string TrendLabel { get; set; } = string.Empty;
+
+        /// <summary>"Lo que más subió: gastos personales". Vacío si nada cambió.</summary>
+        public string TrendNote { get; set; } = string.Empty;
+
+        /// <summary>Tus deudas con su cuenta regresiva (idea 23).</summary>
+        public IReadOnlyList<DebtPlanView> DebtPlans { get; set; } = new List<DebtPlanView>();
+
+        /// <summary>El título de lo que se cobra pronto (idea 24): "Lo que se cobra en julio".</summary>
+        public string DueTitle { get; set; } = string.Empty;
+
+        /// <summary>Lo que se cobra ese mes y te deja atrasado si no lo pagas: arriendo, cuotas, cuentas atrasadas.</summary>
+        public IReadOnlyList<MoneyLineView> Due { get; set; } = new List<MoneyLineView>();
+
+        /// <summary>"Con lo que tienes, te alcanza" o "Te faltan $120.000 para pagarlo todo".</summary>
+        public string DueNote { get; set; } = string.Empty;
+
+        /// <summary>Si lo que tienes no alcanza para lo que se cobra.</summary>
+        public bool DueShort { get; set; }
+
+        /// <summary>Colchón de menos de un mes.</summary>
+        public const string CushionShort = "corto";
+
+        /// <summary>Colchón de uno a dos meses.</summary>
+        public const string CushionTight = "justo";
+
+        /// <summary>Colchón de tres meses o más.</summary>
+        public const string CushionFine = "bien";
+
         /// <summary>Timbre de un mes con todo pagado.</summary>
         public const string StampPaid = "pagada";
 
