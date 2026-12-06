@@ -1218,6 +1218,21 @@ namespace MistakesLife.Unity.Editor
                 player.Chats.Receive(mother, world.Date, "chat.madre.llegaste", false);
                 player.Move(world.Date, "movimiento.devolucion_impuestos", 84500m);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-avisos.png"), bank: BankCapture.Notice);
+
+                // Avisos agrupados (D15-6e, idea 31): escriben su mamá y su papá, llegan tres
+                // correos y dos movimientos; cada app baja en un solo aviso con cuántas cosas trae.
+                Effect.Parse("jugador.recibir_correo('correo.casa.cuentas_vencidas')").Apply(scope);
+                Effect.Parse("jugador.recibir_correo('correo.servicio.celular_cambio')").Apply(scope);
+                Effect.Parse("jugador.recibir_correo('correo.casa.cuentas_vencidas')").Apply(scope);
+                player.Chats.Receive(mother, world.Date, "chat.madre.almuerzo_domingo", false);
+                if (player.FatherId is int father)
+                {
+                    player.Chats.Receive(father, world.Date, "chat.padre.partido", false);
+                }
+
+                player.Move(world.Date, "movimiento.propinas", 12000m);
+                player.Move(world.Date, "movimiento.devolucion_garantia", 250000m);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-avisos-agrupados.png"), bank: BankCapture.Notice);
             }
             if (life.Phone().HasPhone)
             {
