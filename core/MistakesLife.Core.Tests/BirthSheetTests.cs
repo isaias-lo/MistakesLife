@@ -98,6 +98,23 @@ namespace MistakesLife.Core.Tests
             }
         }
 
+        [Fact]
+        public void AlAzar_ChileYArgentina_SalenMitadYMitad()
+        {
+            const int lives = 1000;
+
+            int argentina = Enumerable.Range(0, lives).Count(i => BirthLottery.PickCountry(RepoPacks.Content, (ulong)(i * 7919 + 1)) == "pais.argentina");
+
+            Assert.InRange(argentina / (double)lives, 0.45, 0.55);
+        }
+
+        [Fact]
+        public void AlAzar_LaMismaPartida_NaceSiempreEnElMismoPais()
+        {
+            Assert.Equal(BirthLottery.PickCountry(RepoPacks.Content, 99), BirthLottery.PickCountry(RepoPacks.Content, 99));
+            Assert.Equal(BirthLottery.PickCountry(RepoPacks.Content, 99), BirthLottery.NewLife(RepoPacks.Content, 99).World.Player.Residence!.CountryId);
+        }
+
         private static LifeSession SessionWith(System.Func<BirthStart, bool> wanted)
         {
             BirthFamilyDefinition data = RepoPacks.Content.GetCountry("pais.chile").BirthFamily!;

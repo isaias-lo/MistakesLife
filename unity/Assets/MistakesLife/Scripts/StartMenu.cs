@@ -220,7 +220,7 @@ namespace MistakesLife.Unity
                 next = () =>
                 {
                     // Fuera de la simulación sí se puede usar el reloj: solo elige el número de la partida.
-                    _newLife = new LifePresenter(new LifeSession(_content, (ulong)DateTime.UtcNow.Ticks));
+                    _newLife = new LifePresenter(BirthLottery.NewLife(_content, (ulong)DateTime.UtcNow.Ticks));
                     if (_createLife)
                     {
                         // Crear tu vida (P4c) todavía es solo la cara: se arma y se sigue al paso 2.

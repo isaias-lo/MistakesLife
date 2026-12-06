@@ -3,6 +3,7 @@
   "variantes_idioma": { "es": "es-AR" },
   "moneda": "ARS",
   "peso_nacimiento": 0,
+  "al_azar_del_jugador": true,
   "edad_madre_min": 18,
   "edad_madre_max": 42,
   "dos_apellidos": false,
