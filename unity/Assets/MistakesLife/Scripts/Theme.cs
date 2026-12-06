@@ -65,6 +65,12 @@ namespace MistakesLife.Unity
         /// <summary>El fondo de un aviso que baja (D15-5b, idea 13): oscuro y cálido, encima de la escena.</summary>
         public static readonly Color NoticeCard = UiFactory.Hex(0x1F1C18);
 
+        /// <summary>La primera hoja que asoma bajo un aviso agrupado (D15-6e, idea 31): un poco más clara que el aviso.</summary>
+        public static readonly Color NoticeSheet = UiFactory.Hex(0x2C2822);
+
+        /// <summary>La segunda hoja, la de más atrás, bajo un aviso agrupado.</summary>
+        public static readonly Color NoticeSheetBack = UiFactory.Hex(0x37322A);
+
         /// <summary>El fondo de una ficha de estado en la pantalla principal (D15-5, idea 11): un poco más clara que la hoja.</summary>
         public static readonly Color StatusChip = UiFactory.Hex(0x221F1B);
 
