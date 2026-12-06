@@ -215,5 +215,64 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evento.chile.familia.pension_fijada",
+    "texto": "evento.chile.familia.pension_fijada",
+    "con": "madre",
+    "lugar": "lugar.casa",
+    "unico": true,
+    "condiciones": "jugador.edad >= 2 && jugador.edad < 18 && !jugador.padres_juntos && jugador.vive_con_mama && !jugador.vive_con_papa && jugador.padre != nada && jugador.padre.vivo",
+    "probabilidad_anual": 0.5,
+    "opciones": [
+      {
+        "texto": "opcion.familia.pension_fijada.preguntas",
+        "tendencia": "30 + jugador.apertura / 3",
+        "efectos": [
+          "jugador.marcar('pension_alimentos')",
+          "persona.confianza += 2",
+          "diario('diario.familia.pension_fijada')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.pension_fijada.no_quieres_saber",
+        "tendencia": "20 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.marcar('pension_alimentos')",
+          "jugador.felicidad -= 2",
+          "diario('diario.familia.pension_fijada')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.familia.pension_no_llego",
+    "texto": "evento.chile.familia.pension_no_llego",
+    "con": "madre",
+    "lugar": "lugar.casa",
+    "unico": true,
+    "condiciones": "jugador.tiene('pension_alimentos') && jugador.edad < 18 && !jugador.padres_juntos && jugador.vive_con_mama && !jugador.vive_con_papa && jugador.padre != nada && jugador.padre.vivo",
+    "probabilidad_anual": 0.24,
+    "opciones": [
+      {
+        "texto": "opcion.familia.pension_no_llego.escribirle",
+        "tendencia": "25 + jugador.extraversion / 3",
+        "efectos": [
+          "jugador.padre.rencor += 8",
+          "jugador.felicidad -= 3",
+          "diario('diario.familia.pension_no_llego')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.pension_no_llego.callar",
+        "tendencia": "25 + (100 - jugador.extraversion) / 3",
+        "efectos": [
+          "jugador.padre.carino -= 5",
+          "persona.carino += 3",
+          "jugador.felicidad -= 4",
+          "diario('diario.familia.pension_no_llego')"
+        ]
+      }
+    ]
   }
 ]

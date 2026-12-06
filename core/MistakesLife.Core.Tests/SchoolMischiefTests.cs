@@ -26,6 +26,8 @@ namespace MistakesLife.Core.Tests
             Character player = session.World.Player;
             while (player.IsAlive && (player.AgeInYears(session.World.Date) < age || !SchoolRules.InClasses(session.World, Content, player)
                 || StudyRules.Sets(session.World, Content, player).Count == 0 || (withTest && !(player.SchoolRecord?.TestPending ?? false))
+                // Una prueba que todavía no decidió copiar (en algunas vidas ya lo eligió un momento anterior).
+                || (withTest && (player.SchoolRecord?.TestCheating ?? false))
                 || session.Pending != null))
             {
                 if (session.Pending != null)

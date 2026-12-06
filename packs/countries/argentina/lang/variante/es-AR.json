@@ -579,5 +579,14 @@
   "diario.familia.nuevo_hermano": "Llegó un bebé a la casa. Ahora somos uno más.",
   "capitulo.familia.nuevo_hermano": "El año en que llegó el bebé",
   "capitulo.familia.hermano_papa": "El año en que mi papá tuvo otro bebé",
-  "capitulo.familia.sin_papas_residencia": "El año en que me fui a un hogar"
+  "capitulo.familia.sin_papas_residencia": "El año en que me fui a un hogar",
+  "opcion.familia.pension_fijada.preguntas": "Le preguntás cuánto es y si tu papá va a pagar.",
+  "opcion.familia.pension_fijada.no_quieres_saber": "No querés saber nada de plata entre ellos. Te vas a tu pieza.",
+  "diario.familia.pension_fijada": "Fijaron la cuota alimentaria que paga mi papá.",
+  "opcion.familia.pension_no_llego.escribirle": "Le escribís a tu papá: ¿por qué no pagaste?",
+  "opcion.familia.pension_no_llego.callar": "No decís nada. Le das un abrazo a tu mamá y ponés la mesa.",
+  "diario.familia.pension_no_llego": "La cuota de mi papá no llegó.",
+  "chat.padre.pension.resp.ya": "Dale.",
+  "capitulo.familia.pension_fijada": "El año de la cuota alimentaria",
+  "capitulo.familia.pension_no_llego": "El año en que la cuota no llegó"
 }
