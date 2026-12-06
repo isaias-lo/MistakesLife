@@ -1017,6 +1017,22 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vida-estados.png"));
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estados.png"), statuses: "todo");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estados-energia.png"), statuses: "energia");
+
+            // Estados que se agravan (idea 33): siete meses con la energía bajo 30 ya es agotamiento.
+            player.Stats.Energy = 18;
+            player.StatusSince["cansancio"] = world.Date.TotalWeeks - 31;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estados-agotado.png"), statuses: "cansancio");
+
+            // La flecha de cómo va cada relación (idea 28): el mes pasado tu gente estaba un poco distinta.
+            MistakesLife.Core.Life.StatusSystem.RememberFeelings(world, player);
+            int moved = 0;
+            foreach (int id in player.FeelingsLastMonth.Keys.ToList())
+            {
+                player.FeelingsLastMonth[id] += moved % 3 == 0 ? -6 : moved % 3 == 1 ? 6 : 0;
+                moved++;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente-flechas.png"), people: 0);
             return count;
         }
 

@@ -551,6 +551,10 @@ namespace MistakesLife.Core.Saving
             // 89 → 90: las juntas de accionistas (Mercado parte 4a). Una bolsa guardada no tiene
             // juntas: la primera citación llega en marzo o abril.
             [89] = save => { },
+
+            // 90 → 91: la flecha de cómo va cada relación (idea 28). Una partida vieja no sabe cómo
+            // estaba tu gente el mes pasado: se anota al empezar el mes siguiente y desde ahí hay flecha.
+            [90] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
