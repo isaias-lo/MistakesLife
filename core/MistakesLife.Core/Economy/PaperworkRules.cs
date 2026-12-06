@@ -39,6 +39,9 @@ namespace MistakesLife.Core.Economy
         public const string ExtensionProblem = "ampliacion";
         public const string InheritanceProblem = "posesion_efectiva";
 
+        /// <summary>El vendedor está inhibido (D7b-2b, Argentina): no puede vender hasta levantar la inhibición.</summary>
+        public const string InhibitionProblem = "inhibicion";
+
         /// <summary>El lugar de la promesa: la notaría.</summary>
         public const string NotaryPlace = "lugar.notaria";
 
@@ -78,7 +81,7 @@ namespace MistakesLife.Core.Economy
         public static IEnumerable<string> Journals(IEnumerable<string> bankIds)
         {
             foreach (string key in new[] { PromiseSignedJournal, ClauseYesJournal, ClauseNoJournal, DiscountYesJournal, DiscountNoJournal,
-                TitlesOkJournal, TitlesFixedJournal, DesistedJournal, DesistedLostJournal, TitlesJournal(ExtensionProblem), TitlesJournal(InheritanceProblem),
+                TitlesOkJournal, TitlesFixedJournal, DesistedJournal, DesistedLostJournal, TitlesJournal(ExtensionProblem), TitlesJournal(InheritanceProblem), TitlesJournal(InhibitionProblem),
                 ReportedJournal, ScammedJournal })
             {
                 yield return key;
@@ -101,7 +104,7 @@ namespace MistakesLife.Core.Economy
             "ui.tramites.tasacion", "ui.tramites.tasacion.despues", "ui.tramites.tasacion.viene", "ui.tramites.tasacion.ok", "ui.tramites.tasacion.baja",
             "ui.tramites.tasacion.pediste_rebaja", "ui.tramites.titulos", "ui.tramites.titulos.banco", "ui.tramites.titulos.abogado", "ui.tramites.titulos.termina",
             "ui.tramites.titulos.limpios", "ui.tramites.titulos.con", "ui.tramites.titulos.encontro", "ui.tramites.titulos.arreglando",
-            "ui.tramites.problema." + ExtensionProblem, "ui.tramites.problema." + InheritanceProblem, "ui.tramites.plata", "ui.tramites.plata.detalle",
+            "ui.tramites.problema." + ExtensionProblem, "ui.tramites.problema." + InheritanceProblem, "ui.tramites.problema." + InhibitionProblem, "ui.tramites.plata", "ui.tramites.plata.detalle",
             "ui.tramites.firma", "ui.tramites.firma.detalle", "ui.tramites.inscripcion", "ui.tramites.inscripcion.detalle", "ui.tramites.plazo.preaprobacion",
             "ui.tramites.plazo.firma", DeedMovement, "ui.tramites.dominio", "ui.tramites.dominio." + DeedAsked, "ui.tramites.dominio." + DeedOk,
             "ui.tramites.dominio." + DeedMismatch, "ui.tramites.vecino", "ui.tramites.vecino.nada", "ui.tramites.vecino." + HomeVisitRules.Damp,
@@ -169,13 +172,18 @@ namespace MistakesLife.Core.Economy
         public static decimal DepositAmount(World world, ContentDatabase content, Character player)
         {
             HomePurchase purchase = player.HomePurchase ?? throw new InvalidOperationException("No está viendo ninguna casa.");
-            PaperworkDefinition definition = Definition(content, player) ?? throw new InvalidOperationException("Su país no tiene papeles de compra.");
-            return Math.Round(purchase.AgreedUnitPrice * (decimal)definition.Deposit * PurchaseRules.UnitValue(world, content, player), 0, MidpointRounding.AwayFromZero);
+            Definition(content, player);
+            return Math.Round(DepositUnits(content, player) * PurchaseRules.UnitValue(world, content, player), 0, MidpointRounding.AwayFromZero);
         }
 
         /// <summary>La garantía en la unidad del país (UF), para mostrarla.</summary>
-        public static decimal DepositUnits(ContentDatabase content, Character player) =>
-            Math.Round(player.HomePurchase!.AgreedUnitPrice * (decimal)Definition(content, player)!.Deposit, 0, MidpointRounding.AwayFromZero);
+        public static decimal DepositUnits(ContentDatabase content, Character player)
+        {
+            PaperworkDefinition definition = Definition(content, player) ?? throw new InvalidOperationException("Su país no tiene papeles de compra.");
+            return definition.DepositUnits > 0
+                ? definition.DepositUnits
+                : Math.Round(player.HomePurchase!.AgreedUnitPrice * (decimal)definition.Deposit, 0, MidpointRounding.AwayFromZero);
+        }
 
         /// <summary>Si puede firmar la promesa ahora: la espera esa decisión y tiene la garantía en la cuenta.</summary>
         public static bool CanSignPromise(World world, ContentDatabase content, Character player)
@@ -315,7 +323,8 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>Si el problema de los títulos deja seguir igual: una ampliación (el banco la tasa sin ella), o pagando al contado.</summary>
         public static bool CanGoOnAnyway(World world, Character player) =>
-            Due(world, player) == TitlesStep && (Of(player)!.TitleProblem == ExtensionProblem || !WithLoan(player));
+            Due(world, player) == TitlesStep
+            && (Of(player)!.TitleProblem == ExtensionProblem || (!WithLoan(player) && Of(player)!.TitleProblem != InhibitionProblem));
 
         /// <summary>Espera que los dueños arreglen los títulos: la fecha para firmar se corre lo que se demoren.</summary>
         public static void WaitForTitles(World world, ContentDatabase content, Character player)
@@ -510,9 +519,10 @@ namespace MistakesLife.Core.Economy
 
             GameRandom random = world.Random.Fork($"casa.titulos.{player.Id}.{purchase.ListingId}");
             bool house = HousingRules.FormOf(content, player, purchase.TypeId) == "vivienda.casa";
-            if (house && random.Chance(definition.TitleProblem))
+            IReadOnlyList<string> problems = definition.TitleProblemTypes.Count > 0 ? definition.TitleProblemTypes : new[] { ExtensionProblem, InheritanceProblem };
+            if ((house || !definition.TitleProblemsHousesOnly) && random.Chance(definition.TitleProblem))
             {
-                paperwork.TitleProblem = random.Chance(0.5) ? ExtensionProblem : InheritanceProblem;
+                paperwork.TitleProblem = problems.Count == 2 ? (random.Chance(0.5) ? problems[0] : problems[1]) : problems[random.NextInt(0, problems.Count)];
                 world.WriteJournal(player.Id, TitlesJournal(paperwork.TitleProblem));
                 Ask(world, paperwork, TitlesStep);
                 return;

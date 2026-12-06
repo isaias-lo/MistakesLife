@@ -715,6 +715,7 @@
   "movimiento.certificado_dominio": "Certificado de dominio vigente del Conservador",
   "movimiento.deuda_gastos_comunes": "Deuda de gastos comunes de los dueños anteriores",
   "movimiento.arreglo_humedad": "Arreglo de la humedad de la casa",
+  "movimiento.rescision_alquiler": "Multa por dejar el alquiler antes de que termine el contrato",
   "ui.carpeta.titulo": "Tu carpeta",
   "ui.carpeta.de": "Papeles de {0}",
   "ui.carpeta.un_papel": "1 papel",
