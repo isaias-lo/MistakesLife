@@ -123,6 +123,51 @@ namespace MistakesLife.Core.Life
         }
 
         /// <summary>
+        /// Cuántos abuelos vivos tiene (jugador.abuelos_vivos): los papás de su mamá y de su papá.
+        /// </summary>
+        public static int LivingGrandparents(World world, Character child)
+        {
+            int count = 0;
+            foreach (int? parentId in new[] { child.MotherId, child.FatherId, child.SecondParentId })
+            {
+                if (!parentId.HasValue || !world.TryGetCharacter(parentId.Value, out Character? parent))
+                {
+                    continue;
+                }
+
+                foreach (int? id in new[] { parent.MotherId, parent.FatherId, parent.SecondParentId })
+                {
+                    if (id.HasValue && world.TryGetCharacter(id.Value, out Character? grandparent) && grandparent.IsAlive)
+                    {
+                        count++;
+                    }
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// Pasa a criarse con su familia o en una residencia (jugador.criarse_con): cuando un niño se
+        /// queda sin papás que lo cuiden, el juez de familia lo deja con sus abuelos o tíos (familia
+        /// de acogida extensa) o, si no hay familia, en una residencia.
+        /// </summary>
+        public static void RaiseBy(Character child, string key)
+        {
+            switch (key)
+            {
+                case BirthFamilyDefinition.Relatives:
+                    child.Upbringing = Upbringing.Relatives;
+                    break;
+                case BirthFamilyDefinition.Residence:
+                    child.Upbringing = Upbringing.Residence;
+                    break;
+                default:
+                    throw new ArgumentException($"criarse_con('{key}'): debe ser '{BirthFamilyDefinition.Relatives}' o '{BirthFamilyDefinition.Residence}'.", nameof(key));
+            }
+        }
+
+        /// <summary>
         /// Crea a la mamá y al papá de <paramref name="parent"/>, de la edad que tendrían según
         /// las edades reales de las madres del país, y los une como pareja. En los países de dos
         /// apellidos, el primero viene del abuelo y el segundo de la abuela.
