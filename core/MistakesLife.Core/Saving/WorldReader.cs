@@ -201,7 +201,11 @@ namespace MistakesLife.Core.Saving
 
             foreach (MedicalEntryData entry in d.MedicalRecord ?? new List<MedicalEntryData>())
             {
-                character.MedicalRecord.Add(new Health.MedicalEntry(entry.DiagnosisId, Date(entry.Week), entry.State, entry.DoctorId, entry.PlaceId, entry.Causes));
+                character.MedicalRecord.Add(new Health.MedicalEntry(entry.DiagnosisId, Date(entry.Week), entry.State, entry.DoctorId, entry.PlaceId, entry.Causes)
+                {
+                    MedicineForm = entry.MedicineForm,
+                    MedicinePaid = entry.MedicinePaid,
+                });
             }
 
             if (d.HomePurchase is HomePurchaseData home)

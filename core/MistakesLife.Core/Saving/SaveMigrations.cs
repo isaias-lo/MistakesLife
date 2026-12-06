@@ -568,10 +568,14 @@ namespace MistakesLife.Core.Saving
             // parte 1). Las líneas guardadas no tienen causas: se leen vacías.
             [93] = save => { },
 
-            // 94 → 95: ir a la junta de accionistas en persona (Mercado parte 4b). Una partida vieja no
+            // 94 → 95: la ficha médica guarda dónde sacó el remedio y cuánto pagó (remedios con precio,
+            // D8-E1c). Las recetas guardadas se leen sin compra.
+            [94] = save => { },
+
+            // 95 → 96: ir a la junta de accionistas en persona (Mercado parte 4b). Una partida vieja no
             // fue a ninguna y ninguna empresa tiene todavía a quien preside el directorio: llega la
             // primera vez que vas.
-            [94] = save => { },
+            [95] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

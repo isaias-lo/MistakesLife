@@ -1268,6 +1268,16 @@ La ficha médica (D8-1) es el papel donde queda lo que los médicos le dijeron a
 
 Un evento anota un diagnóstico con `jugador.anotar_ficha('diagnostico.x')` (o con `'sin_tratamiento'` como segundo valor) siempre después de que un médico lo dice: si el evento es con alguien (`con`), esa persona queda como quien lo dijo. La ficha solo crece y no repite una línea igual a la anterior.
 
+**Remedios con precio** (D8-E1c, idea 29). El archivo `salud/remedios.json` del paquete de un país lista lo que cuesta cada remedio en sus farmacias, y la consulta ofrece dónde sacarlo:
+
+| Campo | Qué es |
+|---|---|
+| `remedios[].id` | El `remedio.x` de un diagnóstico (tiene que recetarlo alguno). Su caja es la clave `remedio.x.caja` en lang/ del país |
+| `remedios[].en_cesfam` | `true` si la farmacia del consultorio lo entrega gratis: la opción del Cesfam del momento lleva `jugador.retirar_remedio('diagnostico.x')` |
+| `remedios[].formas` | Lista de `{ "id": "forma.bioequivalente", "precio": 1399 }` (precio de la caja en pesos del paquete, que se llevan a hoy con el índice de precios). `forma.popular` solo sale si la comuna donde vive tiene `"farmacia_popular": true` en `comunas` de `salud/`. Cada forma tiene su nombre `forma.x` y su explicación `forma.x.detalle` en lang/ del país |
+
+Comprar (`LifePresenter.BuyMedicine(forma)`) paga la caja hoy (movimiento `movimiento.farmacia` en Tu dinero) y devuelve 3 de salud; sacarlo gratis en el consultorio también. La ficha guarda dónde lo sacó y cuánto pagó.
+
 ### Dónde atenderse y la salud de la comuna (D8-1b)
 
 El paquete de un país dice en su `salud/*.json` dónde se atiende la gente y qué se sabe de la salud de cada comuna:
@@ -1809,6 +1819,7 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `copago('atencion.x')`, `jugador.puede_atenderse('atencion.x')` | Lo que pagaría por esa atención con su previsión (dinero de los paquetes), y si su previsión le deja atenderse ahí |
 | `jugador.atenderse('atencion.x')` | Se atiende: paga el copago (queda en la cartola del mes) y se anota la fecha. Es un error si no puede atenderse ahí (solo efectos) |
 | `jugador.anotar_ficha('diagnostico.x')`, `jugador.anotar_ficha('diagnostico.x', 'sin_tratamiento')` | Anota un diagnóstico en la ficha médica, con la fecha de hoy y la persona del evento como el médico que lo dijo (solo efectos, D8-1) |
+| `jugador.retirar_remedio('diagnostico.x')` | En la opción del consultorio: si su farmacia tiene el remedio de esa receta (`en_cesfam`), se lo da gratis; si no, la receta queda para comprarla en la farmacia (solo efectos, D8-E1c) |
 | `jugador.veces_este_mes('accion.x')` | Cuántas veces hizo esa acción este mes, con quien sea |
 | `jugador.dar_licencia('diagnostico.x', días)` | El médico le da una licencia por esa causa (solo efectos, D8-2a; ver "Licencias médicas"). Sin trabajo, o en un país sin licencias, no pasa nada |
 | `jugador.dar_licencia_mutual('diagnostico.x', días)` | Licencia por un accidente del trabajo o de trayecto (D8-2c): la da y la paga la mutual (Ley 16.744), queda autorizada al tiro, sin meses cotizados y pagada desde el primer día. Con trabajo informal, sin subsidio |

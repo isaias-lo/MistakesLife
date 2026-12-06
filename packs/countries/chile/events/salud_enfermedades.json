@@ -20,6 +20,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.cesfam')",
      "jugador.anotar_ficha('diagnostico.resfrio')",
+     "jugador.retirar_remedio('diagnostico.resfrio')",
      "jugador.salud += 2"
     ]
    },
@@ -72,6 +73,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.cesfam')",
      "jugador.anotar_ficha('diagnostico.influenza')",
+     "jugador.retirar_remedio('diagnostico.influenza')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.dar_licencia('diagnostico.influenza', 7)",
      "jugador.salud += 4"
@@ -182,6 +184,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.cesfam')",
      "jugador.anotar_ficha('diagnostico.lumbago')",
+     "jugador.retirar_remedio('diagnostico.lumbago')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.dar_licencia('diagnostico.lumbago', 10)",
      "jugador.salud += 4"
@@ -239,6 +242,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.cesfam')",
      "jugador.anotar_ficha('diagnostico.tendinitis')",
+     "jugador.retirar_remedio('diagnostico.tendinitis')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.dar_licencia('diagnostico.tendinitis', 7)",
      "jugador.salud += 3"
@@ -297,6 +301,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.cesfam')",
      "jugador.anotar_ficha('diagnostico.estres')",
+     "jugador.retirar_remedio('diagnostico.estres')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.dar_licencia('diagnostico.estres', 21)",
      "jugador.salud += 5"
@@ -356,6 +361,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.cesfam')",
      "jugador.anotar_ficha('diagnostico.depresion')",
+     "jugador.retirar_remedio('diagnostico.depresion')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.dar_licencia('diagnostico.depresion', 60)",
      "jugador.salud += 8"
@@ -413,6 +419,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.cesfam')",
      "jugador.anotar_ficha('diagnostico.insomnio')",
+     "jugador.retirar_remedio('diagnostico.insomnio')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.salud += 3"
     ]
