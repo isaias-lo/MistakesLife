@@ -2248,7 +2248,12 @@ namespace MistakesLife.Unity
         /// vuelve) y a la derecha lo que pasó. Lo que vuelve lleva su palabra arriba con su flecha
         /// ("▼ Vuelve un error"): el color nunca va solo. Se toca para abrir el capítulo de ese año.
         /// </summary>
-        public static RectTransform LifeStop(Transform parent, string age, string text, string tag, string detail, RowTone tone, bool milestone, UnityAction onClick)
+        public static RectTransform LifeStop(Transform parent, string age, string text, string tag, string detail, RowTone tone, bool milestone, UnityAction onClick) =>
+            LifeStop(parent, age, text, tag, detail, tone, milestone, onClick, out _);
+
+        /// <summary>Una parada de la línea de tu vida; <paramref name="words"/> es la columna de lo que pasó (para ponerle la foto del año).</summary>
+        public static RectTransform LifeStop(Transform parent, string age, string text, string tag, string detail, RowTone tone, bool milestone, UnityAction onClick,
+            out RectTransform words)
         {
             RectTransform row = Line(parent, "Parada");
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
@@ -2281,7 +2286,7 @@ namespace MistakesLife.Unity
             pointRect.pivot = new Vector2(0.5f, 1f);
             pointRect.anchoredPosition = new Vector2(0f, -10f);
 
-            RectTransform words = Stack(row, "Qué pasó", 6);
+            words = Stack(row, "Qué pasó", 6);
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             words.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 34);
             if (tag.Length > 0)
@@ -2306,6 +2311,33 @@ namespace MistakesLife.Unity
             row.gameObject.AddComponent<LayoutElement>().minHeight = TouchHeight;
             return row;
         }
+
+        /// <summary>
+        /// La foto del año (D15-6g, idea 26): como una foto impresa, con borde de papel, el momento en
+        /// 3D y abajo dónde y con quién, a mano (es una frase corta). Va dentro de una parada de la
+        /// línea de tu vida.
+        /// </summary>
+        public static RectTransform YearPhoto(Transform parent, Texture picture, string caption)
+        {
+            RectTransform print = Stack(parent, "Foto del año", 6);
+            Image paper = print.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            print.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(YearPhotoBorder, YearPhotoBorder, YearPhotoBorder, YearPhotoBorder);
+            Photo(print, picture, false, YearPhotoHeight);
+            TextMeshProUGUI words = UiFactory.Label(print, caption, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Hand);
+            words.textWrappingMode = TextWrappingModes.NoWrap;
+            words.overflowMode = TextOverflowModes.Ellipsis;
+            return print;
+        }
+
+        /// <summary>Alto de la foto del año dentro de su papel.</summary>
+        private const int YearPhotoHeight = 300;
+
+        /// <summary>El borde de papel de la foto del año.</summary>
+        private const int YearPhotoBorder = 14;
 
         private const int LifeStopAgeWidth = 96;
         private const int LifeStopSpineWidth = 36;
