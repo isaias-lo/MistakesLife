@@ -531,6 +531,10 @@ namespace MistakesLife.Core.Saving
             // saben desde cuándo tienen cada estado ni cómo estaban sus barras el mes pasado: se leen
             // vacíos y se anotan al empezar el mes siguiente.
             [84] = save => { },
+
+            // 85 → 86: la carpeta de papeles (D15-5c). Un guardado viejo no tiene carpeta: la primera
+            // semana se anota lo que ya tiene (contrato vigente, títulos, arriendo, casa, licencias).
+            [85] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
