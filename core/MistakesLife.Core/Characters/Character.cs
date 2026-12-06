@@ -376,6 +376,12 @@ namespace MistakesLife.Core.Characters
         public PaperTrail? PaperTrail { get; set; }
 
         /// <summary>
+        /// Tu firma (idea 34): null si todavía no firmas; vacía si firmaste tocando "Firmar" (va tu
+        /// nombre escrito a mano); si no, los trazos que dibujaste (ver <see cref="Life.SignatureRules"/>).
+        /// </summary>
+        public string? Signature { get; set; }
+
+        /// <summary>
         /// Desde cuándo tiene cada estado que le mueve las barras (D15-5, ver <see cref="Life.StatusRules"/>):
         /// id del estado → semana total del mes en que se vio por primera vez. Los que ya no tiene se olvidan.
         /// </summary>
@@ -386,6 +392,12 @@ namespace MistakesLife.Core.Characters
         /// Vacío hasta el primer mes que se anota (ver <see cref="Life.StatusSystem"/>).
         /// </summary>
         public SortedDictionary<string, int> BarsLastMonth { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Cómo estaba contigo cada persona de tu vida al empezar este mes (idea 28): id de la persona →
+        /// su cariño menos su rencor hacia ti. Vacío hasta el primer mes que se anota.
+        /// </summary>
+        public SortedDictionary<int, int> FeelingsLastMonth { get; } = new SortedDictionary<int, int>();
 
         /// <summary>
         /// El plan de salud privado que contrató (una isapre en Chile, id de

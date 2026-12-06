@@ -212,11 +212,12 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Amonestacion_MedioAnoCumpliendoLaMeta_QuedaAtras()
         {
-            // Se busca una vida donde la pega no se termina en estos meses por otra razón (el fin del
-            // contrato, una crisis): la prueba no depende de una sola semilla.
-            for (ulong seed = 1; seed <= 12; seed++)
+            // Se busca una vida donde el contrato no se termine en estos meses (en algunas, a los
+            // 22 le llega el fin del contrato de su primera pega y la prueba ya no tendría
+            // trabajo). No depende de una semilla fija: el contenido nuevo cambia las vidas.
+            for (ulong seed = 1; seed <= 20; seed++)
             {
-                LifeSession session = WorkingIn(Vestuario, seed: seed);
+                LifeSession session = WorkingIn(Vestuario, seed);
                 Run(session.World, "jugador.amonestaciones = 1");
                 for (int month = 0; month < OccupationRules.MonthsToClearWarning + 1 && session.World.Player.Job != null; month++)
                 {
@@ -224,16 +225,14 @@ namespace MistakesLife.Core.Tests
                     NextMonth(session);
                 }
 
-                if (session.World.Player.Job == null)
+                if (session.World.Player.Job != null)
                 {
-                    continue;
+                    Assert.Equal(0, session.World.Player.Job.Warnings);
+                    return;
                 }
-
-                Assert.Equal(0, session.World.Player.Job.Warnings);
-                return;
             }
 
-            Assert.Fail("Ninguna vida mantuvo la pega medio año.");
+            Assert.Fail("Ninguna vida mantuvo su trabajo esos meses.");
         }
 
         [Fact]

@@ -99,28 +99,28 @@
       "promocion": [{ "reprobados": 0 }, { "reprobados": 1, "promedio_minimo": 4.5 }, { "reprobados": 2, "promedio_minimo": 5.0 }], "asistencia_minima": 0.85 }
   ],
   "mortalidad": [
-    { "edad": 0, "femenino": 0.0072, "masculino": 0.00813 },
-    { "edad": 1, "femenino": 0.0004, "masculino": 0.00039 },
-    { "edad": 5, "femenino": 0.00014, "masculino": 0.00016 },
-    { "edad": 10, "femenino": 0.00012, "masculino": 0.00013 },
-    { "edad": 15, "femenino": 0.00024, "masculino": 0.00048 },
-    { "edad": 20, "femenino": 0.00032, "masculino": 0.00094 },
-    { "edad": 25, "femenino": 0.00033, "masculino": 0.0011 },
-    { "edad": 30, "femenino": 0.0004, "masculino": 0.00117 },
-    { "edad": 35, "femenino": 0.00062, "masculino": 0.00156 },
-    { "edad": 40, "femenino": 0.00084, "masculino": 0.00197 },
-    { "edad": 45, "femenino": 0.00141, "masculino": 0.00274 },
-    { "edad": 50, "femenino": 0.00225, "masculino": 0.00401 },
-    { "edad": 55, "femenino": 0.00364, "masculino": 0.00617 },
-    { "edad": 60, "femenino": 0.0058, "masculino": 0.01007 },
-    { "edad": 65, "femenino": 0.00913, "masculino": 0.01611 },
-    { "edad": 70, "femenino": 0.01487, "masculino": 0.02459 },
-    { "edad": 75, "femenino": 0.02368, "masculino": 0.04004 },
-    { "edad": 80, "femenino": 0.04425, "masculino": 0.07195 },
-    { "edad": 85, "femenino": 0.07761, "masculino": 0.11936 },
-    { "edad": 90, "femenino": 0.13, "masculino": 0.19 },
-    { "edad": 95, "femenino": 0.21, "masculino": 0.29 },
-    { "edad": 100, "femenino": 0.33, "masculino": 0.42 },
+    { "edad": 0, "femenino": 0.00571, "masculino": 0.00683 },
+    { "edad": 1, "femenino": 0.00028, "masculino": 0.00034 },
+    { "edad": 5, "femenino": 0.00011, "masculino": 0.00013 },
+    { "edad": 10, "femenino": 0.00009, "masculino": 0.00011 },
+    { "edad": 15, "femenino": 0.0002, "masculino": 0.00033 },
+    { "edad": 20, "femenino": 0.00027, "masculino": 0.00077 },
+    { "edad": 25, "femenino": 0.00029, "masculino": 0.00088 },
+    { "edad": 30, "femenino": 0.00036, "masculino": 0.00105 },
+    { "edad": 35, "femenino": 0.00052, "masculino": 0.0013 },
+    { "edad": 40, "femenino": 0.0008, "masculino": 0.00173 },
+    { "edad": 45, "femenino": 0.00127, "masculino": 0.00245 },
+    { "edad": 50, "femenino": 0.00196, "masculino": 0.00366 },
+    { "edad": 55, "femenino": 0.00288, "masculino": 0.00534 },
+    { "edad": 60, "femenino": 0.0045, "masculino": 0.00817 },
+    { "edad": 65, "femenino": 0.0074, "masculino": 0.01286 },
+    { "edad": 70, "femenino": 0.01213, "masculino": 0.02028 },
+    { "edad": 75, "femenino": 0.01945, "masculino": 0.03182 },
+    { "edad": 80, "femenino": 0.03453, "masculino": 0.05186 },
+    { "edad": 85, "femenino": 0.06088, "masculino": 0.08443 },
+    { "edad": 90, "femenino": 0.10051, "masculino": 0.12595 },
+    { "edad": 95, "femenino": 0.15135, "masculino": 0.18725 },
+    { "edad": 100, "femenino": 0.20475, "masculino": 0.25096 },
     { "edad": 105, "femenino": 0.5, "masculino": 0.58 },
     { "edad": 110, "femenino": 1, "masculino": 1 }
   ],
@@ -222,6 +222,8 @@
         "semanas_visita": 1, "rebaja_oferta": 0.05, "semanas_respuesta_oferta": 2, "acepta_oferta": 0.4, "acepta_por_sobreprecio": 3,
         "suma_pareja": { "semanas_respuesta": 1, "semanas_volver_a_preguntar": 8, "carino_minimo": 60, "confianza_minima": 50,
           "renta_pareja_con_union": 16, "renta_titular_sin_union": 50, "renta_conjunta_sin_union": 70 },
+        "valor_casa": { "alza_anual": 0.029, "variacion_anual": 0.03, "rango": 0.05 },
+        "impuestos_casa": [ { "id": "impuesto.chile.contribuciones", "parte_avaluo": 0.45, "exento": 61711570, "tramos": [ { "hasta": 173880633, "tasa": 0.00893 }, { "tasa": 0.01042 } ], "meses": [4, 6, 9, 11], "exento_desde_edad": 65 } ],
         "tramites": { "semanas_promesa": [1, 2], "garantia": 0.1, "semanas_firmar": 9, "semanas_firmar_largo": 13, "acepta_clausula": 0.6, "semanas_respuesta": 1,
           "vigencia_preaprobacion": 9, "semanas_tasacion": [1, 2], "tasacion_baja": 0.2, "tasacion_baja_negociada": 0.12, "baja_minima": 0.02, "baja_maxima": 0.06,
           "acepta_rebaja": 0.5, "semanas_titulos": [2, 3], "problema_titulos": 0.125, "semanas_arreglo": [6, 10], "valor_sin_ampliacion": 0.85,
@@ -380,7 +382,9 @@
         "parte_a_la_cuenta": 0.897,
         "tasa_honorarios": 0.1,
         "rentabilidad_real_anual": 0.035,
-        "anos_de_pension": 22
+        "anos_de_pension": 22,
+        "anos_de_pension_mujeres": 27,
+        "anos_de_pension_hombres": 19
       },
       "pension_universal": { "monto": 224004, "completa_hasta": 789139, "sin_pension_desde": 1252602 }
     },
@@ -637,5 +641,9 @@
   "vida_previa": [
     { "edad": 18, "marcas": ["egresado_media", "decidio_futuro"] },
     { "edad": 28, "marcas": ["vive_independiente"], "vivienda": "vivienda.departamento", "compra": "compra.basica" }
-  ]
+  ],
+  "sellos": {
+    "vidas": 400,
+    "logran": { "pareja": 0.793, "hijos": 0.703, "nietos": 0.503, "titulo": 0.473, "casa": 0.570, "sin_deudas": 1.000, "jubilo": 0.820, "ochenta": 0.480 }
+  }
 }

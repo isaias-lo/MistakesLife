@@ -49,6 +49,13 @@ namespace MistakesLife.Core.Analysis
         /// <summary>Semillas por tipo: plantadas, despertadas, resueltas y olvidadas.</summary>
         public SortedDictionary<string, SeedStats> Seeds { get; } = new SortedDictionary<string, SeedStats>(StringComparer.Ordinal);
 
+        /// <summary>
+        /// Cuántas vidas logran cada sello del expediente cerrado (D15-6f, idea 30), con las mismas
+        /// reglas del juego (<see cref="Life.SealRules"/>). Para que valga, las vidas se juegan hasta
+        /// el final (edad final 105 o más).
+        /// </summary>
+        public SortedDictionary<string, int> SealCount { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
         /// <summary>Trabajo por tramo de edad, anotado en cada cumpleaños de cada vida.</summary>
         public WorkByAge WorkByAge { get; } = new WorkByAge();
 
@@ -276,6 +283,16 @@ namespace MistakesLife.Core.Analysis
                 sb.AppendLine($"| {from} a {to} | {WorkByAge.Alive(from, to)} | {WorkByAge.PercentWorking(from, to).ToString("0.0", ci)} | {WorkByAge.PercentInformalOfWorkers(from, to).ToString("0.0", ci)} | {WorkByAge.PercentUnemployed(from, to).ToString("0.0", ci)} |");
             }
 
+            sb.AppendLine();
+            sb.AppendLine("## Sellos (cuántas vidas logran cada uno)");
+            sb.AppendLine();
+            sb.AppendLine("Para el campo \"sellos\" de country.json, con vidas jugadas hasta el final:");
+            sb.AppendLine();
+            sb.AppendLine("```json");
+            sb.AppendLine("\"sellos\": { \"vidas\": " + Lives + ", \"logran\": { "
+                + string.Join(", ", Life.SealRules.SealIds.Select(id => "\"" + id + "\": " + (Lives == 0 ? 0 : (double)(SealCount.TryGetValue(id, out int n) ? n : 0) / Lives).ToString("0.000", ci)))
+                + " } }");
+            sb.AppendLine("```");
             sb.AppendLine();
             sb.AppendLine("## Cómo terminan las vidas (marcas)");
             sb.AppendLine();

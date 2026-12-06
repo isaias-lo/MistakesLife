@@ -518,5 +518,45 @@
     "diario": "diario.familia.separacion_papas",
     "titulo": "capitulo.familia.separacion_papas",
     "peso": 8
+  },
+  {
+    "diario": "diario.familia.nuevo_hermano",
+    "titulo": "capitulo.familia.nuevo_hermano",
+    "peso": 6
+  },
+  {
+    "diario": "diario.familia.hermano_papa",
+    "titulo": "capitulo.familia.hermano_papa",
+    "peso": 5
+  },
+  {
+    "diario": "diario.familia.pareja_mama",
+    "titulo": "capitulo.familia.pareja_mama",
+    "peso": 5
+  },
+  {
+    "diario": "diario.familia.pareja_papa",
+    "titulo": "capitulo.familia.pareja_papa",
+    "peso": 5
+  },
+  {
+    "diario": "diario.familia.sin_papas_familia",
+    "titulo": "capitulo.familia.sin_papas_familia",
+    "peso": 10
+  },
+  {
+    "diario": "diario.familia.sin_papas_residencia",
+    "titulo": "capitulo.familia.sin_papas_residencia",
+    "peso": 10
+  },
+  {
+    "diario": "diario.familia.pension_fijada",
+    "titulo": "capitulo.familia.pension_fijada",
+    "peso": 2
+  },
+  {
+    "diario": "diario.familia.pension_no_llego",
+    "titulo": "capitulo.familia.pension_no_llego",
+    "peso": 4
   }
 ]

@@ -10,8 +10,8 @@ namespace MistakesLife.Core.Life
 {
     /// <summary>
     /// Fase de personajes: decide cada semana si alguien muere de causas naturales.
-    /// La probabilidad sale de la tabla de mortalidad de su país (edad y sexo) y
-    /// sube si su salud es muy mala. Aplica a todos los personajes, no solo al
+    /// La probabilidad sale de la tabla de mortalidad de su país (edad y sexo): un poco
+    /// menos si está sano y mucho más si su salud es muy mala. Aplica a todos los personajes, no solo al
     /// jugador: los padres también envejecen y pueden morir.
     ///
     /// Cuando muere el jugador o alguien de su familia cercana (madre, padre,
@@ -27,6 +27,15 @@ namespace MistakesLife.Core.Life
 
         /// <summary>Con salud igual o mayor que esta, el riesgo es el de la tabla.</summary>
         public const int HealthyThreshold = 40;
+
+        /// <summary>
+        /// Riesgo de quien está sano (salud 40 o más) comparado con la tabla. La tabla de su
+        /// país es el promedio de todos, sanos y enfermos: si los enfermos mueren más (hasta
+        /// 10 veces), los sanos tienen que morir un poco menos para que el promedio dé la
+        /// tabla. En el juego cerca del 5 % de los mayores de 50 anda con salud bajo 40, y
+        /// con 0,8 las vidas llegan a los 85 como en la tabla del INE (N17, 2026-12-06).
+        /// </summary>
+        public const double HealthyRiskMultiplier = 0.8;
 
         /// <summary>Cuántas veces sube el riesgo con salud 0.</summary>
         public const double ZeroHealthRiskMultiplier = 10;
@@ -74,7 +83,8 @@ namespace MistakesLife.Core.Life
         public static double WeeklyDeathProbability(CountryDefinition country, Character character, GameDate date)
         {
             double annual = country.AnnualDeathProbability(character.AgeInYears(date), character.Sex);
-            annual = Math.Min(1, annual * HealthRiskMultiplier(character.Stats.Health));
+            // Un 1 en la tabla es muerte segura (el final de la tabla): la buena salud no la evita.
+            annual = annual >= 1 ? 1 : Math.Min(1, annual * HealthRiskMultiplier(character.Stats.Health));
             if (annual >= 1)
             {
                 return 1;
@@ -86,18 +96,18 @@ namespace MistakesLife.Core.Life
         }
 
         /// <summary>
-        /// Cuánto multiplica la salud el riesgo de la tabla: 1 con salud 40 o más,
-        /// y sube en línea recta hasta 10 con salud 0.
+        /// Cuánto multiplica la salud el riesgo de la tabla: <see cref="HealthyRiskMultiplier"/>
+        /// con salud 40 o más, y sube en línea recta hasta 10 con salud 0.
         /// </summary>
         public static double HealthRiskMultiplier(int health)
         {
             if (health >= HealthyThreshold)
             {
-                return 1;
+                return HealthyRiskMultiplier;
             }
 
             double missing = (double)(HealthyThreshold - health) / HealthyThreshold;
-            return 1 + (missing * (ZeroHealthRiskMultiplier - 1));
+            return HealthyRiskMultiplier + (missing * (ZeroHealthRiskMultiplier - HealthyRiskMultiplier));
         }
 
         private static void Announce(World world, WeekContext context, Character dead, int? partnerIdBefore)

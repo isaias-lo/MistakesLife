@@ -40,5 +40,24 @@ namespace MistakesLife.Core.Content
         /// </summary>
         [JsonProperty("anos_de_pension", Required = Required.Always)]
         public int PensionYears { get; set; }
+
+        /// <summary>
+        /// Años de pensión de las mujeres, si el país los separa por sexo (la esperanza de vida
+        /// a la edad en que se jubilan). Si falta, <see cref="PensionYears"/>.
+        /// </summary>
+        [JsonProperty("anos_de_pension_mujeres")]
+        public int? WomenPensionYears { get; set; }
+
+        /// <summary>Años de pensión de los hombres, si el país los separa por sexo. Si falta, <see cref="PensionYears"/>.</summary>
+        [JsonProperty("anos_de_pension_hombres")]
+        public int? MenPensionYears { get; set; }
+
+        /// <summary>Años que dura la pensión de una persona de ese sexo (sin sexo: los de todos).</summary>
+        public int YearsFor(Characters.Sex? sex) => sex switch
+        {
+            Characters.Sex.Female => WomenPensionYears ?? PensionYears,
+            Characters.Sex.Male => MenPensionYears ?? PensionYears,
+            _ => PensionYears,
+        };
     }
 }

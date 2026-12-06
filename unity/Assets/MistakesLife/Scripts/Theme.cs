@@ -65,6 +65,12 @@ namespace MistakesLife.Unity
         /// <summary>El fondo de un aviso que baja (D15-5b, idea 13): oscuro y cálido, encima de la escena.</summary>
         public static readonly Color NoticeCard = UiFactory.Hex(0x1F1C18);
 
+        /// <summary>La primera hoja que asoma bajo un aviso agrupado (D15-6e, idea 31): un poco más clara que el aviso.</summary>
+        public static readonly Color NoticeSheet = UiFactory.Hex(0x2C2822);
+
+        /// <summary>La segunda hoja, la de más atrás, bajo un aviso agrupado.</summary>
+        public static readonly Color NoticeSheetBack = UiFactory.Hex(0x37322A);
+
         /// <summary>El fondo de una ficha de estado en la pantalla principal (D15-5, idea 11): un poco más clara que la hoja.</summary>
         public static readonly Color StatusChip = UiFactory.Hex(0x221F1B);
 
@@ -86,6 +92,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Tinta sobre el papel (#121212).</summary>
         public static readonly Color PaperInk = UiFactory.Hex(0x121212);
+
+        /// <summary>La tinta de tu firma: azul de lápiz pasta, como se firma un papel de verdad (idea 34).</summary>
+        public static readonly Color SignatureInk = UiFactory.Hex(0x1B2F6B);
 
         /// <summary>Tinta suave sobre el papel.</summary>
         public static readonly Color PaperMutedInk = UiFactory.Hex(0x3F3A33);
@@ -840,5 +849,10 @@ namespace MistakesLife.Unity
 
         /// <summary>El fondo de la palabra "Antes" o "Ahora" sobre una foto: oscuro y un poco transparente.</summary>
         public static readonly Color PhotoTag = new Color(0.075f, 0.067f, 0.059f, 0.8f);
+
+        // ─── Tu casa (D7b-3a) ───
+
+        /// <summary>La parte de tu casa que todavía es del banco, en la barra de Tu casa (lo tuyo va en amarillo, Accent).</summary>
+        public static readonly Color EquityBank = UiFactory.Hex(0x4A4540);
     }
 }

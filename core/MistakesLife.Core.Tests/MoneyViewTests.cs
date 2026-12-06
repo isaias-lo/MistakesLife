@@ -192,5 +192,12 @@ namespace MistakesLife.Core.Tests
         {
             Assert.Null(NewGame().Payslip());
         }
+
+        [Fact]
+        public void UnSueldoDeCentavos_NoRevientaLosDiasDeSueldo()
+        {
+            Assert.Equal(99999, LifePresenter.DaysOf(500000m, 0.01m));
+            Assert.Equal(6, LifePresenter.DaysOf(60000m, 10000m));
+        }
     }
 }

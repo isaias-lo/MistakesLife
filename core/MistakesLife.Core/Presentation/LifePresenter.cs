@@ -59,6 +59,8 @@ namespace MistakesLife.Core.Presentation
             "ui.paso.titulo", "ui.paso.sin_cambios", "ui.momento_clave",
             "ui.nacer.nina", "ui.nacer.nino", "ui.hogar.justo", "ui.hogar.medio", "ui.hogar.acomodado",
             "ui.inicio.titulo", "ui.inicio.lema", "ui.inicio.continuar", "ui.inicio.nueva_vida", "ui.inicio.como_jugar",
+            "ui.inicio.continuar_titulo", "ui.inicio.continuar_detalle", "ui.inicio.escena_arriba", "ui.inicio.escena_abajo",
+            "ui.inicio.tu_familia", "ui.inicio.tienda", "ui.inicio.configuracion", "ui.inicio.pronto",
             "ui.inicio.reemplazar", "ui.inicio.reemplazar_si", "ui.nacer.titulo", "ui.nacer.ayuda", "ui.nacer.elegir", "ui.nacer.otras",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
@@ -5190,13 +5192,14 @@ namespace MistakesLife.Core.Presentation
             return days == 0 ? T("ui.dinero.menos_de_un_dia") : days == 1 ? T("ui.dinero.un_dia") : Text("ui.dinero.dias", days);
         }
 
-        private static int DaysOf(decimal amount, decimal perDay) =>
-            // Con un sueldo de unos pocos pesos (una pega que recién parte o se cortó) la cuenta se
-            // dispara: se tope en MaxDays para no pasarse de un int.
+        /// <summary>
+        /// Cuántos días de sueldo es un monto. Con un sueldo diminuto (una pensión de
+        /// centavos) el cociente no cabe en un int: se topa en <see cref="MaxDays"/>.
+        /// </summary>
+        internal static int DaysOf(decimal amount, decimal perDay) =>
             (int)Math.Min(MaxDays, Math.Round(amount / perDay, 0, MidpointRounding.AwayFromZero));
 
-        /// <summary>El tope de días de trabajo que se muestran por un gasto.</summary>
-        private const decimal MaxDays = 9999m;
+        private const decimal MaxDays = 99999m;
 
         /// <summary>
         /// La bandeja de correo del jugador, del más nuevo al más viejo, como mucho
@@ -6242,7 +6245,11 @@ namespace MistakesLife.Core.Presentation
         /// momento más importante que viviste ese año (pesa más un día clave; entre iguales, el
         /// más nuevo). Si ese año no pasó nada con lugar, tu casa. Nunca es null.
         /// </summary>
-        public MomentSceneView ChapterScene(ChapterView chapter)
+        public MomentSceneView ChapterScene(ChapterView chapter) =>
+            LivedScene(chapter) ?? new MomentSceneView(MomentSceneView.Home, null, null, null, T("ui.capitulo.titulo") + " · " + chapter.AgeLabel);
+
+        /// <summary>La escena de lo que más marcó ese año, o null si ese año no pasó nada con lugar.</summary>
+        private MomentSceneView? LivedScene(ChapterView chapter)
         {
             World world = Session.World;
             if (chapter.Photo?.PlaceKey != null)
@@ -6272,7 +6279,7 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
-            return new MomentSceneView(MomentSceneView.Home, null, null, null, T("ui.capitulo.titulo") + " · " + chapter.AgeLabel);
+            return null;
         }
 
         /// <summary>La foto del capítulo: el día de esa línea y, si se sabe, dónde y con quién.</summary>
@@ -6689,6 +6696,16 @@ namespace MistakesLife.Core.Presentation
             AddClose(mother, T("ui.relacion.madre"));
             AddClose(father, T("ui.relacion.padre"));
             AddClose(Find(player.SecondParentId), T(Find(player.SecondParentId)?.Gender == Gender.Female ? "ui.relacion.madre" : "ui.relacion.padre"));
+            // Padrastro o madrastra: la pareja nueva de tu mamá o tu papá (familias F2b).
+            foreach ((Character? parent, Character? other) in new[] { (mother, father), (father, mother) })
+            {
+                Character? stepParent = parent != null && parent.IsAlive ? Find(parent.PartnerId) : null;
+                if (stepParent != null && stepParent.Id != other?.Id)
+                {
+                    AddClose(stepParent, T(StepParentKey(stepParent, parent == mother)));
+                }
+            }
+
             AddClose(Find(player.PartnerId), T("ui.relacion.pareja"));
             if (player.LatePartnerId.HasValue && Find(player.LatePartnerId) is Character late && !late.IsAlive)
             {
@@ -7176,6 +7193,12 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>Los hermanos y hermanas: hijos de la misma mamá o del mismo papá.</summary>
+        /// <summary>La relación con la pareja nueva de tu mamá o tu papá: padrastro, madrastra o, si no es ni hombre ni mujer, "pareja de tu mamá".</summary>
+        private static string StepParentKey(Character stepParent, bool ofMother) =>
+            stepParent.Gender == Gender.Female ? "ui.relacion.madrastra"
+            : stepParent.Gender == Gender.Male ? "ui.relacion.padrastro"
+            : ofMother ? "ui.relacion.pareja_de_mama" : "ui.relacion.pareja_de_papa";
+
         private IEnumerable<Character> Siblings(Character player)
         {
             World world = Session.World;

@@ -556,9 +556,17 @@ namespace MistakesLife.Core.Saving
             // a contar desde hoy y el primer año que se anota es el que está corriendo.
             [90] = save => { },
 
-            // 91 → 92: la ficha médica guarda las causas que vio el médico (enfermedades comunes,
-            // parte 1). Las líneas guardadas no tienen causas: se leen vacías.
+            // 91 → 92: la flecha de cómo va cada relación (idea 28). Una partida vieja no sabe cómo
+            // estaba tu gente el mes pasado: se anota al empezar el mes siguiente y desde ahí hay flecha.
             [91] = save => { },
+
+            // 92 → 93: tu firma (idea 34). Una partida vieja no tiene firma: la pide el primer papel
+            // que se firma al abrirlo en tu carpeta.
+            [92] = save => { },
+
+            // 93 → 94: la ficha médica guarda las causas que vio el médico (enfermedades comunes,
+            // parte 1). Las líneas guardadas no tienen causas: se leen vacías.
+            [93] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

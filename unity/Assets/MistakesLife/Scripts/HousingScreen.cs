@@ -72,8 +72,8 @@ namespace MistakesLife.Unity
 
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
-        /// <summary>Si hay algo que mostrar: tu arriendo o, de adulto, el mapa para buscar.</summary>
-        public static bool Has(LifePresenter presenter) => presenter.CurrentLease() != null || presenter.HousingSearch() != null;
+        /// <summary>Si hay algo que mostrar: tu casa propia, tu arriendo o, de adulto, el mapa para buscar.</summary>
+        public static bool Has(LifePresenter presenter) => presenter.OwnedHome() != null || presenter.CurrentLease() != null || presenter.HousingSearch() != null;
 
         public void Show(LifePresenter presenter)
         {
@@ -81,7 +81,7 @@ namespace MistakesLife.Unity
             _presenter = presenter;
             _history.Clear();
             _answer = null;
-            _page = presenter.CurrentLease() != null || presenter.HousingSearch() == null ? Page.Home : Page.Map;
+            _page = presenter.OwnedHome() != null || presenter.CurrentLease() != null || presenter.HousingSearch() == null ? Page.Home : Page.Map;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             Redraw();
@@ -211,6 +211,12 @@ namespace MistakesLife.Unity
         private void DrawHome(LifePresenter presenter)
         {
             Top(presenter.Text("ui.grupo.donde_vives"));
+            if (presenter.OwnedHome() is OwnedHomeView owned)
+            {
+                DrawOwned(presenter, owned);
+                return;
+            }
+
             LeaseView? lease = presenter.CurrentLease();
             bool canSearch = presenter.HousingSearch() != null;
             if (lease == null)
@@ -250,6 +256,41 @@ namespace MistakesLife.Unity
             {
                 Pieces.Button(_body, presenter.Text("ui.vivienda.buscar_otra"), ButtonKind.Secondary, () => Go(Page.Map));
             }
+        }
+
+        /// <summary>
+        /// Tu casa (D7b-3a, sección Casa aprobada por Isaias el 06-12-2026): la foto 3D de tu casa por dentro,
+        /// lo que vale hoy en grande con su rango, la barra de lo tuyo y lo del banco, y lo que paga un
+        /// dueño (dividendo, contribuciones o ABL, avalúo) y cómo le fue al mercado. Si todavía arriendas
+        /// mientras se cumple el aviso, se dice abajo.
+        /// </summary>
+        private void DrawOwned(LifePresenter presenter, OwnedHomeView owned)
+        {
+            Pieces.Photo(_body, _photos!.Get(owned.TypeId, owned.FormId, owned.Class), false, BigPhoto);
+            Pieces.Header(_body, presenter.Text("ui.casa.titulo"), owned.Title);
+            Pieces.BigNumber(_body, presenter.Text("ui.casa.vale"), owned.ValueLabel, owned.RangeLabel);
+            Pieces.Equity(_body, owned.EquityShare, owned.MineLabel, owned.BankLabel);
+            Pieces.Row(_body, owned.LivesLabel);
+            foreach (ProfileRowView row in owned.Rows)
+            {
+                Pieces.Row(_body, row.Label, row.Value, row.Detail);
+            }
+
+            if (presenter.CurrentLease() is LeaseView lease)
+            {
+                Pieces.Row(_body, presenter.Text("ui.casa.arriendas", lease.Title), lease.ShareAmount, lease.ContractLabel);
+            }
+
+            if (owned.Neighbors.Count > 0)
+            {
+                Section(presenter.Text("ui.vivienda.vecinos"));
+                foreach (ProfileRowView neighbor in owned.Neighbors)
+                {
+                    Pieces.Row(_body, neighbor.Label, neighbor.Value, neighbor.Detail);
+                }
+            }
+
+            UiFactory.Label(_body, presenter.Text("ui.casa.papeles"), TextSize.Note, Theme.MutedInk);
         }
 
         /// <summary>El mapa de la ciudad (boceto 1): una foto de la ciudad y sus comunas, cada una en dos líneas.</summary>

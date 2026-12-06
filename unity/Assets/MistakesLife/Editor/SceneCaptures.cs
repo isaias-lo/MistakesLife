@@ -1034,6 +1034,26 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vida-estados.png"));
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estados.png"), statuses: "todo");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estados-energia.png"), statuses: "energia");
+
+            // Estados que se agravan (idea 33): siete meses con la energía bajo 30 ya es agotamiento.
+            player.Stats.Energy = 18;
+            player.StatusSince["cansancio"] = world.Date.TotalWeeks - 31;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estados-agotado.png"), statuses: "cansancio");
+
+            // La flecha de cómo va cada relación (idea 28): el mes pasado tu gente estaba un poco distinta.
+            MistakesLife.Core.Life.StatusSystem.RememberFeelings(world, player);
+            // Tu mamá está mejor contigo que el mes pasado y tu papá peor; el resto, igual.
+            if (player.MotherId is int mom && player.FeelingsLastMonth.ContainsKey(mom))
+            {
+                player.FeelingsLastMonth[mom] -= 6;
+            }
+
+            if (player.FatherId is int dad && player.FeelingsLastMonth.ContainsKey(dad))
+            {
+                player.FeelingsLastMonth[dad] += 6;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente-flechas.png"), people: 0);
             return count;
         }
 
@@ -1235,6 +1255,21 @@ namespace MistakesLife.Unity.Editor
                 player.Chats.Receive(mother, world.Date, "chat.madre.llegaste", false);
                 player.Move(world.Date, "movimiento.devolucion_impuestos", 84500m);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-avisos.png"), bank: BankCapture.Notice);
+
+                // Avisos agrupados (D15-6e, idea 31): escriben su mamá y su papá, llegan tres
+                // correos y dos movimientos; cada app baja en un solo aviso con cuántas cosas trae.
+                Effect.Parse("jugador.recibir_correo('correo.casa.cuentas_vencidas')").Apply(scope);
+                Effect.Parse("jugador.recibir_correo('correo.servicio.celular_cambio')").Apply(scope);
+                Effect.Parse("jugador.recibir_correo('correo.casa.cuentas_vencidas')").Apply(scope);
+                player.Chats.Receive(mother, world.Date, "chat.madre.almuerzo_domingo", false);
+                if (player.FatherId is int father)
+                {
+                    player.Chats.Receive(father, world.Date, "chat.padre.partido", false);
+                }
+
+                player.Move(world.Date, "movimiento.propinas", 12000m);
+                player.Move(world.Date, "movimiento.devolucion_garantia", 250000m);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-avisos-agrupados.png"), bank: BankCapture.Notice);
             }
             if (life.Phone().HasPhone)
             {
@@ -1452,7 +1487,47 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: esta vida todavía no puede buscar dónde vivir; no sale pantalla-vivienda-mapa.png.");
             }
 
+            count += CaptureOwnedHome(content, life, folder);
             return count;
+        }
+
+        /// <summary>
+        /// Tu casa (D7b-3a): la vida pasa a ser dueña de la casa del medio de la comuna del medio, con un
+        /// crédito por el 70 % (para ver la barra de lo tuyo y lo del banco), y se saca la sección Casa.
+        /// Va al final: deja a la vida con casa propia.
+        /// </summary>
+        private static int CaptureOwnedHome(ContentDatabase content, LifePresenter life, string folder)
+        {
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            IReadOnlyList<CommuneDefinition> communes = MistakesLife.Core.Economy.PurchaseRules.Terms(content, player) == null
+                ? (IReadOnlyList<CommuneDefinition>)Array.Empty<CommuneDefinition>()
+                : MistakesLife.Core.Economy.PurchaseRules.Communes(content, player);
+            if (communes.Count == 0 || player.Home != null)
+            {
+                Debug.LogWarning("Capturas: en el país de esta vida no se compran casas; no sale pantalla-vivienda-tu-casa.png.");
+                return 0;
+            }
+
+            CommuneDefinition commune = communes[communes.Count / 2];
+            IReadOnlyList<MistakesLife.Core.Economy.SaleListing> sales = MistakesLife.Core.Economy.PurchaseRules.Listings(world, content, player, commune.Id);
+            MistakesLife.Core.Economy.SaleListing sale = sales[sales.Count / 2];
+            var purchase = new MistakesLife.Core.Economy.HomePurchase(sale.Id, sale.CommuneId, sale.TypeId, sale.UnitPrice, sale.BaseCommonFees, sale.Floor, 0, world.Date);
+            if (player.Lease != null)
+            {
+                MistakesLife.Core.Economy.HousingRules.Leave(world.Date, player);
+            }
+
+            player.Home = new MistakesLife.Core.Economy.OwnedHome(purchase, world.Date.AddWeeks(-3 * MistakesLife.Core.Time.GameDate.WeeksPerYear)) { LivesThere = true };
+            string? mortgage = MistakesLife.Core.Economy.PurchaseRules.Terms(content, player)!.Paperwork?.MortgageDebt;
+            if (mortgage != null)
+            {
+                decimal value = MistakesLife.Core.Economy.HomeValueRules.Money(world, content, player);
+                double index = world.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+                player.AddDebt(new MistakesLife.Core.Economy.Debt(mortgage, Math.Round(value * 0.7m), 22 * 12, index) { AnnualRate = 0.043 });
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-tu-casa.png"), housing: "casa", housingCommune: commune.Id);
         }
 
         /// <summary>Si el banco le presta hoy el crédito que muestran las capturas (el tercer monto, en el plazo del medio).</summary>
@@ -1714,8 +1789,16 @@ namespace MistakesLife.Unity.Editor
 
                 MistakesLife.Core.Economy.StockMeetingRules.Call(life.Session.World, content, junta, reglas, citacion);
                 life.VoteStockMeeting(share, MistakesLife.Core.Economy.StockMeetingVote.InFavor, MistakesLife.Core.Economy.StockMeetingDirector.Independent);
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta.png"), phone: PhoneCapture.MercadoCard);
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta-hoy.png"), phone: PhoneCapture.MercadoToday);
+                MercadoScreen.ShowMeetingForCapture = true;
+                try
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta.png"), phone: PhoneCapture.MercadoCard);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-junta-hoy.png"), phone: PhoneCapture.MercadoToday);
+                }
+                finally
+                {
+                    MercadoScreen.ShowMeetingForCapture = false;
+                }
             }
 
             // Dos órdenes con precio límite esperando: vender la mitad si sube 8 % y comprar más fondo si baja 6 %.
@@ -2309,6 +2392,32 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta-papel.png"), folderPaper: open.Index);
             }
 
+            // Papeles que vencen y tu firma (ideas 29 y 34): el arriendo con dos meses por delante, abierto
+            // sin firma (el recuadro para trazarla) y después firmado con trazos de ejemplo.
+            if (player.Lease != null)
+            {
+                player.Lease.MonthsLeft = 2;
+                int lease = player.Papers.FindLastIndex(p => p.Kind == MistakesLife.Core.Life.PaperRules.Lease);
+                if (lease >= 0)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta-vence.png"), folderPaper: -1);
+                    player.Signature = null;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta-firmar.png"), folderPaper: lease);
+                    var strokes = new List<IReadOnlyList<(float X, float Y)>>();
+                    var first = new List<(float X, float Y)>();
+                    for (int i = 0; i <= 40; i++)
+                    {
+                        float t = i / 40f;
+                        first.Add((0.08f + (t * 0.55f), 0.45f + (0.25f * Mathf.Sin(t * 9f)) * (1f - (t * 0.5f))));
+                    }
+
+                    strokes.Add(first);
+                    strokes.Add(new List<(float X, float Y)> { (0.55f, 0.3f), (0.7f, 0.62f), (0.86f, 0.38f) });
+                    life.SaveSignature(strokes);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta-firmado.png"), folderPaper: lease);
+                }
+            }
+
             return count;
         }
 
@@ -2332,6 +2441,17 @@ namespace MistakesLife.Unity.Editor
             if (open != null)
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-linea-vida-ano.png"), lifeLineYear: open.Year);
+            }
+
+            // La foto del año (D15-6g): el año con foto más reciente, con alguien si se puede.
+            LifeLineEntryView? photo = line.Entries.LastOrDefault(e => e.Photo?.Scene.Companion != null) ?? line.Entries.LastOrDefault(e => e.Photo != null);
+            if (photo != null)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-linea-vida-foto.png"), lifeLineYear: photo.Year);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: la vida no tiene ningún año con foto; no sale pantalla-linea-vida-foto.png.");
             }
 
             return count;

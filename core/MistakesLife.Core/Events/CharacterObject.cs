@@ -393,6 +393,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.MotherId));
                 case "vive_con_papa":
                     return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.FatherId));
+                case "abuelos_vivos":
+                    return Value.FromNumber(BirthFamilyRules.LivingGrandparents(((EventScope)scope).World, _character));
                 case "en_viudez":
                     return Value.FromBool(CoupleRules.WeeksWidowed(((EventScope)scope).World, _character).HasValue);
                 case "semanas_viudez":
@@ -1330,6 +1332,25 @@ namespace MistakesLife.Core.Events
 
                     FamilyFactory.CreatePartner(((EventScope)scope).World, ((EventScope)scope).Content, _character, gender);
                     return Value.Null;
+                case "nueva_pareja":
+                    {
+                        // La pareja nueva de alguien que nadie juega (tu mamá o tu papá después de
+                        // separarse o enviudar): el jugador forma pareja solo saliendo con alguien.
+                        NoArguments(method, args);
+                        EventScope events = (EventScope)scope;
+                        events.RequireWritable("jugador.nueva_pareja");
+                        if (_character.Id == events.World.PlayerId)
+                        {
+                            throw new ScriptException("nueva_pareja(): es para tu mamá o tu papá, no para el jugador.");
+                        }
+
+                        if (!_character.PartnerId.HasValue)
+                        {
+                            FamilyFactory.CreatePartner(events.World, events.Content, _character);
+                        }
+
+                        return Value.Null;
+                    }
                 case "salir_con":
                     {
                         NoArguments(method, args);
@@ -1407,6 +1428,18 @@ namespace MistakesLife.Core.Events
                     }
 
                     return Value.Null;
+                case "criarse_con":
+                    {
+                        string key = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador.criarse_con");
+                        if (key != Content.BirthFamilyDefinition.Relatives && key != Content.BirthFamilyDefinition.Residence)
+                        {
+                            throw new ScriptException($"jugador.criarse_con('{key}'): debe ser 'familia' o 'residencia'.");
+                        }
+
+                        BirthFamilyRules.RaiseBy(_character, key);
+                        return Value.Null;
+                    }
                 case "terminar_union":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.terminar_union");

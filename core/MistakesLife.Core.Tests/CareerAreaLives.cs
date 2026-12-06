@@ -1141,16 +1141,20 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
-        /// La separación de los papás en Argentina (familias F2a). Las vidas al azar nacen en Chile,
-        /// así que acá se juegan niños en Argentina hasta los 8 y, si sus papás siguen juntos, les
-        /// pasa la separación (StartNow revisa sus condiciones).
+        /// La familia que cambia en la infancia (familias F2): un hermano menor, la separación de
+        /// los papás, sus parejas nuevas, un medio hermano y quedarse sin papás. Las vidas al azar
+        /// nacen en Chile y casi nunca se quedan sin papás siendo menores, así que acá se juegan
+        /// niños hasta los 8 en ese país y les pasa cada momento en orden (StartNow revisa sus
+        /// condiciones); a un tercio se le mueren los dos papás.
         /// </summary>
-        public static HashSet<string> ArgentinaParentsSplitEvents(ContentDatabase content, int lives, int startAge = 8)
+        public static HashSet<string> ChildhoodFamilyEvents(ContentDatabase content, string country, int lives, int startAge = 8)
         {
             var seen = new HashSet<string>();
+            string prefix = "evento." + country.Substring("pais.".Length) + ".familia.";
+            string[] steps = { "nuevo_hermano", "separacion_papas", "pension_fijada", "pension_no_llego", "pareja_mama", "pareja_papa", "hermano_papa" };
             for (int i = 0; i < lives; i++)
             {
-                var session = new LifeSession(content, 2500 + (ulong)i, "pais.argentina");
+                var session = new LifeSession(content, 2500 + (ulong)i, country);
                 Play(session, startAge);
                 World world = session.World;
                 if (!world.Player.IsAlive || session.Pending != null)
@@ -1159,9 +1163,30 @@ namespace MistakesLife.Core.Tests
                 }
 
                 int before = world.EventHistory.Count;
-                if (session.Events.StartNow(world, "evento.argentina.familia.separacion_papas"))
+                foreach (string step in steps)
                 {
-                    PlayUntilWeek(session, world.Player.AgeInWeeks(world.Date) + 1);
+                    if (world.Player.IsAlive && session.Pending == null && session.Events.StartNow(world, prefix + step))
+                    {
+                        PlayUntilWeek(session, world.Player.AgeInWeeks(world.Date) + 1);
+                    }
+                }
+
+                if (i % 3 == 0 && world.Player.IsAlive && session.Pending == null)
+                {
+                    foreach (int? id in new[] { world.Player.MotherId, world.Player.FatherId })
+                    {
+                        if (id.HasValue && world.TryGetCharacter(id.Value, out Character? parent) && parent.IsAlive)
+                        {
+                            int? partnerBefore = parent.PartnerId;
+                            parent.Die(world.Date);
+                            GriefRules.Register(world, world.Player, parent, world.Date, partnerBefore);
+                        }
+                    }
+
+                    if (session.Events.StartNow(world, prefix + "sin_papas"))
+                    {
+                        PlayUntilWeek(session, world.Player.AgeInWeeks(world.Date) + 1);
+                    }
                 }
 
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));

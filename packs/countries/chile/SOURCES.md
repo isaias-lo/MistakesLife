@@ -15,7 +15,7 @@
 | Línea 4 del Metro llega a Plaza de Puente Alto desde 2005 | [Cooperativa (2005)](https://www.cooperativa.cl/noticias/site/artic/20051130/pags-amp/20051130115251.html) | Evento `viaje_largo` |
 
 | Robo con violencia o intimidación: 3,5 % de los hogares al año | [INE, ENUSC 2024](https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2025/07/07/subsecretar%C3%ADa-de-prevenci%C3%B3n-del-delito-e-ine-presentan-los-resultados-de-la-encuesta-nacional-urbana-de-seguridad-ciudadana-(enusc)-2024) | `robo_celular` usa `probabilidad_anual` 0.04 (estimación por persona) |
-| Tabla de mortalidad 0 a 85 años (probabilidad anual de morir por edad y sexo; esperanza de vida 81,4 mujeres y 76,0 hombres) | INE, tablas de vida 2011 (Estadísticas Vitales), publicadas por la Superintendencia de Pensiones; copia en [Human Life-Table Database](https://www.lifetable.de/File/GetDocument/data%5CCHL%5CCHL000020112011CU1.pdf) | Campo `mortalidad` de `country.json` |
+| Tabla de mortalidad 0 a 99 años (probabilidad anual de morir por edad y sexo, año 2024; esperanza de vida al nacer 84,3 mujeres y 78,9 hombres) | INE, [Proyecciones de población base 2017](https://www.ine.gob.cl/estadisticas/sociales/demografia-y-vitales/proyecciones-de-poblacion), tablas abreviadas de mortalidad por sexo (N17, 2026-12-06; antes era la tabla de 2011) | Campo `mortalidad` de `country.json` |
 | Fecundidad: 1,16 hijos por mujer (2023) y edad promedio de la madre al primer hijo cerca de 29 años | INE, Estadísticas Vitales 2023 | Para calibrar `packs/base/events/familia.json` (en el simulador: ~1,2 hijos por persona y primer hijo a los ~30) |
 | Diversidad: 3 % gay o lesbiana, 4 % bisexual y 3 % trans, no binario o de género fluido; 10 % se siente parte de la comunidad LGBT+ | Ipsos, *LGBT+ Pride 2023*, vía [Alturi](https://alturi.org/news_items/sexual-diversity-10-of-chileans-say-they-feel-part-of-the-lgbt-community-and-65-favor-adoption-by-gay-parents) | Campo `diversidad` de `country.json` |
 
@@ -75,7 +75,7 @@
 
 ## Estimaciones por revisar
 
-- **Jubilación (`anos_de_pension` 22):** el fondo se reparte como una renta vitalicia de 22 años al 3,5 % real. Es un promedio entre hombres que se jubilan a los 65 (viven unos 18 años más) y mujeres a los 60 (unos 27 más); el retiro programado real baja con los años. No hay lagunas de cotización: en el juego se cotiza todo mes con contrato. Con el mercado laboral (desempleo, trabajo informal, cuidar a los hijos), en 500 vidas hasta los 85 la pensión mediana (propia + PGU) bajó de unos $650.000 a unos $487.000 al mes en dinero de los paquetes. Sigue más alta que la real (la mediana de las pensiones de vejez de las AFP es cerca de $250.000, más la PGU), porque en el juego se cotiza el 62 % de los meses y en la realidad cerca del 54 %. Tampoco están las cotizaciones del empleador de la reforma de 2025.
+- **Jubilación (`anos_de_pension` 22, y desde N17 `anos_de_pension_mujeres` 27 y `anos_de_pension_hombres` 19):** el fondo se reparte como una renta vitalicia al 3,5 % real, por los años que vive en promedio quien se jubila (INE 2024: una mujer de 60 vive 26,8 años más; un hombre de 65, 19,2); el retiro programado real baja con los años. No hay lagunas de cotización: en el juego se cotiza todo mes con contrato. Con el mercado laboral (desempleo, trabajo informal, cuidar a los hijos), en 500 vidas hasta los 85 la pensión mediana (propia + PGU) bajó de unos $650.000 a unos $487.000 al mes en dinero de los paquetes. Sigue más alta que la real (la mediana de las pensiones de vejez de las AFP es cerca de $250.000, más la PGU), porque en el juego se cotiza el 62 % de los meses y en la realidad cerca del 54 %. Tampoco están las cotizaciones del empleador de la reforma de 2025.
 
 - **Irse de la casa (`evento.irse_de_la_casa`, `vida_previa` a los 28):** probabilidad de 0,2 al año desde los 20 si trabaja o tiene pareja. En el simulador, el 30 % vive por su cuenta a los 25 y el 77 % a los 50. Según la CASEN, la mayoría de los jóvenes chilenos se va después de los 25: conviene calibrarlo.
 - **Estrés financiero:** 1 punto de felicidad menos por cada mes en rojo. En el simulador, el 39 % de las vidas tiene algún mes en rojo antes de los 50 y el 11 % termina en rojo.
@@ -96,7 +96,7 @@
 - **Familia no jugada (`familia_no_jugada` en `country.json`):** pareja 0,15 al año, hijo 0,07 al año y separación 0,03 al año, ajustadas con el simulador para que los hijos no jugados lleguen a los 50 años con ~1,2 hijos en promedio, como la fecundidad del INE.
 - **Familia (`packs/base/events/familia.json`):** las probabilidades de conocer pareja (0,3 al año), de conversar sobre hijos (0,4), de lograr el embarazo al buscarlo (0,6), de embarazo no planificado (0,03) y de crisis de pareja (0,06) son estimaciones ajustadas para acercarse a la fecundidad del INE. Falta calibrar con CASEN cuántas personas viven en pareja a cada edad (hoy ~78 % a los 45, probablemente alto).
 
-- **Mortalidad desde los 90 años:** la tabla del INE agrupa "90 y más"; de 90 a 110 se extrapoló siguiendo la curva de las edades anteriores (cada 5 años sube ~1,5 veces). Además la tabla es de 2011: hoy la esperanza de vida en Chile es algo mayor (cerca de 81 años en promedio). Conviene actualizarla con la tabla más reciente del INE.
+- **Mortalidad desde los 100 años:** la tabla del INE de 2024 llega a los 99; a los 100 se usa la de los 99 y las filas de 105 y 110 siguen extrapoladas (cada 5 años sube ~1,5 veces) hasta la muerte segura.
 
 - **Probabilidades anuales sin estadística exacta:** temblor fuerte que se siente en Santiago (0.15, como máximo uno al año; antes 0.3, que se sentía casi todos los años), temporal que inunda la calle (0.25) y un 18 memorable (0.35).
 
@@ -124,7 +124,7 @@ El simulador ahora mide trabajo, estudio, búsqueda y jubilación **solo entre l
 Lo que todavía no cuadra y queda para otra ronda:
 - ~~Inactividad entre los 30 y los 60~~ y ~~trabajo informal en la vejez~~: resueltos en la segunda ronda (abajo).
 - **Pensiones:** la mediana (propia + PGU) a los 67 es ~578 mil en dinero de los paquetes. Hay que compararla con los datos de la Superintendencia de Pensiones.
-- **Mortalidad:** a los 80 sigue vivo el 54 % de las vidas, cuando en Chile llega cerca del 65 %. La tabla del INE es de 2011 (ver más arriba).
+- ~~Mortalidad~~: resuelta en la quinta ronda (N17, abajo).
 
 ### Segunda ronda (N8, 2026-11-06)
 
@@ -164,6 +164,17 @@ El 12,4 % real es de 70 y más (con los de 85 y más, que casi no trabajan); el 
 
 Sigue pendiente: ocupación de 55 a 64 (71 % contra 61 %) y de 20 a 24 (78 % contra 42 %), informalidad de 25 a 64 (14-21 % contra 23-38 %), desocupación de 65 y más (~11 % contra 4,6 %), muertes y pensiones.
 
+
+### Quinta ronda: muertes y pensiones (N17, 2026-12-06)
+
+| Dato real | Fuente | En el juego antes → ahora | Qué se ajustó |
+|---|---|---|---|
+| Llega vivo a los 85 el 57,3 % de las mujeres y el 40,9 % de los hombres (~49 % en total) | INE, tabla de mortalidad de 2024 (proyecciones base 2017), calculado con sus probabilidades | 33 % → 44,5 % (200 vidas hasta los 85; el azar mueve ~3 puntos) | `mortalidad` de `country.json`: la tabla de 2011 se cambió por la de 2024, edad por edad hasta los 95 |
+| La tabla es el promedio de todos: sanos y enfermos | INE (la tabla mide a toda la población) | Antes la salud mala multiplicaba el riesgo encima de un promedio que ya la incluía, y la salud buena lo dejaba igual: el juego mataba de más | `MortalitySystem.HealthyRiskMultiplier` 0,8: con salud de 40 o más el riesgo es el 80 % de la tabla; con salud baja sube hasta 10 veces (**estimación**: en el simulador, cerca del 5 % de los mayores de 50 tiene salud bajo 40, y con 0,8 el promedio vuelve a la tabla). Un 1 en la tabla sigue siendo muerte segura |
+| A los 60 una mujer vive en promedio 26,8 años más; a los 65 un hombre, 19,2 | INE, tabla de 2024 (esperanza de vida a esas edades) | Todos repartían el fondo en 22 años | `anos_de_pension_mujeres` 27 y `anos_de_pension_hombres` 19: con la misma plata ahorrada, la mujer recibe menos al mes, como en las AFP |
+| Pensión de vejez mediana pagada con la propia plata: $117.226 mujeres y $220.385 hombres (abril 2025); con PGU y APS, mediana cerca de $353.000 y promedio $442.000 | Superintendencia de Pensiones (abril y diciembre 2025, citada por la prensa); Fundación SOL (diciembre 2025) | Mediana propia + PGU: $514.557 → $504.738 | Nada más por ahora. La diferencia sale de que en el juego se cotiza el 65 % de los meses entre los 18 y los 65 (real ~54 %), y de que los jubilados de hoy tuvieron más lagunas, retiraron fondos en la pandemia y no tienen la cotización del empleador de la reforma de 2025 (Ley 21.735), que sí tendrán quienes jubilen en el juego. **Por revisar** junto con la ocupación de 55 a 64 |
+
+Sigue pendiente: ocupación de 55 a 64 (67 % contra 61 %) y de 20 a 24 (71 % contra 42 %), informalidad de 25 a 64, desocupación de 65 y más, y los meses cotizados (65 % contra 54 %).
 
 ## Buscar trabajo (N11, 2026-11-10)
 
@@ -716,7 +727,38 @@ Cuáles son las más comunes:
 - Las licencias de cada enfermedad (influenza 7 días, lumbago 10, tendinitis 7, estrés 21, depresión 60): estimación; la pantalla las dice en semanas.
 - El momento genérico "Te enfermaste" bajó de 0,6 a 0,35 al año porque ahora la gripe y el estómago tienen su propio momento.
 
+## Cuántas vidas logran cada sello (campo "sellos", D15-6f)
+
+No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-2026 jugando 400 vidas de Chile hasta el final con el simulador (`dotnet run -c Release --project tools/MistakesLife.Simulator -- 400 105 --pais pais.chile`, sección "Sellos" del informe). Al cambiar mucho el contenido, se vuelve a medir y se copia la línea del informe.
+
+- **Excepción, `casa` 0,570: dato real, no del simulador** (decisión de Isaias del 06-12-2026). Comprar casa lo decide el jugador (ahorrar o no), y el simulador juega con decisiones automáticas que compran poco (0,285). Por eso se usa la vida real: Casen 2022, el 57 % de los hogares de Chile es propietario de su vivienda ([Minvu, resultados de vivienda Casen 2022](https://www.minvu.gob.cl/noticia/ministros-montes-y-toro-presentaron-los-resultados-de-la-encuesta-casen-el-deficit-habitacional-cuantitativo-alcanza-las-552-046-viviendas-en-el-pais/)). Al volver a medir, no copiar el `casa` del informe.
+- **`pareja`** cuenta a quien tuvo pareja alguna vez (la tiene, enviudó o le quedó un ex), no solo la pareja del final (cambio del 06-12-2026: subió de 0,470 a 0,793).
+
 ## Tus papás se separan (familia_crecer.json)
 
 - `probabilidad_anual` 0,0085: calculada para pasar de 81 % de niños que nacen con ambos papás juntos a ~69 % que siguen con ambos a los 17 (Casen 2022, Mapa de la Niñez): 1 − (0,69/0,81)^(1/17) ≈ 0,0094, menos lo que ya baja por muerte de un papá.
 - Con quién se queda el niño (72 % mamá, 18 % papá, 10 % compartido): ESTIMADO. Casen 2022 dice que 8 de cada 10 hogares con un solo papá los encabeza la mamá; el cuidado compartido es reciente (Ley 21.302 de 2021) y poco común (CIPER, reportajes sobre tuición). Revisar con datos del Poder Judicial.
+
+## Tu casa: lo que vale y las contribuciones (D7b-3a, `economia.vivienda.comprar.valor_casa` e `impuestos_casa`, 2026-12-06)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Índice de Precios de Vivienda del Banco Central (sale de compraventas reales del SII): +2,9 % en un año al primer trimestre de 2026 (casas 2,9 %, departamentos 3,0 %) | [Banco Central, IPV](https://www.bcentral.cl/contenido/-/detalle/C38Dndice-de-precios-de-vivienda-en-chile-metodologia-y-resultados-4); [The Clinic, 30-10-2026](https://www.theclinic.cl/2026/10/30/precio-de-las-viviendas-volvio-a-subir-informe-revela-aumento-de-3-durante-el-segundo-trimestre-de-este-ano/) | `alza_anual` 0,029 (en UF) |
+| Cuánto cambia un año de otro | — | `variacion_anual` ±0,03 y `rango` ±5 %: **estimación** |
+| Contribuciones: monto exento de las viviendas $61.711.570 (2.º semestre 2026, se reajusta cada semestre con el IPC); se pagan en 4 cuotas: abril, junio, septiembre y noviembre | [SII, reajustes y exenciones](https://www.sii.cl/ayudas/ayudas_por_servicios/2242-reajustes_exenciones-2468.html); [ChileAtiende](https://www.chileatiende.gob.cl/fichas/3229-pago-de-contribuciones-de-bienes-raices-en-sii) | `exento` 61.711.570, `meses` [4, 6, 9, 11] |
+| Tasa 0,893 % sobre el avalúo afecto hasta $169.144.585 (1.º semestre 2026) y 1,042 % sobre lo que pasa | CNN Chile sobre el reavalúo 2026; SII | `tramos`: hasta 173.880.633 (el tope del 1.º semestre por el reajuste de 1,028 del 2.º, como el exento) al 0,893 %, sobre eso 1,042 % (**por verificar** la tasa del segundo tramo) |
+| El avalúo fiscal es menor que el precio de mercado | — | `parte_avaluo` 0,45: **estimación** (no hay una cifra pública de la relación) |
+| Desde 2027, la vivienda principal de quien tiene 65 años o más no paga contribuciones, sin tope de avalúo (Ley 21.850, publicada el 17-10-2026) | [Diario Constitucional](https://www.diarioconstitucional.cl/2026/08/08/se-elimina-contribuciones-a-la-vivienda-principal-de-mayores-de-65-anos/); [Carey](https://www.carey.cl/reforma-tributaria/beneficios-a-la-vivienda) | `exento_desde_edad` 65, solo si vives ahí. La declaración jurada al SII se supone hecha (**simplificación**) |
+| La Tesorería envía los cupones y cobra lo que no se paga con reajustes e intereses | [ChileAtiende, cobranza judicial](https://www.chileatiende.gob.cl/fichas/4285-pagar-deudas-de-bienes-raices-en-cobranza-judicial) | Correo de `remitente.tesoreria` cada abril. La cobranza y el remate van en D7b-3d |
+
+## La familia sigue cambiando (familia_crecer.json, F2b)
+
+- Hermanos menores (`nuevo_hermano`, `hermano_papa`) 0,11 al año, con 2 años entre hermanos y la mamá hasta los 42: calibrado con el simulador para que la cantidad de hermanos menores se parezca a la de hermanos mayores (en una población estable, ser el menor es tan común como ser el mayor): ~45 % sin hermanos menores. ESTIMADO, igual que los hermanos mayores (falta la tabla de orden de nacimiento del INE).
+- Pareja nueva de tu mamá o tu papá (`pareja_mama`, `pareja_papa`) 0,08 al año mientras eres menor y no están juntos: ESTIMADO. Con eso, ~1 de cada 4 vidas conoce a un padrastro o madrastra antes de los 18; un estudio de la UDD sobre familias reconstituidas en Chile da entre 18 % (quintil más rico) y 34 % (más pobre).
+- Quedarse sin papás (`sin_papas`): sale solo de la mortalidad real de los papás. Con abuelos vivos, 73 % se va con su familia y 27 % a una residencia, como el cuidado alternativo de Mejor Niñez (73 % familias de acogida extensas); sin abuelos, a una residencia (los tíos todavía no existen en el juego).
+
+## Pensión de alimentos (familia_crecer.json, F2d)
+
+- `pension_fijada` 0,5 al año mientras vives solo con tu mamá y tu papá vive: ESTIMADO (no hay dato de cuántas separaciones llegan a una pensión fijada por el tribunal).
+- `pension_no_llego` 0,24 al año: calibrado con el simulador para que ~84 % de las vidas con pensión fijada vivan al menos un mes sin pago, la cifra de adeudamiento de las pensiones decretadas que citan el Poder Judicial y el Ministerio de la Mujer (estudio de 2024 en Dialnet). Registro Nacional de Deudores de Pensiones de Alimentos (Ley 21.389): más de 112 mil deudores en 2023, 97 % hombres; impide sacar licencia de conducir y pasaporte y retiene la devolución de impuestos (ChileAtiende).
+- Duración: hasta los 21, o 28 si estudia; mínimo 40 % del ingreso mínimo por un hijo y 30 % por cada uno si son dos o más (Ley 14.908).

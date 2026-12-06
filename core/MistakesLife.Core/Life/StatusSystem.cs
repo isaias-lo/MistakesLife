@@ -41,6 +41,7 @@ namespace MistakesLife.Core.Life
             }
 
             Remember(player);
+            RememberFeelings(world, player);
             var now = new HashSet<string>(StringComparer.Ordinal);
             foreach (LifeStatus status in StatusRules.Current(world, _content, player))
             {
@@ -56,6 +57,25 @@ namespace MistakesLife.Core.Life
                 player.StatusSince.Remove(gone);
             }
         }
+
+        /// <summary>Anota cómo está contigo hoy cada persona de tu vida, para la flecha del mes que viene (idea 28).</summary>
+        public static void RememberFeelings(World world, Character player)
+        {
+            player.FeelingsLastMonth.Clear();
+            foreach (Character other in world.Characters)
+            {
+                // Cada persona que te conoce o que conoces: tu familia (aunque nunca haya cambiado lo
+                // que siente por ti, y por eso no tenga nada guardado), tus amigos, tu pareja, tus colegas.
+                if (other.IsAlive && other.Id != player.Id && (other.RelationshipWith(player.Id) != null || player.RelationshipWith(other.Id) != null
+                    || RelationshipRules.IsFamily(world, other, player)))
+                {
+                    player.FeelingsLastMonth[other.Id] = FeelingScore(RelationshipRules.Feelings(world, other, player));
+                }
+            }
+        }
+
+        /// <summary>Lo que mide la flecha de una relación: el cariño menos el rencor.</summary>
+        public static int FeelingScore(Relationship towardPlayer) => towardPlayer.Affection - towardPlayer.Resentment;
 
         /// <summary>Anota las barras de hoy como las del mes pasado.</summary>
         public static void Remember(Character player)
