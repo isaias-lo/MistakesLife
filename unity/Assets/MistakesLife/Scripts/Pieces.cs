@@ -5,6 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace MistakesLife.Unity
 {
@@ -2838,6 +2839,83 @@ namespace MistakesLife.Unity
             float distance = Mathf.Sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
             float toEdge = Mathf.Min(Mathf.Min(px - min, max - px), Mathf.Min(py - min, max - py));
             return radius > 0f && distance > 0f ? Mathf.Clamp01(radius - distance + 0.5f) : Mathf.Clamp01(toEdge + 0.5f);
+        }
+
+        // ─── Escena en video (portada del menú, P4e) ───
+
+        /// <summary>
+        /// Una escena de la portada: la imagen quieta de Resources/<paramref name="still"/> y, encima,
+        /// su video en bucle (Resources/<paramref name="clip"/>, hecho en Blender con
+        /// tools/blender/menu). El video aparece recién cuando está listo, así nunca se ve negro.
+        /// Con el movimiento apagado (<see cref="Moves.Enabled"/>) queda solo la imagen quieta.
+        /// Las dos llenan el espacio sin estirarse; <paramref name="focusY"/> dice qué parte del
+        /// alto queda a la vista (0 abajo, 1 arriba). La leyenda va en una esquina, en letra de máquina.
+        /// </summary>
+        public static RectTransform LoopingScene(Transform parent, string still, string clip, float focusY, string caption, bool captionBottomRight, long startFrame = 0)
+        {
+            RectTransform rect = UiFactory.Child(parent, "Escena");
+            rect.gameObject.AddComponent<RectMask2D>();
+            Image back = rect.gameObject.AddComponent<Image>();
+            back.color = Theme.PhotoEmpty;
+            back.raycastTarget = false;
+
+            Texture2D? picture = Resources.Load<Texture2D>(still);
+            RawImage stillImage = CoverImage(rect, "Imagen quieta", picture, focusY);
+
+            VideoClip? video = Moves.Enabled ? Resources.Load<VideoClip>(clip) : null;
+            if (video != null && Application.isPlaying)
+            {
+                var texture = new RenderTexture((int)video.width, (int)video.height, 0);
+                RawImage moving = CoverImage(rect, "Video", texture, focusY);
+                moving.enabled = false;
+                VideoPlayer player = moving.gameObject.AddComponent<VideoPlayer>();
+                player.playOnAwake = false;
+                player.source = VideoSource.VideoClip;
+                player.clip = video;
+                player.isLooping = true;
+                player.audioOutputMode = VideoAudioOutputMode.None;
+                player.renderMode = VideoRenderMode.RenderTexture;
+                player.targetTexture = texture;
+                player.prepareCompleted += ready =>
+                {
+                    // El video parte en el mismo cuadro que la imagen quieta: no se nota el cambio.
+                    ready.frame = startFrame;
+                    moving.enabled = true;
+                    ready.Play();
+                };
+                player.Prepare();
+                stillImage.gameObject.SetActive(true);
+            }
+
+            RectTransform tag = UiFactory.Child(rect, "Leyenda");
+            Vector2 corner = captionBottomRight ? new Vector2(1f, 0f) : new Vector2(0f, 1f);
+            tag.anchorMin = tag.anchorMax = tag.pivot = corner;
+            tag.anchoredPosition = captionBottomRight ? new Vector2(-36f, 32f) : new Vector2(36f, -36f);
+            tag.gameObject.AddComponent<Image>().color = Theme.StampBack;
+            HorizontalLayoutGroup pad = tag.gameObject.AddComponent<HorizontalLayoutGroup>();
+            pad.padding = new RectOffset(20, 20, 10, 10);
+            pad.childControlWidth = true;
+            pad.childControlHeight = true;
+            ContentSizeFitter fit = tag.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            TextMeshProUGUI text = UiFactory.Label(tag, caption, TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            return rect;
+        }
+
+        private static RawImage CoverImage(RectTransform parent, string name, Texture? picture, float focusY)
+        {
+            RectTransform rect = UiFactory.Child(parent, name);
+            UiFactory.Stretch(rect);
+            RawImage image = rect.gameObject.AddComponent<RawImage>();
+            image.texture = picture;
+            image.color = picture == null ? Theme.PhotoEmpty : Color.white;
+            image.raycastTarget = false;
+            CoverCrop crop = rect.gameObject.AddComponent<CoverCrop>();
+            crop.SourceAspect = picture != null && picture.height > 0 ? (float)picture.width / picture.height : 1f;
+            crop.FocusY = focusY;
+            return image;
         }
     }
 }
