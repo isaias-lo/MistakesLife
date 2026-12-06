@@ -420,6 +420,7 @@ namespace MistakesLife.Core.Saving
                     State = e.State,
                     DoctorId = e.DoctorId,
                     PlaceId = e.PlaceId,
+                    Causes = e.Causes.Count == 0 ? null : e.Causes.ToList(),
                 }).ToList(),
                 Appointment = c.Appointment == null ? null : new MedicalVisitData { Week = c.Appointment.Date.TotalWeeks, PlaceId = c.Appointment.PlaceId, DoctorId = c.Appointment.DoctorId },
                 HomePurchase = c.HomePurchase == null ? null : PurchaseData(c.HomePurchase),

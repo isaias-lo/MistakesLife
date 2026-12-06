@@ -712,6 +712,21 @@ Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base 
 - **Con abuelos (`con_abuelos` 0,23):** Casen 2022, tabla 48 de Niños, Niñas y Adolescentes: el 23 % de los hogares con menores tiene allegamiento interno (más de un núcleo en la casa).
 - **Hermanos mayores (45/33/14/8):** ESTIMADO desde la fecundidad del INE (1,16 hijos por mujer en 2023). Confirmar con el cuadro NV-8 del Anuario de Estadísticas Vitales (orden de nacimiento vivo). Años entre hermanos (2 a 6): ESTIMADO, confirmar con el cuadro NV-10 (intervalo entre nacimientos).
 
+## Enfermedades comunes con causa (enfermedades comunes parte 1, 2026-12-06, `events/salud_enfermedades.json` de Chile y `salud/ficha.json` de base)
+
+Cuáles son las más comunes:
+- Licencias médicas 2024 (SUSESO, citado por La Tercera, licencias autorizadas): salud mental 30,2 %, musculoesqueléticas 17,6 %, respiratorias 16,2 %. https://www.latercera.com/pulso/noticia/licencias-medicas-subieron-21-en-2024-impulsadas-unicamente-por-trabajadores-afiliados-a-fonasa/7ETRP5L6LBHR5GVUGKHWV5V7ZU/
+- Licencias curativas de isapres 2024 (Superintendencia de Salud): salud mental 24,5 %, respiratorias 21,1 %. https://www.superdesalud.gob.cl/app/uploads/2026/03/iii-informe-de-lm-por-diagnostico-sistema-isapre.pdf
+- Encuesta Nacional de Salud 2016-2017 (MINSAL): hipertensión 27,6 %, diabetes 12,3 %, obesidad 34,4 %, depresión 6,2 %. https://ipsuss.cl/ipsuss/site/docs/20171122/20171122142253/ens_2016_17_primeros_resultados.pdf
+- La influenza circula en invierno (campaña de invierno, MINSAL): por eso el momento de la influenza solo pasa de mayo a septiembre. https://www.minsal.cl/campana-de-invierno-2024-influenza-es-el-virus-de-mayor-circulacion-en-la-semana-epidemiologica-18/
+
+**ESTIMACIONES (por confirmar):**
+- La probabilidad al año de cada momento (resfrío 0,25; influenza 0,12 en los meses de invierno; gastroenteritis 0,08; lumbago 0,06; tendinitis 0,03; estrés y ansiedad 0,06; depresión 0,03; insomnio 0,05) se estimó con el peso de cada grupo en las licencias y la prevalencia de la ENS: es lo que hace que la persona se detenga o vaya al médico, no cada molestia.
+- Cuánto multiplica cada causa (`por` en `salud/ficha.json` de base: invierno ×2, hijos en el jardín ×1,5, micro llena ×1,2, sin energía ×1,5, verano ×1,5, mala alimentación ×1,4-1,5, cargar peso ×2,5, sin deporte ×1,3-1,5, computador todo el día ×2, bandejas ×1,5, cuentas atrasadas ×1,3-2, pega agotadora ×1,5, buscando pega ×1,5, duelo ×2,5, cesantía larga ×2, soledad ×1,8, estrés reciente ×2, turnos de noche ×1,5, mayor de 65 ×1,5): la dirección sale de los estudios (la carga física y el lumbago, el desempleo y la depresión), el número es una estimación.
+- La hipertensión y la diabetes bajaron su probabilidad base (0,02 → 0,016 y 0,012 → 0,009) para que, con las causas de una vida común, el promedio quede cerca de lo de antes.
+- Las licencias de cada enfermedad (influenza 7 días, lumbago 10, tendinitis 7, estrés 21, depresión 60): estimación; la pantalla las dice en semanas.
+- El momento genérico "Te enfermaste" bajó de 0,6 a 0,35 al año porque ahora la gripe y el estómago tienen su propio momento.
+
 ## Cuántas vidas logran cada sello (campo "sellos", D15-6f)
 
 No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-2026 jugando 400 vidas de Chile hasta el final con el simulador (`dotnet run -c Release --project tools/MistakesLife.Simulator -- 400 105 --pais pais.chile`, sección "Sellos" del informe). Al cambiar mucho el contenido, se vuelve a medir y se copia la línea del informe.

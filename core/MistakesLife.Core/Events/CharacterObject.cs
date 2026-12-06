@@ -1866,6 +1866,13 @@ namespace MistakesLife.Core.Events
 
                     MistakesLife.Core.Health.HealthPlaceRules.Attend(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
+                case "riesgo_enfermedad":
+                    // Enfermedades comunes (parte 1): por cuánto multiplican hoy su riesgo las causas que tiene.
+                    string sickId = EventScope.SingleText("jugador." + method, args);
+                    return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.RiskFactor(((EventScope)scope).World, ((EventScope)scope).Content, _character, sickId));
+                case "semanas_desde_diagnostico":
+                    string sinceId = EventScope.SingleText("jugador." + method, args);
+                    return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.WeeksSince(_character, sinceId, ((EventScope)scope).World.Date) ?? NeverAttendedWeeks);
                 case "riesgo":
                     string riskId = EventScope.SingleText("jugador." + method, args);
                     var risk = MistakesLife.Core.Health.MedicalRecordRules.Risks(((EventScope)scope).World, ((EventScope)scope).Content, _character)
