@@ -69,7 +69,7 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>
         /// Los gastos comunes que le tocan al mes, a precios de hoy, divididos como el arriendo (D7a). Los
-        /// de su casa propia los paga desde que tiene las llaves, viva ahí o no (D7b-2a-3).
+        /// de su casa propia los paga desde que tiene las llaves, viva ahí o no (D7b-2a-3), salvo que la tenga arrendada (D7b-3b).
         /// </summary>
         public static decimal CommonFeesShare(World world, Character player, double priceIndex)
         {
@@ -77,7 +77,8 @@ namespace MistakesLife.Core.Economy
                 ? 0
                 : Split(world, player, PayrollCalculator.ToToday(player.Lease.BaseCommonFees, priceIndex));
             OwnedHome? home = player.Home;
-            if (home != null && home.Purchase.BaseCommonFees > 0)
+            // Si la tiene arrendada, los gastos comunes los paga su arrendatario (D7b-3b).
+            if (home != null && home.Purchase.BaseCommonFees > 0 && !HomeRentalRules.IsRented(player))
             {
                 decimal own = PayrollCalculator.ToToday(home.Purchase.BaseCommonFees, priceIndex);
                 fees += home.LivesThere ? Split(world, player, own) : own;

@@ -161,5 +161,10 @@
   "correo.argentina.inmobiliario.paga.asunto": "Impuesto Inmobiliario: tu boleta del año",
   "correo.argentina.inmobiliario.paga": "Te informamos el Impuesto Inmobiliario urbano de tu propiedad para este año. Se debita de tu cuenta todos los meses. El monto está en Tu casa, en Dónde vives.",
   "correo.argentina.inmobiliario.exenta.asunto": "Impuesto Inmobiliario: este año no pagás",
-  "correo.argentina.inmobiliario.exenta": "Te informamos que este año tu propiedad no paga Impuesto Inmobiliario."
+  "correo.argentina.inmobiliario.exenta": "Te informamos que este año tu propiedad no paga Impuesto Inmobiliario.",
+  "remitente.mudate": "Mudate",
+  "correo.argentina.casa.postulantes.asunto": "Tenés interesados en alquilar tu casa",
+  "correo.argentina.casa.postulantes": "Hola:\n\nTu aviso ya tiene interesados. Mirá sus fichas en Dónde vivís: cuánto ganan, de qué trabajan y qué dice el dueño anterior.\n\nUn consejo de Mudate: pedí recibos de sueldo y una garantía (seguro de caución o propietaria) antes de firmar. Lo que te muestran no siempre es todo.\n\nEquipo Mudate",
+  "correo.argentina.casa.arriendo_termina.asunto": "Tu inquilino te entregó la casa",
+  "correo.argentina.casa.arriendo_termina": "Hola:\n\nTu inquilino te entregó las llaves y le devolviste el depósito. Tu casa está libre: podés publicarla de nuevo o mudarte desde Dónde vivís.\n\nEquipo Mudate"
 }

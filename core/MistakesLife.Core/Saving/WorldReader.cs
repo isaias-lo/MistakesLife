@@ -217,6 +217,25 @@ namespace MistakesLife.Core.Saving
                     MoveDate = Week(owned.MoveWeek),
                     MovedOn = Week(owned.MovedWeek),
                 };
+                if (owned.Rental is HomeRentalData rental)
+                {
+                    var homeRental = new Economy.HomeRental
+                    {
+                        BaseRent = rental.BaseRent,
+                        AdjustedPriceIndex = rental.AdjustedPriceIndex,
+                        MonthsSinceAdjustment = rental.MonthsSinceAdjustment,
+                        PriceStep = rental.PriceStep,
+                        DepositMonths = rental.DepositMonths,
+                        ByBroker = rental.ByBroker,
+                        ListedWeek = rental.ListedWeek,
+                        TenantId = rental.TenantId,
+                        StartedOn = Week(rental.StartedWeek),
+                        Deposit = rental.Deposit,
+                        EndsOn = Week(rental.EndsWeek),
+                    };
+                    homeRental.ApplicantIds.AddRange(rental.ApplicantIds ?? new List<int>());
+                    character.Home.Rental = homeRental;
+                }
             }
 
             if (d.Appointment != null)

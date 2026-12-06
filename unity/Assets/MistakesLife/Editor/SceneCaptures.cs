@@ -1498,7 +1498,40 @@ namespace MistakesLife.Unity.Editor
                 player.AddDebt(new MistakesLife.Core.Economy.Debt(mortgage, Math.Round(value * 0.7m), 22 * 12, index) { AnnualRate = 0.043 });
             }
 
-            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-tu-casa.png"), housing: "casa", housingCommune: commune.Id);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-tu-casa.png"), housing: "casa", housingCommune: commune.Id);
+            return count + CaptureHomeRental(content, life, folder, commune.Id);
+        }
+
+        /// <summary>
+        /// Arrendarla (D7b-3b): la vida deja de vivir en su casa (como si arrendara en otro lado), se saca
+        /// la página para publicarla; después la publica con corredor, le escriben los postulantes y se saca
+        /// la página con sus fichas; al final elige al primero y se saca la página con su arrendatario.
+        /// </summary>
+        private static int CaptureHomeRental(ContentDatabase content, LifePresenter life, string folder, string communeId)
+        {
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (player.Home == null || MistakesLife.Core.Economy.HomeRentalRules.Definition(content, player) == null)
+            {
+                Debug.LogWarning("Capturas: en el país de esta vida no se arriendan casas propias; no salen las capturas de Arrendarla.");
+                return 0;
+            }
+
+            player.Home.LivesThere = false;
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendar.png"), housing: "arrendar", housingCommune: communeId);
+            MistakesLife.Core.Economy.HomeRentalRules.List(world, content, player, 1, 1, true);
+            var system = new MistakesLife.Core.Economy.HomeRentalSystem(content);
+            player.Home.Rental!.ListedWeek = world.Date.TotalWeeks - 4;
+            system.Tick(world, new MistakesLife.Core.Simulation.WeekContext(world.Date, world.Random.Fork("capturas.arriendo")));
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendar-postulantes.png"), housing: "arrendar", housingCommune: communeId);
+            IReadOnlyList<MistakesLife.Core.Characters.Character> applicants = MistakesLife.Core.Economy.HomeRentalRules.Applicants(world, player);
+            if (applicants.Count > 0)
+            {
+                MistakesLife.Core.Economy.HomeRentalRules.Accept(world, content, player, applicants[0]);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendada.png"), housing: "arrendar", housingCommune: communeId);
+            }
+
+            return count;
         }
 
         /// <summary>Si el banco le presta hoy el crédito que muestran las capturas (el tercer monto, en el plazo del medio).</summary>

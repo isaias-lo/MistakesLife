@@ -430,6 +430,21 @@ namespace MistakesLife.Core.Saving
                     LivesThere = c.Home.LivesThere,
                     MoveWeek = c.Home.MoveDate?.TotalWeeks,
                     MovedWeek = c.Home.MovedOn?.TotalWeeks,
+                    Rental = c.Home.Rental == null ? null : new HomeRentalData
+                    {
+                        BaseRent = c.Home.Rental.BaseRent,
+                        AdjustedPriceIndex = c.Home.Rental.AdjustedPriceIndex,
+                        MonthsSinceAdjustment = c.Home.Rental.MonthsSinceAdjustment,
+                        PriceStep = c.Home.Rental.PriceStep,
+                        DepositMonths = c.Home.Rental.DepositMonths,
+                        ByBroker = c.Home.Rental.ByBroker,
+                        ListedWeek = c.Home.Rental.ListedWeek,
+                        ApplicantIds = c.Home.Rental.ApplicantIds.Count == 0 ? null : c.Home.Rental.ApplicantIds.ToList(),
+                        TenantId = c.Home.Rental.TenantId,
+                        StartedWeek = c.Home.Rental.StartedOn?.TotalWeeks,
+                        Deposit = c.Home.Rental.Deposit,
+                        EndsWeek = c.Home.Rental.EndsOn?.TotalWeeks,
+                    },
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
                 SickLeaves = c.SickLeaves.Count == 0 ? null : c.SickLeaves.Select(l => new SickLeaveData
