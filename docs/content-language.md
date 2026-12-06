@@ -823,6 +823,7 @@ Con quién nace el jugador y cuántos hermanos mayores tiene, con los datos real
 - Si falta el campo, se nace con mamá y papá juntos, sin hermanos.
 - La familia cambia con los años: el momento `evento.<pais>.familia.separacion_papas` separa a tus papás mientras eres menor (`jugador.padres_juntos`), con quién te quedas según la tendencia real (mamá, papá o cuidado compartido), y queda en el capítulo y en Mensajito.
 - Después llegan más cambios (familias F2b): `evento.<pais>.familia.nuevo_hermano` (tu mamá tiene una guagua con tu papá o con su pareja nueva), `pareja_mama` y `pareja_papa` (te presentan a su pareja nueva: padrastro o madrastra), `hermano_papa` (un medio hermano por parte de tu papá) y `sin_papas` (si mueren los dos, o el único que tenías, una jueza decide si te vas con tus abuelos o a una residencia).
+- La pensión de alimentos (familias F2d): `evento.<pais>.familia.pension_fijada` (vives solo con tu mamá y el tribunal fija la pensión de tu papá; marca `pension_alimentos`) y `pension_no_llego` (un mes no llega, con el Registro de Deudores de cada país y el mensaje de tu papá).
 
 ### Diversidad (campo `diversidad` de country.json)
 
