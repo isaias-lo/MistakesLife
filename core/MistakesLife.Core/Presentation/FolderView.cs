@@ -36,5 +36,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Lo que dice la carpeta sin papeles en esa pestaña.</summary>
         public string Empty { get; }
+
+        /// <summary>"1 papel vence pronto" o vacío (idea 29).</summary>
+        public string ExpiringLabel { get; set; } = string.Empty;
     }
 }

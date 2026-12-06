@@ -355,6 +355,12 @@ namespace MistakesLife.Core.Characters
         public PaperTrail? PaperTrail { get; set; }
 
         /// <summary>
+        /// Tu firma (idea 34): null si todavía no firmas; vacía si firmaste tocando "Firmar" (va tu
+        /// nombre escrito a mano); si no, los trazos que dibujaste (ver <see cref="Life.SignatureRules"/>).
+        /// </summary>
+        public string? Signature { get; set; }
+
+        /// <summary>
         /// Desde cuándo tiene cada estado que le mueve las barras (D15-5, ver <see cref="Life.StatusRules"/>):
         /// id del estado → semana total del mes en que se vio por primera vez. Los que ya no tiene se olvidan.
         /// </summary>

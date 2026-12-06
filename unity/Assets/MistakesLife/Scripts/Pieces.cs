@@ -1402,6 +1402,77 @@ namespace MistakesLife.Unity
         /// <summary>Alto mínimo de una línea de papel que se toca (el tamaño de un botón).</summary>
         private const int TouchHeight = 88;
 
+        // ─── Tu firma (idea 34) ───
+
+        /// <summary>
+        /// La línea de la firma al pie de un papel (idea 34): tu firma en tinta azul (los trazos que
+        /// dibujaste o, si tocaste "Firmar", tu nombre escrito a mano) sobre una raya y la palabra
+        /// "Firma" debajo, en letra de máquina.
+        /// </summary>
+        public static RectTransform SignatureLine(Transform paper, IReadOnlyList<IReadOnlyList<(float X, float Y)>> strokes, string name, string label)
+        {
+            RectTransform block = Stack(paper, "Firma", 4);
+            block.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, SignatureMargin, 18, 0);
+            if (strokes.Count > 0)
+            {
+                RectTransform box = UiFactory.Child(block, "Trazos");
+                box.gameObject.AddComponent<LayoutElement>().preferredHeight = SignatureHeight;
+                box.gameObject.AddComponent<CanvasRenderer>();
+                SignatureInk ink = box.gameObject.AddComponent<SignatureInk>();
+                ink.color = Theme.SignatureInk;
+                ink.raycastTarget = false;
+                ink.Set(strokes);
+            }
+            else
+            {
+                Handwriting(block, name, Theme.SignatureInk);
+            }
+
+            RuleOf(block, Theme.PaperRule, 2);
+            UiFactory.Label(block, label, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            return block;
+        }
+
+        /// <summary>
+        /// El recuadro para trazar tu firma con el dedo (idea 34): un papel con una raya donde se firma.
+        /// Se traza sin apuro y se puede borrar; siempre hay al lado un botón "Firmar" como otra forma.
+        /// </summary>
+        public static SignatureInk SignaturePad(Transform parent)
+        {
+            RectTransform box = UiFactory.Child(parent, "Recuadro para firmar");
+            Image paper = box.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            LayoutElement size = box.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = SignaturePadHeight;
+
+            RectTransform line = UiFactory.Child(box, "Raya");
+            line.anchorMin = new Vector2(0.08f, 0.25f);
+            line.anchorMax = new Vector2(0.92f, 0.25f);
+            line.sizeDelta = new Vector2(0f, 2f);
+            Image rule = line.gameObject.AddComponent<Image>();
+            rule.color = Theme.PaperRule;
+            rule.raycastTarget = false;
+
+            RectTransform area = UiFactory.Child(box, "Trazos");
+            UiFactory.Stretch(area);
+            area.gameObject.AddComponent<CanvasRenderer>();
+            SignatureInk ink = area.gameObject.AddComponent<SignatureInk>();
+            ink.color = Theme.SignatureInk;
+            ink.Drawable = true;
+            return ink;
+        }
+
+        /// <summary>Alto de la firma al pie de un papel.</summary>
+        private const int SignatureHeight = 110;
+
+        /// <summary>Lo que la firma deja libre a la derecha del papel (donde va el timbre).</summary>
+        private const int SignatureMargin = 260;
+
+        /// <summary>Alto del recuadro para firmar: grande, para trazar sin apuro.</summary>
+        private const int SignaturePadHeight = 320;
+
         private static RectTransform PaperLine(Transform parent, string text, string amount, Color amountInk, FontStyles style)
         {
             RectTransform line = Line(parent, "Linea del papel");
