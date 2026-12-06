@@ -576,6 +576,10 @@ namespace MistakesLife.Core.Saving
             // fue a ninguna y ninguna empresa tiene todavía a quien preside el directorio: llega la
             // primera vez que vas.
             [95] = save => { },
+
+            // 96 → 97: las herencias que te tocaron y lo heredado siendo menor (herencia F2c). Una partida
+            // vieja no anotó sus herencias ni guardó nada hasta los 18: se leen vacías.
+            [96] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

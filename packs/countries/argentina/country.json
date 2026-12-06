@@ -362,7 +362,8 @@
         "diario_deposito_vencido": "diario.ahorro.deposito_vencido"
       }
     },
-    "herencia": { "beneficio_inventario": true, "porciones_pareja": 1 },
+    "herencia": { "beneficio_inventario": true, "porciones_pareja": 1, "libre_disposicion": 0.3333, "con_testamento": 0.1,
+      "casa_propia": [ { "desde_edad": 30, "probabilidad": 0.617 } ] },
     "empresas": {
       "misma_empresa": 0.5,
       "tamanos": [

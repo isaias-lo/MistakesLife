@@ -493,7 +493,8 @@
           "entrega_dinero": false, "cuotas_repactacion": 36, "meses_para_castigo": 6 }
       ]
     },
-    "herencia": { "beneficio_inventario": true, "porciones_pareja": 2, "posesion_efectiva": true },
+    "herencia": { "beneficio_inventario": true, "porciones_pareja": 2, "posesion_efectiva": true, "libre_disposicion": 0.25, "mejoras": 0.25, "con_testamento": 0.1,
+      "casa_propia": [ { "desde_edad": 30, "probabilidad": 0.484 }, { "desde_edad": 60, "probabilidad": 0.757 } ] },
     "empresas": {
       "misma_empresa": 0.5,
       "tamanos": [
