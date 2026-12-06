@@ -11,8 +11,9 @@ namespace MistakesLife.Core.Presentation
     {
         public MercadoCardView(MercadoRowView row, string kindLabel, MercadoChangeView month, MercadoChangeView year, IReadOnlyList<MercadoChartView> charts,
             string dividendLabel, string lastDividendLabel, MercadoPersonView? manager, IReadOnlyList<MercadoPersonView> people, string hiresLabel,
-            MercadoHoldingView? holding, int maxUnits, string maxUnitsLabel, string unitWord)
+            MercadoHoldingView? holding, int maxUnits, string maxUnitsLabel, string unitWord, MercadoTipView? tip = null)
         {
+            Tip = tip;
             Row = row;
             KindLabel = kindLabel;
             Month = month;
@@ -68,5 +69,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"acciones", "cuotas" o "dólares".</summary>
         public string UnitWord { get; }
+
+        /// <summary>El dato que te contaron de esta empresa y que todavía sirve, o null.</summary>
+        public MercadoTipView? Tip { get; }
     }
 }
