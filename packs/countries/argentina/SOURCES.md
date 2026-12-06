@@ -236,6 +236,16 @@ Revisado el 06-12-2026.
 - `probabilidad_anual` 0,013: calculada para pasar de ~82 % al nacer a ~65 % con ambos papás a los 17, como en la Encuesta Anual de Hogares de CABA 2022 (65 % con ambos, 29,6 % solo con la mamá). ESTIMADO para todo el país: falta el dato nacional del INDEC.
 - Con quién se queda (72 % mamá, 18 % papá, 10 % compartido): ESTIMADO, igual que en Chile; el Código Civil y Comercial (art. 650-651) prefiere el cuidado compartido, pero en la práctica la mayoría vive con la mamá.
 
+## Tu casa: lo que vale, ABL e Inmobiliario (D7b-3a, `economia.vivienda.comprar.valor_casa` e `impuestos_casa`, 2026-12-06)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Metro cuadrado de departamentos en CABA (Zonaprop): US$ 2.467 en junio de 2026, +1,6 % en 12 meses, 12 % bajo el máximo histórico | [Mercado, Zonaprop](https://mercado.com.ar/ladrillos-y-proyectos/zonaprop-el-m2-en-caba-llega-a-us-2-462-y-la-suba-interanual-de-venta-marca-un-minimo-en-dos-anos) | `alza_anual` 0,016 (en dólares) |
+| Cuánto cambia un año de otro | — | `variacion_anual` ±0,03 y `rango` ±5 %: **estimación** |
+| ABL en Caballito: avisos de 2026 dicen $14.800 (junio) y $16.570 (agosto) al mes; una guía da $8.000 a $20.000 al mes. El monto oficial depende de la valuación fiscal de cada partida (AGIP) | Avisos de alquiler en Caballito (Zonaprop, Argenprop); [Roomix](https://roomix.ai/blog/alquilar-en-caballito-para-inversores) | `impuesto.argentina.abl` en Caballito y Palermo: 0,1 % del valor al año, mes a mes (un PH de US$ 124.000 paga unos $15.600 al mes): **estimación** |
+| Jubilados y pensionados con una sola vivienda, donde viven, y haber de hasta 4 mínimas: ABL exento (trámite en AGIP) | [BAE Negocios](https://www.baenegocios.com/amp/ABL-gratis-para-jubilados-en-CABA-requisitos-y-como-tramitarlo-en-2026-20251229-0011/) | `exento_jubilado`: con pensión y viviendo ahí. No revisa el tope de haber ni el de valuación (**simplificación**) |
+| Impuesto Inmobiliario urbano de ARBA (La Matanza): no encontré montos ni el calendario de cuotas 2026 | — | `impuesto.argentina.inmobiliario`: 0,1 % del valor al año, mes a mes: **estimación** |
+
 ## La familia sigue cambiando (familia_crecer.json, F2b)
 
 - Hermanos menores (`nuevo_hermano`, `hermano_papa`) 0,11 al año, con 2 años entre hermanos y la mamá hasta los 42: calibrado con el simulador para que la cantidad de hermanos menores se parezca a la de hermanos mayores (en una población estable, ser el menor es tan común como ser el mayor): ~45 % sin hermanos menores. ESTIMADO, igual que los hermanos mayores (falta la tabla de orden de nacimiento del INE).

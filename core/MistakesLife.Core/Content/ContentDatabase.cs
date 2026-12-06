@@ -1997,6 +1997,22 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError($"{where}.comprar.ayuda_pie", "a_quien con 'madre' o 'padre'; partes entre 0 (sin incluirlo) y 1; sueldos_trabaja y sueldos_jubilado no negativos; carino_todo desde carino_minimo; semanas_respuesta desde 1; meta tiene que ser una meta de economia.bancos.ahorro."));
             }
 
+            if (purchase?.HomeValue is HomeValueDefinition value && (value.AnnualSpread < 0 || value.Range < 0 || value.Range >= 1 || value.AnnualRise <= -1))
+            {
+                _errors.Add(new ContentError($"{where}.comprar.valor_casa", "alza_anual mayor que -1; variacion_anual no negativa; rango entre 0 y 1 (sin incluir el 1)."));
+            }
+
+            foreach (PropertyTaxDefinition tax in purchase?.PropertyTaxes ?? new List<PropertyTaxDefinition>())
+            {
+                if (!tax.Id.StartsWith("impuesto.", StringComparison.Ordinal) || tax.AppraisalShare <= 0 || tax.Exempt < 0 || tax.Brackets.Count == 0
+                    || tax.Brackets.Any(b => b.Rate < 0) || tax.Brackets.Take(tax.Brackets.Count - 1).Any(b => b.UpTo == null) || tax.Brackets[tax.Brackets.Count - 1].UpTo != null
+                    || tax.Months.Count == 0 || tax.Months.Any(m => m < 1 || m > 12) || tax.Months.Distinct().Count() != tax.Months.Count
+                    || tax.Communes.Any(c => communes.All(k => k.Id != c)))
+                {
+                    _errors.Add(new ContentError($"{where}.comprar.impuestos_casa", $"{tax.Id}: id empieza con 'impuesto.'; parte_avaluo mayor que 0; exento no negativo; tramos con tasa no negativa, todos con 'hasta' menos el último; meses del 1 al 12 sin repetir; comunas del país."));
+                }
+            }
+
             foreach (CommuneDefinition commune in communes)
             {
                 // Las genéricas las arriendan los eventos en cualquier comuna: tienen que tener precio en todas.
@@ -3328,6 +3344,26 @@ namespace MistakesLife.Core.Content
                                 .Concat(country.Economy.Housing.Purchase.Paperwork.Costs.Select(c => Economy.SigningRules.CostText(c.Id))))
                             {
                                 yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+                        }
+
+                        // D7b-3a: la sección Casa y los impuestos del dueño (su línea del gasto y lo que se anota cada año).
+                        if (country.Economy.Housing.Purchase.HomeValue != null || country.Economy.Housing.Purchase.PropertyTaxes.Count > 0)
+                        {
+                            foreach (string key in Economy.HomeValueRules.TextKeys)
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+                        }
+
+                        foreach (PropertyTaxDefinition tax in country.Economy.Housing.Purchase.PropertyTaxes)
+                        {
+                            yield return new KeyValuePair<string, string>(tax.Id, $"país {country.Id}");
+                            yield return new KeyValuePair<string, string>(Economy.PropertyTaxRules.Journal(tax, true), $"país {country.Id}");
+                            yield return new KeyValuePair<string, string>(Economy.PropertyTaxRules.Journal(tax, false), $"país {country.Id}");
+                            if (tax.AppraisalShare < 1)
+                            {
+                                yield return new KeyValuePair<string, string>("ui.casa.avaluo." + country.Id.Replace("pais.", string.Empty), $"país {country.Id}");
                             }
                         }
 

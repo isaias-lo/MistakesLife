@@ -194,6 +194,11 @@
         "gastos_compra": 0.07, "avisos_por_vivienda": 2, "variacion_precio": 0.08, "edad_app": 18,
         "semanas_visita": 1, "rebaja_oferta": 0.05, "semanas_respuesta_oferta": 2, "acepta_oferta": 0.4, "acepta_por_sobreprecio": 3,
         "cuota_despues_anos": 5,
+        "valor_casa": { "alza_anual": 0.016, "variacion_anual": 0.03, "rango": 0.05 },
+        "impuestos_casa": [
+          { "id": "impuesto.argentina.abl", "comunas": ["comuna.caballito", "comuna.palermo"], "tramos": [ { "tasa": 0.001 } ], "meses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "exento_jubilado": true },
+          { "id": "impuesto.argentina.inmobiliario", "tramos": [ { "tasa": 0.001 } ], "meses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
+        ],
         "tramites": {
           "semanas_promesa": [1, 2], "garantia_unidades": 2000, "semanas_firmar": 13, "semanas_firmar_largo": 13, "acepta_clausula": 0,
           "semanas_respuesta": 1, "vigencia_preaprobacion": 13, "semanas_tasacion": [1, 2], "tasacion_baja": 0.2, "tasacion_baja_negociada": 0.12,

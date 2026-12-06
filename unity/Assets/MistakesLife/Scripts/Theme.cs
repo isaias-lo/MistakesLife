@@ -849,5 +849,10 @@ namespace MistakesLife.Unity
 
         /// <summary>El fondo de la palabra "Antes" o "Ahora" sobre una foto: oscuro y un poco transparente.</summary>
         public static readonly Color PhotoTag = new Color(0.075f, 0.067f, 0.059f, 0.8f);
+
+        // ─── Tu casa (D7b-3a) ───
+
+        /// <summary>La parte de tu casa que todavía es del banco, en la barra de Tu casa (lo tuyo va en amarillo, Accent).</summary>
+        public static readonly Color EquityBank = UiFactory.Hex(0x4A4540);
     }
 }
