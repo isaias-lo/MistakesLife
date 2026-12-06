@@ -819,5 +819,16 @@
   "ui.sello.jubilo": "Jubilado",
   "ui.sello.jubilo_f": "Jubilada",
   "ui.sello.ochenta": "Llegó a los 80",
-  "ui.sellos.timbre": "Cerrado"
+  "ui.sellos.timbre": "Cerrado",
+  "ui.cara.contento": "Contento",
+  "ui.cara.contento_f": "Contenta",
+  "ui.cara.tranquilo": "Tranquilo",
+  "ui.cara.tranquilo_f": "Tranquila",
+  "ui.cara.distante": "Distante",
+  "ui.cara.distante_f": "Distante",
+  "ui.cara.molesto": "Molesto",
+  "ui.cara.molesto_f": "Molesta",
+  "ui.cara.motivo.momento": "{0} ({1})",
+  "ui.cara.motivo.juntos": "Hicieron algo juntos en {0}",
+  "ui.cara.motivo.nunca": "Todavía no han hecho nada juntos"
 }

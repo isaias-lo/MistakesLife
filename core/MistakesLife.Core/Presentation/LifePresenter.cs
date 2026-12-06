@@ -6786,7 +6786,15 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
-            return person.IsAlive ? Member(person, string.Empty, isPlayer: false) : MemberAt(person, person.DeathDate ?? Session.World.Date);
+            if (!person.IsAlive)
+            {
+                return MemberAt(person, person.DeathDate ?? Session.World.Date);
+            }
+
+            // La foto carnet lleva el gesto de cómo está contigo (D15-5g).
+            HomeMemberView figure = Member(person, string.Empty, isPlayer: false);
+            figure.Expression = PersonMood(personId)?.Expression ?? string.Empty;
+            return figure;
         }
 
         /// <summary>La ficha de una persona (D4a); null si no existe.</summary>
