@@ -785,5 +785,16 @@
   "ui.vida_linea.de_cuando": "De cuando tenías {0}",
   "ui.vida_linea.de_este_ano": "De este mismo año",
   "ui.vida_linea.diario": "Leer el diario completo",
-  "ui.vida_linea.capitulo": "Capítulo de tus {0}"
+  "ui.vida_linea.capitulo": "Capítulo de tus {0}",
+  "ui.cara.contento": "Contento",
+  "ui.cara.contento_f": "Contenta",
+  "ui.cara.tranquilo": "Tranquilo",
+  "ui.cara.tranquilo_f": "Tranquila",
+  "ui.cara.distante": "Distante",
+  "ui.cara.distante_f": "Distante",
+  "ui.cara.molesto": "Molesto",
+  "ui.cara.molesto_f": "Molesta",
+  "ui.cara.motivo.momento": "{0} ({1})",
+  "ui.cara.motivo.juntos": "Hicieron algo juntos en {0}",
+  "ui.cara.motivo.nunca": "Todavía no han hecho nada juntos"
 }

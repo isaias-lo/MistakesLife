@@ -196,8 +196,11 @@ namespace MistakesLife.Unity
         {
             // Con sello (D15-3g), su trabajo va escrito al lado: el ícono nunca va solo.
             string relation = person.IconWord != null ? person.Relation + " · " + person.IconWord : person.Relation;
+            // Cómo está contigo (D15-5g): la palabra va junto a la cara de su foto, nunca la cara sola.
+            PersonMoodView? mood = person.IsAlive ? _presenter!.PersonMood(person.Id) : null;
+            string feeling = mood?.Word ?? person.Feeling;
             string line = !person.IsAlive ? person.Relation + " · " + person.Life
-                : person.Feeling.Length > 0 ? relation + " · " + person.Feeling
+                : feeling.Length > 0 ? relation + " · " + feeling
                 : relation;
             int id = person.Id;
             Pieces.PersonRow(_body, _photos.Of(_presenter!, id), !person.IsAlive, person.Name + ", " + person.AgeInYears, line,
@@ -223,8 +226,11 @@ namespace MistakesLife.Unity
             PersonRowView person = card.Person;
             StartPage(presenter.Text("ui.gente.titulo"), _backFromCard ?? DrawList);
 
+            // La palabra y el motivo de su cara (D15-5g): "Molesta · No fuiste a su cumpleaños (marzo)".
+            PersonMoodView? mood = person.IsAlive ? presenter.PersonMood(person.Id) : null;
+            string feeling = mood != null ? mood.Word + " · " + mood.Reason : Capitalized(person.Feeling);
             Pieces.PersonHead(_body, _photos.Of(presenter, person.Id), !person.IsAlive, person.Name, card.Subtitle,
-                person.IsAlive ? Capitalized(person.Feeling) : person.Life, person.IsAlive ? person.Closeness / 100f : -1f, Tone(person), person.Icon);
+                person.IsAlive ? feeling : person.Life, person.IsAlive ? person.Closeness / 100f : -1f, Tone(person), person.Icon);
 
             if (result != null)
             {
