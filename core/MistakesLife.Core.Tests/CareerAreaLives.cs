@@ -1205,6 +1205,84 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Mercado 3d: vidas en Chile que trabajan en una empresa de la bolsa (con algunas acciones
+        /// suyas) y a la que cada trimestre le pasa algo: malos resultados, que traen el rumor de
+        /// recorte y después la lista (despido o te salvaste), y buenos resultados, que traen el bono.
+        /// Cada vida elige otra opción del rumor. El simulador no sabe dónde cae una empresa de la
+        /// bolsa, así que estos momentos casi no salen al azar.
+        /// </summary>
+        public static HashSet<string> StockEmployerEvents(ContentDatabase content, int lives, int years = 3)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3400 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile")
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Economy.StockMarket market = Economy.StockMarketRules.Ensure(world, content, "pais.chile")!;
+                Content.StockMarketDefinition definition = content.GetCountry("pais.chile").Economy!.StockMarket!;
+                Economy.StockQuote quote = market.Quotes.Values.Where(q => q.CompanyId.HasValue && definition.Instrument(q.InstrumentId)!.IsShare).OrderBy(q => q.InstrumentId).ElementAt(i % 5);
+                player.Job = new Economy.Job(Economy.JobKind.Employee, 1500000m, 1) { MonthsInJob = 24, CompanyId = quote.CompanyId };
+                player.LastPayslip = new Economy.Payslip(world.Date, Economy.JobKind.Employee, 1500000m, new List<Economy.PayslipLine>(), 1500000m);
+                Effect.Parse("jugador.marcar('trabajando')").Apply(scope);
+                if (player.Account == null)
+                {
+                    Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(scope);
+                }
+
+                player.Money = 3000000m;
+                Economy.StockMarketRules.Buy(world, content, player, quote.InstrumentId, 100);
+
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (years * GameDate.WeeksPerYear);
+                int week = 0;
+                while (player.IsAlive && world.Date.TotalWeeks < target)
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        session.Choose(pending.AvailableOptions[i % pending.AvailableOptions.Count]);
+                        continue;
+                    }
+
+                    // Cada trimestre la empresa informa algo la semana siguiente: malos resultados y
+                    // buenos, uno y uno. Si ya no trabaja ahí, se le da la pega de nuevo.
+                    if (week % 13 == 0)
+                    {
+                        if (player.Job?.CompanyId != quote.CompanyId)
+                        {
+                            player.Job = new Economy.Job(Economy.JobKind.Employee, 1500000m, 1) { MonthsInJob = 24, CompanyId = quote.CompanyId };
+                            Effect.Parse("jugador.marcar('trabajando')").Apply(new EventScope(world, content, player, null, readOnly: false));
+                        }
+
+                        bool bad = (week / 13) % 2 == 0;
+                        market.AddUpcoming(new Economy.StockUpcomingEvent(world.Date, 1, quote.InstrumentId, bad ? "bolsa.hecho.resultados_malos" : "bolsa.hecho.resultados_buenos", bad ? -0.05 : 0.05));
+                    }
+
+                    week++;
+                    session.Advance(1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Mercado 3c-1: vidas en Chile que tienen algo en la bolsa cuando el país entra en recesión,
         /// para el momento del desplome (el simulador no compra acciones, así que no sale al azar).
         /// Cada vida elige otra opción del momento: aguantar, vender o comprar más.

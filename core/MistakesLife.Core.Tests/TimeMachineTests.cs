@@ -443,9 +443,10 @@ namespace MistakesLife.Core.Tests
             // 335 KB a los 85. Con lo que ganas y pierdes con cada gasto (D6-3a: el ánimo, la salud y la
             // energía se mueven con lo que pagas, y dos momentos nuevos) la vida vuelve a cambiar y queda en
             // unos 357 KB. Con los datos de la bolsa (Mercado 3c-2: los hechos que vienen y los datos que te
-            // cuentan, en cada foto) y la vida que cambia con ellos, llegó a unos 382 KB.
-            // El tope deja margen para el contenido nuevo sin dejar que se dispare.
-            Assert.True(bytes < 395_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
+            // cuentan, en cada foto) y la vida que cambia con ellos, llegó a unos 382 KB. Con lo que pasa en tu
+            // pega cuando tu empresa es de la bolsa (Mercado 3d: recorte y bono) la vida vuelve a cambiar y
+            // queda en unos 397 KB. El tope deja margen para el contenido nuevo sin dejar que se dispare.
+            Assert.True(bytes < 410_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
         }
 
         [Fact]

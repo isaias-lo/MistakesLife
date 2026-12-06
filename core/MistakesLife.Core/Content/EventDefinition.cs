@@ -302,6 +302,17 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnStockCrash => Date == StockCrashDate;
 
+        /// <summary>
+        /// Valor de "fecha" para lo que pasa en tu pega cuando tu empresa es de la bolsa e informa un
+        /// hecho (Mercado, parte 3d): el momento pasa esa semana; sus condiciones miran cuál fue con
+        /// <c>jugador.hecho_tu_empresa</c> (ver <see cref="Economy.StockMarketRules.EmployerEventNow"/>).
+        /// </summary>
+        public const string StockEmployerDate = "hecho_tu_empresa";
+
+        /// <summary>Si es un momento de lo que informó tu empresa de la bolsa.</summary>
+        [JsonIgnore]
+        public bool OnStockEmployerEvent => Date == StockEmployerDate;
+
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
         public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnFlechazoDate || OnJobMeeting;
