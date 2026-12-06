@@ -88,6 +88,13 @@ namespace MistakesLife.Unity
         /// <summary>Si la pantalla se armó para una captura: ahí el aviso del banco solo sale cuando se pide.</summary>
         private bool _capturing;
         private CourtScreen _court = null!;
+
+        // La hoja del calendario (D15-5e): qué mes ya se vio, si hay que mostrar la del mes nuevo y cuál se va.
+        private string? _sheetKey;
+        private bool _sheetFresh;
+        private bool _sheetAnimate;
+        private string _sheetGoneMonth = string.Empty;
+        private string _sheetGoneYear = string.Empty;
         private StudiesScreen _studies = null!;
         private StudyScreen _study = null!;
         private TeamScreen _team = null!;
@@ -1987,6 +1994,68 @@ namespace MistakesLife.Unity
                 TextMeshProUGUI changes = UiFactory.Label(_summary, string.Join("     ", parts), TextSize.Body, Theme.Ink, FontStyles.Bold);
                 changes.richText = true;
             }
+
+            if (normal)
+            {
+                DrawMonthSheet(presenter);
+            }
+        }
+
+        /// <summary>
+        /// La hoja del calendario (D15-5e, idea 12): al empezar un mes nuevo, su hoja con lo que
+        /// trae (cuotas, cumpleaños, contratos que terminan) arriba de lo que pasa, y la hoja del
+        /// mes anterior se va encima, una sola vez. No pide un toque más: el mes sigue con tu botón.
+        /// </summary>
+        private void DrawMonthSheet(LifePresenter presenter)
+        {
+            MonthSheetView sheet = presenter.MonthSheet();
+            if (_sheetKey == null)
+            {
+                // Al abrir la partida no se muestra: la hoja sale cuando cambia el mes.
+                _sheetKey = sheet.Key;
+                _sheetGoneMonth = sheet.Month;
+                _sheetGoneYear = sheet.YearLine;
+                return;
+            }
+
+            if (sheet.Key != _sheetKey)
+            {
+                _sheetKey = sheet.Key;
+                _sheetFresh = true;
+                _sheetAnimate = true;
+            }
+
+            if (!_sheetFresh)
+            {
+                return;
+            }
+
+            RectTransform page = Pieces.CalendarSheet(_summary, sheet.Month, sheet.YearLine, sheet.Heading,
+                sheet.Items.Select(i => (i.Text, i.Bad)), sheet.Empty);
+            if (_sheetAnimate && _sheetGoneMonth.Length > 0)
+            {
+                // La hoja del mes que pasó, encima de la nueva, se va.
+                RectTransform gone = Pieces.CalendarSheet(page, _sheetGoneMonth, _sheetGoneYear, string.Empty,
+                    System.Array.Empty<(string, bool)>(), string.Empty);
+                gone.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                gone.anchorMin = Vector2.zero;
+                gone.anchorMax = Vector2.one;
+                gone.offsetMin = Vector2.zero;
+                gone.offsetMax = Vector2.zero;
+                Moves.PageAway(gone);
+                Sounds.Play(Sound.PageTurn);
+            }
+
+            _sheetAnimate = false;
+            _sheetGoneMonth = sheet.Month;
+            _sheetGoneYear = sheet.YearLine;
+        }
+
+        /// <summary>Muestra la hoja del mes de ahora sin esperar a que cambie, para las capturas.</summary>
+        public void ShowMonthSheetForCapture()
+        {
+            _sheetKey = "captura";
+            Refresh();
         }
 
         /// <summary>

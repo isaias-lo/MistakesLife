@@ -599,6 +599,7 @@ namespace MistakesLife.Unity.Editor
 
             // La carpeta del juzgado, con un juicio por deudas que ya avanzó unas semanas.
             count += CourtFolder(content, folder);
+            count += MonthSheet(content, folder);
 
             // Los estudios: la libreta y el curso del colegio, y la libreta, la sección y la malla de la U.
             count += Studies(content, folder);
@@ -2023,6 +2024,25 @@ namespace MistakesLife.Unity.Editor
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-juzgado.png"), court: true);
         }
 
+        /// <summary>
+        /// La hoja del calendario (D15-5e): una vida en Chile hasta los 30 con una cuota atrasada
+        /// y otra al día, para que la hoja del mes traiga lo que pesa.
+        /// </summary>
+        private static int MonthSheet(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 1, "pais.chile");
+            var life = new LifePresenter(session);
+            if (!LiveUntil(life, content, null, 30))
+            {
+                return 0;
+            }
+
+            MistakesLife.Core.Characters.Character player = session.World.Player;
+            player.AddDebt(new MistakesLife.Core.Economy.Debt("deuda.chile.consumo", 500000m, 9, 1));
+            player.AddDebt(new MistakesLife.Core.Economy.Debt("deuda.chile.linea_credito", 120000m, 4, 1) { MonthsLate = 1 });
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-hoja-mes.png"), monthSheet: true);
+        }
+
         /// <summary>Qué parte del celular se abre encima de la vida en una captura.</summary>
         private enum PhoneCapture
         {
@@ -2138,7 +2158,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, bool monthSheet = false)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -2245,6 +2265,11 @@ namespace MistakesLife.Unity.Editor
                 if (court)
                 {
                     screen.OpenCourtForCapture();
+                }
+
+                if (monthSheet)
+                {
+                    screen.ShowMonthSheetForCapture();
                 }
 
                 if (studies >= 0)

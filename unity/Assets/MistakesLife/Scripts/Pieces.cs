@@ -1960,6 +1960,67 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// La hoja del calendario del mes (D15-5e, idea 12): papel beige con los agujeros del
+        /// anillado arriba, el mes grande, el año y tu edad, y lo que trae el mes con un punto por
+        /// línea (lo atrasado en rojo y con su palabra: el color nunca va solo). Sin días.
+        /// </summary>
+        public static RectTransform CalendarSheet(Transform parent, string month, string yearLine, string heading,
+            IEnumerable<(string Text, bool Bad)> items, string empty)
+        {
+            RectTransform sheet = Stack(parent, "Hoja del calendario", 8);
+            Image paper = sheet.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            sheet.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 16, 26);
+
+            // Los agujeros del anillado: la hoja es de un calendario de pared.
+            RectTransform rings = Line(sheet, "Anillado");
+            HorizontalLayoutGroup ringLayout = rings.GetComponent<HorizontalLayoutGroup>();
+            ringLayout.childAlignment = TextAnchor.MiddleCenter;
+            ringLayout.spacing = CalendarRingGap;
+            for (int i = 0; i < CalendarRings; i++)
+            {
+                Icons.Place(rings, Icons.Disc, CalendarRingSize, Theme.Background);
+            }
+
+            RectTransform top = Line(sheet, "Mes");
+            TextMeshProUGUI monthLabel = UiFactory.Label(top, month, TextSize.BigTitle, Theme.PaperInk, FontStyles.UpperCase, Face.Title);
+            monthLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI year = UiFactory.Label(sheet, yearLine, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            year.textWrappingMode = TextWrappingModes.Normal;
+
+            bool any = false;
+            foreach ((string text, bool bad) in items)
+            {
+                if (!any)
+                {
+                    RuleOf(sheet, Theme.PaperRule, 2);
+                    if (heading.Length > 0)
+                    {
+                        UiFactory.Label(sheet, heading, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+                    }
+                }
+
+                any = true;
+                UiFactory.Label(sheet, (bad ? "▼ " : "· ") + text, TextSize.Body, bad ? Theme.BadPaperInk : Theme.PaperInk, bad ? FontStyles.Bold : FontStyles.Normal);
+            }
+
+            if (!any && empty.Length > 0)
+            {
+                RuleOf(sheet, Theme.PaperRule, 2);
+                UiFactory.Label(sheet, empty, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            return sheet;
+        }
+
+        private const int CalendarRings = 6;
+        private const int CalendarRingSize = 18;
+        private const int CalendarRingGap = 96;
+
+        /// <summary>
         /// El dial de tu puntaje (D15-3h3): medio aro con los tramos del país y la aguja en tu
         /// puntaje, el número grande debajo y la frase de tu tramo. Abajo la leyenda: cada tramo
         /// con su color, su frase y desde dónde parte; el tuyo en negrita y con
