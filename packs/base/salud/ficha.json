@@ -3,12 +3,41 @@
     {
       "id": "diagnostico.hipertension",
       "marca": "hipertension",
-      "remedio": "remedio.losartan"
+      "remedio": "remedio.losartan",
+      "causas": [
+        {
+          "id": "causa.mala_alimentacion",
+          "si": "jugador.riesgo('riesgo.alimentacion') == 'alto'",
+          "por": 1.4
+        },
+        {
+          "id": "causa.sin_deporte",
+          "si": "jugador.riesgo('riesgo.actividad_fisica') == 'alto'",
+          "por": 1.3
+        },
+        {
+          "id": "causa.deudas_atrasadas",
+          "si": "jugador.cuentas_atrasadas > 0",
+          "por": 1.3
+        }
+      ]
     },
     {
       "id": "diagnostico.diabetes",
       "marca": "diabetes",
-      "remedio": "remedio.metformina"
+      "remedio": "remedio.metformina",
+      "causas": [
+        {
+          "id": "causa.mala_alimentacion",
+          "si": "jugador.riesgo('riesgo.alimentacion') == 'alto'",
+          "por": 1.5
+        },
+        {
+          "id": "causa.sin_deporte",
+          "si": "jugador.riesgo('riesgo.actividad_fisica') == 'alto'",
+          "por": 1.5
+        }
+      ]
     },
     {
       "id": "diagnostico.cancer",
@@ -33,6 +62,182 @@
     {
       "id": "diagnostico.infarto",
       "marca": "tuvo_infarto"
+    },
+    {
+      "id": "diagnostico.resfrio",
+      "marca": "tuvo_resfrio",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.invierno",
+          "si": "mundo.mes >= 5 && mundo.mes <= 8",
+          "por": 2.0
+        },
+        {
+          "id": "causa.hijos_en_jardin",
+          "si": "jugador.hijos_en_casa_entre(0, 5) > 0",
+          "por": 1.5
+        },
+        {
+          "id": "causa.micro_llena",
+          "si": "jugador.servicio('servicio.transporte') == 'servicio.transporte.bus' || jugador.servicio('servicio.transporte') == 'servicio.transporte.bus_y_metro'",
+          "por": 1.2
+        },
+        {
+          "id": "causa.sin_energia",
+          "si": "jugador.energia < 35",
+          "por": 1.5
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.influenza",
+      "marca": "tuvo_influenza",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.hijos_en_jardin",
+          "si": "jugador.hijos_en_casa_entre(0, 5) > 0",
+          "por": 1.5
+        },
+        {
+          "id": "causa.mayor_de_65",
+          "si": "jugador.edad >= 65",
+          "por": 1.5
+        },
+        {
+          "id": "causa.sin_energia",
+          "si": "jugador.energia < 35",
+          "por": 1.5
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.gastroenteritis",
+      "marca": "tuvo_gastroenteritis",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.verano",
+          "si": "mundo.mes == 12 || mundo.mes <= 2",
+          "por": 1.5
+        },
+        {
+          "id": "causa.mala_alimentacion",
+          "si": "jugador.riesgo('riesgo.alimentacion') == 'alto'",
+          "por": 1.4
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.lumbago",
+      "marca": "tuvo_lumbago",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.pega_de_carga",
+          "si": "jugador.oficio == 'oficio.maestro'",
+          "por": 2.5
+        },
+        {
+          "id": "causa.sin_deporte",
+          "si": "jugador.riesgo('riesgo.actividad_fisica') == 'alto'",
+          "por": 1.3
+        },
+        {
+          "id": "causa.sin_energia",
+          "si": "jugador.energia < 35",
+          "por": 1.5
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.tendinitis",
+      "marca": "tuvo_tendinitis",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.computador_todo_el_dia",
+          "si": "jugador.area != nada",
+          "por": 2.0
+        },
+        {
+          "id": "causa.bandejas",
+          "si": "jugador.oficio == 'oficio.garzon'",
+          "por": 1.5
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.estres",
+      "marca": "tuvo_estres",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.deudas_atrasadas",
+          "si": "jugador.cuentas_atrasadas > 0",
+          "por": 2.0
+        },
+        {
+          "id": "causa.pega_agotadora",
+          "si": "jugador.trabaja && jugador.energia < 35",
+          "por": 1.5
+        },
+        {
+          "id": "causa.buscando_pega",
+          "si": "!jugador.trabaja && jugador.semanas_buscando >= 12",
+          "por": 1.5
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.depresion",
+      "marca": "tuvo_depresion",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.duelo",
+          "si": "jugador.en_duelo",
+          "por": 2.5
+        },
+        {
+          "id": "causa.cesantia_larga",
+          "si": "!jugador.trabaja && jugador.semanas_buscando >= 26",
+          "por": 2.0
+        },
+        {
+          "id": "causa.soledad",
+          "si": "jugador.amigos == 0 && jugador.pareja == nada",
+          "por": 1.8
+        },
+        {
+          "id": "causa.estres_reciente",
+          "si": "jugador.semanas_desde_diagnostico('diagnostico.estres') < 26",
+          "por": 2.0
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.insomnio",
+      "marca": "tuvo_insomnio",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.sin_energia",
+          "si": "jugador.energia < 35",
+          "por": 1.5
+        },
+        {
+          "id": "causa.deudas_atrasadas",
+          "si": "jugador.cuentas_atrasadas > 0",
+          "por": 1.5
+        },
+        {
+          "id": "causa.turnos_de_noche",
+          "si": "jugador.oficio == 'oficio.garzon'",
+          "por": 1.5
+        }
+      ]
     }
   ],
   "riesgos": [

@@ -547,6 +547,10 @@ namespace MistakesLife.Core.Saving
             // 88 → 89: las deudas con cuenta regresiva (idea 23 de Dinero). Una deuda guardada no sabe
             // con cuántas cuotas empezó: se lee con 0 y Tu dinero muestra solo las que le quedan.
             [88] = save => { },
+
+            // 89 → 90: la ficha médica guarda las causas que vio el médico (enfermedades comunes,
+            // parte 1). Las líneas guardadas no tienen causas: se leen vacías.
+            [89] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

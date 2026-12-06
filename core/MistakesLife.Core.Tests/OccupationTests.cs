@@ -45,14 +45,19 @@ namespace MistakesLife.Core.Tests
 
         private static EventScope Scope(World world) => new EventScope(world, Content, world.Player, null, readOnly: false);
 
-        /// <summary>Avanza semanas eligiendo siempre la primera opción, o las de una lista de eventos.</summary>
+        /// <summary>
+        /// Avanza semanas eligiendo la primera opción que no da licencia médica: los meses con
+        /// licencia no cuentan para la pega, y un resfrío puede salir en cualquier vida.
+        /// </summary>
         private static void Weeks(LifeSession session, int weeks)
         {
             for (int i = 0; i < weeks && session.World.Player.IsAlive; i++)
             {
                 while (session.Pending != null)
                 {
-                    session.Choose(session.Pending.AvailableOptions[0]);
+                    EventDefinition ev = Content.GetEvent(session.Pending.EventId);
+                    session.Choose(session.Pending.AvailableOptions.FirstOrDefault(o => !ev.Options[o].Effects.Any(e => e.Contains("dar_licencia")),
+                        session.Pending.AvailableOptions[0]));
                 }
 
                 session.Advance(1);
@@ -207,17 +212,28 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Amonestacion_MedioAnoCumpliendoLaMeta_QuedaAtras()
         {
-            // Una vida donde el contrato no se termina en estos meses (con la 5, a los 22 le
-            // llega el fin del contrato de su primera pega y la prueba ya no tendría trabajo).
-            LifeSession session = WorkingIn(Vestuario, seed: 6);
-            Run(session.World, "jugador.amonestaciones = 1");
-            for (int month = 0; month < OccupationRules.MonthsToClearWarning + 1; month++)
+            // Se busca una vida donde la pega no se termina en estos meses por otra razón (el fin del
+            // contrato, una crisis): la prueba no depende de una sola semilla.
+            for (ulong seed = 1; seed <= 12; seed++)
             {
-                Run(session.World, "jugador.desempeno = 100");
-                NextMonth(session);
+                LifeSession session = WorkingIn(Vestuario, seed: seed);
+                Run(session.World, "jugador.amonestaciones = 1");
+                for (int month = 0; month < OccupationRules.MonthsToClearWarning + 1 && session.World.Player.Job != null; month++)
+                {
+                    Run(session.World, "jugador.desempeno = 100");
+                    NextMonth(session);
+                }
+
+                if (session.World.Player.Job == null)
+                {
+                    continue;
+                }
+
+                Assert.Equal(0, session.World.Player.Job.Warnings);
+                return;
             }
 
-            Assert.Equal(0, session.World.Player.Job!.Warnings);
+            Assert.Fail("Ninguna vida mantuvo la pega medio año.");
         }
 
         [Fact]

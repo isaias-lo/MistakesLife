@@ -1246,6 +1246,8 @@ La ficha médica (D8-1) es el papel donde queda lo que los médicos le dijeron a
 | `diagnosticos[].id` | Id estable: `diagnostico.<nombre>`. Es la clave de su nombre en lang/ |
 | `diagnosticos[].marca` | La marca que los eventos ya ponen con ese diagnóstico. Una vida que la tenía antes de existir la ficha lo muestra igual, sin fecha |
 | `diagnosticos[].remedio` | Opcional. El remedio diario del tratamiento (`remedio.<nombre>`, con su nombre en lang/ y `id.dosis`). Sale en la ficha mientras se trata |
+| `diagnosticos[].agudo` | Opcional (enfermedades comunes, parte 1). `true` en lo que va y viene (un resfrío, un lumbago): cada vez que un médico lo dice queda una línea nueva, y la ficha muestra cuántas veces y la última, sin remedio diario |
+| `diagnosticos[].causas` | Opcional. Lo de la vida del jugador que sube el riesgo: `{ "id": "causa.pega_de_carga", "si": "jugador.oficio == 'oficio.maestro'", "por": 2.5 }`. `si` es una condición sobre `jugador` y `mundo`; `por` multiplica el riesgo (de un estudio, o marcado como estimación en SOURCES.md). Lo que dice el médico cuando la ve es la clave `causa.x` en lang/, y `causa.x.bien` cuando está bien. El momento de la enfermedad usa `"probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.x')"`, y `anotar_ficha` guarda las causas que tenía ese día: la consulta (`LifePresenter.LastConsult()`) las dice |
 | `riesgos[].id` | Id estable: `riesgo.<nombre>`. Sus líneas son `id.alto` e `id.bajo` |
 | `riesgos[].edad_minima` | Desde qué edad se mira |
 | `riesgos[].alto` | Cuándo el riesgo es alto, con lo que el jugador ya decidió (qué compra, cómo se mueve). Nunca se inventa un hábito |
@@ -1806,6 +1808,8 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.cita_flechazo`, `jugador.lugar_cita_flechazo` | Si tiene una cita de Flechazo esta semana, y en qué lugar (`lugar.barrio.cafe`, `bar` o `parque`; nada si no tiene) |
 | `jugador.atender_hora()` | Se atiende en su hora médica: paga lo que cobra ese médico con su previsión y la consulta queda anotada (solo efectos, D8-1b; es un error sin hora) |
 | `jugador.riesgo('riesgo.x')` | `'alto'` o `'bajo'` según su ficha, o `nada` si a su edad todavía no se mira |
+| `jugador.riesgo_enfermedad('diagnostico.x')` | Por cuánto multiplican hoy su riesgo de esa enfermedad las causas que tiene (el producto de sus `por`; 1 si no tiene ninguna) |
+| `jugador.semanas_desde_diagnostico('diagnostico.x')` | Semanas desde la última vez que un médico le dijo eso (9999 si nunca) |
 | `jugador.semanas_desde_atencion` | Semanas desde su última atención (9999 si nunca) |
 | `jugador.arrendar('tipo')` | Firma un contrato de ese tipo de vivienda en su comuna: deja la garantía (y recupera la del contrato anterior, si tenía) y vive por su cuenta (solo efectos) |
 | `jugador.renovar_arriendo()`, `jugador.dejar_arriendo()` | Renueva el contrato por otro plazo, o lo deja: recupera la garantía y vuelve a vivir con su familia (solo efectos) |
