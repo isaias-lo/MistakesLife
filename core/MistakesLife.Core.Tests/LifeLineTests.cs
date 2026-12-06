@@ -71,7 +71,11 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void LoQueVuelveDeTuPasado_DiceQueVuelveYDeQueDecisionViene()
         {
+            // Que vuelva un error depende del azar de la vida: se busca una donde haya vuelto uno
+            // (la prueba no depende de una sola semilla).
             LifePresenter presenter = Play(1, 40);
+            for (ulong seed = 2; seed < 12 && !presenter.Session.World.Seeds.All.Any(s => s.AwakenedDate != null && s.Origin != null && s.Polarity == SeedPolarity.Negative); seed++)
+                presenter = Play(seed, 40);
 
             LifeLineView line = presenter.LifeLine();
 
