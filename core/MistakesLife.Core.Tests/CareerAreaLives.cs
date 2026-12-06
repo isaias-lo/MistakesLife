@@ -1562,6 +1562,17 @@ namespace MistakesLife.Core.Tests
                         }
                     }
 
+                    // Una de cada seis vidas se topa con el vendedor inhibido sin depender de la suerte (sale 1 de cada 10):
+                    // cuando el escribano está por terminar los certificados, el resultado es la inhibición.
+                    if (i % 6 == 5 && player.HomePurchase?.Paperwork is Economy.HomePaperwork papers && papers.PromiseSigned && !papers.TitlesDone
+                        && papers.Pending == null && papers.TitleProblem == null && papers.TitlesDate is GameDate titles && titles.TotalWeeks <= world.Date.TotalWeeks + 1)
+                    {
+                        papers.TitleProblem = Economy.PaperworkRules.InhibitionProblem;
+                        world.WriteJournal(player.Id, Economy.PaperworkRules.TitlesJournal(papers.TitleProblem));
+                        papers.Pending = Economy.PaperworkRules.TitlesStep;
+                        papers.PendingSince = world.Date.AddWeeks(1);
+                    }
+
                     session.Advance(1);
                     while (session.Pending is PendingEvent pending)
                     {
