@@ -1,0 +1,45 @@
+[
+  {
+    "id": "evento.chile.familia.separacion_papas",
+    "texto": "evento.familia.separacion_papas",
+    "con": "padre",
+    "lugar": "lugar.casa",
+    "dia_clave": true,
+    "tono": "grave",
+    "unico": true,
+    "condiciones": "jugador.edad < 18 && jugador.padres_juntos",
+    "probabilidad_anual": 0.0085,
+    "opciones": [
+      {
+        "texto": "opcion.familia.separacion_papas.con_mama",
+        "tendencia": "72",
+        "efectos": [
+          "persona.terminar_pareja()",
+          "jugador.madre.quedarse_con_hijos()",
+          "jugador.felicidad -= 8",
+          "diario('diario.familia.separacion_papas')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.separacion_papas.con_papa",
+        "tendencia": "18",
+        "efectos": [
+          "persona.terminar_pareja()",
+          "persona.quedarse_con_hijos()",
+          "jugador.felicidad -= 8",
+          "diario('diario.familia.separacion_papas')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.separacion_papas.los_dos",
+        "tendencia": "10",
+        "efectos": [
+          "persona.terminar_pareja()",
+          "persona.cuidado_compartido()",
+          "jugador.felicidad -= 6",
+          "diario('diario.familia.separacion_papas')"
+        ]
+      }
+    ]
+  }
+]

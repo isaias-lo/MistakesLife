@@ -810,6 +810,7 @@ Con quién nace el jugador y cuántos hermanos mayores tiene, con los datos real
 - `hermanos_mayores`: pesos de tener 0, 1, 2, 3... hermanos mayores (hijos de la misma mamá y del mismo papá, si se conoce). Nacen cada `anos_entre_hermanos_min` a `_max` años, nunca antes de que su mamá tuviera `edad_madre_min`.
 - En las condiciones, `jugador.crianza` vale `"padres"`, `"con_abuelos"`, `"familia"` o `"residencia"`.
 - Si falta el campo, se nace con mamá y papá juntos, sin hermanos.
+- La familia cambia con los años: el momento `evento.<pais>.familia.separacion_papas` separa a tus papás mientras eres menor (`jugador.padres_juntos`), con quién te quedas según la tendencia real (mamá, papá o cuidado compartido), y queda en el capítulo y en Mensajito.
 
 ### Diversidad (campo `diversidad` de country.json)
 
@@ -1944,6 +1945,8 @@ Cada persona siente algo por cada otra: **cariño, confianza, respeto y rencor**
 | `jugador.semanas_en_etapa` | Semanas desde que empezaron la etapa de hoy |
 | `jugador.vive_con_pareja` | Si vive con su pareja: lo que piden los hijos, las cuentas de la casa, la suegra en la casa |
 | `jugador.crianza` | Con quién se cría: `"padres"`, `"con_abuelos"`, `"familia"` o `"residencia"` (ver "Familia al nacer") |
+| `jugador.padres_juntos` | Verdadero si su mamá y su papá viven y siguen siendo pareja |
+| `jugador.vive_con_mama`, `jugador.vive_con_papa` | Verdadero si vive con ese papá o mamá (tuición o cuidado compartido); falso si se cría con familia o en residencia |
 | `jugador.en_viudez`, `jugador.semanas_viudez` | Si su última pareja murió y no tiene otra (aunque no estuvieran casados), y hace cuántas semanas (0 si no) |
 | `persona.te_puede_gustar` | Si el jugador podría invitarla a salir: los dos sin pareja, no son familia, al jugador le puede gustar por su orientación, y tienen edad (desde los 14; un menor solo con otro menor de hasta 2 años de diferencia). Si a ella le gusta el jugador no se sabe hasta preguntar |
 | `persona.manda_en_tu_area` | Si trabaja en tu misma empresa y en tu misma área con un cargo más alto que el tuyo (D4b2): quien te puede recomendar para un ascenso |
