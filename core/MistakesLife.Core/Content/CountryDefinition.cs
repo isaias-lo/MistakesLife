@@ -188,6 +188,13 @@ namespace MistakesLife.Core.Content
         public EconomyDefinition? Economy { get; set; }
 
         /// <summary>
+        /// Cuántas vidas del país logran cada sello, medido con el simulador (ver
+        /// <see cref="SealOddsDefinition"/>). Si falta, los sellos no dicen cuántas vidas los logran.
+        /// </summary>
+        [JsonProperty("sellos")]
+        public SealOddsDefinition? SealOdds { get; set; }
+
+        /// <summary>
         /// Las uniones que la ley del país reconoce (por ejemplo "union.chile.matrimonio"
         /// y "union.chile.auc"), para jugador.unirse('union.x'). Cómo se termina cada una
         /// (un divorcio en el juzgado, un aviso en el Registro Civil) lo dicen sus eventos.

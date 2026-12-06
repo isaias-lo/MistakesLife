@@ -1965,15 +1965,19 @@ namespace MistakesLife.Unity
         /// <summary>Ancho que deja libre la línea de arriba del expediente cerrado, para el timbre.</summary>
         private const float ClosedFileStampRoom = 270f;
 
+        /// <summary>Cuánto se entra la línea de "cuántas vidas lo logran", para que quede bajo el nombre del sello y no bajo su marca.</summary>
+        private const float ClosedFileOddsIndent = 34f;
+
         /// <summary>
         /// El expediente cerrado de una vida (D15-5f, idea 16): papel beige con "Expediente
         /// cerrado" y los años, el nombre grande, cuánto vivió y un sello por línea. Lo logrado va
         /// en verde oscuro, en negrita y con su marca (■); lo que faltó va con su marca vacía (□) y
         /// la palabra "no logrado" escrita: el color nunca va solo. Devuelve los sellos logrados,
-        /// para que caigan uno tras otro.
+        /// para que caigan uno tras otro. Bajo cada sello, en letra chica, cuántas vidas lo logran
+        /// (D15-6f, idea 30: "Lo logra 1 de cada 12 vidas"), y al pie de dónde sale esa cuenta.
         /// </summary>
         public static List<RectTransform> ClosedFile(Transform parent, string kicker, string name, string lived,
-            IEnumerable<(string Label, bool Done)> seals, string count, string notDone, out RectTransform file)
+            IEnumerable<(string Label, bool Done, string Odds)> seals, string count, string notDone, string oddsSource, out RectTransform file)
         {
             file = Stack(parent, "Expediente cerrado", 10);
             Image paper = file.gameObject.AddComponent<Image>();
@@ -1992,7 +1996,7 @@ namespace MistakesLife.Unity
             RuleOf(file, Theme.PaperRule, 2);
 
             var stamped = new List<RectTransform>();
-            foreach ((string label, bool done) in seals)
+            foreach ((string label, bool done, string odds) in seals)
             {
                 TextMeshProUGUI line = done
                     ? UiFactory.Label(file, "■ " + label, TextSize.Emphasis, Theme.GoodPaperInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono)
@@ -2001,10 +2005,20 @@ namespace MistakesLife.Unity
                 {
                     stamped.Add(line.rectTransform);
                 }
+
+                if (odds.Length > 0)
+                {
+                    TextMeshProUGUI share = UiFactory.Label(file, odds, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
+                    share.margin = new Vector4(ClosedFileOddsIndent, -6f, 0f, 4f);
+                }
             }
 
             RuleOf(file, Theme.PaperRule, 2);
             UiFactory.Label(file, count, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            if (oddsSource.Length > 0)
+            {
+                UiFactory.Label(file, oddsSource, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
+            }
             return stamped;
         }
 

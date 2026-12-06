@@ -700,3 +700,7 @@ Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base 
 - **Familia (50) y residencia (20):** Defensoría de la Niñez, Informe Anual 2025: 15.384 niños en cuidado alternativo, 10.259 en familias de acogida (73 % familia extensa) y 5.125 en residencias; el 8,1 % de los de residencias tiene entre 0 y 1 año (~400 bebés) frente a ~154.000 nacimientos en 2024 (INE). La ley que creó Mejor Niñez busca que ningún menor de 3 años viva en una residencia.
 - **Con abuelos (`con_abuelos` 0,23):** Casen 2022, tabla 48 de Niños, Niñas y Adolescentes: el 23 % de los hogares con menores tiene allegamiento interno (más de un núcleo en la casa).
 - **Hermanos mayores (45/33/14/8):** ESTIMADO desde la fecundidad del INE (1,16 hijos por mujer en 2023). Confirmar con el cuadro NV-8 del Anuario de Estadísticas Vitales (orden de nacimiento vivo). Años entre hermanos (2 a 6): ESTIMADO, confirmar con el cuadro NV-10 (intervalo entre nacimientos).
+
+## Cuántas vidas logran cada sello (campo "sellos", D15-6f)
+
+No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-2026 jugando 400 vidas de Chile hasta el final con el simulador (`dotnet run -c Release --project tools/MistakesLife.Simulator -- 400 105 --pais pais.chile`, sección "Sellos" del informe). Al cambiar mucho el contenido, se vuelve a medir y se copia la línea del informe.
