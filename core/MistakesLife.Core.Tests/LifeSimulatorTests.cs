@@ -98,7 +98,7 @@ namespace MistakesLife.Core.Tests
                 () => drift = CareerAreaLives.FriendDriftEvents(RepoPacks.Content, lives: 10),
                 // Y vidas donde la pareja acumula rencor, para que se vaya (en vidas al azar, menos
                 // del 1 %: también dependía de la suerte).
-                () => partner = CareerAreaLives.PartnerLeavesEvents(RepoPacks.Content, lives: 10),
+                () => partner = CareerAreaLives.PartnerLeavesEvents(RepoPacks.Content, lives: 20),
                 // Y vidas que le piden plata prestada a la mamá (una acción, que el simulador no
                 // hace), para lo que pasa cuando hay que devolverla.
                 () => borrowed = CareerAreaLives.BorrowedMoneyEvents(RepoPacks.Content, lives: 10),
