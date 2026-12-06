@@ -145,5 +145,21 @@
   "opcion.argentina.casa.reserva.dominio_ok.no_firmar": "No firmo, me echo atrás",
   "evento.argentina.casa.dominio_no_calza": "Llegó el informe de dominio del Registro de la Propiedad y algo no coincide: la propiedad está a nombre de otra persona, no de quien dice ser el dueño. {persona} llama al «dueño» y el teléfono ya no contesta. Todavía no dejaste ni un dólar. ¿Qué hacés?",
   "opcion.argentina.casa.dominio_no_calza.denunciar": "Hago la denuncia en la fiscalía con la inmobiliaria y dejo esta propiedad",
-  "opcion.argentina.casa.dominio_no_calza.irse": "Me voy y dejo esta propiedad"
+  "opcion.argentina.casa.dominio_no_calza.irse": "Me voy y dejo esta propiedad",
+  "impuesto.argentina.abl": "ABL de la Ciudad",
+  "impuesto.argentina.inmobiliario": "Impuesto Inmobiliario (ARBA)",
+  "diario.impuesto.argentina.abl.paga": "Me llegó la boleta del ABL de este año: se paga todos los meses.",
+  "diario.impuesto.argentina.abl.exenta": "Como jubilado y con mi única vivienda, este año no pago ABL.",
+  "diario.impuesto.argentina.inmobiliario.paga": "Me llegó el Inmobiliario de ARBA de este año: se paga todos los meses.",
+  "diario.impuesto.argentina.inmobiliario.exenta": "Este año no pago Inmobiliario de ARBA.",
+  "remitente.agip": "AGIP · Ciudad de Buenos Aires",
+  "remitente.arba": "ARBA · Provincia de Buenos Aires",
+  "correo.argentina.abl.paga.asunto": "ABL: tu boleta del año",
+  "correo.argentina.abl.paga": "Te informamos el ABL de tu propiedad para este año. Se debita de tu cuenta todos los meses. El monto está en Tu casa, en Dónde vives. Si sos jubilado y es tu única vivienda, podés pedir la exención en AGIP.",
+  "correo.argentina.abl.exenta.asunto": "ABL: exención de jubilados",
+  "correo.argentina.abl.exenta": "Te informamos que este año tu propiedad está exenta de ABL: sos jubilado y es tu única vivienda, donde vivís.",
+  "correo.argentina.inmobiliario.paga.asunto": "Impuesto Inmobiliario: tu boleta del año",
+  "correo.argentina.inmobiliario.paga": "Te informamos el Impuesto Inmobiliario urbano de tu propiedad para este año. Se debita de tu cuenta todos los meses. El monto está en Tu casa, en Dónde vives.",
+  "correo.argentina.inmobiliario.exenta.asunto": "Impuesto Inmobiliario: este año no pagás",
+  "correo.argentina.inmobiliario.exenta": "Te informamos que este año tu propiedad no paga Impuesto Inmobiliario."
 }

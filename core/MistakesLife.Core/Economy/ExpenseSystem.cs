@@ -184,6 +184,9 @@ namespace MistakesLife.Core.Economy
                 player.Move(context.Date, CommonFeesLine, -fees);
             }
 
+            // Los impuestos de su casa propia (D7b-3a): contribuciones, ABL o Inmobiliario, en sus meses.
+            PropertyTaxRules.Charge(world, _content, player, context.Date, lines);
+
             if (player.GroceryBasketId != null && player.HasFlag(HousingRules.LivesOnOwnFlag) && GroceryRules.RulesFor(_content, player)?.Basket(player.GroceryBasketId) != null)
             {
                 // La comida sale de la compra que eligió el jugador, para todos los de su casa.

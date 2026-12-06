@@ -714,13 +714,38 @@ Bocetos D7b-2 aprobados por Isaias el 05-12-2026, con los retos que tienen base 
 - **Con abuelos (`con_abuelos` 0,23):** Casen 2022, tabla 48 de Niños, Niñas y Adolescentes: el 23 % de los hogares con menores tiene allegamiento interno (más de un núcleo en la casa).
 - **Hermanos mayores (45/33/14/8):** ESTIMADO desde la fecundidad del INE (1,16 hijos por mujer en 2023). Confirmar con el cuadro NV-8 del Anuario de Estadísticas Vitales (orden de nacimiento vivo). Años entre hermanos (2 a 6): ESTIMADO, confirmar con el cuadro NV-10 (intervalo entre nacimientos).
 
+## Cuántas vidas logran cada sello (campo "sellos", D15-6f)
+
+No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-2026 jugando 400 vidas de Chile hasta el final con el simulador (`dotnet run -c Release --project tools/MistakesLife.Simulator -- 400 105 --pais pais.chile`, sección "Sellos" del informe). Al cambiar mucho el contenido, se vuelve a medir y se copia la línea del informe.
+
+- **Excepción, `casa` 0,570: dato real, no del simulador** (decisión de Isaias del 06-12-2026). Comprar casa lo decide el jugador (ahorrar o no), y el simulador juega con decisiones automáticas que compran poco (0,285). Por eso se usa la vida real: Casen 2022, el 57 % de los hogares de Chile es propietario de su vivienda ([Minvu, resultados de vivienda Casen 2022](https://www.minvu.gob.cl/noticia/ministros-montes-y-toro-presentaron-los-resultados-de-la-encuesta-casen-el-deficit-habitacional-cuantitativo-alcanza-las-552-046-viviendas-en-el-pais/)). Al volver a medir, no copiar el `casa` del informe.
+- **`pareja`** cuenta a quien tuvo pareja alguna vez (la tiene, enviudó o le quedó un ex), no solo la pareja del final (cambio del 06-12-2026: subió de 0,470 a 0,793).
+
 ## Tus papás se separan (familia_crecer.json)
 
 - `probabilidad_anual` 0,0085: calculada para pasar de 81 % de niños que nacen con ambos papás juntos a ~69 % que siguen con ambos a los 17 (Casen 2022, Mapa de la Niñez): 1 − (0,69/0,81)^(1/17) ≈ 0,0094, menos lo que ya baja por muerte de un papá.
 - Con quién se queda el niño (72 % mamá, 18 % papá, 10 % compartido): ESTIMADO. Casen 2022 dice que 8 de cada 10 hogares con un solo papá los encabeza la mamá; el cuidado compartido es reciente (Ley 21.302 de 2021) y poco común (CIPER, reportajes sobre tuición). Revisar con datos del Poder Judicial.
+
+## Tu casa: lo que vale y las contribuciones (D7b-3a, `economia.vivienda.comprar.valor_casa` e `impuestos_casa`, 2026-12-06)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Índice de Precios de Vivienda del Banco Central (sale de compraventas reales del SII): +2,9 % en un año al primer trimestre de 2026 (casas 2,9 %, departamentos 3,0 %) | [Banco Central, IPV](https://www.bcentral.cl/contenido/-/detalle/C38Dndice-de-precios-de-vivienda-en-chile-metodologia-y-resultados-4); [The Clinic, 30-10-2026](https://www.theclinic.cl/2026/10/30/precio-de-las-viviendas-volvio-a-subir-informe-revela-aumento-de-3-durante-el-segundo-trimestre-de-este-ano/) | `alza_anual` 0,029 (en UF) |
+| Cuánto cambia un año de otro | — | `variacion_anual` ±0,03 y `rango` ±5 %: **estimación** |
+| Contribuciones: monto exento de las viviendas $61.711.570 (2.º semestre 2026, se reajusta cada semestre con el IPC); se pagan en 4 cuotas: abril, junio, septiembre y noviembre | [SII, reajustes y exenciones](https://www.sii.cl/ayudas/ayudas_por_servicios/2242-reajustes_exenciones-2468.html); [ChileAtiende](https://www.chileatiende.gob.cl/fichas/3229-pago-de-contribuciones-de-bienes-raices-en-sii) | `exento` 61.711.570, `meses` [4, 6, 9, 11] |
+| Tasa 0,893 % sobre el avalúo afecto hasta $169.144.585 (1.º semestre 2026) y 1,042 % sobre lo que pasa | CNN Chile sobre el reavalúo 2026; SII | `tramos`: hasta 173.880.633 (el tope del 1.º semestre por el reajuste de 1,028 del 2.º, como el exento) al 0,893 %, sobre eso 1,042 % (**por verificar** la tasa del segundo tramo) |
+| El avalúo fiscal es menor que el precio de mercado | — | `parte_avaluo` 0,45: **estimación** (no hay una cifra pública de la relación) |
+| Desde 2027, la vivienda principal de quien tiene 65 años o más no paga contribuciones, sin tope de avalúo (Ley 21.850, publicada el 17-10-2026) | [Diario Constitucional](https://www.diarioconstitucional.cl/2026/08/08/se-elimina-contribuciones-a-la-vivienda-principal-de-mayores-de-65-anos/); [Carey](https://www.carey.cl/reforma-tributaria/beneficios-a-la-vivienda) | `exento_desde_edad` 65, solo si vives ahí. La declaración jurada al SII se supone hecha (**simplificación**) |
+| La Tesorería envía los cupones y cobra lo que no se paga con reajustes e intereses | [ChileAtiende, cobranza judicial](https://www.chileatiende.gob.cl/fichas/4285-pagar-deudas-de-bienes-raices-en-cobranza-judicial) | Correo de `remitente.tesoreria` cada abril. La cobranza y el remate van en D7b-3d |
 
 ## La familia sigue cambiando (familia_crecer.json, F2b)
 
 - Hermanos menores (`nuevo_hermano`, `hermano_papa`) 0,11 al año, con 2 años entre hermanos y la mamá hasta los 42: calibrado con el simulador para que la cantidad de hermanos menores se parezca a la de hermanos mayores (en una población estable, ser el menor es tan común como ser el mayor): ~45 % sin hermanos menores. ESTIMADO, igual que los hermanos mayores (falta la tabla de orden de nacimiento del INE).
 - Pareja nueva de tu mamá o tu papá (`pareja_mama`, `pareja_papa`) 0,08 al año mientras eres menor y no están juntos: ESTIMADO. Con eso, ~1 de cada 4 vidas conoce a un padrastro o madrastra antes de los 18; un estudio de la UDD sobre familias reconstituidas en Chile da entre 18 % (quintil más rico) y 34 % (más pobre).
 - Quedarse sin papás (`sin_papas`): sale solo de la mortalidad real de los papás. Con abuelos vivos, 73 % se va con su familia y 27 % a una residencia, como el cuidado alternativo de Mejor Niñez (73 % familias de acogida extensas); sin abuelos, a una residencia (los tíos todavía no existen en el juego).
+
+## Pensión de alimentos (familia_crecer.json, F2d)
+
+- `pension_fijada` 0,5 al año mientras vives solo con tu mamá y tu papá vive: ESTIMADO (no hay dato de cuántas separaciones llegan a una pensión fijada por el tribunal).
+- `pension_no_llego` 0,24 al año: calibrado con el simulador para que ~84 % de las vidas con pensión fijada vivan al menos un mes sin pago, la cifra de adeudamiento de las pensiones decretadas que citan el Poder Judicial y el Ministerio de la Mujer (estudio de 2024 en Dialnet). Registro Nacional de Deudores de Pensiones de Alimentos (Ley 21.389): más de 112 mil deudores en 2023, 97 % hombres; impide sacar licencia de conducir y pasaporte y retiene la devolución de impuestos (ChileAtiende).
+- Duración: hasta los 21, o 28 si estudia; mínimo 40 % del ingreso mínimo por un hijo y 30 % por cada uno si son dos o más (Ley 14.908).

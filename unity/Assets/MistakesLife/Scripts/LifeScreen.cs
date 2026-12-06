@@ -738,7 +738,7 @@ namespace MistakesLife.Unity
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
-            _lifeLine = new LifeLineScreen(safe) { OpenJournal = () => ShowHistory(true) };
+            _lifeLine = new LifeLineScreen(safe, transform) { OpenJournal = () => ShowHistory(true) };
             _folder = new FolderScreen(safe);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
@@ -1572,7 +1572,8 @@ namespace MistakesLife.Unity
         {
             ClosedFileView closed = presenter.ClosedFile();
             List<RectTransform> stamped = Pieces.ClosedFile(_sheetBody, closed.Kicker, closed.Name, closed.Lived,
-                closed.Seals.Select(s => (s.Label, s.Done)), closed.Count, closed.NotDone, out RectTransform file);
+                closed.Seals.Select((s, i) => (s.Label, s.Done, i < closed.Odds.Count ? closed.Odds[i] : string.Empty)),
+                closed.Count, closed.NotDone, closed.OddsSource, out RectTransform file);
             RectTransform stamp = Pieces.ReceiptStamp(file, presenter.Text("ui.sellos.timbre"), false);
             if (_closedFileShown == closed.Name)
             {

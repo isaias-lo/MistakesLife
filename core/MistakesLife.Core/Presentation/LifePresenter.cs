@@ -6257,7 +6257,11 @@ namespace MistakesLife.Core.Presentation
         /// momento más importante que viviste ese año (pesa más un día clave; entre iguales, el
         /// más nuevo). Si ese año no pasó nada con lugar, tu casa. Nunca es null.
         /// </summary>
-        public MomentSceneView ChapterScene(ChapterView chapter)
+        public MomentSceneView ChapterScene(ChapterView chapter) =>
+            LivedScene(chapter) ?? new MomentSceneView(MomentSceneView.Home, null, null, null, T("ui.capitulo.titulo") + " · " + chapter.AgeLabel);
+
+        /// <summary>La escena de lo que más marcó ese año, o null si ese año no pasó nada con lugar.</summary>
+        private MomentSceneView? LivedScene(ChapterView chapter)
         {
             World world = Session.World;
             if (chapter.Photo?.PlaceKey != null)
@@ -6287,7 +6291,7 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
-            return new MomentSceneView(MomentSceneView.Home, null, null, null, T("ui.capitulo.titulo") + " · " + chapter.AgeLabel);
+            return null;
         }
 
         /// <summary>La foto del capítulo: el día de esa línea y, si se sabe, dónde y con quién.</summary>

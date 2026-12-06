@@ -56,5 +56,14 @@
   "opcion.familia.sin_papas.familia": "La jueza decide que te vayas a vivir con tus abuelos. Llevas tu ropa y la foto de la repisa.",
   "opcion.familia.sin_papas.residencia": "No hay familia que pueda recibirte. La jueza decide que vivas en una residencia mientras se busca una familia.",
   "diario.familia.sin_papas_familia": "Me fui a vivir con mis abuelos.",
-  "diario.familia.sin_papas_residencia": "Me fui a vivir a una residencia."
+  "diario.familia.sin_papas_residencia": "Me fui a vivir a una residencia.",
+  "opcion.familia.pension_fijada.preguntas": "Le preguntas cuánto es y si tu papá va a pagar.",
+  "opcion.familia.pension_fijada.no_quieres_saber": "No quieres saber nada de plata entre ellos. Te vas a tu pieza.",
+  "diario.familia.pension_fijada": "Fijaron la pensión de alimentos que paga mi papá.",
+  "opcion.familia.pension_no_llego.escribirle": "Le escribes a tu papá: ¿por qué no pagaste?",
+  "opcion.familia.pension_no_llego.callar": "No dices nada. Le das un abrazo a tu mamá y pones la mesa.",
+  "diario.familia.pension_no_llego": "La pensión de mi papá no llegó.",
+  "chat.padre.pension": "Sé que tu mamá está enojada. Las cosas están difíciles, pero me voy a poner al día.",
+  "chat.padre.pension.resp.ya": "Ya.",
+  "chat.padre.pension.resp.culpa": "Mi mamá no tiene la culpa."
 }

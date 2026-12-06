@@ -74,5 +74,7 @@
   "vivienda.casona": "Alquiler de la casa",
   "vivienda.casona.titulo": "Casona con jardín",
   "papel.licencia_escolar.etapa.argentina.primaria": "Certificado de primaria completa",
-  "papel.licencia_escolar.etapa.argentina.secundaria": "Título secundario"
+  "papel.licencia_escolar.etapa.argentina.secundaria": "Título secundario",
+  "evento.argentina.familia.pension_fijada": "{persona} vuelve del Juzgado de Familia con la sentencia: tu papá tiene que pasar una cuota alimentaria todos los meses, hasta que cumplas 21, o 25 si estudiás.",
+  "evento.argentina.familia.pension_no_llego": "Es fin de mes y {persona} mira el homebanking otra vez. La cuota de tu papá no llegó. Dice que va a pedir que lo anoten en el Registro de Deudores Alimentarios Morosos: así no puede sacar el registro de conducir ni abrir cuentas en el banco."
 }

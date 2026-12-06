@@ -126,6 +126,14 @@ namespace MistakesLife.Core.Analysis
                     report.Deaths++;
                 }
 
+                foreach (KeyValuePair<string, bool> seal in SealRules.Achieved(session.World))
+                {
+                    if (seal.Value)
+                    {
+                        report.SealCount[seal.Key] = (report.SealCount.TryGetValue(seal.Key, out int had) ? had : 0) + 1;
+                    }
+                }
+
                 var economy = player.Residence == null ? null : session.World.EconomyOf(player.Residence.CountryId);
                 if (economy != null)
                 {

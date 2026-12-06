@@ -1026,6 +1026,52 @@ namespace MistakesLife.Unity
             return bar;
         }
 
+        /// <summary>Alto de la barra de Tu casa (D7b-3a) y lado del cuadrito de color de sus palabras.</summary>
+        private const int EquityHeight = 22;
+
+        private const int EquitySwatch = 22;
+
+        /// <summary>
+        /// Lo tuyo y lo del banco (D7b-3a, idea 1 de la sección Casa): una barra gruesa con tu parte de la
+        /// casa en amarillo (lo tuyo) y la del banco en gris, que crece una vez al abrir (se puede apagar,
+        /// Moves). Abajo, las dos partes en palabras con su cuadrito (el color nunca va solo).
+        /// </summary>
+        /// <param name="mine">De 0 a 1, la parte que es tuya.</param>
+        public static RectTransform Equity(Transform parent, float mine, string mineLabel, string bankLabel)
+        {
+            RectTransform column = Stack(parent, "Lo tuyo y lo del banco", 10);
+            RectTransform bar = UiFactory.Child(column, "Barra");
+            Image back = bar.gameObject.AddComponent<Image>();
+            back.color = Theme.EquityBank;
+            back.raycastTarget = false;
+            LayoutElement size = bar.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = EquityHeight;
+            RectTransform fill = UiFactory.Child(bar, "Tuyo");
+            UiFactory.Stretch(fill);
+            Image color = fill.gameObject.AddComponent<Image>();
+            color.color = Theme.Accent;
+            color.raycastTarget = false;
+            float target = Mathf.Clamp01(mine);
+            fill.gameObject.SetActive(target > 0f);
+            Moves.Run(fill.gameObject, 0.9f, t => fill.anchorMax = new Vector2(target * t, 1f), 0.2f);
+            EquityWord(column, Theme.Accent, mineLabel);
+            EquityWord(column, Theme.EquityBank, bankLabel);
+            return column;
+        }
+
+        private static void EquityWord(Transform parent, Color swatch, string text)
+        {
+            RectTransform line = Line(parent, "Parte");
+            line.GetComponent<HorizontalLayoutGroup>().spacing = 12;
+            RectTransform square = UiFactory.Child(line, "Cuadrito");
+            Image fill = square.gameObject.AddComponent<Image>();
+            fill.color = swatch;
+            fill.raycastTarget = false;
+            LayoutElement squareSize = square.gameObject.AddComponent<LayoutElement>();
+            squareSize.minWidth = squareSize.preferredWidth = squareSize.minHeight = squareSize.preferredHeight = EquitySwatch;
+            UiFactory.Label(line, text, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+        }
+
         /// <summary>
         /// Algo que se mide, en una fila (un ramo y cuánto lo dominas): línea fina arriba, el nombre
         /// con su valor en letra de máquina a la derecha (tu promedio), abajo una línea apagada (lo
@@ -2056,15 +2102,19 @@ namespace MistakesLife.Unity
         /// <summary>Ancho que deja libre la línea de arriba del expediente cerrado, para el timbre.</summary>
         private const float ClosedFileStampRoom = 270f;
 
+        /// <summary>Cuánto se entra la línea de "cuántas vidas lo logran", para que quede bajo el nombre del sello y no bajo su marca.</summary>
+        private const float ClosedFileOddsIndent = 34f;
+
         /// <summary>
         /// El expediente cerrado de una vida (D15-5f, idea 16): papel beige con "Expediente
         /// cerrado" y los años, el nombre grande, cuánto vivió y un sello por línea. Lo logrado va
         /// en verde oscuro, en negrita y con su marca (■); lo que faltó va con su marca vacía (□) y
         /// la palabra "no logrado" escrita: el color nunca va solo. Devuelve los sellos logrados,
-        /// para que caigan uno tras otro.
+        /// para que caigan uno tras otro. Bajo cada sello, en letra chica, cuántas vidas lo logran
+        /// (D15-6f, idea 30: "Lo logra 1 de cada 12 vidas"), y al pie de dónde sale esa cuenta.
         /// </summary>
         public static List<RectTransform> ClosedFile(Transform parent, string kicker, string name, string lived,
-            IEnumerable<(string Label, bool Done)> seals, string count, string notDone, out RectTransform file)
+            IEnumerable<(string Label, bool Done, string Odds)> seals, string count, string notDone, string oddsSource, out RectTransform file)
         {
             file = Stack(parent, "Expediente cerrado", 10);
             Image paper = file.gameObject.AddComponent<Image>();
@@ -2083,7 +2133,7 @@ namespace MistakesLife.Unity
             RuleOf(file, Theme.PaperRule, 2);
 
             var stamped = new List<RectTransform>();
-            foreach ((string label, bool done) in seals)
+            foreach ((string label, bool done, string odds) in seals)
             {
                 TextMeshProUGUI line = done
                     ? UiFactory.Label(file, "■ " + label, TextSize.Emphasis, Theme.GoodPaperInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono)
@@ -2092,10 +2142,20 @@ namespace MistakesLife.Unity
                 {
                     stamped.Add(line.rectTransform);
                 }
+
+                if (odds.Length > 0)
+                {
+                    TextMeshProUGUI share = UiFactory.Label(file, odds, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
+                    share.margin = new Vector4(ClosedFileOddsIndent, -6f, 0f, 4f);
+                }
             }
 
             RuleOf(file, Theme.PaperRule, 2);
             UiFactory.Label(file, count, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            if (oddsSource.Length > 0)
+            {
+                UiFactory.Label(file, oddsSource, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
+            }
             return stamped;
         }
 
@@ -2234,7 +2294,12 @@ namespace MistakesLife.Unity
         /// vuelve) y a la derecha lo que pasó. Lo que vuelve lleva su palabra arriba con su flecha
         /// ("▼ Vuelve un error"): el color nunca va solo. Se toca para abrir el capítulo de ese año.
         /// </summary>
-        public static RectTransform LifeStop(Transform parent, string age, string text, string tag, string detail, RowTone tone, bool milestone, UnityAction onClick)
+        public static RectTransform LifeStop(Transform parent, string age, string text, string tag, string detail, RowTone tone, bool milestone, UnityAction onClick) =>
+            LifeStop(parent, age, text, tag, detail, tone, milestone, onClick, out _);
+
+        /// <summary>Una parada de la línea de tu vida; <paramref name="words"/> es la columna de lo que pasó (para ponerle la foto del año).</summary>
+        public static RectTransform LifeStop(Transform parent, string age, string text, string tag, string detail, RowTone tone, bool milestone, UnityAction onClick,
+            out RectTransform words)
         {
             RectTransform row = Line(parent, "Parada");
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
@@ -2267,7 +2332,7 @@ namespace MistakesLife.Unity
             pointRect.pivot = new Vector2(0.5f, 1f);
             pointRect.anchoredPosition = new Vector2(0f, -10f);
 
-            RectTransform words = Stack(row, "Qué pasó", 6);
+            words = Stack(row, "Qué pasó", 6);
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             words.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 34);
             if (tag.Length > 0)
@@ -2292,6 +2357,33 @@ namespace MistakesLife.Unity
             row.gameObject.AddComponent<LayoutElement>().minHeight = TouchHeight;
             return row;
         }
+
+        /// <summary>
+        /// La foto del año (D15-6g, idea 26): como una foto impresa, con borde de papel, el momento en
+        /// 3D y abajo dónde y con quién, a mano (es una frase corta). Va dentro de una parada de la
+        /// línea de tu vida.
+        /// </summary>
+        public static RectTransform YearPhoto(Transform parent, Texture picture, string caption)
+        {
+            RectTransform print = Stack(parent, "Foto del año", 6);
+            Image paper = print.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            print.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(YearPhotoBorder, YearPhotoBorder, YearPhotoBorder, YearPhotoBorder);
+            Photo(print, picture, false, YearPhotoHeight);
+            TextMeshProUGUI words = UiFactory.Label(print, caption, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Hand);
+            words.textWrappingMode = TextWrappingModes.NoWrap;
+            words.overflowMode = TextOverflowModes.Ellipsis;
+            return print;
+        }
+
+        /// <summary>Alto de la foto del año dentro de su papel.</summary>
+        private const int YearPhotoHeight = 300;
+
+        /// <summary>El borde de papel de la foto del año.</summary>
+        private const int YearPhotoBorder = 14;
 
         private const int LifeStopAgeWidth = 96;
         private const int LifeStopSpineWidth = 36;

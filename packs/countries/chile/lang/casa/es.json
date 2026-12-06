@@ -142,5 +142,14 @@
   "opcion.chile.casa.promesa.dominio_ok.firmar": "Firmo así como está",
   "opcion.chile.casa.promesa.dominio_ok.devolucion": "Pido que me devuelvan la garantía si el banco no me presta",
   "opcion.chile.casa.promesa.dominio_ok.plazo": "Pido 90 días para firmar en vez de 60",
-  "opcion.chile.casa.promesa.dominio_ok.no_firmar": "No firmo: dejo la casa"
+  "opcion.chile.casa.promesa.dominio_ok.no_firmar": "No firmo: dejo la casa",
+  "impuesto.chile.contribuciones": "Contribuciones",
+  "ui.casa.avaluo.chile": "Avalúo fiscal (SII)",
+  "diario.impuesto.chile.contribuciones.paga": "Llegó la cuponera de las contribuciones de mi casa: cuatro cuotas este año.",
+  "diario.impuesto.chile.contribuciones.exenta": "Tesorería me avisó que mi casa está exenta de contribuciones este año.",
+  "remitente.tesoreria": "Tesorería General de la República",
+  "correo.chile.contribuciones.paga.asunto": "Contribuciones de bienes raíces: cupones del año",
+  "correo.chile.contribuciones.paga": "Te enviamos los cupones de pago de las contribuciones de tu propiedad. Se pagan en cuatro cuotas: abril, junio, septiembre y noviembre, y se cargan a tu cuenta en cada mes. El monto de cada cuota y el avalúo fiscal están en Tu casa, en Dónde vives. Si no pagas, la deuda se cobra con reajustes e intereses.",
+  "correo.chile.contribuciones.exenta.asunto": "Contribuciones de bienes raíces: tu propiedad está exenta",
+  "correo.chile.contribuciones.exenta": "Te informamos que este año tu propiedad no paga contribuciones. Puede ser porque su avalúo fiscal no pasa el monto exento de las viviendas o porque tienes 65 años o más y es tu vivienda principal (Ley 21.850). El detalle está en Tu casa, en Dónde vives."
 }
