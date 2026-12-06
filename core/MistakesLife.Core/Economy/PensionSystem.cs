@@ -142,7 +142,7 @@ namespace MistakesLife.Core.Economy
             }
 
             PensionAccountDefinition? account = rules?.IndividualAccount;
-            return account == null ? 0 : Math.Round(PensionCalculator.MonthlyPension(character.PensionFund, account), MidpointRounding.AwayFromZero);
+            return account == null ? 0 : Math.Round(PensionCalculator.MonthlyPension(character.PensionFund, account, character.Sex), MidpointRounding.AwayFromZero);
         }
 
         /// <summary>

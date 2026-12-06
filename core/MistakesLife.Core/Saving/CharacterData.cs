@@ -194,6 +194,18 @@ namespace MistakesLife.Core.Saving
         /// <summary>Cómo estaban sus barras al empezar el mes (null en guardados viejos).</summary>
         public Dictionary<string, int>? BarsLastMonth { get; set; }
 
+        /// <summary>Lo que ganó en lo que va del año (0 en guardados viejos).</summary>
+        public decimal YearEarned { get; set; }
+
+        /// <summary>Lo que gastó en lo que va del año (0 en guardados viejos).</summary>
+        public decimal YearSpent { get; set; }
+
+        /// <summary>Los años cerrados de su libro de años (null en guardados viejos o si está vacío).</summary>
+        public List<YearRecordData>? YearBook { get; set; }
+
+        /// <summary>Cómo estaba contigo cada persona al empezar el mes (null en guardados viejos).</summary>
+        public Dictionary<int, int>? FeelingsLastMonth { get; set; }
+
         /// <summary>La carpeta de papeles (null en guardados viejos o si está vacía).</summary>
         public List<PaperData>? Papers { get; set; }
 

@@ -212,7 +212,7 @@ namespace MistakesLife.Unity
                         _backFromCard = back;
                         DrawCard(card, null);
                     }
-                }, person.Icon);
+                }, person.Icon, mood != null && mood.TrendWord.Length > 0 ? mood.Trend : (int?)null, mood?.TrendWord ?? string.Empty);
         }
 
         /// <summary>
@@ -229,6 +229,11 @@ namespace MistakesLife.Unity
             // La palabra y el motivo de su cara (D15-5g): "Molesta · No fuiste a su cumpleaños (marzo)".
             PersonMoodView? mood = person.IsAlive ? presenter.PersonMood(person.Id) : null;
             string feeling = mood != null ? mood.Word + " · " + mood.Reason : Capitalized(person.Feeling);
+            if (mood != null && mood.TrendWord.Length > 0)
+            {
+                // Cómo va desde el mes pasado (idea 28), con la flecha en la forma del texto.
+                feeling = (mood.Trend > 0 ? "▲ " : mood.Trend < 0 ? "▼ " : "= ") + presenter.Text("ui.cara.va.desde", Capitalized(mood.TrendWord)) + " · " + feeling;
+            }
             Pieces.PersonHead(_body, _photos.Of(presenter, person.Id), !person.IsAlive, person.Name, card.Subtitle,
                 person.IsAlive ? feeling : person.Life, person.IsAlive ? person.Closeness / 100f : -1f, Tone(person), person.Icon);
 
