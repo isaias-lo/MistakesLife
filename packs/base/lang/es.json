@@ -344,6 +344,17 @@
   "ui.estados.enfermedad": "Salud débil",
   "ui.estados.enfermedad.causa": "Tu salud está en {0} de 100: la enfermedad te quita energía.",
   "ui.estados.enfermedad.se_va": "Si tu salud sube de {0}.",
+  "ui.estados.cansancio.0": "Poca energía",
+  "ui.estados.cansancio.0_f": "Poca energía",
+  "ui.estados.cansancio.1": "Cansado",
+  "ui.estados.cansancio.1_f": "Cansada",
+  "ui.estados.cansancio.2": "Agotado",
+  "ui.estados.cansancio.2_f": "Agotada",
+  "ui.estados.cansancio.causa": "Tu energía está en {0} de 100: rindes menos en el estudio y en la pega.",
+  "ui.estados.cansancio.se_va": "Si tu energía sube de {0}: descansa más o carga menos tu semana.",
+  "ui.estados.cansancio.agrava": "Si sigue así, a los {0} meses llega el agotamiento.",
+  "ui.estados.cansancio.medico": "Llevas {0} meses o más así: es hora de ver a un médico.",
+  "ui.estados.cansancio.pedir_hora": "Ver a un médico",
   "ui.estados.horario.causa_una": "Lo pusiste una vez en tu horario.",
   "ui.estados.horario.causa": "Lo pusiste {0} veces en tu horario.",
   "ui.estados.horario.se_va": "Si la sacas de tu horario.",
@@ -885,5 +896,9 @@
   "ui.cara.molesto_f": "Molesta",
   "ui.cara.motivo.momento": "{0} ({1})",
   "ui.cara.motivo.juntos": "Hicieron algo juntos en {0}",
-  "ui.cara.motivo.nunca": "Todavía no han hecho nada juntos"
+  "ui.cara.motivo.nunca": "Todavía no han hecho nada juntos",
+  "ui.cara.va.mejora": "mejora",
+  "ui.cara.va.igual": "igual",
+  "ui.cara.va.empeora": "empeora",
+  "ui.cara.va.desde": "{0} desde el mes pasado"
 }
