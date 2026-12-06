@@ -1505,6 +1505,10 @@ namespace MistakesLife.Unity
                 });
             }
 
+            // La hoja del mes va arriba de lo que pasó, dentro de la hoja que se desliza: así
+            // nunca aprieta la escena ni las barras (en un celular chico la hoja tiene scroll).
+            DrawMonthSheet(presenter);
+
             var lines = new List<JournalLine>(_lastNews);
             if (lines.Count == 0 && _journal.Count > 0)
             {
@@ -1995,10 +1999,6 @@ namespace MistakesLife.Unity
                 changes.richText = true;
             }
 
-            if (normal)
-            {
-                DrawMonthSheet(presenter);
-            }
         }
 
         /// <summary>
@@ -2030,7 +2030,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            RectTransform page = Pieces.CalendarSheet(_summary, sheet.Month, sheet.YearLine, sheet.Heading,
+            RectTransform page = Pieces.CalendarSheet(_sheetBody, sheet.Month, sheet.YearLine, sheet.Heading,
                 sheet.Items.Select(i => (i.Text, i.Bad)), sheet.Empty);
             if (_sheetAnimate && _sheetGoneMonth.Length > 0)
             {

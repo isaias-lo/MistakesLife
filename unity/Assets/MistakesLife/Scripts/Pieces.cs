@@ -1967,13 +1967,13 @@ namespace MistakesLife.Unity
         public static RectTransform CalendarSheet(Transform parent, string month, string yearLine, string heading,
             IEnumerable<(string Text, bool Bad)> items, string empty)
         {
-            RectTransform sheet = Stack(parent, "Hoja del calendario", 8);
+            RectTransform sheet = Stack(parent, "Hoja del calendario", 6);
             Image paper = sheet.gameObject.AddComponent<Image>();
             paper.sprite = Straight;
             paper.type = Image.Type.Sliced;
             paper.color = Theme.Paper;
             paper.raycastTarget = false;
-            sheet.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 16, 26);
+            sheet.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 12, 20);
 
             // Los agujeros del anillado: la hoja es de un calendario de pared.
             RectTransform rings = Line(sheet, "Anillado");
@@ -1985,11 +1985,18 @@ namespace MistakesLife.Unity
                 Icons.Place(rings, Icons.Disc, CalendarRingSize, Theme.Background);
             }
 
+            // El mes grande y, a su lado, el año y tu edad: en una sola línea, para que la hoja
+            // sea baja y deje ver lo que pasó debajo.
             RectTransform top = Line(sheet, "Mes");
+            HorizontalLayoutGroup topLayout = top.GetComponent<HorizontalLayoutGroup>();
+            topLayout.childAlignment = TextAnchor.LowerLeft;
+            topLayout.spacing = 20;
             TextMeshProUGUI monthLabel = UiFactory.Label(top, month, TextSize.BigTitle, Theme.PaperInk, FontStyles.UpperCase, Face.Title);
-            monthLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI year = UiFactory.Label(sheet, yearLine, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            KeepWhole(monthLabel);
+            TextMeshProUGUI year = UiFactory.Label(top, yearLine, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
             year.textWrappingMode = TextWrappingModes.Normal;
+            year.alignment = TextAlignmentOptions.BottomRight;
+            year.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
             bool any = false;
             foreach ((string text, bool bad) in items)
@@ -2017,7 +2024,7 @@ namespace MistakesLife.Unity
         }
 
         private const int CalendarRings = 6;
-        private const int CalendarRingSize = 18;
+        private const int CalendarRingSize = 14;
         private const int CalendarRingGap = 96;
 
         /// <summary>
