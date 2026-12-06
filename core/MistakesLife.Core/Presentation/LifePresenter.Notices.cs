@@ -100,7 +100,9 @@ namespace MistakesLife.Core.Presentation
 
             if (app.AppId == Devices.ChatSystem.AppId)
             {
-                List<ChatSummaryView> waiting = Chats().Where(c => c.Unread > 0 && !c.LastFromPlayer).ToList();
+                // Los chats más nuevos con algo sin leer, como mucho uno por mensaje nuevo: los que ya
+                // estaban sin leer antes no vuelven a bajar.
+                List<ChatSummaryView> waiting = Chats().Where(c => c.Unread > 0 && !c.LastFromPlayer).Take(fresh).ToList();
                 ChatSummaryView? chat = waiting.FirstOrDefault();
                 if (chat == null)
                 {

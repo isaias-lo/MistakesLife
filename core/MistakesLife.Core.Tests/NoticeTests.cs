@@ -150,6 +150,25 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void ChatsQueYaEstabanSinLeer_NoEntranAlGrupo()
+        {
+            LifeSession session = WithPhone();
+            World world = session.World;
+            var presenter = new LifePresenter(session);
+            int mother = world.Player.MotherId!.Value;
+            int father = world.Player.FatherId!.Value;
+            world.Player.Chats!.Receive(father, world.Date, "chat.padre.partido", false);
+            presenter.TakeNotices();
+            world.Player.Chats!.Receive(mother, world.Date.AddWeeks(1), "chat.madre.llegaste", false);
+
+            NoticeView notice = Assert.Single(presenter.TakeNotices(), n => n.AppId == ChatSystem.AppId);
+
+            Assert.False(notice.IsGroup);
+            Assert.Equal(mother, notice.Target);
+            Assert.Equal(string.Empty, notice.More);
+        }
+
+        [Fact]
         public void UnaSolaPersonaConVariosMensajes_NoSeAgrupa_YAbreSuChat()
         {
             LifeSession session = WithPhone();

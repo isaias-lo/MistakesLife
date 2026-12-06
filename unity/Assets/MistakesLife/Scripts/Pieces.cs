@@ -2323,6 +2323,7 @@ namespace MistakesLife.Unity
                 for (int i = 0; i < froms.Count && i < texts.Count; i++)
                 {
                     TextMeshProUGUI line = UiFactory.Label(words, "<b>" + froms[i] + "</b>   " + texts[i], TextSize.Body, Theme.Ink);
+                    line.richText = true;
                     line.textWrappingMode = TextWrappingModes.NoWrap;
                     line.overflowMode = TextOverflowModes.Ellipsis;
                 }
