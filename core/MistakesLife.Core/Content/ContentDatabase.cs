@@ -1650,10 +1650,12 @@ namespace MistakesLife.Core.Content
                 bool badKey = birth.Homes.Keys.Any(k => !BirthFamilyDefinition.HomeKeys.Contains(k));
                 bool badWeights = birth.Homes.Values.Any(w => w < 0) || birth.Homes.Values.Sum() <= 0
                     || birth.OlderSiblings.Count == 0 || birth.OlderSiblings.Any(w => w < 0) || birth.OlderSiblings.Sum() <= 0;
-                bool badRate = birth.FatherUnknown < 0 || birth.FatherUnknown > 1 || birth.WithGrandparents < 0 || birth.WithGrandparents > 1;
+                bool badRate = birth.FatherUnknown < 0 || birth.FatherUnknown > 1 || birth.WithGrandparents < 0 || birth.WithGrandparents > 1
+                    || birth.PartnerWithChildren < 0 || birth.PartnerWithChildren > 1
+                    || (birth.PartnerChildren.Count > 0 && (birth.PartnerChildren.Any(w => w < 0) || birth.PartnerChildren.Sum() <= 0));
                 if (badKey || badWeights || badRate || birth.SiblingGapMin < 1 || birth.SiblingGapMax < birth.SiblingGapMin)
                 {
-                    _errors.Add(new ContentError($"{where}, familia_al_nacer", "con_quien usa solo " + string.Join(", ", BirthFamilyDefinition.HomeKeys) + " con pesos no negativos que suman más de 0; hermanos_mayores trae pesos no negativos que suman más de 0; papa_no_reconoce y con_abuelos van de 0 a 1; anos_entre_hermanos_min desde 1 y _max no menor que _min."));
+                    _errors.Add(new ContentError($"{where}, familia_al_nacer", "con_quien usa solo " + string.Join(", ", BirthFamilyDefinition.HomeKeys) + " con pesos no negativos que suman más de 0; hermanos_mayores trae pesos no negativos que suman más de 0; papa_no_reconoce, con_abuelos y pareja_con_hijos van de 0 a 1; hijos_de_la_pareja trae pesos no negativos que suman más de 0; anos_entre_hermanos_min desde 1 y _max no menor que _min."));
                 }
             }
 

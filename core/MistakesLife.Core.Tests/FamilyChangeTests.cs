@@ -285,5 +285,41 @@ namespace MistakesLife.Core.Tests
             Separate(world, 2);
             Assert.False(Check(world, Content.GetEvent("evento.chile.familia.pension_fijada").Conditions!));
         }
+
+        [Fact]
+        public void LaParejaNuevaTraeHijos_SonTusHermanastros_YNoTusHermanos()
+        {
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                var session = new LifeSession(Content, seed, "pais.chile");
+                World world = session.World;
+                if (!BirthFamilyRules.ParentsTogether(world, world.Player))
+                {
+                    continue;
+                }
+
+                Separate(world, 0);
+                Apply(world, "evento.chile.familia.pareja_mama", 0, Mother(world));
+                var steps = BirthFamilyRules.StepSiblings(world, world.Player);
+                if (steps.Count == 0)
+                {
+                    continue;
+                }
+
+                Character partner = world.GetCharacter(Mother(world).PartnerId!.Value);
+                Assert.All(steps, c => Assert.True(c.MotherId == partner.Id || c.FatherId == partner.Id));
+                Assert.All(steps, c => Assert.True(c.MotherId != Mother(world).Id && c.FatherId != Father(world).Id));
+                Assert.True(Check(world, "jugador.hermanastro != nada"));
+                var people = new Presentation.LifePresenter(session).People();
+                Assert.Contains(people.Close, row => row.Id == steps[0].Id && row.Relation.StartsWith("Hermanastr", System.StringComparison.Ordinal));
+
+                // Una guagua de tu mamá con su pareja es tu medio hermano, no tu hermanastro.
+                Apply(world, "evento.chile.familia.nuevo_hermano", 0, Mother(world));
+                Assert.Equal(steps.Count, BirthFamilyRules.StepSiblings(world, world.Player).Count);
+                return;
+            }
+
+            Assert.Fail("En 40 vidas ninguna pareja nueva trajo hijos.");
+        }
     }
 }
