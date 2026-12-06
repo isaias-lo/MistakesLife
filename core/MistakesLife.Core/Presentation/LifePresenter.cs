@@ -5190,8 +5190,14 @@ namespace MistakesLife.Core.Presentation
             return days == 0 ? T("ui.dinero.menos_de_un_dia") : days == 1 ? T("ui.dinero.un_dia") : Text("ui.dinero.dias", days);
         }
 
-        private static int DaysOf(decimal amount, decimal perDay) =>
-            (int)Math.Round(amount / perDay, 0, MidpointRounding.AwayFromZero);
+        /// <summary>
+        /// Cuántos días de sueldo es un monto. Con un sueldo diminuto (una pensión de
+        /// centavos) el cociente no cabe en un int: se topa en <see cref="MaxDays"/>.
+        /// </summary>
+        internal static int DaysOf(decimal amount, decimal perDay) =>
+            (int)Math.Min(MaxDays, Math.Round(amount / perDay, 0, MidpointRounding.AwayFromZero));
+
+        private const decimal MaxDays = 99999m;
 
         /// <summary>
         /// La bandeja de correo del jugador, del más nuevo al más viejo, como mucho
