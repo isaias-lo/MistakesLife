@@ -604,5 +604,6 @@
   "diario.casa.arrendada": "Arrendé mi casa. Otra familia va a vivir donde yo viví; desde ahora me pagan arriendo cada mes.",
   "diario.casa.arriendo_termina": "Mi arrendatario me entregó la casa y le devolví la garantía. Recorrí las piezas: otra vez está vacía.",
   "ui.arrendar.mercado_titulo": "Casas como la tuya se arriendan en {0} en",
-  "ui.arrendar.al_mes": "{0} al mes"
+  "ui.arrendar.al_mes": "{0} al mes",
+  "ui.arrendar.hogar_gana": "Su hogar gana {0} · {1} veces el arriendo"
 }

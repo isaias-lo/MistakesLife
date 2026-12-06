@@ -657,5 +657,6 @@
   "diario.familia.pension_no_llego": "La cuota de mi papá no llegó.",
   "chat.padre.pension.resp.ya": "Dale.",
   "capitulo.familia.pension_fijada": "El año de la cuota alimentaria",
-  "capitulo.familia.pension_no_llego": "El año en que la cuota no llegó"
+  "capitulo.familia.pension_no_llego": "El año en que la cuota no llegó",
+  "ui.arrendar.hogar_gana": "Su hogar gana {0} · {1} veces el alquiler"
 }

@@ -113,6 +113,24 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void ElIngresoDeUnPostulanteQueTrabaja_EsElDeUnHogarDeSuNivel_YSinTrabajoEsCero()
+        {
+            LifeSession session = WithApplicants();
+            World world = session.World;
+            Character applicant = HomeRentalRules.Applicants(world, world.Player)[0];
+            applicant.Job = null;
+            applicant.WorkStatus = WorkStatus.Working;
+            applicant.HouseholdLevel = 95;
+
+            (decimal income, bool household) = HomeRentalRules.ApplicantIncome(world, Content, applicant);
+            Assert.True(household);
+            Assert.Equal(ListingRules.HouseholdIncome(world, Content, applicant), income);
+
+            applicant.WorkStatus = WorkStatus.Unemployed;
+            Assert.Equal(0, HomeRentalRules.ApplicantIncome(world, Content, applicant).Income);
+        }
+
+        [Fact]
         public void AlElegir_RecibeLaGarantiaYElPrimerMes_YElArrendatarioSeMuda()
         {
             LifeSession session = WithApplicants();

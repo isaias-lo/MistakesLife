@@ -160,16 +160,16 @@ namespace MistakesLife.Core.Presentation
 
         private TenantApplicantView Applicant(World world, Character player, Character applicant, decimal asked)
         {
-            decimal income = RoommateRules.Income(world, Session.Content, applicant);
+            (decimal income, bool household) = HomeRentalRules.ApplicantIncome(world, Session.Content, applicant);
             string work = WorkLine(applicant);
             string incomeLabel = income <= 0 ? T("ui.arrendar.sin_ingresos")
-                : Text("ui.arrendar.gana", MoneyLabel(income), Percent(asked <= 0 ? 0 : (double)(income / asked) / 100));
+                : Text(household ? "ui.arrendar.hogar_gana" : "ui.arrendar.gana", MoneyLabel(income), Percent(asked <= 0 ? 0 : (double)(income / asked) / 100));
             bool knows = HomeRentalRules.KnowsDebts(player);
             string debts = !knows ? T("ui.arrendar.deudas.no_sabes") : T(applicant.Delinquent ? "ui.arrendar.deudas.si" : "ui.arrendar.deudas.no");
             HomeRentalRules.Reference reference = HomeRentalRules.ReferenceOf(world, Session.Content, player, applicant);
             string referenceKey = reference == HomeRentalRules.Reference.Good ? "buena" : reference == HomeRentalRules.Reference.Late ? "tarde" : "mala";
             return new TenantApplicantView(applicant.Id, FullName(applicant) + " · " + Text("ui.edad.anos", applicant.AgeInYears(world.Date)),
-                work.Length == 0 ? T("ui.arrendar.sin_trabajo") : work, incomeLabel, debts, knows && applicant.Delinquent,
+                work.Length == 0 ? T("ui.arrendar.sin_trabajo") : work, incomeLabel, income <= 0, debts, knows && applicant.Delinquent,
                 T("ui.arrendar.referencia." + referenceKey), reference != HomeRentalRules.Reference.Good);
         }
 

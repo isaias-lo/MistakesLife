@@ -7,12 +7,13 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class TenantApplicantView
     {
-        public TenantApplicantView(int personId, string name, string work, string income, string debts, bool debtsBad, string reference, bool referenceBad)
+        public TenantApplicantView(int personId, string name, string work, string income, bool incomeBad, string debts, bool debtsBad, string reference, bool referenceBad)
         {
             PersonId = personId;
             Name = name;
             Work = work;
             Income = income;
+            IncomeBad = incomeBad;
             Debts = debts;
             DebtsBad = debtsBad;
             Reference = reference;
@@ -29,6 +30,9 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"Gana $1.600.000 · 2,8 veces el arriendo".</summary>
         public string Income { get; }
+
+        /// <summary>Si no tiene ingresos (se marca con "−").</summary>
+        public bool IncomeBad { get; }
 
         /// <summary>"Sin deudas morosas", "Con deudas morosas" o "Sin corredor no sabes si tiene deudas".</summary>
         public string Debts { get; }

@@ -54,6 +54,7 @@ namespace MistakesLife.Core.Economy
             "ui.arrendar.fila.se_va",
             "ui.arrendar.fila.se_va_nota",
             "ui.arrendar.gana",
+            "ui.arrendar.hogar_gana",
             "ui.arrendar.garantia.nota",
             "ui.arrendar.garantia_mes",
             "ui.arrendar.garantia_meses",
@@ -361,6 +362,27 @@ namespace MistakesLife.Core.Economy
             double lies = Definition(content, player)?.ReferenceLies ?? 0;
             var random = new GameRandom(world.Seed ^ GameRandom.StableHash("referencia_arriendo." + applicant.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             return random.Chance(lies) ? Reference.Good : truth;
+        }
+
+        /// <summary>
+        /// Lo que muestra un postulante que gana al mes (a precios de hoy) y si es lo de su hogar: su
+        /// liquidación si tiene una pega del juego; si trabaja en otra cosa, lo que gana un hogar de su nivel
+        /// (deciles de ingreso de los hogares, ingreso_hogar_deciles); 0 si no trabaja.
+        /// </summary>
+        public static (decimal Income, bool Household) ApplicantIncome(World world, ContentDatabase content, Character applicant)
+        {
+            if (applicant.Job != null && applicant.LastPayslip != null)
+            {
+                return (applicant.LastPayslip.Net, false);
+            }
+
+            if (applicant.WorkStatus != WorkStatus.Working && applicant.Job == null)
+            {
+                return (0, false);
+            }
+
+            decimal household = ListingRules.HouseholdIncome(world, content, applicant);
+            return household > 0 ? (household, true) : (RoommateRules.Income(world, content, applicant), false);
         }
 
         /// <summary>Si sabe si ese postulante tiene deudas morosas: solo cuando la publica un corredor, que lo revisa.</summary>

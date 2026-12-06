@@ -383,8 +383,9 @@ namespace MistakesLife.Unity
             foreach (TenantApplicantView applicant in rental.Applicants)
             {
                 int id = applicant.PersonId;
-                var gains = new List<string> { applicant.Income };
+                var gains = new List<string>();
                 var losses = new List<string>();
+                (applicant.IncomeBad ? losses : gains).Add(applicant.Income);
                 (applicant.DebtsBad ? losses : gains).Add(applicant.Debts);
                 (applicant.ReferenceBad ? losses : gains).Add(applicant.Reference);
                 Pieces.OptionCard(_body, applicant.Name, string.Empty, applicant.Work, gains, losses,
