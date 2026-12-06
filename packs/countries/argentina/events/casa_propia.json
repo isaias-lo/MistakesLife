@@ -4,7 +4,7 @@
     "con": "corredor",
     "lugar": "lugar.visita_casa",
     "fecha": "visita_casa",
-    "condiciones": "jugador.pareja == nada",
+    "condiciones": "jugador.pareja == nada && !jugador.visita_vecino",
     "opciones": [
       {
         "texto": "opcion.argentina.casa.visita.quedarsela",
@@ -30,6 +30,14 @@
         ]
       },
       {
+        "texto": "opcion.argentina.casa.visita.preguntar_vecino",
+        "condiciones": "jugador.puede_preguntar_vecino",
+        "tendencia": "10 + jugador.responsabilidad / 5",
+        "efectos": [
+          "jugador.preguntar_vecino()"
+        ]
+      },
+      {
         "texto": "opcion.argentina.casa.visita.seguir_buscando",
         "tendencia": "15",
         "efectos": [
@@ -43,7 +51,7 @@
     "con": "corredor",
     "lugar": "lugar.visita_casa",
     "fecha": "visita_casa",
-    "condiciones": "jugador.pareja != nada",
+    "condiciones": "jugador.pareja != nada && !jugador.visita_vecino",
     "opciones": [
       {
         "texto": "opcion.argentina.casa.visita.con_pareja.quedarsela",
@@ -69,10 +77,141 @@
         ]
       },
       {
+        "texto": "opcion.argentina.casa.visita.con_pareja.preguntar_vecino",
+        "condiciones": "jugador.puede_preguntar_vecino",
+        "tendencia": "10 + jugador.responsabilidad / 5",
+        "efectos": [
+          "jugador.preguntar_vecino()"
+        ]
+      },
+      {
         "texto": "opcion.argentina.casa.visita.con_pareja.seguir_buscando",
         "tendencia": "15",
         "efectos": [
           "jugador.seguir_buscando_casa()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.casa.vecino.nada",
+    "con": "vecino_casa",
+    "lugar": "lugar.visita_casa",
+    "fecha": "visita_casa",
+    "condiciones": "jugador.visita_vecino && jugador.vecino_conto == 'nada'",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.vecino.quedarsela",
+        "tendencia": "40 + jugador.responsabilidad / 5",
+        "efectos": [
+          "jugador.elegir_casa()",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.vecino.ofrecer_menos",
+        "condiciones": "jugador.puede_ofrecer_casa",
+        "tendencia": "15",
+        "efectos": [
+          "jugador.ofrecer_casa()",
+          "persona.confianza += 1"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.vecino.pensarlo",
+        "tendencia": "20",
+        "efectos": [
+          "jugador.pensar_casa()"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.vecino.seguir_buscando",
+        "tendencia": "5",
+        "efectos": [
+          "jugador.seguir_buscando_casa()",
+          "persona.confianza += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.casa.vecino.humedad",
+    "con": "vecino_casa",
+    "lugar": "lugar.visita_casa",
+    "fecha": "visita_casa",
+    "condiciones": "jugador.visita_vecino && jugador.vecino_conto == 'humedad'",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.vecino.quedarsela_igual",
+        "tendencia": "20 + jugador.responsabilidad / 5",
+        "efectos": [
+          "jugador.elegir_casa()",
+          "persona.confianza += 1"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.vecino.ofrecer_menos",
+        "condiciones": "jugador.puede_ofrecer_casa",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.ofrecer_casa()",
+          "persona.confianza += 1"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.vecino.pensarlo",
+        "tendencia": "20",
+        "efectos": [
+          "jugador.pensar_casa()"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.vecino.seguir_buscando",
+        "tendencia": "25",
+        "efectos": [
+          "jugador.seguir_buscando_casa()",
+          "persona.confianza += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.casa.vecino.ruido",
+    "con": "vecino_casa",
+    "lugar": "lugar.visita_casa",
+    "fecha": "visita_casa",
+    "condiciones": "jugador.visita_vecino && jugador.vecino_conto == 'ruido'",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.vecino.quedarsela_igual",
+        "tendencia": "20 + jugador.responsabilidad / 5",
+        "efectos": [
+          "jugador.elegir_casa()",
+          "persona.confianza += 1"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.vecino.ofrecer_menos",
+        "condiciones": "jugador.puede_ofrecer_casa",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.ofrecer_casa()",
+          "persona.confianza += 1"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.vecino.pensarlo",
+        "tendencia": "20",
+        "efectos": [
+          "jugador.pensar_casa()"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.vecino.seguir_buscando",
+        "tendencia": "25",
+        "efectos": [
+          "jugador.seguir_buscando_casa()",
+          "persona.confianza += 1"
         ]
       }
     ]
@@ -105,7 +244,7 @@
     "con": "corredor",
     "lugar": "lugar.visita_casa",
     "fecha": "tramite_casa",
-    "condiciones": "jugador.tramite_casa == 'promesa'",
+    "condiciones": "jugador.tramite_casa == 'promesa' && jugador.dominio_casa == ''",
     "opciones": [
       {
         "texto": "opcion.argentina.casa.reserva.firmar",
@@ -117,11 +256,72 @@
         ]
       },
       {
+        "texto": "opcion.argentina.casa.reserva.revisar_dominio",
+        "condiciones": "jugador.puede_revisar_dominio",
+        "tendencia": "8 + jugador.responsabilidad / 6",
+        "efectos": [
+          "jugador.revisar_dominio()",
+          "persona.confianza += 1"
+        ]
+      },
+      {
         "texto": "opcion.argentina.casa.reserva.no_firmar",
         "tendencia": "5",
         "efectos": [
           "jugador.echarse_atras_casa()",
           "persona.confianza -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.casa.reserva.dominio_ok",
+    "con": "corredor",
+    "lugar": "lugar.visita_casa",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'promesa' && jugador.dominio_casa == 'ok'",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.reserva.dominio_ok.firmar",
+        "condiciones": "jugador.puede_firmar_promesa",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.firmar_promesa()",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.reserva.dominio_ok.no_firmar",
+        "tendencia": "5",
+        "efectos": [
+          "jugador.echarse_atras_casa()",
+          "persona.confianza -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.casa.dominio_no_calza",
+    "con": "corredor",
+    "lugar": "lugar.visita_casa",
+    "fecha": "tramite_casa",
+    "condiciones": "jugador.tramite_casa == 'promesa' && jugador.dominio_casa == 'no_calza'",
+    "opciones": [
+      {
+        "texto": "opcion.argentina.casa.dominio_no_calza.denunciar",
+        "tendencia": "50 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.denunciar_falso_dueno()",
+          "persona.confianza += 3",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.casa.dominio_no_calza.irse",
+        "tendencia": "20",
+        "efectos": [
+          "jugador.echarse_atras_casa()",
+          "jugador.felicidad -= 3"
         ]
       }
     ]

@@ -182,6 +182,41 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void ElInformeDeDominio_CuestaUnosDolares_YConUnFalsoDuenoSeDenunciaSinPerderLaReserva()
+        {
+            LifeSession session = WithCash();
+            World world = session.World;
+            Character player = world.Player;
+            HomePaperwork papers = player.HomePurchase!.Paperwork!;
+            papers.PendingSince = world.Date;
+            papers.FakeSeller = true;
+            decimal dollar = PurchaseRules.UnitValue(world, Content, player);
+
+            Assert.True(PaperworkRules.CanCheckDeed(world, Content, player));
+            Assert.Equal(System.Math.Round(15m * dollar), PaperworkRules.DeedCost(world, Content, player));
+            decimal before = player.Money;
+            PaperworkRules.CheckDeed(world, Content, player);
+            Assert.Equal(before - PaperworkRules.DeedCost(world, Content, player), player.Money);
+
+            papers.PendingSince = world.Date;
+            Assert.Equal(PaperworkRules.DeedMismatch, PaperworkRules.DeedResult(world, player));
+            decimal afterDeed = player.Money;
+            PaperworkRules.ReportFakeSeller(world, Content, player);
+            Assert.Null(player.HomePurchase);
+            Assert.Equal(afterDeed, player.Money);
+        }
+
+        [Fact]
+        public void EnArgentina_LaPropiedadPuedeEsconderHumedadORuido_PeroNoDeudaDeExpensas()
+        {
+            LifeSession session = WithCash();
+            PaperworkDefinition definition = PaperworkRules.Definition(Content, session.World.Player)!;
+
+            Assert.Equal(new[] { HomeVisitRules.Damp, HomeVisitRules.Noise }, definition.Secrets.Keys.OrderBy(k => k));
+            Assert.Equal(0.05, definition.FakeSeller);
+        }
+
+        [Fact]
         public void LasLineasNuevas_LleganPorCorreoOMensajito()
         {
             foreach (string key in new[] { PaperworkRules.TitlesJournal(PaperworkRules.InhibitionProblem) })
@@ -201,6 +236,13 @@ namespace MistakesLife.Core.Tests
             Assert.Contains("evento.argentina.casa.titulos", seen);
             Assert.Contains("evento.argentina.casa.firma", seen);
             Assert.Contains("evento.argentina.casa.llaves", seen);
+
+            // Los retos de Argentina (D7b-2b-2): el vecino y el informe de dominio con el falso dueño.
+            Assert.Contains("evento.argentina.casa.vecino.nada", seen);
+            Assert.Contains("evento.argentina.casa.vecino.humedad", seen);
+            Assert.Contains("evento.argentina.casa.vecino.ruido", seen);
+            Assert.Contains("evento.argentina.casa.reserva.dominio_ok", seen);
+            Assert.Contains("evento.argentina.casa.dominio_no_calza", seen);
         }
     }
 }
