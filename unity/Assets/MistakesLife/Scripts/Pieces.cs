@@ -2491,12 +2491,12 @@ namespace MistakesLife.Unity
 
                 // La marca va en la letra de máquina, la única de las nuestras que trae ✓, × y ↺.
                 string mark = kind == 0 ? "✓" : kind == 1 ? "×" : "↺";
-                Color ink = kind == 1 ? Theme.MutedInk : Theme.Ink;
-                TextMeshProUGUI sign = UiFactory.Label(chip, mark, TextSize.Note, ink, FontStyles.Bold, Face.Mono);
+                Color markInk = kind == 1 ? Theme.MutedInk : Theme.Ink;
+                TextMeshProUGUI sign = UiFactory.Label(chip, mark, TextSize.Note, markInk, FontStyles.Bold, Face.Mono);
                 sign.raycastTarget = false;
                 sign.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0;
                 FontStyles style = kind == 1 ? FontStyles.Strikethrough : FontStyles.Bold;
-                TextMeshProUGUI words = UiFactory.Label(chip, label, TextSize.Note, ink, style);
+                TextMeshProUGUI words = UiFactory.Label(chip, label, TextSize.Note, markInk, style);
                 words.raycastTarget = false;
                 words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             }
