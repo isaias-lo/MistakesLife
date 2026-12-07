@@ -210,6 +210,15 @@ namespace MistakesLife.Unity
                     break;
                 case Page.Rent:
                     DrawRent(presenter);
+
+                    // Cada hoja de la app empieza arriba, con tu aviso o tu casa a la vista.
+                    UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+                    if (_body.GetComponentInParent<UnityEngine.UI.ScrollRect>() is UnityEngine.UI.ScrollRect scroll)
+                    {
+                        scroll.StopMovement();
+                        scroll.verticalNormalizedPosition = 1f;
+                    }
+
                     break;
                 default:
                     DrawHome(presenter);

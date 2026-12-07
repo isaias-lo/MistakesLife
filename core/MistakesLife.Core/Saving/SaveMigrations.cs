@@ -585,9 +585,13 @@ namespace MistakesLife.Core.Saving
             // tiene noches en "Tus noches", ni costumbre para volver, ni denuncias.
             [97] = save => { },
 
-            // 98 → 99: arrendar tu casa propia (D7b-3b). Una casa guardada no tiene aviso ni arrendatario:
-            // se lee sin arriendo y el dueño la publica cuando quiera.
+            // 98 → 99: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
+            // cartas esperando: las primeras llegan en el mes que viene.
             [98] = save => { },
+
+            // 99 → 100: arrendar tu casa propia (D7b-3b). Una casa guardada no tiene aviso ni arrendatario:
+            // se lee sin arriendo y el dueño la publica cuando quiera.
+            [99] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

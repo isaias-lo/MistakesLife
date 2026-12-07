@@ -80,6 +80,15 @@ namespace MistakesLife.Core.Saving
                     PersonId = p.PersonId,
                     AvailableOptions = p.AvailableOptions.ToList(),
                 }).ToList(),
+                Cards = world.Cards.Count == 0 ? null : world.Cards.Select(p => new PendingEventData
+                {
+                    EventId = p.EventId,
+                    CharacterId = p.CharacterId,
+                    Week = p.Date.TotalWeeks,
+                    SeedId = p.SeedId,
+                    PersonId = p.PersonId,
+                    AvailableOptions = p.AvailableOptions.ToList(),
+                }).ToList(),
                 EventHistory = world.EventHistory.Select(e => new EventRecordData
                 {
                     Week = e.Date.TotalWeeks,

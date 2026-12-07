@@ -264,7 +264,7 @@ namespace MistakesLife.Unity
             row.childControlHeight = true;
             row.childForceExpandWidth = true;
             row.childForceExpandHeight = false;
-            Pieces.AppButton(buttons, brand, "✕ " + presenter.Text("ui.arrendar.boton.pasar"), false, () => swipe.Throw(0));
+            Pieces.AppButton(buttons, brand, "× " + presenter.Text("ui.arrendar.boton.pasar"), false, () => swipe.Throw(0));
             string yes = applicant.Offer.Length > 0 ? presenter.Text("ui.arrendar.boton.aceptar_oferta", applicant.OfferAmount) : presenter.Text("ui.arrendar.boton.elegir");
             Pieces.AppButton(buttons, brand, "✓ " + yes, true, () => swipe.Throw(1));
             if (applicant.Middle.Length > 0)

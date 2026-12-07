@@ -303,7 +303,7 @@ namespace MistakesLife.Unity
         /// <summary>
         /// La carta de una persona que postula (rediseño de Arrendarla, idea 17 de la carta que se desliza):
         /// su carnet en papel beige (foto, nombre, edad y trabajo), una fila por dato con su timbre (✓ bueno,
-        /// ✕ malo, ? no se sabe: nunca solo el color), lo que dijo quien la conoce entre comillas y las notas
+        /// × malo, ? no se sabe: nunca solo el color), lo que dijo quien la conoce entre comillas y las notas
         /// de abajo. Detrás asoman las cartas que siguen. Devuelve la carta, para ponerle <see cref="CardSwipe"/>.
         /// </summary>
         public static RectTransform PersonCard(Transform parent, AppBrand brand, Texture? face, string name, string age, string work,
@@ -349,7 +349,7 @@ namespace MistakesLife.Unity
             {
                 RectTransform row = Line(card, "Dato");
                 Color ink = tone > 0 ? brand.Good : tone < 0 ? brand.Bad : brand.MutedInk;
-                string mark = tone > 0 ? "✓ " : tone < 0 ? "✕ " : string.Empty;
+                string mark = tone > 0 ? "✓ " : tone < 0 ? "× " : string.Empty;
                 RectTransform seal = UiFactory.Child(row, "Timbre");
                 HorizontalLayoutGroup sealLayout = seal.gameObject.AddComponent<HorizontalLayoutGroup>();
                 sealLayout.padding = new RectOffset(14, 14, 8, 8);
