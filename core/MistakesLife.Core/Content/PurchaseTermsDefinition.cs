@@ -130,5 +130,13 @@ namespace MistakesLife.Core.Content
         /// <summary>Si no te alcanza el pie: a quién de tu familia le pides ayuda y cuánto te puede dar (D7b-1c2). Null si el país no lo tiene.</summary>
         [JsonProperty("ayuda_pie")]
         public DownPaymentHelpDefinition? DownPaymentHelp { get; set; }
+
+        /// <summary>Cuánto vale tu casa con los años (D7b-3a), o null si el país todavía no lo tiene.</summary>
+        [JsonProperty("valor_casa")]
+        public HomeValueDefinition? HomeValue { get; set; }
+
+        /// <summary>Los impuestos que paga el dueño de una casa (D7b-3a): contribuciones, ABL, Inmobiliario.</summary>
+        [JsonProperty("impuestos_casa")]
+        public List<PropertyTaxDefinition> PropertyTaxes { get; set; } = new List<PropertyTaxDefinition>();
     }
 }

@@ -393,6 +393,13 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.MotherId));
                 case "vive_con_papa":
                     return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.FatherId));
+                case "hermanastro":
+                    {
+                        Character? step = BirthFamilyRules.StepSiblings(((EventScope)scope).World, _character).FirstOrDefault(c => c.IsAlive);
+                        return step == null ? Value.Null : Value.FromObject(new CharacterObject(step, _character));
+                    }
+                case "abuelos_vivos":
+                    return Value.FromNumber(BirthFamilyRules.LivingGrandparents(((EventScope)scope).World, _character));
                 case "en_viudez":
                     return Value.FromBool(CoupleRules.WeeksWidowed(((EventScope)scope).World, _character).HasValue);
                 case "semanas_viudez":
@@ -1330,6 +1337,27 @@ namespace MistakesLife.Core.Events
 
                     FamilyFactory.CreatePartner(((EventScope)scope).World, ((EventScope)scope).Content, _character, gender);
                     return Value.Null;
+                case "nueva_pareja":
+                    {
+                        // La pareja nueva de alguien que nadie juega (tu mamá o tu papá después de
+                        // separarse o enviudar): el jugador forma pareja solo saliendo con alguien.
+                        NoArguments(method, args);
+                        EventScope events = (EventScope)scope;
+                        events.RequireWritable("jugador.nueva_pareja");
+                        if (_character.Id == events.World.PlayerId)
+                        {
+                            throw new ScriptException("nueva_pareja(): es para tu mamá o tu papá, no para el jugador.");
+                        }
+
+                        if (!_character.PartnerId.HasValue)
+                        {
+                            Character partner = FamilyFactory.CreatePartner(events.World, events.Content, _character);
+                            // Puede traer hijos de antes: los hermanastros del jugador.
+                            BirthFamilyRules.CreateStepChildren(events.World, events.Content, partner);
+                        }
+
+                        return Value.Null;
+                    }
                 case "salir_con":
                     {
                         NoArguments(method, args);
@@ -1407,6 +1435,18 @@ namespace MistakesLife.Core.Events
                     }
 
                     return Value.Null;
+                case "criarse_con":
+                    {
+                        string key = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador.criarse_con");
+                        if (key != Content.BirthFamilyDefinition.Relatives && key != Content.BirthFamilyDefinition.Residence)
+                        {
+                            throw new ScriptException($"jugador.criarse_con('{key}'): debe ser 'familia' o 'residencia'.");
+                        }
+
+                        BirthFamilyRules.RaiseBy(_character, key);
+                        return Value.Null;
+                    }
                 case "terminar_union":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.terminar_union");
@@ -1506,6 +1546,17 @@ namespace MistakesLife.Core.Events
                     MistakesLife.Core.Health.MedicalRecordRules.Note(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method),
                         args.Length == 2 ? args[1].AsText(method) : MistakesLife.Core.Health.MedicalEntry.Treated, ((EventScope)scope).Person, null);
                     return Value.Null;
+                case "retirar_remedio":
+                    // D8-E1c: en la opción del Cesfam, la farmacia del consultorio entrega gratis el
+                    // remedio de la receta, si lo tiene; si no, la receta se compra en la farmacia.
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text || ((EventScope)scope).Content.Diagnosis(args[0].AsText(method)) == null)
+                    {
+                        throw new ScriptException($"jugador.{method}: espera el diagnóstico de la receta, por ejemplo {method}('diagnostico.lumbago').");
+                    }
+
+                    MistakesLife.Core.Health.MedicineRules.FromClinic(((EventScope)scope).Content, _character, args[0].AsText(method));
+                    return Value.Null;
                 case "dar_licencia":
                 case "dar_licencia_mutual":
                     {
@@ -1530,6 +1581,19 @@ namespace MistakesLife.Core.Events
                 case "vender_acciones_tu_empresa":
                     ((EventScope)scope).RequireWritable("jugador.vender_acciones_tu_empresa");
                     Economy.StockMarketRules.SellEmployerShares(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "junta_palabra":
+                    ((EventScope)scope).RequireWritable("jugador.junta_palabra");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text || !Economy.StockMeetingRules.Questions.Contains(args[0].AsText(method)))
+                    {
+                        throw new ScriptException("jugador.junta_palabra: espera 'dividendo' o 'trabajadores', por ejemplo junta_palabra('dividendo').");
+                    }
+
+                    Economy.StockMeetingRules.Speak(((EventScope)scope).World, _character, args[0].AsText(method));
+                    return Value.Null;
+                case "junta_saludar":
+                    ((EventScope)scope).RequireWritable("jugador.junta_saludar");
+                    Economy.StockMeetingRules.Greet(((EventScope)scope).World, _character);
                     return Value.Null;
                 case "reaccionar_desplome":
                     ((EventScope)scope).RequireWritable("jugador.reaccionar_desplome");
@@ -1833,6 +1897,13 @@ namespace MistakesLife.Core.Events
 
                     MistakesLife.Core.Health.HealthPlaceRules.Attend(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
+                case "riesgo_enfermedad":
+                    // Enfermedades comunes (parte 1): por cuánto multiplican hoy su riesgo las causas que tiene.
+                    string sickId = EventScope.SingleText("jugador." + method, args);
+                    return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.RiskFactor(((EventScope)scope).World, ((EventScope)scope).Content, _character, sickId));
+                case "semanas_desde_diagnostico":
+                    string sinceId = EventScope.SingleText("jugador." + method, args);
+                    return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.WeeksSince(_character, sinceId, ((EventScope)scope).World.Date) ?? NeverAttendedWeeks);
                 case "riesgo":
                     string riskId = EventScope.SingleText("jugador." + method, args);
                     var risk = MistakesLife.Core.Health.MedicalRecordRules.Risks(((EventScope)scope).World, ((EventScope)scope).Content, _character)

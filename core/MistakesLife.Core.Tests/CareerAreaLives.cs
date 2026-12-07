@@ -768,8 +768,37 @@ namespace MistakesLife.Core.Tests
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
             }
 
+            // La caída en la casa (D8-3b parte 3) pasa unas 0,3 veces al año con la secuela: en 10
+            // semanas dependía de la suerte (y de cuántos momentos más tenía esa vida). Se siguen
+            // vidas con la pensión aprobada, hasta dos años cada una, hasta que pase.
+            for (int i = 0; i < 20 && !seen.Contains(HomeFallEvent); i++)
+            {
+                var session = new LifeSession(content, 2700 + (ulong)i, "pais.chile");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Pension.HasValue)
+                {
+                    continue;
+                }
+
+                player.Disability = new Health.Disability(world.Date, "diagnostico.cancer", "secuela.movilidad_reducida", Health.DisabilityStatus.Approved)
+                {
+                    Degree = Health.DisabilityDegree.Total,
+                    Decided = world.Date,
+                    Pension = 300000,
+                    Payer = Health.DisabilityRules.InsuredPayer,
+                    Step = Health.DisabilityRules.JobStep,
+                };
+                int before = world.EventHistory.Count;
+                PlayUntilWeek(session, player.AgeInWeeks(world.Date) + (2 * GameDate.WeeksPerYear));
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
             return seen;
         }
+
+        private const string HomeFallEvent = "evento.chile.invalidez.caida_casa";
 
         /// <summary>
         /// Vidas de 25 años con Flechazo que hacen match, conversan e invitan a una cita en cada
@@ -1112,16 +1141,20 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
-        /// La separación de los papás en Argentina (familias F2a). Las vidas al azar nacen en Chile,
-        /// así que acá se juegan niños en Argentina hasta los 8 y, si sus papás siguen juntos, les
-        /// pasa la separación (StartNow revisa sus condiciones).
+        /// La familia que cambia en la infancia (familias F2): un hermano menor, la separación de
+        /// los papás, sus parejas nuevas, un medio hermano y quedarse sin papás. Las vidas al azar
+        /// nacen en Chile y casi nunca se quedan sin papás siendo menores, así que acá se juegan
+        /// niños hasta los 8 en ese país y les pasa cada momento en orden (StartNow revisa sus
+        /// condiciones); a un tercio se le mueren los dos papás.
         /// </summary>
-        public static HashSet<string> ArgentinaParentsSplitEvents(ContentDatabase content, int lives, int startAge = 8)
+        public static HashSet<string> ChildhoodFamilyEvents(ContentDatabase content, string country, int lives, int startAge = 8)
         {
             var seen = new HashSet<string>();
+            string prefix = "evento." + country.Substring("pais.".Length) + ".familia.";
+            string[] steps = { "nuevo_hermano", "separacion_papas", "pension_fijada", "pension_no_llego", "pareja_mama", "pareja_papa", "hermanastros", "hermano_papa" };
             for (int i = 0; i < lives; i++)
             {
-                var session = new LifeSession(content, 2500 + (ulong)i, "pais.argentina");
+                var session = new LifeSession(content, 2500 + (ulong)i, country);
                 Play(session, startAge);
                 World world = session.World;
                 if (!world.Player.IsAlive || session.Pending != null)
@@ -1130,9 +1163,30 @@ namespace MistakesLife.Core.Tests
                 }
 
                 int before = world.EventHistory.Count;
-                if (session.Events.StartNow(world, "evento.argentina.familia.separacion_papas"))
+                foreach (string step in steps)
                 {
-                    PlayUntilWeek(session, world.Player.AgeInWeeks(world.Date) + 1);
+                    if (world.Player.IsAlive && session.Pending == null && session.Events.StartNow(world, prefix + step))
+                    {
+                        PlayUntilWeek(session, world.Player.AgeInWeeks(world.Date) + 1);
+                    }
+                }
+
+                if (i % 3 == 0 && world.Player.IsAlive && session.Pending == null)
+                {
+                    foreach (int? id in new[] { world.Player.MotherId, world.Player.FatherId })
+                    {
+                        if (id.HasValue && world.TryGetCharacter(id.Value, out Character? parent) && parent.IsAlive)
+                        {
+                            int? partnerBefore = parent.PartnerId;
+                            parent.Die(world.Date);
+                            GriefRules.Register(world, world.Player, parent, world.Date, partnerBefore);
+                        }
+                    }
+
+                    if (session.Events.StartNow(world, prefix + "sin_papas"))
+                    {
+                        PlayUntilWeek(session, world.Player.AgeInWeeks(world.Date) + 1);
+                    }
                 }
 
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
@@ -1228,6 +1282,69 @@ namespace MistakesLife.Core.Tests
                 int before = world.EventHistory.Count;
                 session.RequestMortgage(0.25, 20);
                 PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 4);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
+        /// Mercado 4b: vidas en Chile con acciones que deciden ir en persona a la junta de
+        /// accionistas (el simulador no usa Mercado), para el momento en el salón del hotel.
+        /// </summary>
+        public static HashSet<string> StockMeetingEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3500 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile")
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Devices.PhoneRules.CreateMail(world, player);
+                if (player.Account == null)
+                {
+                    Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(scope);
+                }
+
+                player.Money = 3000000m;
+                Economy.StockMarketRules.Ensure(world, content, "pais.chile");
+                Content.StockMarketDefinition definition = content.GetCountry("pais.chile").Economy!.StockMarket!;
+                string share = definition.Instruments.Where(d => d.IsShare).OrderBy(d => d.Id).ElementAt(i % 5).Id;
+                Economy.StockMarketRules.Buy(world, content, player, share, 100);
+
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (2 * GameDate.WeeksPerYear);
+                while (player.IsAlive && world.Date.TotalWeeks < target)
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        session.Choose(pending.AvailableOptions[i % pending.AvailableOptions.Count]);
+                        continue;
+                    }
+
+                    // Apenas llega la citación, decide ir en persona.
+                    if (Economy.StockMeetingRules.Pending(world, player, share) is Economy.StockMeeting meeting && !meeting.InPerson)
+                    {
+                        Economy.StockMeetingRules.GoInPerson(world, content, player, share, true);
+                    }
+
+                    session.Advance(1);
+                }
+
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
             }
 

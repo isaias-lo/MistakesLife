@@ -89,6 +89,12 @@ namespace MistakesLife.Unity
             _limitSteps = limitSteps;
         }
 
+        /// <summary>Para las capturas: deja la pantalla bajada hasta la tarjeta de la junta de accionistas.</summary>
+        public static bool ShowMeetingForCapture { get; set; }
+
+        /// <summary>Hasta dónde bajar en las capturas: la tarjeta de la junta en Hoy, y en la ficha quién vota (para que se vean los botones de votar).</summary>
+        private static RectTransform? _meetingCard;
+
         /// <summary>Lo que contestó la corredora a tu última orden (se muestra una vez, arriba de Lo tuyo).</summary>
         private static BankAnswerView? _answer;
 
@@ -103,6 +109,7 @@ namespace MistakesLife.Unity
             }
 
             Tabs(frame, page);
+            _meetingCard = null;
             switch (page)
             {
                 case Page.Market:
@@ -122,6 +129,35 @@ namespace MistakesLife.Unity
                     DrawToday(frame, view);
                     break;
             }
+
+            if (ShowMeetingForCapture && _meetingCard != null)
+            {
+                ScrollTo(frame.Body, _meetingCard);
+            }
+        }
+
+        /// <summary>Baja la lista hasta que esa tarjeta quede arriba (solo para las capturas: en el juego, el jugador baja con el dedo).</summary>
+        private static void ScrollTo(RectTransform body, RectTransform target)
+        {
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+            ScrollRect? scroll = body.GetComponentInParent<ScrollRect>();
+            if (scroll == null)
+            {
+                return;
+            }
+
+            RectTransform viewport = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;
+            float hidden = body.rect.height - viewport.rect.height;
+            if (hidden <= 0f)
+            {
+                return;
+            }
+
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            float top = body.rect.yMax - body.InverseTransformPoint(corners[1]).y;
+            scroll.verticalNormalizedPosition = Mathf.Clamp01(1f - ((top - 40f) / hidden));
         }
 
         /// <summary>Las tres páginas arriba; la abierta va en el color de Mercado, en negrita y con un punto (nunca solo el color).</summary>
@@ -708,6 +744,7 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = frame.Presenter;
             RectTransform card = UiFactory.Column(frame.Body, "Junta", 20, 10, Theme.MercadoCard);
+            _meetingCard ??= card;
             Kicker(card, meeting.Name.ToUpperInvariant(), Theme.MercadoYours);
             Title(card, meeting.DateLabel, TextSize.Emphasis, Theme.MercadoInk);
             if (meeting.Held)
@@ -730,9 +767,11 @@ namespace MistakesLife.Unity
             if (!compact)
             {
                 Kicker(card, presenter.Text("ui.mercado.junta.quien_vota"));
+                RectTransform owners = UiFactory.Column(card, "Quién vota", 0, 10);
+                _meetingCard = owners;
                 foreach (MercadoOwnerView owner in meeting.Owners)
                 {
-                    Owner(card, owner);
+                    Owner(owners, owner);
                 }
 
                 UiFactory.Label(card, meeting.SeatLabel, TextSize.Note, Theme.MercadoMuted);
@@ -742,6 +781,7 @@ namespace MistakesLife.Unity
             {
                 Kicker(card, presenter.Text("ui.mercado.junta.dividendo_pregunta"));
                 RectTransform votes = Row(card, "Voto del dividendo", 8);
+                _meetingCard = votes;
                 VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.a_favor"), meeting, StockMeetingVote.InFavor, meeting.Director, meeting.Vote == StockMeetingVote.InFavor, page, instrumentId);
                 VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.en_contra"), meeting, StockMeetingVote.Against, meeting.Director, meeting.Vote == StockMeetingVote.Against, page, instrumentId);
                 VoteButton(frame, votes, presenter.Text("ui.mercado.junta.boton.abstencion"), meeting, StockMeetingVote.Abstain, meeting.Director, meeting.Vote == StockMeetingVote.Abstain, page, instrumentId);
@@ -755,6 +795,33 @@ namespace MistakesLife.Unity
             if (meeting.ResultLabel.Length > 0)
             {
                 UiFactory.Label(card, meeting.ResultLabel, TextSize.Note, Theme.MercadoInk);
+            }
+
+            // Parte 4b: ir en persona al salón del hotel (opcional; se va a una sola junta) y, después, lo que dice el acta de ti.
+            if (meeting.CanGoInPerson && !compact)
+            {
+                string id = meeting.InstrumentId;
+                bool going = meeting.InPerson;
+                Kicker(card, presenter.Text("ui.mercado.junta.en_persona_pregunta"));
+                Button go = ActionButton(card, presenter.Text(going ? "ui.mercado.junta.boton.no_ir" : "ui.mercado.junta.boton.ir"), going ? Theme.MercadoBack : Theme.MercadoSoft,
+                    going ? Theme.MercadoMuted : Theme.MercadoInk, () =>
+                    {
+                        presenter.GoToStockMeeting(id, !going);
+                        frame.Open(page, instrumentId);
+                    }, TextSize.Note, 96, 8);
+                Brand(go.GetComponentInChildren<TextMeshProUGUI>(), !going);
+            }
+
+            if (meeting.InPersonLabel.Length > 0)
+            {
+                UiFactory.Label(card, "✓ " + meeting.InPersonLabel, TextSize.Note, Theme.MercadoYours, FontStyles.Bold, Face.Mono);
+            }
+
+            if (meeting.SpokeLabel.Length > 0)
+            {
+                RectTransform minutes = UiFactory.Column(card, "Acta", 16, 0, Theme.MercadoSoft);
+                _meetingCard = minutes;
+                UiFactory.Label(minutes, meeting.SpokeLabel, TextSize.Note, Theme.MercadoInk);
             }
 
             if (compact)
@@ -773,6 +840,7 @@ namespace MistakesLife.Unity
             UiFactory.Label(line, owner.Label, TextSize.Note, owner.IsPlayer ? Theme.MercadoYours : Theme.MercadoInk, owner.IsPlayer ? FontStyles.Bold : FontStyles.Normal);
             Right(line, owner.ShareLabel, TextSize.Note, owner.IsPlayer ? Theme.MercadoYours : Theme.MercadoInk);
             RectTransform bar = Row(parent, "Barra", 0);
+            bar.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             bar.gameObject.AddComponent<LayoutElement>().preferredHeight = 14f;
             float share = Mathf.Clamp01((float)owner.Share);
             RectTransform fill = UiFactory.Child(bar, "Parte");

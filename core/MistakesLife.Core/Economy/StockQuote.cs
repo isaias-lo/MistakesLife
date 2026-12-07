@@ -49,6 +49,12 @@ namespace MistakesLife.Core.Economy
         /// <summary>El gerente general, una persona del mundo (solo acciones), o null si todavía no hay.</summary>
         public int? GeneralManagerId { get; internal set; }
 
+        /// <summary>
+        /// Quien preside el directorio (Mercado parte 4b), una persona del mundo, o null si todavía
+        /// nadie fue a su junta en persona. Preside la junta de accionistas.
+        /// </summary>
+        public int? ChairId { get; internal set; }
+
         /// <summary>El último dividendo por acción que pagó (0 si nunca).</summary>
         public decimal LastDividend { get; internal set; }
 

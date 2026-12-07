@@ -63,5 +63,16 @@ namespace MistakesLife.Core.Content
         /// <summary>Años máximos entre un hermano y el siguiente.</summary>
         [JsonProperty("anos_entre_hermanos_max")]
         public int SiblingGapMax { get; set; } = 6;
+
+        /// <summary>
+        /// Cuando tu mamá o tu papá empieza con una pareja nueva, qué parte de esas parejas trae
+        /// hijos de antes (tus hermanastros). 0 si el país no lo trae.
+        /// </summary>
+        [JsonProperty("pareja_con_hijos")]
+        public double PartnerWithChildren { get; set; }
+
+        /// <summary>Peso de que la pareja nueva traiga 1, 2, 3... hijos (la primera posición es 1). Si falta, trae uno.</summary>
+        [JsonProperty("hijos_de_la_pareja")]
+        public List<int> PartnerChildren { get; set; } = new List<int>();
     }
 }

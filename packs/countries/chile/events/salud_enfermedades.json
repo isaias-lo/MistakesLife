@@ -1,0 +1,458 @@
+[
+ {
+  "id": "evento.chile.enfermedad.resfrio",
+  "condiciones": "jugador.edad >= 18",
+  "probabilidad_anual": 0.25,
+  "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.resfrio')",
+  "lugar": "lugar.casa",
+  "enfriamiento_semanas": 26,
+  "veces_maximas": 4,
+  "variantes": [
+   "evento.chile.enfermedad.resfrio.2",
+   "evento.chile.enfermedad.resfrio.3",
+   "evento.chile.enfermedad.resfrio.4"
+  ],
+  "opciones": [
+   {
+    "texto": "opcion.enfermarse.consultorio",
+    "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
+    "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.cesfam')",
+     "jugador.anotar_ficha('diagnostico.resfrio')",
+     "jugador.retirar_remedio('diagnostico.resfrio')",
+     "jugador.salud += 2"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_bono",
+    "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.resfrio')",
+     "jugador.salud += 3"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_particular",
+    "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "si(jugador.prevision_privada, 60, 5)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.resfrio')",
+     "jugador.salud += 3"
+    ]
+   },
+   {
+    "texto": "opcion.enfermedad.aguantar.resfrio",
+    "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+    "efectos": [
+     "jugador.salud -= 1"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evento.chile.enfermedad.influenza",
+  "condiciones": "jugador.edad >= 18 && mundo.mes >= 5 && mundo.mes <= 9",
+  "probabilidad_anual": 0.12,
+  "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.influenza')",
+  "lugar": "lugar.casa",
+  "enfriamiento_semanas": 26,
+  "veces_maximas": 3,
+  "variantes": [
+   "evento.chile.enfermedad.influenza.2",
+   "evento.chile.enfermedad.influenza.3"
+  ],
+  "opciones": [
+   {
+    "texto": "opcion.enfermarse.consultorio",
+    "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
+    "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.cesfam')",
+     "jugador.anotar_ficha('diagnostico.influenza')",
+     "jugador.retirar_remedio('diagnostico.influenza')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.influenza', 7)",
+     "jugador.salud += 4"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_bono",
+    "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.influenza')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.influenza', 7)",
+     "jugador.salud += 5"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_particular",
+    "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "si(jugador.prevision_privada, 60, 5)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.influenza')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.influenza', 7)",
+     "jugador.salud += 5"
+    ]
+   },
+   {
+    "texto": "opcion.enfermedad.aguantar.influenza",
+    "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+    "efectos": [
+     "jugador.salud -= 6"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evento.chile.enfermedad.gastroenteritis",
+  "condiciones": "jugador.edad >= 18",
+  "probabilidad_anual": 0.08,
+  "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.gastroenteritis')",
+  "lugar": "lugar.casa",
+  "enfriamiento_semanas": 26,
+  "veces_maximas": 3,
+  "variantes": [
+   "evento.chile.enfermedad.gastroenteritis.2",
+   "evento.chile.enfermedad.gastroenteritis.3"
+  ],
+  "opciones": [
+   {
+    "texto": "opcion.enfermarse.consultorio",
+    "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
+    "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.cesfam')",
+     "jugador.anotar_ficha('diagnostico.gastroenteritis')",
+     "jugador.salud += 3"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_bono",
+    "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.gastroenteritis')",
+     "jugador.salud += 4"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_particular",
+    "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "si(jugador.prevision_privada, 60, 5)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.gastroenteritis')",
+     "jugador.salud += 4"
+    ]
+   },
+   {
+    "texto": "opcion.enfermedad.aguantar.gastroenteritis",
+    "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+    "efectos": [
+     "jugador.salud -= 3"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evento.chile.enfermedad.lumbago",
+  "condiciones": "jugador.edad >= 20",
+  "probabilidad_anual": 0.06,
+  "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.lumbago')",
+  "lugar": "lugar.casa",
+  "enfriamiento_semanas": 26,
+  "veces_maximas": 3,
+  "variantes": [
+   "evento.chile.enfermedad.lumbago.2",
+   "evento.chile.enfermedad.lumbago.3"
+  ],
+  "opciones": [
+   {
+    "texto": "opcion.enfermarse.consultorio",
+    "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
+    "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.cesfam')",
+     "jugador.anotar_ficha('diagnostico.lumbago')",
+     "jugador.retirar_remedio('diagnostico.lumbago')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.lumbago', 10)",
+     "jugador.salud += 4"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_bono",
+    "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.lumbago')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.lumbago', 10)",
+     "jugador.salud += 5"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_particular",
+    "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "si(jugador.prevision_privada, 60, 5)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.lumbago')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.lumbago', 10)",
+     "jugador.salud += 5"
+    ]
+   },
+   {
+    "texto": "opcion.enfermedad.aguantar.lumbago",
+    "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+    "efectos": [
+     "jugador.salud -= 5"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evento.chile.enfermedad.tendinitis",
+  "condiciones": "jugador.edad >= 20 && jugador.trabaja",
+  "probabilidad_anual": 0.03,
+  "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.tendinitis')",
+  "lugar": "lugar.casa",
+  "enfriamiento_semanas": 26,
+  "veces_maximas": 2,
+  "variantes": [
+   "evento.chile.enfermedad.tendinitis.2"
+  ],
+  "opciones": [
+   {
+    "texto": "opcion.enfermarse.consultorio",
+    "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
+    "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.cesfam')",
+     "jugador.anotar_ficha('diagnostico.tendinitis')",
+     "jugador.retirar_remedio('diagnostico.tendinitis')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.tendinitis', 7)",
+     "jugador.salud += 3"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_bono",
+    "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.tendinitis')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.tendinitis', 7)",
+     "jugador.salud += 4"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_particular",
+    "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "si(jugador.prevision_privada, 60, 5)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.tendinitis')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.tendinitis', 7)",
+     "jugador.salud += 4"
+    ]
+   },
+   {
+    "texto": "opcion.enfermedad.aguantar.tendinitis",
+    "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+    "efectos": [
+     "jugador.salud -= 3"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evento.chile.enfermedad.estres",
+  "condiciones": "jugador.edad >= 18",
+  "probabilidad_anual": 0.06,
+  "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.estres')",
+  "lugar": "lugar.casa",
+  "enfriamiento_semanas": 26,
+  "veces_maximas": 3,
+  "variantes": [
+   "evento.chile.enfermedad.estres.2",
+   "evento.chile.enfermedad.estres.3"
+  ],
+  "opciones": [
+   {
+    "texto": "opcion.enfermarse.consultorio",
+    "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
+    "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.cesfam')",
+     "jugador.anotar_ficha('diagnostico.estres')",
+     "jugador.retirar_remedio('diagnostico.estres')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.estres', 21)",
+     "jugador.salud += 5"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_bono",
+    "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.estres')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.estres', 21)",
+     "jugador.salud += 6"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_particular",
+    "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "si(jugador.prevision_privada, 60, 5)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.estres')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.estres', 21)",
+     "jugador.salud += 6"
+    ]
+   },
+   {
+    "texto": "opcion.enfermedad.aguantar.estres",
+    "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+    "efectos": [
+     "jugador.salud -= 6"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evento.chile.enfermedad.depresion",
+  "condiciones": "jugador.edad >= 18",
+  "probabilidad_anual": 0.03,
+  "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.depresion')",
+  "lugar": "lugar.casa",
+  "dia_clave": true,
+  "enfriamiento_semanas": 26,
+  "veces_maximas": 2,
+  "tono": "grave",
+  "variantes": [
+   "evento.chile.enfermedad.depresion.2"
+  ],
+  "opciones": [
+   {
+    "texto": "opcion.enfermarse.consultorio",
+    "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
+    "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.cesfam')",
+     "jugador.anotar_ficha('diagnostico.depresion')",
+     "jugador.retirar_remedio('diagnostico.depresion')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.depresion', 60)",
+     "jugador.salud += 8"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_bono",
+    "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.depresion')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.depresion', 60)",
+     "jugador.salud += 9"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_particular",
+    "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "si(jugador.prevision_privada, 60, 5)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.depresion')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.dar_licencia('diagnostico.depresion', 60)",
+     "jugador.salud += 9"
+    ]
+   },
+   {
+    "texto": "opcion.enfermedad.aguantar.depresion",
+    "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+    "efectos": [
+     "jugador.salud -= 10"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evento.chile.enfermedad.insomnio",
+  "condiciones": "jugador.edad >= 18",
+  "probabilidad_anual": 0.05,
+  "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.insomnio')",
+  "lugar": "lugar.casa",
+  "enfriamiento_semanas": 26,
+  "veces_maximas": 2,
+  "variantes": [
+   "evento.chile.enfermedad.insomnio.2"
+  ],
+  "opciones": [
+   {
+    "texto": "opcion.enfermarse.consultorio",
+    "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
+    "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.cesfam')",
+     "jugador.anotar_ficha('diagnostico.insomnio')",
+     "jugador.retirar_remedio('diagnostico.insomnio')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.salud += 3"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_bono",
+    "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.insomnio')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.salud += 4"
+    ]
+   },
+   {
+    "texto": "opcion.enfermarse.consulta_particular",
+    "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
+    "tendencia": "si(jugador.prevision_privada, 60, 5)",
+    "efectos": [
+     "jugador.atenderse('atencion.chile.consulta_particular')",
+     "jugador.anotar_ficha('diagnostico.insomnio')",
+     "jugador.recibir_correo('correo.salud.diagnostico')",
+     "jugador.salud += 4"
+    ]
+   },
+   {
+    "texto": "opcion.enfermedad.aguantar.insomnio",
+    "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+    "efectos": [
+     "jugador.salud -= 3"
+    ]
+   }
+  ]
+ }
+]

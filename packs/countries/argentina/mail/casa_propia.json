@@ -29,5 +29,9 @@
   {"id": "correo.argentina.casa.porteno.tasacion_baja", "remitente": "remitente.banco_porteno", "tema": "banco", "al_anotar": ["diario.casa.tasacion.porteno.baja"]},
   {"id": "correo.argentina.casa.plata.tasacion_ok", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.tasacion.plata.ok"]},
   {"id": "correo.argentina.casa.plata.tasacion_baja", "remitente": "remitente.banco_plata", "tema": "banco", "al_anotar": ["diario.casa.tasacion.plata.baja"]},
-  {"id": "correo.argentina.casa.escritura", "remitente": "remitente.escribania", "tema": "banco", "al_anotar": ["diario.casa.inscrita"]}
+  {"id": "correo.argentina.casa.escritura", "remitente": "remitente.escribania", "tema": "banco", "al_anotar": ["diario.casa.inscrita"]},
+  {"id": "correo.argentina.abl.paga", "remitente": "remitente.agip", "tema": "estado", "al_anotar": ["diario.impuesto.argentina.abl.paga"]},
+  {"id": "correo.argentina.abl.exenta", "remitente": "remitente.agip", "tema": "estado", "al_anotar": ["diario.impuesto.argentina.abl.exenta"]},
+  {"id": "correo.argentina.inmobiliario.paga", "remitente": "remitente.arba", "tema": "estado", "al_anotar": ["diario.impuesto.argentina.inmobiliario.paga"]},
+  {"id": "correo.argentina.inmobiliario.exenta", "remitente": "remitente.arba", "tema": "estado", "al_anotar": ["diario.impuesto.argentina.inmobiliario.exenta"]}
 ]

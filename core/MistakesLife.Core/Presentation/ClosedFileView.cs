@@ -8,8 +8,11 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class ClosedFileView
     {
-        public ClosedFileView(string kicker, string name, string lived, IReadOnlyList<(string Id, string Label, bool Done)> seals, string count, string notDone)
+        public ClosedFileView(string kicker, string name, string lived, IReadOnlyList<(string Id, string Label, bool Done)> seals, string count, string notDone,
+            IReadOnlyList<string> odds, string oddsSource)
         {
+            Odds = odds;
+            OddsSource = oddsSource;
             Kicker = kicker;
             Name = name;
             Lived = lived;
@@ -32,6 +35,15 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"5 de 8 sellos de esta vida".</summary>
         public string Count { get; }
+
+        /// <summary>
+        /// Cuántas vidas logran cada sello, en el mismo orden que <see cref="Seals"/> ("Lo logra 1 de
+        /// cada 12 vidas"); vacío si el país no tiene la medición (D15-6f, idea 30).
+        /// </summary>
+        public IReadOnlyList<string> Odds { get; }
+
+        /// <summary>De dónde sale la cuenta: "Medido en 500 vidas jugadas por el simulador"; vacío si no hay.</summary>
+        public string OddsSource { get; }
 
         /// <summary>La palabra de un sello que faltó: "no logrado".</summary>
         public string NotDone { get; }

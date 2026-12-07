@@ -62,6 +62,11 @@ namespace MistakesLife.Core.Presentation
             "ui.inicio.continuar_titulo", "ui.inicio.continuar_detalle", "ui.inicio.escena_arriba", "ui.inicio.escena_abajo",
             "ui.inicio.tu_familia", "ui.inicio.tienda", "ui.inicio.configuracion", "ui.inicio.pronto",
             "ui.inicio.reemplazar", "ui.inicio.reemplazar_si", "ui.nacer.titulo", "ui.nacer.ayuda", "ui.nacer.elegir", "ui.nacer.otras",
+            "ui.nacer.registro", "ui.nacer.registro.pais.chile", "ui.nacer.registro.pais.argentina",
+            "ui.nacer.familia.ambos", "ui.nacer.familia.solo_mama", "ui.nacer.familia.solo_papa", "ui.nacer.familia.abuela",
+            "ui.nacer.familia.residencia", "ui.nacer.familia.con_abuelos", "ui.nacer.familia.un_hermano", "ui.nacer.familia.una_hermana",
+            "ui.nacer.familia.hermanos",
+            "ui.nacer.paso", "ui.nacer.siguiente", "ui.nacer.nacer", "ui.nacer.volver", "ui.nacer.como_naces", "ui.nacer.desde_cuando", "ui.nacer.como_vives", "ui.nacer.fila.pais", "ui.nacer.fila.pais_azar", "ui.nacer.fila.comuna", "ui.nacer.fila.comuna_azar", "ui.nacer.fila.familia", "ui.nacer.fila.familia_azar", "ui.nacer.fila.nombre", "ui.nacer.fila.empieza", "ui.nacer.fila.empieza_nacer", "ui.nacer.al_azar", "ui.nacer.al_azar_linea", "ui.nacer.crear", "ui.nacer.crear_linea", "ui.nacer.desde_nace", "ui.nacer.desde_nace_linea", "ui.nacer.desde_18", "ui.nacer.desde_18_linea", "ui.nacer.intensa", "ui.nacer.intensa_linea", "ui.nacer.agil", "ui.nacer.agil_linea", "ui.nacer.pronto", "ui.nacer.elegida",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
@@ -886,6 +891,11 @@ namespace MistakesLife.Core.Presentation
                 return BoardScene(captionKey);
             }
 
+            if (momentPlace == StockMeetingRules.MeetingPlace)
+            {
+                return StockMeetingScene(person, captionKey);
+            }
+
             MapPlaceDefinition? place = Session.Content.MapPlaceOfMoment(momentPlace);
             if (place == null)
             {
@@ -950,6 +960,26 @@ namespace MistakesLife.Core.Presentation
                 : Member(president, T("ui.invalidez.preside." + (president.Sex == Sex.Female ? "f" : "m")), false);
             var outing = new OutingView(Health.DisabilityRules.BoardPlace, Health.DisabilityRules.BoardShape, where, Member(player, string.Empty, true), companion);
             return new MomentSceneView(MomentSceneView.Out, null, outing, president?.Id, caption);
+        }
+
+        /// <summary>
+        /// Mercado 4b: el salón del hotel donde se hace la junta de accionistas a la que fuiste en
+        /// persona. Tú en una de las sillas y, de pie junto a la mesa del directorio, quien la preside.
+        /// </summary>
+        private MomentSceneView StockMeetingScene(Character? person, string? captionKey)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Character? chair = person ?? StockMeetingRules.Chair(world, player);
+            StockMeeting? meeting = StockMeetingRules.InPersonMoment(world, player);
+            string place = meeting == null ? T(StockMeetingRules.MeetingPlace)
+                : T(StockMeetingRules.MeetingPlace) + " · " + Text("ui.mercado.junta.de", T(meeting.InstrumentId));
+            string where = chair == null ? place : place + " · " + Text("ui.barrio.con", chair.FirstName);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            HomeMemberView? companion = chair == null ? null
+                : Member(chair, T("ui.mercado.junta.preside." + (chair.Sex == Sex.Female ? "f" : "m")), false);
+            var outing = new OutingView(StockMeetingRules.MeetingPlace, StockMeetingRules.MeetingShape, where, Member(player, string.Empty, true), companion);
+            return new MomentSceneView(MomentSceneView.Out, null, outing, chair?.Id, caption);
         }
 
         /// <summary>
@@ -5706,6 +5736,19 @@ namespace MistakesLife.Core.Presentation
             foreach (KeyValuePair<DiagnosisDefinition, Health.MedicalEntry?> pair in Health.MedicalRecordRules.Diagnoses(content, player, until))
             {
                 Health.MedicalEntry? entry = pair.Value;
+                if (pair.Key.Acute && entry != null)
+                {
+                    // Lo que va y viene (un resfrío, un lumbago): cuántas veces y la última, sin remedio diario.
+                    int times = player.MedicalRecord.Count(e => e.DiagnosisId == pair.Key.Id && e.Date.TotalWeeks <= until.TotalWeeks);
+                    string last = DateLabel(entry.Date);
+                    bool recent = until.WeeksSince(entry.Date) < ConsultWeeks;
+                    diagnoses.Add(new MedicalLineView(pair.Key.Id, T(pair.Key.Id),
+                        recent ? T("ui.ficha.estado." + entry.State) : T("ui.ficha.estado.agudo"),
+                        times == 1 ? Text("ui.ficha.una_vez", last) : Text("ui.ficha.veces", times, last),
+                        recent && entry.State == Health.MedicalEntry.Untreated ? MedicalLineView.ToneBad : MedicalLineView.ToneNeutral));
+                    continue;
+                }
+
                 GameDate? since = Health.MedicalRecordRules.Since(player, pair.Key.Id);
                 string when = since.HasValue ? Text("ui.ficha.desde", DateLabel(since.Value)) : T("ui.ficha.sin_fecha");
                 Character? doctor = entry?.DoctorId == null ? null : world.Characters.FirstOrDefault(c => c.Id == entry.DoctorId.Value);
@@ -6039,13 +6082,64 @@ namespace MistakesLife.Core.Presentation
             }
 
             bool female = player.Sex == Sex.Female;
+            Residence? residence = player.Residence;
             return new BirthView(
                 FullName(player),
                 female,
                 T(female ? "ui.nacer.nina" : "ui.nacer.nino"),
                 Place(player),
                 T(HomeLevelKey(player.HouseholdLevel)),
-                parents);
+                parents,
+                residence == null ? T("ui.nacer.registro") : T("ui.nacer.registro." + residence.CountryId),
+                T("ui.mes." + player.BirthDate.Month),
+                residence == null ? string.Empty : T(residence.CommuneId),
+                BirthFamily(player));
+        }
+
+        /// <summary>
+        /// Con quién vive quien nace, en pocas palabras, para la ficha de Nueva vida: sus papás,
+        /// solo uno, su abuela o una residencia, si es en la casa de sus abuelos y sus hermanos mayores.
+        /// </summary>
+        private string BirthFamily(Character player)
+        {
+            World world = Session.World;
+            string who;
+            if (player.Upbringing == Upbringing.Residence)
+            {
+                who = T("ui.nacer.familia.residencia");
+            }
+            else if (player.Upbringing == Upbringing.Relatives)
+            {
+                who = T("ui.nacer.familia.abuela");
+            }
+            else if (player.FatherId.HasValue && player.LivesWithId == player.FatherId)
+            {
+                who = T("ui.nacer.familia.solo_papa");
+            }
+            else if (!player.FatherId.HasValue || player.LivesWithId == player.MotherId)
+            {
+                who = T("ui.nacer.familia.solo_mama");
+            }
+            else
+            {
+                who = T("ui.nacer.familia.ambos");
+            }
+
+            if (player.Upbringing == Upbringing.WithGrandparents)
+            {
+                who = Text("ui.nacer.familia.con_abuelos", who);
+            }
+
+            List<Character> siblings = world.Characters
+                .Where(c => c.Id != player.Id && c.BirthDate < player.BirthDate
+                    && ((player.MotherId.HasValue && c.MotherId == player.MotherId) || (player.FatherId.HasValue && c.FatherId == player.FatherId)))
+                .ToList();
+            if (siblings.Count == 1)
+            {
+                return Text(siblings[0].Sex == Sex.Female ? "ui.nacer.familia.una_hermana" : "ui.nacer.familia.un_hermano", who);
+            }
+
+            return siblings.Count > 1 ? Text("ui.nacer.familia.hermanos", who, siblings.Count) : who;
         }
 
         /// <summary>El hogar en una frase, según su nivel (0 a 100).</summary>
@@ -6232,7 +6326,11 @@ namespace MistakesLife.Core.Presentation
         /// momento más importante que viviste ese año (pesa más un día clave; entre iguales, el
         /// más nuevo). Si ese año no pasó nada con lugar, tu casa. Nunca es null.
         /// </summary>
-        public MomentSceneView ChapterScene(ChapterView chapter)
+        public MomentSceneView ChapterScene(ChapterView chapter) =>
+            LivedScene(chapter) ?? new MomentSceneView(MomentSceneView.Home, null, null, null, T("ui.capitulo.titulo") + " · " + chapter.AgeLabel);
+
+        /// <summary>La escena de lo que más marcó ese año, o null si ese año no pasó nada con lugar.</summary>
+        private MomentSceneView? LivedScene(ChapterView chapter)
         {
             World world = Session.World;
             if (chapter.Photo?.PlaceKey != null)
@@ -6262,7 +6360,7 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
-            return new MomentSceneView(MomentSceneView.Home, null, null, null, T("ui.capitulo.titulo") + " · " + chapter.AgeLabel);
+            return null;
         }
 
         /// <summary>La foto del capítulo: el día de esa línea y, si se sabe, dónde y con quién.</summary>
@@ -6679,6 +6777,16 @@ namespace MistakesLife.Core.Presentation
             AddClose(mother, T("ui.relacion.madre"));
             AddClose(father, T("ui.relacion.padre"));
             AddClose(Find(player.SecondParentId), T(Find(player.SecondParentId)?.Gender == Gender.Female ? "ui.relacion.madre" : "ui.relacion.padre"));
+            // Padrastro o madrastra: la pareja nueva de tu mamá o tu papá (familias F2b).
+            foreach ((Character? parent, Character? other) in new[] { (mother, father), (father, mother) })
+            {
+                Character? stepParent = parent != null && parent.IsAlive ? Find(parent.PartnerId) : null;
+                if (stepParent != null && stepParent.Id != other?.Id)
+                {
+                    AddClose(stepParent, T(StepParentKey(stepParent, parent == mother)));
+                }
+            }
+
             AddClose(Find(player.PartnerId), T("ui.relacion.pareja"));
             if (player.LatePartnerId.HasValue && Find(player.LatePartnerId) is Character late && !late.IsAlive)
             {
@@ -6694,6 +6802,11 @@ namespace MistakesLife.Core.Presentation
             foreach (Character sibling in Siblings(player))
             {
                 AddClose(sibling, T(sibling.Gender == Gender.Female ? "ui.relacion.hermana" : "ui.relacion.hermano"));
+            }
+
+            foreach (Character step in BirthFamilyRules.StepSiblings(world, player))
+            {
+                AddClose(step, T(step.Gender == Gender.Female ? "ui.relacion.hermanastra" : step.Gender == Gender.Male ? "ui.relacion.hermanastro" : "ui.relacion.hermanastre"));
             }
 
             foreach (Character? parent in new[] { mother, father })
@@ -7139,6 +7252,11 @@ namespace MistakesLife.Core.Presentation
                 return current ? T("ui.relacion.colega") : T("ui.relacion.ex_colega" + g);
             }
 
+            if (StockMeetingRules.ChairedInstrument(world, person) is string chaired)
+            {
+                return Text("ui.relacion.presidencia" + g, T(chaired));
+            }
+
             if (person.HasFlag(Devices.FlechazoRules.MetFlag(player)))
             {
                 return T("ui.relacion.flechazo");
@@ -7166,6 +7284,12 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>Los hermanos y hermanas: hijos de la misma mamá o del mismo papá.</summary>
+        /// <summary>La relación con la pareja nueva de tu mamá o tu papá: padrastro, madrastra o, si no es ni hombre ni mujer, "pareja de tu mamá".</summary>
+        private static string StepParentKey(Character stepParent, bool ofMother) =>
+            stepParent.Gender == Gender.Female ? "ui.relacion.madrastra"
+            : stepParent.Gender == Gender.Male ? "ui.relacion.padrastro"
+            : ofMother ? "ui.relacion.pareja_de_mama" : "ui.relacion.pareja_de_papa";
+
         private IEnumerable<Character> Siblings(Character player)
         {
             World world = Session.World;
