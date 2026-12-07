@@ -224,7 +224,7 @@
   "ui.mercado.junta.preside.m": "Preside el directorio",
   "ui.relacion.presidencia.f": "Preside el directorio de {0}",
   "ui.relacion.presidencia.m": "Preside el directorio de {0}",
-  "ui.mercado.no.bloqueo": "Periodo de bloqueo: diriges esta empresa y este mes publica sus resultados. No puedes comprar ni vender sus acciones (Ley 18.045, art. 16).",
+  "ui.mercado.no.bloqueo": "Periodo de bloqueo: por tu cargo en esta empresa, y este mes publica sus resultados. No puedes comprar ni vender sus acciones (Ley 18.045, art. 16).",
   "ui.mercado.gerencia.camino": "Camino a gerente general",
   "ui.mercado.gerencia.hoy": "Hoy: {0}",
   "ui.mercado.gerencia.cargo_alto": "El cargo más alto de tu carrera: {0}",
@@ -247,5 +247,5 @@
   "ui.mercado.gerencia.nombrado": "Te nombró el directorio",
   "ui.mercado.gerencia.nombrado_en": "Te nombró el directorio en {0}",
   "ui.mercado.gerencia.bloqueo_ahora": "Acciones bloqueadas este mes: la empresa publica sus resultados y no puedes comprar ni vender sus acciones (Ley 18.045, art. 16).",
-  "ui.mercado.gerencia.bloqueo_proximo": "Diriges la empresa: el mes en que publica sus resultados no puedes comprar ni vender sus acciones. Próximo bloqueo: {0}."
+  "ui.mercado.gerencia.bloqueo_proximo": "Por tu cargo, el mes en que la empresa publica sus resultados no puedes comprar ni vender sus acciones. Próximo bloqueo: {0}."
 }
