@@ -290,6 +290,7 @@ namespace MistakesLife.Core.Events
             || (ev.OnAppointment && Health.HealthPlaceRules.IsDue(world, player))
             || (ev.OnSickLeaveRejected && Health.SickLeaveRules.CanAppeal(player))
             || (ev.OnDisabilityStep && Health.DisabilityRules.IsDue(player))
+            || (ev.OnNightStep && Night.NightRules.IsDue(player))
             || (ev.OnHouseVisit && Economy.HomeVisitRules.IsDue(world, player))
             || (ev.OnMortgageAnswer && Economy.MortgageRules.IsDue(player))
             || (ev.OnPaperwork && Economy.PaperworkRules.IsDue(world, player))

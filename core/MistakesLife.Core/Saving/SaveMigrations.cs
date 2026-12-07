@@ -576,6 +576,10 @@ namespace MistakesLife.Core.Saving
             // fue a ninguna y ninguna empresa tiene todavía a quien preside el directorio: llega la
             // primera vez que vas.
             [95] = save => { },
+
+            // 96 → 97: la noche (D8-E2). Una partida vieja nunca salió con el juego anotándolo: no
+            // tiene noches en "Tus noches", ni costumbre para volver, ni denuncias.
+            [96] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

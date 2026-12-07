@@ -246,6 +246,18 @@ namespace MistakesLife.Core.Saving
                 character.SickLeaves.Add(sickLeave);
             }
 
+            character.NightStep = d.NightStep ?? string.Empty;
+            character.NightRide = d.NightRide ?? string.Empty;
+            foreach (KeyValuePair<int, int> month in d.NightsByMonth ?? new Dictionary<int, int>())
+            {
+                character.NightsByMonth[month.Key] = month.Value;
+            }
+
+            foreach (PoliceReportData report in d.PoliceReports ?? new List<PoliceReportData>())
+            {
+                character.PoliceReports.Add(new Night.PoliceReport(report.Kind, Date(report.Week), report.Filed));
+            }
+
             if (d.Disability is DisabilityData disability)
             {
                 if (!Enum.TryParse(disability.Status, out Health.DisabilityStatus disabilityStatus) || !Enum.TryParse(disability.Degree, out Health.DisabilityDegree degree))

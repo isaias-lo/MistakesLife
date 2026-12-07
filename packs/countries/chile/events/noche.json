@@ -1,0 +1,284 @@
+[
+  {
+    "id": "evento.chile.noche.invitacion",
+    "con": "amigo",
+    "lugar": "lugar.bar",
+    "condiciones": "jugador.edad >= 18 && jugador.edad < 45 && jugador.tiene_celular && jugador.noche_paso == '' && !jugador.con_licencia",
+    "probabilidad_anual": 0.5,
+    "probabilidad_por": "si(jugador.en_horario('actividad.carrete') > 0, 2, 1) * (0.5 + jugador.extraversion / 100)",
+    "enfriamiento_semanas": 10,
+    "variantes": [
+      "evento.chile.noche.invitacion.2",
+      "evento.chile.noche.invitacion.3"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.invitacion.cierre",
+        "condiciones": "jugador.dinero >= precio(10000)",
+        "tendencia": "10 + jugador.extraversion / 2 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.dinero -= precio(10000)",
+          "jugador.felicidad += 4",
+          "jugador.energia -= 6",
+          "persona.carino += 3",
+          "jugador.salir_de_noche('tarde')",
+          "diario('diario.chile.noche.cierre')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.invitacion.temprano",
+        "condiciones": "jugador.dinero >= precio(5000)",
+        "tendencia": "20 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.dinero -= precio(5000)",
+          "jugador.felicidad += 2",
+          "jugador.energia -= 2",
+          "persona.carino += 1",
+          "jugador.salir_de_noche('temprano')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.invitacion.no",
+        "tendencia": "15 + jugador.responsabilidad / 4 + (100 - jugador.extraversion) / 4",
+        "efectos": [
+          "jugador.energia += 3",
+          "persona.carino -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.vuelta",
+    "fecha": "noche",
+    "lugar": "lugar.paradero",
+    "condiciones": "jugador.noche_paso == 'vuelta'",
+    "dia_clave": true,
+    "hora": "02:40",
+    "variantes": [
+      "evento.chile.noche.vuelta.2",
+      "evento.chile.noche.vuelta.3"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.vuelta.cabify",
+        "condiciones": "jugador.puede_volver('vuelta.cabify')",
+        "tendencia": "10 + jugador.responsabilidad / 3 + jugador.nivel_hogar / 3",
+        "efectos": [
+          "jugador.volver_de_noche('vuelta.cabify')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.vuelta.micro",
+        "condiciones": "jugador.puede_volver('vuelta.micro_nocturna')",
+        "tendencia": "30 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.volver_de_noche('vuelta.micro_nocturna')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.vuelta.caminar",
+        "tendencia": "10 + (100 - jugador.responsabilidad) / 4 + (100 - jugador.nivel_hogar) / 5",
+        "efectos": [
+          "jugador.volver_de_noche('vuelta.caminar')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.vuelta.quedarse",
+        "tendencia": "10 + jugador.amabilidad / 5",
+        "efectos": [
+          "jugador.volver_de_noche('vuelta.quedarse')",
+          "jugador.energia -= 4"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.vuelta.auto",
+        "condiciones": "jugador.puede_volver('vuelta.auto')",
+        "tendencia": "5 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.volver_de_noche('vuelta.auto')",
+          "jugador.marcar('manejo_con_alcohol')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.hurto",
+    "fecha": "noche",
+    "lugar": "lugar.paradero",
+    "condiciones": "jugador.noche_paso == 'hurto' && jugador.tiene_celular",
+    "dia_clave": true,
+    "tono": "grave",
+    "hora": "03:05",
+    "variantes": [
+      "evento.chile.noche.hurto.2"
+    ],
+    "efectos": [
+      "jugador.perder_celular()",
+      "jugador.marcar('le_robaron_celular')",
+      "diario('diario.chile.noche.hurto')"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.hurto.todo",
+        "urgente": true,
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.marcar('bloqueo_a_tiempo')",
+          "jugador.denunciar('denuncia.robo_celular')",
+          "jugador.energia -= 4",
+          "jugador.terminar_noche()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.hurto.bloquear",
+        "tendencia": "20 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.marcar('bloqueo_a_tiempo')",
+          "jugador.no_denunciar('denuncia.robo_celular')",
+          "jugador.energia -= 2",
+          "jugador.terminar_noche()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.hurto.despues",
+        "tendencia": "10 + (100 - jugador.responsabilidad) / 3",
+        "efectos": [
+          "jugador.desmarcar('bloqueo_a_tiempo')",
+          "jugador.no_denunciar('denuncia.robo_celular')",
+          "jugador.felicidad -= 2",
+          "jugador.terminar_noche()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.hurto_billetera",
+    "fecha": "noche",
+    "lugar": "lugar.paradero",
+    "condiciones": "jugador.noche_paso == 'hurto' && !jugador.tiene_celular",
+    "dia_clave": true,
+    "tono": "grave",
+    "hora": "03:05",
+    "efectos": [
+      "jugador.dinero -= si(jugador.dinero >= precio(20000), precio(20000), 0)",
+      "diario('diario.chile.noche.hurto_billetera')"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.hurto_billetera.denunciar",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.denunciar('denuncia.hurto')",
+          "jugador.energia -= 3",
+          "jugador.terminar_noche()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.hurto_billetera.dejar",
+        "tendencia": "20 + (100 - jugador.responsabilidad) / 3",
+        "efectos": [
+          "jugador.no_denunciar('denuncia.hurto')",
+          "jugador.felicidad -= 2",
+          "jugador.terminar_noche()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.asalto",
+    "fecha": "noche",
+    "lugar": "lugar.calle",
+    "condiciones": "jugador.noche_paso == 'asalto'",
+    "dia_clave": true,
+    "tono": "grave",
+    "hora": "03:20",
+    "efectos": [
+      "jugador.perder_celular()",
+      "jugador.dinero -= si(jugador.dinero >= precio(20000), precio(20000), 0)",
+      "jugador.felicidad -= 6",
+      "jugador.energia -= 8",
+      "jugador.marcar('fue_asaltado')",
+      "diario('diario.chile.noche.asalto')"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.asalto.denunciar",
+        "urgente": true,
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.marcar('bloqueo_a_tiempo')",
+          "jugador.denunciar('denuncia.asalto')",
+          "jugador.energia -= 4",
+          "jugador.terminar_noche()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.asalto.casa",
+        "tendencia": "20 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.desmarcar('bloqueo_a_tiempo')",
+          "jugador.no_denunciar('denuncia.asalto')",
+          "jugador.felicidad -= 2",
+          "jugador.terminar_noche()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.caida",
+    "fecha": "noche",
+    "lugar": "lugar.calle",
+    "condiciones": "jugador.noche_paso == 'caida'",
+    "dia_clave": true,
+    "tono": "grave",
+    "hora": "03:40",
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.caida.urgencia",
+        "urgente": true,
+        "tendencia": "30 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.anotar_ficha('diagnostico.contusion')",
+          "jugador.dar_licencia('diagnostico.contusion', 10)",
+          "jugador.salud -= 6",
+          "diario('diario.chile.noche.caida')",
+          "jugador.terminar_noche()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.caida.aguantar",
+        "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.salud -= 10",
+          "jugador.felicidad -= 3",
+          "diario('diario.chile.noche.caida')",
+          "jugador.terminar_noche()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.choque",
+    "fecha": "noche",
+    "lugar": "lugar.calle",
+    "condiciones": "jugador.noche_paso == 'choque'",
+    "dia_clave": true,
+    "tono": "grave",
+    "hora": "03:15",
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.choque.urgencia",
+        "urgente": true,
+        "efectos": [
+          "jugador.marcar('choco_con_alcohol')",
+          "jugador.anotar_ficha('diagnostico.accidente_transito')",
+          "jugador.dar_licencia('diagnostico.accidente_transito', 24)",
+          "jugador.salud -= 16",
+          "jugador.felicidad -= 8",
+          "diario('diario.chile.noche.choque')",
+          "jugador.terminar_noche()"
+        ]
+      }
+    ]
+  }
+]
