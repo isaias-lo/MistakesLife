@@ -670,6 +670,10 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-diario.png"), news: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo.png"), chapter: true);
             count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu.png"));
+            // Nueva vida (P4b): la ficha del Registro Civil en sus tres pasos.
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-1.png"), birthStep: 1);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-2.png"), birthStep: 2);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-3.png"), birthStep: 3);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-piel.png"), faceTab: "piel");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-pelo.png"), faceTab: "pelo");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-cara.png"), faceTab: "cara");
@@ -2752,7 +2756,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, bool cards = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -2763,6 +2767,12 @@ namespace MistakesLife.Unity.Editor
                 {
                     // Una vida recién nacida (siempre la misma), para armarle la cara.
                     screen.OpenFaceEditorForCapture(new LifePresenter(new LifeSession(content, 4242)), faceTab);
+                }
+
+                if (birthStep > 0)
+                {
+                    // La ficha de Nueva vida (P4b) con una vida recién nacida (siempre la misma).
+                    screen.OpenBirthStepForCapture(new LifePresenter(new LifeSession(content, 4242)), birthStep);
                 }
 
                 if (phone != PhoneCapture.None)

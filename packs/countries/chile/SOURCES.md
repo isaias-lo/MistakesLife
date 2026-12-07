@@ -176,6 +176,16 @@ Sigue pendiente: ocupación de 55 a 64 (71 % contra 61 %) y de 20 a 24 (78 % con
 
 Sigue pendiente: ocupación de 55 a 64 (67 % contra 61 %) y de 20 a 24 (71 % contra 42 %), informalidad de 25 a 64, desocupación de 65 y más, y los meses cotizados (65 % contra 54 %).
 
+### Sexta ronda: las mujeres cotizan menos (N18, 2026-12-06)
+
+| Dato real | Fuente | En el juego antes → ahora | Qué se ajustó |
+|---|---|---|---|
+| Densidad de cotización desde la afiliación: mujeres 49,6 %, hombres 57,9 % (junio 2024); nuevas pensionadas 46 % y nuevos pensionados 65 % (marzo 2026) | Superintendencia de Pensiones, Informe de Género ([Hacienda](https://www.hacienda.cl/noticias-y-eventos/noticias/reforma-previsional-superintendencia-de-pensiones-presenta-datos-de-brecha-de)); análisis FEN U. de Chile (2026) | Meses cotizados de los 18 a los 65: mujeres 56 % y hombres 60 % → mujeres 55 % y hombres 65 % (400 vidas hasta los 66) | Lo de abajo. El simulador ahora separa la densidad por sexo |
+| El 95 % de quienes están fuera de la fuerza de trabajo por razones familiares permanentes son mujeres (1.330.547 mujeres y 69.835 hombres, mar-may 2023) | ENE del INE, en el [informe de género de OCEC UDP](https://ocec.udp.cl/cms/wp-content/uploads/2023/07/Informe-UDP-Género-VF.pdf) | El momento de dejar la pega para cuidar a los hijos llegaba igual a todos (0,3 al año) | `evento.cuidar_hijos_en_casa`: `probabilidad_por` 0,57 al año para las mujeres y 0,03 para los hombres (19 a 1, el promedio sigue en 0,3). Decide el jugador: un hombre también puede quedarse. Decisión de Isaias (06-12-2026) |
+| 7 de cada 10 personas cuidadoras de adultos con dependencia son mujeres | [ENDIDE 2022, informe de personas cuidadoras](https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/endide/Informe_ENDIDE_PersonasCuidadoras.pdf) (Ministerio de Desarrollo Social) | El momento de dejar la pega para cuidar a la mamá o al papá llegaba igual a todos (0,3) | `evento.cuidar_familiar`: 0,42 al año las mujeres y 0,18 los hombres (7 a 3, promedio 0,3) |
+
+Las mujeres del juego siguen cotizando algo más que las reales (55 % contra 46-50 %): cuántas eligen quedarse en casa depende de la personalidad (la tendencia del simulador), no del mundo. Sigue pendiente: ocupación de 55 a 64 (69 % contra 61 %), de 20 a 24, informalidad de 35 a 64 y desocupación de 65 y más.
+
 ## Buscar trabajo (N11, 2026-11-10)
 
 El trabajo con contrato ya no llega solo: se busca (`economia.busqueda_trabajo` en `country.json`, eventos en `packs/base/events/busqueda.json`). Lo que sale de datos y lo que es estimación:
@@ -765,6 +775,14 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 - `pension_no_llego` 0,24 al año: calibrado con el simulador para que ~84 % de las vidas con pensión fijada vivan al menos un mes sin pago, la cifra de adeudamiento de las pensiones decretadas que citan el Poder Judicial y el Ministerio de la Mujer (estudio de 2024 en Dialnet). Registro Nacional de Deudores de Pensiones de Alimentos (Ley 21.389): más de 112 mil deudores en 2023, 97 % hombres; impide sacar licencia de conducir y pasaporte y retiene la devolución de impuestos (ChileAtiende).
 - Duración: hasta los 21, o 28 si estudia; mínimo 40 % del ingreso mínimo por un hijo y 30 % por cada uno si son dos o más (Ley 14.908).
 
+## P4b: dónde se nace (Al azar con la probabilidad real de nacer ahí, 06-12-2026)
+
+| Dato | Fuente | Uso |
+|---|---|---|
+| Tasa de natalidad 2023 por cada 1.000 habitantes: Puente Alto 7,17; La Pintana 9,26; Maipú 6,59; Las Condes 8,15 | DEIS, Minsal, vía los Reportes Comunales de la Biblioteca del Congreso Nacional ([Puente Alto](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13201), [La Pintana](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13112), [Maipú](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13119), [Las Condes](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13114)) | `peso_nacimiento` de cada comuna = nacimientos al año = tasa × población del Censo 2024 / 1.000: Puente Alto 4.073, La Pintana 1.624, Maipú 3.319, Las Condes 2.413. Antes se usaba la población; ahora pesa lo que de verdad nace en cada comuna (La Pintana tiene más hijos por mujer y sube de 11 % a 14 % de los nacimientos). **Aproximado:** la tasa del DEIS usa la población proyectada del INE, no la del censo; confirmar con los nacidos vivos por comuna del Anuario de Estadísticas Vitales 2023 del INE (tabulados) |
+| Nacidos vivos en Chile 2023: 174.057 | INE, Estadísticas Vitales, [comunicado del 27-05-2026](https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2026/05/27/estad%C3%ADsticas-vitales-cifras-provisionales-2025-confirman-que-los-nacimientos-en-chile-disminuyeron-un-46-9-en-32-a%C3%B1os) | Referencia. Isaias eligió el 06-12-2026 que Al azar reparta mitad y mitad entre Chile y Argentina (`al_azar_del_jugador`) |
+
+Flechazo también usa `peso_nacimiento` para repartir dónde viven las personas que aparecen: con nacimientos en vez de población cambia poco (las comunas tienen tasas parecidas).
 ## Hermanastros (familia_al_nacer: pareja_con_hijos, hijos_de_la_pareja; F2e)
 
 - `pareja_con_hijos` 0,5 y `hijos_de_la_pareja` [65, 35] (uno o dos): ESTIMADO. A los 30-45 años la mayoría de los adultos ya tiene hijos, y quienes rehacen su vida después de separarse suelen traerlos; falta un dato oficial de cuántas familias reconstituidas tienen hijos de los dos lados. Los hijos los tuvo entre los 20 y los 35 años.
