@@ -2237,7 +2237,14 @@ namespace MistakesLife.Core.Presentation
                     : appId == JobCallRules.AppId ? (JobCallRules.CanCallBack(Session.World, player) ? 1 : 0)
                     : appId == Devices.FlechazoRules.AppId ? player.Flechazo?.UnseenMatches ?? 0
                     : 0;
-                apps.Add(new AppView(appId, T(appId), appUnread));
+                // Las apps que cambian por país llevan su marca, para su logo (07-12-2026). La del banco
+                // lleva el nombre de tu banco bajo el ícono ("Tapp"), como en un celular de verdad.
+                string brand = appId == AppView.BankAppId ? player.Account?.BankId ?? string.Empty
+                    : jobPortal != null && appId == jobPortal.AppId ? jobPortal.Brand
+                    : purchase != null && appId == purchase.AppId ? purchase.Brand
+                    : string.Empty;
+                string name = appId == AppView.BankAppId && brand.Length > 0 ? T(brand) : T(appId);
+                apps.Add(new AppView(appId, name, appUnread, brand));
             }
 
             return new PhoneView(player.Phone != null, player.Mail != null, unread, apps, player.Chats?.UnreadCount ?? 0);
@@ -2354,6 +2361,7 @@ namespace MistakesLife.Core.Presentation
                 yearTotal > 0 ? "+" + MoneyLabel(yearTotal) : string.Empty);
 
             // La tarjeta de arriba (D15-3h3): tu nombre, tu tarjeta de crédito con su nivel y si está bloqueada.
+            view.BankId = account.BankId;
             view.HolderName = player.FirstName + " " + player.LastName;
             Content.CreditCardsDefinition? cards = Economy.BankRules.BanksFor(Session.Content, player)?.Cards;
             Content.CreditCardDefinition? card = account.Card == null ? null : cards?.Card(account.Card);
@@ -5023,6 +5031,7 @@ namespace MistakesLife.Core.Presentation
             }
 
             return new BankAppView(
+                account.BankId,
                 bank?.Kind ?? string.Empty,
                 BankInitials(T(account.BankId)),
                 T(account.BankId),

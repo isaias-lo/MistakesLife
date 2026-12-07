@@ -258,6 +258,27 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void AppDelBanco_LlevaElNombreYLaMarcaDeTuBanco()
+        {
+            LifeSession session = At24();
+            World world = session.World;
+            world.Player.Money = 100000;
+            Run(world, "jugador.dar_celular()");
+            Run(world, "jugador.abrir_cuenta('banco.chile.tapp')");
+            var presenter = new LifePresenter(session);
+
+            // Bajo el ícono va el nombre de tu banco, y su marca elige el logo (07-12-2026).
+            AppView app = Assert.Single(presenter.Phone().Apps, a => a.IsBank);
+            Assert.Equal("Tapp", app.Name);
+            Assert.Equal("banco.chile.tapp", app.Brand);
+            Assert.Equal("banco.chile.tapp", presenter.BankApp()!.BankId);
+            Assert.Equal("banco.chile.tapp", presenter.Bank()!.BankId);
+
+            // Las apps iguales en todos los países no llevan marca.
+            Assert.All(presenter.Phone().Apps.Where(a => !a.IsBank), a => Assert.Equal(string.Empty, a.Brand));
+        }
+
+        [Fact]
         public void AppDelBanco_LlegaConLaCuenta_YGuardaLosAvisosHastaQueLosMiras()
         {
             LifeSession session = At24();
