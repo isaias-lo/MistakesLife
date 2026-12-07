@@ -134,6 +134,13 @@ namespace MistakesLife.Core.Economy
                     meeting.InPerson = false;
                 }
 
+                // En la sala se vota: quien fue en persona sin haber votado por el celular vota a favor
+                // del dividendo, como casi todos los presentes (el directorio lo decide en el momento).
+                if (meeting.InPerson && meeting.Vote == StockMeetingVote.None)
+                {
+                    meeting.Vote = StockMeetingVote.InFavor;
+                }
+
                 double mine = Share(definition, meeting.InstrumentId, units);
                 double against = random.NextDouble() * rules.MaxAgainst;
                 double abstain = 0;

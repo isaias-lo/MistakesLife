@@ -1790,6 +1790,12 @@ namespace MistakesLife.Unity.Editor
 
             if (player.Account == null)
             {
+                // Sin cuenta no se puede comprar (ni sale la junta): se abre una en el banco de la bolsa.
+                Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(new EventScope(life.Session.World, content, player, null, readOnly: false));
+            }
+
+            if (player.Account == null)
+            {
                 Debug.LogWarning("Capturas: la vida de Mercado no tiene cuenta en el banco; comprar y Lo tuyo salen sin compras.");
             }
 
