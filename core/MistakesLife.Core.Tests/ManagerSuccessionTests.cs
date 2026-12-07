@@ -394,5 +394,44 @@ namespace MistakesLife.Core.Tests
             World world = FinanceManager().World;
             Assert.Throws<System.ArgumentException>(() => ManagerSuccessionRules.Answer(world, world.Player, "chiste"));
         }
+
+        [Fact]
+        public void FichaDeTuEmpresa_MuestraElCaminoAGerenteGeneral_YDespuesLaOtraPersona()
+        {
+            LifeSession session = FinanceManager();
+            var presenter = new LifePresenter(session);
+
+            MercadoCareerView before = presenter.MercadoCard(Hotel)!.Career!;
+            Assert.False(before.IsManager);
+            Assert.Equal(5, before.Checks.Count);
+            Assert.True(before.Checks[0].Done);
+            Assert.False(before.Checks[4].Done); // el puesto todavía tiene gerente
+            Assert.Null(before.Rival);
+
+            ManagerLeaves(session.World);
+            MercadoCareerView open = presenter.MercadoCard(Hotel)!.Career!;
+            Assert.NotNull(open.Rival);
+            Assert.Equal(4, open.Checks.Count);
+            Assert.False(string.IsNullOrEmpty(open.StatusLabel));
+
+            // En otra empresa de la bolsa no aparece tu camino.
+            Assert.Null(presenter.MercadoCard("accion.chile.banco_nacional")!.Career);
+        }
+
+        [Fact]
+        public void SiEresGerenteGeneral_LaFichaLoDice_YMuestraElCandado()
+        {
+            LifeSession session = FinanceManager();
+            World world = session.World;
+            Assert.NotNull(ManagerSuccessionRules.WorkAt(world, Content, world.Player, Hotel, General, 12, 80));
+            HotelQuote(world).GeneralManagerId = world.Player.Id;
+
+            MercadoCareerView view = new LifePresenter(session).MercadoCard(Hotel)!.Career!;
+
+            Assert.True(view.IsManager);
+            Assert.Empty(view.Checks);
+            Assert.False(string.IsNullOrEmpty(view.LockLabel));
+            Assert.Equal(Rules.ResultsMonths.Contains(world.Date.Month), view.Locked);
+        }
     }
 }

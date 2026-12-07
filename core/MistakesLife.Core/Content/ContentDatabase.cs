@@ -236,6 +236,9 @@ namespace MistakesLife.Core.Content
         public CareerPositionDefinition GetCareerPosition(string id) =>
             _careerPositions.TryGetValue(id, out CareerPositionDefinition? position) ? position : throw new KeyNotFoundException($"No existe el cargo '{id}'.");
 
+        /// <summary>Busca un cargo por su id.</summary>
+        public bool TryGetCareerPosition(string id, out CareerPositionDefinition? position) => _careerPositions.TryGetValue(id, out position);
+
         /// <summary>Una tarea de la pega de una carrera (D5b).</summary>
         public CareerTaskDefinition GetCareerTask(string id) =>
             _careerTasks.TryGetValue(id, out CareerTaskDefinition? task) ? task : throw new KeyNotFoundException($"No existe la tarea '{id}'.");

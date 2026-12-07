@@ -676,6 +676,7 @@ namespace MistakesLife.Unity.Editor
             count += MomentScenes(content, folder);
             count += DisabilityBoard(content, folder);
             count += StockMeetingRoom(content, folder);
+            count += GeneralManagerRoom(content, folder);
             count += MomentTones(content, folder);
             return count;
         }
@@ -923,6 +924,112 @@ namespace MistakesLife.Unity.Editor
             }
 
             Debug.LogWarning("Capturas: no llegó la junta en persona; no sale pantalla-mercado-junta-salon.png.");
+            return count;
+        }
+
+        /// <summary>
+        /// Mercado 4c: el camino a gerente general en la ficha de tu empresa (pantalla-mercado-gerencia.png),
+        /// la entrevista en la sala del directorio (pantalla-mercado-gerencia-sala.png) y la ficha
+        /// cuando el directorio ya decidió (pantalla-mercado-gerencia-decision.png). Usa una vida propia
+        /// de Chile, de 40 años, que trabaja de gerente de finanzas en el Hotel Cordillera cuando su
+        /// gerente general se va.
+        /// </summary>
+        private static int GeneralManagerRoom(ContentDatabase content, string folder)
+        {
+            const string share = "accion.chile.hotel_cordillera";
+            var life = new LifePresenter(new LifeSession(content, 3600, "pais.chile"));
+            for (int step = 0; step < 1000 && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 40; step++)
+            {
+                if (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(0);
+                }
+                else
+                {
+                    life.AdvanceUntilSomething();
+                }
+            }
+
+            while (life.Phase == LifePhase.Choosing)
+            {
+                life.Choose(0);
+            }
+
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (life.Phase == LifePhase.Over || player.Residence?.CountryId != "pais.chile")
+            {
+                Debug.LogWarning("Capturas: la vida de Chile no llegó a los 40; no sale pantalla-mercado-gerencia.png.");
+                return 0;
+            }
+
+            var scope = new EventScope(world, content, player, null, readOnly: false);
+            Effect.Parse("jugador.dar_celular()").Apply(scope);
+            MistakesLife.Core.Devices.PhoneRules.CreateMail(world, player);
+            if (player.Account == null)
+            {
+                Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(scope);
+            }
+
+            player.Money = 5000000m;
+            MistakesLife.Core.Economy.StockMarket market = MistakesLife.Core.Economy.StockMarketRules.Ensure(world, content, "pais.chile")!;
+            MistakesLife.Core.Economy.StockQuote? quote = market.Quote(share);
+            MistakesLife.Core.Economy.Company? company = quote == null ? null : world.CompanyById(quote.CompanyId);
+            if (company == null || MistakesLife.Core.Economy.ManagerSuccessionRules.WorkAt(world, content, player, share, "carrera.contabilidad.cargo.gerente_finanzas", 30, 85) == null)
+            {
+                Debug.LogWarning("Capturas: no se pudo poner a la vida en el Hotel Cordillera; no sale pantalla-mercado-gerencia.png.");
+                return 0;
+            }
+
+            MistakesLife.Core.Economy.StockMarketRules.Buy(world, content, player, share, 300);
+            MistakesLife.Core.Characters.Character? manager = MistakesLife.Core.Economy.StockMarketRules.ManagerFor(world, content, company);
+            if (manager != null)
+            {
+                manager.Job = null;
+            }
+
+            MistakesLife.Core.Economy.StockMarketRules.EnsureManagers(world, content, market, content.GetCountry("pais.chile").Economy!.StockMarket!);
+            int count = 0;
+            _mercadoInstrument = share;
+            MercadoScreen.ShowCareerForCapture = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-gerencia.png"), phone: PhoneCapture.MercadoCard);
+                bool interviewed = false;
+                for (int step = 0; step < 60 && quote!.Succession != null && quote.Succession.IsOpen; step++)
+                {
+                    if (life.Phase != LifePhase.Choosing)
+                    {
+                        life.AdvanceWeek();
+                        continue;
+                    }
+
+                    if (!interviewed && life.Session.Pending?.EventId == "evento.chile.bolsa.entrevista_gerencia")
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-gerencia-sala.png"));
+                        interviewed = true;
+                    }
+
+                    life.Choose(0);
+                }
+
+                while (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(0);
+                }
+
+                if (!interviewed)
+                {
+                    Debug.LogWarning("Capturas: no llegó la entrevista con el directorio; no sale pantalla-mercado-gerencia-sala.png.");
+                }
+
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-gerencia-decision.png"), phone: PhoneCapture.MercadoCard);
+            }
+            finally
+            {
+                MercadoScreen.ShowCareerForCapture = false;
+            }
+
             return count;
         }
 

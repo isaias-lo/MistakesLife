@@ -92,8 +92,14 @@ namespace MistakesLife.Unity
         /// <summary>Para las capturas: deja la pantalla bajada hasta la tarjeta de la junta de accionistas.</summary>
         public static bool ShowMeetingForCapture { get; set; }
 
+        /// <summary>Para las capturas: lleva la ficha hasta el camino a gerente general (parte 4c).</summary>
+        public static bool ShowCareerForCapture { get; set; }
+
         /// <summary>Hasta dónde bajar en las capturas: la tarjeta de la junta en Hoy, y en la ficha quién vota (para que se vean los botones de votar).</summary>
         private static RectTransform? _meetingCard;
+
+        /// <summary>Hasta dónde bajar en las capturas del camino a gerente general.</summary>
+        private static RectTransform? _careerCard;
 
         /// <summary>Lo que contestó la corredora a tu última orden (se muestra una vez, arriba de Lo tuyo).</summary>
         private static BankAnswerView? _answer;
@@ -110,6 +116,7 @@ namespace MistakesLife.Unity
 
             Tabs(frame, page);
             _meetingCard = null;
+            _careerCard = null;
             switch (page)
             {
                 case Page.Market:
@@ -133,6 +140,10 @@ namespace MistakesLife.Unity
             if (ShowMeetingForCapture && _meetingCard != null)
             {
                 ScrollTo(frame.Body, _meetingCard);
+            }
+            else if (ShowCareerForCapture && _careerCard != null)
+            {
+                ScrollTo(frame.Body, _careerCard);
             }
         }
 
@@ -474,6 +485,11 @@ namespace MistakesLife.Unity
             {
                 Kicker(frame.Body, presenter.Text("ui.mercado.junta.titulo").ToUpperInvariant(), Theme.MercadoYours);
                 Meeting(frame, card.Meeting, false, Page.Card, instrumentId);
+            }
+
+            if (card.Career != null)
+            {
+                Career(frame, card.Career);
             }
 
             if (card.Manager != null)
@@ -831,6 +847,42 @@ namespace MistakesLife.Unity
             }
 
             Moves.FadeIn(card.gameObject);
+        }
+
+        /// <summary>
+        /// Parte 4c: tu camino a gerente general en la ficha de tu empresa. Lo que cumples va con ✓ y
+        /// lo que falta con ·, siempre con palabras; si hay búsqueda, la otra persona con su cara. Si ya
+        /// eres gerente general, el candado de tus acciones (con palabra, no solo color).
+        /// </summary>
+        private static void Career(Frame frame, MercadoCareerView career)
+        {
+            RectTransform card = UiFactory.Column(frame.Body, "Gerencia general", 20, 8, Theme.MercadoCard);
+            _careerCard ??= card;
+            Kicker(card, career.Title.ToUpperInvariant(), Theme.MercadoYours);
+            UiFactory.Label(card, career.Subtitle, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
+            foreach (MercadoCheckView check in career.Checks)
+            {
+                UiFactory.Label(card, (check.Done ? "✓ " : "· ") + check.Label, TextSize.Note, check.Done ? Theme.MercadoInk : Theme.MercadoMuted,
+                    check.Done ? FontStyles.Bold : FontStyles.Normal, Face.Mono);
+            }
+
+            if (career.StatusLabel.Length > 0)
+            {
+                RectTransform status = UiFactory.Column(card, "Búsqueda", 16, 0, Theme.MercadoSoft);
+                UiFactory.Label(status, career.StatusLabel, TextSize.Note, Theme.MercadoInk, FontStyles.Bold);
+            }
+
+            if (career.LockLabel.Length > 0)
+            {
+                RectTransform lockBox = UiFactory.Column(card, "Bloqueo", 16, 0, Theme.MercadoSoft);
+                UiFactory.Label(lockBox, career.LockLabel, TextSize.Note, career.Locked ? Theme.MercadoDown : Theme.MercadoInk, career.Locked ? FontStyles.Bold : FontStyles.Normal);
+            }
+
+            Moves.FadeIn(card.gameObject);
+            if (career.Rival != null)
+            {
+                Person(frame, career.Rival, false);
+            }
         }
 
         /// <summary>Quién tiene los votos: su nombre y su parte escrita, y debajo una barra quieta con su largo (la tuya en el color de lo tuyo y siempre visible).</summary>

@@ -351,6 +351,30 @@ namespace MistakesLife.Core.Economy
             return position.ByBoard || (area!.BoardPosition != null && area.BoardPosition.From == position.Id);
         }
 
+        /// <summary>
+        /// Pone a esa persona a trabajar en esa empresa de la bolsa, en ese cargo de su carrera (en la
+        /// primera área), con esos meses en el cargo y ese desempeño. Para pruebas y capturas: en el
+        /// juego se llega postulando y ascendiendo. Null si la empresa no cotiza o el cargo no existe.
+        /// </summary>
+        public static Job? WorkAt(World world, ContentDatabase content, Character character, string instrumentId, string positionId, int months, int performance)
+        {
+            StockQuote? quote = character.Residence == null ? null : StockMarketRules.Ensure(world, content, character.Residence.CountryId)?.Quote(instrumentId);
+            if (quote?.CompanyId == null || !content.TryGetCareerPosition(positionId, out CareerPositionDefinition? position))
+            {
+                return null;
+            }
+
+            CareerDefinition career = content.GetCareer(position!.CareerId);
+            CareerAreaDefinition area = career.Areas.FirstOrDefault(a => a.BoardPosition != null) ?? career.Areas[0];
+            Job job = CareerLadder.Place(character, JobKind.Employee, 3000000m, world.EconomyOf(character.Residence!.CountryId)?.PriceIndex ?? 1, area, position);
+            job.CompanyId = quote.CompanyId;
+            job.MonthsInPosition = months;
+            job.Performance = performance;
+            character.Job = job;
+            character.WorkStatus = WorkStatus.Working;
+            return job;
+        }
+
         /// <summary>Si es hoy gerente general de una empresa de la bolsa.</summary>
         public static bool IsGeneralManager(World world, Character character) => StockMarketRules.IsManager(world, character);
 
