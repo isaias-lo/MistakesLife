@@ -418,7 +418,7 @@
     }
   },
   "familia_no_jugada": { "pareja_anual": 0.15, "hijo_anual": 0.06, "separacion_anual": 0.03, "adopcion_anual": 0.03, "edad_pareja_min": 18, "edad_fertil_max": 44, "max_hijos": 3 },
-  "familia_al_nacer": { "con_quien": { "ambos": 8161, "solo_mama": 1800, "solo_papa": 30, "familia": 4, "residencia": 5 }, "papa_no_reconoce": 0.61, "con_abuelos": 0.23, "hermanos_mayores": [45, 33, 14, 8], "anos_entre_hermanos_min": 2, "anos_entre_hermanos_max": 6 },
+  "familia_al_nacer": { "con_quien": { "ambos": 8161, "solo_mama": 1800, "solo_papa": 30, "familia": 4, "residencia": 5 }, "papa_no_reconoce": 0.61, "con_abuelos": 0.23, "hermanos_mayores": [45, 33, 14, 8], "anos_entre_hermanos_min": 2, "anos_entre_hermanos_max": 6, "pareja_con_hijos": 0.5, "hijos_de_la_pareja": [65, 35] },
   "rostros": { "piel": [20, 35, 28, 12, 4, 1], "ojos": [45, 28, 13, 14], "pelo": [30, 40, 20, 9, 1], "miopes_por_mil": 250 },
   "diversidad": {
     "orientaciones": { "heterosexual": 910, "homosexual": 30, "bisexual": 50, "asexual": 10 },
