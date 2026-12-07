@@ -52,6 +52,13 @@ namespace MistakesLife.Core.Game
             TimeMachine.SetCharges(TimeMachine.StartingCharges);
         }
 
+        /// <summary>Partida nueva con lo que el jugador fijó en "Crear tu vida" (P4c).</summary>
+        public LifeSession(ContentDatabase content, ulong seed, BirthChoice choice)
+            : this(content ?? throw new ArgumentNullException(nameof(content)), NewWorld(content, seed, choice), new SeedRules(), new EventRules(), 0)
+        {
+            TimeMachine.SetCharges(TimeMachine.StartingCharges);
+        }
+
         /// <summary>
         /// Arma la partida sobre un mundo que ya existe (por ejemplo, uno cargado
         /// desde un guardado). El ciclo semanal se arma igual que en una partida nueva.
@@ -121,9 +128,12 @@ namespace MistakesLife.Core.Game
                 .Register(new PaperSystem(content));
         }
 
-        private static World NewWorld(ContentDatabase content, ulong seed, string? countryId)
+        private static World NewWorld(ContentDatabase content, ulong seed, string? countryId) =>
+            NewWorld(content, seed, new BirthChoice { CountryId = countryId });
+
+        private static World NewWorld(ContentDatabase content, ulong seed, BirthChoice choice)
         {
-            World world = WorldFactory.CreateNewLife(seed, content, countryId);
+            World world = WorldFactory.CreateNewLife(seed, content, choice);
             EconomySystem.Initialize(world, content);
             return world;
         }

@@ -26,16 +26,32 @@ namespace MistakesLife.Core.Life
         /// Decide cómo empieza la familia. Sin "familia_al_nacer" en el país, como siempre
         /// (<see cref="Classic"/>).
         /// </summary>
-        public static BirthStart Choose(BirthFamilyDefinition? data, GameRandom random)
+        public static BirthStart Choose(BirthFamilyDefinition? data, GameRandom random) => Choose(data, random, null);
+
+        /// <summary>
+        /// Igual, pero con quién nace ya elegido en "Crear tu vida" (<paramref name="home"/>, una de
+        /// <see cref="BirthFamilyDefinition.HomeKeys"/>); si el papá lo reconoce, los abuelos y los
+        /// hermanos siguen saliendo con los datos reales del país. Con null, todo al azar.
+        /// </summary>
+        public static BirthStart Choose(BirthFamilyDefinition? data, GameRandom random, string? home)
         {
-            if (data == null)
+            if (home != null && !BirthFamilyDefinition.HomeKeys.Contains(home))
             {
-                return Classic;
+                throw new System.ArgumentException("No es una forma de nacer: " + home, nameof(home));
             }
 
-            IReadOnlyList<string> keys = BirthFamilyDefinition.HomeKeys;
-            List<int> weights = keys.Select(k => data.Homes.TryGetValue(k, out int w) ? w : 0).ToList();
-            string home = keys[random.PickWeightedIndex(weights)];
+            if (data == null)
+            {
+                return home == null ? Classic
+                    : new BirthStart(home, home == BirthFamilyDefinition.Both || home == BirthFamilyDefinition.FatherOnly, false, 0);
+            }
+
+            if (home == null)
+            {
+                IReadOnlyList<string> keys = BirthFamilyDefinition.HomeKeys;
+                List<int> weights = keys.Select(k => data.Homes.TryGetValue(k, out int w) ? w : 0).ToList();
+                home = keys[random.PickWeightedIndex(weights)];
+            }
 
             // Con su papá en la casa, el papá lo reconoce; sin él, a veces no.
             bool fatherAtHome = home == BirthFamilyDefinition.Both || home == BirthFamilyDefinition.FatherOnly;
