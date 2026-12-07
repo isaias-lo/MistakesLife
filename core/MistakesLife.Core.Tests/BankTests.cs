@@ -274,8 +274,9 @@ namespace MistakesLife.Core.Tests
             Assert.Equal("banco.chile.tapp", presenter.BankApp()!.BankId);
             Assert.Equal("banco.chile.tapp", presenter.Bank()!.BankId);
 
-            // Las apps iguales en todos los países no llevan marca.
-            Assert.All(presenter.Phone().Apps.Where(a => !a.IsBank), a => Assert.Equal(string.Empty, a.Brand));
+            // La app de casas lleva su marca del país; las apps iguales en todos los países, ninguna.
+            Assert.Equal("mitecho", Assert.Single(presenter.Phone().Apps, a => a.AppId == "app.mi_techo").Brand);
+            Assert.All(presenter.Phone().Apps.Where(a => !a.IsBank && a.AppId != "app.mi_techo"), a => Assert.Equal(string.Empty, a.Brand));
         }
 
         [Fact]
