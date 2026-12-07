@@ -223,5 +223,30 @@
     "diario": "diario.votar",
     "titulo": "capitulo.votar",
     "peso": 2
+  },
+  {
+    "diario": "diario.chile.noche.hurto",
+    "titulo": "capitulo.chile.noche.hurto",
+    "peso": 4
+  },
+  {
+    "diario": "diario.chile.noche.asalto",
+    "titulo": "capitulo.chile.noche.asalto",
+    "peso": 6
+  },
+  {
+    "diario": "diario.chile.noche.caida",
+    "titulo": "capitulo.chile.noche.caida",
+    "peso": 4
+  },
+  {
+    "diario": "diario.chile.noche.choque",
+    "titulo": "capitulo.chile.noche.choque",
+    "peso": 7
+  },
+  {
+    "diario": "diario.chile.noche.hurto_billetera",
+    "titulo": "capitulo.chile.noche.hurto_billetera",
+    "peso": 2
   }
 ]

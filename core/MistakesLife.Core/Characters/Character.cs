@@ -442,6 +442,21 @@ namespace MistakesLife.Core.Characters
         /// <summary>Su invalidez (D8-3a): la secuela, el trámite de la pensión y lo que recibe; null si no tiene.</summary>
         public Health.Disability? Disability { get; set; }
 
+        /// <summary>
+        /// Lo que espera de su última noche afuera (D8-E2): <c>vuelta</c> (elegir cómo vuelve) o lo
+        /// que le pasó de vuelta (<c>hurto</c>, <c>asalto</c>, <c>caida</c>, <c>choque</c>); vacío si nada.
+        /// </summary>
+        public string NightStep { get; set; } = string.Empty;
+
+        /// <summary>Cómo suele volver de noche (<c>vuelta.x</c>), o vacío si nunca eligió (D8-E2).</summary>
+        public string NightRide { get; set; } = string.Empty;
+
+        /// <summary>Noches que salió en cada mes (clave: año × 12 + mes − 1), para "Tus noches" (D8-E2).</summary>
+        public System.Collections.Generic.Dictionary<int, int> NightsByMonth { get; } = new System.Collections.Generic.Dictionary<int, int>();
+
+        /// <summary>Las denuncias que puso o dejó pasar (D8-E2), de la más antigua a la más nueva.</summary>
+        public System.Collections.Generic.List<Night.PoliceReport> PoliceReports { get; } = new System.Collections.Generic.List<Night.PoliceReport>();
+
         /// <summary>Meses seguidos que terminó con el dinero en negativo (estrés financiero).</summary>
         public int MonthsInRed { get; set; }
 
