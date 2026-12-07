@@ -28,7 +28,7 @@ namespace MistakesLife.Unity
 
         private PeoplePhotos? _people;
 
-        private PeoplePhotos People => _people ??= new PeoplePhotos(_studioOwner);
+        private PeoplePhotos Faces => _people ??= new PeoplePhotos(_studioOwner);
 
         /// <summary>Pinta el fondo de la pantalla (el de Dónde vives, o el de la app cuando estás dentro de una).</summary>
         private void Paint(Color color)
@@ -238,7 +238,7 @@ namespace MistakesLife.Unity
                 notes.Add((rental.DepositNote, false));
             }
 
-            RectTransform card = Pieces.PersonCard(_body, brand, People.Of(presenter, applicant.PersonId), applicant.FullName, applicant.Age, applicant.Work,
+            RectTransform card = Pieces.PersonCard(_body, brand, Faces.Of(presenter, applicant.PersonId), applicant.FullName, applicant.Age, applicant.Work,
                 facts, applicant.Quote, notes, applicants.Count - _rentCard - 1);
             CardSwipe swipe = card.gameObject.AddComponent<CardSwipe>();
             int id = applicant.PersonId;
@@ -277,7 +277,7 @@ namespace MistakesLife.Unity
         private void DrawRented(LifePresenter presenter, HomeRentalView rental, AppBrand brand, Texture? photo)
         {
             Pieces.CaptionPhoto(_body, photo, rental.HouseCaption, BigPhoto / 2);
-            Texture? face = rental.TenantId > 0 ? People.Of(presenter, rental.TenantId) : null;
+            Texture? face = rental.TenantId > 0 ? Faces.Of(presenter, rental.TenantId) : null;
             Pieces.AppPerson(_body, brand, face, rental.TenantShort, rental.TenantSince);
 
             if (rental.Receipt is RentReceiptView receipt)
