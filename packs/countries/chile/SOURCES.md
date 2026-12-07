@@ -186,6 +186,15 @@ Sigue pendiente: ocupación de 55 a 64 (67 % contra 61 %) y de 20 a 24 (71 % con
 
 Las mujeres del juego siguen cotizando algo más que las reales (55 % contra 46-50 %): cuántas eligen quedarse en casa depende de la personalidad (la tendencia del simulador), no del mundo. Sigue pendiente: ocupación de 55 a 64 (69 % contra 61 %), de 20 a 24, informalidad de 35 a 64 y desocupación de 65 y más.
 
+### Séptima ronda: quién trabaja de 55 a 64, por sexo (N19, 2026-12-07)
+
+| Dato real | Fuente | En el juego antes → ahora | Qué se ajustó |
+|---|---|---|---|
+| Tasa de ocupación de 55 a 64: 63,7 % (2025); mujeres 49,5 % (4.º trimestre 2025), hombres ~78 %. Mujeres de 25 a 54: 68,2 % (2024) | OCDE con datos de la ENE, series de [FRED](https://fred.stlouisfed.org/series/LREM55FECLM156N) (LREM55TTCLA156S, LREM55FECLQ156S, LREM25FECLA156S) | Hombres 55-64: 77,6 % (bien). Mujeres 55-64: 60,5 % → 58,7 %; mujeres 35-44: 74,6 % → 70,5 % (400 vidas hasta los 66) | El simulador separa la ocupación por sexo en cada tramo |
+| El 55,7 % de las mujeres fuera de la fuerza de trabajo dice que es por responsabilidades familiares permanentes | ENE 2010-2025 del INE, en la [Radiografía Laboral de Sofofa (2025)](https://www.sofofa.cl/wp-content/uploads/2025/10/2025.08.10-Radiografia-Laboral-VF-diseno.pdf) | El momento de dejar el trabajo por los hijos solo llegaba a quien trabajaba y vivía en pareja | Dos momentos nuevos con la misma frecuencia por sexo que `evento.cuidar_hijos_en_casa` (0,57 al año mujeres, 0,03 hombres; ver N18): `evento.cuidar_hijos_sin_pareja` (quien cría sin pareja y trabaja) y `evento.dejar_de_buscar_por_hijos` (quien busca trabajo con hijos chicos). Decisión de Isaias (07-12-2026) |
+
+Las mujeres del juego siguen trabajando de más (58,7 % contra 49,5 % de 55 a 64): cuántas eligen quedarse depende de la personalidad, y en el juego no hay brecha de sueldo entre mujeres y hombres (SP: 10,6 % en la remuneración imponible, 2024), que en la realidad empuja a que se quede en la casa quien gana menos. **Por revisar** en otra ronda.
+
 ## Buscar trabajo (N11, 2026-11-10)
 
 El trabajo con contrato ya no llega solo: se busca (`economia.busqueda_trabajo` en `country.json`, eventos en `packs/base/events/busqueda.json`). Lo que sale de datos y lo que es estimación:

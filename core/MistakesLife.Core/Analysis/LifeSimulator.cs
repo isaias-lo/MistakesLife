@@ -475,7 +475,7 @@ namespace MistakesLife.Core.Analysis
             for (int birthday = lastBirthday + 1; birthday <= age; birthday++)
             {
                 bool working = player.Job != null;
-                run.WorkByAge.Record(birthday, working, working && player.Job!.Kind == JobKind.Informal, player.HasFlag(JobSearchFlag));
+                run.WorkByAge.Record(birthday, working, working && player.Job!.Kind == JobKind.Informal, player.HasFlag(JobSearchFlag), player.Sex == Sex.Female);
             }
 
             return Math.Max(lastBirthday, age);

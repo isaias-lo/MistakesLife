@@ -57,5 +57,13 @@
   "evento.pololito_vejez.2": "Una vecina necesita a alguien que le cuide la casa y le riegue las plantas mientras viaja. Te ofrece pagarte por las semanas que esté afuera.",
   "evento.pololito_vejez.3": "En la feria del barrio buscan a alguien que atienda un puesto los sábados en la mañana. Es poca plata, pero sería salir de la casa.",
   "evento.volver_a_trabajar_tras_cuidar.2": "Los niños ya van solos al colegio y la casa se siente vacía en las mañanas. Te preguntas si es momento de volver a trabajar.",
-  "evento.volver_a_trabajar_tras_cuidar.3": "Una amiga te cuenta que en su trabajo buscan gente con jornada parcial. Te quedas pensando en volver."
+  "evento.volver_a_trabajar_tras_cuidar.3": "Una amiga te cuenta que en su trabajo buscan gente con jornada parcial. Te quedas pensando en volver.",
+  "evento.cuidar_hijos_sin_pareja": "Sin nadie más en la casa, todo depende de ti. La sala cuna cuesta caro, los niños se enferman seguido y en el trabajo ya te miran feo cada vez que pides salir antes.",
+  "evento.cuidar_hijos_sin_pareja.2": "Otra vez te llaman del jardín porque tu hijo tiene fiebre. No hay quién lo vaya a buscar más que tú.",
+  "opcion.cuidar_hijos_sin_pareja.quedarse": "Dejas el trabajo para cuidarlos tú, aunque la plata no alcance.",
+  "opcion.cuidar_hijos_sin_pareja.seguir": "Sigues trabajando y te las arreglas como puedes.",
+  "evento.dejar_de_buscar_por_hijos": "Cada entrevista es un problema: no tienes con quién dejar a los niños, y los trabajos que salen no te dan los horarios para ir a buscarlos.",
+  "evento.dejar_de_buscar_por_hijos.2": "Sacas la cuenta: con lo que pagan los trabajos que encuentras, casi todo se iría en la sala cuna y el transporte.",
+  "opcion.dejar_de_buscar_por_hijos.quedarse": "Dejas de buscar por ahora y te quedas con los niños.",
+  "opcion.dejar_de_buscar_por_hijos.seguir": "Sigues buscando igual."
 }
