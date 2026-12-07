@@ -183,6 +183,7 @@
   },
   {
     "id": "evento.cumpleanos_sorpresa",
+    "carta": true,
     "con": "amigo",
     "condiciones": "jugador.amigos >= 2 && jugador.edad >= 20 && jugador.edad < 70",
     "probabilidad_anual": 0.05,
@@ -210,6 +211,7 @@
   },
   {
     "id": "evento.amigo_pide_consejo",
+    "carta": true,
     "con": "amigo",
     "condiciones": "jugador.edad >= 18",
     "probabilidad_anual": 0.07,

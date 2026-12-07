@@ -19,7 +19,7 @@ namespace MistakesLife.Core.Saving
 
         public int? ChairId { get; set; }
 
-        /// <summary>La última búsqueda de gerente general del jugador en esta empresa (desde la versión 99).</summary>
+        /// <summary>La última búsqueda de gerente general del jugador en esta empresa (desde la versión 100).</summary>
         public ManagerSuccessionData? Succession { get; set; }
 
         public decimal LastDividend { get; set; }

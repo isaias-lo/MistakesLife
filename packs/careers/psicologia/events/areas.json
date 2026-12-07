@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.psicologia.crisis_madrugada",
+    "carta": true,
     "condiciones": "jugador.area == 'carrera.psicologia.area.clinica'",
     "probabilidad_anual": 0.25,
     "enfriamiento_semanas": 52,
@@ -61,6 +62,7 @@
   },
   {
     "id": "evento.psicologia.apoderados_diagnostico",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.psicologia.area.educacional'",
     "probabilidad_anual": 0.25,
@@ -124,6 +126,7 @@
   },
   {
     "id": "evento.psicologia.mediar_equipo",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.psicologia.area.organizacional'",
     "probabilidad_anual": 0.25,
@@ -186,6 +189,7 @@
   },
   {
     "id": "evento.psicologia.peritaje_familia",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.psicologia.area.forense'",
     "probabilidad_anual": 0.25,

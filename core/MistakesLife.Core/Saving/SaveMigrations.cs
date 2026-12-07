@@ -585,9 +585,13 @@ namespace MistakesLife.Core.Saving
             // tiene noches en "Tus noches", ni costumbre para volver, ni denuncias.
             [97] = save => { },
 
-            // 98 → 99: llegar a gerente general (Mercado parte 4c). Una partida vieja no compitió en
-            // ninguna búsqueda: la primera se abre cuando se vaya el gerente de tu empresa.
+            // 98 → 99: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
+            // cartas esperando: las primeras llegan en el mes que viene.
             [98] = save => { },
+
+            // 99 → 100: llegar a gerente general (Mercado parte 4c). Una partida vieja no compitió en
+            // ninguna búsqueda: la primera se abre cuando se vaya el gerente de tu empresa.
+            [99] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

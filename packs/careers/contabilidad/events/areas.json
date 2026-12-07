@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.contabilidad.boletas_en_bolsa",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.contabilidad.area.general'",
     "probabilidad_anual": 0.25,
@@ -68,6 +69,7 @@
   },
   {
     "id": "evento.contabilidad.temporada_renta",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.contabilidad.area.impuestos'",
     "probabilidad_anual": 0.25,
@@ -131,6 +133,7 @@
   },
   {
     "id": "evento.contabilidad.error_sueldos",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.contabilidad.area.remuneraciones'",
     "probabilidad_anual": 0.25,
@@ -192,6 +195,7 @@
   },
   {
     "id": "evento.contabilidad.temporada_auditorias",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.contabilidad.area.auditoria'",
     "probabilidad_anual": 0.25,
