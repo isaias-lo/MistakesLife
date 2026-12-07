@@ -274,5 +274,41 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evento.chile.familia.hermanastros",
+    "texto": "evento.familia.hermanastros",
+    "lugar": "lugar.casa",
+    "unico": true,
+    "condiciones": "jugador.edad >= 4 && jugador.edad < 18 && jugador.hermanastro != nada",
+    "probabilidad_anual": 1,
+    "opciones": [
+      {
+        "texto": "opcion.familia.hermanastros.compartir",
+        "tendencia": "30 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.hermanastro.carino += 12",
+          "jugador.felicidad += 2",
+          "diario('diario.familia.hermanastros')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.hermanastros.distancia",
+        "tendencia": "25 + (100 - jugador.extraversion) / 4",
+        "efectos": [
+          "jugador.hermanastro.carino += 3",
+          "diario('diario.familia.hermanastros')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.hermanastros.territorio",
+        "tendencia": "10 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.hermanastro.rencor += 12",
+          "jugador.felicidad -= 3",
+          "diario('diario.familia.hermanastros')"
+        ]
+      }
+    ]
   }
 ]

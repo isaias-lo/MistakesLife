@@ -6804,6 +6804,11 @@ namespace MistakesLife.Core.Presentation
                 AddClose(sibling, T(sibling.Gender == Gender.Female ? "ui.relacion.hermana" : "ui.relacion.hermano"));
             }
 
+            foreach (Character step in BirthFamilyRules.StepSiblings(world, player))
+            {
+                AddClose(step, T(step.Gender == Gender.Female ? "ui.relacion.hermanastra" : step.Gender == Gender.Male ? "ui.relacion.hermanastro" : "ui.relacion.hermanastre"));
+            }
+
             foreach (Character? parent in new[] { mother, father })
             {
                 foreach (int? id in new[] { parent?.MotherId, parent?.FatherId })

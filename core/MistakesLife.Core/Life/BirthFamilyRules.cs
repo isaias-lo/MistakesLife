@@ -167,6 +167,96 @@ namespace MistakesLife.Core.Life
             }
         }
 
+        /// <summary>Edad mínima y máxima (en años) que tenía la pareja nueva cuando nacieron sus hijos de antes.</summary>
+        public const int StepChildParentAgeMin = 20;
+
+        /// <summary>Edad máxima de la pareja al tener sus hijos de antes.</summary>
+        public const int StepChildParentAgeMax = 35;
+
+        /// <summary>
+        /// La pareja nueva de tu mamá o tu papá trae hijos de antes (tus hermanastros), con la
+        /// probabilidad de "pareja_con_hijos" del país. Son hijos solo de esa pareja (su otro papá o
+        /// mamá no está en el mundo), llevan su apellido y viven en su ciudad. Devuelve cuántos llegaron.
+        /// </summary>
+        public static int CreateStepChildren(World world, ContentDatabase content, Character partner)
+        {
+            if (partner.Residence == null)
+            {
+                return 0;
+            }
+
+            CountryDefinition country = content.GetCountry(partner.Residence.CountryId);
+            BirthFamilyDefinition? data = country.BirthFamily;
+            GameRandom random = world.Random.Fork($"mundo.hermanastros.{partner.Id}");
+            if (data == null || !random.Chance(data.PartnerWithChildren))
+            {
+                return 0;
+            }
+
+            int count = data.PartnerChildren.Count == 0 ? 1 : random.PickWeightedIndex(data.PartnerChildren) + 1;
+            int partnerAge = partner.AgeInYears(world.Date);
+            int created = 0;
+            for (int i = 0; i < count; i++)
+            {
+                int age = partnerAge - random.NextInt(StepChildParentAgeMin, StepChildParentAgeMax + 1);
+                if (age < 0)
+                {
+                    continue;
+                }
+
+                Sex sex = WorldFactory.RandomSex(random);
+                Personality personality = Personality.Inherit(partner.Personality, null, random);
+                string lastName = WorldFactory.Surnames(country, partner.LastName.Split(' ')[0], random.Pick(country.Names.Surnames));
+                Character child = WorldFactory.NewPerson(world, random, random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male),
+                    lastName, sex, WorldFactory.BirthDateForAge(world.Date, age, random), personality);
+                if (partner.Sex == Sex.Female)
+                {
+                    child.MotherId = partner.Id;
+                }
+                else
+                {
+                    child.FatherId = partner.Id;
+                }
+
+                child.Residence = partner.Residence;
+                child.HouseholdLevel = partner.HouseholdLevel;
+                Diversity.AssignAtBirth(child, country, random);
+                world.AddCharacter(child);
+                created++;
+            }
+
+            return created;
+        }
+
+        /// <summary>
+        /// Tus hermanastros (jugador.hermanastro): los hijos de la pareja de tu mamá o tu papá
+        /// (cuando esa pareja no es tu otro papá), que no son hijos de tus papás; del mayor al menor.
+        /// </summary>
+        public static IReadOnlyList<Character> StepSiblings(World world, Character child)
+        {
+            var own = new HashSet<int?> { child.MotherId, child.FatherId, child.SecondParentId };
+            own.Remove(null);
+            var found = new List<Character>();
+            foreach (int? parentId in new[] { child.MotherId, child.FatherId, child.SecondParentId })
+            {
+                if (!parentId.HasValue || !world.TryGetCharacter(parentId.Value, out Character? parent) || !parent.IsAlive
+                    || !parent.PartnerId.HasValue || own.Contains(parent.PartnerId))
+                {
+                    continue;
+                }
+
+                foreach (Character step in world.ChildrenOf(parent.PartnerId.Value))
+                {
+                    if (step.Id != child.Id && !own.Contains(step.MotherId) && !own.Contains(step.FatherId) && !own.Contains(step.SecondParentId) && found.All(f => f.Id != step.Id))
+                    {
+                        found.Add(step);
+                    }
+                }
+            }
+
+            return found.OrderBy(c => c.BirthDate.TotalWeeks).ToList();
+        }
+
         /// <summary>
         /// Crea a la mamá y al papá de <paramref name="parent"/>, de la edad que tendrían según
         /// las edades reales de las madres del país, y los une como pareja. En los países de dos

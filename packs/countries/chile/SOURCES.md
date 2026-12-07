@@ -773,6 +773,9 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 | Nacidos vivos en Chile 2023: 174.057 | INE, Estadísticas Vitales, [comunicado del 27-05-2026](https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2026/05/27/estad%C3%ADsticas-vitales-cifras-provisionales-2025-confirman-que-los-nacimientos-en-chile-disminuyeron-un-46-9-en-32-a%C3%B1os) | Referencia. Isaias eligió el 06-12-2026 que Al azar reparta mitad y mitad entre Chile y Argentina (`al_azar_del_jugador`) |
 
 Flechazo también usa `peso_nacimiento` para repartir dónde viven las personas que aparecen: con nacimientos en vez de población cambia poco (las comunas tienen tasas parecidas).
+## Hermanastros (familia_al_nacer: pareja_con_hijos, hijos_de_la_pareja; F2e)
+
+- `pareja_con_hijos` 0,5 y `hijos_de_la_pareja` [65, 35] (uno o dos): ESTIMADO. A los 30-45 años la mayoría de los adultos ya tiene hijos, y quienes rehacen su vida después de separarse suelen traerlos; falta un dato oficial de cuántas familias reconstituidas tienen hijos de los dos lados. Los hijos los tuvo entre los 20 y los 35 años.
 ## Remedios con precio (D8-E1c, idea 29, 2026-12-06, `salud/remedios.json` y `comunas` de `salud/lugares.json`)
 
 Precios de la caja en pesos chilenos. Las páginas de las farmacias no dicen la fecha del precio: se tomaron en diciembre de 2026 desde los resultados del buscador.
