@@ -4,9 +4,9 @@
     "con": "amigo",
     "lugar": "lugar.bar",
     "condiciones": "jugador.edad >= 18 && jugador.edad < 45 && jugador.tiene_celular && jugador.noche_paso == '' && !jugador.con_licencia",
-    "probabilidad_anual": 0.5,
+    "probabilidad_anual": 0.4,
     "probabilidad_por": "si(jugador.en_horario('actividad.carrete') > 0, 2, 1) * (0.5 + jugador.extraversion / 100)",
-    "enfriamiento_semanas": 10,
+    "enfriamiento_semanas": 13,
     "variantes": [
       "evento.chile.noche.invitacion.2",
       "evento.chile.noche.invitacion.3"
