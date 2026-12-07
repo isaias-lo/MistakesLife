@@ -121,9 +121,15 @@ namespace MistakesLife.Core.Economy
             decimal willPart = chosen == null ? 0 : estate * (decimal)inheritance.WillPortion;
 
             bool limited = estate < 0 && inheritance.LimitedToEstate;
+            var shares = new Dictionary<int, decimal>();
             foreach (KeyValuePair<Character, double> heir in heirs)
             {
-                decimal share = limited ? 0 : Math.Round(((estate - willPart) * (decimal)(heir.Value / totalShares)) + (heir.Key == chosen ? willPart : 0), MidpointRounding.AwayFromZero);
+                shares[heir.Key.Id] = limited ? 0 : Math.Round(((estate - willPart) * (decimal)(heir.Value / totalShares)) + (heir.Key == chosen ? willPart : 0), MidpointRounding.AwayFromZero);
+            }
+
+            foreach (KeyValuePair<Character, double> heir in heirs)
+            {
+                decimal share = shares[heir.Key.Id];
                 InheritanceRecord? record = RecordFor(world, deceased, heir.Key);
                 if (record != null)
                 {
@@ -136,6 +142,11 @@ namespace MistakesLife.Core.Economy
                     record.Heirs = heirs.Count;
                     record.ByRepresentation = IsDescendant(world, deceased, heir.Key) && !IsChild(deceased, heir.Key);
                     record.YourShare = share;
+                    record.PriceIndex = priceIndex;
+                    foreach (KeyValuePair<int, decimal> other in shares)
+                    {
+                        record.Shares[other.Key] = other.Value;
+                    }
                 }
 
                 if (limited)

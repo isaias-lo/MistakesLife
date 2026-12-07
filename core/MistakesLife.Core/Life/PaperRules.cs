@@ -24,8 +24,11 @@ namespace MistakesLife.Core.Life
         /// <summary>La credencial de una junta de accionistas a la que fuiste en persona (Mercado 4b, idea 14).</summary>
         public const string Meeting = "junta";
 
+        /// <summary>La ficha "Lo que heredaste" de cada herencia que te tocó (herencia F2c-2); su número es el lugar en tus herencias.</summary>
+        public const string Inheritance = "herencia";
+
         /// <summary>Todos los papeles que puede haber.</summary>
-        public static readonly string[] Kinds = { Contract, Severance, Degree, School, Lease, Deed, SickLeave, Disability, Meeting };
+        public static readonly string[] Kinds = { Contract, Severance, Degree, School, Lease, Deed, SickLeave, Disability, Meeting, Inheritance };
 
         /// <summary>Las pestañas de la carpeta, en orden.</summary>
         public static readonly string[] Groups = { "trabajo", "estudios", "casa", "dinero", "salud" };
@@ -45,6 +48,7 @@ namespace MistakesLife.Core.Life
                 case Deed:
                     return "casa";
                 case Meeting:
+                case Inheritance:
                     return "dinero";
                 default:
                     return "salud";

@@ -600,5 +600,11 @@
   "capitulo.familia.pension_no_llego": "El año en que la cuota no llegó",
   "opcion.familia.hermanastros.compartir": "Les mostrás tus cosas y terminan jugando hasta tarde.",
   "opcion.familia.hermanastros.distancia": "Sos amable, pero no te sentís de la misma familia. Todavía no.",
-  "opcion.familia.hermanastros.territorio": "Les dejás claro que esa es tu pieza y tu casa."
+  "opcion.familia.hermanastros.territorio": "Les dejás claro que esa es tu pieza y tu casa.",
+  "ui.herencia.testamento": "Testamento ante escribano",
+  "papel.nota.herencia": "La ficha de la escribanía con lo que dejó, cómo se repartió y lo que te tocó a vos.",
+  "ui.herencia.nota.sin_bienes": "Las deudas eran más que lo que dejó. No pagás nada: la ley te deja responder solo hasta lo que heredás.",
+  "diario.herencia.hasta_los_18": "Te tocó una parte de una herencia. Como sos menor de edad, la guarda quien te cría hasta que cumplas 18.",
+  "diario.herencia.testamento": "Dejó un testamento y te eligió a vos: te dejó la parte que la ley le permitía dejarle a quien quisiera.",
+  "diario.herencia.sin_bienes": "Las deudas de la herencia eran más que lo que dejó: no heredaste nada, pero tampoco tenés que pagarlas."
 }

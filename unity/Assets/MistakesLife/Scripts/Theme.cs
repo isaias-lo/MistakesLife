@@ -262,6 +262,18 @@ namespace MistakesLife.Unity
         private static readonly Color BudgetYou = UiFactory.Hex(0xB58BC4);
         private static readonly Color BudgetSaved = UiFactory.Hex(0x5E7FC4);
 
+        /// <summary>
+        /// El reparto de una herencia (F2c-2, idea 14): tu parte en amarillo (lo tuyo) y la de cada otro heredero
+        /// en un tono apagado distinto, siempre con su nombre al lado (el color nunca va solo).
+        /// </summary>
+        public static Color InheritanceSlice(int order, bool you) =>
+            you ? Accent : InheritanceOthers[order % InheritanceOthers.Length];
+
+        private static readonly Color[] InheritanceOthers =
+        {
+            UiFactory.Hex(0xC98B5E), UiFactory.Hex(0x6FA8C9), UiFactory.Hex(0xB58BC4), UiFactory.Hex(0x5E7FC4), UiFactory.Hex(0x8F8A83),
+        };
+
         /// <summary>El cuadro detrás del ícono de un gasto en tu presupuesto.</summary>
         public static readonly Color BudgetIconTile = UiFactory.Hex(0x2C2824);
 
