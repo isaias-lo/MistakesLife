@@ -34,7 +34,21 @@ namespace MistakesLife.Core.Tests
             var session = new LifeSession(Content, 7, country);
             session.TimeMachine.Enabled = false;
             World world = session.World;
-            new WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+            // Hasta los 30: el tiempo se detiene al cerrar un mes con decisiones chicas en carta, que se contestan.
+            while (world.Player.AgeInWeeks(world.Date) < 30 * GameDate.WeeksPerYear)
+            {
+                new WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Cards.Count > 0)
+                {
+                    session.ChooseCard(0, 0);
+                }
+
+                if (world.PendingEvents.Count > 0)
+                {
+                    break;
+                }
+            }
+
             while (session.Pending is PendingEvent pending)
             {
                 session.Choose(pending.AvailableOptions[0]);
@@ -250,6 +264,9 @@ namespace MistakesLife.Core.Tests
             decimal uf = PurchaseRules.UnitValue(world, Content, player);
             SetSalary(session, player, 40 * uf);
             SetSalary(session, partner, 20 * uf);
+            // Sin unión de verdad: según el azar de la vida, el jugador pudo haberse casado antes.
+            player.SpouseId = null;
+            player.UnionTypeId = null;
 
             // Sin unión: tú desde 50 UF y entre los dos desde 70 UF (codeudor no relacionado).
             Assert.Equal("renta", PartnerLoanRules.Problem(world, Content, player));

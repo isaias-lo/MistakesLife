@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.invitacion.colegio",
+    "carta": true,
     "con": "companero",
     "lugar": "lugar.patio",
     "condiciones": "jugador.en_clases && jugador.edad >= 8 && jugador.edad < 19 && persona.quiere_amistad",
@@ -34,6 +35,7 @@
   },
   {
     "id": "evento.invitacion.universidad",
+    "carta": true,
     "con": "companero",
     "lugar": "lugar.biblioteca",
     "condiciones": "jugador.en_la_u && persona.quiere_amistad",
@@ -67,6 +69,7 @@
   },
   {
     "id": "evento.invitacion.pega",
+    "carta": true,
     "con": "equipo",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.en_la_pega && persona.quiere_amistad",
