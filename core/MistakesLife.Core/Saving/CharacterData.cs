@@ -73,6 +73,12 @@ namespace MistakesLife.Core.Saving
 
         public decimal PendingInheritance { get; set; }
 
+        /// <summary>Lo heredado siendo menor, guardado hasta los 18 (0 en guardados viejos).</summary>
+        public decimal HeldInheritance { get; set; }
+
+        /// <summary>Las herencias que le tocaron (null en guardados viejos o si no hay).</summary>
+        public List<InheritanceRecordData>? Inheritances { get; set; }
+
         public string? CountryId { get; set; }
 
         public string? CityId { get; set; }

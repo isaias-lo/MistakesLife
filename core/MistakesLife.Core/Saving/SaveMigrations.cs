@@ -577,9 +577,13 @@ namespace MistakesLife.Core.Saving
             // primera vez que vas.
             [95] = save => { },
 
-            // 96 → 97: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
-            // cartas esperando: las primeras llegan en el mes que viene.
+            // 96 → 97: las herencias que te tocaron y lo heredado siendo menor (herencia F2c). Una partida
+            // vieja no anotó sus herencias ni guardó nada hasta los 18: se leen vacías.
             [96] = save => { },
+
+            // 97 → 98: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
+            // cartas esperando: las primeras llegan en el mes que viene.
+            [97] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

@@ -370,6 +370,16 @@
     "peso": 4
   },
   {
+    "diario": "diario.herencia.testamento",
+    "titulo": "capitulo.herencia.testamento",
+    "peso": 5
+  },
+  {
+    "diario": "diario.herencia.mayor_de_edad",
+    "titulo": "capitulo.herencia.mayor_de_edad",
+    "peso": 4
+  },
+  {
     "diario": "diario.influenza_fuerte",
     "titulo": "capitulo.influenza_fuerte",
     "peso": 2

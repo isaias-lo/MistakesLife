@@ -2235,6 +2235,18 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError($"{where}.herencia", "porciones_pareja no puede ser negativo."));
             }
 
+            InheritanceDefinition? inheritance = economy.Inheritance;
+            if (inheritance != null)
+            {
+                bool badPortion = inheritance.FreePortion < 0 || inheritance.Betterment < 0 || inheritance.WillPortion >= 1;
+                bool badChance = inheritance.WillShare < 0 || inheritance.WillShare > 1
+                    || inheritance.HomeOwnership.Any(h => h.Probability < 0 || h.Probability > 1 || h.FromAge < 0);
+                if (badPortion || badChance)
+                {
+                    _errors.Add(new ContentError($"{where}.herencia", "libre_disposicion y mejoras no negativas y sumadas bajo 1; con_testamento y casa_propia.probabilidad entre 0 y 1; desde_edad no negativa."));
+                }
+            }
+
             AnnualTaxDefinition? annual = economy.AnnualTax;
             if (annual != null)
             {
@@ -3450,6 +3462,10 @@ namespace MistakesLife.Core.Content
                 {
                     yield return new KeyValuePair<string, string>(Economy.InheritanceSettlement.ReceivedJournal, $"país {country.Id}");
                     yield return new KeyValuePair<string, string>(Economy.InheritanceSettlement.DebtsJournal, $"país {country.Id}");
+                    foreach (string key in new[] { Economy.InheritanceSettlement.HeldJournal, Economy.InheritanceSettlement.AdultJournal, Economy.InheritanceSettlement.WillJournal, Economy.InheritanceSettlement.EmptyJournal })
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
                 }
 
                 if (country.Economy?.AnnualTax != null)

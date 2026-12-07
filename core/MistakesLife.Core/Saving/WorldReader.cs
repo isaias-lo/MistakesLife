@@ -209,6 +209,24 @@ namespace MistakesLife.Core.Saving
             character.LastJob = JobOf(d.LastJob);
             character.Job = JobOf(d.Job);
             character.PendingInheritance = d.PendingInheritance;
+            character.HeldInheritance = d.HeldInheritance;
+            foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
+            {
+                character.Inheritances.Add(new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
+                {
+                    Cash = i.Cash,
+                    PensionFund = i.PensionFund,
+                    Home = i.Home,
+                    Debts = i.Debts,
+                    HadWill = i.HadWill,
+                    ChosenId = i.ChosenId,
+                    Heirs = i.Heirs,
+                    ByRepresentation = i.ByRepresentation,
+                    YourShare = i.YourShare,
+                    HeldUntilAdult = i.HeldUntilAdult,
+                    Pending = i.Pending,
+                });
+            }
 
             foreach (MedicalEntryData entry in d.MedicalRecord ?? new List<MedicalEntryData>())
             {

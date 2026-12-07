@@ -101,6 +101,7 @@ namespace MistakesLife.Core.Game
                 .Register(new LooksSystem(content))
                 .Register(new FaceSystem(content))
                 .Register(new MortalitySystem(content))
+                .Register(new HeldInheritanceSystem())
                 .Register(new GriefSystem())
                 .Register(new Health.AppointmentSystem())
                 .Register(new HomePurchaseSystem(content))
