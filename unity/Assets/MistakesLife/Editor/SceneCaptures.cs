@@ -2515,8 +2515,9 @@ namespace MistakesLife.Unity.Editor
                 }
             }
 
-            // Lo que heredaste (herencia F2c-2): muere su mamá, dueña de la casa con su pareja y con ahorros, y deja
-            // testamento eligiéndolo a él. La ficha se abre desde la carpeta, con el sobre, el papel y el reparto.
+            // Lo que heredaste (herencia F2c-2): muere su mamá, dueña de la casa con su pareja y con ahorros. La ficha
+            // se abre desde la carpeta, con el sobre del testamento (dejado para que se reparta como dice la ley, así los
+            // montos son los reales del reparto), el papel y el anillo del reparto.
             if (player.MotherId is int motherId && session.World.TryGetCharacter(motherId, out MistakesLife.Core.Characters.Character? mother) && mother.IsAlive)
             {
                 mother.SetFlag(MistakesLife.Core.Economy.InheritanceSettlement.OwnsHomeFlag);
@@ -2526,7 +2527,6 @@ namespace MistakesLife.Unity.Editor
                 if (player.Inheritances.Count > 0)
                 {
                     player.Inheritances[player.Inheritances.Count - 1].HadWill = true;
-                    player.Inheritances[player.Inheritances.Count - 1].ChosenId = player.Id;
                     MistakesLife.Core.Life.PaperSystem.Update(session.World, content, player);
                     int inheritance = player.Papers.FindLastIndex(p => p.Kind == MistakesLife.Core.Life.PaperRules.Inheritance);
                     if (inheritance >= 0)

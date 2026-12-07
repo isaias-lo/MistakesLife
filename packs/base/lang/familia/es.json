@@ -78,10 +78,10 @@
   "ui.carpeta.linea.de": "De",
   "ui.herencia.titulo": "Lo que heredaste",
   "ui.herencia.timbre.sin_bienes": "Sin bienes",
-  "ui.herencia.timbre.guardada": "Guardada hasta tus 18",
-  "ui.herencia.timbre.entregada": "Entregada a los 18",
-  "ui.herencia.timbre.en_tramite": "Posesión efectiva en trámite",
-  "ui.herencia.timbre.inscrita": "Posesión efectiva inscrita",
+  "ui.herencia.timbre.guardada": "Guardada",
+  "ui.herencia.timbre.entregada": "Entregada",
+  "ui.herencia.timbre.en_tramite": "En trámite",
+  "ui.herencia.timbre.inscrita": "Inscrita",
   "ui.herencia.timbre.repartida": "Repartida",
   "ui.herencia.murio": "murió a los {0}",
   "ui.herencia.murio_en": "murió en {0} a los {1}",
@@ -132,5 +132,7 @@
   "ui.herencia.mi.tia": "mi tía",
   "ui.herencia.mi.tio": "mi tío",
   "ui.herencia.mi.nieta": "mi nieta",
-  "ui.herencia.mi.nieto": "mi nieto"
+  "ui.herencia.mi.nieto": "mi nieto",
+  "ui.herencia.tu.pareja_mama": "la pareja de tu mamá",
+  "ui.herencia.tu.pareja_papa": "la pareja de tu papá"
 }

@@ -240,6 +240,20 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
+            // La pareja de tu mamá o de tu papá (padrastro o madrastra), solo para la herencia: en "mi" no se usa.
+            if (who.Id == Session.World.Player.Id)
+            {
+                if (Find(who.MotherId) is Character mom && (mom.PartnerId == other.Id || mom.LatePartnerId == other.Id))
+                {
+                    return "pareja_mama";
+                }
+
+                if (Find(who.FatherId) is Character dad && (dad.PartnerId == other.Id || dad.LatePartnerId == other.Id))
+                {
+                    return "pareja_papa";
+                }
+            }
+
             foreach (int? parentId in new[] { other.MotherId, other.FatherId })
             {
                 if (Find(parentId) is Character parent && parent.IsChildOf(who.Id))

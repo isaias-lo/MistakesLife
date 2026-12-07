@@ -48,7 +48,7 @@ namespace MistakesLife.Core.Tests
             Assert.Equal("Lo que heredaste", view.Title);
             Assert.Equal(mother.Id, view.DeceasedId);
             Assert.StartsWith("Tu mamá · murió en ", view.DeceasedLine);
-            Assert.Equal("Guardada hasta tus 18", view.Stamp);
+            Assert.Equal("Guardada", view.Stamp);
             Assert.Contains("tu papá", view.HeldNote);
             Assert.Contains(view.Items, i => i.Label == "Su cuenta y sus ahorros" && !i.Debt);
             Assert.Contains(view.Shares, s => s.You && s.Label == "Tú");
@@ -90,7 +90,7 @@ namespace MistakesLife.Core.Tests
             PaperView paper = presenter.Paper(index);
             Assert.Equal("Lo que heredaste", paper.Title);
             Assert.Equal("dinero", paper.Group);
-            Assert.Equal("Guardada hasta tus 18", paper.Stamp);
+            Assert.Equal("Guardada", paper.Stamp);
             Assert.Equal(MailDefinition.InheritanceAttachment, Content.Mail("correo.estado.herencia")!.Attachment);
         }
 
