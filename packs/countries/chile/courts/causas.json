@@ -288,5 +288,16 @@
       "absuelto",
       "rebeldia"
     ]
+  },
+  {
+    "id": "causa.chile.fraude_bancario",
+    "tribunal": "tribunal.chile.policia_local",
+    "prefijo_rit": "R",
+    "etapas": [
+      { "id": "suspension", "semanas": 2 },
+      { "id": "audiencia", "semanas": 4, "espera": true },
+      { "id": "sentencia", "semanas": 8, "espera": true }
+    ],
+    "resultados": ["ganada", "perdida", "aceptada"]
   }
 ]

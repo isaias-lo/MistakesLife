@@ -20,6 +20,8 @@ namespace MistakesLife.Core.Tests
             "lugar.dinero", "lugar.casino", "lugar.local_paes", "lugar.negocio",
             // La sala de la comisión médica (D8-3a): su escena en Blender llega con las pantallas, en D8-3b.
             "lugar.comision_medica",
+            // El juzgado del juicio con el banco (la noche, D8-E2b): su escena en Blender llega con las pantallas, en D8-E2c.
+            "lugar.juzgado",
         };
 
         /// <summary>

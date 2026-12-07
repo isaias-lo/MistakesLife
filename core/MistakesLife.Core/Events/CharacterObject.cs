@@ -270,6 +270,39 @@ namespace MistakesLife.Core.Events
                     return Value.FromText(MistakesLife.Core.Night.NightRules.Step(_character));
                 case "noches_del_mes":
                     return Value.FromNumber(MistakesLife.Core.Night.NightRules.NightsInMonth(_character, ((EventScope)scope).World.Date));
+                case "descuidado":
+                    // D8-E2b: le falta el bloqueo de pantalla o tiene sus claves en el celular (lo que el banco llama culpa grave).
+                    return Value.FromBool(MistakesLife.Core.Night.FraudRules.IsCareless(_character));
+                case "tiene_acciones":
+                    return Value.FromBool(_character.Portfolio != null && _character.Portfolio.Holdings.Any());
+                case "fraude_tenia_cuidado":
+                    // Cuando le robaron tenía al menos uno de los dos cuidados (bloqueo o claves fuera): con abogado, el banco no prueba la culpa grave.
+                    return Value.FromBool(_character.Fraud?.HadSomeCare ?? false);
+                case "fraude_pendiente":
+                    return Value.FromBool(MistakesLife.Core.Night.FraudRules.IsPending(_character));
+                case "fraude_culpa_grave":
+                    // Si al reclamar el banco alegaría culpa grave: le faltaban cuidados y le sacaron más que el umbral (35 UF).
+                    return Value.FromBool(_character.Fraud != null && MistakesLife.Core.Night.FraudRules.IsCareless(_character)
+                        && _character.Fraud.Bank > MistakesLife.Core.Night.FraudRules.ThresholdToday(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "fraude_total":
+                    return Value.FromNumber((double)(_character.Fraud?.Total ?? 0));
+                case "fraude_banco":
+                    return Value.FromNumber((double)(_character.Fraud?.Bank ?? 0));
+                case "fraude_credito":
+                    return Value.FromNumber((double)(_character.Fraud?.Loan ?? 0));
+                case "fraude_acciones":
+                    return Value.FromNumber((double)(_character.Fraud?.Stocks ?? 0));
+                case "fraude_familia":
+                    return Value.FromNumber((double)(_character.Fraud?.Family ?? 0));
+                case "fraude_devuelto":
+                    return Value.FromNumber((double)(_character.Fraud?.Refunded ?? 0));
+                case "seguro_celular":
+                    return Value.FromBool(MistakesLife.Core.Night.FraudRules.HasPhoneInsurance(((EventScope)scope).Content, _character));
+                case "seguro_celular_cubre":
+                    // Tiene el seguro y denunció el robo a tiempo (sin denuncia, la compañía lo rechaza).
+                    return Value.FromBool(MistakesLife.Core.Night.FraudRules.InsuranceCovers(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "seguro_banco":
+                    return Value.FromBool(MistakesLife.Core.Night.FraudRules.HasBankInsurance(((EventScope)scope).Content, _character));
                 case "invalidez":
                     {
                         MistakesLife.Core.Health.DisabilityDegree degree = MistakesLife.Core.Health.DisabilityRules.DegreeOf(_character);
@@ -1952,6 +1985,76 @@ namespace MistakesLife.Core.Events
                     ((EventScope)scope).RequireWritable("jugador." + method);
                     MistakesLife.Core.Night.NightRules.Finish(_character);
                     return Value.Null;
+                case "despues_del_robo":
+                case "despues_del_seguro":
+                case "reclamar_fraude":
+                case "no_reclamar_fraude":
+                case "aceptar_fraude":
+                case "pagar_abogado":
+                case "ganar_juicio_fraude":
+                case "perder_juicio_fraude":
+                case "cobrar_seguro_celular":
+                    {
+                        // D8-E2b: lo que pasa después de que te roban el celular, el reclamo y el juicio.
+                        NoArguments(method, args);
+                        var writable = (EventScope)scope;
+                        writable.RequireWritable("jugador." + method);
+                        try
+                        {
+                            switch (method)
+                            {
+                                case "despues_del_robo":
+                                    MistakesLife.Core.Night.FraudRules.AfterTheft(writable.World, writable.Content, _character);
+                                    break;
+                                case "despues_del_seguro":
+                                    MistakesLife.Core.Night.FraudRules.AfterInsurance(_character);
+                                    break;
+                                case "reclamar_fraude":
+                                    MistakesLife.Core.Night.FraudRules.Claim(writable.World, writable.Content, _character);
+                                    break;
+                                case "no_reclamar_fraude":
+                                    MistakesLife.Core.Night.FraudRules.Drop(_character);
+                                    break;
+                                case "aceptar_fraude":
+                                    MistakesLife.Core.Night.FraudRules.Accept(_character);
+                                    break;
+                                case "pagar_abogado":
+                                    MistakesLife.Core.Night.FraudRules.HireLawyer(writable.World, writable.Content, _character);
+                                    break;
+                                case "ganar_juicio_fraude":
+                                    MistakesLife.Core.Night.FraudRules.Win(writable.World, writable.Content, _character);
+                                    break;
+                                case "perder_juicio_fraude":
+                                    MistakesLife.Core.Night.FraudRules.Lose(writable.World, _character);
+                                    break;
+                                default:
+                                    MistakesLife.Core.Night.FraudRules.ClaimPhoneInsurance(writable.World, writable.Content, _character);
+                                    break;
+                            }
+                        }
+                        catch (InvalidOperationException e)
+                        {
+                            throw new ScriptException($"jugador.{method}(): {e.Message}");
+                        }
+
+                        return Value.Null;
+                    }
+
+                case "cobrar_seguro_banco":
+                    {
+                        // El seguro del banco devuelve lo que te quitaron en un asalto (si lo tienes; si no, nada).
+                        if (args.Length != 1)
+                        {
+                            throw new ScriptException("jugador.cobrar_seguro_banco(monto): falta lo que te quitaron.");
+                        }
+
+                        var writable = (EventScope)scope;
+                        writable.RequireWritable("jugador." + method);
+                        MistakesLife.Core.Night.FraudRules.ClaimBankInsurance(writable.World, writable.Content, _character,
+                            Math.Round((decimal)args[0].AsNumber("jugador.cobrar_seguro_banco"), MidpointRounding.AwayFromZero));
+                        return Value.Null;
+                    }
+
                 case "denunciar":
                 case "no_denunciar":
                     {
