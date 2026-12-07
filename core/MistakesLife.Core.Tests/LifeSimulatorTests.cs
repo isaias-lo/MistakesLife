@@ -75,7 +75,9 @@ namespace MistakesLife.Core.Tests
                 () => sick = CareerAreaLives.SickWorkerEvents(RepoPacks.Content, lives: 12),
                 // Y vidas que ascendieron y andan mal en el trabajo, para bajar de cargo
                 // (en vidas al azar, menos del 1 %).
-                () => struggling = CareerAreaLives.StrugglingWorkerEvents(RepoPacks.Content, lives: 8),
+                // 12 vidas: bajar de cargo es una probabilidad (50 % al año con desempeño bajo) y con 8 quedaba
+                // justo; un momento nuevo que gasta azar (la noche, D8-E2a) lo dejaba sin salir.
+                () => struggling = CareerAreaLives.StrugglingWorkerEvents(RepoPacks.Content, lives: 12),
                 // Y una vida por carrera con las semillas de su carrera ya plantadas, para los
                 // eventos que vienen de una semilla rara (por ejemplo, un reclamo de ética).
                 () => careerSeeds = CareerAreaLives.CareerSeedEvents(RepoPacks.Content),
