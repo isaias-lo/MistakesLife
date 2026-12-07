@@ -205,6 +205,7 @@ namespace MistakesLife.Core.Tests
 
             StockMeeting meeting = StockMeetingRules.Of(world, world.Player).First(m => m.InstrumentId == Bank);
             Assert.Equal(StockMeetingRules.QuestionWorkers, meeting.Question);
+            Assert.Equal(StockMeetingVote.InFavor, meeting.Vote);
             MercadoMeetingView card = presenter.MercadoCard(Bank)!.Meeting!;
             Assert.Contains(world.Player.FirstName, card.SpokeLabel);
             Assert.False(card.CanGoInPerson);
