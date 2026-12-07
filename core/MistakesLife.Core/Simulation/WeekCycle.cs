@@ -78,7 +78,10 @@ namespace MistakesLife.Core.Simulation
             {
                 WeekContext context = AdvanceWeek(world);
                 simulated++;
-                if (context.StopRequested || world.PendingEvents.Count > 0)
+                // Las cartas del mes (decisiones chicas, D15-7) no detienen el tiempo: esperan al
+                // cierre del mes, y ahí se para para responderlas.
+                bool monthClosedWithCards = world.Cards.Count > 0 && world.Date.IsFirstWeekOfMonth;
+                if (context.StopRequested || world.PendingEvents.Count > 0 || monthClosedWithCards)
                 {
                     stopped = true;
                     break;

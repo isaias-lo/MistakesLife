@@ -622,6 +622,7 @@ namespace MistakesLife.Unity.Editor
             count += LifeLine(content, folder);
             count += ClosedFile(content, folder);
             count += MonthSheet(content, folder);
+            count += DecisionCards(content, folder);
 
             // Los estudios: la libreta y el curso del colegio, y la libreta, la sección y la malla de la U.
             count += Studies(content, folder);
@@ -2554,6 +2555,40 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>
+        /// Las decisiones chicas en carta (D15-7, ideas 17 y 32): una vida en Chile desde los 22 que
+        /// sigue de a un mes hasta que el cierre de un mes trae cartas.
+        /// </summary>
+        private static int DecisionCards(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 3, "pais.chile");
+            var life = new LifePresenter(session);
+            if (!LiveUntil(life, content, null, 22))
+            {
+                return 0;
+            }
+
+            for (int i = 0; i < 600 && !life.CardsDue && session.World.Player.IsAlive; i++)
+            {
+                if (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(Pick(life, content, null));
+                }
+                else
+                {
+                    life.AdvanceMonth();
+                }
+            }
+
+            if (!life.CardsDue)
+            {
+                Debug.LogWarning("Capturas: la vida no juntó cartas; no sale pantalla-cartas.png.");
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cartas.png"), cards: true);
+        }
+
+        /// <summary>
         /// La hoja del calendario (D15-5e): una vida en Chile hasta los 30 con una cuota atrasada
         /// y otra al día, para que la hoja del mes traiga lo que pesa.
         /// </summary>
@@ -2727,7 +2762,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -2870,6 +2905,11 @@ namespace MistakesLife.Unity.Editor
                 if (yearSheet)
                 {
                     screen.ShowYearForCapture();
+                }
+
+                if (cards)
+                {
+                    screen.ShowCardsForCapture();
                 }
 
                 if (studies >= 0)

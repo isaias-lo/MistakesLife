@@ -49,6 +49,7 @@
   },
   {
     "id": "evento.celular.pantalla",
+    "carta": true,
     "condiciones": "jugador.tiene_celular && jugador.edad >= 11 && jugador.edad < 18 && (!jugador.tiene('celular_con_reglas') || jugador.edad >= 15)",
     "probabilidad_anual": 0.35,
     "veces_maximas": 3,

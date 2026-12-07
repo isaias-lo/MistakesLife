@@ -118,6 +118,17 @@ namespace MistakesLife.Core.Saving
                 world.AddPendingEvent(new PendingEvent(p.EventId, p.CharacterId, Date(p.Week), p.SeedId, p.AvailableOptions.ToList(), p.PersonId));
             }
 
+            foreach (PendingEventData p in data.Cards ?? new List<PendingEventData>())
+            {
+                // Una carta de un evento retirado, o que ya no es carta, se descarta.
+                if (!content.TryGetEvent(p.EventId, out Content.EventDefinition? card) || card == null || !card.Card)
+                {
+                    continue;
+                }
+
+                world.AddCard(new PendingEvent(p.EventId, p.CharacterId, Date(p.Week), p.SeedId, p.AvailableOptions.ToList(), p.PersonId));
+            }
+
             foreach (EventRecordData e in data.EventHistory)
             {
                 world.RecordEvent(new EventRecord(Date(e.Week), e.EventId, e.CharacterId, e.ChosenOption, e.PersonId));
