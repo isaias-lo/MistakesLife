@@ -270,6 +270,7 @@
   },
   {
     "id": "evento.garzon.cliente_fijo",
+    "carta": true,
     "con": "equipo",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.oficio == 'oficio.garzon' && jugador.meses_en_trabajo >= 4",
