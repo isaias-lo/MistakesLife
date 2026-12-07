@@ -101,6 +101,9 @@ namespace MistakesLife.Unity
         /// <summary>Hasta dónde bajar en las capturas del camino a gerente general.</summary>
         private static RectTransform? _careerCard;
 
+        /// <summary>Lo último del camino a gerente general (la otra persona, si hay): la captura baja hasta que se vea.</summary>
+        private static RectTransform? _careerEnd;
+
         /// <summary>Lo que contestó la corredora a tu última orden (se muestra una vez, arriba de Lo tuyo).</summary>
         private static BankAnswerView? _answer;
 
@@ -117,6 +120,7 @@ namespace MistakesLife.Unity
             Tabs(frame, page);
             _meetingCard = null;
             _careerCard = null;
+            _careerEnd = null;
             switch (page)
             {
                 case Page.Market:
@@ -143,12 +147,12 @@ namespace MistakesLife.Unity
             }
             else if (ShowCareerForCapture && _careerCard != null)
             {
-                ScrollTo(frame.Body, _careerCard);
+                ScrollTo(frame.Body, _careerCard, _careerEnd);
             }
         }
 
         /// <summary>Baja la lista hasta que esa tarjeta quede arriba (solo para las capturas: en el juego, el jugador baja con el dedo).</summary>
-        private static void ScrollTo(RectTransform body, RectTransform target)
+        private static void ScrollTo(RectTransform body, RectTransform target, RectTransform? end = null)
         {
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(body);
@@ -168,6 +172,14 @@ namespace MistakesLife.Unity
             var corners = new Vector3[4];
             target.GetWorldCorners(corners);
             float top = body.rect.yMax - body.InverseTransformPoint(corners[1]).y;
+            if (end != null)
+            {
+                // Si la tarjeta y lo que sigue no caben enteros, baja hasta que se vea el final: la búsqueda y la otra persona.
+                end.GetWorldCorners(corners);
+                float bottom = body.rect.yMax - body.InverseTransformPoint(corners[0]).y;
+                top = Mathf.Max(top, bottom - viewport.rect.height + 80f);
+            }
+
             scroll.verticalNormalizedPosition = Mathf.Clamp01(1f - ((top - 40f) / hidden));
         }
 
@@ -881,7 +893,7 @@ namespace MistakesLife.Unity
             Moves.FadeIn(card.gameObject);
             if (career.Rival != null)
             {
-                Person(frame, career.Rival, false);
+                _careerEnd ??= Person(frame, career.Rival, false);
             }
         }
 
@@ -921,7 +933,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Una persona de la empresa: su foto carnet, su nombre y qué hace ahí. Tu gente lleva su estrella.</summary>
-        private static void Person(Frame frame, MercadoPersonView person, bool yours)
+        private static RectTransform Person(Frame frame, MercadoPersonView person, bool yours)
         {
             RectTransform card = Row(frame.Body, "Persona", 16);
             UiFactory.RoundedImage(card.gameObject, Theme.MercadoCard).raycastTarget = false;
@@ -939,6 +951,7 @@ namespace MistakesLife.Unity
             Title(text, person.Name, TextSize.Emphasis, Theme.MercadoInk);
             UiFactory.Label(text, (yours ? "★ " : string.Empty) + person.Role, TextSize.Note, yours ? Theme.MercadoYours : Theme.MercadoMuted,
                 yours ? FontStyles.Bold : FontStyles.Normal);
+            return card;
         }
 
         /// <summary>
