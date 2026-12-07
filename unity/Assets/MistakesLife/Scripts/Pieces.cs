@@ -2288,13 +2288,17 @@ namespace MistakesLife.Unity
         /// <summary>Lado del ícono de cada punto de lo que mueve una carta.</summary>
         private const float CardTouchIcon = 30f;
 
-        /// <summary>El ícono de lo que mueve una carta: el de su sección cuando la hay; si no, un punto.</summary>
+        /// <summary>El ícono de lo que mueve una carta: el de su sección o su barra cuando la hay; si no, un punto.</summary>
         private static string TouchIcon(string id)
         {
             switch (id)
             {
                 case "dinero":
                     return Icons.Money;
+                case "energia":
+                    return "barra.energia";
+                case "animo":
+                    return "barra.felicidad";
                 case "salud":
                     return Icons.Health;
                 case "gente":

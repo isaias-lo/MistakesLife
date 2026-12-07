@@ -1488,12 +1488,23 @@ namespace MistakesLife.Unity
                 ShowScene(card.Scene);
             }
 
-            RectTransform overlay = UiFactory.Overlay(_safe, "Cartas del mes", Theme.Shade);
-            _cardsOverlay = overlay;
+            // Arriba queda a la vista el lugar del momento (en 3D, con sombra); abajo, sobre fondo
+            // entero, la carta y sus botones, para que no se mezcle con lo que hay detrás.
+            RectTransform shade = UiFactory.Overlay(_safe, "Cartas del mes", Theme.Shade);
+            _cardsOverlay = shade;
+            VerticalLayoutGroup shadeLayout = shade.gameObject.AddComponent<VerticalLayoutGroup>();
+            shadeLayout.childControlWidth = true;
+            shadeLayout.childControlHeight = true;
+            shadeLayout.childForceExpandWidth = true;
+            shadeLayout.childForceExpandHeight = false;
+            UiFactory.Child(shade, "Lugar").gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
+
+            RectTransform overlay = UiFactory.Child(shade, "Carta y botones");
+            overlay.gameObject.AddComponent<Image>().color = Theme.Background;
             VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(48, 48, 48, 48);
+            layout.padding = new RectOffset(48, 48, 36, 48);
             layout.spacing = 22;
-            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childAlignment = TextAnchor.UpperCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
@@ -1528,9 +1539,17 @@ namespace MistakesLife.Unity
             TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.carta.ayuda"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
             hint.alignment = TextAlignmentOptions.Center;
 
-            // Los mismos dos caminos con botones: nada exige deslizar ni rapidez.
-            Pieces.Button(overlay, "← " + moment.Options[0], ButtonKind.Secondary, () => swipe.Throw(0));
-            Pieces.Button(overlay, moment.Options[1] + " →", ButtonKind.Secondary, () => swipe.Throw(1));
+            // Los mismos dos caminos con botones: nada exige deslizar ni rapidez. El texto de cada
+            // camino ya está en la carta; el botón dice a qué lado va.
+            RectTransform buttons = UiFactory.Child(overlay, "Botones");
+            HorizontalLayoutGroup row = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 22;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = true;
+            row.childForceExpandHeight = false;
+            Pieces.Button(buttons, presenter.Text("ui.carta.izquierda"), ButtonKind.Secondary, () => swipe.Throw(0));
+            Pieces.Button(buttons, presenter.Text("ui.carta.derecha"), ButtonKind.Secondary, () => swipe.Throw(1));
         }
 
         /// <summary>Muestra las cartas del mes sin esperar a que se cierre, para las capturas.</summary>

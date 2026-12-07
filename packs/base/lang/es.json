@@ -904,6 +904,8 @@
   "ui.carta.de": "{0} de {1} decisiones del mes",
   "ui.carta.una": "La decisión del mes",
   "ui.carta.ayuda": "Desliza la carta o usa los botones",
+  "ui.carta.izquierda": "← La primera",
+  "ui.carta.derecha": "La segunda →",
   "ui.carta.toca": "Mueve",
   "ui.carta.toca.dinero": "Dinero",
   "ui.carta.toca.energia": "Energía",
