@@ -370,6 +370,16 @@
     "peso": 4
   },
   {
+    "diario": "diario.herencia.testamento",
+    "titulo": "capitulo.herencia.testamento",
+    "peso": 5
+  },
+  {
+    "diario": "diario.herencia.mayor_de_edad",
+    "titulo": "capitulo.herencia.mayor_de_edad",
+    "peso": 4
+  },
+  {
     "diario": "diario.influenza_fuerte",
     "titulo": "capitulo.influenza_fuerte",
     "peso": 2
@@ -538,6 +548,11 @@
     "diario": "diario.familia.pareja_papa",
     "titulo": "capitulo.familia.pareja_papa",
     "peso": 5
+  },
+  {
+    "diario": "diario.familia.hermanastros",
+    "titulo": "capitulo.familia.hermanastros",
+    "peso": 4
   },
   {
     "diario": "diario.familia.sin_papas_familia",

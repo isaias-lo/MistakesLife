@@ -398,6 +398,11 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.MotherId));
                 case "vive_con_papa":
                     return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.FatherId));
+                case "hermanastro":
+                    {
+                        Character? step = BirthFamilyRules.StepSiblings(((EventScope)scope).World, _character).FirstOrDefault(c => c.IsAlive);
+                        return step == null ? Value.Null : Value.FromObject(new CharacterObject(step, _character));
+                    }
                 case "abuelos_vivos":
                     return Value.FromNumber(BirthFamilyRules.LivingGrandparents(((EventScope)scope).World, _character));
                 case "en_viudez":
@@ -1351,7 +1356,9 @@ namespace MistakesLife.Core.Events
 
                         if (!_character.PartnerId.HasValue)
                         {
-                            FamilyFactory.CreatePartner(events.World, events.Content, _character);
+                            Character partner = FamilyFactory.CreatePartner(events.World, events.Content, _character);
+                            // Puede traer hijos de antes: los hermanastros del jugador.
+                            BirthFamilyRules.CreateStepChildren(events.World, events.Content, partner);
                         }
 
                         return Value.Null;

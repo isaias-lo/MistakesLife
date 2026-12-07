@@ -137,6 +137,23 @@ namespace MistakesLife.Core.Saving
                 Job = JobOf(c.Job),
                 LastJob = JobOf(c.LastJob),
                 PendingInheritance = c.PendingInheritance,
+                HeldInheritance = c.HeldInheritance,
+                Inheritances = c.Inheritances.Count == 0 ? null : c.Inheritances.Select(i => new InheritanceRecordData
+                {
+                    DeceasedId = i.DeceasedId,
+                    Week = i.Date.TotalWeeks,
+                    Cash = i.Cash,
+                    PensionFund = i.PensionFund,
+                    Home = i.Home,
+                    Debts = i.Debts,
+                    HadWill = i.HadWill,
+                    ChosenId = i.ChosenId,
+                    Heirs = i.Heirs,
+                    ByRepresentation = i.ByRepresentation,
+                    YourShare = i.YourShare,
+                    HeldUntilAdult = i.HeldUntilAdult,
+                    Pending = i.Pending,
+                }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {
                     PartnerId = c.Venture.PartnerId,

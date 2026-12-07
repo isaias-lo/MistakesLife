@@ -12,16 +12,16 @@ using UnityEngine.UI;
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// La primera impresión: el menú de inicio (continuar, nueva vida, cómo se juega),
-    /// confirmar antes de perder una vida en curso y elegir entre algunos nacimientos (cada uno se
-    /// juega altiro con la cara que heredó, o se le arma la cara pieza por pieza en <see cref="FaceEditor"/>).
+    /// La primera impresión: la portada (continuar, nueva vida, cómo se juega), confirmar antes de
+    /// perder una vida en curso y la ficha de Nueva vida en tres pasos (Al azar, o Crear tu vida,
+    /// que por ahora es armar la cara pieza por pieza en <see cref="FaceEditor"/>).
     /// Es una capa que tapa la pantalla de la vida. Aquí no se decide nada del juego:
     /// las vidas las crea el núcleo (<see cref="LifeSession"/>) y los textos salen de las claves ui.*.
     /// </summary>
     public sealed class StartMenu
     {
-        /// <summary>Cuántas vidas se ofrecen para elegir al empezar.</summary>
-        public const int BirthChoices = 3;
+        /// <summary>Cuántos pasos tiene la ficha de Nueva vida.</summary>
+        public const int BirthSteps = 3;
 
         /// <summary>Cuadro del video de la portada que se usa como imagen quieta (con "Menos movimiento" se ve solo ese).</summary>
         private const long StillFrame = 179;
@@ -30,6 +30,12 @@ namespace MistakesLife.Unity
         private readonly ContentDatabase _content;
         private RectTransform? _layer;
         private readonly FaceEditor _editor;
+
+        /// <summary>La vida que se está armando en la ficha de Nueva vida (null en el paso 1).</summary>
+        private LifePresenter? _newLife;
+
+        /// <summary>Si en "¿Cómo naces?" se eligió Crear tu vida en vez de Al azar.</summary>
+        private bool _createLife;
 
         public StartMenu(Transform parent, ContentDatabase content)
         {
@@ -158,30 +164,111 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// Algunas vidas posibles, cada una con su nombre, lugar, hogar y padres.
-        /// El jugador elige una o pide otras. Cada vida es una partida distinta del núcleo.
+        /// Nueva vida (P4b): la ficha del Registro Civil, una pregunta por pantalla. Empieza en
+        /// "¿Cómo naces?" sin vida todavía; la vida se crea al pasar al paso 2.
         /// </summary>
         public void ShowBirths()
         {
-            RectTransform card = OpenLayer("Elegir vida");
-            UiFactory.Label(card, Text("ui.nacer.titulo"), TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
-            UiFactory.Label(card, Text("ui.nacer.ayuda"), TextSize.Note, Theme.MutedInk);
+            _newLife = null;
+            ShowBirthStep(1);
+        }
 
-            // Fuera de la simulación sí se puede usar el reloj: solo elige los números de partida.
-            ulong first = (ulong)DateTime.UtcNow.Ticks;
-            var lives = new List<LifePresenter>();
-            for (int i = 0; i < BirthChoices; i++)
+        /// <summary>Abre un paso de la ficha de Nueva vida con una vida ya creada, para las capturas.</summary>
+        public void ShowBirthStepForCapture(LifePresenter life, int step)
+        {
+            _newLife = step > 1 ? life : null;
+            ShowBirthStep(step);
+        }
+
+        /// <summary>
+        /// Un paso de la ficha de Nueva vida (diseño 2, aprobado el 05 y 06-12-2026; ver
+        /// docs/publicacion.md, sección 6.3): 1 ¿Cómo naces?, 2 ¿Desde cuándo la vives?, 3 ¿Cómo la
+        /// vives? Lo que todavía no existe (Desde los 18, Vida ágil) se ve apagado y dice que llega pronto.
+        /// </summary>
+        private void ShowBirthStep(int step)
+        {
+            Close();
+            _layer = UiFactory.Overlay(_parent, "Nueva vida " + step, Theme.Brand);
+            RectTransform page = UiFactory.Column(_layer, "Pagina", 0, 32);
+            UiFactory.Stretch(page);
+            page.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(44, 44, 40, 56);
+
+            UnityEngine.Events.UnityAction back = () => ShowBirthStep(step - 1);
+            if (step == 1)
             {
-                lives.Add(new LifePresenter(new LifeSession(_content, first + (ulong)i * 7919UL)));
+                back = ShowMenu;
+            }
+            Pieces.BirthSteps(page, step, BirthSteps, Text("ui.nacer.paso", step, BirthSteps), Text("ui.nacer.volver"), back);
+
+            RectTransform scroll = UiFactory.ScrollColumn(page, "Ficha con scroll", 0, 0);
+            scroll.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(12, 12, 24, 48);
+            scroll.parent.parent.GetComponent<Image>().color = Color.clear;
+
+            BirthView? birth = _newLife?.Birth();
+            RectTransform options;
+            UnityEngine.Events.UnityAction next;
+            if (step == 1)
+            {
+                options = Pieces.BirthSheet(scroll, Text("ui.nacer.registro"), string.Empty, Text("ui.nacer.como_naces"), new[]
+                {
+                    (Text("ui.nacer.fila.pais"), Text("ui.nacer.fila.pais_azar")),
+                    (Text("ui.nacer.fila.comuna"), Text("ui.nacer.fila.comuna_azar")),
+                    (Text("ui.nacer.fila.familia"), Text("ui.nacer.fila.familia_azar")),
+                });
+                Option(options, "NuevaVida/pulsera", "ui.nacer.al_azar", !_createLife, true, -4f, () => { _createLife = false; ShowBirthStep(1); });
+                Option(options, "NuevaVida/cara", "ui.nacer.crear", _createLife, true, 3f, () => { _createLife = true; ShowBirthStep(1); });
+                next = () =>
+                {
+                    // Fuera de la simulación sí se puede usar el reloj: solo elige el número de la partida.
+                    _newLife = new LifePresenter(BirthLottery.NewLife(_content, (ulong)DateTime.UtcNow.Ticks));
+                    if (_createLife)
+                    {
+                        // Crear tu vida (P4c) todavía es solo la cara: se arma y se sigue al paso 2.
+                        LifePresenter life = _newLife;
+                        Close();
+                        _editor.Show(life, () => ShowBirthStep(2), () => ShowBirthStep(1));
+                    }
+                    else
+                    {
+                        ShowBirthStep(2);
+                    }
+                };
+            }
+            else
+            {
+                string title = Text(step == 2 ? "ui.nacer.desde_cuando" : "ui.nacer.como_vives");
+                var rows = new List<(string, string)>
+                {
+                    (Text("ui.nacer.fila.nombre"), birth!.Name),
+                    (Text("ui.nacer.fila.comuna"), birth.Commune),
+                };
+                rows.Add(step == 2
+                    ? (Text("ui.nacer.fila.familia"), birth.Family)
+                    : (Text("ui.nacer.fila.empieza"), Text("ui.nacer.fila.empieza_nacer", birth.BornMonth)));
+                options = Pieces.BirthSheet(scroll, birth.Registry, birth.BornMonth, title, rows);
+                if (step == 2)
+                {
+                    Option(options, "NuevaVida/pulsera", "ui.nacer.desde_nace", true, true, -3f, () => { });
+                    Option(options, "NuevaVida/desde_18", "ui.nacer.desde_18", false, false, 4f, () => { });
+                    next = () => ShowBirthStep(3);
+                }
+                else
+                {
+                    Option(options, "NuevaVida/intensa", "ui.nacer.intensa", true, true, -3f, () => { });
+                    Option(options, "NuevaVida/agil", "ui.nacer.agil", false, false, 4f, () => { });
+                    LifePresenter life = _newLife!;
+                    next = () => { Close(); LifeChosen?.Invoke(life); };
+                }
             }
 
-            foreach (LifePresenter life in lives)
-            {
-                DrawBirth(card, life);
-            }
+            Pieces.Button(page, Text(step == BirthSteps ? "ui.nacer.nacer" : "ui.nacer.siguiente"), ButtonKind.Primary, next);
+        }
 
-            UiFactory.MakeButton(card, Text("ui.nacer.otras"), Theme.Option, Theme.Ink, ShowBirths, TextSize.Note, UiFactory.MinButtonHeight, 20);
-            UiFactory.MakeButton(card, Text("ui.boton.cancelar"), Theme.Card, Theme.MutedInk, ShowMenu, TextSize.Note, UiFactory.MinButtonHeight, 20);
+        /// <summary>Una opción de la ficha con su foto 3D; si no está disponible dice que llega pronto.</summary>
+        private void Option(Transform parent, string picture, string key, bool chosen, bool available, float turn, UnityEngine.Events.UnityAction onClick)
+        {
+            string line = available ? Text(key + "_linea") : Text(key + "_linea") + " " + Text("ui.nacer.pronto");
+            Pieces.BirthOption(parent, Resources.Load<Texture2D>(picture), Text(key), line, chosen ? Text("ui.nacer.elegida") : null, available, turn, onClick);
         }
 
         /// <summary>Abre el editor de caras para una vida (las capturas automáticas lo usan para sacarle foto).</summary>
@@ -198,29 +285,6 @@ namespace MistakesLife.Unity
                 UnityEngine.Object.Destroy(_layer.gameObject);
                 _layer = null;
             }
-        }
-
-        private void DrawBirth(RectTransform parent, LifePresenter life)
-        {
-            BirthView birth = life.Birth();
-            RectTransform box = UiFactory.Column(parent, "Vida posible", 28, 6, Theme.Background);
-            UiFactory.Label(box, $"{birth.Name} · {birth.SexLabel}", TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
-            UiFactory.Label(box, birth.Place, TextSize.Note, Theme.MutedInk);
-            UiFactory.Label(box, birth.HomeLabel, TextSize.Note, Theme.Ink);
-            foreach (PersonView person in birth.Parents)
-            {
-                UiFactory.Label(box, $"{person.Relation}: {person.Name} ({person.AgeInYears})", TextSize.Note, Theme.Ink);
-            }
-
-            Space(box, 6);
-            // Dos formas de empezar (acuerdo del 28-11-2026): jugar altiro con la cara que heredó, o armarla pieza por pieza.
-            UiFactory.MakeButton(box, Text("ui.nacer.elegir"), Theme.Accent, Theme.AccentText, () => { Close(); LifeChosen?.Invoke(life); }, TextSize.Note, UiFactory.MinButtonHeight, 20);
-            UiFactory.MakeButton(box, Text("ui.nacer.armar_cara"), Theme.Option, Theme.Ink,
-                () =>
-                {
-                    Close();
-                    _editor.Show(life, () => LifeChosen?.Invoke(life), ShowBirths);
-                }, TextSize.Note, UiFactory.MinButtonHeight, 20);
         }
 
         /// <summary>Abre una capa nueva (cerrando la anterior) con una columna centrada con scroll.</summary>
