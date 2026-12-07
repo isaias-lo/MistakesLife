@@ -162,7 +162,8 @@
   {
     "id": "evento.cuidar_hijos_en_casa",
     "condiciones": "jugador.tiene('trabajando') && jugador.hijos_menores > 0 && jugador.vive_con_pareja && jugador.edad < 55",
-    "probabilidad_anual": 0.3,
+    "probabilidad_anual": 1,
+    "probabilidad_por": "si(jugador.sexo == 'femenino', 0.57, 0.03)",
     "enfriamiento_semanas": 156,
     "dia_clave": true,
     "variantes": [
@@ -219,7 +220,8 @@
   {
     "id": "evento.cuidar_familiar",
     "condiciones": "jugador.tiene('trabajando') && jugador.edad >= 30 && jugador.edad < 65 && ((jugador.madre != nada && jugador.madre.vivo && jugador.madre.edad >= 75 && jugador.madre.salud < 45) || (jugador.padre != nada && jugador.padre.vivo && jugador.padre.edad >= 75 && jugador.padre.salud < 45))",
-    "probabilidad_anual": 0.3,
+    "probabilidad_anual": 1,
+    "probabilidad_por": "si(jugador.sexo == 'femenino', 0.42, 0.18)",
     "enfriamiento_semanas": 104,
     "opciones": [
       {
