@@ -1507,6 +1507,8 @@ namespace MistakesLife.Unity
 
             RectTransform overlay = UiFactory.Child(shade, "Carta y botones");
             overlay.gameObject.AddComponent<Image>().color = Theme.Background;
+            // Solo el alto que necesita: lo que sobra queda arriba, para el lugar.
+            overlay.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0;
             VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(48, 48, 36, 48);
             layout.spacing = 22;

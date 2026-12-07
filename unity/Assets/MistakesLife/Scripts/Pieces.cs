@@ -2264,6 +2264,8 @@ namespace MistakesLife.Unity
             sidesLayout.spacing = 20;
             sidesLayout.childForceExpandHeight = true;
             sidesLayout.childAlignment = TextAnchor.UpperLeft;
+            // Las dos cajas del mismo alto, el de la opción más larga; nunca más.
+            sides.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0;
             leftLabel = CardSide(sides, "Izquierda", "←", left, TextAlignmentOptions.TopLeft);
             rightLabel = CardSide(sides, "Derecha", "→", right, TextAlignmentOptions.TopRight);
 
@@ -2305,7 +2307,9 @@ namespace MistakesLife.Unity
             RectTransform box = Stack(parent, name, 6);
             box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(20, 20, 14, 18);
             UiFactory.RoundedImage(box.gameObject, Theme.PaperOption).raycastTarget = false;
-            box.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            LayoutElement boxSize = box.gameObject.AddComponent<LayoutElement>();
+            boxSize.flexibleWidth = 1;
+            boxSize.flexibleHeight = 0;
             TextMeshProUGUI arrowLabel = UiFactory.Label(box, arrow, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
             arrowLabel.alignment = alignment;
             TextMeshProUGUI label = UiFactory.Label(box, text, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Body);
