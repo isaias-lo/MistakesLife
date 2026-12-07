@@ -234,7 +234,10 @@ namespace MistakesLife.Core.Tests
                     }
 
                     Apply(session, new[] { "jugador.desempeno = 70" });
-                    if (position != null)
+                    // Con oficio de antes puede entrar ya de maestro de segunda: solo sube si ese cargo
+                    // le queda por delante.
+                    if (position != null && Expression.Parse($"jugador.puede_ascender_a('{position}')")
+                        .IsTrue(new EventScope(session.World, session.Content, session.World.Player, null, readOnly: true)))
                     {
                         Apply(session, new[] { $"jugador.ascender('{position}')" });
                     }
