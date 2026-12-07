@@ -1837,7 +1837,8 @@ namespace MistakesLife.Unity.Editor
 
                 foreach (JobPostingView posting in portal.Postings.Where(p => !p.Blocked).Take(3))
                 {
-                    if (life.Phase == LifePhase.Living && life.Session.World.Player.JobSearch?.Stage != MistakesLife.Core.Economy.JobSearchStage.Offer)
+                    if (life.Phase == LifePhase.Living && life.Session.World.Player.JobSearch?.Stage != MistakesLife.Core.Economy.JobSearchStage.Offer
+                        && life.Session.World.Player.HasFlag(MistakesLife.Core.Economy.JobSearchRules.SearchingFlag))
                     {
                         life.ApplyToPosting(posting.Id);
                     }
