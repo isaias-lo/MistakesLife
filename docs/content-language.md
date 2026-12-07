@@ -62,6 +62,7 @@ Un mismo texto se dice distinto en cada país ("pega" en Chile, "laburo" en Arge
 ```
 
 - `peso_nacimiento`: qué tan probable es nacer ahí (sirve la población real, por ejemplo en miles).
+- `al_azar_del_jugador` (falso si falta): si el país entra en "Al azar" de la ficha de Nueva vida. Los países que lo tienen salen todos con la misma probabilidad (decisión de Isaias del 06-12-2026: Chile y Argentina mitad y mitad); dentro del país mandan los `peso_nacimiento` de ciudades y comunas, que son los nacimientos reales (ver el `SOURCES.md` de cada país).
 - En el país mismo, `peso_nacimiento` (1 si falta) elige en qué país se nace. Con 0 nadie nace ahí por azar: solo se juega eligiéndolo (`new LifeSession(contenido, semilla, "pais.argentina")` o `--pais pais.argentina` en el simulador). Sirve mientras un país todavía no tiene sus eventos de vida.
 - `nivel_hogar_min`/`max`: rango del nivel socioeconómico (0 a 100) de un hogar de esa comuna.
 - `etapas_educacion`: en orden, sin solaparse; `edad_hasta` no se incluye.

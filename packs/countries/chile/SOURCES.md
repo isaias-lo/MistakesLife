@@ -765,6 +765,14 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 - `pension_no_llego` 0,24 al año: calibrado con el simulador para que ~84 % de las vidas con pensión fijada vivan al menos un mes sin pago, la cifra de adeudamiento de las pensiones decretadas que citan el Poder Judicial y el Ministerio de la Mujer (estudio de 2024 en Dialnet). Registro Nacional de Deudores de Pensiones de Alimentos (Ley 21.389): más de 112 mil deudores en 2023, 97 % hombres; impide sacar licencia de conducir y pasaporte y retiene la devolución de impuestos (ChileAtiende).
 - Duración: hasta los 21, o 28 si estudia; mínimo 40 % del ingreso mínimo por un hijo y 30 % por cada uno si son dos o más (Ley 14.908).
 
+## P4b: dónde se nace (Al azar con la probabilidad real de nacer ahí, 06-12-2026)
+
+| Dato | Fuente | Uso |
+|---|---|---|
+| Tasa de natalidad 2023 por cada 1.000 habitantes: Puente Alto 7,17; La Pintana 9,26; Maipú 6,59; Las Condes 8,15 | DEIS, Minsal, vía los Reportes Comunales de la Biblioteca del Congreso Nacional ([Puente Alto](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13201), [La Pintana](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13112), [Maipú](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13119), [Las Condes](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13114)) | `peso_nacimiento` de cada comuna = nacimientos al año = tasa × población del Censo 2024 / 1.000: Puente Alto 4.073, La Pintana 1.624, Maipú 3.319, Las Condes 2.413. Antes se usaba la población; ahora pesa lo que de verdad nace en cada comuna (La Pintana tiene más hijos por mujer y sube de 11 % a 14 % de los nacimientos). **Aproximado:** la tasa del DEIS usa la población proyectada del INE, no la del censo; confirmar con los nacidos vivos por comuna del Anuario de Estadísticas Vitales 2023 del INE (tabulados) |
+| Nacidos vivos en Chile 2023: 174.057 | INE, Estadísticas Vitales, [comunicado del 27-05-2026](https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2026/05/27/estad%C3%ADsticas-vitales-cifras-provisionales-2025-confirman-que-los-nacimientos-en-chile-disminuyeron-un-46-9-en-32-a%C3%B1os) | Referencia. Isaias eligió el 06-12-2026 que Al azar reparta mitad y mitad entre Chile y Argentina (`al_azar_del_jugador`) |
+
+Flechazo también usa `peso_nacimiento` para repartir dónde viven las personas que aparecen: con nacimientos en vez de población cambia poco (las comunas tienen tasas parecidas).
 ## Hermanastros (familia_al_nacer: pareja_con_hijos, hijos_de_la_pareja; F2e)
 
 - `pareja_con_hijos` 0,5 y `hijos_de_la_pareja` [65, 35] (uno o dos): ESTIMADO. A los 30-45 años la mayoría de los adultos ya tiene hijos, y quienes rehacen su vida después de separarse suelen traerlos; falta un dato oficial de cuántas familias reconstituidas tienen hijos de los dos lados. Los hijos los tuvo entre los 20 y los 35 años.

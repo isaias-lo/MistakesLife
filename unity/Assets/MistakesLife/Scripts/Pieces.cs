@@ -3266,5 +3266,188 @@ namespace MistakesLife.Unity
             crop.FocusY = focusY;
             return image;
         }
+
+        // ─── Ficha de Nueva vida (P4b, la ficha del Registro Civil) ───
+
+        /// <summary>
+        /// La cabecera de la ficha de Nueva vida, sobre Pacífico: el botón Volver a la izquierda y,
+        /// a la derecha, una barrita por paso (amarilla la hecha y la de ahora) con "2 de 3".
+        /// </summary>
+        public static RectTransform BirthSteps(Transform parent, int step, int total, string label, string backHint, UnityAction onBack)
+        {
+            RectTransform bar = Line(parent, "Pasos");
+            bar.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+
+            RectTransform back = UiFactory.Child(bar, "Volver");
+            Image backImage = back.gameObject.AddComponent<Image>();
+            backImage.sprite = Straight;
+            backImage.type = Image.Type.Sliced;
+            backImage.color = Theme.BrandBack;
+            UnityEngine.UI.Button button = back.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = backImage;
+            button.onClick.AddListener(onBack);
+            LayoutElement backSize = back.gameObject.AddComponent<LayoutElement>();
+            backSize.minWidth = backSize.preferredWidth = ButtonHeight;
+            backSize.minHeight = backSize.preferredHeight = ButtonHeight;
+            TextMeshProUGUI arrow = UiFactory.Label(back, "‹", TextSize.BigTitle, Theme.BrandInk, FontStyles.Bold);
+            UiFactory.Stretch(arrow.rectTransform);
+            arrow.alignment = TextAlignmentOptions.Center;
+            back.name = "Volver: " + backHint;
+
+            RectTransform gap = UiFactory.Child(bar, "Espacio");
+            gap.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+
+            for (int i = 1; i <= total; i++)
+            {
+                RectTransform pill = UiFactory.Child(bar, "Paso " + i);
+                Image fill = pill.gameObject.AddComponent<Image>();
+                fill.sprite = Straight;
+                fill.type = Image.Type.Sliced;
+                fill.color = i <= step ? Theme.Accent : Theme.BirthStepNext;
+                fill.raycastTarget = false;
+                LayoutElement size = pill.gameObject.AddComponent<LayoutElement>();
+                size.minWidth = size.preferredWidth = 64;
+                size.minHeight = size.preferredHeight = 20;
+            }
+
+            TextMeshProUGUI count = UiFactory.Label(bar, label, TextSize.Note, Theme.BrandInk, FontStyles.Normal, Face.Mono);
+            count.textWrappingMode = TextWrappingModes.NoWrap;
+            return bar;
+        }
+
+        /// <summary>
+        /// La ficha de papel beige de Nueva vida, un poco girada como una hoja sobre la mesa: arriba
+        /// el registro y el mes en letra de máquina, el título grande y las filas de lo que ya se
+        /// sabe (dato a la izquierda, valor a la derecha). Devuelve la columna donde van las opciones.
+        /// </summary>
+        public static RectTransform BirthSheet(Transform parent, string registry, string month, string title, IEnumerable<(string Label, string Value)> rows)
+        {
+            RectTransform sheet = Stack(parent, "Ficha", 32);
+            Image paper = sheet.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            paper.raycastTarget = false;
+            Shadow shadow = sheet.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = Theme.Shade;
+            shadow.effectDistance = new Vector2(0f, -24f);
+            sheet.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(48, 48, 48, 40);
+            sheet.localEulerAngles = new Vector3(0f, 0f, -0.6f);
+
+            RectTransform top = Line(sheet, "Registro");
+            TextMeshProUGUI left = UiFactory.Label(top, registry, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            left.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(top, month, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
+
+            UiFactory.Label(sheet, title, TextSize.ScreenTitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
+
+            RectTransform lines = Stack(sheet, "Filas", 0);
+            foreach ((string label, string value) in rows)
+            {
+                RectTransform row = Line(lines, label);
+                row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 14, 14);
+                TextMeshProUGUI name = UiFactory.Label(row, label, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+                name.textWrappingMode = TextWrappingModes.NoWrap;
+                TextMeshProUGUI text = UiFactory.Label(row, value, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Body);
+                text.alignment = TextAlignmentOptions.Right;
+                text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                RuleOf(lines, Theme.PaperRule, 2);
+            }
+
+            return Stack(sheet, "Opciones", 16);
+        }
+
+        /// <summary>
+        /// Una opción de la ficha de Nueva vida: su foto 3D pegada a la izquierda y, a la derecha, el
+        /// timbre con su nombre (Pacífico y grueso si está elegida; gris y delgado si no) y una línea
+        /// corta. La elegida además lleva el papel más claro y la palabra "Elegida": el color nunca
+        /// va solo. Si todavía no existe (<paramref name="available"/> falso) se ve apagada, dice que
+        /// llega pronto y no se puede tocar.
+        /// </summary>
+        public static RectTransform BirthOption(Transform parent, Texture? picture, string title, string line, string? chosenWord,
+            bool available, float turn, UnityAction onClick)
+        {
+            bool chosen = chosenWord != null;
+            RectTransform option = Line(parent, title);
+            HorizontalLayoutGroup layout = option.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(24, 24, 24, 24);
+            layout.spacing = 32;
+            Image back = option.gameObject.AddComponent<Image>();
+            back.sprite = Straight;
+            back.type = Image.Type.Sliced;
+            back.color = chosen ? Theme.BirthChosen : Color.clear;
+            if (available)
+            {
+                UnityEngine.UI.Button button = option.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = back;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(onClick);
+            }
+            else
+            {
+                CanvasGroup faded = option.gameObject.AddComponent<CanvasGroup>();
+                faded.alpha = 0.55f;
+            }
+
+            RectTransform frame = UiFactory.Child(option, "Foto");
+            Image edge = frame.gameObject.AddComponent<Image>();
+            edge.sprite = Straight;
+            edge.type = Image.Type.Sliced;
+            edge.color = Theme.BirthPhotoEdge;
+            edge.raycastTarget = false;
+            LayoutElement frameSize = frame.gameObject.AddComponent<LayoutElement>();
+            frameSize.minWidth = frameSize.preferredWidth = 300;
+            frameSize.minHeight = frameSize.preferredHeight = 300;
+            RectTransform holder = UiFactory.Child(frame, "Recorte");
+            UiFactory.Stretch(holder);
+            holder.offsetMin = new Vector2(8f, 8f);
+            holder.offsetMax = new Vector2(-8f, -8f);
+            holder.gameObject.AddComponent<RectMask2D>();
+            CoverImage(holder, "Imagen", picture, 0.5f);
+
+            RectTransform words = Stack(option, "Texto", 20);
+            words.GetComponent<VerticalLayoutGroup>().childForceExpandWidth = false;
+            words.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+
+            RectTransform stamp = UiFactory.Child(words, "Timbre");
+            stamp.localEulerAngles = new Vector3(0f, 0f, turn);
+            Image fill = stamp.gameObject.AddComponent<Image>();
+            fill.sprite = Straight;
+            fill.type = Image.Type.Sliced;
+            fill.color = chosen ? Theme.BirthStampFill : Color.clear;
+            fill.raycastTarget = false;
+            RectTransform border = UiFactory.Child(stamp, "Borde");
+            border.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(border);
+            Image line1 = border.gameObject.AddComponent<Image>();
+            line1.sprite = Frame;
+            line1.type = Image.Type.Sliced;
+            line1.fillCenter = false;
+            line1.color = chosen ? Theme.Brand : Theme.PaperFaded;
+            line1.raycastTarget = false;
+            HorizontalLayoutGroup pad = stamp.gameObject.AddComponent<HorizontalLayoutGroup>();
+            pad.padding = new RectOffset(32, 32, 0, 0);
+            pad.childControlWidth = true;
+            pad.childControlHeight = true;
+            pad.childForceExpandWidth = false;
+            pad.childForceExpandHeight = false;
+            pad.childAlignment = TextAnchor.MiddleLeft;
+            // Alto fijo de botón: el timbre no se estira con el alto de la foto.
+            LayoutElement stampSize = stamp.gameObject.AddComponent<LayoutElement>();
+            stampSize.minHeight = stampSize.preferredHeight = ButtonHeight;
+            stampSize.flexibleHeight = 0;
+            TextMeshProUGUI name = UiFactory.Label(stamp, title, TextSize.Emphasis, chosen ? Theme.Brand : Theme.PaperMutedInk, FontStyles.UpperCase, Face.Title);
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.alignment = TextAlignmentOptions.MidlineLeft;
+
+            UiFactory.Label(words, line, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Body);
+            if (chosen)
+            {
+                UiFactory.Label(words, "✓ " + chosenWord, TextSize.Note, Theme.Brand, FontStyles.Bold, Face.Mono);
+            }
+
+            return option;
+        }
     }
 }
