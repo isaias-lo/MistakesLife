@@ -540,6 +540,11 @@
     "peso": 5
   },
   {
+    "diario": "diario.familia.hermanastros",
+    "titulo": "capitulo.familia.hermanastros",
+    "peso": 4
+  },
+  {
     "diario": "diario.familia.sin_papas_familia",
     "titulo": "capitulo.familia.sin_papas_familia",
     "peso": 10

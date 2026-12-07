@@ -269,3 +269,7 @@ Revisado el 06-12-2026.
 - `pension_fijada` 0,5 al año: ESTIMADO, como en Chile.
 - `pension_no_llego` 0,15 al año: calibrado para que ~68 % de las vidas con cuota no la reciban o la reciban irregular, como UNICEF Argentina (julio 2024: 56 % de las madres no recibe la cuota y 68 % si se suman quienes la reciben de forma irregular; el 61 % de los casos por mala relación).
 - Duración: hasta los 21, o 25 si estudia (Código Civil y Comercial, arts. 658 y 663). Registro de Deudores Alimentarios Morosos (CABA, Ley 269): no se puede sacar el registro de conducir ni abrir cuentas.
+
+## Hermanastros (familia_al_nacer: pareja_con_hijos, hijos_de_la_pareja; F2e)
+
+- `pareja_con_hijos` 0,5 y `hijos_de_la_pareja` [65, 35] (uno o dos): ESTIMADO. A los 30-45 años la mayoría de los adultos ya tiene hijos, y quienes rehacen su vida después de separarse suelen traerlos; falta un dato oficial de cuántas familias reconstituidas tienen hijos de los dos lados. Los hijos los tuvo entre los 20 y los 35 años.
