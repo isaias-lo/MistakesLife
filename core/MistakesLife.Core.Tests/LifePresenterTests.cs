@@ -467,6 +467,17 @@ namespace MistakesLife.Core.Tests
                 {
                     while (presenter.Phase == LifePhase.Living)
                     {
+                        // Las decisiones chicas llegan como cartas (D15-7): también dicen si se recuerdan.
+                        while (presenter.CardsDue)
+                        {
+                            EventView card = presenter.DecisionCards()[0].Moment;
+                            EventDefinition cardDefinition = RepoPacks.Content.GetEvent(card.EventId);
+                            bool cardPlants = cardDefinition.Options.Any(o => o.Effects.Any(e => e.Contains("plantar(")));
+                            Assert.Equal(cardPlants, card.Remembered);
+                            sawRemembered |= cardPlants;
+                            presenter.ChooseCard(0, 0);
+                        }
+
                         presenter.AdvanceUntilSomething();
                     }
 
