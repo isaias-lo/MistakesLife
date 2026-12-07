@@ -263,6 +263,15 @@ namespace MistakesLife.Core.Characters
         public decimal PendingInheritance { get; set; }
 
         /// <summary>
+        /// Lo que heredó siendo menor de edad, en dinero de los paquetes: lo administra quien lo cría y
+        /// se le entrega al cumplir 18 (herencia F2c).
+        /// </summary>
+        public decimal HeldInheritance { get; set; }
+
+        /// <summary>Las herencias que le tocaron, la más antigua primero (herencia F2c, ficha "Lo que heredaste").</summary>
+        public List<Economy.InheritanceRecord> Inheritances { get; } = new List<Economy.InheritanceRecord>();
+
+        /// <summary>
         /// Su búsqueda de trabajo (qué busca, cómo y cómo le va), o null si no está
         /// buscando. Ver <see cref="Economy.JobSearchRules"/>.
         /// </summary>

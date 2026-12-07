@@ -1,0 +1,32 @@
+namespace MistakesLife.Core.Saving
+{
+    /// <summary>Una herencia que le tocó (herencia F2c), como se guarda.</summary>
+    internal sealed class InheritanceRecordData
+    {
+        public int DeceasedId { get; set; }
+
+        public int Week { get; set; }
+
+        public decimal Cash { get; set; }
+
+        public decimal PensionFund { get; set; }
+
+        public decimal Home { get; set; }
+
+        public decimal Debts { get; set; }
+
+        public bool HadWill { get; set; }
+
+        public int? ChosenId { get; set; }
+
+        public int Heirs { get; set; }
+
+        public bool ByRepresentation { get; set; }
+
+        public decimal YourShare { get; set; }
+
+        public bool HeldUntilAdult { get; set; }
+
+        public bool Pending { get; set; }
+    }
+}

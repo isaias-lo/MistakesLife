@@ -71,6 +71,12 @@
 | Prescripción: la acción para cobrar una deuda prescribe en general a los 5 años sin cobro judicial, y DICOM no puede informar deudas de más de 5 años | Código Civil art. 2515, Ley 19.628 art. 18 | `meses_prescripcion` 60, simplificado: en el juego prescribe siempre (en la realidad el cobro judicial la interrumpe) |
 | Herencia: heredan los hijos y el cónyuge o conviviente civil, que recibe el doble que cada hijo (y no menos de un cuarto); sin hijos, el cónyuge con los padres | Código Civil arts. 988 y 989; Ley 20.830 (Acuerdo de Unión Civil) | `herencia.porciones_pareja` 2. Simplificado: sin hijos, la pareja hereda todo y sin el mínimo de un cuarto |
 | Las deudas se heredan, pero el heredero puede aceptar con beneficio de inventario (paga solo hasta lo que recibe) o repudiar la herencia | Código Civil arts. 1247 y 1225 | `beneficio_inventario` true: el juego asume que el heredero se protege |
+| Herencia con testamento: la mitad es legítima (se reparte por ley), un cuarto es de mejoras (solo para hijos, nietos o cónyuge) y un cuarto de libre disposición | Código Civil arts. 1167, 1184 y 1195 | `libre_disposicion` 0,25 y `mejoras` 0,25: quien deja testamento le deja las dos cuartas al hijo o nieto que más quiere (cariño menos rencor) |
+| Cuánta gente deja testamento | No encontramos cifra chilena (México: 4,7 %, Registro Nacional de Testamentos 2025) | `con_testamento` 0,1: **estimado** |
+| Derecho de representación: los hijos de un hijo que murió antes heredan su parte | Código Civil art. 984 | Se reparten la parte de su papá o mamá en partes iguales |
+| Dueños de la vivienda donde viven: jefes de hogar de 60 años y más 75,7 %; de 18 a 59, 48,4 % | Casen 2022, Personas Mayores, cuadro 84 | `casa_propia`: desde los 30 años 0,484 y desde los 60, 0,757. Antes de los 30, 0 (**estimado**: quien es joven casi nunca es dueño ni jefe de hogar). La casa es la de las familias de su comuna con su nivel del hogar (`casa_familia`) a su precio de venta |
+| Con pareja, la mitad de la casa ya es de la pareja | Sociedad conyugal, Código Civil art. 1774 | A la herencia entra la mitad de la casa. Simplificado: lo mismo con conviviente civil |
+| Menor de edad que hereda: sus bienes los administra quien tiene la patria potestad | Código Civil art. 250 | Lo heredado queda guardado y se entrega a los 18 años |
 | El CAE se extingue si el deudor muere (seguro de desgravamen) | Ley 20.027, de memoria | `se_extingue_al_morir` en `deuda.chile.cae`. Por verificar |
 
 ## Estimaciones por revisar
