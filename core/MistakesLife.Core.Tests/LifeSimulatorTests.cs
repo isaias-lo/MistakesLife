@@ -25,6 +25,20 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void Simulador_DensidadDeCotizacion_SeparaMujeresYHombres()
+        {
+            // 8 vidas hasta los 66: la densidad de todos queda entre la de las mujeres y la de los hombres.
+            SimulationReport report = new LifeSimulator(RepoPacks.Content).Run(lives: 8, finalAge: 66);
+
+            Assert.InRange(report.WomenContributionDensity, 0.0, 1.0);
+            Assert.InRange(report.MenContributionDensity, 0.0, 1.0);
+            double low = System.Math.Min(report.WomenContributionDensity, report.MenContributionDensity);
+            double high = System.Math.Max(report.WomenContributionDensity, report.MenContributionDensity);
+            Assert.InRange(report.AverageContributionDensity, low - 1e-9, high + 1e-9);
+            Assert.Contains("(mujeres ", report.ToMarkdown());
+        }
+
+        [Fact]
         public void Simulador_VidasAlMismoTiempo_DaElMismoInformeQueDeAUna()
         {
             // 9 vidas con 2 a la vez: así se juegan en más de una tanda (de 8) y la última queda a medias.
@@ -65,7 +79,7 @@ namespace MistakesLife.Core.Tests
             var simulator = new LifeSimulator(RepoPacks.Content);
             SimulationReport young = null!, old = null!;
             HashSet<string> careers = null!, sick = null!, struggling = null!, careerSeeds = null!, separated = null!,
-                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, argentinaSplit = null!, chileChildhood = null!;
+                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, nightCar = null!, argentinaSplit = null!, chileChildhood = null!;
             Parallel.Invoke(
                 () => young = simulator.Run(lives: 1000, finalAge: 25),
                 // 300 hasta los 85: algunos eventos de adultos le pasan a cerca del 1 % de las vidas
@@ -75,7 +89,9 @@ namespace MistakesLife.Core.Tests
                 () => sick = CareerAreaLives.SickWorkerEvents(RepoPacks.Content, lives: 12),
                 // Y vidas que ascendieron y andan mal en el trabajo, para bajar de cargo
                 // (en vidas al azar, menos del 1 %).
-                () => struggling = CareerAreaLives.StrugglingWorkerEvents(RepoPacks.Content, lives: 8),
+                // 12 vidas: bajar de cargo es una probabilidad (50 % al año con desempeño bajo) y con 8 quedaba
+                // justo; un momento nuevo que gasta azar (la noche, D8-E2a) lo dejaba sin salir.
+                () => struggling = CareerAreaLives.StrugglingWorkerEvents(RepoPacks.Content, lives: 12),
                 // Y una vida por carrera con las semillas de su carrera ya plantadas, para los
                 // eventos que vienen de una semilla rara (por ejemplo, un reclamo de ética).
                 () => careerSeeds = CareerAreaLives.CareerSeedEvents(RepoPacks.Content),
@@ -138,14 +154,22 @@ namespace MistakesLife.Core.Tests
                 () => employer = CareerAreaLives.StockEmployerEvents(RepoPacks.Content, lives: 6),
                 // Y vidas con acciones que van en persona a la junta de accionistas (Mercado 4b).
                 () => juntas = CareerAreaLives.StockMeetingEvents(RepoPacks.Content, lives: 3),
+                // Y vidas con auto propio que vuelven manejando del carrete (D8-E2a: el simulador no tiene autos).
+                () => nightCar = CareerAreaLives.NightCarEvents(RepoPacks.Content, lives: 1),
                 // Y niños en Argentina y Chile a los que les cambia la familia (F2: las vidas al azar nacen
                 // en Chile, y quedarse sin papás siendo menor casi no sale al azar).
                 () => argentinaSplit = CareerAreaLives.ChildhoodFamilyEvents(RepoPacks.Content, "pais.argentina", lives: 9),
                 () => chileChildhood = CareerAreaLives.ChildhoodFamilyEvents(RepoPacks.Content, "pais.chile", lives: 9));
 
-            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(argentinaSplit).Except(chileChildhood).ToArray();
+            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(nightCar).Except(argentinaSplit).Except(chileChildhood).ToArray();
 
             Assert.Empty(never);
+        }
+
+        [Fact]
+        public void ConAutoPropio_VolverManejandoDelCarrete_PuedeTerminarEnChoque()
+        {
+            Assert.Contains("evento.chile.noche.choque", CareerAreaLives.NightCarEvents(RepoPacks.Content, lives: 1));
         }
 
         [Fact]

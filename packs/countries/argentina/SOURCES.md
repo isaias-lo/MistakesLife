@@ -40,6 +40,12 @@ Primera versión (A2). **Todos los valores son de memoria y están por verificar
 | Deudas: préstamo personal y tarjeta de crédito con tasas muy altas (60 % y 80 % al año); figurar en el Veraz | Banco Central (BCRA), de memoria | Tasas nominales: con la inflación, la tasa real es más baja. Prescripción de 5 años (Código Civil y Comercial, art. 2560) |
 | Un crédito con más de un año de atraso es "irrecuperable" (situación 5) y el banco lo previsiona al 100 %: lo da por perdido | BCRA, normas de previsiones mínimas por riesgo de incobrabilidad, de memoria | `meses_para_castigo` 12: desde ahí la deuda no suma intereses y el descubierto se cierra. Para refinanciar, el banco pide ingresos (`repactar_con_trabajo`). Por verificar |
 | Herencia: se responde por las deudas solo con lo heredado | Código Civil y Comercial, art. 2317 | `beneficio_inventario` true. La porción de la pareja es igual a la de cada hijo (`porciones_pareja` 1) |
+| Herencia con testamento: con hijos, la porción legítima es dos tercios y queda un tercio de libre disposición (con padres o cónyuge, la mitad) | Código Civil y Comercial, arts. 2444 y 2445 | `libre_disposicion` 0,3333: quien deja testamento le deja ese tercio al hijo o nieto que más quiere. Simplificado: sin hijos se usa el mismo tercio |
+| Cuánta gente deja testamento | No encontramos cifra argentina | `con_testamento` 0,1: **estimado** |
+| Derecho de representación | Código Civil y Comercial, art. 2427 | Los hijos de un hijo que murió antes se reparten su parte |
+| Hogares dueños de la vivienda y el terreno: 61,7 % | INDEC, EPH, Indicadores de condiciones de vida de los hogares, primer semestre de 2026 | `casa_propia` 0,617 desde los 30 años, sin separar por edad: **estimado** (no encontramos el cuadro por edad del jefe de hogar; los mayores suelen ser más dueños) |
+| Con pareja, la mitad de la casa es de la pareja | Comunidad de gananciales, CCyC art. 498 | A la herencia entra la mitad de la casa |
+| Menor de edad que hereda: administra quien tiene la responsabilidad parental | CCyC art. 685 | Lo heredado queda guardado y se entrega a los 18 años |
 | Empresas: más micro y pequeñas empresas que en Chile, y más quiebras | Estimación de memoria | Por verificar |
 
 ## El curso de la escuela (country.json: fin_ano_escolar, vacaciones_invierno, curso)
@@ -258,6 +264,14 @@ Revisado el 06-12-2026.
 - `pension_no_llego` 0,15 al año: calibrado para que ~68 % de las vidas con cuota no la reciban o la reciban irregular, como UNICEF Argentina (julio 2024: 56 % de las madres no recibe la cuota y 68 % si se suman quienes la reciben de forma irregular; el 61 % de los casos por mala relación).
 - Duración: hasta los 21, o 25 si estudia (Código Civil y Comercial, arts. 658 y 663). Registro de Deudores Alimentarios Morosos (CABA, Ley 269): no se puede sacar el registro de conducir ni abrir cuentas.
 
+## P4b: dónde se nace (Al azar con la probabilidad real de nacer ahí, 06-12-2026)
+
+| Dato | Fuente | Uso |
+|---|---|---|
+| Nacimientos 2023 por comuna de residencia de la madre, Ciudad de Buenos Aires: Comuna 6 (Caballito) 1.108, Comuna 14 (Palermo) 2.578 (total de la Ciudad 23.760) | Instituto de Estadística y Censos de la Ciudad, [Anuario Estadístico 2024](https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2025/06/anuario_estadistico_2024.pdf), cuadro 3.C.2 | `peso_nacimiento` de Caballito y Palermo |
+| Nacimientos 2023 en La Matanza: 15.905 (22.513 en 2019) | Observatorio de Datos Estratégicos de la Provincia de Buenos Aires, citado por la prensa ([El Eco](https://www.eleco.com.ar/provincia/la-provincia-de-buenos-aires-registra-una-caida-historica-en-la-cantidad-de-nacimientos), [DIB](https://dib.com.ar/sociedad/la-provincia-buenos-aires-perdio-casi-tres-cada-diez-nacimientos-apenas-cuatro-anos-n55154)) | `peso_nacimiento` de La Matanza. Confirmar en el dataset "Nacidos vivos" del Ministerio de Salud bonaerense (catalogo.datos.gba.gob.ar), bloqueado desde la nube |
+| Florencio Varela: 4.613 | **ESTIMADO**: tasa de la provincia en 2023 (162.380 nacidos vivos / 17.523.996 habitantes del Censo 2022 = 9,27 por mil) × 497.818 habitantes del partido (Censo 2022) | `peso_nacimiento` de Florencio Varela. Reemplazar por el dato del partido en el dataset bonaerense |
+| Nacidos vivos en Argentina 2022: 495.295 | DEIS, Ministerio de Salud de la Nación, [Anuario de Estadísticas Vitales](https://argentina.gob.ar/sites/default/files/serie_5_nro_67_anuario_vitales_2023-version_final.pdf) (serie 5) | Referencia: con la proporción real, 3 de cada 4 vidas nacerían en Argentina. Isaias eligió el 06-12-2026 mitad y mitad entre Chile y Argentina (`al_azar_del_jugador`), con datos reales dentro de cada país. `peso_nacimiento: 0` del país sigue solo para las partidas sin país (pruebas y simulador, calibrados con Chile) |
 ## Hermanastros (familia_al_nacer: pareja_con_hijos, hijos_de_la_pareja; F2e)
 
 - `pareja_con_hijos` 0,5 y `hijos_de_la_pareja` [65, 35] (uno o dos): ESTIMADO. A los 30-45 años la mayoría de los adultos ya tiene hijos, y quienes rehacen su vida después de separarse suelen traerlos; falta un dato oficial de cuántas familias reconstituidas tienen hijos de los dos lados. Los hijos los tuvo entre los 20 y los 35 años.

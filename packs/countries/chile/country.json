@@ -3,6 +3,7 @@
   "variantes_idioma": { "es": "es-CL" },
   "moneda": "CLP",
   "peso_nacimiento": 1,
+  "al_azar_del_jugador": true,
   "edad_madre_min": 18,
   "edad_madre_max": 42,
   "dos_apellidos": true,
@@ -29,19 +30,19 @@
       "id": "ciudad.santiago",
       "peso_nacimiento": 1,
       "comunas": [
-        { "id": "comuna.puente_alto", "peso_nacimiento": 568, "nivel_hogar_min": 10, "nivel_hogar_max": 65, "clase": "baja", "traslado_minutos": 65, "tardes_traslado": 2, "traslado_como": "traslado.chile.metro_l4",
+        { "id": "comuna.puente_alto", "peso_nacimiento": 4073, "nivel_hogar_min": 10, "nivel_hogar_max": 65, "clase": "baja", "traslado_minutos": 65, "tardes_traslado": 2, "traslado_como": "traslado.chile.metro_l4",
           "arriendos": {"vivienda.pieza": 250000, "vivienda.departamento": 420000, "vivienda.casa": 650000, "vivienda.pieza_en_casa": 250000, "vivienda.depto_block": 330000, "vivienda.casa_villa": 450000},
           "ventas": {"vivienda.depto_block": 1580, "vivienda.casa_villa": 2200},
           "casa_familia": [{"hasta_nivel": 30, "vivienda": "vivienda.depto_block"}, {"hasta_nivel": 50, "vivienda": "vivienda.casa_villa"}, {"hasta_nivel": 100, "vivienda": "vivienda.casa_pareada"}], "calle": { "casas": ["vivienda.casa_villa", "barrio.casa_media", "vivienda.depto_block"], "tu_casa": 1, "al_frente": ["barrio.almacen", "barrio.plaza", "barrio.metro"], "arboles": 2 }, "ficha": { "denuncias_100mil": 1611.9, "denuncias_ano": 2023, "colegios_publicos": 28, "colegios_subvencionados": 160, "colegios_pagados": 8, "colegios_ano": 2024, "consultorios": 10, "consultorios_ano": 2024 }, "gastos_comunes": {"vivienda.depto_block": 15000} },
-        { "id": "comuna.la_pintana", "peso_nacimiento": 175, "nivel_hogar_min": 5, "nivel_hogar_max": 50, "clase": "baja", "traslado_minutos": 75, "tardes_traslado": 2, "traslado_como": "traslado.chile.micro_y_metro",
+        { "id": "comuna.la_pintana", "peso_nacimiento": 1624, "nivel_hogar_min": 5, "nivel_hogar_max": 50, "clase": "baja", "traslado_minutos": 75, "tardes_traslado": 2, "traslado_como": "traslado.chile.micro_y_metro",
           "arriendos": {"vivienda.pieza": 200000, "vivienda.departamento": 330000, "vivienda.casa": 450000, "vivienda.pieza_en_casa": 200000, "vivienda.depto_block": 280000, "vivienda.casa_villa": 370000},
           "ventas": {"vivienda.depto_block": 960, "vivienda.casa_villa": 1650},
           "casa_familia": [{"hasta_nivel": 25, "vivienda": "vivienda.depto_block"}, {"hasta_nivel": 100, "vivienda": "vivienda.casa_villa"}], "calle": { "casas": ["barrio.casa_humilde", "barrio.casa_humilde", "barrio.casa_humilde", "vivienda.pieza_en_casa", "barrio.casa_humilde", "barrio.casa_humilde"], "tu_casa": 2, "al_frente": ["barrio.almacen", "barrio.feria"], "arboles": 1 }, "ficha": { "denuncias_100mil": 1636.8, "denuncias_ano": 2023, "colegios_publicos": 13, "colegios_subvencionados": 56, "colegios_pagados": 0, "colegios_ano": 2024, "consultorios": 7, "consultorios_ano": 2024 }, "gastos_comunes": {"vivienda.depto_block": 12000} },
-        { "id": "comuna.maipu", "peso_nacimiento": 504, "nivel_hogar_min": 30, "nivel_hogar_max": 80, "clase": "media", "traslado_minutos": 50, "tardes_traslado": 1, "traslado_como": "traslado.chile.metro_l5",
+        { "id": "comuna.maipu", "peso_nacimiento": 3319, "nivel_hogar_min": 30, "nivel_hogar_max": 80, "clase": "media", "traslado_minutos": 50, "tardes_traslado": 1, "traslado_como": "traslado.chile.metro_l5",
           "arriendos": {"vivienda.pieza": 280000, "vivienda.departamento": 450000, "vivienda.casa": 650000, "vivienda.depto_dos_dormitorios": 450000, "vivienda.casa_pareada": 580000, "vivienda.casa_patio": 700000},
           "ventas": {"vivienda.depto_dos_dormitorios": 2370, "vivienda.casa_pareada": 3230, "vivienda.casa_patio": 4300},
           "casa_familia": [{"hasta_nivel": 45, "vivienda": "vivienda.depto_dos_dormitorios"}, {"hasta_nivel": 65, "vivienda": "vivienda.casa_pareada"}, {"hasta_nivel": 100, "vivienda": "vivienda.casa_patio"}], "calle": { "casas": ["vivienda.casa_pareada", "barrio.casa_media", "vivienda.depto_dos_dormitorios"], "tu_casa": 1, "al_frente": ["barrio.supermercado", "barrio.plaza"], "arboles": 3, "ciclovia": true }, "ficha": { "denuncias_100mil": 1815.8, "denuncias_ano": 2023, "colegios_publicos": 25, "colegios_subvencionados": 157, "colegios_pagados": 12, "colegios_ano": 2024, "consultorios": 8, "consultorios_ano": 2024 }, "gastos_comunes": {"vivienda.departamento": 60000, "vivienda.depto_dos_dormitorios": 60000} },
-        { "id": "comuna.las_condes", "peso_nacimiento": 296, "nivel_hogar_min": 60, "nivel_hogar_max": 100, "clase": "alta", "traslado_minutos": 25, "tardes_traslado": 0, "traslado_como": "traslado.chile.metro_l1",
+        { "id": "comuna.las_condes", "peso_nacimiento": 2413, "nivel_hogar_min": 60, "nivel_hogar_max": 100, "clase": "alta", "traslado_minutos": 25, "tardes_traslado": 0, "traslado_como": "traslado.chile.metro_l1",
           "arriendos": {"vivienda.pieza": 400000, "vivienda.departamento": 850000, "vivienda.casa": 2000000, "vivienda.depto_conserje": 1100000, "vivienda.casa_condominio": 2200000, "vivienda.casa_piscina": 3000000},
           "ventas": {"vivienda.depto_conserje": 9320, "vivienda.casa_condominio": 16800, "vivienda.casa_piscina": 28000},
           "casa_familia": [{"hasta_nivel": 75, "vivienda": "vivienda.depto_conserje"}, {"hasta_nivel": 90, "vivienda": "vivienda.casa_condominio"}, {"hasta_nivel": 100, "vivienda": "vivienda.casa_piscina"}], "calle": { "casas": ["barrio.casa_acomodada", "barrio.casa_acomodada", "vivienda.depto_conserje"], "tu_casa": 1, "al_frente": ["barrio.mall"], "arboles": 5 }, "ficha": { "denuncias_100mil": 1550.5, "denuncias_ano": 2023, "colegios_publicos": 7, "colegios_subvencionados": 11, "colegios_pagados": 41, "colegios_ano": 2024, "consultorios": 2, "consultorios_ano": 2024 }, "gastos_comunes": {"vivienda.departamento": 200000, "vivienda.depto_conserje": 250000, "vivienda.casa_condominio": 150000} }
@@ -493,7 +494,8 @@
           "entrega_dinero": false, "cuotas_repactacion": 36, "meses_para_castigo": 6 }
       ]
     },
-    "herencia": { "beneficio_inventario": true, "porciones_pareja": 2, "posesion_efectiva": true },
+    "herencia": { "beneficio_inventario": true, "porciones_pareja": 2, "posesion_efectiva": true, "libre_disposicion": 0.25, "mejoras": 0.25, "con_testamento": 0.1,
+      "casa_propia": [ { "desde_edad": 30, "probabilidad": 0.484 }, { "desde_edad": 60, "probabilidad": 0.757 } ] },
     "empresas": {
       "misma_empresa": 0.5,
       "tamanos": [
@@ -645,5 +647,17 @@
   "sellos": {
     "vidas": 400,
     "logran": { "pareja": 0.793, "hijos": 0.703, "nietos": 0.503, "titulo": 0.473, "casa": 0.570, "sin_deudas": 1.000, "jubilo": 0.820, "ochenta": 0.480 }
+  },
+  "noche": {
+    "actividad": "actividad.carrete",
+    "costumbre": "vuelta.micro_nocturna",
+    "hasta_tarde": 1.5,
+    "vueltas": [
+      { "id": "vuelta.cabify", "precio": 3700, "riesgos": { "hurto": 0.001, "asalto": 0.0005 } },
+      { "id": "vuelta.micro_nocturna", "precio": 795, "riesgos": { "hurto": 0.004, "asalto": 0.0015, "caida": 0.001 } },
+      { "id": "vuelta.caminar", "precio": 0, "riesgos": { "hurto": 0.008, "asalto": 0.005, "caida": 0.003 } },
+      { "id": "vuelta.quedarse", "precio": 0, "riesgos": {} },
+      { "id": "vuelta.auto", "precio": 0, "marca": "tiene_auto", "riesgos": { "choque": 0.004 } }
+    ]
   }
 }

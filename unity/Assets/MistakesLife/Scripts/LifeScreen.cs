@@ -263,6 +263,12 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Abre un paso de la ficha de Nueva vida (1 a 3) con una vida nueva, para las capturas.</summary>
+        public void OpenBirthStepForCapture(LifePresenter newLife, int step)
+        {
+            _menu!.ShowBirthStepForCapture(newLife, step);
+        }
+
         /// <summary>Abre el editor de caras de una vida nueva en una pestaña, para las capturas.</summary>
         public void OpenFaceEditorForCapture(LifePresenter newLife, string tab)
         {
@@ -1501,6 +1507,8 @@ namespace MistakesLife.Unity
 
             RectTransform overlay = UiFactory.Child(shade, "Carta y botones");
             overlay.gameObject.AddComponent<Image>().color = Theme.Background;
+            // Solo el alto que necesita: lo que sobra queda arriba, para el lugar.
+            overlay.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0;
             VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(48, 48, 36, 48);
             layout.spacing = 22;

@@ -1,0 +1,68 @@
+{
+  "lugar.bar": "En el bar",
+  "lugar.paradero": "En el paradero",
+
+  "evento.chile.noche.invitacion": "{persona} escribe en el grupo: \"¿Salimos el viernes? Hay tocata en el bar de Concha y Toro\". Ya hay tres que dijeron que sí.",
+  "evento.chile.noche.invitacion.2": "{persona} manda una encuesta al grupo: \"¿Bar o carrete en la casa de alguien este viernes?\". Todos esperan tu voto.",
+  "evento.chile.noche.invitacion.3": "\"Hace mil que no salimos\", escribe {persona}. \"Este viernes, sin excusas\".",
+  "opcion.chile.noche.invitacion.cierre": "Salir hasta que cierren. Vuelves de madrugada.",
+  "opcion.chile.noche.invitacion.temprano": "Ir un rato y volver en la última micro.",
+  "opcion.chile.noche.invitacion.no": "Quedarte en la casa a descansar.",
+
+  "evento.chile.noche.vuelta": "Cerraron el bar. Son casi las tres, tomaste unas cervezas y estás en el paradero. No pasa nadie.",
+  "evento.chile.noche.vuelta.2": "Se acabó el carrete. Tus amigos se fueron cada uno por su lado y te quedaste en el paradero con el celular en la mano.",
+  "evento.chile.noche.vuelta.3": "Afuera del bar hace frío. La calle está vacía y la casa queda lejos.",
+  "opcion.chile.noche.vuelta.cabify": "Pedir un Cabify hasta la casa. Puerta a puerta, pero a esta hora cuesta más.",
+  "opcion.chile.noche.vuelta.micro": "Esperar la micro nocturna. Pasa cada tanto y te deja donde le pidas.",
+  "opcion.chile.noche.vuelta.caminar": "Caminar. Es gratis, pero la calle está sola y el celular va en tu mano.",
+  "opcion.chile.noche.vuelta.quedarse": "Quedarte donde un amigo. Sin calle, pero mañana llegas tarde a todo.",
+  "opcion.chile.noche.vuelta.auto": "Volver en tu auto. Tomaste, y con eso pasas el límite.",
+
+  "evento.chile.noche.hurto": "Camino a la casa, alguien pasa corriendo y te arrebata el celular de la mano. Cuando reaccionas, ya dobló la esquina.",
+  "evento.chile.noche.hurto.2": "En el paradero, alguien te pide la hora. Cuando sacas el celular, te lo quita y sale corriendo. Otra vez.",
+  "opcion.chile.noche.hurto.todo": "Hacer todo esta semana: bloquear el IMEI con tu compañía, denunciar en la Comisaría Virtual y bloquear la tarjeta en el banco.",
+  "opcion.chile.noche.hurto.bloquear": "Bloquear el celular y la tarjeta, sin denunciar. Total, no lo van a encontrar.",
+  "opcion.chile.noche.hurto.despues": "Dejarlo para después. Ahora solo quieres dormir.",
+
+  "evento.chile.noche.hurto_billetera": "Camino a la casa notas el bolsillo liviano: te sacaron la billetera en el paradero y no sentiste nada.",
+  "opcion.chile.noche.hurto_billetera.denunciar": "Denunciar en la Comisaría Virtual y bloquear la tarjeta.",
+  "opcion.chile.noche.hurto_billetera.dejar": "Dejarlo así. Era poca plata.",
+
+  "evento.chile.noche.asalto": "Dos tipos te cierran el paso en la esquina. \"El celular y la billetera, rápido\". Les pasas todo y se van corriendo.",
+  "opcion.chile.noche.asalto.denunciar": "Ir a la comisaría a denunciar y bloquear todo: el IMEI, la tarjeta y tus cuentas.",
+  "opcion.chile.noche.asalto.casa": "Irte a la casa. No quieres hablar de esto con nadie.",
+
+  "evento.chile.noche.caida": "Bajando la cuneta, el pie se te dobla y te vas de cara al suelo. Te duele el hombro y tienes sangre en la ceja.",
+  "opcion.chile.noche.caida.urgencia": "Ir a la urgencia a que te revisen.",
+  "opcion.chile.noche.caida.aguantar": "Llegar a la casa como puedas y aguantar.",
+
+  "evento.chile.noche.choque": "En una curva no alcanzas a frenar y chocas contra un poste. Se abre el airbag. Llegan Carabineros y la ambulancia.",
+  "opcion.chile.noche.choque.urgencia": "Te llevan a la urgencia.",
+
+  "vuelta.cabify": "Cabify",
+  "vuelta.micro_nocturna": "Micro nocturna",
+  "vuelta.caminar": "Caminar",
+  "vuelta.quedarse": "Quedarte donde un amigo",
+  "vuelta.auto": "Tu auto",
+  "movimiento.vuelta_noche": "Vuelta de noche",
+
+  "diario.chile.noche.cierre": "Salí con el grupo hasta que cerraron el bar.",
+  "diario.chile.noche.hurto": "Volviendo de noche me robaron el celular.",
+  "diario.chile.noche.hurto_billetera": "Volviendo de noche me sacaron la billetera.",
+  "diario.chile.noche.asalto": "Me asaltaron volviendo a la casa de madrugada.",
+  "diario.chile.noche.caida": "Me caí volviendo de noche y me hice daño.",
+  "diario.chile.noche.choque": "Choqué manejando después de tomar.",
+
+  "chat.amigo.noche_llegaste": "¿Llegaste bien? Avisa 🙏",
+  "chat.amigo.noche_llegaste.resp.si": "Sí, llegué. Estuvo buena la noche.",
+  "chat.amigo.noche_llegaste.resp.repetir": "Llegué. Hay que repetirlo.",
+  "chat.madre.noche_avisa": "La próxima vez avísame cuando llegues, por favor. Me quedé despierta esperándote.",
+  "chat.madre.noche_avisa.resp.perdon": "Perdón, mamá. La próxima te aviso.",
+  "chat.madre.noche_avisa.resp.grande": "Mamá, ya estoy grande.",
+
+  "capitulo.chile.noche.hurto": "El año en que me robaron el celular",
+  "capitulo.chile.noche.asalto": "El año en que me asaltaron",
+  "capitulo.chile.noche.caida": "El año de la caída",
+  "capitulo.chile.noche.choque": "El año en que choqué",
+  "capitulo.chile.noche.hurto_billetera": "El año en que me sacaron la billetera"
+}

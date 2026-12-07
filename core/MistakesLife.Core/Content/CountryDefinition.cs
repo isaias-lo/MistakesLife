@@ -25,6 +25,15 @@ namespace MistakesLife.Core.Content
         [JsonProperty("peso_nacimiento")]
         public int BirthWeight { get; set; } = 1;
 
+        /// <summary>
+        /// Si entra en "Al azar" de la ficha de Nueva vida (P4b). Isaias eligió el 06-12-2026 que los
+        /// países del juego salgan mitad y mitad (todos con la misma probabilidad); dentro del país, la
+        /// ciudad y la comuna salen con sus nacimientos reales. Es aparte de <see cref="BirthWeight"/>,
+        /// que sigue eligiendo el país de las partidas sin país (pruebas y simulador).
+        /// </summary>
+        [JsonProperty("al_azar_del_jugador")]
+        public bool PlayerLottery { get; set; }
+
         /// <summary>Edad mínima y máxima de la madre al tener un hijo.</summary>
         [JsonProperty("edad_madre_min")]
         public int MotherAgeMin { get; set; } = 18;
@@ -193,6 +202,13 @@ namespace MistakesLife.Core.Content
         /// </summary>
         [JsonProperty("sellos")]
         public SealOddsDefinition? SealOdds { get; set; }
+
+        /// <summary>
+        /// La noche del país (D8-E2): cómo se puede volver a la casa después de salir y qué tan
+        /// riesgosa es cada forma. Si falta, salir de noche no tiene vuelta que elegir.
+        /// </summary>
+        [JsonProperty("noche")]
+        public NightDefinition? Night { get; set; }
 
         /// <summary>
         /// Las uniones que la ley del país reconoce (por ejemplo "union.chile.matrimonio"

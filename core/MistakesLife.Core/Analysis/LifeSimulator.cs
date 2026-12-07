@@ -69,6 +69,8 @@ namespace MistakesLife.Core.Analysis
             int inflationLives = 0;
             double density = 0;
             int densityLives = 0;
+            double womenDensity = 0, menDensity = 0;
+            int womenDensityLives = 0, menDensityLives = 0;
             int totalFriends = 0;
             int promotions = 0;
             double motherAffection = 0;
@@ -238,8 +240,19 @@ namespace MistakesLife.Core.Analysis
                 if (player.AgeInYears(session.World.Date) >= ContributionDensityAge)
                 {
                     const int months = (ContributionDensityAge - 18) * 12;
-                    density += Math.Min(1.0, (double)player.ContributedMonths / months);
+                    double lifeDensity = Math.Min(1.0, (double)player.ContributedMonths / months);
+                    density += lifeDensity;
                     densityLives++;
+                    if (player.Sex == Sex.Female)
+                    {
+                        womenDensity += lifeDensity;
+                        womenDensityLives++;
+                    }
+                    else
+                    {
+                        menDensity += lifeDensity;
+                        menDensityLives++;
+                    }
                 }
 
                 if (player.IsAlive && player.Money < 0)
@@ -354,6 +367,8 @@ namespace MistakesLife.Core.Analysis
             }
             report.AverageAnnualInflation = inflationLives == 0 ? 0 : inflation / inflationLives;
             report.AverageContributionDensity = densityLives == 0 ? 0 : density / densityLives;
+            report.WomenContributionDensity = womenDensityLives == 0 ? 0 : womenDensity / womenDensityLives;
+            report.MenContributionDensity = menDensityLives == 0 ? 0 : menDensity / menDensityLives;
             report.AverageFriends = lives == 0 ? 0 : (double)totalFriends / lives;
             report.AverageSearchWeeks = report.JobSearchHires == 0 ? 0 : (double)searchWeeks / report.JobSearchHires;
             report.AverageInterviewsPerHire = report.JobSearchHires == 0 ? 0 : (double)searchInterviews / report.JobSearchHires;
