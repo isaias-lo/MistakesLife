@@ -109,6 +109,8 @@ namespace MistakesLife.Core.Tests
         [InlineData("jugador.dinero += 96000", "dinero")]
         [InlineData("jugador.felicidad -= 5", "animo")]
         [InlineData("persona.carino += 4", "gente")]
+        [InlineData("jugador.padre.carino += 6", "gente")]
+        [InlineData("jugador.conocer('amistad')", "gente")]
         [InlineData("jugador.desempeno += 2", "pega")]
         [InlineData("diario('diario.algo')", null)]
         public void CadaEfecto_DiceQueToca_SinDecirSiSubeOBaja(string effect, string? touch)

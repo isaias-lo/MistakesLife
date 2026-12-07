@@ -1,0 +1,50 @@
+[
+  {
+    "id": "semilla.carta.defendiste",
+    "tipo": "positiva",
+    "fuerza": 60,
+    "vence_anios": 20,
+    "dormir_min_semanas": 260,
+    "condiciones": "semilla('semilla.carta.defendiste').testigo != nada && jugador.edad >= 22"
+  },
+  {
+    "id": "semilla.carta.turno",
+    "tipo": "positiva",
+    "fuerza": 70,
+    "vence_anios": 3,
+    "dormir_min_semanas": 26,
+    "condiciones": "semilla('semilla.carta.turno').testigo != nada && jugador.en_la_pega"
+  },
+  {
+    "id": "semilla.carta.mudanza",
+    "tipo": "positiva",
+    "fuerza": 60,
+    "vence_anios": 8,
+    "dormir_min_semanas": 52,
+    "condiciones": "semilla('semilla.carta.mudanza').testigo != nada"
+  },
+  {
+    "id": "semilla.carta.curso",
+    "tipo": "positiva",
+    "fuerza": 60,
+    "vence_anios": 4,
+    "dormir_min_semanas": 26,
+    "condiciones": "jugador.en_la_pega"
+  },
+  {
+    "id": "semilla.carta.acto_fuiste",
+    "tipo": "positiva",
+    "fuerza": 60,
+    "vence_anios": 20,
+    "dormir_min_semanas": 312,
+    "condiciones": "semilla('semilla.carta.acto_fuiste').testigo != nada && semilla('semilla.carta.acto_fuiste').testigo.edad >= 16"
+  },
+  {
+    "id": "semilla.carta.acto_faltaste",
+    "tipo": "negativa",
+    "fuerza": 60,
+    "vence_anios": 20,
+    "dormir_min_semanas": 312,
+    "condiciones": "semilla('semilla.carta.acto_faltaste').testigo != nada && semilla('semilla.carta.acto_faltaste').testigo.edad >= 16"
+  }
+]

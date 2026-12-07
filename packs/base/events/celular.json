@@ -131,6 +131,7 @@
   },
   {
     "id": "evento.celular.instante",
+    "carta": true,
     "con": "amigo",
     "lugar": "lugar.casa_amigo",
     "condiciones": "jugador.tiene_celular && !jugador.tiene_app('app.instante') && jugador.edad >= 13",

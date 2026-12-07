@@ -44,6 +44,7 @@
   },
   {
     "id": "evento.colegio.invitacion_taller_futbol",
+    "carta": true,
     "con": "companero",
     "lugar": "lugar.patio",
     "condiciones": "jugador.en_clases && jugador.edad >= 8 && jugador.edad < 18 && jugador.taller == ''",
@@ -67,6 +68,7 @@
   },
   {
     "id": "evento.colegio.invitacion_taller_musica",
+    "carta": true,
     "con": "companero",
     "lugar": "lugar.patio",
     "condiciones": "jugador.en_clases && jugador.edad >= 10 && jugador.edad < 18 && jugador.taller == ''",
@@ -90,6 +92,7 @@
   },
   {
     "id": "evento.colegio.invitacion_taller_actuacion",
+    "carta": true,
     "con": "companero",
     "lugar": "lugar.patio",
     "condiciones": "jugador.en_clases && jugador.edad >= 10 && jugador.edad < 18 && jugador.taller == ''",
