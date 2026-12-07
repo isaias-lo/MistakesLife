@@ -65,5 +65,10 @@
   "diario.familia.pension_no_llego": "La pensión de mi papá no llegó.",
   "chat.padre.pension": "Sé que tu mamá está enojada. Las cosas están difíciles, pero me voy a poner al día.",
   "chat.padre.pension.resp.ya": "Ya.",
-  "chat.padre.pension.resp.culpa": "Mi mamá no tiene la culpa."
+  "chat.padre.pension.resp.culpa": "Mi mamá no tiene la culpa.",
+  "evento.familia.hermanastros": "El domingo llegan a almorzar los hijos de la pareja nueva. Se sientan en tu lado de la mesa, usan tus vasos y miran tu pieza desde la puerta. Desde hoy, en las fotos familiares hay caras nuevas.",
+  "opcion.familia.hermanastros.compartir": "Les muestras tus cosas y terminan jugando hasta tarde.",
+  "opcion.familia.hermanastros.distancia": "Eres amable, pero no te sientes de la misma familia. Todavía no.",
+  "opcion.familia.hermanastros.territorio": "Les dejas claro que esa es tu pieza y tu casa.",
+  "diario.familia.hermanastros": "Conocí a mis hermanastros."
 }

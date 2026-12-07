@@ -1154,7 +1154,7 @@ namespace MistakesLife.Core.Tests
         {
             var seen = new HashSet<string>();
             string prefix = "evento." + country.Substring("pais.".Length) + ".familia.";
-            string[] steps = { "nuevo_hermano", "separacion_papas", "pension_fijada", "pension_no_llego", "pareja_mama", "pareja_papa", "hermano_papa" };
+            string[] steps = { "nuevo_hermano", "separacion_papas", "pension_fijada", "pension_no_llego", "pareja_mama", "pareja_papa", "hermanastros", "hermano_papa" };
             for (int i = 0; i < lives; i++)
             {
                 var session = new LifeSession(content, 2500 + (ulong)i, country);

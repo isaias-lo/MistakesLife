@@ -598,5 +598,8 @@
   "chat.padre.pension.resp.ya": "Dale.",
   "capitulo.familia.pension_fijada": "El año de la cuota alimentaria",
   "capitulo.familia.pension_no_llego": "El año en que la cuota no llegó",
+  "opcion.familia.hermanastros.compartir": "Les mostrás tus cosas y terminan jugando hasta tarde.",
+  "opcion.familia.hermanastros.distancia": "Sos amable, pero no te sentís de la misma familia. Todavía no.",
+  "opcion.familia.hermanastros.territorio": "Les dejás claro que esa es tu pieza y tu casa.",
   "ui.carta.toca.pega": "El laburo"
 }

@@ -765,6 +765,9 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 - `pension_no_llego` 0,24 al año: calibrado con el simulador para que ~84 % de las vidas con pensión fijada vivan al menos un mes sin pago, la cifra de adeudamiento de las pensiones decretadas que citan el Poder Judicial y el Ministerio de la Mujer (estudio de 2024 en Dialnet). Registro Nacional de Deudores de Pensiones de Alimentos (Ley 21.389): más de 112 mil deudores en 2023, 97 % hombres; impide sacar licencia de conducir y pasaporte y retiene la devolución de impuestos (ChileAtiende).
 - Duración: hasta los 21, o 28 si estudia; mínimo 40 % del ingreso mínimo por un hijo y 30 % por cada uno si son dos o más (Ley 14.908).
 
+## Hermanastros (familia_al_nacer: pareja_con_hijos, hijos_de_la_pareja; F2e)
+
+- `pareja_con_hijos` 0,5 y `hijos_de_la_pareja` [65, 35] (uno o dos): ESTIMADO. A los 30-45 años la mayoría de los adultos ya tiene hijos, y quienes rehacen su vida después de separarse suelen traerlos; falta un dato oficial de cuántas familias reconstituidas tienen hijos de los dos lados. Los hijos los tuvo entre los 20 y los 35 años.
 ## Remedios con precio (D8-E1c, idea 29, 2026-12-06, `salud/remedios.json` y `comunas` de `salud/lugares.json`)
 
 Precios de la caja en pesos chilenos. Las páginas de las farmacias no dicen la fecha del precio: se tomaron en diciembre de 2026 desde los resultados del buscador.
