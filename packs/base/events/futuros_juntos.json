@@ -73,6 +73,7 @@
   },
   {
     "id": "evento.futuro.recomendado_cumple",
+    "carta": true,
     "con": "equipo",
     "lugar": "lugar.trabajo",
     "condiciones": "persona.recomendado && persona.responsabilidad >= 55",

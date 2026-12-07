@@ -185,6 +185,7 @@
   },
   {
     "id": "evento.contabilidad.cierre_anual",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.tiene('trabaja_contabilidad') && jugador.tiene('trabajando')",
     "peso": 8,

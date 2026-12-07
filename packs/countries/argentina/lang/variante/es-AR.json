@@ -606,5 +606,6 @@
   "ui.herencia.nota.sin_bienes": "Las deudas eran más que lo que dejó. No pagás nada: la ley te deja responder solo hasta lo que heredás.",
   "diario.herencia.hasta_los_18": "Te tocó una parte de una herencia. Como sos menor de edad, la guarda quien te cría hasta que cumplas 18.",
   "diario.herencia.testamento": "Dejó un testamento y te eligió a vos: te dejó la parte que la ley le permitía dejarle a quien quisiera.",
-  "diario.herencia.sin_bienes": "Las deudas de la herencia eran más que lo que dejó: no heredaste nada, pero tampoco tenés que pagarlas."
+  "diario.herencia.sin_bienes": "Las deudas de la herencia eran más que lo que dejó: no heredaste nada, pero tampoco tenés que pagarlas.",
+  "ui.carta.toca.pega": "El laburo"
 }

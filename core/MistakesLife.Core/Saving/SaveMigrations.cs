@@ -585,10 +585,14 @@ namespace MistakesLife.Core.Saving
             // tiene noches en "Tus noches", ni costumbre para volver, ni denuncias.
             [97] = save => { },
 
-            // 98 → 99: cada herencia guarda lo que le tocó a cada heredero y el índice de precios de esa semana
-            // (la ficha "Lo que heredaste", herencia F2c-2). Las herencias anotadas en la versión 97 se leen sin
-            // reparto (la ficha muestra solo tu parte) y con índice 1.
+            // 98 → 99: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
+            // cartas esperando: las primeras llegan en el mes que viene.
             [98] = save => { },
+
+            // 99 → 100: cada herencia guarda lo que le tocó a cada heredero y el índice de precios de esa semana
+            // (la ficha "Lo que heredaste", herencia F2c-2). Las herencias anotadas en la versión 97 a la 99 se leen sin
+            // reparto (la ficha muestra solo tu parte) y con índice 1.
+            [99] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

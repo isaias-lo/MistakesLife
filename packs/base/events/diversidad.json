@@ -214,6 +214,7 @@
   },
   {
     "id": "evento.marcha_orgullo",
+    "carta": true,
     "con": "amigo",
     "por_persona": true,
     "veces_maximas": 2,

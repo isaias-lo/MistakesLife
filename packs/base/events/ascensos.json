@@ -181,6 +181,7 @@
   },
   {
     "id": "evento.curso_empresa",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "veces_maximas": 3,
     "condiciones": "jugador.area != nada && jugador.meses_en_cargo >= 6",
