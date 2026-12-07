@@ -395,7 +395,7 @@ namespace MistakesLife.Core.Tests
             };
             string[] world =
             {
-                "Seed", "Random", "Date", "PlayerId", "Player", "Characters", "Journal", "Seeds", "PendingEvents", "EventHistory",
+                "Seed", "Random", "Date", "PlayerId", "Player", "Characters", "Journal", "Seeds", "PendingEvents", "Cards", "EventHistory",
                 "FormerPlayers", "Economies", "Generation", "Companies", "StockMarkets", "News", "CourtCases",
             };
 
@@ -410,8 +410,21 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Guardar_UnPersonajeConTodo_ConservaSusDatos()
         {
-            var session = new LifeSession(RepoPacks.Content, 8);
-            PlayUntilAge(session, 50);
+            // Una vida de 50 años con al menos una amistad (para revisar que el vínculo se guarde). Cuál
+            // vida la tiene depende del contenido, así que se busca entre varias en vez de fijar una semilla.
+            LifeSession? found = null;
+            for (ulong seed = 8; seed < 20 && found == null; seed++)
+            {
+                var candidate = new LifeSession(RepoPacks.Content, seed);
+                PlayUntilAge(candidate, 50);
+                if (candidate.World.Player.Relationships.Any(r => r.Bond == Characters.RelationshipBond.Friend))
+                {
+                    found = candidate;
+                }
+            }
+
+            Assert.NotNull(found);
+            LifeSession session = found!;
 
             LifeSession loaded = LifeSession.Load(RepoPacks.Content, session.SaveToText());
 
@@ -427,8 +440,6 @@ namespace MistakesLife.Core.Tests
                 Assert.Equal(before.Personality.Neuroticism, after.Personality.Neuroticism);
                 Assert.Equal(before.Relationships.Select(r => r.ToString() + r.Bond), after.Relationships.Select(r => r.ToString() + r.Bond));
             }
-
-            Assert.Contains(session.World.Player.Relationships, r => r.Bond == Characters.RelationshipBond.Friend);
 
             Assert.Equal(session.World.Seeds.All.Count(), loaded.World.Seeds.All.Count());
             Assert.Equal(session.World.Economies.Select(e => e.PriceIndex), loaded.World.Economies.Select(e => e.PriceIndex));

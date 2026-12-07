@@ -446,6 +446,16 @@ namespace MistakesLife.Core.Analysis
                     continue;
                 }
 
+                // Las cartas del mes (decisiones chicas, D15-7): una parada para todas.
+                if (session.Cards.Count > 0)
+                {
+                    run.Stops[PaceStage(session.PlayerAgeInYears)]++;
+                    while (session.Cards.Count > 0)
+                    {
+                        session.ChooseCard(0, decider.Choose(session.World, session.Cards[0], chooser));
+                    }
+                }
+
                 lastBirthday = RecordBirthdays(session, run, lastBirthday);
 
                 // Como quien juega mira el celular seguido: avanza de a un mes y contesta sus mensajes.
@@ -475,7 +485,7 @@ namespace MistakesLife.Core.Analysis
             for (int birthday = lastBirthday + 1; birthday <= age; birthday++)
             {
                 bool working = player.Job != null;
-                run.WorkByAge.Record(birthday, working, working && player.Job!.Kind == JobKind.Informal, player.HasFlag(JobSearchFlag));
+                run.WorkByAge.Record(birthday, working, working && player.Job!.Kind == JobKind.Informal, player.HasFlag(JobSearchFlag), player.Sex == Sex.Female);
             }
 
             return Math.Max(lastBirthday, age);

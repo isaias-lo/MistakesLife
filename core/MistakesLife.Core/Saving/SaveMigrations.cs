@@ -585,9 +585,13 @@ namespace MistakesLife.Core.Saving
             // tiene noches en "Tus noches", ni costumbre para volver, ni denuncias.
             [97] = save => { },
 
-            // 98 → 99: lo que hicieron con tu celular robado (la noche, parte E2b). Una partida vieja
-            // no tuvo ningún fraude: se lee vacío.
+            // 98 → 99: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
+            // cartas esperando: las primeras llegan en el mes que viene.
             [98] = save => { },
+
+            // 99 → 100: lo que hicieron con tu celular robado (la noche, parte E2b). Una partida vieja
+            // no tuvo ningún fraude: se lee vacío.
+            [99] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

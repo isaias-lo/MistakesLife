@@ -69,10 +69,14 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void PersonaNoBinariaEnChile_NoPuedeCambiarSuRegistro_PorqueLaLeyNoLoPermite()
         {
+            // Vivir tu identidad depende de un 20 % al año: se busca una vida donde haya pasado
+            // (la prueba no depende de una sola semilla).
             Gender registered = Gender.Female;
-            LifeSession session = Play(p => { registered = p.Gender; p.GenderIdentity = Gender.NonBinary; }, 30);
+            LifeSession? session = null;
+            for (ulong seed = 11; seed < 31 && (session == null || !session.World.Player.HasFlag("vive_identidad")); seed++)
+                session = Play(p => { registered = p.Gender; p.GenderIdentity = Gender.NonBinary; }, 30, seed);
 
-            Assert.True(session.World.Player.HasFlag("vive_identidad"));
+            Assert.True(session!.World.Player.HasFlag("vive_identidad"));
             Assert.False(Saw(session, "evento.cambio_registral"));
             Assert.Equal(registered, session.World.Player.Gender);
         }

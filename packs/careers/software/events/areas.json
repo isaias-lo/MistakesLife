@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.software.caida_produccion",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.desarrollo'",
     "probabilidad_anual": 0.25,
@@ -30,6 +31,7 @@
   },
   {
     "id": "evento.software.claves_filtradas",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.desarrollo'",
     "probabilidad_anual": 0.2,
@@ -67,6 +69,7 @@
   },
   {
     "id": "evento.software.caso_absurdo",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.soporte'",
     "probabilidad_anual": 0.25,
@@ -95,6 +98,7 @@
   },
   {
     "id": "evento.software.correo_sospechoso",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.soporte'",
     "probabilidad_anual": 0.2,
@@ -132,6 +136,7 @@
   },
   {
     "id": "evento.software.pruebas_eternas",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.qa'",
     "probabilidad_anual": 0.25,
@@ -160,6 +165,7 @@
   },
   {
     "id": "evento.software.bug_lanzamiento",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.qa'",
     "probabilidad_anual": 0.2,
@@ -260,6 +266,7 @@
   },
   {
     "id": "evento.software.datos_sucios",
+    "carta": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.datos'",
     "probabilidad_anual": 0.25,
