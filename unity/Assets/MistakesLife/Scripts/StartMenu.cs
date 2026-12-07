@@ -43,6 +43,12 @@ namespace MistakesLife.Unity
         /// <summary>La cara armada en Crear tu vida (se pierde si cambia el sexo).</summary>
         private MistakesLife.Core.Characters.Face? _face;
 
+        /// <summary>La foto de la cara de Crear tu vida: la persona de la ficha, de adulta, con el sexo elegido.</summary>
+        private PlayerPortrait? _createPortrait;
+
+        /// <summary>Lugar propio de esa foto, lejos de los otros retratos.</summary>
+        private static readonly Vector3 CreateStudio = new Vector3(0f, -620f, 0f);
+
         /// <summary>El número de la partida de Crear tu vida: el mismo mientras se arma la ficha.</summary>
         private ulong _createSeed;
 
@@ -247,7 +253,7 @@ namespace MistakesLife.Unity
             }
 
             UiFactory.Child(rows, "Espacio").gameObject.AddComponent<LayoutElement>().preferredHeight = 24;
-            Pieces.BirthOption(rows, Resources.Load<Texture2D>("NuevaVida/cara"), Text("ui.crear.cara"),
+            Pieces.BirthOption(rows, CreatedFacePhoto(), Text("ui.crear.cara"),
                 Text(_face != null ? "ui.crear.cara_lista" : "ui.crear.cara_linea"), _face != null ? Text("ui.nacer.elegida") : null, true, -2f, OpenCreatedFace);
             UiFactory.Label(rows, Text("ui.crear.talento") + ": " + Text("ui.crear.talento_pronto"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
 
@@ -307,6 +313,25 @@ namespace MistakesLife.Unity
             }
 
             return life;
+        }
+
+        /// <summary>
+        /// Saca la foto de la cara que tendrá la persona de la ficha, como en el editor (de adulta): la
+        /// que armaste o, si no armaste ninguna, la que le toca al nacer. Así la foto siempre calza con
+        /// el sexo elegido.
+        /// </summary>
+        private Texture CreatedFacePhoto()
+        {
+            LifePresenter life = CreatedLife();
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            var preview = new HomeMemberView(player.Id, string.Empty, string.Empty, FaceEditor.PreviewAge,
+                LifeStage.Adult, player.Sex == MistakesLife.Core.Characters.Sex.Female, false)
+            {
+                Face = life.Session.FaceOf(player),
+            };
+            _createPortrait ??= new PlayerPortrait(_parent, CreateStudio);
+            _createPortrait.Show(preview, true);
+            return _createPortrait.Texture;
         }
 
         /// <summary>Abre el editor de la cara para la vida de la ficha; al terminar guarda la cara y vuelve.</summary>
