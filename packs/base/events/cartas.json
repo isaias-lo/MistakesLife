@@ -1,0 +1,927 @@
+[
+  {
+    "id": "evento.carta.prestar_tarea",
+    "carta": true,
+    "con": "companero",
+    "lugar": "lugar.sala",
+    "condiciones": "jugador.en_clases && jugador.edad >= 10 && jugador.edad < 18",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 52,
+    "veces_maximas": 3,
+    "por_persona": true,
+    "opciones": [
+      {
+        "texto": "opcion.carta.prestar_tarea.si",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "persona.carino += 6",
+          "jugador.inteligencia -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.carta.prestar_tarea.no",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "persona.carino -= 3",
+          "jugador.inteligencia += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.celular_en_clases",
+    "carta": true,
+    "con": "profe",
+    "lugar": "lugar.sala",
+    "condiciones": "jugador.en_clases && jugador.tiene_celular && jugador.edad >= 12 && jugador.edad < 18",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 52,
+    "veces_maximas": 3,
+    "opciones": [
+      {
+        "texto": "opcion.carta.celular_en_clases.guardar",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.inteligencia += 1",
+          "persona.respeto += 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.celular_en_clases.seguir",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "jugador.felicidad += 2",
+          "jugador.inteligencia -= 1",
+          "persona.respeto -= 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.ayudar_en_casa",
+    "carta": true,
+    "con": "madre",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 8 && jugador.edad < 18 && jugador.vive_con_mama",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 52,
+    "veces_maximas": 3,
+    "opciones": [
+      {
+        "texto": "opcion.carta.ayudar_en_casa.ayudar",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "persona.carino += 4",
+          "jugador.energia -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.ayudar_en_casa.jugar",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "jugador.felicidad += 2",
+          "persona.carino -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.estudiar_o_salir",
+    "carta": true,
+    "con": "amigo",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.en_clases && jugador.edad >= 14 && jugador.edad < 19",
+    "probabilidad_anual": 0.4,
+    "enfriamiento_semanas": 40,
+    "veces_maximas": 3,
+    "opciones": [
+      {
+        "texto": "opcion.carta.estudiar_o_salir.estudiar",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.inteligencia += 2",
+          "persona.carino -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.estudiar_o_salir.salir",
+        "tendencia": "jugador.extraversion / 2",
+        "efectos": [
+          "persona.carino += 5",
+          "jugador.felicidad += 3",
+          "jugador.inteligencia -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.defender_companero",
+    "carta": true,
+    "con": "companero",
+    "lugar": "lugar.patio",
+    "condiciones": "jugador.en_clases && jugador.edad >= 10 && jugador.edad < 18",
+    "probabilidad_anual": 0.25,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 1,
+    "unico": true,
+    "opciones": [
+      {
+        "texto": "opcion.carta.defender_companero.defender",
+        "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 4",
+        "efectos": [
+          "persona.carino += 10",
+          "jugador.felicidad += 1",
+          "plantar('semilla.carta.defendiste', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.carta.defender_companero.no_meterse",
+        "tendencia": "(100 - jugador.extraversion) / 2",
+        "efectos": [
+          "jugador.felicidad -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.delivery",
+    "carta": true,
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.tiene('vive_independiente') && jugador.edad >= 18 && jugador.edad < 70",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.carta.delivery.pedir",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "jugador.dinero -= precio(12000)",
+          "jugador.energia += 3"
+        ]
+      },
+      {
+        "texto": "opcion.carta.delivery.cocinar",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.energia -= 2",
+          "jugador.salud += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.volver_tarde",
+    "carta": true,
+    "lugar": "lugar.calle",
+    "condiciones": "jugador.edad >= 18 && jugador.edad < 60",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 3,
+    "opciones": [
+      {
+        "texto": "opcion.carta.volver_tarde.auto",
+        "tendencia": "(100 - jugador.responsabilidad) / 3 + 10",
+        "efectos": [
+          "jugador.dinero -= precio(8000)",
+          "jugador.energia += 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.volver_tarde.micro",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.energia -= 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.almuerzo_pega",
+    "carta": true,
+    "con": "equipo",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.en_la_pega",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 3,
+    "opciones": [
+      {
+        "texto": "opcion.carta.almuerzo_pega.salir",
+        "tendencia": "jugador.extraversion / 2",
+        "efectos": [
+          "jugador.dinero -= precio(7000)",
+          "persona.carino += 4"
+        ]
+      },
+      {
+        "texto": "opcion.carta.almuerzo_pega.colacion",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "persona.carino -= 1",
+          "jugador.energia += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.horas_extra",
+    "carta": true,
+    "con": "jefe",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.en_la_pega",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.carta.horas_extra.quedarse",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.desempeno += 3",
+          "jugador.energia -= 4",
+          "persona.respeto += 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.horas_extra.irse",
+        "tendencia": "(100 - jugador.responsabilidad) / 2 + 10",
+        "efectos": [
+          "jugador.energia += 2",
+          "jugador.desempeno -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.cubrir_turno",
+    "carta": true,
+    "con": "equipo",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.en_la_pega",
+    "probabilidad_anual": 0.25,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 3,
+    "opciones": [
+      {
+        "texto": "opcion.carta.cubrir_turno.cubrir",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.energia -= 4",
+          "persona.carino += 6",
+          "plantar('semilla.carta.turno', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.carta.cubrir_turno.no",
+        "tendencia": "(100 - jugador.amabilidad) / 2",
+        "efectos": [
+          "persona.carino -= 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.mudanza_amigo",
+    "carta": true,
+    "con": "amigo",
+    "lugar": "lugar.visita_casa",
+    "condiciones": "jugador.edad >= 20 && jugador.edad < 50",
+    "probabilidad_anual": 0.2,
+    "enfriamiento_semanas": 156,
+    "veces_maximas": 2,
+    "opciones": [
+      {
+        "texto": "opcion.carta.mudanza_amigo.ayudar",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.energia -= 5",
+          "persona.carino += 8",
+          "plantar('semilla.carta.mudanza', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.carta.mudanza_amigo.excusa",
+        "tendencia": "(100 - jugador.amabilidad) / 2",
+        "efectos": [
+          "persona.carino -= 4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.pagar_cuenta",
+    "carta": true,
+    "con": "amigo",
+    "lugar": "lugar.barrio.bar",
+    "condiciones": "jugador.edad >= 18 && jugador.edad < 45",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 3,
+    "opciones": [
+      {
+        "texto": "opcion.carta.pagar_cuenta.invitar",
+        "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
+        "efectos": [
+          "jugador.dinero -= precio(30000)",
+          "persona.carino += 5"
+        ]
+      },
+      {
+        "texto": "opcion.carta.pagar_cuenta.dividir",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.dinero -= precio(15000)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.regalo_cumple",
+    "carta": true,
+    "con": "amigo",
+    "lugar": "lugar.barrio.mall",
+    "condiciones": "jugador.edad >= 18",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 3,
+    "opciones": [
+      {
+        "texto": "opcion.carta.regalo_cumple.regalo",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.dinero -= precio(15000)",
+          "persona.carino += 6"
+        ]
+      },
+      {
+        "texto": "opcion.carta.regalo_cumple.mensaje",
+        "tendencia": "(100 - jugador.amabilidad) / 2",
+        "efectos": [
+          "persona.carino -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.salir_a_trotar",
+    "carta": true,
+    "lugar": "lugar.barrio.parque",
+    "condiciones": "jugador.edad >= 18 && jugador.edad < 60 && jugador.salud >= 40",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.carta.salir_a_trotar.trotar",
+        "tendencia": "jugador.responsabilidad / 3 + jugador.salud / 4",
+        "efectos": [
+          "jugador.salud += 2",
+          "jugador.energia -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.salir_a_trotar.series",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "jugador.felicidad += 2",
+          "jugador.salud -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.compra_impulsiva",
+    "carta": true,
+    "lugar": "lugar.barrio.mall",
+    "condiciones": "jugador.edad >= 18 && jugador.edad < 65",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 3,
+    "opciones": [
+      {
+        "texto": "opcion.carta.compra_impulsiva.comprar",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "jugador.dinero -= precio(40000)",
+          "jugador.felicidad += 3"
+        ]
+      },
+      {
+        "texto": "opcion.carta.compra_impulsiva.no",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.curso_online",
+    "carta": true,
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 20 && jugador.edad < 60 && jugador.en_la_pega",
+    "probabilidad_anual": 0.25,
+    "enfriamiento_semanas": 156,
+    "veces_maximas": 2,
+    "opciones": [
+      {
+        "texto": "opcion.carta.curso_online.tomar",
+        "tendencia": "jugador.apertura / 2 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.dinero -= precio(15000)",
+          "jugador.inteligencia += 2",
+          "jugador.energia -= 2",
+          "plantar('semilla.carta.curso')"
+        ]
+      },
+      {
+        "texto": "opcion.carta.curso_online.no",
+        "tendencia": "(100 - jugador.apertura) / 2",
+        "efectos": [
+          "jugador.energia += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.llamar_mama",
+    "carta": true,
+    "con": "madre",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 20 && jugador.tiene('vive_independiente') && jugador.madre != nada && jugador.madre.vivo",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 5,
+    "opciones": [
+      {
+        "texto": "opcion.carta.llamar_mama.llamar",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "persona.carino += 4",
+          "jugador.energia -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.carta.llamar_mama.mensaje",
+        "tendencia": "(100 - jugador.amabilidad) / 3 + 10",
+        "efectos": [
+          "persona.carino -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.ordenar_casa",
+    "carta": true,
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.tiene('vive_independiente') && jugador.edad >= 18",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 3,
+    "opciones": [
+      {
+        "texto": "opcion.carta.ordenar_casa.ordenar",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.energia -= 3",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.ordenar_casa.descansar",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "jugador.energia += 3",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.dormir_temprano",
+    "carta": true,
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 16 && jugador.edad < 65",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.carta.dormir_temprano.serie",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "jugador.felicidad += 2",
+          "jugador.energia -= 4"
+        ]
+      },
+      {
+        "texto": "opcion.carta.dormir_temprano.dormir",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.energia += 4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.vecino_herramienta",
+    "carta": true,
+    "con": "vecino",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 20",
+    "probabilidad_anual": 0.25,
+    "enfriamiento_semanas": 156,
+    "veces_maximas": 2,
+    "opciones": [
+      {
+        "texto": "opcion.carta.vecino_herramienta.prestar",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "persona.carino += 5"
+        ]
+      },
+      {
+        "texto": "opcion.carta.vecino_herramienta.excusa",
+        "tendencia": "(100 - jugador.amabilidad) / 2",
+        "efectos": [
+          "persona.carino -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.pedir_opinion_jefe",
+    "carta": true,
+    "con": "jefe",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.en_la_pega && jugador.meses_en_trabajo >= 6",
+    "probabilidad_anual": 0.25,
+    "enfriamiento_semanas": 156,
+    "veces_maximas": 2,
+    "opciones": [
+      {
+        "texto": "opcion.carta.pedir_opinion_jefe.pedir",
+        "tendencia": "jugador.apertura / 3 + jugador.extraversion / 4",
+        "efectos": [
+          "jugador.desempeno += 3",
+          "jugador.felicidad -= 1",
+          "persona.respeto += 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.pedir_opinion_jefe.no",
+        "tendencia": "(100 - jugador.extraversion) / 2",
+        "efectos": [
+          "jugador.felicidad += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.cita_pareja",
+    "carta": true,
+    "con": "pareja",
+    "lugar": "lugar.barrio.cafe",
+    "condiciones": "jugador.pareja != nada && jugador.edad >= 20",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 5,
+    "opciones": [
+      {
+        "texto": "opcion.carta.cita_pareja.salir",
+        "tendencia": "jugador.extraversion / 3 + jugador.amabilidad / 4",
+        "efectos": [
+          "jugador.dinero -= precio(30000)",
+          "persona.carino += 6",
+          "jugador.felicidad += 3"
+        ]
+      },
+      {
+        "texto": "opcion.carta.cita_pareja.casa",
+        "tendencia": "(100 - jugador.extraversion) / 3 + 10",
+        "efectos": [
+          "jugador.energia += 2",
+          "persona.carino -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.tareas_casa_pareja",
+    "carta": true,
+    "con": "pareja",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.vive_con_pareja",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.carta.tareas_casa_pareja.hacer",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.energia -= 2",
+          "persona.carino += 4"
+        ]
+      },
+      {
+        "texto": "opcion.carta.tareas_casa_pareja.despues",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "persona.carino -= 3",
+          "jugador.energia += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.reunion_apoderados",
+    "carta": true,
+    "lugar": "lugar.colegio",
+    "condiciones": "jugador.hijos_en_casa_entre(6, 17) > 0",
+    "probabilidad_anual": 0.4,
+    "enfriamiento_semanas": 40,
+    "veces_maximas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.carta.reunion_apoderados.ir",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.energia -= 2",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.carta.reunion_apoderados.no",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "jugador.energia += 1",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.acto_colegio",
+    "carta": true,
+    "con": "hijo",
+    "lugar": "lugar.colegio",
+    "condiciones": "jugador.en_la_pega && jugador.hijos_en_casa_entre(4, 12) > 0 && persona.edad >= 4 && persona.edad <= 12",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 2,
+    "por_persona": true,
+    "opciones": [
+      {
+        "texto": "opcion.carta.acto_colegio.ir",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.desempeno -= 1",
+          "persona.carino += 8",
+          "plantar('semilla.carta.acto_fuiste', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.carta.acto_colegio.pega",
+        "tendencia": "jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.desempeno += 1",
+          "persona.carino -= 4",
+          "plantar('semilla.carta.acto_faltaste', persona)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.caminar_plaza",
+    "carta": true,
+    "lugar": "lugar.barrio.plaza",
+    "condiciones": "jugador.edad >= 60",
+    "probabilidad_anual": 0.4,
+    "enfriamiento_semanas": 52,
+    "veces_maximas": 5,
+    "opciones": [
+      {
+        "texto": "opcion.carta.caminar_plaza.caminar",
+        "tendencia": "jugador.responsabilidad / 3 + 20",
+        "efectos": [
+          "jugador.salud += 2",
+          "jugador.energia -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.carta.caminar_plaza.quedarse",
+        "tendencia": "(100 - jugador.extraversion) / 3",
+        "efectos": [
+          "jugador.energia += 2",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.taller_mayor",
+    "carta": true,
+    "lugar": "lugar.barrio.plaza",
+    "condiciones": "jugador.edad >= 65",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 156,
+    "veces_maximas": 2,
+    "opciones": [
+      {
+        "texto": "opcion.carta.taller_mayor.inscribirse",
+        "tendencia": "jugador.extraversion / 2 + jugador.apertura / 4",
+        "efectos": [
+          "jugador.conocer('amistad')",
+          "jugador.felicidad += 3",
+          "jugador.energia -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.carta.taller_mayor.no",
+        "tendencia": "(100 - jugador.extraversion) / 2",
+        "efectos": [
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.llamar_viejo_amigo",
+    "carta": true,
+    "con": "amigo",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 55",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 3,
+    "por_persona": true,
+    "opciones": [
+      {
+        "texto": "opcion.carta.llamar_viejo_amigo.llamar",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "persona.carino += 6",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.llamar_viejo_amigo.despues",
+        "tendencia": "(100 - jugador.extraversion) / 3",
+        "efectos": [
+          "persona.carino -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.defendiste_vuelve",
+    "con": "testigo",
+    "semilla": "semilla.carta.defendiste",
+    "lugar": "lugar.barrio.cafe",
+    "condiciones": "semilla('semilla.carta.defendiste').testigo != nada",
+    "opciones": [
+      {
+        "texto": "opcion.carta.defendiste_vuelve.cafe",
+        "tendencia": "50 + jugador.extraversion / 3",
+        "efectos": [
+          "semilla('semilla.carta.defendiste').testigo.vincular('amistad')",
+          "semilla('semilla.carta.defendiste').testigo.carino += 10",
+          "jugador.felicidad += 4"
+        ]
+      },
+      {
+        "texto": "opcion.carta.defendiste_vuelve.saludar",
+        "tendencia": "(100 - jugador.extraversion) / 3",
+        "efectos": [
+          "jugador.felicidad += 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.turno_vuelve",
+    "con": "testigo",
+    "semilla": "semilla.carta.turno",
+    "lugar": "lugar.trabajo",
+    "condiciones": "semilla('semilla.carta.turno').testigo != nada && jugador.en_la_pega",
+    "opciones": [
+      {
+        "texto": "opcion.carta.turno_vuelve.aceptar",
+        "tendencia": "40 + (100 - jugador.responsabilidad) / 3",
+        "efectos": [
+          "jugador.energia += 5",
+          "semilla('semilla.carta.turno').testigo.carino += 3"
+        ]
+      },
+      {
+        "texto": "opcion.carta.turno_vuelve.ir_igual",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.desempeno += 2",
+          "jugador.energia -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.mudanza_vuelve",
+    "con": "testigo",
+    "semilla": "semilla.carta.mudanza",
+    "lugar": "lugar.casa",
+    "condiciones": "semilla('semilla.carta.mudanza').testigo != nada",
+    "opciones": [
+      {
+        "texto": "opcion.carta.mudanza_vuelve.aceptar",
+        "tendencia": "50 + jugador.extraversion / 4",
+        "efectos": [
+          "jugador.energia += 4",
+          "semilla('semilla.carta.mudanza').testigo.carino += 4",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.mudanza_vuelve.no_hace_falta",
+        "tendencia": "(100 - jugador.extraversion) / 3",
+        "efectos": [
+          "semilla('semilla.carta.mudanza').testigo.carino += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.curso_vuelve",
+    "semilla": "semilla.carta.curso",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.en_la_pega",
+    "opciones": [
+      {
+        "texto": "opcion.carta.curso_vuelve.explicar",
+        "tendencia": "jugador.extraversion / 2 + 20",
+        "efectos": [
+          "jugador.desempeno += 5",
+          "jugador.energia -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.curso_vuelve.dato",
+        "tendencia": "(100 - jugador.extraversion) / 2",
+        "efectos": [
+          "jugador.desempeno += 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.acto_fuiste_vuelve",
+    "con": "testigo",
+    "semilla": "semilla.carta.acto_fuiste",
+    "lugar": "lugar.casa",
+    "condiciones": "semilla('semilla.carta.acto_fuiste').testigo != nada",
+    "opciones": [
+      {
+        "texto": "opcion.carta.acto_fuiste_vuelve.abrazo",
+        "tendencia": "50 + jugador.amabilidad / 3",
+        "efectos": [
+          "semilla('semilla.carta.acto_fuiste').testigo.carino += 8",
+          "jugador.felicidad += 5"
+        ]
+      },
+      {
+        "texto": "opcion.carta.acto_fuiste_vuelve.broma",
+        "tendencia": "(100 - jugador.amabilidad) / 3 + 10",
+        "efectos": [
+          "semilla('semilla.carta.acto_fuiste').testigo.carino += 3",
+          "jugador.felicidad += 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.acto_faltaste_vuelve",
+    "con": "testigo",
+    "semilla": "semilla.carta.acto_faltaste",
+    "lugar": "lugar.casa",
+    "condiciones": "semilla('semilla.carta.acto_faltaste').testigo != nada",
+    "opciones": [
+      {
+        "texto": "opcion.carta.acto_faltaste_vuelve.perdon",
+        "tendencia": "jugador.amabilidad / 2 + 10",
+        "efectos": [
+          "semilla('semilla.carta.acto_faltaste').testigo.rencor -= 4",
+          "semilla('semilla.carta.acto_faltaste').testigo.carino += 4",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.acto_faltaste_vuelve.justificar",
+        "tendencia": "(100 - jugador.amabilidad) / 2",
+        "efectos": [
+          "semilla('semilla.carta.acto_faltaste').testigo.rencor += 4",
+          "jugador.felicidad -= 3"
+        ]
+      }
+    ]
+  }
+]
