@@ -95,6 +95,19 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void TrabajoPorEdad_SeparaMujeresYHombres()
+        {
+            var work = new WorkByAge();
+            work.Record(60, working: true, informal: false, searching: false, woman: true);
+            work.Record(61, working: false, informal: false, searching: false, woman: true);
+            work.Record(60, working: true, informal: false, searching: false);
+
+            Assert.Equal(50, work.PercentWorkingWomen(55, 64));
+            Assert.Equal(100, work.PercentWorkingMen(55, 64));
+            Assert.Equal(100.0 * 2 / 3, work.PercentWorking(55, 64), 6);
+        }
+
+        [Fact]
         public void Simulador_AnotaCadaCumpleanosSoloDeLosVivos()
         {
             SimulationReport report = new LifeSimulator(RepoPacks.Content).Run(lives: 5, finalAge: 25);

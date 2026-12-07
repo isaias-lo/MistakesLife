@@ -68,6 +68,7 @@
   },
   {
     "id": "evento.amigo_se_va_del_pais",
+    "carta": true,
     "con": "amigo",
     "condiciones": "jugador.edad >= 22 && jugador.edad < 55",
     "probabilidad_anual": 0.04,
@@ -157,6 +158,7 @@
   },
   {
     "id": "evento.reencuentro_curso",
+    "carta": true,
     "condiciones": "(jugador.edad >= 28 && jugador.edad < 30) || (jugador.edad >= 38 && jugador.edad < 40)",
     "probabilidad_anual": 0.6,
     "enfriamiento_semanas": 400,
@@ -455,6 +457,7 @@
   },
   {
     "id": "evento.mama_cuenta_historia",
+    "carta": true,
     "condiciones": "jugador.edad >= 25 && jugador.madre != nada && jugador.madre.vivo && jugador.madre.edad >= 65",
     "probabilidad_anual": 0.08,
     "unico": true,
@@ -514,6 +517,7 @@
   },
   {
     "id": "evento.papa_consejo",
+    "carta": true,
     "condiciones": "jugador.edad >= 20 && jugador.edad < 45 && jugador.padre != nada && jugador.padre.vivo",
     "probabilidad_anual": 0.05,
     "unico": true,
