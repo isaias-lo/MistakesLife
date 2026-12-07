@@ -18,7 +18,7 @@ namespace MistakesLife.Unity
     /// montos que no se cortan y rojo o verde solo para lo malo y lo bueno.
     /// Solo dibuja lo que da el núcleo (LifePresenter): nada se calcula aquí.
     /// </summary>
-    public sealed class HousingScreen
+    public sealed partial class HousingScreen
     {
         private enum Page
         {
@@ -181,6 +181,7 @@ namespace MistakesLife.Unity
         private void Redraw()
         {
             LifePresenter presenter = _presenter!;
+            Paint(Theme.Background);
             UiFactory.Clear(_top);
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
@@ -310,122 +311,6 @@ namespace MistakesLife.Unity
             }
 
             UiFactory.Label(_body, presenter.Text("ui.casa.papeles"), TextSize.Note, Theme.MutedInk);
-        }
-
-        /// <summary>
-        /// Arrendarla (D7b-3b, boceto "Publicar tu casa" de la sección Casa): las cuentas reales antes de
-        /// publicar (lo que se arrienda en tu comuna frente a tu dividendo), el precio, la garantía y el
-        /// corredor; después las fichas de los postulantes en papel (lo bueno con "+", lo que preocupa con
-        /// "−", nunca solo color); y cuando ya la arrendaste, quién vive ahí, lo que te paga y cuándo se va.
-        /// </summary>
-        private void DrawRent(LifePresenter presenter)
-        {
-            Top(presenter.Text("ui.arrendar.titulo"));
-            HomeRentalView? rental = presenter.HomeRental();
-            OwnedHomeView? owned = presenter.OwnedHome();
-            if (rental == null || owned == null)
-            {
-                return;
-            }
-
-            Pieces.Photo(_body, _photos!.Get(owned.TypeId, owned.FormId, owned.Class), false, BigPhoto);
-            Pieces.Header(_body, presenter.Text("app.mi_techo"), owned.Title);
-            if (rental.Stage == "arrendada")
-            {
-                Section(rental.TenantName);
-                foreach (ProfileRowView row in rental.TenantRows)
-                {
-                    Pieces.Row(_body, row.Label, row.Value, row.Detail);
-                }
-
-                RentAccounts(rental);
-                if (rental.CanAskForHome)
-                {
-                    Pieces.Button(_body, presenter.Text("ui.arrendar.boton.pedir"), ButtonKind.Secondary, () => Answer(presenter.AskForHome()));
-                }
-
-                return;
-            }
-
-            if (rental.MarketAmount.Length > 0)
-            {
-                Pieces.BigNumber(_body, rental.MarketTitle, rental.MarketAmount);
-            }
-
-            RentAccounts(rental);
-            if (rental.Note.Length > 0)
-            {
-                UiFactory.Label(_body, rental.Note, TextSize.Body, Theme.MutedInk);
-            }
-
-            if (rental.Stage == "publicar")
-            {
-                Section(presenter.Text("ui.arrendar.precio_titulo"));
-                _rentPrice = Mathf.Clamp(_rentPrice, 0, rental.Prices.Count - 1);
-                Pieces.Tabs(_body, rental.Prices.Select(p => p.Label).ToList(), _rentPrice, i => { _rentPrice = i; Redraw(); });
-                UiFactory.Label(_body, rental.Prices[_rentPrice].Detail, TextSize.Note, Theme.FadedInk);
-
-                Section(presenter.Text("ui.arrendar.garantia_titulo"));
-                int deposit = Mathf.Max(0, rental.Deposits.ToList().FindIndex(d => d.Value == _rentDeposit));
-                Pieces.Tabs(_body, rental.Deposits.Select(d => d.Label).ToList(), deposit, i => { _rentDeposit = rental.Deposits[i].Value; Redraw(); });
-                UiFactory.Label(_body, rental.Deposits[deposit].Detail, TextSize.Note, Theme.FadedInk);
-
-                Section(presenter.Text("ui.arrendar.corredor_titulo"));
-                Pieces.Tabs(_body, new[] { presenter.Text("ui.arrendar.sin_corredor"), presenter.Text("ui.arrendar.con_corredor") }, _rentBroker ? 1 : 0, i => { _rentBroker = i == 1; Redraw(); });
-                UiFactory.Label(_body, rental.BrokerLabel, TextSize.Note, Theme.FadedInk);
-
-                int price = rental.Prices[_rentPrice].Value;
-                int months = rental.Deposits[deposit].Value;
-                bool broker = _rentBroker;
-                Pieces.Button(_body, presenter.Text("ui.arrendar.boton.publicar"), ButtonKind.Primary, () => Answer(presenter.ListHome(price, months, broker)));
-            }
-
-            foreach (TenantApplicantView applicant in rental.Applicants)
-            {
-                int id = applicant.PersonId;
-                var gains = new List<string>();
-                var losses = new List<string>();
-                (applicant.IncomeBad ? losses : gains).Add(applicant.Income);
-                (applicant.DebtsBad ? losses : gains).Add(applicant.Debts);
-                (applicant.ReferenceBad ? losses : gains).Add(applicant.Reference);
-                Pieces.OptionCard(_body, applicant.Name, string.Empty, applicant.Work, gains, losses,
-                    presenter.Text("ui.arrendar.boton.elegir"), () => Answer(presenter.AcceptTenant(id)));
-            }
-
-            if (rental.Stage == "esperando" || rental.Stage == "postulantes")
-            {
-                Pieces.Button(_body, presenter.Text("ui.arrendar.boton.sacar"), ButtonKind.Secondary, () =>
-                {
-                    presenter.UnlistHome();
-                    Changed?.Invoke();
-                    Redraw();
-                });
-            }
-
-            if (rental.CanMoveIn)
-            {
-                Pieces.Button(_body, presenter.Text("ui.arrendar.boton.mudarte"), ButtonKind.Secondary, () => Answer(presenter.MoveIntoOwnHome()));
-            }
-        }
-
-        /// <summary>Las cuentas reales de arrendar tu casa: la rentabilidad, tu dividendo y si te sobra o te falta (con palabras, no solo color), y el impuesto.</summary>
-        private void RentAccounts(HomeRentalView rental)
-        {
-            if (rental.YieldLabel.Length > 0)
-            {
-                Pieces.Row(_body, rental.YieldLabel);
-            }
-
-            if (rental.DividendLabel.Length > 0)
-            {
-                Pieces.Row(_body, rental.DividendLabel);
-            }
-
-            Pieces.Row(_body, rental.BalanceLabel, null, null, rental.BalanceGood ? RowTone.Good : RowTone.Bad);
-            if (rental.TaxLabel.Length > 0)
-            {
-                Pieces.Row(_body, rental.TaxLabel);
-            }
         }
 
         /// <summary>El mapa de la ciudad (boceto 1): una foto de la ciudad y sus comunas, cada una en dos líneas.</summary>

@@ -262,6 +262,10 @@ Revisado el 06-12-2026.
 | Desde el DNU 70/2023 el plazo se pacta libre; si no se dice, 2 años | [Defensoría bonaerense, guía para inquilinos 2024](https://www.defensorba.org.ar/pdfs/guia-practica-para-inquilinos-2024.pdf) | `plazo_meses` 24; el dueño no puede pedir la casa antes de que termine (`aviso_meses` 0) |
 | La referencia del dueño anterior a veces no dice la verdad | — | `referencia_miente` 0,2: **estimación** |
 | Edad de los interesados | — | `edad_postulantes` [24, 60]: **estimación** |
+| Algunos postulantes piden rebaja; si les ofrecés quedarse al medio, a veces aceptan (idea 3 del rediseño, 07-12-2026) | — (en un alquiler se negocia, pero no hay estadística pública) | `pide_rebaja` 0,25, `rebaja` 0,05, `acepta_al_medio` 0,5: **estimaciones** |
+| Un postulante a veces conoce a alguien de tu gente (idea 4) | — | `conocido_en_comun` 0,15: **estimación** |
+| Franja de lo que se alquila en tu barrio (idea 1): el alquiler típico ±5 % | El mismo rango ±5 % del valor de tu casa, aprobado por Isaias el 06-12-2026 | **estimación** (código: `LifePresenter.BandHalf`) |
+| Lo que te rinde tu casa (idea 5) se compara con el plazo fijo del paquete | el plazo fijo, `tasa_real` de este archivo | Arriendo × 12 / valor de hoy |
 | Ganancias por el alquiler | — | Todavía no se cobra (**simplificación**: el juego no tiene Ganancias de personas) |
 
 ## Cuota alimentaria (familia_crecer.json, F2d)

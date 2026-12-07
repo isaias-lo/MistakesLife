@@ -84,5 +84,27 @@ namespace MistakesLife.Core.Content
         /// <summary>Edad mínima y máxima de los postulantes. (Las listas parten vacías: Newtonsoft suma lo del paquete a lo que ya tienen.)</summary>
         [JsonProperty("edad_postulantes")]
         public List<int> ApplicantAges { get; set; } = new List<int>();
+
+        /// <summary>
+        /// Probabilidad de que un postulante pida pagar menos de lo que pides (idea 3 del rediseño de
+        /// Arrendarla, aprobada el 07-12-2026). Estimación: en un arriendo se negocia, pero no hay estadística.
+        /// </summary>
+        [JsonProperty("pide_rebaja")]
+        public double DiscountAskChance { get; set; }
+
+        /// <summary>Cuánto menos ofrece quien pide rebaja (0.05 = 5 % menos que tu precio).</summary>
+        [JsonProperty("rebaja")]
+        public double DiscountAsked { get; set; }
+
+        /// <summary>Probabilidad de que acepte si le ofreces quedarse al medio (si no, se va a otro aviso).</summary>
+        [JsonProperty("acepta_al_medio")]
+        public double MiddleAccepted { get; set; }
+
+        /// <summary>
+        /// Probabilidad de que un postulante conozca a alguien de tu gente (idea 4): sale en su carta.
+        /// Estimación, sin estadística pública.
+        /// </summary>
+        [JsonProperty("conocido_en_comun")]
+        public double KnowsSomeoneChance { get; set; }
     }
 }

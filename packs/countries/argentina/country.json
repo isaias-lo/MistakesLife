@@ -195,7 +195,7 @@
         "gastos_compra": 0.07, "avisos_por_vivienda": 2, "variacion_precio": 0.08, "edad_app": 18,
         "semanas_visita": 1, "rebaja_oferta": 0.05, "semanas_respuesta_oferta": 2, "acepta_oferta": 0.4, "acepta_por_sobreprecio": 3,
         "cuota_despues_anos": 5,
-        "arrendar_casa": { "precios": [-0.05, 0, 0.1], "postulantes_por_precio": [4, 3, 1], "semanas_postulantes": 2, "semanas_postulantes_corredor": 1, "garantia_meses": [1, 2], "comision_contrato": 0.0415, "impuesto_comision": 0.21, "plazo_meses": 24, "referencia_miente": 0.2, "edad_postulantes": [24, 60] },
+        "arrendar_casa": { "precios": [-0.05, 0, 0.1], "postulantes_por_precio": [4, 3, 1], "semanas_postulantes": 2, "semanas_postulantes_corredor": 1, "garantia_meses": [1, 2], "comision_contrato": 0.0415, "impuesto_comision": 0.21, "plazo_meses": 24, "referencia_miente": 0.2, "edad_postulantes": [24, 60], "pide_rebaja": 0.25, "rebaja": 0.05, "acepta_al_medio": 0.5, "conocido_en_comun": 0.15 },
         "valor_casa": { "alza_anual": 0.016, "variacion_anual": 0.03, "rango": 0.05 },
         "impuestos_casa": [
           { "id": "impuesto.argentina.abl", "comunas": ["comuna.caballito", "comuna.palermo"], "tramos": [ { "tasa": 0.001 } ], "meses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "exento_jubilado": true },

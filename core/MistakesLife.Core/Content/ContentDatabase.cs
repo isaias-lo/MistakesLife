@@ -2032,9 +2032,11 @@ namespace MistakesLife.Core.Content
                     || rental.DepositMonths.Count == 0 || rental.DepositMonths.Any(m => m < 0) || rental.BrokerFeeMonths < 0 || rental.BrokerFeeContractShare < 0
                     || rental.BrokerFeeTax < 0 || rental.TermMonths < 1 || rental.NoticeMonths < 0 || rental.NoticeMonthsPerYear < 0 || rental.NoticeMonthsMax < 0
                     || rental.ReferenceLies < 0 || rental.ReferenceLies > 1 || rental.RentTaxExemptArea < 0
+                    || rental.DiscountAskChance < 0 || rental.DiscountAskChance > 1 || rental.DiscountAsked < 0 || rental.DiscountAsked >= 1
+                    || rental.MiddleAccepted < 0 || rental.MiddleAccepted > 1 || rental.KnowsSomeoneChance < 0 || rental.KnowsSomeoneChance > 1
                     || rental.ApplicantAges.Count != 2 || rental.ApplicantAges[0] < 18 || rental.ApplicantAges[1] < rental.ApplicantAges[0]))
             {
-                _errors.Add(new ContentError($"{where}.comprar.arrendar_casa", "precios y postulantes_por_precio del mismo largo (precios mayores que -1, postulantes no negativos); semanas no negativas; garantia_meses con al menos una opción no negativa; comisiones, impuesto y avisos no negativos; plazo_meses desde 1; referencia_miente entre 0 y 1; edad_postulantes [mínima desde 18, máxima]."));
+                _errors.Add(new ContentError($"{where}.comprar.arrendar_casa", "precios y postulantes_por_precio del mismo largo (precios mayores que -1, postulantes no negativos); semanas no negativas; garantia_meses con al menos una opción no negativa; comisiones, impuesto y avisos no negativos; plazo_meses desde 1; referencia_miente, pide_rebaja, rebaja, acepta_al_medio y conocido_en_comun entre 0 y 1; edad_postulantes [mínima desde 18, máxima]."));
             }
 
             foreach (PropertyTaxDefinition tax in purchase?.PropertyTaxes ?? new List<PropertyTaxDefinition>())

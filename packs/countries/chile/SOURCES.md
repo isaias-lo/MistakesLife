@@ -782,6 +782,10 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 | La referencia del arrendador anterior a veces no dice la verdad | — | `referencia_miente` 0,2: **estimación** |
 | Morosidad de los postulantes: la misma de los roomies por aviso (25,2 % de adultos en DICOM) | Ver "Roomies desconocidos por aviso" de este archivo | El corredor la revisa; sin corredor no se ve |
 | Edad de los postulantes | — | `edad_postulantes` [24, 60]: **estimación** |
+| Algunos postulantes piden rebaja; si les ofreces quedarse al medio, a veces aceptan (idea 3 del rediseño, 07-12-2026) | — (en un arriendo se negocia, pero no hay estadística pública) | `pide_rebaja` 0,25, `rebaja` 0,05, `acepta_al_medio` 0,5: **estimaciones** |
+| Un postulante a veces conoce a alguien de tu gente (idea 4) | — | `conocido_en_comun` 0,15: **estimación** |
+| Franja de lo que se arrienda en tu comuna (idea 1): el arriendo típico ±5 % | El mismo rango ±5 % del valor de tu casa, aprobado por Isaias el 06-12-2026 | **estimación** (código: `LifePresenter.BandHalf`) |
+| Lo que te rinde tu casa (idea 5) se compara con el depósito a plazo del paquete | `ahorro.chile.deposito`, `tasa_real` de este archivo | Arriendo × 12 / valor de hoy |
 
 ## Pensión de alimentos (familia_crecer.json, F2d)
 

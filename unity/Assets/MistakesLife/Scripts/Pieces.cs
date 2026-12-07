@@ -34,7 +34,7 @@ namespace MistakesLife.Unity
     /// Solo forma y color: nada de reglas del juego. Los colores salen de <see cref="Theme"/>,
     /// los tamaños de <see cref="TextSize"/> y las letras de <see cref="Fonts"/>.
     /// </summary>
-    public static class Pieces
+    public static partial class Pieces
     {
         /// <summary>Alto mínimo del botón: 46 en un celular de 390 de ancho (aquí la pantalla mide 1080).</summary>
         public const int ButtonHeight = 128;

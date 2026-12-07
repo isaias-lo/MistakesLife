@@ -256,5 +256,134 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(player.Home.Rental.EndsOn, rental.EndsOn);
             Assert.True(rental.ByBroker);
         }
+
+        /// <summary>Un postulante más de su aviso, de los que piden rebaja (o no) y aceptan quedarse al medio (o no).</summary>
+        private static Character ExtraApplicant(World world, Character player, bool discount, bool? middle = null)
+        {
+            for (int i = 10; i < 400; i++)
+            {
+                Character applicant = Life.FamilyFactory.CreateTenantApplicant(world, Content, player, i);
+                bool asks = HomeRentalRules.DiscountOf(world, Content, player, applicant) > 0;
+                if (asks == discount && (middle == null || HomeRentalRules.AcceptsMiddle(world, Content, player, applicant) == middle))
+                {
+                    player.Home!.Rental!.ApplicantIds.Add(applicant.Id);
+                    return applicant;
+                }
+            }
+
+            throw new Xunit.Sdk.XunitException("No salió ningún postulante así en 390 intentos.");
+        }
+
+        [Fact]
+        public void QuienPideRebaja_SiLeAceptasLaSuya_PagaMenos()
+        {
+            LifeSession session = WithApplicants();
+            World world = session.World;
+            Character player = world.Player;
+            decimal asked = player.Home!.Rental!.BaseRent;
+            Character applicant = ExtraApplicant(world, player, discount: true);
+
+            Assert.Equal(HomeRentalRules.Refusal.None, HomeRentalRules.Accept(world, Content, player, applicant, HomeRentalRules.Deal.Theirs));
+
+            Assert.Equal(System.Math.Round(asked * 0.95m / 1000m, System.MidpointRounding.AwayFromZero) * 1000m, player.Home.Rental.BaseRent);
+        }
+
+        [Fact]
+        public void QuienNoPideRebaja_PagaLoQuePides_AunqueDigasAlMedio()
+        {
+            LifeSession session = WithApplicants();
+            World world = session.World;
+            Character player = world.Player;
+            decimal asked = player.Home!.Rental!.BaseRent;
+            Character applicant = ExtraApplicant(world, player, discount: false);
+
+            Assert.Equal(HomeRentalRules.Refusal.None, HomeRentalRules.Accept(world, Content, player, applicant, HomeRentalRules.Deal.Middle));
+
+            Assert.Equal(asked, player.Home.Rental.BaseRent);
+        }
+
+        [Fact]
+        public void AlMedio_SiAcepta_PagaLaMitadDeLaRebaja_YSiNoSeVa()
+        {
+            LifeSession session = WithApplicants();
+            World world = session.World;
+            Character player = world.Player;
+            decimal asked = player.Home!.Rental!.BaseRent;
+            Character leaves = ExtraApplicant(world, player, discount: true, middle: false);
+
+            Assert.Equal(HomeRentalRules.Refusal.Declined, HomeRentalRules.Accept(world, Content, player, leaves, HomeRentalRules.Deal.Middle));
+            Assert.DoesNotContain(leaves.Id, player.Home.Rental.ApplicantIds);
+            Assert.Null(player.Home.Rental.TenantId);
+
+            Character stays = ExtraApplicant(world, player, discount: true, middle: true);
+            Assert.Equal(HomeRentalRules.Refusal.None, HomeRentalRules.Accept(world, Content, player, stays, HomeRentalRules.Deal.Middle));
+            Assert.Equal(System.Math.Round(asked * 0.975m / 1000m, System.MidpointRounding.AwayFromZero) * 1000m, player.Home.Rental.BaseRent);
+        }
+
+        [Fact]
+        public void SiUnPostulanteConoceAAlguienDeTuGente_SaleEnSuCarta()
+        {
+            LifeSession session = WithApplicants();
+            World world = session.World;
+            Character player = world.Player;
+            Character applicant = HomeRentalRules.Applicants(world, player)[0];
+            Character friend = Life.FamilyFactory.CreateTenantApplicant(world, Content, player, 50);
+            Life.RelationshipRules.SetBond(world, player, friend, RelationshipBond.Friend);
+            Life.RelationshipRules.SetBond(world, applicant, friend, RelationshipBond.Friend);
+
+            Assert.Equal(friend.Id, HomeRentalRules.CommonAcquaintance(world, player, applicant)?.Id);
+            TenantApplicantView card = new LifePresenter(session).HomeRental()!.Applicants.First(a => a.PersonId == applicant.Id);
+            Assert.Contains(friend.FirstName, card.Knows);
+            Assert.Equal(friend.Id, card.KnowsId);
+        }
+
+        [Fact]
+        public void LaPantalla_SeViveEnMiTecho_ConLaFranjaLosPasosYLasCajas()
+        {
+            LifeSession session = Owner("pais.chile", "comuna.maipu", "vivienda.casa_pareada");
+            HomeRentalView view = new LifePresenter(session).HomeRental()!;
+
+            Assert.Equal("publicar", view.Stage);
+            Assert.Equal("mitecho", view.Brand);
+            Assert.Equal(3, view.Prices.Count);
+            Assert.True(view.Prices[0].Position < view.Prices[1].Position && view.Prices[1].Position < view.Prices[2].Position);
+            Assert.True(view.BandFrom < view.Prices[1].Position && view.Prices[1].Position < view.BandTo);
+            Assert.NotEmpty(view.Prices[0].Count);
+            Assert.NotEmpty(view.BandLow);
+            Assert.NotEmpty(view.YieldBig);
+            Assert.NotEmpty(view.YieldCompare);
+            Assert.NotEmpty(view.Sign);
+
+            LifeSession argentina = Owner("pais.argentina", "comuna.caballito", "vivienda.departamento");
+            Assert.Equal("mudate", new LifePresenter(argentina).HomeRental()!.Brand);
+        }
+
+        [Fact]
+        public void Arrendada_MuestraSuCaraElReciboYLaTiraDelAno_YSuArriendoEntraEnTuAnoEnCifras()
+        {
+            LifeSession session = WithApplicants();
+            World world = session.World;
+            Character player = world.Player;
+            Character tenant = HomeRentalRules.Applicants(world, player)[0];
+            HomeRentalRules.Accept(world, Content, player, tenant);
+            Weeks(world, 6);
+
+            HomeRentalView view = new LifePresenter(session).HomeRental()!;
+            Assert.Equal("arrendada", view.Stage);
+            Assert.Equal(tenant.Id, view.TenantId);
+            Assert.Equal(12, view.Months.Count);
+            Assert.True(view.Months[0].Paid);
+            Assert.Contains(view.Months, m => !m.Paid);
+            Assert.NotEmpty(view.NextAdjust);
+            if (player.Account != null)
+            {
+                Assert.NotNull(view.Receipt);
+                int year = world.Date.Year;
+                Weeks(world, (GameDate.WeeksPerYear - world.Date.WeekOfYear) + 1);
+                YearInNumbersView? numbers = new LifePresenter(session).YearInNumbers(year);
+                Assert.NotNull(numbers);
+                Assert.Contains(numbers!.Money, l => l.Label == new LifePresenter(session).Text("ui.ano.tu_casa"));
+            }
+        }
     }
 }

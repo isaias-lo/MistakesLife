@@ -104,6 +104,63 @@ namespace MistakesLife.Core.Economy
             "ui.arrendar.boton.elegir",
             "ui.arrendar.boton.pedir",
             "ui.arrendar.boton.mudarte",
+            "ui.arrendar.pagina.aviso",
+            "ui.arrendar.pagina.postulantes",
+            "ui.arrendar.pagina.arrendada",
+            "ui.arrendar.dice_anterior",
+            "ui.arrendar.letrero",
+            "ui.arrendar.al_mes_corto",
+            "ui.arrendar.asi_te_ven",
+            "ui.arrendar.caja.te_pagarian",
+            "ui.arrendar.caja.te_paga",
+            "ui.arrendar.caja.dividendo",
+            "ui.arrendar.quedan",
+            "ui.arrendar.faltan",
+            "ui.arrendar.franja",
+            "ui.arrendar.tu_precio",
+            "ui.arrendar.tag.mercado",
+            "ui.arrendar.postula",
+            "ui.arrendar.postulan",
+            "ui.arrendar.rinde_titulo",
+            "ui.arrendar.deposito_rinde",
+            "ui.arrendar.vive",
+            "ui.arrendar.desde",
+            "ui.arrendar.recibo.titulo",
+            "ui.arrendar.recibo.de",
+            "ui.arrendar.recibo.timbre",
+            "ui.arrendar.meses_titulo",
+            "ui.arrendar.reajuste",
+            "ui.arrendar.mensaje_titulo",
+            "ui.arrendar.timbre.gana",
+            "ui.arrendar.timbre.sin_ingresos",
+            "ui.arrendar.timbre.sin_deudas",
+            "ui.arrendar.timbre.deudas",
+            "ui.arrendar.timbre.deudas_no_se",
+            "ui.arrendar.timbre.buena",
+            "ui.arrendar.timbre.tarde",
+            "ui.arrendar.timbre.mala",
+            "ui.arrendar.cita.buena.1",
+            "ui.arrendar.cita.buena.2",
+            "ui.arrendar.cita.buena.3",
+            "ui.arrendar.cita.tarde.1",
+            "ui.arrendar.cita.tarde.2",
+            "ui.arrendar.cita.tarde.3",
+            "ui.arrendar.cita.mala.1",
+            "ui.arrendar.cita.mala.2",
+            "ui.arrendar.cita.mala.3",
+            "ui.arrendar.ofrece",
+            "ui.arrendar.al_medio",
+            "ui.arrendar.conoce",
+            "ui.arrendar.conoce_lazo",
+            "ui.arrendar.respuesta.no_acepto",
+            "ui.arrendar.rechazo.no_acepto",
+            "ui.arrendar.carta_de",
+            "ui.arrendar.boton.pasar",
+            "ui.arrendar.boton.aceptar_oferta",
+            "ui.arrendar.boton.ver_de_nuevo",
+            "ui.arrendar.todos_pasados",
+            "ui.arrendar.garantia_carta",
+            "ui.ano.tu_casa",
             RentMovement, DepositMovement, DepositBackMovement, BrokerMovement,
         };
 
@@ -144,6 +201,22 @@ namespace MistakesLife.Core.Economy
             NoMarketRent,
             BadOption,
             NotApplicant,
+
+            /// <summary>Le ofreciste quedarse al medio y no quiso: se fue a otro aviso.</summary>
+            Declined,
+        }
+
+        /// <summary>A qué precio le arriendas a quien pidió rebaja (idea 3): al tuyo, al suyo o al medio.</summary>
+        public enum Deal
+        {
+            /// <summary>Al precio que pediste (si no pidió rebaja, siempre es este).</summary>
+            Asked,
+
+            /// <summary>Aceptas la rebaja que pidió.</summary>
+            Theirs,
+
+            /// <summary>Le ofreces quedarse al medio: puede aceptar o irse.</summary>
+            Middle,
         }
 
         /// <summary>Las reglas de arrendar tu casa de su país, o null si el país no las tiene.</summary>
@@ -315,7 +388,9 @@ namespace MistakesLife.Core.Economy
             int count = ApplicantCount(content, player);
             for (int i = 0; i < count; i++)
             {
-                rental.ApplicantIds.Add(FamilyFactory.CreateTenantApplicant(world, content, player, i).Id);
+                Character applicant = FamilyFactory.CreateTenantApplicant(world, content, player, i);
+                rental.ApplicantIds.Add(applicant.Id);
+                Introduce(world, content, player, applicant);
             }
 
             if (count > 0)
@@ -365,6 +440,94 @@ namespace MistakesLife.Core.Economy
         }
 
         /// <summary>
+        /// Cuánto menos ofrece pagar ese postulante (idea 3): 0 si paga lo que pides. Algunos piden rebaja
+        /// (pide_rebaja) y ofrecen "rebaja" menos. Sale siempre igual de la semilla de la partida.
+        /// </summary>
+        public static double DiscountOf(World world, ContentDatabase content, Character player, Character applicant)
+        {
+            HomeRentalDefinition? definition = Definition(content, player);
+            if (definition == null || definition.DiscountAsked <= 0)
+            {
+                return 0;
+            }
+
+            var random = new GameRandom(world.Seed ^ GameRandom.StableHash("rebaja_arriendo." + applicant.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            return random.Chance(definition.DiscountAskChance) ? definition.DiscountAsked : 0;
+        }
+
+        /// <summary>Si acepta quedarse al medio cuando pidió rebaja (acepta_al_medio). Sale de la semilla.</summary>
+        public static bool AcceptsMiddle(World world, ContentDatabase content, Character player, Character applicant)
+        {
+            double chance = Definition(content, player)?.MiddleAccepted ?? 0;
+            var random = new GameRandom(world.Seed ^ GameRandom.StableHash("al_medio_arriendo." + applicant.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            return random.Chance(chance);
+        }
+
+        /// <summary>
+        /// A veces un postulante conoce a alguien de tu gente (idea 4, conocido_en_comun): quedan como amigos,
+        /// para que se vea en su carta. Solo con gente viva con quien ya pasó algo.
+        /// </summary>
+        private static void Introduce(World world, ContentDatabase content, Character player, Character applicant)
+        {
+            double chance = Definition(content, player)?.KnowsSomeoneChance ?? 0;
+            var random = new GameRandom(world.Seed ^ GameRandom.StableHash("conocido_arriendo." + applicant.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            if (!random.Chance(chance))
+            {
+                return;
+            }
+
+            var people = new List<Character>();
+            foreach (Relationship relationship in player.Relationships)
+            {
+                if (relationship.OtherId != applicant.Id && world.TryGetCharacter(relationship.OtherId, out Character? other) && other.IsAlive
+                    && other.AgeInYears(world.Date) >= 18)
+                {
+                    people.Add(other);
+                }
+            }
+
+            if (people.Count > 0)
+            {
+                RelationshipRules.SetBond(world, applicant, random.Pick(people), RelationshipBond.Friend);
+            }
+        }
+
+        /// <summary>Alguien de tu gente que conoce a ese postulante (idea 4), o null.</summary>
+        public static Character? CommonAcquaintance(World world, Character player, Character applicant)
+        {
+            foreach (Relationship relationship in applicant.Relationships)
+            {
+                if (relationship.OtherId != player.Id && player.RelationshipWith(relationship.OtherId) != null
+                    && world.TryGetCharacter(relationship.OtherId, out Character? other) && other.IsAlive)
+                {
+                    return other;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Los arriendos que te pagaron por tu casa desde esa fecha, de la cartola de tu cuenta (los recibos de
+        /// la idea 2): fecha y monto, del más viejo al más nuevo. La cartola guarda dos años.
+        /// </summary>
+        public static IReadOnlyList<BankMovement> Payments(Character player, GameDate since)
+        {
+            var payments = new List<BankMovement>();
+            foreach (BankMovement movement in player.Account?.Movements ?? (IReadOnlyList<BankMovement>)new List<BankMovement>())
+            {
+                if (movement.Id == RentMovement && movement.Date >= since)
+                {
+                    payments.Add(movement);
+                }
+            }
+
+            return payments;
+        }
+
+        private static decimal Rounded(decimal money) => Math.Round(money / 1000m, MidpointRounding.AwayFromZero) * 1000m;
+
+        /// <summary>
         /// Lo que muestra un postulante que gana al mes (a precios de hoy) y si es lo de su hogar: su
         /// liquidación si tiene una pega del juego; si trabaja en otra cosa, lo que gana un hogar de su nivel
         /// (deciles de ingreso de los hogares, ingreso_hogar_deciles); 0 si no trabaja.
@@ -392,7 +555,7 @@ namespace MistakesLife.Core.Economy
         /// Elige a ese postulante como arrendatario: firma el contrato, recibe la garantía y el primer mes,
         /// paga la comisión del corredor si lo usó y su arrendatario se muda a la casa.
         /// </summary>
-        public static Refusal Accept(World world, ContentDatabase content, Character player, Character applicant)
+        public static Refusal Accept(World world, ContentDatabase content, Character player, Character applicant, Deal deal = Deal.Asked)
         {
             HomeRental? rental = player.Home?.Rental;
             if (rental == null)
@@ -413,6 +576,23 @@ namespace MistakesLife.Core.Economy
             if (player.Home!.LivesThere)
             {
                 return Refusal.LivesThere;
+            }
+
+            // Si pidió rebaja (idea 3): aceptas la suya, o le ofreces quedarse al medio y puede irse.
+            double discount = DiscountOf(world, content, player, applicant);
+            if (discount > 0 && deal == Deal.Middle)
+            {
+                if (!AcceptsMiddle(world, content, player, applicant))
+                {
+                    rental.ApplicantIds.Remove(applicant.Id);
+                    return Refusal.Declined;
+                }
+
+                rental.BaseRent = Rounded(rental.BaseRent * (decimal)(1 - (discount / 2)));
+            }
+            else if (discount > 0 && deal == Deal.Theirs)
+            {
+                rental.BaseRent = Rounded(rental.BaseRent * (decimal)(1 - discount));
             }
 
             double index = PriceIndex(world, player);
