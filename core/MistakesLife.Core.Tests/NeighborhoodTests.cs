@@ -148,6 +148,10 @@ namespace MistakesLife.Core.Tests
             Assert.StartsWith("Fuiste al cine", alone.Text);
             Assert.Equal(1_000_000 - price, player.Money);
 
+            // Salir a comer va al mes siguiente: cuántas tardes libres le quedan a esta vida este mes
+            // depende de su horario (pega, estudios), y no es lo que revisa la prueba.
+            UntilMonth(session, session.World.Date.Month % 12 + 1);
+            player.Money = 1_000_000;
             CompanionView friend = presenter.Companions("accion.barrio.mall.comer").Suggested.First();
             ActionResultView together = presenter.DoAction("accion.barrio.mall.comer", friend.Id);
             Assert.Contains(session.World.GetCharacter(friend.Id).FirstName, together.Text);
