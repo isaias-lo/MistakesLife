@@ -2241,8 +2241,9 @@ namespace MistakesLife.Unity
             paper.color = Theme.Paper;
             card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 28, 28);
 
-            UiFactory.Label(card, when, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
-            UiFactory.Label(card, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            card.GetComponent<VerticalLayoutGroup>().spacing = 18;
+            // Arriba, en chico y apagado, cuándo y qué es; después, grande, con quién y qué pasa.
+            UiFactory.Label(card, when + "  ·  " + kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
             RuleOf(card, Theme.PaperRule, 2);
             if (!string.IsNullOrEmpty(who))
             {
@@ -2253,33 +2254,40 @@ namespace MistakesLife.Unity
             if (!string.IsNullOrEmpty(remembered))
             {
                 // "Esto se recuerda": aunque sea chica, lo que elijas puede volver años después.
-                UiFactory.Label(card, remembered!, TextSize.Note, Theme.PaperInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+                UiFactory.Label(card, remembered!, TextSize.Note, Theme.Brand, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
             }
 
-            RuleOf(card, Theme.PaperRule, 2);
-
-            // Las dos opciones al pie: a qué lado va cada una.
+            // Las dos opciones, cada una en su propia caja con la flecha grande del lado al que va,
+            // separadas para que se lean como dos caminos distintos.
             RectTransform sides = Line(card, "Lados");
-            leftLabel = UiFactory.Label(sides, "← " + left, TextSize.Note, Theme.PaperInk, FontStyles.Normal, Face.Mono);
-            leftLabel.textWrappingMode = TextWrappingModes.Normal;
-            leftLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            rightLabel = UiFactory.Label(sides, right + " →", TextSize.Note, Theme.PaperInk, FontStyles.Normal, Face.Mono);
-            rightLabel.textWrappingMode = TextWrappingModes.Normal;
-            rightLabel.alignment = TextAlignmentOptions.TopRight;
-            rightLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            HorizontalLayoutGroup sidesLayout = sides.GetComponent<HorizontalLayoutGroup>();
+            sidesLayout.spacing = 20;
+            sidesLayout.childForceExpandHeight = true;
+            sidesLayout.childAlignment = TextAnchor.UpperLeft;
+            leftLabel = CardSide(sides, "Izquierda", "←", left, TextAlignmentOptions.TopLeft);
+            rightLabel = CardSide(sides, "Derecha", "→", right, TextAlignmentOptions.TopRight);
 
-            // Idea 32: los puntos con lo que mueve.
-            RectTransform dots = Line(card, "Lo que mueve");
-            HorizontalLayoutGroup dotsLayout = dots.GetComponent<HorizontalLayoutGroup>();
-            dotsLayout.spacing = 18;
-            dotsLayout.childAlignment = TextAnchor.MiddleLeft;
-            UiFactory.Label(dots, touchTitle, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            // Idea 32: lo que mueve, en fichas amarillas (lo tuyo) con ícono y palabra; no dice si sube o baja.
+            UiFactory.Label(card, touchTitle, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+            RectTransform? chipsRow = null;
+            int inRow = 0;
             foreach ((string id, string label) in touches)
             {
-                RectTransform dot = Line(dots, "Punto " + id);
-                dot.GetComponent<HorizontalLayoutGroup>().spacing = 6;
-                Icons.Place(dot, TouchIcon(id), CardTouchIcon, Theme.PaperInk);
-                UiFactory.Label(dot, label, TextSize.Note, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+                if (chipsRow == null || inRow == CardChipsPerRow)
+                {
+                    chipsRow = Line(card, "Lo que mueve");
+                    chipsRow.GetComponent<HorizontalLayoutGroup>().spacing = 14;
+                    inRow = 0;
+                }
+
+                RectTransform chip = Line(chipsRow, "Ficha " + id);
+                HorizontalLayoutGroup chipLayout = chip.GetComponent<HorizontalLayoutGroup>();
+                chipLayout.spacing = 8;
+                chipLayout.padding = new RectOffset(16, 20, 8, 8);
+                UiFactory.RoundedImage(chip.gameObject, Theme.Accent).raycastTarget = false;
+                Icons.Place(chip, TouchIcon(id), CardTouchIcon, Theme.AccentText);
+                UiFactory.Label(chip, label, TextSize.Note, Theme.AccentText, FontStyles.Bold, Face.Body);
+                inRow++;
             }
 
             return card.gameObject.AddComponent<CardSwipe>();
@@ -2287,6 +2295,24 @@ namespace MistakesLife.Unity
 
         /// <summary>Lado del ícono de cada punto de lo que mueve una carta.</summary>
         private const float CardTouchIcon = 30f;
+
+        /// <summary>Cuántas fichas de lo que mueve caben en una fila de la carta.</summary>
+        private const int CardChipsPerRow = 3;
+
+        /// <summary>Una opción de la carta: su caja, la flecha grande del lado al que va y el texto.</summary>
+        private static TextMeshProUGUI CardSide(Transform parent, string name, string arrow, string text, TextAlignmentOptions alignment)
+        {
+            RectTransform box = Stack(parent, name, 6);
+            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(20, 20, 14, 18);
+            UiFactory.RoundedImage(box.gameObject, Theme.PaperOption).raycastTarget = false;
+            box.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI arrowLabel = UiFactory.Label(box, arrow, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            arrowLabel.alignment = alignment;
+            TextMeshProUGUI label = UiFactory.Label(box, text, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Body);
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.alignment = alignment;
+            return label;
+        }
 
         /// <summary>El ícono de lo que mueve una carta: el de su sección o su barra cuando la hay; si no, un punto.</summary>
         private static string TouchIcon(string id)
