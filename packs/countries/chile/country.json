@@ -494,7 +494,8 @@
           "entrega_dinero": false, "cuotas_repactacion": 36, "meses_para_castigo": 6 }
       ]
     },
-    "herencia": { "beneficio_inventario": true, "porciones_pareja": 2, "posesion_efectiva": true },
+    "herencia": { "beneficio_inventario": true, "porciones_pareja": 2, "posesion_efectiva": true, "libre_disposicion": 0.25, "mejoras": 0.25, "con_testamento": 0.1,
+      "casa_propia": [ { "desde_edad": 30, "probabilidad": 0.484 }, { "desde_edad": 60, "probabilidad": 0.757 } ] },
     "empresas": {
       "misma_empresa": 0.5,
       "tamanos": [
@@ -646,5 +647,17 @@
   "sellos": {
     "vidas": 400,
     "logran": { "pareja": 0.793, "hijos": 0.703, "nietos": 0.503, "titulo": 0.473, "casa": 0.570, "sin_deudas": 1.000, "jubilo": 0.820, "ochenta": 0.480 }
+  },
+  "noche": {
+    "actividad": "actividad.carrete",
+    "costumbre": "vuelta.micro_nocturna",
+    "hasta_tarde": 1.5,
+    "vueltas": [
+      { "id": "vuelta.cabify", "precio": 3700, "riesgos": { "hurto": 0.001, "asalto": 0.0005 } },
+      { "id": "vuelta.micro_nocturna", "precio": 795, "riesgos": { "hurto": 0.004, "asalto": 0.0015, "caida": 0.001 } },
+      { "id": "vuelta.caminar", "precio": 0, "riesgos": { "hurto": 0.008, "asalto": 0.005, "caida": 0.003 } },
+      { "id": "vuelta.quedarse", "precio": 0, "riesgos": {} },
+      { "id": "vuelta.auto", "precio": 0, "marca": "tiene_auto", "riesgos": { "choque": 0.004 } }
+    ]
   }
 }
