@@ -71,6 +71,12 @@
 | Prescripción: la acción para cobrar una deuda prescribe en general a los 5 años sin cobro judicial, y DICOM no puede informar deudas de más de 5 años | Código Civil art. 2515, Ley 19.628 art. 18 | `meses_prescripcion` 60, simplificado: en el juego prescribe siempre (en la realidad el cobro judicial la interrumpe) |
 | Herencia: heredan los hijos y el cónyuge o conviviente civil, que recibe el doble que cada hijo (y no menos de un cuarto); sin hijos, el cónyuge con los padres | Código Civil arts. 988 y 989; Ley 20.830 (Acuerdo de Unión Civil) | `herencia.porciones_pareja` 2. Simplificado: sin hijos, la pareja hereda todo y sin el mínimo de un cuarto |
 | Las deudas se heredan, pero el heredero puede aceptar con beneficio de inventario (paga solo hasta lo que recibe) o repudiar la herencia | Código Civil arts. 1247 y 1225 | `beneficio_inventario` true: el juego asume que el heredero se protege |
+| Herencia con testamento: la mitad es legítima (se reparte por ley), un cuarto es de mejoras (solo para hijos, nietos o cónyuge) y un cuarto de libre disposición | Código Civil arts. 1167, 1184 y 1195 | `libre_disposicion` 0,25 y `mejoras` 0,25: quien deja testamento le deja las dos cuartas al hijo o nieto que más quiere (cariño menos rencor) |
+| Cuánta gente deja testamento | No encontramos cifra chilena (México: 4,7 %, Registro Nacional de Testamentos 2025) | `con_testamento` 0,1: **estimado** |
+| Derecho de representación: los hijos de un hijo que murió antes heredan su parte | Código Civil art. 984 | Se reparten la parte de su papá o mamá en partes iguales |
+| Dueños de la vivienda donde viven: jefes de hogar de 60 años y más 75,7 %; de 18 a 59, 48,4 % | Casen 2022, Personas Mayores, cuadro 84 | `casa_propia`: desde los 30 años 0,484 y desde los 60, 0,757. Antes de los 30, 0 (**estimado**: quien es joven casi nunca es dueño ni jefe de hogar). La casa es la de las familias de su comuna con su nivel del hogar (`casa_familia`) a su precio de venta |
+| Con pareja, la mitad de la casa ya es de la pareja | Sociedad conyugal, Código Civil art. 1774 | A la herencia entra la mitad de la casa. Simplificado: lo mismo con conviviente civil |
+| Menor de edad que hereda: sus bienes los administra quien tiene la patria potestad | Código Civil art. 250 | Lo heredado queda guardado y se entrega a los 18 años |
 | El CAE se extingue si el deudor muere (seguro de desgravamen) | Ley 20.027, de memoria | `se_extingue_al_morir` en `deuda.chile.cae`. Por verificar |
 
 ## Estimaciones por revisar
@@ -175,6 +181,16 @@ Sigue pendiente: ocupación de 55 a 64 (71 % contra 61 %) y de 20 a 24 (78 % con
 | Pensión de vejez mediana pagada con la propia plata: $117.226 mujeres y $220.385 hombres (abril 2025); con PGU y APS, mediana cerca de $353.000 y promedio $442.000 | Superintendencia de Pensiones (abril y diciembre 2025, citada por la prensa); Fundación SOL (diciembre 2025) | Mediana propia + PGU: $514.557 → $504.738 | Nada más por ahora. La diferencia sale de que en el juego se cotiza el 65 % de los meses entre los 18 y los 65 (real ~54 %), y de que los jubilados de hoy tuvieron más lagunas, retiraron fondos en la pandemia y no tienen la cotización del empleador de la reforma de 2025 (Ley 21.735), que sí tendrán quienes jubilen en el juego. **Por revisar** junto con la ocupación de 55 a 64 |
 
 Sigue pendiente: ocupación de 55 a 64 (67 % contra 61 %) y de 20 a 24 (71 % contra 42 %), informalidad de 25 a 64, desocupación de 65 y más, y los meses cotizados (65 % contra 54 %).
+
+### Sexta ronda: las mujeres cotizan menos (N18, 2026-12-06)
+
+| Dato real | Fuente | En el juego antes → ahora | Qué se ajustó |
+|---|---|---|---|
+| Densidad de cotización desde la afiliación: mujeres 49,6 %, hombres 57,9 % (junio 2024); nuevas pensionadas 46 % y nuevos pensionados 65 % (marzo 2026) | Superintendencia de Pensiones, Informe de Género ([Hacienda](https://www.hacienda.cl/noticias-y-eventos/noticias/reforma-previsional-superintendencia-de-pensiones-presenta-datos-de-brecha-de)); análisis FEN U. de Chile (2026) | Meses cotizados de los 18 a los 65: mujeres 56 % y hombres 60 % → mujeres 55 % y hombres 65 % (400 vidas hasta los 66) | Lo de abajo. El simulador ahora separa la densidad por sexo |
+| El 95 % de quienes están fuera de la fuerza de trabajo por razones familiares permanentes son mujeres (1.330.547 mujeres y 69.835 hombres, mar-may 2023) | ENE del INE, en el [informe de género de OCEC UDP](https://ocec.udp.cl/cms/wp-content/uploads/2023/07/Informe-UDP-Género-VF.pdf) | El momento de dejar la pega para cuidar a los hijos llegaba igual a todos (0,3 al año) | `evento.cuidar_hijos_en_casa`: `probabilidad_por` 0,57 al año para las mujeres y 0,03 para los hombres (19 a 1, el promedio sigue en 0,3). Decide el jugador: un hombre también puede quedarse. Decisión de Isaias (06-12-2026) |
+| 7 de cada 10 personas cuidadoras de adultos con dependencia son mujeres | [ENDIDE 2022, informe de personas cuidadoras](https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/endide/Informe_ENDIDE_PersonasCuidadoras.pdf) (Ministerio de Desarrollo Social) | El momento de dejar la pega para cuidar a la mamá o al papá llegaba igual a todos (0,3) | `evento.cuidar_familiar`: 0,42 al año las mujeres y 0,18 los hombres (7 a 3, promedio 0,3) |
+
+Las mujeres del juego siguen cotizando algo más que las reales (55 % contra 46-50 %): cuántas eligen quedarse en casa depende de la personalidad (la tendencia del simulador), no del mundo. Sigue pendiente: ocupación de 55 a 64 (69 % contra 61 %), de 20 a 24, informalidad de 35 a 64 y desocupación de 65 y más.
 
 ## Buscar trabajo (N11, 2026-11-10)
 
@@ -772,6 +788,17 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 - `pension_no_llego` 0,24 al año: calibrado con el simulador para que ~84 % de las vidas con pensión fijada vivan al menos un mes sin pago, la cifra de adeudamiento de las pensiones decretadas que citan el Poder Judicial y el Ministerio de la Mujer (estudio de 2024 en Dialnet). Registro Nacional de Deudores de Pensiones de Alimentos (Ley 21.389): más de 112 mil deudores en 2023, 97 % hombres; impide sacar licencia de conducir y pasaporte y retiene la devolución de impuestos (ChileAtiende).
 - Duración: hasta los 21, o 28 si estudia; mínimo 40 % del ingreso mínimo por un hijo y 30 % por cada uno si son dos o más (Ley 14.908).
 
+## P4b: dónde se nace (Al azar con la probabilidad real de nacer ahí, 06-12-2026)
+
+| Dato | Fuente | Uso |
+|---|---|---|
+| Tasa de natalidad 2023 por cada 1.000 habitantes: Puente Alto 7,17; La Pintana 9,26; Maipú 6,59; Las Condes 8,15 | DEIS, Minsal, vía los Reportes Comunales de la Biblioteca del Congreso Nacional ([Puente Alto](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13201), [La Pintana](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13112), [Maipú](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13119), [Las Condes](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?idcom=13114)) | `peso_nacimiento` de cada comuna = nacimientos al año = tasa × población del Censo 2024 / 1.000: Puente Alto 4.073, La Pintana 1.624, Maipú 3.319, Las Condes 2.413. Antes se usaba la población; ahora pesa lo que de verdad nace en cada comuna (La Pintana tiene más hijos por mujer y sube de 11 % a 14 % de los nacimientos). **Aproximado:** la tasa del DEIS usa la población proyectada del INE, no la del censo; confirmar con los nacidos vivos por comuna del Anuario de Estadísticas Vitales 2023 del INE (tabulados) |
+| Nacidos vivos en Chile 2023: 174.057 | INE, Estadísticas Vitales, [comunicado del 27-05-2026](https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2026/05/27/estad%C3%ADsticas-vitales-cifras-provisionales-2025-confirman-que-los-nacimientos-en-chile-disminuyeron-un-46-9-en-32-a%C3%B1os) | Referencia. Isaias eligió el 06-12-2026 que Al azar reparta mitad y mitad entre Chile y Argentina (`al_azar_del_jugador`) |
+
+Flechazo también usa `peso_nacimiento` para repartir dónde viven las personas que aparecen: con nacimientos en vez de población cambia poco (las comunas tienen tasas parecidas).
+## Hermanastros (familia_al_nacer: pareja_con_hijos, hijos_de_la_pareja; F2e)
+
+- `pareja_con_hijos` 0,5 y `hijos_de_la_pareja` [65, 35] (uno o dos): ESTIMADO. A los 30-45 años la mayoría de los adultos ya tiene hijos, y quienes rehacen su vida después de separarse suelen traerlos; falta un dato oficial de cuántas familias reconstituidas tienen hijos de los dos lados. Los hijos los tuvo entre los 20 y los 35 años.
 ## Remedios con precio (D8-E1c, idea 29, 2026-12-06, `salud/remedios.json` y `comunas` de `salud/lugares.json`)
 
 Precios de la caja en pesos chilenos. Las páginas de las farmacias no dicen la fecha del precio: se tomaron en diciembre de 2026 desde los resultados del buscador.
@@ -785,3 +812,17 @@ Precios de la caja en pesos chilenos. Las páginas de las farmacias no dicen la 
 - **Gratis en el consultorio.** **Estimación:** el paracetamol, el ibuprofeno y la sertralina se entregan en la farmacia del Cesfam a quien se atiende ahí (arsenal de la atención primaria); el ketoprofeno y la zopiclona no, y se compran. Por confirmar con el arsenal farmacológico vigente.
 - **Lo que hace el remedio.** **Estimación:** tomarlo devuelve 3 puntos de salud (la enfermedad pasa más rápido y duele menos). El bioequivalente sirve igual que el de marca (así lo exige el ISP para llamarlo bioequivalente); el juego no les da efectos distintos.
 - La gastroenteritis no tiene remedio con precio: se trata con líquido y reposo.
+
+## La noche (D8-E2a, 2026-12-06, campo `noche` de country.json y `events/noche.json`)
+
+Lo que pasa de vuelta a la casa después de salir. Bocetos aprobados por Isaias el 06-12-2026.
+
+- **Cuánto pasa en Chile.** ENUSC 2024 (INE y Subsecretaría de Prevención del Delito): en un año, 7 % de los hogares sufrió un hurto y 3,5 % un robo con violencia o intimidación. Se roban unos 500 mil celulares al año y solo la mitad se bloquea (PDI y Subtel en la prensa). La PDI ve más robos de celular entre las 16:00 y las 19:59, pero la calle sola de madrugada es la que más asusta.
+- **Cada cuánto te invita el grupo.** **Cifra del juego:** 40 % al año de base (el doble si tienes carrete en tu horario, más si eres de los que sale), con 13 semanas como mínimo entre una invitación y otra. Entre los 18 y los 25 años son unas 5 invitaciones que detienen el tiempo; las noches de tu horario cuentan aparte, sin detenerlo.
+- **Riesgo por noche de cada vuelta.** **Estimación:** no hay una cifra oficial por noche ni por forma de volver. Se eligió para que quien sale una noche por semana y vuelve en micro tenga cerca de un 20 % al año de que le pase algo (más alto que el promedio de los hogares de la ENUSC, porque sale de madrugada), caminando cerca de un 40 % y en Cabify cerca de un 8 %. Hurto: Cabify 0,1 %, micro 0,4 %, caminar 0,8 %. Asalto: 0,05 %, 0,15 % y 0,5 %. Caída: micro 0,1 % y caminar 0,3 %. Quedarse donde un amigo no tiene riesgo. Quedarse hasta que cierran lo multiplica por 1,5 (más tarde y más alcohol).
+- **Choque manejando con alcohol.** CONASET: el alcohol está en 7,5 % de los siniestros de tránsito (2016-2025). **Estimación:** 0,4 % por noche que vuelves manejando después de tomar. Solo puede elegirlo quien tiene auto (marca `tiene_auto`, que pondrá el módulo de autos).
+- **Precios.** Micro nocturna de Red: $795 (servicios de 00:00 a 05:00, con parada donde le pidas). Cabify en Santiago: $550 de base, $440 por kilómetro y $85 por minuto (tarifa publicada, mínimo $1.450); **estimación:** $3.700 para unos 5 km dentro de la comuna. El bar: $10.000 si te quedas hasta que cierran (como `accion.barrio.bar.tomar`) y **estimación** $5.000 si vas un rato.
+- **Lo que te quitan.** **Estimación:** en un asalto o un hurto de billetera se llevan $20.000 en efectivo, si los tienes.
+- **Cuántas veces te invitan.** **Estimación:** el grupo te invita a salir como momento cerca de una vez al año, el doble si sales de noche en tu horario, y más si eres de los que sale (extraversión). SENDA 2024: 34,6 % de los chilenos tomó alcohol en el último mes; entre los de 19 a 24 años que toman, 52,4 % se curó alguna vez en el mes.
+- **La causa en la consulta.** **Estimación:** salir 8 noches o más en el mes multiplica por 1,5 el riesgo de insomnio (`causa.noches_afuera`).
+- **La denuncia.** Se puede hacer en la Comisaría Virtual de Carabineros o en una comisaría. Por pedido de Isaias, el juego solo anota si la pusiste: el panel de la denuncia y sus consecuencias los pone el módulo de justicia.

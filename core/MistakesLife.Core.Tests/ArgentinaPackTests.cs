@@ -1,3 +1,4 @@
+using System.Linq;
 using MistakesLife.Core.Analysis;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Events;
@@ -21,12 +22,18 @@ namespace MistakesLife.Core.Tests
             Expression.Parse(condition).IsTrue(new EventScope(world, RepoPacks.Content, world.Player, null, readOnly: true));
 
         [Fact]
-        public void Argentina_AlElegirla_NaceEnLaMatanza()
+        public void Argentina_AlElegirla_NaceEnBuenosAires_YLaMatanzaEsDondeMasSeNace()
         {
             var session = new LifeSession(RepoPacks.Content, 1, Argentina);
+            var communes = Enumerable.Range(1, 200)
+                .Select(seed => WorldFactory.CreateNewLife((ulong)seed, RepoPacks.Content, Argentina).Player.Residence!.CommuneId)
+                .GroupBy(id => id)
+                .OrderByDescending(g => g.Count())
+                .ToList();
 
             Assert.Equal(Argentina, session.World.Player.Residence!.CountryId);
-            Assert.Equal("comuna.la_matanza", session.World.Player.Residence.CommuneId);
+            Assert.Equal("ciudad.buenos_aires", session.World.Player.Residence.CityId);
+            Assert.Equal("comuna.la_matanza", communes[0].Key);
             Assert.Equal("La Matanza", session.Text("comuna.la_matanza"));
         }
 

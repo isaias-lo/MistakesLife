@@ -143,6 +143,23 @@ namespace MistakesLife.Core.Saving
                 Job = JobOf(c.Job),
                 LastJob = JobOf(c.LastJob),
                 PendingInheritance = c.PendingInheritance,
+                HeldInheritance = c.HeldInheritance,
+                Inheritances = c.Inheritances.Count == 0 ? null : c.Inheritances.Select(i => new InheritanceRecordData
+                {
+                    DeceasedId = i.DeceasedId,
+                    Week = i.Date.TotalWeeks,
+                    Cash = i.Cash,
+                    PensionFund = i.PensionFund,
+                    Home = i.Home,
+                    Debts = i.Debts,
+                    HadWill = i.HadWill,
+                    ChosenId = i.ChosenId,
+                    Heirs = i.Heirs,
+                    ByRepresentation = i.ByRepresentation,
+                    YourShare = i.YourShare,
+                    HeldUntilAdult = i.HeldUntilAdult,
+                    Pending = i.Pending,
+                }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {
                     PartnerId = c.Venture.PartnerId,
@@ -447,6 +464,10 @@ namespace MistakesLife.Core.Saving
                     Status = l.Status.ToString(), DecidedWeek = l.DecidedDate?.TotalWeeks, AppealWeek = l.AppealDate?.TotalWeeks,
                     AppealWithReport = l.AppealWithReport, PaidDays = l.PaidDays, Ended = l.Ended, WorkRelated = l.WorkRelated,
                 }).ToList(),
+                NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
+                NightRide = c.NightRide.Length == 0 ? null : c.NightRide,
+                NightsByMonth = c.NightsByMonth.Count == 0 ? null : c.NightsByMonth.OrderBy(p => p.Key).ToDictionary(p => p.Key, p => p.Value),
+                PoliceReports = c.PoliceReports.Count == 0 ? null : c.PoliceReports.Select(r => new PoliceReportData { Kind = r.Kind, Week = r.Date.TotalWeeks, Filed = r.Filed }).ToList(),
                 Disability = c.Disability == null ? null : new DisabilityData
                 {
                     ProposedWeek = c.Disability.Proposed.TotalWeeks, CauseId = c.Disability.CauseId, SequelId = c.Disability.SequelId,

@@ -577,9 +577,17 @@ namespace MistakesLife.Core.Saving
             // primera vez que vas.
             [95] = save => { },
 
-            // 96 → 97: llegar a gerente general (Mercado parte 4c). Una partida vieja no compitió en
-            // ninguna búsqueda: la primera se abre cuando se vaya el gerente de tu empresa.
+            // 96 → 97: las herencias que te tocaron y lo heredado siendo menor (herencia F2c). Una partida
+            // vieja no anotó sus herencias ni guardó nada hasta los 18: se leen vacías.
             [96] = save => { },
+
+            // 97 → 98: la noche (D8-E2). Una partida vieja nunca salió con el juego anotándolo: no
+            // tiene noches en "Tus noches", ni costumbre para volver, ni denuncias.
+            [97] = save => { },
+
+            // 98 → 99: llegar a gerente general (Mercado parte 4c). Una partida vieja no compitió en
+            // ninguna búsqueda: la primera se abre cuando se vaya el gerente de tu empresa.
+            [98] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

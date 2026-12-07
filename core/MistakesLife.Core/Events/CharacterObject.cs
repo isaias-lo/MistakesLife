@@ -265,6 +265,11 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(MistakesLife.Core.Health.SickLeaveRules.CanAppeal(_character));
                 case "invalidez_paso":
                     return Value.FromText(MistakesLife.Core.Health.DisabilityRules.Step(_character));
+                case "noche_paso":
+                    // D8-E2: lo que espera de su última noche afuera ('vuelta', 'hurto', 'asalto', 'caida', 'choque' o '').
+                    return Value.FromText(MistakesLife.Core.Night.NightRules.Step(_character));
+                case "noches_del_mes":
+                    return Value.FromNumber(MistakesLife.Core.Night.NightRules.NightsInMonth(_character, ((EventScope)scope).World.Date));
                 case "invalidez":
                     {
                         MistakesLife.Core.Health.DisabilityDegree degree = MistakesLife.Core.Health.DisabilityRules.DegreeOf(_character);
@@ -393,6 +398,11 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.MotherId));
                 case "vive_con_papa":
                     return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.FatherId));
+                case "hermanastro":
+                    {
+                        Character? step = BirthFamilyRules.StepSiblings(((EventScope)scope).World, _character).FirstOrDefault(c => c.IsAlive);
+                        return step == null ? Value.Null : Value.FromObject(new CharacterObject(step, _character));
+                    }
                 case "abuelos_vivos":
                     return Value.FromNumber(BirthFamilyRules.LivingGrandparents(((EventScope)scope).World, _character));
                 case "en_viudez":
@@ -1349,7 +1359,9 @@ namespace MistakesLife.Core.Events
 
                         if (!_character.PartnerId.HasValue)
                         {
-                            FamilyFactory.CreatePartner(events.World, events.Content, _character);
+                            Character partner = FamilyFactory.CreatePartner(events.World, events.Content, _character);
+                            // Puede traer hijos de antes: los hermanastros del jugador.
+                            BirthFamilyRules.CreateStepChildren(events.World, events.Content, partner);
                         }
 
                         return Value.Null;
@@ -1906,6 +1918,66 @@ namespace MistakesLife.Core.Events
                     // Enfermedades comunes (parte 1): por cuánto multiplican hoy su riesgo las causas que tiene.
                     string sickId = EventScope.SingleText("jugador." + method, args);
                     return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.RiskFactor(((EventScope)scope).World, ((EventScope)scope).Content, _character, sickId));
+                case "en_horario":
+                    // Cuántas veces por semana está esa actividad en su horario (D8-E2).
+                    string routineId = EventScope.SingleText("jugador." + method, args);
+                    return Value.FromNumber(_character.Routine?.Count(routineId) ?? 0);
+                case "puede_volver":
+                    {
+                        string rideId = EventScope.SingleText("jugador." + method, args);
+                        MistakesLife.Core.Content.NightRideDefinition? ride = MistakesLife.Core.Night.NightRules.Of(((EventScope)scope).Content, _character)?.Ride(rideId);
+                        return Value.FromBool(ride != null && MistakesLife.Core.Night.NightRules.CanUse(_character, ride)
+                            && _character.Money >= MistakesLife.Core.Night.NightRules.PriceToday(((EventScope)scope).World, _character, ride));
+                    }
+
+                case "salir_de_noche":
+                    {
+                        string how = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        if (how != "tarde" && how != "temprano")
+                        {
+                            throw new ScriptException($"jugador.{method}('{how}'): usa 'tarde' (hasta que cierran) o 'temprano'.");
+                        }
+
+                        MistakesLife.Core.Night.NightRules.GoOut(((EventScope)scope).World, _character, how == "tarde");
+                        return Value.Null;
+                    }
+
+                case "volver_de_noche":
+                    {
+                        string rideId = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        try
+                        {
+                            MistakesLife.Core.Night.NightRules.ComeHome(((EventScope)scope).World, ((EventScope)scope).Content, _character, rideId);
+                        }
+                        catch (InvalidOperationException e)
+                        {
+                            throw new ScriptException($"jugador.{method}('{rideId}'): {e.Message}");
+                        }
+
+                        return Value.Null;
+                    }
+
+                case "terminar_noche":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    MistakesLife.Core.Night.NightRules.Finish(_character);
+                    return Value.Null;
+                case "denunciar":
+                case "no_denunciar":
+                    {
+                        string kind = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        if (!kind.StartsWith("denuncia.", StringComparison.Ordinal))
+                        {
+                            throw new ScriptException($"jugador.{method}('{kind}'): lo que se denuncia empieza con 'denuncia.', por ejemplo 'denuncia.robo_celular'.");
+                        }
+
+                        MistakesLife.Core.Night.NightRules.Report(((EventScope)scope).World, _character, kind, method == "denunciar");
+                        return Value.Null;
+                    }
+
                 case "semanas_desde_diagnostico":
                     string sinceId = EventScope.SingleText("jugador." + method, args);
                     return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.WeeksSince(_character, sinceId, ((EventScope)scope).World.Date) ?? NeverAttendedWeeks);

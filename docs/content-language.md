@@ -62,6 +62,7 @@ Un mismo texto se dice distinto en cada país ("pega" en Chile, "laburo" en Arge
 ```
 
 - `peso_nacimiento`: qué tan probable es nacer ahí (sirve la población real, por ejemplo en miles).
+- `al_azar_del_jugador` (falso si falta): si el país entra en "Al azar" de la ficha de Nueva vida. Los países que lo tienen salen todos con la misma probabilidad (decisión de Isaias del 06-12-2026: Chile y Argentina mitad y mitad); dentro del país mandan los `peso_nacimiento` de ciudades y comunas, que son los nacimientos reales (ver el `SOURCES.md` de cada país).
 - En el país mismo, `peso_nacimiento` (1 si falta) elige en qué país se nace. Con 0 nadie nace ahí por azar: solo se juega eligiéndolo (`new LifeSession(contenido, semilla, "pais.argentina")` o `--pais pais.argentina` en el simulador). Sirve mientras un país todavía no tiene sus eventos de vida.
 - `nivel_hogar_min`/`max`: rango del nivel socioeconómico (0 a 100) de un hogar de esa comuna.
 - `etapas_educacion`: en orden, sin solaparse; `edad_hasta` no se incluye.
@@ -824,6 +825,7 @@ Con quién nace el jugador y cuántos hermanos mayores tiene, con los datos real
 - La familia cambia con los años: el momento `evento.<pais>.familia.separacion_papas` separa a tus papás mientras eres menor (`jugador.padres_juntos`), con quién te quedas según la tendencia real (mamá, papá o cuidado compartido), y queda en el capítulo y en Mensajito.
 - Después llegan más cambios (familias F2b): `evento.<pais>.familia.nuevo_hermano` (tu mamá tiene una guagua con tu papá o con su pareja nueva), `pareja_mama` y `pareja_papa` (te presentan a su pareja nueva: padrastro o madrastra), `hermano_papa` (un medio hermano por parte de tu papá) y `sin_papas` (si mueren los dos, o el único que tenías, una jueza decide si te vas con tus abuelos o a una residencia).
 - La pensión de alimentos (familias F2d): `evento.<pais>.familia.pension_fijada` (vives solo con tu mamá y el tribunal fija la pensión de tu papá; marca `pension_alimentos`) y `pension_no_llego` (un mes no llega, con el Registro de Deudores de cada país y el mensaje de tu papá).
+- Hermanastros (familias F2e): al usar `nueva_pareja()`, esa pareja trae hijos de antes con la probabilidad `pareja_con_hijos` de `familia_al_nacer` (y cuántos con los pesos de `hijos_de_la_pareja`, el primero es 1). Salen en Tu gente como hermanastro o hermanastra, y el momento `evento.<pais>.familia.hermanastros` es el primer almuerzo juntos.
 
 ### Diversidad (campo `diversidad` de country.json)
 
@@ -1099,7 +1101,7 @@ Toda semilla necesita al menos un evento que la use (campo `semilla` del evento)
 | `{ramo}`, `{nota}` | En los textos de un evento se cambian por el ramo de la prueba anunciada o devuelta ("Matemática") y su nota ("5,8") | — |
 | `{empresa}` | En los textos de la búsqueda de trabajo (entrevista y oferta) se cambia por la empresa que te llamó ("Moda Cordillera"): una de `nombres_empresa` de la carrera u oficio si postulas a un área, o de `economia.busqueda_trabajo.empresas` del país si buscas cualquier trabajo. Si no hay nombres, dice "una empresa". Al aceptar, entras a esa empresa | — |
 | `a_pedido` | El momento lo **pide el jugador** con un botón (rediseño R6c): `{ "texto": "accion.pega.pedir_aumento", "por_ano": "0.2 + jugador.extraversion / 400" }`. Nunca pasa solo: aparece como botón mientras se cumplan sus `condiciones` (y `enfriamiento_semanas`, y haya alguien para `con`) y, al apretarlo, pasa ahí mismo. `texto` es la clave del botón y empieza con `accion.`; `por_ano` dice cuántas veces al año lo pediría alguien con esa personalidad, solo para el simulador de vidas. No lleva `actividad`, `fecha`, `probabilidad_anual` ni `semilla`, y necesita `con` o `lugar`. Los de `lugar.trabajo` salen en la pantalla de tu equipo; los de `lugar.dinero` salen en Tu dinero, en "Lo que decides tú" (revisar la compra, el plan, el transporte, repactar una deuda, irte de la casa: R7b, `LifePresenter.MoneyActions()`); los que tienen un `texto` que empieza con `accion.busqueda.` salen en Trabajo cuando no tienes pega, en "Tu búsqueda" (D15-3g: empezar a buscar, cambiar la forma de buscar; `LifePresenter.JobSearchPage()`); los de `lugar.sala`, `lugar.colegio` y `lugar.sala_u` salen en Estudios, en "Lo que decides tú" (D5a3: copiar en la prueba que viene, hacer la cimarra; `LifePresenter.StudyActions()`), aunque tengan `con`; los demás con `con` salen como botones en la línea de cada persona de "Tu gente" que calce (futuros juntos, R6d): recomendarla en tu pega, proponerle vivir juntos. En el código: `LifeSession.Requestable()`, `LifeSession.Request(id)`, y con una persona `LifeSession.RequestableWith(personId)` y `LifeSession.Request(id, personId)` | — |
-| `fecha` | El momento tiene fecha: `"24-12"` (día-mes) pasa la semana de ese día, y `"cumpleanos"` la semana del cumpleaños de la persona de `con`. Pasa como mucho una vez al año. `"hora_medica"` (D8-1b) pasa la semana de la hora médica del jugador, cada vez que pide una (ver "Dónde atenderse"). `"visita_casa"` (D7b-1b) pasa la semana de la visita a una casa en venta que pidió en la app de casas, cada vez que pide una (ver "Comprar casa"). `"preaprobacion_casa"` (D7b-1c) pasa la semana en que un banco le aprueba el crédito de la casa que eligió. `"licencia_rechazada"` (D8-2a) pasa cuando le rechazaron la licencia médica y todavía puede reclamar (ver "Licencias médicas"). `"entrevista_presencial"` (D15-3f) pasa mientras haya algo de la entrevista en la oficina que mostrar: la semana de la cita (y la siguiente, si no alcanzó), la oferta en persona abierta o la carta oferta que ya llegó por correo (ver "Entrevista en la oficina"). Con `probabilidad_anual`, esa es la probabilidad de que ese año se viva como momento | — |
+| `fecha` | El momento tiene fecha: `"24-12"` (día-mes) pasa la semana de ese día, y `"cumpleanos"` la semana del cumpleaños de la persona de `con`. Pasa como mucho una vez al año. `"hora_medica"` (D8-1b) pasa la semana de la hora médica del jugador, cada vez que pide una (ver "Dónde atenderse"). `"visita_casa"` (D7b-1b) pasa la semana de la visita a una casa en venta que pidió en la app de casas, cada vez que pide una (ver "Comprar casa"). `"preaprobacion_casa"` (D7b-1c) pasa la semana en que un banco le aprueba el crédito de la casa que eligió. `"licencia_rechazada"` (D8-2a) pasa cuando le rechazaron la licencia médica y todavía puede reclamar (ver "Licencias médicas"). `"noche"` (D8-E2a) pasa cuando algo de su última noche afuera lo espera (ver "La noche"). `"entrevista_presencial"` (D15-3f) pasa mientras haya algo de la entrevista en la oficina que mostrar: la semana de la cita (y la siguiente, si no alcanzó), la oferta en persona abierta o la carta oferta que ya llegó por correo (ver "Entrevista en la oficina"). Con `probabilidad_anual`, esa es la probabilidad de que ese año se viva como momento | — |
 
 Un evento sin opciones se resuelve solo. Si lo provocó una semilla, la semilla se cierra al terminar el evento.
 
@@ -1367,6 +1369,37 @@ El paquete de un país dice cómo funciona su pensión de invalidez en un archiv
 | `ayuda_estado` | `{ "id", "meses_postulacion", "mes_respuesta", "tramo_ingresos", "aprobacion" }`: la ayuda del Estado para comprarlas (Chile: Senadis). Se postula solo en esos meses; la respuesta llega en `mes_respuesta` del mismo año; piden invalidez aprobada y estar bajo el tramo de ingresos (estimado con lo que ganas frente a `ingresos_del_pais`); con eso, aprueban con `aprobacion` |
 
 Los pasos que detienen el tiempo son momentos con `"fecha": "invalidez"`; sus condiciones dicen cuál con `jugador.invalidez_paso`: `'propuesta'` (tu médico te lo dice), `'comision'` (te cita la comisión médica), `'rechazo'` (llegó el dictamen rechazado y puedes reclamar) y `'pega'` (aprobada: qué haces con tu trabajo). Cada efecto vale solo en su paso. Cada paso deja una línea en el diario (`diario.invalidez.pedida`, `.comision`, `.aprobada.total`, `.aprobada.parcial`, `.rechazada`, `.reclamo`, `.reclamo_perdido`, `.media_jornada`, `.dejo_pega`), que escuchan los correos y los mensajes de tu gente con `al_anotar`. La pensión llega al empezar cada mes como `movimiento.pension_invalidez`. Las ayudas técnicas anotan `diario.invalidez.ayuda.compro`, `.postulo`, `.aprobada` y `.rechazada`; al comprar sale `movimiento.ayuda_tecnica`. Mientras dura el trámite no se anota la vuelta a la pega: el médico renueva la licencia.
+
+### La noche (D8-E2a)
+
+Salir de noche y volver a la casa (enfermedades conectadas, parte 2, bocetos aprobados por Isaias el 06-12-2026). Va en el campo `noche` de country.json:
+
+```json
+"noche": {
+  "actividad": "actividad.carrete",
+  "costumbre": "vuelta.micro_nocturna",
+  "hasta_tarde": 1.5,
+  "vueltas": [
+    { "id": "vuelta.cabify", "precio": 3700, "riesgos": { "hurto": 0.001, "asalto": 0.0005 } },
+    { "id": "vuelta.auto", "precio": 0, "marca": "tiene_auto", "riesgos": { "choque": 0.004 } }
+  ]
+}
+```
+
+| Campo | Qué es |
+|---|---|
+| `actividad` | La actividad del horario que es salir de noche. Cada bloque en el horario es una noche afuera: se suma a "Tus noches" y se vuelve con la costumbre del jugador, con su riesgo (`NightSystem`) |
+| `costumbre` | Cómo vuelve quien todavía no eligió. La costumbre cambia cada vez que elige una vuelta en el momento "¿Cómo vuelves?" |
+| `hasta_tarde` | Por cuánto se multiplican los riesgos de la vuelta cuando se queda hasta que cierran (mínimo 1) |
+| `vueltas` | Las formas de volver: `id` (`vuelta.x`, su nombre en lang/), `precio` (en dinero de los paquetes; se cobra con el movimiento `movimiento.vuelta_noche`), `marca` (opcional: solo puede elegirla quien tiene esa marca; `tiene_auto` la pondrá el módulo de autos) y `riesgos`: la probabilidad por noche de `hurto`, `asalto`, `caida` y `choque` (0 a 1) |
+
+En los eventos:
+
+- `jugador.salir_de_noche('tarde')` suma una noche y deja pendiente el momento de la vuelta; `jugador.salir_de_noche('temprano')` solo suma la noche.
+- Los momentos de la noche llevan `"fecha": "noche"` y pasan cuando algo espera al jugador: `jugador.noche_paso` es `'vuelta'` (elegir cómo vuelve) o lo que le pasó de vuelta (`'hurto'`, `'asalto'`, `'caida'`, `'choque'`).
+- `jugador.volver_de_noche('vuelta.x')` paga la vuelta, la deja como costumbre y tira el azar de la partida con su riesgo: lo que pase queda como el paso siguiente. `jugador.puede_volver('vuelta.x')` dice si puede elegirla (tiene la marca y la plata). Cada momento de lo que pasó termina con `jugador.terminar_noche()`.
+- `jugador.denunciar('denuncia.x')` y `jugador.no_denunciar('denuncia.x')` anotan si puso la denuncia. Por pedido de Isaias quedan abiertas para el módulo de justicia: aquí no tienen consecuencias propias.
+- `jugador.noches_del_mes` dice cuántas noches salió este mes (sirve para causas, como `causa.noches_afuera` del insomnio) y `jugador.en_horario('actividad.x')` cuántas veces por semana está esa actividad en su horario.
 
 ## Mensajito (chats/)
 
@@ -1976,6 +2009,7 @@ Cada persona siente algo por cada otra: **cariño, confianza, respeto y rencor**
 | `jugador.padres_juntos` | Verdadero si su mamá y su papá viven y siguen siendo pareja |
 | `jugador.vive_con_mama`, `jugador.vive_con_papa` | Verdadero si vive con ese papá o mamá (tuición o cuidado compartido); falso si se cría con familia o en residencia |
 | `jugador.abuelos_vivos` | Cuántos abuelos vivos tiene (papás de su mamá y de su papá) |
+| `jugador.hermanastro` | Su hermanastro o hermanastra mayor vivo: hijo de la pareja nueva de su mamá o su papá (`nada` si no tiene) |
 | `jugador.en_viudez`, `jugador.semanas_viudez` | Si su última pareja murió y no tiene otra (aunque no estuvieran casados), y hace cuántas semanas (0 si no) |
 | `persona.te_puede_gustar` | Si el jugador podría invitarla a salir: los dos sin pareja, no son familia, al jugador le puede gustar por su orientación, y tienen edad (desde los 14; un menor solo con otro menor de hasta 2 años de diferencia). Si a ella le gusta el jugador no se sabe hasta preguntar |
 | `persona.manda_en_tu_area` | Si trabaja en tu misma empresa y en tu misma área con un cargo más alto que el tuyo (D4b2): quien te puede recomendar para un ascenso |

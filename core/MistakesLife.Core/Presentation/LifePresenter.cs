@@ -62,6 +62,11 @@ namespace MistakesLife.Core.Presentation
             "ui.inicio.continuar_titulo", "ui.inicio.continuar_detalle", "ui.inicio.escena_arriba", "ui.inicio.escena_abajo",
             "ui.inicio.tu_familia", "ui.inicio.tienda", "ui.inicio.configuracion", "ui.inicio.pronto",
             "ui.inicio.reemplazar", "ui.inicio.reemplazar_si", "ui.nacer.titulo", "ui.nacer.ayuda", "ui.nacer.elegir", "ui.nacer.otras",
+            "ui.nacer.registro", "ui.nacer.registro.pais.chile", "ui.nacer.registro.pais.argentina",
+            "ui.nacer.familia.ambos", "ui.nacer.familia.solo_mama", "ui.nacer.familia.solo_papa", "ui.nacer.familia.abuela",
+            "ui.nacer.familia.residencia", "ui.nacer.familia.con_abuelos", "ui.nacer.familia.un_hermano", "ui.nacer.familia.una_hermana",
+            "ui.nacer.familia.hermanos",
+            "ui.nacer.paso", "ui.nacer.siguiente", "ui.nacer.nacer", "ui.nacer.volver", "ui.nacer.como_naces", "ui.nacer.desde_cuando", "ui.nacer.como_vives", "ui.nacer.fila.pais", "ui.nacer.fila.pais_azar", "ui.nacer.fila.comuna", "ui.nacer.fila.comuna_azar", "ui.nacer.fila.familia", "ui.nacer.fila.familia_azar", "ui.nacer.fila.nombre", "ui.nacer.fila.empieza", "ui.nacer.fila.empieza_nacer", "ui.nacer.al_azar", "ui.nacer.al_azar_linea", "ui.nacer.crear", "ui.nacer.crear_linea", "ui.nacer.desde_nace", "ui.nacer.desde_nace_linea", "ui.nacer.desde_18", "ui.nacer.desde_18_linea", "ui.nacer.intensa", "ui.nacer.intensa_linea", "ui.nacer.agil", "ui.nacer.agil_linea", "ui.nacer.pronto", "ui.nacer.elegida",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
@@ -6102,13 +6107,64 @@ namespace MistakesLife.Core.Presentation
             }
 
             bool female = player.Sex == Sex.Female;
+            Residence? residence = player.Residence;
             return new BirthView(
                 FullName(player),
                 female,
                 T(female ? "ui.nacer.nina" : "ui.nacer.nino"),
                 Place(player),
                 T(HomeLevelKey(player.HouseholdLevel)),
-                parents);
+                parents,
+                residence == null ? T("ui.nacer.registro") : T("ui.nacer.registro." + residence.CountryId),
+                T("ui.mes." + player.BirthDate.Month),
+                residence == null ? string.Empty : T(residence.CommuneId),
+                BirthFamily(player));
+        }
+
+        /// <summary>
+        /// Con quién vive quien nace, en pocas palabras, para la ficha de Nueva vida: sus papás,
+        /// solo uno, su abuela o una residencia, si es en la casa de sus abuelos y sus hermanos mayores.
+        /// </summary>
+        private string BirthFamily(Character player)
+        {
+            World world = Session.World;
+            string who;
+            if (player.Upbringing == Upbringing.Residence)
+            {
+                who = T("ui.nacer.familia.residencia");
+            }
+            else if (player.Upbringing == Upbringing.Relatives)
+            {
+                who = T("ui.nacer.familia.abuela");
+            }
+            else if (player.FatherId.HasValue && player.LivesWithId == player.FatherId)
+            {
+                who = T("ui.nacer.familia.solo_papa");
+            }
+            else if (!player.FatherId.HasValue || player.LivesWithId == player.MotherId)
+            {
+                who = T("ui.nacer.familia.solo_mama");
+            }
+            else
+            {
+                who = T("ui.nacer.familia.ambos");
+            }
+
+            if (player.Upbringing == Upbringing.WithGrandparents)
+            {
+                who = Text("ui.nacer.familia.con_abuelos", who);
+            }
+
+            List<Character> siblings = world.Characters
+                .Where(c => c.Id != player.Id && c.BirthDate < player.BirthDate
+                    && ((player.MotherId.HasValue && c.MotherId == player.MotherId) || (player.FatherId.HasValue && c.FatherId == player.FatherId)))
+                .ToList();
+            if (siblings.Count == 1)
+            {
+                return Text(siblings[0].Sex == Sex.Female ? "ui.nacer.familia.una_hermana" : "ui.nacer.familia.un_hermano", who);
+            }
+
+            return siblings.Count > 1 ? Text("ui.nacer.familia.hermanos", who, siblings.Count) : who;
         }
 
         /// <summary>El hogar en una frase, según su nivel (0 a 100).</summary>
@@ -6771,6 +6827,11 @@ namespace MistakesLife.Core.Presentation
             foreach (Character sibling in Siblings(player))
             {
                 AddClose(sibling, T(sibling.Gender == Gender.Female ? "ui.relacion.hermana" : "ui.relacion.hermano"));
+            }
+
+            foreach (Character step in BirthFamilyRules.StepSiblings(world, player))
+            {
+                AddClose(step, T(step.Gender == Gender.Female ? "ui.relacion.hermanastra" : step.Gender == Gender.Male ? "ui.relacion.hermanastro" : "ui.relacion.hermanastre"));
             }
 
             foreach (Character? parent in new[] { mother, father })

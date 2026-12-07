@@ -263,6 +263,12 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Abre un paso de la ficha de Nueva vida (1 a 3) con una vida nueva, para las capturas.</summary>
+        public void OpenBirthStepForCapture(LifePresenter newLife, int step)
+        {
+            _menu!.ShowBirthStepForCapture(newLife, step);
+        }
+
         /// <summary>Abre el editor de caras de una vida nueva en una pestaña, para las capturas.</summary>
         public void OpenFaceEditorForCapture(LifePresenter newLife, string tab)
         {

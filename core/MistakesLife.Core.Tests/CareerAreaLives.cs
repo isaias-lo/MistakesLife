@@ -1151,7 +1151,7 @@ namespace MistakesLife.Core.Tests
         {
             var seen = new HashSet<string>();
             string prefix = "evento." + country.Substring("pais.".Length) + ".familia.";
-            string[] steps = { "nuevo_hermano", "separacion_papas", "pension_fijada", "pension_no_llego", "pareja_mama", "pareja_papa", "hermano_papa" };
+            string[] steps = { "nuevo_hermano", "separacion_papas", "pension_fijada", "pension_no_llego", "pareja_mama", "pareja_papa", "hermanastros", "hermano_papa" };
             for (int i = 0; i < lives; i++)
             {
                 var session = new LifeSession(content, 2500 + (ulong)i, country);
@@ -1282,6 +1282,56 @@ namespace MistakesLife.Core.Tests
                 int before = world.EventHistory.Count;
                 session.RequestMortgage(0.25, 20);
                 PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 4);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
+        /// La noche (D8-E2a): vidas en Chile con auto propio (la marca que pondrá el módulo de autos)
+        /// que vuelven manejando después del carrete, para el momento del choque. El simulador no
+        /// tiene autos, así que en vidas al azar no sale.
+        /// </summary>
+        public static HashSet<string> NightCarEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3700 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (25 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile")
+                {
+                    continue;
+                }
+
+                Effect.Parse("jugador.marcar('tiene_auto')").Apply(new EventScope(world, content, player, null, readOnly: false));
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (8 * GameDate.WeeksPerYear);
+                while (player.IsAlive && world.Date.TotalWeeks < target && !world.EventHistory.Skip(before).Any(r => r.EventId == "evento.chile.noche.choque"))
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        session.Choose(pending.AvailableOptions[0]);
+                        continue;
+                    }
+
+                    if (!Night.NightRules.IsDue(player) && !Health.SickLeaveRules.OnLeave(player, world.Date))
+                    {
+                        Night.NightRules.ComeHome(world, content, player, "vuelta.auto");
+                    }
+
+                    session.Advance(1);
+                }
+
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
             }
 
