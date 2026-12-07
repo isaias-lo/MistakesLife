@@ -223,5 +223,10 @@
     "diario": "diario.votar",
     "titulo": "capitulo.votar",
     "peso": 2
+  },
+  {
+    "diario": "diario.bolsa.gerencia.nombrado",
+    "titulo": "capitulo.chile.gerencia_general",
+    "peso": 8
   }
 ]

@@ -65,7 +65,7 @@ namespace MistakesLife.Core.Tests
             var simulator = new LifeSimulator(RepoPacks.Content);
             SimulationReport young = null!, old = null!;
             HashSet<string> careers = null!, sick = null!, struggling = null!, careerSeeds = null!, separated = null!,
-                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, argentinaSplit = null!, chileChildhood = null!;
+                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, gerencia = null!, argentinaSplit = null!, chileChildhood = null!;
             Parallel.Invoke(
                 () => young = simulator.Run(lives: 1000, finalAge: 25),
                 // 300 hasta los 85: algunos eventos de adultos le pasan a cerca del 1 % de las vidas
@@ -138,12 +138,14 @@ namespace MistakesLife.Core.Tests
                 () => employer = CareerAreaLives.StockEmployerEvents(RepoPacks.Content, lives: 6),
                 // Y vidas con acciones que van en persona a la junta de accionistas (Mercado 4b).
                 () => juntas = CareerAreaLives.StockMeetingEvents(RepoPacks.Content, lives: 3),
+                // Y vidas en el cargo más alto cuando se va el gerente general (Mercado 4c: la entrevista).
+                () => gerencia = CareerAreaLives.GeneralManagerEvents(RepoPacks.Content, lives: 2),
                 // Y niños en Argentina y Chile a los que les cambia la familia (F2: las vidas al azar nacen
                 // en Chile, y quedarse sin papás siendo menor casi no sale al azar).
                 () => argentinaSplit = CareerAreaLives.ChildhoodFamilyEvents(RepoPacks.Content, "pais.argentina", lives: 9),
                 () => chileChildhood = CareerAreaLives.ChildhoodFamilyEvents(RepoPacks.Content, "pais.chile", lives: 9));
 
-            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(argentinaSplit).Except(chileChildhood).ToArray();
+            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(gerencia).Except(argentinaSplit).Except(chileChildhood).ToArray();
 
             Assert.Empty(never);
         }
@@ -152,6 +154,12 @@ namespace MistakesLife.Core.Tests
         public void AccionistaQueVaEnPersona_LlegaElMomentoDeLaJunta()
         {
             Assert.Contains("evento.chile.bolsa.junta_en_persona", CareerAreaLives.StockMeetingEvents(RepoPacks.Content, lives: 1));
+        }
+
+        [Fact]
+        public void CargoMasAlto_CuandoSeVaElGerente_LlegaLaEntrevistaConElDirectorio()
+        {
+            Assert.Contains("evento.chile.bolsa.entrevista_gerencia", CareerAreaLives.GeneralManagerEvents(RepoPacks.Content, lives: 1));
         }
 
         [Fact]

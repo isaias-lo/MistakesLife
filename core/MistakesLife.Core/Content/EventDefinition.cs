@@ -324,6 +324,17 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnStockMeeting => Date == StockMeetingDate;
 
+        /// <summary>
+        /// Valor de "fecha" para la entrevista con el directorio por la gerencia general (Mercado,
+        /// parte 4c): el momento pasa la semana de la entrevista (ver
+        /// <see cref="Economy.ManagerSuccessionRules.InterviewNow"/>).
+        /// </summary>
+        public const string BoardInterviewDate = "entrevista_gerencia";
+
+        /// <summary>Si es el momento de la entrevista con el directorio.</summary>
+        [JsonIgnore]
+        public bool OnBoardInterview => Date == BoardInterviewDate;
+
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
         public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnFlechazoDate || OnJobMeeting;

@@ -96,6 +96,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("junta")]
         public StockMeetingDefinition? Meeting { get; set; }
 
+        /// <summary>Cómo se elige y qué no puede hacer el gerente general (Mercado parte 4c), o null si el país no lo tiene.</summary>
+        [JsonProperty("gerencia")]
+        public GeneralManagerDefinition? GeneralManager { get; set; }
+
         [JsonProperty("hechos")]
         public List<StockEventDefinition> Events { get; set; } = new List<StockEventDefinition>();
 

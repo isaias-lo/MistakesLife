@@ -1352,6 +1352,66 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Mercado 4c: vidas en Chile que trabajan en el cargo más alto de contabilidad en una empresa
+        /// de la bolsa cuando su gerente general se va: el directorio las llama a la entrevista.
+        /// </summary>
+        public static HashSet<string> GeneralManagerEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3600 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (42 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile")
+                {
+                    continue;
+                }
+
+                Economy.StockMarket market = Economy.StockMarketRules.Ensure(world, content, "pais.chile")!;
+                Content.StockMarketDefinition definition = content.GetCountry("pais.chile").Economy!.StockMarket!;
+                Content.StockInstrumentDefinition instrument = definition.Instruments.Where(d => d.IsShare && d.Careers.Contains("carrera.contabilidad")).OrderBy(d => d.Id).ElementAt(i % 5);
+                Economy.StockQuote quote = market.Quote(instrument.Id)!;
+                CareerAreaDefinition area = content.GetCareer("carrera.contabilidad").Areas[0];
+                Economy.Job job = Economy.CareerLadder.Place(player, Economy.JobKind.Employee, 3000000m, world.EconomyOf("pais.chile")!.PriceIndex, area, area.BoardPosition!.Previous!);
+                job.CompanyId = quote.CompanyId;
+                job.MonthsInPosition = 36;
+                job.Performance = 80;
+                player.Job = job;
+                player.WorkStatus = WorkStatus.Working;
+
+                // El gerente general se va: el directorio abre la búsqueda.
+                Character manager = Economy.StockMarketRules.ManagerFor(world, content, world.CompanyById(quote.CompanyId)!)!;
+                manager.Job = null;
+                Economy.StockMarketRules.EnsureManagers(world, content, market, definition);
+
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + 8;
+                while (player.IsAlive && world.Date.TotalWeeks < target)
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        session.Choose(pending.AvailableOptions[i % pending.AvailableOptions.Count]);
+                        continue;
+                    }
+
+                    session.Advance(1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Mercado 3d: vidas en Chile que trabajan en una empresa de la bolsa (con algunas acciones
         /// suyas) y a la que cada trimestre le pasa algo: malos resultados, que traen el rumor de
         /// recorte y después la lista (despido o te salvaste), y buenos resultados, que traen el bono.

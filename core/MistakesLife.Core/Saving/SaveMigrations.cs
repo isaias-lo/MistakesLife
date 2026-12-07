@@ -576,6 +576,10 @@ namespace MistakesLife.Core.Saving
             // fue a ninguna y ninguna empresa tiene todavía a quien preside el directorio: llega la
             // primera vez que vas.
             [95] = save => { },
+
+            // 96 → 97: llegar a gerente general (Mercado parte 4c). Una partida vieja no compitió en
+            // ninguna búsqueda: la primera se abre cuando se vaya el gerente de tu empresa.
+            [96] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

@@ -41,6 +41,21 @@ namespace MistakesLife.Core.Content
         [JsonProperty("siguientes")]
         public List<string>? Next { get; set; }
 
+        /// <summary>
+        /// Si a este cargo no se asciende: lo nombra el directorio de una empresa de la bolsa (el
+        /// gerente general, Mercado parte 4c; Ley 18.046 art. 49). No va en la escalera ni en los
+        /// avisos: se llega por <see cref="Economy.ManagerSuccessionRules"/>.
+        /// </summary>
+        [JsonProperty("directorio")]
+        public bool ByBoard { get; set; }
+
+        /// <summary>
+        /// Con "directorio": el cargo desde el que el directorio suele elegir (el más alto de la
+        /// carrera, por ejemplo la gerencia de finanzas). Obligatorio en ese caso.
+        /// </summary>
+        [JsonProperty("desde")]
+        public string? From { get; set; }
+
         [JsonIgnore]
         public string CareerId { get; internal set; } = string.Empty;
 

@@ -223,5 +223,6 @@
   "ui.mercado.junta.preside.f": "Preside el directorio",
   "ui.mercado.junta.preside.m": "Preside el directorio",
   "ui.relacion.presidencia.f": "Preside el directorio de {0}",
-  "ui.relacion.presidencia.m": "Preside el directorio de {0}"
+  "ui.relacion.presidencia.m": "Preside el directorio de {0}",
+  "ui.mercado.no.bloqueo": "Periodo de bloqueo: diriges esta empresa y este mes publica sus resultados. No puedes comprar ni vender sus acciones (Ley 18.045, art. 16)."
 }

@@ -416,6 +416,8 @@ namespace MistakesLife.Core.Presentation
                     return T("ui.mercado.no.cantidad");
                 case StockMarketRules.Refusal.TooManyOrders:
                     return Text("ui.mercado.no.ordenes", StockMarketRules.MaxOrders);
+                case StockMarketRules.Refusal.Blackout:
+                    return T("ui.mercado.no.bloqueo");
                 default:
                     return T("ui.mercado.no.otro");
             }
