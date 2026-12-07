@@ -581,9 +581,13 @@ namespace MistakesLife.Core.Saving
             // vieja no anotó sus herencias ni guardó nada hasta los 18: se leen vacías.
             [96] = save => { },
 
-            // 97 → 98: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
-            // cartas esperando: las primeras llegan en el mes que viene.
+            // 97 → 98: la noche (D8-E2). Una partida vieja nunca salió con el juego anotándolo: no
+            // tiene noches en "Tus noches", ni costumbre para volver, ni denuncias.
             [97] = save => { },
+
+            // 98 → 99: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
+            // cartas esperando: las primeras llegan en el mes que viene.
+            [98] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

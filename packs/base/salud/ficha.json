@@ -56,6 +56,12 @@
       "marca": "tuvo_accidente_transito"
     },
     {
+      "id": "diagnostico.contusion",
+      "marca": "tuvo_contusion",
+      "remedio": "remedio.paracetamol",
+      "agudo": true
+    },
+    {
       "id": "diagnostico.apendicitis",
       "marca": "operado_apendice"
     },
@@ -242,6 +248,11 @@
         {
           "id": "causa.turnos_de_noche",
           "si": "jugador.oficio == 'oficio.garzon'",
+          "por": 1.5
+        },
+        {
+          "id": "causa.noches_afuera",
+          "si": "jugador.noches_del_mes >= 8",
           "por": 1.5
         }
       ]

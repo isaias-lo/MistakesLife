@@ -204,6 +204,13 @@ namespace MistakesLife.Core.Content
         public SealOddsDefinition? SealOdds { get; set; }
 
         /// <summary>
+        /// La noche del país (D8-E2): cómo se puede volver a la casa después de salir y qué tan
+        /// riesgosa es cada forma. Si falta, salir de noche no tiene vuelta que elegir.
+        /// </summary>
+        [JsonProperty("noche")]
+        public NightDefinition? Night { get; set; }
+
+        /// <summary>
         /// Las uniones que la ley del país reconoce (por ejemplo "union.chile.matrimonio"
         /// y "union.chile.auc"), para jugador.unirse('union.x'). Cómo se termina cada una
         /// (un divorcio en el juzgado, un aviso en el Registro Civil) lo dicen sus eventos.
