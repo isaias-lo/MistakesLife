@@ -458,6 +458,10 @@ namespace MistakesLife.Core.Saving
                     Status = l.Status.ToString(), DecidedWeek = l.DecidedDate?.TotalWeeks, AppealWeek = l.AppealDate?.TotalWeeks,
                     AppealWithReport = l.AppealWithReport, PaidDays = l.PaidDays, Ended = l.Ended, WorkRelated = l.WorkRelated,
                 }).ToList(),
+                NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
+                NightRide = c.NightRide.Length == 0 ? null : c.NightRide,
+                NightsByMonth = c.NightsByMonth.Count == 0 ? null : c.NightsByMonth.OrderBy(p => p.Key).ToDictionary(p => p.Key, p => p.Value),
+                PoliceReports = c.PoliceReports.Count == 0 ? null : c.PoliceReports.Select(r => new PoliceReportData { Kind = r.Kind, Week = r.Date.TotalWeeks, Filed = r.Filed }).ToList(),
                 Disability = c.Disability == null ? null : new DisabilityData
                 {
                     ProposedWeek = c.Disability.Proposed.TotalWeeks, CauseId = c.Disability.CauseId, SequelId = c.Disability.SequelId,
