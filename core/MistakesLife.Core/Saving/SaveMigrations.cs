@@ -577,9 +577,13 @@ namespace MistakesLife.Core.Saving
             // primera vez que vas.
             [95] = save => { },
 
-            // 96 → 97: arrendar tu casa propia (D7b-3b). Una casa guardada no tiene aviso ni arrendatario:
-            // se lee sin arriendo y el dueño la publica cuando quiera.
+            // 96 → 97: las herencias que te tocaron y lo heredado siendo menor (herencia F2c). Una partida
+            // vieja no anotó sus herencias ni guardó nada hasta los 18: se leen vacías.
             [96] = save => { },
+
+            // 97 → 98: arrendar tu casa propia (D7b-3b). Una casa guardada no tiene aviso ni arrendatario:
+            // se lee sin arriendo y el dueño la publica cuando quiera.
+            [97] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
