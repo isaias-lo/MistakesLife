@@ -55,8 +55,8 @@ namespace MistakesLife.Unity
             }
 
             AppBrand brand = Theme.JobPortalBrand(portal.Brand);
-            Prepare(home: false, title: string.Empty, back: DrawHome);
-            JobPortalTheme(brand, portal);
+            Prepare(home: false, title: string.Empty, back: DrawHome, logoId: AppLogos.ForApp(portal.AppId, portal.Brand));
+            JobPortalTheme(brand, portal, presenter.Text("ui.vacante.para_ti"));
 
             RectTransform header = UiFactory.Column(_body, "Franja de la marca", PortalPadding, 20, brand.Header);
             header.GetComponent<VerticalLayoutGroup>().padding.top = 4;
@@ -133,7 +133,7 @@ namespace MistakesLife.Unity
             count == 1 ? presenter.Text("ui.vacante.un_aviso") : presenter.Text("ui.vacante.n_avisos", count);
 
         /// <summary>Los colores de la marca en todo el celular: la franja de arriba, el fondo, la hora y la señal.</summary>
-        private void JobPortalTheme(AppBrand brand, JobPortalView portal)
+        private void JobPortalTheme(AppBrand brand, JobPortalView portal, string page)
         {
             _screenImage.color = brand.Header;
             _scrollImage.color = brand.Screen;
@@ -151,12 +151,11 @@ namespace MistakesLife.Unity
                 _appTitle.font = title;
             }
 
-            // El logo: el nombre en minúscula con su punto de color ("laburo.").
-            _appTitle.richText = true;
-            _appTitle.fontSize = TextSize.ScreenTitle;
+            // Arriba va el logo de la marca (07-12-2026, en Prepare) y la página en que estás, nunca el nombre de la app.
+            _appTitle.fontSize = TextSize.Subtitle;
             _appTitle.fontStyle = FontStyles.Normal;
             _appTitle.color = brand.HeaderInk;
-            _appTitle.text = portal.Name.ToLowerInvariant() + "<color=#" + ColorUtility.ToHtmlStringRGB(brand.LogoDot) + ">.</color>";
+            _appTitle.text = page;
             BodyLayout(0, 0);
         }
 
@@ -442,8 +441,8 @@ namespace MistakesLife.Unity
             }
 
             AppBrand brand = Theme.JobPortalBrand(portal.Brand);
-            Prepare(home: false, title: string.Empty, back: () => DrawJobPortal(false));
-            JobPortalTheme(brand, portal);
+            Prepare(home: false, title: string.Empty, back: () => DrawJobPortal(false), logoId: AppLogos.ForApp(portal.AppId, portal.Brand));
+            JobPortalTheme(brand, portal, presenter.Text("ui.vacante.el_aviso"));
 
             RectTransform hero = UiFactory.Child(_body, "Icono grande");
             hero.gameObject.AddComponent<Image>().color = brand.IconTile ? Theme.JobTile(posting.RubroId) : brand.Header;
