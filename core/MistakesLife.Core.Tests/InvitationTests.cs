@@ -1,5 +1,6 @@
 using System.Linq;
 using MistakesLife.Core.Characters;
+using MistakesLife.Core.Events;
 using MistakesLife.Core.Education;
 using MistakesLife.Core.Game;
 using MistakesLife.Core.Life;
@@ -51,10 +52,35 @@ namespace MistakesLife.Core.Tests
                     session.Choose(session.Pending.AvailableOptions[0]);
                 }
 
+                if (Waiting(session, eventId) != null)
+                {
+                    return true;
+                }
+
                 session.Advance(1);
             }
 
-            return session.Pending?.EventId == eventId;
+            return Waiting(session, eventId) != null;
+        }
+
+        /// <summary>
+        /// El momento que espera respuesta: el pendiente o, si es una decisión chica, su carta del mes
+        /// (no detiene el tiempo: espera junto a las demás hasta que la contestes).
+        /// </summary>
+        private static PendingEvent? Waiting(LifeSession session, string eventId) =>
+            session.Pending?.EventId == eventId ? session.Pending : session.Cards.FirstOrDefault(c => c.EventId == eventId);
+
+        /// <summary>Contesta la invitación que espera, sea momento o carta.</summary>
+        private static void Answer(LifeSession session, int option)
+        {
+            if (session.Pending?.EventId == "evento.invitacion.colegio")
+            {
+                session.Choose(option);
+                return;
+            }
+
+            int card = session.Cards.ToList().FindIndex(c => c.EventId == "evento.invitacion.colegio");
+            session.ChooseCard(card, option);
         }
 
         /// <summary>
@@ -80,7 +106,7 @@ namespace MistakesLife.Core.Tests
                 for (int i = 0; i < 52; i++)
                 {
                     Chemistry(world, mate);
-                    if (UntilEvent(session, "evento.invitacion.colegio", 1) && session.Pending!.PersonId == mate.Id)
+                    if (UntilEvent(session, "evento.invitacion.colegio", 1) && Waiting(session, "evento.invitacion.colegio")!.PersonId == mate.Id)
                     {
                         return (session, mate);
                     }
@@ -122,7 +148,7 @@ namespace MistakesLife.Core.Tests
         {
             (LifeSession session, Character mate) = Invited();
             World world = session.World;
-            session.Choose(0);
+            Answer(session, 0);
             Assert.Equal(RelationshipBond.Friend, RelationshipRules.Feelings(world, world.Player, mate).Bond);
         }
 
@@ -131,7 +157,7 @@ namespace MistakesLife.Core.Tests
         {
             (LifeSession session, Character mate) = Invited();
             World world = session.World;
-            session.Choose(1);
+            Answer(session, 1);
             Assert.NotEqual(RelationshipBond.Friend, RelationshipRules.Feelings(world, world.Player, mate).Bond);
         }
 

@@ -607,5 +607,20 @@
   "diario.herencia.hasta_los_18": "Te tocó una parte de una herencia. Como sos menor de edad, la guarda quien te cría hasta que cumplas 18.",
   "diario.herencia.testamento": "Dejó un testamento y te eligió a vos: te dejó la parte que la ley le permitía dejarle a quien quisiera.",
   "diario.herencia.sin_bienes": "Las deudas de la herencia eran más que lo que dejó: no heredaste nada, pero tampoco tenés que pagarlas.",
-  "ui.carta.toca.pega": "El laburo"
+  "ui.carta.toca.pega": "El laburo",
+  "evento.carta.ayudar_en_casa": "{persona} llega cansada y te pide ayuda con la merienda mientras estás jugando.",
+  "evento.carta.volver_tarde": "Se te hizo tarde y el colectivo nocturno pasa cada media hora.",
+  "opcion.carta.volver_tarde.micro": "Esperás el colectivo con frío.",
+  "evento.carta.almuerzo_pega": "{persona} te invita a almorzar afuera con el equipo, pero trajiste tu vianda.",
+  "opcion.carta.almuerzo_pega.colacion": "Te quedás con tu vianda.",
+  "evento.carta.curso_online": "Te aparece un curso en línea de algo que te serviría en el laburo.",
+  "evento.carta.pedir_opinion_jefe": "Llevás meses en el laburo y nadie te dijo cómo lo estás haciendo.",
+  "evento.carta.tareas_casa_pareja": "Hay platos acumulados y {persona} te mira con cara de \"te toca\".",
+  "opcion.carta.tareas_casa_pareja.hacer": "Lavás todo.",
+  "evento.carta.reunion_apoderados": "Hoy es la reunión de padres y venís llegando del laburo.",
+  "opcion.carta.reunion_apoderados.no": "No vas; le pedís el resumen a otro padre.",
+  "evento.carta.acto_colegio": "{persona} tiene un acto en el colegio a media mañana, en horario del laburo.",
+  "evento.carta.prestar_tarea": "{persona} no llegó a hacer la tarea y te pide la tuya para copiarla antes de que entre la seño.",
+  "evento.carta.pagar_cuenta": "Llega la cuenta después de unas birras con {persona}.",
+  "evento.carta.taller_mayor": "El municipio abrió un taller para personas mayores cerca de tu casa."
 }

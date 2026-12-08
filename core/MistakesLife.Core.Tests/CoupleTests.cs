@@ -228,6 +228,13 @@ namespace MistakesLife.Core.Tests
                     session.Choose(session.Pending.AvailableOptions[0]);
                 }
 
+                // Las decisiones chicas llegan en carta y no detienen el tiempo: se contestan igual.
+                while (session.Cards.Count > 0)
+                {
+                    seen.Add(session.Cards[0].EventId);
+                    session.ChooseCard(0, 0);
+                }
+
                 RelationshipRules.Edit(session.World, other, Player(session)).Affection = 70;
                 session.Advance(1);
             }

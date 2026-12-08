@@ -18,9 +18,11 @@ namespace MistakesLife.Core.Analysis
         private readonly int[] _working = new int[MaxAge + 1];
         private readonly int[] _informal = new int[MaxAge + 1];
         private readonly int[] _searching = new int[MaxAge + 1];
+        private readonly int[] _aliveWomen = new int[MaxAge + 1];
+        private readonly int[] _workingWomen = new int[MaxAge + 1];
 
         /// <summary>Anota a una persona viva en su cumpleaños número <paramref name="age"/>.</summary>
-        internal void Record(int age, bool working, bool informal, bool searching)
+        internal void Record(int age, bool working, bool informal, bool searching, bool woman = false)
         {
             if (age < 0 || age > MaxAge)
             {
@@ -28,9 +30,19 @@ namespace MistakesLife.Core.Analysis
             }
 
             _alive[age]++;
+            if (woman)
+            {
+                _aliveWomen[age]++;
+            }
+
             if (working)
             {
                 _working[age]++;
+                if (woman)
+                {
+                    _workingWomen[age]++;
+                }
+
                 if (informal)
                 {
                     _informal[age]++;
@@ -51,6 +63,8 @@ namespace MistakesLife.Core.Analysis
                 _working[age] += other._working[age];
                 _informal[age] += other._informal[age];
                 _searching[age] += other._searching[age];
+                _aliveWomen[age] += other._aliveWomen[age];
+                _workingWomen[age] += other._workingWomen[age];
             }
         }
 
@@ -59,6 +73,13 @@ namespace MistakesLife.Core.Analysis
 
         /// <summary>Tasa de ocupación del tramo: años trabajando sobre años vividos, en %.</summary>
         public double PercentWorking(int from, int to) => Percent(Sum(_working, from, to), Alive(from, to));
+
+        /// <summary>Tasa de ocupación de las mujeres del tramo, en %.</summary>
+        public double PercentWorkingWomen(int from, int to) => Percent(Sum(_workingWomen, from, to), Sum(_aliveWomen, from, to));
+
+        /// <summary>Tasa de ocupación de los hombres del tramo, en %.</summary>
+        public double PercentWorkingMen(int from, int to) =>
+            Percent(Sum(_working, from, to) - Sum(_workingWomen, from, to), Alive(from, to) - Sum(_aliveWomen, from, to));
 
         /// <summary>De los que trabajan en el tramo, cuántos sin contrato, en %.</summary>
         public double PercentInformalOfWorkers(int from, int to) => Percent(Sum(_informal, from, to), Sum(_working, from, to));

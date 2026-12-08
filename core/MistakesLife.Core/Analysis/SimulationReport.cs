@@ -277,8 +277,8 @@ namespace MistakesLife.Core.Analysis
             sb.AppendLine();
             sb.AppendLine("## Trabajo por tramo de edad (en cada cumpleaños, solo los vivos)");
             sb.AppendLine();
-            sb.AppendLine("| Tramo | Años vividos | Trabajan % | Informales (de los que trabajan) % | Desempleo % |");
-            sb.AppendLine("|---|---:|---:|---:|---:|");
+            sb.AppendLine("| Tramo | Años vividos | Trabajan % | Mujeres trabajan % | Hombres trabajan % | Informales (de los que trabajan) % | Desempleo % |");
+            sb.AppendLine("|---|---:|---:|---:|---:|---:|---:|");
             foreach (var (from, to) in WorkAgeGroups)
             {
                 if (WorkByAge.Alive(from, to) == 0)
@@ -286,7 +286,7 @@ namespace MistakesLife.Core.Analysis
                     continue;
                 }
 
-                sb.AppendLine($"| {from} a {to} | {WorkByAge.Alive(from, to)} | {WorkByAge.PercentWorking(from, to).ToString("0.0", ci)} | {WorkByAge.PercentInformalOfWorkers(from, to).ToString("0.0", ci)} | {WorkByAge.PercentUnemployed(from, to).ToString("0.0", ci)} |");
+                sb.AppendLine($"| {from} a {to} | {WorkByAge.Alive(from, to)} | {WorkByAge.PercentWorking(from, to).ToString("0.0", ci)} | {WorkByAge.PercentWorkingWomen(from, to).ToString("0.0", ci)} | {WorkByAge.PercentWorkingMen(from, to).ToString("0.0", ci)} | {WorkByAge.PercentInformalOfWorkers(from, to).ToString("0.0", ci)} | {WorkByAge.PercentUnemployed(from, to).ToString("0.0", ci)} |");
             }
 
             sb.AppendLine();

@@ -56,7 +56,9 @@ namespace MistakesLife.Core.Events
                 return "salud";
             }
 
-            if (effect.StartsWith("persona."))
+            // La persona del momento, tu familia directa, tu pareja o alguien nuevo que conoces.
+            if (effect.StartsWith("persona.") || effect.StartsWith("jugador.madre.") || effect.StartsWith("jugador.padre.")
+                || effect.StartsWith("jugador.pareja.") || effect.StartsWith("jugador.conocer("))
             {
                 return "gente";
             }
