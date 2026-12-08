@@ -59,6 +59,14 @@ namespace MistakesLife.Core.Saving
                 {
                     var quote = new StockQuote(q.InstrumentId, q.Price) { CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, ChairId = q.ChairId, LastDividend = q.LastDividend };
                     quote.Restore(q.DayCloses, q.WeekCloses);
+                    if (q.Succession is ManagerSuccessionData s)
+                    {
+                        quote.Succession = new ManagerSuccession(s.CandidateId, s.RivalId, s.OutgoingId, new GameDate(s.InterviewWeek), new GameDate(s.DecisionWeek), s.ViaContacts)
+                        {
+                            Answer = s.Answer, Decided = s.Decided, Won = s.Won,
+                        };
+                    }
+
                     market.Add(quote);
                 }
 

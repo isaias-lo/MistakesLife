@@ -101,6 +101,7 @@
   "ui.celular.solo_correo": "No tienes celular, pero sí tienes correo.",
   "ui.celular.app_vacia": "Todavía no hay nada aquí.",
   "ui.correo.titulo": "Correo",
+  "ui.correo.recibidos": "Recibidos",
   "ui.correo.vacio": "No tienes correos.",
   "ui.correo.sin_leer": "{0} sin leer",
   "ui.boton.volver": "Volver",

@@ -236,6 +236,9 @@ namespace MistakesLife.Core.Content
         public CareerPositionDefinition GetCareerPosition(string id) =>
             _careerPositions.TryGetValue(id, out CareerPositionDefinition? position) ? position : throw new KeyNotFoundException($"No existe el cargo '{id}'.");
 
+        /// <summary>Busca un cargo por su id.</summary>
+        public bool TryGetCareerPosition(string id, out CareerPositionDefinition? position) => _careerPositions.TryGetValue(id, out position);
+
         /// <summary>Una tarea de la pega de una carrera (D5b).</summary>
         public CareerTaskDefinition GetCareerTask(string id) =>
             _careerTasks.TryGetValue(id, out CareerTaskDefinition? task) ? task : throw new KeyNotFoundException($"No existe la tarea '{id}'.");
@@ -2847,7 +2850,8 @@ namespace MistakesLife.Core.Content
             }
 
             var positionIds = new HashSet<string>(StringComparer.Ordinal);
-            IReadOnlyList<CareerPositionDefinition>? shared = career.Positions.Count > 0 ? ValidateLadder(where, career, career.Positions, positionIds) : null;
+            CareerPositionDefinition? sharedBoard = null;
+            IReadOnlyList<CareerPositionDefinition>? shared = career.Positions.Count > 0 ? ValidateLadder(where, career, career.Positions, positionIds, out sharedBoard) : null;
             foreach (CareerAreaDefinition area in career.Areas)
             {
                 string areaWhere = $"{where}, {area.Id}";
@@ -2865,9 +2869,11 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(areaWhere, "sueldo_relativo debe ser mayor que 0."));
                 }
 
+                CareerPositionDefinition? board = sharedBoard;
                 IReadOnlyList<CareerPositionDefinition>? ladder = area.Positions != null && area.Positions.Count > 0
-                    ? ValidateLadder(areaWhere, career, area.Positions, positionIds)
+                    ? ValidateLadder(areaWhere, career, area.Positions, positionIds, out board)
                     : shared;
+                area.BoardPosition = board;
                 if (ladder == null || ladder.Count == 0)
                 {
                     _errors.Add(new ContentError(areaWhere, "no tiene cargos: define \"cargos\" en la carrera o en el área."));
@@ -2883,10 +2889,19 @@ namespace MistakesLife.Core.Content
         /// Revisa una escalera de cargos y enlaza cada cargo con sus siguientes y su anterior.
         /// Todo cargo debe poder alcanzarse desde el primero, y por un solo camino.
         /// </summary>
-        private IReadOnlyList<CareerPositionDefinition> ValidateLadder(string where, CareerDefinition career, List<CareerPositionDefinition> positions, HashSet<string> careerPositionIds)
+        private IReadOnlyList<CareerPositionDefinition> ValidateLadder(string where, CareerDefinition career, List<CareerPositionDefinition> allPositions, HashSet<string> careerPositionIds, out CareerPositionDefinition? board)
         {
+            // El cargo que nombra el directorio (gerente general) no va en la escalera: se valida aparte.
+            List<CareerPositionDefinition> positions = allPositions.Where(p => !p.ByBoard).ToList();
+            List<CareerPositionDefinition> boardPositions = allPositions.Where(p => p.ByBoard).ToList();
+            board = boardPositions.FirstOrDefault();
+            if (boardPositions.Count > 1)
+            {
+                _errors.Add(new ContentError(where, "solo un cargo de la escalera puede ser \"directorio\"."));
+            }
+
             var byId = new Dictionary<string, CareerPositionDefinition>(StringComparer.Ordinal);
-            foreach (CareerPositionDefinition position in positions)
+            foreach (CareerPositionDefinition position in allPositions)
             {
                 string positionWhere = $"{where}, {position.Id}";
                 position.CareerId = career.Id;
@@ -2928,6 +2943,12 @@ namespace MistakesLife.Core.Content
                         continue;
                     }
 
+                    if (target.ByBoard)
+                    {
+                        _errors.Add(new ContentError($"{where}, {position.Id}", $"siguientes: al cargo '{nextId}' no se asciende, lo nombra el directorio (usa \"desde\" en ese cargo)."));
+                        continue;
+                    }
+
                     if (target == positions[0] || (target.Previous != null && target.Previous != position))
                     {
                         _errors.Add(new ContentError($"{where}, {position.Id}", $"siguientes: al cargo '{nextId}' ya se llega desde otro; cada cargo tiene un solo anterior."));
@@ -2964,6 +2985,19 @@ namespace MistakesLife.Core.Content
             foreach (CareerPositionDefinition position in positions.Where(p => !reached.Contains(p)))
             {
                 _errors.Add(new ContentError($"{where}, {position.Id}", "no se llega a este cargo desde el primero de la escalera."));
+            }
+
+            foreach (CareerPositionDefinition position in boardPositions)
+            {
+                position.NextPositions = new List<CareerPositionDefinition>();
+                if (position.From == null || !byId.TryGetValue(position.From, out CareerPositionDefinition? from) || from.ByBoard)
+                {
+                    _errors.Add(new ContentError($"{where}, {position.Id}", "un cargo \"directorio\" necesita \"desde\": el cargo de esta escalera desde el que el directorio elige."));
+                    continue;
+                }
+
+                position.Previous = from;
+                position.Depth = from.Depth + 1;
             }
 
             return positions;
@@ -3105,6 +3139,11 @@ namespace MistakesLife.Core.Content
                     keys.AddRange(Economy.StockMeetingRules.Journals);
                     keys.Add(Economy.StockMeetingRules.MeetingEvent);
                     keys.Add(Economy.StockMeetingRules.MeetingEvent + ".noticia");
+                }
+
+                if (market.GeneralManager != null)
+                {
+                    keys.AddRange(Economy.ManagerSuccessionRules.Journals);
                 }
 
                 foreach (string happening in market.Events.Select(e => e.Id).Concat(new[] { Economy.StockMarketRules.DividendEvent, Economy.StockMarketRules.ManagerEvent, Economy.StockMarketRules.CrashEvent }))
@@ -4471,6 +4510,17 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "junta: la citación llega al menos una semana antes y dentro del año, la junta va antes del dividendo, controlador + fondos no pasa de 1, en_contra_max va de 0 a 1 y el directorio tiene al menos 3 sillas."));
                 }
 
+                GeneralManagerDefinition? manager = market.GeneralManager;
+                if (manager != null)
+                {
+                    if (manager.LeavePerYear < 0 || manager.LeavePerYear > 1 || manager.Internal < 0 || manager.Internal > 1 || manager.ByContacts < 0 || manager.ByContacts > 1
+                        || manager.ContactsWeight < 0 || manager.ContactsWeight > 1 || manager.Salary <= 0 || manager.MinMonths < 0 || manager.MinPerformance < 0 || manager.MinPerformance > 100
+                        || manager.MinTrust < 0 || manager.MinTrust > 100 || manager.InterviewWeeks < 1 || manager.DecisionWeeks < 1 || manager.ResultsMonths.Any(m => m < 1 || m > 12))
+                    {
+                        _errors.Add(new ContentError(where, "gerencia: salida_anual, internos, por_conocidos y peso_conocidos van de 0 a 1; sueldo mayor que 0; desempeno_minimo y confianza_minima de 0 a 100; las semanas al menos 1; meses_resultados de 1 a 12."));
+                    }
+                }
+
                 if (market.Instruments.Any(i => i.SharesOutstanding < 0))
                 {
                     _errors.Add(new ContentError(where, "acciones_emitidas no es negativo."));
@@ -4750,7 +4800,7 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, "un momento con actividad, fecha o a_pedido necesita con quién (con) o dónde (lugar): sin persona ni lugar con nombre, no detiene el tiempo."));
             }
 
-            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate && !ev.OnStockCrash && !ev.OnStockEmployerEvent && !ev.OnStockMeeting)
+            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate && !ev.OnStockCrash && !ev.OnStockEmployerEvent && !ev.OnStockMeeting && !ev.OnBoardInterview)
             {
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)

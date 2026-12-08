@@ -92,8 +92,17 @@ namespace MistakesLife.Unity
         /// <summary>Para las capturas: deja la pantalla bajada hasta la tarjeta de la junta de accionistas.</summary>
         public static bool ShowMeetingForCapture { get; set; }
 
+        /// <summary>Para las capturas: lleva la ficha hasta el camino a gerente general (parte 4c).</summary>
+        public static bool ShowCareerForCapture { get; set; }
+
         /// <summary>Hasta dónde bajar en las capturas: la tarjeta de la junta en Hoy, y en la ficha quién vota (para que se vean los botones de votar).</summary>
         private static RectTransform? _meetingCard;
+
+        /// <summary>Hasta dónde bajar en las capturas del camino a gerente general.</summary>
+        private static RectTransform? _careerCard;
+
+        /// <summary>Lo último del camino a gerente general (la otra persona, si hay): la captura baja hasta que se vea.</summary>
+        private static RectTransform? _careerEnd;
 
         /// <summary>Lo que contestó la corredora a tu última orden (se muestra una vez, arriba de Lo tuyo).</summary>
         private static BankAnswerView? _answer;
@@ -110,6 +119,8 @@ namespace MistakesLife.Unity
 
             Tabs(frame, page);
             _meetingCard = null;
+            _careerCard = null;
+            _careerEnd = null;
             switch (page)
             {
                 case Page.Market:
@@ -134,10 +145,14 @@ namespace MistakesLife.Unity
             {
                 ScrollTo(frame.Body, _meetingCard);
             }
+            else if (ShowCareerForCapture && _careerCard != null)
+            {
+                ScrollTo(frame.Body, _careerCard, _careerEnd);
+            }
         }
 
         /// <summary>Baja la lista hasta que esa tarjeta quede arriba (solo para las capturas: en el juego, el jugador baja con el dedo).</summary>
-        private static void ScrollTo(RectTransform body, RectTransform target)
+        private static void ScrollTo(RectTransform body, RectTransform target, RectTransform? end = null)
         {
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(body);
@@ -157,6 +172,14 @@ namespace MistakesLife.Unity
             var corners = new Vector3[4];
             target.GetWorldCorners(corners);
             float top = body.rect.yMax - body.InverseTransformPoint(corners[1]).y;
+            if (end != null)
+            {
+                // Si la tarjeta y lo que sigue no caben enteros, baja hasta que se vea el final: la búsqueda y la otra persona.
+                end.GetWorldCorners(corners);
+                float bottom = body.rect.yMax - body.InverseTransformPoint(corners[0]).y;
+                top = Mathf.Max(top, bottom - viewport.rect.height + 80f);
+            }
+
             scroll.verticalNormalizedPosition = Mathf.Clamp01(1f - ((top - 40f) / hidden));
         }
 
@@ -474,6 +497,11 @@ namespace MistakesLife.Unity
             {
                 Kicker(frame.Body, presenter.Text("ui.mercado.junta.titulo").ToUpperInvariant(), Theme.MercadoYours);
                 Meeting(frame, card.Meeting, false, Page.Card, instrumentId);
+            }
+
+            if (card.Career != null)
+            {
+                Career(frame, card.Career);
             }
 
             if (card.Manager != null)
@@ -833,6 +861,42 @@ namespace MistakesLife.Unity
             Moves.FadeIn(card.gameObject);
         }
 
+        /// <summary>
+        /// Parte 4c: tu camino a gerente general en la ficha de tu empresa. Lo que cumples va con ✓ y
+        /// lo que falta con ·, siempre con palabras; si hay búsqueda, la otra persona con su cara. Si ya
+        /// eres gerente general, el candado de tus acciones (con palabra, no solo color).
+        /// </summary>
+        private static void Career(Frame frame, MercadoCareerView career)
+        {
+            RectTransform card = UiFactory.Column(frame.Body, "Gerencia general", 20, 8, Theme.MercadoCard);
+            _careerCard ??= card;
+            Kicker(card, career.Title.ToUpperInvariant(), Theme.MercadoYours);
+            UiFactory.Label(card, career.Subtitle, TextSize.Note, Theme.MercadoMuted, FontStyles.Normal, Face.Mono);
+            foreach (MercadoCheckView check in career.Checks)
+            {
+                UiFactory.Label(card, (check.Done ? "✓ " : "· ") + check.Label, TextSize.Note, check.Done ? Theme.MercadoInk : Theme.MercadoMuted,
+                    check.Done ? FontStyles.Bold : FontStyles.Normal, Face.Mono);
+            }
+
+            if (career.StatusLabel.Length > 0)
+            {
+                RectTransform status = UiFactory.Column(card, "Búsqueda", 16, 0, Theme.MercadoSoft);
+                UiFactory.Label(status, career.StatusLabel, TextSize.Note, Theme.MercadoInk, FontStyles.Bold);
+            }
+
+            if (career.LockLabel.Length > 0)
+            {
+                RectTransform lockBox = UiFactory.Column(card, "Bloqueo", 16, 0, Theme.MercadoSoft);
+                UiFactory.Label(lockBox, career.LockLabel, TextSize.Note, career.Locked ? Theme.MercadoDown : Theme.MercadoInk, career.Locked ? FontStyles.Bold : FontStyles.Normal);
+            }
+
+            Moves.FadeIn(card.gameObject);
+            if (career.Rival != null)
+            {
+                _careerEnd ??= Person(frame, career.Rival, false);
+            }
+        }
+
         /// <summary>Quién tiene los votos: su nombre y su parte escrita, y debajo una barra quieta con su largo (la tuya en el color de lo tuyo y siempre visible).</summary>
         private static void Owner(RectTransform parent, MercadoOwnerView owner)
         {
@@ -869,7 +933,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Una persona de la empresa: su foto carnet, su nombre y qué hace ahí. Tu gente lleva su estrella.</summary>
-        private static void Person(Frame frame, MercadoPersonView person, bool yours)
+        private static RectTransform Person(Frame frame, MercadoPersonView person, bool yours)
         {
             RectTransform card = Row(frame.Body, "Persona", 16);
             UiFactory.RoundedImage(card.gameObject, Theme.MercadoCard).raycastTarget = false;
@@ -887,6 +951,7 @@ namespace MistakesLife.Unity
             Title(text, person.Name, TextSize.Emphasis, Theme.MercadoInk);
             UiFactory.Label(text, (yours ? "★ " : string.Empty) + person.Role, TextSize.Note, yours ? Theme.MercadoYours : Theme.MercadoMuted,
                 yours ? FontStyles.Bold : FontStyles.Normal);
+            return card;
         }
 
         /// <summary>

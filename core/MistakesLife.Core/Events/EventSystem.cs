@@ -299,7 +299,8 @@ namespace MistakesLife.Core.Events
             || (ev.OnFlechazoDate && FlechazoRules.IsDue(world, player))
             || (ev.OnStockCrash && Economy.StockMarketRules.CrashedNow(world, player))
             || (ev.OnStockEmployerEvent && Economy.StockMarketRules.EmployerEventNow(world, player) != null)
-            || (ev.OnStockMeeting && Economy.StockMeetingRules.InPersonNow(world, player) != null);
+            || (ev.OnStockMeeting && Economy.StockMeetingRules.InPersonNow(world, player) != null)
+            || (ev.OnBoardInterview && Economy.ManagerSuccessionRules.InterviewNow(world, player) != null);
 
         private static bool HappenedThisYear(World world, EventDefinition ev, Character player) =>
             world.EventHistory.Any(r => r.EventId == ev.Id && r.CharacterId == player.Id && world.Date.WeeksSince(r.Date) < GameDate.WeeksPerYear);
