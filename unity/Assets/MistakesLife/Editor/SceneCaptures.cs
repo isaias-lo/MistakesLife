@@ -674,6 +674,9 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-1.png"), birthStep: 1);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-2.png"), birthStep: 2);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-3.png"), birthStep: 3);
+            // Crear tu vida (P4c): la ficha "¿Quién eres?" con un dado por fila y la lista de comunas.
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-crear-tu-vida.png"), birthStep: 4);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-crear-tu-vida-comuna.png"), birthStep: 5);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-piel.png"), faceTab: "piel");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-pelo.png"), faceTab: "pelo");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-cara.png"), faceTab: "cara");
