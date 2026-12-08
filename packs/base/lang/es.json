@@ -984,5 +984,17 @@
   "ui.cara.va.mejora": "mejora",
   "ui.cara.va.igual": "igual",
   "ui.cara.va.empeora": "empeora",
-  "ui.cara.va.desde": "{0} desde el mes pasado"
+  "ui.cara.va.desde": "{0} desde el mes pasado",
+  "ui.carpeta.linea.meses_debe": "Meses que debía",
+  "ui.carpeta.linea.ley": "Ley",
+  "papel.cobro_arriendo": "Cobro de arriendo por escrito",
+  "papel.timbre.cobro_arriendo": "Enviado",
+  "papel.nota.cobro_arriendo": "Le escribiste a tu arrendatario cuánto te debe y hasta cuándo tiene para pagar. Lo firmaste tú.",
+  "papel.demanda_arriendo": "Demanda por arriendo impago",
+  "papel.timbre.demanda_arriendo": "Presentada",
+  "papel.timbre.demanda_arriendo.en_curso": "En curso",
+  "papel.timbre.demanda_arriendo.terminada": "Terminada",
+  "papel.nota.demanda_arriendo": "La presentó tu abogado en el juzgado. Mientras dura el juicio, tu arrendatario no paga.",
+  "ley.chile.devuelveme_mi_casa": "Ley 21.461 «Devuélveme mi casa»",
+  "ley.argentina.desalojo": "Juicio de desalojo (Código Civil y Comercial, art. 1222)"
 }

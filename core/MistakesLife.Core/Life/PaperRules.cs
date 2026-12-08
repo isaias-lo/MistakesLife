@@ -24,8 +24,14 @@ namespace MistakesLife.Core.Life
         /// <summary>La credencial de una junta de accionistas a la que fuiste en persona (Mercado 4b, idea 14).</summary>
         public const string Meeting = "junta";
 
+        /// <summary>El cobro por escrito a tu arrendatario, con tu firma (D7b-3b-2, idea 5).</summary>
+        public const string RentDemand = "cobro_arriendo";
+
+        /// <summary>La demanda contra tu arrendatario que no paga (D7b-3b-2).</summary>
+        public const string RentLawsuit = "demanda_arriendo";
+
         /// <summary>Todos los papeles que puede haber.</summary>
-        public static readonly string[] Kinds = { Contract, Severance, Degree, School, Lease, Deed, SickLeave, Disability, Meeting };
+        public static readonly string[] Kinds = { Contract, Severance, Degree, School, Lease, Deed, SickLeave, Disability, Meeting, RentDemand, RentLawsuit };
 
         /// <summary>Las pestañas de la carpeta, en orden.</summary>
         public static readonly string[] Groups = { "trabajo", "estudios", "casa", "dinero", "salud" };
@@ -43,6 +49,8 @@ namespace MistakesLife.Core.Life
                     return "estudios";
                 case Lease:
                 case Deed:
+                case RentDemand:
+                case RentLawsuit:
                     return "casa";
                 case Meeting:
                     return "dinero";

@@ -23,5 +23,7 @@
   {"id": "correo.chile.contribuciones.paga", "remitente": "remitente.tesoreria", "tema": "estado", "al_anotar": ["diario.impuesto.chile.contribuciones.paga"]},
   {"id": "correo.chile.contribuciones.exenta", "remitente": "remitente.tesoreria", "tema": "estado", "al_anotar": ["diario.impuesto.chile.contribuciones.exenta"]},
   {"id": "correo.chile.casa.postulantes", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.postulantes"]},
-  {"id": "correo.chile.casa.arriendo_termina", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.arriendo_termina"]}
+  {"id": "correo.chile.casa.arriendo_termina", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.arriendo_termina"]},
+  {"id": "correo.chile.casa.demanda", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.casa.demanda"]},
+  {"id": "correo.chile.casa.lanzamiento", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.casa.lanzamiento"]}
 ]

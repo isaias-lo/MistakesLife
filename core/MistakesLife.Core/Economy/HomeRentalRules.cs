@@ -161,7 +161,63 @@ namespace MistakesLife.Core.Economy
             "ui.arrendar.todos_pasados",
             "ui.arrendar.garantia_carta",
             "ui.ano.tu_casa",
+            "ui.arrendar.recibo.no_llego",
+            "ui.arrendar.cobro.debe_uno",
+            "ui.arrendar.cobro.debe",
+            "ui.arrendar.cobro.timbre.atrasado",
+            "ui.arrendar.cobro.timbre.cobrado",
+            "ui.arrendar.cobro.timbre.cuotas",
+            "ui.arrendar.cobro.timbre.juicio",
+            "ui.arrendar.cobro.te_debe",
+            "ui.arrendar.cobro.cubre",
+            "ui.arrendar.cobro.cubre_uno",
+            "ui.arrendar.cobro.cubre_meses",
+            "ui.arrendar.cobro.boton.cobrar",
+            "ui.arrendar.cobro.boton.cuotas",
+            "ui.arrendar.cobro.boton.demandar",
+            "ui.arrendar.cobro.boton.anticipada",
+            "ui.arrendar.cobro.cuota",
+            "ui.arrendar.cobro.pierdes",
+            "ui.arrendar.cobro.abogado",
+            "ui.arrendar.cobro.nota.cuotas",
+            "ui.arrendar.cobro.nota.juicio",
+            "ui.arrendar.cobro.nota.cobrado",
+            "ui.arrendar.cobro.nota.atrasado",
+            "ui.arrendar.paso.no_pago",
+            "ui.arrendar.paso.no_pago_nota",
+            "ui.arrendar.paso.chile.cobro",
+            "ui.arrendar.paso.chile.cobro_nota",
+            "ui.arrendar.paso.chile.demanda",
+            "ui.arrendar.paso.chile.demanda_nota",
+            "ui.arrendar.paso.chile.lanzamiento",
+            "ui.arrendar.paso.chile.lanzamiento_nota",
+            "ui.arrendar.paso.argentina.cobro",
+            "ui.arrendar.paso.argentina.cobro_nota",
+            "ui.arrendar.paso.argentina.demanda",
+            "ui.arrendar.paso.argentina.demanda_nota",
+            "ui.arrendar.paso.argentina.lanzamiento",
+            "ui.arrendar.paso.argentina.lanzamiento_nota",
+            "ui.arrendar.paso.mes_esperado",
+            "ui.arrendar.paso.vuelve",
+            "ui.arrendar.paso.vuelve_nota",
+            "ui.arrendar.cobro.rechazo.no_debe",
+            "ui.arrendar.cobro.rechazo.demandado",
+            "ui.arrendar.cobro.rechazo.ofrecido",
+            "ui.arrendar.cobro.rechazo.no_se_puede",
+            "ui.arrendar.cobro.respuesta.pago",
+            "ui.arrendar.cobro.respuesta.pago_nota",
+            "ui.arrendar.cobro.respuesta.cobrado",
+            "ui.arrendar.cobro.respuesta.cobrado_nota",
+            "ui.arrendar.cobro.respuesta.no_cuotas",
+            "ui.arrendar.cobro.respuesta.no_cuotas_nota",
+            "ui.arrendar.cobro.respuesta.cuotas",
+            "ui.arrendar.cobro.respuesta.cuotas_nota",
+            "ui.arrendar.cobro.respuesta.demanda",
+            "ui.arrendar.cobro.respuesta.demanda_nota",
+            "ui.arrendar.cobro.respuesta.anticipada",
+            "ui.arrendar.cobro.respuesta.anticipada_nota",
             RentMovement, DepositMovement, DepositBackMovement, BrokerMovement,
+            RentTroubleRules.DebtMovement, RentTroubleRules.LawyerMovement,
         };
 
         /// <summary>Movimiento de la cuenta: el arriendo que te pagan.</summary>
@@ -605,6 +661,9 @@ namespace MistakesLife.Core.Economy
             rental.ListedWeek = null;
             rental.ApplicantIds.Clear();
             rental.Deposit = rent * rental.DepositMonths;
+            rental.MonthsIn = 1;
+            rental.StopsPayingMonth = RentTroubleRules.StopsPayingMonth(world, content, player, applicant);
+            RelationshipRules.Edit(world, applicant, player);
             player.Move(world.Date, DepositMovement, rental.Deposit, player.Home.TypeId);
             player.Move(world.Date, RentMovement, rent, player.Home.TypeId);
             if (rental.ByBroker)
@@ -700,7 +759,7 @@ namespace MistakesLife.Core.Economy
                 rental.MonthsSinceAdjustment = 0;
             }
 
-            player.Move(date, RentMovement, rental.MonthlyRent, player.Home!.TypeId);
+            RentTroubleRules.Month(world, content, player, date);
         }
 
         /// <summary>

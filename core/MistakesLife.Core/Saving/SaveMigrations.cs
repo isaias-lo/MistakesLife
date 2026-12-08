@@ -592,6 +592,10 @@ namespace MistakesLife.Core.Saving
             // 99 → 100: arrendar tu casa propia (D7b-3b). Una casa guardada no tiene aviso ni arrendatario:
             // se lee sin arriendo y el dueño la publica cuando quiera.
             [99] = save => { },
+
+            // 100 → 101: cuando el arriendo sale mal (D7b-3b-2). Un arrendatario guardado paga siempre: no
+            // tiene mes en que deje de pagar, ni deuda, ni juicio.
+            [100] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

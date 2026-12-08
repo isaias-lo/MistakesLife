@@ -2105,6 +2105,11 @@ namespace MistakesLife.Core.Content
                     || rental.ReferenceLies < 0 || rental.ReferenceLies > 1 || rental.RentTaxExemptArea < 0
                     || rental.DiscountAskChance < 0 || rental.DiscountAskChance > 1 || rental.DiscountAsked < 0 || rental.DiscountAsked >= 1
                     || rental.MiddleAccepted < 0 || rental.MiddleAccepted > 1 || rental.KnowsSomeoneChance < 0 || rental.KnowsSomeoneChance > 1
+                    || rental.StopsPayingChance < 0 || rental.StopsPayingChance > 1 || rental.PaysWhenDemanded < 0 || rental.PaysWhenDemanded > 1
+                    || rental.AcceptsInstallments < 0 || rental.AcceptsInstallments > 1 || rental.Installments < 1 || rental.LawyerFee < 0
+                    || (rental.StopsPayingMonths.Count != 0 && (rental.StopsPayingMonths.Count != 2 || rental.StopsPayingMonths[0] < 1 || rental.StopsPayingMonths[1] < rental.StopsPayingMonths[0]))
+                    || (rental.LawsuitMonths.Count != 0 && (rental.LawsuitMonths.Count != 2 || rental.LawsuitMonths[0] < 1 || rental.LawsuitMonths[1] < rental.LawsuitMonths[0]))
+                    || (rental.StopsPayingByReference.Count != 0 && rental.StopsPayingByReference.Count != 3)
                     || rental.ApplicantAges.Count != 2 || rental.ApplicantAges[0] < 18 || rental.ApplicantAges[1] < rental.ApplicantAges[0]))
             {
                 _errors.Add(new ContentError($"{where}.comprar.arrendar_casa", "precios y postulantes_por_precio del mismo largo (precios mayores que -1, postulantes no negativos); semanas no negativas; garantia_meses con al menos una opción no negativa; comisiones, impuesto y avisos no negativos; plazo_meses desde 1; referencia_miente, pide_rebaja, rebaja, acepta_al_medio y conocido_en_comun entre 0 y 1; edad_postulantes [mínima desde 18, máxima]."));
