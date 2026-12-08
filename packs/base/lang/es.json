@@ -1022,5 +1022,6 @@
   "papel.timbre.demanda_arriendo.terminada": "Terminada",
   "papel.nota.demanda_arriendo": "La presentó tu abogado en el juzgado. Mientras dura el juicio, tu arrendatario no paga.",
   "ley.chile.devuelveme_mi_casa": "Ley 21.461 «Devuélveme mi casa»",
-  "ley.argentina.desalojo": "Juicio de desalojo (Código Civil y Comercial, art. 1222)"
+  "ley.argentina.desalojo": "Juicio de desalojo (Código Civil y Comercial, art. 1222)",
+  "ui.vida_linea.foto_letrero": "Tu casa con el letrero · {0}"
 }

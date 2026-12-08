@@ -226,6 +226,14 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case Economy.CopiedListingRules.VictimSender:
+                    // D7b-3b-2: quien cayó con el aviso falso que copió tus fotos.
+                    if (Economy.CopiedListingRules.Victim(world, character) is Character victim)
+                    {
+                        ids.Add(victim.Id);
+                    }
+
+                    break;
                 case "medico":
                     ids.AddRange(Health.HealthPlaceRules.Doctors(world, character).Select(c => c.Id));
                     break;

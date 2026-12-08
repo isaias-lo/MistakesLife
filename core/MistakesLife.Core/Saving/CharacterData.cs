@@ -191,6 +191,8 @@ namespace MistakesLife.Core.Saving
         /// <summary>Las denuncias que puso o dejó pasar (desde la versión 97), o null si ninguna.</summary>
         public List<PoliceReportData>? PoliceReports { get; set; }
 
+        public string? LandlordReview { get; set; }
+
         /// <summary>Su invalidez (desde la versión 75), o null.</summary>
         public DisabilityData? Disability { get; set; }
 

@@ -30,6 +30,7 @@ namespace MistakesLife.Core.Presentation
             if (view != null && player.Home != null)
             {
                 Decorate(view, player);
+                DecorateExtras(view, player);
             }
 
             return view;

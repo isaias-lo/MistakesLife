@@ -157,5 +157,24 @@ namespace MistakesLife.Core.Content
         /// <summary>La ley con la que se cobra (clave de texto, por ejemplo "ley.chile.devuelveme_mi_casa").</summary>
         [JsonProperty("ley_cobro")]
         public string? CollectionLaw { get; set; }
+
+        /// <summary>
+        /// Probabilidad de que copien tu aviso mientras está publicado (idea 10): alguien usa tus fotos a un
+        /// precio que tienta y cobra la garantía antes de mostrar la casa. Estimación (PDI: 779 denuncias de
+        /// arriendos falsos en 2022; no hay tasa por aviso).
+        /// </summary>
+        [JsonProperty("aviso_copiado")]
+        public double CopiedChance { get; set; }
+
+        /// <summary>El precio del aviso falso, como parte de lo que pides (0,7 = 30 % más barato). Estimación.</summary>
+        [JsonProperty("precio_copiado")]
+        public double CopiedPrice { get; set; }
+
+        /// <summary>
+        /// Probabilidad de que tu arrendatario te pida dejar el reajuste en la mitad cuando toca (idea 13).
+        /// Estimación del juego.
+        /// </summary>
+        [JsonProperty("reajuste_pide_medio")]
+        public double AdjustAskChance { get; set; }
     }
 }

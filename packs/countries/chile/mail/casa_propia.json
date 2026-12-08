@@ -24,6 +24,10 @@
   {"id": "correo.chile.contribuciones.exenta", "remitente": "remitente.tesoreria", "tema": "estado", "al_anotar": ["diario.impuesto.chile.contribuciones.exenta"]},
   {"id": "correo.chile.casa.postulantes", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.postulantes"]},
   {"id": "correo.chile.casa.arriendo_termina", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.arriendo_termina"]},
+  {"id": "correo.chile.casa.aviso_copiado", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.aviso_copiado"]},
+  {"id": "correo.chile.casa.aviso_falso_bajado", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.aviso_falso_bajado"]},
+  {"id": "correo.chile.casa.reajuste", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.reajuste", "diario.casa.reajuste_pide"]},
+  {"id": "correo.chile.casa.resena", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.resena"]},
   {"id": "correo.chile.casa.demanda", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.casa.demanda"]},
   {"id": "correo.chile.casa.lanzamiento", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.casa.lanzamiento"]}
 ]

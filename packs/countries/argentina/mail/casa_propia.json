@@ -36,6 +36,10 @@
   {"id": "correo.argentina.inmobiliario.exenta", "remitente": "remitente.arba", "tema": "estado", "al_anotar": ["diario.impuesto.argentina.inmobiliario.exenta"]},
   {"id": "correo.argentina.casa.postulantes", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.postulantes"]},
   {"id": "correo.argentina.casa.arriendo_termina", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.arriendo_termina"]},
+  {"id": "correo.argentina.casa.aviso_copiado", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.aviso_copiado"]},
+  {"id": "correo.argentina.casa.aviso_falso_bajado", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.aviso_falso_bajado"]},
+  {"id": "correo.argentina.casa.reajuste", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.reajuste", "diario.casa.reajuste_pide"]},
+  {"id": "correo.argentina.casa.resena", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.resena"]},
   {"id": "correo.argentina.casa.demanda", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.casa.demanda"]},
   {"id": "correo.argentina.casa.lanzamiento", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.casa.lanzamiento"]}
 ]

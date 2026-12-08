@@ -180,6 +180,15 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Si tu arrendatario no paga (D7b-3b-2): el cobro, o null si paga al día.</summary>
         public RentTroubleView? Trouble { get; set; }
 
+        /// <summary>El aviso falso que copió tus fotos (idea 10 de D7b-3b-2), o null.</summary>
+        public CopiedListingView? Copy { get; set; }
+
+        /// <summary>La contraoferta del reajuste que espera tu respuesta (idea 13), o null.</summary>
+        public RentAdjustView? Adjust { get; set; }
+
+        /// <summary>Tu referencia pendiente del arrendatario que se fue (idea 8), o null.</summary>
+        public TenantReviewView? Review { get; set; }
+
         /// <summary>El gesto de su foto (idea 4: su cara cambia con cómo va la relación) y la palabra al lado.</summary>
         public string TenantExpression { get; set; } = string.Empty;
 

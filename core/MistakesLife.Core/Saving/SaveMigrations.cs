@@ -605,6 +605,10 @@ namespace MistakesLife.Core.Saving
             // 102 → 103: cuando el arriendo sale mal (D7b-3b-2). Un arrendatario guardado paga siempre: no
             // tiene mes en que deje de pagar, ni deuda, ni juicio.
             [102] = save => { },
+
+            // 103 → 104: aviso copiado, contraoferta del reajuste y referencia del arrendatario (D7b-3b-2,
+            // parte 2). Un guardado no tiene aviso copiado, ni contraoferta, ni referencia pendiente.
+            [103] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

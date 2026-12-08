@@ -66,6 +66,9 @@ namespace MistakesLife.Unity
             }
 
             Texture? photo = _photos!.Get(owned.TypeId, owned.FormId, owned.Class, rental.SignModel);
+
+            // Lo que pide tu atención primero (D7b-3b-2): el aviso falso, la contraoferta, tu referencia.
+            DrawExtras(presenter, rental, brand, owned);
             switch (rental.Stage)
             {
                 case "arrendada":
@@ -376,6 +379,59 @@ namespace MistakesLife.Unity
             if (trouble.CanEarly)
             {
                 Pieces.AppButton(_body, brand, trouble.EarlyLabel, true, () => RentAction(presenter.AskEarlyRestitution()));
+            }
+        }
+
+        /// <summary>
+        /// Lo que pide tu atención en el arriendo (D7b-3b-2, parte 2): el aviso falso que copió tus fotos
+        /// (idea 10) con quien cayó, la contraoferta del reajuste (idea 13) y tu referencia del arrendatario
+        /// que se fue (idea 8). Una decisión a la vez, con botones grandes.
+        /// </summary>
+        private void DrawExtras(LifePresenter presenter, HomeRentalView rental, AppBrand brand, OwnedHomeView owned)
+        {
+            if (rental.Copy is CopiedListingView copy)
+            {
+                UiFactory.Label(_body, copy.Title, TextSize.Subtitle, brand.Ink, TMPro.FontStyles.Normal, Face.Title);
+                if (copy.VictimMessage.Length > 0)
+                {
+                    Pieces.ChatPeek(_body, brand, null, copy.VictimName, copy.VictimMessage, copy.VictimWhen);
+                }
+
+                // El falso usa tus fotos: la misma casa, sin el letrero de tu app.
+                Texture? fake = _photos!.Get(owned.TypeId, owned.FormId, owned.Class);
+                Pieces.FakeListing(_body, brand, fake, copy.Stamp, copy.Fake, rental.PerMonth, copy.FakeLine, copy.FakeBy, BigPhoto / 2);
+                Pieces.InAndOut(_body, brand, (copy.MineTitle, copy.Mine, 1f), (copy.FakeTitle, copy.Fake, (float)copy.FakeShare), string.Empty, string.Empty, true);
+                UiFactory.Label(_body, copy.Note, TextSize.Note, brand.MutedInk);
+                if (copy.CanTakeDown)
+                {
+                    Pieces.AppButton(_body, brand, copy.TakeDownLabel, true, () => RentAction(presenter.TakeDownCopiedListing()));
+                }
+
+                if (copy.CanReport)
+                {
+                    Pieces.AppButton(_body, brand, copy.ReportLabel, false, () => RentAction(presenter.ReportCopiedListing()));
+                }
+            }
+
+            if (rental.Adjust is RentAdjustView adjust)
+            {
+                RectTransform card = Pieces.AppCard(_body, brand);
+                Pieces.AppKicker(card, brand, adjust.Title);
+                UiFactory.Label(card, adjust.From + "  →  " + adjust.To, TextSize.Subtitle, brand.Ink, TMPro.FontStyles.Bold, Face.Mono);
+                UiFactory.Label(card, adjust.Note, TextSize.Body, brand.Ink);
+                Pieces.AppButton(_body, brand, adjust.HalfwayLabel, false, () => RentAction(presenter.AnswerRentAdjustment(true)));
+                Pieces.AppButton(_body, brand, adjust.FullLabel, true, () => RentAction(presenter.AnswerRentAdjustment(false)));
+            }
+
+            if (rental.Review is TenantReviewView review)
+            {
+                Pieces.AppPerson(_body, brand, Faces.Of(presenter, review.PersonId), review.Title, review.Note);
+                foreach (HomeRentalOptionView option in review.Options)
+                {
+                    int value = option.Value;
+                    Pieces.AppButton(_body, brand, option.Label, false, () => RentAction(presenter.ReviewTenant(value)));
+                    UiFactory.Label(_body, option.Detail, TextSize.Note, brand.MutedInk);
+                }
             }
         }
 

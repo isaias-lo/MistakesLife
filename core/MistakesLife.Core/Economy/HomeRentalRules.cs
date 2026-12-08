@@ -37,6 +37,40 @@ namespace MistakesLife.Core.Economy
         /// <summary>Los textos de "Arrendarla" en Dónde vives y los movimientos de la cuenta (para revisar que existan).</summary>
         public static readonly string[] TextKeys =
         {
+            "ui.arrendar.copia.bajar",
+            "ui.arrendar.copia.denunciado",
+            "ui.arrendar.copia.denunciar",
+            "ui.arrendar.copia.falso",
+            "ui.arrendar.copia.nota",
+            "ui.arrendar.copia.nota_bajado",
+            "ui.arrendar.copia.nota_victima",
+            "ui.arrendar.copia.por",
+            "ui.arrendar.copia.respuesta.bajado",
+            "ui.arrendar.copia.respuesta.bajado_nota",
+            "ui.arrendar.copia.respuesta.denuncia",
+            "ui.arrendar.copia.respuesta.denuncia_nota",
+            "ui.arrendar.copia.respuesta.ya",
+            "ui.arrendar.copia.timbre",
+            "ui.arrendar.copia.titulo",
+            "ui.arrendar.copia.titulo_victima",
+            "ui.arrendar.copia.tuyo",
+            "ui.arrendar.reajuste.completo",
+            "ui.arrendar.reajuste.medio",
+            "ui.arrendar.reajuste.nota",
+            "ui.arrendar.reajuste.respuesta.completo",
+            "ui.arrendar.reajuste.respuesta.completo_nota",
+            "ui.arrendar.reajuste.respuesta.medio",
+            "ui.arrendar.reajuste.respuesta.medio_nota",
+            "ui.arrendar.reajuste.respuesta.ya",
+            "ui.arrendar.reajuste.titulo",
+            "ui.arrendar.resena.buena",
+            "ui.arrendar.resena.mala",
+            "ui.arrendar.resena.nota",
+            "ui.arrendar.resena.respuesta",
+            "ui.arrendar.resena.respuesta.ya",
+            "ui.arrendar.resena.respuesta_nota",
+            "ui.arrendar.resena.tarde",
+            "ui.arrendar.resena.titulo",
             "ui.arrendar.arrendatario",
             "ui.arrendar.corredor",
             "ui.arrendar.deudas.no",
@@ -400,6 +434,7 @@ namespace MistakesLife.Core.Economy
                 ListedWeek = world.Date.TotalWeeks,
             };
             player.Home!.Rental = rental;
+            CopiedListingRules.Roll(world, content, player);
             return Refusal.None;
         }
 
@@ -453,6 +488,8 @@ namespace MistakesLife.Core.Economy
             {
                 world.WriteJournal(player.Id, ApplicantsJournal);
             }
+
+            CopiedListingRules.Fall(world, content, player);
         }
 
         /// <summary>Quienes le escribieron por su aviso y siguen disponibles.</summary>
@@ -483,6 +520,12 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public static Reference ReferenceOf(World world, ContentDatabase content, Character player, Character applicant)
         {
+            // Si ya le arrendó a alguien en el juego, es lo que dijo ese dueño (idea 8).
+            if (TenantReviewRules.Of(applicant) is Reference said)
+            {
+                return said;
+            }
+
             int responsibility = applicant.Personality.Conscientiousness;
             Reference truth = applicant.Delinquent || responsibility < 35 ? Reference.Bad : responsibility < 60 ? Reference.Late : Reference.Good;
             if (truth == Reference.Good)
@@ -581,7 +624,8 @@ namespace MistakesLife.Core.Economy
             return payments;
         }
 
-        private static decimal Rounded(decimal money) => Math.Round(money / 1000m, MidpointRounding.AwayFromZero) * 1000m;
+        /// <summary>Redondea a miles (los precios de los avisos).</summary>
+        public static decimal Rounded(decimal money) => Math.Round(money / 1000m, MidpointRounding.AwayFromZero) * 1000m;
 
         /// <summary>
         /// Lo que muestra un postulante que gana al mes (a precios de hoy) y si es lo de su hogar: su
@@ -751,12 +795,16 @@ namespace MistakesLife.Core.Economy
                 return;
             }
 
+            // La contraoferta del reajuste se responde en su mes: si no, queda el reajuste completo.
+            RentAdjustmentRules.Expire(player);
             int every = HousingRules.RulesFor(content, player)?.AdjustEveryMonths ?? 12;
             rental.MonthsSinceAdjustment++;
             if (every > 0 && rental.MonthsSinceAdjustment >= every)
             {
+                double from = rental.AdjustedPriceIndex;
                 rental.AdjustedPriceIndex = PriceIndex(world, player);
                 rental.MonthsSinceAdjustment = 0;
+                RentAdjustmentRules.Adjusted(world, content, player, from);
             }
 
             RentTroubleRules.Month(world, content, player, date);
@@ -779,6 +827,7 @@ namespace MistakesLife.Core.Economy
                 player.Move(world.Date, DepositBackMovement, -rental.Deposit, player.Home!.TypeId);
             }
 
+            TenantReviewRules.TenantLeft(player.Home!, Tenant(world, player));
             player.Home!.Rental = null;
             world.WriteJournal(player.Id, EndedJournal);
         }
