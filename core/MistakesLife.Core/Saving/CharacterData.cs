@@ -191,7 +191,7 @@ namespace MistakesLife.Core.Saving
         /// <summary>Las denuncias que puso o dejó pasar (desde la versión 98), o null si ninguna.</summary>
         public List<PoliceReportData>? PoliceReports { get; set; }
 
-        /// <summary>Lo que hicieron con su último celular robado (desde la versión 101), o null.</summary>
+        /// <summary>Lo que hicieron con su último celular robado (desde la versión 102), o null.</summary>
         public FraudCaseData? Fraud { get; set; }
 
         /// <summary>Su invalidez (desde la versión 75), o null.</summary>

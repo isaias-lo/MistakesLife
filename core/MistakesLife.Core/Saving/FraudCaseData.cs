@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Lo que hicieron con su celular robado (desde la versión 101 del formato).</summary>
+    /// <summary>Lo que hicieron con su celular robado (desde la versión 102 del formato).</summary>
     internal sealed class FraudCaseData
     {
         public int Week { get; set; }

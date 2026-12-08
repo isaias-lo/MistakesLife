@@ -117,6 +117,12 @@
       "sueldo_relativo": 2.6,
       "meses_minimos": 72,
       "desempeno_minimo": 65
+    },
+    {
+      "id": "carrera.psicologia.cargo.gerente_general",
+      "sueldo_relativo": 4.0,
+      "directorio": true,
+      "desde": "carrera.psicologia.cargo.director_centro"
     }
   ],
   "tareas": [

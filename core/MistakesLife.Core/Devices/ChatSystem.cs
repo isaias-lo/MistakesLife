@@ -241,7 +241,9 @@ namespace MistakesLife.Core.Devices
                     break;
                 case "presidencia_junta":
                     // Mercado 4b: quien preside el directorio de la empresa a cuya junta fuiste en persona.
-                    if (Economy.StockMeetingRules.Chair(world, character) is Character chair)
+                    // 4c: o el de la empresa donde compites por la gerencia general.
+                    Character? president = Economy.StockMeetingRules.InPersonMoment(world, character) == null ? Economy.ManagerSuccessionRules.Chair(world, character) : null;
+                    if ((president ?? Economy.StockMeetingRules.Chair(world, character)) is Character chair)
                     {
                         ids.Add(chair.Id);
                     }

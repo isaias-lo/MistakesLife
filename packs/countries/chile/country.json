@@ -522,6 +522,7 @@
       "iva_comision": 0.19,
       "semana_dividendo": 19,
       "junta": { "semana": 16, "aviso_semanas": 2, "controlador": 0.52, "fondos": 0.18, "en_contra_max": 0.04, "sillas": 7 },
+      "gerencia": { "salida_anual": 0.147, "internos": 0.8, "sueldo": 16400000, "meses_minimos": 24, "desempeno_minimo": 65, "por_conocidos": 0.35, "peso_conocidos": 0.5, "confianza_minima": 55, "semanas_entrevista": 2, "semanas_decision": 2, "meses_resultados": [3, 5, 8, 11] },
       "vigencia_orden_semanas": 4,
       "fondo_indice": "fondo.chile.acciones_chile",
       "compra_en_desplome": 0.1,

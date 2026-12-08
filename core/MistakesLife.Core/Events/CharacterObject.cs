@@ -537,6 +537,9 @@ namespace MistakesLife.Core.Events
                     return Value.FromText(Economy.StockMarketRules.EmployerEventNow(((EventScope)scope).World, _character) ?? string.Empty);
                 case "empresa_en_bolsa":
                     return Value.FromBool(Economy.StockMarketRules.EmployerQuote(((EventScope)scope).World, _character) != null);
+                case "es_gerente_general":
+                    // Mercado 4c: si es hoy gerente general de una empresa de la bolsa.
+                    return Value.FromBool(Economy.ManagerSuccessionRules.IsGeneralManager(((EventScope)scope).World, _character));
                 case "acciones_tu_empresa":
                     {
                         Economy.StockQuote? quote = Economy.StockMarketRules.EmployerQuote(((EventScope)scope).World, _character);
@@ -1628,6 +1631,15 @@ namespace MistakesLife.Core.Events
                     }
 
                     Economy.StockMeetingRules.Speak(((EventScope)scope).World, _character, args[0].AsText(method));
+                    return Value.Null;
+                case "entrevista_gerencia":
+                    ((EventScope)scope).RequireWritable("jugador.entrevista_gerencia");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text || !Economy.ManagerSuccessionRules.Answers.Contains(args[0].AsText(method)))
+                    {
+                        throw new ScriptException("jugador.entrevista_gerencia: espera 'resultados', 'plan', 'franqueza' o 'retirarse', por ejemplo entrevista_gerencia('plan').");
+                    }
+
+                    Economy.ManagerSuccessionRules.Answer(((EventScope)scope).World, _character, args[0].AsText(method));
                     return Value.Null;
                 case "junta_saludar":
                     ((EventScope)scope).RequireWritable("jugador.junta_saludar");

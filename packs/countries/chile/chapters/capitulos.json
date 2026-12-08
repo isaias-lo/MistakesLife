@@ -263,5 +263,10 @@
     "diario": "diario.chile.noche.fraude_sin_reclamo",
     "titulo": "capitulo.chile.noche.fraude",
     "peso": 5
+  },
+  {
+    "diario": "diario.bolsa.gerencia.nombrado",
+    "titulo": "capitulo.chile.gerencia_general",
+    "peso": 8
   }
 ]
