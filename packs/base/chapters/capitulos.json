@@ -375,6 +375,21 @@
     "peso": 5
   },
   {
+    "diario": "diario.herencia.casa.conservar",
+    "titulo": "capitulo.herencia.casa.conservar",
+    "peso": 5
+  },
+  {
+    "diario": "diario.herencia.casa.vender",
+    "titulo": "capitulo.herencia.casa.vender",
+    "peso": 4
+  },
+  {
+    "diario": "diario.herencia.casa.vender_parte",
+    "titulo": "capitulo.herencia.casa.vender_parte",
+    "peso": 4
+  },
+  {
     "diario": "diario.herencia.mayor_de_edad",
     "titulo": "capitulo.herencia.mayor_de_edad",
     "peso": 4

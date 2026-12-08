@@ -76,6 +76,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Lo heredado siendo menor, guardado hasta los 18 (0 en guardados viejos).</summary>
         public decimal HeldInheritance { get; set; }
 
+        /// <summary>Tu parte de una casa heredada en comunidad (0 en guardados viejos).</summary>
+        public decimal InheritedHomeShare { get; set; }
+
         /// <summary>Las herencias que le tocaron (null en guardados viejos o si no hay).</summary>
         public List<InheritanceRecordData>? Inheritances { get; set; }
 

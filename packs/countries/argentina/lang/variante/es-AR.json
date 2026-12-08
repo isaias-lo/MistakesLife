@@ -709,5 +709,12 @@
   "evento.carta.acto_colegio": "{persona} tiene un acto en el colegio a media mañana, en horario del laburo.",
   "evento.carta.prestar_tarea": "{persona} no llegó a hacer la tarea y te pide la tuya para copiarla antes de que entre la seño.",
   "evento.carta.pagar_cuenta": "Llega la cuenta después de unas birras con {persona}.",
-  "evento.carta.taller_mayor": "El municipio abrió un taller para personas mayores cerca de tu casa."
+  "evento.carta.taller_mayor": "El municipio abrió un taller para personas mayores cerca de tu casa.",
+  "evento.herencia.notaria": "En la escribanía leen lo que dejó. La casa ahora es de todos los que heredaron, y {persona} quiere venderla. Para venderla tienen que estar todos de acuerdo.",
+  "opcion.herencia.notaria.conservar": "Pedís que la casa no se venda. Tu parte sigue siendo casa.",
+  "opcion.herencia.notaria.vender": "Aceptás venderla y repartir lo que den por ella.",
+  "opcion.herencia.notaria.vender_parte": "Le vendés tu parte a {persona}, por lo que vale.",
+  "opcion.herencia.roce.explicar": "Te sentás a explicarle por qué no quisiste venderla.",
+  "opcion.herencia.roce.callar": "No decís nada y cambiás de tema.",
+  "ui.herencia.casa.por_decidir": "Por decidir en la escribanía"
 }

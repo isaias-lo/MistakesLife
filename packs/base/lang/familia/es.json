@@ -134,5 +134,20 @@
   "ui.herencia.mi.nieta": "mi nieta",
   "ui.herencia.mi.nieto": "mi nieto",
   "ui.herencia.tu.pareja_mama": "la pareja de tu mamá",
-  "ui.herencia.tu.pareja_papa": "la pareja de tu papá"
+  "ui.herencia.tu.pareja_papa": "la pareja de tu papá",
+  "evento.herencia.notaria": "En la notaría leen lo que dejó. La casa ahora es de todos los que heredaron, y {persona} quiere venderla. Para venderla tienen que estar todos de acuerdo.",
+  "opcion.herencia.notaria.conservar": "Pides que la casa no se venda. Tu parte sigue siendo casa.",
+  "opcion.herencia.notaria.vender": "Aceptas venderla y repartir lo que den por ella.",
+  "opcion.herencia.notaria.vender_parte": "Le vendes tu parte a {persona}, por lo que vale.",
+  "evento.herencia.roce": "{persona} vuelve a sacar el tema de la casa que no quisiste vender: \"Esa plata me hacía falta\".",
+  "opcion.herencia.roce.explicar": "Te sientas a explicarle por qué no quisiste venderla.",
+  "opcion.herencia.roce.callar": "No dices nada y cambias el tema.",
+  "diario.herencia.casa.conservar": "No quisiste vender la casa que heredaste: tu parte sigue siendo casa.",
+  "diario.herencia.casa.vender": "Vendieron la casa que heredaron y te llegó tu parte.",
+  "diario.herencia.casa.vender_parte": "Vendiste tu parte de la casa heredada y te pagaron lo que valía.",
+  "ui.herencia.casa": "Tu parte de la casa",
+  "ui.herencia.casa.por_decidir": "Por decidir en la notaría",
+  "ui.herencia.casa.conservar": "No la vendiste",
+  "ui.herencia.casa.vender": "Se vendió",
+  "ui.herencia.casa.vender_parte": "Vendiste tu parte"
 }

@@ -1,0 +1,63 @@
+[
+  {
+    "id": "evento.herencia.notaria",
+    "con": "coheredero",
+    "lugar": "lugar.notaria",
+    "condiciones": "jugador.edad >= 18 && jugador.tiene('herencia.casa_por_decidir') && jugador.herencia_pendiente == 0",
+    "probabilidad_anual": 1,
+    "dia_clave": true,
+    "tono": "grave",
+    "opciones": [
+      {
+        "texto": "opcion.herencia.notaria.conservar",
+        "tendencia": "20 + jugador.amabilidad / 4",
+        "efectos": [
+          "jugador.decidir_casa_heredada('conservar')",
+          "persona.rencor += 6",
+          "plantar('semilla.herencia.roce', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.herencia.notaria.vender",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.decidir_casa_heredada('vender')",
+          "persona.carino += 4"
+        ]
+      },
+      {
+        "texto": "opcion.herencia.notaria.vender_parte",
+        "tendencia": "15 + jugador.responsabilidad / 5",
+        "efectos": [
+          "jugador.decidir_casa_heredada('vender_parte')",
+          "persona.confianza += 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.herencia.roce",
+    "con": "testigo",
+    "semilla": "semilla.herencia.roce",
+    "lugar": "lugar.casa",
+    "condiciones": "semilla('semilla.herencia.roce').testigo != nada",
+    "opciones": [
+      {
+        "texto": "opcion.herencia.roce.explicar",
+        "tendencia": "20 + jugador.amabilidad / 3",
+        "efectos": [
+          "semilla('semilla.herencia.roce').testigo.rencor -= 4",
+          "jugador.energia -= 5"
+        ]
+      },
+      {
+        "texto": "opcion.herencia.roce.callar",
+        "tendencia": "25",
+        "efectos": [
+          "semilla('semilla.herencia.roce').testigo.rencor += 4",
+          "jugador.felicidad -= 2"
+        ]
+      }
+    ]
+  }
+]

@@ -268,6 +268,12 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public decimal HeldInheritance { get; set; }
 
+        /// <summary>
+        /// Tu parte de una casa heredada en comunidad con otros herederos (F2c-3), en dinero de los paquetes:
+        /// mientras no decides en la notaría, o si decidiste no venderla. Ver <see cref="Economy.InheritedHomeRules"/>.
+        /// </summary>
+        public decimal InheritedHomeShare { get; set; }
+
         /// <summary>Las herencias que le tocaron, la más antigua primero (herencia F2c, ficha "Lo que heredaste").</summary>
         public List<Economy.InheritanceRecord> Inheritances { get; } = new List<Economy.InheritanceRecord>();
 

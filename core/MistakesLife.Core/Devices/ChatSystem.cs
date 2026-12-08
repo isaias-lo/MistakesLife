@@ -232,6 +232,10 @@ namespace MistakesLife.Core.Devices
                 case "corredor":
                     ids.AddRange(Economy.HomeVisitRules.Agents(world, character).Select(c => c.Id));
                     break;
+                case "coheredero":
+                    // Herencia F2c-3: quien heredó contigo la casa que todavía no deciden.
+                    ids.AddRange(Economy.InheritedHomeRules.CoHeirs(world, character).Select(c => c.Id));
+                    break;
                 case "entrevistador":
                     if (Economy.JobMeetingRules.Interviewer(world, character) is Character interviewer)
                     {

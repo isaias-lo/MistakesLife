@@ -61,6 +61,15 @@ namespace MistakesLife.Core.Economy
         /// <summary>El índice de precios del país esa semana: con él se dice cuánto vale hoy lo que heredaste (idea 16).</summary>
         public double PriceIndex { get; set; } = 1;
 
+        /// <summary>Lo que vale tu parte de la casa en comunidad con los otros herederos (F2c-3), o 0 si no quedó casa por decidir.</summary>
+        public decimal HomeShare { get; set; }
+
+        /// <summary>
+        /// Qué decidiste en la notaría con la casa (<see cref="InheritedHomeRules"/>): "conservar", "vender" o
+        /// "vender_parte"; vacío si todavía no decides o no hubo casa en comunidad.
+        /// </summary>
+        public string HomeChoice { get; set; } = string.Empty;
+
         /// <summary>Lo que dejó, sin las deudas.</summary>
         public decimal Assets => Cash + PensionFund + Home;
 

@@ -218,6 +218,7 @@ namespace MistakesLife.Core.Saving
             character.Job = JobOf(d.Job);
             character.PendingInheritance = d.PendingInheritance;
             character.HeldInheritance = d.HeldInheritance;
+            character.InheritedHomeShare = d.InheritedHomeShare;
             foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
             {
                 var inheritance = new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
@@ -234,6 +235,8 @@ namespace MistakesLife.Core.Saving
                     HeldUntilAdult = i.HeldUntilAdult,
                     Pending = i.Pending,
                     PriceIndex = i.PriceIndex > 0 ? i.PriceIndex : 1,
+                    HomeShare = i.HomeShare,
+                    HomeChoice = i.HomeChoice ?? string.Empty,
                 };
                 foreach (KeyValuePair<int, decimal> share in i.Shares ?? new Dictionary<int, decimal>())
                 {

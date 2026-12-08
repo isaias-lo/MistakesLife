@@ -43,6 +43,13 @@ namespace MistakesLife.Unity
                 UiFactory.Label(parent, view.TodayLine, TextSize.Body, Theme.MutedInk, FontStyles.Italic);
             }
 
+            if (view.HomeLabel.Length > 0)
+            {
+                // La casa en comunidad (F2c-3): su propio papel, con lo que pasó con ella.
+                var home = new List<(string, string, bool, UnityEngine.Events.UnityAction?)> { (view.HomeStatus, view.HomeAmount, !view.HomePending, null) };
+                Pieces.Receipt(parent, view.HomeLabel, null, home, null, null);
+            }
+
             if (view.Shares.Count > 1)
             {
                 Pieces.Section(parent, presenter.Text("ui.herencia.reparto"));

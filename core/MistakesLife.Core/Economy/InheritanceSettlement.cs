@@ -94,6 +94,13 @@ namespace MistakesLife.Core.Economy
             decimal cash = deceased.Money + saved;
             decimal fund = PayrollCalculator.ToToday(deceased.PensionFund, priceIndex);
             decimal home = inheritance == null ? 0 : HomeShare(world, content, deceased, inheritance);
+            if (inheritance != null && deceased.InheritedHomeShare > 0)
+            {
+                // Su parte de una casa heredada que no quiso vender (F2c-3) también se hereda.
+                home += PayrollCalculator.ToToday(deceased.InheritedHomeShare, priceIndex);
+                deceased.InheritedHomeShare = 0;
+            }
+
             decimal estate = cash + fund + home - debts;
             deceased.Money = 0;
             deceased.PensionFund = 0;
@@ -178,6 +185,29 @@ namespace MistakesLife.Core.Economy
 
                     world.WriteJournal(heir.Key.Id, HeldJournal);
                     continue;
+                }
+
+                // La casa en comunidad (herencia F2c-3): con más herederos, la parte de la casa no es plata todavía.
+                // Se decide en la notaría con los demás (no venderla, venderla o vender tu parte): mientras, queda
+                // aparte (Character.InheritedHomeShare) y el resto se entrega como siempre.
+                decimal assets = cash + fund + home;
+                if (share > 0 && home > 0 && assets > 0 && heir.Key.Id == world.Player.Id
+                    && heirs.Any(h => h.Key != heir.Key && h.Key.AgeInYears(world.Date) >= AdultAge))
+                {
+                    decimal homePart = Math.Round(share * home / assets, MidpointRounding.AwayFromZero);
+                    heir.Key.InheritedHomeShare += homePart / (decimal)(priceIndex > 0 ? priceIndex : 1);
+                    heir.Key.SetFlag(InheritedHomeRules.PendingFlag);
+                    if (record != null)
+                    {
+                        record.HomeShare = homePart;
+                    }
+
+                    share -= homePart;
+                    packMoney = share / (decimal)(priceIndex > 0 ? priceIndex : 1);
+                    if (share <= 0)
+                    {
+                        continue;
+                    }
                 }
 
                 if (share > 0 && inheritance.NeedsProceedings)
