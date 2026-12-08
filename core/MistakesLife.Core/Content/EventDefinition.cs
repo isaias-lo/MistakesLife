@@ -53,6 +53,14 @@ namespace MistakesLife.Core.Content
         [JsonProperty("dia_clave")]
         public bool KeyDay { get; set; }
 
+        /// <summary>
+        /// Una decisión chica que llega como carta (D15-7, idea 17): no detiene el tiempo; se junta
+        /// con las demás del mes y el jugador las responde al cerrar el mes, deslizando la carta o
+        /// con sus dos botones. Solo en un evento de rutina con dos opciones (ver content-language.md).
+        /// </summary>
+        [JsonProperty("carta")]
+        public bool Card { get; set; }
+
         /// <summary>El tono "grave": algo que sale mal (un despido, un diagnóstico, un juicio).</summary>
         public const string ToneGrave = "grave";
 
@@ -240,6 +248,17 @@ namespace MistakesLife.Core.Content
         public bool OnDisabilityStep => Date == DisabilityDate;
 
         /// <summary>
+        /// Fecha "noche" (D8-E2): el momento pasa cuando algo de su última noche afuera espera al
+        /// jugador (ver <see cref="Night.NightRules.IsDue"/>): elegir cómo vuelve, o vivir lo que le
+        /// pasó de vuelta. Sus condiciones dicen cuál (<c>jugador.noche_paso</c>).
+        /// </summary>
+        public const string NightDate = "noche";
+
+        /// <summary>Si es un momento de la noche.</summary>
+        [JsonIgnore]
+        public bool OnNightStep => Date == NightDate;
+
+        /// <summary>
         /// Valor de "fecha" para la visita a una casa en venta (D7b-1b): el momento pasa la semana de
         /// la visita que pediste en la app de casas (o la siguiente, si esa semana pasó otro momento).
         /// </summary>
@@ -326,7 +345,7 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnFlechazoDate || OnJobMeeting;
+        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

@@ -71,6 +71,12 @@
 | Prescripción: la acción para cobrar una deuda prescribe en general a los 5 años sin cobro judicial, y DICOM no puede informar deudas de más de 5 años | Código Civil art. 2515, Ley 19.628 art. 18 | `meses_prescripcion` 60, simplificado: en el juego prescribe siempre (en la realidad el cobro judicial la interrumpe) |
 | Herencia: heredan los hijos y el cónyuge o conviviente civil, que recibe el doble que cada hijo (y no menos de un cuarto); sin hijos, el cónyuge con los padres | Código Civil arts. 988 y 989; Ley 20.830 (Acuerdo de Unión Civil) | `herencia.porciones_pareja` 2. Simplificado: sin hijos, la pareja hereda todo y sin el mínimo de un cuarto |
 | Las deudas se heredan, pero el heredero puede aceptar con beneficio de inventario (paga solo hasta lo que recibe) o repudiar la herencia | Código Civil arts. 1247 y 1225 | `beneficio_inventario` true: el juego asume que el heredero se protege |
+| Herencia con testamento: la mitad es legítima (se reparte por ley), un cuarto es de mejoras (solo para hijos, nietos o cónyuge) y un cuarto de libre disposición | Código Civil arts. 1167, 1184 y 1195 | `libre_disposicion` 0,25 y `mejoras` 0,25: quien deja testamento le deja las dos cuartas al hijo o nieto que más quiere (cariño menos rencor) |
+| Cuánta gente deja testamento | No encontramos cifra chilena (México: 4,7 %, Registro Nacional de Testamentos 2025) | `con_testamento` 0,1: **estimado** |
+| Derecho de representación: los hijos de un hijo que murió antes heredan su parte | Código Civil art. 984 | Se reparten la parte de su papá o mamá en partes iguales |
+| Dueños de la vivienda donde viven: jefes de hogar de 60 años y más 75,7 %; de 18 a 59, 48,4 % | Casen 2022, Personas Mayores, cuadro 84 | `casa_propia`: desde los 30 años 0,484 y desde los 60, 0,757. Antes de los 30, 0 (**estimado**: quien es joven casi nunca es dueño ni jefe de hogar). La casa es la de las familias de su comuna con su nivel del hogar (`casa_familia`) a su precio de venta |
+| Con pareja, la mitad de la casa ya es de la pareja | Sociedad conyugal, Código Civil art. 1774 | A la herencia entra la mitad de la casa. Simplificado: lo mismo con conviviente civil |
+| Menor de edad que hereda: sus bienes los administra quien tiene la patria potestad | Código Civil art. 250 | Lo heredado queda guardado y se entrega a los 18 años |
 | El CAE se extingue si el deudor muere (seguro de desgravamen) | Ley 20.027, de memoria | `se_extingue_al_morir` en `deuda.chile.cae`. Por verificar |
 
 ## Estimaciones por revisar
@@ -175,6 +181,25 @@ Sigue pendiente: ocupación de 55 a 64 (71 % contra 61 %) y de 20 a 24 (78 % con
 | Pensión de vejez mediana pagada con la propia plata: $117.226 mujeres y $220.385 hombres (abril 2025); con PGU y APS, mediana cerca de $353.000 y promedio $442.000 | Superintendencia de Pensiones (abril y diciembre 2025, citada por la prensa); Fundación SOL (diciembre 2025) | Mediana propia + PGU: $514.557 → $504.738 | Nada más por ahora. La diferencia sale de que en el juego se cotiza el 65 % de los meses entre los 18 y los 65 (real ~54 %), y de que los jubilados de hoy tuvieron más lagunas, retiraron fondos en la pandemia y no tienen la cotización del empleador de la reforma de 2025 (Ley 21.735), que sí tendrán quienes jubilen en el juego. **Por revisar** junto con la ocupación de 55 a 64 |
 
 Sigue pendiente: ocupación de 55 a 64 (67 % contra 61 %) y de 20 a 24 (71 % contra 42 %), informalidad de 25 a 64, desocupación de 65 y más, y los meses cotizados (65 % contra 54 %).
+
+### Sexta ronda: las mujeres cotizan menos (N18, 2026-12-06)
+
+| Dato real | Fuente | En el juego antes → ahora | Qué se ajustó |
+|---|---|---|---|
+| Densidad de cotización desde la afiliación: mujeres 49,6 %, hombres 57,9 % (junio 2024); nuevas pensionadas 46 % y nuevos pensionados 65 % (marzo 2026) | Superintendencia de Pensiones, Informe de Género ([Hacienda](https://www.hacienda.cl/noticias-y-eventos/noticias/reforma-previsional-superintendencia-de-pensiones-presenta-datos-de-brecha-de)); análisis FEN U. de Chile (2026) | Meses cotizados de los 18 a los 65: mujeres 56 % y hombres 60 % → mujeres 55 % y hombres 65 % (400 vidas hasta los 66) | Lo de abajo. El simulador ahora separa la densidad por sexo |
+| El 95 % de quienes están fuera de la fuerza de trabajo por razones familiares permanentes son mujeres (1.330.547 mujeres y 69.835 hombres, mar-may 2023) | ENE del INE, en el [informe de género de OCEC UDP](https://ocec.udp.cl/cms/wp-content/uploads/2023/07/Informe-UDP-Género-VF.pdf) | El momento de dejar la pega para cuidar a los hijos llegaba igual a todos (0,3 al año) | `evento.cuidar_hijos_en_casa`: `probabilidad_por` 0,57 al año para las mujeres y 0,03 para los hombres (19 a 1, el promedio sigue en 0,3). Decide el jugador: un hombre también puede quedarse. Decisión de Isaias (06-12-2026) |
+| 7 de cada 10 personas cuidadoras de adultos con dependencia son mujeres | [ENDIDE 2022, informe de personas cuidadoras](https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/endide/Informe_ENDIDE_PersonasCuidadoras.pdf) (Ministerio de Desarrollo Social) | El momento de dejar la pega para cuidar a la mamá o al papá llegaba igual a todos (0,3) | `evento.cuidar_familiar`: 0,42 al año las mujeres y 0,18 los hombres (7 a 3, promedio 0,3) |
+
+Las mujeres del juego siguen cotizando algo más que las reales (55 % contra 46-50 %): cuántas eligen quedarse en casa depende de la personalidad (la tendencia del simulador), no del mundo. Sigue pendiente: ocupación de 55 a 64 (69 % contra 61 %), de 20 a 24, informalidad de 35 a 64 y desocupación de 65 y más.
+
+### Séptima ronda: quién trabaja de 55 a 64, por sexo (N19, 2026-12-07)
+
+| Dato real | Fuente | En el juego antes → ahora | Qué se ajustó |
+|---|---|---|---|
+| Tasa de ocupación de 55 a 64: 63,7 % (2025); mujeres 49,5 % (4.º trimestre 2025), hombres ~78 %. Mujeres de 25 a 54: 68,2 % (2024) | OCDE con datos de la ENE, series de [FRED](https://fred.stlouisfed.org/series/LREM55FECLM156N) (LREM55TTCLA156S, LREM55FECLQ156S, LREM25FECLA156S) | Hombres 55-64: 77,6 % (bien). Mujeres 55-64: 60,5 % → 58,7 %; mujeres 35-44: 74,6 % → 70,5 % (400 vidas hasta los 66) | El simulador separa la ocupación por sexo en cada tramo |
+| El 55,7 % de las mujeres fuera de la fuerza de trabajo dice que es por responsabilidades familiares permanentes | ENE 2010-2025 del INE, en la [Radiografía Laboral de Sofofa (2025)](https://www.sofofa.cl/wp-content/uploads/2025/10/2025.08.10-Radiografia-Laboral-VF-diseno.pdf) | El momento de dejar el trabajo por los hijos solo llegaba a quien trabajaba y vivía en pareja | Dos momentos nuevos con la misma frecuencia por sexo que `evento.cuidar_hijos_en_casa` (0,57 al año mujeres, 0,03 hombres; ver N18): `evento.cuidar_hijos_sin_pareja` (quien cría sin pareja y trabaja) y `evento.dejar_de_buscar_por_hijos` (quien busca trabajo con hijos chicos). Decisión de Isaias (07-12-2026) |
+
+Las mujeres del juego siguen trabajando de más (58,7 % contra 49,5 % de 55 a 64): cuántas eligen quedarse depende de la personalidad, y en el juego no hay brecha de sueldo entre mujeres y hombres (SP: 10,6 % en la remuneración imponible, 2024), que en la realidad empuja a que se quede en la casa quien gana menos. **Por revisar** en otra ronda.
 
 ## Buscar trabajo (N11, 2026-11-10)
 
@@ -759,6 +784,24 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 - Pareja nueva de tu mamá o tu papá (`pareja_mama`, `pareja_papa`) 0,08 al año mientras eres menor y no están juntos: ESTIMADO. Con eso, ~1 de cada 4 vidas conoce a un padrastro o madrastra antes de los 18; un estudio de la UDD sobre familias reconstituidas en Chile da entre 18 % (quintil más rico) y 34 % (más pobre).
 - Quedarse sin papás (`sin_papas`): sale solo de la mortalidad real de los papás. Con abuelos vivos, 73 % se va con su familia y 27 % a una residencia, como el cuidado alternativo de Mejor Niñez (73 % familias de acogida extensas); sin abuelos, a una residencia (los tíos todavía no existen en el juego).
 
+## Arrendar tu casa (D7b-3b, `economia.vivienda.comprar.arrendar_casa`, 2026-12-06)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| El arriendo de tu casa sale del arriendo típico de su tipo en su comuna (la misma tabla de los avisos) | Ver "Dónde vives: comunas, viviendas y arriendo por aviso" de este archivo | `precios` [−5 %, 0, +10 %] sobre ese arriendo |
+| Más caro, menos interesados | — | `postulantes_por_precio` [4, 3, 1]: **estimación** |
+| Comisión del corredor de arriendos: medio mes de arriendo + IVA para cada parte | RE/MAX First (fuente comercial, la misma de los bocetos) | `comision_meses` 0,5, `impuesto_comision` 0,19 |
+| Garantía de 1 o 2 meses | Práctica del mercado (el juego ya pide 1 mes al arrendar) | `garantia_meses` [1, 2] |
+| Desahucio del arrendador en contratos mes a mes o indefinidos: 2 meses desde la notificación (judicial o por notario), más 1 mes por cada año completo de ocupación, máximo 6; un contrato a plazo fijo de hasta un año no se termina antes sin demanda | Ley 18.101 art. 3 y 4 ([BCN Ley Fácil](https://www.bcn.cl/portal/leyfacil/recurso/ley-de-arriendo); [ChileAtiende](https://www.chileatiende.gob.cl/fichas/76249/1/pdf)) | `aviso_meses` 2, `aviso_meses_por_ano` 1, `aviso_meses_maximo` 6; se va en lo que pase después entre el fin del contrato de 12 meses y el aviso. El costo del notario no se cobra todavía (**simplificación**) |
+| Arriendo de viviendas DFL2 (hasta 140 m²) no paga impuesto a la renta por las dos primeras viviendas | [SII, asistente de arriendos](https://www.sii.cl/destacados/renta/2025/asistente_arriendo.html) | `exento_renta_hasta_m2` 140: se muestra "no paga". Las casas de más de 140 m² todavía no pagan renta en el juego (**simplificación**: falta el impuesto global complementario) |
+| La referencia del arrendador anterior a veces no dice la verdad | — | `referencia_miente` 0,2: **estimación** |
+| Morosidad de los postulantes: la misma de los roomies por aviso (25,2 % de adultos en DICOM) | Ver "Roomies desconocidos por aviso" de este archivo | El corredor la revisa; sin corredor no se ve |
+| Edad de los postulantes | — | `edad_postulantes` [24, 60]: **estimación** |
+| Algunos postulantes piden rebaja; si les ofreces quedarse al medio, a veces aceptan (idea 3 del rediseño, 07-12-2026) | — (en un arriendo se negocia, pero no hay estadística pública) | `pide_rebaja` 0,25, `rebaja` 0,05, `acepta_al_medio` 0,5: **estimaciones** |
+| Un postulante a veces conoce a alguien de tu gente (idea 4) | — | `conocido_en_comun` 0,15: **estimación** |
+| Franja de lo que se arrienda en tu comuna (idea 1): el arriendo típico ±5 % | El mismo rango ±5 % del valor de tu casa, aprobado por Isaias el 06-12-2026 | **estimación** (código: `LifePresenter.BandHalf`) |
+| Lo que te rinde tu casa (idea 5) se compara con el depósito a plazo del paquete | `ahorro.chile.deposito`, `tasa_real` de este archivo | Arriendo × 12 / valor de hoy |
+
 ## Pensión de alimentos (familia_crecer.json, F2d)
 
 - `pension_fijada` 0,5 al año mientras vives solo con tu mamá y tu papá vive: ESTIMADO (no hay dato de cuántas separaciones llegan a una pensión fijada por el tribunal).
@@ -789,3 +832,17 @@ Precios de la caja en pesos chilenos. Las páginas de las farmacias no dicen la 
 - **Gratis en el consultorio.** **Estimación:** el paracetamol, el ibuprofeno y la sertralina se entregan en la farmacia del Cesfam a quien se atiende ahí (arsenal de la atención primaria); el ketoprofeno y la zopiclona no, y se compran. Por confirmar con el arsenal farmacológico vigente.
 - **Lo que hace el remedio.** **Estimación:** tomarlo devuelve 3 puntos de salud (la enfermedad pasa más rápido y duele menos). El bioequivalente sirve igual que el de marca (así lo exige el ISP para llamarlo bioequivalente); el juego no les da efectos distintos.
 - La gastroenteritis no tiene remedio con precio: se trata con líquido y reposo.
+
+## La noche (D8-E2a, 2026-12-06, campo `noche` de country.json y `events/noche.json`)
+
+Lo que pasa de vuelta a la casa después de salir. Bocetos aprobados por Isaias el 06-12-2026.
+
+- **Cuánto pasa en Chile.** ENUSC 2024 (INE y Subsecretaría de Prevención del Delito): en un año, 7 % de los hogares sufrió un hurto y 3,5 % un robo con violencia o intimidación. Se roban unos 500 mil celulares al año y solo la mitad se bloquea (PDI y Subtel en la prensa). La PDI ve más robos de celular entre las 16:00 y las 19:59, pero la calle sola de madrugada es la que más asusta.
+- **Cada cuánto te invita el grupo.** **Cifra del juego:** 40 % al año de base (el doble si tienes carrete en tu horario, más si eres de los que sale), con 13 semanas como mínimo entre una invitación y otra. Entre los 18 y los 25 años son unas 5 invitaciones que detienen el tiempo; las noches de tu horario cuentan aparte, sin detenerlo.
+- **Riesgo por noche de cada vuelta.** **Estimación:** no hay una cifra oficial por noche ni por forma de volver. Se eligió para que quien sale una noche por semana y vuelve en micro tenga cerca de un 20 % al año de que le pase algo (más alto que el promedio de los hogares de la ENUSC, porque sale de madrugada), caminando cerca de un 40 % y en Cabify cerca de un 8 %. Hurto: Cabify 0,1 %, micro 0,4 %, caminar 0,8 %. Asalto: 0,05 %, 0,15 % y 0,5 %. Caída: micro 0,1 % y caminar 0,3 %. Quedarse donde un amigo no tiene riesgo. Quedarse hasta que cierran lo multiplica por 1,5 (más tarde y más alcohol).
+- **Choque manejando con alcohol.** CONASET: el alcohol está en 7,5 % de los siniestros de tránsito (2016-2025). **Estimación:** 0,4 % por noche que vuelves manejando después de tomar. Solo puede elegirlo quien tiene auto (marca `tiene_auto`, que pondrá el módulo de autos).
+- **Precios.** Micro nocturna de Red: $795 (servicios de 00:00 a 05:00, con parada donde le pidas). Cabify en Santiago: $550 de base, $440 por kilómetro y $85 por minuto (tarifa publicada, mínimo $1.450); **estimación:** $3.700 para unos 5 km dentro de la comuna. El bar: $10.000 si te quedas hasta que cierran (como `accion.barrio.bar.tomar`) y **estimación** $5.000 si vas un rato.
+- **Lo que te quitan.** **Estimación:** en un asalto o un hurto de billetera se llevan $20.000 en efectivo, si los tienes.
+- **Cuántas veces te invitan.** **Estimación:** el grupo te invita a salir como momento cerca de una vez al año, el doble si sales de noche en tu horario, y más si eres de los que sale (extraversión). SENDA 2024: 34,6 % de los chilenos tomó alcohol en el último mes; entre los de 19 a 24 años que toman, 52,4 % se curó alguna vez en el mes.
+- **La causa en la consulta.** **Estimación:** salir 8 noches o más en el mes multiplica por 1,5 el riesgo de insomnio (`causa.noches_afuera`).
+- **La denuncia.** Se puede hacer en la Comisaría Virtual de Carabineros o en una comisaría. Por pedido de Isaias, el juego solo anota si la pusiste: el panel de la denuncia y sus consecuencias los pone el módulo de justicia.

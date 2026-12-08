@@ -8,14 +8,18 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class BankAppView
     {
-        public BankAppView(string kind, string initials, string bankName, string balanceLabel, IReadOnlyList<BankNoticeView> notices)
+        public BankAppView(string bankId, string kind, string initials, string bankName, string balanceLabel, IReadOnlyList<BankNoticeView> notices)
         {
+            BankId = bankId;
             Kind = kind;
             Initials = initials;
             BankName = bankName;
             BalanceLabel = balanceLabel;
             Notices = notices;
         }
+
+        /// <summary>El id del banco ("banco.chile.nacional"): de ahí su logo (07-12-2026).</summary>
+        public string BankId { get; }
 
         /// <summary>Qué clase de banco es (estatal, grande, digital): de ahí el color del logo.</summary>
         public string Kind { get; }

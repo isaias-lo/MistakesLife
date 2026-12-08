@@ -127,6 +127,7 @@
   },
   {
     "id": "evento.pareja.te_invita",
+    "carta": true,
     "con": "cualquiera",
     "condiciones": "jugador.edad >= 14 && jugador.pareja == nada && persona.pueden_salir && persona.carino >= 55 && !(jugador.en_viudez && jugador.semanas_viudez < 26)",
     "probabilidad_anual": 0.9,

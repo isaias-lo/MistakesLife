@@ -162,7 +162,8 @@
   {
     "id": "evento.cuidar_hijos_en_casa",
     "condiciones": "jugador.tiene('trabajando') && jugador.hijos_menores > 0 && jugador.vive_con_pareja && jugador.edad < 55",
-    "probabilidad_anual": 0.3,
+    "probabilidad_anual": 1,
+    "probabilidad_por": "si(jugador.sexo == 'femenino', 0.57, 0.03)",
     "enfriamiento_semanas": 156,
     "dia_clave": true,
     "variantes": [
@@ -186,6 +187,70 @@
         "efectos": [
           "jugador.felicidad -= 1",
           "jugador.salud -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.cuidar_hijos_sin_pareja",
+    "condiciones": "jugador.tiene('trabajando') && jugador.hijos_menores > 0 && !jugador.vive_con_pareja && jugador.edad < 55",
+    "probabilidad_anual": 1,
+    "probabilidad_por": "si(jugador.sexo == 'femenino', 0.57, 0.03)",
+    "enfriamiento_semanas": 156,
+    "dia_clave": true,
+    "con": "hijo",
+    "lugar": "lugar.casa",
+    "variantes": [
+      "evento.cuidar_hijos_sin_pareja.2"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.cuidar_hijos_sin_pareja.quedarse",
+        "tendencia": "jugador.amabilidad / 2 + si(jugador.tipo_trabajo == 'informal', 20, 0)",
+        "efectos": [
+          "jugador.desmarcar('trabajando')",
+          "jugador.dejar_trabajo()",
+          "jugador.marcar('cuida_hijos_en_casa')",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.cuidar_hijos_sin_pareja.seguir",
+        "tendencia": "jugador.responsabilidad / 2 + 30",
+        "efectos": [
+          "jugador.felicidad -= 2",
+          "jugador.salud -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.dejar_de_buscar_por_hijos",
+    "condiciones": "jugador.tiene('buscando_trabajo') && !jugador.trabaja && jugador.estudia == nada && jugador.hijos_menores > 0 && jugador.edad >= 18 && jugador.edad < 55",
+    "probabilidad_anual": 1,
+    "probabilidad_por": "si(jugador.sexo == 'femenino', 0.57, 0.03)",
+    "enfriamiento_semanas": 156,
+    "con": "hijo",
+    "lugar": "lugar.casa",
+    "variantes": [
+      "evento.dejar_de_buscar_por_hijos.2"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.dejar_de_buscar_por_hijos.quedarse",
+        "tendencia": "jugador.amabilidad / 2 + si(jugador.pareja != nada, 15, 0)",
+        "efectos": [
+          "jugador.desmarcar('buscando_trabajo')",
+          "jugador.dejar_de_buscar()",
+          "jugador.marcar('cuida_hijos_en_casa')",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.dejar_de_buscar_por_hijos.seguir",
+        "tendencia": "jugador.responsabilidad / 2 + 30",
+        "efectos": [
+          "jugador.felicidad -= 1"
         ]
       }
     ]
@@ -219,7 +284,8 @@
   {
     "id": "evento.cuidar_familiar",
     "condiciones": "jugador.tiene('trabajando') && jugador.edad >= 30 && jugador.edad < 65 && ((jugador.madre != nada && jugador.madre.vivo && jugador.madre.edad >= 75 && jugador.madre.salud < 45) || (jugador.padre != nada && jugador.padre.vivo && jugador.padre.edad >= 75 && jugador.padre.salud < 45))",
-    "probabilidad_anual": 0.3,
+    "probabilidad_anual": 1,
+    "probabilidad_por": "si(jugador.sexo == 'femenino', 0.42, 0.18)",
     "enfriamiento_semanas": 104,
     "opciones": [
       {

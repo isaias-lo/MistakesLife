@@ -37,6 +37,9 @@ namespace MistakesLife.Core.Saving
 
         public List<PendingEventData> PendingEvents { get; set; } = new List<PendingEventData>();
 
+        /// <summary>Las decisiones chicas del mes que esperan como cartas (null en guardados viejos o sin cartas).</summary>
+        public List<PendingEventData>? Cards { get; set; }
+
         public List<EventRecordData> EventHistory { get; set; } = new List<EventRecordData>();
 
         /// <summary>Las empresas que conoce el mundo (desde la versión 6).</summary>

@@ -136,6 +136,12 @@ namespace MistakesLife.Core.Analysis
         /// </summary>
         public double AverageContributionDensity { get; internal set; }
 
+        /// <summary>La misma densidad de cotización, solo de las mujeres.</summary>
+        public double WomenContributionDensity { get; internal set; }
+
+        /// <summary>La misma densidad de cotización, solo de los hombres.</summary>
+        public double MenContributionDensity { get; internal set; }
+
         /// <summary>
         /// Mediana del sueldo bruto de quienes trabajan al final, en dinero de los paquetes
         /// del mundo (sin inflación), para compararla con los sueldos reales del país.
@@ -253,7 +259,7 @@ namespace MistakesLife.Core.Analysis
             sb.AppendLine($"- Trabajos encontrados buscando: {JobSearchHires} ({(Lives == 0 ? 0 : (double)JobSearchHires / Lives).ToString("0.00", ci)} por vida); semanas buscando hasta aceptar (promedio): {AverageSearchWeeks.ToString("0.0", ci)}; entrevistas por trabajo: {AverageInterviewsPerHire.ToString("0.0", ci)}");
             if (AverageContributionDensity > 0)
             {
-                sb.AppendLine($"- Meses con cotización para la pensión, de los 18 a los 65 (promedio): {(AverageContributionDensity * 100).ToString("0", ci)} %");
+                sb.AppendLine($"- Meses con cotización para la pensión, de los 18 a los 65 (promedio): {(AverageContributionDensity * 100).ToString("0", ci)} % (mujeres {(WomenContributionDensity * 100).ToString("0", ci)} %, hombres {(MenContributionDensity * 100).ToString("0", ci)} %)");
             }
 
             sb.AppendLine($"- Siguen vivos con el dinero en negativo: {Percent(InRed).ToString("0.0", ci)} %; dinero mediano de los vivos (en dinero de los paquetes): {MedianRealMoney.ToString("N0", ci)}");
@@ -271,8 +277,8 @@ namespace MistakesLife.Core.Analysis
             sb.AppendLine();
             sb.AppendLine("## Trabajo por tramo de edad (en cada cumpleaños, solo los vivos)");
             sb.AppendLine();
-            sb.AppendLine("| Tramo | Años vividos | Trabajan % | Informales (de los que trabajan) % | Desempleo % |");
-            sb.AppendLine("|---|---:|---:|---:|---:|");
+            sb.AppendLine("| Tramo | Años vividos | Trabajan % | Mujeres trabajan % | Hombres trabajan % | Informales (de los que trabajan) % | Desempleo % |");
+            sb.AppendLine("|---|---:|---:|---:|---:|---:|---:|");
             foreach (var (from, to) in WorkAgeGroups)
             {
                 if (WorkByAge.Alive(from, to) == 0)
@@ -280,7 +286,7 @@ namespace MistakesLife.Core.Analysis
                     continue;
                 }
 
-                sb.AppendLine($"| {from} a {to} | {WorkByAge.Alive(from, to)} | {WorkByAge.PercentWorking(from, to).ToString("0.0", ci)} | {WorkByAge.PercentInformalOfWorkers(from, to).ToString("0.0", ci)} | {WorkByAge.PercentUnemployed(from, to).ToString("0.0", ci)} |");
+                sb.AppendLine($"| {from} a {to} | {WorkByAge.Alive(from, to)} | {WorkByAge.PercentWorking(from, to).ToString("0.0", ci)} | {WorkByAge.PercentWorkingWomen(from, to).ToString("0.0", ci)} | {WorkByAge.PercentWorkingMen(from, to).ToString("0.0", ci)} | {WorkByAge.PercentInformalOfWorkers(from, to).ToString("0.0", ci)} | {WorkByAge.PercentUnemployed(from, to).ToString("0.0", ci)} |");
             }
 
             sb.AppendLine();

@@ -80,6 +80,15 @@ namespace MistakesLife.Core.Saving
                     PersonId = p.PersonId,
                     AvailableOptions = p.AvailableOptions.ToList(),
                 }).ToList(),
+                Cards = world.Cards.Count == 0 ? null : world.Cards.Select(p => new PendingEventData
+                {
+                    EventId = p.EventId,
+                    CharacterId = p.CharacterId,
+                    Week = p.Date.TotalWeeks,
+                    SeedId = p.SeedId,
+                    PersonId = p.PersonId,
+                    AvailableOptions = p.AvailableOptions.ToList(),
+                }).ToList(),
                 EventHistory = world.EventHistory.Select(e => new EventRecordData
                 {
                     Week = e.Date.TotalWeeks,
@@ -137,6 +146,23 @@ namespace MistakesLife.Core.Saving
                 Job = JobOf(c.Job),
                 LastJob = JobOf(c.LastJob),
                 PendingInheritance = c.PendingInheritance,
+                HeldInheritance = c.HeldInheritance,
+                Inheritances = c.Inheritances.Count == 0 ? null : c.Inheritances.Select(i => new InheritanceRecordData
+                {
+                    DeceasedId = i.DeceasedId,
+                    Week = i.Date.TotalWeeks,
+                    Cash = i.Cash,
+                    PensionFund = i.PensionFund,
+                    Home = i.Home,
+                    Debts = i.Debts,
+                    HadWill = i.HadWill,
+                    ChosenId = i.ChosenId,
+                    Heirs = i.Heirs,
+                    ByRepresentation = i.ByRepresentation,
+                    YourShare = i.YourShare,
+                    HeldUntilAdult = i.HeldUntilAdult,
+                    Pending = i.Pending,
+                }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {
                     PartnerId = c.Venture.PartnerId,
@@ -433,6 +459,21 @@ namespace MistakesLife.Core.Saving
                     LivesThere = c.Home.LivesThere,
                     MoveWeek = c.Home.MoveDate?.TotalWeeks,
                     MovedWeek = c.Home.MovedOn?.TotalWeeks,
+                    Rental = c.Home.Rental == null ? null : new HomeRentalData
+                    {
+                        BaseRent = c.Home.Rental.BaseRent,
+                        AdjustedPriceIndex = c.Home.Rental.AdjustedPriceIndex,
+                        MonthsSinceAdjustment = c.Home.Rental.MonthsSinceAdjustment,
+                        PriceStep = c.Home.Rental.PriceStep,
+                        DepositMonths = c.Home.Rental.DepositMonths,
+                        ByBroker = c.Home.Rental.ByBroker,
+                        ListedWeek = c.Home.Rental.ListedWeek,
+                        ApplicantIds = c.Home.Rental.ApplicantIds.Count == 0 ? null : c.Home.Rental.ApplicantIds.ToList(),
+                        TenantId = c.Home.Rental.TenantId,
+                        StartedWeek = c.Home.Rental.StartedOn?.TotalWeeks,
+                        Deposit = c.Home.Rental.Deposit,
+                        EndsWeek = c.Home.Rental.EndsOn?.TotalWeeks,
+                    },
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
                 SickLeaves = c.SickLeaves.Count == 0 ? null : c.SickLeaves.Select(l => new SickLeaveData
@@ -441,6 +482,10 @@ namespace MistakesLife.Core.Saving
                     Status = l.Status.ToString(), DecidedWeek = l.DecidedDate?.TotalWeeks, AppealWeek = l.AppealDate?.TotalWeeks,
                     AppealWithReport = l.AppealWithReport, PaidDays = l.PaidDays, Ended = l.Ended, WorkRelated = l.WorkRelated,
                 }).ToList(),
+                NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
+                NightRide = c.NightRide.Length == 0 ? null : c.NightRide,
+                NightsByMonth = c.NightsByMonth.Count == 0 ? null : c.NightsByMonth.OrderBy(p => p.Key).ToDictionary(p => p.Key, p => p.Value),
+                PoliceReports = c.PoliceReports.Count == 0 ? null : c.PoliceReports.Select(r => new PoliceReportData { Kind = r.Kind, Week = r.Date.TotalWeeks, Filed = r.Filed }).ToList(),
                 Disability = c.Disability == null ? null : new DisabilityData
                 {
                     ProposedWeek = c.Disability.Proposed.TotalWeeks, CauseId = c.Disability.CauseId, SequelId = c.Disability.SequelId,

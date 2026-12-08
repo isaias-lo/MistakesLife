@@ -83,6 +83,9 @@ namespace MistakesLife.Unity
         /// <summary>Cómo se juega: un signo de pregunta en un círculo.</summary>
         public const string Help = "ayuda";
 
+        /// <summary>El dado de cada fila de Crear tu vida: deja ese dato al azar.</summary>
+        public const string Dice = "dado";
+
         /// <summary>
         /// El dibujo de un ícono, por su nombre. Los de las barras son "barra." más el id de la
         /// barra ("barra.felicidad", "barra.salud", "barra.inteligencia", "barra.apariencia",
@@ -139,6 +142,9 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M7 3h10").Stroke("M7 21h10").Stroke("M8 3c0 5 8 5 8 9s-8 4-8 9").Stroke("M16 3c0 5-8 5-8 9s8 4 8 9");
                 case Settings:
                     return new VectorIcon().Stroke("M4 7h10").Stroke("M18 7h2").Stroke("M4 17h4").Stroke("M12 17h8").StrokeCircle(16f, 7f, 2f).StrokeCircle(10f, 17f, 2f);
+                case Dice:
+                    return new VectorIcon().StrokeRect(4f, 4f, 16f, 16f, 3f, 2f)
+                        .FillCircle(9f, 9f, 1.3f).FillCircle(15f, 15f, 1.3f).FillCircle(15f, 9f, 1.3f).FillCircle(9f, 15f, 1.3f);
                 case Help:
                     return new VectorIcon().StrokeCircle(12f, 12f, 9f).Stroke("M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5").Stroke("M12 16.5v.5");
 
@@ -157,7 +163,8 @@ namespace MistakesLife.Unity
                 case "barra.energia":
                     return new VectorIcon().Fill("M13.4 4.8 7.6 13h4l-1.2 6.2L16.4 11h-4z");
                 default:
-                    return null;
+                    // Los logos de las apps (AppLogos): "logo.mitecho", "logo.mudate".
+                    return name.StartsWith("logo.", System.StringComparison.Ordinal) ? AppLogos.Draw(name.Substring(5)) : null;
             }
         }
 

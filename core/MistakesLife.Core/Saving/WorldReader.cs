@@ -118,6 +118,17 @@ namespace MistakesLife.Core.Saving
                 world.AddPendingEvent(new PendingEvent(p.EventId, p.CharacterId, Date(p.Week), p.SeedId, p.AvailableOptions.ToList(), p.PersonId));
             }
 
+            foreach (PendingEventData p in data.Cards ?? new List<PendingEventData>())
+            {
+                // Una carta de un evento retirado, o que ya no es carta, se descarta.
+                if (!content.TryGetEvent(p.EventId, out Content.EventDefinition? card) || card == null || !card.Card)
+                {
+                    continue;
+                }
+
+                world.AddCard(new PendingEvent(p.EventId, p.CharacterId, Date(p.Week), p.SeedId, p.AvailableOptions.ToList(), p.PersonId));
+            }
+
             foreach (EventRecordData e in data.EventHistory)
             {
                 world.RecordEvent(new EventRecord(Date(e.Week), e.EventId, e.CharacterId, e.ChosenOption, e.PersonId));
@@ -198,6 +209,24 @@ namespace MistakesLife.Core.Saving
             character.LastJob = JobOf(d.LastJob);
             character.Job = JobOf(d.Job);
             character.PendingInheritance = d.PendingInheritance;
+            character.HeldInheritance = d.HeldInheritance;
+            foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
+            {
+                character.Inheritances.Add(new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
+                {
+                    Cash = i.Cash,
+                    PensionFund = i.PensionFund,
+                    Home = i.Home,
+                    Debts = i.Debts,
+                    HadWill = i.HadWill,
+                    ChosenId = i.ChosenId,
+                    Heirs = i.Heirs,
+                    ByRepresentation = i.ByRepresentation,
+                    YourShare = i.YourShare,
+                    HeldUntilAdult = i.HeldUntilAdult,
+                    Pending = i.Pending,
+                });
+            }
 
             foreach (MedicalEntryData entry in d.MedicalRecord ?? new List<MedicalEntryData>())
             {
@@ -221,6 +250,25 @@ namespace MistakesLife.Core.Saving
                     MoveDate = Week(owned.MoveWeek),
                     MovedOn = Week(owned.MovedWeek),
                 };
+                if (owned.Rental is HomeRentalData rental)
+                {
+                    var homeRental = new Economy.HomeRental
+                    {
+                        BaseRent = rental.BaseRent,
+                        AdjustedPriceIndex = rental.AdjustedPriceIndex,
+                        MonthsSinceAdjustment = rental.MonthsSinceAdjustment,
+                        PriceStep = rental.PriceStep,
+                        DepositMonths = rental.DepositMonths,
+                        ByBroker = rental.ByBroker,
+                        ListedWeek = rental.ListedWeek,
+                        TenantId = rental.TenantId,
+                        StartedOn = Week(rental.StartedWeek),
+                        Deposit = rental.Deposit,
+                        EndsOn = Week(rental.EndsWeek),
+                    };
+                    homeRental.ApplicantIds.AddRange(rental.ApplicantIds ?? new List<int>());
+                    character.Home.Rental = homeRental;
+                }
             }
 
             if (d.Appointment != null)
@@ -244,6 +292,18 @@ namespace MistakesLife.Core.Saving
                 sickLeave.Restore(leave.DecidedWeek.HasValue ? Date(leave.DecidedWeek.Value) : (GameDate?)null,
                     leave.AppealWeek.HasValue ? Date(leave.AppealWeek.Value) : (GameDate?)null, leave.AppealWithReport, leave.PaidDays, leave.Ended);
                 character.SickLeaves.Add(sickLeave);
+            }
+
+            character.NightStep = d.NightStep ?? string.Empty;
+            character.NightRide = d.NightRide ?? string.Empty;
+            foreach (KeyValuePair<int, int> month in d.NightsByMonth ?? new Dictionary<int, int>())
+            {
+                character.NightsByMonth[month.Key] = month.Value;
+            }
+
+            foreach (PoliceReportData report in d.PoliceReports ?? new List<PoliceReportData>())
+            {
+                character.PoliceReports.Add(new Night.PoliceReport(report.Kind, Date(report.Week), report.Filed));
             }
 
             if (d.Disability is DisabilityData disability)

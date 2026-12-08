@@ -34,7 +34,7 @@ namespace MistakesLife.Unity
     /// Solo forma y color: nada de reglas del juego. Los colores salen de <see cref="Theme"/>,
     /// los tamaños de <see cref="TextSize"/> y las letras de <see cref="Fonts"/>.
     /// </summary>
-    public static class Pieces
+    public static partial class Pieces
     {
         /// <summary>Alto mínimo del botón: 46 en un celular de 390 de ancho (aquí la pantalla mide 1080).</summary>
         public const int ButtonHeight = 128;
@@ -2224,6 +2224,125 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// Una decisión chica en carta (D15-7, ideas 17 y 32, de Reigns): un papel con cuándo llegó,
+        /// "Decisión pequeña · no detiene el tiempo", quién te pregunta en grande, lo que pasa y, al pie,
+        /// las dos opciones (la primera con su flecha a la izquierda, la segunda a la derecha) y los
+        /// puntos de lo que mueve, cada uno con su ícono y su palabra (nunca solo un color), sin decir
+        /// si sube o baja. La carta se puede deslizar: devuelve su <see cref="CardSwipe"/>.
+        /// </summary>
+        public static CardSwipe DecisionCard(Transform parent, string when, string kicker, string? who, string text, string? remembered,
+            string left, string right, string touchTitle, IEnumerable<(string Id, string Label)> touches,
+            out TextMeshProUGUI leftLabel, out TextMeshProUGUI rightLabel)
+        {
+            RectTransform card = Stack(parent, "Carta", 14);
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.Paper;
+            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 28, 28);
+
+            card.GetComponent<VerticalLayoutGroup>().spacing = 18;
+            // Arriba, en chico y apagado, cuándo y qué es; después, grande, con quién y qué pasa.
+            UiFactory.Label(card, when + "  ·  " + kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            RuleOf(card, Theme.PaperRule, 2);
+            if (!string.IsNullOrEmpty(who))
+            {
+                UiFactory.Label(card, who!, TextSize.Title, Theme.PaperInk, FontStyles.UpperCase, Face.Title);
+            }
+
+            UiFactory.Label(card, text, TextSize.Emphasis, Theme.PaperInk, FontStyles.Normal);
+            if (!string.IsNullOrEmpty(remembered))
+            {
+                // "Esto se recuerda": aunque sea chica, lo que elijas puede volver años después.
+                UiFactory.Label(card, remembered!, TextSize.Note, Theme.Brand, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            }
+
+            // Las dos opciones, cada una en su propia caja con la flecha grande del lado al que va,
+            // separadas para que se lean como dos caminos distintos.
+            RectTransform sides = Line(card, "Lados");
+            HorizontalLayoutGroup sidesLayout = sides.GetComponent<HorizontalLayoutGroup>();
+            sidesLayout.spacing = 20;
+            sidesLayout.childForceExpandHeight = true;
+            sidesLayout.childAlignment = TextAnchor.UpperLeft;
+            // Las dos cajas del mismo alto, el de la opción más larga; nunca más.
+            sides.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0;
+            leftLabel = CardSide(sides, "Izquierda", "←", left, TextAlignmentOptions.TopLeft);
+            rightLabel = CardSide(sides, "Derecha", "→", right, TextAlignmentOptions.TopRight);
+
+            // Idea 32: lo que mueve, en fichas amarillas (lo tuyo) con ícono y palabra; no dice si sube o baja.
+            UiFactory.Label(card, touchTitle, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+            RectTransform? chipsRow = null;
+            int inRow = 0;
+            foreach ((string id, string label) in touches)
+            {
+                if (chipsRow == null || inRow == CardChipsPerRow)
+                {
+                    chipsRow = Line(card, "Lo que mueve");
+                    chipsRow.GetComponent<HorizontalLayoutGroup>().spacing = 14;
+                    inRow = 0;
+                }
+
+                RectTransform chip = Line(chipsRow, "Ficha " + id);
+                HorizontalLayoutGroup chipLayout = chip.GetComponent<HorizontalLayoutGroup>();
+                chipLayout.spacing = 8;
+                chipLayout.padding = new RectOffset(16, 20, 8, 8);
+                UiFactory.RoundedImage(chip.gameObject, Theme.Accent).raycastTarget = false;
+                Icons.Place(chip, TouchIcon(id), CardTouchIcon, Theme.AccentText);
+                UiFactory.Label(chip, label, TextSize.Note, Theme.AccentText, FontStyles.Bold, Face.Body);
+                inRow++;
+            }
+
+            return card.gameObject.AddComponent<CardSwipe>();
+        }
+
+        /// <summary>Lado del ícono de cada punto de lo que mueve una carta.</summary>
+        private const float CardTouchIcon = 30f;
+
+        /// <summary>Cuántas fichas de lo que mueve caben en una fila de la carta.</summary>
+        private const int CardChipsPerRow = 3;
+
+        /// <summary>Una opción de la carta: su caja, la flecha grande del lado al que va y el texto.</summary>
+        private static TextMeshProUGUI CardSide(Transform parent, string name, string arrow, string text, TextAlignmentOptions alignment)
+        {
+            RectTransform box = Stack(parent, name, 6);
+            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(20, 20, 14, 18);
+            UiFactory.RoundedImage(box.gameObject, Theme.PaperOption).raycastTarget = false;
+            LayoutElement boxSize = box.gameObject.AddComponent<LayoutElement>();
+            boxSize.flexibleWidth = 1;
+            boxSize.flexibleHeight = 0;
+            TextMeshProUGUI arrowLabel = UiFactory.Label(box, arrow, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            arrowLabel.alignment = alignment;
+            TextMeshProUGUI label = UiFactory.Label(box, text, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Body);
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.alignment = alignment;
+            return label;
+        }
+
+        /// <summary>El ícono de lo que mueve una carta: el de su sección o su barra cuando la hay; si no, un punto.</summary>
+        private static string TouchIcon(string id)
+        {
+            switch (id)
+            {
+                case "dinero":
+                    return Icons.Money;
+                case "energia":
+                    return "barra.energia";
+                case "animo":
+                    return "barra.felicidad";
+                case "salud":
+                    return Icons.Health;
+                case "gente":
+                    return Icons.People;
+                case "pega":
+                    return Icons.Work;
+                case "estudio":
+                    return Icons.Studies;
+                default:
+                    return Icons.Disc;
+            }
+        }
+
+        /// <summary>
         /// Tu año en cifras (idea 25): un papel que llega después de la hoja de enero. Arriba el año y
         /// tu edad, el título grande y, en letra de máquina, lo que ganaste, gastaste y te quedó; abajo,
         /// con quién más viviste, el título de tu año y lo que volvió de tu pasado. Lo bueno lleva ▲ y
@@ -3448,6 +3567,77 @@ namespace MistakesLife.Unity
             }
 
             return option;
+        }
+
+        /// <summary>
+        /// Una fila de la ficha de Crear tu vida: el dato y lo elegido (se toca para elegir de una
+        /// lista), una nota corta si la hay y, a la derecha, el dado que lo deja al azar.
+        /// </summary>
+        public static RectTransform BirthFieldRow(Transform parent, string label, string value, string note, string diceHint, UnityAction onPick, UnityAction onDice)
+        {
+            RectTransform row = Line(parent, label);
+            row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 10, 10);
+
+            RectTransform pick = Stack(row, "Elegir " + label, 2);
+            LayoutElement pickSize = pick.gameObject.AddComponent<LayoutElement>();
+            pickSize.flexibleWidth = 1;
+            pickSize.minHeight = ButtonHeight - 20;
+            Image touch = pick.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            UnityEngine.UI.Button pickButton = pick.gameObject.AddComponent<UnityEngine.UI.Button>();
+            pickButton.targetGraphic = touch;
+            pickButton.transition = Selectable.Transition.None;
+            pickButton.onClick.AddListener(onPick);
+            UiFactory.Label(pick, label, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            UiFactory.Label(pick, value, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Body);
+            if (!string.IsNullOrEmpty(note))
+            {
+                UiFactory.Label(pick, note, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Body);
+            }
+
+            RectTransform dice = UiFactory.Child(row, diceHint);
+            Image frame = dice.gameObject.AddComponent<Image>();
+            frame.sprite = Frame;
+            frame.type = Image.Type.Sliced;
+            frame.fillCenter = false;
+            frame.color = Theme.Brand;
+            UnityEngine.UI.Button diceButton = dice.gameObject.AddComponent<UnityEngine.UI.Button>();
+            diceButton.targetGraphic = frame;
+            diceButton.onClick.AddListener(onDice);
+            LayoutElement diceSize = dice.gameObject.AddComponent<LayoutElement>();
+            diceSize.minWidth = diceSize.preferredWidth = ButtonHeight;
+            diceSize.minHeight = diceSize.preferredHeight = ButtonHeight;
+            Image icon = Icons.Place(dice, Icons.Dice, 64, Theme.Brand);
+            RectTransform iconRect = icon.rectTransform;
+            iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+            iconRect.anchoredPosition = Vector2.zero;
+
+            RuleOf(parent, Theme.PaperRule, 2);
+            return row;
+        }
+
+        /// <summary>
+        /// Una opción de la lista que se abre al tocar una fila de Crear tu vida, sobre el papel: la
+        /// elegida va con el papel más claro y "✓" delante (el color nunca va solo).
+        /// </summary>
+        public static RectTransform BirthPickRow(Transform parent, string label, bool chosen, UnityAction onClick)
+        {
+            RectTransform row = Line(parent, label);
+            row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(24, 24, 0, 0);
+            Image back = row.gameObject.AddComponent<Image>();
+            back.sprite = Straight;
+            back.type = Image.Type.Sliced;
+            back.color = chosen ? Theme.BirthChosen : Color.clear;
+            UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = back;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+            LayoutElement size = row.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = ButtonHeight;
+            TextMeshProUGUI text = UiFactory.Label(row, (chosen ? "✓ " : string.Empty) + label, TextSize.Body, chosen ? Theme.Brand : Theme.PaperInk,
+                chosen ? FontStyles.Bold : FontStyles.Normal, Face.Body);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            return row;
         }
     }
 }

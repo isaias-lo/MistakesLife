@@ -115,6 +115,7 @@
   },
   {
     "id": "evento.negocio.buen_mes",
+    "carta": true,
     "con": "socio",
     "lugar": "lugar.negocio",
     "condiciones": "jugador.ganancia_negocio >= precio(sueldo_minimo()) * 3",

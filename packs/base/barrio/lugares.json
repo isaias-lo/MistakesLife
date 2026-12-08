@@ -1,6 +1,6 @@
 [
   { "id": "lugar.barrio.casa", "forma": "casa", "abre": "casa", "acciones": ["accion.tarde_hijo"], "momentos": ["lugar.casa", "lugar.pieza"] },
-  { "id": "lugar.barrio.plaza", "forma": "plaza", "momentos": ["lugar.plaza", "lugar.calle", "lugar.micro"] },
+  { "id": "lugar.barrio.plaza", "forma": "plaza", "momentos": ["lugar.plaza", "lugar.calle", "lugar.micro", "lugar.paradero"] },
   { "id": "lugar.barrio.mall", "forma": "mall" },
   { "id": "lugar.barrio.gimnasio", "forma": "gimnasio", "edad_minima": 15 },
   { "id": "lugar.barrio.parque", "forma": "parque" },
@@ -8,5 +8,5 @@
   { "id": "lugar.barrio.casa_amigos", "forma": "casa_amigos", "condiciones": "jugador.amigos > 0", "acciones": ["accion.juntarse_amigo"], "momentos": ["lugar.casa_amigo", "lugar.carrete"] },
   { "id": "lugar.barrio.estudios", "forma": "colegio", "abre": "estudios", "condiciones": "jugador.en_clases", "momentos": ["lugar.sala", "lugar.patio", "lugar.colegio", "lugar.campus", "lugar.biblioteca", "lugar.sala_u"] },
   { "id": "lugar.barrio.pega", "forma": "oficina", "abre": "trabajo", "condiciones": "jugador.trabaja", "momentos": ["lugar.trabajo"] },
-  { "id": "lugar.barrio.bar", "forma": "bar", "edad_minima": 18 }
+  { "id": "lugar.barrio.bar", "forma": "bar", "edad_minima": 18, "momentos": ["lugar.bar"] }
 ]

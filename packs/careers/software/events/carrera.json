@@ -31,6 +31,7 @@
   },
   {
     "id": "evento.software.proyecto_personal",
+    "carta": true,
     "condiciones": "jugador.estudia == 'carrera.software'",
     "peso": 6,
     "unico": true,
@@ -51,6 +52,7 @@
   },
   {
     "id": "evento.software.hackathon",
+    "carta": true,
     "condiciones": "jugador.estudia == 'carrera.software'",
     "peso": 5,
     "unico": true,

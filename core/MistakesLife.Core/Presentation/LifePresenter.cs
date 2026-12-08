@@ -67,6 +67,7 @@ namespace MistakesLife.Core.Presentation
             "ui.nacer.familia.residencia", "ui.nacer.familia.con_abuelos", "ui.nacer.familia.un_hermano", "ui.nacer.familia.una_hermana",
             "ui.nacer.familia.hermanos",
             "ui.nacer.paso", "ui.nacer.siguiente", "ui.nacer.nacer", "ui.nacer.volver", "ui.nacer.como_naces", "ui.nacer.desde_cuando", "ui.nacer.como_vives", "ui.nacer.fila.pais", "ui.nacer.fila.pais_azar", "ui.nacer.fila.comuna", "ui.nacer.fila.comuna_azar", "ui.nacer.fila.familia", "ui.nacer.fila.familia_azar", "ui.nacer.fila.nombre", "ui.nacer.fila.empieza", "ui.nacer.fila.empieza_nacer", "ui.nacer.al_azar", "ui.nacer.al_azar_linea", "ui.nacer.crear", "ui.nacer.crear_linea", "ui.nacer.desde_nace", "ui.nacer.desde_nace_linea", "ui.nacer.desde_18", "ui.nacer.desde_18_linea", "ui.nacer.intensa", "ui.nacer.intensa_linea", "ui.nacer.agil", "ui.nacer.agil_linea", "ui.nacer.pronto", "ui.nacer.elegida",
+            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
@@ -2237,7 +2238,14 @@ namespace MistakesLife.Core.Presentation
                     : appId == JobCallRules.AppId ? (JobCallRules.CanCallBack(Session.World, player) ? 1 : 0)
                     : appId == Devices.FlechazoRules.AppId ? player.Flechazo?.UnseenMatches ?? 0
                     : 0;
-                apps.Add(new AppView(appId, T(appId), appUnread));
+                // Las apps que cambian por país llevan su marca, para su logo (07-12-2026). La del banco
+                // lleva el nombre de tu banco bajo el ícono ("Tapp"), como en un celular de verdad.
+                string brand = appId == AppView.BankAppId ? player.Account?.BankId ?? string.Empty
+                    : jobPortal != null && appId == jobPortal.AppId ? jobPortal.Brand
+                    : purchase != null && appId == purchase.AppId ? purchase.Brand
+                    : string.Empty;
+                string name = appId == AppView.BankAppId && brand.Length > 0 ? T(brand) : T(appId);
+                apps.Add(new AppView(appId, name, appUnread, brand));
             }
 
             return new PhoneView(player.Phone != null, player.Mail != null, unread, apps, player.Chats?.UnreadCount ?? 0);
@@ -2354,6 +2362,7 @@ namespace MistakesLife.Core.Presentation
                 yearTotal > 0 ? "+" + MoneyLabel(yearTotal) : string.Empty);
 
             // La tarjeta de arriba (D15-3h3): tu nombre, tu tarjeta de crédito con su nivel y si está bloqueada.
+            view.BankId = account.BankId;
             view.HolderName = player.FirstName + " " + player.LastName;
             Content.CreditCardsDefinition? cards = Economy.BankRules.BanksFor(Session.Content, player)?.Cards;
             Content.CreditCardDefinition? card = account.Card == null ? null : cards?.Card(account.Card);
@@ -5023,6 +5032,7 @@ namespace MistakesLife.Core.Presentation
             }
 
             return new BankAppView(
+                account.BankId,
                 bank?.Kind ?? string.Empty,
                 BankInitials(T(account.BankId)),
                 T(account.BankId),

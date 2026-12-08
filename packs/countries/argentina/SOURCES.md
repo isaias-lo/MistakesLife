@@ -40,6 +40,12 @@ Primera versión (A2). **Todos los valores son de memoria y están por verificar
 | Deudas: préstamo personal y tarjeta de crédito con tasas muy altas (60 % y 80 % al año); figurar en el Veraz | Banco Central (BCRA), de memoria | Tasas nominales: con la inflación, la tasa real es más baja. Prescripción de 5 años (Código Civil y Comercial, art. 2560) |
 | Un crédito con más de un año de atraso es "irrecuperable" (situación 5) y el banco lo previsiona al 100 %: lo da por perdido | BCRA, normas de previsiones mínimas por riesgo de incobrabilidad, de memoria | `meses_para_castigo` 12: desde ahí la deuda no suma intereses y el descubierto se cierra. Para refinanciar, el banco pide ingresos (`repactar_con_trabajo`). Por verificar |
 | Herencia: se responde por las deudas solo con lo heredado | Código Civil y Comercial, art. 2317 | `beneficio_inventario` true. La porción de la pareja es igual a la de cada hijo (`porciones_pareja` 1) |
+| Herencia con testamento: con hijos, la porción legítima es dos tercios y queda un tercio de libre disposición (con padres o cónyuge, la mitad) | Código Civil y Comercial, arts. 2444 y 2445 | `libre_disposicion` 0,3333: quien deja testamento le deja ese tercio al hijo o nieto que más quiere. Simplificado: sin hijos se usa el mismo tercio |
+| Cuánta gente deja testamento | No encontramos cifra argentina | `con_testamento` 0,1: **estimado** |
+| Derecho de representación | Código Civil y Comercial, art. 2427 | Los hijos de un hijo que murió antes se reparten su parte |
+| Hogares dueños de la vivienda y el terreno: 61,7 % | INDEC, EPH, Indicadores de condiciones de vida de los hogares, primer semestre de 2026 | `casa_propia` 0,617 desde los 30 años, sin separar por edad: **estimado** (no encontramos el cuadro por edad del jefe de hogar; los mayores suelen ser más dueños) |
+| Con pareja, la mitad de la casa es de la pareja | Comunidad de gananciales, CCyC art. 498 | A la herencia entra la mitad de la casa |
+| Menor de edad que hereda: administra quien tiene la responsabilidad parental | CCyC art. 685 | Lo heredado queda guardado y se entrega a los 18 años |
 | Empresas: más micro y pequeñas empresas que en Chile, y más quiebras | Estimación de memoria | Por verificar |
 
 ## El curso de la escuela (country.json: fin_ano_escolar, vacaciones_invierno, curso)
@@ -251,6 +257,22 @@ Revisado el 06-12-2026.
 - Hermanos menores (`nuevo_hermano`, `hermano_papa`) 0,11 al año, con 2 años entre hermanos y la mamá hasta los 42: calibrado con el simulador para que la cantidad de hermanos menores se parezca a la de hermanos mayores (en una población estable, ser el menor es tan común como ser el mayor): ~45 % sin hermanos menores. ESTIMADO, igual que los hermanos mayores (falta la tabla de orden de nacimiento del INE).
 - Pareja nueva de tu mamá o tu papá (`pareja_mama`, `pareja_papa`) 0,08 al año mientras eres menor y no están juntos: ESTIMADO. Con eso, ~1 de cada 4 vidas conoce a un padrastro o madrastra antes de los 18; un estudio de la UDD sobre familias reconstituidas en Chile da entre 18 % (quintil más rico) y 34 % (más pobre).
 - Quedarse sin papás (`sin_papas`): sale solo de la mortalidad real de los papás. Con abuelos vivos, 73 % se va con su familia y 27 % a una residencia, como el cuidado alternativo de Mejor Niñez (73 % familias de acogida extensas); sin abuelos, a una residencia (los tíos todavía no existen en el juego).
+
+## Alquilar tu casa (D7b-3b, `economia.vivienda.comprar.arrendar_casa`, 2026-12-06)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| El alquiler de tu casa sale del alquiler típico de su tipo en su barrio (la misma tabla de los avisos) | Los alquileres de cada barrio de `country.json` (fuentes en la sección de Dónde vivís de Argentina) | `precios` [−5 %, 0, +10 %] |
+| Más caro, menos interesados | — | `postulantes_por_precio` [4, 3, 1]: **estimación** |
+| En CABA la comisión inmobiliaria del alquiler de vivienda la paga el dueño: hasta 4,15 % del valor total del contrato; el inquilino no paga comisión (Ley 5859). Un fallo la declaró inconstitucional y está apelado ante la Corte Suprema | [Gobierno de la Ciudad, manual de inquilinos y propietarios](https://vivienda.buenosaires.gob.ar/manual-inquilinos-propietarios); [Colegio de Escribanos](https://www.colegio-escribanos.org.ar/2017/09/08/importante-ley-no-5859); [Ámbito](https://www.ambito.com/ciudad-la-justicia-declaro-inconstitucional-la-ley-alquileres-n5025618) | `comision_contrato` 0,0415 + IVA 21 % en las cuatro comunas (en Provincia, **por verificar**) |
+| Desde el DNU 70/2023 el plazo se pacta libre; si no se dice, 2 años | [Defensoría bonaerense, guía para inquilinos 2024](https://www.defensorba.org.ar/pdfs/guia-practica-para-inquilinos-2024.pdf) | `plazo_meses` 24; el dueño no puede pedir la casa antes de que termine (`aviso_meses` 0) |
+| La referencia del dueño anterior a veces no dice la verdad | — | `referencia_miente` 0,2: **estimación** |
+| Edad de los interesados | — | `edad_postulantes` [24, 60]: **estimación** |
+| Algunos postulantes piden rebaja; si les ofrecés quedarse al medio, a veces aceptan (idea 3 del rediseño, 07-12-2026) | — (en un alquiler se negocia, pero no hay estadística pública) | `pide_rebaja` 0,25, `rebaja` 0,05, `acepta_al_medio` 0,5: **estimaciones** |
+| Un postulante a veces conoce a alguien de tu gente (idea 4) | — | `conocido_en_comun` 0,15: **estimación** |
+| Franja de lo que se alquila en tu barrio (idea 1): el alquiler típico ±5 % | El mismo rango ±5 % del valor de tu casa, aprobado por Isaias el 06-12-2026 | **estimación** (código: `LifePresenter.BandHalf`) |
+| Lo que te rinde tu casa (idea 5) se compara con el plazo fijo del paquete | el plazo fijo, `tasa_real` de este archivo | Arriendo × 12 / valor de hoy |
+| Ganancias por el alquiler | — | Todavía no se cobra (**simplificación**: el juego no tiene Ganancias de personas) |
 
 ## Cuota alimentaria (familia_crecer.json, F2d)
 

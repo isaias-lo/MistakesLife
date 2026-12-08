@@ -21,5 +21,7 @@
   {"id": "correo.chile.casa.pacifico.tasacion_baja", "remitente": "remitente.banco_pacifico", "tema": "banco", "al_anotar": ["diario.casa.tasacion.pacifico.baja"]},
   {"id": "correo.chile.casa.inscrita", "remitente": "remitente.conservador", "tema": "banco", "al_anotar": ["diario.casa.inscrita"]},
   {"id": "correo.chile.contribuciones.paga", "remitente": "remitente.tesoreria", "tema": "estado", "al_anotar": ["diario.impuesto.chile.contribuciones.paga"]},
-  {"id": "correo.chile.contribuciones.exenta", "remitente": "remitente.tesoreria", "tema": "estado", "al_anotar": ["diario.impuesto.chile.contribuciones.exenta"]}
+  {"id": "correo.chile.contribuciones.exenta", "remitente": "remitente.tesoreria", "tema": "estado", "al_anotar": ["diario.impuesto.chile.contribuciones.exenta"]},
+  {"id": "correo.chile.casa.postulantes", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.postulantes"]},
+  {"id": "correo.chile.casa.arriendo_termina", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.arriendo_termina"]}
 ]

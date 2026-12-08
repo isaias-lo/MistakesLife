@@ -905,6 +905,11 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            foreach (CountryDefinition country in _countries.Values.Where(c => c.Night != null && !_activities.ContainsKey(c.Night.Activity)))
+            {
+                _errors.Add(new ContentError($"país {country.Id}, noche", $"la actividad '{country.Night!.Activity}' no existe en actividades/."));
+            }
+
             foreach (EventDefinition ev in _events.Values.Where(e => e.CareerOptions))
             {
                 AddCareerOptions(ev);
@@ -1085,6 +1090,17 @@ namespace MistakesLife.Core.Content
                 if (ev.Tone != null && !ev.KeyDay)
                 {
                     _errors.Add(new ContentError(where, "tono va solo en un dia_clave: los momentos de rutina hablan tranquilos."));
+                }
+
+                if (ev.Card && (ev.KeyDay || ev.SeedType != null || ev.IsScheduled || ev.Options.Count != 2 || ev.CareerOptions
+                    || EventDefinition.IsNewPersonRole(ev.With)))
+                {
+                    _errors.Add(new ContentError(where, "carta va solo en un momento de rutina con dos opciones: sin dia_clave, semilla, fecha, a_pedido, actividad, opciones_carreras ni alguien nuevo."));
+                }
+
+                if (ev.Card && MistakesLife.Core.Events.CardTouches.Of(ev).Count == 0)
+                {
+                    _errors.Add(new ContentError(where, "una carta tiene que mover algo de tu vida (dinero, energía, ánimo, salud, tu gente, la pega o el estudio): sus puntos al pie salen de ahí."));
                 }
 
                 if (ev.PerPerson && ev.With == null)
@@ -1311,6 +1327,60 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>La noche del país (D8-E2): vueltas con id, precio y riesgos entre 0 y 1.</summary>
+        private void ValidateNight(string where, NightDefinition? night)
+        {
+            if (night == null)
+            {
+                return;
+            }
+
+            where += ", noche";
+            if (night.Rides.Count == 0)
+            {
+                _errors.Add(new ContentError(where, "faltan las vueltas."));
+            }
+
+            foreach (NightRideDefinition ride in night.Rides)
+            {
+                string rideWhere = $"{where}, {ride.Id}";
+                CheckId(rideWhere, ride.Id, "vuelta.");
+                if (ride.Price < 0)
+                {
+                    _errors.Add(new ContentError(rideWhere, "el precio no puede ser negativo."));
+                }
+
+                foreach (KeyValuePair<string, double> risk in ride.Risks)
+                {
+                    if (!Night.NightRules.Incidents.Contains(risk.Key))
+                    {
+                        _errors.Add(new ContentError(rideWhere, $"riesgo '{risk.Key}' no existe: usa {string.Join(", ", Night.NightRules.Incidents)}."));
+                    }
+
+                    if (risk.Value < 0 || risk.Value > 1)
+                    {
+                        _errors.Add(new ContentError(rideWhere, $"el riesgo '{risk.Key}' va de 0 a 1."));
+                    }
+                }
+            }
+
+            if (night.Rides.GroupBy(r => r.Id).Any(g => g.Count() > 1))
+            {
+                _errors.Add(new ContentError(where, "una vuelta está repetida."));
+            }
+
+            NightRideDefinition? habit = night.Ride(night.DefaultRide);
+            if (habit == null || habit.RequiredFlag != null)
+            {
+                _errors.Add(new ContentError(where, $"costumbre '{night.DefaultRide}' tiene que ser una de sus vueltas, sin marca."));
+            }
+
+            if (night.LateFactor < 1)
+            {
+                _errors.Add(new ContentError(where, "hasta_tarde no puede bajar el riesgo (mínimo 1)."));
+            }
+        }
+
         private void ValidateCountry(CountryDefinition country)
         {
             foreach (string union in country.CivilUnions)
@@ -1322,6 +1392,7 @@ namespace MistakesLife.Core.Content
             CheckId(where, country.Id, "pais.");
             ValidateIncomeDistribution(where, country.Economy?.IncomeDistribution);
             ValidateSealOdds(where, country.SealOdds);
+            ValidateNight(where, country.Night);
             if (country.SchoolYearStart != null)
             {
                 country.SchoolYearStartDay = ParseDayMonth(country.SchoolYearStart);
@@ -2049,6 +2120,19 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError($"{where}.comprar.valor_casa", "alza_anual mayor que -1; variacion_anual no negativa; rango entre 0 y 1 (sin incluir el 1)."));
             }
 
+            if (purchase?.Rental is HomeRentalDefinition rental
+                && (rental.PriceSteps.Count == 0 || rental.PriceSteps.Count != rental.ApplicantsByPrice.Count || rental.PriceSteps.Any(p => p <= -1)
+                    || rental.ApplicantsByPrice.Any(a => a < 0) || rental.ApplicantWeeks < 0 || rental.BrokerApplicantWeeks < 0
+                    || rental.DepositMonths.Count == 0 || rental.DepositMonths.Any(m => m < 0) || rental.BrokerFeeMonths < 0 || rental.BrokerFeeContractShare < 0
+                    || rental.BrokerFeeTax < 0 || rental.TermMonths < 1 || rental.NoticeMonths < 0 || rental.NoticeMonthsPerYear < 0 || rental.NoticeMonthsMax < 0
+                    || rental.ReferenceLies < 0 || rental.ReferenceLies > 1 || rental.RentTaxExemptArea < 0
+                    || rental.DiscountAskChance < 0 || rental.DiscountAskChance > 1 || rental.DiscountAsked < 0 || rental.DiscountAsked >= 1
+                    || rental.MiddleAccepted < 0 || rental.MiddleAccepted > 1 || rental.KnowsSomeoneChance < 0 || rental.KnowsSomeoneChance > 1
+                    || rental.ApplicantAges.Count != 2 || rental.ApplicantAges[0] < 18 || rental.ApplicantAges[1] < rental.ApplicantAges[0]))
+            {
+                _errors.Add(new ContentError($"{where}.comprar.arrendar_casa", "precios y postulantes_por_precio del mismo largo (precios mayores que -1, postulantes no negativos); semanas no negativas; garantia_meses con al menos una opción no negativa; comisiones, impuesto y avisos no negativos; plazo_meses desde 1; referencia_miente, pide_rebaja, rebaja, acepta_al_medio y conocido_en_comun entre 0 y 1; edad_postulantes [mínima desde 18, máxima]."));
+            }
+
             foreach (PropertyTaxDefinition tax in purchase?.PropertyTaxes ?? new List<PropertyTaxDefinition>())
             {
                 if (!tax.Id.StartsWith("impuesto.", StringComparison.Ordinal) || tax.AppraisalShare <= 0 || tax.Exempt < 0 || tax.Brackets.Count == 0
@@ -2245,6 +2329,18 @@ namespace MistakesLife.Core.Content
             if (economy.Inheritance != null && economy.Inheritance.PartnerShares < 0)
             {
                 _errors.Add(new ContentError($"{where}.herencia", "porciones_pareja no puede ser negativo."));
+            }
+
+            InheritanceDefinition? inheritance = economy.Inheritance;
+            if (inheritance != null)
+            {
+                bool badPortion = inheritance.FreePortion < 0 || inheritance.Betterment < 0 || inheritance.WillPortion >= 1;
+                bool badChance = inheritance.WillShare < 0 || inheritance.WillShare > 1
+                    || inheritance.HomeOwnership.Any(h => h.Probability < 0 || h.Probability > 1 || h.FromAge < 0);
+                if (badPortion || badChance)
+                {
+                    _errors.Add(new ContentError($"{where}.herencia", "libre_disposicion y mejoras no negativas y sumadas bajo 1; con_testamento y casa_propia.probabilidad entre 0 y 1; desde_edad no negativa."));
+                }
             }
 
             AnnualTaxDefinition? annual = economy.AnnualTax;
@@ -3306,6 +3402,15 @@ namespace MistakesLife.Core.Content
                     }
                 }
 
+                if (country.Night != null)
+                {
+                    // La noche (D8-E2): el nombre de cada vuelta y el movimiento al pagarla.
+                    foreach (string key in Night.NightRules.TextKeys.Concat(country.Night.Rides.Select(r => r.Id)))
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+                }
+
                 List<MedicineDefinition> medicines = _medicines.Where(m => m.CountryId == country.Id).ToList();
                 if (medicines.Count > 0)
                 {
@@ -3434,6 +3539,15 @@ namespace MistakesLife.Core.Content
                             }
                         }
 
+                        // D7b-3b: arrendar tu casa (lo que se anota, los movimientos y las pantallas).
+                        if (country.Economy.Housing.Purchase.Rental != null)
+                        {
+                            foreach (string key in Economy.HomeRentalRules.Journals.Concat(Economy.HomeRentalRules.TextKeys))
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+                        }
+
                         // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.
                         if (country.Economy.Housing.Purchase.DownPaymentHelp is DownPaymentHelpDefinition help)
                         {
@@ -3462,6 +3576,10 @@ namespace MistakesLife.Core.Content
                 {
                     yield return new KeyValuePair<string, string>(Economy.InheritanceSettlement.ReceivedJournal, $"país {country.Id}");
                     yield return new KeyValuePair<string, string>(Economy.InheritanceSettlement.DebtsJournal, $"país {country.Id}");
+                    foreach (string key in new[] { Economy.InheritanceSettlement.HeldJournal, Economy.InheritanceSettlement.AdultJournal, Economy.InheritanceSettlement.WillJournal, Economy.InheritanceSettlement.EmptyJournal })
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
                 }
 
                 if (country.Economy?.AnnualTax != null)
@@ -4700,7 +4818,7 @@ namespace MistakesLife.Core.Content
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.FlechazoDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.NightDate}\", \"{EventDefinition.FlechazoDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;

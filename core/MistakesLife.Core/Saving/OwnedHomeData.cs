@@ -12,5 +12,7 @@ namespace MistakesLife.Core.Saving
         public int? MoveWeek { get; set; }
 
         public int? MovedWeek { get; set; }
+
+        public HomeRentalData? Rental { get; set; }
     }
 }

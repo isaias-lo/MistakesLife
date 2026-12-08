@@ -37,6 +37,21 @@ namespace MistakesLife.Unity
         /// <summary>Si en "¿Cómo naces?" se eligió Crear tu vida en vez de Al azar.</summary>
         private bool _createLife;
 
+        /// <summary>La ficha de Crear tu vida (P4c), o null si todavía no se abre.</summary>
+        private MistakesLife.Core.Worlds.BirthChoice? _choice;
+
+        /// <summary>La cara armada en Crear tu vida (se pierde si cambia el sexo).</summary>
+        private MistakesLife.Core.Characters.Face? _face;
+
+        /// <summary>La foto de la cara de Crear tu vida: la persona de la ficha, de adulta, con el sexo elegido.</summary>
+        private PlayerPortrait? _createPortrait;
+
+        /// <summary>Lugar propio de esa foto, lejos de los otros retratos.</summary>
+        private static readonly Vector3 CreateStudio = new Vector3(0f, -620f, 0f);
+
+        /// <summary>El número de la partida de Crear tu vida: el mismo mientras se arma la ficha.</summary>
+        private ulong _createSeed;
+
         public StartMenu(Transform parent, ContentDatabase content)
         {
             _parent = parent;
@@ -170,14 +185,165 @@ namespace MistakesLife.Unity
         public void ShowBirths()
         {
             _newLife = null;
+            _choice = null;
+            _face = null;
             ShowBirthStep(1);
         }
 
-        /// <summary>Abre un paso de la ficha de Nueva vida con una vida ya creada, para las capturas.</summary>
+        /// <summary>
+        /// Abre un paso de la ficha de Nueva vida con una vida ya creada, para las capturas: 1 a 3 los
+        /// pasos, 4 la ficha de Crear tu vida y 5 su lista de comunas.
+        /// </summary>
         public void ShowBirthStepForCapture(LifePresenter life, int step)
         {
-            _newLife = step > 1 ? life : null;
+            _newLife = step > 1 && step <= BirthSteps ? life : null;
+            if (step > BirthSteps)
+            {
+                _createLife = true;
+                _createSeed = 4242;
+                _choice = BirthChoiceRules.Pick(_content, BirthChoiceRules.Roll(_content, 4242), BirthField.Country, "pais.chile", 4242);
+                if (step == BirthSteps + 2)
+                {
+                    ShowBirthPicker(BirthField.Commune);
+                    return;
+                }
+
+                ShowCreateLife();
+                return;
+            }
+
             ShowBirthStep(step);
+        }
+
+        /// <summary>
+        /// Crear tu vida (P4c, boceto aprobado el 05-12-2026): la ficha "¿Quién eres?" con una fila
+        /// por dato. Se toca la fila para elegir de una lista o el dado para dejarla al azar (con los
+        /// mismos datos reales que Al azar). La clase social sale de la comuna. "Armar mi cara" abre el
+        /// editor: la familia de sangre se parece a la cara que armes.
+        /// </summary>
+        private void ShowCreateLife()
+        {
+            if (_choice == null)
+            {
+                // Fuera de la simulación sí se puede usar el reloj: solo elige el número de la partida.
+                _createSeed = (ulong)DateTime.UtcNow.Ticks;
+                _choice = BirthChoiceRules.Roll(_content, _createSeed);
+            }
+
+            Close();
+            _layer = UiFactory.Overlay(_parent, "Crear tu vida", Theme.Brand);
+            RectTransform page = UiFactory.Column(_layer, "Pagina", 0, 32);
+            UiFactory.Stretch(page);
+            page.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(44, 44, 40, 56);
+            Pieces.BirthSteps(page, 1, BirthSteps, Text("ui.nacer.crear"), Text("ui.nacer.volver"), () => ShowBirthStep(1));
+
+            RectTransform scroll = UiFactory.ScrollColumn(page, "Ficha con scroll", 0, 0);
+            scroll.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(12, 12, 24, 48);
+            scroll.parent.parent.GetComponent<Image>().color = Color.clear;
+
+            RectTransform rows = Pieces.BirthSheet(scroll, Text("ui.nacer.registro." + _choice.CountryId), Text("ui.crear.inscripcion"),
+                Text("ui.crear.titulo"), Array.Empty<(string, string)>());
+            rows.GetComponent<VerticalLayoutGroup>().spacing = 0;
+            foreach (BirthFieldView row in BirthChoiceRules.View(_content, _choice))
+            {
+                BirthField field = row.Field;
+                Pieces.BirthFieldRow(rows, row.Label, row.Value, row.Note, Text("ui.crear.dado", row.Label),
+                    () => ShowBirthPicker(field),
+                    () => ChangeChoice(field, BirthChoiceRules.Reroll(_content, _choice!, field, (ulong)DateTime.UtcNow.Ticks)));
+            }
+
+            UiFactory.Child(rows, "Espacio").gameObject.AddComponent<LayoutElement>().preferredHeight = 24;
+            Pieces.BirthOption(rows, CreatedFacePhoto(), Text("ui.crear.cara"),
+                Text(_face != null ? "ui.crear.cara_lista" : "ui.crear.cara_linea"), _face != null ? Text("ui.nacer.elegida") : null, true, -2f, OpenCreatedFace);
+            UiFactory.Label(rows, Text("ui.crear.talento") + ": " + Text("ui.crear.talento_pronto"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+
+            Pieces.Button(page, Text("ui.nacer.siguiente"), ButtonKind.Primary, () =>
+            {
+                _newLife = CreatedLife();
+                ShowBirthStep(2);
+            });
+        }
+
+        /// <summary>La lista de una fila de Crear tu vida: se elige uno y se vuelve a la ficha.</summary>
+        private void ShowBirthPicker(BirthField field)
+        {
+            Close();
+            BirthFieldView row = BirthChoiceRules.View(_content, _choice!)[(int)field];
+            _layer = UiFactory.Overlay(_parent, "Elegir " + row.Label, Theme.Brand);
+            RectTransform page = UiFactory.Column(_layer, "Pagina", 0, 32);
+            UiFactory.Stretch(page);
+            page.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(44, 44, 40, 56);
+            Pieces.BirthSteps(page, 1, BirthSteps, Text("ui.nacer.crear"), Text("ui.nacer.volver"), ShowCreateLife);
+
+            RectTransform scroll = UiFactory.ScrollColumn(page, "Lista con scroll", 0, 0);
+            scroll.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(12, 12, 24, 48);
+            scroll.parent.parent.GetComponent<Image>().color = Color.clear;
+            RectTransform list = Pieces.BirthSheet(scroll, Text("ui.nacer.registro." + _choice!.CountryId), Text("ui.crear.inscripcion"),
+                row.Label, Array.Empty<(string, string)>());
+            list.GetComponent<VerticalLayoutGroup>().spacing = 4;
+            foreach ((string value, string label) in BirthChoiceRules.Options(_content, _choice, field))
+            {
+                string picked = value;
+                Pieces.BirthPickRow(list, label, label == row.Value || value == row.Value,
+                    () => ChangeChoice(field, BirthChoiceRules.Pick(_content, _choice!, field, picked, (ulong)DateTime.UtcNow.Ticks)));
+            }
+
+            Pieces.Button(page, Text("ui.crear.cerrar"), ButtonKind.Secondary, ShowCreateLife);
+        }
+
+        /// <summary>Guarda lo nuevo de la ficha; si cambió el sexo, la cara armada ya no sirve.</summary>
+        private void ChangeChoice(BirthField field, MistakesLife.Core.Worlds.BirthChoice next)
+        {
+            if (_choice != null && next.Sex != _choice.Sex)
+            {
+                _face = null;
+            }
+
+            _choice = next;
+            ShowCreateLife();
+        }
+
+        /// <summary>La vida de Crear tu vida, nacida con lo elegido y, si la armó, con su cara.</summary>
+        private LifePresenter CreatedLife()
+        {
+            var life = new LifePresenter(new LifeSession(_content, _createSeed, _choice!), PlayerLanguage.Of(_content));
+            if (_face != null && life.Session.CanChooseFace)
+            {
+                life.Session.ChooseFace(_face);
+            }
+
+            return life;
+        }
+
+        /// <summary>
+        /// Saca la foto de la cara que tendrá la persona de la ficha, como en el editor (de adulta): la
+        /// que armaste o, si no armaste ninguna, la que le toca al nacer. Así la foto siempre calza con
+        /// el sexo elegido.
+        /// </summary>
+        private Texture CreatedFacePhoto()
+        {
+            LifePresenter life = CreatedLife();
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            var preview = new HomeMemberView(player.Id, string.Empty, string.Empty, FaceEditor.PreviewAge,
+                LifeStage.Adult, player.Sex == MistakesLife.Core.Characters.Sex.Female, false)
+            {
+                Face = life.Session.FaceOf(player),
+            };
+            _createPortrait ??= new PlayerPortrait(_parent, CreateStudio);
+            _createPortrait.Show(preview, true);
+            return _createPortrait.Texture;
+        }
+
+        /// <summary>Abre el editor de la cara para la vida de la ficha; al terminar guarda la cara y vuelve.</summary>
+        private void OpenCreatedFace()
+        {
+            LifePresenter life = CreatedLife();
+            Close();
+            _editor.Show(life, () =>
+            {
+                _face = life.Session.FaceOf(life.Session.World.Player).Copy();
+                ShowCreateLife();
+            }, ShowCreateLife);
         }
 
         /// <summary>
@@ -219,19 +385,15 @@ namespace MistakesLife.Unity
                 Option(options, "NuevaVida/cara", "ui.nacer.crear", _createLife, true, 3f, () => { _createLife = true; ShowBirthStep(1); });
                 next = () =>
                 {
-                    // Fuera de la simulación sí se puede usar el reloj: solo elige el número de la partida.
-                    _newLife = new LifePresenter(BirthLottery.NewLife(_content, (ulong)DateTime.UtcNow.Ticks), PlayerLanguage.Of(_content));
                     if (_createLife)
                     {
-                        // Crear tu vida (P4c) todavía es solo la cara: se arma y se sigue al paso 2.
-                        LifePresenter life = _newLife;
-                        Close();
-                        _editor.Show(life, () => ShowBirthStep(2), () => ShowBirthStep(1));
+                        ShowCreateLife();
+                        return;
                     }
-                    else
-                    {
-                        ShowBirthStep(2);
-                    }
+
+                    // Fuera de la simulación sí se puede usar el reloj: solo elige el número de la partida.
+                    _newLife = new LifePresenter(BirthLottery.NewLife(_content, (ulong)DateTime.UtcNow.Ticks), PlayerLanguage.Of(_content));
+                    ShowBirthStep(2);
                 };
             }
             else

@@ -111,6 +111,8 @@
   "ui.vacante.nuevo": "Nuevo",
   "ui.vacante.n_avisos": "{0} avisos",
   "ui.vacante.un_aviso": "1 aviso",
+  "ui.vacante.para_ti": "Para ti",
+  "ui.vacante.el_aviso": "El aviso",
   "ui.vacante.sin_resultados": "No hay avisos con esa búsqueda.",
   "ui.vacante.enviadas": "enviadas",
   "ui.vacante.llamaron": "te llamaron",

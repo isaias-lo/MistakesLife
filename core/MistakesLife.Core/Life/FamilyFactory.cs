@@ -192,6 +192,38 @@ namespace MistakesLife.Core.Life
         }
 
         /// <summary>
+        /// Alguien que postula a arrendar tu casa (D7b-3b): un adulto de la edad de quienes arriendan
+        /// (edad_postulantes), de tu ciudad, con su propia personalidad, en lo que anda la gente de su edad
+        /// en el país y, con la parte real de adultos morosos, con deudas morosas. Queda como conocido.
+        /// </summary>
+        public static Character CreateTenantApplicant(World world, ContentDatabase content, Character person, int index)
+        {
+            Check(world, content, person);
+            CountryDefinition country = content.GetCountry(person.Residence!.CountryId);
+            GameRandom random = world.Random.Fork($"familia.arrendatario.{person.Id}.{world.Date.TotalWeeks}.{index}");
+            System.Collections.Generic.List<int> ages = country.Economy?.Housing?.Purchase?.Rental?.ApplicantAges ?? new System.Collections.Generic.List<int> { 24, 60 };
+            int min = ages.Count > 0 ? Math.Max(18, ages[0]) : 24;
+            int max = ages.Count > 1 ? Math.Max(min, ages[1]) : 60;
+            Sex sex = WorldFactory.RandomSex(random);
+            int age = random.NextInt(min, max + 1);
+            string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
+            string lastName = WorldFactory.Surnames(country, random.Pick(country.Names.Surnames), random.Pick(country.Names.Surnames));
+            Character other = WorldFactory.NewPerson(world, random, firstName, lastName, sex, WorldFactory.BirthDateForAge(world.Date, age, random));
+            other.Residence = person.Residence;
+            other.HouseholdLevel = Math.Max(0, Math.Min(100, person.HouseholdLevel + random.NextInt(-15, 16)));
+            Diversity.AssignAtBirth(other, country, random);
+            other.Delinquent = random.Chance(country.Economy?.Housing?.Terms?.DelinquencyRate ?? 0);
+            world.AddCharacter(other);
+            if (country.PeopleWork != null)
+            {
+                PeopleWorkSystem.Look(world, content, country.PeopleWork, other, age, random);
+            }
+
+            RelationshipRules.SetBond(world, person, other, RelationshipBond.None);
+            return other;
+        }
+
+        /// <summary>
         /// Alguien que vive al lado de <paramref name="person"/> (D7a-5c): un adulto de cualquier edad,
         /// de su misma comuna y con un hogar del nivel de esa comuna, en lo que anda la gente de su
         /// edad en el país. Queda como conocido, sin lazo.

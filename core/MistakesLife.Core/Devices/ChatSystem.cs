@@ -218,6 +218,14 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case "arrendatario":
+                    // D7b-3b: quien te arrienda tu casa propia.
+                    if (Economy.HomeRentalRules.Tenant(world, character) is Character tenant)
+                    {
+                        ids.Add(tenant.Id);
+                    }
+
+                    break;
                 case "medico":
                     ids.AddRange(Health.HealthPlaceRules.Doctors(world, character).Select(c => c.Id));
                     break;

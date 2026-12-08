@@ -599,10 +599,16 @@ namespace MistakesLife.Unity
         public static readonly AppBrand MiTecho = new AppBrand
         {
             Id = "mitecho",
+            Header = UiFactory.Hex(0x231E1A),
             Screen = HomeMarketScreen,
             Card = HomeMarketCard,
+            Border = UiFactory.Hex(0x4A3F36),
+            Ink = UiFactory.Hex(0xEDEAE4),
+            MutedInk = UiFactory.Hex(0xBDB1A6),
             Accent = HomeMarketAccent,
             AccentInk = HomeMarketAccentInk,
+            Good = UiFactory.Hex(0x5CCB8F),
+            Bad = UiFactory.Hex(0xF08A80),
         };
 
         /// <summary>
@@ -612,11 +618,107 @@ namespace MistakesLife.Unity
         public static readonly AppBrand Mudate = new AppBrand
         {
             Id = "mudate",
+            Header = UiFactory.Hex(0x132C3B),
             Screen = UiFactory.Hex(0x0F2330),
             Card = UiFactory.Hex(0x1B3A4B),
+            Border = UiFactory.Hex(0x3A6178),
+            Ink = UiFactory.Hex(0xEAF3F8),
+            MutedInk = UiFactory.Hex(0xB2CCDA),
             Accent = UiFactory.Hex(0x6CB4D9),
             AccentInk = UiFactory.Hex(0x0F2330),
+            Good = UiFactory.Hex(0x66D6A0),
+            Bad = UiFactory.Hex(0xF4958C),
         };
+
+        /// <summary>
+        /// El cuadro del logo de cada app y de cada banco (AppLogos, regla del 07-12-2026; colores del
+        /// tablero de logos aprobado por Isaias, https://claude.ai/artifact/Ae1z5AVNfVcT5Ax3xi1W5i). En modo
+        /// oscuro el cuadro es el fondo oscuro de la app (nunca negro) y el símbolo va en su color; en modo
+        /// claro el cuadro va en el color de la app y el símbolo encima. Mi Techo y Mudate al revés, como
+        /// los eligió Isaias. Cada banco tiene su propio color. Todo símbolo pasa 3:1 sobre su cuadro.
+        /// </summary>
+        public static Color AppLogoTile(string appId) => appId switch
+        {
+            "correo" => LightMode ? UiFactory.Hex(0x1A73E8) : UiFactory.Hex(0x17233A),
+            "llamadas" => LightMode ? UiFactory.Hex(0x1E7A4E) : UiFactory.Hex(0x1B2A2F),
+            "mensajito" => LightMode ? UiFactory.Hex(0x1F7A4A) : UiFactory.Hex(0x10241A),
+            "instante" => LightMode ? UiFactory.Hex(0x2747D9) : UiFactory.Hex(0x17130F),
+            "flechazo" => LightMode ? UiFactory.Hex(0xA8264F) : UiFactory.Hex(0x1A1014),
+            "mitubo" => LightMode ? UiFactory.Hex(0xC62828) : UiFactory.Hex(0x1E1414),
+            "sonar" => LightMode ? UiFactory.Hex(0x167A5F) : UiFactory.Hex(0x0F1F1B),
+            "mercado" => LightMode ? UiFactory.Hex(0x0F6B4F) : UiFactory.Hex(0x11211D),
+            "vacante" => LightMode ? UiFactory.Hex(0xEE9E6A) : UiFactory.Hex(0x0E1626),
+            "laburo" => LightMode ? UiFactory.Hex(0x6CB4EE) : UiFactory.Hex(0x0B1B2B),
+            "banco.chile.nacional" => LightMode ? UiFactory.Hex(0x2E6B4F) : UiFactory.Hex(0x12241B),
+            "banco.chile.pacifico" => LightMode ? UiFactory.Hex(0x1F3A68) : UiFactory.Hex(0x101A2C),
+            "banco.chile.tapp" => LightMode ? UiFactory.Hex(0x6B3FA0) : UiFactory.Hex(0x1C1229),
+            "banco.argentina.patria" => LightMode ? UiFactory.Hex(0x24557A) : UiFactory.Hex(0x0F1D29),
+            "banco.argentina.porteno" => LightMode ? UiFactory.Hex(0x8A4B2A) : UiFactory.Hex(0x22140C),
+            "banco.argentina.plata" => LightMode ? UiFactory.Hex(0x4A5568) : UiFactory.Hex(0x171A20),
+            "mitecho" => LightMode ? UiFactory.Hex(0xB4472C) : UiFactory.Hex(0xE07A5F),
+            "mudate" => LightMode ? UiFactory.Hex(0x1F6E96) : UiFactory.Hex(0x6CB4D9),
+            _ => App(appId),
+        };
+
+        /// <summary>El símbolo sobre el cuadro del logo.</summary>
+        public static Color AppLogoInk(string appId) => appId switch
+        {
+            "correo" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x8AB4F8),
+            "llamadas" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x4CC38A),
+            "mensajito" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x5BD08A),
+            "instante" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xFF7A4D),
+            "flechazo" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xE0577E),
+            "mitubo" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xFF6B5E),
+            "sonar" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x3FD0A6),
+            "mercado" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x5FD3A6),
+            "vacante" => LightMode ? UiFactory.Hex(0x141414) : UiFactory.Hex(0xEE9E6A),
+            "laburo" => LightMode ? UiFactory.Hex(0x0B1B2B) : UiFactory.Hex(0x6CB4EE),
+            "banco.chile.nacional" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x7FCFA6),
+            "banco.chile.pacifico" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x8FB3F0),
+            "banco.chile.tapp" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xC4A2F0),
+            "banco.argentina.patria" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x8EC1E8),
+            "banco.argentina.porteno" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xF0A878),
+            "banco.argentina.plata" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xC9D1DE),
+            "mitecho" => LightMode ? UiFactory.Hex(0xFFF7F0) : UiFactory.Hex(0x1A1714),
+            "mudate" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x0F2330),
+            _ => Color.white,
+        };
+
+        /// <summary>
+        /// El símbolo suelto, sin su cuadro (en la franja de una app o sobre una foto): el color de la app
+        /// que se ve sobre el fondo del juego en cada modo.
+        /// </summary>
+        public static Color AppLogoMark(string appId) => appId switch
+        {
+            "correo" => LightMode ? UiFactory.Hex(0x1A73E8) : UiFactory.Hex(0x8AB4F8),
+            "llamadas" => LightMode ? UiFactory.Hex(0x1E7A4E) : UiFactory.Hex(0x4CC38A),
+            "mensajito" => LightMode ? UiFactory.Hex(0x1F7A4A) : UiFactory.Hex(0x5BD08A),
+            "instante" => LightMode ? UiFactory.Hex(0x2747D9) : UiFactory.Hex(0xFF7A4D),
+            "flechazo" => LightMode ? UiFactory.Hex(0xA8264F) : UiFactory.Hex(0xE0577E),
+            "mitubo" => LightMode ? UiFactory.Hex(0xC62828) : UiFactory.Hex(0xFF6B5E),
+            "sonar" => LightMode ? UiFactory.Hex(0x167A5F) : UiFactory.Hex(0x3FD0A6),
+            "mercado" => LightMode ? UiFactory.Hex(0x0F6B4F) : UiFactory.Hex(0x5FD3A6),
+            "vacante" => LightMode ? UiFactory.Hex(0xEE9E6A) : UiFactory.Hex(0xEE9E6A),
+            "laburo" => LightMode ? UiFactory.Hex(0x6CB4EE) : UiFactory.Hex(0x6CB4EE),
+            "banco.chile.nacional" => LightMode ? UiFactory.Hex(0x2E6B4F) : UiFactory.Hex(0x7FCFA6),
+            "banco.chile.pacifico" => LightMode ? UiFactory.Hex(0x1F3A68) : UiFactory.Hex(0x8FB3F0),
+            "banco.chile.tapp" => LightMode ? UiFactory.Hex(0x6B3FA0) : UiFactory.Hex(0xC4A2F0),
+            "banco.argentina.patria" => LightMode ? UiFactory.Hex(0x24557A) : UiFactory.Hex(0x8EC1E8),
+            "banco.argentina.porteno" => LightMode ? UiFactory.Hex(0x8A4B2A) : UiFactory.Hex(0xF0A878),
+            "banco.argentina.plata" => LightMode ? UiFactory.Hex(0x4A5568) : UiFactory.Hex(0xC9D1DE),
+            "mitecho" => LightMode ? UiFactory.Hex(0xB4472C) : UiFactory.Hex(0xE07A5F),
+            "mudate" => LightMode ? UiFactory.Hex(0x1F6E96) : UiFactory.Hex(0x6CB4D9),
+            _ => App(appId),
+        };
+
+        /// <summary>El papel de atrás de una pila de recibos (los meses que ya pasaron), un poco más oscuro que el de adelante.</summary>
+        public static readonly Color PaperBehind = UiFactory.Hex(0xA8987A);
+
+        /// <summary>El segundo papel de atrás de la pila.</summary>
+        public static readonly Color PaperBehindFar = UiFactory.Hex(0x94866B);
+
+        /// <summary>El fondo del letrero "Así te ven" sobre la foto del aviso (oscuro, la letra blanca pasa 7:1).</summary>
+        public static readonly Color PhotoCaption = new Color(0.07f, 0.06f, 0.05f, 0.82f);
 
         /// <summary>La marca de la app de casas según el país (el campo "marca" de "comprar").</summary>
         public static AppBrand HomeMarketBrand(string brand) => brand == Mudate.Id ? Mudate : MiTecho;
