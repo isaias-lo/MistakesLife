@@ -138,5 +138,9 @@ namespace MistakesLife.Core.Content
         /// <summary>Los impuestos que paga el dueño de una casa (D7b-3a): contribuciones, ABL, Inmobiliario.</summary>
         [JsonProperty("impuestos_casa")]
         public List<PropertyTaxDefinition> PropertyTaxes { get; set; } = new List<PropertyTaxDefinition>();
+
+        /// <summary>Arrendar tu casa propia (D7b-3b), o null si el país todavía no lo tiene.</summary>
+        [JsonProperty("arrendar_casa")]
+        public HomeRentalDefinition? Rental { get; set; }
     }
 }

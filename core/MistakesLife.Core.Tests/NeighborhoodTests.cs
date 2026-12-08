@@ -148,6 +148,9 @@ namespace MistakesLife.Core.Tests
             Assert.StartsWith("Fuiste al cine", alone.Text);
             Assert.Equal(1_000_000 - price, player.Money);
 
+            // Las tardes libres dependen del horario que le tocó a esta vida (pega, estudio, viaje):
+            // la prueba mira lo que cobra y lo que se recuerda, así que la segunda salida es en un mes con tardes.
+            player.FreeTime = null;
             CompanionView friend = presenter.Companions("accion.barrio.mall.comer").Suggested.First();
             ActionResultView together = presenter.DoAction("accion.barrio.mall.comer", friend.Id);
             Assert.Contains(session.World.GetCharacter(friend.Id).FirstName, together.Text);

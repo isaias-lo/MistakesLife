@@ -599,10 +599,16 @@ namespace MistakesLife.Unity
         public static readonly AppBrand MiTecho = new AppBrand
         {
             Id = "mitecho",
+            Header = UiFactory.Hex(0x231E1A),
             Screen = HomeMarketScreen,
             Card = HomeMarketCard,
+            Border = UiFactory.Hex(0x4A3F36),
+            Ink = UiFactory.Hex(0xEDEAE4),
+            MutedInk = UiFactory.Hex(0xBDB1A6),
             Accent = HomeMarketAccent,
             AccentInk = HomeMarketAccentInk,
+            Good = UiFactory.Hex(0x5CCB8F),
+            Bad = UiFactory.Hex(0xF08A80),
         };
 
         /// <summary>
@@ -612,11 +618,45 @@ namespace MistakesLife.Unity
         public static readonly AppBrand Mudate = new AppBrand
         {
             Id = "mudate",
+            Header = UiFactory.Hex(0x132C3B),
             Screen = UiFactory.Hex(0x0F2330),
             Card = UiFactory.Hex(0x1B3A4B),
+            Border = UiFactory.Hex(0x3A6178),
+            Ink = UiFactory.Hex(0xEAF3F8),
+            MutedInk = UiFactory.Hex(0xB2CCDA),
             Accent = UiFactory.Hex(0x6CB4D9),
             AccentInk = UiFactory.Hex(0x0F2330),
+            Good = UiFactory.Hex(0x66D6A0),
+            Bad = UiFactory.Hex(0xF4958C),
         };
+
+        /// <summary>
+        /// El cuadro del logo de cada app (AppLogos, regla del 07-12-2026): el color de la app, con el
+        /// símbolo encima en <see cref="AppLogoInk"/>. Para el modo claro irán sus versiones claras.
+        /// </summary>
+        public static Color AppLogoTile(string appId) => appId switch
+        {
+            "mitecho" => HomeMarketAccent,
+            "mudate" => UiFactory.Hex(0x6CB4D9),
+            _ => App(appId),
+        };
+
+        /// <summary>El símbolo sobre el cuadro del logo (oscuro de la app, nunca negro puro).</summary>
+        public static Color AppLogoInk(string appId) => appId switch
+        {
+            "mitecho" => UiFactory.Hex(0x1A1714),
+            "mudate" => UiFactory.Hex(0x0F2330),
+            _ => Color.white,
+        };
+
+        /// <summary>El papel de atrás de una pila de recibos (los meses que ya pasaron), un poco más oscuro que el de adelante.</summary>
+        public static readonly Color PaperBehind = UiFactory.Hex(0xA8987A);
+
+        /// <summary>El segundo papel de atrás de la pila.</summary>
+        public static readonly Color PaperBehindFar = UiFactory.Hex(0x94866B);
+
+        /// <summary>El fondo del letrero "Así te ven" sobre la foto del aviso (oscuro, la letra blanca pasa 7:1).</summary>
+        public static readonly Color PhotoCaption = new Color(0.07f, 0.06f, 0.05f, 0.82f);
 
         /// <summary>La marca de la app de casas según el país (el campo "marca" de "comprar").</summary>
         public static AppBrand HomeMarketBrand(string brand) => brand == Mudate.Id ? Mudate : MiTecho;

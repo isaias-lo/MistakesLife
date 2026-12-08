@@ -157,7 +157,8 @@ namespace MistakesLife.Unity
                 case "barra.energia":
                     return new VectorIcon().Fill("M13.4 4.8 7.6 13h4l-1.2 6.2L16.4 11h-4z");
                 default:
-                    return null;
+                    // Los logos de las apps (AppLogos): "logo.mitecho", "logo.mudate".
+                    return name.StartsWith("logo.", System.StringComparison.Ordinal) ? AppLogos.Draw(name.Substring(5)) : null;
             }
         }
 

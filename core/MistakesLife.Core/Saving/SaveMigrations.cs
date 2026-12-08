@@ -589,9 +589,13 @@ namespace MistakesLife.Core.Saving
             // cartas esperando: las primeras llegan en el mes que viene.
             [98] = save => { },
 
-            // 99 → 100: lo que hicieron con tu celular robado (la noche, parte E2b). Una partida vieja
-            // no tuvo ningún fraude: se lee vacío.
+            // 99 → 100: arrendar tu casa propia (D7b-3b). Una casa guardada no tiene aviso ni arrendatario:
+            // se lee sin arriendo y el dueño la publica cuando quiera.
             [99] = save => { },
+
+            // 100 → 101: lo que hicieron con tu celular robado (la noche, parte E2b). Una partida vieja
+            // no tuvo ningún fraude: se lee vacío.
+            [100] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

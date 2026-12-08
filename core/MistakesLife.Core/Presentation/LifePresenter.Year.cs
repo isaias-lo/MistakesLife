@@ -56,6 +56,14 @@ namespace MistakesLife.Core.Presentation
                     : new YearLineView(T("ui.ano.de_mas"), MoneyLabel(-left), -1));
             }
 
+            // Tu casa en tu año en cifras (idea 8 del rediseño de Arrendarla, 07-12-2026): el arriendo que te
+            // pagaron ese año, de la cartola de tu cuenta (guarda dos años).
+            decimal rent = player.Account?.Movements.Where(m => m.Id == HomeRentalRules.RentMovement && m.Date.Year == year).Sum(m => m.Amount) ?? 0;
+            if (rent > 0)
+            {
+                money.Add(new YearLineView(T("ui.ano.tu_casa"), MoneyLabel(rent), 1));
+            }
+
             var life = new List<YearLineView>();
             (Character Person, int Times)? seen = MostSeen(year);
             if (seen != null)
