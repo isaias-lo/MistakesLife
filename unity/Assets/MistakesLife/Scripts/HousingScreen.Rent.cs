@@ -65,7 +65,7 @@ namespace MistakesLife.Unity
                 UiFactory.Label(said, _rentAnswer.Message, TextSize.Body, brand.Ink);
             }
 
-            Texture? photo = _photos!.Get(owned.TypeId, owned.FormId, owned.Class);
+            Texture? photo = _photos!.Get(owned.TypeId, owned.FormId, owned.Class, rental.SignModel);
             switch (rental.Stage)
             {
                 case "arrendada":

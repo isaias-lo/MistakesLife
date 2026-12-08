@@ -171,6 +171,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>"Próximo reajuste: septiembre, según el IPC".</summary>
         public string NextAdjust { get; set; } = string.Empty;
 
+        /// <summary>
+        /// El letrero 3D que pones frente a tu casa mientras la publicas (idea 14, D7b-3b-2): el modelo de
+        /// Blender en el color de tu app ("letrero.mitecho"), o vacío si ya está arrendada.
+        /// </summary>
+        public string SignModel { get; set; } = string.Empty;
+
         /// <summary>Si tu arrendatario no paga (D7b-3b-2): el cobro, o null si paga al día.</summary>
         public RentTroubleView? Trouble { get; set; }
 
