@@ -897,6 +897,11 @@ namespace MistakesLife.Core.Presentation
                 return StockMeetingScene(person, captionKey);
             }
 
+            if (momentPlace == ManagerSuccessionRules.InterviewPlace)
+            {
+                return BoardInterviewScene(person, captionKey);
+            }
+
             MapPlaceDefinition? place = Session.Content.MapPlaceOfMoment(momentPlace);
             if (place == null)
             {
@@ -980,6 +985,26 @@ namespace MistakesLife.Core.Presentation
             HomeMemberView? companion = chair == null ? null
                 : Member(chair, T("ui.mercado.junta.preside." + (chair.Sex == Sex.Female ? "f" : "m")), false);
             var outing = new OutingView(StockMeetingRules.MeetingPlace, StockMeetingRules.MeetingShape, where, Member(player, string.Empty, true), companion);
+            return new MomentSceneView(MomentSceneView.Out, null, outing, chair?.Id, caption);
+        }
+
+        /// <summary>
+        /// Mercado 4c: la sala del directorio, en el último piso, donde te entrevistan por la gerencia
+        /// general. Tú en la silla de la punta y, frente a ti, quien preside el directorio.
+        /// </summary>
+        private MomentSceneView BoardInterviewScene(Character? person, string? captionKey)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Character? chair = person ?? ManagerSuccessionRules.Chair(world, player);
+            StockQuote? quote = ManagerSuccessionRules.QuoteOfOpen(world, player) ?? ManagerSuccessionRules.QuoteOfLast(world, player);
+            string place = quote == null ? T(ManagerSuccessionRules.InterviewPlace)
+                : T(ManagerSuccessionRules.InterviewPlace) + " · " + T(quote.InstrumentId);
+            string where = chair == null ? place : place + " · " + Text("ui.barrio.con", chair.FirstName);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            HomeMemberView? companion = chair == null ? null
+                : Member(chair, T("ui.mercado.junta.preside." + (chair.Sex == Sex.Female ? "f" : "m")), false);
+            var outing = new OutingView(ManagerSuccessionRules.InterviewPlace, ManagerSuccessionRules.InterviewShape, where, Member(player, string.Empty, true), companion);
             return new MomentSceneView(MomentSceneView.Out, null, outing, chair?.Id, caption);
         }
 

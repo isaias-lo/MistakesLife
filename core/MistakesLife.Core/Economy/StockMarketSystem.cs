@@ -40,7 +40,7 @@ namespace MistakesLife.Core.Economy
                 StockMarketDefinition definition = country.Economy!.StockMarket!;
                 StockMarket market = StockMarketRules.Ensure(world, _content, country.Id)!;
                 StockMarketRules.SimulateWeek(market, definition, economy.PhaseId, economy.AnnualInflation, world.Random.Fork("bolsa.semana." + country.Id + "." + context.Date.TotalWeeks), context.Date);
-                StockMarketRules.FillOrders(world, market, definition);
+                StockMarketRules.FillOrders(world, _content, market, definition);
                 StockMeetingRules.Hold(world, market, definition, context.Date, world.Random.Fork("bolsa.junta." + country.Id + "." + context.Date.TotalWeeks));
                 StockMeetingRules.Call(world, _content, market, definition, context.Date);
                 if (context.Date.WeekOfYear == definition.DividendWeek)
@@ -48,6 +48,7 @@ namespace MistakesLife.Core.Economy
                     StockMarketRules.PayDividends(world, market, definition);
                 }
 
+                ManagerSuccessionRules.Week(world, _content, market, definition);
                 StockMarketRules.EnsureManagers(world, _content, market, definition);
                 StockMarketRules.ReportEvents(world, market, context.Date);
                 StockTipRules.CheckTrades(world, market, definition, context.Date, world.Random.Fork("bolsa.cmf." + country.Id + "." + context.Date.TotalWeeks));

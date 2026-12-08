@@ -4,7 +4,7 @@
     "con": "equipo",
     "lugar": "lugar.trabajo",
     "fecha": "hecho_tu_empresa",
-    "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'dependiente' && (jugador.hecho_tu_empresa == 'bolsa.hecho.resultados_malos' || jugador.hecho_tu_empresa == 'bolsa.hecho.multa' || jugador.hecho_tu_empresa == 'bolsa.hecho.huelga')",
+    "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'dependiente' && !jugador.es_gerente_general && (jugador.hecho_tu_empresa == 'bolsa.hecho.resultados_malos' || jugador.hecho_tu_empresa == 'bolsa.hecho.multa' || jugador.hecho_tu_empresa == 'bolsa.hecho.huelga')",
     "probabilidad_anual": 0.4,
     "dia_clave": true,
     "tono": "grave",
