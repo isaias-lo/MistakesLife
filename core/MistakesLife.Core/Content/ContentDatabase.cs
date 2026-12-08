@@ -3524,7 +3524,7 @@ namespace MistakesLife.Core.Content
                         // D7b-3b: arrendar tu casa (lo que se anota, los movimientos y las pantallas).
                         if (country.Economy.Housing.Purchase.Rental != null)
                         {
-                            foreach (string key in Economy.HomeRentalRules.Journals.Concat(Economy.HomeRentalRules.TextKeys))
+                            foreach (string key in Economy.HomeRentalRules.Journals.Concat(Economy.RentTroubleRules.Journals).Concat(Economy.HomeRentalRules.TextKeys))
                             {
                                 yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                             }

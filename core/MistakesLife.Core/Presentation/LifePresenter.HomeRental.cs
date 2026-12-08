@@ -459,6 +459,10 @@ namespace MistakesLife.Core.Presentation
                     break;
             }
 
+            decimal cost = rental.Trouble == RentTroubleStage.Installments ? rental.Installment : rental.Trouble == RentTroubleStage.Lawsuit ? rental.MonthlyRent : lawyer;
+            decimal top = Math.Max(Math.Max(rental.Owed, cost), 1);
+            view.OwedShare = (double)(rental.Owed / top);
+            view.CostShare = (double)(cost / top);
             view.Steps = Steps(world, player, definition, rental);
             return view;
         }

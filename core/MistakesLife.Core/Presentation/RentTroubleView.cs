@@ -26,6 +26,11 @@ namespace MistakesLife.Core.Presentation
 
         public string Cost { get; set; } = string.Empty;
 
+        /// <summary>Qué tan llena va la barra de cada caja (la mayor de las dos, llena).</summary>
+        public double OwedShare { get; set; } = 1;
+
+        public double CostShare { get; set; }
+
         /// <summary>"Tu garantía cubre" (idea 2).</summary>
         public string CoversTitle { get; set; } = string.Empty;
 
