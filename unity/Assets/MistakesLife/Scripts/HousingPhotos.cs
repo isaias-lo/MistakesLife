@@ -122,10 +122,12 @@ namespace MistakesLife.Unity
             Bounds frame = bounds ?? new Bounds(Studio + Vector3.up, Vector3.one * 4f);
             if (sign.Length > 0)
             {
-                // El letrero de "se arrienda" (D7b-3b-2, idea 14): clavado en el jardín, delante de la casa y a
-                // la derecha de la foto, del tamaño real (no cuenta para encuadrar: la casa manda).
+                // El letrero de "se arrienda" (D7b-3b-2, idea 14): clavado delante de la casa, a la izquierda de
+                // la foto (a la derecha lo tapaba "Así te ven"). Con el tamaño de los letreros de corredora,
+                // 90 × 60 cm (el modelo es de 60 × 40: ×1,5). No cuenta para encuadrar: la casa manda.
                 GameObject board = Models.Place(kit, holder, sign, k => k.Box("Letrero", new Vector3(0f, 1.0f, 0f), new Vector3(0.6f, 0.4f, 0.02f), Palette.DarkWood));
-                board.transform.position = new Vector3(frame.max.x - 0.7f, Studio.y, frame.min.z - 0.8f);
+                board.transform.localScale = Vector3.one * 1.5f;
+                board.transform.position = new Vector3(frame.min.x + 1.2f, Studio.y, frame.min.z - 0.5f);
                 foreach (Transform part in board.GetComponentsInChildren<Transform>(true))
                 {
                     part.gameObject.layer = Layer;
