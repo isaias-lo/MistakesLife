@@ -46,7 +46,7 @@ namespace MistakesLife.Unity
             if (view.HomeLabel.Length > 0)
             {
                 // La casa en comunidad (F2c-3): su propio papel, con lo que pasó con ella.
-                var home = new List<(string, string, bool, UnityEngine.Events.UnityAction?)> { (view.HomeStatus, view.HomeAmount, !view.HomePending, null) };
+                var home = new List<(string, string, bool, UnityEngine.Events.UnityAction?)> { (view.HomeStatus, view.HomeAmount, true, null) };
                 Pieces.Receipt(parent, view.HomeLabel, null, home, null, null);
             }
 
