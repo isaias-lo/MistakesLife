@@ -423,7 +423,7 @@ namespace MistakesLife.Unity
                 image.raycastTarget = false;
             }
 
-            var lines = new List<(string Text, string Amount, bool Income, UnityAction? OnClick)> { (from, amount, true, null) };
+            var lines = new List<(string Text, string Amount, bool Income, UnityAction? OnClick)> { (from, amount, !late, null) };
             RectTransform receipt = Receipt(pile, title, month, lines, null, null);
             Moves.StampHit(ReceiptStamp(receipt, stamp, late));
             return pile;
@@ -493,7 +493,10 @@ namespace MistakesLife.Unity
 
                 if (when.Length > 0)
                 {
-                    UiFactory.Label(row, when, TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono).alignment = TextAlignmentOptions.TopRight;
+                    // El mes entero en una línea ("julio", "¿noviembre?"): nunca se corta a la mitad.
+                    TextMeshProUGUI month = UiFactory.Label(row, when, TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono);
+                    month.alignment = TextAlignmentOptions.TopRight;
+                    KeepWhole(month);
                 }
             }
 
