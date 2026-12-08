@@ -589,10 +589,14 @@ namespace MistakesLife.Core.Saving
             // cartas esperando: las primeras llegan en el mes que viene.
             [98] = save => { },
 
-            // 99 → 100: cada herencia guarda lo que le tocó a cada heredero y el índice de precios de esa semana
-            // (la ficha "Lo que heredaste", herencia F2c-2). Las herencias anotadas en la versión 97 a la 99 se leen sin
-            // reparto (la ficha muestra solo tu parte) y con índice 1.
+            // 99 → 100: arrendar tu casa propia (D7b-3b). Una casa guardada no tiene aviso ni arrendatario:
+            // se lee sin arriendo y el dueño la publica cuando quiera.
             [99] = save => { },
+
+            // 100 → 101: cada herencia guarda lo que le tocó a cada heredero y el índice de precios de esa semana
+            // (la ficha "Lo que heredaste", herencia F2c-2). Las herencias anotadas en la versión 97 a la 100 se leen sin
+            // reparto (la ficha muestra solo tu parte) y con índice 1.
+            [100] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

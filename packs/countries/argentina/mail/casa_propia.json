@@ -33,5 +33,7 @@
   {"id": "correo.argentina.abl.paga", "remitente": "remitente.agip", "tema": "estado", "al_anotar": ["diario.impuesto.argentina.abl.paga"]},
   {"id": "correo.argentina.abl.exenta", "remitente": "remitente.agip", "tema": "estado", "al_anotar": ["diario.impuesto.argentina.abl.exenta"]},
   {"id": "correo.argentina.inmobiliario.paga", "remitente": "remitente.arba", "tema": "estado", "al_anotar": ["diario.impuesto.argentina.inmobiliario.paga"]},
-  {"id": "correo.argentina.inmobiliario.exenta", "remitente": "remitente.arba", "tema": "estado", "al_anotar": ["diario.impuesto.argentina.inmobiliario.exenta"]}
+  {"id": "correo.argentina.inmobiliario.exenta", "remitente": "remitente.arba", "tema": "estado", "al_anotar": ["diario.impuesto.argentina.inmobiliario.exenta"]},
+  {"id": "correo.argentina.casa.postulantes", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.postulantes"]},
+  {"id": "correo.argentina.casa.arriendo_termina", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.arriendo_termina"]}
 ]

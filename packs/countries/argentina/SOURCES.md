@@ -258,6 +258,22 @@ Revisado el 06-12-2026.
 - Pareja nueva de tu mamá o tu papá (`pareja_mama`, `pareja_papa`) 0,08 al año mientras eres menor y no están juntos: ESTIMADO. Con eso, ~1 de cada 4 vidas conoce a un padrastro o madrastra antes de los 18; un estudio de la UDD sobre familias reconstituidas en Chile da entre 18 % (quintil más rico) y 34 % (más pobre).
 - Quedarse sin papás (`sin_papas`): sale solo de la mortalidad real de los papás. Con abuelos vivos, 73 % se va con su familia y 27 % a una residencia, como el cuidado alternativo de Mejor Niñez (73 % familias de acogida extensas); sin abuelos, a una residencia (los tíos todavía no existen en el juego).
 
+## Alquilar tu casa (D7b-3b, `economia.vivienda.comprar.arrendar_casa`, 2026-12-06)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| El alquiler de tu casa sale del alquiler típico de su tipo en su barrio (la misma tabla de los avisos) | Los alquileres de cada barrio de `country.json` (fuentes en la sección de Dónde vivís de Argentina) | `precios` [−5 %, 0, +10 %] |
+| Más caro, menos interesados | — | `postulantes_por_precio` [4, 3, 1]: **estimación** |
+| En CABA la comisión inmobiliaria del alquiler de vivienda la paga el dueño: hasta 4,15 % del valor total del contrato; el inquilino no paga comisión (Ley 5859). Un fallo la declaró inconstitucional y está apelado ante la Corte Suprema | [Gobierno de la Ciudad, manual de inquilinos y propietarios](https://vivienda.buenosaires.gob.ar/manual-inquilinos-propietarios); [Colegio de Escribanos](https://www.colegio-escribanos.org.ar/2017/09/08/importante-ley-no-5859); [Ámbito](https://www.ambito.com/ciudad-la-justicia-declaro-inconstitucional-la-ley-alquileres-n5025618) | `comision_contrato` 0,0415 + IVA 21 % en las cuatro comunas (en Provincia, **por verificar**) |
+| Desde el DNU 70/2023 el plazo se pacta libre; si no se dice, 2 años | [Defensoría bonaerense, guía para inquilinos 2024](https://www.defensorba.org.ar/pdfs/guia-practica-para-inquilinos-2024.pdf) | `plazo_meses` 24; el dueño no puede pedir la casa antes de que termine (`aviso_meses` 0) |
+| La referencia del dueño anterior a veces no dice la verdad | — | `referencia_miente` 0,2: **estimación** |
+| Edad de los interesados | — | `edad_postulantes` [24, 60]: **estimación** |
+| Algunos postulantes piden rebaja; si les ofrecés quedarse al medio, a veces aceptan (idea 3 del rediseño, 07-12-2026) | — (en un alquiler se negocia, pero no hay estadística pública) | `pide_rebaja` 0,25, `rebaja` 0,05, `acepta_al_medio` 0,5: **estimaciones** |
+| Un postulante a veces conoce a alguien de tu gente (idea 4) | — | `conocido_en_comun` 0,15: **estimación** |
+| Franja de lo que se alquila en tu barrio (idea 1): el alquiler típico ±5 % | El mismo rango ±5 % del valor de tu casa, aprobado por Isaias el 06-12-2026 | **estimación** (código: `LifePresenter.BandHalf`) |
+| Lo que te rinde tu casa (idea 5) se compara con el plazo fijo del paquete | el plazo fijo, `tasa_real` de este archivo | Arriendo × 12 / valor de hoy |
+| Ganancias por el alquiler | — | Todavía no se cobra (**simplificación**: el juego no tiene Ganancias de personas) |
+
 ## Cuota alimentaria (familia_crecer.json, F2d)
 
 - `pension_fijada` 0,5 al año: ESTIMADO, como en Chile.

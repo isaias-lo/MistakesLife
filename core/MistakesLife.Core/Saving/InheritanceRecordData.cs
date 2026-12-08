@@ -31,10 +31,10 @@ namespace MistakesLife.Core.Saving
 
         public bool Pending { get; set; }
 
-        /// <summary>Lo que le tocó a cada heredero (null en guardados anteriores a la versión 100).</summary>
+        /// <summary>Lo que le tocó a cada heredero (null en guardados anteriores a la versión 101).</summary>
         public Dictionary<int, decimal>? Shares { get; set; }
 
-        /// <summary>El índice de precios de esa semana (0 en guardados anteriores a la versión 100: se lee como 1).</summary>
+        /// <summary>El índice de precios de esa semana (0 en guardados anteriores a la versión 101: se lee como 1).</summary>
         public double PriceIndex { get; set; }
     }
 }
