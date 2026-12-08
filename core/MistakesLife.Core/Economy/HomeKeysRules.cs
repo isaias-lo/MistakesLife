@@ -233,8 +233,8 @@ namespace MistakesLife.Core.Economy
             player.Home.MoveDate = NoticeEnds(content, player);
         }
 
-        /// <summary>Si tiene su casa y todavía no vive ahí (puede mudarse cuando quiera).</summary>
-        public static bool CanMoveIn(Character player) => player.Home != null && !player.Home.LivesThere;
+        /// <summary>Si tiene su casa y todavía no vive ahí (puede mudarse cuando quiera, salvo que la tenga arrendada, D7b-3b).</summary>
+        public static bool CanMoveIn(Character player) => player.Home != null && !player.Home.LivesThere && !HomeRentalRules.IsRented(player);
 
         /// <summary>
         /// Se muda a su casa: deja el arriendo (paga los meses de aviso que falten y le devuelven la
@@ -243,11 +243,13 @@ namespace MistakesLife.Core.Economy
         public static void MoveIn(World world, ContentDatabase content, Character player)
         {
             OwnedHome home = player.Home ?? throw new InvalidOperationException("No tiene casa propia.");
-            if (home.LivesThere)
+            if (home.LivesThere || HomeRentalRules.IsRented(player))
             {
                 return;
             }
 
+            // Si la tenía publicada para arrendarla, saca el aviso (D7b-3b).
+            HomeRentalRules.Unlist(player);
             if (player.Lease != null)
             {
                 decimal cost = NoticeCost(world, content, player);

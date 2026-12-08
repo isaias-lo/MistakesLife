@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>La búsqueda de gerente general en que compitió el jugador, guardada (desde la versión 100).</summary>
+    /// <summary>La búsqueda de gerente general en que compitió el jugador, guardada (desde la versión 101).</summary>
     internal sealed class ManagerSuccessionData
     {
         public int CandidateId { get; set; }

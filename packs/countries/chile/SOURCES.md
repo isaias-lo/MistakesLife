@@ -791,6 +791,24 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 - Pareja nueva de tu mamá o tu papá (`pareja_mama`, `pareja_papa`) 0,08 al año mientras eres menor y no están juntos: ESTIMADO. Con eso, ~1 de cada 4 vidas conoce a un padrastro o madrastra antes de los 18; un estudio de la UDD sobre familias reconstituidas en Chile da entre 18 % (quintil más rico) y 34 % (más pobre).
 - Quedarse sin papás (`sin_papas`): sale solo de la mortalidad real de los papás. Con abuelos vivos, 73 % se va con su familia y 27 % a una residencia, como el cuidado alternativo de Mejor Niñez (73 % familias de acogida extensas); sin abuelos, a una residencia (los tíos todavía no existen en el juego).
 
+## Arrendar tu casa (D7b-3b, `economia.vivienda.comprar.arrendar_casa`, 2026-12-06)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| El arriendo de tu casa sale del arriendo típico de su tipo en su comuna (la misma tabla de los avisos) | Ver "Dónde vives: comunas, viviendas y arriendo por aviso" de este archivo | `precios` [−5 %, 0, +10 %] sobre ese arriendo |
+| Más caro, menos interesados | — | `postulantes_por_precio` [4, 3, 1]: **estimación** |
+| Comisión del corredor de arriendos: medio mes de arriendo + IVA para cada parte | RE/MAX First (fuente comercial, la misma de los bocetos) | `comision_meses` 0,5, `impuesto_comision` 0,19 |
+| Garantía de 1 o 2 meses | Práctica del mercado (el juego ya pide 1 mes al arrendar) | `garantia_meses` [1, 2] |
+| Desahucio del arrendador en contratos mes a mes o indefinidos: 2 meses desde la notificación (judicial o por notario), más 1 mes por cada año completo de ocupación, máximo 6; un contrato a plazo fijo de hasta un año no se termina antes sin demanda | Ley 18.101 art. 3 y 4 ([BCN Ley Fácil](https://www.bcn.cl/portal/leyfacil/recurso/ley-de-arriendo); [ChileAtiende](https://www.chileatiende.gob.cl/fichas/76249/1/pdf)) | `aviso_meses` 2, `aviso_meses_por_ano` 1, `aviso_meses_maximo` 6; se va en lo que pase después entre el fin del contrato de 12 meses y el aviso. El costo del notario no se cobra todavía (**simplificación**) |
+| Arriendo de viviendas DFL2 (hasta 140 m²) no paga impuesto a la renta por las dos primeras viviendas | [SII, asistente de arriendos](https://www.sii.cl/destacados/renta/2025/asistente_arriendo.html) | `exento_renta_hasta_m2` 140: se muestra "no paga". Las casas de más de 140 m² todavía no pagan renta en el juego (**simplificación**: falta el impuesto global complementario) |
+| La referencia del arrendador anterior a veces no dice la verdad | — | `referencia_miente` 0,2: **estimación** |
+| Morosidad de los postulantes: la misma de los roomies por aviso (25,2 % de adultos en DICOM) | Ver "Roomies desconocidos por aviso" de este archivo | El corredor la revisa; sin corredor no se ve |
+| Edad de los postulantes | — | `edad_postulantes` [24, 60]: **estimación** |
+| Algunos postulantes piden rebaja; si les ofreces quedarse al medio, a veces aceptan (idea 3 del rediseño, 07-12-2026) | — (en un arriendo se negocia, pero no hay estadística pública) | `pide_rebaja` 0,25, `rebaja` 0,05, `acepta_al_medio` 0,5: **estimaciones** |
+| Un postulante a veces conoce a alguien de tu gente (idea 4) | — | `conocido_en_comun` 0,15: **estimación** |
+| Franja de lo que se arrienda en tu comuna (idea 1): el arriendo típico ±5 % | El mismo rango ±5 % del valor de tu casa, aprobado por Isaias el 06-12-2026 | **estimación** (código: `LifePresenter.BandHalf`) |
+| Lo que te rinde tu casa (idea 5) se compara con el depósito a plazo del paquete | `ahorro.chile.deposito`, `tasa_real` de este archivo | Arriendo × 12 / valor de hoy |
+
 ## Pensión de alimentos (familia_crecer.json, F2d)
 
 - `pension_fijada` 0,5 al año mientras vives solo con tu mamá y tu papá vive: ESTIMADO (no hay dato de cuántas separaciones llegan a una pensión fijada por el tribunal).

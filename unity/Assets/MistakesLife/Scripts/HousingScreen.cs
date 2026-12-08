@@ -18,7 +18,7 @@ namespace MistakesLife.Unity
     /// montos que no se cortan y rojo o verde solo para lo malo y lo bueno.
     /// Solo dibuja lo que da el núcleo (LifePresenter): nada se calcula aquí.
     /// </summary>
-    public sealed class HousingScreen
+    public sealed partial class HousingScreen
     {
         private enum Page
         {
@@ -30,6 +30,7 @@ namespace MistakesLife.Unity
             Answer,
             Roommates,
             Person,
+            Rent,
         }
 
         /// <summary>Lo que se ve de una lista antes de "Ver más" (regla de forma 4).</summary>
@@ -58,6 +59,11 @@ namespace MistakesLife.Unity
         private RoommateRowView? _person;
         private string _personGroup = string.Empty;
         private HousingAnswerView? _answer;
+
+        // Lo que vas eligiendo al publicar tu casa (D7b-3b): el precio (su posición), la garantía y el corredor.
+        private int _rentPrice = 1;
+        private int _rentDeposit = 1;
+        private bool _rentBroker;
 
         /// <param name="parent">Dónde se dibuja la pantalla.</param>
         /// <param name="studioOwner">Dueño del estudio donde se sacan las fotos de las viviendas (fuera de la interfaz).</param>
@@ -123,6 +129,9 @@ namespace MistakesLife.Unity
                 case "roomies":
                     Go(Page.Roommates);
                     break;
+                case "arrendar":
+                    Go(Page.Rent);
+                    break;
                 default:
                     Go(Page.Home);
                     break;
@@ -172,6 +181,7 @@ namespace MistakesLife.Unity
         private void Redraw()
         {
             LifePresenter presenter = _presenter!;
+            Paint(Theme.Background);
             UiFactory.Clear(_top);
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
@@ -197,6 +207,18 @@ namespace MistakesLife.Unity
                     break;
                 case Page.Person:
                     DrawPerson(presenter);
+                    break;
+                case Page.Rent:
+                    DrawRent(presenter);
+
+                    // Cada hoja de la app empieza arriba, con tu aviso o tu casa a la vista.
+                    UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+                    if (_body.GetComponentInParent<UnityEngine.UI.ScrollRect>() is UnityEngine.UI.ScrollRect scroll)
+                    {
+                        scroll.StopMovement();
+                        scroll.verticalNormalizedPosition = 1f;
+                    }
+
                     break;
                 default:
                     DrawHome(presenter);
@@ -279,6 +301,13 @@ namespace MistakesLife.Unity
             if (presenter.CurrentLease() is LeaseView lease)
             {
                 Pieces.Row(_body, presenter.Text("ui.casa.arriendas", lease.Title), lease.ShareAmount, lease.ContractLabel);
+            }
+
+            // Arrendarla (D7b-3b): abre la página donde la publicas, eliges arrendatario o ves quién vive ahí.
+            if (presenter.HomeRental() is HomeRentalView rental)
+            {
+                string? rentNote = rental.TenantName.Length > 0 ? rental.TenantName : rental.Stage == "postulantes" || rental.Stage == "esperando" ? rental.Note : null;
+                Pieces.Row(_body, presenter.Text("ui.arrendar.titulo"), "›", rentNote, RowTone.Normal, () => Go(Page.Rent));
             }
 
             if (owned.Neighbors.Count > 0)

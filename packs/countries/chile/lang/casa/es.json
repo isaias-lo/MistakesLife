@@ -151,5 +151,10 @@
   "correo.chile.contribuciones.paga.asunto": "Contribuciones de bienes raíces: cupones del año",
   "correo.chile.contribuciones.paga": "Te enviamos los cupones de pago de las contribuciones de tu propiedad. Se pagan en cuatro cuotas: abril, junio, septiembre y noviembre, y se cargan a tu cuenta en cada mes. El monto de cada cuota y el avalúo fiscal están en Tu casa, en Dónde vives. Si no pagas, la deuda se cobra con reajustes e intereses.",
   "correo.chile.contribuciones.exenta.asunto": "Contribuciones de bienes raíces: tu propiedad está exenta",
-  "correo.chile.contribuciones.exenta": "Te informamos que este año tu propiedad no paga contribuciones. Puede ser porque su avalúo fiscal no pasa el monto exento de las viviendas o porque tienes 65 años o más y es tu vivienda principal (Ley 21.850). El detalle está en Tu casa, en Dónde vives."
+  "correo.chile.contribuciones.exenta": "Te informamos que este año tu propiedad no paga contribuciones. Puede ser porque su avalúo fiscal no pasa el monto exento de las viviendas o porque tienes 65 años o más y es tu vivienda principal (Ley 21.850). El detalle está en Tu casa, en Dónde vives.",
+  "remitente.mi_techo": "Mi Techo",
+  "correo.chile.casa.postulantes.asunto": "Tienes postulantes para arrendar tu casa",
+  "correo.chile.casa.postulantes": "Hola:\n\nTu aviso ya tiene postulantes. Revisa sus fichas en Dónde vives: cuánto ganan, en qué trabajan y lo que dice quien les arrendó antes.\n\nUn consejo de Mi Techo: pide liquidaciones de sueldo y un certificado de deudas antes de firmar. Lo que te muestran no siempre es todo.\n\nEquipo Mi Techo",
+  "correo.chile.casa.arriendo_termina.asunto": "Tu arrendatario entregó la casa",
+  "correo.chile.casa.arriendo_termina": "Hola:\n\nTu arrendatario te entregó las llaves y le devolviste la garantía. Tu casa está libre: puedes publicarla de nuevo o mudarte a ella desde Dónde vives.\n\nEquipo Mi Techo"
 }

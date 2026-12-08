@@ -2100,6 +2100,19 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError($"{where}.comprar.valor_casa", "alza_anual mayor que -1; variacion_anual no negativa; rango entre 0 y 1 (sin incluir el 1)."));
             }
 
+            if (purchase?.Rental is HomeRentalDefinition rental
+                && (rental.PriceSteps.Count == 0 || rental.PriceSteps.Count != rental.ApplicantsByPrice.Count || rental.PriceSteps.Any(p => p <= -1)
+                    || rental.ApplicantsByPrice.Any(a => a < 0) || rental.ApplicantWeeks < 0 || rental.BrokerApplicantWeeks < 0
+                    || rental.DepositMonths.Count == 0 || rental.DepositMonths.Any(m => m < 0) || rental.BrokerFeeMonths < 0 || rental.BrokerFeeContractShare < 0
+                    || rental.BrokerFeeTax < 0 || rental.TermMonths < 1 || rental.NoticeMonths < 0 || rental.NoticeMonthsPerYear < 0 || rental.NoticeMonthsMax < 0
+                    || rental.ReferenceLies < 0 || rental.ReferenceLies > 1 || rental.RentTaxExemptArea < 0
+                    || rental.DiscountAskChance < 0 || rental.DiscountAskChance > 1 || rental.DiscountAsked < 0 || rental.DiscountAsked >= 1
+                    || rental.MiddleAccepted < 0 || rental.MiddleAccepted > 1 || rental.KnowsSomeoneChance < 0 || rental.KnowsSomeoneChance > 1
+                    || rental.ApplicantAges.Count != 2 || rental.ApplicantAges[0] < 18 || rental.ApplicantAges[1] < rental.ApplicantAges[0]))
+            {
+                _errors.Add(new ContentError($"{where}.comprar.arrendar_casa", "precios y postulantes_por_precio del mismo largo (precios mayores que -1, postulantes no negativos); semanas no negativas; garantia_meses con al menos una opción no negativa; comisiones, impuesto y avisos no negativos; plazo_meses desde 1; referencia_miente, pide_rebaja, rebaja, acepta_al_medio y conocido_en_comun entre 0 y 1; edad_postulantes [mínima desde 18, máxima]."));
+            }
+
             foreach (PropertyTaxDefinition tax in purchase?.PropertyTaxes ?? new List<PropertyTaxDefinition>())
             {
                 if (!tax.Id.StartsWith("impuesto.", StringComparison.Ordinal) || tax.AppraisalShare <= 0 || tax.Exempt < 0 || tax.Brackets.Count == 0
@@ -3539,6 +3552,15 @@ namespace MistakesLife.Core.Content
                             if (tax.AppraisalShare < 1)
                             {
                                 yield return new KeyValuePair<string, string>("ui.casa.avaluo." + country.Id.Replace("pais.", string.Empty), $"país {country.Id}");
+                            }
+                        }
+
+                        // D7b-3b: arrendar tu casa (lo que se anota, los movimientos y las pantallas).
+                        if (country.Economy.Housing.Purchase.Rental != null)
+                        {
+                            foreach (string key in Economy.HomeRentalRules.Journals.Concat(Economy.HomeRentalRules.TextKeys))
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                             }
                         }
 
