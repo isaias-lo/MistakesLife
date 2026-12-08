@@ -220,7 +220,7 @@ namespace MistakesLife.Core.Saving
             character.HeldInheritance = d.HeldInheritance;
             foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
             {
-                character.Inheritances.Add(new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
+                var inheritance = new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
                 {
                     Cash = i.Cash,
                     PensionFund = i.PensionFund,
@@ -233,7 +233,14 @@ namespace MistakesLife.Core.Saving
                     YourShare = i.YourShare,
                     HeldUntilAdult = i.HeldUntilAdult,
                     Pending = i.Pending,
-                });
+                    PriceIndex = i.PriceIndex > 0 ? i.PriceIndex : 1,
+                };
+                foreach (KeyValuePair<int, decimal> share in i.Shares ?? new Dictionary<int, decimal>())
+                {
+                    inheritance.Shares[share.Key] = share.Value;
+                }
+
+                character.Inheritances.Add(inheritance);
             }
 
             foreach (MedicalEntryData entry in d.MedicalRecord ?? new List<MedicalEntryData>())

@@ -1471,6 +1471,15 @@ namespace MistakesLife.Unity
                 MoneyScreen.DrawPayslip(_body, presenter, payslip);
             }
 
+            // O la ficha "Lo que heredaste" (herencia F2c-2), completa dentro del correo de la notaría.
+            InheritanceView? inheritance = message.Attachment.Length > 0 ? presenter.MailInheritance(message.Index) : null;
+            if (inheritance != null)
+            {
+                Space(_body, 12f);
+                Divider(_body);
+                InheritancePaper.Draw(_body, presenter, inheritance, _peoplePhotos ??= new PeoplePhotos(_parent));
+            }
+
             // O la licencia médica (D8-2b), con el timbre de cómo estaba el día que llegó el correo.
             SickLeaveView? leave = message.Attachment.Length > 0 ? presenter.MailSickLeave(message.Index) : null;
             if (leave != null && OpenSickLeave != null)
