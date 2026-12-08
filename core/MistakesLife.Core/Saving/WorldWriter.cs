@@ -168,6 +168,8 @@ namespace MistakesLife.Core.Saving
                     YourShare = i.YourShare,
                     HeldUntilAdult = i.HeldUntilAdult,
                     Pending = i.Pending,
+                    Shares = new Dictionary<int, decimal>(i.Shares),
+                    PriceIndex = i.PriceIndex,
                 }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {

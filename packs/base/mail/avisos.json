@@ -31,7 +31,7 @@
   { "id": "correo.estado.devolucion", "remitente": "remitente.impuestos", "tema": "estado", "al_anotar": ["diario.impuestos.devolucion"] },
   { "id": "correo.estado.pago_impuestos", "remitente": "remitente.impuestos", "tema": "estado", "al_anotar": ["diario.impuestos.pago"] },
   { "id": "correo.estado.multa_impuestos", "remitente": "remitente.impuestos", "tema": "estado", "al_anotar": ["diario.impuestos.multa"] },
-  { "id": "correo.estado.herencia", "remitente": "remitente.notaria", "tema": "estado", "al_anotar": ["diario.herencia.recibida", "diario.herencia.deudas", "diario.herencia.testamento", "diario.herencia.sin_bienes", "diario.herencia.hasta_los_18"] },
+  { "id": "correo.estado.herencia", "remitente": "remitente.notaria", "tema": "estado", "adjunto": "documento.herencia", "al_anotar": ["diario.herencia.recibida", "diario.herencia.deudas", "diario.herencia.testamento", "diario.herencia.sin_bienes", "diario.herencia.hasta_los_18"] },
 
   { "id": "correo.juzgado.citacion", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.citacion_policia_local"] },
 
