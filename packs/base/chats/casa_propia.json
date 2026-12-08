@@ -71,5 +71,22 @@
         "carino": 2
       }
     ]
+  },
+  {
+    "id": "chat.arrendatario.llega",
+    "de": "arrendatario",
+    "al_anotar": [
+      "diario.casa.arrendada"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.arrendatario.llega.resp.bienvenidos",
+        "carino": 3
+      },
+      {
+        "id": "chat.arrendatario.llega.resp.avisa",
+        "carino": 1
+      }
+    ]
   }
 ]
