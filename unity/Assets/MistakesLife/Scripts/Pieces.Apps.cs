@@ -39,7 +39,7 @@ namespace MistakesLife.Unity
 
             if (AppLogos.Has(appId))
             {
-                Image symbol = Icons.Place(box, "logo." + appId, size, withTile ? Theme.AppLogoInk(appId) : Theme.AppLogoTile(appId));
+                Image symbol = Icons.Place(box, "logo." + appId, size, withTile ? Theme.AppLogoInk(appId) : Theme.AppLogoMark(appId));
                 symbol.GetComponent<LayoutElement>().ignoreLayout = true;
                 RectTransform rect = symbol.rectTransform;
                 rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);

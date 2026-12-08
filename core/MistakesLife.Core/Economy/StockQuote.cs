@@ -55,6 +55,12 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public int? ChairId { get; internal set; }
 
+        /// <summary>
+        /// La última búsqueda de gerente general en la que compitió el jugador (Mercado parte 4c), o
+        /// null si nunca. Queda después de decidida, hasta la próxima.
+        /// </summary>
+        public ManagerSuccession? Succession { get; internal set; }
+
         /// <summary>El último dividendo por acción que pagó (0 si nunca).</summary>
         public decimal LastDividend { get; internal set; }
 

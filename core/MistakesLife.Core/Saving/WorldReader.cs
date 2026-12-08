@@ -59,6 +59,14 @@ namespace MistakesLife.Core.Saving
                 {
                     var quote = new StockQuote(q.InstrumentId, q.Price) { CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, ChairId = q.ChairId, LastDividend = q.LastDividend };
                     quote.Restore(q.DayCloses, q.WeekCloses);
+                    if (q.Succession is ManagerSuccessionData s)
+                    {
+                        quote.Succession = new ManagerSuccession(s.CandidateId, s.RivalId, s.OutgoingId, new GameDate(s.InterviewWeek), new GameDate(s.DecisionWeek), s.ViaContacts)
+                        {
+                            Answer = s.Answer, Decided = s.Decided, Won = s.Won,
+                        };
+                    }
+
                     market.Add(quote);
                 }
 
@@ -212,7 +220,7 @@ namespace MistakesLife.Core.Saving
             character.HeldInheritance = d.HeldInheritance;
             foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
             {
-                character.Inheritances.Add(new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
+                var inheritance = new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
                 {
                     Cash = i.Cash,
                     PensionFund = i.PensionFund,
@@ -225,7 +233,14 @@ namespace MistakesLife.Core.Saving
                     YourShare = i.YourShare,
                     HeldUntilAdult = i.HeldUntilAdult,
                     Pending = i.Pending,
-                });
+                    PriceIndex = i.PriceIndex > 0 ? i.PriceIndex : 1,
+                };
+                foreach (KeyValuePair<int, decimal> share in i.Shares ?? new Dictionary<int, decimal>())
+                {
+                    inheritance.Shares[share.Key] = share.Value;
+                }
+
+                character.Inheritances.Add(inheritance);
             }
 
             foreach (MedicalEntryData entry in d.MedicalRecord ?? new List<MedicalEntryData>())

@@ -593,9 +593,18 @@ namespace MistakesLife.Core.Saving
             // se lee sin arriendo y el dueño la publica cuando quiera.
             [99] = save => { },
 
-            // 100 → 101: cuando el arriendo sale mal (D7b-3b-2). Un arrendatario guardado paga siempre: no
-            // tiene mes en que deje de pagar, ni deuda, ni juicio.
+            // 100 → 101: llegar a gerente general (Mercado parte 4c). Una partida vieja no compitió en
+            // ninguna búsqueda: la primera se abre cuando se vaya el gerente de tu empresa.
             [100] = save => { },
+
+            // 101 → 102: cada herencia guarda lo que le tocó a cada heredero y el índice de precios de esa semana
+            // (la ficha "Lo que heredaste", herencia F2c-2). Las herencias anotadas en la versión 97 a la 101 se leen sin
+            // reparto (la ficha muestra solo tu parte) y con índice 1.
+            [101] = save => { },
+
+            // 102 → 103: cuando el arriendo sale mal (D7b-3b-2). Un arrendatario guardado paga siempre: no
+            // tiene mes en que deje de pagar, ni deuda, ni juicio.
+            [102] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

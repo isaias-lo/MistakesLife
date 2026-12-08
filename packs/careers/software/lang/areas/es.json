@@ -62,6 +62,7 @@
   "carrera.software.cargo.jefe_de_equipo": "Jefatura de equipo",
   "carrera.software.cargo.gerente_tecnologia": "Gerencia de tecnología",
   "carrera.software.cargo.cto": "CTO",
+  "carrera.software.cargo.gerente_general": "Gerencia general",
   "diario.software.oculto_filtracion_sale_a_la_luz": "Se supo que filtré las claves de la nube.",
   "diario.software.entrego_clave_sale_a_la_luz": "Por entregar una clave, atacaron a la empresa.",
   "diario.software.oculto_bug_sale_a_la_luz": "Explotó el error que ayudé a ocultar.",

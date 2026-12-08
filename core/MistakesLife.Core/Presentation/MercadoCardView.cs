@@ -76,5 +76,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>La junta de accionistas de esta empresa a la que te citaron (la que viene o la última), o null.</summary>
         public MercadoMeetingView? Meeting { get; }
+
+        /// <summary>Tu camino a gerente general, si trabajas aquí en una carrera que lo tiene (Mercado parte 4c), o null.</summary>
+        public MercadoCareerView? Career { get; internal set; }
     }
 }

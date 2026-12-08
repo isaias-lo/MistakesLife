@@ -48,6 +48,12 @@ namespace MistakesLife.Core.Saving
                     Quotes = m.Quotes.Values.Select(q => new StockQuoteData
                     {
                         InstrumentId = q.InstrumentId, Price = q.Price, DayCloses = q.DayCloses.ToList(), WeekCloses = q.WeekCloses.ToList(), CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, ChairId = q.ChairId, LastDividend = q.LastDividend,
+                        Succession = q.Succession == null ? null : new ManagerSuccessionData
+                        {
+                            CandidateId = q.Succession.CandidateId, RivalId = q.Succession.RivalId, OutgoingId = q.Succession.OutgoingId,
+                            InterviewWeek = q.Succession.InterviewDate.TotalWeeks, DecisionWeek = q.Succession.DecisionDate.TotalWeeks,
+                            ViaContacts = q.Succession.ViaContacts, Answer = q.Succession.Answer, Decided = q.Succession.Decided, Won = q.Succession.Won,
+                        },
                     }).ToList(),
                     DaysClosed = m.DaysClosed,
                     Events = m.Events.Select(e => new StockMarketEventData { Week = e.Date.TotalWeeks, Day = e.Day, InstrumentId = e.InstrumentId, EventId = e.EventId, Change = e.Change }).ToList(),
@@ -162,6 +168,8 @@ namespace MistakesLife.Core.Saving
                     YourShare = i.YourShare,
                     HeldUntilAdult = i.HeldUntilAdult,
                     Pending = i.Pending,
+                    Shares = new Dictionary<int, decimal>(i.Shares),
+                    PriceIndex = i.PriceIndex,
                 }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {

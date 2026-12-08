@@ -120,6 +120,9 @@ namespace MistakesLife.Core.Presentation
             return expiring.Length == 0 ? papers : papers + " · " + expiring;
         }
 
+        /// <summary>El número de un papel de la carpeta (en la herencia, cuál de tus herencias es).</summary>
+        public int PaperNumber(int index) => Session.World.Player.Papers[index].Number;
+
         /// <summary>Un papel de la carpeta, completo.</summary>
         public PaperView Paper(int index)
         {
@@ -215,6 +218,20 @@ namespace MistakesLife.Core.Presentation
                     lines.Add((T("ui.carpeta.linea.fecha"), when));
                     bool open = latest && player.Home?.Rental?.Trouble == RentTroubleStage.Lawsuit;
                     stamp = T(open ? "papel.timbre.demanda_arriendo.en_curso" : "papel.timbre.demanda_arriendo.terminada");
+                    break;
+                case PaperRules.Inheritance:
+                    // La ficha de la herencia (F2c-2): en la carpeta, quién murió y cuánto te tocó; se abre completa.
+                    InheritanceView? inheritance = InheritanceSheet(paper.Number);
+                    if (inheritance != null)
+                    {
+                        line = inheritance.DeceasedName;
+                        lines.Add((T("ui.carpeta.linea.de"), inheritance.DeceasedName));
+                        lines.Add((inheritance.YourLabel, inheritance.YourAmount));
+                        lines.Add((T("ui.carpeta.linea.fecha"), when));
+                        stamp = inheritance.Stamp;
+                        bad = inheritance.StampBad;
+                    }
+
                     break;
                 case PaperRules.Disability:
                     line = Name(paper.Issuer);

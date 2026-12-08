@@ -331,7 +331,7 @@ namespace MistakesLife.Unity
             {
                 Begin(presenter.Text("ui.banco.ahorro"));
                 Sheet();
-                BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+                BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
                 DrawSavings(presenter, savings);
             }
             else if (_loan && (loan != null || cards != null))
@@ -339,7 +339,7 @@ namespace MistakesLife.Unity
                 // Arriba se elige entre el crédito de consumo y la tarjeta de crédito.
                 Begin(presenter.Text("ui.banco.puerta.credito"));
                 Sheet();
-                BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+                BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
                 bool showCards = cards != null && (_cards || loan == null);
                 if (loan != null && cards != null)
                 {
@@ -435,7 +435,7 @@ namespace MistakesLife.Unity
         /// <summary>La puerta "Lo que entra y sale": lo que te entra en el mes o el año y lo que sale, con su detalle.</summary>
         private void DrawMovements(LifePresenter presenter, BankView bank)
         {
-            BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+            BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
 
             // Lo que te entra: en el mes (lo que de verdad llegó el último mes) o en el año (la cartola).
             RectTransform head = Row(_body, "Lo que te entra", 12);
@@ -767,7 +767,7 @@ namespace MistakesLife.Unity
             if (bank != null)
             {
                 RectTransform top = Row(card, "Quién", 20);
-                Badge(top, bank.Kind, bank.Initials, 72);
+                Badge(top, bank.BankId, bank.Kind, bank.Initials, 72);
                 TextMeshProUGUI from = UiFactory.Label(top, presenter.Text("ui.banco.respuesta", bank.BankName), TextSize.Body, Theme.PaperMutedInk);
                 from.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             }
@@ -1064,7 +1064,7 @@ namespace MistakesLife.Unity
         /// <summary>La pestaña "Cartola": un mes con cada movimiento y su fecha, y flechas para cambiar de mes.</summary>
         private void DrawStatement(LifePresenter presenter, BankView bank)
         {
-            BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+            BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
             if (bank.Months.Count == 0)
             {
                 UiFactory.Label(_body, presenter.Text("ui.banco.sin_cartola"), TextSize.Body, Theme.PaperInk);
@@ -1134,7 +1134,7 @@ namespace MistakesLife.Unity
             });
 
             RectTransform top = Row(card, "Quién", 20);
-            Badge(top, offer.Kind, offer.Initials, 84);
+            Badge(top, offer.BankId, offer.Kind, offer.Initials, 84);
             RectTransform names = UiFactory.Column(top, "Nombre", 0, 2);
             names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             UiFactory.Label(names, offer.KindLabel.ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
@@ -1168,7 +1168,7 @@ namespace MistakesLife.Unity
             UiFactory.Label(_body, presenter.Text("ui.banco.abrir_titulo"), TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
             RectTransform card = UiFactory.Column(_body, "Respuesta del banco", 32, 14, Theme.PaperOption);
             RectTransform top = Row(card, "Quién", 20);
-            Badge(top, offer.Kind, offer.Initials, 72);
+            Badge(top, offer.BankId, offer.Kind, offer.Initials, 72);
             TextMeshProUGUI from = UiFactory.Label(top, presenter.Text("ui.banco.respuesta", offer.Name), TextSize.Body, Theme.PaperMutedInk);
             from.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             UiFactory.Label(card, answer.Title, TextSize.Title, answer.Opened ? Theme.GoodPaperInk : Theme.KeyInk, FontStyles.Bold);
@@ -1195,19 +1195,28 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>El logo del banco, su nombre y el tipo de cuenta, arriba del papel.</summary>
-        private void BankTitle(string kind, string initials, string name, string account)
+        private void BankTitle(string bankId, string kind, string initials, string name, string account)
         {
             RectTransform top = Row(_body, "Tu banco", 24);
-            Badge(top, kind, initials, 96);
+            Badge(top, bankId, kind, initials, 96);
             RectTransform names = UiFactory.Column(top, "Nombre", 0, 2);
             names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             UiFactory.Label(names, name, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
             UiFactory.Label(names, account, TextSize.Body, Theme.PaperMutedInk);
         }
 
-        /// <summary>El logo: un cuadrado redondeado del color del banco con sus iniciales.</summary>
-        private static void Badge(Transform parent, string kind, string initials, int size)
+        /// <summary>
+        /// El logo del banco (<see cref="AppLogos"/>, elegido por Isaias el 07-12-2026); si un banco todavía
+        /// no tiene, un cuadrado redondeado del color de su tipo con sus iniciales.
+        /// </summary>
+        private static void Badge(Transform parent, string bankId, string kind, string initials, int size)
         {
+            if (AppLogos.Has(bankId))
+            {
+                Pieces.AppLogo(parent, bankId, size);
+                return;
+            }
+
             RectTransform badge = UiFactory.Child(parent, "Logo");
             UiFactory.RoundedImage(badge.gameObject, Theme.BankKind(kind));
             LayoutElement layout = badge.gameObject.AddComponent<LayoutElement>();

@@ -131,6 +131,15 @@ namespace MistakesLife.Core.Life
                     character.Papers.Add(new Paper(PaperRules.Meeting, meeting.Date.TotalWeeks, meeting.InstrumentId, null, meeting.Units));
                 }
             }
+
+            // La ficha "Lo que heredaste" de cada herencia que te tocó (herencia F2c-2).
+            for (int i = 0; i < character.Inheritances.Count; i++)
+            {
+                if (!character.Papers.Any(p => p.Kind == PaperRules.Inheritance && p.Number == i))
+                {
+                    character.Papers.Add(new Paper(PaperRules.Inheritance, character.Inheritances[i].Date.TotalWeeks, null, null, i));
+                }
+            }
         }
 
         private static string? CompanyName(World world, int? companyId) => world.CompanyById(companyId)?.NameId;

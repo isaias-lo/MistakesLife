@@ -56,6 +56,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Tu nombre como va en la tarjeta del banco ("Camila Rojas").</summary>
         public string HolderName { get; set; } = string.Empty;
 
+        /// <summary>El id de tu banco ("banco.chile.nacional"): de ahí su logo (07-12-2026).</summary>
+        public string BankId { get; set; } = string.Empty;
+
         /// <summary>El nombre de tu tarjeta de crédito ("Gold"); vacío si no tienes.</summary>
         public string CardName { get; set; } = string.Empty;
 

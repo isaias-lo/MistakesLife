@@ -35,15 +35,28 @@ namespace MistakesLife.Core.Worlds
         /// Vida completa: país, ciudad y comuna al azar según los paquetes,
         /// con madre y padre, nombres del país y el nivel del hogar.
         /// </summary>
-        public static World CreateNewLife(ulong seed, ContentDatabase content) => CreateNewLife(seed, content, null);
+        public static World CreateNewLife(ulong seed, ContentDatabase content) => CreateNewLife(seed, content, (string?)null);
 
         /// <summary>
         /// Vida completa en un país elegido (por ejemplo, si el jugador elige dónde
         /// nacer). Con null, el país sale al azar según peso_nacimiento; un país con
         /// peso 0 solo se elige así, a propósito.
         /// </summary>
-        public static World CreateNewLife(ulong seed, ContentDatabase content, string? countryId)
+        public static World CreateNewLife(ulong seed, ContentDatabase content, string? countryId) =>
+            CreateNewLife(seed, content, new BirthChoice { CountryId = countryId });
+
+        /// <summary>
+        /// Vida completa con lo que el jugador fijó en "Crear tu vida" (P4c); lo que queda en null
+        /// sale al azar igual que en <see cref="CreateNewLife(ulong, ContentDatabase, string?)"/>.
+        /// </summary>
+        public static World CreateNewLife(ulong seed, ContentDatabase content, BirthChoice choice)
         {
+            if (choice == null)
+            {
+                throw new ArgumentNullException(nameof(choice));
+            }
+
+            string? countryId = choice.CountryId;
             if (content == null)
             {
                 throw new ArgumentNullException(nameof(content));
@@ -62,10 +75,14 @@ namespace MistakesLife.Core.Worlds
 
             // Dónde nace.
             CountryDefinition country = countries[random.PickWeightedIndex(countries.Select(c => Math.Max(1, c.BirthWeight)).ToList())];
-            CityDefinition city = country.Cities[random.PickWeightedIndex(country.Cities.Select(c => c.BirthWeight).ToList())];
+            CityDefinition city = choice.CityId != null
+                ? country.Cities.Single(c => c.Id == choice.CityId)
+                : country.Cities[random.PickWeightedIndex(country.Cities.Select(c => c.BirthWeight).ToList())];
             // Solo las comunas donde se nace (las nuevas de Dónde vives pueden tener peso 0 hasta que su barrio esté listo).
             List<CommuneDefinition> birthCommunes = city.Communes.Where(c => c.BirthWeight > 0).ToList();
-            CommuneDefinition commune = birthCommunes[random.PickWeightedIndex(birthCommunes.Select(c => c.BirthWeight).ToList())];
+            CommuneDefinition commune = choice.CommuneId != null
+                ? city.Communes.Single(c => c.Id == choice.CommuneId)
+                : birthCommunes[random.PickWeightedIndex(birthCommunes.Select(c => c.BirthWeight).ToList())];
             var residence = new Residence(country.Id, city.Id, commune.Id);
             int householdLevel = random.NextInt(commune.HouseholdLevelMin, commune.HouseholdLevelMax + 1);
 
@@ -79,7 +96,7 @@ namespace MistakesLife.Core.Worlds
 
             // Con quién nace (ver Life.BirthFamilyRules): con su propio azar, para no mover el resto.
             GameRandom familyRandom = world.Random.Fork("mundo.familia_al_nacer");
-            Life.BirthStart start = Life.BirthFamilyRules.Choose(country.BirthFamily, familyRandom);
+            Life.BirthStart start = Life.BirthFamilyRules.Choose(country.BirthFamily, familyRandom, choice.Home);
 
             Character mother = NewPerson(world, random, random.Pick(country.Names.Female), Surnames(country, motherSurname, motherSecond), Sex.Female, BirthDateForAge(world.Date, motherAge, random));
             Character father = NewPerson(world, random, random.Pick(country.Names.Male), Surnames(country, fatherSurname, fatherSecond), Sex.Male, BirthDateForAge(world.Date, fatherAge, random));
@@ -94,8 +111,8 @@ namespace MistakesLife.Core.Worlds
             }
 
             // El jugador. Sin papá reconocido lleva los apellidos de su mamá.
-            Sex sex = RandomSex(random);
-            string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
+            Sex sex = choice.Sex ?? RandomSex(random);
+            string firstName = choice.FirstName ?? random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
             string lastName = start.FatherKnown ? Surnames(country, fatherSurname, motherSurname) : mother.LastName;
             Character player = NewPerson(world, random, firstName, lastName, sex, world.Date);
             player.MotherId = mother.Id;

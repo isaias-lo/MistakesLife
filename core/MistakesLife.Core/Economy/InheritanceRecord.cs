@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MistakesLife.Core.Time;
 
 namespace MistakesLife.Core.Economy
@@ -53,6 +54,12 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>Si quedó esperando un trámite (la posesión efectiva en Chile).</summary>
         public bool Pending { get; set; }
+
+        /// <summary>Lo que le tocó a cada heredero (por su id), tú incluido, en pesos de esa semana (herencia F2c-2, idea 14).</summary>
+        public Dictionary<int, decimal> Shares { get; } = new Dictionary<int, decimal>();
+
+        /// <summary>El índice de precios del país esa semana: con él se dice cuánto vale hoy lo que heredaste (idea 16).</summary>
+        public double PriceIndex { get; set; } = 1;
 
         /// <summary>Lo que dejó, sin las deudas.</summary>
         public decimal Assets => Cash + PensionFund + Home;

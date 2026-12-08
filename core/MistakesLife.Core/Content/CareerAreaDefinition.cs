@@ -43,6 +43,13 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public IReadOnlyList<CareerPositionDefinition> Ladder { get; internal set; } = new List<CareerPositionDefinition>();
 
+        /// <summary>
+        /// El cargo que nombra el directorio (gerente general, Mercado parte 4c), fuera de la
+        /// escalera, o null si la carrera no lo tiene.
+        /// </summary>
+        [JsonIgnore]
+        public CareerPositionDefinition? BoardPosition { get; internal set; }
+
         /// <summary>El primer cargo: donde empieza quien llega sin experiencia.</summary>
         [JsonIgnore]
         public CareerPositionDefinition EntryPosition => Ladder[0];

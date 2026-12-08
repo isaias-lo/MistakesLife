@@ -9,5 +9,16 @@
       "foto.matrimonio.texto.2",
       "foto.matrimonio.texto.3"
     ]
+  },
+  {
+    "id": "foto.chile.gerencia_general",
+    "al_anotar": [
+      "diario.bolsa.gerencia.nombrado"
+    ],
+    "textos": [
+      "foto.gerencia_general.texto.1",
+      "foto.gerencia_general.texto.2",
+      "foto.gerencia_general.texto.3"
+    ]
   }
 ]

@@ -20,7 +20,7 @@ namespace MistakesLife.Core.Content
         public static readonly string[] Topics = { "trabajo", "estudio", "banco", "estado", "juzgado", "salud", "personal", "publicidad", "estafa" };
 
         /// <summary>Documentos que un correo puede traer adjuntos.</summary>
-        public static readonly string[] Attachments = { MedicalRecordAttachment, SickLeaveAttachment, OfferLetterAttachment, PayslipAttachment, DisabilityRulingAttachment, StateAidAttachment };
+        public static readonly string[] Attachments = { MedicalRecordAttachment, SickLeaveAttachment, OfferLetterAttachment, PayslipAttachment, DisabilityRulingAttachment, StateAidAttachment, InheritanceAttachment };
 
         /// <summary>Tu ficha médica, como estaba el día del correo (D8-1).</summary>
         public const string MedicalRecordAttachment = "documento.ficha_medica";
@@ -33,6 +33,9 @@ namespace MistakesLife.Core.Content
 
         /// <summary>D8-3b parte 3: la resolución de la ayuda del Estado (Senadis) a una ayuda técnica que pediste.</summary>
         public const string StateAidAttachment = "documento.resolucion_ayuda";
+
+        /// <summary>Herencia F2c-2: la ficha "Lo que heredaste" (bienes, deudas, testamento y tu parte).</summary>
+        public const string InheritanceAttachment = "documento.herencia";
 
         /// <summary>D15-3h: tu liquidación de sueldo del mes (bruto, descuentos de ley y líquido).</summary>
         public const string PayslipAttachment = "documento.liquidacion";

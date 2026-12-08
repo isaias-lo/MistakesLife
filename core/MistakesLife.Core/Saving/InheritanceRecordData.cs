@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MistakesLife.Core.Saving
 {
     /// <summary>Una herencia que le tocó (herencia F2c), como se guarda.</summary>
@@ -28,5 +30,11 @@ namespace MistakesLife.Core.Saving
         public bool HeldUntilAdult { get; set; }
 
         public bool Pending { get; set; }
+
+        /// <summary>Lo que le tocó a cada heredero (null en guardados anteriores a la versión 102).</summary>
+        public Dictionary<int, decimal>? Shares { get; set; }
+
+        /// <summary>El índice de precios de esa semana (0 en guardados anteriores a la versión 102: se lee como 1).</summary>
+        public double PriceIndex { get; set; }
     }
 }

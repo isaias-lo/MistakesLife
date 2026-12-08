@@ -290,7 +290,7 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = _presenter!;
             CallLogView log = presenter.CallLog();
-            Prepare(home: false, title: log.Title, back: DrawHome);
+            Prepare(home: false, title: log.Title, back: DrawHome, logoId: "llamadas");
             _screenImage.color = Theme.CallTop;
             _scrollImage.color = Theme.CallBack;
             _appBarImage.color = Theme.CallTop;
