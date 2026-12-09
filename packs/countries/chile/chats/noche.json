@@ -1,4 +1,5 @@
 [
   {"id": "chat.amigo.noche_llegaste", "de": "amigo", "al_anotar": ["diario.chile.noche.cierre"], "carino_minimo": 40, "respuestas": [{"id": "chat.amigo.noche_llegaste.resp.si", "carino": 1}, {"id": "chat.amigo.noche_llegaste.resp.repetir", "carino": 2, "efectos": ["jugador.felicidad += 1"]}]},
-  {"id": "chat.madre.noche_avisa", "de": "madre", "al_anotar": ["diario.chile.noche.cierre"], "carino_minimo": 30, "condiciones": "jugador.edad < 30", "veces_por_persona": 3, "respuestas": [{"id": "chat.madre.noche_avisa.resp.perdon", "carino": 2}, {"id": "chat.madre.noche_avisa.resp.grande", "rencor": 1}]}
+  {"id": "chat.madre.noche_avisa", "de": "madre", "al_anotar": ["diario.chile.noche.cierre"], "carino_minimo": 30, "condiciones": "jugador.edad < 30", "veces_por_persona": 3, "respuestas": [{"id": "chat.madre.noche_avisa.resp.perdon", "carino": 2}, {"id": "chat.madre.noche_avisa.resp.grande", "rencor": 1}]},
+  {"id": "chat.madre.fraude_plata", "de": "madre", "al_anotar": ["diario.chile.noche.fraude"], "condiciones": "jugador.fraude_familia > 0", "respuestas": [{"id": "chat.madre.fraude_plata.resp.no", "carino": 1}, {"id": "chat.madre.fraude_plata.resp.devolver", "carino": 3, "efectos": ["jugador.dinero -= si(jugador.dinero >= jugador.fraude_familia, jugador.fraude_familia, 0)"]}]}
 ]

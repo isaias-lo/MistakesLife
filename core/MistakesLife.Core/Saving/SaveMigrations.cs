@@ -601,6 +601,10 @@ namespace MistakesLife.Core.Saving
             // (la ficha "Lo que heredaste", herencia F2c-2). Las herencias anotadas en la versión 97 a la 101 se leen sin
             // reparto (la ficha muestra solo tu parte) y con índice 1.
             [101] = save => { },
+
+            // 102 → 103: lo que hicieron con tu celular robado (la noche, parte E2b). Una partida vieja
+            // no tuvo ningún fraude: se lee vacío.
+            [102] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

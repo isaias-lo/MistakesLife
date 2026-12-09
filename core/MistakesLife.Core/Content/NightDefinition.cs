@@ -39,6 +39,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("hasta_tarde")]
         public double LateFactor { get; set; } = 1;
 
+        /// <summary>Lo que pasa si te roban el celular y entran a tus apps (D8-E2b), o null si el país no lo tiene.</summary>
+        [JsonProperty("fraude")]
+        public FraudDefinition? Fraud { get; set; }
+
         public NightRideDefinition? Ride(string? id) => id == null ? null : Rides.FirstOrDefault(r => r.Id == id);
     }
 }
