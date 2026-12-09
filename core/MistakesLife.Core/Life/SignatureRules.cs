@@ -24,7 +24,7 @@ namespace MistakesLife.Core.Life
         public const int MinPoints = 6;
 
         /// <summary>Los papeles que llevan tu firma.</summary>
-        public static readonly string[] SignedKinds = { PaperRules.Contract, PaperRules.Severance, PaperRules.Lease, PaperRules.Deed };
+        public static readonly string[] SignedKinds = { PaperRules.Contract, PaperRules.Severance, PaperRules.Lease, PaperRules.Deed, PaperRules.RentDemand };
 
         /// <summary>
         /// Escribe los trazos (cada punto de 0 a 1 dentro del recuadro) como texto para guardar. Quita

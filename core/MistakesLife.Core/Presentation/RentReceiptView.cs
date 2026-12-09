@@ -29,5 +29,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"PAGADO".</summary>
         public string Stamp { get; }
+
+        /// <summary>Si es el recibo de un mes que no te pagó (timbre rojo "ATRASADO", D7b-3b-2).</summary>
+        public bool Late { get; set; }
     }
 }

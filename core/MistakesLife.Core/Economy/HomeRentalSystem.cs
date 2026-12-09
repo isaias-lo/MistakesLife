@@ -44,6 +44,12 @@ namespace MistakesLife.Core.Economy
                     return;
                 }
 
+                if (RentTroubleRules.EvictionDue(player, context.Date))
+                {
+                    RentTroubleRules.Evict(world, player);
+                    return;
+                }
+
                 if (context.Date.IsFirstWeekOfMonth)
                 {
                     HomeRentalRules.CollectMonth(world, _content, player, context.Date);

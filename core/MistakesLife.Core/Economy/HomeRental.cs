@@ -46,6 +46,43 @@ namespace MistakesLife.Core.Economy
         /// <summary>La semana en que se va (le pediste la casa), o null si sigue.</summary>
         public GameDate? EndsOn { get; set; }
 
+        /// <summary>
+        /// En qué mes del contrato deja de pagar (contando desde 1), o null si paga siempre. Se decide al
+        /// firmar, de la semilla (ver <see cref="RentTroubleRules.StopsPayingMonth"/>); un acuerdo en cuotas
+        /// lo vuelve a null.
+        /// </summary>
+        public int? StopsPayingMonth { get; set; }
+
+        /// <summary>Meses del contrato que ya pasaron cobrándole (el mes de la firma es el 1).</summary>
+        public int MonthsIn { get; set; } = 1;
+
+        /// <summary>En qué va el cobro si no paga.</summary>
+        public RentTroubleStage Trouble { get; set; }
+
+        /// <summary>Cuántos meses de arriendo te debe.</summary>
+        public int MonthsOwed { get; set; }
+
+        /// <summary>Lo que te debe, en pesos de cada mes que no pagó.</summary>
+        public decimal Owed { get; set; }
+
+        /// <summary>Si ya le ofreciste pagar en cuotas (se ofrece una vez).</summary>
+        public bool InstallmentsOffered { get; set; }
+
+        /// <summary>La cuota que paga cada mes además del arriendo, si aceptó pagar en cuotas.</summary>
+        public decimal Installment { get; set; }
+
+        /// <summary>Cuántas cuotas le quedan.</summary>
+        public int InstallmentsLeft { get; set; }
+
+        /// <summary>La semana en que lo demandaste, o null.</summary>
+        public GameDate? SuedOn { get; set; }
+
+        /// <summary>La semana del lanzamiento (te devuelven la casa), o null si no hay juicio.</summary>
+        public GameDate? EvictionOn { get; set; }
+
+        /// <summary>Si pediste la restitución anticipada (Chile, Ley 21.461).</summary>
+        public bool EarlyRestitution { get; set; }
+
         /// <summary>Lo que te paga este mes, a precios del último reajuste.</summary>
         public decimal MonthlyRent => PayrollCalculator.ToToday(BaseRent, AdjustedPriceIndex);
     }

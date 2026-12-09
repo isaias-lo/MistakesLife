@@ -283,6 +283,17 @@ namespace MistakesLife.Core.Saving
                         StartedOn = Week(rental.StartedWeek),
                         Deposit = rental.Deposit,
                         EndsOn = Week(rental.EndsWeek),
+                        StopsPayingMonth = rental.StopsPayingMonth,
+                        MonthsIn = rental.MonthsIn,
+                        Trouble = Enum.TryParse(rental.Trouble, out Economy.RentTroubleStage trouble) ? trouble : Economy.RentTroubleStage.None,
+                        MonthsOwed = rental.MonthsOwed,
+                        Owed = rental.Owed,
+                        InstallmentsOffered = rental.InstallmentsOffered,
+                        Installment = rental.Installment,
+                        InstallmentsLeft = rental.InstallmentsLeft,
+                        SuedOn = Week(rental.SuedWeek),
+                        EvictionOn = Week(rental.EvictionWeek),
+                        EarlyRestitution = rental.EarlyRestitution,
                     };
                     homeRental.ApplicantIds.AddRange(rental.ApplicantIds ?? new List<int>());
                     character.Home.Rental = homeRental;

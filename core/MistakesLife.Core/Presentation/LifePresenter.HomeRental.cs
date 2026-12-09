@@ -5,6 +5,7 @@ using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Economy;
+using MistakesLife.Core.Life;
 using MistakesLife.Core.Randomness;
 using MistakesLife.Core.Time;
 using MistakesLife.Core.Worlds;
@@ -364,9 +365,12 @@ namespace MistakesLife.Core.Presentation
             for (int i = 0; i < 12; i++)
             {
                 int month = ((started.Month - 1 + yearStart + i) % 12) + 1;
-                bool paid = yearStart + i < monthsIn || (yearStart + i == monthsIn && payments.Any(m => m.Date.Year == world.Date.Year && m.Date.Month == world.Date.Month));
+                // Los últimos meses que te debe van con "!" (D7b-3b-2); los demás que pasaron, pagados.
+                int index = yearStart + i;
+                bool late = rental.MonthsOwed > 0 && index <= monthsIn && index > monthsIn - rental.MonthsOwed;
+                bool paid = !late && (index < monthsIn || (index == monthsIn && payments.Any(m => m.Date.Year == world.Date.Year && m.Date.Month == world.Date.Month)));
                 string initial = T("ui.mes." + month);
-                months.Add(new RentMonthView(paid ? "✓" : initial.Substring(0, 1).ToUpperInvariant(), paid));
+                months.Add(new RentMonthView(paid ? "✓" : late ? "!" : initial.Substring(0, 1).ToUpperInvariant(), paid) { Late = late });
             }
 
             view.Months = months;
@@ -375,6 +379,21 @@ namespace MistakesLife.Core.Presentation
             int left = Math.Max(1, every - rental.MonthsSinceAdjustment);
             view.NextAdjust = Text("ui.arrendar.reajuste", T("ui.mes." + ((((world.Date.Month - 1) + left) % 12) + 1)));
 
+            // Su cara (idea 4 de D7b-3b-2): cambia con cómo va la relación, con la palabra al lado.
+            if (PersonMood(tenant.Id) is PersonMoodView mood)
+            {
+                view.TenantExpression = mood.Expression;
+                view.TenantMood = mood.Word;
+            }
+
+            view.Trouble = Trouble(world, player, definition, rental, tenant);
+            if (view.Trouble != null && rental.MonthsOwed > 0 && rental.Trouble != RentTroubleStage.Installments)
+            {
+                // El recibo del mes que no llegó, con timbre rojo.
+                view.Receipt = new RentReceiptView(T("ui.arrendar.recibo.titulo"), MonthLabel(world.Date), MoneyLabel(rental.MonthlyRent),
+                    T("ui.arrendar.recibo.no_llego"), view.Trouble.Stamp) { Late = true };
+            }
+
             // Su último mensaje por Mensajito (idea 7).
             Devices.Chat? chat = player.Chats?.Chats.FirstOrDefault(c => c.OtherId == tenant.Id);
             Devices.ChatMessage? message = chat?.Messages.LastOrDefault(m => !m.FromPlayer);
@@ -382,6 +401,158 @@ namespace MistakesLife.Core.Presentation
             {
                 view.TenantMessage = ChatText(player, tenant.Id, message);
                 view.TenantMessageWhen = WhenLabel(world.Date.WeeksSince(message.Date));
+            }
+        }
+
+        /// <summary>
+        /// El cobro si tu arrendatario no paga (D7b-3b-2): cuánto debe, lo que cubre la garantía (idea 2), los
+        /// pasos con su mes (idea 1) y qué puedes hacer ahora; null si paga al día.
+        /// </summary>
+        private RentTroubleView? Trouble(World world, Character player, HomeRentalDefinition? definition, HomeRental rental, Character tenant)
+        {
+            if (rental.Trouble == RentTroubleStage.None || definition == null)
+            {
+                return null;
+            }
+
+            string stage = rental.Trouble == RentTroubleStage.Late ? "atrasado" : rental.Trouble == RentTroubleStage.Demanded ? "cobrado"
+                : rental.Trouble == RentTroubleStage.Installments ? "cuotas" : "juicio";
+            decimal lawyer = RentTroubleRules.LawyerFee(world, Session.Content, player);
+            var view = new RentTroubleView
+            {
+                Stage = stage,
+                Title = rental.MonthsOwed == 1 ? T("ui.arrendar.cobro.debe_uno") : Text("ui.arrendar.cobro.debe", rental.MonthsOwed),
+                Stamp = T("ui.arrendar.cobro.timbre." + stage),
+                OwedTitle = T("ui.arrendar.cobro.te_debe"),
+                Owed = MoneyLabel(rental.Owed),
+                CoversTitle = T("ui.arrendar.cobro.cubre"),
+                MonthsCovered = RentTroubleRules.MonthsCovered(rental),
+                MonthsOwed = rental.MonthsOwed,
+                Law = string.IsNullOrEmpty(definition.CollectionLaw) ? string.Empty : T(definition.CollectionLaw!),
+                CanDemand = rental.Trouble == RentTroubleStage.Late,
+                CanOffer = RentTroubleRules.CanCollect(player) && !rental.InstallmentsOffered,
+                CanSue = RentTroubleRules.CanCollect(player) && definition.LawsuitMonths.Count == 2,
+                CanEarly = RentTroubleRules.CanAskEarlyRestitution(Session.Content, player),
+                DemandLabel = T("ui.arrendar.cobro.boton.cobrar"),
+                OfferLabel = Text("ui.arrendar.cobro.boton.cuotas", Math.Max(1, definition.Installments)),
+                SueLabel = Text("ui.arrendar.cobro.boton.demandar", MoneyLabel(lawyer)),
+                EarlyLabel = T("ui.arrendar.cobro.boton.anticipada"),
+            };
+            int covered = view.MonthsCovered;
+            view.CoversLabel = covered == 1 ? T("ui.arrendar.cobro.cubre_uno") : Text("ui.arrendar.cobro.cubre_meses", covered);
+            switch (rental.Trouble)
+            {
+                case RentTroubleStage.Installments:
+                    view.CostTitle = T("ui.arrendar.cobro.cuota");
+                    view.Cost = MoneyLabel(rental.Installment);
+                    view.Note = Text("ui.arrendar.cobro.nota.cuotas", rental.InstallmentsLeft);
+                    break;
+                case RentTroubleStage.Lawsuit:
+                    view.CostTitle = T("ui.arrendar.cobro.pierdes");
+                    view.Cost = MoneyLabel(rental.MonthlyRent);
+                    view.Note = T("ui.arrendar.cobro.nota.juicio");
+                    break;
+                default:
+                    view.CostTitle = T("ui.arrendar.cobro.abogado");
+                    view.Cost = MoneyLabel(lawyer);
+                    view.Note = T(rental.Trouble == RentTroubleStage.Demanded ? "ui.arrendar.cobro.nota.cobrado" : "ui.arrendar.cobro.nota.atrasado");
+                    break;
+            }
+
+            decimal cost = rental.Trouble == RentTroubleStage.Installments ? rental.Installment : rental.Trouble == RentTroubleStage.Lawsuit ? rental.MonthlyRent : lawyer;
+            decimal top = Math.Max(Math.Max(rental.Owed, cost), 1);
+            view.OwedShare = (double)(rental.Owed / top);
+            view.CostShare = (double)(cost / top);
+            view.Steps = Steps(world, player, definition, rental);
+            return view;
+        }
+
+        /// <summary>
+        /// Los pasos del cobro como un envío que sigues (idea 1): el primer mes impago, el cobro por escrito, la
+        /// demanda, el lanzamiento y la casa de vuelta; cada uno con su mes, el que viene con "¿?".
+        /// </summary>
+        private List<RentStepView> Steps(World world, Character player, HomeRentalDefinition definition, HomeRental rental)
+        {
+            var steps = new List<RentStepView>();
+            Paper? demand = player.Papers.LastOrDefault(p => p.Kind == PaperRules.RentDemand && p.Week >= (rental.StartedOn?.TotalWeeks ?? 0));
+            bool sued = rental.Trouble == RentTroubleStage.Lawsuit;
+            string country = player.Residence?.CountryId == "pais.argentina" ? "argentina" : "chile";
+            steps.Add(new RentStepView(T("ui.arrendar.paso.no_pago"), T("ui.arrendar.paso.no_pago_nota"), string.Empty, "hecho"));
+            steps.Add(new RentStepView(T("ui.arrendar.paso." + country + ".cobro"), T("ui.arrendar.paso." + country + ".cobro_nota"),
+                demand?.Week is int w ? T("ui.mes." + new GameDate(w).Month) : string.Empty, demand != null ? "hecho" : sued ? "hecho" : "ahora"));
+            string suedMonth = rental.SuedOn is GameDate on ? T("ui.mes." + on.Month) : string.Empty;
+            steps.Add(new RentStepView(T("ui.arrendar.paso." + country + ".demanda"), T("ui.arrendar.paso." + country + ".demanda_nota"), suedMonth, sued ? "hecho" : demand != null ? "ahora" : "falta"));
+            string eviction = rental.EvictionOn is GameDate end ? Text("ui.arrendar.paso.mes_esperado", T("ui.mes." + end.Month)) : string.Empty;
+            steps.Add(new RentStepView(T("ui.arrendar.paso." + country + ".lanzamiento"), T("ui.arrendar.paso." + country + ".lanzamiento_nota"), eviction, sued ? "ahora" : "falta"));
+            steps.Add(new RentStepView(T("ui.arrendar.paso.vuelve"), T("ui.arrendar.paso.vuelve_nota"), string.Empty, "falta"));
+            return steps;
+        }
+
+        /// <summary>Le cobras por escrito, con tu firma (idea 5).</summary>
+        public HousingAnswerView DemandRent()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            RentTroubleRules.Refusal why = RentTroubleRules.Demand(world, Session.Content, player);
+            if (why != RentTroubleRules.Refusal.None)
+            {
+                return new HousingAnswerView(false, T("ui.arrendar.respuesta.no"), T("ui.arrendar.cobro.rechazo." + TroubleKey(why)));
+            }
+
+            bool paid = player.Home?.Rental?.Trouble == RentTroubleStage.None;
+            return new HousingAnswerView(true, T(paid ? "ui.arrendar.cobro.respuesta.pago" : "ui.arrendar.cobro.respuesta.cobrado"),
+                T(paid ? "ui.arrendar.cobro.respuesta.pago_nota" : "ui.arrendar.cobro.respuesta.cobrado_nota"));
+        }
+
+        /// <summary>Le ofreces pagar lo que debe en cuotas (idea 3): acepta la mitad de las veces.</summary>
+        public HousingAnswerView OfferRentInstallments()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            RentTroubleRules.Refusal why = RentTroubleRules.OfferInstallments(world, Session.Content, player);
+            if (why == RentTroubleRules.Refusal.Declined)
+            {
+                return new HousingAnswerView(false, T("ui.arrendar.cobro.respuesta.no_cuotas"), T("ui.arrendar.cobro.respuesta.no_cuotas_nota"));
+            }
+
+            return why == RentTroubleRules.Refusal.None
+                ? new HousingAnswerView(true, T("ui.arrendar.cobro.respuesta.cuotas"), Text("ui.arrendar.cobro.respuesta.cuotas_nota", player.Home!.Rental!.InstallmentsLeft, MoneyLabel(player.Home.Rental.Installment)))
+                : new HousingAnswerView(false, T("ui.arrendar.respuesta.no"), T("ui.arrendar.cobro.rechazo." + TroubleKey(why)));
+        }
+
+        /// <summary>Lo demandas: pagas al abogado y el juicio dura unos meses.</summary>
+        public HousingAnswerView SueTenant()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            RentTroubleRules.Refusal why = RentTroubleRules.Sue(world, Session.Content, player);
+            return why == RentTroubleRules.Refusal.None && player.Home?.Rental?.EvictionOn is GameDate end
+                ? new HousingAnswerView(true, T("ui.arrendar.cobro.respuesta.demanda"), Text("ui.arrendar.cobro.respuesta.demanda_nota", MonthLabel(end)))
+                : new HousingAnswerView(false, T("ui.arrendar.respuesta.no"), T("ui.arrendar.cobro.rechazo." + TroubleKey(why)));
+        }
+
+        /// <summary>Pides la restitución anticipada (Chile): el juicio se acorta.</summary>
+        public HousingAnswerView AskEarlyRestitution()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            return RentTroubleRules.AskEarlyRestitution(world, Session.Content, player) && player.Home?.Rental?.EvictionOn is GameDate end
+                ? new HousingAnswerView(true, T("ui.arrendar.cobro.respuesta.anticipada"), Text("ui.arrendar.cobro.respuesta.anticipada_nota", MonthLabel(end)))
+                : new HousingAnswerView(false, T("ui.arrendar.respuesta.no"), T("ui.arrendar.cobro.rechazo.no_se_puede"));
+        }
+
+        private static string TroubleKey(RentTroubleRules.Refusal why)
+        {
+            switch (why)
+            {
+                case RentTroubleRules.Refusal.NotOwed:
+                    return "no_debe";
+                case RentTroubleRules.Refusal.AlreadySued:
+                    return "demandado";
+                case RentTroubleRules.Refusal.AlreadyOffered:
+                    return "ofrecido";
+                default:
+                    return "no_se_puede";
             }
         }
 

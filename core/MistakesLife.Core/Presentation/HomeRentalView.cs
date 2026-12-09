@@ -171,6 +171,14 @@ namespace MistakesLife.Core.Presentation
         /// <summary>"Próximo reajuste: septiembre, según el IPC".</summary>
         public string NextAdjust { get; set; } = string.Empty;
 
+        /// <summary>Si tu arrendatario no paga (D7b-3b-2): el cobro, o null si paga al día.</summary>
+        public RentTroubleView? Trouble { get; set; }
+
+        /// <summary>El gesto de su foto (idea 4: su cara cambia con cómo va la relación) y la palabra al lado.</summary>
+        public string TenantExpression { get; set; } = string.Empty;
+
+        public string TenantMood { get; set; } = string.Empty;
+
         /// <summary>El último mensaje de tu arrendatario por Mensajito (idea 7), o vacío.</summary>
         public string TenantMessage { get; set; } = string.Empty;
 
