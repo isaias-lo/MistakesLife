@@ -126,7 +126,7 @@
           "jugador.marcar('bloqueo_a_tiempo')",
           "jugador.denunciar('denuncia.robo_celular')",
           "jugador.energia -= 4",
-          "jugador.terminar_noche()"
+          "jugador.despues_del_robo()"
         ]
       },
       {
@@ -136,7 +136,7 @@
           "jugador.marcar('bloqueo_a_tiempo')",
           "jugador.no_denunciar('denuncia.robo_celular')",
           "jugador.energia -= 2",
-          "jugador.terminar_noche()"
+          "jugador.despues_del_robo()"
         ]
       },
       {
@@ -146,7 +146,7 @@
           "jugador.desmarcar('bloqueo_a_tiempo')",
           "jugador.no_denunciar('denuncia.robo_celular')",
           "jugador.felicidad -= 2",
-          "jugador.terminar_noche()"
+          "jugador.despues_del_robo()"
         ]
       }
     ]
@@ -194,6 +194,7 @@
     "hora": "03:20",
     "efectos": [
       "jugador.perder_celular()",
+      "jugador.cobrar_seguro_banco(si(jugador.dinero >= precio(20000), precio(20000), 0))",
       "jugador.dinero -= si(jugador.dinero >= precio(20000), precio(20000), 0)",
       "jugador.felicidad -= 6",
       "jugador.energia -= 8",
@@ -209,7 +210,7 @@
           "jugador.marcar('bloqueo_a_tiempo')",
           "jugador.denunciar('denuncia.asalto')",
           "jugador.energia -= 4",
-          "jugador.terminar_noche()"
+          "jugador.despues_del_robo()"
         ]
       },
       {
@@ -219,7 +220,7 @@
           "jugador.desmarcar('bloqueo_a_tiempo')",
           "jugador.no_denunciar('denuncia.asalto')",
           "jugador.felicidad -= 2",
-          "jugador.terminar_noche()"
+          "jugador.despues_del_robo()"
         ]
       }
     ]
@@ -278,6 +279,263 @@
           "diario('diario.chile.noche.choque')",
           "jugador.terminar_noche()"
         ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.seguro_celular",
+    "fecha": "noche",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.noche_paso == 'seguro'",
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.seguro_celular.cobrar",
+        "condiciones": "jugador.seguro_celular_cubre",
+        "efectos": [
+          "jugador.cobrar_seguro_celular()",
+          "jugador.felicidad += 2",
+          "diario('diario.chile.noche.seguro_cubre')",
+          "jugador.despues_del_seguro()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.seguro_celular.rechazo",
+        "condiciones": "!jugador.seguro_celular_cubre",
+        "efectos": [
+          "jugador.felicidad -= 3",
+          "diario('diario.chile.noche.seguro_rechazo')",
+          "jugador.despues_del_seguro()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.fraude",
+    "fecha": "noche",
+    "lugar": "lugar.casa",
+    "dia_clave": true,
+    "tono": "grave",
+    "condiciones": "jugador.noche_paso == 'fraude' && jugador.fraude_pendiente",
+    "variantes": [
+      "evento.chile.noche.fraude.2"
+    ],
+    "efectos": [
+      "jugador.felicidad -= 8",
+      "jugador.energia -= 4",
+      "diario('diario.chile.noche.fraude')"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.fraude.reclamar",
+        "condiciones": "!jugador.fraude_culpa_grave",
+        "urgente": true,
+        "tendencia": "40 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.reclamar_fraude()",
+          "jugador.felicidad += 4",
+          "diario('diario.chile.noche.fraude_devuelto')",
+          "jugador.terminar_noche()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.fraude.reclamar_culpa",
+        "condiciones": "jugador.fraude_culpa_grave",
+        "urgente": true,
+        "tendencia": "40 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.reclamar_fraude()",
+          "abrir_causa('causa.chile.fraude_bancario')",
+          "causa('causa.chile.fraude_bancario').monto = jugador.fraude_banco - jugador.fraude_devuelto",
+          "diario('diario.chile.noche.fraude_suspendido')",
+          "jugador.terminar_noche()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.fraude.nada",
+        "tendencia": "5 + jugador.neuroticismo / 6",
+        "efectos": [
+          "jugador.no_reclamar_fraude()",
+          "jugador.felicidad -= 4",
+          "diario('diario.chile.noche.fraude_sin_reclamo')",
+          "jugador.terminar_noche()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.fraude_audiencia",
+    "lugar": "lugar.juzgado",
+    "tono": "grave",
+    "condiciones": "causa_en('causa.chile.fraude_bancario', 'audiencia')",
+    "probabilidad_anual": 1,
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.fraude_audiencia.abogado",
+        "condiciones": "jugador.dinero >= precio(450000)",
+        "tendencia": "25 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.pagar_abogado()",
+          "jugador.marcar('fraude_con_abogado')",
+          "causa('causa.chile.fraude_bancario').avanzar()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.fraude_audiencia.solo",
+        "tendencia": "15 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.desmarcar('fraude_con_abogado')",
+          "causa('causa.chile.fraude_bancario').avanzar()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.fraude_audiencia.aceptar",
+        "tendencia": "20 + jugador.amabilidad / 4",
+        "efectos": [
+          "jugador.aceptar_fraude()",
+          "causa('causa.chile.fraude_bancario').cerrar('aceptada')",
+          "jugador.felicidad -= 3",
+          "diario('diario.chile.noche.fraude_aceptado')"
+        ]
+      }
+    ],
+    "dia_clave": true
+  },
+  {
+    "id": "evento.chile.noche.fraude_sentencia",
+    "lugar": "lugar.juzgado",
+    "tono": "grave",
+    "dia_clave": true,
+    "condiciones": "causa_en('causa.chile.fraude_bancario', 'sentencia')",
+    "probabilidad_anual": 1,
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.fraude_sentencia.ganada",
+        "condiciones": "jugador.tiene('fraude_con_abogado') && jugador.fraude_tenia_cuidado",
+        "efectos": [
+          "jugador.ganar_juicio_fraude()",
+          "causa('causa.chile.fraude_bancario').cerrar('ganada')",
+          "jugador.desmarcar('fraude_con_abogado')",
+          "jugador.felicidad += 8",
+          "diario('diario.chile.noche.fraude_ganado')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.fraude_sentencia.perdida",
+        "condiciones": "!(jugador.tiene('fraude_con_abogado') && jugador.fraude_tenia_cuidado)",
+        "efectos": [
+          "jugador.perder_juicio_fraude()",
+          "causa('causa.chile.fraude_bancario').cerrar('perdida')",
+          "jugador.desmarcar('fraude_con_abogado')",
+          "jugador.felicidad -= 8",
+          "diario('diario.chile.noche.fraude_perdido')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.celular.bloqueo",
+    "lugar": "lugar.pieza",
+    "condiciones": "jugador.tiene_celular && jugador.edad >= 13 && !jugador.tiene('cuidado_bloqueo')",
+    "probabilidad_anual": 0.4,
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.chile.celular.bloqueo.activar",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.marcar('cuidado_bloqueo')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.celular.bloqueo.despues",
+        "tendencia": "20 + (100 - jugador.responsabilidad) / 3",
+        "efectos": []
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.celular.claves",
+    "lugar": "lugar.pieza",
+    "condiciones": "jugador.tiene_celular && jugador.tiene_cuenta && !jugador.tiene('cuidado_claves')",
+    "probabilidad_anual": 0.4,
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.chile.celular.claves.fuera",
+        "tendencia": "15 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.marcar('cuidado_claves')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.celular.claves.notas",
+        "tendencia": "25 + (100 - jugador.responsabilidad) / 3",
+        "efectos": []
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.celular.segunda_clave",
+    "lugar": "lugar.pieza",
+    "condiciones": "jugador.tiene_celular && jugador.tiene_acciones && !jugador.tiene('cuidado_segunda_clave')",
+    "probabilidad_anual": 0.5,
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.chile.celular.segunda_clave.activar",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.marcar('cuidado_segunda_clave')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.celular.segunda_clave.no",
+        "tendencia": "20 + (100 - jugador.responsabilidad) / 3",
+        "efectos": []
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.seguro_celular_oferta",
+    "lugar": "lugar.dinero",
+    "condiciones": "jugador.tiene_celular && jugador.edad >= 18 && jugador.trabaja && !jugador.seguro_celular",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 52,
+    "opciones": [
+      {
+        "texto": "opcion.chile.seguro_celular_oferta.contratar",
+        "tendencia": "10 + jugador.neuroticismo / 4 + jugador.responsabilidad / 6",
+        "efectos": [
+          "jugador.contratar('servicio.seguro_celular.robo')",
+          "diario('diario.presupuesto.seguro_celular')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.seguro_celular_oferta.no",
+        "tendencia": "40 + (100 - jugador.neuroticismo) / 4",
+        "efectos": []
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.seguro_banco_oferta",
+    "lugar": "lugar.dinero",
+    "condiciones": "jugador.tiene_cuenta && jugador.edad >= 18 && !jugador.seguro_banco",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 52,
+    "opciones": [
+      {
+        "texto": "opcion.chile.seguro_banco_oferta.contratar",
+        "tendencia": "10 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.contratar('servicio.seguro_banco.apoyo')",
+          "diario('diario.presupuesto.seguro_banco')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.seguro_banco_oferta.no",
+        "tendencia": "40 + jugador.responsabilidad / 4",
+        "efectos": []
       }
     ]
   }

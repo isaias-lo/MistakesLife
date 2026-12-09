@@ -47,7 +47,9 @@ namespace MistakesLife.Core.Tests
                 LifeSession session = WorkingIn(country, seed);
                 Job job = session.World.Player.Job!;
                 Weeks(session, weeks, prefer);
-                if (ReferenceEquals(session.World.Player.Job, job))
+                // Con la misma pega, con jefatura y sin licencia médica (con licencia, los momentos de la pega esperan).
+                if (ReferenceEquals(session.World.Player.Job, job) && Work.WorkRules.Boss(session.World, session.World.Player) != null
+                    && !Health.SickLeaveRules.OnLeave(session.World.Player, session.World.Date))
                 {
                     return session;
                 }
