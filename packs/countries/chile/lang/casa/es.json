@@ -156,5 +156,9 @@
   "correo.chile.casa.postulantes.asunto": "Tienes postulantes para arrendar tu casa",
   "correo.chile.casa.postulantes": "Hola:\n\nTu aviso ya tiene postulantes. Revisa sus fichas en Dónde vives: cuánto ganan, en qué trabajan y lo que dice quien les arrendó antes.\n\nUn consejo de Mi Techo: pide liquidaciones de sueldo y un certificado de deudas antes de firmar. Lo que te muestran no siempre es todo.\n\nEquipo Mi Techo",
   "correo.chile.casa.arriendo_termina.asunto": "Tu arrendatario entregó la casa",
-  "correo.chile.casa.arriendo_termina": "Hola:\n\nTu arrendatario te entregó las llaves y le devolviste la garantía. Tu casa está libre: puedes publicarla de nuevo o mudarte a ella desde Dónde vives.\n\nEquipo Mi Techo"
+  "correo.chile.casa.arriendo_termina": "Hola:\n\nTu arrendatario te entregó las llaves y le devolviste la garantía. Tu casa está libre: puedes publicarla de nuevo o mudarte a ella desde Dónde vives.\n\nEquipo Mi Techo",
+  "correo.chile.casa.demanda.asunto": "Se presentó tu demanda por arriendo impago",
+  "correo.chile.casa.demanda": "Estimado(a):\n\nSe recibió la demanda de cobro de rentas de arrendamiento en procedimiento monitorio (Ley 21.461). Se requerirá a su arrendatario que pague lo adeudado; si no paga ni se opone, se le tendrá por condenado y se ordenará el lanzamiento.\n\nPuede pedir la restitución anticipada del inmueble si está en riesgo.\n\nJuzgado de Letras en lo Civil",
+  "correo.chile.casa.lanzamiento.asunto": "Se cumplió el lanzamiento: su inmueble fue restituido",
+  "correo.chile.casa.lanzamiento": "Estimado(a):\n\nSe cumplió la orden de lanzamiento y el inmueble le fue restituido. La deuda de rentas sigue a su favor; puede cobrarla aparte.\n\nJuzgado de Letras en lo Civil"
 }

@@ -27,8 +27,14 @@ namespace MistakesLife.Core.Life
         /// <summary>La ficha "Lo que heredaste" de cada herencia que te tocó (herencia F2c-2); su número es el lugar en tus herencias.</summary>
         public const string Inheritance = "herencia";
 
+        /// <summary>El cobro por escrito a tu arrendatario, con tu firma (D7b-3b-2, idea 5).</summary>
+        public const string RentDemand = "cobro_arriendo";
+
+        /// <summary>La demanda contra tu arrendatario que no paga (D7b-3b-2).</summary>
+        public const string RentLawsuit = "demanda_arriendo";
+
         /// <summary>Todos los papeles que puede haber.</summary>
-        public static readonly string[] Kinds = { Contract, Severance, Degree, School, Lease, Deed, SickLeave, Disability, Meeting, Inheritance };
+        public static readonly string[] Kinds = { Contract, Severance, Degree, School, Lease, Deed, SickLeave, Disability, Meeting, Inheritance, RentDemand, RentLawsuit };
 
         /// <summary>Las pestañas de la carpeta, en orden.</summary>
         public static readonly string[] Groups = { "trabajo", "estudios", "casa", "dinero", "salud" };
@@ -46,6 +52,8 @@ namespace MistakesLife.Core.Life
                     return "estudios";
                 case Lease:
                 case Deed:
+                case RentDemand:
+                case RentLawsuit:
                     return "casa";
                 case Meeting:
                 case Inheritance:

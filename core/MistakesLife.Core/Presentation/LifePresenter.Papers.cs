@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Characters;
+using MistakesLife.Core.Economy;
 using MistakesLife.Core.Health;
 using MistakesLife.Core.Life;
 using MistakesLife.Core.Time;
@@ -196,6 +197,27 @@ namespace MistakesLife.Core.Presentation
                     lines.Add((T("ui.carpeta.linea.empresa"), line));
                     lines.Add((T("ui.carpeta.linea.acciones"), MercadoNumber(paper.Number, 0)));
                     lines.Add((T("ui.carpeta.linea.fecha"), when));
+                    break;
+                case PaperRules.RentDemand:
+                    // El cobro por escrito (D7b-3b-2, idea 5): tu casa, cuántos meses te debía y cuándo, firmado por ti.
+                    line = Name(paper.Issuer);
+                    lines.Add((T("ui.carpeta.linea.vivienda"), HomeName(paper.Subject)));
+                    lines.Add((T("ui.carpeta.linea.meses_debe"), paper.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                    lines.Add((T("ui.carpeta.linea.fecha"), when));
+                    break;
+                case PaperRules.RentLawsuit:
+                    // La demanda (D7b-3b-2): con qué ley, cuántos meses debía y si ya te devolvieron la casa.
+                    line = Name(paper.Issuer);
+                    lines.Add((T("ui.carpeta.linea.vivienda"), HomeName(paper.Subject)));
+                    if (line.Length > 0)
+                    {
+                        lines.Add((T("ui.carpeta.linea.ley"), line));
+                    }
+
+                    lines.Add((T("ui.carpeta.linea.meses_debe"), paper.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                    lines.Add((T("ui.carpeta.linea.fecha"), when));
+                    bool open = latest && player.Home?.Rental?.Trouble == RentTroubleStage.Lawsuit;
+                    stamp = T(open ? "papel.timbre.demanda_arriendo.en_curso" : "papel.timbre.demanda_arriendo.terminada");
                     break;
                 case PaperRules.Inheritance:
                     // La ficha de la herencia (F2c-2): en la carpeta, quién murió y cuánto te tocó; se abre completa.

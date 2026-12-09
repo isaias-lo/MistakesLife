@@ -806,6 +806,11 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 | Edad de los postulantes | — | `edad_postulantes` [24, 60]: **estimación** |
 | Algunos postulantes piden rebaja; si les ofreces quedarse al medio, a veces aceptan (idea 3 del rediseño, 07-12-2026) | — (en un arriendo se negocia, pero no hay estadística pública) | `pide_rebaja` 0,25, `rebaja` 0,05, `acepta_al_medio` 0,5: **estimaciones** |
 | Un postulante a veces conoce a alguien de tu gente (idea 4) | — | `conocido_en_comun` 0,15: **estimación** |
+| Arrendatario que deja de pagar (D7b-3b-2) | — | `no_paga` 0,08, `no_paga_peso_referencia` [0,5; 1; 2,5], `no_paga_desde_meses` [2, 10]: **estimación** del plan aprobado por Isaias (sin estadística pública) |
+| Paga al cobrarle por escrito | — | `paga_al_cobrar` 0,3: **estimación** |
+| Acepta pagar en cuotas | Decisión de Isaias (08-12-2026) | `acepta_cuotas` 0,5; `cuotas` 3: **estimación** |
+| Abogado del juicio de arriendo | — | `abogado` $450.000: **estimación sin fuente** (cada abogado cobra distinto) |
+| Juicio monitorio Ley 21.461 «Devuélveme mi casa»: requerimiento de pago (10 días corridos), lanzamiento con fuerza pública, restitución anticipada | Ley 21.461 (30-06-2022); ChileAtiende ficha 107794; Garrigues | `juicio_meses` [2, 4]: **estimación aprobada por Isaias** (la ley no fija cuánto dura en la práctica); la restitución anticipada acorta a la mitad lo que falta: **estimación** |
 | Franja de lo que se arrienda en tu comuna (idea 1): el arriendo típico ±5 % | El mismo rango ±5 % del valor de tu casa, aprobado por Isaias el 06-12-2026 | **estimación** (código: `LifePresenter.BandHalf`) |
 | Lo que te rinde tu casa (idea 5) se compara con el depósito a plazo del paquete | `ahorro.chile.deposito`, `tasa_real` de este archivo | Arriendo × 12 / valor de hoy |
 

@@ -1757,6 +1757,16 @@ namespace MistakesLife.Unity.Editor
             {
                 MistakesLife.Core.Economy.HomeRentalRules.Accept(world, content, player, applicants[0]);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendada.png"), housing: "arrendar", housingCommune: communeId);
+
+                // Cuando el arriendo sale mal (D7b-3b-2): te debe dos meses, y después lo demandas.
+                MistakesLife.Core.Economy.HomeRental rental = player.Home.Rental!;
+                rental.Trouble = MistakesLife.Core.Economy.RentTroubleStage.Late;
+                rental.MonthsOwed = 2;
+                rental.Owed = rental.MonthlyRent * 2;
+                rental.MonthsIn = 3;
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arriendo-atrasado.png"), housing: "arrendar", housingCommune: communeId);
+                MistakesLife.Core.Economy.RentTroubleRules.Sue(world, content, player);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arriendo-juicio.png"), housing: "arrendar", housingCommune: communeId);
             }
 
             return count;

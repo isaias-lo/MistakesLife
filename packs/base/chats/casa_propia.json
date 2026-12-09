@@ -88,5 +88,65 @@
         "carino": 1
       }
     ]
+  },
+  {
+    "id": "chat.arrendatario.atraso",
+    "de": "arrendatario",
+    "al_anotar": [
+      "diario.casa.atraso"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.arrendatario.atraso.resp.espero",
+        "carino": 2
+      },
+      {
+        "id": "chat.arrendatario.atraso.resp.cuando",
+        "carino": 0
+      }
+    ]
+  },
+  {
+    "id": "chat.arrendatario.cobro",
+    "de": "arrendatario",
+    "al_anotar": [
+      "diario.casa.cobro"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.arrendatario.cobro.resp.firme",
+        "carino": 0
+      },
+      {
+        "id": "chat.arrendatario.cobro.resp.hablemos",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.arrendatario.pago_deuda",
+    "de": "arrendatario",
+    "al_anotar": [
+      "diario.casa.pago_deuda"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.arrendatario.pago_deuda.resp.gracias",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.arrendatario.cuotas",
+    "de": "arrendatario",
+    "al_anotar": [
+      "diario.casa.cuotas"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.arrendatario.cuotas.resp.trato",
+        "carino": 2
+      }
+    ]
   }
 ]
