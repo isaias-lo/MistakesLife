@@ -148,5 +148,39 @@
         "carino": 2
       }
     ]
+  },
+  {
+    "id": "chat.victima_aviso.garantia",
+    "de": "victima_aviso",
+    "al_anotar": [
+      "diario.casa.aviso_copiado"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.victima_aviso.garantia.resp.estafa",
+        "carino": 1
+      },
+      {
+        "id": "chat.victima_aviso.garantia.resp.denuncia",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.arrendatario.reajuste",
+    "de": "arrendatario",
+    "al_anotar": [
+      "diario.casa.reajuste_pide"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.arrendatario.reajuste.resp.veo",
+        "carino": 1
+      },
+      {
+        "id": "chat.arrendatario.reajuste.resp.ley",
+        "carino": 0
+      }
+    ]
   }
 ]

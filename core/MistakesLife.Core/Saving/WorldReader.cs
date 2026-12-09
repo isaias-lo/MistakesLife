@@ -265,6 +265,7 @@ namespace MistakesLife.Core.Saving
                 character.Home = new Economy.OwnedHome(Purchase(owned.Purchase), Date(owned.KeysWeek))
                 {
                     LivesThere = owned.LivesThere,
+                    LastTenantId = owned.LastTenantId,
                     MoveDate = Week(owned.MoveWeek),
                     MovedOn = Week(owned.MovedWeek),
                 };
@@ -294,6 +295,12 @@ namespace MistakesLife.Core.Saving
                         SuedOn = Week(rental.SuedWeek),
                         EvictionOn = Week(rental.EvictionWeek),
                         EarlyRestitution = rental.EarlyRestitution,
+                        CopiedRent = rental.CopiedRent,
+                        CopyVictimId = rental.CopyVictimId,
+                        CopyReported = rental.CopyReported,
+                        CopyFiled = rental.CopyFiled,
+                        AdjustAskIndex = rental.AdjustAskIndex,
+                        AdjustFromIndex = rental.AdjustFromIndex,
                     };
                     homeRental.ApplicantIds.AddRange(rental.ApplicantIds ?? new List<int>());
                     character.Home.Rental = homeRental;
@@ -325,6 +332,7 @@ namespace MistakesLife.Core.Saving
 
             character.NightStep = d.NightStep ?? string.Empty;
             character.NightRide = d.NightRide ?? string.Empty;
+            character.LandlordReview = d.LandlordReview ?? string.Empty;
             foreach (KeyValuePair<int, int> month in d.NightsByMonth ?? new Dictionary<int, int>())
             {
                 character.NightsByMonth[month.Key] = month.Value;

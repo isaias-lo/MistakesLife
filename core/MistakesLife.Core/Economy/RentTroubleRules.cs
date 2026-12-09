@@ -295,6 +295,7 @@ namespace MistakesLife.Core.Economy
                 return;
             }
 
+            TenantReviewRules.TenantLeft(player.Home!, HomeRentalRules.Tenant(world, player));
             player.Home!.Rental = null;
             world.WriteJournal(player.Id, EvictionJournal);
         }
@@ -324,7 +325,7 @@ namespace MistakesLife.Core.Economy
         }
 
         /// <summary>Lo que siente tu arrendatario por ti cambia con el cobro (idea 4: su cara lo muestra).</summary>
-        private static void Feel(World world, Character player, int affection, int resentment, int trust)
+        internal static void Feel(World world, Character player, int affection, int resentment, int trust)
         {
             Character? tenant = HomeRentalRules.Tenant(world, player);
             if (tenant == null)

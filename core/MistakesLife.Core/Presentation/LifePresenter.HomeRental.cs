@@ -30,6 +30,7 @@ namespace MistakesLife.Core.Presentation
             if (view != null && player.Home != null)
             {
                 Decorate(view, player);
+                DecorateExtras(view, player);
             }
 
             return view;
@@ -260,6 +261,7 @@ namespace MistakesLife.Core.Presentation
             view.Brand = country?.Economy?.Housing?.Purchase?.Brand ?? "mitecho";
             view.ListingLine = T(home.TypeId) + " · " + T(home.CommuneId);
             view.Sign = T("ui.arrendar.letrero");
+            view.SignModel = rental?.TenantId == null ? "letrero." + view.Brand : string.Empty;
             view.PerMonth = T("ui.arrendar.al_mes_corto");
 
             decimal market = HomeRentalRules.Today(world, player, HomeRentalRules.MarketRentBase(Session.Content, player) ?? 0);

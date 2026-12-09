@@ -468,6 +468,7 @@ namespace MistakesLife.Core.Saving
                     Purchase = PurchaseData(c.Home.Purchase),
                     KeysWeek = c.Home.KeysDate.TotalWeeks,
                     LivesThere = c.Home.LivesThere,
+                    LastTenantId = c.Home.LastTenantId,
                     MoveWeek = c.Home.MoveDate?.TotalWeeks,
                     MovedWeek = c.Home.MovedOn?.TotalWeeks,
                     Rental = c.Home.Rental == null ? null : new HomeRentalData
@@ -495,6 +496,12 @@ namespace MistakesLife.Core.Saving
                         SuedWeek = c.Home.Rental.SuedOn?.TotalWeeks,
                         EvictionWeek = c.Home.Rental.EvictionOn?.TotalWeeks,
                         EarlyRestitution = c.Home.Rental.EarlyRestitution,
+                        CopiedRent = c.Home.Rental.CopiedRent,
+                        CopyVictimId = c.Home.Rental.CopyVictimId,
+                        CopyReported = c.Home.Rental.CopyReported,
+                        CopyFiled = c.Home.Rental.CopyFiled,
+                        AdjustAskIndex = c.Home.Rental.AdjustAskIndex,
+                        AdjustFromIndex = c.Home.Rental.AdjustFromIndex,
                     },
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
@@ -506,6 +513,7 @@ namespace MistakesLife.Core.Saving
                 }).ToList(),
                 NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
                 NightRide = c.NightRide.Length == 0 ? null : c.NightRide,
+                LandlordReview = c.LandlordReview.Length == 0 ? null : c.LandlordReview,
                 NightsByMonth = c.NightsByMonth.Count == 0 ? null : c.NightsByMonth.OrderBy(p => p.Key).ToDictionary(p => p.Key, p => p.Value),
                 PoliceReports = c.PoliceReports.Count == 0 ? null : c.PoliceReports.Select(r => new PoliceReportData { Kind = r.Kind, Week = r.Date.TotalWeeks, Filed = r.Filed }).ToList(),
                 Fraud = c.Fraud == null ? null : new FraudCaseData

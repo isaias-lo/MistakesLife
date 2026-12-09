@@ -49,5 +49,17 @@ namespace MistakesLife.Core.Saving
         public int? EvictionWeek { get; set; }
 
         public bool EarlyRestitution { get; set; }
+
+        public decimal CopiedRent { get; set; }
+
+        public int? CopyVictimId { get; set; }
+
+        public bool CopyReported { get; set; }
+
+        public bool CopyFiled { get; set; }
+
+        public double AdjustAskIndex { get; set; }
+
+        public double AdjustFromIndex { get; set; }
     }
 }

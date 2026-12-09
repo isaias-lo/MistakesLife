@@ -170,5 +170,13 @@
   "correo.argentina.casa.demanda.asunto": "Se inició tu juicio de desalojo",
   "correo.argentina.casa.demanda": "Estimado/a:\n\nTras la intimación de pago y la mediación previa obligatoria sin acuerdo, se inició el juicio de desalojo por falta de pago. Le avisaremos cuando se ordene el lanzamiento.\n\nJuzgado Nacional en lo Civil",
   "correo.argentina.casa.lanzamiento.asunto": "Se cumplió el lanzamiento: te devolvieron tu casa",
-  "correo.argentina.casa.lanzamiento": "Estimado/a:\n\nEl oficial de justicia cumplió el lanzamiento y el inmueble le fue entregado. La deuda de alquileres sigue a su favor; puede reclamarla aparte.\n\nJuzgado Nacional en lo Civil"
+  "correo.argentina.casa.lanzamiento": "Estimado/a:\n\nEl oficial de justicia cumplió el lanzamiento y el inmueble le fue entregado. La deuda de alquileres sigue a su favor; puede reclamarla aparte.\n\nJuzgado Nacional en lo Civil",
+  "correo.argentina.casa.aviso_copiado.asunto": "Alerta: un aviso usó las fotos de tu casa",
+  "correo.argentina.casa.aviso_copiado": "Hola:\n\nUna persona nos contó que pagó un depósito por un aviso con las fotos de tu casa, publicado por otro perfil. Es una estafa común: piden transferir antes de mostrar la casa.\n\nSi todavía no lo hiciste, reportalo desde tu aviso para que lo bajemos. Podés hacer la denuncia.\n\nEquipo Mudate",
+  "correo.argentina.casa.aviso_falso_bajado.asunto": "Bajamos el aviso falso con tus fotos",
+  "correo.argentina.casa.aviso_falso_bajado": "Hola:\n\nGracias por avisarnos. Revisamos el aviso que usaba las fotos de tu casa y lo dimos de baja.\n\nRecordá: Mudate nunca te va a pedir transferir antes de visitar.\n\nEquipo Mudate",
+  "correo.argentina.casa.reajuste.asunto": "Se ajusta el alquiler de tu casa",
+  "correo.argentina.casa.reajuste": "Hola:\n\nSegún tu contrato, este mes se ajusta el alquiler. Ya lo ves en Dónde vivís, con lo que pagaba y lo que paga ahora.\n\nEquipo Mudate",
+  "correo.argentina.casa.resena.asunto": "Gracias por tu referencia",
+  "correo.argentina.casa.resena": "Hola:\n\nGuardamos tu referencia de quien te alquiló. La van a ver los dueños a los que se postule de ahora en más.\n\nEquipo Mudate"
 }

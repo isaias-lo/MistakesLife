@@ -9,6 +9,8 @@ namespace MistakesLife.Core.Saving
 
         public bool LivesThere { get; set; }
 
+        public int? LastTenantId { get; set; }
+
         public int? MoveWeek { get; set; }
 
         public int? MovedWeek { get; set; }

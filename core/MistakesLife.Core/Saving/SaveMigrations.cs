@@ -610,9 +610,13 @@ namespace MistakesLife.Core.Saving
             // tiene mes en que deje de pagar, ni deuda, ni juicio.
             [103] = save => { },
 
-            // 104 → 105: la casa heredada en comunidad (herencia F2c-3). Las herencias guardadas no dejaron casa por
-            // decidir: se leen sin parte de casa ni decisión.
+            // 104 → 105: aviso copiado, contraoferta del reajuste y referencia del arrendatario (D7b-3b-2,
+            // parte 2). Un guardado no tiene aviso copiado, ni contraoferta, ni referencia pendiente.
             [104] = save => { },
+
+            // 105 → 106: la casa heredada en comunidad (herencia F2c-3). Las herencias guardadas no dejaron casa por
+            // decidir: se leen sin parte de casa ni decisión.
+            [105] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

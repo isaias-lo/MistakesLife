@@ -20,6 +20,9 @@ namespace MistakesLife.Unity
         private readonly Transform _parent;
         private readonly Transform _studioOwner;
         private YearPhotos? _photos;
+
+        /// <summary>Las fotos de tu casa por fuera (el año que la pusiste en arriendo).</summary>
+        private HousingPhotos? _housePhotos;
         private RectTransform? _layer;
         private RectTransform _top = null!;
         private RectTransform _body = null!;
@@ -57,8 +60,7 @@ namespace MistakesLife.Unity
                 // La foto de ese año (idea 26): el momento que más lo marcó, en 3D, con su gente.
                 if (entry.Photo != null)
                 {
-                    _photos ??= new YearPhotos(_studioOwner);
-                    Pieces.YearPhoto(words, _photos.Get(entry.Photo), entry.Photo.Caption);
+                    Pieces.YearPhoto(words, PhotoOf(entry.Photo), entry.Photo.Caption);
                 }
 
                 // Las paradas aparecen de arriba abajo, una sola vez (se apaga en Configuración).
@@ -92,8 +94,7 @@ namespace MistakesLife.Unity
             YearPhotoView? photo = presenter.YearPhoto(year);
             if (photo != null)
             {
-                _photos ??= new YearPhotos(_studioOwner);
-                Pieces.YearPhoto(_body, _photos.Get(photo), photo.Caption);
+                Pieces.YearPhoto(_body, PhotoOf(photo), photo.Caption);
             }
 
             foreach (ChapterMonthView month in chapter.Months)
@@ -102,6 +103,22 @@ namespace MistakesLife.Unity
             }
 
             Done();
+        }
+
+        /// <summary>
+        /// La foto de un año: el lugar con su gente (YearPhotos), o tu casa por fuera con el letrero del
+        /// arriendo (idea 9 de D7b-3b-2, HousingPhotos).
+        /// </summary>
+        private Texture PhotoOf(YearPhotoView photo)
+        {
+            if (photo.House is HousePhotoView house)
+            {
+                _housePhotos ??= new HousingPhotos(_studioOwner);
+                return _housePhotos.Get(house.TypeId, house.FormId, house.Class, house.Sign);
+            }
+
+            _photos ??= new YearPhotos(_studioOwner);
+            return _photos.Get(photo);
         }
 
         public void Close()

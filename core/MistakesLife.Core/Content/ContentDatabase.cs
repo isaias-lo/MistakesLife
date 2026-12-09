@@ -2150,6 +2150,7 @@ namespace MistakesLife.Core.Content
                     || rental.MiddleAccepted < 0 || rental.MiddleAccepted > 1 || rental.KnowsSomeoneChance < 0 || rental.KnowsSomeoneChance > 1
                     || rental.StopsPayingChance < 0 || rental.StopsPayingChance > 1 || rental.PaysWhenDemanded < 0 || rental.PaysWhenDemanded > 1
                     || rental.AcceptsInstallments < 0 || rental.AcceptsInstallments > 1 || rental.Installments < 1 || rental.LawyerFee < 0
+                    || rental.CopiedChance < 0 || rental.CopiedChance > 1 || rental.CopiedPrice < 0 || rental.CopiedPrice > 1 || rental.AdjustAskChance < 0 || rental.AdjustAskChance > 1
                     || (rental.StopsPayingMonths.Count != 0 && (rental.StopsPayingMonths.Count != 2 || rental.StopsPayingMonths[0] < 1 || rental.StopsPayingMonths[1] < rental.StopsPayingMonths[0]))
                     || (rental.LawsuitMonths.Count != 0 && (rental.LawsuitMonths.Count != 2 || rental.LawsuitMonths[0] < 1 || rental.LawsuitMonths[1] < rental.LawsuitMonths[0]))
                     || (rental.StopsPayingByReference.Count != 0 && rental.StopsPayingByReference.Count != 3)
@@ -3603,7 +3604,7 @@ namespace MistakesLife.Core.Content
                         // D7b-3b: arrendar tu casa (lo que se anota, los movimientos y las pantallas).
                         if (country.Economy.Housing.Purchase.Rental != null)
                         {
-                            foreach (string key in Economy.HomeRentalRules.Journals.Concat(Economy.RentTroubleRules.Journals).Concat(Economy.HomeRentalRules.TextKeys))
+                            foreach (string key in Economy.HomeRentalRules.Journals.Concat(Economy.RentTroubleRules.Journals).Concat(Economy.CopiedListingRules.Journals).Concat(Economy.RentAdjustmentRules.Journals).Concat(Economy.TenantReviewRules.Journals).Concat(Economy.HomeRentalRules.TextKeys))
                             {
                                 yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                             }

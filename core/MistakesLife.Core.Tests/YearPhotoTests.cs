@@ -56,7 +56,7 @@ namespace MistakesLife.Core.Tests
 
             foreach (LifeLineEntryView entry in presenter.LifeLine().Entries.Where(e => e.Photo != null))
             {
-                OutingView scene = entry.Photo!.Scene;
+                OutingView scene = entry.Photo!.Scene!;
                 Assert.True(scene.Player.IsPlayer);
                 Assert.Equal(presenter.Session.World.Player.AgeInYears(presenter.Session.World.Date) - (now - entry.Year), scene.Player.AgeInYears);
                 if (scene.Companion != null)
@@ -79,7 +79,7 @@ namespace MistakesLife.Core.Tests
                 string expected = chapterScene.Scene == MomentSceneView.Out ? chapterScene.Outing!.Shape
                     : chapterScene.Scene == MomentSceneView.Section ? LifePresenter.WorkPhotoShape
                     : LifePresenter.HomePhotoShape;
-                Assert.Equal(expected, entry.Photo.Scene.Shape);
+                Assert.Equal(expected, entry.Photo.Scene!.Shape);
             }
         }
 
@@ -91,7 +91,7 @@ namespace MistakesLife.Core.Tests
 
             foreach (LifeLineEntryView entry in presenter.LifeLine().Entries.Where(e => e.Photo != null))
             {
-                string place = entry.Photo!.Scene.Shape + "|" + (entry.Photo.Scene.Companion?.Id.ToString() ?? "-");
+                string place = entry.Photo!.Scene!.Shape + "|" + (entry.Photo.Scene.Companion?.Id.ToString() ?? "-");
                 Assert.NotEqual(last, place);
                 last = place;
             }

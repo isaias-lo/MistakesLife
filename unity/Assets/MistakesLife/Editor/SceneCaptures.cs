@@ -1750,13 +1750,30 @@ namespace MistakesLife.Unity.Editor
             player.Home.LivesThere = false;
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendar.png"), housing: "arrendar", housingCommune: communeId);
             MistakesLife.Core.Economy.HomeRentalRules.List(world, content, player, 1, 1, true);
+
+            // D7b-3b-2 (idea 10): un aviso copió tus fotos; primero lo ves en "Avisos parecidos al tuyo", y
+            // cuando llegan los postulantes alguien ya cayó. Después lo bajas y pones la denuncia.
+            MistakesLife.Core.Economy.HomeRental listed = player.Home.Rental!;
+            listed.CopiedRent = MistakesLife.Core.Economy.HomeRentalRules.Rounded(listed.BaseRent * 0.7m);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-aviso-falso.png"), housing: "arrendar", housingCommune: communeId);
             MistakesLife.Core.Economy.HomeRentalRules.ReceiveApplicants(world, content, player);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-aviso-copiado.png"), housing: "arrendar", housingCommune: communeId);
+            MistakesLife.Core.Economy.CopiedListingRules.TakeDown(world, player);
+            MistakesLife.Core.Economy.CopiedListingRules.Report(world, player);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendar-postulantes.png"), housing: "arrendar", housingCommune: communeId);
             IReadOnlyList<MistakesLife.Core.Characters.Character> applicants = MistakesLife.Core.Economy.HomeRentalRules.Applicants(world, player);
             if (applicants.Count > 0)
             {
                 MistakesLife.Core.Economy.HomeRentalRules.Accept(world, content, player, applicants[0]);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendada.png"), housing: "arrendar", housingCommune: communeId);
+
+                // El reajuste con contraoferta (idea 13): sube 6 % y te pide dejarlo en la mitad.
+                MistakesLife.Core.Economy.HomeRental adjusted = player.Home.Rental!;
+                adjusted.AdjustFromIndex = adjusted.AdjustedPriceIndex;
+                adjusted.AdjustedPriceIndex *= 1.06;
+                adjusted.AdjustAskIndex = adjusted.AdjustFromIndex * 1.03;
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-reajuste.png"), housing: "arrendar", housingCommune: communeId);
+                MistakesLife.Core.Economy.RentAdjustmentRules.Answer(world, player, true);
 
                 // Cuando el arriendo sale mal (D7b-3b-2): te debe dos meses, y después lo demandas.
                 MistakesLife.Core.Economy.HomeRental rental = player.Home.Rental!;
@@ -1767,6 +1784,10 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arriendo-atrasado.png"), housing: "arrendar", housingCommune: communeId);
                 MistakesLife.Core.Economy.RentTroubleRules.Sue(world, content, player);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arriendo-juicio.png"), housing: "arrendar", housingCommune: communeId);
+
+                // Al lanzamiento te devuelven la casa y dejas tu referencia (idea 8).
+                MistakesLife.Core.Economy.RentTroubleRules.Evict(world, player);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-resena.png"), housing: "arrendar", housingCommune: communeId);
             }
 
             return count;
