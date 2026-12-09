@@ -83,6 +83,30 @@ namespace MistakesLife.Core.Economy
         /// <summary>Si pediste la restitución anticipada (Chile, Ley 21.461).</summary>
         public bool EarlyRestitution { get; set; }
 
+        /// <summary>
+        /// El precio al mes del aviso falso que copió tus fotos (idea 10), a precios del aviso; 0 si nadie
+        /// copió tu aviso. Ver <see cref="CopiedListingRules"/>.
+        /// </summary>
+        public decimal CopiedRent { get; set; }
+
+        /// <summary>Quien cayó con el aviso falso y te escribió (id de personaje), o null.</summary>
+        public int? CopyVictimId { get; set; }
+
+        /// <summary>Si avisaste a la app y bajaron el aviso falso.</summary>
+        public bool CopyReported { get; set; }
+
+        /// <summary>Si pusiste la denuncia por el aviso copiado (la marca queda en tus denuncias).</summary>
+        public bool CopyFiled { get; set; }
+
+        /// <summary>
+        /// El índice de precios en que tu arrendatario te pidió dejar el reajuste (a la mitad, idea 13), o 0
+        /// si no pidió nada. Se responde ese mes; si no respondes, queda el reajuste completo.
+        /// </summary>
+        public double AdjustAskIndex { get; set; }
+
+        /// <summary>El índice de precios antes del último reajuste (para mostrar de cuánto a cuánto subió).</summary>
+        public double AdjustFromIndex { get; set; }
+
         /// <summary>Lo que te paga este mes, a precios del último reajuste.</summary>
         public decimal MonthlyRent => PayrollCalculator.ToToday(BaseRent, AdjustedPriceIndex);
     }

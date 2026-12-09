@@ -147,6 +147,33 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// Un aviso falso que copió tus fotos (D7b-3b-2, idea 10): la misma foto de tu casa con el timbre
+        /// rojo "NO ES TUYO" torcido encima, el precio que tienta y quién lo publicó. El timbre dice con
+        /// palabras lo que el color dice, nunca solo el color.
+        /// </summary>
+        public static RectTransform FakeListing(Transform parent, AppBrand brand, Texture? photo, string stamp, string price, string perMonth,
+            string line, string by, int photoHeight)
+        {
+            RectTransform card = UiFactory.Column(parent, "Aviso falso", 0, 0, brand.Card);
+            Edge(card, brand.Bad);
+            RawImage picture = Photo(card, photo, false, photoHeight);
+            if (stamp.Length > 0)
+            {
+                Moves.StampHit(Stamp(picture.transform, stamp, new Vector2(0.5f, 0.5f), Vector2.zero, brand.Bad, brand.Card, Face.Mono));
+            }
+
+            RectTransform words = UiFactory.Column(card, "Precio", 32, 6);
+            RectTransform row = Line(words, "Precio y mes");
+            row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.LowerLeft;
+            TextMeshProUGUI amount = UiFactory.Label(row, price, TextSize.Amount, brand.Ink, FontStyles.Bold, Face.Mono);
+            KeepWhole(amount);
+            UiFactory.Label(row, perMonth, TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono);
+            UiFactory.Label(words, line, TextSize.Body, brand.MutedInk);
+            UiFactory.Label(words, by, TextSize.Note, brand.Bad, FontStyles.Bold);
+            return card;
+        }
+
+        /// <summary>
         /// Los pasos de un precio (−5 %, Comuna, +10 %) con cuántos te escribirían, uno al lado del otro. El
         /// elegido va con borde y fondo de la marca; se toca para elegir. Sirve también para opciones cortas
         /// (la garantía, con o sin corredor), con el segundo texto vacío.

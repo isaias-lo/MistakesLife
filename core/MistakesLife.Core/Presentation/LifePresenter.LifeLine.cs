@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
+using MistakesLife.Core.Economy;
 using MistakesLife.Core.Seeds;
 using MistakesLife.Core.Time;
 using MistakesLife.Core.Worlds;
@@ -46,7 +47,8 @@ namespace MistakesLife.Core.Presentation
                 // La foto de ese año (idea 26). Si es el mismo lugar con la misma persona que la foto
                 // anterior, no se repite: la línea no se llena de fotos iguales.
                 YearPhotoView? photo = YearPhoto(year);
-                string? place = photo == null ? null : photo.Scene.Shape + "|" + (photo.Scene.Companion?.Id.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "-");
+                string? place = photo == null ? null : photo.Scene == null ? photo.Key
+                    : photo.Scene.Shape + "|" + (photo.Scene.Companion?.Id.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "-");
                 if (place != null && place == lastPhoto)
                 {
                     photo = null;
@@ -99,12 +101,20 @@ namespace MistakesLife.Core.Presentation
         public YearPhotoView? YearPhoto(int year)
         {
             MomentSceneView? scene = LivedScene(Chapter(year));
+            World world = Session.World;
+
+            // El año que pusiste tu casa en arriendo (idea 9 de D7b-3b-2): tu casa con el letrero de la app,
+            // si ese año no hubo un momento con alguien fuera de casa.
+            if ((scene == null || scene.Scene == MomentSceneView.Home) && SignPhoto(world, year) is YearPhotoView sign)
+            {
+                return sign;
+            }
+
             if (scene == null)
             {
                 return null;
             }
 
-            World world = Session.World;
             string? shape = scene.Scene == MomentSceneView.Out && scene.Outing != null ? scene.Outing.Shape
                 : scene.Scene == MomentSceneView.Home || scene.Scene == MomentSceneView.Visit ? HomePhotoShape
                 : scene.Scene == MomentSceneView.Section && scene.Place?.Workplace != null ? WorkPhotoShape
@@ -119,6 +129,22 @@ namespace MistakesLife.Core.Presentation
             var outing = new OutingView(scene.Outing?.PlaceId ?? HomePhotoShape, shape, scene.Caption,
                 MemberYearsAgo(world.Player, true, yearsAgo), companion == null ? null : MemberYearsAgo(companion, false, yearsAgo));
             return new YearPhotoView(outing, scene.Caption);
+        }
+
+        /// <summary>Tu casa con el letrero del arriendo, si ese año la publicaste (y todavía es tuya).</summary>
+        private YearPhotoView? SignPhoto(World world, int year)
+        {
+            Character player = world.Player;
+            OwnedHome? home = player.Home;
+            if (home == null || !world.Journal.Any(e => e.CharacterId == player.Id && e.Date.Year == year && e.TextKey == HomeRentalRules.ApplicantsJournal))
+            {
+                return null;
+            }
+
+            CountryDefinition? country = player.Residence == null ? null : Session.Content.GetCountry(player.Residence.CountryId);
+            string brand = country?.Economy?.Housing?.Purchase?.Brand ?? "mitecho";
+            var house = new HousePhotoView(home.TypeId, HousingRules.FormOf(Session.Content, player, home.TypeId), HousingClass(player, home.TypeId), "letrero." + brand);
+            return new YearPhotoView(house, Text("ui.vida_linea.foto_letrero", T(home.CommuneId)));
         }
 
         /// <summary>La forma de una casa por dentro ("salida.casa"), para la foto de un año que pasó en casa.</summary>
