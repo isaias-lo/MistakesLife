@@ -497,6 +497,21 @@ namespace MistakesLife.Core.Saving
                 NightRide = c.NightRide.Length == 0 ? null : c.NightRide,
                 NightsByMonth = c.NightsByMonth.Count == 0 ? null : c.NightsByMonth.OrderBy(p => p.Key).ToDictionary(p => p.Key, p => p.Value),
                 PoliceReports = c.PoliceReports.Count == 0 ? null : c.PoliceReports.Select(r => new PoliceReportData { Kind = r.Kind, Week = r.Date.TotalWeeks, Filed = r.Filed }).ToList(),
+                Fraud = c.Fraud == null ? null : new FraudCaseData
+                {
+                    Week = c.Fraud.Date.TotalWeeks,
+                    Transfer = c.Fraud.Transfer,
+                    Loan = c.Fraud.Loan,
+                    LoanDebt = c.Fraud.LoanDebt,
+                    Stocks = c.Fraud.Stocks,
+                    Family = c.Fraud.Family,
+                    FamilyId = c.Fraud.FamilyId,
+                    HadSomeCare = c.Fraud.HadSomeCare,
+                    Claimed = c.Fraud.Claimed,
+                    Refunded = c.Fraud.Refunded,
+                    GraveFault = c.Fraud.GraveFault,
+                    Outcome = c.Fraud.Outcome.Length == 0 ? null : c.Fraud.Outcome,
+                },
                 Disability = c.Disability == null ? null : new DisabilityData
                 {
                     ProposedWeek = c.Disability.Proposed.TotalWeeks, CauseId = c.Disability.CauseId, SequelId = c.Disability.SequelId,

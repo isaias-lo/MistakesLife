@@ -324,6 +324,24 @@ namespace MistakesLife.Core.Saving
                 character.PoliceReports.Add(new Night.PoliceReport(report.Kind, Date(report.Week), report.Filed));
             }
 
+            if (d.Fraud is FraudCaseData fraud)
+            {
+                character.Fraud = new Night.FraudCase(Date(fraud.Week))
+                {
+                    Transfer = fraud.Transfer,
+                    Loan = fraud.Loan,
+                    LoanDebt = fraud.LoanDebt,
+                    Stocks = fraud.Stocks,
+                    Family = fraud.Family,
+                    FamilyId = fraud.FamilyId,
+                    HadSomeCare = fraud.HadSomeCare,
+                    Claimed = fraud.Claimed,
+                    Refunded = fraud.Refunded,
+                    GraveFault = fraud.GraveFault,
+                    Outcome = fraud.Outcome ?? string.Empty,
+                };
+            }
+
             if (d.Disability is DisabilityData disability)
             {
                 if (!Enum.TryParse(disability.Status, out Health.DisabilityStatus disabilityStatus) || !Enum.TryParse(disability.Degree, out Health.DisabilityDegree degree))

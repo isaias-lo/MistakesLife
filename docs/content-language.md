@@ -1404,6 +1404,22 @@ En los eventos:
 - `jugador.denunciar('denuncia.x')` y `jugador.no_denunciar('denuncia.x')` anotan si puso la denuncia. Por pedido de Isaias quedan abiertas para el módulo de justicia: aquí no tienen consecuencias propias.
 - `jugador.noches_del_mes` dice cuántas noches salió este mes (sirve para causas, como `causa.noches_afuera` del insomnio) y `jugador.en_horario('actividad.x')` cuántas veces por semana está esa actividad en su horario.
 
+### El robo que te deja sin nada (D8-E2b)
+
+Si te roban el celular, el momento del robo termina con `jugador.despues_del_robo()` (en vez de `terminar_noche()`): se tira el azar de si entran a tus apps (`fraude` dentro de `noche` en country.json: `probabilidad_descuidado` si te falta el bloqueo de pantalla o tienes las claves en el celular, `probabilidad_cuidado` si no) y, si entran, en minutos se llevan lo que pueden (`Night.FraudRules`): una transferencia (hasta `transferencia`), un crédito de consumo a tu nombre (`credito`, en `credito_meses` cuotas, si tu banco te lo da: queda como deuda y, si no la pagas, termina en DICOM), tus acciones de Mercado (si no tenías segunda clave) y plata de tu mamá (`familia`, pidiéndosela desde tu Mensajito). Si bloqueaste a tiempo (marca `bloqueo_a_tiempo`), solo alcanzan la primera transferencia.
+
+```json
+"fraude": { "probabilidad_descuidado": 0.5, "probabilidad_cuidado": 0.05, "transferencia": 480000, "credito": 2000000,
+  "credito_meses": 36, "familia": 150000, "umbral": 35, "valor_unidad": 41340, "abogado": 450000, "deducible_celular": 155990,
+  "seguro_celular": "servicio.seguro_celular", "seguro_banco": "servicio.seguro_banco", "causa": "causa.chile.fraude_bancario" }
+```
+
+- El paso siguiente es `'seguro'` si tiene contratado el seguro del celular (el momento termina con `jugador.despues_del_seguro()`), y después `'fraude'` si entraron a sus apps.
+- Los cuidados son marcas: `cuidado_bloqueo`, `cuidado_claves`, `cuidado_segunda_clave` y `cuidado_respaldo` (este último lo usa la parte de las fotos). `jugador.descuidado` es true si falta el bloqueo o las claves.
+- `jugador.reclamar_fraude()` sigue la ley del país: el banco devuelve todo y anula el crédito, salvo que te faltaran cuidados y te sacaran más que el `umbral` (35 UF en Chile): entonces devuelve hasta el umbral y alega culpa grave por el resto (`jugador.fraude_culpa_grave`). Ese resto lo decide la causa del juzgado (`causa`), con `jugador.pagar_abogado()`, `jugador.aceptar_fraude()`, `jugador.ganar_juicio_fraude()` (devuelven el resto) y `jugador.perder_juicio_fraude()` (devuelves lo que te habían devuelto). `jugador.no_reclamar_fraude()` deja todo como está.
+- Para condiciones y textos: `jugador.fraude_pendiente`, `fraude_total`, `fraude_banco`, `fraude_credito`, `fraude_acciones`, `fraude_familia`, `fraude_devuelto` y `fraude_tenia_cuidado` (si cuando le robaron tenía al menos uno de los dos cuidados).
+- Los seguros son servicios de `economia.servicios` (se pagan cada mes): `jugador.seguro_celular`, `jugador.seguro_celular_cubre` (lo tiene y denunció el robo: sin denuncia la compañía no paga), `jugador.cobrar_seguro_celular()` (paga el deducible y le dan otro), `jugador.seguro_banco` y `jugador.cobrar_seguro_banco(monto)` (devuelve lo que le quitaron en un asalto; sin seguro, nada). `jugador.tiene_acciones` dice si tiene algo en Mercado.
+
 ## Mensajito (chats/)
 
 Mensajito es la app de mensajes del celular. **Nadie inventado escribe**: cada mensaje lo manda una persona real de la vida del jugador (su mamá, su pareja, un amigo que conoció en un evento, un ex), y solo si siente lo que el mensaje pide. Llega por algo que pasó en la vida del jugador (una línea de su diario, como su cumpleaños) o, de vez en cuando, porque esa persona se acordó de él. Los mensajes de un paquete van en `chats/*.json` (una lista):

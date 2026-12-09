@@ -270,6 +270,12 @@
         { "id": "compra.con_antojos", "costo_persona": 107616, "aporta": { "animo": 1, "salud": -2 } }
       ] },
     "servicios": [
+      { "id": "servicio.seguro_celular", "icono": "🛡️", "presupuesto": "tu", "condiciones": "jugador.edad >= 18", "opciones": [
+        { "id": "servicio.seguro_celular.robo", "precio": 13590 }
+      ] },
+      { "id": "servicio.seguro_banco", "icono": "🏦", "presupuesto": "tu", "condiciones": "jugador.tiene_cuenta", "opciones": [
+        { "id": "servicio.seguro_banco.apoyo", "precio": 8300 }
+      ] },
       { "id": "servicio.celular", "icono": "📱", "presupuesto": "tu", "condiciones": "jugador.tiene_celular || jugador.servicio('servicio.celular') != 'servicio.celular.prepago'", "opciones": [
         { "id": "servicio.celular.prepago", "precio": 5990 },
         { "id": "servicio.celular.plan", "precio": 12990 },
@@ -660,6 +666,21 @@
       { "id": "vuelta.caminar", "precio": 0, "riesgos": { "hurto": 0.008, "asalto": 0.005, "caida": 0.003 } },
       { "id": "vuelta.quedarse", "precio": 0, "riesgos": {} },
       { "id": "vuelta.auto", "precio": 0, "marca": "tiene_auto", "riesgos": { "choque": 0.004 } }
-    ]
+    ],
+    "fraude": {
+      "probabilidad_descuidado": 0.5,
+      "probabilidad_cuidado": 0.05,
+      "transferencia": 480000,
+      "credito": 2000000,
+      "credito_meses": 36,
+      "familia": 150000,
+      "umbral": 35,
+      "valor_unidad": 41340,
+      "abogado": 450000,
+      "deducible_celular": 155990,
+      "seguro_celular": "servicio.seguro_celular",
+      "seguro_banco": "servicio.seguro_banco",
+      "causa": "causa.chile.fraude_bancario"
+    }
   }
 }

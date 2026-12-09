@@ -182,17 +182,20 @@ namespace MistakesLife.Core.Saving
         /// <summary>Sus licencias médicas (desde la versión 66 del formato).</summary>
         public List<SickLeaveData>? SickLeaves { get; set; }
 
-        /// <summary>Lo que espera de su última noche afuera (desde la versión 97), o null si nada.</summary>
+        /// <summary>Lo que espera de su última noche afuera (desde la versión 98), o null si nada.</summary>
         public string? NightStep { get; set; }
 
-        /// <summary>Cómo suele volver de noche (desde la versión 97), o null si nunca eligió.</summary>
+        /// <summary>Cómo suele volver de noche (desde la versión 98), o null si nunca eligió.</summary>
         public string? NightRide { get; set; }
 
-        /// <summary>Noches afuera por mes (desde la versión 97), o null si ninguna.</summary>
+        /// <summary>Noches afuera por mes (desde la versión 98), o null si ninguna.</summary>
         public Dictionary<int, int>? NightsByMonth { get; set; }
 
-        /// <summary>Las denuncias que puso o dejó pasar (desde la versión 97), o null si ninguna.</summary>
+        /// <summary>Las denuncias que puso o dejó pasar (desde la versión 98), o null si ninguna.</summary>
         public List<PoliceReportData>? PoliceReports { get; set; }
+
+        /// <summary>Lo que hicieron con su último celular robado (desde la versión 103), o null.</summary>
+        public FraudCaseData? Fraud { get; set; }
 
         /// <summary>Su invalidez (desde la versión 75), o null.</summary>
         public DisabilityData? Disability { get; set; }

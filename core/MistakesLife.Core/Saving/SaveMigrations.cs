@@ -602,9 +602,13 @@ namespace MistakesLife.Core.Saving
             // reparto (la ficha muestra solo tu parte) y con índice 1.
             [101] = save => { },
 
-            // 102 → 103: la casa heredada en comunidad (herencia F2c-3). Las herencias guardadas no dejaron casa por
-            // decidir: se leen sin parte de casa ni decisión.
+            // 102 → 103: lo que hicieron con tu celular robado (la noche, parte E2b). Una partida vieja
+            // no tuvo ningún fraude: se lee vacío.
             [102] = save => { },
+
+            // 103 → 104: la casa heredada en comunidad (herencia F2c-3). Las herencias guardadas no dejaron casa por
+            // decidir: se leen sin parte de casa ni decisión.
+            [103] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

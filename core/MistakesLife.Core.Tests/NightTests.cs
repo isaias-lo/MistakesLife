@@ -185,7 +185,8 @@ namespace MistakesLife.Core.Tests
 
             ChooseText(session, "evento.chile.noche.hurto", "opcion.chile.noche.hurto.todo");
 
-            Assert.Equal(string.Empty, player.NightStep);
+            // Después del robo puede seguir el fraude (si entraron a sus apps); si no, la noche terminó.
+            Assert.Contains(player.NightStep, new[] { string.Empty, FraudRules.FraudStep });
             PoliceReport report = Assert.Single(player.PoliceReports);
             Assert.Equal("denuncia.robo_celular", report.Kind);
             Assert.True(report.Filed);
