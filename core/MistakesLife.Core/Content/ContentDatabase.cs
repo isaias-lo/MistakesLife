@@ -1361,6 +1361,45 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        private void ValidateFraud(string where, CountryDefinition country, FraudDefinition? fraud)
+        {
+            if (fraud == null)
+            {
+                return;
+            }
+
+            foreach (double chance in new[] { fraud.CarelessChance, fraud.CarefulChance })
+            {
+                if (chance < 0 || chance > 1)
+                {
+                    _errors.Add(new ContentError(where, "las probabilidades van entre 0 y 1."));
+                }
+            }
+
+            if (fraud.CarefulChance > fraud.CarelessChance)
+            {
+                _errors.Add(new ContentError(where, "cuidarse no puede subir la probabilidad (probabilidad_cuidado <= probabilidad_descuidado)."));
+            }
+
+            if (fraud.Transfer < 0 || fraud.Loan < 0 || fraud.Family < 0 || fraud.Threshold < 0 || fraud.UnitValue <= 0 || fraud.Lawyer < 0 || fraud.PhoneDeductible < 0 || fraud.LoanMonths < 1)
+            {
+                _errors.Add(new ContentError(where, "montos negativos, valor_unidad o credito_meses sin valor."));
+            }
+
+            foreach (string? service in new[] { fraud.PhoneInsurance, fraud.BankInsurance })
+            {
+                if (service != null && (country.Economy?.Services ?? new List<ServiceDefinition>()).All(x => x.Id != service))
+                {
+                    _errors.Add(new ContentError(where, $"el seguro '{service}' no está en economia.servicios."));
+                }
+            }
+
+            if (!fraud.CourtCase.StartsWith("causa." + country.Id.Substring("pais.".Length) + ".", StringComparison.Ordinal) || !_courtCases.ContainsKey(fraud.CourtCase))
+            {
+                _errors.Add(new ContentError(where, $"la causa '{fraud.CourtCase}' tiene que existir y ser del país."));
+            }
+        }
+
         private void ValidateCountry(CountryDefinition country)
         {
             foreach (string union in country.CivilUnions)
@@ -1373,6 +1412,7 @@ namespace MistakesLife.Core.Content
             ValidateIncomeDistribution(where, country.Economy?.IncomeDistribution);
             ValidateSealOdds(where, country.SealOdds);
             ValidateNight(where, country.Night);
+            ValidateFraud($"{where}, noche.fraude", country, country.Night?.Fraud);
             if (country.SchoolYearStart != null)
             {
                 country.SchoolYearStartDay = ParseDayMonth(country.SchoolYearStart);
@@ -3427,7 +3467,7 @@ namespace MistakesLife.Core.Content
                 if (country.Night != null)
                 {
                     // La noche (D8-E2): el nombre de cada vuelta y el movimiento al pagarla.
-                    foreach (string key in Night.NightRules.TextKeys.Concat(country.Night.Rides.Select(r => r.Id)))
+                    foreach (string key in Night.NightRules.TextKeys.Concat(country.Night.Fraud == null ? new string[0] : Night.FraudRules.TextKeys).Concat(country.Night.Rides.Select(r => r.Id)))
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                     }

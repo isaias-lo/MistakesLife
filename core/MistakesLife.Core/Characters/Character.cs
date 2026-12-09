@@ -463,6 +463,9 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public string LandlordReview { get; set; } = string.Empty;
 
+        /// <summary>Lo que hicieron con su último celular robado (D8-E2b), o null si nunca entraron a sus apps.</summary>
+        public Night.FraudCase? Fraud { get; set; }
+
         /// <summary>Meses seguidos que terminó con el dinero en negativo (estrés financiero).</summary>
         public int MonthsInRed { get; set; }
 

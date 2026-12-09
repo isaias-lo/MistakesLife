@@ -602,13 +602,17 @@ namespace MistakesLife.Core.Saving
             // reparto (la ficha muestra solo tu parte) y con índice 1.
             [101] = save => { },
 
-            // 102 → 103: cuando el arriendo sale mal (D7b-3b-2). Un arrendatario guardado paga siempre: no
-            // tiene mes en que deje de pagar, ni deuda, ni juicio.
+            // 102 → 103: lo que hicieron con tu celular robado (la noche, parte E2b). Una partida vieja
+            // no tuvo ningún fraude: se lee vacío.
             [102] = save => { },
 
-            // 103 → 104: aviso copiado, contraoferta del reajuste y referencia del arrendatario (D7b-3b-2,
-            // parte 2). Un guardado no tiene aviso copiado, ni contraoferta, ni referencia pendiente.
+            // 103 → 104: cuando el arriendo sale mal (D7b-3b-2). Un arrendatario guardado paga siempre: no
+            // tiene mes en que deje de pagar, ni deuda, ni juicio.
             [103] = save => { },
+
+            // 104 → 105: aviso copiado, contraoferta del reajuste y referencia del arrendatario (D7b-3b-2,
+            // parte 2). Un guardado no tiene aviso copiado, ni contraoferta, ni referencia pendiente.
+            [104] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
