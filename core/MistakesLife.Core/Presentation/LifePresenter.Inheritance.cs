@@ -85,6 +85,14 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
+            if (record.HomeShare > 0)
+            {
+                view.HomeLabel = T("ui.herencia.casa");
+                view.HomeAmount = MoneyLabel(record.HomeShare);
+                view.HomePending = record.HomeChoice.Length == 0;
+                view.HomeStatus = T("ui.herencia.casa." + (view.HomePending ? "por_decidir" : record.HomeChoice));
+            }
+
             if (record.HeldUntilAdult)
             {
                 bool stillHeld = player.HeldInheritance > 0 && player.AgeInYears(world.Date) < InheritanceSettlement.AdultAge;

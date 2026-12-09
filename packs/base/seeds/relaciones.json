@@ -38,5 +38,13 @@
     "vence_anios": 1,
     "dormir_min_semanas": 6,
     "condiciones": "semilla('semilla.recomendacion_ascenso').testigo != nada"
+  },
+  {
+    "id": "semilla.herencia.roce",
+    "tipo": "negativa",
+    "fuerza": 40,
+    "vence_anios": 15,
+    "dormir_min_semanas": 104,
+    "condiciones": "semilla('semilla.herencia.roce').testigo != nada"
   }
 ]

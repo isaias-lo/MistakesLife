@@ -774,5 +774,12 @@
   "ui.arrendar.reajuste.respuesta.completo": "Cobrás el ajuste completo",
   "ui.arrendar.reajuste.respuesta.ya": "Ya respondiste el ajuste.",
   "ui.arrendar.resena.nota": "Tu referencia es lo que va a ver el próximo dueño cuando se postule.",
-  "ui.vida_linea.foto_letrero": "Tu casa con el cartel · {0}"
+  "ui.vida_linea.foto_letrero": "Tu casa con el cartel · {0}",
+  "evento.herencia.notaria": "En la escribanía leen lo que dejó. La casa ahora es de todos los que heredaron, y {persona} quiere venderla. Para venderla tienen que estar todos de acuerdo.",
+  "opcion.herencia.notaria.conservar": "Pedís que la casa no se venda. Tu parte sigue siendo casa.",
+  "opcion.herencia.notaria.vender": "Aceptás venderla y repartir lo que den por ella.",
+  "opcion.herencia.notaria.vender_parte": "Le vendés tu parte a {persona}, por lo que vale.",
+  "opcion.herencia.roce.explicar": "Te sentás a explicarle por qué no quisiste venderla.",
+  "opcion.herencia.roce.callar": "No decís nada y cambiás de tema.",
+  "ui.herencia.casa.por_decidir": "Por decidir en la escribanía"
 }

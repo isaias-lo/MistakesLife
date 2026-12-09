@@ -397,9 +397,10 @@ La familia empieza al nacer con las proporciones reales del país y cambia con l
 | F2f | Pensión cuando vives con tu papá, textos "tus papás" según con quién vives, plata de la casa que baja si no llega la pensión | Pendiente |
 | F2c | Herencia: al morir un familiar que te elige, ficha "Lo que heredaste" (plata, casa, auto) con bienes reales de la familia, testamento con su límite legal (cuarta de libre disposición en Chile, un tercio en Argentina), notaría o escribanía en 3D; en "Desde los 18" se explica por qué tienes esa plata. Bocetos aprobados 06-12-2026 (ideas 12-19) | En curso |
 | F2c-1 | Núcleo de la herencia: la casa de la familia entra a la herencia (Casen 2022 / INDEC EPH; con pareja, la mitad), testamento con libre disposición y mejoras para el hijo o nieto que más te quiere, derecho de representación, lo heredado siendo menor se guarda hasta los 18, y la herencia queda anotada para la ficha (guardado v97) | Hecha (#314) |
-| F2c-2a | Ficha "Lo que heredaste" en el correo de la notaría y en tu carpeta: quién murió con su foto, sobre del testamento que se abre (idea 12), papel con bienes, deudas y timbre, tu parte en amarillo, cuánto vale hoy (idea 16) y anillo del reparto (idea 14) (guardado v102) | En revisión |
-| F2c-2b | "Desde los 18" explica de dónde viene tu plata, el trámite paso a paso en Vida intensa y resumido en Vida ágil, la herencia que vuelve como roce (idea 17) y tu propio testamento (idea 18) | Pendiente |
-| F2c-3 | Notaría o escribanía en Blender con la decisión de la casa (no vender, vender, vender tu parte), roces entre herederos y objeto heredado en tu pieza | Pendiente |
+| F2c-2a | Ficha "Lo que heredaste" en el correo de la notaría y en tu carpeta: quién murió con su foto, sobre del testamento que se abre (idea 12), papel con bienes, deudas y timbre, tu parte en amarillo, cuánto vale hoy (idea 16) y anillo del reparto (idea 14) (guardado v102) | Hecha (#322) |
+| F2c-2b | "Desde los 18" explica de dónde viene tu plata, el trámite paso a paso en Vida intensa y resumido en Vida ágil, y tu propio testamento (idea 18) | Pendiente |
+| F2c-3 | Notaría o escribanía en 3D con la decisión de la casa (no vender, vender, vender tu parte) con quien quiere venderla, y el roce que vuelve años después si no la vendiste (idea 17) (guardado v106) | En revisión |
+| F2c-4 | Objeto heredado en tu pieza (idea 13, Blender) | Pendiente |
 | F3 | Cuidado del Estado: familia de acogida, residencia (Mejor Niñez / hogar convivencial), adopción y egreso a los 18 con las ayudas reales (Ley 27.364 en Argentina) | Pendiente |
 | F4 | Pantallas y 3D en Blender (residencia, casa de los abuelos, pieza compartida), con bocetos y tablero de ideas antes de programar | Pendiente |
 

@@ -153,6 +153,7 @@ namespace MistakesLife.Core.Saving
                 LastJob = JobOf(c.LastJob),
                 PendingInheritance = c.PendingInheritance,
                 HeldInheritance = c.HeldInheritance,
+                InheritedHomeShare = c.InheritedHomeShare,
                 Inheritances = c.Inheritances.Count == 0 ? null : c.Inheritances.Select(i => new InheritanceRecordData
                 {
                     DeceasedId = i.DeceasedId,
@@ -170,6 +171,8 @@ namespace MistakesLife.Core.Saving
                     Pending = i.Pending,
                     Shares = new Dictionary<int, decimal>(i.Shares),
                     PriceIndex = i.PriceIndex,
+                    HomeShare = i.HomeShare,
+                    HomeChoice = i.HomeChoice.Length == 0 ? null : i.HomeChoice,
                 }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {

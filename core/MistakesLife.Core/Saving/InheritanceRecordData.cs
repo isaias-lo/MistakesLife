@@ -36,5 +36,11 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>El índice de precios de esa semana (0 en guardados anteriores a la versión 102: se lee como 1).</summary>
         public double PriceIndex { get; set; }
+
+        /// <summary>Tu parte de la casa en comunidad (0 en guardados anteriores a la versión 103).</summary>
+        public decimal HomeShare { get; set; }
+
+        /// <summary>Qué decidiste con la casa (null en guardados anteriores a la versión 103).</summary>
+        public string? HomeChoice { get; set; }
     }
 }

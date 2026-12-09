@@ -613,6 +613,10 @@ namespace MistakesLife.Core.Saving
             // 104 → 105: aviso copiado, contraoferta del reajuste y referencia del arrendatario (D7b-3b-2,
             // parte 2). Un guardado no tiene aviso copiado, ni contraoferta, ni referencia pendiente.
             [104] = save => { },
+
+            // 105 → 106: la casa heredada en comunidad (herencia F2c-3). Las herencias guardadas no dejaron casa por
+            // decidir: se leen sin parte de casa ni decisión.
+            [105] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

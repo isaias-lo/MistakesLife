@@ -1781,6 +1781,16 @@ namespace MistakesLife.Core.Events
                     Economy.HomeKeysRules.GiveNotice(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
 
+                case "decidir_casa_heredada":
+                    // La casa heredada en comunidad (herencia F2c-3): 'conservar', 'vender' o 'vender_parte'.
+                    ((EventScope)scope).RequireWritable("jugador.decidir_casa_heredada");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text || Array.IndexOf(Economy.InheritedHomeRules.Choices, args[0].AsText(method)) < 0)
+                    {
+                        throw new ScriptException("jugador.decidir_casa_heredada(d): d es 'conservar', 'vender' o 'vender_parte'.");
+                    }
+
+                    Economy.InheritedHomeRules.Decide(((EventScope)scope).World, _character, args[0].AsText(method));
+                    return Value.Null;
                 case "pedir_clausula":
                     // La promesa (D7b-2): pedir que te devuelvan la garantía si el banco no presta ('devolucion') o más plazo ('plazo').
                     ((EventScope)scope).RequireWritable("jugador.pedir_clausula");

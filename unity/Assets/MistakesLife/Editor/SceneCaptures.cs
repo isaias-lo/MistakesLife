@@ -2706,10 +2706,49 @@ namespace MistakesLife.Unity.Editor
                     {
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-herencia.png"), folderPaper: inheritance);
                     }
+
+                    count += InheritedHomeNotary(content, life, folder);
                 }
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// La casa heredada (F2c-3): con la casa de la familia por decidir, se juega hasta que llega el momento en la
+        /// notaría con quien quiere venderla (después del trámite de la herencia).
+        /// </summary>
+        private static int InheritedHomeNotary(ContentDatabase content, LifePresenter life, string folder)
+        {
+            if (MistakesLife.Core.Economy.InheritedHomeRules.Pending(life.Session.World.Player) == null)
+            {
+                Debug.LogWarning("Capturas: la herencia no dejó casa por decidir; no sale pantalla-momento-notaria.png.");
+                return 0;
+            }
+
+            for (int step = 0; step < 200 && life.Phase != LifePhase.Over; step++)
+            {
+                if (life.Phase == LifePhase.Living)
+                {
+                    life.AdvanceUntilSomething();
+                    continue;
+                }
+
+                if (life.Phase != LifePhase.Choosing)
+                {
+                    break;
+                }
+
+                if (life.Session.Pending?.EventId == "evento.herencia.notaria")
+                {
+                    return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-momento-notaria.png"));
+                }
+
+                life.Choose(0);
+            }
+
+            Debug.LogWarning("Capturas: no llegó el momento de la notaría; no sale pantalla-momento-notaria.png.");
+            return 0;
         }
 
         /// <summary>

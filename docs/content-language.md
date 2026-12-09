@@ -780,6 +780,7 @@ Un negocio chico con una persona de tu vida (`jugador.abrir_negocio(aporte, 'for
 - Si las deudas son más que los bienes: con `beneficio_inventario`, nadie hereda ni paga; si es `false`, cada heredero paga su parte de lo que falta.
 - `posesion_efectiva` (opcional): para recibir lo heredado hay que hacer un trámite. Lo que le toca a cada heredero queda en `jugador.herencia_pendiente` (se reajusta con los precios) hasta que un evento lo entregue con `jugador.recibir_herencia()`. Las deudas que se heredan se cobran igual.
 - Si falta `herencia`, lo que deja se pierde. Textos obligatorios del diario: `diario.herencia.recibida` y `diario.herencia.deudas`.
+- La casa en comunidad (F2c-3, `Economy.InheritedHomeRules`): si el jugador adulto hereda parte de una casa junto con otro heredero adulto, esa parte no se entrega como plata: queda en `Character.InheritedHomeShare` con la marca `herencia.casa_por_decidir`. El momento `evento.herencia.notaria` (`"con": "coheredero"`, el otro heredero que recibió más; `lugar.notaria`) la decide con `jugador.decidir_casa_heredada('conservar' | 'vender' | 'vender_parte')`: vender o vender tu parte te paga tu parte a precios de hoy; conservarla la deja como casa, y al morir pasa a tu herencia. Diario `diario.herencia.casa.<decisión>`. No venderla planta `semilla.herencia.roce` con quien quería vender (vuelve en `evento.herencia.roce`).
 
 ### Vida previa (campo `vida_previa` de country.json)
 

@@ -73,6 +73,18 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Si eras menor: quién lo administra y cuándo pasa a tu cuenta. Vacía si no.</summary>
         public string HeldNote { get; set; } = string.Empty;
 
+        /// <summary>"Tu parte de la casa" (F2c-3): vacía si no heredaste parte de una casa con más herederos.</summary>
+        public string HomeLabel { get; set; } = string.Empty;
+
+        /// <summary>Cuánto vale tu parte de la casa.</summary>
+        public string HomeAmount { get; set; } = string.Empty;
+
+        /// <summary>Qué pasó con la casa: "Por decidir en la notaría", "No la vendiste", "Se vendió", "Vendiste tu parte".</summary>
+        public string HomeStatus { get; set; } = string.Empty;
+
+        /// <summary>Si la casa todavía está por decidir.</summary>
+        public bool HomePending { get; set; }
+
         /// <summary>Cuánto vale hoy lo que heredaste (idea 16). Vacía si fue este año o no heredaste nada.</summary>
         public string TodayLine { get; set; } = string.Empty;
     }

@@ -3642,6 +3642,11 @@ namespace MistakesLife.Core.Content
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                     }
+
+                    foreach (string choice in Economy.InheritedHomeRules.Choices)
+                    {
+                        yield return new KeyValuePair<string, string>(Economy.InheritedHomeRules.JournalOf(choice), $"país {country.Id}");
+                    }
                 }
 
                 if (country.Economy?.AnnualTax != null)
