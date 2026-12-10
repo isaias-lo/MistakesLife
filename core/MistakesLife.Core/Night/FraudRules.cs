@@ -50,7 +50,16 @@ namespace MistakesLife.Core.Night
         public const string DeductibleMovement = "movimiento.deducible_celular";
         public const string BankInsuranceMovement = "movimiento.seguro_banco";
 
-        public static readonly string[] TextKeys = { TransferMovement, RefundMovement, LawyerMovement, DeductibleMovement, BankInsuranceMovement };
+        /// <summary>
+        /// Lo que la ley obliga al banco a devolver al tiro, en palabras del país ("Hasta 35 UF:
+        /// {0}"). Va en lang/ de cada país porque nombra su ley y su unidad.
+        /// </summary>
+        public const string LawNoteKey = "noche.fraude.ley";
+
+        /// <summary>El título del reclamo en la app del banco ("Reclamo por fraude · Ley 21.673").</summary>
+        public const string ClaimTitleKey = "noche.fraude.reclamo";
+
+        public static readonly string[] TextKeys = { TransferMovement, RefundMovement, LawyerMovement, DeductibleMovement, BankInsuranceMovement, LawNoteKey, ClaimTitleKey };
 
         public static FraudDefinition? Of(ContentDatabase content, Character character) => NightRules.Of(content, character)?.Fraud;
 

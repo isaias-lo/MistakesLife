@@ -134,5 +134,19 @@
   "chat.madre.fraude_plata.resp.no": "No era yo, mamá. Me robaron el celular. Perdón.",
   "chat.madre.fraude_plata.resp.devolver": "No era yo. Te la voy a devolver, te lo prometo.",
   "capitulo.chile.noche.fraude": "El año en que me vaciaron la cuenta",
-  "capitulo.chile.noche.fraude_perdido": "El año del juicio con el banco"
+  "capitulo.chile.noche.fraude_perdido": "El año del juicio con el banco",
+  "ventaja.vuelta.puerta_a_puerta": "Puerta a puerta",
+  "riesgo.vuelta.precio_sube": "Sube a la salida",
+  "ventaja.vuelta.donde_pidas": "Te deja donde pidas",
+  "riesgo.vuelta.esperar": "Esperas en el paradero",
+  "ventaja.vuelta.gratis": "Gratis",
+  "riesgo.vuelta.calle_sola": "Calle sola",
+  "riesgo.vuelta.celular_mano": "Celular en la mano",
+  "ventaja.vuelta.sin_calle": "Sin calle",
+  "riesgo.vuelta.tarde": "Tarde a todo mañana",
+  "riesgo.vuelta.alcohol": "Tomaste: pasas el límite",
+  "riesgo.vuelta.control": "Control: multa y licencia",
+  "noche.fraude.ley": "La Ley 21.673 obliga al banco a devolverte hasta 35 UF apenas reclamas: {0}.",
+  "noche.fraude.reclamo": "Reclamo por fraude · Ley 21.673",
+  "chat.madre.fraude_plata.comprobante": "A una cuenta que no es la tuya"
 }

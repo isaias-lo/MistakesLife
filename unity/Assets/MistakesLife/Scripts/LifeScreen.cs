@@ -425,6 +425,20 @@ namespace MistakesLife.Unity
             return placeId == null || _map.PrepareForCapture(placeId, choose, go);
         }
 
+        /// <summary>Abre tu reclamo por fraude en la app de tu banco, para las capturas (D8-E2c).</summary>
+        public void OpenFraudClaimForCapture()
+        {
+            _bank.Show(_presenter!);
+            _bank.ShowClaimForCapture();
+        }
+
+        /// <summary>Abre tus escudos contra el robo en Tu dinero, para las capturas (D8-E2c).</summary>
+        public void OpenShieldsForCapture()
+        {
+            _money.Show(_presenter!);
+            _money.ShowShieldsForCapture();
+        }
+
         /// <summary>Abre Tu dinero encima de la vida, para las capturas.</summary>
         public void OpenMoneyForCapture(bool payslip = false, bool end = false)
         {
@@ -2599,6 +2613,12 @@ namespace MistakesLife.Unity
             if (presenter.OfferLetter() is OfferLetterView letter && letter.CanReply)
             {
                 DrawOfferLetter(card, presenter, letter);
+            }
+
+            // D8-E2c: los momentos de la noche traen sus bloques (y la vuelta y el robo, sus propias opciones).
+            if (DrawNightBlocks(card, presenter, pending))
+            {
+                return;
             }
 
             bool grave = pending.IsGrave;

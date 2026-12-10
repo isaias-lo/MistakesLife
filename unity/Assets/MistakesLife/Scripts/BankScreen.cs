@@ -42,6 +42,9 @@ namespace MistakesLife.Unity
         private bool _cards;
         private bool _savings;
 
+        // D8-E2c: la página de tu reclamo por fraude (Ley 21.673).
+        private bool _claim;
+
         // En la pestaña "Ahorro": la meta que estás abriendo (eliges dónde guardarla) y lo último que pasó.
         private string? _openingGoal;
         private string _savingsNote = string.Empty;
@@ -238,7 +241,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Si está mirando la tarjeta y las puertas (ninguna puerta abierta).</summary>
-        private bool AtHome => !_movements && !_statement && !_score && !_loan && !_savings;
+        private bool AtHome => !_movements && !_statement && !_score && !_loan && !_savings && !_claim;
 
         /// <summary>Vuelve a la tarjeta y las puertas.</summary>
         private void Home()
@@ -249,6 +252,7 @@ namespace MistakesLife.Unity
             _loan = false;
             _cards = false;
             _savings = false;
+            _claim = false;
             _openingGoal = null;
             _savingsNote = string.Empty;
             _month = 0;
@@ -281,6 +285,57 @@ namespace MistakesLife.Unity
             _loan = id == BankDoorView.Credit;
             _savings = id == BankDoorView.Savings;
             Redraw();
+        }
+
+        /// <summary>Abre tu reclamo por fraude.</summary>
+        private void OpenClaim()
+        {
+            Sounds.Play(Sound.PageTurn);
+            Home();
+            _claim = true;
+            Redraw();
+        }
+
+        /// <summary>Para las capturas: abre tu reclamo por fraude.</summary>
+        public void ShowClaimForCapture()
+        {
+            Home();
+            _claim = true;
+            Redraw();
+        }
+
+        /// <summary>
+        /// Tu reclamo por fraude (pantalla F de la noche): lo que te devolvieron al tiro en un recibo con
+        /// su timbre, el resto en otro recibo (Suspendido, Ganaste, Perdiste) con la razón, lo que viene
+        /// y los cuidados que usa el banco, con ✓ o ×.
+        /// </summary>
+        private void DrawClaim(LifePresenter presenter, FraudClaimView claim)
+        {
+            UiFactory.Label(_body, claim.Law, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            var refunded = new List<(string Text, string Amount, bool Income, UnityEngine.Events.UnityAction? OnClick)>
+            {
+                (claim.RefundedLabel, claim.Refunded, true, null),
+            };
+            RectTransform first = Pieces.Receipt(_body, presenter.Text("ui.noche.reclamo.al_tiro"), null, refunded, null, null);
+            Moves.StampHit(Pieces.ReceiptStamp(first, claim.RefundedStamp, claim.Unclaimed), 0.4f);
+
+            if (claim.Rest != null)
+            {
+                var rest = new List<(string Text, string Amount, bool Income, UnityEngine.Events.UnityAction? OnClick)>
+                {
+                    (presenter.Text("ui.noche.reclamo.el_resto"), claim.Rest, claim.RestGood, null),
+                };
+                RectTransform second = Pieces.Receipt(_body, presenter.Text("ui.noche.reclamo.el_resto"), null, rest, null, claim.RestReason);
+                Moves.StampHit(Pieces.ReceiptStamp(second, claim.RestStamp, !claim.RestGood), 0.8f);
+            }
+
+            if (claim.Next.Length > 0)
+            {
+                UiFactory.Label(_body, claim.Next, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+            }
+
+            UiFactory.Label(_body, presenter.Text("ui.noche.reclamo.lo_que_usa"), TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            Pieces.AbilityChips(_body, claim.Cares.Select(c => (c.Text, c.Done ? 0 : 1)).ToList());
         }
 
         /// <summary>Una hoja de papel nueva en la pantalla: ahí dibujan las puertas que son papeles del banco.</summary>
@@ -327,7 +382,15 @@ namespace MistakesLife.Unity
             LoanView? loan = presenter.Loan();
             CardsView? cards = presenter.Cards();
             SavingsView? savings = presenter.Savings();
-            if (_savings && savings != null)
+            FraudClaimView? claim = presenter.FraudClaim();
+            if (_claim && claim != null)
+            {
+                Begin(presenter.Text("ui.noche.reclamo.titulo"));
+                Sheet();
+                BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+                DrawClaim(presenter, claim);
+            }
+            else if (_savings && savings != null)
             {
                 Begin(presenter.Text("ui.banco.ahorro"));
                 Sheet();
@@ -403,6 +466,14 @@ namespace MistakesLife.Unity
             {
                 string id = door.Id;
                 Pieces.Door(doors, door.Title, door.Fact, door.Bad, () => OpenDoor(id));
+            }
+
+            // D8-E2c: si te vaciaron la cuenta y reclamaste, tu reclamo tiene su puerta.
+            if (presenter.FraudClaim() is FraudClaimView claim)
+            {
+                string fact = claim.Rest != null ? claim.RestStamp : claim.RefundedStamp;
+                bool bad = claim.Rest != null ? !claim.RestGood : claim.Unclaimed;
+                Pieces.Door(doors, presenter.Text("ui.noche.reclamo.titulo"), fact, bad, OpenClaim);
             }
 
             // La línea de crédito (D6-2d): la trae la cuenta corriente y se usa sola si no te alcanza.

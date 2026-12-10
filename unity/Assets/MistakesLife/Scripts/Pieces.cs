@@ -1710,6 +1710,9 @@ namespace MistakesLife.Unity
         /// <summary>Lado del cuadro del ícono de un gasto.</summary>
         private const int ChoiceIcon = 84;
 
+        /// <summary>Lado del dibujo de una opción en papel (las cajas de la vuelta).</summary>
+        private const int OptionIcon = 64;
+
         /// <summary>
         /// Una opción de un gasto como ficha completa en papel (D15-3h2, la hoja de decisión): su
         /// nombre y su precio, una etiqueta si es la que tienes o la que ya pediste, lo que ganas
@@ -1717,7 +1720,7 @@ namespace MistakesLife.Unity
         /// Devuelve el papel.
         /// </summary>
         public static RectTransform OptionCard(Transform parent, string title, string price, string? tag, IEnumerable<string> gains, IEnumerable<string> losses,
-            string? button, UnityAction? onClick)
+            string? button, UnityAction? onClick, string? icon = null)
         {
             RectTransform card = UiFactory.Child(parent, "Opcion en papel");
             Image paper = card.gameObject.AddComponent<Image>();
@@ -1739,6 +1742,12 @@ namespace MistakesLife.Unity
             }
 
             RectTransform head = Line(card, "Nombre y precio");
+            if (!string.IsNullOrEmpty(icon))
+            {
+                // El dibujo de la opción (la vuelta en micro: 🚌), solo acompaña: el nombre va escrito al lado.
+                EmojiIcon(head, icon!, OptionIcon);
+            }
+
             TextMeshProUGUI name = UiFactory.Label(head, title, TextSize.Emphasis, Theme.PaperInk, FontStyles.UpperCase, Face.Title);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             TextMeshProUGUI cost = UiFactory.Label(head, price, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);

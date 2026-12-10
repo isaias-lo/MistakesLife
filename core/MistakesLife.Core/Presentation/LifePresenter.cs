@@ -5888,7 +5888,10 @@ namespace MistakesLife.Core.Presentation
             }
 
             var bubbles = (chat?.Messages ?? (IReadOnlyList<Devices.ChatMessage>)Array.Empty<Devices.ChatMessage>())
-                .Select(m => new ChatBubbleView(ChatText(player, otherId, m), m.FromPlayer, WhenLabel(Session.World.Date.WeeksSince(m.Date))))
+                .Select(m => new ChatBubbleView(ChatText(player, otherId, m), m.FromPlayer, WhenLabel(Session.World.Date.WeeksSince(m.Date)))
+                {
+                    Receipt = m.FromPlayer ? null : ChatReceipt(player, m),
+                })
                 .ToList();
             ChatDefinition? awaiting = chat?.AwaitingReply == null ? null : Session.Content.Chat(chat.AwaitingReply);
             bool eventFirst = Session.Pending != null;
