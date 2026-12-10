@@ -27,7 +27,7 @@ namespace MistakesLife.Core.Presentation
         /// <summary>El porqué en palabras ("Como la última vez" o "Por cómo eres").</summary>
         public string Reason { get; }
 
-        /// <summary>Con quién fue (para su foto carnet), o null si fue sin nadie.</summary>
+        /// <summary>Con quién fue (para su foto carnet); si fue sin nadie, tú mismo.</summary>
         public int? PersonId { get; }
     }
 }

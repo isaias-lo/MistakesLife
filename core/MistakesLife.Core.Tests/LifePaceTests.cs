@@ -204,6 +204,7 @@ namespace MistakesLife.Core.Tests
                 if (presenter.RecentHabits(weeks).Count > 0)
                 {
                     Assert.All(presenter.RecentHabits(weeks), line => Assert.False(string.IsNullOrWhiteSpace(line.Month)));
+                    Assert.All(presenter.RecentHabits(weeks), line => Assert.NotNull(line.PersonId));
                     return;
                 }
             }

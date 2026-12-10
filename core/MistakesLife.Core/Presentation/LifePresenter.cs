@@ -6355,7 +6355,7 @@ namespace MistakesLife.Core.Presentation
                     WithPerson(T(definition.Options[record.ChosenOption.Value].TextKey), name),
                     asLastTime,
                     T(asLastTime ? "ui.costumbre.como_la_ultima_vez" : "ui.costumbre.por_como_eres"),
-                    person?.Id));
+                    person?.Id ?? record.CharacterId));
             }
 
             return lines;
