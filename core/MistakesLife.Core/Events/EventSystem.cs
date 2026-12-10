@@ -570,6 +570,13 @@ namespace MistakesLife.Core.Events
                 return;
             }
 
+            // Lo que el jugador agendó (la hora médica, la visita a la casa, la entrevista en la oficina)
+            // se vive en su fecha: aun juntando momentos, el período termina esa semana.
+            if (context != null && context.HoldsMoments && definition.OnPlayerDate && subject.Id == world.PlayerId)
+            {
+                context.EndPeriod();
+            }
+
             world.AddPendingEvent(pending);
         }
 

@@ -80,8 +80,8 @@ namespace MistakesLife.Core.Simulation
 
         /// <summary>
         /// Como <see cref="AdvanceWeeks(World, int, out bool)"/>. Con <paramref name="holdMoments"/> el
-        /// período se vive completo: los momentos, los días clave y las cartas esperan al final, y solo
-        /// la muerte del jugador lo corta (pedido de Isaias del 10-12-2026).
+        /// período se vive completo: los momentos, los días clave y las cartas esperan al final. Solo lo
+        /// corta la muerte del jugador o algo que él agendó y llegó su fecha (pedido de Isaias del 10-12-2026).
         /// </summary>
         public int AdvanceWeeks(World world, int maxWeeks, bool holdMoments, out bool stopped)
         {
@@ -93,6 +93,12 @@ namespace MistakesLife.Core.Simulation
                 simulated++;
                 if (holdMoments)
                 {
+                    if (context.EndsPeriod)
+                    {
+                        stopped = true;
+                        break;
+                    }
+
                     continue;
                 }
 

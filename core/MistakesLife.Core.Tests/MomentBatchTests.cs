@@ -41,6 +41,49 @@ namespace MistakesLife.Core.Tests
             }
         }
 
+        /// <summary>Si espera algo que el jugador agendó: eso termina el período en su fecha.</summary>
+        private static bool AppointmentWaiting(LifePresenter presenter) =>
+            presenter.Session.World.PendingEvents.Any(p => presenter.Session.Content.GetEvent(p.EventId).OnPlayerDate);
+
+        [Fact]
+        public void LoQueAgendaste_TerminaElPeriodoEnSuFecha()
+        {
+            // La visita a una casa que pediste en Mi Techo se vive en su semana, aunque apretes "Un año".
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                LifePresenter presenter = AdultLife(seed);
+                HomeSaleRowView? first = presenter.HomeMarket()?.Listings.FirstOrDefault();
+                HomeSaleDetailView? sale = first == null ? null : presenter.HomeSale(first.Id);
+                if (sale == null || !sale.CanSchedule)
+                {
+                    continue;
+                }
+
+                presenter.ScheduleHomeVisit(sale.Id);
+                for (int step = 0; step < 20 && presenter.Session.World.Player.IsAlive; step++)
+                {
+                    if (presenter.Session.Pending == null)
+                    {
+                        int weeks = presenter.AdvanceYear();
+                        if (AppointmentWaiting(presenter))
+                        {
+                            Assert.True(weeks < GameDate.WeeksPerYear);
+                            while (presenter.Session.Pending != null)
+                            {
+                                presenter.Choose(presenter.Session.Pending.AvailableOptions.Count - 1);
+                            }
+
+                            return;
+                        }
+
+                        continue;
+                    }
+
+                    presenter.Choose(0);
+                }
+            }
+        }
+
         [Fact]
         public void UnAno_AvanzaElAnoCompleto_AunqueHayaMomentos()
         {
@@ -51,7 +94,7 @@ namespace MistakesLife.Core.Tests
                 for (int year = 0; year < 3 && presenter.Session.World.Player.IsAlive; year++)
                 {
                     int weeks = presenter.AdvanceYear();
-                    if (presenter.Session.World.Player.IsAlive)
+                    if (presenter.Session.World.Player.IsAlive && !AppointmentWaiting(presenter))
                     {
                         Assert.Equal(GameDate.WeeksPerYear, weeks);
                     }
@@ -75,7 +118,7 @@ namespace MistakesLife.Core.Tests
                 {
                     int expected = presenter.Session.World.Date.WeeksToNextMonth;
                     int weeks = presenter.AdvanceMonth();
-                    if (presenter.Session.World.Player.IsAlive)
+                    if (presenter.Session.World.Player.IsAlive && !AppointmentWaiting(presenter))
                     {
                         Assert.Equal(expected, weeks);
                         Assert.True(presenter.Session.World.Date.IsFirstWeekOfMonth);
