@@ -186,5 +186,37 @@ namespace MistakesLife.Core.Tests
                 Assert.Equal(line.AsLastTime ? "Como la última vez" : "Por cómo eres", line.Reason);
             });
         }
+
+        [Fact]
+        public void LoQuePasa_CuentaLoUltimoQueHizoTuCostumbre()
+        {
+            LifePresenter presenter = At20(11, LifePace.Agile);
+            for (int i = 0; i < 60; i++)
+            {
+                while (presenter.Session.Pending != null)
+                {
+                    presenter.Choose(0);
+                }
+
+                int start = presenter.Session.World.Date.TotalWeeks;
+                presenter.AdvanceMonth();
+                int weeks = presenter.Session.World.Date.TotalWeeks - start;
+                if (presenter.RecentHabits(weeks).Count > 0)
+                {
+                    Assert.All(presenter.RecentHabits(weeks), line => Assert.False(string.IsNullOrWhiteSpace(line.Month)));
+                    return;
+                }
+            }
+
+            Assert.Fail("En cinco años la costumbre no decidió nada.");
+        }
+
+        [Fact]
+        public void SinAvanzar_NoHayNadaReciente()
+        {
+            LifePresenter presenter = At20(11, LifePace.Agile);
+
+            Assert.Empty(presenter.RecentHabits(0));
+        }
     }
 }

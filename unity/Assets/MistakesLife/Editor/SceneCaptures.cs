@@ -623,6 +623,7 @@ namespace MistakesLife.Unity.Editor
             count += ClosedFile(content, folder);
             count += MonthSheet(content, folder);
             count += DecisionCards(content, folder);
+            count += AgileLife(content, folder);
 
             // Los estudios: la libreta y el curso del colegio, y la libreta, la sección y la malla de la U.
             count += Studies(content, folder);
@@ -2819,6 +2820,42 @@ namespace MistakesLife.Unity.Editor
             }
 
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cartas.png"), cards: true);
+        }
+
+        /// <summary>
+        /// Vida ágil (P4a): una vida en Chile hasta los 24 viviendo con la costumbre. La pantalla principal
+        /// con sus botones (un mes o un año) y lo último que hizo la costumbre, y el capítulo con la hoja
+        /// "Lo que hiciste por costumbre".
+        /// </summary>
+        private static int AgileLife(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 11, "pais.chile");
+            session.StartWithPace(MistakesLife.Core.Worlds.LifePace.Agile);
+            var life = new LifePresenter(session);
+            if (!LiveUntil(life, content, null, 24))
+            {
+                return 0;
+            }
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo-costumbre.png"), chapter: true);
+            for (int i = 0; i < 24; i++)
+            {
+                while (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(Pick(life, content, null));
+                }
+
+                int start = session.World.Date.TotalWeeks;
+                life.AdvanceMonth();
+                int weeks = session.World.Date.TotalWeeks - start;
+                if (life.Phase == LifePhase.Living && life.RecentHabits(weeks).Count > 0)
+                {
+                    return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vida-agil.png"), monthWeeks: weeks);
+                }
+            }
+
+            Debug.LogWarning("Capturas: la costumbre no decidió nada en dos años; no sale pantalla-vida-agil.png.");
+            return count;
         }
 
         /// <summary>

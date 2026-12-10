@@ -41,6 +41,8 @@ El jugador elige al crear la vida (paso "¿Cómo la vives?" de la ficha de Nueva
 - **Vida ágil:** mes a mes y año a año. El simulador decide las cosas chicas **según los rasgos del personaje y lo que el jugador eligió antes**, nunca al azar (ley del proyecto), y el capítulo del año muestra "lo que hiciste por costumbre". Solo lo importante detiene el tiempo y la semana se puede ocultar en la fecha.
 - Las dos viven **el mismo mundo con las mismas leyes**: no es un modo fácil. Los "ajustes finos" de Configuración dejan elegir, cosa por cosa, si decide el jugador ("Yo") o la costumbre.
 - Los nombres se eligieron para que las dos suenen a vida vivida ("Narrador" se descartó porque suena a no vivirla).
+- **Qué te detiene en Vida ágil (Isaias, 10-12-2026):** los días clave, lo que pasa una sola vez en la vida, el error que vuelve, lo que tú pides y las decisiones marcadas `"importante"` en el paquete (casarse, hijos, ofertas de trabajo, juicios, estafas, comprar casa…). La costumbre repite lo que elegiste tú la última vez o, si nunca te pasó, decide según cómo eres.
+- **Pantallas (bocetos aprobados el 10-12-2026, https://claude.ai/artifact/UtjdASrzH3ZVcd4Win1u8n):** el capítulo del año trae la hoja "Lo que hiciste por costumbre" (boceto A: cada decisión con la cara de quien estaba, el mes y el timbre "Como la última vez" o "Por cómo eres"); "Lo que pasa" muestra lo último que hizo la costumbre. Botones: Vida intensa "Una semana" y "Un mes"; Vida ágil "Seguir un mes" y "Un año". La forma de vivir **no** se escribe en la tira de la fecha (Isaias no la quiere ahí). Ideas 38 a 45 aprobadas.
 
 ### Mensajes con el tiempo
 

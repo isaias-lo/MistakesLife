@@ -6,8 +6,9 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class HabitLineView
     {
-        public HabitLineView(string month, string choice, bool asLastTime, string reason)
+        public HabitLineView(string month, string choice, bool asLastTime, string reason, int? personId = null)
         {
+            PersonId = personId;
             Month = month;
             Choice = choice;
             AsLastTime = asLastTime;
@@ -25,5 +26,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>El porqué en palabras ("Como la última vez" o "Por cómo eres").</summary>
         public string Reason { get; }
+
+        /// <summary>Con quién fue (para su foto carnet), o null si fue sin nadie.</summary>
+        public int? PersonId { get; }
     }
 }

@@ -67,7 +67,7 @@ namespace MistakesLife.Core.Presentation
             "ui.nacer.familia.residencia", "ui.nacer.familia.con_abuelos", "ui.nacer.familia.un_hermano", "ui.nacer.familia.una_hermana",
             "ui.nacer.familia.hermanos",
             "ui.nacer.paso", "ui.nacer.siguiente", "ui.nacer.nacer", "ui.nacer.volver", "ui.nacer.como_naces", "ui.nacer.desde_cuando", "ui.nacer.como_vives", "ui.nacer.fila.pais", "ui.nacer.fila.pais_azar", "ui.nacer.fila.comuna", "ui.nacer.fila.comuna_azar", "ui.nacer.fila.familia", "ui.nacer.fila.familia_azar", "ui.nacer.fila.nombre", "ui.nacer.fila.empieza", "ui.nacer.fila.empieza_nacer", "ui.nacer.al_azar", "ui.nacer.al_azar_linea", "ui.nacer.crear", "ui.nacer.crear_linea", "ui.nacer.desde_nace", "ui.nacer.desde_nace_linea", "ui.nacer.desde_18", "ui.nacer.desde_18_linea", "ui.nacer.intensa", "ui.nacer.intensa_linea", "ui.nacer.agil", "ui.nacer.agil_linea", "ui.nacer.pronto", "ui.nacer.elegida",
-            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres",
+            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres", "ui.costumbre.titulo", "ui.costumbre.mas", "ui.costumbre.nota", "ui.boton.una_semana", "ui.boton.mes_corto",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
@@ -6308,7 +6308,21 @@ namespace MistakesLife.Core.Presentation
         /// Lo que decidió la costumbre ese año (P4a), en orden: el mes, lo que hiciste y por qué ("Como la
         /// última vez" si repitió lo que elegiste tú antes; "Por cómo eres" si salió de tus rasgos).
         /// </summary>
-        public IReadOnlyList<HabitLineView> HabitLines(int year)
+        public IReadOnlyList<HabitLineView> HabitLines(int year) =>
+            HabitLinesBetween(new GameDate((year - 1) * GameDate.WeeksPerYear), new GameDate((year * GameDate.WeeksPerYear) - 1));
+
+        /// <summary>
+        /// Lo que decidió la costumbre en las últimas <paramref name="weeks"/> semanas (P4a): "Lo que pasa"
+        /// en Vida ágil cuenta lo último, con la cara de quien estaba. Vacío si no decidió nada.
+        /// </summary>
+        public IReadOnlyList<HabitLineView> RecentHabits(int weeks)
+        {
+            GameDate now = Session.World.Date;
+            return weeks <= 0 ? Array.Empty<HabitLineView>() : HabitLinesBetween(new GameDate(Math.Max(0, now.TotalWeeks - weeks)), now);
+        }
+
+        /// <summary>Lo que decidió la costumbre entre esas dos fechas (las dos incluidas), en orden.</summary>
+        private IReadOnlyList<HabitLineView> HabitLinesBetween(GameDate from, GameDate to)
         {
             World world = Session.World;
             var lines = new List<HabitLineView>();
@@ -6316,7 +6330,7 @@ namespace MistakesLife.Core.Presentation
             for (int i = 0; i < history.Count; i++)
             {
                 EventRecord record = history[i];
-                if (!record.ByHabit || record.CharacterId != world.PlayerId || record.Date.Year != year || !record.ChosenOption.HasValue
+                if (!record.ByHabit || record.CharacterId != world.PlayerId || record.Date < from || record.Date > to || !record.ChosenOption.HasValue
                     || !Session.Content.TryGetEvent(record.EventId, out EventDefinition? definition) || definition == null
                     || record.ChosenOption.Value >= definition.Options.Count)
                 {
@@ -6340,7 +6354,8 @@ namespace MistakesLife.Core.Presentation
                     T("ui.mes." + record.Date.Month),
                     WithPerson(T(definition.Options[record.ChosenOption.Value].TextKey), name),
                     asLastTime,
-                    T(asLastTime ? "ui.costumbre.como_la_ultima_vez" : "ui.costumbre.por_como_eres")));
+                    T(asLastTime ? "ui.costumbre.como_la_ultima_vez" : "ui.costumbre.por_como_eres"),
+                    person?.Id));
             }
 
             return lines;
