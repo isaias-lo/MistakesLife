@@ -229,5 +229,32 @@ namespace MistakesLife.Core.Tests
                 }
             }
         }
-    }
+    
+        /// <summary>
+        /// Lo que eliges en un momento de la tanda puede cerrar las opciones de otro (dejaste la U y el
+        /// grupo de estudio ya no va; terminaste con tu pareja y el viaje tampoco). Al cierre y tras cada
+        /// elección se vuelven a mirar: la vida entera se juega sin errores, eligiendo opciones variadas.
+        /// </summary>
+        [Theory]
+        [InlineData(14UL)]
+        [InlineData(16UL)]
+        public void LaTanda_VuelveAMirarLasOpciones_YLaVidaSeJuegaSinErrores(ulong seed)
+        {
+            var life = new LifePresenter(new LifeSession(RepoPacks.Content, seed));
+            life.Session.TimeMachine.Enabled = false;
+            for (int step = 0; step < 2000 && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 30; step++)
+            {
+                if (life.Phase == LifePhase.Living)
+                {
+                    life.AdvanceUntilSomething();
+                    continue;
+                }
+
+                int options = life.Session.Pending!.AvailableOptions.Count;
+                life.Choose((int)((seed + (ulong)step) % (ulong)options));
+            }
+
+            Assert.True(life.Session.PlayerAgeInYears >= 30 || life.Phase == LifePhase.Over);
+        }
+}
 }

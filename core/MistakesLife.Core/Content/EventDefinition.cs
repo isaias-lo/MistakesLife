@@ -77,12 +77,13 @@ namespace MistakesLife.Core.Content
             "aceptar_oferta", "rechazar_oferta", "postular_en", "trabajar_en", "compartir_arriendo", "abrir_negocio",
             "pedir_tarjeta", "buscar_trabajo", "dar_entrevista", "ir_entrevista", "faltar_entrevista", "contestar_llamada",
             "cortar_llamada", "pensar_oferta", "pedir_mas_por_correo", "atender_hora", "declarar", "terminar_cita_flechazo",
+            "instalar_app(", "estudiar_semestre", "desertar", "jugador.pareja.", "elegir_casa", "ofrecer_casa", "pensar_casa", "seguir_buscando_casa",
         };
 
         /// <summary>
         /// Lo de la rutina que tiene fecha y no espera al cierre del período: prepararse o copiar en la
-        /// prueba anunciada, la tarea o la entrega de la pega. Lo que el jugador agendó (la entrevista,
-        /// la llamada, la hora médica, la cita) sí espera al cierre.
+        /// prueba anunciada, la tarea o la entrega de la pega. Lo que el jugador agendó (la visita a una
+        /// casa, la entrevista, la hora médica, la cita) termina el período en su semana.
         /// </summary>
         public static readonly IReadOnlyList<string> OnTimeEffects = new[]
         {

@@ -658,6 +658,38 @@ namespace MistakesLife.Core.Events
         }
 
         /// <summary>
+        /// Vuelve a mirar qué opciones de un momento juntado se pueden elegir hoy: deja solo las que
+        /// siguen calzando (nunca agrega). Devuelve false si no queda ninguna: el momento se cae.
+        /// </summary>
+        public bool NarrowHeldOptions(World world, PendingEvent pending)
+        {
+            if (!world.TryGetCharacter(pending.CharacterId, out Character? subject) || subject == null
+                || !Content.TryGetEvent(pending.EventId, out EventDefinition? definition) || definition == null)
+            {
+                return false;
+            }
+
+            Seed? seed = pending.SeedId.HasValue ? world.Seeds.Get(pending.SeedId.Value) : null;
+            var scope = new EventScope(world, Content, subject, seed, readOnly: true, PersonOf(world, pending));
+            var options = new List<int>();
+            foreach (int index in pending.AvailableOptions)
+            {
+                var condition = definition.Options[index].CompiledConditions;
+                if (condition == null || condition.IsTrue(scope))
+                {
+                    options.Add(index);
+                }
+            }
+
+            if (options.Count != pending.AvailableOptions.Count)
+            {
+                pending.NarrowOptions(options);
+            }
+
+            return options.Count > 0;
+        }
+
+        /// <summary>
         /// Un momento juntado que venció antes del cierre (ya no calza) sale de la espera sin efectos:
         /// queda anotado que pasó, sin elección, como la carta que ya no corresponde.
         /// </summary>

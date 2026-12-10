@@ -348,7 +348,7 @@ namespace MistakesLife.Core.Game
             var expired = new List<string>(ExpiredInBatch);
             foreach (PendingEvent pending in World.PendingEvents.ToList())
             {
-                if (!Events.StillFitsMoment(World, pending))
+                if (!Events.StillFitsMoment(World, pending) || !Events.NarrowHeldOptions(World, pending))
                 {
                     expired.Add(pending.EventId);
                     Events.Expire(World, pending);
