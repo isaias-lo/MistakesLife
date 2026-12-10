@@ -151,11 +151,18 @@ namespace MistakesLife.Core.Presentation
             }
 
             decimal gain = record.GainUnits;
-            string gainLabel = terms == null ? string.Empty : (gain < 0 ? "−" : string.Empty) + UnitLabel(terms, Math.Abs(gain));
+            string sign = gain < 0 ? "−" : string.Empty;
+            (string gainBig, string gainSmall) = terms == null ? (string.Empty, string.Empty) : PricePair(world, player, terms, Math.Abs(gain));
+            string gainLabel = gainBig.Length == 0 ? string.Empty : sign + gainBig;
             string gainNote = gain <= 0 ? T("ui.vender.ganancia.perdiste")
                 : definition != null && definition.ExemptGain > 0 && terms != null
                     ? Text(record.Tax > 0 ? "ui.vender.ganancia.paga" : "ui.vender.ganancia.exenta", UnitLabel(terms, definition.ExemptGain), Percent(definition.GainTax))
                     : T("ui.vender.ganancia.sin_impuesto");
+            if (gainSmall.Length > 0)
+            {
+                gainNote = sign + gainSmall + ". " + gainNote;
+            }
+
             string month = T("ui.mes." + record.SoldOn.Month);
             string heading = (month + " · " + TypeTitle(record.TypeId) + " · " + T(record.CommuneId)).ToUpperInvariant();
             return new SoldHomeView(T("ui.vender.liquidacion.titulo"), heading, T("ui.vender.timbre.vendida"), lines, T("ui.vender.liquidacion.a_tu_cuenta"),
