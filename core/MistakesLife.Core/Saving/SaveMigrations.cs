@@ -617,6 +617,10 @@ namespace MistakesLife.Core.Saving
             // 105 → 106: la casa heredada en comunidad (herencia F2c-3). Las herencias guardadas no dejaron casa por
             // decidir: se leen sin parte de casa ni decisión.
             [105] = save => { },
+
+            // 106 → 107: vender tu casa (D7b-3c). Un guardado no está vendiendo su casa ni vendió una: se lee sin
+            // venta ni liquidación.
+            [106] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

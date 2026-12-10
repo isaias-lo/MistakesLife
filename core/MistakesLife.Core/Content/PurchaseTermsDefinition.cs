@@ -142,5 +142,9 @@ namespace MistakesLife.Core.Content
         /// <summary>Arrendar tu casa propia (D7b-3b), o null si el país todavía no lo tiene.</summary>
         [JsonProperty("arrendar_casa")]
         public HomeRentalDefinition? Rental { get; set; }
+
+        /// <summary>Vender tu casa propia (D7b-3c), o null si el país todavía no lo tiene.</summary>
+        [JsonProperty("vender_casa")]
+        public HomeSaleDefinition? Sale { get; set; }
     }
 }
