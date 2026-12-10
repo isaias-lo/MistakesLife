@@ -617,6 +617,10 @@ namespace MistakesLife.Core.Saving
             // 105 → 106: la casa heredada en comunidad (herencia F2c-3). Las herencias guardadas no dejaron casa por
             // decidir: se leen sin parte de casa ni decisión.
             [105] = save => { },
+
+            // 106 → 107: el recuerdo de la familia que te quedó en una herencia (idea 13). Las herencias guardadas se leen
+            // sin recuerdo.
+            [106] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

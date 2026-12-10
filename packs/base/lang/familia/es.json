@@ -149,5 +149,9 @@
   "ui.herencia.casa.por_decidir": "Por decidir en la notaría",
   "ui.herencia.casa.conservar": "No la vendiste",
   "ui.herencia.casa.vender": "Se vendió",
-  "ui.herencia.casa.vender_parte": "Vendiste tu parte"
+  "ui.herencia.casa.vender_parte": "Vendiste tu parte",
+  "ui.herencia.recuerdo": "Lo que te quedó",
+  "ui.herencia.recuerdo.reloj": "El reloj de pared de {0} ahora cuelga en tu pieza. Le das cuerda cada semana, como hacía.",
+  "ui.herencia.recuerdo.maquina_coser": "La máquina de coser de {0} ahora está en tu pieza, con su pedal y su cajón de hilos.",
+  "ui.herencia.recuerdo.radio": "La radio de {0} ahora está en tu pieza. Todavía tiene marcada su emisora."
 }

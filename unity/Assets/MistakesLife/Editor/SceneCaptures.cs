@@ -2707,6 +2707,16 @@ namespace MistakesLife.Unity.Editor
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-herencia.png"), folderPaper: inheritance);
                     }
 
+                    // El recuerdo de la familia (idea 13): el objeto que te quedó, en tu pieza.
+                    if (MistakesLife.Core.Economy.KeepsakeRules.Latest(player) != null)
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-recuerdo-pieza.png"));
+                    }
+                    else
+                    {
+                        Debug.LogWarning("Capturas: la herencia no dejó recuerdo; no sale pantalla-recuerdo-pieza.png.");
+                    }
+
                     count += InheritedHomeNotary(content, life, folder);
                 }
             }

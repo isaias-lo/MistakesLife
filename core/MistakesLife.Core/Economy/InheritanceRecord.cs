@@ -70,6 +70,12 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public string HomeChoice { get; set; } = string.Empty;
 
+        /// <summary>
+        /// El recuerdo que te quedó de quien murió (idea 13, <see cref="KeepsakeRules"/>): "reloj", "maquina_coser" o
+        /// "radio"; vacío si no te tocó ninguno.
+        /// </summary>
+        public string Keepsake { get; set; } = string.Empty;
+
         /// <summary>Lo que dejó, sin las deudas.</summary>
         public decimal Assets => Cash + PensionFund + Home;
 

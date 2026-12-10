@@ -237,6 +237,7 @@ namespace MistakesLife.Core.Saving
                     PriceIndex = i.PriceIndex > 0 ? i.PriceIndex : 1,
                     HomeShare = i.HomeShare,
                     HomeChoice = i.HomeChoice ?? string.Empty,
+                    Keepsake = i.Keepsake ?? string.Empty,
                 };
                 foreach (KeyValuePair<int, decimal> share in i.Shares ?? new Dictionary<int, decimal>())
                 {
