@@ -47,7 +47,11 @@ namespace MistakesLife.Core.Events
         {
             Character player = world.Player;
             DropStaleCards(world);
-            if (!player.IsAlive || world.PendingEvents.Any(p => p.CharacterId == player.Id))
+
+            // Sin juntar momentos, mientras el jugador tenga uno sin responder no pasan otros. Al
+            // juntarlos para el cierre del período, siguen llegando hasta MaxHeldMoments.
+            int waiting = world.PendingEvents.Count(p => p.CharacterId == player.Id);
+            if (!player.IsAlive || (waiting > 0 && !context.HoldsMoments) || waiting >= MaxHeldMoments)
             {
                 return;
             }
@@ -56,6 +60,12 @@ namespace MistakesLife.Core.Events
 
             foreach (Seed seed in world.Seeds.Awake.Where(s => s.OwnerId == player.Id).ToList())
             {
+                // La semilla que ya despertó un momento que espera no despierta otro.
+                if (world.PendingEvents.Any(p => p.SeedId == seed.Id))
+                {
+                    continue;
+                }
+
                 // Con "con": "testigo", el evento pasa con quien vio lo que hiciste: su nombre
                 // sale en la escena y en Tu gente, en vez de "un amigo". Como cualquier evento,
                 // respeta su "unico", sus "veces_maximas" y su enfriamiento.
@@ -172,17 +182,32 @@ namespace MistakesLife.Core.Events
         /// (D15-3e) y la entrevista en la oficina (D15-3f), que se viven con el tiempo parado (la
         /// llamada que devuelves, la oferta en la misma llamada o en la misma sala). Devuelve si pasó.
         /// </summary>
-        public bool StartNow(World world, string eventId)
+        public bool StartNow(World world, string eventId) => StartNow(world, eventId, false);
+
+        /// <summary>
+        /// Como <see cref="StartNow(World, string)"/>. Con <paramref name="beforeOthers"/> pasa aunque
+        /// esperen otros momentos juntados del período, y queda primero: la llamada que sigue en el
+        /// mismo minuto se vive antes que el resto.
+        /// </summary>
+        public bool StartNow(World world, string eventId, bool beforeOthers)
         {
             EventDefinition? ev = Content.Events.FirstOrDefault(e => e.Id == eventId);
             Character player = world.Player;
-            if (ev == null || !player.IsAlive || world.PendingEvents.Any(p => p.CharacterId == player.Id))
+            if (ev == null || !player.IsAlive || (!beforeOthers && world.PendingEvents.Any(p => p.CharacterId == player.Id)))
             {
                 return false;
             }
 
+            int before = world.PendingEvents.Count;
             GameRandom random = world.Random.Fork("ahora." + ev.Id + "." + world.Date.TotalWeeks);
-            return TryOccur(world, null, ev, player, random);
+            bool happened = TryOccur(world, null, ev, player, random);
+            if (happened && beforeOthers && world.PendingEvents.Count > before)
+            {
+                PendingEvent added = world.PendingEvents[world.PendingEvents.Count - 1];
+                world.OrderPendingEvents(new[] { added });
+            }
+
+            return happened;
         }
 
         /// <summary>
@@ -527,6 +552,17 @@ namespace MistakesLife.Core.Events
             // Una decisión chica que llega sola en la semana (no la que el jugador pide) es una carta:
             // no detiene el tiempo y espera al cierre del mes, como mucho MaxCardsPerMonth.
             var pending = new PendingEvent(definition.Id, subject.Id, world.Date, seed?.Id, options, person?.Id);
+
+            // Al juntar los momentos del período, lo que prepara algo que viene pronto (estudiar para la
+            // prueba anunciada) no puede esperar al cierre: la prueba se da antes. Lo decide la costumbre
+            // en su semana, según los rasgos (la tendencia de cada opción), nunca al azar puro.
+            if (context != null && context.HoldsMoments && definition.DecidedOnTime && subject.Id == world.PlayerId)
+            {
+                GameRandom habit = world.Random.Fork($"a_tiempo.{definition.Id}.{world.Date.TotalWeeks}");
+                ApplyOption(world, definition, subject, seed, person, new Decisions.AutoDecider(Content).Choose(world, pending, habit));
+                return;
+            }
+
             if (context != null && definition.Card && seed == null && subject.Id == world.PlayerId && options.Count == 2
                 && world.Cards.Count(c => c.CharacterId == subject.Id) < MaxCardsPerMonth)
             {
@@ -571,8 +607,77 @@ namespace MistakesLife.Core.Events
             return condition == null || condition.IsTrue(new EventScope(world, Content, subject, null, readOnly: true, person));
         }
 
+        /// <summary>
+        /// Si un momento juntado para el cierre del período todavía puede vivirse: su persona sigue viva,
+        /// su semilla sigue abierta y, si sus opciones necesitan que algo siga igual, sigue igual.
+        /// </summary>
+        public bool StillFitsMoment(World world, PendingEvent pending)
+        {
+            if (!world.TryGetCharacter(pending.CharacterId, out Character? subject) || subject == null || !subject.IsAlive
+                || !Content.TryGetEvent(pending.EventId, out EventDefinition? definition) || definition == null)
+            {
+                return false;
+            }
+
+            Character? person = PersonOf(world, pending);
+            if (pending.PersonId.HasValue && person == null)
+            {
+                return false;
+            }
+
+            Seed? seed = pending.SeedId.HasValue ? world.Seeds.Get(pending.SeedId.Value) : null;
+            if (pending.SeedId.HasValue && (seed == null || !seed.IsOpen))
+            {
+                return false;
+            }
+
+            // Lo que ya no calza pero no necesita que siga igual (las Fiestas Patrias, un cumpleaños en el
+            // colegio) igual se vive al cierre: pasó. Se cae lo que ya no se puede aplicar (la pega que
+            // perdiste, la pareja con que terminaste) y lo que era con alguien que murió después (el
+            // momento con quien ya había muerto es por esa persona: el velorio, el duelo).
+            bool personDied = person != null && !person.IsAlive && !(person.DeathDate.HasValue && person.DeathDate.Value <= pending.Date);
+            var condition = definition.CompiledConditions;
+            if (!personDied && !definition.NeedsStateToApply)
+            {
+                return true;
+            }
+
+            if (personDied)
+            {
+                return false;
+            }
+
+            return condition == null || condition.IsTrue(new EventScope(world, Content, subject, seed, readOnly: true, person));
+        }
+
+        /// <summary>
+        /// Un momento juntado que venció antes del cierre (ya no calza) sale de la espera sin efectos:
+        /// queda anotado que pasó, sin elección, como la carta que ya no corresponde.
+        /// </summary>
+        public void Expire(World world, PendingEvent pending)
+        {
+            if (!world.PendingEvents.Contains(pending))
+            {
+                throw new InvalidOperationException("Ese momento no está esperando.");
+            }
+
+            world.RemovePendingEvent(pending);
+            if (Content.TryGetEvent(pending.EventId, out EventDefinition? definition) && definition != null
+                && world.TryGetCharacter(pending.CharacterId, out Character? subject) && subject != null)
+            {
+                Finish(world, definition, subject, null, null, pending.PersonId);
+            }
+        }
+
         /// <summary>Cuántas cartas pueden esperar a la vez (las del mes): el boceto muestra "2 de 4".</summary>
         public const int MaxCardsPerMonth = 4;
+
+        /// <summary>
+        /// Cuántos momentos se juntan como mucho para el cierre de un período (pedido de Isaias del
+        /// 10-12-2026: "pueden ser 3, 4, 5, 6 en conjunto, como lo hace With Life"). Con esa cantidad
+        /// esperando no llegan más, como cuando un momento detenía el tiempo.
+        /// </summary>
+        public const int MaxHeldMoments = 6;
 
         /// <summary>
         /// El jugador responde una carta (D15-7): como <see cref="Choose"/>, pero la carta sale de la mano
@@ -653,7 +758,9 @@ namespace MistakesLife.Core.Events
             && !(definition.MaxTimes.HasValue && !definition.PerPerson && world.TimesHappened(definition.Id, player.Id) >= definition.MaxTimes.Value)
             && !InCooldown(world, definition, player.Id)
             // Una carta que todavía espera respuesta no vuelve a llegar el mismo mes.
-            && !(definition.Card && world.Cards.Any(c => c.EventId == definition.Id && c.CharacterId == player.Id));
+            && !(definition.Card && world.Cards.Any(c => c.EventId == definition.Id && c.CharacterId == player.Id))
+            // Un momento juntado para el cierre del período no vuelve a llegar antes de vivirlo.
+            && !world.PendingEvents.Any(p => p.EventId == definition.Id && p.CharacterId == player.Id);
 
         /// <summary>Si el momento es de todos los países o del país donde vive esa persona.</summary>
         private static bool InCountry(EventDefinition definition, Character subject) =>

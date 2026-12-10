@@ -20,6 +20,13 @@ namespace MistakesLife.Core.Simulation
         public GameDate Date { get; }
 
         /// <summary>
+        /// Si los momentos del jugador se juntan hasta el final del período (la semana, el mes o el
+        /// año que pidió avanzar): un momento no detiene el tiempo ni impide que lleguen otros; esperan
+        /// todos juntos al cierre (pedido de Isaias del 10-12-2026).
+        /// </summary>
+        public bool HoldsMoments { get; internal set; }
+
+        /// <summary>
         /// Si algún sistema la activa, el tiempo se detiene al terminar esta semana
         /// (un "día clave" que el jugador debe vivir con calma).
         /// </summary>

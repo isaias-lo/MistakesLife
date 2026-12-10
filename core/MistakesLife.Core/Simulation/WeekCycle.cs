@@ -32,7 +32,13 @@ namespace MistakesLife.Core.Simulation
         }
 
         /// <summary>Simula una semana completa y avanza la fecha.</summary>
-        public WeekContext AdvanceWeek(World world)
+        public WeekContext AdvanceWeek(World world) => AdvanceWeek(world, false);
+
+        /// <summary>
+        /// Simula una semana completa y avanza la fecha. Con <paramref name="holdMoments"/>, los
+        /// momentos del jugador se juntan para el cierre del período (ver <see cref="WeekContext.HoldsMoments"/>).
+        /// </summary>
+        public WeekContext AdvanceWeek(World world, bool holdMoments)
         {
             if (world == null)
             {
@@ -42,7 +48,7 @@ namespace MistakesLife.Core.Simulation
             // Un flujo de azar por semana, derivado de la semilla y la fecha:
             // la semana N siempre recibe el mismo azar en la misma partida.
             var weekRandom = world.Random.Fork("semana." + world.Date.TotalWeeks);
-            var context = new WeekContext(world.Date, weekRandom);
+            var context = new WeekContext(world.Date, weekRandom) { HoldsMoments = holdMoments };
 
             foreach (WeekPhase phase in Enum.GetValues(typeof(WeekPhase)).Cast<WeekPhase>().OrderBy(p => (int)p))
             {
@@ -70,14 +76,26 @@ namespace MistakesLife.Core.Simulation
         /// Igual que <see cref="AdvanceWeeks(World, int)"/>, y además dice si se
         /// detuvo antes de tiempo (evento, día clave o muerte del jugador).
         /// </summary>
-        public int AdvanceWeeks(World world, int maxWeeks, out bool stopped)
+        public int AdvanceWeeks(World world, int maxWeeks, out bool stopped) => AdvanceWeeks(world, maxWeeks, false, out stopped);
+
+        /// <summary>
+        /// Como <see cref="AdvanceWeeks(World, int, out bool)"/>. Con <paramref name="holdMoments"/> el
+        /// período se vive completo: los momentos, los días clave y las cartas esperan al final, y solo
+        /// la muerte del jugador lo corta (pedido de Isaias del 10-12-2026).
+        /// </summary>
+        public int AdvanceWeeks(World world, int maxWeeks, bool holdMoments, out bool stopped)
         {
             int simulated = 0;
             stopped = false;
             while (simulated < maxWeeks && world.Player.IsAlive)
             {
-                WeekContext context = AdvanceWeek(world);
+                WeekContext context = AdvanceWeek(world, holdMoments);
                 simulated++;
+                if (holdMoments)
+                {
+                    continue;
+                }
+
                 // Las cartas del mes (decisiones chicas, D15-7) no detienen el tiempo: esperan al
                 // cierre del mes, y ahí se para para responderlas.
                 bool monthClosedWithCards = world.Cards.Count > 0 && world.Date.IsFirstWeekOfMonth;

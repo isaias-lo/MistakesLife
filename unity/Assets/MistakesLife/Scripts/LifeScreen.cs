@@ -2794,7 +2794,7 @@ namespace MistakesLife.Unity
         /// <summary>
         /// Los botones (boceto S1Filas, diseño 1 de los tres botones): el círculo chico de Volver
         /// al pasado con sus cargas (solo si hay cargas y un momento al que volver), "Seguir un
-        /// mes" ancho y amarillo, y "Un año" al lado. Los dos se detienen si pasa algo importante.
+        /// mes" ancho y amarillo, y "Un año" al lado. Los dos avanzan el período completo y los momentos salen juntos al final.
         /// Frente a una decisión no aparece; cuando la vida terminó, va como botón ancho.
         /// </summary>
         private void DrawActions(LifePresenter presenter, LifeSnapshot life)
@@ -2893,13 +2893,13 @@ namespace MistakesLife.Unity
             });
         }
 
-        /// <summary>"Seguir un mes": hasta el mes que viene, o antes si pasa algo importante.</summary>
+        /// <summary>"Seguir un mes": el mes completo; los momentos salen juntos al final.</summary>
         private void AdvanceMonth() => Advance(false);
 
-        /// <summary>"Un año": un año entero, o menos si pasa algo importante.</summary>
+        /// <summary>"Un año": un año entero; los momentos salen juntos al final.</summary>
         private void AdvanceYear() => Advance(true);
 
-        /// <summary>Avanza un mes o, con <paramref name="year"/>, un año; los dos se detienen si pasa algo importante.</summary>
+        /// <summary>Avanza un mes o, con <paramref name="year"/>, un año; el período completo, y los momentos salen juntos al final.</summary>
         private void Advance(bool year)
         {
             Sounds.Play(Sound.WoodKnock);

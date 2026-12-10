@@ -1,0 +1,190 @@
+using System.Collections.Generic;
+using System.Linq;
+using MistakesLife.Core.Events;
+using MistakesLife.Core.Game;
+using MistakesLife.Core.Presentation;
+using MistakesLife.Core.Time;
+using MistakesLife.Core.Worlds;
+using Xunit;
+
+namespace MistakesLife.Core.Tests
+{
+    /// <summary>
+    /// Pedido de Isaias del 10-12-2026: al apretar semana, mes o año el tiempo avanza el período
+    /// COMPLETO. Los momentos que pasan se juntan y salen seguidos al final (3, 4, 5, 6 juntos, como
+    /// With Life y BitLife), el momento clave primero. Antes se detenía a mitad (apretabas año y
+    /// paraba a los 3 meses) y eso confundía.
+    /// </summary>
+    public class MomentBatchTests
+    {
+        /// <summary>Una vida desde los 20 años, con la pantalla, sin máquina del tiempo.</summary>
+        private static LifePresenter AdultLife(ulong seed)
+        {
+            var session = new LifeSession(RepoPacks.Content, seed, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            World world = session.World;
+            new Simulation.WeekCycle().AdvanceWeeks(world, (20 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+            while (session.Pending != null)
+            {
+                session.Choose(session.Pending.AvailableOptions[0]);
+            }
+
+            return new LifePresenter(session);
+        }
+
+        /// <summary>Responde todos los momentos de la tanda con la primera opción, sin avanzar el tiempo.</summary>
+        private static void AnswerAll(LifePresenter presenter)
+        {
+            for (int i = 0; i < 40 && presenter.Session.Pending != null; i++)
+            {
+                presenter.Choose(0);
+            }
+        }
+
+        [Fact]
+        public void UnAno_AvanzaElAnoCompleto_AunqueHayaMomentos()
+        {
+            int withMoments = 0;
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                LifePresenter presenter = AdultLife(seed);
+                for (int year = 0; year < 3 && presenter.Session.World.Player.IsAlive; year++)
+                {
+                    int weeks = presenter.AdvanceYear();
+                    if (presenter.Session.World.Player.IsAlive)
+                    {
+                        Assert.Equal(GameDate.WeeksPerYear, weeks);
+                    }
+
+                    withMoments += presenter.Session.MomentsWaiting > 0 ? 1 : 0;
+                    AnswerAll(presenter);
+                }
+            }
+
+            // En 18 años de vidas adultas tiene que haber años con momentos: si no, la prueba no prueba nada.
+            Assert.True(withMoments > 0);
+        }
+
+        [Fact]
+        public void UnMes_AvanzaElMesCompleto_AunqueHayaMomentos()
+        {
+            for (ulong seed = 1; seed <= 4; seed++)
+            {
+                LifePresenter presenter = AdultLife(seed);
+                for (int month = 0; month < 12 && presenter.Session.World.Player.IsAlive; month++)
+                {
+                    int expected = presenter.Session.World.Date.WeeksToNextMonth;
+                    int weeks = presenter.AdvanceMonth();
+                    if (presenter.Session.World.Player.IsAlive)
+                    {
+                        Assert.Equal(expected, weeks);
+                        Assert.True(presenter.Session.World.Date.IsFirstWeekOfMonth);
+                    }
+
+                    AnswerAll(presenter);
+                }
+            }
+        }
+
+        [Fact]
+        public void LosMomentosDelAno_SalenJuntos_ElClavePrimero_SinRepetirse()
+        {
+            int batches = 0;
+            for (ulong seed = 1; seed <= 8; seed++)
+            {
+                LifePresenter presenter = AdultLife(seed);
+                for (int year = 0; year < 4 && presenter.Session.World.Player.IsAlive; year++)
+                {
+                    presenter.AdvanceYear();
+                    LifeSession session = presenter.Session;
+                    List<PendingEvent> batch = session.World.PendingEvents.Where(p => p.CharacterId == session.World.PlayerId).ToList();
+                    Assert.True(batch.Count <= EventSystem.MaxHeldMoments);
+                    Assert.Equal(batch.Count, session.MomentsInBatch);
+                    if (batch.Count > 1)
+                    {
+                        batches++;
+
+                        // Los momentos clave van antes que los demás.
+                        List<bool> keys = batch.Select(session.IsKeyMoment).ToList();
+                        Assert.Equal(keys.OrderByDescending(k => k).ToList(), keys);
+
+                        // El mismo momento no se junta dos veces.
+                        Assert.Equal(batch.Count, batch.Select(p => p.EventId).Distinct().Count());
+                    }
+
+                    AnswerAll(presenter);
+                }
+            }
+
+            Assert.True(batches > 0);
+        }
+
+        [Fact]
+        public void AlResponderUnMomentoDeLaTanda_SaleElSiguiente_SinQuePaseElTiempo()
+        {
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                LifePresenter presenter = AdultLife(seed);
+                for (int year = 0; year < 4 && presenter.Session.World.Player.IsAlive; year++)
+                {
+                    presenter.AdvanceYear();
+                    if (presenter.Session.MomentsWaiting < 2)
+                    {
+                        AnswerAll(presenter);
+                        continue;
+                    }
+
+                    GameDate date = presenter.Session.World.Date;
+                    EventView first = presenter.Snapshot().PendingEvent!;
+                    Assert.Equal(1, first.BatchPosition);
+                    Assert.Equal(presenter.Session.MomentsInBatch, first.BatchSize);
+                    Assert.False(string.IsNullOrEmpty(first.When));
+
+                    presenter.Choose(0);
+
+                    Assert.Equal(date, presenter.Session.World.Date);
+                    Assert.NotNull(presenter.Snapshot().PendingEvent);
+                    Assert.True(presenter.Snapshot().PendingEvent!.BatchPosition >= 2);
+                    return;
+                }
+            }
+
+            Assert.Fail("Ninguna vida juntó dos momentos en un año: la prueba no prueba nada.");
+        }
+
+        [Fact]
+        public void LaMismaVida_JuntandoMomentos_SeRepiteExacta()
+        {
+            string Play()
+            {
+                LifePresenter presenter = AdultLife(7);
+                for (int year = 0; year < 3 && presenter.Session.World.Player.IsAlive; year++)
+                {
+                    presenter.AdvanceYear();
+                    AnswerAll(presenter);
+                }
+
+                return string.Join("|", presenter.Session.World.EventHistory.Select(r => r.EventId + "@" + r.Date.TotalWeeks));
+            }
+
+            Assert.Equal(Play(), Play());
+        }
+
+        [Fact]
+        public void AvanzarSinJuntar_SigueDeteniendoseEnElMomento()
+        {
+            // Las herramientas (simulador, consola, pruebas) siguen pudiendo avanzar como antes.
+            for (ulong seed = 1; seed <= 4; seed++)
+            {
+                LifePresenter presenter = AdultLife(seed);
+                LifeSession session = presenter.Session;
+                int weeks = session.Advance(GameDate.WeeksPerYear);
+                if (session.Pending != null && weeks < GameDate.WeeksPerYear)
+                {
+                    Assert.Equal(1, session.MomentsWaiting);
+                    return;
+                }
+            }
+        }
+    }
+}
