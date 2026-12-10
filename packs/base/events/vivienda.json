@@ -45,6 +45,7 @@
   },
   {
     "id": "evento.dejar_la_pieza",
+    "importante": true,
     "condiciones": "jugador.vivienda_forma == 'vivienda.pieza' && jugador.meses_en_rojo == 0 && !jugador.moroso && jugador.edad >= 22",
     "probabilidad_anual": 0.3,
     "enfriamiento_semanas": 52,
@@ -73,6 +74,7 @@
   },
   {
     "id": "evento.fin_contrato_arriendo",
+    "importante": true,
     "condiciones": "jugador.vivienda != nada && jugador.meses_contrato == 0 && jugador.meses_en_rojo < 4",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 104,

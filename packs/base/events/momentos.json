@@ -422,6 +422,7 @@
   },
   {
     "id": "evento.pareja_confiesa_deuda",
+    "importante": true,
     "condiciones": "jugador.vive_con_pareja && jugador.edad >= 25",
     "probabilidad_anual": 0.03,
     "enfriamiento_semanas": 260,

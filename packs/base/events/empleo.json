@@ -30,6 +30,7 @@
   },
   {
     "id": "evento.oferta_trabajo_informal",
+    "importante": true,
     "condiciones": "jugador.tiene('buscando_trabajo') && !jugador.titulado && jugador.edad >= 16 && jugador.edad < 65 && jugador.estudia == nada",
     "probabilidad_anual": 0.99,
     "opciones": [
@@ -65,6 +66,7 @@
   },
   {
     "id": "evento.contrato_tras_informal",
+    "importante": true,
     "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'informal' && !jugador.jubilado",
     "probabilidad_anual": 0.08,
     "variantes": [
@@ -111,6 +113,7 @@
   },
   {
     "id": "evento.dejar_de_buscar",
+    "importante": true,
     "condiciones": "jugador.tiene('buscando_trabajo') && !jugador.trabaja && jugador.estudia == nada && jugador.edad >= 18 && jugador.edad < 65",
     "probabilidad_anual": 0.6,
     "enfriamiento_semanas": 52,
@@ -226,6 +229,7 @@
   },
   {
     "id": "evento.dejar_de_buscar_por_hijos",
+    "importante": true,
     "condiciones": "jugador.tiene('buscando_trabajo') && !jugador.trabaja && jugador.estudia == nada && jugador.hijos_menores > 0 && jugador.edad >= 18 && jugador.edad < 55",
     "probabilidad_anual": 1,
     "probabilidad_por": "si(jugador.sexo == 'femenino', 0.57, 0.03)",
@@ -257,6 +261,7 @@
   },
   {
     "id": "evento.volver_a_trabajar_tras_cuidar",
+    "importante": true,
     "condiciones": "jugador.tiene('cuida_hijos_en_casa')",
     "probabilidad_anual": 0.12,
     "variantes": [
@@ -283,6 +288,7 @@
   },
   {
     "id": "evento.cuidar_familiar",
+    "importante": true,
     "condiciones": "jugador.tiene('trabajando') && jugador.edad >= 30 && jugador.edad < 65 && ((jugador.madre != nada && jugador.madre.vivo && jugador.madre.edad >= 75 && jugador.madre.salud < 45) || (jugador.padre != nada && jugador.padre.vivo && jugador.padre.edad >= 75 && jugador.padre.salud < 45))",
     "probabilidad_anual": 1,
     "probabilidad_por": "si(jugador.sexo == 'femenino', 0.42, 0.18)",
@@ -320,6 +326,7 @@
   },
   {
     "id": "evento.dejar_trabajo_por_salud",
+    "importante": true,
     "condiciones": "jugador.tiene('trabajando') && jugador.edad >= 25 && jugador.edad < 65 && jugador.salud < 35",
     "probabilidad_anual": 0.35,
     "enfriamiento_semanas": 52,
@@ -356,6 +363,7 @@
   },
   {
     "id": "evento.pololito_vejez",
+    "importante": true,
     "condiciones": "jugador.jubilado && !jugador.trabaja && !jugador.tiene('trabajando') && jugador.edad >= 61 && jugador.edad < 80 && jugador.salud >= 40",
     "probabilidad_anual": 0.12,
     "enfriamiento_semanas": 52,

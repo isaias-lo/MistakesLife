@@ -106,6 +106,7 @@
   },
   {
     "id": "evento.correo.estafa",
+    "importante": true,
     "condiciones": "jugador.tiene_correo && jugador.edad >= 15 && jugador.dinero > 0",
     "probabilidad_anual": 0.05,
     "veces_maximas": 3,

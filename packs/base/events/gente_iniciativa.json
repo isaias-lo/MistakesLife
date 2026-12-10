@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.gente.pide_aval",
+    "importante": true,
     "con": "amigo",
     "lugar": "lugar.casa",
     "condiciones": "jugador.edad >= 22 && jugador.trabaja && persona.edad >= 21 && persona.en_que_anda == 'trabaja' && persona.carino >= 55 && !semilla('semilla.fuiste_aval').activa",

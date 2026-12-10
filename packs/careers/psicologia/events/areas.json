@@ -252,6 +252,7 @@
   },
   {
     "id": "evento.psicologia.especializarse",
+    "importante": true,
     "veces_maximas": 3,
     "condiciones": "jugador.area != nada && jugador.tiene('trabaja_psicologia') && jugador.meses_en_cargo >= 12",
     "probabilidad_anual": 0.3,
@@ -292,6 +293,7 @@
   },
   {
     "id": "evento.psicologia.cambiar_area",
+    "importante": true,
     "condiciones": "jugador.area != nada && jugador.tiene('trabaja_psicologia') && jugador.meses_en_cargo >= 12",
     "probabilidad_anual": 0.15,
     "enfriamiento_semanas": 104,

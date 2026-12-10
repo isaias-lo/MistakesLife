@@ -306,6 +306,7 @@
   },
   {
     "id": "evento.vendedor.desafio.encargado",
+    "importante": true,
     "con": "jefe",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.oficio == 'oficio.vendedor' && jugador.cargo == 'oficio.vendedor.cargo.vendedor' && jugador.meses_en_cargo >= 15 && jugador.desempeno >= 50 && !jugador.tiene('desafio_vendedor_encargado') && !jugador.en_desafio",
@@ -345,6 +346,7 @@
   },
   {
     "id": "evento.vendedor.desafio.subgerente",
+    "importante": true,
     "con": "jefe",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.oficio == 'oficio.vendedor' && jugador.cargo == 'oficio.vendedor.cargo.encargado' && jugador.meses_en_cargo >= 20 && jugador.desempeno >= 53 && !jugador.tiene('desafio_vendedor_subgerente') && !jugador.en_desafio",
@@ -381,6 +383,7 @@
   },
   {
     "id": "evento.vendedor.desafio.jefe_tienda",
+    "importante": true,
     "con": "jefe",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.oficio == 'oficio.vendedor' && jugador.cargo == 'oficio.vendedor.cargo.subgerente' && jugador.meses_en_cargo >= 26 && jugador.desempeno >= 57 && !jugador.tiene('desafio_vendedor_jefe_tienda') && !jugador.en_desafio",

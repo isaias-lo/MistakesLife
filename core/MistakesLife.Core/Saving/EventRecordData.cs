@@ -13,5 +13,8 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Desde la versión 28.</summary>
         public int? PersonId { get; set; }
+
+        /// <summary>Si lo decidió la costumbre (desde la versión 107).</summary>
+        public bool ByHabit { get; set; }
     }
 }
