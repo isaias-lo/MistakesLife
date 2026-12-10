@@ -39,6 +39,16 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void Simulador_CuentaLasDecisionesChicasEnCartaPorEdad()
+        {
+            SimulationReport report = new LifeSimulator(RepoPacks.Content).Run(lives: 4, finalAge: 30);
+
+            // De 18 a 30 llegan cartas (la pega, la casa, tu gente) y el informe dice cuántas por año.
+            Assert.True(report.CardsPerYear[2] > 0);
+            Assert.Contains("Decisiones chicas en carta por año", report.ToMarkdown());
+        }
+
+        [Fact]
         public void Simulador_VidasAlMismoTiempo_DaElMismoInformeQueDeAUna()
         {
             // 9 vidas con 2 a la vez: así se juegan en más de una tanda (de 8) y la última queda a medias.
