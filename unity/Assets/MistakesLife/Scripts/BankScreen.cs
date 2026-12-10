@@ -335,7 +335,7 @@ namespace MistakesLife.Unity
             }
 
             UiFactory.Label(_body, presenter.Text("ui.noche.reclamo.lo_que_usa"), TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
-            Pieces.AbilityChips(_body, claim.Cares.Select(c => (c.Text, c.Done ? 0 : 1)).ToList());
+            Pieces.AbilityChips(_body, claim.Cares.Select(c => (c.Text, c.Done ? 0 : 1)).ToList(), true);
         }
 
         /// <summary>Una hoja de papel nueva en la pantalla: ahí dibujan las puertas que son papeles del banco.</summary>

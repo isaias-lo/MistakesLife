@@ -3061,7 +3061,7 @@ namespace MistakesLife.Unity
         /// amarilla lo que volviste a poder gracias a algo que conseguiste. Nunca solo el color.
         /// </summary>
         /// <param name="chips">Cada ficha con su tipo: 0 puedes, 1 no puedes, 2 volviste a poder.</param>
-        public static RectTransform AbilityChips(Transform parent, IReadOnlyList<(string Label, int Kind)> chips)
+        public static RectTransform AbilityChips(Transform parent, IReadOnlyList<(string Label, int Kind)> chips, bool onPaper = false)
         {
             RectTransform column = Stack(parent, "Fichas", 10);
             RectTransform? row = null;
@@ -3076,7 +3076,10 @@ namespace MistakesLife.Unity
                 }
 
                 (string label, int kind) = chips[i];
-                Color ink = kind == 0 ? Theme.Good : kind == 1 ? Theme.Bad : Theme.Accent;
+                // Sobre papel beige (D8-E2c: tus cuidados en el reclamo y en tus escudos) van las tintas del papel, para que se lean.
+                Color ink = onPaper
+                    ? (kind == 0 ? Theme.GoodPaperInk : kind == 1 ? Theme.BadPaperInk : Theme.PaperInk)
+                    : (kind == 0 ? Theme.Good : kind == 1 ? Theme.Bad : Theme.Accent);
                 RectTransform chip = UiFactory.Child(row!, "Ficha");
                 Image border = chip.gameObject.AddComponent<Image>();
                 border.sprite = Frame;
@@ -3096,7 +3099,7 @@ namespace MistakesLife.Unity
 
                 // La marca va en la letra de máquina, la única de las nuestras que trae ✓, × y ↺.
                 string mark = kind == 0 ? "✓" : kind == 1 ? "×" : "↺";
-                Color markInk = kind == 1 ? Theme.MutedInk : Theme.Ink;
+                Color markInk = onPaper ? (kind == 1 ? Theme.PaperMutedInk : Theme.PaperInk) : kind == 1 ? Theme.MutedInk : Theme.Ink;
                 TextMeshProUGUI sign = UiFactory.Label(chip, mark, TextSize.Note, markInk, FontStyles.Bold, Face.Mono);
                 sign.raycastTarget = false;
                 sign.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0;

@@ -315,7 +315,7 @@ namespace MistakesLife.Unity
                     shield.Detail, shield.Active, presenter.Text(shield.Active ? "ui.noche.escudos.lo_tienes" : "ui.noche.escudos.no_lo_tienes"));
                 if (free && shields.Cares.Count > 0)
                 {
-                    Pieces.AbilityChips(card, shields.Cares.Select(c => (c.Text, c.Done ? 0 : 1)).ToList());
+                    Pieces.AbilityChips(card, shields.Cares.Select(c => (c.Text, c.Done ? 0 : 1)).ToList(), true);
                 }
 
                 if (moving)
