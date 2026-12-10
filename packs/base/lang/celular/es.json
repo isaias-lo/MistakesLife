@@ -100,6 +100,7 @@
   "ui.celular.sin_nada": "No tienes celular ni correo.",
   "ui.celular.solo_correo": "No tienes celular, pero sí tienes correo.",
   "ui.celular.app_vacia": "Todavía no hay nada aquí.",
+  "ui.celular.atrasada": "Atrasada",
   "ui.correo.titulo": "Correo",
   "ui.correo.recibidos": "Recibidos",
   "ui.correo.vacio": "No tienes correos.",
