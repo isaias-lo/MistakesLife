@@ -806,7 +806,7 @@
   "ui.vender.puerta.publicar": "Mirá cuánto te quedaría",
   "ui.vender.puerta.ofertas": "Tenés ofertas por revisar",
   "ui.vender.precio_titulo": "¿Cuánto pedís?",
-  "ui.vender.corredor_nota": "La inmobiliaria cobra {0} + IVA (unos {1}) y llega a más gente. Sin inmobiliaria tarda {2} mes más.",
+  "ui.vender.corredor_nota": "La inmobiliaria cobra {0} % + IVA (unos {1}) y llega a más gente. Sin inmobiliaria tarda {2} mes más.",
   "ui.vender.publicar_nota": "Si se vende a ese precio, esto es lo que te queda.",
   "ui.vender.sin_publicar_nota": "No la estás vendiendo, pero te ofrecen comprarla. Podés aceptar o decir que no.",
   "ui.vender.cita.sin_publicar.1": "«Paso seguido por tu casa y me encanta. Si algún día la vendés, te la compro.»",
@@ -826,7 +826,7 @@
   "ui.vender.rechazo.mudanza": "Primero terminá de mudarte.",
   "ui.vender.rechazo.arrendada": "Está alquilada: pedile la casa a tu inquilino primero.",
   "ui.vender.rechazo.vendiendo": "Ya tenés trato con un comprador.",
-  "ui.vender.liquidacion.corredor": "Inmobiliaria {0} + IVA",
+  "ui.vender.liquidacion.corredor": "Inmobiliaria {0} % + IVA",
   "ui.vender.liquidacion.alzamiento": "Cancelación de tu crédito",
   "ui.vender.ganancia.sin_impuesto": "Vender tu casa no paga impuesto a la ganancia en el juego (por verificar)."
 }

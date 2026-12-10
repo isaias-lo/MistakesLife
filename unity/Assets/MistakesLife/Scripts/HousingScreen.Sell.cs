@@ -272,7 +272,7 @@ namespace MistakesLife.Unity
         {
             Pieces.CaptionPhoto(_body, photo, sale.ListingLine, BigPhoto / 2);
             Texture? face = sale.BuyerId > 0 ? Faces.Of(presenter, sale.BuyerId) : null;
-            Pieces.AppPerson(_body, brand, face, sale.BuyerLine, sale.Price + "  ·  " + sale.PriceSmall);
+            Pieces.AppPerson(_body, brand, face, sale.BuyerLine, sale.PriceSmall.Length > 0 ? sale.PriceSmall : sale.Price);
             Pieces.AppKicker(_body, brand, sale.TrackTitle);
             Pieces.Track(_body, brand, sale.Steps.Select(st => (st.Title, st.Note, st.When, st.State)).ToList());
             if (sale.BuyerMessage.Length > 0)

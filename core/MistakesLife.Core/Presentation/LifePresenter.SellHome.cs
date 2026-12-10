@@ -36,7 +36,7 @@ namespace MistakesLife.Core.Presentation
                 Brand = terms.Brand,
                 Sign = T("ui.vender.letrero"),
                 SeenAs = T("ui.arrendar.asi_te_ven"),
-                ListingLine = T(home.TypeId) + " · " + T(home.CommuneId),
+                ListingLine = TypeTitle(home.TypeId) + " · " + T(home.CommuneId),
                 PriceTitle = T("ui.vender.precio_titulo"),
                 BrokerTitle = T("ui.arrendar.corredor_titulo"),
                 WithBroker = T("ui.arrendar.con_corredor"),
@@ -157,7 +157,7 @@ namespace MistakesLife.Core.Presentation
                     ? Text(record.Tax > 0 ? "ui.vender.ganancia.paga" : "ui.vender.ganancia.exenta", UnitLabel(terms, definition.ExemptGain), Percent(definition.GainTax))
                     : T("ui.vender.ganancia.sin_impuesto");
             string month = T("ui.mes." + record.SoldOn.Month);
-            string heading = (month + " · " + T(record.TypeId) + " · " + T(record.CommuneId)).ToUpperInvariant();
+            string heading = (month + " · " + TypeTitle(record.TypeId) + " · " + T(record.CommuneId)).ToUpperInvariant();
             return new SoldHomeView(T("ui.vender.liquidacion.titulo"), heading, T("ui.vender.timbre.vendida"), lines, T("ui.vender.liquidacion.a_tu_cuenta"),
                 (record.Net < 0 ? "−" : string.Empty) + MoneyLabel(Math.Abs(record.Net)), record.Net >= 0,
                 T(gain >= 0 ? "ui.vender.ganancia.titulo" : "ui.vender.ganancia.titulo_perdida"), gainLabel, gainNote,
@@ -256,7 +256,7 @@ namespace MistakesLife.Core.Presentation
                 (string big, string small) = PricePair(world, player, terms, units);
                 HomeSaleRecord record = HomeSaleRules.Settlement(world, Session.Content, player, units, byBroker);
                 int months = (i < definition.OfferMonths.Count ? definition.OfferMonths[i] : 3) + (byBroker ? 0 : definition.MonthsWithoutBroker);
-                string tag = step == 0 ? T("ui.vender.precio.tasacion") : (step > 0 ? "+" : "−") + Percent(Math.Abs(step));
+                string tag = step == 0 ? T("ui.vender.precio.tasacion") : (step > 0 ? "+" : "−") + Percent(Math.Abs(step)) + " %";
                 prices.Add(new SellPriceView(i, tag, Months(HomeRentalRules.Weeks(months)), big, small, SettlementLines(record, definition), T("ui.vender.te_queda"),
                     (record.Net < 0 ? "−" : string.Empty) + MoneyLabel(Math.Abs(record.Net)), record.Net >= 0));
             }
@@ -363,7 +363,8 @@ namespace MistakesLife.Core.Presentation
             if (history.Count >= 2)
             {
                 view.HistoryTitle = T("ui.vender.historial");
-                view.History = history.Select(h => (double)h.Units).ToList();
+                double low = history.Min(h => (double)h.Units), high = history.Max(h => (double)h.Units);
+                view.History = history.Select(h => high - low < 1e-9 ? 0.5 : 0.15 + (0.85 * ((double)h.Units - low) / (high - low))).ToList();
                 view.HistoryFirst = Text("ui.vender.historial.desde", history[0].Year, PricePair(world, player, terms, history[0].Units).Big);
                 view.HistoryLast = PricePair(world, player, terms, history[history.Count - 1].Units).Big;
                 decimal change = history[0].Units <= 0 ? 0 : (history[history.Count - 1].Units / history[0].Units) - 1;
@@ -378,10 +379,13 @@ namespace MistakesLife.Core.Presentation
                 view.Nearby = nearby.Select(n =>
                 {
                     (string big, string small) = PricePair(world, player, terms, n.Units);
-                    return new SellLineView(T(home.TypeId) + " · " + Text(n.MonthsAgo == 1 ? "ui.vender.hace_mes" : "ui.vender.hace_meses", n.MonthsAgo), big, false, small);
+                    return new SellLineView(TypeTitle(home.TypeId) + " · " + Text(n.MonthsAgo == 1 ? "ui.vender.hace_mes" : "ui.vender.hace_meses", n.MonthsAgo), big, false, small);
                 }).ToList();
             }
         }
+
+        /// <summary>Nombre de la vivienda ("Casa pareada de 2 pisos"), no el del arriendo.</summary>
+        private string TypeTitle(string typeId) => T(HasText(typeId + ".titulo") ? typeId + ".titulo" : typeId);
 
         /// <summary>"un mes" o "unos 3 meses", desde semanas.</summary>
         private string Months(int weeks)
