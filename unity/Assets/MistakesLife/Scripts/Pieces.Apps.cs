@@ -50,6 +50,37 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// El logo falso de una estafa (idea 5 de los logos): el de la app verdadera, pero con otro tono y
+        /// el símbolo un poco más chico y corrido. Quien mira con atención lo nota, como en la vida real.
+        /// </summary>
+        public static RectTransform FakeAppLogo(Transform parent, string appId, float size)
+        {
+            RectTransform box = UiFactory.Child(parent, "Logo falso " + appId);
+            LayoutElement layout = box.gameObject.AddComponent<LayoutElement>();
+            layout.minWidth = layout.preferredWidth = size;
+            layout.minHeight = layout.preferredHeight = size;
+            layout.flexibleWidth = 0;
+            UiFactory.RoundedImage(box.gameObject, Theme.AppLogoFakeTile(appId)).raycastTarget = false;
+            if (AppLogos.Has(appId))
+            {
+                float symbolSize = size * FakeLogoShrink;
+                Image symbol = Icons.Place(box, "logo." + appId, symbolSize, Theme.AppLogoInk(appId));
+                symbol.GetComponent<LayoutElement>().ignoreLayout = true;
+                RectTransform rect = symbol.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = new Vector2(size * FakeLogoShift, -size * FakeLogoShift);
+            }
+
+            return box;
+        }
+
+        /// <summary>Cuánto más chico va el símbolo del logo falso.</summary>
+        private const float FakeLogoShrink = 0.86f;
+
+        /// <summary>Cuánto se corre el símbolo del logo falso (parte del lado del logo).</summary>
+        private const float FakeLogoShift = 0.04f;
+
+        /// <summary>
         /// La franja de arriba de una app: Volver, el logo de la app (no su nombre) y, a la derecha, en qué
         /// página estás ("Tu aviso").
         /// </summary>

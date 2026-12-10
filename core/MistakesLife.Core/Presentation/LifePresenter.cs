@@ -2270,7 +2270,11 @@ namespace MistakesLife.Core.Presentation
                     : purchase != null && appId == purchase.AppId ? purchase.Brand
                     : string.Empty;
                 string name = appId == AppView.BankAppId && brand.Length > 0 ? T(brand) : T(appId);
-                apps.Add(new AppView(appId, name, appUnread, brand));
+                apps.Add(new AppView(appId, name, appUnread, brand)
+                {
+                    // El timbre ATRASADA sobre el ícono del banco (idea 6 de los logos, 07-12-2026).
+                    Late = appId == AppView.BankAppId && CreditScoreRules.MonthsLate(player) > 0,
+                });
             }
 
             return new PhoneView(player.Phone != null, player.Mail != null, unread, apps, player.Chats?.UnreadCount ?? 0);
@@ -5295,7 +5299,11 @@ namespace MistakesLife.Core.Presentation
                     AgeLabel(player, message.Date),
                     WhenLabel(Session.World.Date.WeeksSince(message.Date)),
                     message.Read,
-                    definition?.Attachment == null ? string.Empty : T(definition.Attachment)));
+                    definition?.Attachment == null ? string.Empty : T(definition.Attachment))
+                {
+                    // Quién manda, sin traducir: de ahí el logo de la app o del banco (07-12-2026).
+                    SenderId = definition?.Sender ?? string.Empty,
+                });
             }
 
             return views;

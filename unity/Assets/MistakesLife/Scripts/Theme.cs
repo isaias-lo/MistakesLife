@@ -697,6 +697,15 @@ namespace MistakesLife.Unity
         };
 
         /// <summary>
+        /// El cuadro del logo falso de una estafa (idea 5 de los logos): el mismo color de la app, un poco
+        /// más claro, para que se parezca sin ser igual.
+        /// </summary>
+        public static Color AppLogoFakeTile(string appId) => Color.Lerp(AppLogoTile(appId), Color.white, FakeLogoLighten);
+
+        /// <summary>Cuánto más claro es el cuadro del logo falso.</summary>
+        private const float FakeLogoLighten = 0.16f;
+
+        /// <summary>
         /// El símbolo suelto, sin su cuadro (en la franja de una app o sobre una foto): el color de la app
         /// que se ve sobre el fondo del juego en cada modo.
         /// </summary>
