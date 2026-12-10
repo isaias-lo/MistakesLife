@@ -1555,8 +1555,20 @@ namespace MistakesLife.Unity
         /// (ahí no tapa ningún monto), girado,
         /// con la palabra escrita (el color nunca va solo). Rojo si es malo, verde oscuro si no.
         /// </summary>
-        public static RectTransform ReceiptStamp(RectTransform receipt, string text, bool bad) =>
-            Stamp(receipt, text, new Vector2(1f, 1f), new Vector2(-28f, 18f), bad ? Theme.KeyInk : Theme.GoodPaperInk, Theme.Paper, Face.Mono);
+        /// <param name="clearTitle">Si el título del papel (su primer texto) deja libre la esquina del timbre: si es largo, baja a otra línea en vez de quedar tapado.</param>
+        public static RectTransform ReceiptStamp(RectTransform receipt, string text, bool bad, bool clearTitle = false)
+        {
+            TextMeshProUGUI? title = clearTitle ? receipt.GetComponentInChildren<TextMeshProUGUI>() : null;
+            if (title != null)
+            {
+                title.margin = new Vector4(0f, 0f, StampRoom, 0f);
+            }
+
+            return Stamp(receipt, text, new Vector2(1f, 1f), new Vector2(-28f, 18f), bad ? Theme.KeyInk : Theme.GoodPaperInk, Theme.Paper, Face.Mono);
+        }
+
+        /// <summary>Lo que deja libre el título de un papel a la derecha, para su timbre.</summary>
+        private const float StampRoom = 300f;
 
         /// <summary>
         /// Tu plata en el tiempo (D15-3h): una línea con el cierre de cada mes, el primero y el

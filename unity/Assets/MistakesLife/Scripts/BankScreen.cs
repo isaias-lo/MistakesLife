@@ -317,7 +317,7 @@ namespace MistakesLife.Unity
                 (claim.RefundedLabel, claim.Refunded, true, null),
             };
             RectTransform first = Pieces.Receipt(_body, presenter.Text("ui.noche.reclamo.al_tiro"), null, refunded, null, null);
-            Moves.StampHit(Pieces.ReceiptStamp(first, claim.RefundedStamp, claim.Unclaimed), 0.4f);
+            Moves.StampHit(Pieces.ReceiptStamp(first, claim.RefundedStamp, claim.Unclaimed, true), 0.4f);
 
             if (claim.Rest != null)
             {
@@ -326,7 +326,7 @@ namespace MistakesLife.Unity
                     (presenter.Text("ui.noche.reclamo.el_resto"), claim.Rest, claim.RestGood, null),
                 };
                 RectTransform second = Pieces.Receipt(_body, presenter.Text("ui.noche.reclamo.el_resto"), null, rest, null, claim.RestReason);
-                Moves.StampHit(Pieces.ReceiptStamp(second, claim.RestStamp, !claim.RestGood), 0.8f);
+                Moves.StampHit(Pieces.ReceiptStamp(second, claim.RestStamp, !claim.RestGood, true), 0.8f);
             }
 
             if (claim.Next.Length > 0)

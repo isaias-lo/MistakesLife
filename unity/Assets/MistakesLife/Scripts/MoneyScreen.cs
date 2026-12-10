@@ -332,7 +332,7 @@ namespace MistakesLife.Unity
             RectTransform receipt = Pieces.Receipt(_body, presenter.Text("ui.noche.escudos.este_ano") + " · " + shields.Year, null, lines, null, null);
             if (shields.Stamp.Length > 0)
             {
-                RectTransform stamp = Pieces.ReceiptStamp(receipt, shields.Stamp, !shields.StampGood);
+                RectTransform stamp = Pieces.ReceiptStamp(receipt, shields.Stamp, !shields.StampGood, true);
                 if (moving)
                 {
                     Moves.StampHit(stamp, 0.6f);

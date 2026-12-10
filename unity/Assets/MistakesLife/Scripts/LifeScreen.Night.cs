@@ -100,7 +100,7 @@ namespace MistakesLife.Unity
                 (presenter.Text("ui.noche.seguro.deducible"), night.Amount, false, null),
             };
             RectTransform receipt = Pieces.Receipt(card, presenter.Text("ui.noche.seguro.titulo"), null, lines, null, night.Reason);
-            RectTransform stamp = Pieces.ReceiptStamp(receipt, presenter.Text(night.Covered ? "ui.noche.seguro.timbre.cubierto" : "ui.noche.seguro.timbre.rechazado"), !night.Covered);
+            RectTransform stamp = Pieces.ReceiptStamp(receipt, presenter.Text(night.Covered ? "ui.noche.seguro.timbre.cubierto" : "ui.noche.seguro.timbre.rechazado"), !night.Covered, true);
             Moves.StampHit(stamp, 0.5f);
         }
 
@@ -112,12 +112,20 @@ namespace MistakesLife.Unity
         {
             if (night.BankLogoId.Length > 0)
             {
-                Pieces.AppLogo(card, night.BankLogoId, Pieces.AppBarLogo);
+                // El logo de tu banco a la izquierda, de su tamaño: estás dentro de su app.
+                RectTransform bar = UiFactory.Child(card, "Logo de tu banco");
+                UnityEngine.UI.HorizontalLayoutGroup row = bar.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+                row.childControlWidth = true;
+                row.childControlHeight = true;
+                row.childForceExpandWidth = false;
+                row.childForceExpandHeight = false;
+                row.childAlignment = TextAnchor.MiddleLeft;
+                Pieces.AppLogo(bar, night.BankLogoId, Pieces.AppBarLogo);
             }
 
             RectTransform paper = Pieces.AppTimeline(card, presenter.Text("ui.noche.fraude.movimientos"), presenter.Text("ui.noche.fraude.en_minutos"),
                 night.Lines.Select(l => (l.LogoId, l.Title, l.Detail, l.Amount)).ToList(), presenter.Text("ui.dinero.salio"), night.Total);
-            RectTransform stamp = Pieces.ReceiptStamp(paper, presenter.Text("ui.noche.fraude.no_reconocido"), true);
+            RectTransform stamp = Pieces.ReceiptStamp(paper, presenter.Text("ui.noche.fraude.no_reconocido"), true, true);
             Moves.StampHit(stamp, 0.6f);
 
             if (night.LoanNote != null)

@@ -1,7 +1,7 @@
 {
   "ui.noche.este_mes": "Este mes: {0} noches",
   "ui.noche.como_vuelves": "¿Cómo vuelves?",
-  "ui.noche.volver_asi": "Volver así: {0}",
+  "ui.noche.volver_asi": "Volver así",
   "ui.noche.elige_vuelta": "Toca una forma de volver",
   "ui.noche.robo.sin_celular": "Sin celular",
   "ui.noche.robo.apagado": "Mensajito, el correo y tu banco se apagan hasta que tengas otro. Tu gente te escribe y no contestas.",

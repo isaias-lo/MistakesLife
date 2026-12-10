@@ -1068,6 +1068,12 @@ namespace MistakesLife.Unity.Editor
 
             RunEffect(content, life, "jugador.dar_celular()");
             player.Move(world.Date, "movimiento.prueba", 600000 - player.Money);
+
+            // Sin cuidados (sin bloqueo ni claves fuera del celular), como en NightScreenTests: así se ve todo lo que se llevan.
+            player.ClearFlag(MistakesLife.Core.Night.FraudRules.LockFlag);
+            player.ClearFlag(MistakesLife.Core.Night.FraudRules.KeysFlag);
+            player.ClearFlag(MistakesLife.Core.Night.FraudRules.SecondKeyFlag);
+            player.ClearFlag(MistakesLife.Core.Night.FraudRules.BlockedInTimeFlag);
             FraudDefinition? fraud = MistakesLife.Core.Night.FraudRules.Of(content, player);
             if (fraud == null)
             {
