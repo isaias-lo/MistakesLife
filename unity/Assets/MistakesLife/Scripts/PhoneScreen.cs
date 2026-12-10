@@ -1309,7 +1309,7 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = _presenter!;
             PhoneView phone = presenter.Phone();
-            Prepare(home: false, title: presenter.Text("ui.correo.recibidos"), back: phone.HasPhone ? DrawHome : (Action?)null, logoId: "correo");
+            Prepare(home: false, title: string.Empty, back: phone.HasPhone ? DrawHome : (Action?)null, logoId: "correo");
             MailTheme();
 
             TextMeshProUGUI title = UiFactory.Label(_body, presenter.Text("ui.correo.recibidos"), TextSize.BigTitle, Theme.PaperInk, FontStyles.Bold, Face.Title);
