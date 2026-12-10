@@ -343,7 +343,17 @@ namespace MistakesLife.Unity
         /// Un recorte del pasado: a la izquierda la foto en blanco y negro con trama (tú, como eras
         /// ese día) y a la derecha el recorte con cuándo fue y qué pasó.
         /// </summary>
-        public static RectTransform PastClipping(Transform parent, Texture? picture, string when, string text)
+        public static RectTransform PastClipping(Transform parent, Texture? picture, string when, string text) =>
+            PhotoClipping(parent, picture, true, when, text);
+
+        /// <summary>
+        /// Lo último que hizo tu costumbre (Vida ágil, P4a), en "Lo que pasa": la foto carnet en color de
+        /// quien estaba y el recorte con el mes, el porqué y lo que hiciste.
+        /// </summary>
+        public static RectTransform HabitClipping(Transform parent, Texture? face, string when, string text) =>
+            PhotoClipping(parent, face, false, when, text);
+
+        private static RectTransform PhotoClipping(Transform parent, Texture? picture, bool past, string when, string text)
         {
             RectTransform row = UiFactory.Child(parent, "Recorte del pasado");
             HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -353,7 +363,7 @@ namespace MistakesLife.Unity
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
 
-            RawImage photo = Photo(row, picture, true, PastPhotoSide);
+            RawImage photo = Photo(row, picture, past, PastPhotoSide);
             LayoutElement side = photo.GetComponent<LayoutElement>();
             side.minWidth = PastPhotoSide;
             side.preferredWidth = PastPhotoSide;

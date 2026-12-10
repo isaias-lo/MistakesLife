@@ -1753,7 +1753,10 @@ namespace MistakesLife.Unity
             IReadOnlyList<HabitLineView> habits = presenter.RecentHabits(_habitWeeks);
             if (habits.Count > 0)
             {
-                HabitSheet(presenter, _sheetBody, presenter.Text("ui.costumbre.titulo"), habits, false, 1);
+                HabitLineView last = habits[habits.Count - 1];
+                _habitPhotos ??= new PeoplePhotos(transform);
+                Texture? face = last.PersonId.HasValue ? _habitPhotos.Of(presenter, last.PersonId.Value) : null;
+                Pieces.HabitClipping(_sheetBody, face, presenter.Text("ui.costumbre.recorte", last.Month, last.Reason), last.Choice);
             }
 
             var lines = new List<JournalLine>(_lastNews);
@@ -2270,7 +2273,8 @@ namespace MistakesLife.Unity
             }
 
             // Regla de forma: listas de cuatro o cinco. Van los últimos meses en que pasó algo.
-            int from = Mathf.Max(0, chapter.Months.Count - MaxChapterMonths);
+            // Con la hoja de la costumbre (boceto A), el capítulo deja solo el último mes: el resto queda en el diario.
+            int from = Mathf.Max(0, chapter.Months.Count - (chapter.ByHabit.Count > 0 ? 1 : MaxChapterMonths));
             for (int i = from; i < chapter.Months.Count; i++)
             {
                 ChapterMonthView month = chapter.Months[i];

@@ -238,6 +238,7 @@
   "ui.costumbre.por_como_eres": "Por cómo eres",
   "ui.costumbre.titulo": "Lo que hiciste por costumbre",
   "ui.costumbre.mas": "Y {0} más en tu diario.",
+  "ui.costumbre.recorte": "Por costumbre · {0} · {1}",
   "ui.costumbre.nota": "Tu costumbre sale de lo que elegiste antes y de cómo eres.",
   "ui.cara.titulo": "Arma tu cara",
   "ui.cara.volver": "Volver",
