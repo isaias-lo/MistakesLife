@@ -298,3 +298,18 @@ Revisado el 06-12-2026.
 ## Hermanastros (familia_al_nacer: pareja_con_hijos, hijos_de_la_pareja; F2e)
 
 - `pareja_con_hijos` 0,5 y `hijos_de_la_pareja` [65, 35] (uno o dos): ESTIMADO. A los 30-45 años la mayoría de los adultos ya tiene hijos, y quienes rehacen su vida después de separarse suelen traerlos; falta un dato oficial de cuántas familias reconstituidas tienen hijos de los dos lados. Los hijos los tuvo entre los 20 y los 35 años.
+
+## Vender tu casa (D7b-3c, `economia.vivienda.comprar.vender_casa`, 2026-12-10)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Las casas se venden en dólares; el precio sale de lo que vale tu casa hoy (D7b-3a) | Práctica del mercado de CABA | `precios` [−5 %, 0, +5 %]; se muestra en US$ con los pesos al lado |
+| Tiempo en el mercado y ofertas | Igual que Chile (sin dato propio de CABA) | `meses_ofertas` [2, 3, 5], `meses_sin_corredor` 1, `ofertas_por_precio` [3, 2, 1], `visitas_por_precio` [8, 5, 2]: **estimación** |
+| Ofertas por debajo y venta que se cae | Igual que Chile | `ofrece_menos` 0,5, `rebaja` [0,03; 0,08], `acepta_al_medio` 0,5, `preaprobado` 0,5, `se_cae` 0,2, `se_cae_preaprobado` 0,1: **estimación aprobada por Isaias (10-12-2026)** |
+| Reserva, boleto con seña y escritura con escribano (entrega el mismo día) | Mudafy, iProfesional (2026) | `pasos` reserva 1 mes, boleto 1 mes, escritura 1 mes: **estimación** |
+| Seña: si quien compra se arrepiente la pierde; si quien vende se arrepiente la devuelve doble | Código Civil y Comercial art. 1059 | `multa` 0,1 del precio (la seña), `sena_adelantada` true: **estimación** del monto (cada boleto fija la suya) |
+| Inmobiliaria: ~3 % + IVA a quien vende | Mudafy, Hacecuentas (2026) | `comision` 0,03, `impuesto_comision` 0,21 |
+| Impuesto de Sellos CABA: 2,7 % (o 3,5 % sobre el tope), mitad cada parte; certificados ~0,2 % | Ámbito, iProfesional (2026) | `gastos_vendedor`: sellos 0,0135, certificados 0,002 (no se aplica la exención de vivienda única: **simplificación**) |
+| Impuesto a la ganancia de quien vende | ITI derogado para inmuebles comprados desde 2018 (Ley 27.430); el cedular del 15 % **por verificar** | El juego no cobra impuesto a la ganancia |
+| Te ofrecen comprar tu casa sin publicarla (idea 9) y sugerir bajar el precio (idea 4) | — | `oferta_sin_publicar` 0,03 al año, `precio_sin_publicar` [−8 %, +2 %], `sugiere_bajar_meses` 2: **estimación** |
+

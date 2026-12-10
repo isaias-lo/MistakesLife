@@ -143,6 +143,14 @@ namespace MistakesLife.Core.Content
         [JsonProperty("arrendar_casa")]
         public HomeRentalDefinition? Rental { get; set; }
 
+        /// <summary>
+        /// Si los precios de las casas se muestran en pesos grandes con la unidad chica al lado (Chile: la UF
+        /// confunde a quien no es de ahí, decisión de Isaias del 10-12-2026). False: la unidad en grande y los
+        /// pesos al lado (Argentina: las casas se venden en dólares).
+        /// </summary>
+        [JsonProperty("mostrar_en_pesos")]
+        public bool ShowInPesos { get; set; }
+
         /// <summary>Vender tu casa propia (D7b-3c), o null si el país todavía no lo tiene.</summary>
         [JsonProperty("vender_casa")]
         public HomeSaleDefinition? Sale { get; set; }

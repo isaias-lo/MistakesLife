@@ -403,5 +403,57 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(player.SoldHome!.Net, sold.World.Player.SoldHome!.Net);
             Assert.Equal(player.SoldHome.SoldOn, sold.World.Player.SoldHome.SoldOn);
         }
+
+        [Fact]
+        public void Pantalla_PublicarOfertasVentaYLiquidacion_EnPesosConUF()
+        {
+            LifeSession session = Owner();
+            World world = session.World;
+            Character player = world.Player;
+            var presenter = new Presentation.LifePresenter(session);
+            Presentation.SellHomeView view = presenter.SellHome()!;
+            Assert.Equal("publicar", view.Stage);
+            Assert.Equal(3, view.Prices.Count);
+            Assert.StartsWith("$", view.Prices[1].Big);
+            Assert.Contains("UF", view.Prices[1].Small);
+            Assert.Contains("UF", view.UnitNote);
+            Assert.True(presenter.ListHomeForSale(1, true).Done);
+            Assert.Equal("esperando", presenter.SellHome()!.Stage);
+            Assert.NotEmpty(presenter.SellHome()!.Visits);
+
+            HomeSaleRules.ReceiveOffers(world, Content, player);
+            view = presenter.SellHome()!;
+            Assert.Equal("ofertas", view.Stage);
+            Assert.NotEmpty(view.Offers);
+            Assert.True(presenter.AcceptHomeOffer(view.Offers[0].PersonId).Done);
+            view = presenter.SellHome()!;
+            Assert.Equal("venta", view.Stage);
+            Assert.Equal(5, view.Steps.Count);
+            Assert.NotEmpty(view.MoveNote);
+
+            Presentation.OwnedHomeView owned = presenter.OwnedHome()!;
+            Assert.StartsWith("$", owned.ValueLabel);
+            Assert.NotEmpty(owned.SellDoor);
+
+            player.Home!.Sale!.WillFall = false;
+            HomeSaleRules.Complete(world, Content, player);
+            Assert.Null(presenter.SellHome());
+            Presentation.SoldHomeView sold = presenter.SoldHome()!;
+            Assert.True(sold.Recent);
+            Assert.NotEmpty(sold.Lines);
+            Assert.Equal("VENDIDA", sold.Stamp);
+        }
+
+        [Fact]
+        public void Pantalla_Argentina_EnDolaresConPesosAlLado()
+        {
+            LifeSession session = Owner("pais.argentina", "comuna.caballito", "vivienda.dos_ambientes", units: 100000);
+            var presenter = new Presentation.LifePresenter(session);
+            Presentation.SellHomeView view = presenter.SellHome()!;
+            Assert.Contains("US$", view.Prices[1].Big);
+            Assert.StartsWith("$", view.Prices[1].Small);
+            Assert.Empty(view.UnitNote);
+            Assert.Contains(view.Prices[1].Lines, l => l.Title == "Tu mitad de Sellos");
+        }
     }
 }
