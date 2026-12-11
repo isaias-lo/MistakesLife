@@ -21,6 +21,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Desde cuántas veces seguidas se muestra la racha de la costumbre con alguien.</summary>
         public const int HabitStreakMin = 2;
 
+        /// <summary>
+        /// Hasta cuántas semanas atrás puede ser la última vez para que la racha siga viva: lo que tu
+        /// costumbre hacía de niño con alguien ya no es tu costumbre de hoy.
+        /// </summary>
+        public const int HabitStreakRecentWeeks = 2 * GameDate.WeeksPerYear;
+
         // Hasta qué semana ya se avisó lo de la costumbre (null: todavía no se preguntó).
         private int? _habitNoticedWeek;
 
@@ -75,8 +81,9 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>
         /// La racha de tu costumbre con esa persona (idea 38): lo que tu costumbre hizo con ella las
-        /// últimas veces seguidas, si fueron al menos <see cref="HabitStreakMin"/>. Se rompe cuando decides
-        /// tú o la costumbre hace otra cosa. Null si no hay racha.
+        /// últimas veces seguidas, si fueron al menos <see cref="HabitStreakMin"/> y la última fue hace poco
+        /// (<see cref="HabitStreakRecentWeeks"/>). Se rompe cuando decides tú o la costumbre hace otra cosa.
+        /// Null si no hay racha.
         /// </summary>
         public HabitStreakView? HabitStreak(int personId)
         {
@@ -88,7 +95,7 @@ namespace MistakesLife.Core.Presentation
             {
                 List<EventRecord> times = moment.OrderBy(r => r.Date.TotalWeeks).ToList();
                 EventRecord last = times[times.Count - 1];
-                if (!last.ByHabit || !Session.Content.TryGetEvent(last.EventId, out EventDefinition? definition) || definition == null
+                if (!last.ByHabit || world.Date.TotalWeeks - last.Date.TotalWeeks > HabitStreakRecentWeeks || !Session.Content.TryGetEvent(last.EventId, out EventDefinition? definition) || definition == null
                     || last.ChosenOption!.Value >= definition.Options.Count)
                 {
                     continue;

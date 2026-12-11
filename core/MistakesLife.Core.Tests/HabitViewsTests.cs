@@ -134,6 +134,20 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void LaRacha_DeHaceMuchosAnos_YaNoEsTuCostumbre()
+        {
+            LifePresenter presenter = Agile(3);
+            World world = presenter.Session.World;
+            int mother = world.Player.MotherId!.Value;
+            EventDefinition routine = RoutineWithSomeone(presenter);
+            GameDate old = world.Date.AddWeeks(-(LifePresenter.HabitStreakRecentWeeks + 20));
+            world.RecordEvent(new EventRecord(old, routine.Id, world.PlayerId, 0, mother, byHabit: true));
+            world.RecordEvent(new EventRecord(old.AddWeeks(4), routine.Id, world.PlayerId, 0, mother, byHabit: true));
+
+            Assert.Null(presenter.HabitStreak(mother));
+        }
+
+        [Fact]
         public void ElResumen_BajaUnaVezConLoQueDecidioLaCostumbre()
         {
             LifePresenter presenter = Agile(3);
