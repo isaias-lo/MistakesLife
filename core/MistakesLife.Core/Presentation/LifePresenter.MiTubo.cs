@@ -315,7 +315,8 @@ namespace MistakesLife.Core.Presentation
                 comments.Add(new MiTuboCommentView(T("ui.mitubo.tu_comentario"), PersonFigure(player.Id), string.Empty, text, string.Empty, 0, true, false, reply));
             }
 
-            int budget = commentCount;
+            // En el video de tu gente, tu comentario ya está contado: los demás son los que quedan.
+            int budget = comments.Count > 0 && creator != null ? commentCount - 1 : commentCount;
             List<MiTuboCommentDefinition> generic = content.MiTuboComments.Where(c => c.Category == null).ToList();
             if (creator != null && generic.Count > 0)
             {
