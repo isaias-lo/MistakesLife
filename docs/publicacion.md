@@ -345,6 +345,7 @@ Ideas aprobadas del tablero (14 a 25, menos la 15): dado por fila, probabilidad 
 | **Expansión de país** (México, España…) | Único, se descarga | US$1,99 a 3,99 | Llega como paquete descargable (arquitectura C) |
 | **Expansión de ciudad** | Único | US$0,99 a 1,99 | Otra ciudad del mismo país |
 | **Paquete de carreras** (salud: medicina, enfermería, kinesiología…) | Único | US$1,99 | |
+| **Paquete Creador de contenido** (vivencia) | Único, para todas tus vidas y herederos | **US$3,99** (elegido por Isaias, 11-12-2026) | Ver videos en MiTubo es gratis; el paquete abre tu canal, grabar, directos, comentarios de tus videos, marcas, la Fama y el puesto de creador de contenido en Trabajo. Ver sección 7.8 |
 | **Estilos de íconos extra** | Único, cosmético | US$0,99 | Idea abierta de `diseno-juego.md` |
 | **Pack de inicio** (sin anuncios + Volver al pasado + un Segundo aliento) | Único, con descuento | US$4,99 a 6,99 | Opcional |
 
@@ -375,6 +376,29 @@ Con la arquitectura C, un país nuevo es un paquete (JSON + casas 3D). Opciones 
 ### 7.7 Tienda dentro del juego
 
 Una pantalla de la tienda desde el menú inicial y desde Configuración, con lo que tienes marcado. Ningún aviso de "¡compra ya!" en medio de la vida. La única invitación dentro de la vida: frente al "error que vuelve", si no tienes Volver al pasado, el reloj de arena aparece apagado con "Disponible en la tienda" (una vez, sin insistir).
+
+### 7.8 Vitrina y los paquetes de vivencia (acordado con Isaias el 10 y 11-12-2026)
+
+Idea de Isaias: una tienda de apps propia dentro del juego, y vivencias grandes (como ser youtuber) que se compran como paquete. Para que no rompa la regla de ley, se separan dos cosas:
+
+1. **Lo que se paga con plata real se compra afuera de la vida**, en la Tienda del menú (sección 7.7), como un país nuevo. Nunca dentro de la vida.
+2. **Dentro de la vida, Vitrina** es la tienda de apps del celular y funciona como la real: las apps se bajan **gratis**, con requisitos reales (tener celular, la edad que pide la app). Se llama igual en todos los países. Logo: **B, vidrio con cuatro apps** (boceto https://claude.ai/artifact/G2KJGyveCuBD4PEj1LGZhZ), color ámbar.
+
+Reglas:
+
+- **Las apps que ya existen siguen gratis** (Correo, Llamadas, Mensajito, Instante, Flechazo, banco, Mercado, Vacante/Laburo, Mi Techo/Mudate): Chile y Argentina se juegan completos sin pagar (regla 7.1.3).
+- **Un paquete de vivencia vende poder vivir algo, nunca un resultado** (regla 7.1.1): compras poder abrir un canal, no suscriptores, fama ni plata.
+- Se compra **una vez** y sirve para **todas tus vidas y tus herederos**.
+- **Sin el paquete**, la puerta aparece con candado y "Viene en el paquete..." **una sola vez**, sin insistir (como el reloj de arena en 7.7).
+- **Primer paquete: Creador de contenido, US$3,99.** Ver y comentar videos en MiTubo es gratis para todos, porque casi todos tienen esa app en la vida real. El paquete abre el lado del creador: tu canal, grabar, directos, comentarios de tus videos, marcas, la Fama y, si vives de eso, el puesto de creador de contenido en Trabajo (giras, promociones, acuerdos, eventos). Diseño de MiTubo en su propio hilo.
+
+Riesgos de Google Play revisados el 10-12-2026:
+
+- Toda compra digital pasa por el cobro de Google ([política de pagos](https://support.google.com/googleplay/android-developer/answer/10281818)); ya está planeado con Unity IAP (7.4).
+- Un paquete descargado trae **solo datos y 3D, nunca código** ([abuso de dispositivo y red](https://support.google.com/googleplay/android-developer/answer/9888379)). Los paquetes del juego ya son JSON.
+- Vitrina **no se parece a Play Store ni a App Store**, ni en nombre ni en logo.
+
+Pendiente: bocetos de Vitrina y de la Tienda del menú (con tablero de ideas), y los próximos paquetes de vivencia.
 
 ---
 

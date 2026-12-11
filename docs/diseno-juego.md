@@ -472,7 +472,7 @@ Isaias lo pidió el 22-11-2026, después de ver la propuesta de S2 (le gustó, p
 
 - **Un celular real:** hora, fecha, batería y todas las apps. La batería refleja la barra de Energía.
 - **Orden de las apps:** Instante y citas, luego banco, luego Mercado y MiTubo (con Fama).
-- **Tienda de apps propia** del juego para instalar las apps.
+- **Vitrina**, la tienda de apps del celular (igual en todos los países, logo del vidrio con apps): las apps se bajan gratis y con requisitos reales, como en la vida real. Lo que se paga con plata real, como el paquete Creador de contenido, se compra afuera, en la Tienda del menú. Ver `docs/publicacion.md` sección 7.8.
 - **Instante:** fotos de los momentos tomadas de la escena 3D, que el jugador sube o se suben solas. Los likes vienen de personas con nombre (amigo, pareja, mamá, conocido, famoso) y se puede hablar con quien dio like. Deja huella digital.
 - **App de citas** (18+), estilo deslizar con X o like. El perfil muestra lo que muestra una app real (edad, trabajo, comuna, intereses, fotos según Apariencia). Las barras de la otra persona salen grises y se descubren en las citas.
 
