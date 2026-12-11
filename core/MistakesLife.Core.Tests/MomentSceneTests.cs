@@ -20,15 +20,13 @@ namespace MistakesLife.Core.Tests
             "lugar.dinero", "lugar.casino", "lugar.local_paes", "lugar.negocio",
             // La sala de la comisión médica (D8-3a): su escena en Blender llega con las pantallas, en D8-3b.
             "lugar.comision_medica",
-            // El juzgado del juicio con el banco (la noche, D8-E2b): su escena en Blender llega con las pantallas, en D8-E2c.
-            "lugar.juzgado",
         };
 
         /// <summary>
         /// Lugares de momentos con su propia escena, que no es un lugar del barrio (la casa en venta
-        /// que vas a ver y la sala de reuniones de la entrevista en persona, D15-3f).
+        /// que vas a ver y la sala de reuniones de la entrevista en persona, D15-3f; la sala del juzgado, D8-E2c-2).
         /// </summary>
-        private static readonly string[] OwnScene = { MistakesLife.Core.Economy.HomeVisitRules.VisitPlace, MistakesLife.Core.Economy.JobMeetingRules.MeetingPlace, MistakesLife.Core.Economy.PaperworkRules.NotaryPlace, MistakesLife.Core.Economy.StockMeetingRules.MeetingPlace, MistakesLife.Core.Economy.ManagerSuccessionRules.InterviewPlace };
+        private static readonly string[] OwnScene = { MistakesLife.Core.Economy.HomeVisitRules.VisitPlace, MistakesLife.Core.Economy.JobMeetingRules.MeetingPlace, MistakesLife.Core.Economy.PaperworkRules.NotaryPlace, MistakesLife.Core.Economy.StockMeetingRules.MeetingPlace, MistakesLife.Core.Economy.ManagerSuccessionRules.InterviewPlace, MistakesLife.Core.Night.FraudRules.CourtPlace };
 
         [Fact]
         public void TodoLugarDeMomento_TieneSuLugarEnElBarrio_OEstaEnLaListaSinEscena()

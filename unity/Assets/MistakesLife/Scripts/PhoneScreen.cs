@@ -180,6 +180,9 @@ namespace MistakesLife.Unity
             DrawMiTubo(page, videoKey);
         }
 
+        /// <summary>Solo para las capturas: el id del correo que se abre al mostrar el buzón (null = el buzón).</summary>
+        public static string? OpenMailForCapture { get; set; }
+
         public void Show(LifePresenter presenter, bool mail = false, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _presenter = presenter;
@@ -189,6 +192,11 @@ namespace MistakesLife.Unity
             if (bank)
             {
                 DrawBankApp();
+            }
+            else if (mail && OpenMailForCapture != null && presenter.Mail().FirstOrDefault(m => m.MailId == OpenMailForCapture) is MailView open)
+            {
+                // Para las capturas: ese correo abierto (la citación del juzgado, D8-E2c-2).
+                DrawMessage(open);
             }
             else if (mail)
             {
@@ -1561,6 +1569,18 @@ namespace MistakesLife.Unity
             {
                 Space(_body, 12f);
                 Pieces.Row(_body, message.Attachment, ruling.Stamp, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenDisability.Invoke(presenter, ruling));
+            }
+
+            // O la citación del juzgado (D8-E2c-2): el papel con el tribunal, el rol, las partes,
+            // el mes de la audiencia (nunca el día) y la materia, con su timbre "Citado".
+            CourtSummonsView? summons = message.Attachment.Length > 0 ? presenter.MailCourtSummons(message.Index) : null;
+            if (summons != null)
+            {
+                Space(_body, 12f);
+                RectTransform paper = Pieces.Record(_body, presenter.Text("ui.noche.citacion.titulo"),
+                    new[] { summons.Court, summons.Rit, summons.Parties, summons.When }, summons.Matter);
+                RectTransform stamp = Pieces.ReceiptStamp(paper, summons.Stamp, true, true);
+                Moves.StampHit(stamp, 0.4f);
             }
 
             // O la resolución de Senadis (D8-3b parte 3): abre la hoja de esa ayuda, con su timbre de hoy.

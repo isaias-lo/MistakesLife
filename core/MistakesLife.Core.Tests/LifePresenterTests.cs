@@ -330,12 +330,12 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Lugar_ConTrabajo_EsElTrabajoAunqueEstudie()
         {
-            // No depende de una sola semilla: se juegan vidas hasta que una consigue trabajo
-            // (con la semilla 7 sola, un cambio de contenido en main dejó la vida sin trabajo).
-            LifePresenter? working = null;
-            for (ulong seed = 7; seed < 27 && working == null; seed++)
+            // No depende de una semilla fija (docs/trabajo-en-paralelo.md): eligiendo siempre la primera
+            // opción, una vida puede no trabajar nunca; se prueba con varias hasta una que consiga pega.
+            LifePresenter? presenter = null;
+            foreach (ulong seed in new ulong[] { 7, 8, 9, 10, 11, 12 })
             {
-                LifePresenter presenter = NewGame(seed);
+                presenter = NewGame(seed);
                 for (int step = 0; step < 5000 && presenter.Session.World.Player.Job == null && presenter.Phase != LifePhase.Over && presenter.Phase != LifePhase.ChoosingHeir; step++)
                 {
                     if (presenter.Phase == LifePhase.Choosing)
@@ -350,14 +350,13 @@ namespace MistakesLife.Core.Tests
 
                 if (presenter.Session.World.Player.Job != null)
                 {
-                    working = presenter;
+                    break;
                 }
             }
 
-            Assert.NotNull(working);
-            Assert.Equal(DailyPlace.Work, working!.Snapshot().DailyPlace);
+            Assert.NotNull(presenter!.Session.World.Player.Job);
+            Assert.Equal(DailyPlace.Work, presenter.Snapshot().DailyPlace);
         }
-
         [Fact]
         public void Trabajo_SinTrabajo_NoHayLugarDeTrabajo()
         {

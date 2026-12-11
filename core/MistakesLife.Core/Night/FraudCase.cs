@@ -37,6 +37,18 @@ namespace MistakesLife.Core.Night
         /// <summary>Si cuando te robaron tenías al menos uno de los dos cuidados (bloqueo o claves fuera del celular).</summary>
         public bool HadSomeCare { get; internal set; }
 
+        /// <summary>Si cuando te robaron tenías el bloqueo de pantalla (D8-E2c, "Tus pruebas" en la audiencia).</summary>
+        public bool HadLock { get; internal set; }
+
+        /// <summary>Si cuando te robaron tenías tus claves fuera del celular (D8-E2c).</summary>
+        public bool HadKeys { get; internal set; }
+
+        /// <summary>Si bloqueaste todo a tiempo esa noche (D8-E2c).</summary>
+        public bool BlockedInTime { get; internal set; }
+
+        /// <summary>Quien juzga la causa con el banco (D8-E2c): una persona con nombre y cara, null si no hubo juicio.</summary>
+        public int? JudgeId { get; internal set; }
+
         /// <summary>Si reclamaste al banco.</summary>
         public bool Claimed { get; internal set; }
 

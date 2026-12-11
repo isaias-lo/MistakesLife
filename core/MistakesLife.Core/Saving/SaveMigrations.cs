@@ -626,9 +626,13 @@ namespace MistakesLife.Core.Saving
             // sin recuerdo.
             [107] = save => { },
 
-            // 108 → 109: MiTubo, la parte gratis (ver videos, me gusta, suscribirse, comentar). Una partida
-            // vieja no abrió nunca la app y nadie de su gente tiene canal todavía: se lee sin nada.
+            // 108 → 109: el juicio con el banco con su jueza o juez y "Tus pruebas" (D8-E2c-2). Un fraude guardado
+            // se lee sin quien juzga (la audiencia sale sin su cara) y sin el detalle de cada cuidado.
             [108] = save => { },
+
+            // 109 → 110: MiTubo, la parte gratis (ver videos, me gusta, suscribirse, comentar). Una partida
+            // vieja no abrió nunca la app y nadie de su gente tiene canal todavía: se lee sin nada.
+            [109] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

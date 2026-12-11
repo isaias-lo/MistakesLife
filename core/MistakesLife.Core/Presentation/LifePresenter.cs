@@ -892,6 +892,11 @@ namespace MistakesLife.Core.Presentation
                 return BoardScene(captionKey);
             }
 
+            if (momentPlace == Night.FraudRules.CourtPlace)
+            {
+                return CourtScene(captionKey);
+            }
+
             if (momentPlace == StockMeetingRules.MeetingPlace)
             {
                 return StockMeetingScene(person, captionKey);
