@@ -69,6 +69,21 @@ namespace MistakesLife.Core.Presentation
         public string? Place { get; internal set; }
 
         /// <summary>
+        /// Cuándo pasó el momento ("semana 2 de marzo"): al juntar los momentos del período, uno puede
+        /// haber pasado antes del cierre en que se vive.
+        /// </summary>
+        public string When { get; internal set; } = string.Empty;
+
+        /// <summary>Si el momento pasó antes de esta semana (se juntó para el cierre del período).</summary>
+        public bool HappenedEarlier { get; internal set; }
+
+        /// <summary>En qué lugar de la tanda del período va este momento (1 = el primero).</summary>
+        public int BatchPosition { get; internal set; } = 1;
+
+        /// <summary>Cuántos momentos salieron juntos al cerrar el período (1 si es uno solo).</summary>
+        public int BatchSize { get; internal set; } = 1;
+
+        /// <summary>
         /// Si se puede elegir "hacer esto siempre" (una regla propia): no en un día clave ni
         /// en un error que vuelve, que se viven cada vez.
         /// </summary>

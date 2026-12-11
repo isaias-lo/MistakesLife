@@ -219,8 +219,8 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>
-        /// Avanza hasta que pase algo (un evento, la muerte), con un máximo de
-        /// <see cref="MaxYearsPerStep"/> años. Devuelve las semanas que pasaron.
+        /// Vive <see cref="MaxYearsPerStep"/> año completo: los momentos que pasen se juntan y salen
+        /// seguidos al final (solo la muerte lo corta antes). Devuelve las semanas que pasaron.
         /// </summary>
         public int AdvanceUntilSomething() => Advance(MaxYearsPerStep * GameDate.WeeksPerYear);
 
@@ -1358,13 +1358,14 @@ namespace MistakesLife.Core.Presentation
         public int AdvanceWeek() => Advance(1);
 
         /// <summary>
-        /// "Seguir un mes": avanza hasta el comienzo del mes que viene, o antes si pasa algo
-        /// importante (un evento, la muerte). Devuelve las semanas que pasaron.
+        /// "Seguir un mes": vive el mes completo, hasta el comienzo del mes que viene; los momentos
+        /// del mes salen juntos al final, el clave primero (solo la muerte lo corta antes).
+        /// Devuelve las semanas que pasaron.
         /// </summary>
         public int AdvanceMonth() => Advance(Session.World.Date.WeeksToNextMonth);
 
         /// <summary>
-        /// "Un año": avanza un año, o menos si pasa algo importante. Es lo mismo que
+        /// "Un año": vive un año completo y los momentos salen juntos al final. Es lo mismo que
         /// <see cref="AdvanceUntilSomething"/> (como mucho <see cref="MaxYearsPerStep"/> año).
         /// </summary>
         public int AdvanceYear() => AdvanceUntilSomething();
@@ -6213,7 +6214,8 @@ namespace MistakesLife.Core.Presentation
 
             int year = Session.World.Date.Year;
             int playerId = Session.World.PlayerId;
-            int weeks = Session.Advance(maxWeeks);
+            // El período se vive completo y los momentos salen juntos al final (Isaias, 10-12-2026).
+            int weeks = Session.AdvancePeriod(maxWeeks);
             if (Session.World.Date.Year > year && Session.World.PlayerId == playerId)
             {
                 _closedChapter = Chapter(Session.World.Date.Year - 1);
@@ -6544,7 +6546,21 @@ namespace MistakesLife.Core.Presentation
                 UrgentOptions = pending.AvailableOptions.Select(i => definition.Options[i].Urgent).ToList(),
                 Origin = seed == null ? null : OriginOf(seed),
                 QuizOption = QuizPosition(pending, definition),
+                When = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(pending.Date), T("ui.mes." + pending.Date.Month)),
+                HappenedEarlier = pending.Date.TotalWeeks < Session.World.Date.TotalWeeks - 1,
+                BatchPosition = BatchPosition(),
+                BatchSize = Math.Max(Session.MomentsInBatch, Session.MomentsWaiting),
             };
+        }
+
+        /// <summary>
+        /// En qué lugar de la tanda del período va el momento que se vive (desde 1). Si la partida se
+        /// abrió a mitad de tanda, cuenta desde los que quedan.
+        /// </summary>
+        private int BatchPosition()
+        {
+            int size = Math.Max(Session.MomentsInBatch, Session.MomentsWaiting);
+            return size - Session.MomentsWaiting + 1;
         }
 
         /// <summary>La posición de la opción que resuelve la tarea con preguntas (D5b2); null si el momento no la tiene.</summary>
