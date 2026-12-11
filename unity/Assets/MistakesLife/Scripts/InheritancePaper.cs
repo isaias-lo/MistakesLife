@@ -43,6 +43,13 @@ namespace MistakesLife.Unity
                 UiFactory.Label(parent, view.TodayLine, TextSize.Body, Theme.MutedInk, FontStyles.Italic);
             }
 
+            if (view.KeepsakeLine.Length > 0)
+            {
+                // El recuerdo de la familia (idea 13): el objeto ya está en tu pieza en 3D; aquí se dice de quién era.
+                Pieces.Section(parent, presenter.Text("ui.herencia.recuerdo"));
+                UiFactory.Label(parent, view.KeepsakeLine, TextSize.Body, Theme.Ink);
+            }
+
             if (view.HomeLabel.Length > 0)
             {
                 // La casa en comunidad (F2c-3): su propio papel, con lo que pasó con ella.

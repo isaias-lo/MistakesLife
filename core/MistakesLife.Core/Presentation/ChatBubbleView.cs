@@ -17,5 +17,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Cuándo fue, como separador del día: "Esta semana", "Hace 2 meses".</summary>
         public string Day { get; }
+
+        /// <summary>
+        /// El comprobante que viene como foto con este mensaje (idea 56), o null. Lo dice el
+        /// <c>"comprobante"</c> del mensaje en el paquete.
+        /// </summary>
+        public ChatReceiptView? Receipt { get; internal set; }
     }
 }

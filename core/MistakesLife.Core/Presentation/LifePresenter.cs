@@ -67,7 +67,7 @@ namespace MistakesLife.Core.Presentation
             "ui.nacer.familia.residencia", "ui.nacer.familia.con_abuelos", "ui.nacer.familia.un_hermano", "ui.nacer.familia.una_hermana",
             "ui.nacer.familia.hermanos",
             "ui.nacer.paso", "ui.nacer.siguiente", "ui.nacer.nacer", "ui.nacer.volver", "ui.nacer.como_naces", "ui.nacer.desde_cuando", "ui.nacer.como_vives", "ui.nacer.fila.pais", "ui.nacer.fila.pais_azar", "ui.nacer.fila.comuna", "ui.nacer.fila.comuna_azar", "ui.nacer.fila.familia", "ui.nacer.fila.familia_azar", "ui.nacer.fila.nombre", "ui.nacer.fila.empieza", "ui.nacer.fila.empieza_nacer", "ui.nacer.al_azar", "ui.nacer.al_azar_linea", "ui.nacer.crear", "ui.nacer.crear_linea", "ui.nacer.desde_nace", "ui.nacer.desde_nace_linea", "ui.nacer.desde_18", "ui.nacer.desde_18_linea", "ui.nacer.intensa", "ui.nacer.intensa_linea", "ui.nacer.agil", "ui.nacer.agil_linea", "ui.nacer.pronto", "ui.nacer.elegida",
-            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres", "ui.costumbre.titulo", "ui.costumbre.mas", "ui.costumbre.nota", "ui.costumbre.recorte", "ui.boton.una_semana", "ui.boton.mes_corto",
+            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres", "ui.costumbre.titulo", "ui.costumbre.mas", "ui.costumbre.nota", "ui.costumbre.recorte", "ui.boton.una_semana", "ui.boton.mes_corto", "ui.costumbre.ano.kicker", "ui.costumbre.ano.total", "ui.costumbre.ano.total.uno", "ui.costumbre.ano.con", "ui.costumbre.ano.solo", "ui.costumbre.ano.gente", "ui.costumbre.ano.repetiste", "ui.costumbre.ano.por_que", "ui.costumbre.vez", "ui.costumbre.veces", "ui.costumbre.racha.veces", "ui.costumbre.racha.anos", "ui.costumbre.racha.titulo", "ui.costumbre.racha.nota", "ui.costumbre.aviso.app", "ui.costumbre.aviso.tu", "ui.costumbre.aviso.cuenta",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
@@ -219,8 +219,8 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>
-        /// Avanza hasta que pase algo (un evento, la muerte), con un máximo de
-        /// <see cref="MaxYearsPerStep"/> años. Devuelve las semanas que pasaron.
+        /// Vive <see cref="MaxYearsPerStep"/> año completo: los momentos que pasen se juntan y salen
+        /// seguidos al final (solo la muerte lo corta antes). Devuelve las semanas que pasaron.
         /// </summary>
         public int AdvanceUntilSomething() => Advance(MaxYearsPerStep * GameDate.WeeksPerYear);
 
@@ -1358,13 +1358,14 @@ namespace MistakesLife.Core.Presentation
         public int AdvanceWeek() => Advance(1);
 
         /// <summary>
-        /// "Seguir un mes": avanza hasta el comienzo del mes que viene, o antes si pasa algo
-        /// importante (un evento, la muerte). Devuelve las semanas que pasaron.
+        /// "Seguir un mes": vive el mes completo, hasta el comienzo del mes que viene; los momentos
+        /// del mes salen juntos al final, el clave primero (solo la muerte lo corta antes).
+        /// Devuelve las semanas que pasaron.
         /// </summary>
         public int AdvanceMonth() => Advance(Session.World.Date.WeeksToNextMonth);
 
         /// <summary>
-        /// "Un año": avanza un año, o menos si pasa algo importante. Es lo mismo que
+        /// "Un año": vive un año completo y los momentos salen juntos al final. Es lo mismo que
         /// <see cref="AdvanceUntilSomething"/> (como mucho <see cref="MaxYearsPerStep"/> año).
         /// </summary>
         public int AdvanceYear() => AdvanceUntilSomething();
@@ -5896,7 +5897,10 @@ namespace MistakesLife.Core.Presentation
             }
 
             var bubbles = (chat?.Messages ?? (IReadOnlyList<Devices.ChatMessage>)Array.Empty<Devices.ChatMessage>())
-                .Select(m => new ChatBubbleView(ChatText(player, otherId, m), m.FromPlayer, WhenLabel(Session.World.Date.WeeksSince(m.Date))))
+                .Select(m => new ChatBubbleView(ChatText(player, otherId, m), m.FromPlayer, WhenLabel(Session.World.Date.WeeksSince(m.Date)))
+                {
+                    Receipt = m.FromPlayer ? null : ChatReceipt(player, m),
+                })
                 .ToList();
             ChatDefinition? awaiting = chat?.AwaitingReply == null ? null : Session.Content.Chat(chat.AwaitingReply);
             bool eventFirst = Session.Pending != null;
@@ -6210,7 +6214,8 @@ namespace MistakesLife.Core.Presentation
 
             int year = Session.World.Date.Year;
             int playerId = Session.World.PlayerId;
-            int weeks = Session.Advance(maxWeeks);
+            // El período se vive completo y los momentos salen juntos al final (Isaias, 10-12-2026).
+            int weeks = Session.AdvancePeriod(maxWeeks);
             if (Session.World.Date.Year > year && Session.World.PlayerId == playerId)
             {
                 _closedChapter = Chapter(Session.World.Date.Year - 1);
@@ -6541,7 +6546,21 @@ namespace MistakesLife.Core.Presentation
                 UrgentOptions = pending.AvailableOptions.Select(i => definition.Options[i].Urgent).ToList(),
                 Origin = seed == null ? null : OriginOf(seed),
                 QuizOption = QuizPosition(pending, definition),
+                When = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(pending.Date), T("ui.mes." + pending.Date.Month)),
+                HappenedEarlier = pending.Date.TotalWeeks < Session.World.Date.TotalWeeks - 1,
+                BatchPosition = BatchPosition(),
+                BatchSize = Math.Max(Session.MomentsInBatch, Session.MomentsWaiting),
             };
+        }
+
+        /// <summary>
+        /// En qué lugar de la tanda del período va el momento que se vive (desde 1). Si la partida se
+        /// abrió a mitad de tanda, cuenta desde los que quedan.
+        /// </summary>
+        private int BatchPosition()
+        {
+            int size = Math.Max(Session.MomentsInBatch, Session.MomentsWaiting);
+            return size - Session.MomentsWaiting + 1;
         }
 
         /// <summary>La posición de la opción que resuelve la tarea con preguntas (D5b2); null si el momento no la tiene.</summary>

@@ -584,6 +584,7 @@ namespace MistakesLife.Unity.Editor
             }
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular.png"), phone: PhoneCapture.Home);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-entrada.png"), phone: PhoneCapture.Entrance);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-correo.png"), phone: PhoneCapture.Mail);
 
             // Mensajito: la lista de chats con la gente de su vida, y la conversación de más arriba.
@@ -684,6 +685,7 @@ namespace MistakesLife.Unity.Editor
             count += WitnessCard(content, folder);
             count += MomentScenes(content, folder);
             count += DisabilityBoard(content, folder);
+            count += NightScreens(content, folder);
             count += StockMeetingRoom(content, folder);
             count += GeneralManagerRoom(content, folder);
             count += MomentTones(content, folder);
@@ -1040,6 +1042,140 @@ namespace MistakesLife.Unity.Editor
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// D8-E2c parte 1, las pantallas del robo: la vuelta como cajas (pantalla-noche-vuelta.png), sin
+        /// celular con sus pasos (pantalla-noche-robo.png), el recibo del seguro (pantalla-noche-seguro.png),
+        /// lo que hicieron con tu celular en la app del banco (pantalla-noche-fraude.png), tu reclamo
+        /// (pantalla-noche-reclamo.png), tus escudos (pantalla-noche-escudos.png) y el comprobante de tu
+        /// mamá (pantalla-noche-mama.png). Una vida propia de Chile de 30 años con cuenta y celular; cada
+        /// captura usa una copia, para que una no le cambie nada a la otra.
+        /// </summary>
+        private static int NightScreens(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 3, "pais.chile"));
+            if (!LiveUntil(life, content, null, 30) || !Settle(life, content, null))
+            {
+                Debug.LogWarning("Capturas: la vida de Chile no llegó a los 30; no salen las pantallas de la noche.");
+                return 0;
+            }
+
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (player.Account == null)
+            {
+                RunEffect(content, life, "jugador.abrir_cuenta('banco.chile.nacional')");
+            }
+
+            RunEffect(content, life, "jugador.dar_celular()");
+            player.Move(world.Date, "movimiento.prueba", 600000 - player.Money);
+
+            // Sin cuidados (sin bloqueo ni claves fuera del celular), como en NightScreenTests: así se ve todo lo que se llevan.
+            player.ClearFlag(MistakesLife.Core.Night.FraudRules.LockFlag);
+            player.ClearFlag(MistakesLife.Core.Night.FraudRules.KeysFlag);
+            player.ClearFlag(MistakesLife.Core.Night.FraudRules.SecondKeyFlag);
+            player.ClearFlag(MistakesLife.Core.Night.FraudRules.BlockedInTimeFlag);
+            FraudDefinition? fraud = MistakesLife.Core.Night.FraudRules.Of(content, player);
+            if (fraud == null)
+            {
+                Debug.LogWarning("Capturas: Chile no tiene la parte del fraude; no salen las pantallas de la noche.");
+                return 0;
+            }
+
+            byte[] saved = life.Session.SaveToBytes();
+            LifePresenter Copy() => new LifePresenter(LifeSession.LoadFromBytes(content, saved));
+            int count = 0;
+
+            LifePresenter ride = Copy();
+            RunEffect(content, ride, "jugador.salir_de_noche('tarde')");
+            count += WaitForMoment(ride, "evento.chile.noche.vuelta") ? CaptureScreen(content, ride, false, Path.Combine(folder, "pantalla-noche-vuelta.png")) : 0;
+
+            LifePresenter theft = Copy();
+            theft.Session.World.Player.NightStep = MistakesLife.Core.Night.NightRules.Theft;
+            count += WaitForMoment(theft, "evento.chile.noche.hurto") ? CaptureScreen(content, theft, false, Path.Combine(folder, "pantalla-noche-robo.png")) : 0;
+
+            LifePresenter insurance = Copy();
+            RunEffect(content, insurance, "jugador.contratar('servicio.seguro_celular.robo')");
+            RunEffect(content, insurance, "jugador.perder_celular()");
+            RunEffect(content, insurance, "jugador.denunciar('denuncia.robo_celular')");
+            insurance.Session.World.Player.NightStep = MistakesLife.Core.Night.FraudRules.InsuranceStep;
+            count += WaitForMoment(insurance, "evento.chile.noche.seguro_celular") ? CaptureScreen(content, insurance, false, Path.Combine(folder, "pantalla-noche-seguro.png")) : 0;
+
+            LifePresenter emptied = Copy();
+            MistakesLife.Core.Characters.Character victim = emptied.Session.World.Player;
+            MistakesLife.Core.Night.FraudRules.Commit(emptied.Session.World, content, victim, fraud);
+            victim.NightStep = MistakesLife.Core.Night.FraudRules.FraudStep;
+            count += WaitForMoment(emptied, "evento.chile.noche.fraude") ? CaptureScreen(content, emptied, false, Path.Combine(folder, "pantalla-noche-fraude.png")) : 0;
+
+            LifePresenter claim = Copy();
+            MistakesLife.Core.Night.FraudRules.Commit(claim.Session.World, content, claim.Session.World.Player, fraud);
+            MistakesLife.Core.Night.FraudRules.Claim(claim.Session.World, content, claim.Session.World.Player);
+            count += CaptureScreen(content, claim, false, Path.Combine(folder, "pantalla-noche-reclamo.png"), night: "reclamo");
+
+            LifePresenter shields = Copy();
+            RunEffect(content, shields, "jugador.contratar('servicio.seguro_celular.robo')");
+            RunEffect(content, shields, "jugador.contratar('servicio.seguro_banco.apoyo')");
+            RunEffect(content, shields, "jugador.cobrar_seguro_banco(20000)");
+            count += CaptureScreen(content, shields, false, Path.Combine(folder, "pantalla-noche-escudos.png"), night: "escudos");
+
+            LifePresenter mom = Copy();
+            MistakesLife.Core.Worlds.World momWorld = mom.Session.World;
+            MistakesLife.Core.Characters.Character child = momWorld.Player;
+            MistakesLife.Core.Characters.Character? mother = child.MotherId == null ? null : momWorld.GetCharacter(child.MotherId.Value);
+            if (mother != null && mother.IsAlive)
+            {
+                mother.Money = 1000000;
+                MistakesLife.Core.Night.FraudRules.Commit(momWorld, content, child, fraud);
+                child.Chats ??= new MistakesLife.Core.Devices.ChatInbox(0);
+                child.Chats.Receive(mother.Id, momWorld.Date, "chat.madre.fraude_plata", expectsReply: true);
+                count += CaptureScreen(content, mom, false, Path.Combine(folder, "pantalla-noche-mama.png"), phone: PhoneCapture.Chat);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: la vida de prueba no tiene mamá viva; no sale pantalla-noche-mama.png.");
+            }
+
+            return count;
+        }
+
+        /// <summary>Aplica un efecto del lenguaje de contenido a la vida de prueba (como lo haría un momento).</summary>
+        private static void RunEffect(ContentDatabase content, LifePresenter life, string effect)
+        {
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            Effect.Parse(effect).Apply(new EventScope(world, content, world.Player, null, readOnly: false));
+        }
+
+        /// <summary>Avanza semana a semana (contestando lo demás con la primera opción) hasta que llega ese momento.</summary>
+        private static bool WaitForMoment(LifePresenter life, string eventId, int weeks = 4)
+        {
+            for (int week = 0; week <= weeks; week++)
+            {
+                for (int moment = 0; moment < 20 && life.Phase == LifePhase.Choosing; moment++)
+                {
+                    if (life.Session.Pending?.EventId == eventId)
+                    {
+                        return true;
+                    }
+
+                    life.Choose(0);
+                }
+
+                if (life.Phase != LifePhase.Living)
+                {
+                    break;
+                }
+
+                life.Session.Advance(1);
+            }
+
+            if (life.Session.Pending?.EventId == eventId)
+            {
+                return true;
+            }
+
+            Debug.LogWarning($"Capturas: no llegó el momento {eventId}; falta su pantalla de la noche.");
+            return false;
         }
 
         /// <summary>
@@ -2708,6 +2844,16 @@ namespace MistakesLife.Unity.Editor
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-herencia.png"), folderPaper: inheritance);
                     }
 
+                    // El recuerdo de la familia (idea 13): el objeto que te quedó, en tu pieza.
+                    if (MistakesLife.Core.Economy.KeepsakeRules.Latest(player) != null)
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-recuerdo-pieza.png"));
+                    }
+                    else
+                    {
+                        Debug.LogWarning("Capturas: la herencia no dejó recuerdo; no sale pantalla-recuerdo-pieza.png.");
+                    }
+
                     count += InheritedHomeNotary(content, life, folder);
                 }
             }
@@ -2838,6 +2984,30 @@ namespace MistakesLife.Unity.Editor
             }
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo-costumbre.png"), chapter: true);
+
+            // Tu año por costumbre (idea 41): la tarjeta que llega después de tu año en cifras.
+            if (life.HabitYear(session.World.Date.Year - 1) != null)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-costumbre-ano.png"), habitYear: true);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: la costumbre no decidió nada el año pasado; no sale pantalla-costumbre-ano.png.");
+            }
+
+            // La racha de tu costumbre (idea 38), en la ficha de alguien con quien la costumbre repite lo mismo.
+            int? streak = session.World.Characters.Where(c => c.Id != session.World.PlayerId && c.IsAlive)
+                .Select(c => (int?)c.Id).FirstOrDefault(id => life.HabitStreak(id!.Value) != null);
+            if (streak.HasValue)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-costumbre-racha.png"), person: streak.Value);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: la costumbre no tiene racha con nadie; no sale pantalla-costumbre-racha.png.");
+            }
+
+            bool notice = false;
             for (int i = 0; i < 24; i++)
             {
                 while (life.Phase == LifePhase.Choosing)
@@ -2845,10 +3015,18 @@ namespace MistakesLife.Unity.Editor
                     life.Choose(Pick(life, content, null));
                 }
 
+                // Lo que llegue desde aquí es lo que avisa el resumen de tu costumbre (idea 44).
+                life.TakeNotices();
                 int start = session.World.Date.TotalWeeks;
                 life.AdvanceMonth();
                 int weeks = session.World.Date.TotalWeeks - start;
-                if (life.Phase == LifePhase.Living && life.RecentHabits(weeks).Count > 0)
+                if (life.Phase == LifePhase.Living && life.RecentHabits(weeks).Count > 1 && !notice)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-costumbre-aviso.png"), bank: BankCapture.Notice);
+                    notice = true;
+                }
+
+                if (life.Phase == LifePhase.Living && life.RecentHabits(weeks).Count > 0 && notice)
                 {
                     return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vida-agil.png"), monthWeeks: weeks);
                 }
@@ -2922,6 +3100,7 @@ namespace MistakesLife.Unity.Editor
         {
             None,
             Home,
+            Entrance,
             Mail,
             Chats,
             Chat,
@@ -3032,7 +3211,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -3079,6 +3258,10 @@ namespace MistakesLife.Unity.Editor
                     else if (phone == PhoneCapture.CallLog)
                     {
                         screen.OpenCallLogForCapture();
+                    }
+                    else if (phone == PhoneCapture.Entrance)
+                    {
+                        screen.OpenAppEntranceForCapture();
                     }
                     else if (phone == PhoneCapture.JobPortal || phone == PhoneCapture.JobPosting || phone == PhoneCapture.JobApplications)
                     {
@@ -3152,6 +3335,15 @@ namespace MistakesLife.Unity.Editor
                     screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : 0, bank == BankCapture.Movements);
                 }
 
+                if (night == "reclamo")
+                {
+                    screen.OpenFraudClaimForCapture();
+                }
+                else if (night == "escudos")
+                {
+                    screen.OpenShieldsForCapture();
+                }
+
                 if (court)
                 {
                     screen.OpenCourtForCapture();
@@ -3180,6 +3372,16 @@ namespace MistakesLife.Unity.Editor
                 if (cards)
                 {
                     screen.ShowCardsForCapture();
+                }
+
+                if (habitYear)
+                {
+                    screen.ShowHabitYearForCapture();
+                }
+
+                if (person >= 0)
+                {
+                    screen.OpenPersonForCapture(person);
                 }
 
                 if (studies >= 0)

@@ -84,6 +84,7 @@ namespace MistakesLife.Core.Analysis
             long searchWeeks = 0, searchInterviews = 0;
             var stops = new double[SimulationReport.PaceStages.Length];
             var stageYears = new double[SimulationReport.PaceStages.Length];
+            var cards = new double[SimulationReport.PaceStages.Length];
 
             // Las vidas se juegan de a varias a la vez (una por procesador): cada una tiene su
             // propia semilla y no comparte nada que cambie, así que da lo mismo que de a una.
@@ -109,6 +110,7 @@ namespace MistakesLife.Core.Analysis
                 for (int st = 0; st < stops.Length; st++)
                 {
                     stops[st] += run.Stops[st];
+                    cards[st] += run.Cards[st];
                 }
 
                 report.JobSearchHires += run.JobSearchHires;
@@ -364,6 +366,7 @@ namespace MistakesLife.Core.Analysis
             for (int st = 0; st < stops.Length; st++)
             {
                 report.StopsPerYear[st] = stageYears[st] > 0 ? stops[st] / stageYears[st] : (double?)null;
+                report.CardsPerYear[st] = stageYears[st] > 0 ? cards[st] / stageYears[st] : (double?)null;
             }
             report.AverageAnnualInflation = inflationLives == 0 ? 0 : inflation / inflationLives;
             report.AverageContributionDensity = densityLives == 0 ? 0 : density / densityLives;
@@ -400,6 +403,9 @@ namespace MistakesLife.Core.Analysis
 
             /// <summary>Cuántas veces se detuvo el tiempo en cada etapa (<see cref="SimulationReport.PaceStages"/>).</summary>
             public double[] Stops { get; } = new double[SimulationReport.PaceStages.Length];
+
+            /// <summary>Cuántas decisiones chicas llegaron en carta, por etapa de edad.</summary>
+            public double[] Cards { get; } = new double[SimulationReport.PaceStages.Length];
 
             public int JobSearchHires { get; set; }
 
@@ -450,6 +456,7 @@ namespace MistakesLife.Core.Analysis
                 if (session.Cards.Count > 0)
                 {
                     run.Stops[PaceStage(session.PlayerAgeInYears)]++;
+                    run.Cards[PaceStage(session.PlayerAgeInYears)] += session.Cards.Count;
                     while (session.Cards.Count > 0)
                     {
                         session.ChooseCard(0, decider.Choose(session.World, session.Cards[0], chooser));

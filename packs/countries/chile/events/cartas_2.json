@@ -1,0 +1,29 @@
+[
+  {
+    "id": "evento.carta.dolor_espalda",
+    "carta": true,
+    "lugar": "lugar.salud.chile.cesfam",
+    "condiciones": "jugador.edad >= 30",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 5,
+    "opciones": [
+      {
+        "texto": "opcion.carta.dolor_espalda.hora",
+        "tendencia": "jugador.responsabilidad / 2 + 10",
+        "efectos": [
+          "jugador.salud += 2",
+          "jugador.energia -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.dolor_espalda.aguantar",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "jugador.salud -= 1",
+          "jugador.energia -= 1"
+        ]
+      }
+    ]
+  }
+]

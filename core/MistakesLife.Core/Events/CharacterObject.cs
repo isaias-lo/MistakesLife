@@ -16,7 +16,7 @@ namespace MistakesLife.Core.Events
     /// pareja, hijos, adoptado, dinero, trabaja, tipo_trabajo, sueldo, sueldo_liquido,
     /// declaracion_pendiente, declaracion_saldo, hijos_menores, hijos_en_casa, hijos_con_otro,
     /// hijos_a_cargo, hijos_por_acordar, coprogenitor, gastos, meses_en_rojo, meses_en_trabajo,
-    /// ultimo_sueldo, meses_ultimo_trabajo, tipo_ultimo_trabajo, herencia_pendiente,
+    /// ultimo_sueldo, meses_ultimo_trabajo, tipo_ultimo_trabajo, herencia_pendiente, recuerdo_heredado,
     /// vivienda, vivienda_forma (pieza, departamento o casa: la vivienda genérica a la que se parece), arriendo, meses_contrato, cuentas_incluidas, compra,
     /// fondo_pension, pension_estimada, meses_cotizados, jubilado, pension, pension_universal,
     /// deuda, cuotas_deudas, moroso, puede_repactar, amigos, amigo, colega, rival, ex,
@@ -478,6 +478,9 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber(_character.LastJob?.MonthsInJob ?? 0);
                 case "tipo_ultimo_trabajo":
                     return _character.LastJob == null ? Value.Null : Value.FromText(JobKindKey(_character.LastJob.Kind));
+                case "recuerdo_heredado":
+                    // El objeto de la familia que te quedó (herencia, idea 13): 'reloj', 'maquina_coser', 'radio' o nada.
+                    return Economy.KeepsakeRules.Latest(_character) is Economy.InheritanceRecord kept ? Value.FromText(kept.Keepsake) : Value.Null;
                 case "herencia_pendiente":
                     return Value.FromNumber((double)PayrollToday(_character.PendingInheritance, scope));
                 case "tipo_trabajo":

@@ -112,6 +112,12 @@ namespace MistakesLife.Core.Analysis
         /// </summary>
         public double?[] StopsPerYear { get; } = new double?[PaceStages.Length];
 
+        /// <summary>
+        /// Cuántas decisiones chicas llegaron en carta por año (D15-7), en cada etapa de
+        /// <see cref="PaceStages"/> (null si ninguna vida llegó a esa etapa).
+        /// </summary>
+        public double?[] CardsPerYear { get; } = new double?[PaceStages.Length];
+
         /// <summary>Vidas que siguen vivas al final y tienen trabajo (con sueldo).</summary>
         public int Working { get; internal set; }
 
@@ -250,6 +256,18 @@ namespace MistakesLife.Core.Analysis
             }
 
             sb.AppendLine($"- Veces que se detiene el tiempo por año, según la edad: {string.Join("; ", pace)}");
+            var cardsPace = new List<string>();
+            for (int i = 0; i < PaceStages.Length; i++)
+            {
+                if (CardsPerYear[i].HasValue)
+                {
+                    (int from, int to, _) = PaceStages[i];
+                    string ages = to >= 200 ? $"{from}+" : $"{from}-{to - 1}";
+                    cardsPace.Add($"{ages}: {CardsPerYear[i]!.Value.ToString("0.0", ci)}");
+                }
+            }
+
+            sb.AppendLine($"- Decisiones chicas en carta por año, según la edad: {string.Join("; ", cardsPace)}");
             sb.AppendLine($"- Salud / felicidad / inteligencia al final (promedio): {AverageHealth.ToString("0", ci)} / {AverageHappiness.ToString("0", ci)} / {AverageSmarts.ToString("0", ci)}");
             sb.AppendLine($"- Muertes antes de los {FinalAge}: {Deaths}");
             sb.AppendLine($"- Siguen vivos al final: {Alive}; los porcentajes de trabajo, estudio, búsqueda y jubilación son sobre ellos");
