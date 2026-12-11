@@ -623,7 +623,7 @@ namespace MistakesLife.Unity
 
             try
             {
-                _presenter = new LifePresenter(LifeSession.LoadFromBytes(_content!, data));
+                _presenter = new LifePresenter(LifeSession.LoadFromBytes(_content!, data), PlayerLanguage.Of(_content!));
             }
             catch (System.Exception ex)
             {
