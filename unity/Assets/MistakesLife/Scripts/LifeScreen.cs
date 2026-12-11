@@ -389,6 +389,12 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre Tu gente (la lista o la ficha de una persona), para las capturas.</summary>
+        /// <summary>Abre la ficha de esa persona, para las capturas.</summary>
+        public void OpenPersonForCapture(int personId)
+        {
+            _people.Show(_presenter!, personId);
+        }
+
         public void OpenPeopleForCapture(bool card)
         {
             LifePresenter presenter = _presenter!;
@@ -761,12 +767,22 @@ namespace MistakesLife.Unity
                     {
                         _bank.Show(_presenter!);
                     }
+                    else if (notice.AppId == LifePresenter.HabitAppId)
+                    {
+                        // Lo de tu costumbre está en tu diario (idea 44).
+                        ShowHistory(true);
+                    }
                     else
                     {
                         _phone.ShowApp(_presenter!, notice.AppId, notice.Target);
                     }
                 },
                 OpenPhone = () => _phone.Show(_presenter!),
+                Face = id =>
+                {
+                    _habitPhotos ??= new PeoplePhotos(transform);
+                    return _habitPhotos.Of(_presenter!, id);
+                },
             };
             _budget = new BudgetScreen(safe);
             _status = new StatusScreen(safe) { OpenHealth = presenter => _health.Show(presenter) };
@@ -2496,6 +2512,8 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            int closedYear = year.Year;
+
             RectTransform overlay = UiFactory.Overlay(_safe, "Tu año en cifras", Theme.Shade);
             VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(48, 48, 48, 48);
@@ -2519,7 +2537,57 @@ namespace MistakesLife.Unity
             {
                 Sounds.Play(Sound.PageTurn);
                 Moves.PageAway(overlay, 0.45f, 0f);
+
+                // Detrás viene tu año por costumbre, si la costumbre decidió algo ese año (idea 41).
+                OpenHabitYear(presenter, presenter.HabitYear(closedYear));
             });
+        }
+
+        /// <summary>
+        /// Tu año por costumbre (idea 41, de Spotify Wrapped): la tarjeta que llega después de tu año en
+        /// cifras, con cuántas cosas decidió tu costumbre, con quién y lo que más repetiste. Se va al tocarla.
+        /// </summary>
+        private void OpenHabitYear(LifePresenter presenter, HabitYearView? year)
+        {
+            if (year == null)
+            {
+                return;
+            }
+
+            RectTransform overlay = UiFactory.Overlay(_safe, "Tu año por costumbre", Theme.Shade);
+            VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(48, 48, 48, 48);
+            layout.spacing = 24;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            _habitPhotos ??= new PeoplePhotos(transform);
+            RectTransform card = Pieces.HabitYearCard(overlay, year.Kicker, year.Total, year.TotalLabel,
+                presenter.Text("ui.costumbre.ano.gente"), year.People.Select(p => ((Texture?)_habitPhotos.Of(presenter, p.PersonId), p.Name, p.TimesLabel)),
+                presenter.Text("ui.costumbre.ano.repetiste"), year.TopChoice, year.TopChoiceTimes,
+                presenter.Text("ui.costumbre.ano.por_que"), presenter.Text("ui.costumbre.como_la_ultima_vez"), year.AsLastTime,
+                presenter.Text("ui.costumbre.por_como_eres"), year.ByNature);
+            Moves.FadeIn(card.gameObject, 0.35f, 0.1f);
+            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.ano.toca_seguir"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+            hint.alignment = TextAlignmentOptions.Center;
+
+            UnityEngine.UI.Button close = overlay.gameObject.AddComponent<UnityEngine.UI.Button>();
+            close.targetGraphic = overlay.GetComponent<Image>();
+            close.transition = Selectable.Transition.None;
+            close.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                Moves.PageAway(overlay, 0.45f, 0f);
+            });
+        }
+
+        /// <summary>Muestra tu año por costumbre del año pasado, para las capturas.</summary>
+        public void ShowHabitYearForCapture()
+        {
+            OpenHabitYear(_presenter!, _presenter!.HabitYear(_presenter.Session.World.Date.Year - 1));
         }
 
         /// <summary>Muestra tu año en cifras sin esperar a enero de verdad, para las capturas.</summary>
