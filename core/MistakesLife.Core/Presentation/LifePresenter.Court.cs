@@ -107,9 +107,12 @@ namespace MistakesLife.Core.Presentation
                     lines.Add(new CourtLineView(Text("ui.noche.sentencia.devuelves"), MoneyText(-fraud.Refunded), false));
                 }
 
-                if (fraud.LoanDebt > 0)
+                // Lo que de verdad queda del crédito a tu nombre (la parte que el banco anuló al reclamar ya no está).
+                string? debtType = fraud.Loan > 0 ? Economy.BankRules.BanksFor(Session.Content, player)?.Loan?.Debt : null;
+                decimal owed = debtType == null ? 0 : player.Debts.Where(d => d.TypeId == debtType).Sum(d => d.Balance);
+                if (owed > 0)
                 {
-                    lines.Add(new CourtLineView(Text("ui.noche.sentencia.credito"), Text("ui.noche.sentencia.sigue", MoneyLabel(fraud.LoanDebt)), false));
+                    lines.Add(new CourtLineView(Text("ui.noche.sentencia.credito"), Text("ui.noche.sentencia.sigue", MoneyLabel(owed)), false));
                 }
             }
 
@@ -147,16 +150,16 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
-            // La audiencia es la etapa que espera después de la suspensión: se dice el mes, nunca el día.
+            // La audiencia llega cuando se cumple su plazo (las semanas de la suspensión y las suyas, como en
+            // CourtSystem y causa_en): se dice el mes, nunca el día.
             int weeks = 0;
             foreach (CourtStageDefinition stage in type!.Stages)
             {
+                weeks += stage.Weeks;
                 if (stage.Id == "audiencia")
                 {
                     break;
                 }
-
-                weeks += stage.Weeks;
             }
 
             string bank = player.Account == null ? string.Empty : T(player.Account.BankId);

@@ -321,6 +321,11 @@ namespace MistakesLife.Core.Tests
             Assert.StartsWith("Se cita a las partes a audiencia en ", summons.When);
             Assert.Contains("Ley 20.009", summons.Matter);
             Assert.Equal("Citado", summons.Stamp);
+
+            // El mes de la citación es el mes en que de verdad llega la audiencia.
+            Assert.NotNull(WaitFor(session, "evento.chile.noche.fraude_audiencia", 20));
+            string month = new LifePresenter(session).Header().Date.Split(' ')[0].ToLowerInvariant();
+            Assert.Contains(" " + month + ".", summons.When.ToLowerInvariant());
         }
 
         [Fact]
