@@ -515,6 +515,128 @@ namespace MistakesLife.Unity
         private const float HabitStampTurn = -2f;
         private const int HabitFaceWidth = 96;
 
+        private const int HabitYearFaceWidth = 72;
+
+        /// <summary>
+        /// Tu año por costumbre (idea 41, de Spotify Wrapped, aprobada por Isaias el 10-12-2026): la
+        /// tarjeta que llega después de tu año en cifras. El número grande de cosas que decidió tu
+        /// costumbre, con quién (foto carnet y cuántas veces), lo que más repetiste y dos cajas que se
+        /// comparan: cuántas repitieron lo tuyo y cuántas salieron de cómo eres. Todo dice con palabras
+        /// qué es; el color solo acompaña.
+        /// </summary>
+        /// <param name="people">Foto, "Con Sebastián" o "Tú solo", y "5 veces".</param>
+        public static RectTransform HabitYearCard(Transform parent, string kicker, int total, string totalLabel,
+            string peopleTitle, IEnumerable<(Texture? Face, string Name, string Times)> people,
+            string repeatTitle, string topChoice, string topTimes,
+            string whyTitle, string asLastLabel, int asLast, string byNatureLabel, int byNature)
+        {
+            RectTransform card = Stack(parent, "Tu año por costumbre", 12);
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.HabitPaper;
+            paper.raycastTarget = false;
+            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 28, 32);
+            card.localEulerAngles = new Vector3(0f, 0f, HabitTurn);
+
+            UiFactory.Label(card, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            RectTransform big = Line(card, "Cuántas");
+            big.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.LowerLeft;
+            TextMeshProUGUI number = UiFactory.Label(big, total.ToString(), TextSize.Score, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            KeepWhole(number);
+            TextMeshProUGUI what = UiFactory.Label(big, totalLabel, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
+            what.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            RuleOf(card, Theme.PaperInk, 4);
+
+            bool any = false;
+            foreach ((Texture? face, string name, string times) in people)
+            {
+                if (!any)
+                {
+                    UiFactory.Label(card, peopleTitle, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+                    any = true;
+                }
+
+                RectTransform row = Line(card, "Con quién");
+                if (face != null)
+                {
+                    Carnet(row, face, HabitYearFaceWidth);
+                }
+
+                TextMeshProUGUI who = UiFactory.Label(row, name, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+                who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                TextMeshProUGUI count = UiFactory.Label(row, times, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+                count.alignment = TextAlignmentOptions.Right;
+                KeepWhole(count);
+            }
+
+            if (topChoice.Length > 0)
+            {
+                RuleOf(card, Theme.PaperRule, 2);
+                UiFactory.Label(card, repeatTitle, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+                RectTransform row = Line(card, "Lo que más repetiste");
+                row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
+                TextMeshProUGUI choice = UiFactory.Label(row, "«" + topChoice + "»", TextSize.Body, Theme.PaperInk, FontStyles.Italic);
+                choice.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                TextMeshProUGUI times = UiFactory.Label(row, topTimes, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+                KeepWhole(times);
+            }
+
+            RuleOf(card, Theme.PaperRule, 2);
+            UiFactory.Label(card, whyTitle, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            RectTransform boxes = Line(card, "Por qué");
+            boxes.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
+            HabitWhyBox(boxes, asLastLabel, asLast, Theme.HabitLastInk, Color.clear);
+            HabitWhyBox(boxes, byNatureLabel, byNature, Theme.HabitYouInk, Theme.HabitYouBack);
+            return card;
+        }
+
+        /// <summary>Una caja de "Por qué" en tu año por costumbre: el número grande y lo que es, con su borde de timbre.</summary>
+        private static void HabitWhyBox(Transform parent, string label, int count, Color ink, Color back)
+        {
+            RectTransform box = Stack(parent, "Caja", 2);
+            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(18, 18, 12, 14);
+            box.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            Image fill = box.gameObject.AddComponent<Image>();
+            fill.sprite = Straight;
+            fill.type = Image.Type.Sliced;
+            fill.color = back;
+            fill.raycastTarget = false;
+            RectTransform border = UiFactory.Child(box, "Borde");
+            border.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(border);
+            Image frame = border.gameObject.AddComponent<Image>();
+            frame.sprite = Frame;
+            frame.type = Image.Type.Sliced;
+            frame.fillCenter = false;
+            frame.color = ink;
+            frame.raycastTarget = false;
+            UiFactory.Label(box, count.ToString(), TextSize.Amount, ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(box, label, TextSize.Note, ink, FontStyles.Bold, Face.Mono);
+        }
+
+        /// <summary>
+        /// La racha de tu costumbre con una persona (idea 38, de Duolingo y Habitica, aprobada por Isaias
+        /// el 10-12-2026), en su ficha: "4 veces seguidas" grande, lo que hace tu costumbre con ella y que
+        /// la racha se rompe cuando decides tú. Un papel de costumbre chico, como un post-it.
+        /// </summary>
+        public static RectTransform HabitStreak(Transform parent, string title, string label, string choice, string note)
+        {
+            RectTransform strip = Stack(parent, "Racha de tu costumbre", 4);
+            Image paper = strip.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.HabitPaper;
+            paper.raycastTarget = false;
+            strip.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(28, 28, 18, 20);
+            strip.localEulerAngles = new Vector3(0f, 0f, HabitTurn);
+            UiFactory.Label(strip, title, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            UiFactory.Label(strip, label, TextSize.Subtitle, Theme.HabitYouInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(strip, choice, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+            UiFactory.Label(strip, note, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            return strip;
+        }
+
         // ─── Cabecera de diario ───
 
         /// <summary>
@@ -2779,9 +2901,10 @@ namespace MistakesLife.Unity
         /// "y N más" si quedan fuera. Debajo asoman dos hojas, como un mazo de avisos: el número
         /// siempre va escrito, las hojas solo acompañan. Devuelve el grupo entero (para cerrarlo).
         /// </summary>
+        /// <param name="faces">La foto carnet de cada línea (el resumen de tu costumbre, idea 44); null si no van caras.</param>
         public static RectTransform NoticeGroup(Transform parent, Color app, string appName, string countLabel,
             IReadOnlyList<string> froms, IReadOnlyList<string> texts, string more, string closeLabel,
-            UnityAction onTap, UnityAction<RectTransform> onClose)
+            UnityAction onTap, UnityAction<RectTransform> onClose, IReadOnlyList<Texture?>? faces = null)
         {
             RectTransform group = Stack(parent, "Avisos agrupados", 0);
             VerticalLayoutGroup layout = group.GetComponent<VerticalLayoutGroup>();
@@ -2793,7 +2916,21 @@ namespace MistakesLife.Unity
             {
                 for (int i = 0; i < froms.Count && i < texts.Count; i++)
                 {
-                    TextMeshProUGUI line = UiFactory.Label(words, "<b>" + froms[i] + "</b>   " + texts[i], TextSize.Body, Theme.Ink);
+                    Transform holder = words;
+                    if (faces != null && i < faces.Count && faces[i] != null)
+                    {
+                        RectTransform row = Line(words, "Línea con cara");
+                        row.GetComponent<HorizontalLayoutGroup>().spacing = 14;
+                        Carnet(row, faces[i], NoticeFaceWidth);
+                        holder = row;
+                    }
+
+                    TextMeshProUGUI line = UiFactory.Label(holder, "<b>" + froms[i] + "</b>   " + texts[i], TextSize.Body, Theme.Ink);
+                    if (holder != words)
+                    {
+                        line.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    }
+
                     line.richText = true;
                     line.textWrappingMode = TextWrappingModes.NoWrap;
                     line.overflowMode = TextOverflowModes.Ellipsis;
@@ -2809,6 +2946,9 @@ namespace MistakesLife.Unity
             NoticeSheet(group, NoticeSheetInset * 2, Theme.NoticeSheetBack);
             return group;
         }
+
+        /// <summary>Ancho de la foto carnet chica de una línea de aviso agrupado.</summary>
+        private const int NoticeFaceWidth = 48;
 
         /// <summary>Cuánto se entra cada hoja que asoma bajo un aviso agrupado, de cada lado.</summary>
         private const int NoticeSheetInset = 22;

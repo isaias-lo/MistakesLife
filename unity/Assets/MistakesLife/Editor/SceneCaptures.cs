@@ -2838,6 +2838,30 @@ namespace MistakesLife.Unity.Editor
             }
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo-costumbre.png"), chapter: true);
+
+            // Tu año por costumbre (idea 41): la tarjeta que llega después de tu año en cifras.
+            if (life.HabitYear(session.World.Date.Year - 1) != null)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-costumbre-ano.png"), habitYear: true);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: la costumbre no decidió nada el año pasado; no sale pantalla-costumbre-ano.png.");
+            }
+
+            // La racha de tu costumbre (idea 38), en la ficha de alguien con quien la costumbre repite lo mismo.
+            int? streak = session.World.Characters.Where(c => c.Id != session.World.PlayerId && c.IsAlive)
+                .Select(c => (int?)c.Id).FirstOrDefault(id => life.HabitStreak(id!.Value) != null);
+            if (streak.HasValue)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-costumbre-racha.png"), person: streak.Value);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: la costumbre no tiene racha con nadie; no sale pantalla-costumbre-racha.png.");
+            }
+
+            bool notice = false;
             for (int i = 0; i < 24; i++)
             {
                 while (life.Phase == LifePhase.Choosing)
@@ -2845,10 +2869,18 @@ namespace MistakesLife.Unity.Editor
                     life.Choose(Pick(life, content, null));
                 }
 
+                // Lo que llegue desde aquí es lo que avisa el resumen de tu costumbre (idea 44).
+                life.TakeNotices();
                 int start = session.World.Date.TotalWeeks;
                 life.AdvanceMonth();
                 int weeks = session.World.Date.TotalWeeks - start;
-                if (life.Phase == LifePhase.Living && life.RecentHabits(weeks).Count > 0)
+                if (life.Phase == LifePhase.Living && life.RecentHabits(weeks).Count > 1 && !notice)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-costumbre-aviso.png"), bank: BankCapture.Notice);
+                    notice = true;
+                }
+
+                if (life.Phase == LifePhase.Living && life.RecentHabits(weeks).Count > 0 && notice)
                 {
                     return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vida-agil.png"), monthWeeks: weeks);
                 }
@@ -3032,7 +3064,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, bool habitYear = false, int person = -1)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -3180,6 +3212,16 @@ namespace MistakesLife.Unity.Editor
                 if (cards)
                 {
                     screen.ShowCardsForCapture();
+                }
+
+                if (habitYear)
+                {
+                    screen.ShowHabitYearForCapture();
+                }
+
+                if (person >= 0)
+                {
+                    screen.OpenPersonForCapture(person);
                 }
 
                 if (studies >= 0)
