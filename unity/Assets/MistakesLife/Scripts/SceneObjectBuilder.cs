@@ -106,6 +106,8 @@ namespace MistakesLife.Unity
             "escena.casa.juguetes" => "ancla.piso",
             "escena.casa.foto_recuerdo" => "ancla.muro_lateral",
             "escena.casa.recuerdo_herencia" => "ancla.muro_lateral",
+            "escena.casa.maquina_coser" => "ancla.muro_lateral",
+            "escena.casa.radio_antigua" => "ancla.muro_lateral",
             "escena.casa.parlante" => "ancla.tele",
             "escena.casa.foto_ahijado" => "ancla.muro_lateral",
             "escena.casa.postal_amigo_lejos" => "ancla.muro_lateral",
@@ -386,6 +388,16 @@ namespace MistakesLife.Unity
                     kit.Box("Punta de minutos", new Vector3(0.09f, 1.93f, 1.39f), new Vector3(0.005f, 0.012f, 0.09f), Color.black);
                     kit.Box("Vara del péndulo", new Vector3(0.08f, 1.7f, 1.35f), new Vector3(0.005f, 0.16f, 0.01f), new Color(0.80f, 0.65f, 0.25f));
                     kit.Ball("Péndulo", new Vector3(0.08f, 1.6f, 1.35f), 0.07f, new Color(0.85f, 0.70f, 0.25f));
+                    break;
+                case "escena.casa.maquina_coser":
+                    // Reserva mínima del modelo de Blender: el mueble de la máquina de coser heredada y la máquina encima.
+                    kit.Box("Mueble de la máquina", new Vector3(0.27f, 0.39f, -0.95f), new Vector3(0.45f, 0.78f, 0.9f), Palette.DarkWood);
+                    kit.Box("Máquina de coser", new Vector3(0.27f, 0.88f, -0.95f), new Vector3(0.12f, 0.2f, 0.36f), new Color(0.05f, 0.05f, 0.06f));
+                    break;
+                case "escena.casa.radio_antigua":
+                    // Reserva mínima del modelo de Blender: la mesita y la radio de madera heredada.
+                    kit.Box("Mesita", new Vector3(0.27f, 0.3f, -0.95f), new Vector3(0.4f, 0.6f, 0.46f), Palette.DarkWood);
+                    kit.Box("Radio antigua", new Vector3(0.27f, 0.75f, -0.95f), new Vector3(0.2f, 0.3f, 0.42f), Palette.Wood);
                     break;
                 case "escena.casa.parlante":
                     // Las fiestas ruidosas de tu casa: el parlante grande en el suelo, al lado de la tele.
