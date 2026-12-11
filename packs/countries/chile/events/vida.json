@@ -594,6 +594,7 @@
   },
   {
     "id": "evento.estudios.matricula_cae",
+    "importante": true,
     "fecha": "01-03",
     "lugar": "lugar.casa",
     "condiciones": "jugador.estudia != nada && jugador.semestres_cursados >= 1 && jugador.semestres_aprobados < jugador.semestres_carrera && jugador.tiene('usa_cae')",
@@ -638,6 +639,7 @@
   },
   {
     "id": "evento.estudios.matricula_pago",
+    "importante": true,
     "fecha": "01-03",
     "lugar": "lugar.casa",
     "condiciones": "jugador.estudia != nada && jugador.semestres_cursados >= 1 && jugador.semestres_aprobados < jugador.semestres_carrera && !jugador.tiene('usa_cae') && !jugador.tiene('gratuidad') && jugador.servicio('servicio.arancel') != 'servicio.arancel.familia'",
@@ -942,6 +944,7 @@
   },
   {
     "id": "evento.robo_celular",
+    "importante": true,
     "variantes": ["evento.robo_celular.2", "evento.robo_celular.3", "evento.robo_celular.4"],
     "condiciones": "jugador.edad >= 12 && jugador.tiene_celular",
     "probabilidad_anual": 0.04,

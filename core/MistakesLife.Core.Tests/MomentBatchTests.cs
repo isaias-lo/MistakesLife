@@ -133,6 +133,7 @@ namespace MistakesLife.Core.Tests
         public void LosMomentosDelAno_SalenJuntos_ElClavePrimero_SinRepetirse()
         {
             int batches = 0;
+            int withImportant = 0;
             for (ulong seed = 1; seed <= 8; seed++)
             {
                 LifePresenter presenter = AdultLife(seed);
@@ -147,9 +148,13 @@ namespace MistakesLife.Core.Tests
                     {
                         batches++;
 
-                        // Los momentos clave van antes que los demás.
-                        List<bool> keys = batch.Select(session.IsKeyMoment).ToList();
-                        Assert.Equal(keys.OrderByDescending(k => k).ToList(), keys);
+                        // Los momentos clave van primero, luego los "importante" y después el resto.
+                        List<int> ranks = batch.Select(session.MomentRank).ToList();
+                        Assert.Equal(ranks.OrderBy(r => r).ToList(), ranks);
+                        if (ranks.Contains(1))
+                        {
+                            withImportant++;
+                        }
 
                         // El mismo momento no se junta dos veces.
                         Assert.Equal(batch.Count, batch.Select(p => p.EventId).Distinct().Count());
@@ -160,6 +165,7 @@ namespace MistakesLife.Core.Tests
             }
 
             Assert.True(batches > 0);
+            Assert.True(withImportant > 0);
         }
 
         [Fact]

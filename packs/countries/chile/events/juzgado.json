@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.chile.casarse",
+    "importante": true,
     "con": "pareja",
     "por_persona": true,
     "condiciones": "jugador.pareja != nada && (jugador.vive_con_pareja || (jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 52)) && jugador.union == nada && jugador.edad >= 20 && jugador.pareja.edad >= 18 && jugador.pareja.carino >= 60",
@@ -166,6 +167,7 @@
   },
   {
     "id": "evento.chile.terminar_auc",
+    "importante": true,
     "veces_maximas": 4,
     "condiciones": "jugador.separado && jugador.union == 'union.chile.auc'",
     "probabilidad_anual": 0.6,

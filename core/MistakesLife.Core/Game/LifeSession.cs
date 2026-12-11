@@ -74,6 +74,7 @@ namespace MistakesLife.Core.Game
             _routine = new RoutineSystem(content);
             _cycle = new WeekCycle()
                 .Register(new YearBookSystem())
+                .Register(new PaceSystem())
                 .Register(new StatusSystem(content))
                 .Register(new Education.SchoolSystem(content))
                 .Register(_routine)
@@ -217,11 +218,33 @@ namespace MistakesLife.Core.Game
             foreach (PendingEvent card in Cards)
             {
                 GameRandom random = World.Random.Fork($"cartas.{card.EventId}.{World.Date.TotalWeeks}");
-                Events.ChooseCard(World, card, decider.Choose(World, card, random));
+                Events.ChooseCard(World, card, decider.Choose(World, card, random), byHabit: true);
             }
         }
 
         public int PlayerAgeInYears => World.Player.AgeInYears(World.Date);
+
+        /// <summary>La forma de vivir de la partida (P4a): Vida intensa o Vida ágil.</summary>
+        public LifePace Pace => World.Pace;
+
+        /// <summary>La forma de vivir que rige al cerrar el año, si el jugador la cambió; null si no.</summary>
+        public LifePace? NextPace => World.NextPace;
+
+        /// <summary>
+        /// Fija la forma de vivir con que empieza la vida (paso "¿Cómo la vives?" de Nueva vida). Rige
+        /// desde ya: todavía no se ha vivido nada.
+        /// </summary>
+        public void StartWithPace(LifePace pace)
+        {
+            World.Pace = pace;
+            World.NextPace = null;
+        }
+
+        /// <summary>
+        /// Cambia la forma de vivir desde Configuración: rige al cerrar el año (la primera semana del año
+        /// que viene). Volver a elegir la que ya rige anula el cambio que esperaba.
+        /// </summary>
+        public void ChangePace(LifePace pace) => World.NextPace = pace == World.Pace ? (LifePace?)null : pace;
 
         /// <summary>
         /// Avanza hasta <paramref name="maxWeeks"/> semanas; se detiene antes si
@@ -325,14 +348,14 @@ namespace MistakesLife.Core.Game
 
         /// <summary>
         /// Al cerrar el período: se caen los momentos que ya no pueden pasar (su persona murió) y los
-        /// demás quedan en orden: los momentos clave primero, después por fecha.
+        /// demás quedan en orden: los momentos clave primero, luego los "importante" y después por fecha.
         /// </summary>
         private void CloseBatch()
         {
             ExpireWhatNoLongerFits();
 
             List<PendingEvent> ordered = World.PendingEvents
-                .OrderBy(p => IsKeyMoment(p) ? 0 : 1)
+                .OrderBy(MomentRank)
                 .ThenBy(p => p.Date.TotalWeeks)
                 .ToList();
             World.OrderPendingEvents(ordered);
@@ -356,6 +379,20 @@ namespace MistakesLife.Core.Game
             }
 
             ExpiredInBatch = expired;
+        }
+
+        /// <summary>
+        /// En qué lugar sale el momento en la tanda: 0 el momento clave ("dia_clave"), 1 lo que el paquete
+        /// marca "importante" (lo que detiene el tiempo también en Vida ágil), 2 el resto.
+        /// </summary>
+        public int MomentRank(PendingEvent pending)
+        {
+            if (!Content.TryGetEvent(pending.EventId, out EventDefinition? definition) || definition == null)
+            {
+                return 2;
+            }
+
+            return definition.KeyDay ? 0 : definition.Important ? 1 : 2;
         }
 
         /// <summary>Si el momento es clave (un "dia_clave"): sale primero en la tanda del período.</summary>

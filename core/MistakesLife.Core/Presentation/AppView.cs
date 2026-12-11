@@ -24,6 +24,9 @@ namespace MistakesLife.Core.Presentation
         /// </summary>
         public string Brand { get; }
 
+        /// <summary>Si tienes una cuota atrasada (solo la app del banco): su ícono lleva el timbre ATRASADA.</summary>
+        public bool Late { get; set; }
+
         /// <summary>Cuántas cosas nuevas tiene (en el correo, los correos sin leer). 0 si nada.</summary>
         public int Unread { get; }
 

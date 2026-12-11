@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.flechazo.cita.cafe",
+    "importante": true,
     "con": "flechazo",
     "lugar": "lugar.barrio.cafe",
     "fecha": "cita_flechazo",
@@ -43,6 +44,7 @@
   },
   {
     "id": "evento.flechazo.cita.bar",
+    "importante": true,
     "con": "flechazo",
     "lugar": "lugar.barrio.bar",
     "fecha": "cita_flechazo",
@@ -96,6 +98,7 @@
   },
   {
     "id": "evento.flechazo.cita.parque",
+    "importante": true,
     "con": "flechazo",
     "lugar": "lugar.barrio.parque",
     "fecha": "cita_flechazo",

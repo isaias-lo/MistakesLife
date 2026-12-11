@@ -87,6 +87,7 @@
   },
   {
     "id": "evento.terremoto_danos",
+    "importante": true,
     "condiciones": "noticia_reciente('noticia.chile.terremoto', 10) && !noticia_reciente('noticia.chile.terremoto', 1) && jugador.edad >= 18",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 104,
