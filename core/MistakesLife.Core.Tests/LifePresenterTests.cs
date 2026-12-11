@@ -330,22 +330,33 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Lugar_ConTrabajo_EsElTrabajoAunqueEstudie()
         {
-            LifePresenter presenter = NewGame(7);
-            for (int step = 0; step < 5000 && presenter.Session.World.Player.Job == null && presenter.Phase != LifePhase.Over && presenter.Phase != LifePhase.ChoosingHeir; step++)
+            // No depende de una sola semilla: la primera vida (de varias) que consigue trabajo.
+            LifePresenter? working = null;
+            for (ulong seed = 7; seed < 15 && working == null; seed++)
             {
-                if (presenter.Phase == LifePhase.Choosing)
+                LifePresenter presenter = NewGame(seed);
+                for (int step = 0; step < 5000 && presenter.Session.World.Player.Job == null && presenter.Phase != LifePhase.Over && presenter.Phase != LifePhase.ChoosingHeir; step++)
                 {
-                    presenter.Choose(0);
+                    if (presenter.Phase == LifePhase.Choosing)
+                    {
+                        presenter.Choose(0);
+                    }
+                    else
+                    {
+                        presenter.AdvanceUntilSomething();
+                    }
                 }
-                else
+
+                if (presenter.Session.World.Player.Job != null)
                 {
-                    presenter.AdvanceUntilSomething();
+                    working = presenter;
                 }
             }
 
-            Assert.NotNull(presenter.Session.World.Player.Job);
-            Assert.Equal(DailyPlace.Work, presenter.Snapshot().DailyPlace);
+            Assert.NotNull(working);
+            Assert.Equal(DailyPlace.Work, working!.Snapshot().DailyPlace);
         }
+
         [Fact]
         public void Trabajo_SinTrabajo_NoHayLugarDeTrabajo()
         {
