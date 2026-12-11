@@ -11,7 +11,7 @@ Este documento junta todo lo que Isaias y Claude acordaron el 16 de noviembre de
 
 ## Resumen
 
-- **El tiempo avanza por mes**, con un botón para avanzar un año, y se detiene en lo importante. La fecha, la edad y el curso siempre se ven.
+- **El tiempo avanza por mes**, con un botón para avanzar un año, y siempre avanza el período completo: lo importante se junta y sale seguido al final, el momento clave primero. La fecha, la edad y el curso siempre se ven.
 - **Con el tiempo parado el jugador actúa** en sus módulos: estudiar, hablar con alguien, pedir un aumento, ir al médico. Cada acción gasta tardes libres del mes y da una mejora o un empeoramiento al tiro.
 - **Nueve grupos** ordenan todo: Tu gente, Estudios y trabajo, Dinero, Dónde vives, Compras, Salud, Celular, Trámites y leyes, Tu historia.
 - **Pantalla principal aprobada:** 3D arriba, lo que pasa abajo, cinco barras grandes con ícono propio y porcentaje, botones Un mes y Un año, y el círculo chico de Volver al pasado.
@@ -22,12 +22,14 @@ Este documento junta todo lo que Isaias y Claude acordaron el 16 de noviembre de
 
 **Opción C elegida.** Avanzar por semana era lento y confuso. Avanzar por año, como BitLife, pierde profundidad. La mezcla queda así:
 
-- **"Seguir un mes"** es el botón principal. Avanza hasta el próximo momento importante, pero nunca más de un mes.
-- **"Un año"** está al lado, para quien quiere ir rápido. También se detiene en los momentos importantes.
+- **"Seguir un mes"** es el botón principal. Avanza el mes completo.
+- **"Un año"** está al lado, para quien quiere ir rápido. Avanza el año completo.
+- **El tiempo no se corta a mitad (pedido de Isaias del 10-12-2026).** Antes, apretar mes paraba a las 2 semanas y apretar año paraba a los 3 meses, en el momento importante: confundía y cansaba. Ahora los momentos que pasan en el período se juntan y, al cerrarlo, salen todos seguidos (3, 4, 5 o 6, como With Life y BitLife), con el momento clave primero, luego lo marcado "importante" (lo que también detiene la Vida ágil) y después por fecha; cada uno dice cuándo pasó. Como mucho se juntan 6: con 6 esperando no llegan más ese período. Solo la muerte del jugador o una cita que él agendó cortan el período antes.
+- **Lo de la rutina que tiene fecha** (prepararse o copiar en la prueba anunciada, la tarea o la entrega de la pega) no puede esperar al cierre, porque la prueba o la tarea llegan antes. Al avanzar por mes o año lo decide la costumbre en su semana, según los rasgos (nunca al azar); quien quiere decidirlo avanza por semana. Lo que el jugador agendó (ir a ver una casa, la entrevista, la hora médica, la cita) no espera: el período termina en la semana de esa cita y la tanda sale ahí, porque lo agendaste tú y tiene su fecha. Si al cierre un momento ya no se puede vivir (perdiste la pega, terminaste con tu pareja, o lo que elegiste en otro momento de la tanda lo cambió), se cae sin pasar nada.
 - **Siempre a la vista:** fecha, edad y curso o cargo, para que el jugador nunca se pierda en el tiempo.
 - **Con el tiempo parado** el jugador entra a sus módulos y actúa. Las tardes libres de su horario son el presupuesto real de esas acciones: si su semana está llena, puede hacer menos cosas.
 
-El núcleo sigue avanzando de a una semana por dentro; "Un mes" y "Un año" son varias semanas seguidas que se detienen en un momento.
+El núcleo sigue avanzando de a una semana por dentro; "Un mes" y "Un año" son varias semanas seguidas (`LifeSession.AdvancePeriod`) y los momentos esperan juntos al final. Las herramientas y pruebas pueden seguir avanzando como antes (`LifeSession.Advance`, que se detiene en el momento).
 
 **Nada se cuenta en días (regla de Isaias del 05-12-2026).** El jugador vive el tiempo en meses y años (y en semanas solo si lo elige en Configuración, más adelante); nunca vive un día suelto. Por eso ninguna pantalla, correo, idea ni mecánica cuenta días: nada de "15 días hábiles", "día 9 de 30", calendarios por día ni horarios diarios. Los plazos legales en días se muestran como el mes en que vencen ("puedes reclamar hasta julio") o como "el plazo es corto". Por dentro el núcleo puede seguir midiendo en semanas.
 
@@ -475,7 +477,7 @@ Isaias lo pidió el 22-11-2026, después de ver la propuesta de S2 (le gustó, p
 
 - **Un celular real:** hora, fecha, batería y todas las apps. La batería refleja la barra de Energía.
 - **Orden de las apps:** Instante y citas, luego banco, luego Mercado y MiTubo (con Fama).
-- **Tienda de apps propia** del juego para instalar las apps.
+- **Vitrina**, la tienda de apps del celular (igual en todos los países, logo del vidrio con apps): las apps se bajan gratis y con requisitos reales, como en la vida real. Lo que se paga con plata real, como el paquete Creador de contenido, se compra afuera, en la Tienda del menú. Ver `docs/publicacion.md` sección 7.8.
 - **Instante:** fotos de los momentos tomadas de la escena 3D, que el jugador sube o se suben solas. Los likes vienen de personas con nombre (amigo, pareja, mamá, conocido, famoso) y se puede hablar con quien dio like. Deja huella digital.
 - **App de citas** (18+), estilo deslizar con X o like. El perfil muestra lo que muestra una app real (edad, trabajo, comuna, intereses, fotos según Apariencia). Las barras de la otra persona salen grises y se descubren en las citas.
 

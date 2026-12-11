@@ -326,6 +326,12 @@ namespace MistakesLife.Unity
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
         }
 
+        /// <summary>Abre Mensajito con su entrada quieta encima (ideas 2 y 3 de los logos), para las capturas.</summary>
+        public void OpenAppEntranceForCapture()
+        {
+            _phone.ShowAppEntrance(_presenter!);
+        }
+
         /// <summary>Abre tu carpeta de papeles (o uno de sus papeles), para las capturas.</summary>
         public void OpenFolderForCapture(int? paper)
         {
@@ -2948,7 +2954,7 @@ namespace MistakesLife.Unity
         /// <summary>
         /// Los botones (boceto S1Filas, diseño 1 de los tres botones): el círculo chico de Volver
         /// al pasado con sus cargas (solo si hay cargas y un momento al que volver), "Seguir un
-        /// mes" ancho y amarillo, y "Un año" al lado. Los dos se detienen si pasa algo importante.
+        /// mes" ancho y amarillo, y "Un año" al lado. Los dos avanzan el período completo y los momentos salen juntos al final.
         /// Frente a una decisión no aparece; cuando la vida terminó, va como botón ancho.
         /// </summary>
         private void DrawActions(LifePresenter presenter, LifeSnapshot life)
@@ -3052,13 +3058,13 @@ namespace MistakesLife.Unity
             });
         }
 
-        /// <summary>"Una semana" (Vida intensa): la semana que viene, o antes si pasa algo importante.</summary>
+        /// <summary>"Una semana" (Vida intensa): la semana que viene.</summary>
         private void AdvanceWeek() => Advance(AdvanceStep.Week);
 
-        /// <summary>"Seguir un mes" / "Un mes": hasta el mes que viene, o antes si pasa algo importante.</summary>
+        /// <summary>"Seguir un mes" / "Un mes": el mes completo; los momentos salen juntos al final.</summary>
         private void AdvanceMonth() => Advance(AdvanceStep.Month);
 
-        /// <summary>"Un año" (Vida ágil): un año entero, o menos si pasa algo importante.</summary>
+        /// <summary>"Un año" (Vida ágil): un año entero; los momentos salen juntos al final.</summary>
         private void AdvanceYear() => Advance(AdvanceStep.Year);
 
         /// <summary>Cuánto avanza un toque.</summary>
@@ -3069,7 +3075,7 @@ namespace MistakesLife.Unity
             Year,
         }
 
-        /// <summary>Avanza una semana, un mes o un año; se detiene si pasa algo importante.</summary>
+        /// <summary>Avanza una semana, un mes o un año; el período completo, y los momentos salen juntos al final (solo la muerte o una cita que agendaste lo cortan).</summary>
         private void Advance(AdvanceStep step)
         {
             Sounds.Play(Sound.WoodKnock);
