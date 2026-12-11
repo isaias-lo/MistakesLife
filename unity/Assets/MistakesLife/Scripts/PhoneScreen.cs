@@ -53,6 +53,15 @@ namespace MistakesLife.Unity
 
         /// <summary>Lado del logo en la barra de una app abierta del celular.</summary>
         private const int AppBarLogo = 72;
+
+        // La entrada de una app (ideas 2 y 3 de los logos): el tamaño del logo al centro y los tiempos.
+        private const float EntranceLogo = 240f;
+        private const float EntranceGrow = 0.3f;
+        private const float EntranceHold = 0.25f;
+        private const float EntranceFade = 0.3f;
+
+        /// <summary>La entrada de la app que se está abriendo, mientras se ve.</summary>
+        private RectTransform? _entrance;
         private Button _back = null!;
         private Image _scrollImage = null!;
         private RectTransform _body = null!;
@@ -161,6 +170,9 @@ namespace MistakesLife.Unity
             DrawMercado(page, instrumentId);
         }
 
+        /// <summary>Solo para las capturas: el id del correo que se abre al mostrar el buzón (null = el buzón).</summary>
+        public static string? OpenMailForCapture { get; set; }
+
         public void Show(LifePresenter presenter, bool mail = false, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _presenter = presenter;
@@ -170,6 +182,11 @@ namespace MistakesLife.Unity
             if (bank)
             {
                 DrawBankApp();
+            }
+            else if (mail && OpenMailForCapture != null && presenter.Mail().FirstOrDefault(m => m.MailId == OpenMailForCapture) is MailView open)
+            {
+                // Para las capturas: ese correo abierto (la citación del juzgado, D8-E2c-2).
+                DrawMessage(open);
             }
             else if (mail)
             {
@@ -196,6 +213,7 @@ namespace MistakesLife.Unity
 
         public void Close()
         {
+            EndEntrance();
             if (_layer != null)
             {
                 _layer.gameObject.SetActive(false);
@@ -406,7 +424,9 @@ namespace MistakesLife.Unity
                 note.alignment = TextAlignmentOptions.Center;
                 if (phone.HasMail)
                 {
-                    Icon(_dock, AppView.MailAppId, presenter.Text(AppView.MailAppId), phone.UnreadMail, DrawInbox, logoId: AppLogos.ForApp(AppView.MailAppId));
+                    string? mailLogo = AppLogos.ForApp(AppView.MailAppId);
+                    Icon(_dock, AppView.MailAppId, presenter.Text(AppView.MailAppId), phone.UnreadMail, DrawInbox, logoId: mailLogo,
+                        opening: (icon, go) => OpenWithEntrance(icon, mailLogo, go));
                     FillRow(_dock, 1);
                 }
                 else
@@ -457,7 +477,7 @@ namespace MistakesLife.Unity
             _layer.SetAsLastSibling();
             if (appId == ChatAppId && target >= 0)
             {
-                DrawConversation(target);
+                OpenWithEntrance(null, AppLogos.ForApp(ChatAppId), () => DrawConversation(target));
                 return;
             }
 
@@ -468,7 +488,23 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            OpenAction(app)();
+            OpenWithEntrance(null, AppLogos.ForApp(app.AppId, app.Brand), OpenAction(app));
+        }
+
+        /// <summary>Para las capturas: Mensajito abierto con su entrada quieta encima (idea 3 de los logos).</summary>
+        public void ShowAppEntrance(LifePresenter presenter)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            EndEntrance();
+            DrawChats();
+            string? logoId = AppLogos.ForApp(ChatAppId);
+            if (logoId != null)
+            {
+                Entrance(logoId, out _);
+            }
         }
 
         /// <summary>Lo que hace tocar una app: abrirla en su primera pantalla.</summary>
@@ -494,7 +530,8 @@ namespace MistakesLife.Unity
             if (logoId != null)
             {
                 Icon(row, app.AppId, app.Name, app.Unread, open, logoId: logoId,
-                    late: app.Late ? _presenter!.Text("ui.celular.atrasada") : null);
+                    late: app.Late ? _presenter!.Text("ui.celular.atrasada") : null,
+                    opening: (icon, go) => OpenWithEntrance(icon, logoId, go));
                 return;
             }
 
@@ -1500,6 +1537,18 @@ namespace MistakesLife.Unity
                 Pieces.Row(_body, message.Attachment, ruling.Stamp, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenDisability.Invoke(presenter, ruling));
             }
 
+            // O la citación del juzgado (D8-E2c-2): el papel con el tribunal, el rol, las partes,
+            // el mes de la audiencia (nunca el día) y la materia, con su timbre "Citado".
+            CourtSummonsView? summons = message.Attachment.Length > 0 ? presenter.MailCourtSummons(message.Index) : null;
+            if (summons != null)
+            {
+                Space(_body, 12f);
+                RectTransform paper = Pieces.Record(_body, presenter.Text("ui.noche.citacion.titulo"),
+                    new[] { summons.Court, summons.Rit, summons.Parties, summons.When }, summons.Matter);
+                RectTransform stamp = Pieces.ReceiptStamp(paper, summons.Stamp, true, true);
+                Moves.StampHit(stamp, 0.4f);
+            }
+
             // O la resolución de Senadis (D8-3b parte 3): abre la hoja de esa ayuda, con su timbre de hoy.
             string? aidId = message.Attachment.Length > 0 ? presenter.MailStateAid(message.Index) : null;
             DisabilityAidSheetView? aidSheet = aidId == null ? null : presenter.DisabilityAidSheet(aidId);
@@ -1780,6 +1829,13 @@ namespace MistakesLife.Unity
             TextMeshProUGUI text = UiFactory.Label(bubble, message.Text, TextSize.Body, Theme.PaperInk);
             text.textWrappingMode = TextWrappingModes.Normal;
 
+            // Idea 56 (D8-E2c): el comprobante de la transferencia, como foto pegada al mensaje.
+            if (message.Receipt != null && _presenter != null)
+            {
+                bubble.GetComponent<VerticalLayoutGroup>().spacing = 12;
+                Pieces.TransferSlip(bubble, _presenter.Text("ui.chat.comprobante"), message.Receipt.Amount, message.Receipt.Detail);
+            }
+
             if (!message.FromPlayer)
             {
                 Gap(row);
@@ -1939,7 +1995,7 @@ namespace MistakesLife.Unity
         /// El ícono de una app: un cuadrado redondeado de su color con su logo (o su inicial, si
         /// todavía no tiene), el nombre debajo y, si tiene algo nuevo, el globo rojo con cuántos.
         /// </summary>
-        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null)
+        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null, Action<RectTransform, Action>? opening = null)
         {
             RectTransform cell = UiFactory.Child(parent, "App");
             LayoutElement share = cell.gameObject.AddComponent<LayoutElement>();
@@ -1962,7 +2018,17 @@ namespace MistakesLife.Unity
             image.pixelsPerUnitMultiplier = 0.75f;
             Button button = icon.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            button.onClick.AddListener(() => open());
+            button.onClick.AddListener(() =>
+            {
+                if (opening != null)
+                {
+                    opening(icon, open);
+                }
+                else
+                {
+                    open();
+                }
+            });
             if (logoId != null)
             {
                 // El logo de la app (07-12-2026); su nombre va solo aquí, debajo del ícono.
@@ -1993,6 +2059,91 @@ namespace MistakesLife.Unity
                 UiFactory.Stretch(count.rectTransform);
                 NoWrap(count);
             }
+        }
+
+        /// <summary>
+        /// Abre una app con su entrada (ideas 2 y 3 de los logos, aprobadas por Isaias el 07-12-2026):
+        /// el cuadro del ícono crece hasta llenar la pantalla con el logo al centro, como un banco que
+        /// carga, y se desvanece sobre la app ya abierta. Dura menos de un segundo, pasa una vez, no
+        /// tapa nada que se pueda tocar y con el movimiento apagado (<see cref="Moves.Enabled"/>) la app
+        /// se abre de inmediato. Sin <paramref name="icon"/> (al tocar un aviso) la entrada no crece:
+        /// solo se ve el logo y se desvanece.
+        /// </summary>
+        private void OpenWithEntrance(RectTransform? icon, string? logoId, Action open)
+        {
+            Rect? from = icon != null ? LocalRect(icon) : (Rect?)null;
+            EndEntrance();
+            open();
+            if (logoId == null || !AppLogos.Has(logoId) || !Moves.Enabled || !Application.isPlaying)
+            {
+                return;
+            }
+
+            RectTransform cover = Entrance(logoId, out RectTransform symbol);
+            CanvasGroup group = cover.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            Rect screen = _screen.rect;
+            Vector2 startMin = from.HasValue ? from.Value.min - screen.min : Vector2.zero;
+            Vector2 startMax = from.HasValue ? from.Value.max - screen.max : Vector2.zero;
+            float startScale = from.HasValue ? from.Value.width / EntranceLogo : 1f;
+            Moves.Run(cover.gameObject, from.HasValue ? EntranceGrow : 0f, t =>
+            {
+                cover.offsetMin = Vector2.LerpUnclamped(startMin, Vector2.zero, t);
+                cover.offsetMax = Vector2.LerpUnclamped(startMax, Vector2.zero, t);
+                float scale = Mathf.Lerp(startScale, 1f, t);
+                symbol.localScale = new Vector3(scale, scale, 1f);
+            });
+            Moves.Run(cover.gameObject, EntranceFade, t =>
+            {
+                group.alpha = 1f - t;
+                if (t >= 1f && _entrance == cover)
+                {
+                    EndEntrance();
+                }
+            }, (from.HasValue ? EntranceGrow : 0f) + EntranceHold);
+        }
+
+        /// <summary>
+        /// La entrada de una app ya llena (idea 3): toda la pantalla del color de la app con su logo
+        /// grande al centro, sin el nombre.
+        /// </summary>
+        private RectTransform Entrance(string logoId, out RectTransform symbol)
+        {
+            RectTransform cover = UiFactory.Child(_screen, "Entrada de la app");
+            cover.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            cover.anchorMin = Vector2.zero;
+            cover.anchorMax = Vector2.one;
+            cover.offsetMin = cover.offsetMax = Vector2.zero;
+            Image tile = UiFactory.RoundedImage(cover.gameObject, Theme.AppLogoTile(logoId));
+            tile.pixelsPerUnitMultiplier = 0.6f;
+            tile.raycastTarget = false;
+            Image mark = Icons.Place(cover, "logo." + logoId, EntranceLogo, Theme.AppLogoInk(logoId));
+            mark.GetComponent<LayoutElement>().ignoreLayout = true;
+            symbol = mark.rectTransform;
+            symbol.anchorMin = symbol.anchorMax = symbol.pivot = new Vector2(0.5f, 0.5f);
+            symbol.anchoredPosition = Vector2.zero;
+            _entrance = cover;
+            return cover;
+        }
+
+        /// <summary>Quita la entrada que quedó (al cerrar el celular o al abrir otra app).</summary>
+        private void EndEntrance()
+        {
+            if (_entrance != null)
+            {
+                UnityEngine.Object.Destroy(_entrance.gameObject);
+                _entrance = null;
+            }
+        }
+
+        /// <summary>Dónde queda <paramref name="target"/> dentro de la pantalla del celular.</summary>
+        private Rect LocalRect(RectTransform target)
+        {
+            Vector3[] corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            Vector2 min = _screen.InverseTransformPoint(corners[0]);
+            Vector2 max = _screen.InverseTransformPoint(corners[2]);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         /// <summary>El símbolo del logo de una app al centro de su ícono, del color que va sobre su cuadro.</summary>

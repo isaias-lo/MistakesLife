@@ -330,20 +330,31 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Lugar_ConTrabajo_EsElTrabajoAunqueEstudie()
         {
-            LifePresenter presenter = NewGame(7);
-            for (int step = 0; step < 5000 && presenter.Session.World.Player.Job == null && presenter.Phase != LifePhase.Over && presenter.Phase != LifePhase.ChoosingHeir; step++)
+            // No depende de una semilla fija (docs/trabajo-en-paralelo.md): eligiendo siempre la primera
+            // opción, una vida puede no trabajar nunca; se prueba con varias hasta una que consiga pega.
+            LifePresenter? presenter = null;
+            foreach (ulong seed in new ulong[] { 7, 8, 9, 10, 11, 12 })
             {
-                if (presenter.Phase == LifePhase.Choosing)
+                presenter = NewGame(seed);
+                for (int step = 0; step < 5000 && presenter.Session.World.Player.Job == null && presenter.Phase != LifePhase.Over && presenter.Phase != LifePhase.ChoosingHeir; step++)
                 {
-                    presenter.Choose(0);
+                    if (presenter.Phase == LifePhase.Choosing)
+                    {
+                        presenter.Choose(0);
+                    }
+                    else
+                    {
+                        presenter.AdvanceUntilSomething();
+                    }
                 }
-                else
+
+                if (presenter.Session.World.Player.Job != null)
                 {
-                    presenter.AdvanceUntilSomething();
+                    break;
                 }
             }
 
-            Assert.NotNull(presenter.Session.World.Player.Job);
+            Assert.NotNull(presenter!.Session.World.Player.Job);
             Assert.Equal(DailyPlace.Work, presenter.Snapshot().DailyPlace);
         }
         [Fact]

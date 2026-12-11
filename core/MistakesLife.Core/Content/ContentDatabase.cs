@@ -3136,6 +3136,10 @@ namespace MistakesLife.Core.Content
             foreach (ChatDefinition chat in _chats.Values)
             {
                 yield return new KeyValuePair<string, string>(chat.Id, $"mensaje {chat.Id}");
+                if (chat.Receipt != null)
+                {
+                    yield return new KeyValuePair<string, string>(chat.Id + ".comprobante", $"mensaje {chat.Id}, comprobante");
+                }
                 foreach (ChatReplyDefinition reply in chat.Replies)
                 {
                     yield return new KeyValuePair<string, string>(reply.Id, $"mensaje {chat.Id}, respuesta");
@@ -3467,7 +3471,7 @@ namespace MistakesLife.Core.Content
                 if (country.Night != null)
                 {
                     // La noche (D8-E2): el nombre de cada vuelta y el movimiento al pagarla.
-                    foreach (string key in Night.NightRules.TextKeys.Concat(country.Night.Fraud == null ? new string[0] : Night.FraudRules.TextKeys).Concat(country.Night.Rides.Select(r => r.Id)))
+                    foreach (string key in Night.NightRules.TextKeys.Concat(country.Night.Fraud == null ? new string[0] : Night.FraudRules.TextKeys).Concat(country.Night.Rides.Select(r => r.Id)).Concat(country.Night.Rides.SelectMany(r => r.Pros.Concat(r.Cons))))
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                     }
@@ -4472,6 +4476,7 @@ namespace MistakesLife.Core.Content
                 }
 
                 chat.CompiledPersonConditions = CompileCondition(where + " (condiciones_persona)", chat.PersonConditions);
+                chat.CompiledReceipt = CompileCondition(where + " (comprobante)", chat.Receipt);
                 if (chat.MaxPerPerson.HasValue && chat.MaxPerPerson < 1)
                 {
                     _errors.Add(new ContentError(where, "veces_por_persona tiene que ser 1 o más."));

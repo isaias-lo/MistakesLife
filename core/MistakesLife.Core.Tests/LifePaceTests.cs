@@ -81,7 +81,10 @@ namespace MistakesLife.Core.Tests
             var stops = Live(presenter, 5 * 12);
 
             Assert.Contains(stops, s => !HabitRules.StopsInAgile(s.Event, false) && !s.WithSeed);
-            Assert.DoesNotContain(presenter.Session.World.EventHistory, r => r.ByHabit && !presenter.Session.Content.GetEvent(r.EventId).Card);
+            // Solo va por costumbre lo de la rutina con fecha que pasa antes del cierre del mes (estudiar
+            // para la prueba anunciada, P4g): no puede esperar a que salga la tanda.
+            Assert.DoesNotContain(presenter.Session.World.EventHistory, r => r.ByHabit
+                && !presenter.Session.Content.GetEvent(r.EventId).Card && !presenter.Session.Content.GetEvent(r.EventId).DecidedOnTime);
         }
 
         [Fact]

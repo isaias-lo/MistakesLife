@@ -32,5 +32,20 @@ namespace MistakesLife.Core.Content
         /// </summary>
         [JsonProperty("riesgos")]
         public Dictionary<string, double> Risks { get; set; } = new Dictionary<string, double>(StringComparer.Ordinal);
+
+        /// <summary>El dibujo de la caja en la pantalla de la vuelta (un emoji: 📱; sin ícono si no hay imagen, como el auto).</summary>
+        [JsonProperty("icono")]
+        public string? Icon { get; set; }
+
+        /// <summary>
+        /// Lo que baja el riesgo o ayuda al volver así (claves de lang/), con timbre ✓ en la caja
+        /// (D8-E2c: "Puerta a puerta").
+        /// </summary>
+        [JsonProperty("a_favor")]
+        public List<string> Pros { get; set; } = new List<string>();
+
+        /// <summary>Lo que sube el riesgo o cuesta al volver así (claves de lang/), con timbre ▲.</summary>
+        [JsonProperty("en_contra")]
+        public List<string> Cons { get; set; } = new List<string>();
     }
 }

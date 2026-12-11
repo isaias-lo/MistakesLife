@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Scripting;
 using Newtonsoft.Json;
 
@@ -60,6 +61,49 @@ namespace MistakesLife.Core.Content
         /// </summary>
         [JsonProperty("carta")]
         public bool Card { get; set; }
+
+        /// <summary>
+        /// Lo que hacen las opciones que solo sirve mientras dura lo que las hizo posibles: prepararse o
+        /// copiar en la prueba anunciada, el trabajo (desempeño, amonestaciones, meta), los semestres,
+        /// unirse con la pareja, las causas del juzgado, la entrevista o la llamada. Si eso cambió, la opción
+        /// ya no se puede aplicar.
+        /// </summary>
+        public static readonly IReadOnlyList<string> StateNeedingEffects = new[]
+        {
+            "preparar_prueba", "copiar_en_prueba", "hacer_tarea", "entregar",
+            "desempeno", "amonestaciones", "meses_bajo_meta", "semestres_aprobados", ".unirse(", "causa(",
+            "terminar_pareja", "ascender(", "pedir_ascenso", "bajar_cargo", "cambiar_de_empresa", "nuevo_contrato",
+            "tomar_vacaciones", "jubilarse", "renovar_arriendo", "avisar_arriendo", "repactar", "desafio(",
+            "aceptar_oferta", "rechazar_oferta", "postular_en", "trabajar_en", "compartir_arriendo", "abrir_negocio",
+            "pedir_tarjeta", "buscar_trabajo", "dar_entrevista", "ir_entrevista", "faltar_entrevista", "contestar_llamada",
+            "cortar_llamada", "pensar_oferta", "pedir_mas_por_correo", "atender_hora", "declarar", "terminar_cita_flechazo",
+            "instalar_app(", "estudiar_semestre", "desertar", "jugador.pareja.", "elegir_casa", "ofrecer_casa", "pensar_casa", "seguir_buscando_casa",
+        };
+
+        /// <summary>
+        /// Lo de la rutina que tiene fecha y no espera al cierre del período: prepararse o copiar en la
+        /// prueba anunciada, la tarea o la entrega de la pega. Lo que el jugador agendó (la visita a una
+        /// casa, la entrevista, la hora médica, la cita) termina el período en su semana.
+        /// </summary>
+        public static readonly IReadOnlyList<string> OnTimeEffects = new[]
+        {
+            "preparar_prueba", "copiar_en_prueba", "hacer_tarea", "entregar",
+        };
+
+        /// <summary>
+        /// Si al juntar los momentos del período (pedido de Isaias del 10-12-2026) este se decide en su
+        /// semana por costumbre: sus opciones preparan algo que pasa antes del cierre (estudiar para la
+        /// prueba anunciada). Se calcula de sus efectos; el paquete no tiene que decirlo.
+        /// </summary>
+        [JsonIgnore]
+        public bool DecidedOnTime => Options.Any(o => o.Effects.Any(e => OnTimeEffects.Any(e.Contains)));
+
+        /// <summary>
+        /// Si alguna opción necesita que siga igual lo que hizo posible el momento (ver
+        /// <see cref="StateNeedingEffects"/>): un momento así que ya no calza al cierre del período se cae.
+        /// </summary>
+        [JsonIgnore]
+        public bool NeedsStateToApply => Options.Any(o => o.Effects.Any(e => StateNeedingEffects.Any(e.Contains)));
 
         /// <summary>
         /// Si es true, detiene el tiempo también en Vida ágil aunque no sea día clave (P4a): una decisión

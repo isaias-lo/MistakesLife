@@ -89,6 +89,17 @@ namespace MistakesLife.Core.Content
         [JsonProperty("veces_por_persona")]
         public int? MaxPerPerson { get; set; }
 
+        /// <summary>
+        /// El comprobante de transferencia que viene como foto con el mensaje (D8-E2c, idea 56): una
+        /// expresión del jugador con el monto (<c>jugador.fraude_familia</c>). Su detalle va en
+        /// lang/ como <c>&lt;id&gt;.comprobante</c>. Null: sin comprobante.
+        /// </summary>
+        [JsonProperty("comprobante")]
+        public string? Receipt { get; set; }
+
+        [JsonIgnore]
+        public Expression? CompiledReceipt { get; set; }
+
         [JsonIgnore]
         public Expression? CompiledConditions { get; set; }
 

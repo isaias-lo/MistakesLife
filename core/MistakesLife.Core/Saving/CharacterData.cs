@@ -196,7 +196,7 @@ namespace MistakesLife.Core.Saving
 
         public string? LandlordReview { get; set; }
 
-        /// <summary>La última casa que vendió (desde la versión 109), o null.</summary>
+        /// <summary>La última casa que vendió (desde la versión 110), o null.</summary>
         public HomeSaleRecordData? SoldHome { get; set; }
 
         /// <summary>Lo que hicieron con su último celular robado (desde la versión 103), o null.</summary>

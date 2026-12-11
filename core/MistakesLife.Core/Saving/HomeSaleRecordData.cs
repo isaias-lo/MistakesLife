@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>La última casa que vendió, con su liquidación, guardada (D7b-3c, desde la versión 109).</summary>
+    /// <summary>La última casa que vendió, con su liquidación, guardada (D7b-3c, desde la versión 110).</summary>
     internal sealed class HomeSaleRecordData
     {
         public string CountryId { get; set; } = string.Empty;
