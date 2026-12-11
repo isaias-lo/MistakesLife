@@ -425,6 +425,7 @@ namespace MistakesLife.Core.Tests
             Assert.Contains("Vuelves de madrugada: hay que ver cómo", invitation.Options[0].Losses);
             Assert.Contains("Descansas", invitation.Options[2].Gains);
             Assert.False(string.IsNullOrEmpty(invitation.Message));
+            Assert.DoesNotContain("\"", invitation.Message);
             if (friend != null)
             {
                 Assert.Equal(friend.Id, invitation.FaceIds[0]);

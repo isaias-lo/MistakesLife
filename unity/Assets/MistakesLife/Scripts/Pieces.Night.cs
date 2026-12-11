@@ -148,6 +148,7 @@ namespace MistakesLife.Unity
                 RectTransform bar = UiFactory.Child(column, "Barra");
                 Image fill = bar.gameObject.AddComponent<Image>();
                 fill.sprite = Straight;
+                fill.type = Image.Type.Sliced;
                 fill.color = most ? Theme.Bad : Theme.Accent;
                 fill.raycastTarget = false;
                 LayoutElement size = bar.gameObject.AddComponent<LayoutElement>();

@@ -1116,6 +1116,8 @@ namespace MistakesLife.Unity.Editor
             // D8-E2c-3: la invitación del grupo, dentro de Mensajito (puede tardar: el grupo invita unas veces al año).
             LifePresenter invited = Copy();
             invited.Session.World.Player.Routine = new MistakesLife.Core.Life.Routine("libre");
+            // Con sueldo, para que alcance para salir (si no, solo se puede quedar en la casa).
+            invited.Session.World.Player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, 1200000, 1);
             count += WaitForMoment(invited, "evento.chile.noche.invitacion", 160)
                 ? CaptureScreen(content, invited, false, Path.Combine(folder, "pantalla-noche-invitacion.png"))
                 : 0;
@@ -1186,6 +1188,9 @@ namespace MistakesLife.Unity.Editor
                         {
                             count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-juicio-sentencia.png"));
                             court.Choose(court.FraudVerdict()!.Position);
+                            RunEffect(content, court, "jugador.salir_de_noche('temprano')");
+                            RunEffect(content, court, "jugador.salir_de_noche('temprano')");
+                            RunEffect(content, court, "jugador.salir_de_noche('temprano')");
                             count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-noche-tus-noches.png"), health: "noches");
                         }
                     }

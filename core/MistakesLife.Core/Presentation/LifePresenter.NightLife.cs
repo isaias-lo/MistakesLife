@@ -72,11 +72,24 @@ namespace MistakesLife.Core.Presentation
                 FaceIds = group.Select(c => c.Id).ToList(),
                 From = from?.FirstName ?? string.Empty,
                 FromId = from?.Id,
-                Message = WithPerson(T(definition.TextKeyFor(world.TimesHappened(definition, pending.CharacterId, pending.PersonId))), from),
+                Message = Quoted(WithPerson(T(definition.TextKeyFor(world.TimesHappened(definition, pending.CharacterId, pending.PersonId))), from)),
                 MonthNights = nights == 0 ? string.Empty : nights == 1 ? T("ui.noche.este_mes.una") : Text("ui.noche.este_mes", nights),
                 Options = options,
             };
         }
+
+        /// <summary>
+        /// Lo que escribe en el grupo: lo que va entre comillas en el texto del momento ("Diego escribe:
+        /// "¿Salimos?""), para que la burbuja no repita el titular. Sin comillas, el texto entero.
+        /// </summary>
+        private static string Quoted(string text)
+        {
+            // Cada frase entre comillas, juntas ("Hace mil que no salimos", escribe Diego. "Este viernes").
+            string[] said = QuotedText.Matches(text).Cast<Match>().Select(m => m.Groups[1].Value.Trim()).Where(t => t.Length > 0).ToArray();
+            return said.Length == 0 ? text : string.Join(" ", said);
+        }
+
+        private static readonly Regex QuotedText = new Regex("[\"“«]([^\"”»]+)[\"”»]", RegexOptions.CultureInvariant);
 
         /// <summary>Una respuesta como caja: su dibujo y lo que gana o pierde, leído de sus efectos.</summary>
         private NightOutOptionView NightOutOption(int position, EventOptionDefinition option, Character? friend)
