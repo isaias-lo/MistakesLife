@@ -326,6 +326,12 @@ namespace MistakesLife.Unity
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
         }
 
+        /// <summary>Abre Mensajito con su entrada quieta encima (ideas 2 y 3 de los logos), para las capturas.</summary>
+        public void OpenAppEntranceForCapture()
+        {
+            _phone.ShowAppEntrance(_presenter!);
+        }
+
         /// <summary>Abre tu carpeta de papeles (o uno de sus papeles), para las capturas.</summary>
         public void OpenFolderForCapture(int? paper)
         {
