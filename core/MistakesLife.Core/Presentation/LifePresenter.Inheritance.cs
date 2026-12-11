@@ -85,6 +85,12 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
+            if (record.Keepsake.Length > 0)
+            {
+                view.KeepsakeId = record.Keepsake;
+                view.KeepsakeLine = Text("ui.herencia.recuerdo." + record.Keepsake, deceased == null ? string.Empty : KinAndName(player, deceased));
+            }
+
             if (record.HomeShare > 0)
             {
                 view.HomeLabel = T("ui.herencia.casa");

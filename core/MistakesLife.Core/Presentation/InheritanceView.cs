@@ -73,6 +73,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Si eras menor: quién lo administra y cuándo pasa a tu cuenta. Vacía si no.</summary>
         public string HeldNote { get; set; } = string.Empty;
 
+        /// <summary>El recuerdo que te quedó (idea 13): "reloj", "maquina_coser" o "radio"; vacío si ninguno.</summary>
+        public string KeepsakeId { get; set; } = string.Empty;
+
+        /// <summary>"La máquina de coser de tu abuela Rosa ahora está en tu pieza." Vacía si no te quedó nada.</summary>
+        public string KeepsakeLine { get; set; } = string.Empty;
+
         /// <summary>"Tu parte de la casa" (F2c-3): vacía si no heredaste parte de una casa con más herederos.</summary>
         public string HomeLabel { get; set; } = string.Empty;
 
