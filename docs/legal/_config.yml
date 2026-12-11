@@ -1,0 +1,21 @@
+# Datos que se repiten en todas las páginas legales. Si cambian, se cambian SOLO aquí.
+# Las páginas se publican en GitHub Pages con el flujo .github/workflows/legal.yml.
+
+# Nombre del juego que ve el jugador. "MistakesLife" es provisional (decisión 2 de docs/publicacion.md).
+juego: "MistakesLife"
+
+# Quién responde por los datos (cuenta personal de Google Play: la persona dueña de la cuenta).
+responsable: "PENDIENTE: nombre del responsable"
+
+# Correo público de contacto (el mismo que va en la ficha de Google Play).
+correo: "PENDIENTE: correo de contacto"
+
+lang: es
+title: "Páginas legales"
+exclude:
+  - README.md
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
