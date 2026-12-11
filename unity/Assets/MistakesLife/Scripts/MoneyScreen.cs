@@ -30,6 +30,9 @@ namespace MistakesLife.Unity
         private LifePresenter? _presenter;
         private bool _payslip;
 
+        // D8-E2c: la página de tus escudos contra el robo.
+        private bool _shields;
+
         public MoneyScreen(Transform parent)
         {
             _parent = parent;
@@ -54,8 +57,16 @@ namespace MistakesLife.Unity
             Ensure();
             _presenter = presenter;
             _payslip = payslip && presenter.Payslip() != null;
+            _shields = false;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
+            Draw(true);
+        }
+
+        /// <summary>Para las capturas: abre tus escudos contra el robo.</summary>
+        public void ShowShieldsForCapture()
+        {
+            _shields = true;
             Draw(true);
         }
 
@@ -113,6 +124,19 @@ namespace MistakesLife.Unity
                     Draw(false);
                 });
                 DrawPayslip(_body, presenter, payslip);
+                return;
+            }
+
+            ShieldsView? shields = _shields ? presenter.Shields() : null;
+            if (shields != null)
+            {
+                Pieces.TopBar(_top, presenter.Text("ui.noche.escudos.titulo"), () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    _shields = false;
+                    Draw(false);
+                });
+                DrawShields(presenter, shields, moving);
                 return;
             }
 
@@ -258,7 +282,72 @@ namespace MistakesLife.Unity
                 });
             }
 
+            // D8-E2c: tus escudos contra el robo (los dos seguros y tus cuidados).
+            if (presenter.Shields() is ShieldsView shields)
+            {
+                int active = shields.Shields.Count(s => s.Active);
+                Pieces.Row(_body, presenter.Text("ui.noche.escudos.titulo"), "›",
+                    active + "/" + shields.Shields.Count + " · " + presenter.Text("ui.noche.escudos.subtitulo"), RowTone.Normal, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    _shields = true;
+                    Draw(true);
+                });
+            }
+
             DrawActions(presenter);
+        }
+
+        /// <summary>
+        /// Tus escudos (pantalla G de la noche e idea 53): una ficha por escudo (el seguro del celular,
+        /// el del banco y tus cuidados) con su precio al mes y si lo tienes; tus cuidados con ✓ o ×; y
+        /// el recibo del año con lo que pagaste, lo que te devolvieron y su timbre "Lo usaste" o
+        /// "Este año no lo usaste". Para cambiarlos se va a tu presupuesto.
+        /// </summary>
+        private void DrawShields(LifePresenter presenter, ShieldsView shields, bool moving)
+        {
+            UiFactory.Label(_body, presenter.Text("ui.noche.escudos.subtitulo"), TextSize.Body, Theme.MutedInk, FontStyles.Italic);
+            for (int i = 0; i < shields.Shields.Count; i++)
+            {
+                ShieldView shield = shields.Shields[i];
+                bool free = i == shields.Shields.Count - 1;
+                RectTransform card = Pieces.ShieldCard(_body, shield.Icon, shield.Name, shield.Price, free ? string.Empty : presenter.Text("ui.noche.escudos.al_mes"),
+                    shield.Detail, shield.Active, presenter.Text(shield.Active ? "ui.noche.escudos.lo_tienes" : "ui.noche.escudos.no_lo_tienes"));
+                if (free && shields.Cares.Count > 0)
+                {
+                    Pieces.AbilityChips(card, shields.Cares.Select(c => (c.Text, c.Done ? 0 : 1)).ToList(), true);
+                }
+
+                if (moving)
+                {
+                    Moves.FadeIn(card.gameObject, 0.3f, 0.08f * i);
+                }
+            }
+
+            var lines = new List<(string Text, string Amount, bool Income, UnityAction? OnClick)>
+            {
+                (presenter.Text("ui.noche.escudos.pagas"), shields.YearCost, false, null),
+                (presenter.Text("ui.noche.escudos.te_salvo"), shields.Saved, true, null),
+            };
+            RectTransform receipt = Pieces.Receipt(_body, presenter.Text("ui.noche.escudos.este_ano") + " · " + shields.Year, null, lines, null, null);
+            if (shields.Stamp.Length > 0)
+            {
+                RectTransform stamp = Pieces.ReceiptStamp(receipt, shields.Stamp, !shields.StampGood, true);
+                if (moving)
+                {
+                    Moves.StampHit(stamp, 0.6f);
+                }
+            }
+
+            if (OpenBudget != null)
+            {
+                Pieces.Button(_body, presenter.Text("ui.noche.escudos.cambiar"), ButtonKind.Secondary, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    Close();
+                    OpenBudget!(presenter);
+                });
+            }
         }
 
         /// <summary>

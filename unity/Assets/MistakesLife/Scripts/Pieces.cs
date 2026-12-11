@@ -1663,8 +1663,20 @@ namespace MistakesLife.Unity
         /// (ahí no tapa ningún monto), girado,
         /// con la palabra escrita (el color nunca va solo). Rojo si es malo, verde oscuro si no.
         /// </summary>
-        public static RectTransform ReceiptStamp(RectTransform receipt, string text, bool bad) =>
-            Stamp(receipt, text, new Vector2(1f, 1f), new Vector2(-28f, 18f), bad ? Theme.KeyInk : Theme.GoodPaperInk, Theme.Paper, Face.Mono);
+        /// <param name="clearTitle">Si el título del papel (su primer texto) deja libre la esquina del timbre: si es largo, baja a otra línea en vez de quedar tapado.</param>
+        public static RectTransform ReceiptStamp(RectTransform receipt, string text, bool bad, bool clearTitle = false)
+        {
+            TextMeshProUGUI? title = clearTitle ? receipt.GetComponentInChildren<TextMeshProUGUI>() : null;
+            if (title != null)
+            {
+                title.margin = new Vector4(0f, 0f, StampRoom, 0f);
+            }
+
+            return Stamp(receipt, text, new Vector2(1f, 1f), new Vector2(-28f, 18f), bad ? Theme.KeyInk : Theme.GoodPaperInk, Theme.Paper, Face.Mono);
+        }
+
+        /// <summary>Lo que deja libre el título de un papel a la derecha, para su timbre.</summary>
+        private const float StampRoom = 300f;
 
         /// <summary>
         /// Tu plata en el tiempo (D15-3h): una línea con el cierre de cada mes, el primero y el
@@ -1818,6 +1830,9 @@ namespace MistakesLife.Unity
         /// <summary>Lado del cuadro del ícono de un gasto.</summary>
         private const int ChoiceIcon = 84;
 
+        /// <summary>Lado del dibujo de una opción en papel (las cajas de la vuelta).</summary>
+        private const int OptionIcon = 64;
+
         /// <summary>
         /// Una opción de un gasto como ficha completa en papel (D15-3h2, la hoja de decisión): su
         /// nombre y su precio, una etiqueta si es la que tienes o la que ya pediste, lo que ganas
@@ -1825,7 +1840,7 @@ namespace MistakesLife.Unity
         /// Devuelve el papel.
         /// </summary>
         public static RectTransform OptionCard(Transform parent, string title, string price, string? tag, IEnumerable<string> gains, IEnumerable<string> losses,
-            string? button, UnityAction? onClick)
+            string? button, UnityAction? onClick, string? icon = null)
         {
             RectTransform card = UiFactory.Child(parent, "Opcion en papel");
             Image paper = card.gameObject.AddComponent<Image>();
@@ -1847,6 +1862,12 @@ namespace MistakesLife.Unity
             }
 
             RectTransform head = Line(card, "Nombre y precio");
+            if (!string.IsNullOrEmpty(icon))
+            {
+                // El dibujo de la opción (la vuelta en micro: 🚌), solo acompaña: el nombre va escrito al lado.
+                EmojiIcon(head, icon!, OptionIcon);
+            }
+
             TextMeshProUGUI name = UiFactory.Label(head, title, TextSize.Emphasis, Theme.PaperInk, FontStyles.UpperCase, Face.Title);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             TextMeshProUGUI cost = UiFactory.Label(head, price, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
@@ -3148,7 +3169,7 @@ namespace MistakesLife.Unity
         /// amarilla lo que volviste a poder gracias a algo que conseguiste. Nunca solo el color.
         /// </summary>
         /// <param name="chips">Cada ficha con su tipo: 0 puedes, 1 no puedes, 2 volviste a poder.</param>
-        public static RectTransform AbilityChips(Transform parent, IReadOnlyList<(string Label, int Kind)> chips)
+        public static RectTransform AbilityChips(Transform parent, IReadOnlyList<(string Label, int Kind)> chips, bool onPaper = false)
         {
             RectTransform column = Stack(parent, "Fichas", 10);
             RectTransform? row = null;
@@ -3163,7 +3184,10 @@ namespace MistakesLife.Unity
                 }
 
                 (string label, int kind) = chips[i];
-                Color ink = kind == 0 ? Theme.Good : kind == 1 ? Theme.Bad : Theme.Accent;
+                // Sobre papel beige (D8-E2c: tus cuidados en el reclamo y en tus escudos) van las tintas del papel, para que se lean.
+                Color ink = onPaper
+                    ? (kind == 0 ? Theme.GoodPaperInk : kind == 1 ? Theme.BadPaperInk : Theme.PaperInk)
+                    : (kind == 0 ? Theme.Good : kind == 1 ? Theme.Bad : Theme.Accent);
                 RectTransform chip = UiFactory.Child(row!, "Ficha");
                 Image border = chip.gameObject.AddComponent<Image>();
                 border.sprite = Frame;
@@ -3183,7 +3207,7 @@ namespace MistakesLife.Unity
 
                 // La marca va en la letra de máquina, la única de las nuestras que trae ✓, × y ↺.
                 string mark = kind == 0 ? "✓" : kind == 1 ? "×" : "↺";
-                Color markInk = kind == 1 ? Theme.MutedInk : Theme.Ink;
+                Color markInk = onPaper ? (kind == 1 ? Theme.PaperMutedInk : Theme.PaperInk) : kind == 1 ? Theme.MutedInk : Theme.Ink;
                 TextMeshProUGUI sign = UiFactory.Label(chip, mark, TextSize.Note, markInk, FontStyles.Bold, Face.Mono);
                 sign.raycastTarget = false;
                 sign.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0;
