@@ -39,6 +39,16 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void Simulador_CuentaLasDecisionesChicasEnCartaPorEdad()
+        {
+            SimulationReport report = new LifeSimulator(RepoPacks.Content).Run(lives: 4, finalAge: 30);
+
+            // De 18 a 30 llegan cartas (la pega, la casa, tu gente) y el informe dice cuántas por año.
+            Assert.True(report.CardsPerYear[2] > 0);
+            Assert.Contains("Decisiones chicas en carta por año", report.ToMarkdown());
+        }
+
+        [Fact]
         public void Simulador_VidasAlMismoTiempo_DaElMismoInformeQueDeAUna()
         {
             // 9 vidas con 2 a la vez: así se juegan en más de una tanda (de 8) y la última queda a medias.
@@ -79,7 +89,7 @@ namespace MistakesLife.Core.Tests
             var simulator = new LifeSimulator(RepoPacks.Content);
             SimulationReport young = null!, old = null!;
             HashSet<string> careers = null!, sick = null!, struggling = null!, careerSeeds = null!, separated = null!,
-                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, nightCar = null!, gerencia = null!, argentinaSplit = null!, chileChildhood = null!;
+                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, waiter = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, nightCar = null!, gerencia = null!, argentinaSplit = null!, chileChildhood = null!;
             Parallel.Invoke(
                 () => young = simulator.Run(lives: 1000, finalAge: 25),
                 // 300 hasta los 85: algunos eventos de adultos le pasan a cerca del 1 % de las vidas
@@ -124,6 +134,8 @@ namespace MistakesLife.Core.Tests
                 // Y maestros de primera con años en el cargo, para el desafío de quedar de capataz
                 // (en vidas al azar casi nadie llega: dependía de la suerte).
                 () => builder = CareerAreaLives.MasterBuilderEvents(RepoPacks.Content, lives: 4),
+                // Y maîtres con años en el cargo, para el desafío de quedar de administrador (igual que el capataz).
+                () => waiter = CareerAreaLives.HeadWaiterEvents(RepoPacks.Content, lives: 4),
                 // Y vidas con contrato a las que les rechazan la licencia médica, para el momento de
                 // reclamar (en vidas al azar, la licencia llega después de los 50 y el rechazo es raro).
                 () => sickLeave = CareerAreaLives.RejectedSickLeaveEvents(RepoPacks.Content, lives: 4),
@@ -163,7 +175,7 @@ namespace MistakesLife.Core.Tests
                 () => argentinaSplit = CareerAreaLives.ChildhoodFamilyEvents(RepoPacks.Content, "pais.argentina", lives: 9),
                 () => chileChildhood = CareerAreaLives.ChildhoodFamilyEvents(RepoPacks.Content, "pais.chile", lives: 9));
 
-            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(nightCar).Except(gerencia).Except(argentinaSplit).Except(chileChildhood).ToArray();
+            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(waiter).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(nightCar).Except(gerencia).Except(argentinaSplit).Except(chileChildhood).ToArray();
 
             Assert.Empty(never);
         }

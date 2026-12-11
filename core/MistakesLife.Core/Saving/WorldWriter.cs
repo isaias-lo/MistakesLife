@@ -176,6 +176,7 @@ namespace MistakesLife.Core.Saving
                     PriceIndex = i.PriceIndex,
                     HomeShare = i.HomeShare,
                     HomeChoice = i.HomeChoice.Length == 0 ? null : i.HomeChoice,
+                    Keepsake = i.Keepsake.Length == 0 ? null : i.Keepsake,
                 }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {

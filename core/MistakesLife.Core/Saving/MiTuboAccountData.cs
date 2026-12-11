@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Lo que el jugador hace en MiTubo como espectador, guardado (desde la versión 108).</summary>
+    /// <summary>Lo que el jugador hace en MiTubo como espectador, guardado (desde la versión 109).</summary>
     internal sealed class MiTuboAccountData
     {
         public List<int> Checked { get; set; } = new List<int>();

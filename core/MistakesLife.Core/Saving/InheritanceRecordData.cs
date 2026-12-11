@@ -42,5 +42,8 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Qué decidiste con la casa (null en guardados anteriores a la versión 103).</summary>
         public string? HomeChoice { get; set; }
+
+        /// <summary>El recuerdo que te quedó (idea 13); null si ninguno.</summary>
+        public string? Keepsake { get; set; }
     }
 }

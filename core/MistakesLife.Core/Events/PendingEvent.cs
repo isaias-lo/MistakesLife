@@ -36,6 +36,12 @@ namespace MistakesLife.Core.Events
         public int? PersonId { get; }
 
         /// <summary>Índices (desde 0) de las opciones que el jugador puede elegir.</summary>
-        public IReadOnlyList<int> AvailableOptions { get; }
+        public IReadOnlyList<int> AvailableOptions { get; private set; }
+
+        /// <summary>
+        /// Las opciones que todavía se pueden elegir, vueltas a mirar al cierre de un período con momentos
+        /// juntos (lo elegido en otro momento de la tanda puede haber cerrado una).
+        /// </summary>
+        internal void NarrowOptions(IReadOnlyList<int> availableOptions) => AvailableOptions = availableOptions;
     }
 }

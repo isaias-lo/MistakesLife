@@ -770,6 +770,7 @@ namespace MistakesLife.Unity
             "app.vacante" => Vacante.Header,
             "app.mi_techo" => HomeMarketAccent,
             "app.llamadas" => CallAnswer,
+            "costumbre" => HabitYouInk,
             _ => UiFactory.Hex(0x55607A),
         };
 

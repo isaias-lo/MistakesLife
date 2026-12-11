@@ -662,11 +662,11 @@
     "costumbre": "vuelta.micro_nocturna",
     "hasta_tarde": 1.5,
     "vueltas": [
-      { "id": "vuelta.cabify", "precio": 3700, "riesgos": { "hurto": 0.001, "asalto": 0.0005 } },
-      { "id": "vuelta.micro_nocturna", "precio": 795, "riesgos": { "hurto": 0.004, "asalto": 0.0015, "caida": 0.001 } },
-      { "id": "vuelta.caminar", "precio": 0, "riesgos": { "hurto": 0.008, "asalto": 0.005, "caida": 0.003 } },
-      { "id": "vuelta.quedarse", "precio": 0, "riesgos": {} },
-      { "id": "vuelta.auto", "precio": 0, "marca": "tiene_auto", "riesgos": { "choque": 0.004 } }
+      { "id": "vuelta.cabify", "icono": "📱", "a_favor": ["ventaja.vuelta.puerta_a_puerta"], "en_contra": ["riesgo.vuelta.precio_sube"], "precio": 3700, "riesgos": { "hurto": 0.001, "asalto": 0.0005 } },
+      { "id": "vuelta.micro_nocturna", "icono": "🚌", "a_favor": ["ventaja.vuelta.donde_pidas"], "en_contra": ["riesgo.vuelta.esperar"], "precio": 795, "riesgos": { "hurto": 0.004, "asalto": 0.0015, "caida": 0.001 } },
+      { "id": "vuelta.caminar", "icono": "👟", "a_favor": ["ventaja.vuelta.gratis"], "en_contra": ["riesgo.vuelta.calle_sola", "riesgo.vuelta.celular_mano"], "precio": 0, "riesgos": { "hurto": 0.008, "asalto": 0.005, "caida": 0.003 } },
+      { "id": "vuelta.quedarse", "icono": "🛋️", "a_favor": ["ventaja.vuelta.sin_calle"], "en_contra": ["riesgo.vuelta.tarde"], "precio": 0, "riesgos": {} },
+      { "id": "vuelta.auto", "a_favor": ["ventaja.vuelta.puerta_a_puerta"], "en_contra": ["riesgo.vuelta.alcohol", "riesgo.vuelta.control"], "precio": 0, "marca": "tiene_auto", "riesgos": { "choque": 0.004 } }
     ],
     "fraude": {
       "probabilidad_descuidado": 0.5,

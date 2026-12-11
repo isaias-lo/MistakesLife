@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>El canal de MiTubo de una persona, guardado con sus videos (desde la versión 108).</summary>
+    /// <summary>El canal de MiTubo de una persona, guardado con sus videos (desde la versión 109).</summary>
     internal sealed class MiTuboChannelData
     {
         public string CategoryId { get; set; } = string.Empty;

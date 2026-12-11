@@ -18,7 +18,8 @@ namespace MistakesLife.Core.Presentation
         /// cerró. Un momento a mitad de mes se vive primero; las cartas esperan al cierre.
         /// </summary>
         public bool CardsDue =>
-            Session.World.Player.IsAlive && Session.Pending == null && Session.Cards.Count > 0 && Session.World.Date.IsFirstWeekOfMonth;
+            Session.World.Player.IsAlive && Session.Pending == null && Session.Cards.Count > 0
+            && (Session.World.Date.IsFirstWeekOfMonth || Session.PeriodJustClosed);
 
         /// <summary>Las cartas que esperan respuesta, en el orden en que llegaron.</summary>
         public IReadOnlyList<DecisionCardView> DecisionCards()

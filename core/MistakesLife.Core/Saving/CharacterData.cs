@@ -111,10 +111,10 @@ namespace MistakesLife.Core.Saving
 
         public InstantAccountData? Instante { get; set; }
 
-        /// <summary>Lo que hace en MiTubo como espectador, o null (desde la versión 108).</summary>
+        /// <summary>Lo que hace en MiTubo como espectador, o null (desde la versión 109).</summary>
         public MiTuboAccountData? MiTubo { get; set; }
 
-        /// <summary>Su canal de MiTubo, o null (desde la versión 108).</summary>
+        /// <summary>Su canal de MiTubo, o null (desde la versión 109).</summary>
         public MiTuboChannelData? MiTuboChannel { get; set; }
 
         public FlechazoAccountData? Flechazo { get; set; }
