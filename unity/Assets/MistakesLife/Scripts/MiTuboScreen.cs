@@ -77,6 +77,12 @@ namespace MistakesLife.Unity
         /// <summary>Si en Tú se está mostrando el aviso de que tu canal viene con el paquete.</summary>
         private static bool _lockOpen;
 
+        /// <summary>Para las capturas: hasta dónde bajar la pantalla ("cortos", "comentarios" o "compartir"; vacío, arriba).</summary>
+        public static string ScrollForCapture { get; set; } = string.Empty;
+
+        /// <summary>Lo que la captura quiere ver arriba (los cortos, los comentarios o el panel de compartir).</summary>
+        private static RectTransform? _captureTarget;
+
         /// <summary>Para las capturas: deja abierto un panel bajo el video ("compartir" o "apoyar").</summary>
         public static void OpenPanelForCapture(string panel) => _panel = panel;
 
@@ -92,6 +98,7 @@ namespace MistakesLife.Unity
             }
 
             Tabs(frame, page);
+            _captureTarget = null;
             switch (page)
             {
                 case Page.Watch:
@@ -110,6 +117,35 @@ namespace MistakesLife.Unity
 
                     break;
             }
+
+            if (ScrollForCapture.Length > 0 && _captureTarget != null)
+            {
+                ScrollTo(frame.Body, _captureTarget);
+            }
+        }
+
+        /// <summary>Baja la lista hasta que esa parte quede arriba (solo para las capturas: en el juego, el jugador baja con el dedo).</summary>
+        private static void ScrollTo(RectTransform body, RectTransform target)
+        {
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+            ScrollRect? scroll = body.GetComponentInParent<ScrollRect>();
+            if (scroll == null)
+            {
+                return;
+            }
+
+            RectTransform viewport = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;
+            float hidden = body.rect.height - viewport.rect.height;
+            if (hidden <= 0f)
+            {
+                return;
+            }
+
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            float top = body.rect.yMax - body.InverseTransformPoint(corners[1]).y;
+            scroll.verticalNormalizedPosition = Mathf.Clamp01(1f - ((top - 40f) / hidden));
         }
 
         /// <summary>Inicio y Tú arriba; la abierta va en el color de MiTubo, en negrita y con un punto (nunca solo el color).</summary>
@@ -228,6 +264,11 @@ namespace MistakesLife.Unity
             LifePresenter presenter = frame.Presenter;
             Kicker(frame.Body, "▮ " + presenter.Text("ui.mitubo.cortos").ToUpperInvariant(), Theme.MiTuboAccent);
             RectTransform row = Row(frame.Body, "Cortos", 12);
+            if (ScrollForCapture == "cortos")
+            {
+                _captureTarget = row;
+            }
+
             row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
             foreach (MiTuboCardView video in shorts)
             {
@@ -260,6 +301,13 @@ namespace MistakesLife.Unity
             if (video.IsNew)
             {
                 Badge(top, frame.Presenter.Text("ui.mitubo.nuevo"), Theme.MiTuboAccent, Theme.MiTuboAccentInk);
+            }
+
+            if (video.Figure != null && video.CategoryIcon.Length > 0)
+            {
+                // El tema del video de tu gente, arriba a la derecha (la cara va al medio).
+                UiFactory.Child(top, "Hueco").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                Pieces.EmojiIcon(top, video.CategoryIcon, 56f);
             }
 
             RectTransform middle = Row(thumb, "Al medio", 0);
@@ -438,6 +486,11 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = frame.Presenter;
             RectTransform panel = UiFactory.Column(frame.Body, "Compartir", 18, 10, Theme.MiTuboCard);
+            if (ScrollForCapture == "compartir")
+            {
+                _captureTarget = panel;
+            }
+
             Kicker(panel, presenter.Text("ui.mitubo.mandar_a").ToUpperInvariant());
             RectTransform? row = null;
             for (int i = 0; i < watch.ShareTo.Count; i++)
@@ -504,7 +557,12 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = frame.Presenter;
             Space(frame.Body, 8f);
-            UiFactory.Label(frame.Body, presenter.Text("ui.mitubo.comentarios") + " · " + watch.CommentCount, TextSize.Subtitle, Theme.MiTuboInk, FontStyles.Bold, Face.Title);
+            TextMeshProUGUI header = UiFactory.Label(frame.Body, presenter.Text("ui.mitubo.comentarios") + " · " + watch.CommentCount, TextSize.Subtitle, Theme.MiTuboInk, FontStyles.Bold, Face.Title);
+            if (ScrollForCapture == "comentarios")
+            {
+                _captureTarget = header.rectTransform;
+            }
+
             if (watch.CanComment)
             {
                 RectTransform write = UiFactory.Column(frame.Body, "Comentar", 18, 8, Theme.MiTuboCard);
@@ -594,7 +652,7 @@ namespace MistakesLife.Unity
             RectTransform hours = UiFactory.Column(frame.Body, "Horas", 24, 6, Theme.MiTuboCard);
             Kicker(hours, presenter.Text("ui.mitubo.viste").ToUpperInvariant());
             UiFactory.Label(hours, view.MonthHours, TextSize.Amount, Theme.MiTuboInk, FontStyles.Bold, Face.Title);
-            UiFactory.Label(hours, presenter.Text("ui.mitubo.sigues", view.Following, view.FollowingPeople), TextSize.Note, Theme.MiTuboMuted);
+            UiFactory.Label(hours, view.Following == 1 ? presenter.Text("ui.mitubo.sigues_uno", view.FollowingPeople) : presenter.Text("ui.mitubo.sigues", view.Following, view.FollowingPeople), TextSize.Note, Theme.MiTuboMuted);
 
             Space(frame.Body, 6f);
             Kicker(frame.Body, presenter.Text("ui.mitubo.lo_que_mas_ves").ToUpperInvariant());

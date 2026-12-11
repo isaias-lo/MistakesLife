@@ -162,5 +162,6 @@
   "ui.mitubo.nada_visto": "Todavía no has visto nada. Lo que mires cambia lo que te muestra la portada.",
   "ui.mitubo.crear_canal": "Crear tu canal",
   "ui.mitubo.canal_paquete": "Tu canal viene con el paquete Creador de contenido",
-  "ui.mitubo.canal_paquete_nota": "Ver, comentar y apoyar a tu gente es gratis. Grabar, subir videos y hacer directos llega con el paquete, en la Tienda del menú."
+  "ui.mitubo.canal_paquete_nota": "Ver, comentar y apoyar a tu gente es gratis. Grabar, subir videos y hacer directos llega con el paquete, en la Tienda del menú.",
+  "ui.mitubo.sigues_uno": "Sigues 1 canal ({0} de tu gente)"
 }

@@ -2134,6 +2134,9 @@ namespace MistakesLife.Unity.Editor
             }
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo.png"), phone: PhoneCapture.MiTuboHome);
+            MiTuboScreen.ScrollForCapture = "cortos";
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-cortos.png"), phone: PhoneCapture.MiTuboHome);
+            MiTuboScreen.ScrollForCapture = string.Empty;
             Theme.LightMode = true;
             try
             {
@@ -2152,10 +2155,14 @@ namespace MistakesLife.Unity.Editor
             life.SubscribeMiTubo(MistakesLife.Core.Devices.MiTuboRules.PersonChannelKey(creator.Id));
             life.CommentMiTubo(_mituboVideo, 0);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-video.png"), phone: PhoneCapture.MiTuboWatch);
+            MiTuboScreen.ScrollForCapture = "comentarios";
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-comentarios.png"), phone: PhoneCapture.MiTuboWatch);
 
             MiTuboScreen.OpenPanelForCapture("compartir");
+            MiTuboScreen.ScrollForCapture = "compartir";
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-compartir.png"), phone: PhoneCapture.MiTuboWatch);
             MiTuboScreen.OpenPanelForCapture(string.Empty);
+            MiTuboScreen.ScrollForCapture = string.Empty;
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu.png"), phone: PhoneCapture.MiTuboProfile);
             return count;
