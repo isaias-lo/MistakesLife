@@ -121,6 +121,11 @@ namespace MistakesLife.Core.Content
                 content.AddFlechazoInterestsJson(packId, Source(packDirectory, file.Substring(prefix.Length)), bundle.Files[file]);
             }
 
+            foreach (string file in JsonFiles(bundle, prefix, "mitubo"))
+            {
+                content.AddMiTuboJson(packId, Source(packDirectory, file.Substring(prefix.Length)), bundle.Files[file]);
+            }
+
             foreach (string file in JsonFiles(bundle, prefix, "instante"))
             {
                 content.AddInstantPhotosJson(packId, Source(packDirectory, file.Substring(prefix.Length)), bundle.Files[file]);

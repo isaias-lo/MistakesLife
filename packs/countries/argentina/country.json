@@ -375,6 +375,7 @@
         { "id": "empresa.tamano.grande", "peso": 0.4, "sueldo_relativo": 1.15, "quiebra_anual": 0.015, "achica_anual": 0.03 }
       ]
     },
+    "mitubo": { "aportes": [1200, 2500, 6000] },
     "vacaciones": {
       "tramos": [
         { "desde_anos": 0, "dias": 14 },

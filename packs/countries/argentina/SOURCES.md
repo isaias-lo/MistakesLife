@@ -298,3 +298,7 @@ Revisado el 06-12-2026.
 ## Hermanastros (familia_al_nacer: pareja_con_hijos, hijos_de_la_pareja; F2e)
 
 - `pareja_con_hijos` 0,5 y `hijos_de_la_pareja` [65, 35] (uno o dos): ESTIMADO. A los 30-45 años la mayoría de los adultos ya tiene hijos, y quienes rehacen su vida después de separarse suelen traerlos; falta un dato oficial de cuántas familias reconstituidas tienen hijos de los dos lados. Los hijos los tuvo entre los 20 y los 35 años.
+
+## MiTubo, ver videos (parte 1, 2026-12-11, `mitubo` en `economia` de country.json)
+
+Montos para apoyar a un creador: $1.200, $2.500 y $6.000 pesos argentinos de hoy (**estimación**, se reajustan con los precios). Las demás reglas son las de Chile (ver `packs/countries/chile/SOURCES.md`).

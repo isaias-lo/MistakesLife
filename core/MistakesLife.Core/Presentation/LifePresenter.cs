@@ -2262,6 +2262,7 @@ namespace MistakesLife.Core.Presentation
                     : appId == Devices.InstanteSystem.AppId ? (player.Instante?.UnseenLikes ?? 0) + (player.Instante?.Offers.Count ?? 0)
                     : appId == JobCallRules.AppId ? (JobCallRules.CanCallBack(Session.World, player) ? 1 : 0)
                     : appId == Devices.FlechazoRules.AppId ? player.Flechazo?.UnseenMatches ?? 0
+                    : appId == Devices.MiTuboRules.AppId ? Devices.MiTuboRules.NewVideos(Session.World, player)
                     : 0;
                 // Las apps que cambian por país llevan su marca, para su logo (07-12-2026). La del banco
                 // lleva el nombre de tu banco bajo el ícono ("Tapp"), como en un celular de verdad.

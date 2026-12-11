@@ -44,6 +44,14 @@ namespace MistakesLife.Core.Content
         private readonly SortedDictionary<string, ChatDefinition> _chats = new SortedDictionary<string, ChatDefinition>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<ChatDefinition>> _chatsByJournal = new Dictionary<string, List<ChatDefinition>>(StringComparer.Ordinal);
         private readonly List<ChatDefinition> _randomChats = new List<ChatDefinition>();
+        private readonly SortedDictionary<string, MiTuboCategoryDefinition> _miTuboCategories = new SortedDictionary<string, MiTuboCategoryDefinition>(StringComparer.Ordinal);
+
+        private readonly SortedDictionary<string, MiTuboChannelDefinition> _miTuboChannels = new SortedDictionary<string, MiTuboChannelDefinition>(StringComparer.Ordinal);
+
+        private readonly SortedDictionary<string, MiTuboPeopleVideoDefinition> _miTuboPeopleVideos = new SortedDictionary<string, MiTuboPeopleVideoDefinition>(StringComparer.Ordinal);
+
+        private readonly SortedDictionary<string, MiTuboCommentDefinition> _miTuboComments = new SortedDictionary<string, MiTuboCommentDefinition>(StringComparer.Ordinal);
+
         private readonly SortedDictionary<string, InstantPhotoDefinition> _instantPhotos = new SortedDictionary<string, InstantPhotoDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, CallQuestionDefinition> _callQuestions = new SortedDictionary<string, CallQuestionDefinition>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<InstantPhotoDefinition>> _instantPhotosByJournal = new Dictionary<string, List<InstantPhotoDefinition>>(StringComparer.Ordinal);
@@ -192,6 +200,27 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Los mensajes que llegan de vez en cuando ("probabilidad"), en orden de id.</summary>
         public IReadOnlyList<ChatDefinition> RandomChats => _randomChats;
+
+        /// <summary>Las categorías de videos de MiTubo (packs/*/mitubo/), en orden de id.</summary>
+        public IEnumerable<MiTuboCategoryDefinition> MiTuboCategories => _miTuboCategories.Values;
+
+        /// <summary>La categoría de MiTubo con ese id, o null.</summary>
+        public MiTuboCategoryDefinition? MiTuboCategory(string id) => _miTuboCategories.TryGetValue(id, out MiTuboCategoryDefinition? category) ? category : null;
+
+        /// <summary>Los canales de MiTubo de desconocidos, en orden de id.</summary>
+        public IEnumerable<MiTuboChannelDefinition> MiTuboChannels => _miTuboChannels.Values;
+
+        /// <summary>El canal de MiTubo con ese id, o null.</summary>
+        public MiTuboChannelDefinition? MiTuboChannel(string id) => _miTuboChannels.TryGetValue(id, out MiTuboChannelDefinition? channel) ? channel : null;
+
+        /// <summary>Los videos que puede subir tu gente, en orden de id.</summary>
+        public IEnumerable<MiTuboPeopleVideoDefinition> MiTuboPeopleVideos => _miTuboPeopleVideos.Values;
+
+        /// <summary>El video de tu gente con ese id, o null.</summary>
+        public MiTuboPeopleVideoDefinition? MiTuboPeopleVideo(string id) => _miTuboPeopleVideos.TryGetValue(id, out MiTuboPeopleVideoDefinition? video) ? video : null;
+
+        /// <summary>Los comentarios que deja la gente en MiTubo, en orden de id.</summary>
+        public IEnumerable<MiTuboCommentDefinition> MiTuboComments => _miTuboComments.Values;
 
         /// <summary>Las fotos de Instante de los paquetes (packs/*/instante/).</summary>
         public IEnumerable<InstantPhotoDefinition> InstantPhotos => _instantPhotos.Values;
@@ -710,6 +739,75 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>Agrega lo de MiTubo de un archivo JSON de mitubo/ (un objeto).</summary>
+        public void AddMiTuboJson(string packId, string sourceName, string json)
+        {
+            MiTuboPackDefinition? file;
+            try
+            {
+                file = JsonConvert.DeserializeObject<MiTuboPackDefinition>(json, new JsonSerializerSettings { MissingMemberHandling = MissingMemberHandling.Error });
+            }
+            catch (JsonException ex)
+            {
+                _errors.Add(new ContentError(sourceName, "JSON no válido: " + ex.Message));
+                return;
+            }
+
+            if (file == null)
+            {
+                _errors.Add(new ContentError(sourceName, "el archivo de MiTubo está vacío."));
+                return;
+            }
+
+            foreach (MiTuboCategoryDefinition category in file.Categories)
+            {
+                category.PackId = packId;
+                if (!_miTuboCategories.ContainsKey(category.Id))
+                {
+                    _miTuboCategories.Add(category.Id, category);
+                    continue;
+                }
+
+                _errors.Add(new ContentError($"{sourceName} [{category.Id}]", "id de categoría de MiTubo repetido."));
+            }
+
+            foreach (MiTuboChannelDefinition channel in file.Channels)
+            {
+                channel.PackId = packId;
+                if (!_miTuboChannels.ContainsKey(channel.Id))
+                {
+                    _miTuboChannels.Add(channel.Id, channel);
+                    continue;
+                }
+
+                _errors.Add(new ContentError($"{sourceName} [{channel.Id}]", "id de canal de MiTubo repetido."));
+            }
+
+            foreach (MiTuboPeopleVideoDefinition video in file.PeopleVideos)
+            {
+                video.PackId = packId;
+                if (!_miTuboPeopleVideos.ContainsKey(video.Id))
+                {
+                    _miTuboPeopleVideos.Add(video.Id, video);
+                    continue;
+                }
+
+                _errors.Add(new ContentError($"{sourceName} [{video.Id}]", "id de video de MiTubo repetido."));
+            }
+
+            foreach (MiTuboCommentDefinition comment in file.Comments)
+            {
+                comment.PackId = packId;
+                if (!_miTuboComments.ContainsKey(comment.Id))
+                {
+                    _miTuboComments.Add(comment.Id, comment);
+                    continue;
+                }
+
+                _errors.Add(new ContentError($"{sourceName} [{comment.Id}]", "id de comentario de MiTubo repetido."));
+            }
+        }
+
         /// <summary>Agrega las fotos de Instante de un archivo JSON de instante/ (una lista).</summary>
         public void AddInstantPhotosJson(string packId, string sourceName, string json)
         {
@@ -995,6 +1093,7 @@ namespace MistakesLife.Core.Content
             ValidateHealth();
             ValidateChats();
             ValidateInstantPhotos();
+            ValidateMiTubo();
             ValidateFlechazoInterests();
             ValidateStockMarkets();
             ValidateCallQuestions();
@@ -3230,6 +3329,30 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            foreach (MiTuboCategoryDefinition category in _miTuboCategories.Values)
+            {
+                yield return new KeyValuePair<string, string>(category.Id, $"categoría de MiTubo {category.Id}");
+            }
+
+            foreach (MiTuboChannelDefinition channel in _miTuboChannels.Values)
+            {
+                yield return new KeyValuePair<string, string>(channel.Id, $"canal de MiTubo {channel.Id}");
+                foreach (MiTuboVideoDefinition video in channel.Videos)
+                {
+                    yield return new KeyValuePair<string, string>(video.Id, $"canal de MiTubo {channel.Id}, video");
+                }
+            }
+
+            foreach (MiTuboPeopleVideoDefinition video in _miTuboPeopleVideos.Values)
+            {
+                yield return new KeyValuePair<string, string>(video.Id, $"video de MiTubo {video.Id}");
+            }
+
+            foreach (MiTuboCommentDefinition comment in _miTuboComments.Values)
+            {
+                yield return new KeyValuePair<string, string>(comment.Id, $"comentario de MiTubo {comment.Id}");
+            }
+
             foreach (InstantPhotoDefinition photo in _instantPhotos.Values)
             {
                 yield return new KeyValuePair<string, string>(photo.Id, $"foto {photo.Id}");
@@ -4735,6 +4858,89 @@ namespace MistakesLife.Core.Content
                 foreach (string kind in kinds.Where(k => !_callQuestions.Values.Any(q => q.Kind == k)))
                 {
                     _errors.Add(new ContentError("llamadas/", $"falta una pregunta de tipo '{kind}'."));
+                }
+            }
+        }
+
+        /// <summary>Revisa MiTubo: ids, que cada canal y video sea de una categoría que existe, y que toda categoría tenga videos de tu gente y comentarios.</summary>
+        private void ValidateMiTubo()
+        {
+            foreach (MiTuboCategoryDefinition category in _miTuboCategories.Values)
+            {
+                string where = $"categoría de MiTubo {category.Id}";
+                if (!category.Id.StartsWith("mitubo.cat.", StringComparison.Ordinal))
+                {
+                    _errors.Add(new ContentError(where, "el id de una categoría empieza con 'mitubo.cat.'."));
+                }
+
+                if (category.Trait != null && !Devices.MiTuboRules.Traits.Contains(category.Trait))
+                {
+                    _errors.Add(new ContentError(where, $"rasgo '{category.Trait}' no existe (usa {string.Join(", ", Devices.MiTuboRules.Traits)})."));
+                }
+
+                if (!_miTuboPeopleVideos.Values.Any(v => v.Category == category.Id))
+                {
+                    _errors.Add(new ContentError(where, "falta al menos un video de tu gente (videos_gente) de esta categoría."));
+                }
+
+                if (!_miTuboComments.Values.Any(c => c.Category == category.Id && !c.IsRude))
+                {
+                    _errors.Add(new ContentError(where, "falta al menos un comentario amable de desconocidos de esta categoría."));
+                }
+            }
+
+            foreach (MiTuboChannelDefinition channel in _miTuboChannels.Values)
+            {
+                string where = $"canal de MiTubo {channel.Id}";
+                if (!channel.Id.StartsWith("mitubo.canal.", StringComparison.Ordinal))
+                {
+                    _errors.Add(new ContentError(where, "el id de un canal empieza con 'mitubo.canal.'."));
+                }
+
+                if (!_miTuboCategories.ContainsKey(channel.Category))
+                {
+                    _errors.Add(new ContentError(where, $"categoría '{channel.Category}' no existe."));
+                }
+
+                if (channel.Videos.Count == 0 || channel.Subscribers <= 0)
+                {
+                    _errors.Add(new ContentError(where, "un canal tiene suscriptores y al menos un video."));
+                }
+
+                foreach (MiTuboVideoDefinition video in channel.Videos)
+                {
+                    if (!video.Id.StartsWith("mitubo.video.", StringComparison.Ordinal) || video.Views <= 0 || video.Minutes <= 0)
+                    {
+                        _errors.Add(new ContentError($"{where} [{video.Id}]", "un video empieza con 'mitubo.video.' y tiene vistas y minutos."));
+                    }
+                }
+            }
+
+            foreach (MiTuboPeopleVideoDefinition video in _miTuboPeopleVideos.Values)
+            {
+                string where = $"video de MiTubo {video.Id}";
+                if (!video.Id.StartsWith("mitubo.gente.", StringComparison.Ordinal) || video.Minutes <= 0)
+                {
+                    _errors.Add(new ContentError(where, "un video de tu gente empieza con 'mitubo.gente.' y dura al menos un minuto."));
+                }
+
+                if (!_miTuboCategories.ContainsKey(video.Category))
+                {
+                    _errors.Add(new ContentError(where, $"categoría '{video.Category}' no existe."));
+                }
+            }
+
+            foreach (MiTuboCommentDefinition comment in _miTuboComments.Values)
+            {
+                string where = $"comentario de MiTubo {comment.Id}";
+                if (!comment.Id.StartsWith("mitubo.comentario.", StringComparison.Ordinal))
+                {
+                    _errors.Add(new ContentError(where, "el id de un comentario empieza con 'mitubo.comentario.'."));
+                }
+
+                if (comment.Category != null && !_miTuboCategories.ContainsKey(comment.Category))
+                {
+                    _errors.Add(new ContentError(where, $"categoría '{comment.Category}' no existe."));
                 }
             }
         }

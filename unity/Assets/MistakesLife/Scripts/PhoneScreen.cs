@@ -161,6 +161,16 @@ namespace MistakesLife.Unity
             DrawMercado(page, instrumentId);
         }
 
+        /// <summary>Abre MiTubo en una de sus páginas (para las capturas), con la clave del video si es uno.</summary>
+        public void ShowMiTubo(LifePresenter presenter, MiTuboScreen.Page page, string videoKey)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            DrawMiTubo(page, videoKey);
+        }
+
         public void Show(LifePresenter presenter, bool mail = false, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _presenter = presenter;
@@ -484,6 +494,7 @@ namespace MistakesLife.Unity
                 : app.AppId == MistakesLife.Core.Economy.JobCallRules.AppId ? (Action)DrawCallLog
                 : app.AppId == FlechazoScreen.AppId ? () => DrawFlechazo(FlechazoScreen.Page.Discover, -1)
                 : app.AppId == MercadoScreen.AppId ? () => DrawMercado(MercadoScreen.Page.Today, string.Empty)
+                : app.AppId == MiTuboScreen.AppId ? () => DrawMiTubo(MiTuboScreen.Page.Home, string.Empty)
                 : () => DrawEmptyApp(app);
         }
 
@@ -1172,6 +1183,29 @@ namespace MistakesLife.Unity
                 DrawMercado,
                 () => Changed?.Invoke(),
                 figure => photos.Of(figure)), page, instrumentId);
+        }
+
+        /// <summary>MiTubo, la app de videos: se dibuja en <see cref="MiTuboScreen"/>, con sus colores del modo del juego.</summary>
+        private void DrawMiTubo(MiTuboScreen.Page page, string videoKey)
+        {
+            PeoplePhotos photos = _peoplePhotos ??= new PeoplePhotos(_parent);
+            photos.Trim();
+            MiTuboScreen.Draw(new MiTuboScreen.Frame(
+                _body,
+                _presenter!,
+                title =>
+                {
+                    Prepare(home: false, title: string.Empty, back: DrawHome, logoId: "mitubo");
+                    _screenImage.color = Theme.MiTuboBack;
+                    _scrollImage.color = Theme.MiTuboBack;
+                    _appBarImage.color = Theme.MiTuboBack;
+                    _appTitle.color = Theme.MiTuboInk;
+                    _clock.color = Theme.MiTuboInk;
+                    _back.GetComponentInChildren<TextMeshProUGUI>().color = Theme.MiTuboAccent;
+                },
+                DrawMiTubo,
+                () => Changed?.Invoke(),
+                figure => photos.Of(figure)), page, videoKey);
         }
 
         /// <summary>

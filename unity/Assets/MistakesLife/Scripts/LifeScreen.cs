@@ -321,6 +321,12 @@ namespace MistakesLife.Unity
             _phone.ShowMercado(_presenter!, page, instrumentId);
         }
 
+        /// <summary>Abre MiTubo en el celular, en una de sus páginas, para las capturas.</summary>
+        public void OpenMiTuboForCapture(MiTuboScreen.Page page, string videoKey)
+        {
+            _phone.ShowMiTubo(_presenter!, page, videoKey);
+        }
+
         public void OpenPhoneForCapture(bool mail, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);

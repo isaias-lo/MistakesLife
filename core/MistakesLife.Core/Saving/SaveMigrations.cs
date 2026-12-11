@@ -621,6 +621,10 @@ namespace MistakesLife.Core.Saving
             // 106 → 107: Vida intensa y Vida ágil (P4a). Una partida vieja se jugó deteniéndose en cada
             // decisión: se lee como Vida intensa, sin cambio esperando y sin nada decidido por costumbre.
             [106] = save => { },
+
+            // 107 → 108: MiTubo, la parte gratis (ver videos, me gusta, suscribirse, comentar). Una partida
+            // vieja no abrió nunca la app y nadie de su gente tiene canal todavía: se lee sin nada.
+            [107] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
