@@ -330,7 +330,24 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void Lugar_ConTrabajo_EsElTrabajoAunqueEstudie()
         {
-            LifePresenter presenter = NewGame(7);
+            // Se buscan varias vidas: siempre eligiendo la primera opción, alguna
+            // puede pasar entera sin trabajo (pasa al sumar contenido nuevo).
+            LifePresenter? withJob = null;
+            for (ulong seed = 7; seed < 27 && withJob == null; seed++)
+            {
+                LifePresenter presenter = UntilFirstJob(NewGame(seed));
+                if (presenter.Session.World.Player.Job != null)
+                {
+                    withJob = presenter;
+                }
+            }
+
+            Assert.NotNull(withJob);
+            Assert.Equal(DailyPlace.Work, withJob!.Snapshot().DailyPlace);
+        }
+
+        private static LifePresenter UntilFirstJob(LifePresenter presenter)
+        {
             for (int step = 0; step < 5000 && presenter.Session.World.Player.Job == null && presenter.Phase != LifePhase.Over && presenter.Phase != LifePhase.ChoosingHeir; step++)
             {
                 if (presenter.Phase == LifePhase.Choosing)
@@ -343,9 +360,9 @@ namespace MistakesLife.Core.Tests
                 }
             }
 
-            Assert.NotNull(presenter.Session.World.Player.Job);
-            Assert.Equal(DailyPlace.Work, presenter.Snapshot().DailyPlace);
+            return presenter;
         }
+
         [Fact]
         public void Trabajo_SinTrabajo_NoHayLugarDeTrabajo()
         {
