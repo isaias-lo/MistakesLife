@@ -35,6 +35,9 @@ namespace MistakesLife.Unity
 
         private const float IconSize = 150f;
 
+        /// <summary>El timbre ATRASADA sobre el ícono del banco va más chico que un timbre normal.</summary>
+        private const float LateStampScale = 0.55f;
+
         private readonly Transform _parent;
         private RectTransform? _layer;
         private RectTransform _screen = null!;
@@ -490,7 +493,8 @@ namespace MistakesLife.Unity
             string? logoId = AppLogos.ForApp(app.AppId, app.Brand);
             if (logoId != null)
             {
-                Icon(row, app.AppId, app.Name, app.Unread, open, logoId: logoId);
+                Icon(row, app.AppId, app.Name, app.Unread, open, logoId: logoId,
+                    late: app.Late ? _presenter!.Text("ui.celular.atrasada") : null);
                 return;
             }
 
@@ -1305,7 +1309,7 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = _presenter!;
             PhoneView phone = presenter.Phone();
-            Prepare(home: false, title: presenter.Text("ui.correo.recibidos"), back: phone.HasPhone ? DrawHome : (Action?)null, logoId: "correo");
+            Prepare(home: false, title: string.Empty, back: phone.HasPhone ? DrawHome : (Action?)null, logoId: "correo");
             MailTheme();
 
             TextMeshProUGUI title = UiFactory.Label(_body, presenter.Text("ui.correo.recibidos"), TextSize.BigTitle, Theme.PaperInk, FontStyles.Bold, Face.Title);
@@ -1346,7 +1350,7 @@ namespace MistakesLife.Unity
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            Avatar(row, message.Sender, message.Topic, 96f);
+            Avatar(row, message, YourBankId(), 96f);
 
             RectTransform text = UiFactory.Column(row, "Texto del correo", 0, 4);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
@@ -1410,7 +1414,7 @@ namespace MistakesLife.Unity
             fromRow.childControlHeight = true;
             fromRow.childForceExpandWidth = false;
             fromRow.childForceExpandHeight = false;
-            Avatar(from, message.Sender, message.Topic, 96f);
+            Avatar(from, message, YourBankId(), 96f);
             RectTransform who = UiFactory.Column(from, "Quien", 0, 2);
             who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             TextMeshProUGUI sender = UiFactory.Label(who, message.Sender, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
@@ -1935,7 +1939,7 @@ namespace MistakesLife.Unity
         /// El ícono de una app: un cuadrado redondeado de su color con su logo (o su inicial, si
         /// todavía no tiene), el nombre debajo y, si tiene algo nuevo, el globo rojo con cuántos.
         /// </summary>
-        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null)
+        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null)
         {
             RectTransform cell = UiFactory.Child(parent, "App");
             LayoutElement share = cell.gameObject.AddComponent<LayoutElement>();
@@ -1973,6 +1977,13 @@ namespace MistakesLife.Unity
             label.alignment = TextAlignmentOptions.Center;
             NoWrap(label);
 
+            if (late != null)
+            {
+                // El timbre con su palabra (idea 6 de los logos): debes una cuota. Nunca solo el color.
+                RectTransform stamp = Pieces.Stamp(icon, late, new Vector2(0.5f, 0f), new Vector2(0f, 10f));
+                stamp.localScale = new Vector3(LateStampScale, LateStampScale, 1f);
+            }
+
             if (unread > 0)
             {
                 RectTransform badge = Corner(icon, "Globo de avisos", 56f, new Vector2(16f, 16f));
@@ -2005,9 +2016,34 @@ namespace MistakesLife.Unity
             letter.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
         }
 
-        /// <summary>El círculo con la inicial de quien manda el correo, del color de su tema.</summary>
-        private static void Avatar(RectTransform parent, string sender, string topic, float diameter)
+        /// <summary>El id de tu banco, para el logo de sus correos; null si no tienes cuenta.</summary>
+        private string? YourBankId() => _presenter?.BankApp()?.BankId;
+
+        /// <summary>
+        /// Quién manda el correo (ideas 4 y 5 de los logos, 07-12-2026): si es una app o un banco, su
+        /// logo; si es la estafa que se hace pasar por tu banco, el logo de tu banco casi igual (otro
+        /// tono, el símbolo un poco corrido), como los correos falsos de verdad. Si no, el círculo con la
+        /// inicial, del color de su tema.
+        /// </summary>
+        private static void Avatar(RectTransform parent, MailView message, string? yourBank, float diameter)
         {
+            string? logo = AppLogos.ForSender(message.SenderId, yourBank);
+            if (logo != null)
+            {
+                if (AppLogos.IsFakeSender(message.SenderId))
+                {
+                    Pieces.FakeAppLogo(parent, logo, diameter);
+                }
+                else
+                {
+                    Pieces.AppLogo(parent, logo, diameter);
+                }
+
+                return;
+            }
+
+            string sender = message.Sender;
+            string topic = message.Topic;
             RectTransform avatar = UiFactory.Child(parent, "Inicial de quien manda");
             LayoutElement size = avatar.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = diameter;

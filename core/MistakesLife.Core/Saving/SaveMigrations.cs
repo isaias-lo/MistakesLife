@@ -618,9 +618,13 @@ namespace MistakesLife.Core.Saving
             // decidir: se leen sin parte de casa ni decisión.
             [105] = save => { },
 
-            // 106 → 107: vender tu casa (D7b-3c). Un guardado no está vendiendo su casa ni vendió una: se lee sin
-            // venta ni liquidación.
+            // 106 → 107: Vida intensa y Vida ágil (P4a). Una partida vieja se jugó deteniéndose en cada
+            // decisión: se lee como Vida intensa, sin cambio esperando y sin nada decidido por costumbre.
             [106] = save => { },
+
+            // 107 → 108: vender tu casa (D7b-3c). Un guardado no está vendiendo su casa ni vendió una: se lee sin
+            // venta ni liquidación.
+            [107] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

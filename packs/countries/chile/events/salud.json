@@ -160,6 +160,7 @@
   },
   {
     "id": "evento.chile.urgencia",
+    "importante": true,
     "veces_maximas": 8,
     "condiciones": "jugador.edad >= 18",
     "probabilidad_anual": 0.15,

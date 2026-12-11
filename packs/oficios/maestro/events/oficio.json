@@ -249,6 +249,7 @@
   },
   {
     "id": "evento.maestro.desafio.primera",
+    "importante": true,
     "con": "jefe",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.oficio == 'oficio.maestro' && jugador.cargo == 'oficio.maestro.cargo.maestro_segunda' && jugador.meses_en_cargo >= 20 && jugador.desempeno >= 50 && !jugador.tiene('desafio_maestro_primera') && !jugador.en_desafio",
@@ -285,6 +286,7 @@
   },
   {
     "id": "evento.maestro.desafio.capataz",
+    "importante": true,
     "con": "jefe",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.oficio == 'oficio.maestro' && jugador.cargo == 'oficio.maestro.cargo.maestro_primera' && jugador.meses_en_cargo >= 32 && jugador.desempeno >= 55 && !jugador.tiene('desafio_maestro_capataz') && !jugador.en_desafio",

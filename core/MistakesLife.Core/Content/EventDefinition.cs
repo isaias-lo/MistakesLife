@@ -61,6 +61,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("carta")]
         public bool Card { get; set; }
 
+        /// <summary>
+        /// Si es true, detiene el tiempo también en Vida ágil aunque no sea día clave (P4a): una decisión
+        /// de rutina que igual marca la vida. Sin esto, en Vida ágil la rutina la decide la costumbre.
+        /// </summary>
+        [JsonProperty("importante")]
+        public bool Important { get; set; }
+
         /// <summary>El tono "grave": algo que sale mal (un despido, un diagnóstico, un juicio).</summary>
         public const string ToneGrave = "grave";
 

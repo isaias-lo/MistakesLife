@@ -204,6 +204,7 @@
   },
   {
     "id": "evento.software.phishing",
+    "importante": true,
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.software.area.ciberseguridad'",
     "probabilidad_anual": 0.25,
@@ -330,6 +331,7 @@
   },
   {
     "id": "evento.software.senior_dos_caminos",
+    "importante": true,
     "condiciones": "jugador.cargo == 'carrera.software.cargo.senior' && jugador.caminos_ascenso >= 2 && jugador.desempeno >= 100 && mundo.ciclo != 'economia.ciclo.crisis'",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 26,
@@ -396,6 +398,7 @@
   },
   {
     "id": "evento.software.cambiar_area",
+    "importante": true,
     "veces_maximas": 3,
     "condiciones": "jugador.area != nada && jugador.tiene('trabaja_software') && jugador.meses_en_cargo >= 12",
     "probabilidad_anual": 0.15,

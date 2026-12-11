@@ -36,5 +36,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si es el año que todavía se está viviendo (el capítulo no se ha cerrado).</summary>
         public bool IsOpen { get; }
+
+        /// <summary>
+        /// Lo que hiciste por costumbre ese año (P4a): las decisiones de rutina que tomó la costumbre en
+        /// Vida ágil o en cartas que quedaron sin responder. Vacío si decidiste todo tú.
+        /// </summary>
+        public IReadOnlyList<HabitLineView> ByHabit { get; set; } = System.Array.Empty<HabitLineView>();
     }
 }

@@ -343,7 +343,17 @@ namespace MistakesLife.Unity
         /// Un recorte del pasado: a la izquierda la foto en blanco y negro con trama (tú, como eras
         /// ese día) y a la derecha el recorte con cuándo fue y qué pasó.
         /// </summary>
-        public static RectTransform PastClipping(Transform parent, Texture? picture, string when, string text)
+        public static RectTransform PastClipping(Transform parent, Texture? picture, string when, string text) =>
+            PhotoClipping(parent, picture, true, when, text);
+
+        /// <summary>
+        /// Lo último que hizo tu costumbre (Vida ágil, P4a), en "Lo que pasa": la foto carnet en color de
+        /// quien estaba y el recorte con el mes, el porqué y lo que hiciste.
+        /// </summary>
+        public static RectTransform HabitClipping(Transform parent, Texture? face, string when, string text) =>
+            PhotoClipping(parent, face, false, when, text);
+
+        private static RectTransform PhotoClipping(Transform parent, Texture? picture, bool past, string when, string text)
         {
             RectTransform row = UiFactory.Child(parent, "Recorte del pasado");
             HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -353,7 +363,7 @@ namespace MistakesLife.Unity
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
 
-            RawImage photo = Photo(row, picture, true, PastPhotoSide);
+            RawImage photo = Photo(row, picture, past, PastPhotoSide);
             LayoutElement side = photo.GetComponent<LayoutElement>();
             side.minWidth = PastPhotoSide;
             side.preferredWidth = PastPhotoSide;
@@ -406,6 +416,104 @@ namespace MistakesLife.Unity
 
             return card;
         }
+
+        // ─── Lo que hiciste por costumbre (P4a) ───
+
+        /// <summary>
+        /// La hoja "Lo que hiciste por costumbre" del capítulo (Vida ágil, boceto A aprobado por Isaias el
+        /// 10-12-2026): un papel claro un poco girado, con el título en letra de máquina y cuántas
+        /// decisiones tomó la costumbre en grande. Devuelve la columna donde van las líneas (<see cref="HabitLine"/>).
+        /// </summary>
+        public static RectTransform HabitSheet(Transform parent, string title, int count)
+        {
+            RectTransform sheet = Stack(parent, "Lo que hiciste por costumbre", 4);
+            Image paper = sheet.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.HabitPaper;
+            paper.raycastTarget = false;
+            sheet.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 22, 26);
+            sheet.localEulerAngles = new Vector3(0f, 0f, HabitTurn);
+
+            RectTransform head = Line(sheet, "Título y cuántas");
+            head.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+            TextMeshProUGUI label = UiFactory.Label(head, title, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TextMeshProUGUI number = UiFactory.Label(head, count.ToString(), TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            KeepWhole(number);
+            RectTransform rule = UiFactory.Child(sheet, "Línea");
+            Image ink = rule.gameObject.AddComponent<Image>();
+            ink.color = Theme.PaperInk;
+            ink.raycastTarget = false;
+            LayoutElement ruleSize = rule.gameObject.AddComponent<LayoutElement>();
+            ruleSize.minHeight = ruleSize.preferredHeight = 4;
+            return sheet;
+        }
+
+        /// <summary>
+        /// Una decisión de la costumbre: la foto carnet de quien estaba (o el ícono del diario si fue sin
+        /// nadie), el mes, lo que hiciste y un timbre chico que dice por qué. El color acompaña, nunca va solo.
+        /// </summary>
+        public static RectTransform HabitLine(Transform parent, Texture? face, string month, string choice, string reason, bool asLastTime)
+        {
+            RectTransform row = Line(parent, "Costumbre");
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(0, 0, 16, 16);
+            layout.spacing = 24;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            if (face != null)
+            {
+                Carnet(row, face, HabitFaceWidth);
+            }
+            else
+            {
+                RectTransform blank = Stack(row, "Sin nadie", 0);
+                Image back = blank.gameObject.AddComponent<Image>();
+                back.sprite = Straight;
+                back.type = Image.Type.Sliced;
+                back.color = Theme.Paper;
+                back.raycastTarget = false;
+                LayoutElement size = blank.gameObject.AddComponent<LayoutElement>();
+                size.minWidth = size.preferredWidth = HabitFaceWidth;
+                size.minHeight = size.preferredHeight = HabitFaceWidth * 4 / 3;
+                size.flexibleWidth = 0;
+            }
+
+            RectTransform words = Stack(row, "Qué hiciste", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(words, month, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            UiFactory.Label(words, choice, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+
+            RectTransform stampRow = Line(words, "Por qué");
+            stampRow.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+            RectTransform stamp = Line(stampRow, "Timbre");
+            HorizontalLayoutGroup stampLayout = stamp.GetComponent<HorizontalLayoutGroup>();
+            stampLayout.padding = new RectOffset(14, 14, 4, 4);
+            stamp.localEulerAngles = new Vector3(0f, 0f, HabitStampTurn);
+            Image stampBack = stamp.gameObject.AddComponent<Image>();
+            stampBack.sprite = Straight;
+            stampBack.type = Image.Type.Sliced;
+            stampBack.color = asLastTime ? Color.clear : Theme.HabitYouBack;
+            stampBack.raycastTarget = false;
+            Color stampInk = asLastTime ? Theme.HabitLastInk : Theme.HabitYouInk;
+            RectTransform border = UiFactory.Child(stamp, "Borde");
+            border.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(border);
+            Image frame = border.gameObject.AddComponent<Image>();
+            frame.sprite = Frame;
+            frame.type = Image.Type.Sliced;
+            frame.fillCenter = false;
+            frame.color = stampInk;
+            frame.raycastTarget = false;
+            TextMeshProUGUI word = UiFactory.Label(stamp, reason, TextSize.Note, stampInk, FontStyles.Bold, Face.Mono);
+            KeepWhole(word);
+            UiFactory.Child(stampRow, "Resto").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            return row;
+        }
+
+        private const float HabitTurn = -0.6f;
+        private const float HabitStampTurn = -2f;
+        private const int HabitFaceWidth = 96;
 
         // ─── Cabecera de diario ───
 

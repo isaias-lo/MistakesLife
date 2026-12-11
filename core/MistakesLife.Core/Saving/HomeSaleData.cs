@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>La venta de tu casa propia, guardada (D7b-3c, desde la versión 107).</summary>
+    /// <summary>La venta de tu casa propia, guardada (D7b-3c, desde la versión 108).</summary>
     internal sealed class HomeSaleData
     {
         public decimal AskedUnits { get; set; }
