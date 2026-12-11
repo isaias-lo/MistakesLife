@@ -1780,6 +1780,13 @@ namespace MistakesLife.Unity
             TextMeshProUGUI text = UiFactory.Label(bubble, message.Text, TextSize.Body, Theme.PaperInk);
             text.textWrappingMode = TextWrappingModes.Normal;
 
+            // Idea 56 (D8-E2c): el comprobante de la transferencia, como foto pegada al mensaje.
+            if (message.Receipt != null && _presenter != null)
+            {
+                bubble.GetComponent<VerticalLayoutGroup>().spacing = 12;
+                Pieces.TransferSlip(bubble, _presenter.Text("ui.chat.comprobante"), message.Receipt.Amount, message.Receipt.Detail);
+            }
+
             if (!message.FromPlayer)
             {
                 Gap(row);

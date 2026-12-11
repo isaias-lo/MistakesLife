@@ -127,6 +127,11 @@ namespace MistakesLife.Core.Economy
                 : null;
             decimal willPart = chosen == null ? 0 : estate * (decimal)inheritance.WillPortion;
 
+            // El recuerdo de la familia (idea 13): sus cosas se quedan con el hijo o nieto que más quería, haya o no
+            // testamento y aunque las deudas se coman la plata.
+            Character? keepsakeHeir = descendants.Count == 0 ? null
+                : descendants.OrderByDescending(d => Liking(world, deceased, d)).ThenBy(d => d.Id).First();
+
             bool limited = estate < 0 && inheritance.LimitedToEstate;
             var shares = new Dictionary<int, decimal>();
             foreach (KeyValuePair<Character, double> heir in heirs)
@@ -150,6 +155,7 @@ namespace MistakesLife.Core.Economy
                     record.ByRepresentation = IsDescendant(world, deceased, heir.Key) && !IsChild(deceased, heir.Key);
                     record.YourShare = share;
                     record.PriceIndex = priceIndex;
+                    record.Keepsake = KeepsakeRules.For(world, deceased, heir.Key, keepsakeHeir);
                     foreach (KeyValuePair<int, decimal> other in shares)
                     {
                         record.Shares[other.Key] = other.Value;
