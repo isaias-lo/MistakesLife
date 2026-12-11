@@ -78,6 +78,13 @@ namespace MistakesLife.Core.Presentation
                     CountLabel("movimientos", money.Count), lines, MoreLabel(money.Count, lines.Count)));
             }
 
+            // Lo que decidió tu costumbre llega al final, en un solo resumen (idea 44).
+            NoticeView? habit = TakeHabitNotice();
+            if (habit != null)
+            {
+                notices.Add(habit);
+            }
+
             return notices;
         }
 

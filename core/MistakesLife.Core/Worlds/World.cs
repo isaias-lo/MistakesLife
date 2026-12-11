@@ -219,6 +219,45 @@ namespace MistakesLife.Core.Worlds
 
         internal void RemovePendingEvent(PendingEvent pending) => _pendingEvents.Remove(pending);
 
+        private static bool Contains(IReadOnlyList<PendingEvent> list, PendingEvent pending)
+        {
+            foreach (PendingEvent item in list)
+            {
+                if (ReferenceEquals(item, pending))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Deja los momentos que esperan en este orden (el primero es el que se vive ahora).</summary>
+        internal void OrderPendingEvents(IReadOnlyList<PendingEvent> order)
+        {
+            var rest = new List<PendingEvent>();
+            foreach (PendingEvent pending in _pendingEvents)
+            {
+                if (!Contains(order, pending))
+                {
+                    rest.Add(pending);
+                }
+            }
+
+            var first = new List<PendingEvent>();
+            foreach (PendingEvent pending in order)
+            {
+                if (_pendingEvents.Contains(pending) && !first.Contains(pending))
+                {
+                    first.Add(pending);
+                }
+            }
+
+            _pendingEvents.Clear();
+            _pendingEvents.AddRange(first);
+            _pendingEvents.AddRange(rest);
+        }
+
         internal void AddCard(PendingEvent card) => _cards.Add(card);
 
         internal void RemoveCard(PendingEvent card) => _cards.Remove(card);

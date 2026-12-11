@@ -249,6 +249,13 @@ namespace MistakesLife.Unity
                 Pieces.CaseFile(_body, card.Facts.Select(f => (f.Label, f.Value)));
             }
 
+            // La racha de tu costumbre con esta persona (idea 38): se rompe cuando decides tú.
+            if (person.IsAlive && presenter.HabitStreak(person.Id) is HabitStreakView streak)
+            {
+                Pieces.HabitStreak(_body, presenter.Text("ui.costumbre.racha.titulo"), streak.Label, streak.Choice,
+                    presenter.Text("ui.costumbre.racha.nota"));
+            }
+
             if (card.Offers.Count > 0 || card.OffersHidden)
             {
                 // D4b2: lo que te puede aportar; antes de conversar todavía no se sabe.
