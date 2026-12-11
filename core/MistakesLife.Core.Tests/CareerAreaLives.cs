@@ -263,6 +263,77 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Vidas de maîtres de restorán con años en el cargo y rindiendo bien, para el desafío de
+        /// quedar de administrador: en vidas al azar casi nadie llega a ese cargo y se queda lo
+        /// bastante, así que salía o no según la suerte de las vidas (igual que el capataz).
+        /// </summary>
+        public static HashSet<string> HeadWaiterEvents(ContentDatabase content, int lives, int startAge = 30, int years = 3)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 1900 + (ulong)i, "pais.chile");
+                Play(session, startAge);
+                if (!session.World.Player.IsAlive)
+                {
+                    continue;
+                }
+
+                Apply(session, new[]
+                {
+                    "jugador.dejar_trabajo()", "jugador.desmarcar('buscando_trabajo')", "jugador.marcar('trabajando')",
+                    "jugador.trabajar_en('oficio.garzon.area.restoran')", "jugador.marcar('desafio_garzon_jefe_salon')", "jugador.marcar('desafio_garzon_maitre')",
+                });
+
+                if (session.World.Player.Job?.Position == null)
+                {
+                    continue;
+                }
+
+                // Sube de ayudante a garzón, jefe de salón y maître con los meses y el desempeño que piden los
+                // cargos, y se queda años de maître.
+                foreach (string? position in new[] { "oficio.garzon.cargo.garzon", "oficio.garzon.cargo.jefe_salon", "oficio.garzon.cargo.maitre", null })
+                {
+                    for (int month = 0; month < 36; month++)
+                    {
+                        Economy.CareerLadder.AdvanceMonth(session.World.Player);
+                    }
+
+                    if (session.World.Player.Job?.Position == null)
+                    {
+                        break;
+                    }
+
+                    Apply(session, new[] { "jugador.desempeno = 70" });
+                    // Con oficio de antes puede entrar ya más arriba: solo sube si ese cargo
+                    // le queda por delante.
+                    if (position != null && Expression.Parse($"jugador.puede_ascender_a('{position}')")
+                        .IsTrue(new EventScope(session.World, session.Content, session.World.Player, null, readOnly: true)))
+                    {
+                        Apply(session, new[] { $"jugador.ascender('{position}')" });
+                    }
+                }
+
+                if (session.World.Player.Job?.Position?.PositionId != "oficio.garzon.cargo.maitre")
+                {
+                    continue;
+                }
+
+                int before = session.World.EventHistory.Count;
+                // Mientras siga en el restorán, rinde bien mes a mes.
+                for (int week = 0; week < years * GameDate.WeeksPerYear && session.World.Player.IsAlive && session.World.Player.Job?.Position != null; week += 4)
+                {
+                    Apply(session, new[] { "jugador.desempeno = 70" });
+                    PlayUntilWeek(session, session.World.Player.AgeInWeeks(session.World.Date) + 4);
+                }
+
+                seen.UnionWith(session.World.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Vidas de personas que ya ascendieron una vez y andan mal en el trabajo (desempeño
         /// bajo y en la mira de su jefatura) después de ascender, para el evento de bajar de cargo,
         /// que en una vida al azar le pasa a menos del 1 %.

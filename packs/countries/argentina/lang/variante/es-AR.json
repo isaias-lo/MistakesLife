@@ -781,5 +781,22 @@
   "opcion.herencia.notaria.vender_parte": "Le vendés tu parte a {persona}, por lo que vale.",
   "opcion.herencia.roce.explicar": "Te sentás a explicarle por qué no quisiste venderla.",
   "opcion.herencia.roce.callar": "No decís nada y cambiás de tema.",
-  "ui.herencia.casa.por_decidir": "Por decidir en la escribanía"
+  "ui.herencia.casa.por_decidir": "Por decidir en la escribanía",
+  "evento.carta.permiso_carrete": "Hay una joda el sábado y {persona} no conoce a nadie de ahí.",
+  "opcion.carta.permiso_carrete.pedir": "Le pedís permiso y le decís dónde es.",
+  "opcion.carta.permiso_carrete.inventar": "Le decís que te quedás a estudiar en lo de un amigo.",
+  "evento.carta.mentira_carrete_vuelve": "{persona} se cruzó con la mamá de tu amigo: esa noche no estabas estudiando donde dijiste.",
+  "opcion.carta.mentira_carrete_vuelve.reconocer": "Le reconocés que fuiste a la joda y le pedís perdón.",
+  "evento.carta.torpedo": "Antes de la prueba, {persona} te ofrece un machete con las fórmulas.",
+  "evento.carta.correo_sabado": "Es sábado y te llega un mail de {persona} con algo \"para cuando puedas\".",
+  "opcion.carta.correo_sabado.responder": "Lo respondés en el momento.",
+  "evento.carta.vaca_regalo": "Están haciendo una vaquita para el regalo de cumpleaños de {persona}.",
+  "evento.carta.gimnasio": "Abrieron un gimnasio a dos cuadras y la cuota mensual sale $25.000.",
+  "evento.carta.pareja_cansada": "{persona} llega muerta de cansancio y todavía no hay nada para comer.",
+  "opcion.carta.pareja_cansada.pedir": "Piden delivery.",
+  "evento.carta.feria": "Llegó la feria a tu barrio.",
+  "evento.carta.videollamada": "{persona} te quiere enseñar a hacer videollamadas.",
+  "opcion.carta.videollamada.no": "Le decís que vos preferís llamar y listo.",
+  "evento.carta.escapada": "Viene un fin de semana largo y hay pasajes baratos a la costa.",
+  "opcion.carta.escapada.ir": "Te vas."
 }
