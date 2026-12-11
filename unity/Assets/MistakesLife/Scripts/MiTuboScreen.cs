@@ -262,7 +262,7 @@ namespace MistakesLife.Unity
         private static void Shorts(Frame frame, IReadOnlyList<MiTuboCardView> shorts)
         {
             LifePresenter presenter = frame.Presenter;
-            Kicker(frame.Body, "▮ " + presenter.Text("ui.mitubo.cortos").ToUpperInvariant(), Theme.MiTuboAccent);
+            Kicker(frame.Body, presenter.Text("ui.mitubo.cortos").ToUpperInvariant(), Theme.MiTuboAccent);
             RectTransform row = Row(frame.Body, "Cortos", 12);
             if (ScrollForCapture == "cortos")
             {
@@ -331,7 +331,7 @@ namespace MistakesLife.Unity
             HorizontalLayoutGroup bottomLayout = bottom.GetComponent<HorizontalLayoutGroup>();
             bottomLayout.childForceExpandWidth = false;
             bottomLayout.childAlignment = TextAnchor.LowerRight;
-            Badge(bottom, (video.IsShort ? "▮ " : string.Empty) + video.Length, Theme.MiTuboBadge, Theme.MiTuboBadgeInk);
+            Badge(bottom, video.Length, Theme.MiTuboBadge, Theme.MiTuboBadgeInk);
         }
 
         /// <summary>Una cajita de letra chica (el largo del video, "NUEVO").</summary>
@@ -611,7 +611,14 @@ namespace MistakesLife.Unity
             }
             else
             {
-                Pieces.IconTile(card, comment.IsRude ? "⚠" : "👤", 80f, Theme.MiTuboSoft).GetComponent<LayoutElement>().flexibleWidth = 0;
+                // Un desconocido: la inicial de su @ en su cuadro, como las apps cuando no hay foto.
+                RectTransform initial = UiFactory.Column(card, "Inicial", 0, 0, comment.IsRude ? Theme.MiTuboBadInk : Theme.MiTuboSoft);
+                LayoutElement size = initial.gameObject.AddComponent<LayoutElement>();
+                size.preferredWidth = size.minWidth = size.preferredHeight = size.minHeight = 80f;
+                size.flexibleWidth = 0;
+                initial.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+                string letter = comment.Author.Length > 1 ? comment.Author.Substring(1, 1).ToUpperInvariant() : "?";
+                UiFactory.Label(initial, letter, TextSize.Emphasis, comment.IsRude ? Theme.MiTuboBack : Theme.MiTuboInk, FontStyles.Bold).alignment = TextAlignmentOptions.Center;
             }
 
             RectTransform text = UiFactory.Column(card, "Texto", 0, 4);
@@ -633,7 +640,7 @@ namespace MistakesLife.Unity
             if (comment.Reply.Length > 0)
             {
                 RectTransform reply = UiFactory.Column(text, "Respuesta", 14, 4, Theme.MiTuboCard);
-                UiFactory.Label(reply, "↳ " + watch.Video.Channel, TextSize.Note, Theme.MiTuboAccent, FontStyles.Bold);
+                UiFactory.Label(reply, watch.Video.Channel, TextSize.Note, Theme.MiTuboAccent, FontStyles.Bold);
                 UiFactory.Label(reply, comment.Reply, TextSize.Body, Theme.MiTuboInk);
                 Moves.FadeIn(reply.gameObject);
             }
