@@ -1116,11 +1116,31 @@ namespace MistakesLife.Unity.Editor
             // D8-E2c-2, el juicio: la citación en el correo, la audiencia con quien juzga y la sentencia.
             LifePresenter court = Copy();
             MistakesLife.Core.Characters.Character accused = court.Session.World.Player;
-            // Con pega y sueldo (como en NightScreenTests), le sacan también un crédito: pasa el umbral de 35 UF y el banco alega culpa grave.
+            // Con pega y sueldo (como en NightScreenTests), le sacan también un crédito: pasa el umbral de 35 UF y
+            // el banco alega culpa grave. El banco pide 6 meses en la pega: se viven 7 meses con ella.
             accused.Routine = new MistakesLife.Core.Life.Routine("libre");
-            accused.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, 1200000, 1) { MonthsInJob = 36 };
-            accused.LastPayslip = new MistakesLife.Core.Economy.Payslip(court.Session.World.Date, MistakesLife.Core.Economy.JobKind.Employee, 1200000,
-                new List<MistakesLife.Core.Economy.PayslipLine>(), 1200000);
+            accused.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, 1200000, 1);
+            for (int week = 0; week < 31 && court.Phase != LifePhase.Over; week++)
+            {
+                for (int moment = 0; moment < 20 && court.Phase == LifePhase.Choosing; moment++)
+                {
+                    court.Choose(0);
+                }
+
+                court.Session.Advance(1);
+            }
+
+            while (court.Phase == LifePhase.Choosing)
+            {
+                court.Choose(0);
+            }
+
+            accused = court.Session.World.Player;
+            accused.Move(court.Session.World.Date, "movimiento.prueba", 600000 - accused.Money);
+            accused.ClearFlag(MistakesLife.Core.Night.FraudRules.LockFlag);
+            accused.ClearFlag(MistakesLife.Core.Night.FraudRules.KeysFlag);
+            accused.ClearFlag(MistakesLife.Core.Night.FraudRules.SecondKeyFlag);
+            accused.ClearFlag(MistakesLife.Core.Night.FraudRules.BlockedInTimeFlag);
             MistakesLife.Core.Devices.PhoneRules.CreateMail(court.Session.World, accused);
             RunEffect(content, court, "jugador.denunciar('denuncia.robo_celular')");
             MistakesLife.Core.Night.FraudRules.Commit(court.Session.World, content, accused, fraud);
