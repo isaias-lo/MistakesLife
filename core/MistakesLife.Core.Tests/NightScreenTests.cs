@@ -393,5 +393,82 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(before.HadKeys, after.HadKeys);
             Assert.Equal(before.BlockedInTime, after.BlockedInTime);
         }
+
+        /// <summary>Deja pendiente la invitación del grupo con un amigo del jugador (o sin nadie).</summary>
+        private static Character? Invite(LifeSession session)
+        {
+            World world = session.World;
+            Character? friend = MistakesLife.Core.Devices.ChatSystem.PeopleAs(world, world.Player, "amigo", minAge: 0).FirstOrDefault(c => c.IsAlive);
+            world.AddPendingEvent(new PendingEvent("evento.chile.noche.invitacion", world.PlayerId, world.Date, null, new[] { 0, 1, 2 }.ToList(), friend?.Id));
+            return friend;
+        }
+
+        [Fact]
+        public void LaInvitacion_EnElGrupo_TraeTresCajasConPrecioYLoQueGanasOPierdes()
+        {
+            LifeSession session = Worker();
+            NightRules.AddNights(session.World.Player, session.World.Date, 2);
+            Character? friend = Invite(session);
+            var presenter = new LifePresenter(session);
+
+            NightInvitationView invitation = presenter.NightInvitation()!;
+
+            Assert.NotNull(invitation);
+            Assert.Equal("Este mes: 2 noches afuera", invitation.MonthNights);
+            Assert.Equal(3, invitation.Options.Count);
+            Assert.Equal("\U0001F389", invitation.Options[0].Icon);
+            Assert.Equal("\U0001F68C", invitation.Options[1].Icon);
+            Assert.Equal("\U0001F6CB", invitation.Options[2].Icon);
+            Assert.Equal("$0", invitation.Options[2].Price);
+            Assert.NotEqual("$0", invitation.Options[0].Price);
+            Assert.Contains("Más ánimo", invitation.Options[0].Gains);
+            Assert.Contains("Vuelves de madrugada: hay que ver cómo", invitation.Options[0].Losses);
+            Assert.Contains("Descansas", invitation.Options[2].Gains);
+            Assert.False(string.IsNullOrEmpty(invitation.Message));
+            if (friend != null)
+            {
+                Assert.Equal(friend.Id, invitation.FaceIds[0]);
+                Assert.EndsWith(" y tú", invitation.Group);
+                Assert.Contains(friend.FirstName + " lo nota", invitation.Options[2].Losses);
+            }
+        }
+
+        [Fact]
+        public void SinInvitacion_NoHayCartaDelGrupo()
+        {
+            Assert.Null(new LifePresenter(Worker()).NightInvitation());
+        }
+
+        [Fact]
+        public void TusNoches_MuestraSeisMeses_ElMesConMas_YLoQueTeDejaron()
+        {
+            LifeSession session = Worker();
+            World world = session.World;
+            Character player = world.Player;
+            NightRules.AddNights(player, world.Date, 5);
+            NightRules.AddNights(player, world.Date.AddWeeks(-6), 2);
+            world.WriteJournal(player.Id, "diario.chile.noche.hurto");
+            world.WriteJournal(player.Id, "diario.chile.noche.cierre");
+
+            NightsView nights = new LifePresenter(session).Nights()!;
+
+            Assert.Equal(LifePresenter.NightMonths, nights.Months.Count);
+            Assert.Equal(5, nights.Months[nights.Months.Count - 1].Nights);
+            Assert.True(nights.Months[nights.Months.Count - 1].Most);
+            Assert.Single(nights.Months, m => m.Most);
+            Assert.Equal("7 noches afuera en seis meses", nights.Total);
+            NightMemoryView memory = Assert.Single(nights.Memories);
+            Assert.Equal("\U0001F4F1", memory.Icon);
+            Assert.True(memory.Bad);
+            Assert.Equal(string.Empty, nights.DoctorSays);
+        }
+
+        [Fact]
+        public void SinNoches_NoHayTusNoches()
+        {
+            LifeSession session = Worker();
+            session.World.Player.NightsByMonth.Clear();
+            Assert.Null(new LifePresenter(session).Nights());
+        }
     }
 }

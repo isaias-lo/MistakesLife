@@ -30,6 +30,7 @@ namespace MistakesLife.Unity
             Room,
             Aid,
             Consult,
+            Nights,
         }
 
         /// <summary>Alto de la foto de tu pieza, antes y ahora.</summary>
@@ -45,6 +46,7 @@ namespace MistakesLife.Unity
         private readonly Transform _studioOwner;
         private HousingPhotos? _photos;
         private RoomAidPhotos? _roomPhotos;
+        private PeoplePhotos? _peoplePhotos;
 
         // La ayuda técnica cuya hoja se está mirando (D8-3b parte 3).
         private string _aidId = string.Empty;
@@ -149,6 +151,12 @@ namespace MistakesLife.Unity
                     Redraw();
                 }
 
+                return;
+            }
+
+            if (page == "noches")
+            {
+                Open(presenter, presenter.Nights() != null ? Page.Nights : Page.Home);
                 return;
             }
 
@@ -285,6 +293,18 @@ namespace MistakesLife.Unity
                     }
 
                     break;
+                case Page.Nights:
+                    NightsView? nights = presenter.Nights();
+                    if (nights != null)
+                    {
+                        DrawNights(presenter, nights);
+                    }
+                    else
+                    {
+                        DrawHome(presenter);
+                    }
+
+                    break;
                 case Page.Consult:
                     ConsultView? consult = presenter.LastConsult();
                     if (consult != null)
@@ -365,6 +385,13 @@ namespace MistakesLife.Unity
             if (lastConsult != null)
             {
                 Pieces.Row(_body, presenter.Text("ui.consulta.titulo"), "›", lastConsult.Title + " · " + lastConsult.When, RowTone.Normal, () => Go(Page.Consult));
+            }
+
+            // D8-E2c-3: tus noches, si en estos dos años saliste o una noche te dejó algo.
+            NightsView? nightsRow = presenter.Nights();
+            if (nightsRow != null)
+            {
+                Pieces.Row(_body, presenter.Text("ui.noche.tus_noches.titulo"), "›", nightsRow.Total, RowTone.Normal, () => Go(Page.Nights));
             }
 
             if (leave != null)
@@ -672,6 +699,41 @@ namespace MistakesLife.Unity
         /// Tu última consulta (enfermedades comunes, parte 1, boceto B): el papel con el nombre de lo
         /// que tienes, el reposo y el remedio, y abajo por qué te pasó, con lo que vio tu médico.
         /// </summary>
+        /// <summary>
+        /// Tus noches (D8-E2c-3, boceto D): las noches de cada mes en barras (el mes con más, con ▲),
+        /// lo que te dejaron (el robo, el seguro, el juicio) y, si salir tanto te pasó la cuenta, tu
+        /// médica con su cara y lo que dijo.
+        /// </summary>
+        private void DrawNights(LifePresenter presenter, NightsView nights)
+        {
+            Pieces.TopBar(_top, presenter.Text("ui.noche.tus_noches.titulo"), Back);
+            Pieces.Header(_body, nights.Total, presenter.Text("ui.noche.tus_noches.fila"));
+            RectTransform bars = Pieces.MonthBars(_body, nights.Months.Select(m => (m.Label, m.Nights, m.Most)).ToList());
+            Moves.FadeIn(bars.gameObject, 0.3f);
+            if (nights.Months.Any(m => m.Most))
+            {
+                UiFactory.Label(_body, "▲ " + presenter.Text("ui.noche.tus_noches.mas"), TextSize.Note, Theme.FadedInk, TMPro.FontStyles.Normal, Face.Mono);
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.noche.tus_noches.dejaron"));
+            if (nights.Memories.Count == 0)
+            {
+                UiFactory.Label(_body, presenter.Text("ui.noche.tus_noches.nada"), TextSize.Body, Theme.MutedInk);
+            }
+
+            foreach (NightMemoryView memory in nights.Memories)
+            {
+                Pieces.NightMemory(_body, memory.Icon, memory.Text, memory.When, memory.Bad);
+            }
+
+            if (nights.DoctorSays.Length > 0)
+            {
+                _peoplePhotos ??= new PeoplePhotos(_studioOwner);
+                Texture? face = nights.DoctorId.HasValue ? _peoplePhotos.Of(presenter, nights.DoctorId.Value) : null;
+                Pieces.SaidBy(_body, face, presenter.Text("ui.noche.tus_noches.medica"), nights.DoctorSays, nights.Doctor);
+            }
+        }
+
         private void DrawConsult(LifePresenter presenter, ConsultView consult)
         {
             Pieces.TopBar(_top, presenter.Text("ui.consulta.titulo"), Back);

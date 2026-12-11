@@ -1113,6 +1113,13 @@ namespace MistakesLife.Unity.Editor
             MistakesLife.Core.Night.FraudRules.Claim(claim.Session.World, content, claim.Session.World.Player);
             count += CaptureScreen(content, claim, false, Path.Combine(folder, "pantalla-noche-reclamo.png"), night: "reclamo");
 
+            // D8-E2c-3: la invitación del grupo, dentro de Mensajito (puede tardar: el grupo invita unas veces al año).
+            LifePresenter invited = Copy();
+            invited.Session.World.Player.Routine = new MistakesLife.Core.Life.Routine("libre");
+            count += WaitForMoment(invited, "evento.chile.noche.invitacion", 160)
+                ? CaptureScreen(content, invited, false, Path.Combine(folder, "pantalla-noche-invitacion.png"))
+                : 0;
+
             // D8-E2c-2, el juicio: la citación en el correo, la audiencia con quien juzga y la sentencia.
             LifePresenter court = Copy();
             MistakesLife.Core.Characters.Character accused = court.Session.World.Player;
@@ -1125,6 +1132,12 @@ namespace MistakesLife.Unity.Editor
                 for (int moment = 0; moment < 20 && court.Phase == LifePhase.Choosing; moment++)
                 {
                     court.Choose(0);
+                }
+
+                // Sale un rato algunas semanas (para las barras de Tus noches, D8-E2c-3).
+                if (week % 3 == 0)
+                {
+                    RunEffect(content, court, "jugador.salir_de_noche('temprano')");
                 }
 
                 court.Session.Advance(1);
@@ -1172,6 +1185,8 @@ namespace MistakesLife.Unity.Editor
                         if (WaitForMoment(court, "evento.chile.noche.fraude_sentencia", 20))
                         {
                             count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-juicio-sentencia.png"));
+                            court.Choose(court.FraudVerdict()!.Position);
+                            count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-noche-tus-noches.png"), health: "noches");
                         }
                     }
                 }

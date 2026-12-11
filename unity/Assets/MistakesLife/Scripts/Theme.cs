@@ -515,6 +515,43 @@ namespace MistakesLife.Unity
         };
 
         /// <summary>
+        /// Mensajito como bloque dentro de una carta (la invitación del grupo, D8-E2c-3): el fondo
+        /// beige de la conversación (nunca un bloque casi blanco sobre la pantalla oscura), tinta
+        /// negra y el verde de la app para quien escribe.
+        /// </summary>
+        public static readonly AppBrand Mensajito = new AppBrand
+        {
+            Id = "mensajito",
+            Header = ChatGreen,
+            HeaderInk = UiFactory.Hex(0xFFFFFF),
+            Screen = ChatWallpaper,
+            Card = ChatWallpaper,
+            Border = UiFactory.Hex(0xCFC6B8),
+            Shadow = ChatGreen,
+            FadedShadow = UiFactory.Hex(0xCFC6B8),
+            Ink = UiFactory.Hex(0x141414),
+            MutedInk = UiFactory.Hex(0x45494F),
+            FadedInk = UiFactory.Hex(0x5C6068),
+            Accent = ChatGreen,
+            AccentInk = UiFactory.Hex(0xFFFFFF),
+            SectionInk = ChatGreen,
+            Pay = BubbleMine,
+            PayInk = UiFactory.Hex(0x141414),
+            Badge = ChatBadge,
+            BadgeInk = UiFactory.Hex(0xFFFFFF),
+            Search = ChatWallpaper,
+            SearchInk = UiFactory.Hex(0x45494F),
+            Good = ChatGreen,
+            Bad = UiFactory.Hex(0xB3261E),
+            Sent = BubbleMine,
+            MarkInk = UiFactory.Hex(0x141414),
+            StampBack = new Color(0.925f, 0.898f, 0.867f, 0.9f),
+            IconTile = false,
+            ProfileCard = false,
+            LogoDot = ChatGreen,
+        };
+
+        /// <summary>
         /// Vacante, el portal de empleo de Chile (D15-3d, rediseño aprobado por Isaias el 30-11-2026):
         /// naranjo damasco arriba (más suave que el primero, elegido por Isaias el 30-11-2026),
         /// azul noche abajo y tarjetas con sombra dura del mismo naranjo.
