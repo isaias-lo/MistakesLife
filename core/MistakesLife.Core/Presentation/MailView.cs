@@ -40,6 +40,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Quién lo manda ("Equipo de selección").</summary>
         public string Sender { get; }
 
+        /// <summary>
+        /// El id de quien manda ("remitente.banco", "remitente.banco_falso"), sin traducir: la pantalla
+        /// elige con él el logo de la app o del banco que te escribe. Vacío si no se sabe.
+        /// </summary>
+        public string SenderId { get; set; } = string.Empty;
+
         public string Subject { get; }
 
         public string Body { get; }

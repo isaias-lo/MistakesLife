@@ -102,7 +102,10 @@ namespace MistakesLife.Core.Saving
                     CharacterId = e.CharacterId,
                     ChosenOption = e.ChosenOption,
                     PersonId = e.PersonId,
+                    ByHabit = e.ByHabit,
                 }).ToList(),
+                Pace = (int)world.Pace,
+                NextPace = world.NextPace.HasValue ? (int?)world.NextPace.Value : null,
             };
             return data;
         }

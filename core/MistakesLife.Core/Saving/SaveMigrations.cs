@@ -618,9 +618,13 @@ namespace MistakesLife.Core.Saving
             // decidir: se leen sin parte de casa ni decisión.
             [105] = save => { },
 
-            // 106 → 107: el recuerdo de la familia que te quedó en una herencia (idea 13). Las herencias guardadas se leen
-            // sin recuerdo.
+            // 106 → 107: Vida intensa y Vida ágil (P4a). Una partida vieja se jugó deteniéndose en cada
+            // decisión: se lee como Vida intensa, sin cambio esperando y sin nada decidido por costumbre.
             [106] = save => { },
+
+            // 107 → 108: el recuerdo de la familia que te quedó en una herencia (idea 13). Las herencias guardadas se leen
+            // sin recuerdo.
+            [107] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

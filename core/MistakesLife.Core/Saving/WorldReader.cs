@@ -139,8 +139,11 @@ namespace MistakesLife.Core.Saving
 
             foreach (EventRecordData e in data.EventHistory)
             {
-                world.RecordEvent(new EventRecord(Date(e.Week), e.EventId, e.CharacterId, e.ChosenOption, e.PersonId));
+                world.RecordEvent(new EventRecord(Date(e.Week), e.EventId, e.CharacterId, e.ChosenOption, e.PersonId, e.ByHabit));
             }
+
+            world.Pace = data.Pace == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense;
+            world.NextPace = data.NextPace.HasValue ? (data.NextPace.Value == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense) : (LifePace?)null;
 
             return world;
         }

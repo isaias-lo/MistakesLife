@@ -344,6 +344,7 @@
   },
   {
     "id": "evento.psicologia.tesis.defensa",
+    "importante": true,
     "con": "profe",
     "lugar": "lugar.sala_u",
     "condiciones": "jugador.entrega_pendiente == 'ramo.psicologia.seminario_tesis' && jugador.numero_entrega == 2 && jugador.semestre_carrera == 10",
