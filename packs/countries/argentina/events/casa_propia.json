@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.argentina.casa.visita",
+    "importante": true,
     "con": "corredor",
     "lugar": "lugar.visita_casa",
     "fecha": "visita_casa",
@@ -48,6 +49,7 @@
   },
   {
     "id": "evento.argentina.casa.visita.con_pareja",
+    "importante": true,
     "con": "corredor",
     "lugar": "lugar.visita_casa",
     "fecha": "visita_casa",
@@ -218,6 +220,7 @@
   },
   {
     "id": "evento.argentina.casa.preaprobado",
+    "importante": true,
     "lugar": "lugar.casa",
     "fecha": "preaprobacion_casa",
     "opciones": [
@@ -241,6 +244,7 @@
   },
   {
     "id": "evento.argentina.casa.reserva",
+    "importante": true,
     "con": "corredor",
     "lugar": "lugar.visita_casa",
     "fecha": "tramite_casa",
@@ -276,6 +280,7 @@
   },
   {
     "id": "evento.argentina.casa.reserva.dominio_ok",
+    "importante": true,
     "con": "corredor",
     "lugar": "lugar.visita_casa",
     "fecha": "tramite_casa",
@@ -302,6 +307,7 @@
   },
   {
     "id": "evento.argentina.casa.dominio_no_calza",
+    "importante": true,
     "con": "corredor",
     "lugar": "lugar.visita_casa",
     "fecha": "tramite_casa",
@@ -328,6 +334,7 @@
   },
   {
     "id": "evento.argentina.casa.tasacion_baja",
+    "importante": true,
     "lugar": "lugar.casa",
     "fecha": "tramite_casa",
     "condiciones": "jugador.tramite_casa == 'tasacion_baja'",
@@ -360,6 +367,7 @@
   },
   {
     "id": "evento.argentina.casa.titulos",
+    "importante": true,
     "con": "corredor",
     "lugar": "lugar.casa",
     "fecha": "tramite_casa",
@@ -384,6 +392,7 @@
   },
   {
     "id": "evento.argentina.casa.firma",
+    "importante": true,
     "con": "corredor",
     "lugar": "lugar.notaria",
     "fecha": "tramite_casa",
@@ -419,6 +428,7 @@
   },
   {
     "id": "evento.argentina.casa.llaves",
+    "importante": true,
     "con": "corredor",
     "lugar": "lugar.visita_casa",
     "fecha": "tramite_casa",

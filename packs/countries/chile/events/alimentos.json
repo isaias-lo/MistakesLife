@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.chile.cuidado_hijos",
+    "importante": true,
     "condiciones": "jugador.hijos_por_acordar > 0 && jugador.coprogenitor != nada && !causa('causa.chile.cuidado_personal').abierta",
     "probabilidad_anual": 1,
     "opciones": [
@@ -48,6 +49,7 @@
   },
   {
     "id": "evento.chile.cuidado_mediacion",
+    "importante": true,
     "condiciones": "causa_en('causa.chile.cuidado_personal', 'mediacion')",
     "probabilidad_anual": 1,
     "opciones": [
@@ -85,6 +87,7 @@
   },
   {
     "id": "evento.chile.cuidado_preparatoria",
+    "importante": true,
     "condiciones": "causa_en('causa.chile.cuidado_personal', 'audiencia_preparatoria')",
     "probabilidad_anual": 1,
     "opciones": [
@@ -109,6 +112,7 @@
   },
   {
     "id": "evento.chile.cuidado_sentencia",
+    "importante": true,
     "condiciones": "causa_en('causa.chile.cuidado_personal', 'audiencia_juicio')",
     "probabilidad_anual": 1,
     "opciones": [
@@ -136,6 +140,7 @@
   },
   {
     "id": "evento.chile.pedir_alimentos",
+    "importante": true,
     "condiciones": "jugador.hijos_a_cargo > 0 && jugador.coprogenitor != nada && !causa('causa.chile.alimentos').abierta && causa('causa.chile.alimentos').resultado != 'pension_fijada'",
     "probabilidad_anual": 0.8,
     "enfriamiento_semanas": 52,
@@ -160,6 +165,7 @@
   },
   {
     "id": "evento.chile.alimentos_mediacion",
+    "importante": true,
     "condiciones": "causa_en('causa.chile.alimentos', 'mediacion')",
     "probabilidad_anual": 1,
     "opciones": [
@@ -191,6 +197,7 @@
   },
   {
     "id": "evento.chile.alimentos_sentencia",
+    "importante": true,
     "condiciones": "causa_en('causa.chile.alimentos', 'audiencia_juicio')",
     "probabilidad_anual": 1,
     "opciones": [
@@ -272,6 +279,7 @@
   },
   {
     "id": "evento.chile.demandado_mediacion",
+    "importante": true,
     "condiciones": "causa_en('causa.chile.alimentos_demandado', 'mediacion')",
     "probabilidad_anual": 1,
     "opciones": [
@@ -298,6 +306,7 @@
   },
   {
     "id": "evento.chile.demandado_sentencia",
+    "importante": true,
     "condiciones": "causa_en('causa.chile.alimentos_demandado', 'audiencia_juicio')",
     "probabilidad_anual": 1,
     "opciones": [
@@ -399,6 +408,7 @@
   },
   {
     "id": "evento.chile.retomar_pension",
+    "importante": true,
     "condiciones": "causa_en('causa.chile.cumplimiento_alimentos', 'registro') && jugador.tiene('no_paga_pension') && causa('causa.chile.alimentos_demandado').resultado == 'pension_fijada' && jugador.hijos_con_otro > 0",
     "probabilidad_anual": 0.5,
     "enfriamiento_semanas": 26,
