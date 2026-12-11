@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.conversar_hijos",
+    "importante": true,
     "con": "pareja",
     "condiciones": "(jugador.vive_con_pareja || (jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 104)) && jugador.sexo != persona.sexo && jugador.edad >= 22 && jugador.hijos < 3 && !jugador.tiene('buscando_hijo') && !jugador.tiene('no_quiere_hijos') && ((jugador.sexo == 'femenino' && jugador.edad <= 42) || (jugador.sexo == 'masculino' && persona.edad <= 42))",
     "probabilidad_anual": 0.4,
@@ -80,6 +81,7 @@
   },
   {
     "id": "evento.crisis_pareja",
+    "importante": true,
     "con": "pareja",
     "probabilidad_anual": 0.06,
     "enfriamiento_semanas": 52,
@@ -114,6 +116,7 @@
   },
   {
     "id": "evento.conversar_adopcion",
+    "importante": true,
     "condiciones": "jugador.vive_con_pareja && jugador.pareja != nada && jugador.edad >= 25 && jugador.edad <= 50 && jugador.hijos < 3 && !jugador.tiene('buscando_adopcion') && !jugador.tiene('buscando_hijo') && !jugador.tiene('no_quiere_hijos') && ((jugador.sexo == jugador.pareja.sexo && ley('ley.adopcion_parejas_mismo_sexo')) || (jugador.sexo != jugador.pareja.sexo && jugador.hijos == 0 && si(jugador.sexo == 'femenino', jugador.edad, jugador.pareja.edad) > 42))",
     "probabilidad_anual": 0.3,
     "enfriamiento_semanas": 52,

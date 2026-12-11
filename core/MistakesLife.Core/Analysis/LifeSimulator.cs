@@ -69,6 +69,8 @@ namespace MistakesLife.Core.Analysis
             int inflationLives = 0;
             double density = 0;
             int densityLives = 0;
+            double womenDensity = 0, menDensity = 0;
+            int womenDensityLives = 0, menDensityLives = 0;
             int totalFriends = 0;
             int promotions = 0;
             double motherAffection = 0;
@@ -82,6 +84,7 @@ namespace MistakesLife.Core.Analysis
             long searchWeeks = 0, searchInterviews = 0;
             var stops = new double[SimulationReport.PaceStages.Length];
             var stageYears = new double[SimulationReport.PaceStages.Length];
+            var cards = new double[SimulationReport.PaceStages.Length];
 
             // Las vidas se juegan de a varias a la vez (una por procesador): cada una tiene su
             // propia semilla y no comparte nada que cambie, así que da lo mismo que de a una.
@@ -107,6 +110,7 @@ namespace MistakesLife.Core.Analysis
                 for (int st = 0; st < stops.Length; st++)
                 {
                     stops[st] += run.Stops[st];
+                    cards[st] += run.Cards[st];
                 }
 
                 report.JobSearchHires += run.JobSearchHires;
@@ -124,6 +128,14 @@ namespace MistakesLife.Core.Analysis
                 if (!player.IsAlive)
                 {
                     report.Deaths++;
+                }
+
+                foreach (KeyValuePair<string, bool> seal in SealRules.Achieved(session.World))
+                {
+                    if (seal.Value)
+                    {
+                        report.SealCount[seal.Key] = (report.SealCount.TryGetValue(seal.Key, out int had) ? had : 0) + 1;
+                    }
                 }
 
                 var economy = player.Residence == null ? null : session.World.EconomyOf(player.Residence.CountryId);
@@ -230,8 +242,19 @@ namespace MistakesLife.Core.Analysis
                 if (player.AgeInYears(session.World.Date) >= ContributionDensityAge)
                 {
                     const int months = (ContributionDensityAge - 18) * 12;
-                    density += Math.Min(1.0, (double)player.ContributedMonths / months);
+                    double lifeDensity = Math.Min(1.0, (double)player.ContributedMonths / months);
+                    density += lifeDensity;
                     densityLives++;
+                    if (player.Sex == Sex.Female)
+                    {
+                        womenDensity += lifeDensity;
+                        womenDensityLives++;
+                    }
+                    else
+                    {
+                        menDensity += lifeDensity;
+                        menDensityLives++;
+                    }
                 }
 
                 if (player.IsAlive && player.Money < 0)
@@ -343,9 +366,12 @@ namespace MistakesLife.Core.Analysis
             for (int st = 0; st < stops.Length; st++)
             {
                 report.StopsPerYear[st] = stageYears[st] > 0 ? stops[st] / stageYears[st] : (double?)null;
+                report.CardsPerYear[st] = stageYears[st] > 0 ? cards[st] / stageYears[st] : (double?)null;
             }
             report.AverageAnnualInflation = inflationLives == 0 ? 0 : inflation / inflationLives;
             report.AverageContributionDensity = densityLives == 0 ? 0 : density / densityLives;
+            report.WomenContributionDensity = womenDensityLives == 0 ? 0 : womenDensity / womenDensityLives;
+            report.MenContributionDensity = menDensityLives == 0 ? 0 : menDensity / menDensityLives;
             report.AverageFriends = lives == 0 ? 0 : (double)totalFriends / lives;
             report.AverageSearchWeeks = report.JobSearchHires == 0 ? 0 : (double)searchWeeks / report.JobSearchHires;
             report.AverageInterviewsPerHire = report.JobSearchHires == 0 ? 0 : (double)searchInterviews / report.JobSearchHires;
@@ -377,6 +403,9 @@ namespace MistakesLife.Core.Analysis
 
             /// <summary>Cuántas veces se detuvo el tiempo en cada etapa (<see cref="SimulationReport.PaceStages"/>).</summary>
             public double[] Stops { get; } = new double[SimulationReport.PaceStages.Length];
+
+            /// <summary>Cuántas decisiones chicas llegaron en carta, por etapa de edad.</summary>
+            public double[] Cards { get; } = new double[SimulationReport.PaceStages.Length];
 
             public int JobSearchHires { get; set; }
 
@@ -423,6 +452,17 @@ namespace MistakesLife.Core.Analysis
                     continue;
                 }
 
+                // Las cartas del mes (decisiones chicas, D15-7): una parada para todas.
+                if (session.Cards.Count > 0)
+                {
+                    run.Stops[PaceStage(session.PlayerAgeInYears)]++;
+                    run.Cards[PaceStage(session.PlayerAgeInYears)] += session.Cards.Count;
+                    while (session.Cards.Count > 0)
+                    {
+                        session.ChooseCard(0, decider.Choose(session.World, session.Cards[0], chooser));
+                    }
+                }
+
                 lastBirthday = RecordBirthdays(session, run, lastBirthday);
 
                 // Como quien juega mira el celular seguido: avanza de a un mes y contesta sus mensajes.
@@ -452,7 +492,7 @@ namespace MistakesLife.Core.Analysis
             for (int birthday = lastBirthday + 1; birthday <= age; birthday++)
             {
                 bool working = player.Job != null;
-                run.WorkByAge.Record(birthday, working, working && player.Job!.Kind == JobKind.Informal, player.HasFlag(JobSearchFlag));
+                run.WorkByAge.Record(birthday, working, working && player.Job!.Kind == JobKind.Informal, player.HasFlag(JobSearchFlag), player.Sex == Sex.Female);
             }
 
             return Math.Max(lastBirthday, age);

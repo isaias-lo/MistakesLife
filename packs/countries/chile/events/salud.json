@@ -116,7 +116,7 @@
     "id": "evento.chile.enfermarse",
     "veces_maximas": 12,
     "condiciones": "jugador.edad >= 18",
-    "probabilidad_anual": 0.6,
+    "probabilidad_anual": 0.35,
     "enfriamiento_semanas": 12,
     "variantes": ["evento.chile.enfermarse.2", "evento.chile.enfermarse.3", "evento.chile.enfermarse.4", "evento.chile.enfermarse.5", "evento.chile.enfermarse.6", "evento.chile.enfermarse.7", "evento.chile.enfermarse.8", "evento.chile.enfermarse.9", "evento.chile.enfermarse.10", "evento.chile.enfermarse.11", "evento.chile.enfermarse.12"],
     "opciones": [
@@ -160,6 +160,7 @@
   },
   {
     "id": "evento.chile.urgencia",
+    "importante": true,
     "veces_maximas": 8,
     "condiciones": "jugador.edad >= 18",
     "probabilidad_anual": 0.15,

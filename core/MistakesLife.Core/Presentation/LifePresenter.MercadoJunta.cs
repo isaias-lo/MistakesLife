@@ -21,6 +21,13 @@ namespace MistakesLife.Core.Presentation
         public bool VoteStockMeeting(string instrumentId, StockMeetingVote vote, StockMeetingDirector director) =>
             StockMeetingRules.Vote(Session.World, Session.World.Player, instrumentId, vote, director);
 
+        /// <summary>
+        /// Decide ir (o ya no ir) en persona a la junta que viene de esa empresa (parte 4b). Se va a
+        /// una sola: las demás se votan por celular. False si ya no hay junta pendiente o no tienes acciones.
+        /// </summary>
+        public bool GoToStockMeeting(string instrumentId, bool go) =>
+            StockMeetingRules.GoInPerson(Session.World, Session.Content, Session.World.Player, instrumentId, go);
+
         /// <summary>Las juntas que salen en Hoy: las que vienen y las que se hicieron hace poco.</summary>
         private List<MercadoMeetingView> MercadoMeetings(StockMarketDefinition definition)
         {
@@ -86,8 +93,27 @@ namespace MistakesLife.Core.Presentation
             string result = meeting.Held
                 ? Text("ui.mercado.junta.resultado", MercadoShare(meeting.InFavor), rules.Seats - 1)
                 : string.Empty;
+            string inPerson = !meeting.InPerson ? string.Empty
+                : meeting.Held ? T("ui.mercado.junta.fuiste") : T("ui.mercado.junta.vas");
+            string spoke = string.Empty;
+            if (meeting.Held && meeting.Question != null)
+            {
+                Character? manager = world.CompanyById((player.Residence == null ? null : world.StockMarketOf(player.Residence.CountryId))?.Quote(meeting.InstrumentId)?.CompanyId) is Company company
+                    ? StockMarketRules.ManagerOf(world, company) : null;
+                string question = T("ui.mercado.junta.pregunta." + meeting.Question);
+                spoke = manager == null
+                    ? Text("ui.mercado.junta.intervino", FullName(player), question)
+                    : Text("ui.mercado.junta.intervino_gerente", FullName(player), question, FullName(manager));
+            }
+
             return new MercadoMeetingView(meeting.InstrumentId, name, Text("ui.fecha.dia", WeekOfMonthLabel(meeting.Date), T("ui.mes." + meeting.Date.Month)), meeting.Held,
-                agenda, dividendLabel, owners, seatLabel, canVote, meeting.Vote, meeting.Director, voteLabel, result);
+                agenda, dividendLabel, owners, seatLabel, canVote, meeting.Vote, meeting.Director, voteLabel, result)
+            {
+                CanGoInPerson = canVote,
+                InPerson = meeting.InPerson,
+                InPersonLabel = inPerson,
+                SpokeLabel = spoke,
+            };
         }
 
         private static string VoteKey(StockMeetingVote vote) =>

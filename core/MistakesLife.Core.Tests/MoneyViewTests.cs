@@ -70,6 +70,21 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void TuDinero_ConUnSueldoDeCasiNada_NoSeCae_YTopaLosDias()
+        {
+            // Un mes casi todo con licencia puede dejar una liquidación de unos pocos pesos.
+            LifePresenter presenter = NewGame();
+            Character player = presenter.Session.World.Player;
+            player.Job = new Job(JobKind.Employee, 600000m, 1);
+            player.LastPayslip = new Payslip(GameDate.Start, JobKind.Employee, 0.0001m, Array.Empty<PayslipLine>(), 0.0001m);
+            player.LastExpenses = new[] { new PayslipLine("vivienda.pieza", 120000m) };
+
+            MoneyView money = presenter.Money();
+
+            Assert.Contains("9999", money.DaysLabel.Replace(".", string.Empty));
+        }
+
+        [Fact]
         public void TuDinero_ConDeudaAtrasada_LaMuestraConSuSaldoYSuAtraso()
         {
             LifePresenter presenter = NewGame();
@@ -176,6 +191,13 @@ namespace MistakesLife.Core.Tests
         public void Liquidacion_SinTrabajo_NoHay()
         {
             Assert.Null(NewGame().Payslip());
+        }
+
+        [Fact]
+        public void UnSueldoDeCentavos_NoRevientaLosDiasDeSueldo()
+        {
+            Assert.Equal(99999, LifePresenter.DaysOf(500000m, 0.01m));
+            Assert.Equal(6, LifePresenter.DaysOf(60000m, 10000m));
         }
     }
 }

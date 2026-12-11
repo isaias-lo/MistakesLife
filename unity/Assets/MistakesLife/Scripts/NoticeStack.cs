@@ -1,6 +1,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Presentation;
 using TMPro;
 using UnityEngine;
@@ -16,6 +17,8 @@ namespace MistakesLife.Unity
     /// faltan. No se van solos (nada exige rapidez): se quedan hasta que los tocas, los cierras o
     /// llegan avisos nuevos. Tocar uno abre esa app en eso; lo que no tocas sigue sin leer en
     /// el celular. Reemplaza al aviso del banco (D6-1c), que ahora es uno más de la pila.
+    /// Si una app trae varias cosas (varios mensajes de distinta gente, varios correos o
+    /// movimientos), bajan juntas en un solo aviso agrupado (D15-6e, idea 31, Pieces.NoticeGroup).
     /// Solo dibuja lo que da el núcleo (LifePresenter.TakeNotices()).
     /// </summary>
     public sealed class NoticeStack
@@ -63,8 +66,12 @@ namespace MistakesLife.Unity
             {
                 NoticeView notice = notices[i];
                 bank |= notice.AppId == AppView.BankAppId;
-                RectTransform card = Pieces.Notice(_stack, Theme.App(notice.AppId), notice.AppName, notice.From, notice.Text,
-                    presenter.Text("ui.aviso.cerrar"), () => Tapped(notice), CloseOne);
+                RectTransform card = notice.IsGroup
+                    ? Pieces.NoticeGroup(_stack, Theme.App(notice.AppId), notice.AppName, notice.CountLabel,
+                        notice.Lines.Select(l => l.From).ToList(), notice.Lines.Select(l => l.Text).ToList(), notice.More,
+                        presenter.Text("ui.aviso.cerrar"), () => Tapped(notice), CloseOne)
+                    : Pieces.Notice(_stack, Theme.App(notice.AppId), notice.AppName, notice.From, notice.Text,
+                        presenter.Text("ui.aviso.cerrar"), () => Tapped(notice), CloseOne);
                 Moves.FadeIn(card.gameObject, 0.3f, 0.12f * i);
             }
 

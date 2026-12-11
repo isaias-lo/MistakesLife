@@ -113,6 +113,9 @@ namespace MistakesLife.Core.Economy
             NotEnough,
             NoPrice,
             TooManyOrders,
+
+            /// <summary>Periodo de bloqueo: dirige la empresa y este mes publica sus resultados (Ley 18.045 art. 16).</summary>
+            Blackout,
         }
 
         /// <summary>La bolsa de ese país, o null si no tiene.</summary>
@@ -290,6 +293,11 @@ namespace MistakesLife.Core.Economy
                 return Refusal.NoUnits;
             }
 
+            if (ManagerSuccessionRules.Blackout(world, content, character, instrumentId))
+            {
+                return Refusal.Blackout;
+            }
+
             return BuyAt(world, definition, character, instrumentId, units, quote.Price);
         }
 
@@ -335,6 +343,11 @@ namespace MistakesLife.Core.Economy
             if (units > holding.Units)
             {
                 return Refusal.NotEnough;
+            }
+
+            if (ManagerSuccessionRules.Blackout(world, content, character, instrumentId))
+            {
+                return Refusal.Blackout;
             }
 
             return SellAt(world, definition, instrument, character, holding, units, quote.Price);
@@ -391,6 +404,11 @@ namespace MistakesLife.Core.Economy
                 return Refusal.NoPrice;
             }
 
+            if (ManagerSuccessionRules.Blackout(world, content, character, instrumentId))
+            {
+                return Refusal.Blackout;
+            }
+
             if (character.Portfolio != null && character.Portfolio.Orders.Count >= MaxOrders)
             {
                 return Refusal.TooManyOrders;
@@ -434,7 +452,13 @@ namespace MistakesLife.Core.Economy
         /// acciones, se anula; si pasó su plazo sin llegar, vence. Cada caso escribe su línea en
         /// el diario, de donde sale el correo de la corredora.
         /// </summary>
-        public static void FillOrders(World world, StockMarket market, StockMarketDefinition definition)
+        public static void FillOrders(World world, StockMarket market, StockMarketDefinition definition) => FillOrders(world, null, market, definition);
+
+        /// <summary>
+        /// Igual, y con el contenido se revisa el periodo de bloqueo: la orden de quien dirige la
+        /// empresa en el mes de sus resultados se anula (la corredora no la puede cumplir).
+        /// </summary>
+        public static void FillOrders(World world, ContentDatabase? content, StockMarket market, StockMarketDefinition definition)
         {
             foreach (Character character in world.Characters.Where(c => c.IsAlive && c.Portfolio != null && c.Portfolio.Orders.Count > 0 && c.Residence?.CountryId == market.CountryId).OrderBy(c => c.Id).ToList())
             {
@@ -466,7 +490,11 @@ namespace MistakesLife.Core.Economy
                     {
                         character.Portfolio.RemoveOrder(order);
                         Refusal done;
-                        if (order.Kind == StockTradeKind.Buy)
+                        if (content != null && ManagerSuccessionRules.Blackout(world, content, character, order.InstrumentId))
+                        {
+                            done = Refusal.Blackout;
+                        }
+                        else if (order.Kind == StockTradeKind.Buy)
                         {
                             done = BuyAt(world, definition, character, order.InstrumentId, order.Units, price.Value);
                         }
@@ -779,19 +807,44 @@ namespace MistakesLife.Core.Economy
                     continue;
                 }
 
+                if (quote.Succession?.IsOpen == true)
+                {
+                    // El directorio está buscando: el gerente que se va se queda hasta que decida.
+                    continue;
+                }
+
+                GameRandom random = world.Random.Fork("bolsa.gerente." + quote.InstrumentId + "." + world.Date.TotalWeeks);
                 if (world.TryGetCharacter(quote.GeneralManagerId!.Value, out Character? manager) && manager.IsAlive && manager.Job?.CompanyId == company.Id)
                 {
-                    if (manager.AgeInYears(world.Date) < ManagerRetirementAge)
+                    if (manager.Id == world.PlayerId)
+                    {
+                        // Tu cargo no lo cambia el azar: tú decides cuándo irte.
+                        continue;
+                    }
+
+                    bool retiring = manager.AgeInYears(world.Date) >= ManagerRetirementAge;
+                    bool leaving = !retiring && definition.GeneralManager != null
+                        && world.Random.Fork("bolsa.gerente.sale." + quote.InstrumentId + "." + world.Date.TotalWeeks).Chance(definition.GeneralManager.LeavePerYear / GameDate.WeeksPerYear);
+                    if (!retiring && !leaving)
                     {
                         continue;
                     }
 
-                    // Se jubila: deja el cargo.
+                    if (ManagerSuccessionRules.TryOpen(world, content, market, definition, quote, company, manager, random))
+                    {
+                        continue;
+                    }
+
+                    // Se jubila o se va: deja el cargo.
                     manager.Job = null;
-                    manager.WorkStatus = WorkStatus.Retired;
+                    manager.WorkStatus = retiring ? WorkStatus.Retired : WorkStatus.Unemployed;
+                }
+                else if (ManagerSuccessionRules.TryOpen(world, content, market, definition, quote, company, null, random))
+                {
+                    continue;
                 }
 
-                quote.GeneralManagerId = NewManager(world, content, company, instrument, world.Random.Fork("bolsa.gerente." + quote.InstrumentId + "." + world.Date.TotalWeeks)).Id;
+                quote.GeneralManagerId = NewManager(world, content, company, instrument, random).Id;
                 market.AddEvent(new StockMarketEvent(world.Date, Math.Max(0, market.DaysClosed - 1), quote.InstrumentId, ManagerEvent, 0));
             }
         }
@@ -810,7 +863,7 @@ namespace MistakesLife.Core.Economy
                 return null;
             }
 
-            if (!quote.GeneralManagerId.HasValue)
+            if (!quote.GeneralManagerId.HasValue && quote.Succession?.IsOpen != true)
             {
                 quote.GeneralManagerId = NewManager(world, content, company, instrument, world.Random.Fork("bolsa.gerente." + quote.InstrumentId + "." + world.Date.TotalWeeks)).Id;
             }
@@ -832,9 +885,21 @@ namespace MistakesLife.Core.Economy
             return quote?.GeneralManagerId is int id && world.TryGetCharacter(id, out Character? manager) ? manager : null;
         }
 
-        private static Character NewManager(World world, ContentDatabase content, Company company, StockInstrumentDefinition instrument, GameRandom random)
+        /// <summary>Un gerente general nuevo para esa empresa: una persona del mundo puesta en el cargo.</summary>
+        internal static Character NewManager(World world, ContentDatabase content, Company company, StockInstrumentDefinition instrument, GameRandom random)
         {
-            // Vive en la ciudad principal del país, en la comuna de más altos ingresos.
+            Character person = NewExecutive(world, content, company, random);
+            world.AddCharacter(person);
+            return PlaceManager(world, content, company, instrument, person, random);
+        }
+
+        /// <summary>
+        /// Una persona de las que dirigen empresas grandes, todavía sin agregar al mundo: vive en la
+        /// ciudad principal del país, en la comuna de más altos ingresos, con la edad de quien llega
+        /// a gerente general.
+        /// </summary>
+        internal static Character NewExecutive(World world, ContentDatabase content, Company company, GameRandom random)
+        {
             CountryDefinition country = content.GetCountry(company.CountryId);
             CityDefinition city = country.Cities[0];
             CommuneDefinition commune = city.Communes.OrderByDescending(c => c.HouseholdLevelMax).First();
@@ -846,23 +911,40 @@ namespace MistakesLife.Core.Economy
             person.Residence = new Residence(country.Id, city.Id, commune.Id);
             person.HouseholdLevel = commune.HouseholdLevelMax;
             Life.Diversity.AssignAtBirth(person, country, random);
-            world.AddCharacter(person);
+            return person;
+        }
 
-            // Llega al cargo más alto de su carrera, en la empresa.
+        /// <summary>
+        /// Pone a esa persona como gerente general de la empresa: el cargo que nombra el directorio en
+        /// la carrera de la empresa (o el más alto de su escalera, si la carrera no lo tiene), con el
+        /// sueldo de la gerencia del país (o el del cargo, según el tamaño de la empresa).
+        /// </summary>
+        internal static Character PlaceManager(World world, ContentDatabase content, Company company, StockInstrumentDefinition instrument, Character person, GameRandom random)
+        {
+            CountryDefinition country = content.GetCountry(company.CountryId);
             CareerDefinition career = content.GetCareer(instrument.Careers[0]);
             if (!career.IsOccupation && career.Levels.Count > 0)
             {
-                person.AddDegree(career.Levels[career.Levels.Count - 1].Id);
+                string degree = career.Levels[career.Levels.Count - 1].Id;
+                if (!person.Degrees.Contains(degree))
+                {
+                    person.AddDegree(degree);
+                }
             }
 
             CareerAreaDefinition area = career.Areas[0];
-            CareerPositionDefinition position = area.Ladder[area.Ladder.Count - 1];
+            CareerPositionDefinition position = area.BoardPosition ?? area.Ladder[area.Ladder.Count - 1];
             var scope = new EventScope(world, content, person, null, readOnly: true);
             decimal salary = CareerLadder.Salary(scope.SalaryBasisOf(person, career), area, position);
             CompanySizeDefinition? size = country.Economy?.Companies?.Size(company.SizeId);
             if (size != null)
             {
                 salary = Math.Round(salary * (decimal)size.SalaryRelative, MidpointRounding.AwayFromZero);
+            }
+
+            if (position.ByBoard && Definition(content, company.CountryId)?.GeneralManager is GeneralManagerDefinition rules)
+            {
+                salary = rules.Salary;
             }
 
             double priceIndex = world.EconomyOf(country.Id)?.PriceIndex ?? 1;

@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.votar",
+    "carta": true,
     "condiciones": "noticia_reciente('noticia.elecciones_presidenciales', 2) && jugador.edad >= ley('ley.edad_voto') + 4",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 400,
@@ -86,6 +87,7 @@
   },
   {
     "id": "evento.terremoto_danos",
+    "importante": true,
     "condiciones": "noticia_reciente('noticia.chile.terremoto', 10) && !noticia_reciente('noticia.chile.terremoto', 1) && jugador.edad >= 18",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 104,
@@ -170,6 +172,7 @@
   },
   {
     "id": "evento.mochila_emergencia",
+    "carta": true,
     "condiciones": "noticia_reciente('noticia.chile.temblor', 6) && !noticia_reciente('noticia.chile.temblor', 1) && jugador.edad >= 18 && !jugador.tiene('mochila_emergencia')",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 260,
@@ -197,6 +200,7 @@
   },
   {
     "id": "evento.goteras",
+    "carta": true,
     "condiciones": "noticia_reciente('noticia.chile.sistema_frontal', 2) && jugador.vivienda != nada",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 104,

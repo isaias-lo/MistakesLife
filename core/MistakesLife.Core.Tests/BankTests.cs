@@ -258,6 +258,60 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void AppDelBanco_LlevaElNombreYLaMarcaDeTuBanco()
+        {
+            LifeSession session = At24();
+            World world = session.World;
+            world.Player.Money = 100000;
+            Run(world, "jugador.dar_celular()");
+            Run(world, "jugador.abrir_cuenta('banco.chile.tapp')");
+            var presenter = new LifePresenter(session);
+
+            // Bajo el ícono va el nombre de tu banco, y su marca elige el logo (07-12-2026).
+            AppView app = Assert.Single(presenter.Phone().Apps, a => a.IsBank);
+            Assert.Equal("Tapp", app.Name);
+            Assert.Equal("banco.chile.tapp", app.Brand);
+            Assert.Equal("banco.chile.tapp", presenter.BankApp()!.BankId);
+            Assert.Equal("banco.chile.tapp", presenter.Bank()!.BankId);
+
+            // La app de casas lleva su marca del país; las apps iguales en todos los países, ninguna.
+            Assert.Equal("mitecho", Assert.Single(presenter.Phone().Apps, a => a.AppId == "app.mi_techo").Brand);
+            Assert.All(presenter.Phone().Apps.Where(a => !a.IsBank && a.AppId != "app.mi_techo"), a => Assert.Equal(string.Empty, a.Brand));
+        }
+
+        [Fact]
+        public void AppDelBanco_ConUnaCuotaAtrasada_LlevaElTimbreAtrasada()
+        {
+            LifeSession session = At24();
+            World world = session.World;
+            world.Player.Money = 100000;
+            Run(world, "jugador.dar_celular()");
+            Run(world, "jugador.abrir_cuenta('banco.chile.nacional')");
+            var presenter = new LifePresenter(session);
+            Assert.False(Assert.Single(presenter.Phone().Apps, a => a.IsBank).Late);
+
+            world.Player.AddDebt(new Debt("deuda.chile.linea_credito", 250000m, 12, 1) { MonthsLate = 1 });
+
+            Assert.True(Assert.Single(presenter.Phone().Apps, a => a.IsBank).Late);
+            Assert.All(presenter.Phone().Apps.Where(a => !a.IsBank), a => Assert.False(a.Late));
+        }
+
+        [Fact]
+        public void CorreoDelBanco_DiceQuienLoMandaSinTraducir_ParaSuLogo()
+        {
+            LifeSession session = At24();
+            World world = session.World;
+            Run(world, "jugador.crear_correo()");
+            Run(world, "jugador.abrir_cuenta('banco.chile.nacional')");
+            Devices.MailSystem.Deliver(world, Content);
+            var presenter = new LifePresenter(session);
+
+            MailView mail = presenter.Mail().First(m => m.MailId == "correo.chile.banco.bienvenida");
+            Assert.Equal("remitente.banco", mail.SenderId);
+            Assert.Equal("Tu banco", mail.Sender);
+        }
+
+        [Fact]
         public void AppDelBanco_LlegaConLaCuenta_YGuardaLosAvisosHastaQueLosMiras()
         {
             LifeSession session = At24();

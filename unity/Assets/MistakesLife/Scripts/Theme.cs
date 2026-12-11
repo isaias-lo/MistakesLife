@@ -65,6 +65,12 @@ namespace MistakesLife.Unity
         /// <summary>El fondo de un aviso que baja (D15-5b, idea 13): oscuro y cálido, encima de la escena.</summary>
         public static readonly Color NoticeCard = UiFactory.Hex(0x1F1C18);
 
+        /// <summary>La primera hoja que asoma bajo un aviso agrupado (D15-6e, idea 31): un poco más clara que el aviso.</summary>
+        public static readonly Color NoticeSheet = UiFactory.Hex(0x2C2822);
+
+        /// <summary>La segunda hoja, la de más atrás, bajo un aviso agrupado.</summary>
+        public static readonly Color NoticeSheetBack = UiFactory.Hex(0x37322A);
+
         /// <summary>El fondo de una ficha de estado en la pantalla principal (D15-5, idea 11): un poco más clara que la hoja.</summary>
         public static readonly Color StatusChip = UiFactory.Hex(0x221F1B);
 
@@ -87,11 +93,28 @@ namespace MistakesLife.Unity
         /// <summary>Tinta sobre el papel (#121212).</summary>
         public static readonly Color PaperInk = UiFactory.Hex(0x121212);
 
+        /// <summary>La tinta de tu firma: azul de lápiz pasta, como se firma un papel de verdad (idea 34).</summary>
+        public static readonly Color SignatureInk = UiFactory.Hex(0x1B2F6B);
+
         /// <summary>Tinta suave sobre el papel.</summary>
         public static readonly Color PaperMutedInk = UiFactory.Hex(0x3F3A33);
 
         /// <summary>Botones sobre el papel: el mismo papel, un poco más oscuro.</summary>
         public static readonly Color PaperOption = UiFactory.Hex(0xB1A081);
+
+        // ─── Ficha de Nueva vida (P4b, la ficha del Registro Civil) ───
+
+        /// <summary>El fondo de la opción elegida en la ficha de Nueva vida: el papel un poco más claro.</summary>
+        public static readonly Color BirthChosen = UiFactory.Hex(0xCDBE9F);
+
+        /// <summary>El relleno del timbre elegido en la ficha de Nueva vida: Pacífico muy suave sobre el papel.</summary>
+        public static readonly Color BirthStampFill = new Color(0.059f, 0.298f, 0.361f, 0.10f);
+
+        /// <summary>El borde de la foto de cada opción de la ficha: blanco papel, como una foto pegada.</summary>
+        public static readonly Color BirthPhotoEdge = UiFactory.Hex(0xF4EEE2);
+
+        /// <summary>El paso que todavía no llega en la barrita de pasos de la ficha (sobre Pacífico).</summary>
+        public static readonly Color BirthStepNext = UiFactory.Hex(0x3E7484);
 
         /// <summary>Líneas finas sobre el papel (separan los semestres de la malla).</summary>
         public static readonly Color PaperRule = UiFactory.Hex(0xAA997B);
@@ -192,6 +215,18 @@ namespace MistakesLife.Unity
         /// <summary>Tinta de algo malo sobre el papel.</summary>
         public static readonly Color BadPaperInk = UiFactory.Hex(0x8C1210);
 
+        /// <summary>El papel más claro de "Lo que hiciste por costumbre" en el capítulo (P4a, boceto A aprobado el 10-12-2026).</summary>
+        public static readonly Color HabitPaper = UiFactory.Hex(0xE8DFCC);
+
+        /// <summary>El timbre "Como la última vez": azul Pacífico, porque repite lo que elegiste tú.</summary>
+        public static readonly Color HabitLastInk = UiFactory.Hex(0x0F4C5C);
+
+        /// <summary>El timbre "Por cómo eres": tinta ocre oscura sobre amarillo claro (el texto dice cuál es).</summary>
+        public static readonly Color HabitYouInk = UiFactory.Hex(0x6B4E00);
+
+        /// <summary>El fondo del timbre "Por cómo eres".</summary>
+        public static readonly Color HabitYouBack = new Color(0.949f, 0.863f, 0.227f, 0.35f);
+
         // ─── Las franjas de título de cada sección ───
         // Desde la identidad del 29-11-2026 ya no hay un color por sección: cada pantalla es una
         // página del mismo diario. Los nombres quedan para que el cambio de forma (D15) las reemplace.
@@ -238,6 +273,18 @@ namespace MistakesLife.Unity
         private static readonly Color BudgetMove = UiFactory.Hex(0x6FA8C9);
         private static readonly Color BudgetYou = UiFactory.Hex(0xB58BC4);
         private static readonly Color BudgetSaved = UiFactory.Hex(0x5E7FC4);
+
+        /// <summary>
+        /// El reparto de una herencia (F2c-2, idea 14): tu parte en amarillo (lo tuyo) y la de cada otro heredero
+        /// en un tono apagado distinto, siempre con su nombre al lado (el color nunca va solo).
+        /// </summary>
+        public static Color InheritanceSlice(int order, bool you) =>
+            you ? Accent : InheritanceOthers[order % InheritanceOthers.Length];
+
+        private static readonly Color[] InheritanceOthers =
+        {
+            UiFactory.Hex(0xC98B5E), UiFactory.Hex(0x6FA8C9), UiFactory.Hex(0xB58BC4), UiFactory.Hex(0x5E7FC4), UiFactory.Hex(0x8F8A83),
+        };
 
         /// <summary>El cuadro detrás del ícono de un gasto en tu presupuesto.</summary>
         public static readonly Color BudgetIconTile = UiFactory.Hex(0x2C2824);
@@ -576,10 +623,16 @@ namespace MistakesLife.Unity
         public static readonly AppBrand MiTecho = new AppBrand
         {
             Id = "mitecho",
+            Header = UiFactory.Hex(0x231E1A),
             Screen = HomeMarketScreen,
             Card = HomeMarketCard,
+            Border = UiFactory.Hex(0x4A3F36),
+            Ink = UiFactory.Hex(0xEDEAE4),
+            MutedInk = UiFactory.Hex(0xBDB1A6),
             Accent = HomeMarketAccent,
             AccentInk = HomeMarketAccentInk,
+            Good = UiFactory.Hex(0x5CCB8F),
+            Bad = UiFactory.Hex(0xF08A80),
         };
 
         /// <summary>
@@ -589,11 +642,116 @@ namespace MistakesLife.Unity
         public static readonly AppBrand Mudate = new AppBrand
         {
             Id = "mudate",
+            Header = UiFactory.Hex(0x132C3B),
             Screen = UiFactory.Hex(0x0F2330),
             Card = UiFactory.Hex(0x1B3A4B),
+            Border = UiFactory.Hex(0x3A6178),
+            Ink = UiFactory.Hex(0xEAF3F8),
+            MutedInk = UiFactory.Hex(0xB2CCDA),
             Accent = UiFactory.Hex(0x6CB4D9),
             AccentInk = UiFactory.Hex(0x0F2330),
+            Good = UiFactory.Hex(0x66D6A0),
+            Bad = UiFactory.Hex(0xF4958C),
         };
+
+        /// <summary>
+        /// El cuadro del logo de cada app y de cada banco (AppLogos, regla del 07-12-2026; colores del
+        /// tablero de logos aprobado por Isaias, https://claude.ai/artifact/Ae1z5AVNfVcT5Ax3xi1W5i). En modo
+        /// oscuro el cuadro es el fondo oscuro de la app (nunca negro) y el símbolo va en su color; en modo
+        /// claro el cuadro va en el color de la app y el símbolo encima. Mi Techo y Mudate al revés, como
+        /// los eligió Isaias. Cada banco tiene su propio color. Todo símbolo pasa 3:1 sobre su cuadro.
+        /// </summary>
+        public static Color AppLogoTile(string appId) => appId switch
+        {
+            "correo" => LightMode ? UiFactory.Hex(0x1A73E8) : UiFactory.Hex(0x17233A),
+            "llamadas" => LightMode ? UiFactory.Hex(0x1E7A4E) : UiFactory.Hex(0x1B2A2F),
+            "mensajito" => LightMode ? UiFactory.Hex(0x1F7A4A) : UiFactory.Hex(0x10241A),
+            "instante" => LightMode ? UiFactory.Hex(0x2747D9) : UiFactory.Hex(0x17130F),
+            "flechazo" => LightMode ? UiFactory.Hex(0xA8264F) : UiFactory.Hex(0x1A1014),
+            "mitubo" => LightMode ? UiFactory.Hex(0xC62828) : UiFactory.Hex(0x1E1414),
+            "sonar" => LightMode ? UiFactory.Hex(0x167A5F) : UiFactory.Hex(0x0F1F1B),
+            "mercado" => LightMode ? UiFactory.Hex(0x0F6B4F) : UiFactory.Hex(0x11211D),
+            "vacante" => LightMode ? UiFactory.Hex(0xEE9E6A) : UiFactory.Hex(0x0E1626),
+            "laburo" => LightMode ? UiFactory.Hex(0x6CB4EE) : UiFactory.Hex(0x0B1B2B),
+            "banco.chile.nacional" => LightMode ? UiFactory.Hex(0x2E6B4F) : UiFactory.Hex(0x12241B),
+            "banco.chile.pacifico" => LightMode ? UiFactory.Hex(0x1F3A68) : UiFactory.Hex(0x101A2C),
+            "banco.chile.tapp" => LightMode ? UiFactory.Hex(0x6B3FA0) : UiFactory.Hex(0x1C1229),
+            "banco.argentina.patria" => LightMode ? UiFactory.Hex(0x24557A) : UiFactory.Hex(0x0F1D29),
+            "banco.argentina.porteno" => LightMode ? UiFactory.Hex(0x8A4B2A) : UiFactory.Hex(0x22140C),
+            "banco.argentina.plata" => LightMode ? UiFactory.Hex(0x4A5568) : UiFactory.Hex(0x171A20),
+            "mitecho" => LightMode ? UiFactory.Hex(0xB4472C) : UiFactory.Hex(0xE07A5F),
+            "mudate" => LightMode ? UiFactory.Hex(0x1F6E96) : UiFactory.Hex(0x6CB4D9),
+            _ => App(appId),
+        };
+
+        /// <summary>El símbolo sobre el cuadro del logo.</summary>
+        public static Color AppLogoInk(string appId) => appId switch
+        {
+            "correo" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x8AB4F8),
+            "llamadas" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x4CC38A),
+            "mensajito" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x5BD08A),
+            "instante" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xFF7A4D),
+            "flechazo" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xE0577E),
+            "mitubo" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xFF6B5E),
+            "sonar" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x3FD0A6),
+            "mercado" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x5FD3A6),
+            "vacante" => LightMode ? UiFactory.Hex(0x141414) : UiFactory.Hex(0xEE9E6A),
+            "laburo" => LightMode ? UiFactory.Hex(0x0B1B2B) : UiFactory.Hex(0x6CB4EE),
+            "banco.chile.nacional" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x7FCFA6),
+            "banco.chile.pacifico" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x8FB3F0),
+            "banco.chile.tapp" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xC4A2F0),
+            "banco.argentina.patria" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x8EC1E8),
+            "banco.argentina.porteno" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xF0A878),
+            "banco.argentina.plata" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xC9D1DE),
+            "mitecho" => LightMode ? UiFactory.Hex(0xFFF7F0) : UiFactory.Hex(0x1A1714),
+            "mudate" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x0F2330),
+            _ => Color.white,
+        };
+
+        /// <summary>
+        /// El cuadro del logo falso de una estafa (idea 5 de los logos): el mismo color de la app, un poco
+        /// más claro, para que se parezca sin ser igual.
+        /// </summary>
+        public static Color AppLogoFakeTile(string appId) => Color.Lerp(AppLogoTile(appId), Color.white, FakeLogoLighten);
+
+        /// <summary>Cuánto más claro es el cuadro del logo falso.</summary>
+        private const float FakeLogoLighten = 0.16f;
+
+        /// <summary>
+        /// El símbolo suelto, sin su cuadro (en la franja de una app o sobre una foto): el color de la app
+        /// que se ve sobre el fondo del juego en cada modo.
+        /// </summary>
+        public static Color AppLogoMark(string appId) => appId switch
+        {
+            "correo" => LightMode ? UiFactory.Hex(0x1A73E8) : UiFactory.Hex(0x8AB4F8),
+            "llamadas" => LightMode ? UiFactory.Hex(0x1E7A4E) : UiFactory.Hex(0x4CC38A),
+            "mensajito" => LightMode ? UiFactory.Hex(0x1F7A4A) : UiFactory.Hex(0x5BD08A),
+            "instante" => LightMode ? UiFactory.Hex(0x2747D9) : UiFactory.Hex(0xFF7A4D),
+            "flechazo" => LightMode ? UiFactory.Hex(0xA8264F) : UiFactory.Hex(0xE0577E),
+            "mitubo" => LightMode ? UiFactory.Hex(0xC62828) : UiFactory.Hex(0xFF6B5E),
+            "sonar" => LightMode ? UiFactory.Hex(0x167A5F) : UiFactory.Hex(0x3FD0A6),
+            "mercado" => LightMode ? UiFactory.Hex(0x0F6B4F) : UiFactory.Hex(0x5FD3A6),
+            "vacante" => LightMode ? UiFactory.Hex(0xEE9E6A) : UiFactory.Hex(0xEE9E6A),
+            "laburo" => LightMode ? UiFactory.Hex(0x6CB4EE) : UiFactory.Hex(0x6CB4EE),
+            "banco.chile.nacional" => LightMode ? UiFactory.Hex(0x2E6B4F) : UiFactory.Hex(0x7FCFA6),
+            "banco.chile.pacifico" => LightMode ? UiFactory.Hex(0x1F3A68) : UiFactory.Hex(0x8FB3F0),
+            "banco.chile.tapp" => LightMode ? UiFactory.Hex(0x6B3FA0) : UiFactory.Hex(0xC4A2F0),
+            "banco.argentina.patria" => LightMode ? UiFactory.Hex(0x24557A) : UiFactory.Hex(0x8EC1E8),
+            "banco.argentina.porteno" => LightMode ? UiFactory.Hex(0x8A4B2A) : UiFactory.Hex(0xF0A878),
+            "banco.argentina.plata" => LightMode ? UiFactory.Hex(0x4A5568) : UiFactory.Hex(0xC9D1DE),
+            "mitecho" => LightMode ? UiFactory.Hex(0xB4472C) : UiFactory.Hex(0xE07A5F),
+            "mudate" => LightMode ? UiFactory.Hex(0x1F6E96) : UiFactory.Hex(0x6CB4D9),
+            _ => App(appId),
+        };
+
+        /// <summary>El papel de atrás de una pila de recibos (los meses que ya pasaron), un poco más oscuro que el de adelante.</summary>
+        public static readonly Color PaperBehind = UiFactory.Hex(0xA8987A);
+
+        /// <summary>El segundo papel de atrás de la pila.</summary>
+        public static readonly Color PaperBehindFar = UiFactory.Hex(0x94866B);
+
+        /// <summary>El fondo del letrero "Así te ven" sobre la foto del aviso (oscuro, la letra blanca pasa 7:1).</summary>
+        public static readonly Color PhotoCaption = new Color(0.07f, 0.06f, 0.05f, 0.82f);
 
         /// <summary>La marca de la app de casas según el país (el campo "marca" de "comprar").</summary>
         public static AppBrand HomeMarketBrand(string brand) => brand == Mudate.Id ? Mudate : MiTecho;
@@ -840,5 +998,10 @@ namespace MistakesLife.Unity
 
         /// <summary>El fondo de la palabra "Antes" o "Ahora" sobre una foto: oscuro y un poco transparente.</summary>
         public static readonly Color PhotoTag = new Color(0.075f, 0.067f, 0.059f, 0.8f);
+
+        // ─── Tu casa (D7b-3a) ───
+
+        /// <summary>La parte de tu casa que todavía es del banco, en la barra de Tu casa (lo tuyo va en amarillo, Accent).</summary>
+        public static readonly Color EquityBank = UiFactory.Hex(0x4A4540);
     }
 }

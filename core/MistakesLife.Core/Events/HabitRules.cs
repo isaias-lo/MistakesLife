@@ -1,0 +1,46 @@
+using System.Linq;
+using MistakesLife.Core.Characters;
+using MistakesLife.Core.Content;
+using MistakesLife.Core.Decisions;
+using MistakesLife.Core.Seeds;
+using MistakesLife.Core.Worlds;
+
+namespace MistakesLife.Core.Events
+{
+    /// <summary>
+    /// La costumbre (P4a, Vida ágil): qué decisiones detienen el tiempo y cómo decide la costumbre las
+    /// demás. Nunca al azar puro (ley del proyecto): primero lo que el jugador eligió él mismo la última
+    /// vez que le pasó lo mismo; si nunca le pasó, según sus rasgos (la tendencia de cada opción).
+    /// </summary>
+    public static class HabitRules
+    {
+        /// <summary>
+        /// Si este evento detiene el tiempo en Vida ágil: los días clave, lo que pasa una sola vez en la
+        /// vida, el error que vuelve (una semilla), lo que el jugador pidió y lo que el paquete marca
+        /// como "importante". El resto es rutina y lo decide la costumbre.
+        /// </summary>
+        public static bool StopsInAgile(EventDefinition definition, bool fromSeed) =>
+            definition.KeyDay || definition.Unique || fromSeed || definition.OnRequest != null || definition.Important;
+
+        /// <summary>Si este evento, que llega solo en la semana, lo decide la costumbre del jugador.</summary>
+        public static bool DecidedByHabit(World world, EventDefinition definition, Character subject, Seed? seed) =>
+            world.Pace == LifePace.Agile && subject.Id == world.PlayerId && !StopsInAgile(definition, seed != null);
+
+        /// <summary>
+        /// La opción que toma la costumbre: la que el jugador eligió él mismo la última vez en este
+        /// evento (si sigue disponible); si no, según sus rasgos.
+        /// </summary>
+        public static int Choose(World world, ContentDatabase content, PendingEvent pending)
+        {
+            EventRecord? last = world.EventHistory.LastOrDefault(r =>
+                r.CharacterId == pending.CharacterId && r.EventId == pending.EventId && !r.ByHabit && r.ChosenOption.HasValue);
+            if (last != null && pending.AvailableOptions.Contains(last.ChosenOption!.Value))
+            {
+                return last.ChosenOption.Value;
+            }
+
+            var random = world.Random.Fork($"costumbre.{pending.EventId}.{world.Date.TotalWeeks}");
+            return new AutoDecider(content).Choose(world, pending, random);
+        }
+    }
+}

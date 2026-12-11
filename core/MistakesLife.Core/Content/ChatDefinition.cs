@@ -18,7 +18,7 @@ namespace MistakesLife.Core.Content
     public sealed class ChatDefinition
     {
         /// <summary>Quién puede escribir: la persona con ese lugar en la vida del jugador.</summary>
-        public static readonly string[] Senders = { "madre", "padre", "pareja", "hijo", "amigo", "colega", "rival", "ex", "companero", "profe", "apoderado", "jefe", "equipo", "companero_casa", "socio", "respondio_aviso", "vecino", "vecino_casa", "medico", "corredor", "flechazo", "entrevistador", "dato_bolsa" };
+        public static readonly string[] Senders = { "madre", "padre", "pareja", "hijo", "amigo", "colega", "rival", "ex", "companero", "profe", "apoderado", "jefe", "equipo", "companero_casa", "socio", "respondio_aviso", "vecino", "vecino_casa", "arrendatario", "victima_aviso", "medico", "corredor", "flechazo", "entrevistador", "dato_bolsa", "presidencia_junta", "coheredero" };
 
         /// <summary>Id estable: <c>chat.&lt;quien&gt;.&lt;nombre&gt;</c>.</summary>
         [JsonProperty("id", Required = Required.Always)]
@@ -88,6 +88,17 @@ namespace MistakesLife.Core.Content
         /// </summary>
         [JsonProperty("veces_por_persona")]
         public int? MaxPerPerson { get; set; }
+
+        /// <summary>
+        /// El comprobante de transferencia que viene como foto con el mensaje (D8-E2c, idea 56): una
+        /// expresión del jugador con el monto (<c>jugador.fraude_familia</c>). Su detalle va en
+        /// lang/ como <c>&lt;id&gt;.comprobante</c>. Null: sin comprobante.
+        /// </summary>
+        [JsonProperty("comprobante")]
+        public string? Receipt { get; set; }
+
+        [JsonIgnore]
+        public Expression? CompiledReceipt { get; set; }
 
         [JsonIgnore]
         public Expression? CompiledConditions { get; set; }

@@ -42,6 +42,9 @@ namespace MistakesLife.Unity
         private bool _cards;
         private bool _savings;
 
+        // D8-E2c: la página de tu reclamo por fraude (Ley 21.673).
+        private bool _claim;
+
         // En la pestaña "Ahorro": la meta que estás abriendo (eliges dónde guardarla) y lo último que pasó.
         private string? _openingGoal;
         private string _savingsNote = string.Empty;
@@ -238,7 +241,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Si está mirando la tarjeta y las puertas (ninguna puerta abierta).</summary>
-        private bool AtHome => !_movements && !_statement && !_score && !_loan && !_savings;
+        private bool AtHome => !_movements && !_statement && !_score && !_loan && !_savings && !_claim;
 
         /// <summary>Vuelve a la tarjeta y las puertas.</summary>
         private void Home()
@@ -249,6 +252,7 @@ namespace MistakesLife.Unity
             _loan = false;
             _cards = false;
             _savings = false;
+            _claim = false;
             _openingGoal = null;
             _savingsNote = string.Empty;
             _month = 0;
@@ -281,6 +285,57 @@ namespace MistakesLife.Unity
             _loan = id == BankDoorView.Credit;
             _savings = id == BankDoorView.Savings;
             Redraw();
+        }
+
+        /// <summary>Abre tu reclamo por fraude.</summary>
+        private void OpenClaim()
+        {
+            Sounds.Play(Sound.PageTurn);
+            Home();
+            _claim = true;
+            Redraw();
+        }
+
+        /// <summary>Para las capturas: abre tu reclamo por fraude.</summary>
+        public void ShowClaimForCapture()
+        {
+            Home();
+            _claim = true;
+            Redraw();
+        }
+
+        /// <summary>
+        /// Tu reclamo por fraude (pantalla F de la noche): lo que te devolvieron al tiro en un recibo con
+        /// su timbre, el resto en otro recibo (Suspendido, Ganaste, Perdiste) con la razón, lo que viene
+        /// y los cuidados que usa el banco, con ✓ o ×.
+        /// </summary>
+        private void DrawClaim(LifePresenter presenter, FraudClaimView claim)
+        {
+            UiFactory.Label(_body, claim.Law, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            var refunded = new List<(string Text, string Amount, bool Income, UnityEngine.Events.UnityAction? OnClick)>
+            {
+                (claim.RefundedLabel, claim.Refunded, true, null),
+            };
+            RectTransform first = Pieces.Receipt(_body, presenter.Text("ui.noche.reclamo.al_tiro"), null, refunded, null, null);
+            Moves.StampHit(Pieces.ReceiptStamp(first, claim.RefundedStamp, claim.Unclaimed, true), 0.4f);
+
+            if (claim.Rest != null)
+            {
+                var rest = new List<(string Text, string Amount, bool Income, UnityEngine.Events.UnityAction? OnClick)>
+                {
+                    (presenter.Text("ui.noche.reclamo.el_resto"), claim.Rest, claim.RestGood, null),
+                };
+                RectTransform second = Pieces.Receipt(_body, presenter.Text("ui.noche.reclamo.el_resto"), null, rest, null, claim.RestReason);
+                Moves.StampHit(Pieces.ReceiptStamp(second, claim.RestStamp, !claim.RestGood, true), 0.8f);
+            }
+
+            if (claim.Next.Length > 0)
+            {
+                UiFactory.Label(_body, claim.Next, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+            }
+
+            UiFactory.Label(_body, presenter.Text("ui.noche.reclamo.lo_que_usa"), TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            Pieces.AbilityChips(_body, claim.Cares.Select(c => (c.Text, c.Done ? 0 : 1)).ToList(), true);
         }
 
         /// <summary>Una hoja de papel nueva en la pantalla: ahí dibujan las puertas que son papeles del banco.</summary>
@@ -327,11 +382,19 @@ namespace MistakesLife.Unity
             LoanView? loan = presenter.Loan();
             CardsView? cards = presenter.Cards();
             SavingsView? savings = presenter.Savings();
-            if (_savings && savings != null)
+            FraudClaimView? claim = presenter.FraudClaim();
+            if (_claim && claim != null)
+            {
+                Begin(presenter.Text("ui.noche.reclamo.titulo"));
+                Sheet();
+                BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+                DrawClaim(presenter, claim);
+            }
+            else if (_savings && savings != null)
             {
                 Begin(presenter.Text("ui.banco.ahorro"));
                 Sheet();
-                BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+                BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
                 DrawSavings(presenter, savings);
             }
             else if (_loan && (loan != null || cards != null))
@@ -339,7 +402,7 @@ namespace MistakesLife.Unity
                 // Arriba se elige entre el crédito de consumo y la tarjeta de crédito.
                 Begin(presenter.Text("ui.banco.puerta.credito"));
                 Sheet();
-                BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+                BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
                 bool showCards = cards != null && (_cards || loan == null);
                 if (loan != null && cards != null)
                 {
@@ -405,6 +468,14 @@ namespace MistakesLife.Unity
                 Pieces.Door(doors, door.Title, door.Fact, door.Bad, () => OpenDoor(id));
             }
 
+            // D8-E2c: si te vaciaron la cuenta y reclamaste, tu reclamo tiene su puerta.
+            if (presenter.FraudClaim() is FraudClaimView claim)
+            {
+                string fact = claim.Rest != null ? claim.RestStamp : claim.RefundedStamp;
+                bool bad = claim.Rest != null ? !claim.RestGood : claim.Unclaimed;
+                Pieces.Door(doors, presenter.Text("ui.noche.reclamo.titulo"), fact, bad, OpenClaim);
+            }
+
             // La línea de crédito (D6-2d): la trae la cuenta corriente y se usa sola si no te alcanza.
             CreditLineView? creditLine = presenter.CreditLine();
             if (creditLine != null)
@@ -435,7 +506,7 @@ namespace MistakesLife.Unity
         /// <summary>La puerta "Lo que entra y sale": lo que te entra en el mes o el año y lo que sale, con su detalle.</summary>
         private void DrawMovements(LifePresenter presenter, BankView bank)
         {
-            BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+            BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
 
             // Lo que te entra: en el mes (lo que de verdad llegó el último mes) o en el año (la cartola).
             RectTransform head = Row(_body, "Lo que te entra", 12);
@@ -767,7 +838,7 @@ namespace MistakesLife.Unity
             if (bank != null)
             {
                 RectTransform top = Row(card, "Quién", 20);
-                Badge(top, bank.Kind, bank.Initials, 72);
+                Badge(top, bank.BankId, bank.Kind, bank.Initials, 72);
                 TextMeshProUGUI from = UiFactory.Label(top, presenter.Text("ui.banco.respuesta", bank.BankName), TextSize.Body, Theme.PaperMutedInk);
                 from.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             }
@@ -1064,7 +1135,7 @@ namespace MistakesLife.Unity
         /// <summary>La pestaña "Cartola": un mes con cada movimiento y su fecha, y flechas para cambiar de mes.</summary>
         private void DrawStatement(LifePresenter presenter, BankView bank)
         {
-            BankTitle(bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+            BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
             if (bank.Months.Count == 0)
             {
                 UiFactory.Label(_body, presenter.Text("ui.banco.sin_cartola"), TextSize.Body, Theme.PaperInk);
@@ -1134,7 +1205,7 @@ namespace MistakesLife.Unity
             });
 
             RectTransform top = Row(card, "Quién", 20);
-            Badge(top, offer.Kind, offer.Initials, 84);
+            Badge(top, offer.BankId, offer.Kind, offer.Initials, 84);
             RectTransform names = UiFactory.Column(top, "Nombre", 0, 2);
             names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             UiFactory.Label(names, offer.KindLabel.ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
@@ -1168,7 +1239,7 @@ namespace MistakesLife.Unity
             UiFactory.Label(_body, presenter.Text("ui.banco.abrir_titulo"), TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
             RectTransform card = UiFactory.Column(_body, "Respuesta del banco", 32, 14, Theme.PaperOption);
             RectTransform top = Row(card, "Quién", 20);
-            Badge(top, offer.Kind, offer.Initials, 72);
+            Badge(top, offer.BankId, offer.Kind, offer.Initials, 72);
             TextMeshProUGUI from = UiFactory.Label(top, presenter.Text("ui.banco.respuesta", offer.Name), TextSize.Body, Theme.PaperMutedInk);
             from.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             UiFactory.Label(card, answer.Title, TextSize.Title, answer.Opened ? Theme.GoodPaperInk : Theme.KeyInk, FontStyles.Bold);
@@ -1195,19 +1266,28 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>El logo del banco, su nombre y el tipo de cuenta, arriba del papel.</summary>
-        private void BankTitle(string kind, string initials, string name, string account)
+        private void BankTitle(string bankId, string kind, string initials, string name, string account)
         {
             RectTransform top = Row(_body, "Tu banco", 24);
-            Badge(top, kind, initials, 96);
+            Badge(top, bankId, kind, initials, 96);
             RectTransform names = UiFactory.Column(top, "Nombre", 0, 2);
             names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             UiFactory.Label(names, name, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
             UiFactory.Label(names, account, TextSize.Body, Theme.PaperMutedInk);
         }
 
-        /// <summary>El logo: un cuadrado redondeado del color del banco con sus iniciales.</summary>
-        private static void Badge(Transform parent, string kind, string initials, int size)
+        /// <summary>
+        /// El logo del banco (<see cref="AppLogos"/>, elegido por Isaias el 07-12-2026); si un banco todavía
+        /// no tiene, un cuadrado redondeado del color de su tipo con sus iniciales.
+        /// </summary>
+        private static void Badge(Transform parent, string bankId, string kind, string initials, int size)
         {
+            if (AppLogos.Has(bankId))
+            {
+                Pieces.AppLogo(parent, bankId, size);
+                return;
+            }
+
             RectTransform badge = UiFactory.Child(parent, "Logo");
             UiFactory.RoundedImage(badge.gameObject, Theme.BankKind(kind));
             LayoutElement layout = badge.gameObject.AddComponent<LayoutElement>();

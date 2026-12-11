@@ -16,7 +16,7 @@ namespace MistakesLife.Core.Events
     /// pareja, hijos, adoptado, dinero, trabaja, tipo_trabajo, sueldo, sueldo_liquido,
     /// declaracion_pendiente, declaracion_saldo, hijos_menores, hijos_en_casa, hijos_con_otro,
     /// hijos_a_cargo, hijos_por_acordar, coprogenitor, gastos, meses_en_rojo, meses_en_trabajo,
-    /// ultimo_sueldo, meses_ultimo_trabajo, tipo_ultimo_trabajo, herencia_pendiente,
+    /// ultimo_sueldo, meses_ultimo_trabajo, tipo_ultimo_trabajo, herencia_pendiente, recuerdo_heredado,
     /// vivienda, vivienda_forma (pieza, departamento o casa: la vivienda genérica a la que se parece), arriendo, meses_contrato, cuentas_incluidas, compra,
     /// fondo_pension, pension_estimada, meses_cotizados, jubilado, pension, pension_universal,
     /// deuda, cuotas_deudas, moroso, puede_repactar, amigos, amigo, colega, rival, ex,
@@ -265,6 +265,44 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(MistakesLife.Core.Health.SickLeaveRules.CanAppeal(_character));
                 case "invalidez_paso":
                     return Value.FromText(MistakesLife.Core.Health.DisabilityRules.Step(_character));
+                case "noche_paso":
+                    // D8-E2: lo que espera de su última noche afuera ('vuelta', 'hurto', 'asalto', 'caida', 'choque' o '').
+                    return Value.FromText(MistakesLife.Core.Night.NightRules.Step(_character));
+                case "noches_del_mes":
+                    return Value.FromNumber(MistakesLife.Core.Night.NightRules.NightsInMonth(_character, ((EventScope)scope).World.Date));
+                case "descuidado":
+                    // D8-E2b: le falta el bloqueo de pantalla o tiene sus claves en el celular (lo que el banco llama culpa grave).
+                    return Value.FromBool(MistakesLife.Core.Night.FraudRules.IsCareless(_character));
+                case "tiene_acciones":
+                    return Value.FromBool(_character.Portfolio != null && _character.Portfolio.Holdings.Any());
+                case "fraude_tenia_cuidado":
+                    // Cuando le robaron tenía al menos uno de los dos cuidados (bloqueo o claves fuera): con abogado, el banco no prueba la culpa grave.
+                    return Value.FromBool(_character.Fraud?.HadSomeCare ?? false);
+                case "fraude_pendiente":
+                    return Value.FromBool(MistakesLife.Core.Night.FraudRules.IsPending(_character));
+                case "fraude_culpa_grave":
+                    // Si al reclamar el banco alegaría culpa grave: le faltaban cuidados y le sacaron más que el umbral (35 UF).
+                    return Value.FromBool(_character.Fraud != null && MistakesLife.Core.Night.FraudRules.IsCareless(_character)
+                        && _character.Fraud.Bank > MistakesLife.Core.Night.FraudRules.ThresholdToday(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "fraude_total":
+                    return Value.FromNumber((double)(_character.Fraud?.Total ?? 0));
+                case "fraude_banco":
+                    return Value.FromNumber((double)(_character.Fraud?.Bank ?? 0));
+                case "fraude_credito":
+                    return Value.FromNumber((double)(_character.Fraud?.Loan ?? 0));
+                case "fraude_acciones":
+                    return Value.FromNumber((double)(_character.Fraud?.Stocks ?? 0));
+                case "fraude_familia":
+                    return Value.FromNumber((double)(_character.Fraud?.Family ?? 0));
+                case "fraude_devuelto":
+                    return Value.FromNumber((double)(_character.Fraud?.Refunded ?? 0));
+                case "seguro_celular":
+                    return Value.FromBool(MistakesLife.Core.Night.FraudRules.HasPhoneInsurance(((EventScope)scope).Content, _character));
+                case "seguro_celular_cubre":
+                    // Tiene el seguro y denunció el robo a tiempo (sin denuncia, la compañía lo rechaza).
+                    return Value.FromBool(MistakesLife.Core.Night.FraudRules.InsuranceCovers(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "seguro_banco":
+                    return Value.FromBool(MistakesLife.Core.Night.FraudRules.HasBankInsurance(((EventScope)scope).Content, _character));
                 case "invalidez":
                     {
                         MistakesLife.Core.Health.DisabilityDegree degree = MistakesLife.Core.Health.DisabilityRules.DegreeOf(_character);
@@ -393,6 +431,13 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.MotherId));
                 case "vive_con_papa":
                     return Value.FromBool(BirthFamilyRules.LivesWithParent(((EventScope)scope).World, _character, _character.FatherId));
+                case "hermanastro":
+                    {
+                        Character? step = BirthFamilyRules.StepSiblings(((EventScope)scope).World, _character).FirstOrDefault(c => c.IsAlive);
+                        return step == null ? Value.Null : Value.FromObject(new CharacterObject(step, _character));
+                    }
+                case "abuelos_vivos":
+                    return Value.FromNumber(BirthFamilyRules.LivingGrandparents(((EventScope)scope).World, _character));
                 case "en_viudez":
                     return Value.FromBool(CoupleRules.WeeksWidowed(((EventScope)scope).World, _character).HasValue);
                 case "semanas_viudez":
@@ -433,6 +478,9 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber(_character.LastJob?.MonthsInJob ?? 0);
                 case "tipo_ultimo_trabajo":
                     return _character.LastJob == null ? Value.Null : Value.FromText(JobKindKey(_character.LastJob.Kind));
+                case "recuerdo_heredado":
+                    // El objeto de la familia que te quedó (herencia, idea 13): 'reloj', 'maquina_coser', 'radio' o nada.
+                    return Economy.KeepsakeRules.Latest(_character) is Economy.InheritanceRecord kept ? Value.FromText(kept.Keepsake) : Value.Null;
                 case "herencia_pendiente":
                     return Value.FromNumber((double)PayrollToday(_character.PendingInheritance, scope));
                 case "tipo_trabajo":
@@ -492,6 +540,9 @@ namespace MistakesLife.Core.Events
                     return Value.FromText(Economy.StockMarketRules.EmployerEventNow(((EventScope)scope).World, _character) ?? string.Empty);
                 case "empresa_en_bolsa":
                     return Value.FromBool(Economy.StockMarketRules.EmployerQuote(((EventScope)scope).World, _character) != null);
+                case "es_gerente_general":
+                    // Mercado 4c: si es hoy gerente general de una empresa de la bolsa.
+                    return Value.FromBool(Economy.ManagerSuccessionRules.IsGeneralManager(((EventScope)scope).World, _character));
                 case "acciones_tu_empresa":
                     {
                         Economy.StockQuote? quote = Economy.StockMarketRules.EmployerQuote(((EventScope)scope).World, _character);
@@ -1330,6 +1381,27 @@ namespace MistakesLife.Core.Events
 
                     FamilyFactory.CreatePartner(((EventScope)scope).World, ((EventScope)scope).Content, _character, gender);
                     return Value.Null;
+                case "nueva_pareja":
+                    {
+                        // La pareja nueva de alguien que nadie juega (tu mamá o tu papá después de
+                        // separarse o enviudar): el jugador forma pareja solo saliendo con alguien.
+                        NoArguments(method, args);
+                        EventScope events = (EventScope)scope;
+                        events.RequireWritable("jugador.nueva_pareja");
+                        if (_character.Id == events.World.PlayerId)
+                        {
+                            throw new ScriptException("nueva_pareja(): es para tu mamá o tu papá, no para el jugador.");
+                        }
+
+                        if (!_character.PartnerId.HasValue)
+                        {
+                            Character partner = FamilyFactory.CreatePartner(events.World, events.Content, _character);
+                            // Puede traer hijos de antes: los hermanastros del jugador.
+                            BirthFamilyRules.CreateStepChildren(events.World, events.Content, partner);
+                        }
+
+                        return Value.Null;
+                    }
                 case "salir_con":
                     {
                         NoArguments(method, args);
@@ -1407,6 +1479,18 @@ namespace MistakesLife.Core.Events
                     }
 
                     return Value.Null;
+                case "criarse_con":
+                    {
+                        string key = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador.criarse_con");
+                        if (key != Content.BirthFamilyDefinition.Relatives && key != Content.BirthFamilyDefinition.Residence)
+                        {
+                            throw new ScriptException($"jugador.criarse_con('{key}'): debe ser 'familia' o 'residencia'.");
+                        }
+
+                        BirthFamilyRules.RaiseBy(_character, key);
+                        return Value.Null;
+                    }
                 case "terminar_union":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.terminar_union");
@@ -1506,6 +1590,17 @@ namespace MistakesLife.Core.Events
                     MistakesLife.Core.Health.MedicalRecordRules.Note(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method),
                         args.Length == 2 ? args[1].AsText(method) : MistakesLife.Core.Health.MedicalEntry.Treated, ((EventScope)scope).Person, null);
                     return Value.Null;
+                case "retirar_remedio":
+                    // D8-E1c: en la opción del Cesfam, la farmacia del consultorio entrega gratis el
+                    // remedio de la receta, si lo tiene; si no, la receta se compra en la farmacia.
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text || ((EventScope)scope).Content.Diagnosis(args[0].AsText(method)) == null)
+                    {
+                        throw new ScriptException($"jugador.{method}: espera el diagnóstico de la receta, por ejemplo {method}('diagnostico.lumbago').");
+                    }
+
+                    MistakesLife.Core.Health.MedicineRules.FromClinic(((EventScope)scope).Content, _character, args[0].AsText(method));
+                    return Value.Null;
                 case "dar_licencia":
                 case "dar_licencia_mutual":
                     {
@@ -1530,6 +1625,28 @@ namespace MistakesLife.Core.Events
                 case "vender_acciones_tu_empresa":
                     ((EventScope)scope).RequireWritable("jugador.vender_acciones_tu_empresa");
                     Economy.StockMarketRules.SellEmployerShares(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "junta_palabra":
+                    ((EventScope)scope).RequireWritable("jugador.junta_palabra");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text || !Economy.StockMeetingRules.Questions.Contains(args[0].AsText(method)))
+                    {
+                        throw new ScriptException("jugador.junta_palabra: espera 'dividendo' o 'trabajadores', por ejemplo junta_palabra('dividendo').");
+                    }
+
+                    Economy.StockMeetingRules.Speak(((EventScope)scope).World, _character, args[0].AsText(method));
+                    return Value.Null;
+                case "entrevista_gerencia":
+                    ((EventScope)scope).RequireWritable("jugador.entrevista_gerencia");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text || !Economy.ManagerSuccessionRules.Answers.Contains(args[0].AsText(method)))
+                    {
+                        throw new ScriptException("jugador.entrevista_gerencia: espera 'resultados', 'plan', 'franqueza' o 'retirarse', por ejemplo entrevista_gerencia('plan').");
+                    }
+
+                    Economy.ManagerSuccessionRules.Answer(((EventScope)scope).World, _character, args[0].AsText(method));
+                    return Value.Null;
+                case "junta_saludar":
+                    ((EventScope)scope).RequireWritable("jugador.junta_saludar");
+                    Economy.StockMeetingRules.Greet(((EventScope)scope).World, _character);
                     return Value.Null;
                 case "reaccionar_desplome":
                     ((EventScope)scope).RequireWritable("jugador.reaccionar_desplome");
@@ -1667,6 +1784,16 @@ namespace MistakesLife.Core.Events
                     Economy.HomeKeysRules.GiveNotice(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
 
+                case "decidir_casa_heredada":
+                    // La casa heredada en comunidad (herencia F2c-3): 'conservar', 'vender' o 'vender_parte'.
+                    ((EventScope)scope).RequireWritable("jugador.decidir_casa_heredada");
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Text || Array.IndexOf(Economy.InheritedHomeRules.Choices, args[0].AsText(method)) < 0)
+                    {
+                        throw new ScriptException("jugador.decidir_casa_heredada(d): d es 'conservar', 'vender' o 'vender_parte'.");
+                    }
+
+                    Economy.InheritedHomeRules.Decide(((EventScope)scope).World, _character, args[0].AsText(method));
+                    return Value.Null;
                 case "pedir_clausula":
                     // La promesa (D7b-2): pedir que te devuelvan la garantía si el banco no presta ('devolucion') o más plazo ('plazo').
                     ((EventScope)scope).RequireWritable("jugador.pedir_clausula");
@@ -1833,6 +1960,143 @@ namespace MistakesLife.Core.Events
 
                     MistakesLife.Core.Health.HealthPlaceRules.Attend(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
+                case "riesgo_enfermedad":
+                    // Enfermedades comunes (parte 1): por cuánto multiplican hoy su riesgo las causas que tiene.
+                    string sickId = EventScope.SingleText("jugador." + method, args);
+                    return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.RiskFactor(((EventScope)scope).World, ((EventScope)scope).Content, _character, sickId));
+                case "en_horario":
+                    // Cuántas veces por semana está esa actividad en su horario (D8-E2).
+                    string routineId = EventScope.SingleText("jugador." + method, args);
+                    return Value.FromNumber(_character.Routine?.Count(routineId) ?? 0);
+                case "puede_volver":
+                    {
+                        string rideId = EventScope.SingleText("jugador." + method, args);
+                        MistakesLife.Core.Content.NightRideDefinition? ride = MistakesLife.Core.Night.NightRules.Of(((EventScope)scope).Content, _character)?.Ride(rideId);
+                        return Value.FromBool(ride != null && MistakesLife.Core.Night.NightRules.CanUse(_character, ride)
+                            && _character.Money >= MistakesLife.Core.Night.NightRules.PriceToday(((EventScope)scope).World, _character, ride));
+                    }
+
+                case "salir_de_noche":
+                    {
+                        string how = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        if (how != "tarde" && how != "temprano")
+                        {
+                            throw new ScriptException($"jugador.{method}('{how}'): usa 'tarde' (hasta que cierran) o 'temprano'.");
+                        }
+
+                        MistakesLife.Core.Night.NightRules.GoOut(((EventScope)scope).World, _character, how == "tarde");
+                        return Value.Null;
+                    }
+
+                case "volver_de_noche":
+                    {
+                        string rideId = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        try
+                        {
+                            MistakesLife.Core.Night.NightRules.ComeHome(((EventScope)scope).World, ((EventScope)scope).Content, _character, rideId);
+                        }
+                        catch (InvalidOperationException e)
+                        {
+                            throw new ScriptException($"jugador.{method}('{rideId}'): {e.Message}");
+                        }
+
+                        return Value.Null;
+                    }
+
+                case "terminar_noche":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    MistakesLife.Core.Night.NightRules.Finish(_character);
+                    return Value.Null;
+                case "despues_del_robo":
+                case "despues_del_seguro":
+                case "reclamar_fraude":
+                case "no_reclamar_fraude":
+                case "aceptar_fraude":
+                case "pagar_abogado":
+                case "ganar_juicio_fraude":
+                case "perder_juicio_fraude":
+                case "cobrar_seguro_celular":
+                    {
+                        // D8-E2b: lo que pasa después de que te roban el celular, el reclamo y el juicio.
+                        NoArguments(method, args);
+                        var writable = (EventScope)scope;
+                        writable.RequireWritable("jugador." + method);
+                        try
+                        {
+                            switch (method)
+                            {
+                                case "despues_del_robo":
+                                    MistakesLife.Core.Night.FraudRules.AfterTheft(writable.World, writable.Content, _character);
+                                    break;
+                                case "despues_del_seguro":
+                                    MistakesLife.Core.Night.FraudRules.AfterInsurance(_character);
+                                    break;
+                                case "reclamar_fraude":
+                                    MistakesLife.Core.Night.FraudRules.Claim(writable.World, writable.Content, _character);
+                                    break;
+                                case "no_reclamar_fraude":
+                                    MistakesLife.Core.Night.FraudRules.Drop(_character);
+                                    break;
+                                case "aceptar_fraude":
+                                    MistakesLife.Core.Night.FraudRules.Accept(_character);
+                                    break;
+                                case "pagar_abogado":
+                                    MistakesLife.Core.Night.FraudRules.HireLawyer(writable.World, writable.Content, _character);
+                                    break;
+                                case "ganar_juicio_fraude":
+                                    MistakesLife.Core.Night.FraudRules.Win(writable.World, writable.Content, _character);
+                                    break;
+                                case "perder_juicio_fraude":
+                                    MistakesLife.Core.Night.FraudRules.Lose(writable.World, _character);
+                                    break;
+                                default:
+                                    MistakesLife.Core.Night.FraudRules.ClaimPhoneInsurance(writable.World, writable.Content, _character);
+                                    break;
+                            }
+                        }
+                        catch (InvalidOperationException e)
+                        {
+                            throw new ScriptException($"jugador.{method}(): {e.Message}");
+                        }
+
+                        return Value.Null;
+                    }
+
+                case "cobrar_seguro_banco":
+                    {
+                        // El seguro del banco devuelve lo que te quitaron en un asalto (si lo tienes; si no, nada).
+                        if (args.Length != 1)
+                        {
+                            throw new ScriptException("jugador.cobrar_seguro_banco(monto): falta lo que te quitaron.");
+                        }
+
+                        var writable = (EventScope)scope;
+                        writable.RequireWritable("jugador." + method);
+                        MistakesLife.Core.Night.FraudRules.ClaimBankInsurance(writable.World, writable.Content, _character,
+                            Math.Round((decimal)args[0].AsNumber("jugador.cobrar_seguro_banco"), MidpointRounding.AwayFromZero));
+                        return Value.Null;
+                    }
+
+                case "denunciar":
+                case "no_denunciar":
+                    {
+                        string kind = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        if (!kind.StartsWith("denuncia.", StringComparison.Ordinal))
+                        {
+                            throw new ScriptException($"jugador.{method}('{kind}'): lo que se denuncia empieza con 'denuncia.', por ejemplo 'denuncia.robo_celular'.");
+                        }
+
+                        MistakesLife.Core.Night.NightRules.Report(((EventScope)scope).World, _character, kind, method == "denunciar");
+                        return Value.Null;
+                    }
+
+                case "semanas_desde_diagnostico":
+                    string sinceId = EventScope.SingleText("jugador." + method, args);
+                    return Value.FromNumber(MistakesLife.Core.Health.MedicalRecordRules.WeeksSince(_character, sinceId, ((EventScope)scope).World.Date) ?? NeverAttendedWeeks);
                 case "riesgo":
                     string riskId = EventScope.SingleText("jugador." + method, args);
                     var risk = MistakesLife.Core.Health.MedicalRecordRules.Risks(((EventScope)scope).World, ((EventScope)scope).Content, _character)

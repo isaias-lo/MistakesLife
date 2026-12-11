@@ -22,6 +22,7 @@ namespace MistakesLife.Unity
         private RectTransform _top = null!;
         private RectTransform _body = null!;
         private int _tab;
+        private PeoplePhotos? _photos;
 
         public FolderScreen(Transform parent)
         {
@@ -43,7 +44,7 @@ namespace MistakesLife.Unity
             }
 
             Pieces.TopBar(_top, folder.Title, Close);
-            Pieces.FolderCover(_body, folder.Owner, folder.Title, folder.CountLabel);
+            Pieces.FolderCover(_body, folder.Owner, folder.Title, folder.ExpiringLabel.Length > 0 ? folder.CountLabel + " · " + folder.ExpiringLabel : folder.CountLabel);
             Pieces.Tabs(_body, folder.GroupLabels, tab, picked =>
             {
                 Sounds.Play(Sound.PageTurn);
@@ -64,6 +65,12 @@ namespace MistakesLife.Unity
             {
                 PaperView shown = paper;
                 string line = paper.Line.Length > 0 ? paper.Line + " · " + paper.When : paper.When;
+                if (paper.Expires.Length > 0)
+                {
+                    // Papeles que vencen (idea 29): la carpeta avisa con un mes de anticipación.
+                    line = "▼ " + paper.Expires + " · " + line;
+                }
+
                 RectTransform slip = Pieces.PaperSlip(_body, IconOf(paper.Group), paper.Title, line, paper.GroupLabel, paper.Stamp, paper.Bad,
                     () => ShowPaper(presenter, shown.Index));
 
@@ -86,11 +93,66 @@ namespace MistakesLife.Unity
                 Show(presenter, tab);
             });
 
+            // La herencia (F2c-2) no es un papel de una hoja: se abre la ficha completa, con el sobre y el reparto.
+            if (paper.Kind == MistakesLife.Core.Life.PaperRules.Inheritance && presenter.InheritanceSheet(presenter.PaperNumber(index)) is InheritanceView inheritance)
+            {
+                InheritancePaper.Draw(_body, presenter, inheritance, _photos ??= new PeoplePhotos(_parent));
+                Done();
+                return;
+            }
+
             IEnumerable<string> lines = paper.Lines.Where(l => l.Value.Length > 0).Select(l => l.Label + ": " + l.Value);
             RectTransform record = Pieces.Record(_body, paper.Title, lines, paper.Note);
+            if (paper.Signable && presenter.HasSignature)
+            {
+                // Tu firma al pie (idea 34), la misma en cada papel que firmaste.
+                Pieces.SignatureLine(record, presenter.SignatureStrokes(), presenter.SignatureName, presenter.Text("ui.firma.linea"));
+            }
+
             RectTransform stamp = Pieces.ReceiptStamp(record, paper.Stamp, paper.Bad);
             Moves.StampHit(stamp, 0.35f);
+            if (paper.Expires.Length > 0)
+            {
+                UiFactory.Label(_body, "▼ " + paper.Expires, TextSize.Body, Theme.Bad, TMPro.FontStyles.Bold);
+            }
+
+            if (paper.Signable && !presenter.HasSignature)
+            {
+                DrawSignaturePad(presenter, index);
+            }
+
             Done();
+        }
+
+        /// <summary>
+        /// La primera vez que abres un papel que se firma (idea 34): el recuadro para trazar tu firma una
+        /// vez, con "Guardar mi firma", "Borrar" y, siempre, "Firmar" para que vaya tu nombre a mano.
+        /// </summary>
+        private void DrawSignaturePad(LifePresenter presenter, int index)
+        {
+            Pieces.Section(_body, presenter.Text("ui.firma.titulo"));
+            UiFactory.Label(_body, presenter.Text("ui.firma.traza"), TextSize.Body, Theme.Ink);
+            SignatureInk pad = Pieces.SignaturePad(_body);
+            TMPro.TextMeshProUGUI help = UiFactory.Label(_body, presenter.Text("ui.firma.o_toca"), TextSize.Note, Theme.MutedInk);
+            Pieces.Button(_body, presenter.Text("ui.firma.guardar"), ButtonKind.Primary, () =>
+            {
+                if (presenter.SaveSignature(pad.Strokes()))
+                {
+                    Sounds.Play(Sound.PencilTap);
+                    ShowPaper(presenter, index);
+                    return;
+                }
+
+                help.text = presenter.Text("ui.firma.muy_corta");
+                help.color = Theme.Bad;
+            });
+            Pieces.Button(_body, presenter.Text("ui.firma.firmar"), ButtonKind.Secondary, () =>
+            {
+                Sounds.Play(Sound.PencilTap);
+                presenter.SignWithName();
+                ShowPaper(presenter, index);
+            });
+            Pieces.Button(_body, presenter.Text("ui.firma.borrar"), ButtonKind.Secondary, () => pad.Clear());
         }
 
         public void Close()
@@ -113,6 +175,8 @@ namespace MistakesLife.Unity
                     return Icons.Studies;
                 case "casa":
                     return Icons.Home;
+                case "dinero":
+                    return Icons.Money;
                 default:
                     return Icons.Health;
             }

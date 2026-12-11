@@ -1,0 +1,29 @@
+[
+  {
+    "id": "evento.carta.chequeo_preventivo",
+    "carta": true,
+    "lugar": "lugar.salud.chile.cesfam",
+    "condiciones": "jugador.edad >= 40",
+    "probabilidad_anual": 0.25,
+    "enfriamiento_semanas": 156,
+    "veces_maximas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.carta.chequeo_preventivo.ir",
+        "tendencia": "jugador.responsabilidad / 2 + 10",
+        "efectos": [
+          "jugador.salud += 2",
+          "jugador.energia -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.chequeo_preventivo.postergar",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "jugador.energia += 1",
+          "jugador.salud -= 1"
+        ]
+      }
+    ]
+  }
+]

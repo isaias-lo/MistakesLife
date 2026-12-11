@@ -35,6 +35,9 @@ namespace MistakesLife.Unity
 
         private const float IconSize = 150f;
 
+        /// <summary>El timbre ATRASADA sobre el ícono del banco va más chico que un timbre normal.</summary>
+        private const float LateStampScale = 0.55f;
+
         private readonly Transform _parent;
         private RectTransform? _layer;
         private RectTransform _screen = null!;
@@ -46,6 +49,10 @@ namespace MistakesLife.Unity
         private RectTransform _appBar = null!;
         private Image _appBarImage = null!;
         private TextMeshProUGUI _appTitle = null!;
+        private RectTransform _appLogo = null!;
+
+        /// <summary>Lado del logo en la barra de una app abierta del celular.</summary>
+        private const int AppBarLogo = 72;
         private Button _back = null!;
         private Image _scrollImage = null!;
         private RectTransform _body = null!;
@@ -350,7 +357,7 @@ namespace MistakesLife.Unity
             _statusMarks.Add((tipImage, Theme.PhoneBattery));
         }
 
-        /// <summary>La barra de una app abierta: Volver a la izquierda y el nombre de la app.</summary>
+        /// <summary>La barra de una app abierta: Volver a la izquierda, el logo de la app y la página en que estás.</summary>
         private void BuildAppBar(RectTransform screen)
         {
             _appBar = UiFactory.Child(screen, "Barra de la app");
@@ -367,6 +374,13 @@ namespace MistakesLife.Unity
             _back = UiFactory.MakeButton(_appBar, string.Empty, Color.clear, Theme.MailBlue, DrawHome, TextSize.Note, 0, 12);
             LayoutElement backSize = _back.GetComponent<LayoutElement>();
             backSize.minWidth = backSize.preferredWidth = 190;
+            // El logo de la app abierta (07-12-2026): dentro de una app se reconoce por su logo, no por su nombre.
+            _appLogo = UiFactory.Child(_appBar, "Logo de la app");
+            HorizontalLayoutGroup logoRow = _appLogo.gameObject.AddComponent<HorizontalLayoutGroup>();
+            logoRow.childControlWidth = true;
+            logoRow.childControlHeight = true;
+            logoRow.childForceExpandWidth = false;
+            logoRow.childForceExpandHeight = false;
             _appTitle = UiFactory.Label(_appBar, string.Empty, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold);
             NoWrap(_appTitle);
             _appTitle.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
@@ -392,7 +406,7 @@ namespace MistakesLife.Unity
                 note.alignment = TextAlignmentOptions.Center;
                 if (phone.HasMail)
                 {
-                    Icon(_dock, AppView.MailAppId, presenter.Text(AppView.MailAppId), phone.UnreadMail, DrawInbox);
+                    Icon(_dock, AppView.MailAppId, presenter.Text(AppView.MailAppId), phone.UnreadMail, DrawInbox, logoId: AppLogos.ForApp(AppView.MailAppId));
                     FillRow(_dock, 1);
                 }
                 else
@@ -475,8 +489,16 @@ namespace MistakesLife.Unity
 
         private void AddApp(RectTransform row, AppView app)
         {
-            JobPortalView? portal = _presenter?.JobPortal();
             Action open = OpenAction(app);
+            string? logoId = AppLogos.ForApp(app.AppId, app.Brand);
+            if (logoId != null)
+            {
+                Icon(row, app.AppId, app.Name, app.Unread, open, logoId: logoId,
+                    late: app.Late ? _presenter!.Text("ui.celular.atrasada") : null);
+                return;
+            }
+
+            JobPortalView? portal = _presenter?.JobPortal();
             if (portal != null && app.AppId == portal.AppId)
             {
                 // El ícono del portal lleva el color de su marca en el país (naranjo Vacante, celeste Laburo).
@@ -507,7 +529,8 @@ namespace MistakesLife.Unity
         /// <summary>Una app que todavía no tiene nada adentro: su ícono grande, su nombre y el aviso.</summary>
         private void DrawEmptyApp(AppView app)
         {
-            Prepare(home: false, title: app.Name, back: DrawHome);
+            string? logoId = AppLogos.ForApp(app.AppId, app.Brand);
+            Prepare(home: false, title: logoId != null ? string.Empty : app.Name, back: DrawHome, logoId: logoId);
             _appBarImage.color = Theme.PhoneWallpaper;
             _appTitle.color = Theme.Ink;
             Space(_body, 120f);
@@ -519,8 +542,16 @@ namespace MistakesLife.Unity
             holder.gameObject.AddComponent<LayoutElement>().preferredHeight = 220;
             RectTransform icon = UiFactory.Child(holder, "Icono");
             icon.sizeDelta = new Vector2(220f, 220f);
-            UiFactory.RoundedImage(icon.gameObject, Theme.App(app.AppId)).pixelsPerUnitMultiplier = 0.55f;
-            Letter(icon, app.Name, 110);
+            UiFactory.RoundedImage(icon.gameObject, logoId != null ? Theme.AppLogoTile(logoId) : Theme.App(app.AppId)).pixelsPerUnitMultiplier = 0.55f;
+            if (logoId != null)
+            {
+                Symbol(icon, logoId, 220f);
+            }
+            else
+            {
+                Letter(icon, app.Name, 110);
+            }
+
             Space(_body, 20f);
             TextMeshProUGUI name = UiFactory.Label(_body, app.Name, TextSize.Subtitle, Theme.Ink, FontStyles.Bold, Face.Title);
             name.alignment = TextAlignmentOptions.Center;
@@ -1069,7 +1100,7 @@ namespace MistakesLife.Unity
                 _presenter!,
                 title =>
                 {
-                    Prepare(home: false, title: title, back: DrawHome);
+                    Prepare(home: false, title: string.Empty, back: DrawHome, logoId: "instante");
                     _screenImage.color = Theme.InstanteBack;
                     _scrollImage.color = Theme.InstanteBack;
                     _appBarImage.color = Theme.InstanteBack;
@@ -1092,7 +1123,7 @@ namespace MistakesLife.Unity
                 _presenter!,
                 title =>
                 {
-                    Prepare(home: false, title: title, back: DrawHome);
+                    Prepare(home: false, title: string.Empty, back: DrawHome, logoId: "flechazo");
                     _screenImage.color = Theme.FlechazoBack;
                     _scrollImage.color = Theme.FlechazoBack;
                     _appBarImage.color = Theme.FlechazoBack;
@@ -1122,7 +1153,7 @@ namespace MistakesLife.Unity
                 _presenter!,
                 title =>
                 {
-                    Prepare(home: false, title: title, back: DrawHome);
+                    Prepare(home: false, title: string.Empty, back: DrawHome, logoId: "mercado");
                     _screenImage.color = Theme.MercadoBack;
                     _scrollImage.color = Theme.MercadoBack;
                     _appBarImage.color = Theme.MercadoBack;
@@ -1172,7 +1203,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            Prepare(home: false, title: bank.BankName, back: DrawHome);
+            Prepare(home: false, title: presenter.Text("ui.banco.tu_cuenta"), back: DrawHome, logoId: bank.BankId);
             MailTheme();
 
             RectTransform head = UiFactory.Child(_body, "Banco");
@@ -1183,14 +1214,7 @@ namespace MistakesLife.Unity
             headRow.childControlHeight = true;
             headRow.childForceExpandWidth = false;
             headRow.childForceExpandHeight = false;
-            RectTransform logo = UiFactory.Child(head, "Logo");
-            UiFactory.RoundedImage(logo.gameObject, Theme.BankKind(bank.Kind));
-            LayoutElement logoSize = logo.gameObject.AddComponent<LayoutElement>();
-            logoSize.minWidth = logoSize.preferredWidth = 110;
-            logoSize.minHeight = logoSize.preferredHeight = 110;
-            TextMeshProUGUI initials = UiFactory.Label(logo, bank.Initials, TextSize.Subtitle, Color.white, FontStyles.Bold);
-            initials.alignment = TextAlignmentOptions.Center;
-            UiFactory.Stretch(initials.rectTransform);
+            BankLogo(head, bank, 110, TextSize.Subtitle);
             RectTransform money = UiFactory.Column(head, "Saldo", 0, 2);
             money.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             UiFactory.Label(money, presenter.Text("ui.banco.saldo").ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
@@ -1225,6 +1249,25 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>El logo de tu banco (07-12-2026); si todavía no tiene, sus iniciales en el color de su tipo.</summary>
+        private static void BankLogo(RectTransform parent, BankAppView bank, int size, int initialsSize)
+        {
+            if (AppLogos.Has(bank.BankId))
+            {
+                Pieces.AppLogo(parent, bank.BankId, size);
+                return;
+            }
+
+            RectTransform logo = UiFactory.Child(parent, "Logo");
+            UiFactory.RoundedImage(logo.gameObject, Theme.BankKind(bank.Kind));
+            LayoutElement logoSize = logo.gameObject.AddComponent<LayoutElement>();
+            logoSize.minWidth = logoSize.preferredWidth = size;
+            logoSize.minHeight = logoSize.preferredHeight = size;
+            TextMeshProUGUI initials = UiFactory.Label(logo, bank.Initials, initialsSize, Color.white, FontStyles.Bold);
+            initials.alignment = TextAlignmentOptions.Center;
+            UiFactory.Stretch(initials.rectTransform);
+        }
+
         /// <summary>Un aviso del banco: el logo chico, lo que te llegó y cuándo; los nuevos con su punto azul.</summary>
         private void BankNoticeRow(BankAppView bank, BankNoticeView notice)
         {
@@ -1238,14 +1281,7 @@ namespace MistakesLife.Unity
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            RectTransform logo = UiFactory.Child(row, "Logo chico");
-            UiFactory.RoundedImage(logo.gameObject, Theme.BankKind(bank.Kind));
-            LayoutElement logoSize = logo.gameObject.AddComponent<LayoutElement>();
-            logoSize.minWidth = logoSize.preferredWidth = 72;
-            logoSize.minHeight = logoSize.preferredHeight = 72;
-            TextMeshProUGUI initials = UiFactory.Label(logo, bank.Initials, TextSize.Note, Color.white, FontStyles.Bold);
-            initials.alignment = TextAlignmentOptions.Center;
-            UiFactory.Stretch(initials.rectTransform);
+            BankLogo(row, bank, 72, TextSize.Note);
 
             RectTransform text = UiFactory.Column(row, "Texto del aviso", 0, 4);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
@@ -1273,7 +1309,7 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = _presenter!;
             PhoneView phone = presenter.Phone();
-            Prepare(home: false, title: presenter.Text("ui.correo.titulo"), back: phone.HasPhone ? DrawHome : (Action?)null);
+            Prepare(home: false, title: string.Empty, back: phone.HasPhone ? DrawHome : (Action?)null, logoId: "correo");
             MailTheme();
 
             TextMeshProUGUI title = UiFactory.Label(_body, presenter.Text("ui.correo.recibidos"), TextSize.BigTitle, Theme.PaperInk, FontStyles.Bold, Face.Title);
@@ -1314,7 +1350,7 @@ namespace MistakesLife.Unity
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            Avatar(row, message.Sender, message.Topic, 96f);
+            Avatar(row, message, YourBankId(), 96f);
 
             RectTransform text = UiFactory.Column(row, "Texto del correo", 0, 4);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
@@ -1365,7 +1401,7 @@ namespace MistakesLife.Unity
                 Changed?.Invoke();
             }
 
-            Prepare(home: false, title: presenter.Text("ui.correo.titulo"), back: DrawInbox);
+            Prepare(home: false, title: presenter.Text("ui.correo.recibidos"), back: DrawInbox, logoId: "correo");
             MailTheme();
 
             UiFactory.Label(_body, message.Subject, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
@@ -1378,7 +1414,7 @@ namespace MistakesLife.Unity
             fromRow.childControlHeight = true;
             fromRow.childForceExpandWidth = false;
             fromRow.childForceExpandHeight = false;
-            Avatar(from, message.Sender, message.Topic, 96f);
+            Avatar(from, message, YourBankId(), 96f);
             RectTransform who = UiFactory.Column(from, "Quien", 0, 2);
             who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             TextMeshProUGUI sender = UiFactory.Label(who, message.Sender, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
@@ -1439,6 +1475,15 @@ namespace MistakesLife.Unity
                 MoneyScreen.DrawPayslip(_body, presenter, payslip);
             }
 
+            // O la ficha "Lo que heredaste" (herencia F2c-2), completa dentro del correo de la notaría.
+            InheritanceView? inheritance = message.Attachment.Length > 0 ? presenter.MailInheritance(message.Index) : null;
+            if (inheritance != null)
+            {
+                Space(_body, 12f);
+                Divider(_body);
+                InheritancePaper.Draw(_body, presenter, inheritance, _peoplePhotos ??= new PeoplePhotos(_parent));
+            }
+
             // O la licencia médica (D8-2b), con el timbre de cómo estaba el día que llegó el correo.
             SickLeaveView? leave = message.Attachment.Length > 0 ? presenter.MailSickLeave(message.Index) : null;
             if (leave != null && OpenSickLeave != null)
@@ -1474,7 +1519,7 @@ namespace MistakesLife.Unity
         private void DrawChats()
         {
             LifePresenter presenter = _presenter!;
-            Prepare(home: false, title: presenter.Text(ChatAppId), back: DrawHome);
+            Prepare(home: false, title: presenter.Text("ui.mensajito.chats"), back: DrawHome, logoId: "mensajito");
             ChatTheme(conversation: false);
 
             // "Nuevo chat": escribirle tú primero a alguien de tu vida.
@@ -1504,7 +1549,7 @@ namespace MistakesLife.Unity
         private void DrawContacts()
         {
             LifePresenter presenter = _presenter!;
-            Prepare(home: false, title: presenter.Text("ui.mensajito.nuevo_chat"), back: DrawChats);
+            Prepare(home: false, title: presenter.Text("ui.mensajito.nuevo_chat"), back: DrawChats, logoId: "mensajito");
             ChatTheme(conversation: false);
 
             IReadOnlyList<ChatContactView> contacts = presenter.ChatContacts();
@@ -1639,7 +1684,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            Prepare(home: false, title: chat.Name, back: DrawChats);
+            Prepare(home: false, title: chat.Name, back: DrawChats, logoId: "mensajito");
             ChatTheme(conversation: true);
 
             if (chat.Relation.Length > 0 && chat.Relation != chat.Name)
@@ -1735,6 +1780,13 @@ namespace MistakesLife.Unity
             TextMeshProUGUI text = UiFactory.Label(bubble, message.Text, TextSize.Body, Theme.PaperInk);
             text.textWrappingMode = TextWrappingModes.Normal;
 
+            // Idea 56 (D8-E2c): el comprobante de la transferencia, como foto pegada al mensaje.
+            if (message.Receipt != null && _presenter != null)
+            {
+                bubble.GetComponent<VerticalLayoutGroup>().spacing = 12;
+                Pieces.TransferSlip(bubble, _presenter.Text("ui.chat.comprobante"), message.Receipt.Amount, message.Receipt.Detail);
+            }
+
             if (!message.FromPlayer)
             {
                 Gap(row);
@@ -1803,9 +1855,11 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Prepara la pantalla para lo que se va a dibujar: la fecha arriba, el fondo de pantalla o
-        /// el de la app, la barra de la app (con Volver si hay adónde) y el dock solo en el inicio.
+        /// el de la app, la barra de la app (con Volver si hay adónde, y el logo de la app con
+        /// <paramref name="logoId"/>; entonces <paramref name="title"/> es la página, no el nombre de la app)
+        /// y el dock solo en el inicio.
         /// </summary>
-        private void Prepare(bool home, string title, Action? back)
+        private void Prepare(bool home, string title, Action? back, string? logoId = null)
         {
             LifePresenter presenter = _presenter!;
             _clock.text = presenter.Snapshot().DateLabel;
@@ -1835,6 +1889,14 @@ namespace MistakesLife.Unity
 
             _appBar.gameObject.SetActive(!home);
             _appTitle.text = title;
+            UiFactory.Clear(_appLogo);
+            bool hasLogo = logoId != null && AppLogos.Has(logoId);
+            _appLogo.gameObject.SetActive(hasLogo);
+            if (hasLogo)
+            {
+                Pieces.AppLogo(_appLogo, logoId!, AppBarLogo);
+            }
+
             TextMeshProUGUI backLabel = _back.GetComponentInChildren<TextMeshProUGUI>();
             backLabel.text = presenter.Text("ui.boton.volver");
             backLabel.color = Theme.MailBlue;
@@ -1881,10 +1943,10 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// El ícono de una app: un cuadrado redondeado de su color con su inicial, el nombre debajo
-        /// y, si tiene algo nuevo, el globo rojo con cuántos.
+        /// El ícono de una app: un cuadrado redondeado de su color con su logo (o su inicial, si
+        /// todavía no tiene), el nombre debajo y, si tiene algo nuevo, el globo rojo con cuántos.
         /// </summary>
-        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null)
+        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null)
         {
             RectTransform cell = UiFactory.Child(parent, "App");
             LayoutElement share = cell.gameObject.AddComponent<LayoutElement>();
@@ -1903,16 +1965,31 @@ namespace MistakesLife.Unity
             LayoutElement size = icon.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = IconSize;
             size.minHeight = size.preferredHeight = IconSize;
-            Image image = UiFactory.RoundedImage(icon.gameObject, color ?? Theme.App(appId));
+            Image image = UiFactory.RoundedImage(icon.gameObject, logoId != null ? Theme.AppLogoTile(logoId) : color ?? Theme.App(appId));
             image.pixelsPerUnitMultiplier = 0.75f;
             Button button = icon.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(() => open());
-            Letter(icon, name, 72, letterColor);
+            if (logoId != null)
+            {
+                // El logo de la app (07-12-2026); su nombre va solo aquí, debajo del ícono.
+                Symbol(icon, logoId, IconSize);
+            }
+            else
+            {
+                Letter(icon, name, 72, letterColor);
+            }
 
             TextMeshProUGUI label = UiFactory.Label(cell, name, TextSize.Note, Theme.Ink);
             label.alignment = TextAlignmentOptions.Center;
             NoWrap(label);
+
+            if (late != null)
+            {
+                // El timbre con su palabra (idea 6 de los logos): debes una cuota. Nunca solo el color.
+                RectTransform stamp = Pieces.Stamp(icon, late, new Vector2(0.5f, 0f), new Vector2(0f, 10f));
+                stamp.localScale = new Vector3(LateStampScale, LateStampScale, 1f);
+            }
 
             if (unread > 0)
             {
@@ -1925,6 +2002,17 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>El símbolo del logo de una app al centro de su ícono, del color que va sobre su cuadro.</summary>
+        private static void Symbol(RectTransform icon, string logoId, float size)
+        {
+            Image symbol = Icons.Place(icon, "logo." + logoId, size, Theme.AppLogoInk(logoId));
+            symbol.GetComponent<LayoutElement>().ignoreLayout = true;
+            symbol.raycastTarget = false;
+            RectTransform rect = symbol.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+        }
+
         /// <summary>La inicial grande y blanca al centro de un ícono.</summary>
         private static void Letter(RectTransform icon, string name, int size, Color? color = null)
         {
@@ -1935,9 +2023,34 @@ namespace MistakesLife.Unity
             letter.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
         }
 
-        /// <summary>El círculo con la inicial de quien manda el correo, del color de su tema.</summary>
-        private static void Avatar(RectTransform parent, string sender, string topic, float diameter)
+        /// <summary>El id de tu banco, para el logo de sus correos; null si no tienes cuenta.</summary>
+        private string? YourBankId() => _presenter?.BankApp()?.BankId;
+
+        /// <summary>
+        /// Quién manda el correo (ideas 4 y 5 de los logos, 07-12-2026): si es una app o un banco, su
+        /// logo; si es la estafa que se hace pasar por tu banco, el logo de tu banco casi igual (otro
+        /// tono, el símbolo un poco corrido), como los correos falsos de verdad. Si no, el círculo con la
+        /// inicial, del color de su tema.
+        /// </summary>
+        private static void Avatar(RectTransform parent, MailView message, string? yourBank, float diameter)
         {
+            string? logo = AppLogos.ForSender(message.SenderId, yourBank);
+            if (logo != null)
+            {
+                if (AppLogos.IsFakeSender(message.SenderId))
+                {
+                    Pieces.FakeAppLogo(parent, logo, diameter);
+                }
+                else
+                {
+                    Pieces.AppLogo(parent, logo, diameter);
+                }
+
+                return;
+            }
+
+            string sender = message.Sender;
+            string topic = message.Topic;
             RectTransform avatar = UiFactory.Child(parent, "Inicial de quien manda");
             LayoutElement size = avatar.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = diameter;

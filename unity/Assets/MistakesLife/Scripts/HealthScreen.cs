@@ -29,6 +29,7 @@ namespace MistakesLife.Unity
             Disability,
             Room,
             Aid,
+            Consult,
         }
 
         /// <summary>Alto de la foto de tu pieza, antes y ahora.</summary>
@@ -148,6 +149,12 @@ namespace MistakesLife.Unity
                     Redraw();
                 }
 
+                return;
+            }
+
+            if (page == "consulta")
+            {
+                Open(presenter, presenter.LastConsult() != null ? Page.Consult : Page.Home);
                 return;
             }
 
@@ -278,6 +285,18 @@ namespace MistakesLife.Unity
                     }
 
                     break;
+                case Page.Consult:
+                    ConsultView? consult = presenter.LastConsult();
+                    if (consult != null)
+                    {
+                        DrawConsult(presenter, consult);
+                    }
+                    else
+                    {
+                        DrawHome(presenter);
+                    }
+
+                    break;
                 case Page.Aid:
                     DisabilityAidSheetView? sheet = presenter.DisabilityAidSheet(_aidId);
                     if (sheet != null)
@@ -342,6 +361,12 @@ namespace MistakesLife.Unity
 
             Pieces.Section(_body, presenter.Text("ui.salud.tu_ficha"));
             Pieces.Row(_body, presenter.Text("ui.ficha.titulo"), "›", health.RecordLine, RowTone.Normal, () => Go(Page.Record));
+            ConsultView? lastConsult = presenter.LastConsult();
+            if (lastConsult != null)
+            {
+                Pieces.Row(_body, presenter.Text("ui.consulta.titulo"), "›", lastConsult.Title + " · " + lastConsult.When, RowTone.Normal, () => Go(Page.Consult));
+            }
+
             if (leave != null)
             {
                 Pieces.Row(_body, presenter.Text("ui.licencia.tu_licencia"), "›", leave.Summary, RowTone.Normal, () => Go(Page.Leave));
@@ -644,10 +669,75 @@ namespace MistakesLife.Unity
             kind == DisabilityChipView.Can ? 0 : kind == DisabilityChipView.Cannot ? 1 : 2;
 
         /// <summary>
+        /// Tu última consulta (enfermedades comunes, parte 1, boceto B): el papel con el nombre de lo
+        /// que tienes, el reposo y el remedio, y abajo por qué te pasó, con lo que vio tu médico.
+        /// </summary>
+        private void DrawConsult(LifePresenter presenter, ConsultView consult)
+        {
+            Pieces.TopBar(_top, presenter.Text("ui.consulta.titulo"), Back);
+            Pieces.Header(_body, consult.Doctor + " · " + consult.When, consult.Title);
+            var lines = new List<string>();
+            if (consult.Rest.Length > 0)
+            {
+                lines.Add(consult.Rest);
+            }
+
+            if (consult.Medicine.Length > 0)
+            {
+                lines.Add(consult.Medicine);
+            }
+
+            // La fecha va arriba, con el médico: en el papel el timbre la taparía.
+            RectTransform paper = Pieces.Record(_body, presenter.Text("ui.ficha.titulo"),
+                lines.Count > 0 ? lines : new List<string> { consult.Title }, string.Empty);
+            Pieces.ReceiptStamp(paper, presenter.Text("ui.consulta.timbre"), bad: true);
+            DrawMedicine(presenter, consult);
+            Pieces.Section(_body, presenter.Text("ui.consulta.por_que"), presenter.Text("ui.consulta.lo_dice"));
+            Pieces.CauseList(_body, consult.Causes.Select(c => (c.Text, c.Active)).ToList());
+            UiFactory.Label(_body, consult.Advice, TextSize.Note, Theme.MutedInk);
+        }
+
+        /// <summary>
         /// La hoja de una ayuda (D8-3b parte 3, boceto B, idea 16 "pagar o esperar"): cada forma de
         /// conseguirla en su papel con el precio, lo que pesa en tu mes y, si la da el Estado, lo que
         /// piden con ✓ o ✗. Al elegir, vuelve a tu pieza.
         /// </summary>
+        /// <summary>
+        /// Tu remedio (D8-E1c, idea 29): dónde sacar la receta, cada forma con su precio y para qué
+        /// sirve; o, si ya la sacaste, dónde y cuánto pagaste.
+        /// </summary>
+        private void DrawMedicine(LifePresenter presenter, ConsultView consult)
+        {
+            if (consult.MedicineBought.Length > 0)
+            {
+                Pieces.Section(_body, presenter.Text("ui.remedio.titulo"), consult.Medicine);
+                Pieces.Row(_body, consult.MedicineBought, null, null, RowTone.Normal);
+                return;
+            }
+
+            if (consult.MedicineChoices.Count == 0)
+            {
+                return;
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.remedio.donde"), consult.MedicineBox);
+            foreach (MedicineChoiceView choice in consult.MedicineChoices)
+            {
+                string formId = choice.FormId;
+                string note = choice.CanBuy ? choice.Detail : choice.Note;
+                Pieces.Row(_body, choice.Name, choice.Price, note, choice.CanBuy ? RowTone.Normal : RowTone.Bad,
+                    choice.CanBuy ? () => BuyMedicine(presenter, formId) : (UnityEngine.Events.UnityAction?)null);
+            }
+        }
+
+        private void BuyMedicine(LifePresenter presenter, string formId)
+        {
+            presenter.BuyMedicine(formId);
+            Sounds.Play(Sound.Stamp);
+            Changed?.Invoke();
+            Redraw();
+        }
+
         private void DrawAid(LifePresenter presenter, DisabilityAidSheetView sheet)
         {
             Pieces.TopBar(_top, presenter.Text("ui.ayuda.tu_pieza"), Back);

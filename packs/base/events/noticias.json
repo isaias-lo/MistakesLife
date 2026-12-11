@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.estafa_mensaje",
+    "importante": true,
     "condiciones": "jugador.edad >= 25 && jugador.dinero > precio(200000)",
     "probabilidad_anual": 0.1,
     "enfriamiento_semanas": 104,
@@ -43,6 +44,7 @@
   },
   {
     "id": "evento.vacuna_influenza",
+    "carta": true,
     "condiciones": "noticia_reciente('noticia.salud.brote_influenza', 4) && (jugador.edad >= 60 || jugador.hijos_menores > 0)",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 40,

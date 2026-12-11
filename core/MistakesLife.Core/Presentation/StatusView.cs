@@ -47,5 +47,17 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Las barras que mueve (sus ids), para mostrarlo al tocar una barra.</summary>
         public IReadOnlyList<string> Bars { get; }
+
+        /// <summary>
+        /// La etapa de un estado que se agrava (idea 33): 0 recién empieza, 1 sigue, 2 se agravó. Solo
+        /// el cansancio tiene etapas por ahora.
+        /// </summary>
+        public int Stage { get; set; }
+
+        /// <summary>Si conviene ver a un médico (el cansancio que ya es agotamiento): la ficha abre tu salud.</summary>
+        public bool SeeDoctor { get; set; }
+
+        /// <summary>"Llevas 6 meses así: ve a un médico" o vacío.</summary>
+        public string StageNote { get; set; } = string.Empty;
     }
 }

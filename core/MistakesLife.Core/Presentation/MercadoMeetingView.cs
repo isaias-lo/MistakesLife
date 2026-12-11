@@ -62,5 +62,17 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Lo que salió en la junta (vacío si todavía no se hace).</summary>
         public string ResultLabel { get; }
+
+        /// <summary>Si todavía puedes decidir ir en persona al salón del hotel (parte 4b).</summary>
+        public bool CanGoInPerson { get; set; }
+
+        /// <summary>Si vas (o fuiste) a esta junta en persona.</summary>
+        public bool InPerson { get; set; }
+
+        /// <summary>"Vas en persona: Salón Los Andes del Hotel Cordillera" o "Fuiste en persona"; vacío si no.</summary>
+        public string InPersonLabel { get; set; } = string.Empty;
+
+        /// <summary>Lo que dice el acta de ti si pediste la palabra; vacío si no hablaste.</summary>
+        public string SpokeLabel { get; set; } = string.Empty;
     }
 }

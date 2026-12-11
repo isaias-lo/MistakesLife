@@ -18,7 +18,7 @@ namespace MistakesLife.Unity
     /// montos que no se cortan y rojo o verde solo para lo malo y lo bueno.
     /// Solo dibuja lo que da el núcleo (LifePresenter): nada se calcula aquí.
     /// </summary>
-    public sealed class HousingScreen
+    public sealed partial class HousingScreen
     {
         private enum Page
         {
@@ -30,6 +30,7 @@ namespace MistakesLife.Unity
             Answer,
             Roommates,
             Person,
+            Rent,
         }
 
         /// <summary>Lo que se ve de una lista antes de "Ver más" (regla de forma 4).</summary>
@@ -59,6 +60,11 @@ namespace MistakesLife.Unity
         private string _personGroup = string.Empty;
         private HousingAnswerView? _answer;
 
+        // Lo que vas eligiendo al publicar tu casa (D7b-3b): el precio (su posición), la garantía y el corredor.
+        private int _rentPrice = 1;
+        private int _rentDeposit = 1;
+        private bool _rentBroker;
+
         /// <param name="parent">Dónde se dibuja la pantalla.</param>
         /// <param name="studioOwner">Dueño del estudio donde se sacan las fotos de las viviendas (fuera de la interfaz).</param>
         public HousingScreen(Transform parent, Transform studioOwner)
@@ -72,8 +78,8 @@ namespace MistakesLife.Unity
 
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
-        /// <summary>Si hay algo que mostrar: tu arriendo o, de adulto, el mapa para buscar.</summary>
-        public static bool Has(LifePresenter presenter) => presenter.CurrentLease() != null || presenter.HousingSearch() != null;
+        /// <summary>Si hay algo que mostrar: tu casa propia, tu arriendo o, de adulto, el mapa para buscar.</summary>
+        public static bool Has(LifePresenter presenter) => presenter.OwnedHome() != null || presenter.CurrentLease() != null || presenter.HousingSearch() != null;
 
         public void Show(LifePresenter presenter)
         {
@@ -81,7 +87,7 @@ namespace MistakesLife.Unity
             _presenter = presenter;
             _history.Clear();
             _answer = null;
-            _page = presenter.CurrentLease() != null || presenter.HousingSearch() == null ? Page.Home : Page.Map;
+            _page = presenter.OwnedHome() != null || presenter.CurrentLease() != null || presenter.HousingSearch() == null ? Page.Home : Page.Map;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             Redraw();
@@ -122,6 +128,9 @@ namespace MistakesLife.Unity
                     break;
                 case "roomies":
                     Go(Page.Roommates);
+                    break;
+                case "arrendar":
+                    Go(Page.Rent);
                     break;
                 default:
                     Go(Page.Home);
@@ -172,6 +181,7 @@ namespace MistakesLife.Unity
         private void Redraw()
         {
             LifePresenter presenter = _presenter!;
+            Paint(Theme.Background);
             UiFactory.Clear(_top);
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
@@ -198,6 +208,18 @@ namespace MistakesLife.Unity
                 case Page.Person:
                     DrawPerson(presenter);
                     break;
+                case Page.Rent:
+                    DrawRent(presenter);
+
+                    // Cada hoja de la app empieza arriba, con tu aviso o tu casa a la vista.
+                    UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+                    if (_body.GetComponentInParent<UnityEngine.UI.ScrollRect>() is UnityEngine.UI.ScrollRect scroll)
+                    {
+                        scroll.StopMovement();
+                        scroll.verticalNormalizedPosition = 1f;
+                    }
+
+                    break;
                 default:
                     DrawHome(presenter);
                     break;
@@ -211,6 +233,12 @@ namespace MistakesLife.Unity
         private void DrawHome(LifePresenter presenter)
         {
             Top(presenter.Text("ui.grupo.donde_vives"));
+            if (presenter.OwnedHome() is OwnedHomeView owned)
+            {
+                DrawOwned(presenter, owned);
+                return;
+            }
+
             LeaseView? lease = presenter.CurrentLease();
             bool canSearch = presenter.HousingSearch() != null;
             if (lease == null)
@@ -250,6 +278,48 @@ namespace MistakesLife.Unity
             {
                 Pieces.Button(_body, presenter.Text("ui.vivienda.buscar_otra"), ButtonKind.Secondary, () => Go(Page.Map));
             }
+        }
+
+        /// <summary>
+        /// Tu casa (D7b-3a, sección Casa aprobada por Isaias el 06-12-2026): la foto 3D de tu casa por dentro,
+        /// lo que vale hoy en grande con su rango, la barra de lo tuyo y lo del banco, y lo que paga un
+        /// dueño (dividendo, contribuciones o ABL, avalúo) y cómo le fue al mercado. Si todavía arriendas
+        /// mientras se cumple el aviso, se dice abajo.
+        /// </summary>
+        private void DrawOwned(LifePresenter presenter, OwnedHomeView owned)
+        {
+            Pieces.Photo(_body, _photos!.Get(owned.TypeId, owned.FormId, owned.Class), false, BigPhoto);
+            Pieces.Header(_body, presenter.Text("ui.casa.titulo"), owned.Title);
+            Pieces.BigNumber(_body, presenter.Text("ui.casa.vale"), owned.ValueLabel, owned.RangeLabel);
+            Pieces.Equity(_body, owned.EquityShare, owned.MineLabel, owned.BankLabel);
+            Pieces.Row(_body, owned.LivesLabel);
+            foreach (ProfileRowView row in owned.Rows)
+            {
+                Pieces.Row(_body, row.Label, row.Value, row.Detail);
+            }
+
+            if (presenter.CurrentLease() is LeaseView lease)
+            {
+                Pieces.Row(_body, presenter.Text("ui.casa.arriendas", lease.Title), lease.ShareAmount, lease.ContractLabel);
+            }
+
+            // Arrendarla (D7b-3b): abre la página donde la publicas, eliges arrendatario o ves quién vive ahí.
+            if (presenter.HomeRental() is HomeRentalView rental)
+            {
+                string? rentNote = rental.TenantName.Length > 0 ? rental.TenantName : rental.Stage == "postulantes" || rental.Stage == "esperando" ? rental.Note : null;
+                Pieces.Row(_body, presenter.Text("ui.arrendar.titulo"), "›", rentNote, RowTone.Normal, () => Go(Page.Rent));
+            }
+
+            if (owned.Neighbors.Count > 0)
+            {
+                Section(presenter.Text("ui.vivienda.vecinos"));
+                foreach (ProfileRowView neighbor in owned.Neighbors)
+                {
+                    Pieces.Row(_body, neighbor.Label, neighbor.Value, neighbor.Detail);
+                }
+            }
+
+            UiFactory.Label(_body, presenter.Text("ui.casa.papeles"), TextSize.Note, Theme.MutedInk);
         }
 
         /// <summary>El mapa de la ciudad (boceto 1): una foto de la ciudad y sus comunas, cada una en dos líneas.</summary>

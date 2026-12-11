@@ -73,6 +73,8 @@
   "capitulo.fecha.cumple_mama_nino.tarjeta": "El año de la tarjeta en la pared",
   "capitulo.fecha.navidad.reclamar": "El año en que reclamé en Navidad",
   "capitulo.herencia.recibida": "El año de la herencia",
+  "capitulo.herencia.testamento": "El año en que te eligió",
+  "capitulo.herencia.mayor_de_edad": "El año en que recibiste lo tuyo",
   "capitulo.influenza_fuerte": "El año de la influenza",
   "capitulo.mama_encuentra_fuente.confesar": "El año en que le conté lo de la fuente",
   "capitulo.mama_encuentra_fuente.leso": "El año en que mi mamá supo lo de la fuente",
@@ -96,5 +98,17 @@
   "capitulo.viaje_con_pareja": "El año del viaje juntos",
   "capitulo.casa_propia": "El año en que la casa quedó a mi nombre",
   "capitulo.llaves": "El año en que recibí las llaves de mi casa",
-  "capitulo.familia.separacion_papas": "El año en que mis papás se separaron"
+  "capitulo.familia.separacion_papas": "El año en que mis papás se separaron",
+  "capitulo.familia.nuevo_hermano": "El año en que llegó la guagua",
+  "capitulo.familia.hermano_papa": "El año en que mi papá tuvo otra guagua",
+  "capitulo.familia.pareja_mama": "El año en que mi mamá rehízo su vida",
+  "capitulo.familia.pareja_papa": "El año en que mi papá rehízo su vida",
+  "capitulo.familia.sin_papas_familia": "El año en que me fui con mis abuelos",
+  "capitulo.familia.sin_papas_residencia": "El año en que me fui a una residencia",
+  "capitulo.familia.pension_fijada": "El año de la pensión de alimentos",
+  "capitulo.familia.pension_no_llego": "El año en que la pensión no llegó",
+  "capitulo.familia.hermanastros": "El año en que la familia se agrandó",
+  "capitulo.herencia.casa.conservar": "El año en que no vendiste la casa",
+  "capitulo.herencia.casa.vender": "El año en que se vendió la casa",
+  "capitulo.herencia.casa.vender_parte": "El año en que vendiste tu parte"
 }

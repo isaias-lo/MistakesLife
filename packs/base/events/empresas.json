@@ -85,6 +85,7 @@
   },
   {
     "id": "evento.empresa.reestructuracion",
+    "carta": true,
     "condiciones": "jugador.empresa_tamano == 'empresa.tamano.grande'",
     "probabilidad_anual": 0.08,
     "enfriamiento_semanas": 104,

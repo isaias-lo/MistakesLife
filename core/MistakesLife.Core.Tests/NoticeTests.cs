@@ -107,5 +107,116 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(2, notice.Count);
             Assert.EndsWith("(y 1 más)", notice.Text);
         }
+    
+        // ─── D15-6e, idea 31: avisos agrupados por app ───
+
+        [Fact]
+        public void VariosCorreosJuntos_SeAgrupan_ConCuantosYUnaLineaPorCorreo()
+        {
+            LifeSession session = WithPhone();
+            var presenter = new LifePresenter(session);
+            presenter.TakeNotices();
+            Run(session.World, "jugador.recibir_correo('correo.casa.cuentas_vencidas')");
+            Run(session.World, "jugador.recibir_correo('correo.servicio.celular_cambio')");
+
+            NoticeView notice = Assert.Single(presenter.TakeNotices(), n => n.AppId == AppView.MailAppId);
+
+            Assert.True(notice.IsGroup);
+            Assert.Equal("2 correos", notice.CountLabel);
+            Assert.Equal(2, notice.Lines.Count);
+            Assert.Equal(presenter.Mail(2).Select(m => m.Subject), notice.Lines.Select(l => l.Text));
+            Assert.Equal(string.Empty, notice.More);
+        }
+
+        [Fact]
+        public void EscribenTuMamaYTuPapa_UnSoloAvisoDeMensajito_ConUnaLineaPorPersona_YAbreLaLista()
+        {
+            LifeSession session = WithPhone();
+            World world = session.World;
+            var presenter = new LifePresenter(session);
+            presenter.TakeNotices();
+            int mother = world.Player.MotherId!.Value;
+            int father = world.Player.FatherId!.Value;
+            world.Player.Chats!.Receive(mother, world.Date, "chat.madre.llegaste", false);
+            world.Player.Chats!.Receive(father, world.Date, "chat.padre.partido", false);
+
+            NoticeView notice = Assert.Single(presenter.TakeNotices(), n => n.AppId == ChatSystem.AppId);
+
+            Assert.True(notice.IsGroup);
+            Assert.Equal("2 mensajes", notice.CountLabel);
+            Assert.Equal(-1, notice.Target);
+            Assert.Contains(notice.Lines, l => l.From == presenter.Chats().Single(c => c.OtherId == mother).Name);
+            Assert.Contains(notice.Lines, l => l.From == presenter.Chats().Single(c => c.OtherId == father).Name);
+        }
+
+        [Fact]
+        public void ChatsQueYaEstabanSinLeer_NoEntranAlGrupo()
+        {
+            LifeSession session = WithPhone();
+            World world = session.World;
+            var presenter = new LifePresenter(session);
+            int mother = world.Player.MotherId!.Value;
+            int father = world.Player.FatherId!.Value;
+            world.Player.Chats!.Receive(father, world.Date, "chat.padre.partido", false);
+            presenter.TakeNotices();
+            world.Player.Chats!.Receive(mother, world.Date.AddWeeks(1), "chat.madre.llegaste", false);
+
+            NoticeView notice = Assert.Single(presenter.TakeNotices(), n => n.AppId == ChatSystem.AppId);
+
+            Assert.False(notice.IsGroup);
+            Assert.Equal(mother, notice.Target);
+            Assert.Equal(string.Empty, notice.More);
+        }
+
+        [Fact]
+        public void UnaSolaPersonaConVariosMensajes_NoSeAgrupa_YAbreSuChat()
+        {
+            LifeSession session = WithPhone();
+            World world = session.World;
+            var presenter = new LifePresenter(session);
+            presenter.TakeNotices();
+            int mother = world.Player.MotherId!.Value;
+            world.Player.Chats!.Receive(mother, world.Date, "chat.madre.llegaste", false);
+            world.Player.Chats!.Receive(mother, world.Date, "chat.madre.abrigate", false);
+
+            NoticeView notice = Assert.Single(presenter.TakeNotices(), n => n.AppId == ChatSystem.AppId);
+
+            Assert.False(notice.IsGroup);
+            Assert.Equal(mother, notice.Target);
+            Assert.Empty(notice.Lines);
+        }
+
+        [Fact]
+        public void MasDeTresCorreos_MuestraTres_YElRestoDiceCuantosMas()
+        {
+            LifeSession session = WithPhone();
+            var presenter = new LifePresenter(session);
+            presenter.TakeNotices();
+            for (int i = 0; i < 5; i++)
+            {
+                Run(session.World, "jugador.recibir_correo('correo.casa.cuentas_vencidas')");
+            }
+
+            NoticeView notice = Assert.Single(presenter.TakeNotices(), n => n.AppId == AppView.MailAppId);
+
+            Assert.Equal("5 correos", notice.CountLabel);
+            Assert.Equal(LifePresenter.NoticeLines, notice.Lines.Count);
+            Assert.Equal("y 2 más", notice.More);
+        }
+
+        [Fact]
+        public void UnSoloCorreo_NoSeAgrupa()
+        {
+            LifeSession session = WithPhone();
+            var presenter = new LifePresenter(session);
+            presenter.TakeNotices();
+            Run(session.World, "jugador.recibir_correo('correo.casa.cuentas_vencidas')");
+
+            NoticeView notice = Assert.Single(presenter.TakeNotices(), n => n.AppId == AppView.MailAppId);
+
+            Assert.False(notice.IsGroup);
+            Assert.Equal(string.Empty, notice.CountLabel);
+            Assert.Equal(string.Empty, notice.More);
+        }
     }
 }

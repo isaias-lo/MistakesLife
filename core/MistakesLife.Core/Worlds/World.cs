@@ -19,6 +19,7 @@ namespace MistakesLife.Core.Worlds
         private readonly Dictionary<int, Character> _characters = new Dictionary<int, Character>();
         private readonly List<JournalEntry> _journal = new List<JournalEntry>();
         private readonly List<PendingEvent> _pendingEvents = new List<PendingEvent>();
+        private readonly List<PendingEvent> _cards = new List<PendingEvent>();
         private readonly List<EventRecord> _eventHistory = new List<EventRecord>();
         private readonly List<int> _formerPlayers = new List<int>();
         private readonly List<NewsRecord> _news = new List<NewsRecord>();
@@ -68,6 +69,21 @@ namespace MistakesLife.Core.Worlds
 
         /// <summary>Eventos que esperan que el jugador elija una opción.</summary>
         public IReadOnlyList<PendingEvent> PendingEvents => _pendingEvents;
+
+        /// <summary>
+        /// Las decisiones chicas del mes que esperan como cartas (D15-7, idea 17): no detienen el
+        /// tiempo; se responden al cerrar el mes. En el orden en que llegaron.
+        /// </summary>
+        public IReadOnlyList<PendingEvent> Cards => _cards;
+
+        /// <summary>La forma de vivir de la partida (P4a): Vida intensa o Vida ágil.</summary>
+        public LifePace Pace { get; internal set; }
+
+        /// <summary>
+        /// La forma de vivir que el jugador eligió en Configuración y que rige al cerrar el año
+        /// (mientras tanto la carpeta muestra el timbre PENDIENTE); null si no hay cambio esperando.
+        /// </summary>
+        public LifePace? NextPace { get; internal set; }
 
         /// <summary>Eventos ya vividos.</summary>
         public IReadOnlyList<EventRecord> EventHistory => _eventHistory;
@@ -202,6 +218,49 @@ namespace MistakesLife.Core.Worlds
         internal void AddPendingEvent(PendingEvent pending) => _pendingEvents.Add(pending);
 
         internal void RemovePendingEvent(PendingEvent pending) => _pendingEvents.Remove(pending);
+
+        private static bool Contains(IReadOnlyList<PendingEvent> list, PendingEvent pending)
+        {
+            foreach (PendingEvent item in list)
+            {
+                if (ReferenceEquals(item, pending))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Deja los momentos que esperan en este orden (el primero es el que se vive ahora).</summary>
+        internal void OrderPendingEvents(IReadOnlyList<PendingEvent> order)
+        {
+            var rest = new List<PendingEvent>();
+            foreach (PendingEvent pending in _pendingEvents)
+            {
+                if (!Contains(order, pending))
+                {
+                    rest.Add(pending);
+                }
+            }
+
+            var first = new List<PendingEvent>();
+            foreach (PendingEvent pending in order)
+            {
+                if (_pendingEvents.Contains(pending) && !first.Contains(pending))
+                {
+                    first.Add(pending);
+                }
+            }
+
+            _pendingEvents.Clear();
+            _pendingEvents.AddRange(first);
+            _pendingEvents.AddRange(rest);
+        }
+
+        internal void AddCard(PendingEvent card) => _cards.Add(card);
+
+        internal void RemoveCard(PendingEvent card) => _cards.Remove(card);
 
         internal void RecordEvent(EventRecord record) => _eventHistory.Add(record);
 

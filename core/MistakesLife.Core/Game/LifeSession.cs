@@ -8,6 +8,7 @@ using MistakesLife.Core.Economy;
 using MistakesLife.Core.Education;
 using MistakesLife.Core.Events;
 using MistakesLife.Core.Life;
+using MistakesLife.Core.Randomness;
 using MistakesLife.Core.Saving;
 using MistakesLife.Core.Seeds;
 using MistakesLife.Core.Simulation;
@@ -52,6 +53,13 @@ namespace MistakesLife.Core.Game
             TimeMachine.SetCharges(TimeMachine.StartingCharges);
         }
 
+        /// <summary>Partida nueva con lo que el jugador fijó en "Crear tu vida" (P4c).</summary>
+        public LifeSession(ContentDatabase content, ulong seed, BirthChoice choice)
+            : this(content ?? throw new ArgumentNullException(nameof(content)), NewWorld(content, seed, choice), new SeedRules(), new EventRules(), 0)
+        {
+            TimeMachine.SetCharges(TimeMachine.StartingCharges);
+        }
+
         /// <summary>
         /// Arma la partida sobre un mundo que ya existe (por ejemplo, uno cargado
         /// desde un guardado). El ciclo semanal se arma igual que en una partida nueva.
@@ -65,6 +73,8 @@ namespace MistakesLife.Core.Game
             Events = new EventSystem(content, eventRules);
             _routine = new RoutineSystem(content);
             _cycle = new WeekCycle()
+                .Register(new YearBookSystem())
+                .Register(new PaceSystem())
                 .Register(new StatusSystem(content))
                 .Register(new Education.SchoolSystem(content))
                 .Register(_routine)
@@ -99,11 +109,14 @@ namespace MistakesLife.Core.Game
                 .Register(new LooksSystem(content))
                 .Register(new FaceSystem(content))
                 .Register(new MortalitySystem(content))
+                .Register(new HeldInheritanceSystem())
                 .Register(new GriefSystem())
                 .Register(new Health.AppointmentSystem())
                 .Register(new HomePurchaseSystem(content))
+                .Register(new HomeRentalSystem(content))
                 .Register(new Health.SickLeaveSystem(content))
                 .Register(new Health.DisabilitySystem(content))
+                .Register(new Night.NightSystem(content))
                 .Register(new RelativesFamilySystem(content))
                 .Register(new PeopleWorkSystem(content))
                 .Register(new InterestingPeopleSystem(content))
@@ -120,9 +133,12 @@ namespace MistakesLife.Core.Game
                 .Register(new PaperSystem(content));
         }
 
-        private static World NewWorld(ContentDatabase content, ulong seed, string? countryId)
+        private static World NewWorld(ContentDatabase content, ulong seed, string? countryId) =>
+            NewWorld(content, seed, new BirthChoice { CountryId = countryId });
+
+        private static World NewWorld(ContentDatabase content, ulong seed, BirthChoice choice)
         {
-            World world = WorldFactory.CreateNewLife(seed, content, countryId);
+            World world = WorldFactory.CreateNewLife(seed, content, choice);
             EconomySystem.Initialize(world, content);
             return world;
         }
@@ -173,13 +189,100 @@ namespace MistakesLife.Core.Game
         /// <summary>El evento que espera la decisión del jugador, si lo hay.</summary>
         public PendingEvent? Pending => World.PendingEvents.FirstOrDefault(p => p.CharacterId == World.PlayerId);
 
+        /// <summary>
+        /// Las decisiones chicas del mes que esperan como cartas (D15-7, idea 17), en el orden en
+        /// que llegaron. No detienen el tiempo: se juntan y se responden al cerrar el mes.
+        /// </summary>
+        public IReadOnlyList<PendingEvent> Cards => World.Cards.Where(c => c.CharacterId == World.PlayerId).ToList();
+
+        /// <summary>Responde una carta del mes (su posición en <see cref="Cards"/>) con una de sus dos opciones.</summary>
+        public void ChooseCard(int cardIndex, int optionIndex)
+        {
+            IReadOnlyList<PendingEvent> cards = Cards;
+            if (cardIndex < 0 || cardIndex >= cards.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(cardIndex), "No hay una carta en esa posición.");
+            }
+
+            Events.ChooseCard(World, cards[cardIndex], optionIndex);
+        }
+
+        /// <summary>
+        /// Las cartas que quedaron sin responder al seguir avanzando se deciden por costumbre: según
+        /// los rasgos del personaje (la tendencia de cada opción), nunca al azar puro. La pantalla
+        /// siempre pide responderlas; esto es para el simulador y para quien sigue sin mirar.
+        /// </summary>
+        private void DecideCardsByHabit()
+        {
+            var decider = new Decisions.AutoDecider(Content);
+            foreach (PendingEvent card in Cards)
+            {
+                GameRandom random = World.Random.Fork($"cartas.{card.EventId}.{World.Date.TotalWeeks}");
+                Events.ChooseCard(World, card, decider.Choose(World, card, random), byHabit: true);
+            }
+        }
+
         public int PlayerAgeInYears => World.Player.AgeInYears(World.Date);
+
+        /// <summary>La forma de vivir de la partida (P4a): Vida intensa o Vida ágil.</summary>
+        public LifePace Pace => World.Pace;
+
+        /// <summary>La forma de vivir que rige al cerrar el año, si el jugador la cambió; null si no.</summary>
+        public LifePace? NextPace => World.NextPace;
+
+        /// <summary>
+        /// Fija la forma de vivir con que empieza la vida (paso "¿Cómo la vives?" de Nueva vida). Rige
+        /// desde ya: todavía no se ha vivido nada.
+        /// </summary>
+        public void StartWithPace(LifePace pace)
+        {
+            World.Pace = pace;
+            World.NextPace = null;
+        }
+
+        /// <summary>
+        /// Cambia la forma de vivir desde Configuración: rige al cerrar el año (la primera semana del año
+        /// que viene). Volver a elegir la que ya rige anula el cambio que esperaba.
+        /// </summary>
+        public void ChangePace(LifePace pace) => World.NextPace = pace == World.Pace ? (LifePace?)null : pace;
 
         /// <summary>
         /// Avanza hasta <paramref name="maxWeeks"/> semanas; se detiene antes si
         /// llega un evento o un día clave. Devuelve las semanas que pasaron.
         /// </summary>
-        public int Advance(int maxWeeks)
+        public int Advance(int maxWeeks) => Advance(maxWeeks, false);
+
+        /// <summary>
+        /// Vive el período completo que pidió el jugador (una semana, un mes o un año): el tiempo no se
+        /// detiene a mitad. Los momentos que llegan se juntan y, al cerrar el período, salen todos
+        /// seguidos, el momento clave primero (pedido de Isaias del 10-12-2026, como With Life y
+        /// BitLife). Solo la muerte del jugador corta el período antes. Devuelve las semanas que pasaron.
+        /// </summary>
+        /// <remarks>Una semana sola se vive como siempre: el momento sale al terminarla, en su semana.</remarks>
+        public int AdvancePeriod(int weeks) => Advance(weeks, weeks > 1);
+
+        /// <summary>
+        /// Cuántos momentos salieron juntos al cerrar el último período (los que se juntaron más una
+        /// llamada que siguió en el mismo minuto). 0 si no salió ninguno.
+        /// </summary>
+        public int MomentsInBatch { get; private set; }
+
+        /// <summary>
+        /// Los momentos (sus ids) que vencieron antes del cierre del último período: ya no calzaban
+        /// (su persona murió, lo que los hizo posibles cambió) y salieron sin efectos.
+        /// </summary>
+        public IReadOnlyList<string> ExpiredInBatch { get; private set; } = Array.Empty<string>();
+
+        /// <summary>Cuántos momentos del jugador esperan respuesta ahora, contando el que se vive.</summary>
+        public int MomentsWaiting => World.PendingEvents.Count(p => p.CharacterId == World.PlayerId);
+
+        /// <summary>
+        /// Si el último período se cerró recién (sin avanzar después): las cartas del mes que quedaron
+        /// esperando se responden ahora, aunque el período no termine justo al empezar un mes.
+        /// </summary>
+        public bool PeriodJustClosed { get; private set; }
+
+        private int Advance(int maxWeeks, bool holdMoments)
         {
             if (Pending != null)
             {
@@ -192,6 +295,7 @@ namespace MistakesLife.Core.Game
                 FinishStudy();
             }
 
+            DecideCardsByHabit();
             Study = null;
             CallInterview = null;
             MeetingInterview = null;
@@ -201,6 +305,9 @@ namespace MistakesLife.Core.Game
             // La primera foto (la del nacimiento, o la de una partida vieja) se saca
             // al empezar a avanzar.
             TakeSnapshots();
+            MomentsInBatch = 0;
+            ExpiredInBatch = Array.Empty<string>();
+            PeriodJustClosed = false;
             int total = 0;
             while (total < maxWeeks && World.Player.IsAlive)
             {
@@ -211,16 +318,86 @@ namespace MistakesLife.Core.Game
                     step = toNextStage.Value;
                 }
 
-                total += _cycle.AdvanceWeeks(World, step, out bool stopped);
-                TakeSnapshots();
+                total += _cycle.AdvanceWeeks(World, step, holdMoments, out bool stopped);
+                if (holdMoments)
+                {
+                    // Con momentos juntados no se saca la foto "antes de decidir" a mitad del período:
+                    // se saca al cerrarlo, antes del primero.
+                    TakeSnapshots(stageOnly: Pending != null);
+                }
+                else
+                {
+                    TakeSnapshots();
+                }
+
                 if (stopped)
                 {
                     break;
                 }
             }
 
+            if (holdMoments)
+            {
+                CloseBatch();
+                TakeSnapshots();
+                PeriodJustClosed = World.Player.IsAlive;
+            }
+
             return total;
         }
+
+        /// <summary>
+        /// Al cerrar el período: se caen los momentos que ya no pueden pasar (su persona murió) y los
+        /// demás quedan en orden: los momentos clave primero, luego los "importante" y después por fecha.
+        /// </summary>
+        private void CloseBatch()
+        {
+            ExpireWhatNoLongerFits();
+
+            List<PendingEvent> ordered = World.PendingEvents
+                .OrderBy(MomentRank)
+                .ThenBy(p => p.Date.TotalWeeks)
+                .ToList();
+            World.OrderPendingEvents(ordered);
+            MomentsInBatch = MomentsWaiting;
+        }
+
+        /// <summary>
+        /// Saca de la espera los momentos que ya no se pueden vivir: al cerrar el período, o porque lo que
+        /// elegiste en uno de la tanda cambió las cosas (renunciaste, y la tarea de la pega ya no va).
+        /// </summary>
+        private void ExpireWhatNoLongerFits()
+        {
+            var expired = new List<string>(ExpiredInBatch);
+            foreach (PendingEvent pending in World.PendingEvents.ToList())
+            {
+                if (!Events.StillFitsMoment(World, pending) || !Events.NarrowHeldOptions(World, pending))
+                {
+                    expired.Add(pending.EventId);
+                    Events.Expire(World, pending);
+                }
+            }
+
+            ExpiredInBatch = expired;
+        }
+
+        /// <summary>
+        /// En qué lugar sale el momento en la tanda: 0 el momento clave ("dia_clave"), 1 lo que el paquete
+        /// marca "importante" (lo que detiene el tiempo también en Vida ágil), 2 el resto.
+        /// </summary>
+        public int MomentRank(PendingEvent pending)
+        {
+            if (!Content.TryGetEvent(pending.EventId, out EventDefinition? definition) || definition == null)
+            {
+                return 2;
+            }
+
+            return definition.KeyDay ? 0 : definition.Important ? 1 : 2;
+        }
+
+        /// <summary>Si el momento es clave (un "dia_clave"): sale primero en la tanda del período.</summary>
+        public bool IsKeyMoment(PendingEvent pending) =>
+            Content.TryGetEvent(pending.EventId, out EventDefinition? definition) && definition != null && definition.KeyDay;
 
         /// <summary>
         /// Vuelve al pasado: la partida sigue desde esa foto del mundo, como si lo
@@ -281,7 +458,9 @@ namespace MistakesLife.Core.Game
         /// Saca las fotos que faltan: al empezar la etapa de la vida en que va el
         /// jugador y antes de una decisión de día clave que espera respuesta.
         /// </summary>
-        private void TakeSnapshots()
+        private void TakeSnapshots() => TakeSnapshots(false);
+
+        private void TakeSnapshots(bool stageOnly)
         {
             Character player = World.Player;
             if (!TimeMachine.Enabled || !player.IsAlive)
@@ -296,7 +475,7 @@ namespace MistakesLife.Core.Game
                 TimeMachine.Add(NewSnapshot(SnapshotKind.StageStart, age, stage, null));
             }
 
-            PendingEvent? pending = Pending;
+            PendingEvent? pending = stageOnly ? null : Pending;
             if (pending != null && Content.GetEvent(pending.EventId).KeyDay && !TimeMachine.HasDecisionSnapshot(pending, World.Date))
             {
                 TimeMachine.Add(NewSnapshot(SnapshotKind.BeforeDecision, age, stage, pending.EventId));
@@ -337,6 +516,11 @@ namespace MistakesLife.Core.Game
             foreach (PendingEvent pending in World.PendingEvents.Where(p => p.CharacterId == deceased.Id).ToList())
             {
                 World.RemovePendingEvent(pending);
+            }
+
+            foreach (PendingEvent card in World.Cards.Where(p => p.CharacterId == deceased.Id).ToList())
+            {
+                World.RemoveCard(card);
             }
 
             World.Seeds.PassToHeir(deceased.Id, heir.Id);
@@ -381,6 +565,11 @@ namespace MistakesLife.Core.Game
         {
             PendingEvent pending = Pending ?? throw new InvalidOperationException("No hay un evento pendiente.");
             Events.Choose(World, pending, optionIndex);
+            if (MomentsInBatch > 0)
+            {
+                ExpireWhatNoLongerFits();
+            }
+
             ContinueCall();
             TakeSnapshots();
         }
@@ -393,9 +582,14 @@ namespace MistakesLife.Core.Game
         {
             // D15-3f: lo mismo en la oficina: la oferta en persona sigue en el mismo minuto.
             string? next = Economy.JobCallRules.NextCallEvent(World.Player) ?? Economy.JobMeetingRules.NextEvent(World.Player);
-            if (next != null && Pending == null)
+            // Si esperan otros momentos del período, la llamada igual sigue primero.
+            if (next != null && (Pending == null || !Economy.JobCallRules.CallEvents.Contains(Pending.EventId)))
             {
-                Events.StartNow(World, next);
+                int waiting = MomentsWaiting;
+                if (Events.StartNow(World, next, beforeOthers: true) && MomentsWaiting > waiting && MomentsInBatch > 0)
+                {
+                    MomentsInBatch++;
+                }
             }
         }
 
@@ -582,6 +776,18 @@ namespace MistakesLife.Core.Game
         {
             RequireNoPending();
             Health.DisabilityAidRules.Buy(World, Content, World.Player, aidId, used);
+        }
+
+        /// <summary>
+        /// El jugador compra el remedio de su última receta de ese diagnóstico en esa forma (D8-E1c):
+        /// bioequivalente, de marca o en la farmacia popular.
+        /// </summary>
+        public void BuyMedicine(string diagnosisId, string formId)
+        {
+            RequireNoPending();
+            Health.MedicalEntry entry = World.Player.MedicalRecord.LastOrDefault(e => e.DiagnosisId == diagnosisId)
+                ?? throw new InvalidOperationException($"La ficha no tiene {diagnosisId}.");
+            Health.MedicineRules.Buy(World, Content, World.Player, entry, formId);
         }
 
         /// <summary>El jugador postula una ayuda técnica a la ayuda del Estado (D8-3b parte 3).</summary>

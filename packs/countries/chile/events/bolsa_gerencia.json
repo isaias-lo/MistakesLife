@@ -1,0 +1,51 @@
+[
+  {
+    "id": "evento.chile.bolsa.entrevista_gerencia",
+    "con": "presidencia_junta",
+    "lugar": "lugar.sala_directorio",
+    "fecha": "entrevista_gerencia",
+    "dia_clave": true,
+    "opciones": [
+      {
+        "texto": "opcion.bolsa.gerencia.resultados",
+        "tendencia": "10 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.entrevista_gerencia('resultados')",
+          "persona.respeto += 4",
+          "diario('diario.bolsa.gerencia.entrevista')",
+          "jugador.energia -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.bolsa.gerencia.plan",
+        "tendencia": "10 + jugador.apertura / 3",
+        "efectos": [
+          "jugador.entrevista_gerencia('plan')",
+          "persona.respeto += 4",
+          "diario('diario.bolsa.gerencia.entrevista')",
+          "jugador.energia -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.bolsa.gerencia.franqueza",
+        "tendencia": "10 + jugador.amabilidad / 4",
+        "efectos": [
+          "jugador.entrevista_gerencia('franqueza')",
+          "persona.confianza += 4",
+          "diario('diario.bolsa.gerencia.entrevista')",
+          "jugador.energia -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.bolsa.gerencia.retirarse",
+        "tendencia": "5 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.entrevista_gerencia('retirarse')",
+          "persona.respeto += 1",
+          "diario('diario.bolsa.gerencia.retiraste')",
+          "jugador.felicidad -= 2"
+        ]
+      }
+    ]
+  }
+]

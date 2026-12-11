@@ -59,7 +59,15 @@ namespace MistakesLife.Core.Presentation
             "ui.paso.titulo", "ui.paso.sin_cambios", "ui.momento_clave",
             "ui.nacer.nina", "ui.nacer.nino", "ui.hogar.justo", "ui.hogar.medio", "ui.hogar.acomodado",
             "ui.inicio.titulo", "ui.inicio.lema", "ui.inicio.continuar", "ui.inicio.nueva_vida", "ui.inicio.como_jugar",
+            "ui.inicio.continuar_titulo", "ui.inicio.continuar_detalle", "ui.inicio.escena_arriba", "ui.inicio.escena_abajo",
+            "ui.inicio.tu_familia", "ui.inicio.tienda", "ui.inicio.configuracion", "ui.inicio.pronto",
             "ui.inicio.reemplazar", "ui.inicio.reemplazar_si", "ui.nacer.titulo", "ui.nacer.ayuda", "ui.nacer.elegir", "ui.nacer.otras",
+            "ui.nacer.registro", "ui.nacer.registro.pais.chile", "ui.nacer.registro.pais.argentina",
+            "ui.nacer.familia.ambos", "ui.nacer.familia.solo_mama", "ui.nacer.familia.solo_papa", "ui.nacer.familia.abuela",
+            "ui.nacer.familia.residencia", "ui.nacer.familia.con_abuelos", "ui.nacer.familia.un_hermano", "ui.nacer.familia.una_hermana",
+            "ui.nacer.familia.hermanos",
+            "ui.nacer.paso", "ui.nacer.siguiente", "ui.nacer.nacer", "ui.nacer.volver", "ui.nacer.como_naces", "ui.nacer.desde_cuando", "ui.nacer.como_vives", "ui.nacer.fila.pais", "ui.nacer.fila.pais_azar", "ui.nacer.fila.comuna", "ui.nacer.fila.comuna_azar", "ui.nacer.fila.familia", "ui.nacer.fila.familia_azar", "ui.nacer.fila.nombre", "ui.nacer.fila.empieza", "ui.nacer.fila.empieza_nacer", "ui.nacer.al_azar", "ui.nacer.al_azar_linea", "ui.nacer.crear", "ui.nacer.crear_linea", "ui.nacer.desde_nace", "ui.nacer.desde_nace_linea", "ui.nacer.desde_18", "ui.nacer.desde_18_linea", "ui.nacer.intensa", "ui.nacer.intensa_linea", "ui.nacer.agil", "ui.nacer.agil_linea", "ui.nacer.pronto", "ui.nacer.elegida",
+            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres", "ui.costumbre.titulo", "ui.costumbre.mas", "ui.costumbre.nota", "ui.costumbre.recorte", "ui.boton.una_semana", "ui.boton.mes_corto",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
@@ -211,8 +219,8 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>
-        /// Avanza hasta que pase algo (un evento, la muerte), con un máximo de
-        /// <see cref="MaxYearsPerStep"/> años. Devuelve las semanas que pasaron.
+        /// Vive <see cref="MaxYearsPerStep"/> año completo: los momentos que pasen se juntan y salen
+        /// seguidos al final (solo la muerte lo corta antes). Devuelve las semanas que pasaron.
         /// </summary>
         public int AdvanceUntilSomething() => Advance(MaxYearsPerStep * GameDate.WeeksPerYear);
 
@@ -884,6 +892,16 @@ namespace MistakesLife.Core.Presentation
                 return BoardScene(captionKey);
             }
 
+            if (momentPlace == StockMeetingRules.MeetingPlace)
+            {
+                return StockMeetingScene(person, captionKey);
+            }
+
+            if (momentPlace == ManagerSuccessionRules.InterviewPlace)
+            {
+                return BoardInterviewScene(person, captionKey);
+            }
+
             MapPlaceDefinition? place = Session.Content.MapPlaceOfMoment(momentPlace);
             if (place == null)
             {
@@ -948,6 +966,46 @@ namespace MistakesLife.Core.Presentation
                 : Member(president, T("ui.invalidez.preside." + (president.Sex == Sex.Female ? "f" : "m")), false);
             var outing = new OutingView(Health.DisabilityRules.BoardPlace, Health.DisabilityRules.BoardShape, where, Member(player, string.Empty, true), companion);
             return new MomentSceneView(MomentSceneView.Out, null, outing, president?.Id, caption);
+        }
+
+        /// <summary>
+        /// Mercado 4b: el salón del hotel donde se hace la junta de accionistas a la que fuiste en
+        /// persona. Tú en una de las sillas y, de pie junto a la mesa del directorio, quien la preside.
+        /// </summary>
+        private MomentSceneView StockMeetingScene(Character? person, string? captionKey)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Character? chair = person ?? StockMeetingRules.Chair(world, player);
+            StockMeeting? meeting = StockMeetingRules.InPersonMoment(world, player);
+            string place = meeting == null ? T(StockMeetingRules.MeetingPlace)
+                : T(StockMeetingRules.MeetingPlace) + " · " + Text("ui.mercado.junta.de", T(meeting.InstrumentId));
+            string where = chair == null ? place : place + " · " + Text("ui.barrio.con", chair.FirstName);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            HomeMemberView? companion = chair == null ? null
+                : Member(chair, T("ui.mercado.junta.preside." + (chair.Sex == Sex.Female ? "f" : "m")), false);
+            var outing = new OutingView(StockMeetingRules.MeetingPlace, StockMeetingRules.MeetingShape, where, Member(player, string.Empty, true), companion);
+            return new MomentSceneView(MomentSceneView.Out, null, outing, chair?.Id, caption);
+        }
+
+        /// <summary>
+        /// Mercado 4c: la sala del directorio, en el último piso, donde te entrevistan por la gerencia
+        /// general. Tú en la silla de la punta y, frente a ti, quien preside el directorio.
+        /// </summary>
+        private MomentSceneView BoardInterviewScene(Character? person, string? captionKey)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Character? chair = person ?? ManagerSuccessionRules.Chair(world, player);
+            StockQuote? quote = ManagerSuccessionRules.QuoteOfOpen(world, player) ?? ManagerSuccessionRules.QuoteOfLast(world, player);
+            string place = quote == null ? T(ManagerSuccessionRules.InterviewPlace)
+                : T(ManagerSuccessionRules.InterviewPlace) + " · " + T(quote.InstrumentId);
+            string where = chair == null ? place : place + " · " + Text("ui.barrio.con", chair.FirstName);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            HomeMemberView? companion = chair == null ? null
+                : Member(chair, T("ui.mercado.junta.preside." + (chair.Sex == Sex.Female ? "f" : "m")), false);
+            var outing = new OutingView(ManagerSuccessionRules.InterviewPlace, ManagerSuccessionRules.InterviewShape, where, Member(player, string.Empty, true), companion);
+            return new MomentSceneView(MomentSceneView.Out, null, outing, chair?.Id, caption);
         }
 
         /// <summary>
@@ -1300,13 +1358,14 @@ namespace MistakesLife.Core.Presentation
         public int AdvanceWeek() => Advance(1);
 
         /// <summary>
-        /// "Seguir un mes": avanza hasta el comienzo del mes que viene, o antes si pasa algo
-        /// importante (un evento, la muerte). Devuelve las semanas que pasaron.
+        /// "Seguir un mes": vive el mes completo, hasta el comienzo del mes que viene; los momentos
+        /// del mes salen juntos al final, el clave primero (solo la muerte lo corta antes).
+        /// Devuelve las semanas que pasaron.
         /// </summary>
         public int AdvanceMonth() => Advance(Session.World.Date.WeeksToNextMonth);
 
         /// <summary>
-        /// "Un año": avanza un año, o menos si pasa algo importante. Es lo mismo que
+        /// "Un año": vive un año completo y los momentos salen juntos al final. Es lo mismo que
         /// <see cref="AdvanceUntilSomething"/> (como mucho <see cref="MaxYearsPerStep"/> año).
         /// </summary>
         public int AdvanceYear() => AdvanceUntilSomething();
@@ -2205,7 +2264,18 @@ namespace MistakesLife.Core.Presentation
                     : appId == JobCallRules.AppId ? (JobCallRules.CanCallBack(Session.World, player) ? 1 : 0)
                     : appId == Devices.FlechazoRules.AppId ? player.Flechazo?.UnseenMatches ?? 0
                     : 0;
-                apps.Add(new AppView(appId, T(appId), appUnread));
+                // Las apps que cambian por país llevan su marca, para su logo (07-12-2026). La del banco
+                // lleva el nombre de tu banco bajo el ícono ("Tapp"), como en un celular de verdad.
+                string brand = appId == AppView.BankAppId ? player.Account?.BankId ?? string.Empty
+                    : jobPortal != null && appId == jobPortal.AppId ? jobPortal.Brand
+                    : purchase != null && appId == purchase.AppId ? purchase.Brand
+                    : string.Empty;
+                string name = appId == AppView.BankAppId && brand.Length > 0 ? T(brand) : T(appId);
+                apps.Add(new AppView(appId, name, appUnread, brand)
+                {
+                    // El timbre ATRASADA sobre el ícono del banco (idea 6 de los logos, 07-12-2026).
+                    Late = appId == AppView.BankAppId && CreditScoreRules.MonthsLate(player) > 0,
+                });
             }
 
             return new PhoneView(player.Phone != null, player.Mail != null, unread, apps, player.Chats?.UnreadCount ?? 0);
@@ -2322,6 +2392,7 @@ namespace MistakesLife.Core.Presentation
                 yearTotal > 0 ? "+" + MoneyLabel(yearTotal) : string.Empty);
 
             // La tarjeta de arriba (D15-3h3): tu nombre, tu tarjeta de crédito con su nivel y si está bloqueada.
+            view.BankId = account.BankId;
             view.HolderName = player.FirstName + " " + player.LastName;
             Content.CreditCardsDefinition? cards = Economy.BankRules.BanksFor(Session.Content, player)?.Cards;
             Content.CreditCardDefinition? card = account.Card == null ? null : cards?.Card(account.Card);
@@ -4991,6 +5062,7 @@ namespace MistakesLife.Core.Presentation
             }
 
             return new BankAppView(
+                account.BankId,
                 bank?.Kind ?? string.Empty,
                 BankInitials(T(account.BankId)),
                 T(account.BankId),
@@ -5190,8 +5262,14 @@ namespace MistakesLife.Core.Presentation
             return days == 0 ? T("ui.dinero.menos_de_un_dia") : days == 1 ? T("ui.dinero.un_dia") : Text("ui.dinero.dias", days);
         }
 
-        private static int DaysOf(decimal amount, decimal perDay) =>
-            (int)Math.Round(amount / perDay, 0, MidpointRounding.AwayFromZero);
+        /// <summary>
+        /// Cuántos días de sueldo es un monto. Con un sueldo diminuto (una pensión de
+        /// centavos) el cociente no cabe en un int: se topa en <see cref="MaxDays"/>.
+        /// </summary>
+        internal static int DaysOf(decimal amount, decimal perDay) =>
+            (int)Math.Min(MaxDays, Math.Round(amount / perDay, 0, MidpointRounding.AwayFromZero));
+
+        private const decimal MaxDays = 99999m;
 
         /// <summary>
         /// La bandeja de correo del jugador, del más nuevo al más viejo, como mucho
@@ -5222,7 +5300,11 @@ namespace MistakesLife.Core.Presentation
                     AgeLabel(player, message.Date),
                     WhenLabel(Session.World.Date.WeeksSince(message.Date)),
                     message.Read,
-                    definition?.Attachment == null ? string.Empty : T(definition.Attachment)));
+                    definition?.Attachment == null ? string.Empty : T(definition.Attachment))
+                {
+                    // Quién manda, sin traducir: de ahí el logo de la app o del banco (07-12-2026).
+                    SenderId = definition?.Sender ?? string.Empty,
+                });
             }
 
             return views;
@@ -5698,6 +5780,19 @@ namespace MistakesLife.Core.Presentation
             foreach (KeyValuePair<DiagnosisDefinition, Health.MedicalEntry?> pair in Health.MedicalRecordRules.Diagnoses(content, player, until))
             {
                 Health.MedicalEntry? entry = pair.Value;
+                if (pair.Key.Acute && entry != null)
+                {
+                    // Lo que va y viene (un resfrío, un lumbago): cuántas veces y la última, sin remedio diario.
+                    int times = player.MedicalRecord.Count(e => e.DiagnosisId == pair.Key.Id && e.Date.TotalWeeks <= until.TotalWeeks);
+                    string last = DateLabel(entry.Date);
+                    bool recent = until.WeeksSince(entry.Date) < ConsultWeeks;
+                    diagnoses.Add(new MedicalLineView(pair.Key.Id, T(pair.Key.Id),
+                        recent ? T("ui.ficha.estado." + entry.State) : T("ui.ficha.estado.agudo"),
+                        times == 1 ? Text("ui.ficha.una_vez", last) : Text("ui.ficha.veces", times, last),
+                        recent && entry.State == Health.MedicalEntry.Untreated ? MedicalLineView.ToneBad : MedicalLineView.ToneNeutral));
+                    continue;
+                }
+
                 GameDate? since = Health.MedicalRecordRules.Since(player, pair.Key.Id);
                 string when = since.HasValue ? Text("ui.ficha.desde", DateLabel(since.Value)) : T("ui.ficha.sin_fecha");
                 Character? doctor = entry?.DoctorId == null ? null : world.Characters.FirstOrDefault(c => c.Id == entry.DoctorId.Value);
@@ -5802,7 +5897,10 @@ namespace MistakesLife.Core.Presentation
             }
 
             var bubbles = (chat?.Messages ?? (IReadOnlyList<Devices.ChatMessage>)Array.Empty<Devices.ChatMessage>())
-                .Select(m => new ChatBubbleView(ChatText(player, otherId, m), m.FromPlayer, WhenLabel(Session.World.Date.WeeksSince(m.Date))))
+                .Select(m => new ChatBubbleView(ChatText(player, otherId, m), m.FromPlayer, WhenLabel(Session.World.Date.WeeksSince(m.Date)))
+                {
+                    Receipt = m.FromPlayer ? null : ChatReceipt(player, m),
+                })
                 .ToList();
             ChatDefinition? awaiting = chat?.AwaitingReply == null ? null : Session.Content.Chat(chat.AwaitingReply);
             bool eventFirst = Session.Pending != null;
@@ -6031,13 +6129,64 @@ namespace MistakesLife.Core.Presentation
             }
 
             bool female = player.Sex == Sex.Female;
+            Residence? residence = player.Residence;
             return new BirthView(
                 FullName(player),
                 female,
                 T(female ? "ui.nacer.nina" : "ui.nacer.nino"),
                 Place(player),
                 T(HomeLevelKey(player.HouseholdLevel)),
-                parents);
+                parents,
+                residence == null ? T("ui.nacer.registro") : T("ui.nacer.registro." + residence.CountryId),
+                T("ui.mes." + player.BirthDate.Month),
+                residence == null ? string.Empty : T(residence.CommuneId),
+                BirthFamily(player));
+        }
+
+        /// <summary>
+        /// Con quién vive quien nace, en pocas palabras, para la ficha de Nueva vida: sus papás,
+        /// solo uno, su abuela o una residencia, si es en la casa de sus abuelos y sus hermanos mayores.
+        /// </summary>
+        private string BirthFamily(Character player)
+        {
+            World world = Session.World;
+            string who;
+            if (player.Upbringing == Upbringing.Residence)
+            {
+                who = T("ui.nacer.familia.residencia");
+            }
+            else if (player.Upbringing == Upbringing.Relatives)
+            {
+                who = T("ui.nacer.familia.abuela");
+            }
+            else if (player.FatherId.HasValue && player.LivesWithId == player.FatherId)
+            {
+                who = T("ui.nacer.familia.solo_papa");
+            }
+            else if (!player.FatherId.HasValue || player.LivesWithId == player.MotherId)
+            {
+                who = T("ui.nacer.familia.solo_mama");
+            }
+            else
+            {
+                who = T("ui.nacer.familia.ambos");
+            }
+
+            if (player.Upbringing == Upbringing.WithGrandparents)
+            {
+                who = Text("ui.nacer.familia.con_abuelos", who);
+            }
+
+            List<Character> siblings = world.Characters
+                .Where(c => c.Id != player.Id && c.BirthDate < player.BirthDate
+                    && ((player.MotherId.HasValue && c.MotherId == player.MotherId) || (player.FatherId.HasValue && c.FatherId == player.FatherId)))
+                .ToList();
+            if (siblings.Count == 1)
+            {
+                return Text(siblings[0].Sex == Sex.Female ? "ui.nacer.familia.una_hermana" : "ui.nacer.familia.un_hermano", who);
+            }
+
+            return siblings.Count > 1 ? Text("ui.nacer.familia.hermanos", who, siblings.Count) : who;
         }
 
         /// <summary>El hogar en una frase, según su nivel (0 a 100).</summary>
@@ -6065,7 +6214,8 @@ namespace MistakesLife.Core.Presentation
 
             int year = Session.World.Date.Year;
             int playerId = Session.World.PlayerId;
-            int weeks = Session.Advance(maxWeeks);
+            // El período se vive completo y los momentos salen juntos al final (Isaias, 10-12-2026).
+            int weeks = Session.AdvancePeriod(maxWeeks);
             if (Session.World.Date.Year > year && Session.World.PlayerId == playerId)
             {
                 _closedChapter = Chapter(Session.World.Date.Year - 1);
@@ -6161,7 +6311,67 @@ namespace MistakesLife.Core.Presentation
                 .OrderBy(g => g.Key)
                 .Select(g => new ChapterMonthView(T("ui.mes." + g.Key), g.Select(e => T(e.TextKey)).ToList()))
                 .ToList();
-            return new ChapterView(year, text, AgeLabel(player, end), months, best == null ? null : PhotoOf(best, person), year == world.Date.Year);
+            return new ChapterView(year, text, AgeLabel(player, end), months, best == null ? null : PhotoOf(best, person), year == world.Date.Year)
+            {
+                ByHabit = HabitLines(year),
+            };
+        }
+
+        /// <summary>
+        /// Lo que decidió la costumbre ese año (P4a), en orden: el mes, lo que hiciste y por qué ("Como la
+        /// última vez" si repitió lo que elegiste tú antes; "Por cómo eres" si salió de tus rasgos).
+        /// </summary>
+        public IReadOnlyList<HabitLineView> HabitLines(int year) =>
+            HabitLinesBetween(new GameDate((year - 1) * GameDate.WeeksPerYear), new GameDate((year * GameDate.WeeksPerYear) - 1));
+
+        /// <summary>
+        /// Lo que decidió la costumbre en las últimas <paramref name="weeks"/> semanas (P4a): "Lo que pasa"
+        /// en Vida ágil cuenta lo último, con la cara de quien estaba. Vacío si no decidió nada.
+        /// </summary>
+        public IReadOnlyList<HabitLineView> RecentHabits(int weeks)
+        {
+            GameDate now = Session.World.Date;
+            return weeks <= 0 ? Array.Empty<HabitLineView>() : HabitLinesBetween(new GameDate(Math.Max(0, now.TotalWeeks - weeks)), now);
+        }
+
+        /// <summary>Lo que decidió la costumbre entre esas dos fechas (las dos incluidas), en orden.</summary>
+        private IReadOnlyList<HabitLineView> HabitLinesBetween(GameDate from, GameDate to)
+        {
+            World world = Session.World;
+            var lines = new List<HabitLineView>();
+            IReadOnlyList<EventRecord> history = world.EventHistory;
+            for (int i = 0; i < history.Count; i++)
+            {
+                EventRecord record = history[i];
+                if (!record.ByHabit || record.CharacterId != world.PlayerId || record.Date < from || record.Date > to || !record.ChosenOption.HasValue
+                    || !Session.Content.TryGetEvent(record.EventId, out EventDefinition? definition) || definition == null
+                    || record.ChosenOption.Value >= definition.Options.Count)
+                {
+                    continue;
+                }
+
+                bool asLastTime = false;
+                for (int j = i - 1; j >= 0; j--)
+                {
+                    EventRecord before = history[j];
+                    if (before.CharacterId == record.CharacterId && before.EventId == record.EventId && !before.ByHabit && before.ChosenOption.HasValue)
+                    {
+                        asLastTime = before.ChosenOption == record.ChosenOption;
+                        break;
+                    }
+                }
+
+                Character? person = record.PersonId.HasValue && world.TryGetCharacter(record.PersonId.Value, out Character? p) ? p : null;
+                string? name = person == null ? null : PersonName(definition, person);
+                lines.Add(new HabitLineView(
+                    T("ui.mes." + record.Date.Month),
+                    WithPerson(T(definition.Options[record.ChosenOption.Value].TextKey), name),
+                    asLastTime,
+                    T(asLastTime ? "ui.costumbre.como_la_ultima_vez" : "ui.costumbre.por_como_eres"),
+                    person?.Id ?? record.CharacterId));
+            }
+
+            return lines;
         }
 
         /// <summary>El texto de un título sin la persona: dos líneas que titulan igual cuentan como el mismo título.</summary>
@@ -6224,7 +6434,11 @@ namespace MistakesLife.Core.Presentation
         /// momento más importante que viviste ese año (pesa más un día clave; entre iguales, el
         /// más nuevo). Si ese año no pasó nada con lugar, tu casa. Nunca es null.
         /// </summary>
-        public MomentSceneView ChapterScene(ChapterView chapter)
+        public MomentSceneView ChapterScene(ChapterView chapter) =>
+            LivedScene(chapter) ?? new MomentSceneView(MomentSceneView.Home, null, null, null, T("ui.capitulo.titulo") + " · " + chapter.AgeLabel);
+
+        /// <summary>La escena de lo que más marcó ese año, o null si ese año no pasó nada con lugar.</summary>
+        private MomentSceneView? LivedScene(ChapterView chapter)
         {
             World world = Session.World;
             if (chapter.Photo?.PlaceKey != null)
@@ -6254,7 +6468,7 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
-            return new MomentSceneView(MomentSceneView.Home, null, null, null, T("ui.capitulo.titulo") + " · " + chapter.AgeLabel);
+            return null;
         }
 
         /// <summary>La foto del capítulo: el día de esa línea y, si se sabe, dónde y con quién.</summary>
@@ -6332,7 +6546,21 @@ namespace MistakesLife.Core.Presentation
                 UrgentOptions = pending.AvailableOptions.Select(i => definition.Options[i].Urgent).ToList(),
                 Origin = seed == null ? null : OriginOf(seed),
                 QuizOption = QuizPosition(pending, definition),
+                When = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(pending.Date), T("ui.mes." + pending.Date.Month)),
+                HappenedEarlier = pending.Date.TotalWeeks < Session.World.Date.TotalWeeks - 1,
+                BatchPosition = BatchPosition(),
+                BatchSize = Math.Max(Session.MomentsInBatch, Session.MomentsWaiting),
             };
+        }
+
+        /// <summary>
+        /// En qué lugar de la tanda del período va el momento que se vive (desde 1). Si la partida se
+        /// abrió a mitad de tanda, cuenta desde los que quedan.
+        /// </summary>
+        private int BatchPosition()
+        {
+            int size = Math.Max(Session.MomentsInBatch, Session.MomentsWaiting);
+            return size - Session.MomentsWaiting + 1;
         }
 
         /// <summary>La posición de la opción que resuelve la tarea con preguntas (D5b2); null si el momento no la tiene.</summary>
@@ -6671,6 +6899,16 @@ namespace MistakesLife.Core.Presentation
             AddClose(mother, T("ui.relacion.madre"));
             AddClose(father, T("ui.relacion.padre"));
             AddClose(Find(player.SecondParentId), T(Find(player.SecondParentId)?.Gender == Gender.Female ? "ui.relacion.madre" : "ui.relacion.padre"));
+            // Padrastro o madrastra: la pareja nueva de tu mamá o tu papá (familias F2b).
+            foreach ((Character? parent, Character? other) in new[] { (mother, father), (father, mother) })
+            {
+                Character? stepParent = parent != null && parent.IsAlive ? Find(parent.PartnerId) : null;
+                if (stepParent != null && stepParent.Id != other?.Id)
+                {
+                    AddClose(stepParent, T(StepParentKey(stepParent, parent == mother)));
+                }
+            }
+
             AddClose(Find(player.PartnerId), T("ui.relacion.pareja"));
             if (player.LatePartnerId.HasValue && Find(player.LatePartnerId) is Character late && !late.IsAlive)
             {
@@ -6686,6 +6924,11 @@ namespace MistakesLife.Core.Presentation
             foreach (Character sibling in Siblings(player))
             {
                 AddClose(sibling, T(sibling.Gender == Gender.Female ? "ui.relacion.hermana" : "ui.relacion.hermano"));
+            }
+
+            foreach (Character step in BirthFamilyRules.StepSiblings(world, player))
+            {
+                AddClose(step, T(step.Gender == Gender.Female ? "ui.relacion.hermanastra" : step.Gender == Gender.Male ? "ui.relacion.hermanastro" : "ui.relacion.hermanastre"));
             }
 
             foreach (Character? parent in new[] { mother, father })
@@ -7131,6 +7374,11 @@ namespace MistakesLife.Core.Presentation
                 return current ? T("ui.relacion.colega") : T("ui.relacion.ex_colega" + g);
             }
 
+            if (StockMeetingRules.ChairedInstrument(world, person) is string chaired)
+            {
+                return Text("ui.relacion.presidencia" + g, T(chaired));
+            }
+
             if (person.HasFlag(Devices.FlechazoRules.MetFlag(player)))
             {
                 return T("ui.relacion.flechazo");
@@ -7158,6 +7406,12 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>Los hermanos y hermanas: hijos de la misma mamá o del mismo papá.</summary>
+        /// <summary>La relación con la pareja nueva de tu mamá o tu papá: padrastro, madrastra o, si no es ni hombre ni mujer, "pareja de tu mamá".</summary>
+        private static string StepParentKey(Character stepParent, bool ofMother) =>
+            stepParent.Gender == Gender.Female ? "ui.relacion.madrastra"
+            : stepParent.Gender == Gender.Male ? "ui.relacion.padrastro"
+            : ofMother ? "ui.relacion.pareja_de_mama" : "ui.relacion.pareja_de_papa";
+
         private IEnumerable<Character> Siblings(Character player)
         {
             World world = Session.World;

@@ -49,6 +49,7 @@
   },
   {
     "id": "evento.celular.pantalla",
+    "carta": true,
     "condiciones": "jugador.tiene_celular && jugador.edad >= 11 && jugador.edad < 18 && (!jugador.tiene('celular_con_reglas') || jugador.edad >= 15)",
     "probabilidad_anual": 0.35,
     "veces_maximas": 3,
@@ -105,6 +106,7 @@
   },
   {
     "id": "evento.correo.estafa",
+    "importante": true,
     "condiciones": "jugador.tiene_correo && jugador.edad >= 15 && jugador.dinero > 0",
     "probabilidad_anual": 0.05,
     "veces_maximas": 3,
@@ -130,6 +132,7 @@
   },
   {
     "id": "evento.celular.instante",
+    "carta": true,
     "con": "amigo",
     "lugar": "lugar.casa_amigo",
     "condiciones": "jugador.tiene_celular && !jugador.tiene_app('app.instante') && jugador.edad >= 13",

@@ -549,6 +549,7 @@
   },
   {
     "id": "evento.universidad.investigacion",
+    "carta": true,
     "con": "profe",
     "lugar": "lugar.sala_u",
     "condiciones": "jugador.en_la_u && jugador.semestres_aprobados >= 4 && jugador.semestres_aprobados < jugador.semestres_carrera - 1",

@@ -6,8 +6,9 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class LifeLineEntryView
     {
-        public LifeLineEntryView(int year, int age, string ageLabel, string text, string kind, string tag, string detail)
+        public LifeLineEntryView(int year, int age, string ageLabel, string text, string kind, string tag, string detail, YearPhotoView? photo = null)
         {
+            Photo = photo;
             Year = year;
             Age = age;
             AgeLabel = ageLabel;
@@ -34,6 +35,9 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>La palabra del hito ("Vuelve un error"), o vacío en un hito normal.</summary>
         public string Tag { get; }
+
+        /// <summary>La foto de ese año (idea 26), solo en los hitos de cada año; null si ese año no pasó nada con lugar.</summary>
+        public YearPhotoView? Photo { get; }
 
         /// <summary>De dónde viene, si volvió algo ("Elegiste: «Copiar en la prueba» · a los 15"), o vacío.</summary>
         public string Detail { get; }

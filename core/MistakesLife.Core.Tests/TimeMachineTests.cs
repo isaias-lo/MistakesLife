@@ -445,8 +445,15 @@ namespace MistakesLife.Core.Tests
             // unos 357 KB. Con los datos de la bolsa (Mercado 3c-2: los hechos que vienen y los datos que te
             // cuentan, en cada foto) y la vida que cambia con ellos, llegó a unos 382 KB. Con lo que pasa en tu
             // pega cuando tu empresa es de la bolsa (Mercado 3d: recorte y bono) la vida vuelve a cambiar y
-            // queda en unos 397 KB. El tope deja margen para el contenido nuevo sin dejar que se dispare.
-            Assert.True(bytes < 410_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
+            // queda en unos 397 KB. Con la tabla de mortalidad del INE de 2024 (N17) la gente vive más y las
+            // vidas cambian: con el año en cifras (D15-6b), las vidas 1 a 6 a los 85 pesan entre 365 y 481 KB
+            // (antes entre 365 y 419 KB) y esta, que ahora llega a los 84 con más gente viva a su alrededor,
+            // unos 446 KB. La familia que cambia en la infancia (familias F2b: hermanos menores y la pareja nueva
+            // de tu mamá o tu papá, gente con nombre que sigue en cada foto) sumó ~11 % en promedio al medirla
+            // antes de N17 (de 382 a 425 KB en las vidas 1 a 6); esta queda en unos 512 KB.
+            // Las enfermedades comunes (parte 1) suman su línea en la ficha, sus licencias y sus correos.
+            // El tope deja margen para el contenido nuevo sin dejar que se dispare.
+            Assert.True(bytes < 560_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
         }
 
         [Fact]

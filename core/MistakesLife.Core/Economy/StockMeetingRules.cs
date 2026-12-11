@@ -131,6 +131,14 @@ namespace MistakesLife.Core.Economy
                 {
                     meeting.Vote = StockMeetingVote.None;
                     meeting.Director = StockMeetingDirector.None;
+                    meeting.InPerson = false;
+                }
+
+                // En la sala se vota: quien fue en persona sin haber votado por el celular vota a favor
+                // del dividendo, como casi todos los presentes (el directorio lo decide en el momento).
+                if (meeting.InPerson && meeting.Vote == StockMeetingVote.None)
+                {
+                    meeting.Vote = StockMeetingVote.InFavor;
                 }
 
                 double mine = Share(definition, meeting.InstrumentId, units);
@@ -157,6 +165,190 @@ namespace MistakesLife.Core.Economy
             {
                 world.WriteJournal(id, MinutesJournal);
             }
+        }
+
+        /// <summary>Por qué se puede preguntar al pedir la palabra: por el dividendo y los planes del año.</summary>
+        public const string QuestionDividend = "dividendo";
+
+        /// <summary>Por qué se puede preguntar al pedir la palabra: por los trabajadores (despidos, sueldos).</summary>
+        public const string QuestionWorkers = "trabajadores";
+
+        public static readonly IReadOnlyList<string> Questions = new[] { QuestionDividend, QuestionWorkers };
+
+        /// <summary>El lugar del momento de la junta en persona: el salón del hotel.</summary>
+        public const string MeetingPlace = "lugar.junta_accionistas";
+
+        /// <summary>La forma 3D del salón (el modelo de Blender es "salida.junta_accionistas").</summary>
+        public const string MeetingShape = "junta_accionistas";
+
+        /// <summary>
+        /// Las edades de quien preside el directorio cuando llega al juego. Estimación del juego:
+        /// no hay una cifra pública de la edad de los presidentes de directorio del IPSA.
+        /// </summary>
+        public const int ChairMinAge = 55;
+
+        public const int ChairMaxAge = 72;
+
+        /// <summary>
+        /// Decide ir (o no ir) a la junta que viene de esa empresa en persona (parte 4b). Como
+        /// todas las juntas son la misma semana, se va a una sola: elegir una deja las demás por
+        /// celular. La primera vez que alguien va, llega quien preside el directorio. False si no
+        /// hay junta pendiente o ya no tienes acciones de esa empresa.
+        /// </summary>
+        public static bool GoInPerson(World world, ContentDatabase content, Character character, string instrumentId, bool go)
+        {
+            StockMeeting? meeting = Pending(world, character, instrumentId);
+            if (meeting == null || (character.Portfolio?.Holding(instrumentId)?.Units ?? 0) <= 0)
+            {
+                return false;
+            }
+
+            if (go)
+            {
+                foreach (StockMeeting other in MarketOf(world, character)!.Meetings.Where(m => m.CharacterId == character.Id && !m.Held && m != meeting))
+                {
+                    other.InPerson = false;
+                }
+
+                if (ChairFor(world, content, character, instrumentId) == null)
+                {
+                    return false;
+                }
+            }
+
+            meeting.InPerson = go;
+            return true;
+        }
+
+        /// <summary>
+        /// La junta a la que esa persona fue en persona esta semana (con acciones ese día), o null.
+        /// Es la semana del momento con "fecha": "junta_accionistas".
+        /// </summary>
+        public static StockMeeting? InPersonNow(World world, Character character) =>
+            MarketOf(world, character)?.Meetings.FirstOrDefault(m => m.CharacterId == character.Id && m.InPerson && m.Held && m.Units > 0
+                && m.Date.TotalWeeks == world.Date.TotalWeeks);
+
+        /// <summary>
+        /// La junta en persona del momento que está pasando: la de esta semana o la de la semana
+        /// pasada (la semana avanza apenas se detiene el tiempo, y el momento se decide después).
+        /// </summary>
+        public static StockMeeting? InPersonMoment(World world, Character character) =>
+            MarketOf(world, character)?.Meetings.FirstOrDefault(m => m.CharacterId == character.Id && m.InPerson && m.Held && m.Units > 0
+                && world.Date.TotalWeeks - m.Date.TotalWeeks >= 0 && world.Date.TotalWeeks - m.Date.TotalWeeks <= 1);
+
+        /// <summary>
+        /// Quien preside la junta a la que fuiste en persona: la de esta semana o, si no, la última
+        /// a la que fuiste. Null si nunca fuiste o ya no está.
+        /// </summary>
+        public static Character? Chair(World world, Character character)
+        {
+            StockMarket? market = MarketOf(world, character);
+            StockMeeting? meeting = InPersonMoment(world, character)
+                ?? Of(world, character).FirstOrDefault(m => m.InPerson);
+            return market == null || meeting == null ? null : ChairOf(world, market, meeting.InstrumentId);
+        }
+
+        /// <summary>Quien preside hoy el directorio de esa empresa, o null si todavía nadie lo conoce o ya no está.</summary>
+        public static Character? ChairOf(World world, StockMarket market, string instrumentId) =>
+            market.Quote(instrumentId)?.ChairId is int id && world.TryGetCharacter(id, out Character? chair) && chair.IsAlive ? chair : null;
+
+        /// <summary>
+        /// Quien preside el directorio de esa empresa. Si todavía nadie lo había conocido (o murió),
+        /// llega ahora: una persona con nombre, que no trabaja en la empresa (es directora, no
+        /// empleada). Null si la empresa no cotiza.
+        /// </summary>
+        public static Character? ChairFor(World world, ContentDatabase content, Character character, string instrumentId)
+        {
+            StockMarket? market = MarketOf(world, character);
+            StockQuote? quote = market?.Quote(instrumentId);
+            Company? company = quote == null ? null : world.CompanyById(quote.CompanyId);
+            if (market == null || quote == null || company == null)
+            {
+                return null;
+            }
+
+            if (ChairOf(world, market, instrumentId) is Character chair)
+            {
+                return chair;
+            }
+
+            Character person = NewChair(world, content, company, world.Random.Fork("bolsa.presidencia." + instrumentId + "." + world.Date.TotalWeeks));
+            quote.ChairId = person.Id;
+            return person;
+        }
+
+        /// <summary>
+        /// Pide la palabra en la junta a la que fue en persona esta semana: su pregunta queda en el
+        /// acta. False si no está en una junta.
+        /// </summary>
+        public static bool Speak(World world, Character character, string question)
+        {
+            if (!Questions.Contains(question))
+            {
+                throw new ArgumentException($"'{question}' no es una pregunta de la junta (usa {string.Join(", ", Questions)}).", nameof(question));
+            }
+
+            StockMeeting? meeting = InPersonMoment(world, character);
+            if (meeting == null)
+            {
+                return false;
+            }
+
+            meeting.Question = question;
+            Meet(world, character);
+            return true;
+        }
+
+        /// <summary>
+        /// Saluda a quien preside el directorio después de la junta a la que fue en persona esta
+        /// semana: desde ahí se conocen (sale en tu gente). Es el beneficio de ir en persona: conocer
+        /// a alguien del directorio. False si no está en una junta.
+        /// </summary>
+        public static bool Greet(World world, Character character) => InPersonMoment(world, character) != null && Meet(world, character);
+
+        /// <summary>
+        /// La empresa (id del instrumento) cuyo directorio preside esa persona, o null. Para decir
+        /// en tu gente de dónde la conoces.
+        /// </summary>
+        public static string? ChairedInstrument(World world, Character person)
+        {
+            string? country = person.Residence?.CountryId;
+            StockMarket? market = country == null ? null : world.StockMarketOf(country);
+            return market?.Quotes.Values.Where(q => q.ChairId == person.Id).Select(q => q.InstrumentId).OrderBy(id => id, StringComparer.Ordinal).FirstOrDefault();
+        }
+
+        /// <summary>Desde que hablaste en la junta o la saludaste, conoces a quien preside (y te conoce).</summary>
+        private static bool Meet(World world, Character character)
+        {
+            if (!(Chair(world, character) is Character chair))
+            {
+                return false;
+            }
+
+            Life.RelationshipRules.Edit(world, character, chair).LastTogetherWeek = world.Date.TotalWeeks;
+            Life.RelationshipRules.Edit(world, chair, character);
+            return true;
+        }
+
+        private static Character NewChair(World world, ContentDatabase content, Company company, GameRandom random)
+        {
+            // Vive, como el gerente general, en la comuna de más altos ingresos de la ciudad principal.
+            CountryDefinition country = content.GetCountry(company.CountryId);
+            CityDefinition city = country.Cities[0];
+            CommuneDefinition commune = city.Communes.OrderByDescending(c => c.HouseholdLevelMax).First();
+            Sex sex = WorldFactory.RandomSex(random);
+            string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
+            string lastName = WorldFactory.Surnames(country, random.Pick(country.Names.Surnames), random.Pick(country.Names.Surnames));
+            int age = random.NextInt(ChairMinAge, ChairMaxAge + 1);
+            Character person = WorldFactory.NewPerson(world, random, firstName, lastName, sex, WorldFactory.BirthDateForAge(world.Date, age, random));
+            person.Residence = new Residence(country.Id, city.Id, commune.Id);
+            person.HouseholdLevel = commune.HouseholdLevelMax;
+            Life.Diversity.AssignAtBirth(person, country, random);
+
+            // Trabaja en algo que el juego no tiene (directorios): no busca pega ni tiene jefe.
+            person.WorkStatus = WorkStatus.Working;
+            world.AddCharacter(person);
+            return person;
         }
 
         /// <summary>Qué parte de los votos de la empresa son esas acciones (0 si no se sabe cuántas tiene).</summary>

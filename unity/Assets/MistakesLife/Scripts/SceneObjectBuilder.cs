@@ -79,6 +79,8 @@ namespace MistakesLife.Unity
             "escena.casa.carpeta_isapre" => "ancla.mesa",
             "escena.casa.licencia_reposo" => "ancla.cama",
             "escena.casa.muletas" => "ancla.cama",
+            "escena.casa.resfriado" => "ancla.cama",
+            "escena.casa.guatero" => "ancla.cama",
             "escena.casa.silla_ruedas" => "ancla.cama",
             "escena.casa.baston" => "ancla.cama",
             "escena.casa.barra_apoyo" => "ancla.cama",
@@ -104,6 +106,8 @@ namespace MistakesLife.Unity
             "escena.casa.juguetes" => "ancla.piso",
             "escena.casa.foto_recuerdo" => "ancla.muro_lateral",
             "escena.casa.recuerdo_herencia" => "ancla.muro_lateral",
+            "escena.casa.maquina_coser" => "ancla.muro_lateral",
+            "escena.casa.radio_antigua" => "ancla.muro_lateral",
             "escena.casa.parlante" => "ancla.tele",
             "escena.casa.foto_ahijado" => "ancla.muro_lateral",
             "escena.casa.postal_amigo_lejos" => "ancla.muro_lateral",
@@ -385,6 +389,16 @@ namespace MistakesLife.Unity
                     kit.Box("Vara del péndulo", new Vector3(0.08f, 1.7f, 1.35f), new Vector3(0.005f, 0.16f, 0.01f), new Color(0.80f, 0.65f, 0.25f));
                     kit.Ball("Péndulo", new Vector3(0.08f, 1.6f, 1.35f), 0.07f, new Color(0.85f, 0.70f, 0.25f));
                     break;
+                case "escena.casa.maquina_coser":
+                    // Reserva mínima del modelo de Blender: el mueble de la máquina de coser heredada y la máquina encima.
+                    kit.Box("Mueble de la máquina", new Vector3(0.27f, 0.39f, -0.95f), new Vector3(0.45f, 0.78f, 0.9f), Palette.DarkWood);
+                    kit.Box("Máquina de coser", new Vector3(0.27f, 0.88f, -0.95f), new Vector3(0.12f, 0.2f, 0.36f), new Color(0.05f, 0.05f, 0.06f));
+                    break;
+                case "escena.casa.radio_antigua":
+                    // Reserva mínima del modelo de Blender: la mesita y la radio de madera heredada.
+                    kit.Box("Mesita", new Vector3(0.27f, 0.3f, -0.95f), new Vector3(0.4f, 0.6f, 0.46f), Palette.DarkWood);
+                    kit.Box("Radio antigua", new Vector3(0.27f, 0.75f, -0.95f), new Vector3(0.2f, 0.3f, 0.42f), Palette.Wood);
+                    break;
                 case "escena.casa.parlante":
                     // Las fiestas ruidosas de tu casa: el parlante grande en el suelo, al lado de la tele.
                     kit.Box("Parlante", new Vector3(1.25f, -0.6f, -0.1f), new Vector3(0.36f, 0.6f, 0.3f), new Color(0.12f, 0.12f, 0.14f));
@@ -506,6 +520,15 @@ namespace MistakesLife.Unity
                     // Licencia por un accidente (reserva mínima del modelo de Blender): las dos muletas apoyadas en el muro, junto al velador.
                     kit.Box("Muleta", new Vector3(1.66f, 0.48f, 0.80f), new Vector3(0.025f, 0.96f, 0.025f), new Color(0.74f, 0.76f, 0.79f));
                     kit.Box("Muleta", new Vector3(1.78f, 0.48f, 0.79f), new Vector3(0.025f, 0.96f, 0.025f), new Color(0.74f, 0.76f, 0.79f));
+                    break;
+                case "escena.casa.resfriado":
+                    // Resfrío o influenza (reserva mínima del modelo de Blender): la caja de pañuelos sobre la cama y el basurero al lado.
+                    kit.Box("Caja de panuelos", new Vector3(0.02f, 0.57f, 0.35f), new Vector3(0.24f, 0.1f, 0.12f), new Color(0.62f, 0.76f, 0.88f));
+                    kit.Box("Basurero", new Vector3(-0.75f, 0.14f, 0.45f), new Vector3(0.22f, 0.28f, 0.22f), new Color(0.55f, 0.58f, 0.62f));
+                    break;
+                case "escena.casa.guatero":
+                    // Lumbago (reserva mínima del modelo de Blender): el guatero con su funda tejida sobre la cama.
+                    kit.Box("Guatero", new Vector3(0.42f, 0.55f, 0.25f), new Vector3(0.22f, 0.05f, 0.3f), new Color(0.80f, 0.62f, 0.50f));
                     break;
                 case "escena.casa.silla_ruedas":
                     // Ayuda técnica de la invalidez (reserva mínima del modelo de Blender): la silla junto a la cama.

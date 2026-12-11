@@ -57,8 +57,16 @@ namespace MistakesLife.Core.Saving
                 market.Restore(m.IndexDays, m.IndexWeeks);
                 foreach (StockQuoteData q in m.Quotes)
                 {
-                    var quote = new StockQuote(q.InstrumentId, q.Price) { CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, LastDividend = q.LastDividend };
+                    var quote = new StockQuote(q.InstrumentId, q.Price) { CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, ChairId = q.ChairId, LastDividend = q.LastDividend };
                     quote.Restore(q.DayCloses, q.WeekCloses);
+                    if (q.Succession is ManagerSuccessionData s)
+                    {
+                        quote.Succession = new ManagerSuccession(s.CandidateId, s.RivalId, s.OutgoingId, new GameDate(s.InterviewWeek), new GameDate(s.DecisionWeek), s.ViaContacts)
+                        {
+                            Answer = s.Answer, Decided = s.Decided, Won = s.Won,
+                        };
+                    }
+
                     market.Add(quote);
                 }
 
@@ -71,7 +79,7 @@ namespace MistakesLife.Core.Saving
                     }));
                 market.RestoreMeetings(m.Meetings.Select(j => new StockMeeting(j.CharacterId, j.InstrumentId, Date(j.Week), j.Dividend)
                 {
-                    Vote = (StockMeetingVote)j.Vote, Director = (StockMeetingDirector)j.Director, Held = j.Held, Units = j.Units, InFavor = j.InFavor,
+                    Vote = (StockMeetingVote)j.Vote, Director = (StockMeetingDirector)j.Director, Held = j.Held, Units = j.Units, InFavor = j.InFavor, InPerson = j.InPerson, Question = j.Question,
                 }));
 
                 world.AddStockMarket(market);
@@ -118,10 +126,24 @@ namespace MistakesLife.Core.Saving
                 world.AddPendingEvent(new PendingEvent(p.EventId, p.CharacterId, Date(p.Week), p.SeedId, p.AvailableOptions.ToList(), p.PersonId));
             }
 
+            foreach (PendingEventData p in data.Cards ?? new List<PendingEventData>())
+            {
+                // Una carta de un evento retirado, o que ya no es carta, se descarta.
+                if (!content.TryGetEvent(p.EventId, out Content.EventDefinition? card) || card == null || !card.Card)
+                {
+                    continue;
+                }
+
+                world.AddCard(new PendingEvent(p.EventId, p.CharacterId, Date(p.Week), p.SeedId, p.AvailableOptions.ToList(), p.PersonId));
+            }
+
             foreach (EventRecordData e in data.EventHistory)
             {
-                world.RecordEvent(new EventRecord(Date(e.Week), e.EventId, e.CharacterId, e.ChosenOption, e.PersonId));
+                world.RecordEvent(new EventRecord(Date(e.Week), e.EventId, e.CharacterId, e.ChosenOption, e.PersonId, e.ByHabit));
             }
+
+            world.Pace = data.Pace == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense;
+            world.NextPace = data.NextPace.HasValue ? (data.NextPace.Value == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense) : (LifePace?)null;
 
             return world;
         }
@@ -198,10 +220,43 @@ namespace MistakesLife.Core.Saving
             character.LastJob = JobOf(d.LastJob);
             character.Job = JobOf(d.Job);
             character.PendingInheritance = d.PendingInheritance;
+            character.HeldInheritance = d.HeldInheritance;
+            character.InheritedHomeShare = d.InheritedHomeShare;
+            foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
+            {
+                var inheritance = new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
+                {
+                    Cash = i.Cash,
+                    PensionFund = i.PensionFund,
+                    Home = i.Home,
+                    Debts = i.Debts,
+                    HadWill = i.HadWill,
+                    ChosenId = i.ChosenId,
+                    Heirs = i.Heirs,
+                    ByRepresentation = i.ByRepresentation,
+                    YourShare = i.YourShare,
+                    HeldUntilAdult = i.HeldUntilAdult,
+                    Pending = i.Pending,
+                    PriceIndex = i.PriceIndex > 0 ? i.PriceIndex : 1,
+                    HomeShare = i.HomeShare,
+                    HomeChoice = i.HomeChoice ?? string.Empty,
+                    Keepsake = i.Keepsake ?? string.Empty,
+                };
+                foreach (KeyValuePair<int, decimal> share in i.Shares ?? new Dictionary<int, decimal>())
+                {
+                    inheritance.Shares[share.Key] = share.Value;
+                }
+
+                character.Inheritances.Add(inheritance);
+            }
 
             foreach (MedicalEntryData entry in d.MedicalRecord ?? new List<MedicalEntryData>())
             {
-                character.MedicalRecord.Add(new Health.MedicalEntry(entry.DiagnosisId, Date(entry.Week), entry.State, entry.DoctorId, entry.PlaceId));
+                character.MedicalRecord.Add(new Health.MedicalEntry(entry.DiagnosisId, Date(entry.Week), entry.State, entry.DoctorId, entry.PlaceId, entry.Causes)
+                {
+                    MedicineForm = entry.MedicineForm,
+                    MedicinePaid = entry.MedicinePaid,
+                });
             }
 
             if (d.HomePurchase is HomePurchaseData home)
@@ -214,9 +269,46 @@ namespace MistakesLife.Core.Saving
                 character.Home = new Economy.OwnedHome(Purchase(owned.Purchase), Date(owned.KeysWeek))
                 {
                     LivesThere = owned.LivesThere,
+                    LastTenantId = owned.LastTenantId,
                     MoveDate = Week(owned.MoveWeek),
                     MovedOn = Week(owned.MovedWeek),
                 };
+                if (owned.Rental is HomeRentalData rental)
+                {
+                    var homeRental = new Economy.HomeRental
+                    {
+                        BaseRent = rental.BaseRent,
+                        AdjustedPriceIndex = rental.AdjustedPriceIndex,
+                        MonthsSinceAdjustment = rental.MonthsSinceAdjustment,
+                        PriceStep = rental.PriceStep,
+                        DepositMonths = rental.DepositMonths,
+                        ByBroker = rental.ByBroker,
+                        ListedWeek = rental.ListedWeek,
+                        TenantId = rental.TenantId,
+                        StartedOn = Week(rental.StartedWeek),
+                        Deposit = rental.Deposit,
+                        EndsOn = Week(rental.EndsWeek),
+                        StopsPayingMonth = rental.StopsPayingMonth,
+                        MonthsIn = rental.MonthsIn,
+                        Trouble = Enum.TryParse(rental.Trouble, out Economy.RentTroubleStage trouble) ? trouble : Economy.RentTroubleStage.None,
+                        MonthsOwed = rental.MonthsOwed,
+                        Owed = rental.Owed,
+                        InstallmentsOffered = rental.InstallmentsOffered,
+                        Installment = rental.Installment,
+                        InstallmentsLeft = rental.InstallmentsLeft,
+                        SuedOn = Week(rental.SuedWeek),
+                        EvictionOn = Week(rental.EvictionWeek),
+                        EarlyRestitution = rental.EarlyRestitution,
+                        CopiedRent = rental.CopiedRent,
+                        CopyVictimId = rental.CopyVictimId,
+                        CopyReported = rental.CopyReported,
+                        CopyFiled = rental.CopyFiled,
+                        AdjustAskIndex = rental.AdjustAskIndex,
+                        AdjustFromIndex = rental.AdjustFromIndex,
+                    };
+                    homeRental.ApplicantIds.AddRange(rental.ApplicantIds ?? new List<int>());
+                    character.Home.Rental = homeRental;
+                }
             }
 
             if (d.Appointment != null)
@@ -240,6 +332,37 @@ namespace MistakesLife.Core.Saving
                 sickLeave.Restore(leave.DecidedWeek.HasValue ? Date(leave.DecidedWeek.Value) : (GameDate?)null,
                     leave.AppealWeek.HasValue ? Date(leave.AppealWeek.Value) : (GameDate?)null, leave.AppealWithReport, leave.PaidDays, leave.Ended);
                 character.SickLeaves.Add(sickLeave);
+            }
+
+            character.NightStep = d.NightStep ?? string.Empty;
+            character.NightRide = d.NightRide ?? string.Empty;
+            character.LandlordReview = d.LandlordReview ?? string.Empty;
+            foreach (KeyValuePair<int, int> month in d.NightsByMonth ?? new Dictionary<int, int>())
+            {
+                character.NightsByMonth[month.Key] = month.Value;
+            }
+
+            foreach (PoliceReportData report in d.PoliceReports ?? new List<PoliceReportData>())
+            {
+                character.PoliceReports.Add(new Night.PoliceReport(report.Kind, Date(report.Week), report.Filed));
+            }
+
+            if (d.Fraud is FraudCaseData fraud)
+            {
+                character.Fraud = new Night.FraudCase(Date(fraud.Week))
+                {
+                    Transfer = fraud.Transfer,
+                    Loan = fraud.Loan,
+                    LoanDebt = fraud.LoanDebt,
+                    Stocks = fraud.Stocks,
+                    Family = fraud.Family,
+                    FamilyId = fraud.FamilyId,
+                    HadSomeCare = fraud.HadSomeCare,
+                    Claimed = fraud.Claimed,
+                    Refunded = fraud.Refunded,
+                    GraveFault = fraud.GraveFault,
+                    Outcome = fraud.Outcome ?? string.Empty,
+                };
             }
 
             if (d.Disability is DisabilityData disability)
@@ -624,11 +747,24 @@ namespace MistakesLife.Core.Saving
                 character.BarsLastMonth[bar.Key] = bar.Value;
             }
 
+            character.YearEarned = d.YearEarned;
+            character.YearSpent = d.YearSpent;
+            foreach (YearRecordData year in d.YearBook ?? new List<YearRecordData>())
+            {
+                character.YearBook.Add(new YearRecord(year.Year, year.Earned, year.Spent, year.MonthlyPay, year.PriceIndex));
+            }
+
+            foreach (KeyValuePair<int, int> feeling in d.FeelingsLastMonth ?? new Dictionary<int, int>())
+            {
+                character.FeelingsLastMonth[feeling.Key] = feeling.Value;
+            }
+
             foreach (PaperData paper in d.Papers ?? new List<PaperData>())
             {
                 character.Papers.Add(new Paper(paper.Kind, paper.Week, paper.Subject, paper.Issuer, paper.Number));
             }
 
+            character.Signature = d.Signature;
             if (d.PaperTrail != null)
             {
                 character.PaperTrail = new PaperTrail

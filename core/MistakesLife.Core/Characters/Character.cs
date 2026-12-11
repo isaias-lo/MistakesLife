@@ -194,7 +194,28 @@ namespace MistakesLife.Core.Characters
 
             Money += amount;
             Account?.Add(new Economy.BankMovement(date, id, amount, detail));
+            if (!Economy.MoneyFlows.IsTransfer(id))
+            {
+                // Para tu año en cifras: lo que entra es ganar y lo que sale es gastar.
+                if (amount > 0)
+                {
+                    YearEarned += amount;
+                }
+                else
+                {
+                    YearSpent -= amount;
+                }
+            }
         }
+
+        /// <summary>Lo que ganaste en lo que va del año (ideas 25 y 27); se anota en <see cref="YearBook"/> al cerrar el año.</summary>
+        public decimal YearEarned { get; set; }
+
+        /// <summary>Lo que gastaste en lo que va del año (ideas 25 y 27).</summary>
+        public decimal YearSpent { get; set; }
+
+        /// <summary>Cómo te fue con la plata en cada año que ya cerró, del más viejo al más nuevo.</summary>
+        public List<Economy.YearRecord> YearBook { get; } = new List<Economy.YearRecord>();
 
         private Economy.Job? _job;
 
@@ -240,6 +261,21 @@ namespace MistakesLife.Core.Characters
         /// evento la entregue con jugador.recibir_herencia().
         /// </summary>
         public decimal PendingInheritance { get; set; }
+
+        /// <summary>
+        /// Lo que heredó siendo menor de edad, en dinero de los paquetes: lo administra quien lo cría y
+        /// se le entrega al cumplir 18 (herencia F2c).
+        /// </summary>
+        public decimal HeldInheritance { get; set; }
+
+        /// <summary>
+        /// Tu parte de una casa heredada en comunidad con otros herederos (F2c-3), en dinero de los paquetes:
+        /// mientras no decides en la notaría, o si decidiste no venderla. Ver <see cref="Economy.InheritedHomeRules"/>.
+        /// </summary>
+        public decimal InheritedHomeShare { get; set; }
+
+        /// <summary>Las herencias que le tocaron, la más antigua primero (herencia F2c, ficha "Lo que heredaste").</summary>
+        public List<Economy.InheritanceRecord> Inheritances { get; } = new List<Economy.InheritanceRecord>();
 
         /// <summary>
         /// Su búsqueda de trabajo (qué busca, cómo y cómo le va), o null si no está
@@ -355,6 +391,12 @@ namespace MistakesLife.Core.Characters
         public PaperTrail? PaperTrail { get; set; }
 
         /// <summary>
+        /// Tu firma (idea 34): null si todavía no firmas; vacía si firmaste tocando "Firmar" (va tu
+        /// nombre escrito a mano); si no, los trazos que dibujaste (ver <see cref="Life.SignatureRules"/>).
+        /// </summary>
+        public string? Signature { get; set; }
+
+        /// <summary>
         /// Desde cuándo tiene cada estado que le mueve las barras (D15-5, ver <see cref="Life.StatusRules"/>):
         /// id del estado → semana total del mes en que se vio por primera vez. Los que ya no tiene se olvidan.
         /// </summary>
@@ -365,6 +407,12 @@ namespace MistakesLife.Core.Characters
         /// Vacío hasta el primer mes que se anota (ver <see cref="Life.StatusSystem"/>).
         /// </summary>
         public SortedDictionary<string, int> BarsLastMonth { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Cómo estaba contigo cada persona de tu vida al empezar este mes (idea 28): id de la persona →
+        /// su cariño menos su rencor hacia ti. Vacío hasta el primer mes que se anota.
+        /// </summary>
+        public SortedDictionary<int, int> FeelingsLastMonth { get; } = new SortedDictionary<int, int>();
 
         /// <summary>
         /// El plan de salud privado que contrató (una isapre en Chile, id de
@@ -399,6 +447,30 @@ namespace MistakesLife.Core.Characters
 
         /// <summary>Su invalidez (D8-3a): la secuela, el trámite de la pensión y lo que recibe; null si no tiene.</summary>
         public Health.Disability? Disability { get; set; }
+
+        /// <summary>
+        /// Lo que espera de su última noche afuera (D8-E2): <c>vuelta</c> (elegir cómo vuelve) o lo
+        /// que le pasó de vuelta (<c>hurto</c>, <c>asalto</c>, <c>caida</c>, <c>choque</c>); vacío si nada.
+        /// </summary>
+        public string NightStep { get; set; } = string.Empty;
+
+        /// <summary>Cómo suele volver de noche (<c>vuelta.x</c>), o vacío si nunca eligió (D8-E2).</summary>
+        public string NightRide { get; set; } = string.Empty;
+
+        /// <summary>Noches que salió en cada mes (clave: año × 12 + mes − 1), para "Tus noches" (D8-E2).</summary>
+        public System.Collections.Generic.Dictionary<int, int> NightsByMonth { get; } = new System.Collections.Generic.Dictionary<int, int>();
+
+        /// <summary>Las denuncias que puso o dejó pasar (D8-E2), de la más antigua a la más nueva.</summary>
+        public System.Collections.Generic.List<Night.PoliceReport> PoliceReports { get; } = new System.Collections.Generic.List<Night.PoliceReport>();
+
+        /// <summary>
+        /// Lo que dijo de esta persona quien le arrendó su casa en el juego (D7b-3b-2, idea 8: "Good", "Late" o
+        /// "Bad"), o vacío si nadie dejó referencia. Ver <see cref="Economy.TenantReviewRules"/>.
+        /// </summary>
+        public string LandlordReview { get; set; } = string.Empty;
+
+        /// <summary>Lo que hicieron con su último celular robado (D8-E2b), o null si nunca entraron a sus apps.</summary>
+        public Night.FraudCase? Fraud { get; set; }
 
         /// <summary>Meses seguidos que terminó con el dinero en negativo (estrés financiero).</summary>
         public int MonthsInRed { get; set; }

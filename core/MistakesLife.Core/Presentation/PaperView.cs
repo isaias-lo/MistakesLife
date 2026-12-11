@@ -56,5 +56,14 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Para qué te sirve en la vida real ("Te lo piden al postular a un crédito"), o vacío.</summary>
         public string Note { get; }
+
+        /// <summary>
+        /// Cuándo vence (idea 29): "Vence en julio" si vence este mes o el que viene; vacío si no vence
+        /// pronto. La carpeta avisa con un mes de anticipación.
+        /// </summary>
+        public string Expires { get; set; } = string.Empty;
+
+        /// <summary>Si este papel lleva tu firma (contratos, finiquitos, arriendos, escrituras; idea 34).</summary>
+        public bool Signable { get; set; }
     }
 }

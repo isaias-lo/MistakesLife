@@ -551,6 +551,80 @@ namespace MistakesLife.Core.Saving
             // 89 → 90: las juntas de accionistas (Mercado parte 4a). Una bolsa guardada no tiene
             // juntas: la primera citación llega en marzo o abril.
             [89] = save => { },
+
+            // 90 → 91: tu año en cifras (ideas 25 y 27). Una partida vieja no tiene libro de años: empieza
+            // a contar desde hoy y el primer año que se anota es el que está corriendo.
+            [90] = save => { },
+
+            // 91 → 92: la flecha de cómo va cada relación (idea 28). Una partida vieja no sabe cómo
+            // estaba tu gente el mes pasado: se anota al empezar el mes siguiente y desde ahí hay flecha.
+            [91] = save => { },
+
+            // 92 → 93: tu firma (idea 34). Una partida vieja no tiene firma: la pide el primer papel
+            // que se firma al abrirlo en tu carpeta.
+            [92] = save => { },
+
+            // 93 → 94: la ficha médica guarda las causas que vio el médico (enfermedades comunes,
+            // parte 1). Las líneas guardadas no tienen causas: se leen vacías.
+            [93] = save => { },
+
+            // 94 → 95: la ficha médica guarda dónde sacó el remedio y cuánto pagó (remedios con precio,
+            // D8-E1c). Las recetas guardadas se leen sin compra.
+            [94] = save => { },
+
+            // 95 → 96: ir a la junta de accionistas en persona (Mercado parte 4b). Una partida vieja no
+            // fue a ninguna y ninguna empresa tiene todavía a quien preside el directorio: llega la
+            // primera vez que vas.
+            [95] = save => { },
+
+            // 96 → 97: las herencias que te tocaron y lo heredado siendo menor (herencia F2c). Una partida
+            // vieja no anotó sus herencias ni guardó nada hasta los 18: se leen vacías.
+            [96] = save => { },
+
+            // 97 → 98: la noche (D8-E2). Una partida vieja nunca salió con el juego anotándolo: no
+            // tiene noches en "Tus noches", ni costumbre para volver, ni denuncias.
+            [97] = save => { },
+
+            // 98 → 99: las decisiones chicas en carta (ideas 17 y 32). Una partida vieja no tiene
+            // cartas esperando: las primeras llegan en el mes que viene.
+            [98] = save => { },
+
+            // 99 → 100: arrendar tu casa propia (D7b-3b). Una casa guardada no tiene aviso ni arrendatario:
+            // se lee sin arriendo y el dueño la publica cuando quiera.
+            [99] = save => { },
+
+            // 100 → 101: llegar a gerente general (Mercado parte 4c). Una partida vieja no compitió en
+            // ninguna búsqueda: la primera se abre cuando se vaya el gerente de tu empresa.
+            [100] = save => { },
+
+            // 101 → 102: cada herencia guarda lo que le tocó a cada heredero y el índice de precios de esa semana
+            // (la ficha "Lo que heredaste", herencia F2c-2). Las herencias anotadas en la versión 97 a la 101 se leen sin
+            // reparto (la ficha muestra solo tu parte) y con índice 1.
+            [101] = save => { },
+
+            // 102 → 103: lo que hicieron con tu celular robado (la noche, parte E2b). Una partida vieja
+            // no tuvo ningún fraude: se lee vacío.
+            [102] = save => { },
+
+            // 103 → 104: cuando el arriendo sale mal (D7b-3b-2). Un arrendatario guardado paga siempre: no
+            // tiene mes en que deje de pagar, ni deuda, ni juicio.
+            [103] = save => { },
+
+            // 104 → 105: aviso copiado, contraoferta del reajuste y referencia del arrendatario (D7b-3b-2,
+            // parte 2). Un guardado no tiene aviso copiado, ni contraoferta, ni referencia pendiente.
+            [104] = save => { },
+
+            // 105 → 106: la casa heredada en comunidad (herencia F2c-3). Las herencias guardadas no dejaron casa por
+            // decidir: se leen sin parte de casa ni decisión.
+            [105] = save => { },
+
+            // 106 → 107: Vida intensa y Vida ágil (P4a). Una partida vieja se jugó deteniéndose en cada
+            // decisión: se lee como Vida intensa, sin cambio esperando y sin nada decidido por costumbre.
+            [106] = save => { },
+
+            // 107 → 108: el recuerdo de la familia que te quedó en una herencia (idea 13). Las herencias guardadas se leen
+            // sin recuerdo.
+            [107] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

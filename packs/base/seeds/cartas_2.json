@@ -1,0 +1,50 @@
+[
+  {
+    "id": "semilla.carta.mentira_carrete",
+    "tipo": "negativa",
+    "fuerza": 60,
+    "vence_anios": 3,
+    "dormir_min_semanas": 8,
+    "condiciones": "semilla('semilla.carta.mentira_carrete').testigo != nada && jugador.edad < 21"
+  },
+  {
+    "id": "semilla.carta.recreo",
+    "tipo": "positiva",
+    "fuerza": 60,
+    "vence_anios": 20,
+    "dormir_min_semanas": 260,
+    "condiciones": "semilla('semilla.carta.recreo').testigo != nada && jugador.edad >= 20"
+  },
+  {
+    "id": "semilla.carta.proyecto_extra",
+    "tipo": "positiva",
+    "fuerza": 70,
+    "vence_anios": 2,
+    "dormir_min_semanas": 26,
+    "condiciones": "jugador.en_la_pega"
+  },
+  {
+    "id": "semilla.carta.escuchaste",
+    "tipo": "positiva",
+    "fuerza": 60,
+    "vence_anios": 10,
+    "dormir_min_semanas": 104,
+    "condiciones": "semilla('semilla.carta.escuchaste').testigo != nada"
+  },
+  {
+    "id": "semilla.carta.tarea_hijo",
+    "tipo": "positiva",
+    "fuerza": 50,
+    "vence_anios": 25,
+    "dormir_min_semanas": 520,
+    "condiciones": "semilla('semilla.carta.tarea_hijo').testigo != nada && semilla('semilla.carta.tarea_hijo').testigo.edad >= 20"
+  },
+  {
+    "id": "semilla.carta.memorias",
+    "tipo": "positiva",
+    "fuerza": 70,
+    "vence_anios": 10,
+    "dormir_min_semanas": 52,
+    "condiciones": "semilla('semilla.carta.memorias').testigo != nada"
+  }
+]

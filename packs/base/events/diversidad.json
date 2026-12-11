@@ -49,6 +49,7 @@
   },
   {
     "id": "evento.vivir_identidad",
+    "importante": true,
     "condiciones": "jugador.tiene('siente_identidad') && !jugador.tiene('vive_identidad') && jugador.edad >= 12",
     "probabilidad_anual": 0.2,
     "enfriamiento_semanas": 52,
@@ -143,6 +144,7 @@
   },
   {
     "id": "evento.salir_del_closet",
+    "importante": true,
     "condiciones": "(jugador.tiene('sabe_orientacion') && jugador.orientacion != 'asexual' || jugador.tiene('vive_identidad')) && !jugador.tiene('fuera_del_closet') && jugador.edad >= 13",
     "probabilidad_anual": 0.15,
     "enfriamiento_semanas": 52,
@@ -214,6 +216,7 @@
   },
   {
     "id": "evento.marcha_orgullo",
+    "carta": true,
     "con": "amigo",
     "por_persona": true,
     "veces_maximas": 2,

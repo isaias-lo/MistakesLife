@@ -218,16 +218,46 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case "arrendatario":
+                    // D7b-3b: quien te arrienda tu casa propia.
+                    if (Economy.HomeRentalRules.Tenant(world, character) is Character tenant)
+                    {
+                        ids.Add(tenant.Id);
+                    }
+
+                    break;
+                case Economy.CopiedListingRules.VictimSender:
+                    // D7b-3b-2: quien cayó con el aviso falso que copió tus fotos.
+                    if (Economy.CopiedListingRules.Victim(world, character) is Character victim)
+                    {
+                        ids.Add(victim.Id);
+                    }
+
+                    break;
                 case "medico":
                     ids.AddRange(Health.HealthPlaceRules.Doctors(world, character).Select(c => c.Id));
                     break;
                 case "corredor":
                     ids.AddRange(Economy.HomeVisitRules.Agents(world, character).Select(c => c.Id));
                     break;
+                case "coheredero":
+                    // Herencia F2c-3: quien heredó contigo la casa que todavía no deciden.
+                    ids.AddRange(Economy.InheritedHomeRules.CoHeirs(world, character).Select(c => c.Id));
+                    break;
                 case "entrevistador":
                     if (Economy.JobMeetingRules.Interviewer(world, character) is Character interviewer)
                     {
                         ids.Add(interviewer.Id);
+                    }
+
+                    break;
+                case "presidencia_junta":
+                    // Mercado 4b: quien preside el directorio de la empresa a cuya junta fuiste en persona.
+                    // 4c: o el de la empresa donde compites por la gerencia general.
+                    Character? president = Economy.StockMeetingRules.InPersonMoment(world, character) == null ? Economy.ManagerSuccessionRules.Chair(world, character) : null;
+                    if ((president ?? Economy.StockMeetingRules.Chair(world, character)) is Character chair)
+                    {
+                        ids.Add(chair.Id);
                     }
 
                     break;

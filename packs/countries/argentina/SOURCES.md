@@ -40,6 +40,12 @@ Primera versión (A2). **Todos los valores son de memoria y están por verificar
 | Deudas: préstamo personal y tarjeta de crédito con tasas muy altas (60 % y 80 % al año); figurar en el Veraz | Banco Central (BCRA), de memoria | Tasas nominales: con la inflación, la tasa real es más baja. Prescripción de 5 años (Código Civil y Comercial, art. 2560) |
 | Un crédito con más de un año de atraso es "irrecuperable" (situación 5) y el banco lo previsiona al 100 %: lo da por perdido | BCRA, normas de previsiones mínimas por riesgo de incobrabilidad, de memoria | `meses_para_castigo` 12: desde ahí la deuda no suma intereses y el descubierto se cierra. Para refinanciar, el banco pide ingresos (`repactar_con_trabajo`). Por verificar |
 | Herencia: se responde por las deudas solo con lo heredado | Código Civil y Comercial, art. 2317 | `beneficio_inventario` true. La porción de la pareja es igual a la de cada hijo (`porciones_pareja` 1) |
+| Herencia con testamento: con hijos, la porción legítima es dos tercios y queda un tercio de libre disposición (con padres o cónyuge, la mitad) | Código Civil y Comercial, arts. 2444 y 2445 | `libre_disposicion` 0,3333: quien deja testamento le deja ese tercio al hijo o nieto que más quiere. Simplificado: sin hijos se usa el mismo tercio |
+| Cuánta gente deja testamento | No encontramos cifra argentina | `con_testamento` 0,1: **estimado** |
+| Derecho de representación | Código Civil y Comercial, art. 2427 | Los hijos de un hijo que murió antes se reparten su parte |
+| Hogares dueños de la vivienda y el terreno: 61,7 % | INDEC, EPH, Indicadores de condiciones de vida de los hogares, primer semestre de 2026 | `casa_propia` 0,617 desde los 30 años, sin separar por edad: **estimado** (no encontramos el cuadro por edad del jefe de hogar; los mayores suelen ser más dueños) |
+| Con pareja, la mitad de la casa es de la pareja | Comunidad de gananciales, CCyC art. 498 | A la herencia entra la mitad de la casa |
+| Menor de edad que hereda: administra quien tiene la responsabilidad parental | CCyC art. 685 | Lo heredado queda guardado y se entrega a los 18 años |
 | Empresas: más micro y pequeñas empresas que en Chile, y más quiebras | Estimación de memoria | Por verificar |
 
 ## El curso de la escuela (country.json: fin_ano_escolar, vacaciones_invierno, curso)
@@ -214,6 +220,17 @@ Revisado el 06-12-2026. Lo que no tiene fuente va marcado como **estimado**.
 | Alquiler: el inquilino puede irse cuando quiera; si se va antes de terminar, paga el 10 % de lo que falta del contrato | DNU 70/2023, art. 1221 del Código Civil y Comercial | `aviso_arriendo_meses` 0 y `multa_rescision` 0,1 |
 | Crédito UVA como deuda: 6,7 % + UVA a 30 años, con seguros | Ver "¿Cómo la pagás?" arriba | `deuda.argentina.hipotecario_uva` |
 
+## Retos al comprar (D7b-2b-2, `tramites`)
+
+Revisado el 06-12-2026.
+
+| Dato | Fuente | Valor en el juego |
+|---|---|---|
+| Estafas con la seña o la reserva: avisos con fotos de propiedades reales y un falso dueño que pide plata para "reservar" | Defensoría del Pueblo bonaerense y [Infobae, cómo evitar estafas inmobiliarias](https://www.infobae.com/economia/2024/09/12/como-evitar-estafas-inmobiliarias-una-guia-esencial-para-comprar-una-casa-sin-riesgos/), que recomienda verificar la titularidad en el Registro de la Propiedad antes de pagar; [La Nación, una falsa reserva](https://www.lanacion.com.ar/seguridad/una-falsa-reserva-dos-jovenes-estafados-y-un-departamento-saqueado-el-caso-que-expone-una-nueva-nid05082025/) | `falso_dueno` 0,05: **estimado**, no hay estadística pública (el mismo 5 % que Isaias eligió para Chile) |
+| Informe N° 1 de dominio y gravámenes del Registro de la Propiedad Inmueble de la Capital: 20 módulos (Disposición 6/2026); el valor del módulo no lo encontré. Un sitio privado lo da entre $15.000 y $30.000 (abril de 2026) | [Argentina.gob.ar, Informe N° 1](https://www.argentina.gob.ar/servicio/tramitar-informe-ndeg-1-dominio-y-gravamenes), [RPI, Disposición 6/2026](https://www.colegio-escribanos.org.ar/noticias/2026_07_22_RPI-Disp-6-26-Anexo.pdf), [Roomix](https://roomix.ai/blog/informes-dominio-inhibicion) | **Estimado**: `certificado_dominio` US$ 15 (unos $22.700) |
+| Lo que la propiedad esconde (humedad tapada, ruido) | — | **Estimado**, como en Chile: humedad 20 %, ruido 15 %, arreglo de la humedad US$ 400 (`arreglo_humedad`, parecido a las UF 10 de Chile), ruido −4 de felicidad |
+| Deuda de expensas: el escribano pide al administrador el certificado de deuda antes de escriturar (art. 2067 del Código Civil y Comercial) | Código Civil y Comercial | Sin el secreto "deuda_gastos_comunes" en Argentina |
+
 ## Con quién naces (`familia_al_nacer`, familias distintas parte 1, 2026-12-06)
 
 - **ESTIMADO casi entero:** se usan las proporciones de Chile al nacer, porque las tablas oficiales (DEIS, Anuario de Estadísticas Vitales 2023: situación conyugal de la madre y orden de nacimiento) no se pudieron bajar. Referencia de la Ciudad de Buenos Aires 2022: 65 % de los niños vive con ambos padres y 29,6 % solo con la madre ([Puntal](https://www.puntal.com.ar/familia/en-8-cada-10-hogares-monoparentales-la-mujer-es-jefa-hogar-n218538)).
@@ -224,3 +241,60 @@ Revisado el 06-12-2026. Lo que no tiene fuente va marcado como **estimado**.
 
 - `probabilidad_anual` 0,013: calculada para pasar de ~82 % al nacer a ~65 % con ambos papás a los 17, como en la Encuesta Anual de Hogares de CABA 2022 (65 % con ambos, 29,6 % solo con la mamá). ESTIMADO para todo el país: falta el dato nacional del INDEC.
 - Con quién se queda (72 % mamá, 18 % papá, 10 % compartido): ESTIMADO, igual que en Chile; el Código Civil y Comercial (art. 650-651) prefiere el cuidado compartido, pero en la práctica la mayoría vive con la mamá.
+
+## Tu casa: lo que vale, ABL e Inmobiliario (D7b-3a, `economia.vivienda.comprar.valor_casa` e `impuestos_casa`, 2026-12-06)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Metro cuadrado de departamentos en CABA (Zonaprop): US$ 2.467 en junio de 2026, +1,6 % en 12 meses, 12 % bajo el máximo histórico | [Mercado, Zonaprop](https://mercado.com.ar/ladrillos-y-proyectos/zonaprop-el-m2-en-caba-llega-a-us-2-462-y-la-suba-interanual-de-venta-marca-un-minimo-en-dos-anos) | `alza_anual` 0,016 (en dólares) |
+| Cuánto cambia un año de otro | — | `variacion_anual` ±0,03 y `rango` ±5 %: **estimación** |
+| ABL en Caballito: avisos de 2026 dicen $14.800 (junio) y $16.570 (agosto) al mes; una guía da $8.000 a $20.000 al mes. El monto oficial depende de la valuación fiscal de cada partida (AGIP) | Avisos de alquiler en Caballito (Zonaprop, Argenprop); [Roomix](https://roomix.ai/blog/alquilar-en-caballito-para-inversores) | `impuesto.argentina.abl` en Caballito y Palermo: 0,1 % del valor al año, mes a mes (un PH de US$ 124.000 paga unos $15.600 al mes): **estimación** |
+| Jubilados y pensionados con una sola vivienda, donde viven, y haber de hasta 4 mínimas: ABL exento (trámite en AGIP) | [BAE Negocios](https://www.baenegocios.com/amp/ABL-gratis-para-jubilados-en-CABA-requisitos-y-como-tramitarlo-en-2026-20251229-0011/) | `exento_jubilado`: con pensión y viviendo ahí. No revisa el tope de haber ni el de valuación (**simplificación**) |
+| Impuesto Inmobiliario urbano de ARBA (La Matanza): no encontré montos ni el calendario de cuotas 2026 | — | `impuesto.argentina.inmobiliario`: 0,1 % del valor al año, mes a mes: **estimación** |
+
+## La familia sigue cambiando (familia_crecer.json, F2b)
+
+- Hermanos menores (`nuevo_hermano`, `hermano_papa`) 0,11 al año, con 2 años entre hermanos y la mamá hasta los 42: calibrado con el simulador para que la cantidad de hermanos menores se parezca a la de hermanos mayores (en una población estable, ser el menor es tan común como ser el mayor): ~45 % sin hermanos menores. ESTIMADO, igual que los hermanos mayores (falta la tabla de orden de nacimiento del INE).
+- Pareja nueva de tu mamá o tu papá (`pareja_mama`, `pareja_papa`) 0,08 al año mientras eres menor y no están juntos: ESTIMADO. Con eso, ~1 de cada 4 vidas conoce a un padrastro o madrastra antes de los 18; un estudio de la UDD sobre familias reconstituidas en Chile da entre 18 % (quintil más rico) y 34 % (más pobre).
+- Quedarse sin papás (`sin_papas`): sale solo de la mortalidad real de los papás. Con abuelos vivos, 73 % se va con su familia y 27 % a una residencia, como el cuidado alternativo de Mejor Niñez (73 % familias de acogida extensas); sin abuelos, a una residencia (los tíos todavía no existen en el juego).
+
+## Alquilar tu casa (D7b-3b, `economia.vivienda.comprar.arrendar_casa`, 2026-12-06)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| El alquiler de tu casa sale del alquiler típico de su tipo en su barrio (la misma tabla de los avisos) | Los alquileres de cada barrio de `country.json` (fuentes en la sección de Dónde vivís de Argentina) | `precios` [−5 %, 0, +10 %] |
+| Más caro, menos interesados | — | `postulantes_por_precio` [4, 3, 1]: **estimación** |
+| En CABA la comisión inmobiliaria del alquiler de vivienda la paga el dueño: hasta 4,15 % del valor total del contrato; el inquilino no paga comisión (Ley 5859). Un fallo la declaró inconstitucional y está apelado ante la Corte Suprema | [Gobierno de la Ciudad, manual de inquilinos y propietarios](https://vivienda.buenosaires.gob.ar/manual-inquilinos-propietarios); [Colegio de Escribanos](https://www.colegio-escribanos.org.ar/2017/09/08/importante-ley-no-5859); [Ámbito](https://www.ambito.com/ciudad-la-justicia-declaro-inconstitucional-la-ley-alquileres-n5025618) | `comision_contrato` 0,0415 + IVA 21 % en las cuatro comunas (en Provincia, **por verificar**) |
+| Desde el DNU 70/2023 el plazo se pacta libre; si no se dice, 2 años | [Defensoría bonaerense, guía para inquilinos 2024](https://www.defensorba.org.ar/pdfs/guia-practica-para-inquilinos-2024.pdf) | `plazo_meses` 24; el dueño no puede pedir la casa antes de que termine (`aviso_meses` 0) |
+| La referencia del dueño anterior a veces no dice la verdad | — | `referencia_miente` 0,2: **estimación** |
+| Edad de los interesados | — | `edad_postulantes` [24, 60]: **estimación** |
+| Algunos postulantes piden rebaja; si les ofrecés quedarse al medio, a veces aceptan (idea 3 del rediseño, 07-12-2026) | — (en un alquiler se negocia, pero no hay estadística pública) | `pide_rebaja` 0,25, `rebaja` 0,05, `acepta_al_medio` 0,5: **estimaciones** |
+| Un postulante a veces conoce a alguien de tu gente (idea 4) | — | `conocido_en_comun` 0,15: **estimación** |
+| Inquilino que deja de pagar (D7b-3b-2) | — | `no_paga` 0,08, `no_paga_peso_referencia` [0,5; 1; 2,5], `no_paga_desde_meses` [2, 10]: **estimación** |
+| Aviso copiado con tus fotos (idea 10): cobran el depósito antes de mostrar la casa | Estafa conocida en portales de alquiler (sin estadística pública en Argentina) | `aviso_copiado` 0,03 por aviso y `precio_copiado` 0,7: **estimaciones** (las mismas de Chile) |
+| El inquilino pide dejar el ajuste en la mitad (idea 13) | — | `reajuste_pide_medio` 0,25: **estimación** |
+| Paga al intimarlo por carta documento | — | `paga_al_cobrar` 0,3: **estimación** |
+| Acepta pagar en cuotas | Decisión de Isaias (08-12-2026) | `acepta_cuotas` 0,5; `cuotas` 3: **estimación** |
+| Abogado del juicio de desalojo | — | `abogado` $1.500.000 (precios de fines de 2024): **estimación sin fuente** |
+| Intimación previa de pago (al menos 10 días corridos), mediación obligatoria y juicio de desalojo | Código Civil y Comercial art. 1222; La Nación (08-2025) | `juicio_meses` [6, 14] con la mediación: **estimación** de calculadoras de juicios (hacecuentas.com), sin dato oficial |
+| Franja de lo que se alquila en tu barrio (idea 1): el alquiler típico ±5 % | El mismo rango ±5 % del valor de tu casa, aprobado por Isaias el 06-12-2026 | **estimación** (código: `LifePresenter.BandHalf`) |
+| Lo que te rinde tu casa (idea 5) se compara con el plazo fijo del paquete | el plazo fijo, `tasa_real` de este archivo | Arriendo × 12 / valor de hoy |
+| Ganancias por el alquiler | — | Todavía no se cobra (**simplificación**: el juego no tiene Ganancias de personas) |
+
+## Cuota alimentaria (familia_crecer.json, F2d)
+
+- `pension_fijada` 0,5 al año: ESTIMADO, como en Chile.
+- `pension_no_llego` 0,15 al año: calibrado para que ~68 % de las vidas con cuota no la reciban o la reciban irregular, como UNICEF Argentina (julio 2024: 56 % de las madres no recibe la cuota y 68 % si se suman quienes la reciben de forma irregular; el 61 % de los casos por mala relación).
+- Duración: hasta los 21, o 25 si estudia (Código Civil y Comercial, arts. 658 y 663). Registro de Deudores Alimentarios Morosos (CABA, Ley 269): no se puede sacar el registro de conducir ni abrir cuentas.
+
+## P4b: dónde se nace (Al azar con la probabilidad real de nacer ahí, 06-12-2026)
+
+| Dato | Fuente | Uso |
+|---|---|---|
+| Nacimientos 2023 por comuna de residencia de la madre, Ciudad de Buenos Aires: Comuna 6 (Caballito) 1.108, Comuna 14 (Palermo) 2.578 (total de la Ciudad 23.760) | Instituto de Estadística y Censos de la Ciudad, [Anuario Estadístico 2024](https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2025/06/anuario_estadistico_2024.pdf), cuadro 3.C.2 | `peso_nacimiento` de Caballito y Palermo |
+| Nacimientos 2023 en La Matanza: 15.905 (22.513 en 2019) | Observatorio de Datos Estratégicos de la Provincia de Buenos Aires, citado por la prensa ([El Eco](https://www.eleco.com.ar/provincia/la-provincia-de-buenos-aires-registra-una-caida-historica-en-la-cantidad-de-nacimientos), [DIB](https://dib.com.ar/sociedad/la-provincia-buenos-aires-perdio-casi-tres-cada-diez-nacimientos-apenas-cuatro-anos-n55154)) | `peso_nacimiento` de La Matanza. Confirmar en el dataset "Nacidos vivos" del Ministerio de Salud bonaerense (catalogo.datos.gba.gob.ar), bloqueado desde la nube |
+| Florencio Varela: 4.613 | **ESTIMADO**: tasa de la provincia en 2023 (162.380 nacidos vivos / 17.523.996 habitantes del Censo 2022 = 9,27 por mil) × 497.818 habitantes del partido (Censo 2022) | `peso_nacimiento` de Florencio Varela. Reemplazar por el dato del partido en el dataset bonaerense |
+| Nacidos vivos en Argentina 2022: 495.295 | DEIS, Ministerio de Salud de la Nación, [Anuario de Estadísticas Vitales](https://argentina.gob.ar/sites/default/files/serie_5_nro_67_anuario_vitales_2023-version_final.pdf) (serie 5) | Referencia: con la proporción real, 3 de cada 4 vidas nacerían en Argentina. Isaias eligió el 06-12-2026 mitad y mitad entre Chile y Argentina (`al_azar_del_jugador`), con datos reales dentro de cada país. `peso_nacimiento: 0` del país sigue solo para las partidas sin país (pruebas y simulador, calibrados con Chile) |
+## Hermanastros (familia_al_nacer: pareja_con_hijos, hijos_de_la_pareja; F2e)
+
+- `pareja_con_hijos` 0,5 y `hijos_de_la_pareja` [65, 35] (uno o dos): ESTIMADO. A los 30-45 años la mayoría de los adultos ya tiene hijos, y quienes rehacen su vida después de separarse suelen traerlos; falta un dato oficial de cuántas familias reconstituidas tienen hijos de los dos lados. Los hijos los tuvo entre los 20 y los 35 años.

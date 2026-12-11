@@ -1,0 +1,8 @@
+[
+  { "id": "correo.chile.seguro_celular_contratado", "remitente": "remitente.compania_celular", "tema": "banco", "al_anotar": ["diario.presupuesto.seguro_celular"] },
+  { "id": "correo.chile.seguro_banco_contratado", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.presupuesto.seguro_banco"] },
+  { "id": "correo.chile.seguro_celular_resultado", "remitente": "remitente.compania_celular", "tema": "banco", "al_anotar": ["diario.chile.noche.seguro_cubre", "diario.chile.noche.seguro_rechazo"] },
+  { "id": "correo.chile.banco.fraude_devuelto", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.chile.noche.fraude_devuelto", "diario.chile.noche.fraude_ganado"] },
+  { "id": "correo.chile.banco.fraude_suspendido", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.chile.noche.fraude_suspendido"] },
+  { "id": "correo.chile.juzgado.fraude_sentencia", "remitente": "remitente.poder_judicial", "tema": "juzgado", "al_anotar": ["diario.chile.noche.fraude_perdido", "diario.chile.noche.fraude_aceptado"] }
+]

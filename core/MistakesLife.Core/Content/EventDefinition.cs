@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Scripting;
 using Newtonsoft.Json;
 
@@ -52,6 +53,64 @@ namespace MistakesLife.Core.Content
         /// <summary>Si es true, detiene el tiempo: el jugador lo vive con calma.</summary>
         [JsonProperty("dia_clave")]
         public bool KeyDay { get; set; }
+
+        /// <summary>
+        /// Una decisión chica que llega como carta (D15-7, idea 17): no detiene el tiempo; se junta
+        /// con las demás del mes y el jugador las responde al cerrar el mes, deslizando la carta o
+        /// con sus dos botones. Solo en un evento de rutina con dos opciones (ver content-language.md).
+        /// </summary>
+        [JsonProperty("carta")]
+        public bool Card { get; set; }
+
+        /// <summary>
+        /// Lo que hacen las opciones que solo sirve mientras dura lo que las hizo posibles: prepararse o
+        /// copiar en la prueba anunciada, el trabajo (desempeño, amonestaciones, meta), los semestres,
+        /// unirse con la pareja, las causas del juzgado, la entrevista o la llamada. Si eso cambió, la opción
+        /// ya no se puede aplicar.
+        /// </summary>
+        public static readonly IReadOnlyList<string> StateNeedingEffects = new[]
+        {
+            "preparar_prueba", "copiar_en_prueba", "hacer_tarea", "entregar",
+            "desempeno", "amonestaciones", "meses_bajo_meta", "semestres_aprobados", ".unirse(", "causa(",
+            "terminar_pareja", "ascender(", "pedir_ascenso", "bajar_cargo", "cambiar_de_empresa", "nuevo_contrato",
+            "tomar_vacaciones", "jubilarse", "renovar_arriendo", "avisar_arriendo", "repactar", "desafio(",
+            "aceptar_oferta", "rechazar_oferta", "postular_en", "trabajar_en", "compartir_arriendo", "abrir_negocio",
+            "pedir_tarjeta", "buscar_trabajo", "dar_entrevista", "ir_entrevista", "faltar_entrevista", "contestar_llamada",
+            "cortar_llamada", "pensar_oferta", "pedir_mas_por_correo", "atender_hora", "declarar", "terminar_cita_flechazo",
+            "instalar_app(", "estudiar_semestre", "desertar", "jugador.pareja.", "elegir_casa", "ofrecer_casa", "pensar_casa", "seguir_buscando_casa",
+        };
+
+        /// <summary>
+        /// Lo de la rutina que tiene fecha y no espera al cierre del período: prepararse o copiar en la
+        /// prueba anunciada, la tarea o la entrega de la pega. Lo que el jugador agendó (la visita a una
+        /// casa, la entrevista, la hora médica, la cita) termina el período en su semana.
+        /// </summary>
+        public static readonly IReadOnlyList<string> OnTimeEffects = new[]
+        {
+            "preparar_prueba", "copiar_en_prueba", "hacer_tarea", "entregar",
+        };
+
+        /// <summary>
+        /// Si al juntar los momentos del período (pedido de Isaias del 10-12-2026) este se decide en su
+        /// semana por costumbre: sus opciones preparan algo que pasa antes del cierre (estudiar para la
+        /// prueba anunciada). Se calcula de sus efectos; el paquete no tiene que decirlo.
+        /// </summary>
+        [JsonIgnore]
+        public bool DecidedOnTime => Options.Any(o => o.Effects.Any(e => OnTimeEffects.Any(e.Contains)));
+
+        /// <summary>
+        /// Si alguna opción necesita que siga igual lo que hizo posible el momento (ver
+        /// <see cref="StateNeedingEffects"/>): un momento así que ya no calza al cierre del período se cae.
+        /// </summary>
+        [JsonIgnore]
+        public bool NeedsStateToApply => Options.Any(o => o.Effects.Any(e => StateNeedingEffects.Any(e.Contains)));
+
+        /// <summary>
+        /// Si es true, detiene el tiempo también en Vida ágil aunque no sea día clave (P4a): una decisión
+        /// de rutina que igual marca la vida. Sin esto, en Vida ágil la rutina la decide la costumbre.
+        /// </summary>
+        [JsonProperty("importante")]
+        public bool Important { get; set; }
 
         /// <summary>El tono "grave": algo que sale mal (un despido, un diagnóstico, un juicio).</summary>
         public const string ToneGrave = "grave";
@@ -240,6 +299,17 @@ namespace MistakesLife.Core.Content
         public bool OnDisabilityStep => Date == DisabilityDate;
 
         /// <summary>
+        /// Fecha "noche" (D8-E2): el momento pasa cuando algo de su última noche afuera espera al
+        /// jugador (ver <see cref="Night.NightRules.IsDue"/>): elegir cómo vuelve, o vivir lo que le
+        /// pasó de vuelta. Sus condiciones dicen cuál (<c>jugador.noche_paso</c>).
+        /// </summary>
+        public const string NightDate = "noche";
+
+        /// <summary>Si es un momento de la noche.</summary>
+        [JsonIgnore]
+        public bool OnNightStep => Date == NightDate;
+
+        /// <summary>
         /// Valor de "fecha" para la visita a una casa en venta (D7b-1b): el momento pasa la semana de
         /// la visita que pediste en la app de casas (o la siguiente, si esa semana pasó otro momento).
         /// </summary>
@@ -313,9 +383,31 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnStockEmployerEvent => Date == StockEmployerDate;
 
+        /// <summary>
+        /// Valor de "fecha" para la junta de accionistas en persona (Mercado, parte 4b): el momento
+        /// pasa la semana de la junta si decidiste ir al salón del hotel (ver
+        /// <see cref="Economy.StockMeetingRules.InPersonNow"/>).
+        /// </summary>
+        public const string StockMeetingDate = "junta_accionistas";
+
+        /// <summary>Si es el momento de la junta de accionistas en persona.</summary>
+        [JsonIgnore]
+        public bool OnStockMeeting => Date == StockMeetingDate;
+
+        /// <summary>
+        /// Valor de "fecha" para la entrevista con el directorio por la gerencia general (Mercado,
+        /// parte 4c): el momento pasa la semana de la entrevista (ver
+        /// <see cref="Economy.ManagerSuccessionRules.InterviewNow"/>).
+        /// </summary>
+        public const string BoardInterviewDate = "entrevista_gerencia";
+
+        /// <summary>Si es el momento de la entrevista con el directorio.</summary>
+        [JsonIgnore]
+        public bool OnBoardInterview => Date == BoardInterviewDate;
+
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnFlechazoDate || OnJobMeeting;
+        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

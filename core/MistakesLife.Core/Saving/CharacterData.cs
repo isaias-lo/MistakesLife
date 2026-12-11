@@ -73,6 +73,15 @@ namespace MistakesLife.Core.Saving
 
         public decimal PendingInheritance { get; set; }
 
+        /// <summary>Lo heredado siendo menor, guardado hasta los 18 (0 en guardados viejos).</summary>
+        public decimal HeldInheritance { get; set; }
+
+        /// <summary>Tu parte de una casa heredada en comunidad (0 en guardados viejos).</summary>
+        public decimal InheritedHomeShare { get; set; }
+
+        /// <summary>Las herencias que le tocaron (null en guardados viejos o si no hay).</summary>
+        public List<InheritanceRecordData>? Inheritances { get; set; }
+
         public string? CountryId { get; set; }
 
         public string? CityId { get; set; }
@@ -173,6 +182,23 @@ namespace MistakesLife.Core.Saving
         /// <summary>Sus licencias médicas (desde la versión 66 del formato).</summary>
         public List<SickLeaveData>? SickLeaves { get; set; }
 
+        /// <summary>Lo que espera de su última noche afuera (desde la versión 98), o null si nada.</summary>
+        public string? NightStep { get; set; }
+
+        /// <summary>Cómo suele volver de noche (desde la versión 98), o null si nunca eligió.</summary>
+        public string? NightRide { get; set; }
+
+        /// <summary>Noches afuera por mes (desde la versión 98), o null si ninguna.</summary>
+        public Dictionary<int, int>? NightsByMonth { get; set; }
+
+        /// <summary>Las denuncias que puso o dejó pasar (desde la versión 98), o null si ninguna.</summary>
+        public List<PoliceReportData>? PoliceReports { get; set; }
+
+        public string? LandlordReview { get; set; }
+
+        /// <summary>Lo que hicieron con su último celular robado (desde la versión 103), o null.</summary>
+        public FraudCaseData? Fraud { get; set; }
+
         /// <summary>Su invalidez (desde la versión 75), o null.</summary>
         public DisabilityData? Disability { get; set; }
 
@@ -194,11 +220,26 @@ namespace MistakesLife.Core.Saving
         /// <summary>Cómo estaban sus barras al empezar el mes (null en guardados viejos).</summary>
         public Dictionary<string, int>? BarsLastMonth { get; set; }
 
+        /// <summary>Lo que ganó en lo que va del año (0 en guardados viejos).</summary>
+        public decimal YearEarned { get; set; }
+
+        /// <summary>Lo que gastó en lo que va del año (0 en guardados viejos).</summary>
+        public decimal YearSpent { get; set; }
+
+        /// <summary>Los años cerrados de su libro de años (null en guardados viejos o si está vacío).</summary>
+        public List<YearRecordData>? YearBook { get; set; }
+
+        /// <summary>Cómo estaba contigo cada persona al empezar el mes (null en guardados viejos).</summary>
+        public Dictionary<int, int>? FeelingsLastMonth { get; set; }
+
         /// <summary>La carpeta de papeles (null en guardados viejos o si está vacía).</summary>
         public List<PaperData>? Papers { get; set; }
 
         /// <summary>Lo que la carpeta ya anotó, o null.</summary>
         public PaperTrailData? PaperTrail { get; set; }
+
+        /// <summary>Tu firma (null si no firmas todavía o en guardados viejos).</summary>
+        public string? Signature { get; set; }
 
         /// <summary>Plan de salud privado, o null si está en la previsión pública.</summary>
         public string? HealthPlanId { get; set; }

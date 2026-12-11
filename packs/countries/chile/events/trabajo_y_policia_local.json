@@ -56,6 +56,7 @@
   },
   {
     "id": "evento.chile.despido_disciplinario",
+    "importante": true,
     "condiciones": "jugador.tiene('despedido_disciplinario')",
     "probabilidad_anual": 1,
     "opciones": [
@@ -82,6 +83,7 @@
   },
   {
     "id": "evento.chile.despido_preparatoria",
+    "importante": true,
     "condiciones": "causa_en('causa.chile.despido', 'audiencia_preparatoria')",
     "probabilidad_anual": 1,
     "opciones": [
@@ -114,6 +116,7 @@
   },
   {
     "id": "evento.chile.despido_sentencia",
+    "importante": true,
     "condiciones": "causa_en('causa.chile.despido', 'audiencia_juicio')",
     "probabilidad_anual": 1,
     "opciones": [
@@ -184,6 +187,7 @@
   },
   {
     "id": "evento.chile.posesion_efectiva",
+    "importante": true,
     "condiciones": "jugador.herencia_pendiente > 0 && !causa('causa.chile.posesion_efectiva').abierta",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 52,
@@ -231,6 +235,7 @@
   },
   {
     "id": "evento.chile.fiesta_ruidos",
+    "carta": true,
     "condiciones": "jugador.tiene('vive_independiente') && jugador.edad >= 18 && jugador.edad < 45 && !causa('causa.chile.policia_local').abierta",
     "probabilidad_anual": 0.05,
     "enfriamiento_semanas": 104,
@@ -300,6 +305,7 @@
   },
   {
     "id": "evento.chile.policia_local_audiencia",
+    "importante": true,
     "condiciones": "causa_en('causa.chile.policia_local', 'audiencia')",
     "probabilidad_anual": 1,
     "variantes": [

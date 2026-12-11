@@ -49,6 +49,13 @@ namespace MistakesLife.Core.Analysis
         /// <summary>Semillas por tipo: plantadas, despertadas, resueltas y olvidadas.</summary>
         public SortedDictionary<string, SeedStats> Seeds { get; } = new SortedDictionary<string, SeedStats>(StringComparer.Ordinal);
 
+        /// <summary>
+        /// Cuántas vidas logran cada sello del expediente cerrado (D15-6f, idea 30), con las mismas
+        /// reglas del juego (<see cref="Life.SealRules"/>). Para que valga, las vidas se juegan hasta
+        /// el final (edad final 105 o más).
+        /// </summary>
+        public SortedDictionary<string, int> SealCount { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
         /// <summary>Trabajo por tramo de edad, anotado en cada cumpleaños de cada vida.</summary>
         public WorkByAge WorkByAge { get; } = new WorkByAge();
 
@@ -105,6 +112,12 @@ namespace MistakesLife.Core.Analysis
         /// </summary>
         public double?[] StopsPerYear { get; } = new double?[PaceStages.Length];
 
+        /// <summary>
+        /// Cuántas decisiones chicas llegaron en carta por año (D15-7), en cada etapa de
+        /// <see cref="PaceStages"/> (null si ninguna vida llegó a esa etapa).
+        /// </summary>
+        public double?[] CardsPerYear { get; } = new double?[PaceStages.Length];
+
         /// <summary>Vidas que siguen vivas al final y tienen trabajo (con sueldo).</summary>
         public int Working { get; internal set; }
 
@@ -128,6 +141,12 @@ namespace MistakesLife.Core.Analysis
         /// desde los 18 en que cotizó para su pensión (densidad de cotización).
         /// </summary>
         public double AverageContributionDensity { get; internal set; }
+
+        /// <summary>La misma densidad de cotización, solo de las mujeres.</summary>
+        public double WomenContributionDensity { get; internal set; }
+
+        /// <summary>La misma densidad de cotización, solo de los hombres.</summary>
+        public double MenContributionDensity { get; internal set; }
 
         /// <summary>
         /// Mediana del sueldo bruto de quienes trabajan al final, en dinero de los paquetes
@@ -237,6 +256,18 @@ namespace MistakesLife.Core.Analysis
             }
 
             sb.AppendLine($"- Veces que se detiene el tiempo por año, según la edad: {string.Join("; ", pace)}");
+            var cardsPace = new List<string>();
+            for (int i = 0; i < PaceStages.Length; i++)
+            {
+                if (CardsPerYear[i].HasValue)
+                {
+                    (int from, int to, _) = PaceStages[i];
+                    string ages = to >= 200 ? $"{from}+" : $"{from}-{to - 1}";
+                    cardsPace.Add($"{ages}: {CardsPerYear[i]!.Value.ToString("0.0", ci)}");
+                }
+            }
+
+            sb.AppendLine($"- Decisiones chicas en carta por año, según la edad: {string.Join("; ", cardsPace)}");
             sb.AppendLine($"- Salud / felicidad / inteligencia al final (promedio): {AverageHealth.ToString("0", ci)} / {AverageHappiness.ToString("0", ci)} / {AverageSmarts.ToString("0", ci)}");
             sb.AppendLine($"- Muertes antes de los {FinalAge}: {Deaths}");
             sb.AppendLine($"- Siguen vivos al final: {Alive}; los porcentajes de trabajo, estudio, búsqueda y jubilación son sobre ellos");
@@ -246,7 +277,7 @@ namespace MistakesLife.Core.Analysis
             sb.AppendLine($"- Trabajos encontrados buscando: {JobSearchHires} ({(Lives == 0 ? 0 : (double)JobSearchHires / Lives).ToString("0.00", ci)} por vida); semanas buscando hasta aceptar (promedio): {AverageSearchWeeks.ToString("0.0", ci)}; entrevistas por trabajo: {AverageInterviewsPerHire.ToString("0.0", ci)}");
             if (AverageContributionDensity > 0)
             {
-                sb.AppendLine($"- Meses con cotización para la pensión, de los 18 a los 65 (promedio): {(AverageContributionDensity * 100).ToString("0", ci)} %");
+                sb.AppendLine($"- Meses con cotización para la pensión, de los 18 a los 65 (promedio): {(AverageContributionDensity * 100).ToString("0", ci)} % (mujeres {(WomenContributionDensity * 100).ToString("0", ci)} %, hombres {(MenContributionDensity * 100).ToString("0", ci)} %)");
             }
 
             sb.AppendLine($"- Siguen vivos con el dinero en negativo: {Percent(InRed).ToString("0.0", ci)} %; dinero mediano de los vivos (en dinero de los paquetes): {MedianRealMoney.ToString("N0", ci)}");
@@ -264,8 +295,8 @@ namespace MistakesLife.Core.Analysis
             sb.AppendLine();
             sb.AppendLine("## Trabajo por tramo de edad (en cada cumpleaños, solo los vivos)");
             sb.AppendLine();
-            sb.AppendLine("| Tramo | Años vividos | Trabajan % | Informales (de los que trabajan) % | Desempleo % |");
-            sb.AppendLine("|---|---:|---:|---:|---:|");
+            sb.AppendLine("| Tramo | Años vividos | Trabajan % | Mujeres trabajan % | Hombres trabajan % | Informales (de los que trabajan) % | Desempleo % |");
+            sb.AppendLine("|---|---:|---:|---:|---:|---:|---:|");
             foreach (var (from, to) in WorkAgeGroups)
             {
                 if (WorkByAge.Alive(from, to) == 0)
@@ -273,9 +304,19 @@ namespace MistakesLife.Core.Analysis
                     continue;
                 }
 
-                sb.AppendLine($"| {from} a {to} | {WorkByAge.Alive(from, to)} | {WorkByAge.PercentWorking(from, to).ToString("0.0", ci)} | {WorkByAge.PercentInformalOfWorkers(from, to).ToString("0.0", ci)} | {WorkByAge.PercentUnemployed(from, to).ToString("0.0", ci)} |");
+                sb.AppendLine($"| {from} a {to} | {WorkByAge.Alive(from, to)} | {WorkByAge.PercentWorking(from, to).ToString("0.0", ci)} | {WorkByAge.PercentWorkingWomen(from, to).ToString("0.0", ci)} | {WorkByAge.PercentWorkingMen(from, to).ToString("0.0", ci)} | {WorkByAge.PercentInformalOfWorkers(from, to).ToString("0.0", ci)} | {WorkByAge.PercentUnemployed(from, to).ToString("0.0", ci)} |");
             }
 
+            sb.AppendLine();
+            sb.AppendLine("## Sellos (cuántas vidas logran cada uno)");
+            sb.AppendLine();
+            sb.AppendLine("Para el campo \"sellos\" de country.json, con vidas jugadas hasta el final:");
+            sb.AppendLine();
+            sb.AppendLine("```json");
+            sb.AppendLine("\"sellos\": { \"vidas\": " + Lives + ", \"logran\": { "
+                + string.Join(", ", Life.SealRules.SealIds.Select(id => "\"" + id + "\": " + (Lives == 0 ? 0 : (double)(SealCount.TryGetValue(id, out int n) ? n : 0) / Lives).ToString("0.000", ci)))
+                + " } }");
+            sb.AppendLine("```");
             sb.AppendLine();
             sb.AppendLine("## Cómo terminan las vidas (marcas)");
             sb.AppendLine();

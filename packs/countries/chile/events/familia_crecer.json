@@ -41,5 +41,274 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evento.chile.familia.nuevo_hermano",
+    "texto": "evento.familia.nuevo_hermano",
+    "con": "madre",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 2 && jugador.edad < 15 && jugador.madre != nada && jugador.madre.vivo && jugador.madre.edad <= 42 && jugador.madre.hijos < 4 && jugador.vive_con_mama && (jugador.padres_juntos || (jugador.madre.pareja != nada && jugador.madre.pareja.sexo == 'masculino'))",
+    "probabilidad_anual": 0.11,
+    "enfriamiento_semanas": 104,
+    "opciones": [
+      {
+        "texto": "opcion.familia.nuevo_hermano.en_brazos",
+        "tendencia": "40 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.madre.tener_hijo()",
+          "jugador.felicidad += 4",
+          "persona.carino += 2",
+          "diario('diario.familia.nuevo_hermano')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.nuevo_hermano.celos",
+        "tendencia": "15 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.madre.tener_hijo()",
+          "jugador.felicidad -= 2",
+          "persona.carino -= 2",
+          "diario('diario.familia.nuevo_hermano')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.familia.hermano_papa",
+    "texto": "evento.familia.hermano_papa",
+    "con": "padre",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 2 && jugador.edad < 15 && jugador.padre != nada && jugador.padre.vivo && !jugador.padres_juntos && jugador.padre.pareja != nada && jugador.padre.pareja.sexo == 'femenino' && jugador.padre.pareja.edad <= 42 && jugador.padre.hijos < 4",
+    "probabilidad_anual": 0.11,
+    "enfriamiento_semanas": 104,
+    "opciones": [
+      {
+        "texto": "opcion.familia.hermano_papa.en_brazos",
+        "tendencia": "40 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.padre.tener_hijo()",
+          "jugador.felicidad += 4",
+          "persona.carino += 2",
+          "diario('diario.familia.hermano_papa')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.hermano_papa.celos",
+        "tendencia": "15 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.padre.tener_hijo()",
+          "jugador.felicidad -= 2",
+          "persona.carino -= 2",
+          "diario('diario.familia.hermano_papa')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.familia.pareja_mama",
+    "texto": "evento.familia.pareja_mama",
+    "con": "madre",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 3 && jugador.edad < 18 && !jugador.padres_juntos && jugador.madre != nada && jugador.madre.vivo && jugador.madre.pareja == nada && jugador.madre.edad < 55",
+    "probabilidad_anual": 0.08,
+    "opciones": [
+      {
+        "texto": "opcion.familia.pareja_mama.oportunidad",
+        "tendencia": "35 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.madre.nueva_pareja()",
+          "jugador.madre.pareja.carino += 15",
+          "persona.carino += 3",
+          "diario('diario.familia.pareja_mama')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.pareja_mama.lo_justo",
+        "tendencia": "25 + (100 - jugador.extraversion) / 4",
+        "efectos": [
+          "jugador.madre.nueva_pareja()",
+          "jugador.madre.pareja.carino += 3",
+          "diario('diario.familia.pareja_mama')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.pareja_mama.rechazo",
+        "tendencia": "10 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.madre.nueva_pareja()",
+          "jugador.madre.pareja.rencor += 15",
+          "persona.carino -= 5",
+          "jugador.felicidad -= 4",
+          "diario('diario.familia.pareja_mama')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.familia.pareja_papa",
+    "texto": "evento.familia.pareja_papa",
+    "con": "padre",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 3 && jugador.edad < 18 && !jugador.padres_juntos && jugador.padre != nada && jugador.padre.vivo && jugador.padre.pareja == nada && jugador.padre.edad < 60",
+    "probabilidad_anual": 0.08,
+    "opciones": [
+      {
+        "texto": "opcion.familia.pareja_papa.oportunidad",
+        "tendencia": "35 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.padre.nueva_pareja()",
+          "jugador.padre.pareja.carino += 15",
+          "persona.carino += 3",
+          "diario('diario.familia.pareja_papa')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.pareja_papa.lo_justo",
+        "tendencia": "25 + (100 - jugador.extraversion) / 4",
+        "efectos": [
+          "jugador.padre.nueva_pareja()",
+          "jugador.padre.pareja.carino += 3",
+          "diario('diario.familia.pareja_papa')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.pareja_papa.rechazo",
+        "tendencia": "10 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.padre.nueva_pareja()",
+          "jugador.padre.pareja.rencor += 15",
+          "persona.carino -= 5",
+          "jugador.felicidad -= 4",
+          "diario('diario.familia.pareja_papa')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.familia.sin_papas",
+    "texto": "evento.familia.sin_papas",
+    "con": "fallecido",
+    "lugar": "lugar.casa",
+    "dia_clave": true,
+    "tono": "grave",
+    "unico": true,
+    "condiciones": "jugador.edad < 18 && (jugador.crianza == 'padres' || jugador.crianza == 'con_abuelos') && !jugador.vive_con_mama && !jugador.vive_con_papa",
+    "probabilidad_anual": 1,
+    "opciones": [
+      {
+        "texto": "opcion.familia.sin_papas.familia",
+        "condiciones": "jugador.abuelos_vivos > 0",
+        "tendencia": "73",
+        "efectos": [
+          "jugador.criarse_con('familia')",
+          "jugador.felicidad -= 10",
+          "diario('diario.familia.sin_papas_familia')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.sin_papas.residencia",
+        "tendencia": "27",
+        "efectos": [
+          "jugador.criarse_con('residencia')",
+          "jugador.felicidad -= 14",
+          "diario('diario.familia.sin_papas_residencia')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.familia.pension_fijada",
+    "texto": "evento.chile.familia.pension_fijada",
+    "con": "madre",
+    "lugar": "lugar.casa",
+    "unico": true,
+    "condiciones": "jugador.edad >= 2 && jugador.edad < 18 && !jugador.padres_juntos && jugador.vive_con_mama && !jugador.vive_con_papa && jugador.padre != nada && jugador.padre.vivo",
+    "probabilidad_anual": 0.5,
+    "opciones": [
+      {
+        "texto": "opcion.familia.pension_fijada.preguntas",
+        "tendencia": "30 + jugador.apertura / 3",
+        "efectos": [
+          "jugador.marcar('pension_alimentos')",
+          "persona.confianza += 2",
+          "diario('diario.familia.pension_fijada')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.pension_fijada.no_quieres_saber",
+        "tendencia": "20 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.marcar('pension_alimentos')",
+          "jugador.felicidad -= 2",
+          "diario('diario.familia.pension_fijada')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.familia.pension_no_llego",
+    "texto": "evento.chile.familia.pension_no_llego",
+    "con": "madre",
+    "lugar": "lugar.casa",
+    "unico": true,
+    "condiciones": "jugador.tiene('pension_alimentos') && jugador.edad < 18 && !jugador.padres_juntos && jugador.vive_con_mama && !jugador.vive_con_papa && jugador.padre != nada && jugador.padre.vivo",
+    "probabilidad_anual": 0.24,
+    "opciones": [
+      {
+        "texto": "opcion.familia.pension_no_llego.escribirle",
+        "tendencia": "25 + jugador.extraversion / 3",
+        "efectos": [
+          "jugador.padre.rencor += 8",
+          "jugador.felicidad -= 3",
+          "diario('diario.familia.pension_no_llego')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.pension_no_llego.callar",
+        "tendencia": "25 + (100 - jugador.extraversion) / 3",
+        "efectos": [
+          "jugador.padre.carino -= 5",
+          "persona.carino += 3",
+          "jugador.felicidad -= 4",
+          "diario('diario.familia.pension_no_llego')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.familia.hermanastros",
+    "texto": "evento.familia.hermanastros",
+    "lugar": "lugar.casa",
+    "unico": true,
+    "condiciones": "jugador.edad >= 4 && jugador.edad < 18 && jugador.hermanastro != nada",
+    "probabilidad_anual": 1,
+    "opciones": [
+      {
+        "texto": "opcion.familia.hermanastros.compartir",
+        "tendencia": "30 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.hermanastro.carino += 12",
+          "jugador.felicidad += 2",
+          "diario('diario.familia.hermanastros')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.hermanastros.distancia",
+        "tendencia": "25 + (100 - jugador.extraversion) / 4",
+        "efectos": [
+          "jugador.hermanastro.carino += 3",
+          "diario('diario.familia.hermanastros')"
+        ]
+      },
+      {
+        "texto": "opcion.familia.hermanastros.territorio",
+        "tendencia": "10 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.hermanastro.rencor += 12",
+          "jugador.felicidad -= 3",
+          "diario('diario.familia.hermanastros')"
+        ]
+      }
+    ]
   }
 ]

@@ -76,15 +76,16 @@ namespace MistakesLife.Unity
         /// La foto de una vivienda. <paramref name="formId"/> ("vivienda.departamento") y
         /// <paramref name="classId"/> ("baja", "media", "alta") deciden la reserva mientras no hay modelo propio.
         /// </summary>
-        public Texture Get(string typeId, string formId, string classId)
+        public Texture Get(string typeId, string formId, string classId, string sign = "")
         {
-            if (_done.TryGetValue(typeId, out RenderTexture? photo))
+            string key = sign.Length == 0 ? typeId : typeId + "|" + sign;
+            if (_done.TryGetValue(key, out RenderTexture? photo))
             {
                 return photo;
             }
 
-            photo = new RenderTexture(600, 450, 16) { antiAliasing = 4, name = "Foto " + typeId };
-            _done[typeId] = photo;
+            photo = new RenderTexture(600, 450, 16) { antiAliasing = 4, name = "Foto " + key };
+            _done[key] = photo;
 
             var holder = new GameObject(typeId).transform;
             holder.SetParent(_root, false);
@@ -119,6 +120,20 @@ namespace MistakesLife.Unity
             }
 
             Bounds frame = bounds ?? new Bounds(Studio + Vector3.up, Vector3.one * 4f);
+            if (sign.Length > 0)
+            {
+                // El letrero de "se arrienda" (D7b-3b-2, idea 14): clavado delante de la casa, a la izquierda de
+                // la foto (a la derecha lo tapaba "Así te ven"). Con el tamaño de los letreros de corredora,
+                // 90 × 60 cm (el modelo es de 60 × 40: ×1,5). No cuenta para encuadrar: la casa manda.
+                GameObject board = Models.Place(kit, holder, sign, k => k.Box("Letrero", new Vector3(0f, 1.0f, 0f), new Vector3(0.6f, 0.4f, 0.02f), Palette.DarkWood));
+                board.transform.localScale = Vector3.one * 1.5f;
+                board.transform.position = new Vector3(frame.min.x + 1.2f, Studio.y, frame.min.z - 0.5f);
+                foreach (Transform part in board.GetComponentsInChildren<Transform>(true))
+                {
+                    part.gameObject.layer = Layer;
+                }
+            }
+
             // Que quepa entera: una torre manda por su alto y una casa por su ancho (la foto es 4:3).
             float half = Mathf.Tan(15f * Mathf.Deg2Rad);
             float wide = new Vector2(frame.extents.x, frame.extents.z).magnitude;

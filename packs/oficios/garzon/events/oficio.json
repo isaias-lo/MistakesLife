@@ -270,6 +270,7 @@
   },
   {
     "id": "evento.garzon.cliente_fijo",
+    "carta": true,
     "con": "equipo",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.oficio == 'oficio.garzon' && jugador.meses_en_trabajo >= 4",
@@ -295,6 +296,7 @@
   },
   {
     "id": "evento.garzon.desafio.jefe_salon",
+    "importante": true,
     "con": "jefe",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.oficio == 'oficio.garzon' && jugador.cargo == 'oficio.garzon.cargo.garzon' && jugador.meses_en_cargo >= 20 && jugador.desempeno >= 50 && !jugador.tiene('desafio_garzon_jefe_salon') && !jugador.en_desafio",
@@ -334,6 +336,7 @@
   },
   {
     "id": "evento.garzon.desafio.maitre",
+    "importante": true,
     "con": "jefe",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.oficio == 'oficio.garzon' && jugador.cargo == 'oficio.garzon.cargo.jefe_salon' && jugador.meses_en_cargo >= 26 && jugador.desempeno >= 55 && !jugador.tiene('desafio_garzon_maitre') && !jugador.en_desafio",
@@ -370,6 +373,7 @@
   },
   {
     "id": "evento.garzon.desafio.administrador",
+    "importante": true,
     "con": "jefe",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.oficio == 'oficio.garzon' && jugador.cargo == 'oficio.garzon.cargo.maitre' && jugador.meses_en_cargo >= 32 && jugador.desempeno >= 57 && !jugador.tiene('desafio_garzon_administrador') && !jugador.en_desafio",

@@ -38,6 +38,7 @@ namespace MistakesLife.Core.Content
         private readonly List<CommuneHealthDefinition> _communeHealth = new List<CommuneHealthDefinition>();
         private readonly List<SickLeaveRulesDefinition> _sickLeaveRules = new List<SickLeaveRulesDefinition>();
         private readonly List<DisabilityRulesDefinition> _disabilityRules = new List<DisabilityRulesDefinition>();
+        private readonly List<MedicineDefinition> _medicines = new List<MedicineDefinition>();
         private readonly Dictionary<string, List<MailDefinition>> _mailsByJournal = new Dictionary<string, List<MailDefinition>>(StringComparer.Ordinal);
         private readonly List<MailDefinition> _periodicMails = new List<MailDefinition>();
         private readonly SortedDictionary<string, ChatDefinition> _chats = new SortedDictionary<string, ChatDefinition>(StringComparer.Ordinal);
@@ -157,6 +158,9 @@ namespace MistakesLife.Core.Content
         /// <summary>Cómo funciona la pensión de invalidez en ese país (D8-3a), o null si su paquete no la trae.</summary>
         public DisabilityRulesDefinition? DisabilityRules(string countryId) => _disabilityRules.Find(r => r.CountryId == countryId);
 
+        /// <summary>Un remedio en las farmacias de un país (D8-E1c), o null si ese país no lo tiene con precio.</summary>
+        public MedicineDefinition? Medicine(string countryId, string medicineId) => _medicines.Find(m => m.CountryId == countryId && m.Id == medicineId);
+
         /// <summary>Los riesgos por hábitos de la ficha médica (salud/, D8-1), en el orden de los paquetes.</summary>
         public IReadOnlyList<HealthRiskDefinition> HealthRisks => _healthRisks;
 
@@ -231,6 +235,9 @@ namespace MistakesLife.Core.Content
 
         public CareerPositionDefinition GetCareerPosition(string id) =>
             _careerPositions.TryGetValue(id, out CareerPositionDefinition? position) ? position : throw new KeyNotFoundException($"No existe el cargo '{id}'.");
+
+        /// <summary>Busca un cargo por su id.</summary>
+        public bool TryGetCareerPosition(string id, out CareerPositionDefinition? position) => _careerPositions.TryGetValue(id, out position);
 
         /// <summary>Una tarea de la pega de una carrera (D5b).</summary>
         public CareerTaskDefinition GetCareerTask(string id) =>
@@ -630,6 +637,18 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            foreach (MedicineDefinition medicine in file.Medicines)
+            {
+                medicine.PackId = packId;
+                if (_medicines.Any(m => m.PackId == packId && m.Id == medicine.Id))
+                {
+                    _errors.Add(new ContentError($"{sourceName} [{medicine.Id}]", "remedio repetido en el paquete."));
+                    continue;
+                }
+
+                _medicines.Add(medicine);
+            }
+
             foreach (HealthRiskDefinition risk in file.Risks)
             {
                 risk.PackId = packId;
@@ -867,6 +886,11 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            foreach (CountryDefinition country in _countries.Values.Where(c => c.Night != null && !_activities.ContainsKey(c.Night.Activity)))
+            {
+                _errors.Add(new ContentError($"país {country.Id}, noche", $"la actividad '{country.Night!.Activity}' no existe en actividades/."));
+            }
+
             foreach (EventDefinition ev in _events.Values.Where(e => e.CareerOptions))
             {
                 AddCareerOptions(ev);
@@ -905,6 +929,12 @@ namespace MistakesLife.Core.Content
             {
                 rules.CountryId = countryOfPack.TryGetValue(rules.PackId, out string? countryId) ? countryId : null;
                 ValidateDisabilityRules(rules);
+            }
+
+            foreach (MedicineDefinition medicine in _medicines)
+            {
+                medicine.CountryId = countryOfPack.TryGetValue(medicine.PackId, out string? countryId) ? countryId : null;
+                ValidateMedicine(medicine);
             }
 
             foreach (CommuneHealthDefinition commune in _communeHealth)
@@ -1041,6 +1071,17 @@ namespace MistakesLife.Core.Content
                 if (ev.Tone != null && !ev.KeyDay)
                 {
                     _errors.Add(new ContentError(where, "tono va solo en un dia_clave: los momentos de rutina hablan tranquilos."));
+                }
+
+                if (ev.Card && (ev.KeyDay || ev.SeedType != null || ev.IsScheduled || ev.Options.Count != 2 || ev.CareerOptions
+                    || EventDefinition.IsNewPersonRole(ev.With)))
+                {
+                    _errors.Add(new ContentError(where, "carta va solo en un momento de rutina con dos opciones: sin dia_clave, semilla, fecha, a_pedido, actividad, opciones_carreras ni alguien nuevo."));
+                }
+
+                if (ev.Card && MistakesLife.Core.Events.CardTouches.Of(ev).Count == 0)
+                {
+                    _errors.Add(new ContentError(where, "una carta tiene que mover algo de tu vida (dinero, energía, ánimo, salud, tu gente, la pega o el estudio): sus puntos al pie salen de ahí."));
                 }
 
                 if (ev.PerPerson && ev.With == null)
@@ -1210,6 +1251,33 @@ namespace MistakesLife.Core.Content
             _checkedCountry = null;
         }
 
+        /// <summary>Cuántas vidas logran cada sello: solo sellos que existen, cada parte entre 0 y 1, medido en alguna vida.</summary>
+        private void ValidateSealOdds(string where, SealOddsDefinition? odds)
+        {
+            if (odds == null)
+            {
+                return;
+            }
+
+            where += ", sellos";
+            if (odds.Lives <= 0)
+            {
+                _errors.Add(new ContentError(where, "'vidas' dice cuántas vidas jugó el simulador para medirlo: tiene que ser más de 0."));
+            }
+
+            foreach (KeyValuePair<string, double> share in odds.Shares)
+            {
+                if (System.Array.IndexOf(Life.SealRules.SealIds, share.Key) < 0)
+                {
+                    _errors.Add(new ContentError(where, $"no existe el sello '{share.Key}' (los sellos son {string.Join(", ", Life.SealRules.SealIds)})."));
+                }
+                else if (share.Value < 0 || share.Value > 1)
+                {
+                    _errors.Add(new ContentError(where, $"el sello '{share.Key}' dice {share.Value}: es la parte de las vidas que lo logran, de 0 a 1."));
+                }
+            }
+        }
+
         /// <summary>Los tramos de ingresos del país: suman cerca de 100 %, cada tope es mayor que el anterior y solo el último no tiene tope.</summary>
         private void ValidateIncomeDistribution(string where, IncomeDistributionDefinition? incomes)
         {
@@ -1239,6 +1307,99 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>La noche del país (D8-E2): vueltas con id, precio y riesgos entre 0 y 1.</summary>
+        private void ValidateNight(string where, NightDefinition? night)
+        {
+            if (night == null)
+            {
+                return;
+            }
+
+            where += ", noche";
+            if (night.Rides.Count == 0)
+            {
+                _errors.Add(new ContentError(where, "faltan las vueltas."));
+            }
+
+            foreach (NightRideDefinition ride in night.Rides)
+            {
+                string rideWhere = $"{where}, {ride.Id}";
+                CheckId(rideWhere, ride.Id, "vuelta.");
+                if (ride.Price < 0)
+                {
+                    _errors.Add(new ContentError(rideWhere, "el precio no puede ser negativo."));
+                }
+
+                foreach (KeyValuePair<string, double> risk in ride.Risks)
+                {
+                    if (!Night.NightRules.Incidents.Contains(risk.Key))
+                    {
+                        _errors.Add(new ContentError(rideWhere, $"riesgo '{risk.Key}' no existe: usa {string.Join(", ", Night.NightRules.Incidents)}."));
+                    }
+
+                    if (risk.Value < 0 || risk.Value > 1)
+                    {
+                        _errors.Add(new ContentError(rideWhere, $"el riesgo '{risk.Key}' va de 0 a 1."));
+                    }
+                }
+            }
+
+            if (night.Rides.GroupBy(r => r.Id).Any(g => g.Count() > 1))
+            {
+                _errors.Add(new ContentError(where, "una vuelta está repetida."));
+            }
+
+            NightRideDefinition? habit = night.Ride(night.DefaultRide);
+            if (habit == null || habit.RequiredFlag != null)
+            {
+                _errors.Add(new ContentError(where, $"costumbre '{night.DefaultRide}' tiene que ser una de sus vueltas, sin marca."));
+            }
+
+            if (night.LateFactor < 1)
+            {
+                _errors.Add(new ContentError(where, "hasta_tarde no puede bajar el riesgo (mínimo 1)."));
+            }
+        }
+
+        private void ValidateFraud(string where, CountryDefinition country, FraudDefinition? fraud)
+        {
+            if (fraud == null)
+            {
+                return;
+            }
+
+            foreach (double chance in new[] { fraud.CarelessChance, fraud.CarefulChance })
+            {
+                if (chance < 0 || chance > 1)
+                {
+                    _errors.Add(new ContentError(where, "las probabilidades van entre 0 y 1."));
+                }
+            }
+
+            if (fraud.CarefulChance > fraud.CarelessChance)
+            {
+                _errors.Add(new ContentError(where, "cuidarse no puede subir la probabilidad (probabilidad_cuidado <= probabilidad_descuidado)."));
+            }
+
+            if (fraud.Transfer < 0 || fraud.Loan < 0 || fraud.Family < 0 || fraud.Threshold < 0 || fraud.UnitValue <= 0 || fraud.Lawyer < 0 || fraud.PhoneDeductible < 0 || fraud.LoanMonths < 1)
+            {
+                _errors.Add(new ContentError(where, "montos negativos, valor_unidad o credito_meses sin valor."));
+            }
+
+            foreach (string? service in new[] { fraud.PhoneInsurance, fraud.BankInsurance })
+            {
+                if (service != null && (country.Economy?.Services ?? new List<ServiceDefinition>()).All(x => x.Id != service))
+                {
+                    _errors.Add(new ContentError(where, $"el seguro '{service}' no está en economia.servicios."));
+                }
+            }
+
+            if (!fraud.CourtCase.StartsWith("causa." + country.Id.Substring("pais.".Length) + ".", StringComparison.Ordinal) || !_courtCases.ContainsKey(fraud.CourtCase))
+            {
+                _errors.Add(new ContentError(where, $"la causa '{fraud.CourtCase}' tiene que existir y ser del país."));
+            }
+        }
+
         private void ValidateCountry(CountryDefinition country)
         {
             foreach (string union in country.CivilUnions)
@@ -1249,6 +1410,9 @@ namespace MistakesLife.Core.Content
             string where = $"país {country.Id}";
             CheckId(where, country.Id, "pais.");
             ValidateIncomeDistribution(where, country.Economy?.IncomeDistribution);
+            ValidateSealOdds(where, country.SealOdds);
+            ValidateNight(where, country.Night);
+            ValidateFraud($"{where}, noche.fraude", country, country.Night?.Fraud);
             if (country.SchoolYearStart != null)
             {
                 country.SchoolYearStartDay = ParseDayMonth(country.SchoolYearStart);
@@ -1622,10 +1786,12 @@ namespace MistakesLife.Core.Content
                 bool badKey = birth.Homes.Keys.Any(k => !BirthFamilyDefinition.HomeKeys.Contains(k));
                 bool badWeights = birth.Homes.Values.Any(w => w < 0) || birth.Homes.Values.Sum() <= 0
                     || birth.OlderSiblings.Count == 0 || birth.OlderSiblings.Any(w => w < 0) || birth.OlderSiblings.Sum() <= 0;
-                bool badRate = birth.FatherUnknown < 0 || birth.FatherUnknown > 1 || birth.WithGrandparents < 0 || birth.WithGrandparents > 1;
+                bool badRate = birth.FatherUnknown < 0 || birth.FatherUnknown > 1 || birth.WithGrandparents < 0 || birth.WithGrandparents > 1
+                    || birth.PartnerWithChildren < 0 || birth.PartnerWithChildren > 1
+                    || (birth.PartnerChildren.Count > 0 && (birth.PartnerChildren.Any(w => w < 0) || birth.PartnerChildren.Sum() <= 0));
                 if (badKey || badWeights || badRate || birth.SiblingGapMin < 1 || birth.SiblingGapMax < birth.SiblingGapMin)
                 {
-                    _errors.Add(new ContentError($"{where}, familia_al_nacer", "con_quien usa solo " + string.Join(", ", BirthFamilyDefinition.HomeKeys) + " con pesos no negativos que suman más de 0; hermanos_mayores trae pesos no negativos que suman más de 0; papa_no_reconoce y con_abuelos van de 0 a 1; anos_entre_hermanos_min desde 1 y _max no menor que _min."));
+                    _errors.Add(new ContentError($"{where}, familia_al_nacer", "con_quien usa solo " + string.Join(", ", BirthFamilyDefinition.HomeKeys) + " con pesos no negativos que suman más de 0; hermanos_mayores trae pesos no negativos que suman más de 0; papa_no_reconoce, con_abuelos y pareja_con_hijos van de 0 a 1; hijos_de_la_pareja trae pesos no negativos que suman más de 0; anos_entre_hermanos_min desde 1 y _max no menor que _min."));
                 }
             }
 
@@ -1969,6 +2135,41 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError($"{where}.comprar.ayuda_pie", "a_quien con 'madre' o 'padre'; partes entre 0 (sin incluirlo) y 1; sueldos_trabaja y sueldos_jubilado no negativos; carino_todo desde carino_minimo; semanas_respuesta desde 1; meta tiene que ser una meta de economia.bancos.ahorro."));
             }
 
+            if (purchase?.HomeValue is HomeValueDefinition value && (value.AnnualSpread < 0 || value.Range < 0 || value.Range >= 1 || value.AnnualRise <= -1))
+            {
+                _errors.Add(new ContentError($"{where}.comprar.valor_casa", "alza_anual mayor que -1; variacion_anual no negativa; rango entre 0 y 1 (sin incluir el 1)."));
+            }
+
+            if (purchase?.Rental is HomeRentalDefinition rental
+                && (rental.PriceSteps.Count == 0 || rental.PriceSteps.Count != rental.ApplicantsByPrice.Count || rental.PriceSteps.Any(p => p <= -1)
+                    || rental.ApplicantsByPrice.Any(a => a < 0) || rental.ApplicantWeeks < 0 || rental.BrokerApplicantWeeks < 0
+                    || rental.DepositMonths.Count == 0 || rental.DepositMonths.Any(m => m < 0) || rental.BrokerFeeMonths < 0 || rental.BrokerFeeContractShare < 0
+                    || rental.BrokerFeeTax < 0 || rental.TermMonths < 1 || rental.NoticeMonths < 0 || rental.NoticeMonthsPerYear < 0 || rental.NoticeMonthsMax < 0
+                    || rental.ReferenceLies < 0 || rental.ReferenceLies > 1 || rental.RentTaxExemptArea < 0
+                    || rental.DiscountAskChance < 0 || rental.DiscountAskChance > 1 || rental.DiscountAsked < 0 || rental.DiscountAsked >= 1
+                    || rental.MiddleAccepted < 0 || rental.MiddleAccepted > 1 || rental.KnowsSomeoneChance < 0 || rental.KnowsSomeoneChance > 1
+                    || rental.StopsPayingChance < 0 || rental.StopsPayingChance > 1 || rental.PaysWhenDemanded < 0 || rental.PaysWhenDemanded > 1
+                    || rental.AcceptsInstallments < 0 || rental.AcceptsInstallments > 1 || rental.Installments < 1 || rental.LawyerFee < 0
+                    || rental.CopiedChance < 0 || rental.CopiedChance > 1 || rental.CopiedPrice < 0 || rental.CopiedPrice > 1 || rental.AdjustAskChance < 0 || rental.AdjustAskChance > 1
+                    || (rental.StopsPayingMonths.Count != 0 && (rental.StopsPayingMonths.Count != 2 || rental.StopsPayingMonths[0] < 1 || rental.StopsPayingMonths[1] < rental.StopsPayingMonths[0]))
+                    || (rental.LawsuitMonths.Count != 0 && (rental.LawsuitMonths.Count != 2 || rental.LawsuitMonths[0] < 1 || rental.LawsuitMonths[1] < rental.LawsuitMonths[0]))
+                    || (rental.StopsPayingByReference.Count != 0 && rental.StopsPayingByReference.Count != 3)
+                    || rental.ApplicantAges.Count != 2 || rental.ApplicantAges[0] < 18 || rental.ApplicantAges[1] < rental.ApplicantAges[0]))
+            {
+                _errors.Add(new ContentError($"{where}.comprar.arrendar_casa", "precios y postulantes_por_precio del mismo largo (precios mayores que -1, postulantes no negativos); semanas no negativas; garantia_meses con al menos una opción no negativa; comisiones, impuesto y avisos no negativos; plazo_meses desde 1; referencia_miente, pide_rebaja, rebaja, acepta_al_medio y conocido_en_comun entre 0 y 1; edad_postulantes [mínima desde 18, máxima]."));
+            }
+
+            foreach (PropertyTaxDefinition tax in purchase?.PropertyTaxes ?? new List<PropertyTaxDefinition>())
+            {
+                if (!tax.Id.StartsWith("impuesto.", StringComparison.Ordinal) || tax.AppraisalShare <= 0 || tax.Exempt < 0 || tax.Brackets.Count == 0
+                    || tax.Brackets.Any(b => b.Rate < 0) || tax.Brackets.Take(tax.Brackets.Count - 1).Any(b => b.UpTo == null) || tax.Brackets[tax.Brackets.Count - 1].UpTo != null
+                    || tax.Months.Count == 0 || tax.Months.Any(m => m < 1 || m > 12) || tax.Months.Distinct().Count() != tax.Months.Count
+                    || tax.Communes.Any(c => communes.All(k => k.Id != c)))
+                {
+                    _errors.Add(new ContentError($"{where}.comprar.impuestos_casa", $"{tax.Id}: id empieza con 'impuesto.'; parte_avaluo mayor que 0; exento no negativo; tramos con tasa no negativa, todos con 'hasta' menos el último; meses del 1 al 12 sin repetir; comunas del país."));
+                }
+            }
+
             foreach (CommuneDefinition commune in communes)
             {
                 // Las genéricas las arriendan los eventos en cualquier comuna: tienen que tener precio en todas.
@@ -2092,9 +2293,9 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError($"{where}.jubilacion.cuenta_individual", $"el descuento '{account.Deduction}' no está en liquidacion.dependiente."));
                 }
 
-                if (account.ShareToAccount < 0 || account.ShareToAccount > 1 || account.FreelanceRate < 0 || account.FreelanceRate > 1 || account.RealAnnualReturn <= -1 || account.PensionYears < 1)
+                if (account.ShareToAccount < 0 || account.ShareToAccount > 1 || account.FreelanceRate < 0 || account.FreelanceRate > 1 || account.RealAnnualReturn <= -1 || account.PensionYears < 1 || account.WomenPensionYears < 1 || account.MenPensionYears < 1)
                 {
-                    _errors.Add(new ContentError($"{where}.jubilacion.cuenta_individual", "parte_a_la_cuenta y tasa_honorarios de 0 a 1, rentabilidad_real_anual mayor que -1 y anos_de_pension desde 1."));
+                    _errors.Add(new ContentError($"{where}.jubilacion.cuenta_individual", "parte_a_la_cuenta y tasa_honorarios de 0 a 1, rentabilidad_real_anual mayor que -1 y anos_de_pension (también los de mujeres y hombres) desde 1."));
                 }
             }
 
@@ -2154,6 +2355,18 @@ namespace MistakesLife.Core.Content
             if (economy.Inheritance != null && economy.Inheritance.PartnerShares < 0)
             {
                 _errors.Add(new ContentError($"{where}.herencia", "porciones_pareja no puede ser negativo."));
+            }
+
+            InheritanceDefinition? inheritance = economy.Inheritance;
+            if (inheritance != null)
+            {
+                bool badPortion = inheritance.FreePortion < 0 || inheritance.Betterment < 0 || inheritance.WillPortion >= 1;
+                bool badChance = inheritance.WillShare < 0 || inheritance.WillShare > 1
+                    || inheritance.HomeOwnership.Any(h => h.Probability < 0 || h.Probability > 1 || h.FromAge < 0);
+                if (badPortion || badChance)
+                {
+                    _errors.Add(new ContentError($"{where}.herencia", "libre_disposicion y mejoras no negativas y sumadas bajo 1; con_testamento y casa_propia.probabilidad entre 0 y 1; desde_edad no negativa."));
+                }
             }
 
             AnnualTaxDefinition? annual = economy.AnnualTax;
@@ -2683,7 +2896,8 @@ namespace MistakesLife.Core.Content
             }
 
             var positionIds = new HashSet<string>(StringComparer.Ordinal);
-            IReadOnlyList<CareerPositionDefinition>? shared = career.Positions.Count > 0 ? ValidateLadder(where, career, career.Positions, positionIds) : null;
+            CareerPositionDefinition? sharedBoard = null;
+            IReadOnlyList<CareerPositionDefinition>? shared = career.Positions.Count > 0 ? ValidateLadder(where, career, career.Positions, positionIds, out sharedBoard) : null;
             foreach (CareerAreaDefinition area in career.Areas)
             {
                 string areaWhere = $"{where}, {area.Id}";
@@ -2701,9 +2915,11 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(areaWhere, "sueldo_relativo debe ser mayor que 0."));
                 }
 
+                CareerPositionDefinition? board = sharedBoard;
                 IReadOnlyList<CareerPositionDefinition>? ladder = area.Positions != null && area.Positions.Count > 0
-                    ? ValidateLadder(areaWhere, career, area.Positions, positionIds)
+                    ? ValidateLadder(areaWhere, career, area.Positions, positionIds, out board)
                     : shared;
+                area.BoardPosition = board;
                 if (ladder == null || ladder.Count == 0)
                 {
                     _errors.Add(new ContentError(areaWhere, "no tiene cargos: define \"cargos\" en la carrera o en el área."));
@@ -2719,10 +2935,19 @@ namespace MistakesLife.Core.Content
         /// Revisa una escalera de cargos y enlaza cada cargo con sus siguientes y su anterior.
         /// Todo cargo debe poder alcanzarse desde el primero, y por un solo camino.
         /// </summary>
-        private IReadOnlyList<CareerPositionDefinition> ValidateLadder(string where, CareerDefinition career, List<CareerPositionDefinition> positions, HashSet<string> careerPositionIds)
+        private IReadOnlyList<CareerPositionDefinition> ValidateLadder(string where, CareerDefinition career, List<CareerPositionDefinition> allPositions, HashSet<string> careerPositionIds, out CareerPositionDefinition? board)
         {
+            // El cargo que nombra el directorio (gerente general) no va en la escalera: se valida aparte.
+            List<CareerPositionDefinition> positions = allPositions.Where(p => !p.ByBoard).ToList();
+            List<CareerPositionDefinition> boardPositions = allPositions.Where(p => p.ByBoard).ToList();
+            board = boardPositions.FirstOrDefault();
+            if (boardPositions.Count > 1)
+            {
+                _errors.Add(new ContentError(where, "solo un cargo de la escalera puede ser \"directorio\"."));
+            }
+
             var byId = new Dictionary<string, CareerPositionDefinition>(StringComparer.Ordinal);
-            foreach (CareerPositionDefinition position in positions)
+            foreach (CareerPositionDefinition position in allPositions)
             {
                 string positionWhere = $"{where}, {position.Id}";
                 position.CareerId = career.Id;
@@ -2764,6 +2989,12 @@ namespace MistakesLife.Core.Content
                         continue;
                     }
 
+                    if (target.ByBoard)
+                    {
+                        _errors.Add(new ContentError($"{where}, {position.Id}", $"siguientes: al cargo '{nextId}' no se asciende, lo nombra el directorio (usa \"desde\" en ese cargo)."));
+                        continue;
+                    }
+
                     if (target == positions[0] || (target.Previous != null && target.Previous != position))
                     {
                         _errors.Add(new ContentError($"{where}, {position.Id}", $"siguientes: al cargo '{nextId}' ya se llega desde otro; cada cargo tiene un solo anterior."));
@@ -2800,6 +3031,19 @@ namespace MistakesLife.Core.Content
             foreach (CareerPositionDefinition position in positions.Where(p => !reached.Contains(p)))
             {
                 _errors.Add(new ContentError($"{where}, {position.Id}", "no se llega a este cargo desde el primero de la escalera."));
+            }
+
+            foreach (CareerPositionDefinition position in boardPositions)
+            {
+                position.NextPositions = new List<CareerPositionDefinition>();
+                if (position.From == null || !byId.TryGetValue(position.From, out CareerPositionDefinition? from) || from.ByBoard)
+                {
+                    _errors.Add(new ContentError($"{where}, {position.Id}", "un cargo \"directorio\" necesita \"desde\": el cargo de esta escalera desde el que el directorio elige."));
+                    continue;
+                }
+
+                position.Previous = from;
+                position.Depth = from.Depth + 1;
             }
 
             return positions;
@@ -2843,6 +3087,15 @@ namespace MistakesLife.Core.Content
                 yield return new KeyValuePair<string, string>(app.Id, $"app {app.Id}");
             }
 
+            foreach (DiagnosisDefinition diagnosis in _diagnoses.Values)
+            {
+                foreach (DiagnosisCauseDefinition cause in diagnosis.Causes)
+                {
+                    yield return new KeyValuePair<string, string>(cause.Id, $"diagnóstico {diagnosis.Id}");
+                    yield return new KeyValuePair<string, string>(cause.Id + ".bien", $"diagnóstico {diagnosis.Id}");
+                }
+            }
+
             foreach (QuestionSetDefinition set in _questionSets)
             {
                 foreach (QuestionUnitDefinition unit in set.Units)
@@ -2883,6 +3136,10 @@ namespace MistakesLife.Core.Content
             foreach (ChatDefinition chat in _chats.Values)
             {
                 yield return new KeyValuePair<string, string>(chat.Id, $"mensaje {chat.Id}");
+                if (chat.Receipt != null)
+                {
+                    yield return new KeyValuePair<string, string>(chat.Id + ".comprobante", $"mensaje {chat.Id}, comprobante");
+                }
                 foreach (ChatReplyDefinition reply in chat.Replies)
                 {
                     yield return new KeyValuePair<string, string>(reply.Id, $"mensaje {chat.Id}, respuesta");
@@ -2932,6 +3189,11 @@ namespace MistakesLife.Core.Content
                     keys.AddRange(Economy.StockMeetingRules.Journals);
                     keys.Add(Economy.StockMeetingRules.MeetingEvent);
                     keys.Add(Economy.StockMeetingRules.MeetingEvent + ".noticia");
+                }
+
+                if (market.GeneralManager != null)
+                {
+                    keys.AddRange(Economy.ManagerSuccessionRules.Journals);
                 }
 
                 foreach (string happening in market.Events.Select(e => e.Id).Concat(new[] { Economy.StockMarketRules.DividendEvent, Economy.StockMarketRules.ManagerEvent, Economy.StockMarketRules.CrashEvent }))
@@ -3206,6 +3468,26 @@ namespace MistakesLife.Core.Content
                     }
                 }
 
+                if (country.Night != null)
+                {
+                    // La noche (D8-E2): el nombre de cada vuelta y el movimiento al pagarla.
+                    foreach (string key in Night.NightRules.TextKeys.Concat(country.Night.Fraud == null ? new string[0] : Night.FraudRules.TextKeys).Concat(country.Night.Rides.Select(r => r.Id)).Concat(country.Night.Rides.SelectMany(r => r.Pros.Concat(r.Cons))))
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+                }
+
+                List<MedicineDefinition> medicines = _medicines.Where(m => m.CountryId == country.Id).ToList();
+                if (medicines.Count > 0)
+                {
+                    // Remedios con precio (D8-E1c): la caja de cada remedio y el nombre de cada forma.
+                    foreach (string key in Health.MedicineRules.TextKeys.Concat(medicines.Select(m => m.Id + ".caja"))
+                        .Concat(medicines.SelectMany(m => m.Forms.Select(f => f.Id))).Distinct())
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+                }
+
                 if (country.Economy?.JobSearch != null)
                 {
                     foreach (JobSearchMethodDefinition method in country.Economy.JobSearch.Methods)
@@ -3303,6 +3585,35 @@ namespace MistakesLife.Core.Content
                             }
                         }
 
+                        // D7b-3a: la sección Casa y los impuestos del dueño (su línea del gasto y lo que se anota cada año).
+                        if (country.Economy.Housing.Purchase.HomeValue != null || country.Economy.Housing.Purchase.PropertyTaxes.Count > 0)
+                        {
+                            foreach (string key in Economy.HomeValueRules.TextKeys)
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+                        }
+
+                        foreach (PropertyTaxDefinition tax in country.Economy.Housing.Purchase.PropertyTaxes)
+                        {
+                            yield return new KeyValuePair<string, string>(tax.Id, $"país {country.Id}");
+                            yield return new KeyValuePair<string, string>(Economy.PropertyTaxRules.Journal(tax, true), $"país {country.Id}");
+                            yield return new KeyValuePair<string, string>(Economy.PropertyTaxRules.Journal(tax, false), $"país {country.Id}");
+                            if (tax.AppraisalShare < 1)
+                            {
+                                yield return new KeyValuePair<string, string>("ui.casa.avaluo." + country.Id.Replace("pais.", string.Empty), $"país {country.Id}");
+                            }
+                        }
+
+                        // D7b-3b: arrendar tu casa (lo que se anota, los movimientos y las pantallas).
+                        if (country.Economy.Housing.Purchase.Rental != null)
+                        {
+                            foreach (string key in Economy.HomeRentalRules.Journals.Concat(Economy.RentTroubleRules.Journals).Concat(Economy.CopiedListingRules.Journals).Concat(Economy.RentAdjustmentRules.Journals).Concat(Economy.TenantReviewRules.Journals).Concat(Economy.HomeRentalRules.TextKeys))
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+                        }
+
                         // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.
                         if (country.Economy.Housing.Purchase.DownPaymentHelp is DownPaymentHelpDefinition help)
                         {
@@ -3331,6 +3642,15 @@ namespace MistakesLife.Core.Content
                 {
                     yield return new KeyValuePair<string, string>(Economy.InheritanceSettlement.ReceivedJournal, $"país {country.Id}");
                     yield return new KeyValuePair<string, string>(Economy.InheritanceSettlement.DebtsJournal, $"país {country.Id}");
+                    foreach (string key in new[] { Economy.InheritanceSettlement.HeldJournal, Economy.InheritanceSettlement.AdultJournal, Economy.InheritanceSettlement.WillJournal, Economy.InheritanceSettlement.EmptyJournal })
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+
+                    foreach (string choice in Economy.InheritedHomeRules.Choices)
+                    {
+                        yield return new KeyValuePair<string, string>(Economy.InheritedHomeRules.JournalOf(choice), $"país {country.Id}");
+                    }
                 }
 
                 if (country.Economy?.AnnualTax != null)
@@ -3701,6 +4021,11 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): esa app no existe (packs/*/apps/)."));
                 }
 
+                if ((reference.Function == ".riesgo_enfermedad" || reference.Function == ".semanas_desde_diagnostico" || reference.Function == ".retirar_remedio") && !_diagnoses.ContainsKey(reference.Argument))
+                {
+                    _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): ese diagnóstico no existe (packs/*/salud/)."));
+                }
+
                 if (reference.Function == "." + CharacterObject.NoteRecordMethod)
                 {
                     if (!_diagnoses.ContainsKey(reference.Argument))
@@ -3940,6 +4265,40 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        private void ValidateMedicine(MedicineDefinition medicine)
+        {
+            string where = $"remedio {medicine.Id}";
+            CheckId(where, medicine.Id, "remedio.");
+            if (medicine.CountryId == null)
+            {
+                _errors.Add(new ContentError(where, "los remedios con precio van en el paquete de un país."));
+            }
+
+            if (medicine.Forms.Count == 0)
+            {
+                _errors.Add(new ContentError(where, "falta al menos una forma de comprarlo."));
+            }
+
+            foreach (MedicineFormDefinition form in medicine.Forms)
+            {
+                CheckId(where, form.Id, "forma.");
+                if (form.Price <= 0)
+                {
+                    _errors.Add(new ContentError($"{where}, {form.Id}", "el precio tiene que ser mayor que 0."));
+                }
+            }
+
+            if (medicine.Forms.GroupBy(f => f.Id).Any(g => g.Count() > 1))
+            {
+                _errors.Add(new ContentError(where, "una forma está repetida."));
+            }
+
+            if (!_diagnoses.Values.Any(d => d.Medicine == medicine.Id))
+            {
+                _errors.Add(new ContentError(where, "ningún diagnóstico receta este remedio."));
+            }
+        }
+
         private void ValidateHealth()
         {
             foreach (DiagnosisDefinition diagnosis in _diagnoses.Values)
@@ -3954,6 +4313,22 @@ namespace MistakesLife.Core.Content
                 if (diagnosis.Medicine != null)
                 {
                     CheckId(where, diagnosis.Medicine, "remedio.");
+                }
+
+                foreach (DiagnosisCauseDefinition cause in diagnosis.Causes)
+                {
+                    string causeWhere = $"{where}, causa {cause.Id}";
+                    CheckId(causeWhere, cause.Id, "causa.");
+                    cause.CompiledWhen = CompileCondition(causeWhere, cause.When);
+                    if (cause.Factor <= 0)
+                    {
+                        _errors.Add(new ContentError(causeWhere, "por tiene que ser mayor que 0."));
+                    }
+                }
+
+                if (diagnosis.Causes.GroupBy(c => c.Id).Any(g => g.Count() > 1))
+                {
+                    _errors.Add(new ContentError(where, "una causa está repetida."));
                 }
             }
 
@@ -4081,6 +4456,7 @@ namespace MistakesLife.Core.Content
                 }
 
                 chat.CompiledPersonConditions = CompileCondition(where + " (condiciones_persona)", chat.PersonConditions);
+                chat.CompiledReceipt = CompileCondition(where + " (comprobante)", chat.Receipt);
                 if (chat.MaxPerPerson.HasValue && chat.MaxPerPerson < 1)
                 {
                     _errors.Add(new ContentError(where, "veces_por_persona tiene que ser 1 o más."));
@@ -4188,6 +4564,17 @@ namespace MistakesLife.Core.Content
                     || meeting.Controller < 0 || meeting.Funds < 0 || meeting.Controller + meeting.Funds > 1 || meeting.MaxAgainst < 0 || meeting.MaxAgainst > 1 || meeting.Seats < 3))
                 {
                     _errors.Add(new ContentError(where, "junta: la citación llega al menos una semana antes y dentro del año, la junta va antes del dividendo, controlador + fondos no pasa de 1, en_contra_max va de 0 a 1 y el directorio tiene al menos 3 sillas."));
+                }
+
+                GeneralManagerDefinition? manager = market.GeneralManager;
+                if (manager != null)
+                {
+                    if (manager.LeavePerYear < 0 || manager.LeavePerYear > 1 || manager.Internal < 0 || manager.Internal > 1 || manager.ByContacts < 0 || manager.ByContacts > 1
+                        || manager.ContactsWeight < 0 || manager.ContactsWeight > 1 || manager.Salary <= 0 || manager.MinMonths < 0 || manager.MinPerformance < 0 || manager.MinPerformance > 100
+                        || manager.MinTrust < 0 || manager.MinTrust > 100 || manager.InterviewWeeks < 1 || manager.DecisionWeeks < 1 || manager.ResultsMonths.Any(m => m < 1 || m > 12))
+                    {
+                        _errors.Add(new ContentError(where, "gerencia: salida_anual, internos, por_conocidos y peso_conocidos van de 0 a 1; sueldo mayor que 0; desempeno_minimo y confianza_minima de 0 a 100; las semanas al menos 1; meses_resultados de 1 a 12."));
+                    }
                 }
 
                 if (market.Instruments.Any(i => i.SharesOutstanding < 0))
@@ -4469,12 +4856,12 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, "un momento con actividad, fecha o a_pedido necesita con quién (con) o dónde (lugar): sin persona ni lugar con nombre, no detiene el tiempo."));
             }
 
-            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate && !ev.OnStockCrash && !ev.OnStockEmployerEvent)
+            if (ev.Date != null && !ev.OnBirthday && !ev.OnPlayerDate && !ev.OnStockCrash && !ev.OnStockEmployerEvent && !ev.OnStockMeeting && !ev.OnBoardInterview)
             {
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.FlechazoDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.NightDate}\", \"{EventDefinition.FlechazoDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;

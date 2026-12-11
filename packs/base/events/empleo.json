@@ -30,6 +30,7 @@
   },
   {
     "id": "evento.oferta_trabajo_informal",
+    "importante": true,
     "condiciones": "jugador.tiene('buscando_trabajo') && !jugador.titulado && jugador.edad >= 16 && jugador.edad < 65 && jugador.estudia == nada",
     "probabilidad_anual": 0.99,
     "opciones": [
@@ -65,6 +66,7 @@
   },
   {
     "id": "evento.contrato_tras_informal",
+    "importante": true,
     "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'informal' && !jugador.jubilado",
     "probabilidad_anual": 0.08,
     "variantes": [
@@ -111,6 +113,7 @@
   },
   {
     "id": "evento.dejar_de_buscar",
+    "importante": true,
     "condiciones": "jugador.tiene('buscando_trabajo') && !jugador.trabaja && jugador.estudia == nada && jugador.edad >= 18 && jugador.edad < 65",
     "probabilidad_anual": 0.6,
     "enfriamiento_semanas": 52,
@@ -162,7 +165,8 @@
   {
     "id": "evento.cuidar_hijos_en_casa",
     "condiciones": "jugador.tiene('trabajando') && jugador.hijos_menores > 0 && jugador.vive_con_pareja && jugador.edad < 55",
-    "probabilidad_anual": 0.3,
+    "probabilidad_anual": 1,
+    "probabilidad_por": "si(jugador.sexo == 'femenino', 0.57, 0.03)",
     "enfriamiento_semanas": 156,
     "dia_clave": true,
     "variantes": [
@@ -191,7 +195,73 @@
     ]
   },
   {
+    "id": "evento.cuidar_hijos_sin_pareja",
+    "condiciones": "jugador.tiene('trabajando') && jugador.hijos_menores > 0 && !jugador.vive_con_pareja && jugador.edad < 55",
+    "probabilidad_anual": 1,
+    "probabilidad_por": "si(jugador.sexo == 'femenino', 0.57, 0.03)",
+    "enfriamiento_semanas": 156,
+    "dia_clave": true,
+    "con": "hijo",
+    "lugar": "lugar.casa",
+    "variantes": [
+      "evento.cuidar_hijos_sin_pareja.2"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.cuidar_hijos_sin_pareja.quedarse",
+        "tendencia": "jugador.amabilidad / 2 + si(jugador.tipo_trabajo == 'informal', 20, 0)",
+        "efectos": [
+          "jugador.desmarcar('trabajando')",
+          "jugador.dejar_trabajo()",
+          "jugador.marcar('cuida_hijos_en_casa')",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.cuidar_hijos_sin_pareja.seguir",
+        "tendencia": "jugador.responsabilidad / 2 + 30",
+        "efectos": [
+          "jugador.felicidad -= 2",
+          "jugador.salud -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.dejar_de_buscar_por_hijos",
+    "importante": true,
+    "condiciones": "jugador.tiene('buscando_trabajo') && !jugador.trabaja && jugador.estudia == nada && jugador.hijos_menores > 0 && jugador.edad >= 18 && jugador.edad < 55",
+    "probabilidad_anual": 1,
+    "probabilidad_por": "si(jugador.sexo == 'femenino', 0.57, 0.03)",
+    "enfriamiento_semanas": 156,
+    "con": "hijo",
+    "lugar": "lugar.casa",
+    "variantes": [
+      "evento.dejar_de_buscar_por_hijos.2"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.dejar_de_buscar_por_hijos.quedarse",
+        "tendencia": "jugador.amabilidad / 2 + si(jugador.pareja != nada, 15, 0)",
+        "efectos": [
+          "jugador.desmarcar('buscando_trabajo')",
+          "jugador.dejar_de_buscar()",
+          "jugador.marcar('cuida_hijos_en_casa')",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.dejar_de_buscar_por_hijos.seguir",
+        "tendencia": "jugador.responsabilidad / 2 + 30",
+        "efectos": [
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
     "id": "evento.volver_a_trabajar_tras_cuidar",
+    "importante": true,
     "condiciones": "jugador.tiene('cuida_hijos_en_casa')",
     "probabilidad_anual": 0.12,
     "variantes": [
@@ -218,8 +288,10 @@
   },
   {
     "id": "evento.cuidar_familiar",
+    "importante": true,
     "condiciones": "jugador.tiene('trabajando') && jugador.edad >= 30 && jugador.edad < 65 && ((jugador.madre != nada && jugador.madre.vivo && jugador.madre.edad >= 75 && jugador.madre.salud < 45) || (jugador.padre != nada && jugador.padre.vivo && jugador.padre.edad >= 75 && jugador.padre.salud < 45))",
-    "probabilidad_anual": 0.3,
+    "probabilidad_anual": 1,
+    "probabilidad_por": "si(jugador.sexo == 'femenino', 0.42, 0.18)",
     "enfriamiento_semanas": 104,
     "opciones": [
       {
@@ -254,6 +326,7 @@
   },
   {
     "id": "evento.dejar_trabajo_por_salud",
+    "importante": true,
     "condiciones": "jugador.tiene('trabajando') && jugador.edad >= 25 && jugador.edad < 65 && jugador.salud < 35",
     "probabilidad_anual": 0.35,
     "enfriamiento_semanas": 52,
@@ -290,6 +363,7 @@
   },
   {
     "id": "evento.pololito_vejez",
+    "importante": true,
     "condiciones": "jugador.jubilado && !jugador.trabaja && !jugador.tiene('trabajando') && jugador.edad >= 61 && jugador.edad < 80 && jugador.salud >= 40",
     "probabilidad_anual": 0.12,
     "enfriamiento_semanas": 52,
