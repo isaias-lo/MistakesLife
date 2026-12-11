@@ -625,6 +625,10 @@ namespace MistakesLife.Core.Saving
             // 107 → 108: el recuerdo de la familia que te quedó en una herencia (idea 13). Las herencias guardadas se leen
             // sin recuerdo.
             [107] = save => { },
+
+            // 108 → 109: el juicio con el banco con su jueza o juez y "Tus pruebas" (D8-E2c-2). Un fraude guardado
+            // se lee sin quien juzga (la audiencia sale sin su cara) y sin el detalle de cada cuidado.
+            [108] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

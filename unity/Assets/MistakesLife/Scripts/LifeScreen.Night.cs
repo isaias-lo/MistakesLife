@@ -25,6 +25,12 @@ namespace MistakesLife.Unity
         /// </summary>
         private bool DrawNightBlocks(RectTransform card, LifePresenter presenter, EventView pending)
         {
+            // D8-E2c-2: el juicio con el banco (la audiencia y la sentencia) se dibuja aparte.
+            if (DrawCourtBlocks(card, presenter, pending))
+            {
+                return true;
+            }
+
             NightCardView? night = presenter.NightCard();
             if (night == null)
             {

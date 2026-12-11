@@ -148,5 +148,9 @@
   "riesgo.vuelta.control": "Control: multa y licencia",
   "noche.fraude.ley": "La Ley 21.673 obliga al banco a devolverte hasta 35 UF apenas reclamas: {0}.",
   "noche.fraude.reclamo": "Reclamo por fraude · Ley 21.673",
-  "chat.madre.fraude_plata.comprobante": "A una cuenta que no es la tuya"
+  "chat.madre.fraude_plata.comprobante": "A una cuenta que no es la tuya",
+  "noche.fraude.materia": "Materia: Ley 20.009, el banco pide no devolverte el resto por culpa grave.",
+  "documento.citacion": "Citación a audiencia",
+  "correo.chile.juzgado.fraude_citacion.asunto": "Citación a audiencia por tu causa con el banco",
+  "correo.chile.juzgado.fraude_citacion": "El Juzgado de Policía Local te cita a una audiencia por la causa que inició tu banco. Lleva lo que tengas para defenderte. La citación va adjunta."
 }

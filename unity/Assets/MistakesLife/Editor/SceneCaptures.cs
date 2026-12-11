@@ -1112,6 +1112,49 @@ namespace MistakesLife.Unity.Editor
             MistakesLife.Core.Night.FraudRules.Claim(claim.Session.World, content, claim.Session.World.Player);
             count += CaptureScreen(content, claim, false, Path.Combine(folder, "pantalla-noche-reclamo.png"), night: "reclamo");
 
+            // D8-E2c-2, el juicio: la citación en el correo, la audiencia con quien juzga y la sentencia.
+            LifePresenter court = Copy();
+            MistakesLife.Core.Characters.Character accused = court.Session.World.Player;
+            MistakesLife.Core.Devices.PhoneRules.CreateMail(court.Session.World, accused);
+            RunEffect(content, court, "jugador.denunciar('denuncia.robo_celular')");
+            MistakesLife.Core.Night.FraudRules.Commit(court.Session.World, content, accused, fraud);
+            accused.NightStep = MistakesLife.Core.Night.FraudRules.FraudStep;
+            if (WaitForMoment(court, "evento.chile.noche.fraude"))
+            {
+                content.TryGetEvent("evento.chile.noche.fraude", out EventDefinition? fraudMoment);
+                int claimOption = court.Session.Pending!.AvailableOptions.ToList().FindIndex(i => fraudMoment!.Options[i].TextKey == "opcion.chile.noche.fraude.reclamar_culpa");
+                if (claimOption >= 0)
+                {
+                    court.Choose(claimOption);
+                    court.Session.Advance(1);
+                    PhoneScreen.OpenMailForCapture = "correo.chile.juzgado.fraude_citacion";
+                    try
+                    {
+                        count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-juicio-citacion.png"), phone: PhoneCapture.Mail);
+                    }
+                    finally
+                    {
+                        PhoneScreen.OpenMailForCapture = null;
+                    }
+
+                    if (WaitForMoment(court, "evento.chile.noche.fraude_audiencia", 20))
+                    {
+                        count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-juicio-audiencia.png"));
+                        // Con abogado: sin ningún cuidado igual pierde, y así se ve la sentencia con lo que devuelve.
+                        string lawyer = court.Text("ui.noche.juicio.opcion.abogado");
+                        court.Choose(court.FraudHearing()!.Options.First(o => o.Title == lawyer).Position);
+                        if (WaitForMoment(court, "evento.chile.noche.fraude_sentencia", 20))
+                        {
+                            count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-juicio-sentencia.png"));
+                        }
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning("Capturas: el fraude no ofrece reclamar; no salen las pantallas del juicio.");
+                }
+            }
+
             LifePresenter shields = Copy();
             RunEffect(content, shields, "jugador.contratar('servicio.seguro_celular.robo')");
             RunEffect(content, shields, "jugador.contratar('servicio.seguro_banco.apoyo')");

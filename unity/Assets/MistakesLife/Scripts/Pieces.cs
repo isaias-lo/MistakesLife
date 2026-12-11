@@ -1840,7 +1840,7 @@ namespace MistakesLife.Unity
         /// Devuelve el papel.
         /// </summary>
         public static RectTransform OptionCard(Transform parent, string title, string price, string? tag, IEnumerable<string> gains, IEnumerable<string> losses,
-            string? button, UnityAction? onClick, string? icon = null)
+            string? button, UnityAction? onClick, string? icon = null, string? note = null)
         {
             RectTransform card = UiFactory.Child(parent, "Opcion en papel");
             Image paper = card.gameObject.AddComponent<Image>();
@@ -1873,6 +1873,12 @@ namespace MistakesLife.Unity
             TextMeshProUGUI cost = UiFactory.Label(head, price, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
             cost.alignment = TextAlignmentOptions.Right;
             KeepWhole(cost);
+
+            if (!string.IsNullOrEmpty(note))
+            {
+                // Qué pasa si la eliges, en una frase ("Con al menos un cuidado, ganas").
+                UiFactory.Label(card, note!, TextSize.Body, Theme.PaperInk);
+            }
 
             foreach (string gain in gains)
             {

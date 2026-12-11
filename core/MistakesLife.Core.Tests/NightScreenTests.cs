@@ -280,5 +280,113 @@ namespace MistakesLife.Core.Tests
                 Assert.True(System.IO.File.Exists(System.IO.Path.Combine(icons, file + ".png")), $"Falta la imagen Resources/Iconos/{file}.png del ícono de {id}.");
             }
         }
+
+        private static void ChooseText(LifeSession session, string eventId, string optionKey)
+        {
+            Content.TryGetEvent(eventId, out EventDefinition? ev);
+            int index = ev!.Options.FindIndex(o => o.TextKey == optionKey);
+            Assert.True(index >= 0, optionKey);
+            session.Choose(index);
+        }
+
+        /// <summary>Una persona sin cuidados a la que le vaciaron la cuenta y que reclamó: el banco la lleva al juzgado.</summary>
+        private static LifeSession InCourt()
+        {
+            LifeSession session = Worker();
+            World world = session.World;
+            Character player = world.Player;
+            MistakesLife.Core.Devices.PhoneRules.CreateMail(world, player);
+            Run(world, "jugador.denunciar('denuncia.robo_celular')");
+            FraudRules.Commit(world, Content, player, Chile);
+            player.NightStep = FraudRules.FraudStep;
+            Assert.NotNull(WaitFor(session, "evento.chile.noche.fraude"));
+            ChooseText(session, "evento.chile.noche.fraude", "opcion.chile.noche.fraude.reclamar_culpa");
+            return session;
+        }
+
+        [Fact]
+        public void LaCitacion_LlegaPorCorreo_ConElRolLasPartesYElMesDeLaAudiencia()
+        {
+            LifeSession session = InCourt();
+            session.Advance(1);
+            var presenter = new LifePresenter(session);
+            MailView mail = presenter.Mail().First(m => m.MailId == "correo.chile.juzgado.fraude_citacion");
+
+            CourtSummonsView summons = presenter.MailCourtSummons(mail.Index)!;
+
+            Assert.NotNull(summons);
+            Assert.Equal("Juzgado de Policía Local", summons.Court);
+            Assert.StartsWith("Rol R-", summons.Rit);
+            Assert.Contains(" con " + session.World.Player.FirstName, summons.Parties);
+            Assert.StartsWith("Se cita a las partes a audiencia en ", summons.When);
+            Assert.Contains("Ley 20.009", summons.Matter);
+            Assert.Equal("Citado", summons.Stamp);
+        }
+
+        [Fact]
+        public void LaAudiencia_ConJuezaOJuezConNombre_TusPruebas_YTresFormasDeDefenderte()
+        {
+            LifeSession session = InCourt();
+            Assert.NotNull(WaitFor(session, "evento.chile.noche.fraude_audiencia", 20));
+            var presenter = new LifePresenter(session);
+
+            CourtHearingView hearing = presenter.FraudHearing()!;
+
+            Assert.NotNull(hearing);
+            Assert.NotNull(hearing.JudgeId);
+            Assert.Matches("^(Jueza|Juez) ", hearing.Judge);
+            Assert.Contains("Rol R-", hearing.Court);
+            Assert.StartsWith("Se juega $", hearing.AtStake);
+            Assert.Equal(4, hearing.Evidence.Count);
+            Assert.True(hearing.Evidence[0].Done);
+            Assert.False(hearing.Evidence[2].Done);
+            Assert.False(hearing.Evidence[3].Done);
+            Assert.Equal(new[] { "Con abogado", "Defenderte solo", "Aceptar lo del banco" }, hearing.Options.Select(o => o.Title));
+            Assert.NotEqual("$0", hearing.Options[0].Price);
+            Assert.Equal("$0", hearing.Options[1].Price);
+
+            MomentSceneView scene = presenter.MomentScene()!;
+            Assert.Equal(MomentSceneView.Out, scene.Scene);
+            Assert.Equal(FraudRules.CourtShape, scene.Outing!.Shape);
+            Assert.Equal(hearing.JudgeId, scene.Outing.Companion!.Id);
+            Assert.Null(presenter.FraudVerdict());
+        }
+
+        [Fact]
+        public void LaSentencia_SinCuidados_DicePerdiste_DevuelvesYElCreditoSigue()
+        {
+            LifeSession session = InCourt();
+            Assert.NotNull(WaitFor(session, "evento.chile.noche.fraude_audiencia", 20));
+            ChooseText(session, "evento.chile.noche.fraude_audiencia", "opcion.chile.noche.fraude_audiencia.solo");
+            Assert.NotNull(WaitFor(session, "evento.chile.noche.fraude_sentencia", 20));
+            var presenter = new LifePresenter(session);
+
+            CourtVerdictView verdict = presenter.FraudVerdict()!;
+
+            Assert.NotNull(verdict);
+            Assert.False(verdict.Won);
+            Assert.Equal("Perdiste", verdict.Stamp);
+            Assert.Contains("Rol R-", verdict.Heading);
+            Assert.Contains(verdict.Lines, l => l.Text == "Devuelves lo que te habían devuelto" && !l.Good);
+            Assert.Matches("^(Jueza|Juez)$", verdict.SignatureRole);
+            Assert.DoesNotContain("·", verdict.Signature);
+            Assert.Null(presenter.FraudHearing());
+        }
+
+        [Fact]
+        public void UnaPartidaGuardada_RecuerdaQuienJuzga_YTusCuidadosDeEsaNoche()
+        {
+            LifeSession session = InCourt();
+            FraudCase before = session.World.Player.Fraud!;
+
+            LifeSession loaded = LifeSession.LoadFromBytes(Content, session.SaveToBytes());
+            FraudCase after = loaded.World.Player.Fraud!;
+
+            Assert.NotNull(before.JudgeId);
+            Assert.Equal(before.JudgeId, after.JudgeId);
+            Assert.Equal(before.HadLock, after.HadLock);
+            Assert.Equal(before.HadKeys, after.HadKeys);
+            Assert.Equal(before.BlockedInTime, after.BlockedInTime);
+        }
     }
 }
