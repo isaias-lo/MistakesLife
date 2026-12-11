@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.pareja.conocer.carrete",
+    "importante": true,
     "actividad": "actividad.carrete",
     "con": "alguien_nuevo",
     "lugar": "lugar.carrete",
@@ -28,6 +29,7 @@
   },
   {
     "id": "evento.pareja.conocer.deporte",
+    "importante": true,
     "actividad": "actividad.deporte",
     "con": "alguien_nuevo",
     "lugar": "lugar.cancha",
@@ -54,6 +56,7 @@
   },
   {
     "id": "evento.pareja.conocer.amigos",
+    "importante": true,
     "actividad": "actividad.juntarse_amigos",
     "con": "alguien_nuevo",
     "lugar": "lugar.casa_amigo",
@@ -80,6 +83,7 @@
   },
   {
     "id": "evento.pareja.conocer.pega",
+    "importante": true,
     "con": "alguien_nuevo",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.trabaja && jugador.edad >= 18 && jugador.pareja == nada && !(jugador.en_viudez && jugador.semanas_viudez < 26)",
@@ -105,6 +109,7 @@
   },
   {
     "id": "evento.pareja.conocer.estudios",
+    "importante": true,
     "con": "alguien_nuevo",
     "lugar": "lugar.campus",
     "condiciones": "jugador.estudia != nada && jugador.edad >= 18 && jugador.pareja == nada",
@@ -277,6 +282,7 @@
   },
   {
     "id": "evento.viudez.duelo",
+    "importante": true,
     "condiciones": "jugador.en_viudez && jugador.semanas_viudez >= 2 && jugador.semanas_viudez < 12",
     "probabilidad_anual": 0.99,
     "enfriamiento_semanas": 260,

@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.pega.jefa_ofrece_ascenso",
+    "importante": true,
     "con": "jefe",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.con_tareas && jugador.desempeno >= 100 && jugador.puede_ascender && jugador.caminos_ascenso == 1 && !jugador.renuncio && mundo.ciclo != 'economia.ciclo.crisis'",

@@ -48,6 +48,12 @@ namespace MistakesLife.Core.Saving
                     Quotes = m.Quotes.Values.Select(q => new StockQuoteData
                     {
                         InstrumentId = q.InstrumentId, Price = q.Price, DayCloses = q.DayCloses.ToList(), WeekCloses = q.WeekCloses.ToList(), CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, ChairId = q.ChairId, LastDividend = q.LastDividend,
+                        Succession = q.Succession == null ? null : new ManagerSuccessionData
+                        {
+                            CandidateId = q.Succession.CandidateId, RivalId = q.Succession.RivalId, OutgoingId = q.Succession.OutgoingId,
+                            InterviewWeek = q.Succession.InterviewDate.TotalWeeks, DecisionWeek = q.Succession.DecisionDate.TotalWeeks,
+                            ViaContacts = q.Succession.ViaContacts, Answer = q.Succession.Answer, Decided = q.Succession.Decided, Won = q.Succession.Won,
+                        },
                     }).ToList(),
                     DaysClosed = m.DaysClosed,
                     Events = m.Events.Select(e => new StockMarketEventData { Week = e.Date.TotalWeeks, Day = e.Day, InstrumentId = e.InstrumentId, EventId = e.EventId, Change = e.Change }).ToList(),
@@ -96,7 +102,10 @@ namespace MistakesLife.Core.Saving
                     CharacterId = e.CharacterId,
                     ChosenOption = e.ChosenOption,
                     PersonId = e.PersonId,
+                    ByHabit = e.ByHabit,
                 }).ToList(),
+                Pace = (int)world.Pace,
+                NextPace = world.NextPace.HasValue ? (int?)world.NextPace.Value : null,
             };
             return data;
         }
@@ -147,6 +156,7 @@ namespace MistakesLife.Core.Saving
                 LastJob = JobOf(c.LastJob),
                 PendingInheritance = c.PendingInheritance,
                 HeldInheritance = c.HeldInheritance,
+                InheritedHomeShare = c.InheritedHomeShare,
                 Inheritances = c.Inheritances.Count == 0 ? null : c.Inheritances.Select(i => new InheritanceRecordData
                 {
                     DeceasedId = i.DeceasedId,
@@ -162,6 +172,10 @@ namespace MistakesLife.Core.Saving
                     YourShare = i.YourShare,
                     HeldUntilAdult = i.HeldUntilAdult,
                     Pending = i.Pending,
+                    Shares = new Dictionary<int, decimal>(i.Shares),
+                    PriceIndex = i.PriceIndex,
+                    HomeShare = i.HomeShare,
+                    HomeChoice = i.HomeChoice.Length == 0 ? null : i.HomeChoice,
                 }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {
@@ -457,6 +471,7 @@ namespace MistakesLife.Core.Saving
                     Purchase = PurchaseData(c.Home.Purchase),
                     KeysWeek = c.Home.KeysDate.TotalWeeks,
                     LivesThere = c.Home.LivesThere,
+                    LastTenantId = c.Home.LastTenantId,
                     MoveWeek = c.Home.MoveDate?.TotalWeeks,
                     MovedWeek = c.Home.MovedOn?.TotalWeeks,
                     Rental = c.Home.Rental == null ? null : new HomeRentalData
@@ -473,6 +488,23 @@ namespace MistakesLife.Core.Saving
                         StartedWeek = c.Home.Rental.StartedOn?.TotalWeeks,
                         Deposit = c.Home.Rental.Deposit,
                         EndsWeek = c.Home.Rental.EndsOn?.TotalWeeks,
+                        StopsPayingMonth = c.Home.Rental.StopsPayingMonth,
+                        MonthsIn = c.Home.Rental.MonthsIn,
+                        Trouble = c.Home.Rental.Trouble == Economy.RentTroubleStage.None ? null : c.Home.Rental.Trouble.ToString(),
+                        MonthsOwed = c.Home.Rental.MonthsOwed,
+                        Owed = c.Home.Rental.Owed,
+                        InstallmentsOffered = c.Home.Rental.InstallmentsOffered,
+                        Installment = c.Home.Rental.Installment,
+                        InstallmentsLeft = c.Home.Rental.InstallmentsLeft,
+                        SuedWeek = c.Home.Rental.SuedOn?.TotalWeeks,
+                        EvictionWeek = c.Home.Rental.EvictionOn?.TotalWeeks,
+                        EarlyRestitution = c.Home.Rental.EarlyRestitution,
+                        CopiedRent = c.Home.Rental.CopiedRent,
+                        CopyVictimId = c.Home.Rental.CopyVictimId,
+                        CopyReported = c.Home.Rental.CopyReported,
+                        CopyFiled = c.Home.Rental.CopyFiled,
+                        AdjustAskIndex = c.Home.Rental.AdjustAskIndex,
+                        AdjustFromIndex = c.Home.Rental.AdjustFromIndex,
                     },
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
@@ -484,8 +516,24 @@ namespace MistakesLife.Core.Saving
                 }).ToList(),
                 NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
                 NightRide = c.NightRide.Length == 0 ? null : c.NightRide,
+                LandlordReview = c.LandlordReview.Length == 0 ? null : c.LandlordReview,
                 NightsByMonth = c.NightsByMonth.Count == 0 ? null : c.NightsByMonth.OrderBy(p => p.Key).ToDictionary(p => p.Key, p => p.Value),
                 PoliceReports = c.PoliceReports.Count == 0 ? null : c.PoliceReports.Select(r => new PoliceReportData { Kind = r.Kind, Week = r.Date.TotalWeeks, Filed = r.Filed }).ToList(),
+                Fraud = c.Fraud == null ? null : new FraudCaseData
+                {
+                    Week = c.Fraud.Date.TotalWeeks,
+                    Transfer = c.Fraud.Transfer,
+                    Loan = c.Fraud.Loan,
+                    LoanDebt = c.Fraud.LoanDebt,
+                    Stocks = c.Fraud.Stocks,
+                    Family = c.Fraud.Family,
+                    FamilyId = c.Fraud.FamilyId,
+                    HadSomeCare = c.Fraud.HadSomeCare,
+                    Claimed = c.Fraud.Claimed,
+                    Refunded = c.Fraud.Refunded,
+                    GraveFault = c.Fraud.GraveFault,
+                    Outcome = c.Fraud.Outcome.Length == 0 ? null : c.Fraud.Outcome,
+                },
                 Disability = c.Disability == null ? null : new DisabilityData
                 {
                     ProposedWeek = c.Disability.Proposed.TotalWeeks, CauseId = c.Disability.CauseId, SequelId = c.Disability.SequelId,

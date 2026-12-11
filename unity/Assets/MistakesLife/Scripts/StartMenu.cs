@@ -43,6 +43,9 @@ namespace MistakesLife.Unity
         /// <summary>La cara armada en Crear tu vida (se pierde si cambia el sexo).</summary>
         private MistakesLife.Core.Characters.Face? _face;
 
+        /// <summary>La forma de vivir elegida en el paso 3 (P4a): Vida intensa si no eligió otra.</summary>
+        private MistakesLife.Core.Worlds.LifePace _pace;
+
         /// <summary>La foto de la cara de Crear tu vida: la persona de la ficha, de adulta, con el sexo elegido.</summary>
         private PlayerPortrait? _createPortrait;
 
@@ -187,6 +190,7 @@ namespace MistakesLife.Unity
             _newLife = null;
             _choice = null;
             _face = null;
+            _pace = MistakesLife.Core.Worlds.LifePace.Intense;
             ShowBirthStep(1);
         }
 
@@ -416,10 +420,19 @@ namespace MistakesLife.Unity
                 }
                 else
                 {
-                    Option(options, "NuevaVida/intensa", "ui.nacer.intensa", true, true, -3f, () => { });
-                    Option(options, "NuevaVida/agil", "ui.nacer.agil", false, false, 4f, () => { });
+                    // Las dos formas de vivir (P4a): se elige tocando; la vida nace con la elegida.
+                    bool agile = _pace == MistakesLife.Core.Worlds.LifePace.Agile;
+                    Option(options, "NuevaVida/intensa", "ui.nacer.intensa", !agile, true, -3f,
+                        () => { _pace = MistakesLife.Core.Worlds.LifePace.Intense; ShowBirthStep(3); });
+                    Option(options, "NuevaVida/agil", "ui.nacer.agil", agile, true, 4f,
+                        () => { _pace = MistakesLife.Core.Worlds.LifePace.Agile; ShowBirthStep(3); });
                     LifePresenter life = _newLife!;
-                    next = () => { Close(); LifeChosen?.Invoke(life); };
+                    next = () =>
+                    {
+                        life.Session.StartWithPace(_pace);
+                        Close();
+                        LifeChosen?.Invoke(life);
+                    };
                 }
             }
 

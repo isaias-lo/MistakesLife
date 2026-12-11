@@ -299,7 +299,8 @@ namespace MistakesLife.Core.Events
             || (ev.OnFlechazoDate && FlechazoRules.IsDue(world, player))
             || (ev.OnStockCrash && Economy.StockMarketRules.CrashedNow(world, player))
             || (ev.OnStockEmployerEvent && Economy.StockMarketRules.EmployerEventNow(world, player) != null)
-            || (ev.OnStockMeeting && Economy.StockMeetingRules.InPersonNow(world, player) != null);
+            || (ev.OnStockMeeting && Economy.StockMeetingRules.InPersonNow(world, player) != null)
+            || (ev.OnBoardInterview && Economy.ManagerSuccessionRules.InterviewNow(world, player) != null);
 
         private static bool HappenedThisYear(World world, EventDefinition ev, Character player) =>
             world.EventHistory.Any(r => r.EventId == ev.Id && r.CharacterId == player.Id && world.Date.WeeksSince(r.Date) < GameDate.WeeksPerYear);
@@ -432,7 +433,7 @@ namespace MistakesLife.Core.Events
             ApplyOption(world, definition, subject, seed, person, optionIndex);
         }
 
-        private void ApplyOption(World world, EventDefinition definition, Character subject, Seed? seed, Character? person, int optionIndex)
+        private void ApplyOption(World world, EventDefinition definition, Character subject, Seed? seed, Character? person, int optionIndex, bool byHabit = false)
         {
             var scope = new EventScope(world, Content, subject, seed, readOnly: false, person)
             {
@@ -443,7 +444,7 @@ namespace MistakesLife.Core.Events
                 effect.Apply(scope);
             }
 
-            Finish(world, definition, subject, seed, optionIndex, person?.Id);
+            Finish(world, definition, subject, seed, optionIndex, person?.Id, byHabit);
         }
 
         /// <summary>
@@ -523,9 +524,17 @@ namespace MistakesLife.Core.Events
                 return;
             }
 
+            var pending = new PendingEvent(definition.Id, subject.Id, world.Date, seed?.Id, options, person?.Id);
+
+            // Vida ágil (P4a): la rutina que llega sola la decide la costumbre, sin detener el tiempo.
+            if (context != null && HabitRules.DecidedByHabit(world, definition, subject, seed))
+            {
+                ApplyOption(world, definition, subject, seed, person, HabitRules.Choose(world, Content, pending), byHabit: true);
+                return;
+            }
+
             // Una decisión chica que llega sola en la semana (no la que el jugador pide) es una carta:
             // no detiene el tiempo y espera al cierre del mes, como mucho MaxCardsPerMonth.
-            var pending = new PendingEvent(definition.Id, subject.Id, world.Date, seed?.Id, options, person?.Id);
             if (context != null && definition.Card && seed == null && subject.Id == world.PlayerId && options.Count == 2
                 && world.Cards.Count(c => c.CharacterId == subject.Id) < MaxCardsPerMonth)
             {
@@ -577,7 +586,13 @@ namespace MistakesLife.Core.Events
         /// El jugador responde una carta (D15-7): como <see cref="Choose"/>, pero la carta sale de la mano
         /// del mes. Lo que pasa se aplica ahora, al responderla.
         /// </summary>
-        public void ChooseCard(World world, PendingEvent card, int optionIndex)
+        public void ChooseCard(World world, PendingEvent card, int optionIndex) => ChooseCard(world, card, optionIndex, false);
+
+        /// <summary>
+        /// Como <see cref="ChooseCard(World, PendingEvent, int)"/>; con <paramref name="byHabit"/> la eligió
+        /// la costumbre (quedó sin responder) y el capítulo lo cuenta así.
+        /// </summary>
+        public void ChooseCard(World world, PendingEvent card, int optionIndex, bool byHabit)
         {
             if (!world.Cards.Contains(card))
             {
@@ -605,16 +620,16 @@ namespace MistakesLife.Core.Events
             if (condition != null && !condition.IsTrue(new EventScope(world, Content, subject, null, readOnly: true, person)))
             {
                 // Desde que llegó la carta algo cambió y esa opción ya no se puede: se anota sin efectos.
-                Finish(world, definition, subject, null, optionIndex, person?.Id);
+                Finish(world, definition, subject, null, optionIndex, person?.Id, byHabit);
                 return;
             }
 
-            ApplyOption(world, definition, subject, null, person, optionIndex);
+            ApplyOption(world, definition, subject, null, person, optionIndex, byHabit);
         }
 
-        private static void Finish(World world, EventDefinition definition, Character subject, Seed? seed, int? option, int? personId = null)
+        private static void Finish(World world, EventDefinition definition, Character subject, Seed? seed, int? option, int? personId = null, bool byHabit = false)
         {
-            world.RecordEvent(new EventRecord(world.Date, definition.Id, subject.Id, option, personId));
+            world.RecordEvent(new EventRecord(world.Date, definition.Id, subject.Id, option, personId, byHabit));
             if (seed != null && seed.IsOpen)
             {
                 world.Seeds.Resolve(seed, world.Date);

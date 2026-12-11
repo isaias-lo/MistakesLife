@@ -76,6 +76,15 @@ namespace MistakesLife.Core.Worlds
         /// </summary>
         public IReadOnlyList<PendingEvent> Cards => _cards;
 
+        /// <summary>La forma de vivir de la partida (P4a): Vida intensa o Vida ágil.</summary>
+        public LifePace Pace { get; internal set; }
+
+        /// <summary>
+        /// La forma de vivir que el jugador eligió en Configuración y que rige al cerrar el año
+        /// (mientras tanto la carpeta muestra el timbre PENDIENTE); null si no hay cambio esperando.
+        /// </summary>
+        public LifePace? NextPace { get; internal set; }
+
         /// <summary>Eventos ya vividos.</summary>
         public IReadOnlyList<EventRecord> EventHistory => _eventHistory;
 

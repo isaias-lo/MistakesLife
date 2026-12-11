@@ -59,6 +59,14 @@ namespace MistakesLife.Core.Saving
                 {
                     var quote = new StockQuote(q.InstrumentId, q.Price) { CompanyId = q.CompanyId, GeneralManagerId = q.GeneralManagerId, ChairId = q.ChairId, LastDividend = q.LastDividend };
                     quote.Restore(q.DayCloses, q.WeekCloses);
+                    if (q.Succession is ManagerSuccessionData s)
+                    {
+                        quote.Succession = new ManagerSuccession(s.CandidateId, s.RivalId, s.OutgoingId, new GameDate(s.InterviewWeek), new GameDate(s.DecisionWeek), s.ViaContacts)
+                        {
+                            Answer = s.Answer, Decided = s.Decided, Won = s.Won,
+                        };
+                    }
+
                     market.Add(quote);
                 }
 
@@ -131,8 +139,11 @@ namespace MistakesLife.Core.Saving
 
             foreach (EventRecordData e in data.EventHistory)
             {
-                world.RecordEvent(new EventRecord(Date(e.Week), e.EventId, e.CharacterId, e.ChosenOption, e.PersonId));
+                world.RecordEvent(new EventRecord(Date(e.Week), e.EventId, e.CharacterId, e.ChosenOption, e.PersonId, e.ByHabit));
             }
+
+            world.Pace = data.Pace == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense;
+            world.NextPace = data.NextPace.HasValue ? (data.NextPace.Value == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense) : (LifePace?)null;
 
             return world;
         }
@@ -210,9 +221,10 @@ namespace MistakesLife.Core.Saving
             character.Job = JobOf(d.Job);
             character.PendingInheritance = d.PendingInheritance;
             character.HeldInheritance = d.HeldInheritance;
+            character.InheritedHomeShare = d.InheritedHomeShare;
             foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
             {
-                character.Inheritances.Add(new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
+                var inheritance = new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
                 {
                     Cash = i.Cash,
                     PensionFund = i.PensionFund,
@@ -225,7 +237,16 @@ namespace MistakesLife.Core.Saving
                     YourShare = i.YourShare,
                     HeldUntilAdult = i.HeldUntilAdult,
                     Pending = i.Pending,
-                });
+                    PriceIndex = i.PriceIndex > 0 ? i.PriceIndex : 1,
+                    HomeShare = i.HomeShare,
+                    HomeChoice = i.HomeChoice ?? string.Empty,
+                };
+                foreach (KeyValuePair<int, decimal> share in i.Shares ?? new Dictionary<int, decimal>())
+                {
+                    inheritance.Shares[share.Key] = share.Value;
+                }
+
+                character.Inheritances.Add(inheritance);
             }
 
             foreach (MedicalEntryData entry in d.MedicalRecord ?? new List<MedicalEntryData>())
@@ -247,6 +268,7 @@ namespace MistakesLife.Core.Saving
                 character.Home = new Economy.OwnedHome(Purchase(owned.Purchase), Date(owned.KeysWeek))
                 {
                     LivesThere = owned.LivesThere,
+                    LastTenantId = owned.LastTenantId,
                     MoveDate = Week(owned.MoveWeek),
                     MovedOn = Week(owned.MovedWeek),
                 };
@@ -265,6 +287,23 @@ namespace MistakesLife.Core.Saving
                         StartedOn = Week(rental.StartedWeek),
                         Deposit = rental.Deposit,
                         EndsOn = Week(rental.EndsWeek),
+                        StopsPayingMonth = rental.StopsPayingMonth,
+                        MonthsIn = rental.MonthsIn,
+                        Trouble = Enum.TryParse(rental.Trouble, out Economy.RentTroubleStage trouble) ? trouble : Economy.RentTroubleStage.None,
+                        MonthsOwed = rental.MonthsOwed,
+                        Owed = rental.Owed,
+                        InstallmentsOffered = rental.InstallmentsOffered,
+                        Installment = rental.Installment,
+                        InstallmentsLeft = rental.InstallmentsLeft,
+                        SuedOn = Week(rental.SuedWeek),
+                        EvictionOn = Week(rental.EvictionWeek),
+                        EarlyRestitution = rental.EarlyRestitution,
+                        CopiedRent = rental.CopiedRent,
+                        CopyVictimId = rental.CopyVictimId,
+                        CopyReported = rental.CopyReported,
+                        CopyFiled = rental.CopyFiled,
+                        AdjustAskIndex = rental.AdjustAskIndex,
+                        AdjustFromIndex = rental.AdjustFromIndex,
                     };
                     homeRental.ApplicantIds.AddRange(rental.ApplicantIds ?? new List<int>());
                     character.Home.Rental = homeRental;
@@ -296,6 +335,7 @@ namespace MistakesLife.Core.Saving
 
             character.NightStep = d.NightStep ?? string.Empty;
             character.NightRide = d.NightRide ?? string.Empty;
+            character.LandlordReview = d.LandlordReview ?? string.Empty;
             foreach (KeyValuePair<int, int> month in d.NightsByMonth ?? new Dictionary<int, int>())
             {
                 character.NightsByMonth[month.Key] = month.Value;
@@ -304,6 +344,24 @@ namespace MistakesLife.Core.Saving
             foreach (PoliceReportData report in d.PoliceReports ?? new List<PoliceReportData>())
             {
                 character.PoliceReports.Add(new Night.PoliceReport(report.Kind, Date(report.Week), report.Filed));
+            }
+
+            if (d.Fraud is FraudCaseData fraud)
+            {
+                character.Fraud = new Night.FraudCase(Date(fraud.Week))
+                {
+                    Transfer = fraud.Transfer,
+                    Loan = fraud.Loan,
+                    LoanDebt = fraud.LoanDebt,
+                    Stocks = fraud.Stocks,
+                    Family = fraud.Family,
+                    FamilyId = fraud.FamilyId,
+                    HadSomeCare = fraud.HadSomeCare,
+                    Claimed = fraud.Claimed,
+                    Refunded = fraud.Refunded,
+                    GraveFault = fraud.GraveFault,
+                    Outcome = fraud.Outcome ?? string.Empty,
+                };
             }
 
             if (d.Disability is DisabilityData disability)

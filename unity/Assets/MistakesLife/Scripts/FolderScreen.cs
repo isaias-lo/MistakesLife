@@ -22,6 +22,7 @@ namespace MistakesLife.Unity
         private RectTransform _top = null!;
         private RectTransform _body = null!;
         private int _tab;
+        private PeoplePhotos? _photos;
 
         public FolderScreen(Transform parent)
         {
@@ -91,6 +92,14 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 Show(presenter, tab);
             });
+
+            // La herencia (F2c-2) no es un papel de una hoja: se abre la ficha completa, con el sobre y el reparto.
+            if (paper.Kind == MistakesLife.Core.Life.PaperRules.Inheritance && presenter.InheritanceSheet(presenter.PaperNumber(index)) is InheritanceView inheritance)
+            {
+                InheritancePaper.Draw(_body, presenter, inheritance, _photos ??= new PeoplePhotos(_parent));
+                Done();
+                return;
+            }
 
             IEnumerable<string> lines = paper.Lines.Where(l => l.Value.Length > 0).Select(l => l.Label + ": " + l.Value);
             RectTransform record = Pieces.Record(_body, paper.Title, lines, paper.Note);
@@ -166,6 +175,8 @@ namespace MistakesLife.Unity
                     return Icons.Studies;
                 case "casa":
                     return Icons.Home;
+                case "dinero":
+                    return Icons.Money;
                 default:
                     return Icons.Health;
             }

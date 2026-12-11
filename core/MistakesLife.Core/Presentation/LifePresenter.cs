@@ -67,7 +67,7 @@ namespace MistakesLife.Core.Presentation
             "ui.nacer.familia.residencia", "ui.nacer.familia.con_abuelos", "ui.nacer.familia.un_hermano", "ui.nacer.familia.una_hermana",
             "ui.nacer.familia.hermanos",
             "ui.nacer.paso", "ui.nacer.siguiente", "ui.nacer.nacer", "ui.nacer.volver", "ui.nacer.como_naces", "ui.nacer.desde_cuando", "ui.nacer.como_vives", "ui.nacer.fila.pais", "ui.nacer.fila.pais_azar", "ui.nacer.fila.comuna", "ui.nacer.fila.comuna_azar", "ui.nacer.fila.familia", "ui.nacer.fila.familia_azar", "ui.nacer.fila.nombre", "ui.nacer.fila.empieza", "ui.nacer.fila.empieza_nacer", "ui.nacer.al_azar", "ui.nacer.al_azar_linea", "ui.nacer.crear", "ui.nacer.crear_linea", "ui.nacer.desde_nace", "ui.nacer.desde_nace_linea", "ui.nacer.desde_18", "ui.nacer.desde_18_linea", "ui.nacer.intensa", "ui.nacer.intensa_linea", "ui.nacer.agil", "ui.nacer.agil_linea", "ui.nacer.pronto", "ui.nacer.elegida",
-            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar",
+            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres", "ui.costumbre.titulo", "ui.costumbre.mas", "ui.costumbre.nota", "ui.costumbre.recorte", "ui.boton.una_semana", "ui.boton.mes_corto",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
@@ -897,6 +897,11 @@ namespace MistakesLife.Core.Presentation
                 return StockMeetingScene(person, captionKey);
             }
 
+            if (momentPlace == ManagerSuccessionRules.InterviewPlace)
+            {
+                return BoardInterviewScene(person, captionKey);
+            }
+
             MapPlaceDefinition? place = Session.Content.MapPlaceOfMoment(momentPlace);
             if (place == null)
             {
@@ -980,6 +985,26 @@ namespace MistakesLife.Core.Presentation
             HomeMemberView? companion = chair == null ? null
                 : Member(chair, T("ui.mercado.junta.preside." + (chair.Sex == Sex.Female ? "f" : "m")), false);
             var outing = new OutingView(StockMeetingRules.MeetingPlace, StockMeetingRules.MeetingShape, where, Member(player, string.Empty, true), companion);
+            return new MomentSceneView(MomentSceneView.Out, null, outing, chair?.Id, caption);
+        }
+
+        /// <summary>
+        /// Mercado 4c: la sala del directorio, en el último piso, donde te entrevistan por la gerencia
+        /// general. Tú en la silla de la punta y, frente a ti, quien preside el directorio.
+        /// </summary>
+        private MomentSceneView BoardInterviewScene(Character? person, string? captionKey)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            Character? chair = person ?? ManagerSuccessionRules.Chair(world, player);
+            StockQuote? quote = ManagerSuccessionRules.QuoteOfOpen(world, player) ?? ManagerSuccessionRules.QuoteOfLast(world, player);
+            string place = quote == null ? T(ManagerSuccessionRules.InterviewPlace)
+                : T(ManagerSuccessionRules.InterviewPlace) + " · " + T(quote.InstrumentId);
+            string where = chair == null ? place : place + " · " + Text("ui.barrio.con", chair.FirstName);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            HomeMemberView? companion = chair == null ? null
+                : Member(chair, T("ui.mercado.junta.preside." + (chair.Sex == Sex.Female ? "f" : "m")), false);
+            var outing = new OutingView(ManagerSuccessionRules.InterviewPlace, ManagerSuccessionRules.InterviewShape, where, Member(player, string.Empty, true), companion);
             return new MomentSceneView(MomentSceneView.Out, null, outing, chair?.Id, caption);
         }
 
@@ -2245,7 +2270,11 @@ namespace MistakesLife.Core.Presentation
                     : purchase != null && appId == purchase.AppId ? purchase.Brand
                     : string.Empty;
                 string name = appId == AppView.BankAppId && brand.Length > 0 ? T(brand) : T(appId);
-                apps.Add(new AppView(appId, name, appUnread, brand));
+                apps.Add(new AppView(appId, name, appUnread, brand)
+                {
+                    // El timbre ATRASADA sobre el ícono del banco (idea 6 de los logos, 07-12-2026).
+                    Late = appId == AppView.BankAppId && CreditScoreRules.MonthsLate(player) > 0,
+                });
             }
 
             return new PhoneView(player.Phone != null, player.Mail != null, unread, apps, player.Chats?.UnreadCount ?? 0);
@@ -5270,7 +5299,11 @@ namespace MistakesLife.Core.Presentation
                     AgeLabel(player, message.Date),
                     WhenLabel(Session.World.Date.WeeksSince(message.Date)),
                     message.Read,
-                    definition?.Attachment == null ? string.Empty : T(definition.Attachment)));
+                    definition?.Attachment == null ? string.Empty : T(definition.Attachment))
+                {
+                    // Quién manda, sin traducir: de ahí el logo de la app o del banco (07-12-2026).
+                    SenderId = definition?.Sender ?? string.Empty,
+                });
             }
 
             return views;
@@ -6273,7 +6306,67 @@ namespace MistakesLife.Core.Presentation
                 .OrderBy(g => g.Key)
                 .Select(g => new ChapterMonthView(T("ui.mes." + g.Key), g.Select(e => T(e.TextKey)).ToList()))
                 .ToList();
-            return new ChapterView(year, text, AgeLabel(player, end), months, best == null ? null : PhotoOf(best, person), year == world.Date.Year);
+            return new ChapterView(year, text, AgeLabel(player, end), months, best == null ? null : PhotoOf(best, person), year == world.Date.Year)
+            {
+                ByHabit = HabitLines(year),
+            };
+        }
+
+        /// <summary>
+        /// Lo que decidió la costumbre ese año (P4a), en orden: el mes, lo que hiciste y por qué ("Como la
+        /// última vez" si repitió lo que elegiste tú antes; "Por cómo eres" si salió de tus rasgos).
+        /// </summary>
+        public IReadOnlyList<HabitLineView> HabitLines(int year) =>
+            HabitLinesBetween(new GameDate((year - 1) * GameDate.WeeksPerYear), new GameDate((year * GameDate.WeeksPerYear) - 1));
+
+        /// <summary>
+        /// Lo que decidió la costumbre en las últimas <paramref name="weeks"/> semanas (P4a): "Lo que pasa"
+        /// en Vida ágil cuenta lo último, con la cara de quien estaba. Vacío si no decidió nada.
+        /// </summary>
+        public IReadOnlyList<HabitLineView> RecentHabits(int weeks)
+        {
+            GameDate now = Session.World.Date;
+            return weeks <= 0 ? Array.Empty<HabitLineView>() : HabitLinesBetween(new GameDate(Math.Max(0, now.TotalWeeks - weeks)), now);
+        }
+
+        /// <summary>Lo que decidió la costumbre entre esas dos fechas (las dos incluidas), en orden.</summary>
+        private IReadOnlyList<HabitLineView> HabitLinesBetween(GameDate from, GameDate to)
+        {
+            World world = Session.World;
+            var lines = new List<HabitLineView>();
+            IReadOnlyList<EventRecord> history = world.EventHistory;
+            for (int i = 0; i < history.Count; i++)
+            {
+                EventRecord record = history[i];
+                if (!record.ByHabit || record.CharacterId != world.PlayerId || record.Date < from || record.Date > to || !record.ChosenOption.HasValue
+                    || !Session.Content.TryGetEvent(record.EventId, out EventDefinition? definition) || definition == null
+                    || record.ChosenOption.Value >= definition.Options.Count)
+                {
+                    continue;
+                }
+
+                bool asLastTime = false;
+                for (int j = i - 1; j >= 0; j--)
+                {
+                    EventRecord before = history[j];
+                    if (before.CharacterId == record.CharacterId && before.EventId == record.EventId && !before.ByHabit && before.ChosenOption.HasValue)
+                    {
+                        asLastTime = before.ChosenOption == record.ChosenOption;
+                        break;
+                    }
+                }
+
+                Character? person = record.PersonId.HasValue && world.TryGetCharacter(record.PersonId.Value, out Character? p) ? p : null;
+                string? name = person == null ? null : PersonName(definition, person);
+                lines.Add(new HabitLineView(
+                    T("ui.mes." + record.Date.Month),
+                    WithPerson(T(definition.Options[record.ChosenOption.Value].TextKey), name),
+                    asLastTime,
+                    T(asLastTime ? "ui.costumbre.como_la_ultima_vez" : "ui.costumbre.por_como_eres"),
+                    person?.Id ?? record.CharacterId));
+            }
+
+            return lines;
         }
 
         /// <summary>El texto de un título sin la persona: dos líneas que titulan igual cuentan como el mismo título.</summary>

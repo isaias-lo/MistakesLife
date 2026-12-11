@@ -35,6 +35,12 @@ namespace MistakesLife.Core.Economy
             }
 
             CareerPositionDefinition previous = content.GetCareerPosition(experience.PositionId);
+            if (previous.ByBoard && previous.Previous != null)
+            {
+                // A gerente general solo nombra un directorio: en otra empresa se entra al cargo más alto.
+                previous = previous.Previous;
+            }
+
             if (previousArea.Id == area.Id)
             {
                 return previous;

@@ -156,5 +156,17 @@
   "correo.chile.casa.postulantes.asunto": "Tienes postulantes para arrendar tu casa",
   "correo.chile.casa.postulantes": "Hola:\n\nTu aviso ya tiene postulantes. Revisa sus fichas en Dónde vives: cuánto ganan, en qué trabajan y lo que dice quien les arrendó antes.\n\nUn consejo de Mi Techo: pide liquidaciones de sueldo y un certificado de deudas antes de firmar. Lo que te muestran no siempre es todo.\n\nEquipo Mi Techo",
   "correo.chile.casa.arriendo_termina.asunto": "Tu arrendatario entregó la casa",
-  "correo.chile.casa.arriendo_termina": "Hola:\n\nTu arrendatario te entregó las llaves y le devolviste la garantía. Tu casa está libre: puedes publicarla de nuevo o mudarte a ella desde Dónde vives.\n\nEquipo Mi Techo"
+  "correo.chile.casa.arriendo_termina": "Hola:\n\nTu arrendatario te entregó las llaves y le devolviste la garantía. Tu casa está libre: puedes publicarla de nuevo o mudarte a ella desde Dónde vives.\n\nEquipo Mi Techo",
+  "correo.chile.casa.demanda.asunto": "Se presentó tu demanda por arriendo impago",
+  "correo.chile.casa.demanda": "Estimado(a):\n\nSe recibió la demanda de cobro de rentas de arrendamiento en procedimiento monitorio (Ley 21.461). Se requerirá a su arrendatario que pague lo adeudado; si no paga ni se opone, se le tendrá por condenado y se ordenará el lanzamiento.\n\nPuede pedir la restitución anticipada del inmueble si está en riesgo.\n\nJuzgado de Letras en lo Civil",
+  "correo.chile.casa.lanzamiento.asunto": "Se cumplió el lanzamiento: su inmueble fue restituido",
+  "correo.chile.casa.lanzamiento": "Estimado(a):\n\nSe cumplió la orden de lanzamiento y el inmueble le fue restituido. La deuda de rentas sigue a su favor; puede cobrarla aparte.\n\nJuzgado de Letras en lo Civil",
+  "correo.chile.casa.aviso_copiado.asunto": "Alerta: un aviso usó las fotos de tu casa",
+  "correo.chile.casa.aviso_copiado": "Hola:\n\nUna persona nos contó que pagó una garantía por un aviso con las fotos de tu casa, publicado por otro perfil. Es una estafa común: piden transferir antes de mostrar la casa.\n\nSi aún no lo haces, repórtalo desde tu aviso para que lo bajemos. Puedes denunciarlo en la PDI.\n\nEquipo Mi Techo",
+  "correo.chile.casa.aviso_falso_bajado.asunto": "Bajamos el aviso falso con tus fotos",
+  "correo.chile.casa.aviso_falso_bajado": "Hola:\n\nGracias por avisarnos. Revisamos el aviso que usaba las fotos de tu casa y lo dimos de baja.\n\nRecuerda: Mi Techo nunca te pedirá transferir antes de visitar.\n\nEquipo Mi Techo",
+  "correo.chile.casa.reajuste.asunto": "Se reajusta el arriendo de tu casa",
+  "correo.chile.casa.reajuste": "Hola:\n\nSegún tu contrato, este mes se reajusta el arriendo con la variación del IPC. Ya lo ves en Dónde vives, con lo que pagaba y lo que paga ahora.\n\nEquipo Mi Techo",
+  "correo.chile.casa.resena.asunto": "Gracias por tu referencia",
+  "correo.chile.casa.resena": "Hola:\n\nGuardamos tu referencia de quien te arrendó. La verán los dueños a los que postule en adelante.\n\nEquipo Mi Techo"
 }

@@ -73,6 +73,7 @@
   },
   {
     "id": "evento.chile.vecino.robo",
+    "importante": true,
     "con": "vecino",
     "lugar": "lugar.casa",
     "condiciones": "jugador.edad >= 18",

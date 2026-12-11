@@ -185,6 +185,34 @@ namespace MistakesLife.Unity
             return Has(id) ? id : null;
         }
 
+        /// <summary>
+        /// El logo de quien manda un correo ("remitente.banco_nacional"), o null si no es una app ni un
+        /// banco. "Tu banco" y su estafa usan el logo de <paramref name="yourBank"/>.
+        /// </summary>
+        public static string? ForSender(string senderId, string? yourBank)
+        {
+            string? id = senderId switch
+            {
+                "remitente.banco" => yourBank,
+                "remitente.banco_falso" => yourBank,
+                "remitente.banco_nacional" => "banco.chile.nacional",
+                "remitente.banco_pacifico" => "banco.chile.pacifico",
+                "remitente.banco_patria" => "banco.argentina.patria",
+                "remitente.banco_porteno" => "banco.argentina.porteno",
+                "remitente.banco_plata" => "banco.argentina.plata",
+                "remitente.mi_techo" => "mitecho",
+                "remitente.mudate" => "mudate",
+                "remitente.instante" => "instante",
+                "remitente.corredora" => "mercado",
+                "remitente.correo" => "correo",
+                _ => null,
+            };
+            return id != null && Has(id) ? id : null;
+        }
+
+        /// <summary>Si quien manda se hace pasar por otro (el correo de estafa): su logo va casi igual.</summary>
+        public static bool IsFakeSender(string senderId) => senderId == "remitente.banco_falso";
+
         /// <summary>Si esa app ya tiene logo.</summary>
         public static bool Has(string appId) => Draw(appId) != null;
     }

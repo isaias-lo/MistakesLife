@@ -90,6 +90,7 @@
   },
   {
     "id": "evento.estudios.volver_a_estudiar",
+    "importante": true,
     "condiciones": "jugador.tiene('decidio_futuro') && jugador.estudia == nada && !jugador.titulado && !jugador.tiene('cambia_de_carrera') && jugador.edad >= 19 && jugador.edad <= 40 && (jugador.trabaja || jugador.tiene('buscando_trabajo'))",
     "probabilidad_anual": 0.25,
     "enfriamiento_semanas": 52,

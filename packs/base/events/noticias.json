@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.estafa_mensaje",
+    "importante": true,
     "condiciones": "jugador.edad >= 25 && jugador.dinero > precio(200000)",
     "probabilidad_anual": 0.1,
     "enfriamiento_semanas": 104,

@@ -61,6 +61,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("carta")]
         public bool Card { get; set; }
 
+        /// <summary>
+        /// Si es true, detiene el tiempo también en Vida ágil aunque no sea día clave (P4a): una decisión
+        /// de rutina que igual marca la vida. Sin esto, en Vida ágil la rutina la decide la costumbre.
+        /// </summary>
+        [JsonProperty("importante")]
+        public bool Important { get; set; }
+
         /// <summary>El tono "grave": algo que sale mal (un despido, un diagnóstico, un juicio).</summary>
         public const string ToneGrave = "grave";
 
@@ -342,6 +349,17 @@ namespace MistakesLife.Core.Content
         /// <summary>Si es el momento de la junta de accionistas en persona.</summary>
         [JsonIgnore]
         public bool OnStockMeeting => Date == StockMeetingDate;
+
+        /// <summary>
+        /// Valor de "fecha" para la entrevista con el directorio por la gerencia general (Mercado,
+        /// parte 4c): el momento pasa la semana de la entrevista (ver
+        /// <see cref="Economy.ManagerSuccessionRules.InterviewNow"/>).
+        /// </summary>
+        public const string BoardInterviewDate = "entrevista_gerencia";
+
+        /// <summary>Si es el momento de la entrevista con el directorio.</summary>
+        [JsonIgnore]
+        public bool OnBoardInterview => Date == BoardInterviewDate;
 
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]

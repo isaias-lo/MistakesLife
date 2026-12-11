@@ -106,5 +106,75 @@ namespace MistakesLife.Core.Content
         /// </summary>
         [JsonProperty("conocido_en_comun")]
         public double KnowsSomeoneChance { get; set; }
+        /// <summary>
+        /// Cuando el arriendo sale mal (D7b-3b-2, aprobado el 08-12-2026): probabilidad de que tu arrendatario
+        /// deje de pagar en algún momento del contrato. Estimación del plan aprobado (8 %), sin estadística pública.
+        /// </summary>
+        [JsonProperty("no_paga")]
+        public double StopsPayingChance { get; set; }
+
+        /// <summary>
+        /// Cuánto pesa lo que diría su arrendador anterior en esa probabilidad: buena, paga tarde y mala
+        /// (por ejemplo [0.5, 1, 2.5]: quien no pagaba antes deja de pagar más). Estimación.
+        /// </summary>
+        [JsonProperty("no_paga_peso_referencia")]
+        public List<double> StopsPayingByReference { get; set; } = new List<double>();
+
+        /// <summary>Entre qué meses del contrato deja de pagar quien no paga ([desde, hasta]). Estimación.</summary>
+        [JsonProperty("no_paga_desde_meses")]
+        public List<int> StopsPayingMonths { get; set; } = new List<int>();
+
+        /// <summary>Probabilidad de que pague lo que debe cuando le cobras por escrito. Estimación.</summary>
+        [JsonProperty("paga_al_cobrar")]
+        public double PaysWhenDemanded { get; set; }
+
+        /// <summary>Probabilidad de que acepte pagar lo que debe en cuotas (idea 3; Isaias eligió la mitad).</summary>
+        [JsonProperty("acepta_cuotas")]
+        public double AcceptsInstallments { get; set; }
+
+        /// <summary>En cuántas cuotas mensuales le ofreces pagar lo que debe. Estimación.</summary>
+        [JsonProperty("cuotas")]
+        public int Installments { get; set; } = 3;
+
+        /// <summary>Lo que cobra un abogado por el juicio de arriendo, en dinero del paquete. Estimación sin fuente.</summary>
+        [JsonProperty("abogado")]
+        public decimal LawyerFee { get; set; }
+
+        /// <summary>
+        /// Cuántos meses dura el juicio hasta el lanzamiento ([desde, hasta]): Chile 2 a 4 (estimación aprobada
+        /// por Isaias: la Ley 21.461 no fija cuánto dura en la práctica), Argentina 6 a 14 con la mediación (estimación).
+        /// </summary>
+        [JsonProperty("juicio_meses")]
+        public List<int> LawsuitMonths { get; set; } = new List<int>();
+
+        /// <summary>
+        /// Si se puede pedir la restitución anticipada (Chile, Ley 21.461): el juez puede devolverte la casa
+        /// antes; en el juego, lo que falta del juicio se acorta a la mitad (estimación).
+        /// </summary>
+        [JsonProperty("restitucion_anticipada")]
+        public bool EarlyRestitution { get; set; }
+
+        /// <summary>La ley con la que se cobra (clave de texto, por ejemplo "ley.chile.devuelveme_mi_casa").</summary>
+        [JsonProperty("ley_cobro")]
+        public string? CollectionLaw { get; set; }
+
+        /// <summary>
+        /// Probabilidad de que copien tu aviso mientras está publicado (idea 10): alguien usa tus fotos a un
+        /// precio que tienta y cobra la garantía antes de mostrar la casa. Estimación (PDI: 779 denuncias de
+        /// arriendos falsos en 2022; no hay tasa por aviso).
+        /// </summary>
+        [JsonProperty("aviso_copiado")]
+        public double CopiedChance { get; set; }
+
+        /// <summary>El precio del aviso falso, como parte de lo que pides (0,7 = 30 % más barato). Estimación.</summary>
+        [JsonProperty("precio_copiado")]
+        public double CopiedPrice { get; set; }
+
+        /// <summary>
+        /// Probabilidad de que tu arrendatario te pida dejar el reajuste en la mitad cuando toca (idea 13).
+        /// Estimación del juego.
+        /// </summary>
+        [JsonProperty("reajuste_pide_medio")]
+        public double AdjustAskChance { get; set; }
     }
 }

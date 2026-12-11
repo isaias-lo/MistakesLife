@@ -135,6 +135,15 @@ namespace MistakesLife.Unity
         private bool _checkMonth;
         private int _monthWeeks;
 
+        /// <summary>Semanas que corrieron en el último toque de avanzar: "Lo que pasa" cuenta lo que hizo tu costumbre en ellas.</summary>
+        private int _habitWeeks;
+
+        /// <summary>Las fotos carnet de "Lo que hiciste por costumbre" (P4a).</summary>
+        private PeoplePhotos? _habitPhotos;
+
+        /// <summary>Cuántas decisiones de la costumbre se ven en el capítulo; el resto queda en el diario.</summary>
+        private const int MaxHabitLines = 4;
+
         /// <summary>
         /// Transparencia de la hoja mientras la carta sube: parte invisible, así nunca se ve
         /// la carta un instante en su lugar final antes de empezar a subir (el "doble toque").
@@ -406,6 +415,7 @@ namespace MistakesLife.Unity
         {
             _checkMonth = true;
             _monthWeeks = weeks;
+            _habitWeeks = weeks;
             Refresh();
         }
 
@@ -1739,6 +1749,16 @@ namespace MistakesLife.Unity
             // nunca aprieta la escena ni las barras (en un celular chico la hoja tiene scroll).
             DrawMonthSheet(presenter);
 
+            // Vida ágil: lo último que hizo tu costumbre en lo que corrió, con la cara de quien estaba.
+            IReadOnlyList<HabitLineView> habits = presenter.RecentHabits(_habitWeeks);
+            if (habits.Count > 0)
+            {
+                HabitLineView last = habits[habits.Count - 1];
+                _habitPhotos ??= new PeoplePhotos(transform);
+                Texture? face = last.PersonId.HasValue ? _habitPhotos.Of(presenter, last.PersonId.Value) : null;
+                Pieces.HabitClipping(_sheetBody, face, presenter.Text("ui.costumbre.recorte", last.Month, last.Reason), last.Choice);
+            }
+
             var lines = new List<JournalLine>(_lastNews);
             if (lines.Count == 0 && _journal.Count > 0)
             {
@@ -2253,7 +2273,8 @@ namespace MistakesLife.Unity
             }
 
             // Regla de forma: listas de cuatro o cinco. Van los últimos meses en que pasó algo.
-            int from = Mathf.Max(0, chapter.Months.Count - MaxChapterMonths);
+            // Con la hoja de la costumbre (boceto A), el capítulo deja solo el último mes: el resto queda en el diario.
+            int from = Mathf.Max(0, chapter.Months.Count - (chapter.ByHabit.Count > 0 ? 1 : MaxChapterMonths));
             for (int i = from; i < chapter.Months.Count; i++)
             {
                 ChapterMonthView month = chapter.Months[i];
@@ -2263,6 +2284,40 @@ namespace MistakesLife.Unity
             if (from > 0 || chapter.Months.Any(m => m.Lines.Count > MaxChapterLines))
             {
                 UiFactory.Label(page, presenter.Text("ui.capitulo.resto"), TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            // Vida ágil (P4a, boceto A aprobado el 10-12-2026): lo que decidió tu costumbre ese año.
+            HabitSheet(presenter, page, presenter.Text("ui.costumbre.titulo"), chapter.ByHabit, true, MaxHabitLines);
+        }
+
+        /// <summary>
+        /// La hoja de lo que hizo tu costumbre: cada decisión con la cara de quien estaba, el mes y el
+        /// timbre de por qué. Con <paramref name="withNote"/>, al pie dice de dónde sale tu costumbre.
+        /// </summary>
+        private void HabitSheet(LifePresenter presenter, RectTransform parent, string title, IReadOnlyList<HabitLineView> lines, bool withNote, int max)
+        {
+            if (lines.Count == 0)
+            {
+                return;
+            }
+
+            _habitPhotos ??= new PeoplePhotos(transform);
+            RectTransform sheet = Pieces.HabitSheet(parent, title, lines.Count);
+            for (int i = Mathf.Max(0, lines.Count - max); i < lines.Count; i++)
+            {
+                HabitLineView line = lines[i];
+                Texture? face = line.PersonId.HasValue ? _habitPhotos.Of(presenter, line.PersonId.Value) : null;
+                Pieces.HabitLine(sheet, face, line.Month, line.Choice, line.Reason, line.AsLastTime);
+            }
+
+            if (lines.Count > max)
+            {
+                UiFactory.Label(sheet, presenter.Text("ui.costumbre.mas", lines.Count - max), TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            if (withNote)
+            {
+                UiFactory.Label(sheet, presenter.Text("ui.costumbre.nota"), TextSize.Note, Theme.PaperMutedInk);
             }
         }
 
@@ -2727,7 +2782,11 @@ namespace MistakesLife.Unity
             ChapterView? chosen = null;
             foreach (ChapterView chapter in _presenter!.Chapters())
             {
-                if (!chapter.IsOpen && (chosen == null || chapter.Photo?.Place != null || chosen.Photo?.Place == null))
+                // En Vida ágil, el último año con algo hecho por costumbre (P4a), para que se vea su hoja.
+                bool habits = chapter.ByHabit.Count > 0;
+                bool chosenHabits = chosen != null && chosen.ByHabit.Count > 0;
+                if (!chapter.IsOpen && (chosen == null || (habits && !chosenHabits)
+                    || (habits == chosenHabits && (chapter.Photo?.Place != null || chosen.Photo?.Place == null))))
                 {
                     chosen = chapter;
                 }
@@ -2836,14 +2895,19 @@ namespace MistakesLife.Unity
                 }
 
                 // Los botones rectos de las piezas comunes (D15-2): amarillo el tuyo, borde de tinta el otro.
-                Button month = Pieces.Button(row, presenter.Text("ui.boton.un_mes"), ButtonKind.Primary, AdvanceMonth);
-                LayoutElement monthSize = month.GetComponent<LayoutElement>();
-                monthSize.flexibleWidth = 1;
-                monthSize.minHeight = 138;
-                Button year = Pieces.Button(row, presenter.Text("ui.boton.un_ano"), ButtonKind.Secondary, AdvanceYear);
-                LayoutElement yearSize = year.GetComponent<LayoutElement>();
-                yearSize.minWidth = yearSize.preferredWidth = 260;
-                yearSize.minHeight = 138;
+                // Cada forma de vivir avanza a su paso (P4a, aprobado el 10-12-2026): Vida intensa una
+                // semana o un mes; Vida ágil un mes o un año.
+                bool agile = presenter.Session.Pace == MistakesLife.Core.Worlds.LifePace.Agile;
+                Button wide = Pieces.Button(row, presenter.Text(agile ? "ui.boton.un_mes" : "ui.boton.una_semana"), ButtonKind.Primary,
+                    agile ? (UnityEngine.Events.UnityAction)AdvanceMonth : AdvanceWeek);
+                LayoutElement wideSize = wide.GetComponent<LayoutElement>();
+                wideSize.flexibleWidth = 1;
+                wideSize.minHeight = 138;
+                Button side = Pieces.Button(row, presenter.Text(agile ? "ui.boton.un_ano" : "ui.boton.mes_corto"), ButtonKind.Secondary,
+                    agile ? (UnityEngine.Events.UnityAction)AdvanceYear : AdvanceMonth);
+                LayoutElement sideSize = side.GetComponent<LayoutElement>();
+                sideSize.minWidth = sideSize.preferredWidth = 260;
+                sideSize.minHeight = 138;
             }
             else if (life.Phase == LifePhase.Over)
             {
@@ -2893,19 +2957,31 @@ namespace MistakesLife.Unity
             });
         }
 
-        /// <summary>"Seguir un mes": hasta el mes que viene, o antes si pasa algo importante.</summary>
-        private void AdvanceMonth() => Advance(false);
+        /// <summary>"Una semana" (Vida intensa): la semana que viene, o antes si pasa algo importante.</summary>
+        private void AdvanceWeek() => Advance(AdvanceStep.Week);
 
-        /// <summary>"Un año": un año entero, o menos si pasa algo importante.</summary>
-        private void AdvanceYear() => Advance(true);
+        /// <summary>"Seguir un mes" / "Un mes": hasta el mes que viene, o antes si pasa algo importante.</summary>
+        private void AdvanceMonth() => Advance(AdvanceStep.Month);
 
-        /// <summary>Avanza un mes o, con <paramref name="year"/>, un año; los dos se detienen si pasa algo importante.</summary>
-        private void Advance(bool year)
+        /// <summary>"Un año" (Vida ágil): un año entero, o menos si pasa algo importante.</summary>
+        private void AdvanceYear() => Advance(AdvanceStep.Year);
+
+        /// <summary>Cuánto avanza un toque.</summary>
+        private enum AdvanceStep
+        {
+            Week,
+            Month,
+            Year,
+        }
+
+        /// <summary>Avanza una semana, un mes o un año; se detiene si pasa algo importante.</summary>
+        private void Advance(AdvanceStep step)
         {
             Sounds.Play(Sound.WoodKnock);
             LifeSnapshot before = _presenter!.Snapshot();
             StudyMark studiesBefore = StudyMark.Of(_presenter);
-            int weeks = year ? _presenter.AdvanceYear() : _presenter.AdvanceMonth();
+            int weeks = step == AdvanceStep.Year ? _presenter.AdvanceYear() : step == AdvanceStep.Month ? _presenter.AdvanceMonth() : _presenter.AdvanceWeek();
+            _habitWeeks = weeks;
             ChapterView? closed = _presenter.TakeClosedChapter();
             if (closed != null)
             {

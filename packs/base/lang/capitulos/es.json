@@ -107,5 +107,8 @@
   "capitulo.familia.sin_papas_residencia": "El año en que me fui a una residencia",
   "capitulo.familia.pension_fijada": "El año de la pensión de alimentos",
   "capitulo.familia.pension_no_llego": "El año en que la pensión no llegó",
-  "capitulo.familia.hermanastros": "El año en que la familia se agrandó"
+  "capitulo.familia.hermanastros": "El año en que la familia se agrandó",
+  "capitulo.herencia.casa.conservar": "El año en que no vendiste la casa",
+  "capitulo.herencia.casa.vender": "El año en que se vendió la casa",
+  "capitulo.herencia.casa.vender_parte": "El año en que vendiste tu parte"
 }

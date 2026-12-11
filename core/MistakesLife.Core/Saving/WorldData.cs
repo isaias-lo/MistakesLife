@@ -40,6 +40,12 @@ namespace MistakesLife.Core.Saving
         /// <summary>Las decisiones chicas del mes que esperan como cartas (null en guardados viejos o sin cartas).</summary>
         public List<PendingEventData>? Cards { get; set; }
 
+        /// <summary>La forma de vivir (desde la versión 107; 0 = Vida intensa).</summary>
+        public int Pace { get; set; }
+
+        /// <summary>La forma de vivir que rige al cerrar el año, si el jugador la cambió (desde la versión 107).</summary>
+        public int? NextPace { get; set; }
+
         public List<EventRecordData> EventHistory { get; set; } = new List<EventRecordData>();
 
         /// <summary>Las empresas que conoce el mundo (desde la versión 6).</summary>

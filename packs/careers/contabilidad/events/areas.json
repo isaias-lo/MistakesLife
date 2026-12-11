@@ -259,6 +259,7 @@
   },
   {
     "id": "evento.contabilidad.especializarse",
+    "importante": true,
     "veces_maximas": 3,
     "condiciones": "jugador.area != nada && jugador.tiene('trabaja_contabilidad') && jugador.meses_en_cargo >= 12",
     "probabilidad_anual": 0.2,
@@ -309,6 +310,7 @@
   },
   {
     "id": "evento.contabilidad.cambiar_area",
+    "importante": true,
     "veces_maximas": 3,
     "condiciones": "jugador.area != nada && jugador.tiene('trabaja_contabilidad') && jugador.meses_en_cargo >= 12",
     "probabilidad_anual": 0.15,

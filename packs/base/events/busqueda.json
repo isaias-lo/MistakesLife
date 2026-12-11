@@ -176,6 +176,7 @@
   },
   {
     "id": "evento.busqueda.entrevista",
+    "importante": true,
     "condiciones": "jugador.entrevista_pendiente && !jugador.entrevista_por_llamada && !jugador.cita_entrevista",
     "probabilidad_anual": 1,
     "variantes": [
@@ -219,6 +220,7 @@
   },
   {
     "id": "evento.busqueda.llamada",
+    "importante": true,
     "lugar": "lugar.casa",
     "condiciones": "jugador.llamada_entrante",
     "probabilidad_anual": 1,
@@ -242,6 +244,7 @@
   },
   {
     "id": "evento.busqueda.oferta",
+    "importante": true,
     "condiciones": "jugador.tiene_oferta && !jugador.oferta_negociada && !jugador.oferta_en_persona && !jugador.oferta_por_correo",
     "probabilidad_anual": 1,
     "variantes": [
@@ -288,6 +291,7 @@
   },
   {
     "id": "evento.busqueda.contraoferta_mejor",
+    "importante": true,
     "condiciones": "jugador.tiene_oferta && jugador.oferta_negociada && jugador.oferta_mejorada && !jugador.oferta_en_persona && !jugador.oferta_por_correo",
     "probabilidad_anual": 1,
     "opciones": [
@@ -322,6 +326,7 @@
   },
   {
     "id": "evento.busqueda.contraoferta_igual",
+    "importante": true,
     "condiciones": "jugador.tiene_oferta && jugador.oferta_negociada && !jugador.oferta_mejorada && !jugador.oferta_en_persona && !jugador.oferta_por_correo",
     "probabilidad_anual": 1,
     "opciones": [
@@ -426,6 +431,7 @@
   },
   {
     "id": "evento.busqueda.entrevista_presencial",
+    "importante": true,
     "lugar": "lugar.entrevista",
     "con": "entrevistador",
     "condiciones": "jugador.dia_de_entrevista",
@@ -450,6 +456,7 @@
   },
   {
     "id": "evento.busqueda.oferta_en_persona",
+    "importante": true,
     "lugar": "lugar.entrevista",
     "con": "entrevistador",
     "condiciones": "jugador.tiene_oferta && jugador.oferta_en_persona && !jugador.oferta_negociada",
@@ -489,6 +496,7 @@
   },
   {
     "id": "evento.busqueda.contraoferta_en_persona_mejor",
+    "importante": true,
     "lugar": "lugar.entrevista",
     "con": "entrevistador",
     "condiciones": "jugador.tiene_oferta && jugador.oferta_en_persona && jugador.oferta_negociada && jugador.oferta_mejorada",
@@ -514,6 +522,7 @@
   },
   {
     "id": "evento.busqueda.contraoferta_en_persona_igual",
+    "importante": true,
     "lugar": "lugar.entrevista",
     "con": "entrevistador",
     "condiciones": "jugador.tiene_oferta && jugador.oferta_en_persona && jugador.oferta_negociada && !jugador.oferta_mejorada",
@@ -539,6 +548,7 @@
   },
   {
     "id": "evento.busqueda.carta_oferta",
+    "importante": true,
     "lugar": "lugar.casa",
     "condiciones": "jugador.tiene_oferta && jugador.oferta_por_correo && !jugador.correo_en_camino && !jugador.oferta_negociada",
     "fecha": "entrevista_presencial",
@@ -570,6 +580,7 @@
   },
   {
     "id": "evento.busqueda.carta_respuesta_mejor",
+    "importante": true,
     "lugar": "lugar.casa",
     "condiciones": "jugador.tiene_oferta && jugador.oferta_por_correo && !jugador.correo_en_camino && jugador.oferta_negociada && jugador.oferta_mejorada",
     "fecha": "entrevista_presencial",
@@ -594,6 +605,7 @@
   },
   {
     "id": "evento.busqueda.carta_respuesta_igual",
+    "importante": true,
     "lugar": "lugar.casa",
     "condiciones": "jugador.tiene_oferta && jugador.oferta_por_correo && !jugador.correo_en_camino && jugador.oferta_negociada && !jugador.oferta_mejorada",
     "fecha": "entrevista_presencial",

@@ -248,5 +248,25 @@
     "diario": "diario.chile.noche.hurto_billetera",
     "titulo": "capitulo.chile.noche.hurto_billetera",
     "peso": 2
+  },
+  {
+    "diario": "diario.chile.noche.fraude",
+    "titulo": "capitulo.chile.noche.fraude",
+    "peso": 7
+  },
+  {
+    "diario": "diario.chile.noche.fraude_perdido",
+    "titulo": "capitulo.chile.noche.fraude_perdido",
+    "peso": 6
+  },
+  {
+    "diario": "diario.chile.noche.fraude_sin_reclamo",
+    "titulo": "capitulo.chile.noche.fraude",
+    "peso": 5
+  },
+  {
+    "diario": "diario.bolsa.gerencia.nombrado",
+    "titulo": "capitulo.chile.gerencia_general",
+    "peso": 8
   }
 ]

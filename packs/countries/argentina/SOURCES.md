@@ -270,6 +270,13 @@ Revisado el 06-12-2026.
 | Edad de los interesados | — | `edad_postulantes` [24, 60]: **estimación** |
 | Algunos postulantes piden rebaja; si les ofrecés quedarse al medio, a veces aceptan (idea 3 del rediseño, 07-12-2026) | — (en un alquiler se negocia, pero no hay estadística pública) | `pide_rebaja` 0,25, `rebaja` 0,05, `acepta_al_medio` 0,5: **estimaciones** |
 | Un postulante a veces conoce a alguien de tu gente (idea 4) | — | `conocido_en_comun` 0,15: **estimación** |
+| Inquilino que deja de pagar (D7b-3b-2) | — | `no_paga` 0,08, `no_paga_peso_referencia` [0,5; 1; 2,5], `no_paga_desde_meses` [2, 10]: **estimación** |
+| Aviso copiado con tus fotos (idea 10): cobran el depósito antes de mostrar la casa | Estafa conocida en portales de alquiler (sin estadística pública en Argentina) | `aviso_copiado` 0,03 por aviso y `precio_copiado` 0,7: **estimaciones** (las mismas de Chile) |
+| El inquilino pide dejar el ajuste en la mitad (idea 13) | — | `reajuste_pide_medio` 0,25: **estimación** |
+| Paga al intimarlo por carta documento | — | `paga_al_cobrar` 0,3: **estimación** |
+| Acepta pagar en cuotas | Decisión de Isaias (08-12-2026) | `acepta_cuotas` 0,5; `cuotas` 3: **estimación** |
+| Abogado del juicio de desalojo | — | `abogado` $1.500.000 (precios de fines de 2024): **estimación sin fuente** |
+| Intimación previa de pago (al menos 10 días corridos), mediación obligatoria y juicio de desalojo | Código Civil y Comercial art. 1222; La Nación (08-2025) | `juicio_meses` [6, 14] con la mediación: **estimación** de calculadoras de juicios (hacecuentas.com), sin dato oficial |
 | Franja de lo que se alquila en tu barrio (idea 1): el alquiler típico ±5 % | El mismo rango ±5 % del valor de tu casa, aprobado por Isaias el 06-12-2026 | **estimación** (código: `LifePresenter.BandHalf`) |
 | Lo que te rinde tu casa (idea 5) se compara con el plazo fijo del paquete | el plazo fijo, `tasa_real` de este archivo | Arriendo × 12 / valor de hoy |
 | Ganancias por el alquiler | — | Todavía no se cobra (**simplificación**: el juego no tiene Ganancias de personas) |

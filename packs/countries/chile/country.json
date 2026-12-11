@@ -223,7 +223,7 @@
         "semanas_visita": 1, "rebaja_oferta": 0.05, "semanas_respuesta_oferta": 2, "acepta_oferta": 0.4, "acepta_por_sobreprecio": 3,
         "suma_pareja": { "semanas_respuesta": 1, "semanas_volver_a_preguntar": 8, "carino_minimo": 60, "confianza_minima": 50,
           "renta_pareja_con_union": 16, "renta_titular_sin_union": 50, "renta_conjunta_sin_union": 70 },
-        "arrendar_casa": { "precios": [-0.05, 0, 0.1], "postulantes_por_precio": [4, 3, 1], "semanas_postulantes": 2, "semanas_postulantes_corredor": 1, "garantia_meses": [1, 2], "comision_meses": 0.5, "impuesto_comision": 0.19, "plazo_meses": 12, "aviso_meses": 2, "aviso_meses_por_ano": 1, "aviso_meses_maximo": 6, "referencia_miente": 0.2, "exento_renta_hasta_m2": 140, "edad_postulantes": [24, 60], "pide_rebaja": 0.25, "rebaja": 0.05, "acepta_al_medio": 0.5, "conocido_en_comun": 0.15 },
+        "arrendar_casa": { "precios": [-0.05, 0, 0.1], "postulantes_por_precio": [4, 3, 1], "semanas_postulantes": 2, "semanas_postulantes_corredor": 1, "garantia_meses": [1, 2], "comision_meses": 0.5, "impuesto_comision": 0.19, "plazo_meses": 12, "aviso_meses": 2, "aviso_meses_por_ano": 1, "aviso_meses_maximo": 6, "referencia_miente": 0.2, "exento_renta_hasta_m2": 140, "edad_postulantes": [24, 60], "pide_rebaja": 0.25, "rebaja": 0.05, "acepta_al_medio": 0.5, "conocido_en_comun": 0.15, "no_paga": 0.08, "no_paga_peso_referencia": [0.5, 1, 2.5], "no_paga_desde_meses": [2, 10], "paga_al_cobrar": 0.3, "acepta_cuotas": 0.5, "cuotas": 3, "abogado": 450000, "juicio_meses": [2, 4], "restitucion_anticipada": true, "ley_cobro": "ley.chile.devuelveme_mi_casa", "aviso_copiado": 0.03, "precio_copiado": 0.7, "reajuste_pide_medio": 0.25 },
         "valor_casa": { "alza_anual": 0.029, "variacion_anual": 0.03, "rango": 0.05 },
         "impuestos_casa": [ { "id": "impuesto.chile.contribuciones", "parte_avaluo": 0.45, "exento": 61711570, "tramos": [ { "hasta": 173880633, "tasa": 0.00893 }, { "tasa": 0.01042 } ], "meses": [4, 6, 9, 11], "exento_desde_edad": 65 } ],
         "tramites": { "semanas_promesa": [1, 2], "garantia": 0.1, "semanas_firmar": 9, "semanas_firmar_largo": 13, "acepta_clausula": 0.6, "semanas_respuesta": 1,
@@ -270,6 +270,12 @@
         { "id": "compra.con_antojos", "costo_persona": 107616, "aporta": { "animo": 1, "salud": -2 } }
       ] },
     "servicios": [
+      { "id": "servicio.seguro_celular", "icono": "🛡️", "presupuesto": "tu", "condiciones": "jugador.edad >= 18", "opciones": [
+        { "id": "servicio.seguro_celular.robo", "precio": 13590 }
+      ] },
+      { "id": "servicio.seguro_banco", "icono": "🏦", "presupuesto": "tu", "condiciones": "jugador.tiene_cuenta", "opciones": [
+        { "id": "servicio.seguro_banco.apoyo", "precio": 8300 }
+      ] },
       { "id": "servicio.celular", "icono": "📱", "presupuesto": "tu", "condiciones": "jugador.tiene_celular || jugador.servicio('servicio.celular') != 'servicio.celular.prepago'", "opciones": [
         { "id": "servicio.celular.prepago", "precio": 5990 },
         { "id": "servicio.celular.plan", "precio": 12990 },
@@ -516,6 +522,7 @@
       "iva_comision": 0.19,
       "semana_dividendo": 19,
       "junta": { "semana": 16, "aviso_semanas": 2, "controlador": 0.52, "fondos": 0.18, "en_contra_max": 0.04, "sillas": 7 },
+      "gerencia": { "salida_anual": 0.147, "internos": 0.8, "sueldo": 16400000, "meses_minimos": 24, "desempeno_minimo": 65, "por_conocidos": 0.35, "peso_conocidos": 0.5, "confianza_minima": 55, "semanas_entrevista": 2, "semanas_decision": 2, "meses_resultados": [3, 5, 8, 11] },
       "vigencia_orden_semanas": 4,
       "fondo_indice": "fondo.chile.acciones_chile",
       "compra_en_desplome": 0.1,
@@ -659,6 +666,21 @@
       { "id": "vuelta.caminar", "precio": 0, "riesgos": { "hurto": 0.008, "asalto": 0.005, "caida": 0.003 } },
       { "id": "vuelta.quedarse", "precio": 0, "riesgos": {} },
       { "id": "vuelta.auto", "precio": 0, "marca": "tiene_auto", "riesgos": { "choque": 0.004 } }
-    ]
+    ],
+    "fraude": {
+      "probabilidad_descuidado": 0.5,
+      "probabilidad_cuidado": 0.05,
+      "transferencia": 480000,
+      "credito": 2000000,
+      "credito_meses": 36,
+      "familia": 150000,
+      "umbral": 35,
+      "valor_unidad": 41340,
+      "abogado": 450000,
+      "deducible_celular": 155990,
+      "seguro_celular": "servicio.seguro_celular",
+      "seguro_banco": "servicio.seguro_banco",
+      "causa": "causa.chile.fraude_bancario"
+    }
   }
 }

@@ -215,6 +215,18 @@ namespace MistakesLife.Unity
         /// <summary>Tinta de algo malo sobre el papel.</summary>
         public static readonly Color BadPaperInk = UiFactory.Hex(0x8C1210);
 
+        /// <summary>El papel más claro de "Lo que hiciste por costumbre" en el capítulo (P4a, boceto A aprobado el 10-12-2026).</summary>
+        public static readonly Color HabitPaper = UiFactory.Hex(0xE8DFCC);
+
+        /// <summary>El timbre "Como la última vez": azul Pacífico, porque repite lo que elegiste tú.</summary>
+        public static readonly Color HabitLastInk = UiFactory.Hex(0x0F4C5C);
+
+        /// <summary>El timbre "Por cómo eres": tinta ocre oscura sobre amarillo claro (el texto dice cuál es).</summary>
+        public static readonly Color HabitYouInk = UiFactory.Hex(0x6B4E00);
+
+        /// <summary>El fondo del timbre "Por cómo eres".</summary>
+        public static readonly Color HabitYouBack = new Color(0.949f, 0.863f, 0.227f, 0.35f);
+
         // ─── Las franjas de título de cada sección ───
         // Desde la identidad del 29-11-2026 ya no hay un color por sección: cada pantalla es una
         // página del mismo diario. Los nombres quedan para que el cambio de forma (D15) las reemplace.
@@ -261,6 +273,18 @@ namespace MistakesLife.Unity
         private static readonly Color BudgetMove = UiFactory.Hex(0x6FA8C9);
         private static readonly Color BudgetYou = UiFactory.Hex(0xB58BC4);
         private static readonly Color BudgetSaved = UiFactory.Hex(0x5E7FC4);
+
+        /// <summary>
+        /// El reparto de una herencia (F2c-2, idea 14): tu parte en amarillo (lo tuyo) y la de cada otro heredero
+        /// en un tono apagado distinto, siempre con su nombre al lado (el color nunca va solo).
+        /// </summary>
+        public static Color InheritanceSlice(int order, bool you) =>
+            you ? Accent : InheritanceOthers[order % InheritanceOthers.Length];
+
+        private static readonly Color[] InheritanceOthers =
+        {
+            UiFactory.Hex(0xC98B5E), UiFactory.Hex(0x6FA8C9), UiFactory.Hex(0xB58BC4), UiFactory.Hex(0x5E7FC4), UiFactory.Hex(0x8F8A83),
+        };
 
         /// <summary>El cuadro detrás del ícono de un gasto en tu presupuesto.</summary>
         public static readonly Color BudgetIconTile = UiFactory.Hex(0x2C2824);
@@ -683,6 +707,15 @@ namespace MistakesLife.Unity
             "mudate" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x0F2330),
             _ => Color.white,
         };
+
+        /// <summary>
+        /// El cuadro del logo falso de una estafa (idea 5 de los logos): el mismo color de la app, un poco
+        /// más claro, para que se parezca sin ser igual.
+        /// </summary>
+        public static Color AppLogoFakeTile(string appId) => Color.Lerp(AppLogoTile(appId), Color.white, FakeLogoLighten);
+
+        /// <summary>Cuánto más claro es el cuadro del logo falso.</summary>
+        private const float FakeLogoLighten = 0.16f;
 
         /// <summary>
         /// El símbolo suelto, sin su cuadro (en la franja de una app o sobre una foto): el color de la app

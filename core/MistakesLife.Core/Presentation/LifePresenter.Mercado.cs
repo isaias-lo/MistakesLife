@@ -170,7 +170,7 @@ namespace MistakesLife.Core.Presentation
             string unit = T("ui.mercado.unidades." + instrument.Kind);
             IReadOnlyList<MercadoChartView> charts = MercadoCharts(quote.DayCloses.Select(c => (double)c).ToList(), quote.WeekCloses.Select(c => (double)c).ToList(), before,
                 v => MercadoPrice((decimal)v), market.Events.Where(e => e.InstrumentId == instrumentId).ToList(), market.DaysClosed);
-            return new MercadoCardView(
+            var view = new MercadoCardView(
                 row,
                 T("ui.mercado.tipo." + instrument.Kind),
                 charts[1].Change,
@@ -187,6 +187,8 @@ namespace MistakesLife.Core.Presentation
                 unit,
                 StockTipRules.Active(world, player, instrumentId) is StockTip tip ? MercadoTip(tip) : null,
                 MercadoMeetingOf(definition, instrumentId));
+            view.Career = MercadoCareerOf(quote);
+            return view;
         }
 
         /// <summary>
@@ -416,6 +418,8 @@ namespace MistakesLife.Core.Presentation
                     return T("ui.mercado.no.cantidad");
                 case StockMarketRules.Refusal.TooManyOrders:
                     return Text("ui.mercado.no.ordenes", StockMarketRules.MaxOrders);
+                case StockMarketRules.Refusal.Blackout:
+                    return T("ui.mercado.no.bloqueo");
                 default:
                     return T("ui.mercado.no.otro");
             }

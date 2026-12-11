@@ -623,6 +623,7 @@ namespace MistakesLife.Unity.Editor
             count += ClosedFile(content, folder);
             count += MonthSheet(content, folder);
             count += DecisionCards(content, folder);
+            count += AgileLife(content, folder);
 
             // Los estudios: la libreta y el curso del colegio, y la libreta, la sección y la malla de la U.
             count += Studies(content, folder);
@@ -684,6 +685,7 @@ namespace MistakesLife.Unity.Editor
             count += MomentScenes(content, folder);
             count += DisabilityBoard(content, folder);
             count += StockMeetingRoom(content, folder);
+            count += GeneralManagerRoom(content, folder);
             count += MomentTones(content, folder);
             return count;
         }
@@ -931,6 +933,112 @@ namespace MistakesLife.Unity.Editor
             }
 
             Debug.LogWarning("Capturas: no llegó la junta en persona; no sale pantalla-mercado-junta-salon.png.");
+            return count;
+        }
+
+        /// <summary>
+        /// Mercado 4c: el camino a gerente general en la ficha de tu empresa (pantalla-mercado-gerencia.png),
+        /// la entrevista en la sala del directorio (pantalla-mercado-gerencia-sala.png) y la ficha
+        /// cuando el directorio ya decidió (pantalla-mercado-gerencia-decision.png). Usa una vida propia
+        /// de Chile, de 40 años, que trabaja de gerente de finanzas en el Hotel Cordillera cuando su
+        /// gerente general se va.
+        /// </summary>
+        private static int GeneralManagerRoom(ContentDatabase content, string folder)
+        {
+            const string share = "accion.chile.hotel_cordillera";
+            var life = new LifePresenter(new LifeSession(content, 3600, "pais.chile"));
+            for (int step = 0; step < 1000 && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 40; step++)
+            {
+                if (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(0);
+                }
+                else
+                {
+                    life.AdvanceUntilSomething();
+                }
+            }
+
+            while (life.Phase == LifePhase.Choosing)
+            {
+                life.Choose(0);
+            }
+
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (life.Phase == LifePhase.Over || player.Residence?.CountryId != "pais.chile")
+            {
+                Debug.LogWarning("Capturas: la vida de Chile no llegó a los 40; no sale pantalla-mercado-gerencia.png.");
+                return 0;
+            }
+
+            var scope = new EventScope(world, content, player, null, readOnly: false);
+            Effect.Parse("jugador.dar_celular()").Apply(scope);
+            MistakesLife.Core.Devices.PhoneRules.CreateMail(world, player);
+            if (player.Account == null)
+            {
+                Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(scope);
+            }
+
+            player.Money = 5000000m;
+            MistakesLife.Core.Economy.StockMarket market = MistakesLife.Core.Economy.StockMarketRules.Ensure(world, content, "pais.chile")!;
+            MistakesLife.Core.Economy.StockQuote? quote = market.Quote(share);
+            MistakesLife.Core.Economy.Company? company = quote == null ? null : world.CompanyById(quote.CompanyId);
+            if (company == null || MistakesLife.Core.Economy.ManagerSuccessionRules.WorkAt(world, content, player, share, "carrera.contabilidad.cargo.gerente_finanzas", 30, 85) == null)
+            {
+                Debug.LogWarning("Capturas: no se pudo poner a la vida en el Hotel Cordillera; no sale pantalla-mercado-gerencia.png.");
+                return 0;
+            }
+
+            MistakesLife.Core.Economy.StockMarketRules.Buy(world, content, player, share, 300);
+            MistakesLife.Core.Characters.Character? manager = MistakesLife.Core.Economy.StockMarketRules.ManagerFor(world, content, company);
+            if (manager != null)
+            {
+                manager.Job = null;
+            }
+
+            MistakesLife.Core.Economy.StockMarketRules.EnsureManagers(world, content, market, content.GetCountry("pais.chile").Economy!.StockMarket!);
+            int count = 0;
+            _mercadoInstrument = share;
+            MercadoScreen.ShowCareerForCapture = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-gerencia.png"), phone: PhoneCapture.MercadoCard);
+                bool interviewed = false;
+                for (int step = 0; step < 60 && quote!.Succession != null && quote.Succession.IsOpen; step++)
+                {
+                    if (life.Phase != LifePhase.Choosing)
+                    {
+                        life.AdvanceWeek();
+                        continue;
+                    }
+
+                    if (!interviewed && life.Session.Pending?.EventId == "evento.chile.bolsa.entrevista_gerencia")
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-gerencia-sala.png"));
+                        interviewed = true;
+                    }
+
+                    life.Choose(0);
+                }
+
+                while (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(0);
+                }
+
+                if (!interviewed)
+                {
+                    Debug.LogWarning("Capturas: no llegó la entrevista con el directorio; no sale pantalla-mercado-gerencia-sala.png.");
+                }
+
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-gerencia-decision.png"), phone: PhoneCapture.MercadoCard);
+            }
+            finally
+            {
+                MercadoScreen.ShowCareerForCapture = false;
+            }
+
             return count;
         }
 
@@ -1643,13 +1751,44 @@ namespace MistakesLife.Unity.Editor
             player.Home.LivesThere = false;
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendar.png"), housing: "arrendar", housingCommune: communeId);
             MistakesLife.Core.Economy.HomeRentalRules.List(world, content, player, 1, 1, true);
+
+            // D7b-3b-2 (idea 10): un aviso copió tus fotos; primero lo ves en "Avisos parecidos al tuyo", y
+            // cuando llegan los postulantes alguien ya cayó. Después lo bajas y pones la denuncia.
+            MistakesLife.Core.Economy.HomeRental listed = player.Home.Rental!;
+            listed.CopiedRent = MistakesLife.Core.Economy.HomeRentalRules.Rounded(listed.BaseRent * 0.7m);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-aviso-falso.png"), housing: "arrendar", housingCommune: communeId);
             MistakesLife.Core.Economy.HomeRentalRules.ReceiveApplicants(world, content, player);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-aviso-copiado.png"), housing: "arrendar", housingCommune: communeId);
+            MistakesLife.Core.Economy.CopiedListingRules.TakeDown(world, player);
+            MistakesLife.Core.Economy.CopiedListingRules.Report(world, player);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendar-postulantes.png"), housing: "arrendar", housingCommune: communeId);
             IReadOnlyList<MistakesLife.Core.Characters.Character> applicants = MistakesLife.Core.Economy.HomeRentalRules.Applicants(world, player);
             if (applicants.Count > 0)
             {
                 MistakesLife.Core.Economy.HomeRentalRules.Accept(world, content, player, applicants[0]);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arrendada.png"), housing: "arrendar", housingCommune: communeId);
+
+                // El reajuste con contraoferta (idea 13): sube 6 % y te pide dejarlo en la mitad.
+                MistakesLife.Core.Economy.HomeRental adjusted = player.Home.Rental!;
+                adjusted.AdjustFromIndex = adjusted.AdjustedPriceIndex;
+                adjusted.AdjustedPriceIndex *= 1.06;
+                adjusted.AdjustAskIndex = adjusted.AdjustFromIndex * 1.03;
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-reajuste.png"), housing: "arrendar", housingCommune: communeId);
+                MistakesLife.Core.Economy.RentAdjustmentRules.Answer(world, player, true);
+
+                // Cuando el arriendo sale mal (D7b-3b-2): te debe dos meses, y después lo demandas.
+                MistakesLife.Core.Economy.HomeRental rental = player.Home.Rental!;
+                rental.Trouble = MistakesLife.Core.Economy.RentTroubleStage.Late;
+                rental.MonthsOwed = 2;
+                rental.Owed = rental.MonthlyRent * 2;
+                rental.MonthsIn = 3;
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arriendo-atrasado.png"), housing: "arrendar", housingCommune: communeId);
+                MistakesLife.Core.Economy.RentTroubleRules.Sue(world, content, player);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-arriendo-juicio.png"), housing: "arrendar", housingCommune: communeId);
+
+                // Al lanzamiento te devuelven la casa y dejas tu referencia (idea 8).
+                MistakesLife.Core.Economy.RentTroubleRules.Evict(world, player);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-resena.png"), housing: "arrendar", housingCommune: communeId);
             }
 
             return count;
@@ -2550,7 +2689,67 @@ namespace MistakesLife.Unity.Editor
                 }
             }
 
+            // Lo que heredaste (herencia F2c-2): muere su mamá, dueña de la casa con su pareja y con ahorros. La ficha
+            // se abre desde la carpeta, con el sobre del testamento (dejado para que se reparta como dice la ley, así los
+            // montos son los reales del reparto), el papel y el anillo del reparto.
+            if (player.MotherId is int motherId && session.World.TryGetCharacter(motherId, out MistakesLife.Core.Characters.Character? mother) && mother.IsAlive)
+            {
+                mother.SetFlag(MistakesLife.Core.Economy.InheritanceSettlement.OwnsHomeFlag);
+                mother.Money = 8560000m;
+                mother.Die(session.World.Date);
+                MistakesLife.Core.Economy.InheritanceSettlement.Settle(session.World, content, mother);
+                if (player.Inheritances.Count > 0)
+                {
+                    player.Inheritances[player.Inheritances.Count - 1].HadWill = true;
+                    MistakesLife.Core.Life.PaperSystem.Update(session.World, content, player);
+                    int inheritance = player.Papers.FindLastIndex(p => p.Kind == MistakesLife.Core.Life.PaperRules.Inheritance);
+                    if (inheritance >= 0)
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-herencia.png"), folderPaper: inheritance);
+                    }
+
+                    count += InheritedHomeNotary(content, life, folder);
+                }
+            }
+
             return count;
+        }
+
+        /// <summary>
+        /// La casa heredada (F2c-3): con la casa de la familia por decidir, se juega hasta que llega el momento en la
+        /// notaría con quien quiere venderla (después del trámite de la herencia).
+        /// </summary>
+        private static int InheritedHomeNotary(ContentDatabase content, LifePresenter life, string folder)
+        {
+            if (MistakesLife.Core.Economy.InheritedHomeRules.Pending(life.Session.World.Player) == null)
+            {
+                Debug.LogWarning("Capturas: la herencia no dejó casa por decidir; no sale pantalla-momento-notaria.png.");
+                return 0;
+            }
+
+            for (int step = 0; step < 200 && life.Phase != LifePhase.Over; step++)
+            {
+                if (life.Phase == LifePhase.Living)
+                {
+                    life.AdvanceUntilSomething();
+                    continue;
+                }
+
+                if (life.Phase != LifePhase.Choosing)
+                {
+                    break;
+                }
+
+                if (life.Session.Pending?.EventId == "evento.herencia.notaria")
+                {
+                    return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-momento-notaria.png"));
+                }
+
+                life.Choose(0);
+            }
+
+            Debug.LogWarning("Capturas: no llegó el momento de la notaría; no sale pantalla-momento-notaria.png.");
+            return 0;
         }
 
         /// <summary>
@@ -2621,6 +2820,42 @@ namespace MistakesLife.Unity.Editor
             }
 
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cartas.png"), cards: true);
+        }
+
+        /// <summary>
+        /// Vida ágil (P4a): una vida en Chile hasta los 24 viviendo con la costumbre. La pantalla principal
+        /// con sus botones (un mes o un año) y lo último que hizo la costumbre, y el capítulo con la hoja
+        /// "Lo que hiciste por costumbre".
+        /// </summary>
+        private static int AgileLife(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 11, "pais.chile");
+            session.StartWithPace(MistakesLife.Core.Worlds.LifePace.Agile);
+            var life = new LifePresenter(session);
+            if (!LiveUntil(life, content, null, 24))
+            {
+                return 0;
+            }
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo-costumbre.png"), chapter: true);
+            for (int i = 0; i < 24; i++)
+            {
+                while (life.Phase == LifePhase.Choosing)
+                {
+                    life.Choose(Pick(life, content, null));
+                }
+
+                int start = session.World.Date.TotalWeeks;
+                life.AdvanceMonth();
+                int weeks = session.World.Date.TotalWeeks - start;
+                if (life.Phase == LifePhase.Living && life.RecentHabits(weeks).Count > 0)
+                {
+                    return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vida-agil.png"), monthWeeks: weeks);
+                }
+            }
+
+            Debug.LogWarning("Capturas: la costumbre no decidió nada en dos años; no sale pantalla-vida-agil.png.");
+            return count;
         }
 
         /// <summary>

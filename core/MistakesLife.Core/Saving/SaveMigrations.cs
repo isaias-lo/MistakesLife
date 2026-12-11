@@ -592,6 +592,35 @@ namespace MistakesLife.Core.Saving
             // 99 → 100: arrendar tu casa propia (D7b-3b). Una casa guardada no tiene aviso ni arrendatario:
             // se lee sin arriendo y el dueño la publica cuando quiera.
             [99] = save => { },
+
+            // 100 → 101: llegar a gerente general (Mercado parte 4c). Una partida vieja no compitió en
+            // ninguna búsqueda: la primera se abre cuando se vaya el gerente de tu empresa.
+            [100] = save => { },
+
+            // 101 → 102: cada herencia guarda lo que le tocó a cada heredero y el índice de precios de esa semana
+            // (la ficha "Lo que heredaste", herencia F2c-2). Las herencias anotadas en la versión 97 a la 101 se leen sin
+            // reparto (la ficha muestra solo tu parte) y con índice 1.
+            [101] = save => { },
+
+            // 102 → 103: lo que hicieron con tu celular robado (la noche, parte E2b). Una partida vieja
+            // no tuvo ningún fraude: se lee vacío.
+            [102] = save => { },
+
+            // 103 → 104: cuando el arriendo sale mal (D7b-3b-2). Un arrendatario guardado paga siempre: no
+            // tiene mes en que deje de pagar, ni deuda, ni juicio.
+            [103] = save => { },
+
+            // 104 → 105: aviso copiado, contraoferta del reajuste y referencia del arrendatario (D7b-3b-2,
+            // parte 2). Un guardado no tiene aviso copiado, ni contraoferta, ni referencia pendiente.
+            [104] = save => { },
+
+            // 105 → 106: la casa heredada en comunidad (herencia F2c-3). Las herencias guardadas no dejaron casa por
+            // decidir: se leen sin parte de casa ni decisión.
+            [105] = save => { },
+
+            // 106 → 107: Vida intensa y Vida ágil (P4a). Una partida vieja se jugó deteniéndose en cada
+            // decisión: se lee como Vida intensa, sin cambio esperando y sin nada decidido por costumbre.
+            [106] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

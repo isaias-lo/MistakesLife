@@ -50,6 +50,37 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// El logo falso de una estafa (idea 5 de los logos): el de la app verdadera, pero con otro tono y
+        /// el símbolo un poco más chico y corrido. Quien mira con atención lo nota, como en la vida real.
+        /// </summary>
+        public static RectTransform FakeAppLogo(Transform parent, string appId, float size)
+        {
+            RectTransform box = UiFactory.Child(parent, "Logo falso " + appId);
+            LayoutElement layout = box.gameObject.AddComponent<LayoutElement>();
+            layout.minWidth = layout.preferredWidth = size;
+            layout.minHeight = layout.preferredHeight = size;
+            layout.flexibleWidth = 0;
+            UiFactory.RoundedImage(box.gameObject, Theme.AppLogoFakeTile(appId)).raycastTarget = false;
+            if (AppLogos.Has(appId))
+            {
+                float symbolSize = size * FakeLogoShrink;
+                Image symbol = Icons.Place(box, "logo." + appId, symbolSize, Theme.AppLogoInk(appId));
+                symbol.GetComponent<LayoutElement>().ignoreLayout = true;
+                RectTransform rect = symbol.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = new Vector2(size * FakeLogoShift, -size * FakeLogoShift);
+            }
+
+            return box;
+        }
+
+        /// <summary>Cuánto más chico va el símbolo del logo falso.</summary>
+        private const float FakeLogoShrink = 0.86f;
+
+        /// <summary>Cuánto se corre el símbolo del logo falso (parte del lado del logo).</summary>
+        private const float FakeLogoShift = 0.04f;
+
+        /// <summary>
         /// La franja de arriba de una app: Volver, el logo de la app (no su nombre) y, a la derecha, en qué
         /// página estás ("Tu aviso").
         /// </summary>
@@ -143,6 +174,33 @@ namespace MistakesLife.Unity
             KeepWhole(amount);
             UiFactory.Label(row, perMonth, TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono);
             UiFactory.Label(words, line, TextSize.Body, brand.MutedInk);
+            return card;
+        }
+
+        /// <summary>
+        /// Un aviso falso que copió tus fotos (D7b-3b-2, idea 10): la misma foto de tu casa con el timbre
+        /// rojo "NO ES TUYO" torcido encima, el precio que tienta y quién lo publicó. El timbre dice con
+        /// palabras lo que el color dice, nunca solo el color.
+        /// </summary>
+        public static RectTransform FakeListing(Transform parent, AppBrand brand, Texture? photo, string stamp, string price, string perMonth,
+            string line, string by, int photoHeight)
+        {
+            RectTransform card = UiFactory.Column(parent, "Aviso falso", 0, 0, brand.Card);
+            Edge(card, brand.Bad);
+            RawImage picture = Photo(card, photo, false, photoHeight);
+            if (stamp.Length > 0)
+            {
+                Moves.StampHit(Stamp(picture.transform, stamp, new Vector2(0.5f, 0.5f), Vector2.zero, brand.Bad, brand.Card, Face.Mono));
+            }
+
+            RectTransform words = UiFactory.Column(card, "Precio", 32, 6);
+            RectTransform row = Line(words, "Precio y mes");
+            row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.LowerLeft;
+            TextMeshProUGUI amount = UiFactory.Label(row, price, TextSize.Amount, brand.Ink, FontStyles.Bold, Face.Mono);
+            KeepWhole(amount);
+            UiFactory.Label(row, perMonth, TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono);
+            UiFactory.Label(words, line, TextSize.Body, brand.MutedInk);
+            UiFactory.Label(words, by, TextSize.Note, brand.Bad, FontStyles.Bold);
             return card;
         }
 
@@ -405,7 +463,7 @@ namespace MistakesLife.Unity
         /// El recibo del mes (idea 2): el papel con su título, el mes, quién pagó y el monto, con el timbre
         /// "PAGADO" que golpea; detrás asoman los recibos de los meses anteriores.
         /// </summary>
-        public static RectTransform ReceiptPile(Transform parent, string title, string month, string from, string amount, string stamp, int older)
+        public static RectTransform ReceiptPile(Transform parent, string title, string month, string from, string amount, string stamp, int older, bool late = false)
         {
             RectTransform pile = Stack(parent, "Pila de recibos", 0);
             pile.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, Mathf.Min(2, older) * 14, Mathf.Min(2, older) * 14, 0);
@@ -423,9 +481,9 @@ namespace MistakesLife.Unity
                 image.raycastTarget = false;
             }
 
-            var lines = new List<(string Text, string Amount, bool Income, UnityAction? OnClick)> { (from, amount, true, null) };
+            var lines = new List<(string Text, string Amount, bool Income, UnityAction? OnClick)> { (from, amount, !late, null) };
             RectTransform receipt = Receipt(pile, title, month, lines, null, null);
-            Moves.StampHit(ReceiptStamp(receipt, stamp, false));
+            Moves.StampHit(ReceiptStamp(receipt, stamp, late));
             return pile;
         }
 
@@ -433,7 +491,8 @@ namespace MistakesLife.Unity
         /// La tira de un año de contrato (rediseño de Arrendarla): doce casillas, las pagadas en verde con ✓
         /// (nunca solo el color) y las que vienen con la inicial de su mes.
         /// </summary>
-        public static RectTransform MonthStrip(Transform parent, AppBrand brand, string title, IReadOnlyList<(string Label, bool Paid)> months)
+        public static RectTransform MonthStrip(Transform parent, AppBrand brand, string title, IReadOnlyList<(string Label, bool Paid)> months,
+            IReadOnlyList<bool>? late = null)
         {
             RectTransform column = Stack(parent, "Tira de meses", 10);
             UiFactory.Label(column, title, TextSize.Note, brand.MutedInk);
@@ -444,15 +503,89 @@ namespace MistakesLife.Unity
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = true;
-            foreach ((string label, bool paid) in months)
+            for (int i = 0; i < months.Count; i++)
             {
+                (string label, bool paid) = months[i];
+                bool owed = late != null && i < late.Count && late[i];
                 RectTransform cell = UiFactory.Child(row, "Mes");
-                cell.gameObject.AddComponent<Image>().color = paid ? brand.Good : brand.Border;
+                cell.gameObject.AddComponent<Image>().color = paid ? brand.Good : owed ? brand.Bad : brand.Border;
                 LayoutElement size = cell.gameObject.AddComponent<LayoutElement>();
                 size.minHeight = size.preferredHeight = 64;
                 size.minWidth = 0;
                 size.flexibleWidth = 1;
-                TextMeshProUGUI word = UiFactory.Label(cell, label, TextSize.Note, paid ? brand.Screen : brand.MutedInk, FontStyles.Bold, Face.Mono);
+                TextMeshProUGUI word = UiFactory.Label(cell, label, TextSize.Note, paid || owed ? brand.Screen : brand.MutedInk, FontStyles.Bold, Face.Mono);
+                UiFactory.Stretch(word.rectTransform);
+                word.alignment = TextAlignmentOptions.Center;
+            }
+
+            return column;
+        }
+
+        /// <summary>
+        /// El cobro como el seguimiento de un envío (D7b-3b-2, idea 1): cada paso en su fila, con su marca
+        /// (✓ hecho, → ahora, · falta: nunca solo el color), su nota y el mes a la derecha.
+        /// </summary>
+        public static RectTransform Track(Transform parent, AppBrand brand, IReadOnlyList<(string Title, string Note, string When, string State)> steps)
+        {
+            RectTransform card = AppCard(parent, brand, 24, 14);
+            foreach ((string title, string note, string when, string state) in steps)
+            {
+                bool done = state == "hecho";
+                bool now = state == "ahora";
+                RectTransform row = Line(card, "Paso");
+                RectTransform mark = UiFactory.Child(row, "Marca");
+                mark.gameObject.AddComponent<Image>().color = done ? brand.Good : now ? brand.Accent : brand.Border;
+                LayoutElement size = mark.gameObject.AddComponent<LayoutElement>();
+                size.minWidth = size.preferredWidth = 44;
+                size.minHeight = size.preferredHeight = 44;
+                TextMeshProUGUI sign = UiFactory.Label(mark, done ? "✓" : now ? "→" : "·", TextSize.Note, done ? brand.Screen : now ? brand.AccentInk : brand.MutedInk, FontStyles.Bold, Face.Mono);
+                UiFactory.Stretch(sign.rectTransform);
+                sign.alignment = TextAlignmentOptions.Center;
+                RectTransform words = Stack(row, "Que", 2);
+                words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                UiFactory.Label(words, title, TextSize.Body, done || now ? brand.Ink : brand.MutedInk, FontStyles.Bold);
+                if (note.Length > 0)
+                {
+                    UiFactory.Label(words, note, TextSize.Note, brand.MutedInk);
+                }
+
+                if (when.Length > 0)
+                {
+                    // El mes entero en una línea ("julio", "¿noviembre?"): nunca se corta a la mitad.
+                    TextMeshProUGUI month = UiFactory.Label(row, when, TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono);
+                    month.alignment = TextAlignmentOptions.TopRight;
+                    KeepWhole(month);
+                }
+            }
+
+            return card;
+        }
+
+        /// <summary>
+        /// Cuánto aguanta tu garantía (D7b-3b-2, idea 2): una casilla por mes que debe; las que cubre la
+        /// garantía en verde con ✓ y las que no, con "!" (nunca solo el color), y debajo la frase.
+        /// </summary>
+        public static RectTransform CoverStrip(Transform parent, AppBrand brand, string title, string label, int covered, int owed)
+        {
+            RectTransform column = Stack(parent, "Garantia cubre", 8);
+            UiFactory.Label(column, title + ": " + label, TextSize.Note, brand.MutedInk);
+            RectTransform row = UiFactory.Child(column, "Meses");
+            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 6;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
+            int cells = Mathf.Clamp(Mathf.Max(owed, covered), 1, 12);
+            for (int i = 0; i < cells; i++)
+            {
+                bool inside = i < covered;
+                RectTransform cell = UiFactory.Child(row, "Mes");
+                cell.gameObject.AddComponent<Image>().color = inside ? brand.Good : brand.Bad;
+                LayoutElement size = cell.gameObject.AddComponent<LayoutElement>();
+                size.minHeight = size.preferredHeight = 48;
+                size.flexibleWidth = 1;
+                TextMeshProUGUI word = UiFactory.Label(cell, inside ? "✓" : "!", TextSize.Note, brand.Screen, FontStyles.Bold, Face.Mono);
                 UiFactory.Stretch(word.rectTransform);
                 word.alignment = TextAlignmentOptions.Center;
             }

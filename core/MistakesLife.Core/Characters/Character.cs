@@ -268,6 +268,12 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public decimal HeldInheritance { get; set; }
 
+        /// <summary>
+        /// Tu parte de una casa heredada en comunidad con otros herederos (F2c-3), en dinero de los paquetes:
+        /// mientras no decides en la notaría, o si decidiste no venderla. Ver <see cref="Economy.InheritedHomeRules"/>.
+        /// </summary>
+        public decimal InheritedHomeShare { get; set; }
+
         /// <summary>Las herencias que le tocaron, la más antigua primero (herencia F2c, ficha "Lo que heredaste").</summary>
         public List<Economy.InheritanceRecord> Inheritances { get; } = new List<Economy.InheritanceRecord>();
 
@@ -456,6 +462,15 @@ namespace MistakesLife.Core.Characters
 
         /// <summary>Las denuncias que puso o dejó pasar (D8-E2), de la más antigua a la más nueva.</summary>
         public System.Collections.Generic.List<Night.PoliceReport> PoliceReports { get; } = new System.Collections.Generic.List<Night.PoliceReport>();
+
+        /// <summary>
+        /// Lo que dijo de esta persona quien le arrendó su casa en el juego (D7b-3b-2, idea 8: "Good", "Late" o
+        /// "Bad"), o vacío si nadie dejó referencia. Ver <see cref="Economy.TenantReviewRules"/>.
+        /// </summary>
+        public string LandlordReview { get; set; } = string.Empty;
+
+        /// <summary>Lo que hicieron con su último celular robado (D8-E2b), o null si nunca entraron a sus apps.</summary>
+        public Night.FraudCase? Fraud { get; set; }
 
         /// <summary>Meses seguidos que terminó con el dinero en negativo (estrés financiero).</summary>
         public int MonthsInRed { get; set; }
