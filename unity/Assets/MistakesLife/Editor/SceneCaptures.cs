@@ -1116,11 +1116,39 @@ namespace MistakesLife.Unity.Editor
             // D8-E2c-3: la invitación del grupo, dentro de Mensajito (puede tardar: el grupo invita unas veces al año).
             LifePresenter invited = Copy();
             invited.Session.World.Player.Routine = new MistakesLife.Core.Life.Routine("libre");
-            // Con sueldo, para que alcance para salir (si no, solo se puede quedar en la casa).
-            invited.Session.World.Player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, 1200000, 1);
-            count += WaitForMoment(invited, "evento.chile.noche.invitacion", 160)
-                ? CaptureScreen(content, invited, false, Path.Combine(folder, "pantalla-noche-invitacion.png"))
-                : 0;
+            bool invitation = false;
+            for (int week = 0; week < 160 && !invitation && invited.Phase != LifePhase.Over; week++)
+            {
+                for (int moment = 0; moment < 20 && invited.Phase == LifePhase.Choosing && !invitation; moment++)
+                {
+                    invitation = invited.Session.Pending?.EventId == "evento.chile.noche.invitacion";
+                    if (!invitation)
+                    {
+                        invited.Choose(0);
+                    }
+                }
+
+                if (!invitation && invited.Phase == LifePhase.Living)
+                {
+                    // Con plata en la cuenta, para que alcance para salir (si no, solo se puede quedar en la casa).
+                    MistakesLife.Core.Characters.Character guest = invited.Session.World.Player;
+                    if (guest.Money < 600000)
+                    {
+                        guest.Move(invited.Session.World.Date, "movimiento.prueba", 600000 - guest.Money);
+                    }
+
+                    invited.Session.Advance(1);
+                }
+            }
+
+            if (invitation)
+            {
+                count += CaptureScreen(content, invited, false, Path.Combine(folder, "pantalla-noche-invitacion.png"));
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: no llegó la invitación del grupo; falta pantalla-noche-invitacion.png.");
+            }
 
             // D8-E2c-2, el juicio: la citación en el correo, la audiencia con quien juzga y la sentencia.
             LifePresenter court = Copy();
