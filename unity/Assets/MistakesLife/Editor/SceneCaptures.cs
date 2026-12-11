@@ -1121,7 +1121,9 @@ namespace MistakesLife.Unity.Editor
             {
                 for (int moment = 0; moment < 20 && invited.Phase == LifePhase.Choosing && !invitation; moment++)
                 {
-                    invitation = invited.Session.Pending?.EventId == "evento.chile.noche.invitacion";
+                    // Una invitación que llegó sin plata para salir no sirve para la captura: se espera la que sigue.
+                    invitation = invited.Session.Pending?.EventId == "evento.chile.noche.invitacion"
+                        && invited.Session.Pending.AvailableOptions.Count >= 3;
                     if (!invitation)
                     {
                         invited.Choose(0);
