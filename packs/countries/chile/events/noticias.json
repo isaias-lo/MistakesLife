@@ -127,7 +127,8 @@
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.marcar('casa_con_grietas')",
-          "jugador.felicidad -= 4"
+          "jugador.felicidad -= 4",
+          "plantar('semilla.nace.grietas')"
         ]
       }
     ]

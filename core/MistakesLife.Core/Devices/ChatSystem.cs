@@ -275,6 +275,14 @@ namespace MistakesLife.Core.Devices
                 case "flechazo":
                     ids.AddRange(FlechazoRules.DatePeople(world, character).Select(c => c.Id));
                     break;
+                case "match_flechazo":
+                    // Tanda 3 de cartas: los matches de Flechazo con quien conversas y todavía no conoces en persona.
+                    if (character.Flechazo != null)
+                    {
+                        ids.AddRange(character.Flechazo.Matches.Where(m => m.Stage == FlechazoMatchStage.Talking).Select(m => m.PersonId));
+                    }
+
+                    break;
                 case "profe":
                     if (Education.SchoolRules.Teacher(world, character) is Character teacher)
                     {

@@ -6549,7 +6549,7 @@ namespace MistakesLife.Core.Presentation
                 IsGoodNews = definition.KeyDay && definition.Tone == EventDefinition.ToneGood,
                 Hour = definition.KeyDay ? DayPartLabel(definition.Hour) : null,
                 UrgentOptions = pending.AvailableOptions.Select(i => definition.Options[i].Urgent).ToList(),
-                Origin = seed == null ? null : OriginOf(seed),
+                Origin = seed == null ? ComesFromOrigin(definition, pending.CharacterId, person) : OriginOf(seed),
                 QuizOption = QuizPosition(pending, definition),
                 When = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(pending.Date), T("ui.mes." + pending.Date.Month)),
                 HappenedEarlier = pending.Date.TotalWeeks < Session.World.Date.TotalWeeks - 1,
@@ -6589,6 +6589,11 @@ namespace MistakesLife.Core.Presentation
         private SeedOriginView? OriginOf(Seed seed)
         {
             SeedOrigin? origin = seed.Origin;
+            if (origin != null && Session.Content.Actions.FirstOrDefault(a => a.Id == origin.EventId) is ActionDefinition action)
+            {
+                return ActionOrigin(seed, origin, action);
+            }
+
             if (origin == null || !Session.Content.TryGetEvent(origin.EventId, out EventDefinition? definition) || definition == null)
             {
                 return null;
@@ -6617,6 +6622,62 @@ namespace MistakesLife.Core.Presentation
                 Photo = MemberAt(world.Player, seed.PlantedDate),
             };
         }
+
+        /// <summary>
+        /// "Viene de" de lo que plantó una acción hecha con el tiempo parado (tanda 3): el texto de
+        /// la acción con su persona ("Le pediste un consejo a Laura").
+        /// </summary>
+        private SeedOriginView ActionOrigin(Seed seed, SeedOrigin origin, ActionDefinition action)
+        {
+            World world = Session.World;
+            int? personId = origin.PersonId ?? (seed.Witnesses.Count > 0 ? seed.Witnesses.First() : (int?)null);
+            Character? person = personId.HasValue && world.TryGetCharacter(personId.Value, out Character? c) ? c : null;
+            return new SeedOriginView(
+                T("ui.origen.viene_de"),
+                OriginWhen(seed.PlantedDate),
+                null,
+                person?.FirstName,
+                WithPerson(T(action.Id), person),
+                null)
+            {
+                Photo = MemberAt(world.Player, seed.PlantedDate),
+            };
+        }
+
+        /// <summary>
+        /// "Viene de" de un momento con "viene_de" (tanda 3, ley del 11-12-2026): lo que hiciste en un
+        /// módulo y de donde nace (una línea de tu diario, una foto que subiste, un match). Null si no
+        /// tiene "viene_de" o ya no se encuentra.
+        /// </summary>
+        private SeedOriginView? ComesFromOrigin(EventDefinition definition, int characterId, Character? person)
+        {
+            World world = Session.World;
+            if (definition.ComesFrom == null || !world.TryGetCharacter(characterId, out Character? subject))
+            {
+                return null;
+            }
+
+            // Lo último que calce: el momento ya puede estar en la historia cuando se mira.
+            ComesFromSource? source = ComesFromRules.Source(world, definition, subject, newerThanLastTime: false);
+            if (source == null)
+            {
+                return null;
+            }
+
+            string moment = source.Key == ComesFromDefinition.FlechazoMatch ? WithPerson(T("ui.origen.flechazo_match"), person)
+                : source.Key.StartsWith(ComesFromDefinition.PhotoPrefix, StringComparison.Ordinal) ? Text("ui.origen.foto", T(source.Key))
+                : WithPerson(T(source.Key), person);
+            return new SeedOriginView(T("ui.origen.viene_de"), OriginWhen(source.Date), null, person == null ? null : PersonInMoment(definition, person), WithTest(moment), null)
+            {
+                Photo = MemberAt(subject, source.Date),
+            };
+        }
+
+        /// <summary>"Última semana de marzo · 34 años": cuándo pasó lo que hoy vuelve.</summary>
+        private string OriginWhen(GameDate date) =>
+            string.Format(CultureInfo.InvariantCulture, T("ui.fecha.otro_ano"),
+                string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(date), T("ui.mes." + date.Month)),
+                AgeLabel(Session.World.Player, date));
 
         /// <summary>Una persona como era en esa fecha: su misma cara, con la edad y la etapa de entonces.</summary>
         private HomeMemberView MemberAt(Character character, GameDate date)

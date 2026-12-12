@@ -1,0 +1,734 @@
+[
+  {
+    "id": "evento.nace.favor_recomendacion",
+    "con": "testigo",
+    "semilla": "semilla.nace.te_recomendo",
+    "lugar": "lugar.trabajo",
+    "opciones": [
+      {
+        "texto": "opcion.nace.favor_recomendacion.cubrir",
+        "tendencia": "jugador.amabilidad",
+        "efectos": [
+          "persona.carino += 6",
+          "persona.confianza += 5",
+          "plantar('semilla.nace.cubriste', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.nace.favor_recomendacion.verdad",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.desempeno += 3",
+          "persona.carino -= 8",
+          "persona.rencor += 6"
+        ]
+      },
+      {
+        "texto": "opcion.nace.favor_recomendacion.hablar",
+        "tendencia": "50",
+        "efectos": [
+          "persona.confianza += 3",
+          "jugador.energia -= 3",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.cubriste_se_sabe",
+    "con": "testigo",
+    "semilla": "semilla.nace.cubriste",
+    "lugar": "lugar.trabajo",
+    "opciones": [
+      {
+        "texto": "opcion.nace.cubriste_se_sabe.admitir",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.desempeno -= 4",
+          "jugador.felicidad -= 2",
+          "persona.carino += 3"
+        ]
+      },
+      {
+        "texto": "opcion.nace.cubriste_se_sabe.culpar",
+        "tendencia": "(100 - jugador.amabilidad) / 2",
+        "efectos": [
+          "jugador.desempeno -= 1",
+          "persona.rencor += 12",
+          "persona.carino -= 10"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.te_pide_plata",
+    "con": "testigo",
+    "semilla": "semilla.nace.te_pide_plata",
+    "lugar": "lugar.barrio.cafe",
+    "opciones": [
+      {
+        "texto": "opcion.nace.te_pide_plata.todo",
+        "condiciones": "jugador.dinero >= precio(150000)",
+        "tendencia": "jugador.amabilidad",
+        "efectos": [
+          "jugador.dinero -= precio(150000)",
+          "persona.carino += 6",
+          "persona.confianza += 4",
+          "plantar('semilla.nace.le_prestaste', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.nace.te_pide_plata.mitad",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.dinero -= precio(75000)",
+          "persona.carino += 2",
+          "plantar('semilla.nace.le_prestaste', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.nace.te_pide_plata.no",
+        "tendencia": "(100 - jugador.amabilidad) / 2",
+        "efectos": [
+          "persona.carino -= 5",
+          "persona.confianza -= 3",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.te_devuelve",
+    "con": "testigo",
+    "semilla": "semilla.nace.le_prestaste",
+    "lugar": "lugar.barrio.cafe",
+    "condiciones": "semilla('semilla.nace.le_prestaste').testigo.responsabilidad >= 45",
+    "opciones": [
+      {
+        "texto": "opcion.nace.te_devuelve.gracias",
+        "tendencia": "60",
+        "efectos": [
+          "jugador.dinero += precio(75000)",
+          "persona.carino += 4",
+          "persona.confianza += 4"
+        ]
+      },
+      {
+        "texto": "opcion.nace.te_devuelve.quedatela",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "persona.carino += 8",
+          "jugador.felicidad += 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.no_te_devuelve",
+    "con": "testigo",
+    "semilla": "semilla.nace.le_prestaste",
+    "lugar": "lugar.casa",
+    "condiciones": "semilla('semilla.nace.le_prestaste').testigo.responsabilidad < 45",
+    "opciones": [
+      {
+        "texto": "opcion.nace.no_te_devuelve.cobrar",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "persona.carino -= 4",
+          "persona.rencor += 3",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.nace.no_te_devuelve.olvidar",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.felicidad -= 3",
+          "persona.confianza -= 6"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.pituto",
+    "con": "testigo",
+    "semilla": "semilla.nace.pituto",
+    "lugar": "lugar.barrio.cafe",
+    "opciones": [
+      {
+        "texto": "opcion.nace.pituto.aceptar",
+        "tendencia": "jugador.responsabilidad / 2 + 20",
+        "efectos": [
+          "jugador.dinero += precio(250000)",
+          "jugador.energia -= 8",
+          "persona.respeto += 4"
+        ]
+      },
+      {
+        "texto": "opcion.nace.pituto.callado",
+        "tendencia": "(100 - jugador.responsabilidad) / 3",
+        "efectos": [
+          "jugador.dinero += precio(250000)",
+          "jugador.energia -= 8",
+          "plantar('semilla.nace.pituto_oculto', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.nace.pituto.no",
+        "tendencia": "(100 - jugador.extraversion) / 2",
+        "efectos": [
+          "persona.respeto -= 2",
+          "jugador.felicidad += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.pituto_se_sabe",
+    "con": "jefe",
+    "semilla": "semilla.nace.pituto_oculto",
+    "lugar": "lugar.trabajo",
+    "opciones": [
+      {
+        "texto": "opcion.nace.pituto_se_sabe.explicar",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.desempeno -= 3",
+          "persona.confianza -= 4"
+        ]
+      },
+      {
+        "texto": "opcion.nace.pituto_se_sabe.dejarlo",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.desempeno -= 1",
+          "jugador.felicidad -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.karaoke",
+    "con": "testigo",
+    "semilla": "semilla.nace.karaoke",
+    "lugar": "lugar.barrio.bar",
+    "opciones": [
+      {
+        "texto": "opcion.nace.karaoke.borrar",
+        "tendencia": "(100 - jugador.extraversion) / 2",
+        "efectos": [
+          "persona.carino -= 2",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.nace.karaoke.compartir",
+        "tendencia": "jugador.extraversion / 2",
+        "efectos": [
+          "jugador.felicidad += 4",
+          "persona.carino += 3"
+        ]
+      },
+      {
+        "texto": "opcion.nace.karaoke.dejarlo",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.casa_sola",
+    "con": "vecino",
+    "lugar": "lugar.casa",
+    "importante": true,
+    "condiciones": "jugador.tiene_casa_propia || jugador.vivienda != nada",
+    "probabilidad_anual": 0.75,
+    "enfriamiento_semanas": 26,
+    "viene_de": {
+      "de": [
+        "foto.vacaciones",
+        "foto.viaje_pareja"
+      ],
+      "desde_meses": 0,
+      "hasta_meses": 1
+    },
+    "opciones": [
+      {
+        "texto": "opcion.nace.casa_sola.volver",
+        "tendencia": "jugador.neuroticismo / 2",
+        "efectos": [
+          "jugador.dinero -= precio(80000)",
+          "jugador.felicidad -= 4"
+        ]
+      },
+      {
+        "texto": "opcion.nace.casa_sola.policia",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.marcar('denuncia.casa_sola')",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.nace.casa_sola.vecino",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "persona.carino += 4",
+          "persona.confianza += 3",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.foto_jefatura",
+    "con": "jefe",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.en_la_pega",
+    "probabilidad_anual": 0.4,
+    "enfriamiento_semanas": 52,
+    "viene_de": {
+      "de": [
+        "foto.fiesta_bienvenida"
+      ],
+      "desde_meses": 0,
+      "hasta_meses": 60
+    },
+    "opciones": [
+      {
+        "texto": "opcion.nace.foto_jefatura.disculpa",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "persona.respeto += 3",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.nace.foto_jefatura.reir",
+        "tendencia": "jugador.extraversion / 2",
+        "efectos": [
+          "jugador.felicidad += 3",
+          "persona.respeto -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.nace.foto_jefatura.solos",
+        "tendencia": "40",
+        "efectos": [
+          "persona.confianza += 4",
+          "jugador.energia -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.match_pide_plata",
+    "con": "match_flechazo",
+    "lugar": "lugar.pieza",
+    "condiciones": "jugador.dinero >= precio(60000)",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 52,
+    "viene_de": {
+      "de": [
+        "flechazo.match"
+      ],
+      "desde_meses": 0,
+      "hasta_meses": 3
+    },
+    "opciones": [
+      {
+        "texto": "opcion.nace.match_pide_plata.mandar",
+        "condiciones": "jugador.dinero >= precio(120000)",
+        "tendencia": "jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.dinero -= precio(120000)",
+          "persona.carino += 4",
+          "plantar('semilla.nace.match_prestamo', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.nace.match_pide_plata.video",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "persona.carino -= 3",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.nace.match_pide_plata.cortar",
+        "tendencia": "jugador.neuroticismo / 3",
+        "efectos": [
+          "persona.carino -= 10",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.match_devuelve",
+    "con": "testigo",
+    "semilla": "semilla.nace.match_prestamo",
+    "lugar": "lugar.barrio.cafe",
+    "condiciones": "semilla('semilla.nace.match_prestamo').testigo.responsabilidad >= 50",
+    "opciones": [
+      {
+        "texto": "opcion.nace.match_devuelve.invitar",
+        "tendencia": "jugador.extraversion",
+        "efectos": [
+          "jugador.dinero += precio(120000)",
+          "persona.carino += 6",
+          "jugador.felicidad += 3"
+        ]
+      },
+      {
+        "texto": "opcion.nace.match_devuelve.solo",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.dinero += precio(120000)",
+          "persona.carino += 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.match_desaparece",
+    "con": "testigo",
+    "semilla": "semilla.nace.match_prestamo",
+    "lugar": "lugar.pieza",
+    "condiciones": "semilla('semilla.nace.match_prestamo').testigo.responsabilidad < 50",
+    "opciones": [
+      {
+        "texto": "opcion.nace.match_desaparece.denunciar",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.marcar('denuncia.match_flechazo')",
+          "jugador.felicidad -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.nace.match_desaparece.dejar",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.felicidad -= 6"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.dato_su_parte",
+    "con": "dato_bolsa",
+    "lugar": "lugar.barrio.bar",
+    "condiciones": "jugador.gano_con_dato",
+    "probabilidad_anual": 0.8,
+    "enfriamiento_semanas": 52,
+    "viene_de": {
+      "de": [
+        "diario.bolsa.dato.adentro_sube",
+        "diario.bolsa.dato.adentro_baja"
+      ],
+      "desde_meses": 0,
+      "hasta_meses": 6
+    },
+    "opciones": [
+      {
+        "texto": "opcion.nace.dato_su_parte.dar",
+        "condiciones": "jugador.dinero >= precio(100000)",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.dinero -= precio(100000)",
+          "persona.carino += 5"
+        ]
+      },
+      {
+        "texto": "opcion.nace.dato_su_parte.comida",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.dinero -= precio(25000)",
+          "persona.carino += 1",
+          "persona.respeto -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.nace.dato_su_parte.negar",
+        "tendencia": "(100 - jugador.amabilidad) / 3",
+        "efectos": [
+          "persona.confianza -= 8",
+          "plantar('semilla.nace.negaste_dato', persona)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.dato_se_entera",
+    "con": "testigo",
+    "semilla": "semilla.nace.negaste_dato",
+    "lugar": "lugar.barrio.bar",
+    "opciones": [
+      {
+        "texto": "opcion.nace.dato_se_entera.disculpa",
+        "condiciones": "jugador.dinero >= precio(50000)",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.dinero -= precio(50000)",
+          "persona.rencor += 4"
+        ]
+      },
+      {
+        "texto": "opcion.nace.dato_se_entera.nada",
+        "tendencia": "50",
+        "efectos": [
+          "persona.rencor += 15",
+          "persona.carino -= 10"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.presta_tarjeta",
+    "con": "amigo",
+    "lugar": "lugar.barrio.cafe",
+    "condiciones": "jugador.tarjeta_nivel > 0 && jugador.edad >= 20",
+    "probabilidad_anual": 0.15,
+    "enfriamiento_semanas": 104,
+    "veces_maximas": 1,
+    "viene_de": {
+      "de": [
+        "diario.chile.banco.tarjeta_aprobada",
+        "diario.argentina.banco.tarjeta_aprobada"
+      ],
+      "desde_meses": 1,
+      "hasta_meses": 72
+    },
+    "opciones": [
+      {
+        "texto": "opcion.nace.presta_tarjeta.prestar",
+        "condiciones": "jugador.puede_cargar_tarjeta(precio(240000))",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.cargar_tarjeta(precio(240000))",
+          "persona.carino += 5",
+          "plantar('semilla.nace.tarjeta_prestada', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.nace.presta_tarjeta.buscar",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "persona.carino += 1",
+          "jugador.energia -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.nace.presta_tarjeta.no",
+        "tendencia": "(100 - jugador.amabilidad) / 3",
+        "efectos": [
+          "persona.carino -= 4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.tarjeta_pagada",
+    "con": "testigo",
+    "semilla": "semilla.nace.tarjeta_prestada",
+    "lugar": "lugar.casa",
+    "condiciones": "semilla('semilla.nace.tarjeta_prestada').testigo.responsabilidad >= 45",
+    "opciones": [
+      {
+        "texto": "opcion.nace.tarjeta_pagada.gracias",
+        "tendencia": "60",
+        "efectos": [
+          "jugador.dinero += precio(240000)",
+          "persona.confianza += 6"
+        ]
+      },
+      {
+        "texto": "opcion.nace.tarjeta_pagada.celebrar",
+        "tendencia": "jugador.extraversion / 2",
+        "efectos": [
+          "jugador.dinero += precio(240000)",
+          "persona.carino += 4",
+          "jugador.dinero -= precio(15000)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.tarjeta_no_paga",
+    "con": "testigo",
+    "semilla": "semilla.nace.tarjeta_prestada",
+    "lugar": "lugar.casa",
+    "condiciones": "semilla('semilla.nace.tarjeta_prestada').testigo.responsabilidad < 45",
+    "opciones": [
+      {
+        "texto": "opcion.nace.tarjeta_no_paga.cobrar",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "persona.carino -= 5",
+          "persona.rencor += 4",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.nace.tarjeta_no_paga.asumir",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.felicidad -= 4",
+          "persona.confianza -= 10"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.limpiar_dicom",
+    "lugar": "lugar.pieza",
+    "condiciones": "jugador.moroso",
+    "probabilidad_anual": 0.5,
+    "enfriamiento_semanas": 52,
+    "viene_de": {
+      "de": [
+        "diario.deudas.moroso"
+      ],
+      "desde_meses": 0,
+      "hasta_meses": 24
+    },
+    "opciones": [
+      {
+        "texto": "opcion.nace.limpiar_dicom.pagar",
+        "condiciones": "jugador.dinero >= precio(60000)",
+        "tendencia": "jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.dinero -= precio(60000)",
+          "plantar('semilla.nace.estafa_dicom')"
+        ]
+      },
+      {
+        "texto": "opcion.nace.limpiar_dicom.banco",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.energia -= 2",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.nace.limpiar_dicom.repactar",
+        "condiciones": "jugador.puede_repactar",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.repactar()",
+          "jugador.felicidad += 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.estafa_dicom",
+    "semilla": "semilla.nace.estafa_dicom",
+    "lugar": "lugar.pieza",
+    "opciones": [
+      {
+        "texto": "opcion.nace.estafa_dicom.denunciar",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.marcar('denuncia.estafa_dicom')",
+          "jugador.felicidad -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.nace.estafa_dicom.dejar",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.felicidad -= 5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.curva_evaluacion",
+    "con": "equipo",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.en_la_pega",
+    "probabilidad_anual": 0.35,
+    "enfriamiento_semanas": 52,
+    "veces_maximas": 2,
+    "viene_de": {
+      "de": [
+        "diario.ascenso_recomendado"
+      ],
+      "desde_meses": 3,
+      "hasta_meses": 48
+    },
+    "opciones": [
+      {
+        "texto": "opcion.nace.curva_evaluacion.persona",
+        "tendencia": "jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.desempeno += 3",
+          "persona.rencor += 10",
+          "persona.carino -= 8",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.nace.curva_evaluacion.repartir",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.desempeno -= 1",
+          "jugador.energia -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.nace.curva_evaluacion.defender",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": [
+          "jugador.desempeno -= 4",
+          "persona.respeto += 6",
+          "jugador.felicidad += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.reencuentro_organizar",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 47 && jugador.edad < 52",
+    "probabilidad_anual": 0.6,
+    "veces_maximas": 1,
+    "viene_de": {
+      "de": [
+        "diario.reencuentro_curso"
+      ],
+      "desde_meses": 96,
+      "hasta_meses": 168
+    },
+    "opciones": [
+      {
+        "texto": "opcion.nace.reencuentro_organizar.organizar",
+        "tendencia": "jugador.extraversion",
+        "efectos": [
+          "jugador.energia -= 8",
+          "jugador.dinero -= precio(30000)",
+          "jugador.conocer('amistad')",
+          "jugador.felicidad += 6"
+        ]
+      },
+      {
+        "texto": "opcion.nace.reencuentro_organizar.ir",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.dinero -= precio(15000)",
+          "jugador.felicidad += 4"
+        ]
+      },
+      {
+        "texto": "opcion.nace.reencuentro_organizar.sticker",
+        "tendencia": "(100 - jugador.extraversion) / 2",
+        "efectos": [
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  }
+]
