@@ -3614,6 +3614,26 @@ namespace MistakesLife.Core.Content
                             }
                         }
 
+                        // D7b-3c: vender tu casa (lo que se anota, los movimientos, los pasos, los gastos y las pantallas).
+                        if (country.Economy.Housing.Purchase.Sale is HomeSaleDefinition sale)
+                        {
+                            foreach (string key in Economy.HomeSaleRules.Journals.Concat(Economy.HomeSaleRules.Movements).Concat(Economy.HomeSaleRules.TextKeys))
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+
+                            foreach (HomeSaleStepDefinition step in sale.Steps)
+                            {
+                                yield return new KeyValuePair<string, string>("ui.vender.paso." + step.Id, $"país {country.Id}");
+                                yield return new KeyValuePair<string, string>("ui.vender.paso." + step.Id + "_nota", $"país {country.Id}");
+                            }
+
+                            foreach (HomeSaleCostDefinition cost in sale.Costs)
+                            {
+                                yield return new KeyValuePair<string, string>("ui.vender.gasto." + cost.Id, $"país {country.Id}");
+                            }
+                        }
+
                         // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.
                         if (country.Economy.Housing.Purchase.DownPaymentHelp is DownPaymentHelpDefinition help)
                         {

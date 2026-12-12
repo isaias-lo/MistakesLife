@@ -1041,5 +1041,25 @@ namespace MistakesLife.Unity
 
         /// <summary>La parte de tu casa que todavía es del banco, en la barra de Tu casa (lo tuyo va en amarillo, Accent).</summary>
         public static readonly Color EquityBank = UiFactory.Hex(0x4A4540);
+
+        /// <summary>
+        /// Tu casa con vida (D7b-3c): las piezas de las apps (tira de meses, cajas) dibujadas con los colores
+        /// del juego, porque Tu casa no está dentro de una app. Lo tuyo en amarillo.
+        /// </summary>
+        public static readonly AppBrand OwnHome = new AppBrand
+        {
+            Id = "casa",
+            Header = Brand,
+            HeaderInk = BrandInk,
+            Screen = Background,
+            Card = Card,
+            Border = Rule,
+            Ink = Ink,
+            MutedInk = MutedInk,
+            Accent = Accent,
+            AccentInk = AccentText,
+            Good = Good,
+            Bad = Bad,
+        };
     }
 }

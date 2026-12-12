@@ -393,6 +393,13 @@ namespace MistakesLife.Unity
         public void OpenPersonForCapture(int personId)
         {
             _people.Show(_presenter!, personId);
+
+            // La ficha empieza arriba (con su cara y la racha), aunque sea más larga que la pantalla.
+            Canvas.ForceUpdateCanvases();
+            foreach (ScrollRect scroll in GetComponentsInChildren<ScrollRect>())
+            {
+                scroll.verticalNormalizedPosition = 1f;
+            }
         }
 
         public void OpenPeopleForCapture(bool card)
