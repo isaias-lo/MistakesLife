@@ -475,6 +475,9 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public string LandlordReview { get; set; } = string.Empty;
 
+        /// <summary>La última casa que vendió, con su liquidación (D7b-3c), o null si nunca vendió una.</summary>
+        public Economy.HomeSaleRecord? SoldHome { get; set; }
+
         /// <summary>Lo que hicieron con su último celular robado (D8-E2b), o null si nunca entraron a sus apps.</summary>
         public Night.FraudCase? Fraud { get; set; }
 

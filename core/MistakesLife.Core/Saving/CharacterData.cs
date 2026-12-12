@@ -111,10 +111,10 @@ namespace MistakesLife.Core.Saving
 
         public InstantAccountData? Instante { get; set; }
 
-        /// <summary>Lo que hace en MiTubo como espectador, o null (desde la versión 110).</summary>
+        /// <summary>Lo que hace en MiTubo como espectador, o null (desde la versión 111).</summary>
         public MiTuboAccountData? MiTubo { get; set; }
 
-        /// <summary>Su canal de MiTubo, o null (desde la versión 110).</summary>
+        /// <summary>Su canal de MiTubo, o null (desde la versión 111).</summary>
         public MiTuboChannelData? MiTuboChannel { get; set; }
 
         public FlechazoAccountData? Flechazo { get; set; }
@@ -201,6 +201,9 @@ namespace MistakesLife.Core.Saving
         public List<PoliceReportData>? PoliceReports { get; set; }
 
         public string? LandlordReview { get; set; }
+
+        /// <summary>La última casa que vendió (desde la versión 111), o null.</summary>
+        public HomeSaleRecordData? SoldHome { get; set; }
 
         /// <summary>Lo que hicieron con su último celular robado (desde la versión 103), o null.</summary>
         public FraudCaseData? Fraud { get; set; }

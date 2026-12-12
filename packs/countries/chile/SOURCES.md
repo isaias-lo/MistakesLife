@@ -816,6 +816,24 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 | Franja de lo que se arrienda en tu comuna (idea 1): el arriendo típico ±5 % | El mismo rango ±5 % del valor de tu casa, aprobado por Isaias el 06-12-2026 | **estimación** (código: `LifePresenter.BandHalf`) |
 | Lo que te rinde tu casa (idea 5) se compara con el depósito a plazo del paquete | `ahorro.chile.deposito`, `tasa_real` de este archivo | Arriendo × 12 / valor de hoy |
 
+## Vender tu casa (D7b-3c, `economia.vivienda.comprar.vender_casa`, 2026-12-10)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| El precio sale de lo que vale tu casa hoy (D7b-3a) | Ver "Valor de tu casa" de este archivo | `precios` [−5 %, 0, +5 %] |
+| Tiempo en el mercado: unos 3 meses (88 días casas, 97 departamentos, RM) | REMAX Chile, informe 2.º trimestre 2026 | `meses_ofertas` [2, 3, 5] con corredor (el del medio = 3 meses); `meses_sin_corredor` 1: **estimación** |
+| Más caro, menos ofertas; visitas que piden al mes (idea 1) | — | `ofertas_por_precio` [3, 2, 1], `visitas_por_precio` [8, 5, 2] ±1 cada mes: **estimación** |
+| La mitad de los compradores ofrece entre 3 % y 8 % menos | — (se negocia, sin estadística pública) | `ofrece_menos` 0,5, `rebaja` [0,03; 0,08]: **estimación aprobada por Isaias (10-12-2026)**; `acepta_al_medio` 0,5: **estimación** |
+| La venta se cae si no aprueban el crédito del comprador: 15 % de las veces | — | `preaprobado` 0,5; `se_cae` 0,2 sin preaprobación y `se_cae_preaprobado` 0,1 (en promedio 15 %): **estimación aprobada por Isaias (10-12-2026)** |
+| Promesa de compraventa con multa (cláusula penal) si alguien se arrepiente | Código Civil art. 1554 (promesa) y 1535 (cláusula penal) | `multa` 0,1 del precio: **estimación** (cada promesa fija la suya) |
+| Pasos: promesa en notaría, crédito del comprador (tasación y aprobación), escritura e inscripción en el Conservador | Práctica notarial; ChileAtiende "Compraventa de una propiedad" | `pasos` promesa 1 mes, crédito 2 meses, escritura 1 mes: **estimación** |
+| Comisión del corredor que paga quien vende: 2 % + IVA | RE/MAX First, 2x3.cl (fuentes comerciales) | `comision` 0,02, `impuesto_comision` 0,19 |
+| Pagar el crédito hipotecario antes: el banco puede cobrar hasta 1,5 meses de interés (créditos de hasta UF 5.000) | Ley 18.010 art. 10 | `prepago_meses_interes` 1,5 (se cobra también sobre UF 5.000: **simplificación**) |
+| La ganancia al vender una vivienda es exenta hasta 8.000 UF; sobre eso, impuesto único del 10 % (opcional) | Ley 20.780; SII Oficio 481 de 2015 | `ganancia_exenta` 8.000, `impuesto_ganancia` 0,1. La ganancia se mide en UF (el juego no suma mejoras) |
+| Te ofrecen comprar tu casa sin publicarla (idea 9) | — | `oferta_sin_publicar` 0,03 al año, `precio_sin_publicar` [−8 %, +2 %]: **estimación** |
+| La app sugiere bajar el precio (idea 4) | Portales inmobiliarios (marca "bajó de precio") | `sugiere_bajar_meses` 2: **estimación** |
+| Casas parecidas vendidas cerca (idea 2) | El rango ±5 % del valor de tu casa | 3 ventas en los últimos meses dentro del rango: **estimación** (no hay registro público por comuna en el juego) |
+
 ## Pensión de alimentos (familia_crecer.json, F2d)
 
 - `pension_fijada` 0,5 al año mientras vives solo con tu mamá y tu papá vive: ESTIMADO (no hay dato de cuántas separaciones llegan a una pensión fijada por el tribunal).

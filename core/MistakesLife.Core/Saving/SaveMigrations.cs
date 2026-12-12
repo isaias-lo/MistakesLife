@@ -630,9 +630,13 @@ namespace MistakesLife.Core.Saving
             // se lee sin quien juzga (la audiencia sale sin su cara) y sin el detalle de cada cuidado.
             [108] = save => { },
 
-            // 109 → 110: MiTubo, la parte gratis (ver videos, me gusta, suscribirse, comentar). Una partida
-            // vieja no abrió nunca la app y nadie de su gente tiene canal todavía: se lee sin nada.
+            // 109 → 110: vender tu casa (D7b-3c). Un guardado no está vendiendo su casa ni vendió una: se lee sin
+            // venta ni liquidación.
             [109] = save => { },
+
+            // 110 → 111: MiTubo, la parte gratis (ver videos, me gusta, suscribirse, comentar). Una partida
+            // vieja no abrió nunca la app y nadie de su gente tiene canal todavía: se lee sin nada.
+            [110] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
