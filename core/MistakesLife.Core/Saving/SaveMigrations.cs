@@ -637,6 +637,10 @@ namespace MistakesLife.Core.Saving
             // 110 → 111: tu testamento (idea 18). Un guardado no tiene testamento firmado ni por firmar, y sus herencias
             // se leen sin el testamento de quien murió ni parte para una fundación.
             [110] = save => { },
+
+            // 111 → 112: tus costumbres una por una y la pausa por persona (ideas 39 y 45 de Vida ágil). Un
+            // guardado se lee sin momentos que decidas tú y sin personas con estrella.
+            [111] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

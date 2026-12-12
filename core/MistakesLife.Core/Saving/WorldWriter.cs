@@ -106,6 +106,8 @@ namespace MistakesLife.Core.Saving
                 }).ToList(),
                 Pace = (int)world.Pace,
                 NextPace = world.NextPace.HasValue ? (int?)world.NextPace.Value : null,
+                DecideYourself = world.DecideYourself.Count == 0 ? null : world.DecideYourself.OrderBy(id => id, System.StringComparer.Ordinal).ToList(),
+                PausePeople = world.PausePeople.Count == 0 ? null : world.PausePeople.OrderBy(id => id).ToList(),
             };
             return data;
         }
