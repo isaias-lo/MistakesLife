@@ -323,6 +323,7 @@ namespace MistakesLife.Core.Events
             || (ev.OnPaperwork && Economy.PaperworkRules.IsDue(world, player))
             || (ev.OnJobMeeting && Economy.JobMeetingRules.IsDue(world, player))
             || (ev.OnFlechazoDate && FlechazoRules.IsDue(world, player))
+            || (ev.OnWillSigning && Economy.WillRules.IsDue(world, player))
             || (ev.OnStockCrash && Economy.StockMarketRules.CrashedNow(world, player))
             || (ev.OnStockEmployerEvent && Economy.StockMarketRules.EmployerEventNow(world, player) != null)
             || (ev.OnStockMeeting && Economy.StockMeetingRules.InPersonNow(world, player) != null)

@@ -16,7 +16,7 @@ namespace MistakesLife.Core.Events
     /// pareja, hijos, adoptado, dinero, trabaja, tipo_trabajo, sueldo, sueldo_liquido,
     /// declaracion_pendiente, declaracion_saldo, hijos_menores, hijos_en_casa, hijos_con_otro,
     /// hijos_a_cargo, hijos_por_acordar, coprogenitor, gastos, meses_en_rojo, meses_en_trabajo,
-    /// ultimo_sueldo, meses_ultimo_trabajo, tipo_ultimo_trabajo, herencia_pendiente, recuerdo_heredado,
+    /// ultimo_sueldo, meses_ultimo_trabajo, tipo_ultimo_trabajo, herencia_pendiente, recuerdo_heredado, testamento_forma, tiene_testamento,
     /// vivienda, vivienda_forma (pieza, departamento o casa: la vivienda genérica a la que se parece), arriendo, meses_contrato, cuentas_incluidas, compra,
     /// fondo_pension, pension_estimada, meses_cotizados, jubilado, pension, pension_universal,
     /// deuda, cuotas_deudas, moroso, puede_repactar, amigos, amigo, colega, rival, ex,
@@ -486,6 +486,11 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber(_character.LastJob?.MonthsInJob ?? 0);
                 case "tipo_ultimo_trabajo":
                     return _character.LastJob == null ? Value.Null : Value.FromText(JobKindKey(_character.LastJob.Kind));
+                case "testamento_forma":
+                    // Cómo vas a firmar el testamento que dejaste listo (idea 18): 'notaria', 'escribano', 'olografo' o nada.
+                    return _character.WillDraft == null ? Value.Null : Value.FromText(_character.WillDraft.Form);
+                case "tiene_testamento":
+                    return Value.FromBool(_character.Will != null);
                 case "recuerdo_heredado":
                     // El objeto de la familia que te quedó (herencia, idea 13): 'reloj', 'maquina_coser', 'radio' o nada.
                     return Economy.KeepsakeRules.Latest(_character) is Economy.InheritanceRecord kept ? Value.FromText(kept.Keepsake) : Value.Null;
@@ -1792,6 +1797,16 @@ namespace MistakesLife.Core.Events
                     Economy.HomeKeysRules.GiveNotice(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
 
+                case "firmar_testamento":
+                    // Firmas el testamento que dejaste listo (idea 18): pagas la notaría o el escribano y queda guardado.
+                    ((EventScope)scope).RequireWritable("jugador.firmar_testamento");
+                    Economy.WillRules.Sign(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "postergar_testamento":
+                    // No lo firmas todavía: el borrador se descarta.
+                    ((EventScope)scope).RequireWritable("jugador.postergar_testamento");
+                    Economy.WillRules.Postpone(_character);
+                    return Value.Null;
                 case "decidir_casa_heredada":
                     // La casa heredada en comunidad (herencia F2c-3): 'conservar', 'vender' o 'vender_parte'.
                     ((EventScope)scope).RequireWritable("jugador.decidir_casa_heredada");

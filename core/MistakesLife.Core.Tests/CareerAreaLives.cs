@@ -568,6 +568,43 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Vidas de 30 años en Chile y Argentina que dejan listo su testamento (idea 18: el simulador no lo hace), para
+        /// los momentos de firmarlo en la notaría o escribanía y de puño y letra.
+        /// </summary>
+        public static HashSet<string> WillEvents(ContentDatabase content, int lives, int startAge = 30)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                string country = i % 3 == 0 ? "pais.chile" : "pais.argentina";
+                var session = new LifeSession(content, 3100 + (ulong)i, country);
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                Economy.WillCandidate? candidate = Economy.WillRules.Candidates(world, content, player).FirstOrDefault();
+                Content.WillDefinition? rules = Economy.WillRules.Rules(content, player);
+                if (!player.IsAlive || candidate == null || rules == null || rules.Forms.Count == 0)
+                {
+                    continue;
+                }
+
+                // En Argentina, una de cada dos lo escribe de puño y letra.
+                string form = rules.Forms[(i / 3) % rules.Forms.Count].Id;
+                player.Money += Economy.WillRules.CostToday(world, content, player, form);
+                if (!Economy.WillRules.Prepare(world, content, player, form, candidate.PersonId, candidate.Foundation, null))
+                {
+                    continue;
+                }
+
+                int before = world.EventHistory.Count;
+                PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 3);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Si perdió el trabajo (por ejemplo, la empresa quebró), entra a otra empresa de su
         /// carrera en el mismo cargo que tenía, como pasa con la experiencia. Si no, la vida
         /// dejaba de subir y llegar a lo más alto de la carrera dependía de la suerte.

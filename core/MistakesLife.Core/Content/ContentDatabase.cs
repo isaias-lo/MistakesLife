@@ -3685,6 +3685,22 @@ namespace MistakesLife.Core.Content
                     {
                         yield return new KeyValuePair<string, string>(Economy.InheritedHomeRules.JournalOf(choice), $"país {country.Id}");
                     }
+
+                    if (country.Economy.Inheritance.Will is WillDefinition will)
+                    {
+                        // Tu testamento (idea 18): la línea del diario, el movimiento de la cuenta, cómo se firma y las fundaciones.
+                        yield return new KeyValuePair<string, string>(Economy.WillRules.SignedJournal, $"país {country.Id}");
+                        yield return new KeyValuePair<string, string>(Economy.WillRules.PaymentMove, $"país {country.Id}");
+                        foreach (WillFormDefinition form in will.Forms)
+                        {
+                            yield return new KeyValuePair<string, string>(Economy.WillRules.FormKey(form.Id), $"país {country.Id}");
+                        }
+
+                        foreach (string foundation in will.Foundations)
+                        {
+                            yield return new KeyValuePair<string, string>(foundation, $"país {country.Id}");
+                        }
+                    }
                 }
 
                 if (country.Economy?.AnnualTax != null)
@@ -4895,7 +4911,7 @@ namespace MistakesLife.Core.Content
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.NightDate}\", \"{EventDefinition.FlechazoDate}\" o \"{EventDefinition.JobMeetingDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.NightDate}\", \"{EventDefinition.FlechazoDate}\", \"{EventDefinition.JobMeetingDate}\" o \"{EventDefinition.WillDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;
