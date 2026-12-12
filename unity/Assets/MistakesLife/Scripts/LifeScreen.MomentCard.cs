@@ -27,6 +27,9 @@ namespace MistakesLife.Unity
         private const int ChoiceIcon = 60;
         private const int CardMargin = 40;
         private const int CardTop = 150;
+
+        /// <summary>Abajo la carta deja libre la barra de secciones (no la tapa ni su aviso).</summary>
+        private const int CardBottom = 220;
         private const int DiceIcon = 44;
 
         /// <summary>Alto del botón del dado: del tamaño de un botón para el dedo (regla de accesibilidad).</summary>
@@ -192,7 +195,7 @@ namespace MistakesLife.Unity
             RectTransform frame = UiFactory.Child(layer, "Marco");
             frame.anchorMin = new Vector2(0f, 0f);
             frame.anchorMax = new Vector2(1f, 1f);
-            frame.offsetMin = new Vector2(CardMargin, CardTop);
+            frame.offsetMin = new Vector2(CardMargin, CardBottom);
             frame.offsetMax = new Vector2(-CardMargin, -CardTop);
             VerticalLayoutGroup frameLayout = frame.gameObject.AddComponent<VerticalLayoutGroup>();
             frameLayout.childAlignment = TextAnchor.MiddleCenter;
@@ -229,7 +232,9 @@ namespace MistakesLife.Unity
                 DrawMomentIdentity(body, presenter, pending, brand);
             }
 
-            DrawMomentChoices(body, presenter, pending, card, brand, invitation);
+            // El pie con "Responder así" queda fijo bajo lo que se desliza: el botón siempre a la vista.
+            RectTransform footer = UiFactory.Column(frame, "Pie de la carta", 24, 12, brand.Card);
+            DrawMomentChoices(body, footer, presenter, pending, card, brand, invitation);
 
             // Debajo de la carta, dentro del marco (así nunca tapa la barra de secciones).
             RectTransform hint = UiFactory.Child(frame, "Mirar la escena");
@@ -255,7 +260,7 @@ namespace MistakesLife.Unity
                 Moves.Run(frame.gameObject, 0.3f, t =>
                 {
                     fade.alpha = t;
-                    frame.offsetMin = new Vector2(CardMargin, CardTop - (1f - t) * 60f);
+                    frame.offsetMin = new Vector2(CardMargin, CardBottom - (1f - t) * 60f);
                     frame.offsetMax = new Vector2(-CardMargin, -CardTop - (1f - t) * 60f);
                 });
             }
@@ -411,7 +416,7 @@ namespace MistakesLife.Unity
         /// lo que te cambia; la que te conviene lo dice. Abajo, "Responder así las próximas veces" (si
         /// se puede) y el botón que confirma: un toque equivocado no cuenta.
         /// </summary>
-        private void DrawMomentChoices(RectTransform body, LifePresenter presenter, EventView pending, MomentCardView card, AppBrand brand,
+        private void DrawMomentChoices(RectTransform body, RectTransform footer, LifePresenter presenter, EventView pending, MomentCardView card, AppBrand brand,
             NightInvitationView? invitation)
         {
             UiFactory.Label(body, presenter.Text("ui.carta.que_respondes"), TextSize.Note, brand.FadedInk, FontStyles.UpperCase, Face.Mono);
@@ -496,7 +501,7 @@ namespace MistakesLife.Unity
             if (card.AllowsRule)
             {
                 // Idea 63: responder así solo la próxima vez que pase. Se marca con ✓ escrito, no solo con color.
-                Button always = UiFactory.MakeButton(body, (_momentAlways ? "[✓] " : "[  ] ") + presenter.Text("ui.carta.siempre"), brand.Card, brand.MutedInk, () =>
+                Button always = UiFactory.MakeButton(footer, (_momentAlways ? "[✓] " : "[  ] ") + presenter.Text("ui.carta.siempre"), brand.Card, brand.MutedInk, () =>
                 {
                     _momentAlways = !_momentAlways;
                     RebuildMomentCard(presenter);
@@ -510,12 +515,12 @@ namespace MistakesLife.Unity
 
             if (_momentPick < 0)
             {
-                UiFactory.Label(body, presenter.Text("ui.carta.elige"), TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono).alignment = TextAlignmentOptions.Center;
+                UiFactory.Label(footer, presenter.Text("ui.carta.elige"), TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono).alignment = TextAlignmentOptions.Center;
                 return;
             }
 
             MomentChoiceView picked = card.Choices[_momentPick];
-            Pieces.AppButton(body, brand, presenter.Text("ui.carta.responder"), true, () => AnswerMoment(presenter, pending, card, picked, invitation, body, brand));
+            Pieces.AppButton(footer, brand, presenter.Text("ui.carta.responder"), true, () => AnswerMoment(presenter, pending, card, picked, invitation, footer, brand));
         }
 
         /// <summary>Vuelve a armar la carta abierta con lo que cambió (la respuesta tocada, el dado, la casilla).</summary>
@@ -537,7 +542,7 @@ namespace MistakesLife.Unity
         /// la carta se va al rato; en las demás se va al tiro. Lo respondido queda para "Lo que pasó".
         /// </summary>
         private void AnswerMoment(LifePresenter presenter, EventView pending, MomentCardView card, MomentChoiceView picked, NightInvitationView? invitation,
-            RectTransform body, AppBrand brand)
+            RectTransform footer, AppBrand brand)
         {
             if (picked.Quiz)
             {
@@ -552,8 +557,9 @@ namespace MistakesLife.Unity
             if (invitation != null && Application.isPlaying && Moves.Enabled)
             {
                 Sounds.Play(Sound.PencilTap);
-                RectTransform mine = Pieces.ChatBubble(body, null, string.Empty, (picked.Icon.Length > 0 ? picked.Icon + " " : string.Empty) + picked.Title,
+                RectTransform mine = Pieces.ChatBubble(footer, null, string.Empty, (picked.Icon.Length > 0 ? picked.Icon + " " : string.Empty) + picked.Title,
                     brand.Accent, brand.Pay, brand.PayInk, true);
+                mine.SetAsFirstSibling();
                 Moves.FadeIn(mine.gameObject, 0.2f);
                 Moves.Run(mine.gameObject, 0.01f, t =>
                 {
