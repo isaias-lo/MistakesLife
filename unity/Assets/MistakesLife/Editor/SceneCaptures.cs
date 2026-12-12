@@ -586,6 +586,13 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular.png"), phone: PhoneCapture.Home);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-entrada.png"), phone: PhoneCapture.Entrance);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-ordenar.png"), phone: PhoneCapture.Arrange);
+
+            // Descargar apps (idea 7 de los logos): una app que llega después sale con el timbre "Nueva".
+            if (life.Phone().HasPhone && !life.Phone().Apps.Any(a => a.AppId == "app.sonar"))
+            {
+                RunEffect(content, life, "jugador.instalar_app('app.sonar')");
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-nueva.png"), phone: PhoneCapture.Home);
+            }
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-correo.png"), phone: PhoneCapture.Mail);
 
             // Mensajito: la lista de chats con la gente de su vida, y la conversación de más arriba.

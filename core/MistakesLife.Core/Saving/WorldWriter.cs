@@ -252,6 +252,7 @@ namespace MistakesLife.Core.Saving
                     SinceWeek = c.Phone.Since.TotalWeeks,
                     Apps = c.Phone.Apps.ToList(),
                     Order = c.Phone.Order.Count == 0 ? null : c.Phone.Order.ToList(),
+                    Known = c.Phone.Known?.ToList(),
                     Calls = c.Phone.Calls.Select(call => new PhoneCallData
                     {
                         CallerName = call.CallerName,

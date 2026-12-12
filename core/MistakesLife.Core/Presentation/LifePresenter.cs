@@ -2271,6 +2271,14 @@ namespace MistakesLife.Core.Presentation
                     .Select(a => a.Id).ToList();
             }
 
+            // Descargar apps (idea 7): la primera vez que se mira este celular, lo que tiene cuenta como
+            // conocido; lo que llega después sale "Nueva" hasta que la abres.
+            if (player.Phone != null && player.Phone.Known == null)
+            {
+                player.Phone.Know(installed);
+            }
+
+            IReadOnlyList<string>? known = player.Phone?.Known;
             foreach (string appId in installed)
             {
                 int appUnread = appId == AppView.MailAppId ? unread
@@ -2291,6 +2299,7 @@ namespace MistakesLife.Core.Presentation
                 {
                     // El timbre ATRASADA sobre el ícono del banco (idea 6 de los logos, 07-12-2026).
                     Late = appId == AppView.BankAppId && CreditScoreRules.MonthsLate(player) > 0,
+                    IsNew = known != null && !known.Contains(appId),
                 });
             }
 
@@ -2319,6 +2328,9 @@ namespace MistakesLife.Core.Presentation
             // buscas trabajo) guardan su lugar al final.
             phone.SetOrder(ids.Concat(phone.Order.Where(id => !ids.Contains(id))).ToList());
         }
+
+        /// <summary>Abriste una app (idea 7 de los logos): deja de verse "Nueva".</summary>
+        public void OpenedApp(string appId) => Session.World.Player.Phone?.Know(new[] { appId });
 
         private static int IndexOf(IReadOnlyList<string> list, string value)
         {

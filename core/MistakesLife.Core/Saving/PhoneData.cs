@@ -14,5 +14,8 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Desde la versión 111: el orden en que el jugador dejó sus apps (idea 10 de los logos).</summary>
         public List<string>? Order { get; set; }
+
+        /// <summary>Desde la versión 111: las apps que el jugador ya conoce (idea 7 de los logos); null si no miró el celular.</summary>
+        public List<string>? Known { get; set; }
     }
 }

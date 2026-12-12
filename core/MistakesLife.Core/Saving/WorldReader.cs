@@ -591,6 +591,11 @@ namespace MistakesLife.Core.Saving
                 }
 
                 phone.SetOrder(d.Phone.Order ?? new List<string>());
+                if (d.Phone.Known != null)
+                {
+                    phone.Know(d.Phone.Known);
+                }
+
                 character.Phone = phone;
             }
 

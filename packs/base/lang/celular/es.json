@@ -101,6 +101,7 @@
   "ui.celular.solo_correo": "No tienes celular, pero sí tienes correo.",
   "ui.celular.app_vacia": "Todavía no hay nada aquí.",
   "ui.celular.atrasada": "Atrasada",
+  "ui.celular.nueva": "Nueva",
   "ui.celular.ordenar": "Ordenar",
   "ui.celular.ordenar_listo": "Listo",
   "ui.celular.ordenar_ayuda": "Toca una app y después la app con la que quieres cambiarla de lugar. Las cuatro de abajo son las que tienes más a mano.",

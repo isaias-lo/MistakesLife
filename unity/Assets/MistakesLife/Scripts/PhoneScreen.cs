@@ -67,6 +67,14 @@ namespace MistakesLife.Unity
         private bool _arranging;
         private string? _picked;
 
+        /// <summary>Descargar apps (idea 7 de los logos): las apps nuevas que ya se vieron descargar en esta sesión.</summary>
+        private readonly HashSet<string> _downloaded = new HashSet<string>();
+
+        // Cuánto tarda en llenarse el anillo de una app que se descarga, cuánto espera y su tamaño en el ícono.
+        private const float DownloadSeconds = 0.9f;
+        private const float DownloadDelay = 0.2f;
+        private const float DownloadRing = 0.6f;
+
         /// <summary>Cuánto se levanta la app elegida al ordenar.</summary>
         private const float PickedLift = 1.12f;
         private Button _back = null!;
@@ -183,6 +191,8 @@ namespace MistakesLife.Unity
         public void Show(LifePresenter presenter, bool mail = false, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _presenter = presenter;
+            _arranging = false;
+            _picked = null;
             Ensure();
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
@@ -541,6 +551,17 @@ namespace MistakesLife.Unity
         /// <summary>Lo que hace tocar una app: abrirla en su primera pantalla.</summary>
         private Action OpenAction(AppView app)
         {
+            Action go = FirstScreen(app);
+            // Abrirla le quita el timbre "Nueva" (idea 7 de los logos).
+            return () =>
+            {
+                _presenter?.OpenedApp(app.AppId);
+                go();
+            };
+        }
+
+        private Action FirstScreen(AppView app)
+        {
             JobPortalView? portal = _presenter?.JobPortal();
             return app.IsMail ? (Action)DrawInbox
                 : app.AppId == ChatAppId ? (Action)DrawChats
@@ -558,12 +579,16 @@ namespace MistakesLife.Unity
         {
             Action open = _arranging ? () => Pick(app.AppId) : OpenAction(app);
             bool lifted = _arranging && _picked == app.AppId;
+            // El timbre de la app: ATRASADA si debes una cuota; si no, Nueva si llegó y no la abres (idea 7).
+            string? stamp = app.Late ? _presenter!.Text("ui.celular.atrasada") : null;
+            string? fresh = !app.Late && app.IsNew ? _presenter!.Text("ui.celular.nueva") : null;
+            // Una app nueva se descarga una vez a la vista: el anillo se llena sobre su ícono.
+            bool download = app.IsNew && _downloaded.Add(app.AppId);
             string? logoId = AppLogos.ForApp(app.AppId, app.Brand);
             if (logoId != null)
             {
-                Icon(row, app.AppId, app.Name, app.Unread, open, logoId: logoId,
-                    late: app.Late ? _presenter!.Text("ui.celular.atrasada") : null,
-                    opening: _arranging ? null : (icon, go) => OpenWithEntrance(icon, logoId, go), lifted: lifted);
+                Icon(row, app.AppId, app.Name, app.Unread, open, logoId: logoId, late: stamp, fresh: fresh,
+                    opening: _arranging ? null : (icon, go) => OpenWithEntrance(icon, logoId, go), lifted: lifted, download: download);
                 return;
             }
 
@@ -572,7 +597,7 @@ namespace MistakesLife.Unity
             {
                 // El ícono del portal lleva el color de su marca en el país (naranjo Vacante, celeste Laburo).
                 AppBrand brand = Theme.JobPortalBrand(portal.Brand);
-                Icon(row, app.AppId, app.Name, app.Unread, open, brand.Header, brand.HeaderInk, lifted: lifted);
+                Icon(row, app.AppId, app.Name, app.Unread, open, brand.Header, brand.HeaderInk, late: stamp, fresh: fresh, lifted: lifted, download: download);
                 return;
             }
 
@@ -581,18 +606,18 @@ namespace MistakesLife.Unity
             {
                 // El ícono de la app de casas lleva el color de su marca en el país (terracota Mi Techo, celeste Mudate).
                 AppBrand home = Theme.HomeMarketBrand(homeMarket.Brand);
-                Icon(row, app.AppId, app.Name, app.Unread, open, home.Accent, home.AccentInk, lifted: lifted);
+                Icon(row, app.AppId, app.Name, app.Unread, open, home.Accent, home.AccentInk, late: stamp, fresh: fresh, lifted: lifted, download: download);
                 return;
             }
 
             if (app.AppId == MistakesLife.Core.Economy.JobCallRules.AppId)
             {
                 // Llamadas: el verde de Contestar, con la letra oscura (o blanca en modo claro) para que se lea.
-                Icon(row, app.AppId, app.Name, app.Unread, open, Theme.CallAnswer, Theme.CallAnswerInk, lifted: lifted);
+                Icon(row, app.AppId, app.Name, app.Unread, open, Theme.CallAnswer, Theme.CallAnswerInk, late: stamp, fresh: fresh, lifted: lifted, download: download);
                 return;
             }
 
-            Icon(row, app.AppId, app.Name, app.Unread, open, lifted: lifted);
+            Icon(row, app.AppId, app.Name, app.Unread, open, late: stamp, fresh: fresh, lifted: lifted, download: download);
         }
 
         /// <summary>
@@ -2078,7 +2103,7 @@ namespace MistakesLife.Unity
         /// El ícono de una app: un cuadrado redondeado de su color con su logo (o su inicial, si
         /// todavía no tiene), el nombre debajo y, si tiene algo nuevo, el globo rojo con cuántos.
         /// </summary>
-        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null, Action<RectTransform, Action>? opening = null, bool lifted = false)
+        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null, Action<RectTransform, Action>? opening = null, bool lifted = false, bool download = false, string? fresh = null)
         {
             RectTransform cell = UiFactory.Child(parent, "App");
             LayoutElement share = cell.gameObject.AddComponent<LayoutElement>();
@@ -2135,10 +2160,21 @@ namespace MistakesLife.Unity
             label.alignment = TextAlignmentOptions.Center;
             NoWrap(label);
 
+            if (download)
+            {
+                Download(icon);
+            }
+
             if (late != null)
             {
-                // El timbre con su palabra (idea 6 de los logos): debes una cuota. Nunca solo el color.
+                // El timbre con su palabra (idea 6 de los logos): debes una cuota, o la app es nueva (idea 7). Nunca solo el color.
                 RectTransform stamp = Pieces.Stamp(icon, late, new Vector2(0.5f, 0f), new Vector2(0f, 10f));
+                stamp.localScale = new Vector3(LateStampScale, LateStampScale, 1f);
+            }
+            else if (fresh != null)
+            {
+                // Nueva (idea 7 de los logos): en azul, como el punto de una app recién bajada; la palabra lo dice.
+                RectTransform stamp = Pieces.Stamp(icon, fresh, new Vector2(0.5f, 0f), new Vector2(0f, 10f), Theme.PhoneNewInk, Theme.StampBack, Face.Mono);
                 stamp.localScale = new Vector3(LateStampScale, LateStampScale, 1f);
             }
 
@@ -2236,6 +2272,49 @@ namespace MistakesLife.Unity
             Vector2 min = _screen.InverseTransformPoint(corners[0]);
             Vector2 max = _screen.InverseTransformPoint(corners[2]);
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        /// <summary>
+        /// Descargar apps (idea 7 de los logos, aprobada por Isaias el 07-12-2026): sobre el ícono de una
+        /// app que llegó, una sombra y un anillo que se llena, una sola vez; al llenarse se va. Con el
+        /// movimiento apagado no se dibuja: el timbre "Nueva" ya dice lo mismo en palabras.
+        /// </summary>
+        private static void Download(RectTransform icon)
+        {
+            if (!Moves.Enabled || !Application.isPlaying)
+            {
+                return;
+            }
+
+            RectTransform shade = UiFactory.Child(icon, "Descargando");
+            shade.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(shade);
+            Image shadeImage = UiFactory.RoundedImage(shade.gameObject, Theme.PhoneDownloadShade);
+            shadeImage.pixelsPerUnitMultiplier = 0.75f;
+            shadeImage.raycastTarget = false;
+            float ring = IconSize * DownloadRing;
+            Image track = Icons.Place(shade, Icons.Ring, ring, Theme.PhoneDownloadTrack);
+            Image fill = Icons.Place(shade, Icons.Ring, ring, Theme.PhoneDownloadFill);
+            foreach (Image part in new[] { track, fill })
+            {
+                part.GetComponent<LayoutElement>().ignoreLayout = true;
+                RectTransform rect = part.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = Vector2.zero;
+            }
+
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Radial360;
+            fill.fillOrigin = (int)Image.Origin360.Top;
+            fill.fillClockwise = true;
+            Moves.Run(shade.gameObject, DownloadSeconds, t =>
+            {
+                fill.fillAmount = t;
+                if (t >= 1f)
+                {
+                    UnityEngine.Object.Destroy(shade.gameObject);
+                }
+            }, DownloadDelay);
         }
 
         /// <summary>El símbolo del logo de una app al centro de su ícono, del color que va sobre su cuadro.</summary>

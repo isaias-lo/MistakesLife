@@ -18,6 +18,7 @@ namespace MistakesLife.Core.Devices
         private readonly List<string> _apps = new List<string>();
         private readonly List<PhoneCall> _calls = new List<PhoneCall>();
         private readonly List<string> _order = new List<string>();
+        private List<string>? _known;
 
         public Phone(GameDate since)
         {
@@ -65,6 +66,26 @@ namespace MistakesLife.Core.Devices
                 if (!string.IsNullOrWhiteSpace(appId) && !_order.Contains(appId))
                 {
                     _order.Add(appId);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Descargar apps (idea 7 de los logos, aprobada por Isaias el 07-12-2026): las apps que el
+        /// jugador ya conoce (las que venían cuando miró su celular por primera vez y las que ya abrió).
+        /// Una app que llega después y todavía no abre se ve "Nueva". Null si todavía no miró este celular.
+        /// </summary>
+        public IReadOnlyList<string>? Known => _known;
+
+        /// <summary>Anota apps como conocidas (empieza la lista si no estaba).</summary>
+        public void Know(IEnumerable<string> appIds)
+        {
+            _known ??= new List<string>();
+            foreach (string appId in appIds)
+            {
+                if (!string.IsNullOrWhiteSpace(appId) && !_known.Contains(appId))
+                {
+                    _known.Add(appId);
                 }
             }
         }

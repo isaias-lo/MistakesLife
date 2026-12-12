@@ -83,6 +83,34 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void LasAppsQueYaTenias_NoSonNuevas_YLaQueLlegaDespuesSi_HastaQueLaAbres()
+        {
+            LifeSession session = WithPhone();
+            var presenter = new LifePresenter(session);
+            Assert.DoesNotContain(presenter.Phone().Apps, a => a.IsNew);
+
+            Run(session.World, "jugador.instalar_app('app.sonar')");
+            AppView sonar = Assert.Single(presenter.Phone().Apps, a => a.IsNew);
+            Assert.Equal("app.sonar", sonar.AppId);
+
+            presenter.OpenedApp("app.sonar");
+            Assert.DoesNotContain(presenter.Phone().Apps, a => a.IsNew);
+        }
+
+        [Fact]
+        public void UnaAppNueva_SigueNuevaAlGuardarYCargar()
+        {
+            LifeSession session = WithPhone();
+            var presenter = new LifePresenter(session);
+            presenter.Phone();
+            Run(session.World, "jugador.instalar_app('app.sonar')");
+
+            LifeSession loaded = LifeSession.Load(Content, session.SaveToText());
+
+            Assert.Equal("app.sonar", Assert.Single(new LifePresenter(loaded).Phone().Apps, a => a.IsNew).AppId);
+        }
+
+        [Fact]
         public void SinCelular_OConUnaAppQueNoEsta_NoPasaNada()
         {
             LifeSession session = WithPhone();
