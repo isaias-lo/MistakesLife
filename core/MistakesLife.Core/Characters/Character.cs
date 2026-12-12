@@ -274,6 +274,12 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public decimal InheritedHomeShare { get; set; }
 
+        /// <summary>Su testamento firmado (idea 18), o null si no tiene: al morir lo reparte <see cref="Economy.InheritanceSettlement"/>.</summary>
+        public Economy.Will? Will { get; set; }
+
+        /// <summary>El testamento que dejó listo para firmar (en la notaría, la escribanía o en su casa), o null.</summary>
+        public Economy.Will? WillDraft { get; set; }
+
         /// <summary>Las herencias que le tocaron, la más antigua primero (herencia F2c, ficha "Lo que heredaste").</summary>
         public List<Economy.InheritanceRecord> Inheritances { get; } = new List<Economy.InheritanceRecord>();
 
