@@ -83,6 +83,10 @@ namespace MistakesLife.Unity
         private string? _callOpenedFor;
         private MoneyScreen _money = null!;
         private BudgetScreen _budget = null!;
+        private FreeTimeScreen _freeTimeScreen = null!;
+
+        // El reloj rosa de la cabecera, al lado de tu plata (tiempo libre, 12-12-2026).
+        private RectTransform _freeTimeHeader = null!;
         private StatusScreen _status = null!;
 
         // Lo último que mostró cada barra: se mueve desde ahí solo si cambió (una vez, nunca en bucle).
@@ -792,6 +796,7 @@ namespace MistakesLife.Unity
                 },
             };
             _budget = new BudgetScreen(safe);
+            _freeTimeScreen = new FreeTimeScreen(safe) { Changed = ActionDone };
             _status = new StatusScreen(safe) { OpenHealth = presenter => _health.Show(presenter) };
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
@@ -808,7 +813,7 @@ namespace MistakesLife.Unity
                 OpenPortal = page => _phone.ShowJobPortal(_presenter!, page),
                 OpenPosting = id => _phone.ShowJobPosting(_presenter!, id),
             };
-            _actions = new ActionsScreen(safe) { Changed = ActionDone };
+            _actions = new ActionsScreen(safe) { Changed = ActionDone, OpenFreeTime = presenter => _freeTimeScreen.Show(presenter) };
             _people = new PeopleScreen(safe) { Changed = ActionDone };
             _place = new PlaceScreen(safe, _home)
             {
@@ -1018,6 +1023,17 @@ namespace MistakesLife.Unity
             _incomeLabel.alignment = TextAlignmentOptions.Right;
             _incomeLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _incomeLabel.richText = true;
+
+            // El tiempo libre debajo de tu plata (12-12-2026): el reloj rosa con lo que te queda.
+            // Se toca y abre "Tu tiempo libre".
+            _freeTimeHeader = UiFactory.Child(money, "Tu tiempo libre");
+            HorizontalLayoutGroup freeLayout = _freeTimeHeader.gameObject.AddComponent<HorizontalLayoutGroup>();
+            freeLayout.childAlignment = TextAnchor.MiddleRight;
+            freeLayout.padding = new RectOffset(0, 0, 10, 0);
+            freeLayout.childControlWidth = true;
+            freeLayout.childControlHeight = true;
+            freeLayout.childForceExpandWidth = false;
+            freeLayout.childForceExpandHeight = false;
 
             BuildDateStrip(page);
         }
@@ -1462,6 +1478,7 @@ namespace MistakesLife.Unity
             _incomeLabel.gameObject.SetActive(_incomeLabel.text.Length > 0);
             _dateLabel.text = header.Date;
             _yearLabel.text = header.Year;
+            DrawFreeTimeHeader(presenter, life);
 
             _home.Show(life.Home, life.DailyPlace, life.Workplace);
             _home.SetMood(life.Happiness);
@@ -2115,9 +2132,9 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// La franja de las tardes libres (boceto D3Contador), entre "Lo que pasa" y las barras:
-        /// "5 tardes libres en marzo" y que se gastan en lo que haces en cada grupo. Solo en un mes
-        /// normal y cuando ya tienes horario.
+        /// La franja del tiempo libre (12-12-2026), entre "Lo que pasa" y las barras: el reloj rosa
+        /// con lo que te queda, "3 tiempos libres en marzo" y a qué se te va; un reloj por cada uno.
+        /// Se toca y abre "Tu tiempo libre". Solo en un mes normal y cuando ya tienes horario.
         /// </summary>
         private void DrawFreeTime(LifePresenter presenter, LifeSnapshot life)
         {
@@ -2129,9 +2146,64 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            string note = free.Left > 0 && free.Total > 0 ? presenter.Text("ui.tardes.donde") : free.Note;
-            RectTransform box = ActionsScreen.Counter(_freeTime, free, note, dots: false);
-            box.GetComponent<Image>().color = Theme.Panel;
+            RectTransform box = UiFactory.Column(_freeTime, "Tu tiempo libre", 0, 12, Theme.Panel);
+            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 24, 26);
+            RectTransform line = UiFactory.Child(box, "Cuánto te queda");
+            HorizontalLayoutGroup layout = line.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 20;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            Pieces.FreeTimeChip(line, free.Left.ToString(), filled: free.Left > 0, size: TextSize.Emphasis);
+            TextMeshProUGUI label = UiFactory.Label(line, free.Label, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(line, "›", TextSize.Title, Theme.MutedInk, FontStyles.Bold);
+            UiFactory.Label(box, free.Left > 0 && free.Total > 0 ? presenter.Text("ui.tardes.donde") : free.Note, TextSize.Note, Theme.MutedInk);
+
+            Button button = box.gameObject.AddComponent<Button>();
+            button.targetGraphic = box.GetComponent<Image>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                _freeTimeScreen.Show(presenter);
+            });
+        }
+
+        /// <summary>El reloj rosa de la cabecera, debajo de tu plata: lo que te queda este mes. Se toca y abre "Tu tiempo libre".</summary>
+        private void DrawFreeTimeHeader(LifePresenter presenter, LifeSnapshot life)
+        {
+            UiFactory.Clear(_freeTimeHeader);
+            FreeTimeView? free = life.Phase == LifePhase.Living ? presenter.FreeTime() : null;
+            _freeTimeHeader.gameObject.SetActive(free != null);
+            if (free == null)
+            {
+                return;
+            }
+
+            RectTransform chip = Pieces.FreeTimeChip(_freeTimeHeader, free.Left.ToString(), filled: free.Left > 0, size: TextSize.Body);
+            Button button = chip.gameObject.AddComponent<Button>();
+            Image image = chip.GetComponent<Image>();
+            image.raycastTarget = true;
+            button.targetGraphic = image;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                _freeTimeScreen.Show(presenter);
+            });
+        }
+
+        /// <summary>Abre "Tu tiempo libre" encima de la vida, para las capturas: en una pestaña, o con la carta de activar abierta.</summary>
+        public void OpenFreeTimeForCapture(FreeTimeScreen.Tab tab, bool card = false)
+        {
+            _freeTimeScreen.Show(_presenter!, tab);
+            if (card)
+            {
+                _freeTimeScreen.OfferCardForCapture();
+            }
         }
 
         /// <summary>Un botón de la barra de grupos: ícono de línea fina, nombre chico y, si hay algo, el punto rojo.</summary>

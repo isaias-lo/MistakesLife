@@ -134,10 +134,14 @@ namespace MistakesLife.Core.Life
                 }
             }
 
+            // El tiempo dice cuántas cosas haces; la energía, qué tan bien te salen (12-12-2026):
+            // cansado, lo bueno rinde la mitad (salvo descansar, que es justo para eso).
+            bool tired = character.Stats.Energy < EnergyRules.TiredBelow;
             var changes = new List<ActionChange>();
             foreach (KeyValuePair<string, int> pair in accepted ? action.Effects : action.IfDeclined)
             {
-                int delta = Apply(world, character, option.Person, pair.Key, pair.Value);
+                int amount = tired ? HalfIfTired(pair.Key, pair.Value) : pair.Value;
+                int delta = Apply(world, character, option.Person, pair.Key, amount);
                 if (delta != 0)
                 {
                     changes.Add(new ActionChange(pair.Key, delta));
@@ -166,8 +170,12 @@ namespace MistakesLife.Core.Life
                 }
             }
 
-            return new ActionOutcome(accepted, changes);
+            return new ActionOutcome(accepted, changes, tired && accepted && action.Effects.Any(e => HalfIfTired(e.Key, e.Value) != e.Value));
         }
+
+        /// <summary>Lo bueno de una acción cuando estás cansado: la mitad (nunca menos de 1). La energía y lo malo no cambian.</summary>
+        public static int HalfIfTired(string key, int amount) =>
+            key == "energia" || amount <= 1 ? amount : Math.Max(1, amount / 2);
 
         /// <summary>
         /// Con quiénes se puede hacer una acción que dice "con": quienes ocupan ese lugar en su

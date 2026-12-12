@@ -77,6 +77,13 @@ namespace MistakesLife.Unity
         /// <summary>Tienda: el reloj de arena de Volver al pasado.</summary>
         public const string Store = "tienda";
 
+        /// <summary>
+        /// Tiempo libre (12-12-2026, Isaias eligió la opción B): el reloj de la tarde, un reloj
+        /// con las agujas a las cuatro y tres rayitos de sol arriba. Va en la cabecera, en cada
+        /// costo y en cada respuesta que gasta tiempo, siempre con su número.
+        /// </summary>
+        public const string FreeTime = "tiempo_libre";
+
         /// <summary>Configuración: dos perillas.</summary>
         public const string Settings = "configuracion";
 
@@ -145,6 +152,9 @@ namespace MistakesLife.Unity
                 case Dice:
                     return new VectorIcon().StrokeRect(4f, 4f, 16f, 16f, 3f, 2f)
                         .FillCircle(9f, 9f, 1.3f).FillCircle(15f, 15f, 1.3f).FillCircle(15f, 9f, 1.3f).FillCircle(9f, 15f, 1.3f);
+                case FreeTime:
+                    return new VectorIcon().StrokeCircle(12f, 13.5f, 7.5f).Stroke("M12 13.5V9.2").Stroke("M12 13.5l3.6 2.2")
+                        .Stroke("M12 2.5v1.8").Stroke("M5.2 4.6l1.2 1.3").Stroke("M18.8 4.6l-1.2 1.3");
                 case Help:
                     return new VectorIcon().StrokeCircle(12f, 12f, 9f).Stroke("M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5").Stroke("M12 16.5v.5");
 

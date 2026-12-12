@@ -23,7 +23,10 @@ namespace MistakesLife.Core.Tests
         private static void Run(LifeSession session, string effect) =>
             Effect.Parse(effect).Apply(new EventScope(session.World, session.Content, session.World.Player, null, readOnly: false));
 
-        /// <summary>Una vida de esa edad con un horario lleno de deporte salvo <paramref name="free"/> noches de tele.</summary>
+        /// <summary>
+        /// Una vida de esa edad sin pega, sin estudios y viviendo con su familia, a la que le quedan
+        /// <paramref name="free"/> tiempos libres este mes (el resto ya lo usó).
+        /// </summary>
         private static LifeSession Life(int age, int free)
         {
             var session = new LifeSession(Content, 5, "pais.chile");
@@ -36,8 +39,15 @@ namespace MistakesLife.Core.Tests
                 routine.Set(day, RoutineBlock.Night, day < free ? "actividad.tele" : "actividad.dormir_temprano");
             }
 
-            session.World.Player.Routine = routine;
-            session.World.Player.Stats.Energy = 50;
+            Character player = session.World.Player;
+            player.Routine = routine;
+            player.Stats.Energy = 50;
+            player.Job = null;
+            player.Studies = null;
+            player.ClearFlag(Economy.HousingRules.LivesOnOwnFlag);
+            int total = FreeTimeRules.Total(session.World, Content, player);
+            Assert.True(total >= free, $"la vida de prueba tiene {total} tiempos libres, menos que {free}.");
+            player.FreeTime = new FreeTime(FreeTimeRules.MonthKey(session.World.Date)) { Used = total - free };
             return session;
         }
 
@@ -50,19 +60,36 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void TardesLibres_SalenDelHorario_LoVacioYLaTeleCuentan()
+        public void TiempoLibre_SaleDeTuVida_LaPegaYLaCasaSeLlevanYLoQuePagasDevuelve()
         {
-            LifeSession session = Life(20, free: 3);
-            Assert.Equal(3, FreeTimeRules.Total(Content, Player(session)));
+            LifeSession session = Life(30, free: 3);
+            Character player = Player(session);
+            FreeTimeDefinition rules = Content.GetCountry("pais.chile").FreeTime!;
+            player.Job = null;
+            player.Studies = null;
+            player.ClearFlag(Economy.HousingRules.LivesOnOwnFlag);
+            int alone = FreeTimeRules.Breakdown(session.World, Content, player).Raw;
 
-            Player(session).Routine!.Set(6, RoutineBlock.Afternoon, null);
-            Assert.Equal(4, FreeTimeRules.Total(Content, Player(session)));
+            Run(session, "jugador.trabajar(sueldo_minimo())");
+            FreeTimeBreakdown working = FreeTimeRules.Breakdown(session.World, Content, player);
+            Assert.Contains(working.Takes, t => t.Key == "tiempo.pega" && t.Amount < 0);
+            Assert.True(working.Raw < alone);
 
-            Player(session).Routine = new Routine("libre");
-            Assert.Equal(FreeTimeRules.MaxPerMonth, FreeTimeRules.Total(Content, Player(session)));
+            player.SetFlag(Economy.HousingRules.LivesOnOwnFlag);
+            FreeTimeBreakdown home = FreeTimeRules.Breakdown(session.World, Content, player);
+            Assert.Contains(home.Takes, t => t.Key == "tiempo.casa");
+            Assert.True(home.Raw < working.Raw);
 
-            Player(session).Routine = null;
-            Assert.Equal(0, FreeTimeRules.Total(Content, Player(session)));
+            // Pagar ayuda en la casa devuelve tiempo, nunca más que el tope.
+            Run(session, "jugador.contratar('servicio.ayuda_casa.media_jornada')");
+            FreeTimeBreakdown helped = FreeTimeRules.Breakdown(session.World, Content, player);
+            FreeTimeLine help = Assert.Single(helped.Gives);
+            Assert.Equal("servicio.ayuda_casa", help.ServiceId);
+            Assert.Equal(home.Raw + 3, helped.Raw);
+            Assert.InRange(helped.Total, rules.Min, rules.Max);
+
+            player.Routine = null;
+            Assert.Equal(0, FreeTimeRules.Total(session.World, Content, player));
         }
 
         [Fact]
@@ -98,7 +125,7 @@ namespace MistakesLife.Core.Tests
 
             new WeekCycle().AdvanceWeeks(session.World, session.World.Date.WeeksToNextMonth);
             Assert.Contains(new LifePresenter(session).Actions("salud"), a => a.Id == "accion.descansar");
-            Assert.Equal(7, FreeTimeRules.Left(session.World, Content, Player(session)));
+            Assert.Equal(FreeTimeRules.Total(session.World, Content, Player(session)), FreeTimeRules.Left(session.World, Content, Player(session)));
         }
 
         [Fact]
@@ -121,6 +148,53 @@ namespace MistakesLife.Core.Tests
             Assert.Contains(result.Changes, c => c.Label.StartsWith("Energía", System.StringComparison.Ordinal) && !c.IsGood);
             Assert.Equal(3, result.FreeTime.Left);
             Assert.DoesNotContain(new LifePresenter(session).Actions("gente"), a => a.PersonId == friend.Id && a.Id == "accion.juntarse_amigo");
+        }
+
+        [Fact]
+        public void SinEnergia_LoBuenoRindeLaMitad_YElResultadoLoDice()
+        {
+            LifeSession session = Life(20, free: 4);
+            Character friend = NewFriend(session);
+            int theirs = RelationshipRules.Feelings(session.World, friend, Player(session)).Affection;
+            Player(session).Stats.Energy = EnergyRules.TiredBelow - 10;
+
+            ActionResultView result = new LifePresenter(session).DoAction("accion.juntarse_amigo", friend.Id);
+
+            Assert.Equal(theirs + 1, RelationshipRules.Feelings(session.World, friend, Player(session)).Affection);
+            Assert.Equal("Estabas sin energía: lo bueno te rindió la mitad.", result.TiredNote);
+        }
+
+        [Fact]
+        public void ConEnergia_ElResultadoNoDiceNadaDelCansancio()
+        {
+            LifeSession session = Life(20, free: 3);
+            Assert.Null(new LifePresenter(session).DoAction("accion.descansar", null).TiredNote);
+        }
+
+        [Fact]
+        public void TuTiempoLibre_DiceDeDondeSale_EnQueSeFue_YComoGanarMas()
+        {
+            LifeSession session = Life(30, free: 3);
+            Character player = Player(session);
+            Run(session, "jugador.trabajar(sueldo_minimo())");
+            player.SetFlag(Economy.HousingRules.LivesOnOwnFlag);
+            int total = FreeTimeRules.Total(session.World, Content, player);
+            player.FreeTime = new FreeTime(FreeTimeRules.MonthKey(session.World.Date)) { Used = 0 };
+            session.DoAction("accion.descansar", null);
+
+            FreeTimePlanView plan = new LifePresenter(session).FreeTimePlan()!;
+
+            Assert.Equal(total - 1, plan.Left);
+            Assert.Equal($"Te quedan {total - 1} de {total}", plan.Headline);
+            Assert.Contains(plan.Takes, t => t.Label == "La pega" && t.AmountLabel.StartsWith("\u2212", System.StringComparison.Ordinal));
+            Assert.Contains(plan.Takes, t => t.Label == "La casa");
+            FreeTimeSpentView health = Assert.Single(plan.Spent);
+            Assert.Equal("salud", health.Group);
+            Assert.Equal(1, health.Amount);
+
+            FreeTimeOfferView help = plan.Offers.Single(o => o.Item.Id == "servicio.ayuda_casa");
+            Assert.Equal(3, help.GainOf("servicio.ayuda_casa.media_jornada"));
+            Assert.Contains(plan.Offers, o => o.Item.Id == "servicio.compras");
         }
 
         [Fact]
@@ -164,10 +238,11 @@ namespace MistakesLife.Core.Tests
             session.DoAction("accion.deporte", null);
             FreeTimeView view = new LifePresenter(session).FreeTime()!;
 
+            int total = FreeTimeRules.Total(session.World, Content, Player(session));
             Assert.Equal(4, view.Left);
-            Assert.Equal(5, view.Total);
-            Assert.Contains("4 tardes libres en", view.Label);
-            Assert.Equal("tu horario deja 5 este mes", view.Note);
+            Assert.Equal(total, view.Total);
+            Assert.Contains("4 tiempos libres en", view.Label);
+            Assert.Equal($"tu vida te deja {total} este mes", view.Note);
         }
 
         [Fact]

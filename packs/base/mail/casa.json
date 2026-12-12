@@ -1,5 +1,7 @@
 [
   { "id": "correo.casa.cuentas_vencidas", "remitente": "remitente.cuentas_casa", "tema": "banco", "al_anotar": ["diario.gastos.cuentas_atrasadas"] },
   { "id": "correo.servicio.celular_cambio", "remitente": "remitente.compania_celular", "tema": "banco", "al_anotar": ["diario.presupuesto.celular"] },
-  { "id": "correo.servicio.internet_cambio", "remitente": "remitente.compania_internet", "tema": "banco", "al_anotar": ["diario.presupuesto.internet"] }
+  { "id": "correo.servicio.internet_cambio", "remitente": "remitente.compania_internet", "tema": "banco", "al_anotar": ["diario.presupuesto.internet"] },
+  { "id": "correo.servicio.compras_cambio", "remitente": "remitente.super_despacho", "tema": "banco", "al_anotar": ["diario.presupuesto.compras"] },
+  { "id": "correo.servicio.ayuda_casa_cambio", "remitente": "remitente.registro_trabajo_casa", "tema": "estado", "al_anotar": ["diario.presupuesto.ayuda_casa"] }
 ]

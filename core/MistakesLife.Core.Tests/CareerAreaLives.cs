@@ -1979,6 +1979,42 @@ namespace MistakesLife.Core.Tests
             return seen;
         }
 
+        /// <summary>
+        /// Vidas que estudian Ingeniería Civil en Computación desde el 9º semestre, cuando toca el
+        /// Taller de Desarrollo, para los momentos del taller (las entregas y el compañero que no hace
+        /// su parte). En vidas al azar casi nadie llega a ese ramo: en 1.000 vidas jóvenes salía en 1.
+        /// </summary>
+        public static HashSet<string> SoftwareWorkshopEvents(ContentDatabase content, int lives, int startAge = 22)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3900 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (startAge * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                Character player = world.Player;
+                if (!player.IsAlive)
+                {
+                    continue;
+                }
+
+                Apply(session, new[] { "estudiar('carrera.software.nivel.ingenieria_civil_computacion')" });
+                if (player.Studies == null)
+                {
+                    continue;
+                }
+
+                player.Studies.CompletedSemesters = 8;
+                player.Studies.GradedSemesters = 8;
+                int before = world.EventHistory.Count;
+                PlayUntilWeek(session, (startAge + 1) * GameDate.WeeksPerYear);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
         private static void Play(LifeSession session, int age)
         {
             PlayUntilWeek(session, age * GameDate.WeeksPerYear);

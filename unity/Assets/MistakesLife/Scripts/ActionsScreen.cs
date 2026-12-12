@@ -39,6 +39,9 @@ namespace MistakesLife.Unity
         /// <summary>Se llama después de hacer algo, para que la pantalla principal muestre las barras nuevas.</summary>
         public System.Action? Changed { get; set; }
 
+        /// <summary>Abre "Tu tiempo libre" al tocar el contador (lo pone la pantalla principal).</summary>
+        public System.Action<LifePresenter>? OpenFreeTime { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>
@@ -132,7 +135,7 @@ namespace MistakesLife.Unity
                     Sounds.Play(Sound.PencilTap);
                     DrawResult(presenter, group, result);
                     Changed?.Invoke();
-                });
+                }, action.FreeTimeCost);
             }
         }
 
@@ -147,14 +150,49 @@ namespace MistakesLife.Unity
             UiFactory.Label(_body, result.Title, TextSize.Title, Theme.Ink, FontStyles.UpperCase, Face.Title);
             Pieces.Clipping(_body, presenter.Text("ui.accion.cuando", result.DateLabel), result.Text);
             Pieces.Changes(_body, result.Changes.Select(c => (c.Label, c.IsGood)));
+            if (result.TiredNote != null)
+            {
+                // Sin energía, lo bueno rindió la mitad (12-12-2026): se dice, no se adivina.
+                UiFactory.Label(_body, result.TiredNote, TextSize.Body, Theme.Accent);
+            }
+
             Afternoons(presenter, result.FreeTime);
             Pieces.Button(_body, presenter.Text("ui.boton.listo"), ButtonKind.Primary, () => DrawList(presenter, group));
         }
 
-        /// <summary>Las tardes libres que te quedan este mes, en número grande, con su nota.</summary>
+        /// <summary>
+        /// El tiempo libre que te queda este mes (12-12-2026): el reloj rosa con el número, la nota y
+        /// un reloj por cada uno (rosas los que quedan). Se toca y abre "Tu tiempo libre".
+        /// </summary>
         private void Afternoons(LifePresenter presenter, FreeTimeView free)
         {
-            Pieces.BigNumber(_body, presenter.Text("ui.tardes.titulo").ToUpperInvariant(), free.Left.ToString(), free.Note);
+            RectTransform box = UiFactory.Column(_body, "Tu tiempo libre", 0, 14, Theme.Panel);
+            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 26, 28);
+            UiFactory.Label(box, presenter.Text("ui.tardes.titulo").ToUpperInvariant(), TextSize.Note, Theme.FadedInk, FontStyles.Bold, Face.Mono);
+            RectTransform line = UiFactory.Child(box, "Cuánto te queda");
+            HorizontalLayoutGroup layout = line.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 20;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            Pieces.FreeTimeChip(line, free.Left.ToString(), filled: free.Left > 0, size: TextSize.Title);
+            TextMeshProUGUI label = UiFactory.Label(line, free.Label, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (free.Total > 0)
+            {
+                Pieces.FreeTimeClocks(box, free.Left, free.Total, 44);
+            }
+
+            UiFactory.Label(box, free.Note, TextSize.Note, Theme.MutedInk);
+            if (OpenFreeTime != null)
+            {
+                Button button = box.gameObject.AddComponent<Button>();
+                button.targetGraphic = box.GetComponent<Image>();
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(() => OpenFreeTime(presenter));
+            }
         }
 
         /// <summary>Lo que cambia, en fichas: verdes lo bueno, rojas lo que cuesta. Si no caben en una fila, bajan a otra.</summary>

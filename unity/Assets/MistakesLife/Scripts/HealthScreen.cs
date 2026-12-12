@@ -451,7 +451,7 @@ namespace MistakesLife.Unity
             if (_doctorId is int chosen)
             {
                 string name = place.Doctors.FirstOrDefault(d => d.Id == chosen)?.Name ?? string.Empty;
-                Pieces.Button(_body, presenter.Text("ui.salud.pedir_hora_con", name), ButtonKind.Primary, () =>
+                Pieces.WithFreeTime(Pieces.Button(_body, presenter.Text("ui.salud.pedir_hora_con", name), ButtonKind.Primary, () =>
                 {
                     try
                     {
@@ -466,7 +466,7 @@ namespace MistakesLife.Unity
                     _doctorId = null;
                     Changed?.Invoke();
                     Redraw();
-                }, presenter.Text("ui.salud.una_tarde"));
+                }), 1);
             }
             else
             {

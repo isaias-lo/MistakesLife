@@ -314,3 +314,10 @@ Revisado el 06-12-2026.
 | Impuesto a la ganancia de quien vende | ITI derogado para inmuebles comprados desde 2018 (Ley 27.430); el cedular del 15 % **por verificar** | El juego no cobra impuesto a la ganancia |
 | Te ofrecen comprar tu casa sin publicarla (idea 9) y sugerir bajar el precio (idea 4) | — | `oferta_sin_publicar` 0,03 al año, `precio_sin_publicar` [−8 %, +2 %], `sugiere_bajar_meses` 2: **estimación** |
 
+
+## Tiempo libre (12-12-2026)
+
+- **La jornada.** Ley 11.544: jornada legal de 48 horas semanales (más que en Chile). **Estimación:** el laburo se lleva 9 tiempos libres al mes (8 en Chile).
+- **Ayuda en la casa.** Personal de casas particulares (Ley 26.844), categoría tareas generales: junio de 2026, $3.600,66 la hora con retiro y $441.729,02 al mes (Comisión Nacional de Trabajo en Casas Particulares, informado por El Economista y C5N). **Estimación:** un día a la semana (8 horas, unas 35 horas al mes) ≈ $124.700 + aportes ≈ $130.000; media jornada (20 horas a la semana, unas 87 al mes) ≈ $312.000 + aportes ≈ $320.000.
+- **Súper a domicilio.** **Estimación:** dos compras al mes con envío de unos $4.000 = $8.000.
+- El resto (base 16, tope 12, causas) es igual que en Chile: ver `packs/countries/chile/SOURCES.md`.

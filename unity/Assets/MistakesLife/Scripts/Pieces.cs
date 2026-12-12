@@ -1524,7 +1524,14 @@ namespace MistakesLife.Unity
         /// y abajo por qué tiene sentido y lo que trae, en verde lo bueno y en rojo lo malo. Si no
         /// se puede hacer, se ve apagada y no se toca.
         /// </summary>
-        public static RectTransform ActionRow(Transform parent, string title, string cost, string? note, IEnumerable<(string Text, bool Good)> gives, bool enabled, UnityAction onClick)
+        public static RectTransform ActionRow(Transform parent, string title, string cost, string? note, IEnumerable<(string Text, bool Good)> gives, bool enabled, UnityAction onClick) =>
+            ActionRow(parent, title, cost, note, gives, enabled, onClick, 0);
+
+        /// <summary>
+        /// La fila de una acción con su costo en tiempo libre (12-12-2026): en vez del texto, la
+        /// ficha rosa con el reloj y cuántos gasta, para que se entienda sin leer.
+        /// </summary>
+        public static RectTransform ActionRow(Transform parent, string title, string cost, string? note, IEnumerable<(string Text, bool Good)> gives, bool enabled, UnityAction onClick, int freeTime)
         {
             RectTransform row = Stack(parent, "Accion", 0);
             Rule(row);
@@ -1534,7 +1541,11 @@ namespace MistakesLife.Unity
             RectTransform line = Line(body, "Nombre y costo");
             TextMeshProUGUI name = UiFactory.Label(line, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            if (cost.Length > 0)
+            if (freeTime > 0)
+            {
+                FreeTimeChip(line, freeTime.ToString(), filled: enabled);
+            }
+            else if (cost.Length > 0)
             {
                 TextMeshProUGUI price = UiFactory.Label(line, cost, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
                 price.alignment = TextAlignmentOptions.Right;
