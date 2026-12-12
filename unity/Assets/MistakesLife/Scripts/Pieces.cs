@@ -2911,13 +2911,16 @@ namespace MistakesLife.Unity
         /// qué dice; a la derecha la cruz para cerrarlo, del tamaño de un botón. Tocar el aviso
         /// lo abre. <paramref name="onClose"/> recibe el aviso, para quitarlo.
         /// </summary>
+        /// <param name="logoId">El logo de la app (idea 13 de los logos, 07-12-2026): si lo tiene, el aviso
+        /// se reconoce por su logo y no lleva ni la franja ni el nombre de la app; null si no tiene.</param>
         public static RectTransform Notice(Transform parent, Color app, string appName, string from, string text, string closeLabel,
-            UnityAction onTap, UnityAction<RectTransform> onClose)
+            UnityAction onTap, UnityAction<RectTransform> onClose, string? logoId = null)
         {
-            string head = from.Length > 0 ? appName + " · " + from : appName;
+            bool logo = logoId != null && AppLogos.Has(logoId);
+            string head = logo ? from : from.Length > 0 ? appName + " · " + from : appName;
             RectTransform? card = null;
             card = NoticeCard(parent, app, head, words => UiFactory.Label(words, text, TextSize.Body, Theme.Ink),
-                closeLabel, onTap, () => onClose(card!));
+                closeLabel, onTap, () => onClose(card!), logo ? logoId : null);
             return card;
         }
 
@@ -2931,14 +2934,16 @@ namespace MistakesLife.Unity
         /// <param name="faces">La foto carnet de cada línea (el resumen de tu costumbre, idea 44); null si no van caras.</param>
         public static RectTransform NoticeGroup(Transform parent, Color app, string appName, string countLabel,
             IReadOnlyList<string> froms, IReadOnlyList<string> texts, string more, string closeLabel,
-            UnityAction onTap, UnityAction<RectTransform> onClose, IReadOnlyList<Texture?>? faces = null)
+            UnityAction onTap, UnityAction<RectTransform> onClose, IReadOnlyList<Texture?>? faces = null, string? logoId = null)
         {
             RectTransform group = Stack(parent, "Avisos agrupados", 0);
             VerticalLayoutGroup layout = group.GetComponent<VerticalLayoutGroup>();
             layout.childControlWidth = true;
             layout.childForceExpandWidth = true;
 
-            string head = countLabel.Length > 0 ? appName + " · " + countLabel : appName;
+            // Con logo (idea 13 de los logos), el mazo va bajo su sello: el logo y cuántos son ("3 mensajes").
+            bool logo = logoId != null && AppLogos.Has(logoId);
+            string head = logo ? countLabel : countLabel.Length > 0 ? appName + " · " + countLabel : appName;
             NoticeCard(group, app, head, words =>
             {
                 for (int i = 0; i < froms.Count && i < texts.Count; i++)
@@ -2967,7 +2972,7 @@ namespace MistakesLife.Unity
                 {
                     UiFactory.Label(words, more, TextSize.Note, Theme.MutedInk, FontStyles.Italic);
                 }
-            }, closeLabel, onTap, () => onClose(group));
+            }, closeLabel, onTap, () => onClose(group), logo ? logoId : null);
 
             NoticeSheet(group, NoticeSheetInset, Theme.NoticeSheet);
             NoticeSheet(group, NoticeSheetInset * 2, Theme.NoticeSheetBack);
@@ -3002,9 +3007,15 @@ namespace MistakesLife.Unity
             image.raycastTarget = false;
         }
 
-        /// <summary>La tarjeta de un aviso: franja con el color de la app, su nombre escrito, lo que dice y la cruz.</summary>
+        /// <summary>Alto del logo de la app arriba de un aviso (el sello de los avisos, idea 13 de los logos).</summary>
+        private const int NoticeLogo = 56;
+
+        /// <summary>
+        /// La tarjeta de un aviso: franja con el color de la app y su nombre escrito, o su logo si lo
+        /// tiene (<paramref name="logoId"/>); lo que dice y la cruz.
+        /// </summary>
         private static RectTransform NoticeCard(Transform parent, Color app, string head, System.Action<RectTransform> fillWords,
-            string closeLabel, UnityAction onTap, UnityAction onClose)
+            string closeLabel, UnityAction onTap, UnityAction onClose, string? logoId = null)
         {
             RectTransform card = UiFactory.Child(parent, "Aviso");
             Image back = card.gameObject.AddComponent<Image>();
@@ -3012,7 +3023,7 @@ namespace MistakesLife.Unity
             back.type = Image.Type.Sliced;
             back.color = Theme.NoticeCard;
             HorizontalLayoutGroup layout = card.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(0, 8, 0, 0);
+            layout.padding = new RectOffset(logoId != null ? 22 : 0, 8, 0, 0);
             layout.spacing = 22;
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = true;
@@ -3020,19 +3031,40 @@ namespace MistakesLife.Unity
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
 
-            RectTransform stripe = UiFactory.Child(card, "Color de la app");
-            Image stripeImage = stripe.gameObject.AddComponent<Image>();
-            stripeImage.color = app;
-            stripeImage.raycastTarget = false;
-            LayoutElement stripeSize = stripe.gameObject.AddComponent<LayoutElement>();
-            stripeSize.minWidth = stripeSize.preferredWidth = 12;
+            if (logoId == null)
+            {
+                RectTransform stripe = UiFactory.Child(card, "Color de la app");
+                Image stripeImage = stripe.gameObject.AddComponent<Image>();
+                stripeImage.color = app;
+                stripeImage.raycastTarget = false;
+                LayoutElement stripeSize = stripe.gameObject.AddComponent<LayoutElement>();
+                stripeSize.minWidth = stripeSize.preferredWidth = 12;
+            }
 
             RectTransform words = Stack(card, "Qué dice", 4);
             words.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 20, 22);
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI name = UiFactory.Label(words, head, TextSize.Note, Theme.MutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
-            name.textWrappingMode = TextWrappingModes.NoWrap;
-            name.overflowMode = TextOverflowModes.Ellipsis;
+            Transform headHolder = words;
+            if (logoId != null)
+            {
+                // El logo de la app manda (idea 13 de los logos): al lado, de quién o cuántos son.
+                RectTransform headRow = Line(words, "Logo y de quién");
+                headRow.GetComponent<HorizontalLayoutGroup>().spacing = 14;
+                AppLogo(headRow, logoId, NoticeLogo);
+                headHolder = headRow;
+            }
+
+            if (head.Length > 0)
+            {
+                TextMeshProUGUI name = UiFactory.Label(headHolder, head, TextSize.Note, Theme.MutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+                name.textWrappingMode = TextWrappingModes.NoWrap;
+                name.overflowMode = TextOverflowModes.Ellipsis;
+                if (headHolder != words)
+                {
+                    name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                }
+            }
+
             fillWords(words);
 
             UnityEngine.UI.Button open = card.gameObject.AddComponent<UnityEngine.UI.Button>();

@@ -30,6 +30,13 @@ namespace MistakesLife.Core.Presentation
         /// <summary>La app ("app.correo", "app.mensajito", "app.banco"...): Unity elige su color con esto.</summary>
         public string AppId { get; }
 
+        /// <summary>
+        /// La marca de la app, para su logo (idea 13 de los logos, 07-12-2026): el banco de tu cuenta
+        /// ("banco.chile.tapp"), el portal o la app de casas del país; vacío si la app es igual en
+        /// todos los países. Igual que <see cref="AppView.Brand"/>.
+        /// </summary>
+        public string Brand { get; set; } = string.Empty;
+
         /// <summary>El nombre de la app, escrito siempre (el color nunca va solo).</summary>
         public string AppName { get; }
 
