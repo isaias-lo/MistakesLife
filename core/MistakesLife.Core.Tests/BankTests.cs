@@ -219,6 +219,25 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void AvisoQueBajaDelBanco_LlevaLaMarcaDeTuBanco_ParaSuLogo()
+        {
+            LifeSession session = At24();
+            World world = session.World;
+            world.Player.Money = 100000;
+            Run(world, "jugador.dar_celular()");
+            Run(world, "jugador.abrir_cuenta('banco.chile.tapp')");
+            var presenter = new LifePresenter(session);
+            presenter.TakeNotices();
+
+            Run(world, "jugador.trabajar(900000)");
+            Play(session, 9);
+
+            // El aviso que baja se reconoce por el logo de tu banco (idea 13 de los logos).
+            NoticeView notice = Assert.Single(presenter.TakeNotices(), n => n.AppId == AppView.BankAppId);
+            Assert.Equal("banco.chile.tapp", notice.Brand);
+        }
+
+        [Fact]
         public void AvisosDelBanco_PreguntandoCadaSemana_TraenElSueldo()
         {
             // Así los pide el juego: una vez por semana, después de avanzar.
