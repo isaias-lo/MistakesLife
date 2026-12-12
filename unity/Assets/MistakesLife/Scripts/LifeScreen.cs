@@ -1465,6 +1465,7 @@ namespace MistakesLife.Unity
 
             _home.Show(life.Home, life.DailyPlace, life.Workplace);
             _home.SetMood(life.Happiness);
+            _home.SetPast(life.Phase == LifePhase.Choosing && life.PendingEvent != null && life.PendingEvent.HappenedEarlier);
             _roomButton.GetComponentInChildren<TextMeshProUGUI>().text = presenter.Text("ui.vista.casa");
             _blockButton.GetComponentInChildren<TextMeshProUGUI>().text = presenter.Text("ui.vista.barrio");
             _workButton.GetComponentInChildren<TextMeshProUGUI>().text = presenter.Text("ui.vista.trabajo");
@@ -1501,12 +1502,26 @@ namespace MistakesLife.Unity
                 _notices.Show(presenter);
             }
 
+            // La tanda de momentos (P4g-2): la hoja antes del primero y la cartola después del último.
+            if (!_capturing)
+            {
+                OpenMomentBatch(presenter);
+            }
+
             // Al cerrar el mes, las decisiones chicas que se juntaron llegan como cartas (D15-7).
-            if (presenter.CardsDue && _cardsOverlay == null && !_capturing)
+            if (presenter.CardsDue && _cardsOverlay == null && _batchOverlay == null && !_capturing)
             {
                 OpenCards(presenter);
             }
         }
+
+        // La tanda de momentos (P4g-2): la hoja antes de vivirlos y la cartola al terminar, una vez por tanda.
+        private RectTransform? _batchOverlay;
+        private int _batchSheetWeek = -1;
+        private int _batchClosingWeek = -1;
+
+        /// <summary>El capítulo del año que espera a que termine la tanda: se lee después de la cartola.</summary>
+        private ChapterView? _chapterAfterBatch;
 
         private RectTransform? _cardsOverlay;
         private int _cardsTotal;
@@ -1523,6 +1538,163 @@ namespace MistakesLife.Unity
             _cardsAnswered = 0;
             Sounds.Play(Sound.Clipping);
             ShowNextCard(presenter);
+        }
+
+        /// <summary>
+        /// La tanda de momentos (P4g-2, aprobada por Isaias el 11-12-2026): si salieron varios juntos y
+        /// todavía no se vive ninguno, la hoja "Tu año en N momentos"; si ya se vivieron todos, la
+        /// cartola del cierre. Cada una sale una sola vez por tanda.
+        /// </summary>
+        private void OpenMomentBatch(LifePresenter presenter)
+        {
+            if (_batchOverlay != null)
+            {
+                return;
+            }
+
+            int week = presenter.Session.World.Date.TotalWeeks;
+            MomentBatchView? batch = presenter.MomentBatch();
+            if (batch != null && _batchSheetWeek != week)
+            {
+                _batchSheetWeek = week;
+                ShowBatchSheet(presenter, batch);
+                return;
+            }
+
+            BatchClosingView? closing = presenter.BatchClosing();
+            if (closing != null && _batchClosingWeek != week)
+            {
+                _batchClosingWeek = week;
+                ShowBatchClosing(presenter, closing);
+                return;
+            }
+
+            // Si la tanda terminó sin cartola (la vida se acabó en ella), el capítulo igual se lee.
+            if (_chapterAfterBatch != null && presenter.Phase != LifePhase.Choosing && closing == null)
+            {
+                _chapter = _chapterAfterBatch;
+                _chapterAfterBatch = null;
+                Refresh();
+            }
+        }
+
+        /// <summary>
+        /// La hoja de la tanda (boceto 1A, idea 1 de With Life): encima de todo, cada momento con su mes,
+        /// su lugar y la cara de quien está; el clave primero con su timbre (idea 5). Se va con el botón.
+        /// </summary>
+        private void ShowBatchSheet(LifePresenter presenter, MomentBatchView batch)
+        {
+            RectTransform overlay = BatchOverlay("Tu tanda de momentos");
+            RectTransform sheet = Pieces.MomentBatchSheet(overlay, batch.Kicker, batch.Title);
+            _habitPhotos ??= new PeoplePhotos(transform);
+            foreach (BatchMomentView moment in batch.Moments)
+            {
+                string head = moment.Place != null ? moment.Month + " · " + moment.Place : moment.Month;
+                Texture? face = moment.PersonId.HasValue ? _habitPhotos.Of(presenter, moment.PersonId.Value) : null;
+                Pieces.BatchMomentRow(sheet, face, head, moment.Text, moment.IsKey ? batch.KeyStamp : null);
+            }
+
+            if (batch.HabitNote != null)
+            {
+                UiFactory.Label(sheet, batch.HabitNote, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
+            }
+
+            Moves.FadeIn(sheet.gameObject, 0.35f, 0.1f);
+            Sounds.Play(Sound.Clipping);
+            Pieces.Button(overlay, batch.Button, ButtonKind.Primary, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                CloseBatchOverlay();
+            });
+        }
+
+        /// <summary>
+        /// La cartola del cierre (idea 8): lo que decidiste tú, lo que ya no corría y lo que hizo tu
+        /// costumbre, con el timbre "Registrado" que cae una vez. Después viene el capítulo del año.
+        /// </summary>
+        private void ShowBatchClosing(LifePresenter presenter, BatchClosingView closing)
+        {
+            RectTransform overlay = BatchOverlay("Cartola de la tanda");
+            RectTransform paper = Pieces.BatchClosing(overlay, closing.Title, closing.Stamp);
+            Pieces.BatchClosingPart(paper, closing.DecidedLabel, closing.Decided.Count, closing.Decided.Select(l => (l.Month, l.Text)), null);
+            if (closing.Expired.Count > 0)
+            {
+                Pieces.BatchClosingPart(paper, closing.ExpiredLabel, closing.Expired.Count, closing.Expired.Select(l => (l.Month, l.Text)), closing.ExpiredNote);
+            }
+
+            if (closing.Habits > 0)
+            {
+                Pieces.BatchClosingPart(paper, closing.HabitLabel, closing.Habits, Enumerable.Empty<(string, string)>(), closing.HabitNote);
+            }
+
+            Moves.FadeIn(paper.gameObject, 0.35f, 0.1f);
+            RectTransform? stamp = paper.Find("Timbre") as RectTransform;
+            if (stamp != null)
+            {
+                Moves.StampHit(stamp, 0.5f);
+            }
+
+            Sounds.Play(Sound.Clipping);
+            string next = presenter.Text(_chapterAfterBatch != null ? "ui.tanda.cierre.capitulo" : "ui.tanda.cierre.seguir");
+            Pieces.Button(overlay, next, ButtonKind.Primary, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                CloseBatchOverlay();
+                if (_chapterAfterBatch != null)
+                {
+                    _chapter = _chapterAfterBatch;
+                    _chapterAfterBatch = null;
+                }
+
+                Refresh();
+            });
+        }
+
+        /// <summary>El fondo de la hoja o la cartola de la tanda, encima de todo, con lo de adentro al centro.</summary>
+        private RectTransform BatchOverlay(string name)
+        {
+            RectTransform overlay = UiFactory.Overlay(_safe, name, Theme.Shade);
+            _batchOverlay = overlay;
+            VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(40, 40, 48, 48);
+            layout.spacing = 28;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            return overlay;
+        }
+
+        private void CloseBatchOverlay()
+        {
+            if (_batchOverlay == null)
+            {
+                return;
+            }
+
+            Moves.PageAway(_batchOverlay, 0.45f, 0f);
+            _batchOverlay = null;
+        }
+
+        /// <summary>Muestra la hoja de la tanda de ahora, para las capturas.</summary>
+        public void ShowBatchSheetForCapture()
+        {
+            MomentBatchView? batch = _presenter!.MomentBatch();
+            if (batch != null)
+            {
+                ShowBatchSheet(_presenter, batch);
+            }
+        }
+
+        /// <summary>Muestra la cartola de la tanda que terminó, para las capturas.</summary>
+        public void ShowBatchClosingForCapture()
+        {
+            BatchClosingView? closing = _presenter!.BatchClosing();
+            if (closing != null)
+            {
+                ShowBatchClosing(_presenter, closing);
+            }
         }
 
         private void ShowNextCard(LifePresenter presenter)
@@ -2644,6 +2816,12 @@ namespace MistakesLife.Unity
                 // (regla de Isaias del 05-12-2026). La parte del día va en la ficha de la carta.
                 string big = header.Month;
                 string small = $"{header.Day} · {life.AgeLabel}";
+                if (pending!.HappenedEarlier)
+                {
+                    // De la tanda (P4g-2): la fecha en que pasó, no la del cierre.
+                    big = pending.When;
+                    small = life.AgeLabel;
+                }
                 UiFactory.Label(_momentDate, big, TextSize.Amount, Theme.Ink, FontStyles.Bold, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
                 UiFactory.Label(_momentDate, small, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
             }
@@ -2699,10 +2877,24 @@ namespace MistakesLife.Unity
             RectTransform card = UiFactory.Column(_sheetBody, "Evento", 0, 18);
             HeaderView header = presenter.Header();
 
+            if (pending.BatchSize > 1)
+            {
+                // La tanda (P4g-2): cuál va ("2 de 4") y, si pasó hace meses, cuándo (idea 6).
+                string where = presenter.BatchCount(pending.BatchPosition, pending.BatchSize);
+                if (pending.HappenedEarlier)
+                {
+                    where += " · " + presenter.HappenedIn(pending);
+                }
+
+                UiFactory.Label(card, where, TextSize.Note, Theme.Ink, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            }
+
             if (pending.IsGrave)
             {
                 UiFactory.Label(card, pending.Text, TextSize.Title, Theme.Bad, FontStyles.UpperCase, Face.Title);
-                var lines = new List<(string Label, string Value)> { (presenter.Text("ui.ficha.cuando"), pending.Hour != null ? $"{header.Date} · {pending.Hour}" : $"{header.Date} · {life.AgeLabel}") };
+                // En la tanda (P4g-2) el momento dice cuándo pasó, no la fecha del cierre.
+                string date = pending.BatchSize > 1 ? pending.When : header.Date;
+                var lines = new List<(string Label, string Value)> { (presenter.Text("ui.ficha.cuando"), pending.Hour != null ? $"{date} · {pending.Hour}" : $"{date} · {life.AgeLabel}") };
                 if (pending.Place != null)
                 {
                     lines.Add((presenter.Text("ui.ficha.lugar"), pending.Place));
@@ -2718,7 +2910,7 @@ namespace MistakesLife.Unity
             else
             {
                 // Arriba: cuándo (y "Momento clave" o "Esto se recuerda"), chico y en letra de máquina.
-                var tags = new List<string> { header.Date, life.AgeLabel };
+                var tags = new List<string> { pending.BatchSize > 1 ? pending.When : header.Date, life.AgeLabel };
                 if (pending.IsKeyMoment)
                 {
                     tags.Add(presenter.Text("ui.momento_clave"));
@@ -3084,6 +3276,13 @@ namespace MistakesLife.Unity
             int weeks = step == AdvanceStep.Year ? _presenter.AdvanceYear() : step == AdvanceStep.Month ? _presenter.AdvanceMonth() : _presenter.AdvanceWeek();
             _habitWeeks = weeks;
             ChapterView? closed = _presenter.TakeClosedChapter();
+            if (closed != null && _presenter.MomentBatch() != null)
+            {
+                // Con varios momentos juntos, el capítulo del año se lee después de vivirlos (P4g-2).
+                _chapterAfterBatch = closed;
+                closed = null;
+            }
+
             if (closed != null)
             {
                 Sounds.Play(Sound.PageTurn);

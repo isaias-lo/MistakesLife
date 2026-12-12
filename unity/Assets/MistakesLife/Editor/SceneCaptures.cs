@@ -689,6 +689,7 @@ namespace MistakesLife.Unity.Editor
             count += StockMeetingRoom(content, folder);
             count += GeneralManagerRoom(content, folder);
             count += MomentTones(content, folder);
+            count += MomentBatchScreens(content, folder);
             return count;
         }
 
@@ -723,6 +724,70 @@ namespace MistakesLife.Unity.Editor
             }
 
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pasado-preguntar.png"), goBackAsk: true);
+        }
+
+        /// <summary>
+        /// La tanda de momentos (P4g-2, aprobada por Isaias el 11-12-2026): al avanzar un año salen
+        /// varios juntos. La hoja "Tu año en N momentos", el segundo momento ("2 de N", con cuándo pasó)
+        /// y la cartola timbrada del cierre, de la primera vida de prueba que junta 2 o más.
+        /// </summary>
+        private static int MomentBatchScreens(ContentDatabase content, string folder)
+        {
+            foreach (ulong seed in new ulong[] { 1, 2, 3, 4, 5, 6, 7, 8 })
+            {
+                var life = new LifePresenter(new LifeSession(content, seed));
+                for (int step = 0; step < 900 && life.Phase != LifePhase.Over && life.Session.PlayerAgeInYears < 22; step++)
+                {
+                    if (life.Phase == LifePhase.Choosing)
+                    {
+                        life.Choose(0);
+                        continue;
+                    }
+
+                    life.AdvanceUntilSomething();
+                }
+
+                for (int year = 0; year < 8 && life.Phase != LifePhase.Over; year++)
+                {
+                    while (life.Phase == LifePhase.Choosing)
+                    {
+                        life.Choose(0);
+                    }
+
+                    if (life.Phase != LifePhase.Living)
+                    {
+                        break;
+                    }
+
+                    life.AdvanceYear();
+                    if (life.MomentBatch() == null || life.Session.MomentsInBatch < 3)
+                    {
+                        continue;
+                    }
+
+                    int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tanda-hoja.png"), batch: 1);
+                    life.Choose(0);
+                    if (life.Phase == LifePhase.Choosing)
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tanda-momento.png"));
+                    }
+
+                    for (int i = 0; i < 40 && life.Phase == LifePhase.Choosing; i++)
+                    {
+                        life.Choose(0);
+                    }
+
+                    if (life.BatchClosing() != null)
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tanda-cierre.png"), batch: 2);
+                    }
+
+                    return count;
+                }
+            }
+
+            Debug.LogWarning("Capturas: ninguna vida de prueba juntó 3 momentos en un año; no salen las pantallas de la tanda.");
+            return 0;
         }
 
         /// <summary>
@@ -3336,7 +3401,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int batch = 0)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -3502,6 +3567,16 @@ namespace MistakesLife.Unity.Editor
                 if (habitYear)
                 {
                     screen.ShowHabitYearForCapture();
+                }
+
+                // La tanda de momentos (P4g-2): 1 la hoja antes de vivirlos, 2 la cartola del cierre.
+                if (batch == 1)
+                {
+                    screen.ShowBatchSheetForCapture();
+                }
+                else if (batch == 2)
+                {
+                    screen.ShowBatchClosingForCapture();
                 }
 
                 if (person >= 0)

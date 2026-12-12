@@ -262,5 +262,94 @@ namespace MistakesLife.Core.Tests
 
             Assert.True(life.Session.PlayerAgeInYears >= 30 || life.Phase == LifePhase.Over);
         }
+
+        /// <summary>
+        /// P4g-2 (boceto 1A, ideas 1 y 5): antes de vivir la tanda, la hoja "Tu año en N momentos" con
+        /// todos, el clave primero; al empezar a responder la hoja ya no sale.
+        /// </summary>
+        [Fact]
+        public void LaHojaDeLaTanda_MuestraTodosLosMomentos_ElClavePrimero()
+        {
+            int sheets = 0;
+            for (ulong seed = 1; seed <= 8 && sheets < 3; seed++)
+            {
+                LifePresenter presenter = AdultLife(seed);
+                for (int year = 0; year < 4 && presenter.Session.World.Player.IsAlive; year++)
+                {
+                    presenter.AdvanceYear();
+                    LifeSession session = presenter.Session;
+                    MomentBatchView? sheet = presenter.MomentBatch();
+                    if (session.MomentsInBatch < 2)
+                    {
+                        Assert.Null(sheet);
+                        AnswerAll(presenter);
+                        continue;
+                    }
+
+                    sheets++;
+                    Assert.NotNull(sheet);
+                    Assert.Equal(session.MomentsInBatch, sheet!.Moments.Count);
+                    Assert.Equal(sheet.Moments.OrderByDescending(m => m.IsKey).Select(m => m.Text), sheet.Moments.Select(m => m.Text));
+                    Assert.All(sheet.Moments, m => Assert.False(string.IsNullOrWhiteSpace(m.Month)));
+                    Assert.Contains(session.MomentsInBatch.ToString(), sheet.Title);
+
+                    // Cada momento dice cuál va de la tanda.
+                    EventView first = presenter.Snapshot().PendingEvent!;
+                    Assert.Equal(1, first.BatchPosition);
+                    Assert.Equal(session.MomentsInBatch, first.BatchSize);
+
+                    presenter.Choose(0);
+                    Assert.Null(presenter.MomentBatch());
+                    AnswerAll(presenter);
+                }
+            }
+
+            Assert.True(sheets > 0);
+        }
+
+        /// <summary>
+        /// P4g-2 (idea 8): al vivir el último momento de la tanda llega la cartola del cierre con lo que
+        /// decidiste tú (con el mes en que pasó cada momento); antes no sale.
+        /// </summary>
+        [Fact]
+        public void AlTerminarLaTanda_LaCartolaTraeLoQueDecidiste()
+        {
+            int closings = 0;
+            for (ulong seed = 1; seed <= 8 && closings < 3; seed++)
+            {
+                LifePresenter presenter = AdultLife(seed);
+                for (int year = 0; year < 4 && presenter.Session.World.Player.IsAlive; year++)
+                {
+                    presenter.AdvanceYear();
+                    LifeSession session = presenter.Session;
+                    if (session.MomentsInBatch < 2)
+                    {
+                        AnswerAll(presenter);
+                        continue;
+                    }
+
+                    Assert.Null(presenter.BatchClosing());
+                    AnswerAll(presenter);
+                    if (!session.World.Player.IsAlive)
+                    {
+                        continue;
+                    }
+
+                    BatchClosingView? closing = presenter.BatchClosing();
+                    Assert.NotNull(closing);
+                    closings++;
+                    Assert.Equal(session.ChosenInBatch.Count, closing!.Decided.Count);
+                    Assert.True(closing.Decided.Count + closing.Expired.Count >= 2);
+                    Assert.All(closing.Decided, line => Assert.False(string.IsNullOrWhiteSpace(line.Text)));
+
+                    // Al avanzar de nuevo, la tanda anterior ya no cuenta.
+                    presenter.AdvanceYear();
+                    Assert.DoesNotContain(session.ChosenInBatch, c => c.Date.TotalWeeks < session.World.Date.TotalWeeks - session.PeriodWeeks);
+                    AnswerAll(presenter);
+                }
+            }
+
+            Assert.True(closings > 0);
+        }
 }
 }

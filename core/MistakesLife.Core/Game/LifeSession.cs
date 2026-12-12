@@ -274,6 +274,28 @@ namespace MistakesLife.Core.Game
         /// </summary>
         public IReadOnlyList<string> ExpiredInBatch { get; private set; } = Array.Empty<string>();
 
+        /// <summary>
+        /// Los momentos de la tanda que vencieron antes de vivirse (al cierre o por lo que elegiste en
+        /// otro de la tanda), con su fecha y su persona: la cartola del cierre dice "ya no corría".
+        /// </summary>
+        public IReadOnlyList<PendingEvent> ExpiredMoments => _expiredMoments;
+
+        private readonly List<PendingEvent> _expiredMoments = new List<PendingEvent>();
+
+        /// <summary>Lo que el jugador eligió en los momentos de la tanda del último período, en orden.</summary>
+        public IReadOnlyList<BatchChoice> ChosenInBatch => _chosenInBatch;
+
+        private readonly List<BatchChoice> _chosenInBatch = new List<BatchChoice>();
+
+        /// <summary>Cuántas semanas pasaron en el último período con momentos juntos (0 si no se juntaron).</summary>
+        public int PeriodWeeks { get; private set; }
+
+        /// <summary>
+        /// Si la tanda del último período ya se vivió entera (salieron 2 o más juntos y no queda
+        /// ninguno): toca la cartola del cierre (P4g-2, idea 8).
+        /// </summary>
+        public bool BatchOver => MomentsInBatch >= 2 && MomentsWaiting == 0 && World.Player.IsAlive;
+
         /// <summary>Cuántos momentos del jugador esperan respuesta ahora, contando el que se vive.</summary>
         public int MomentsWaiting => World.PendingEvents.Count(p => p.CharacterId == World.PlayerId);
 
@@ -308,6 +330,9 @@ namespace MistakesLife.Core.Game
             TakeSnapshots();
             MomentsInBatch = 0;
             ExpiredInBatch = Array.Empty<string>();
+            _expiredMoments.Clear();
+            _chosenInBatch.Clear();
+            PeriodWeeks = 0;
             PeriodJustClosed = false;
             int total = 0;
             while (total < maxWeeks && World.Player.IsAlive)
@@ -339,6 +364,7 @@ namespace MistakesLife.Core.Game
 
             if (holdMoments)
             {
+                PeriodWeeks = total;
                 CloseBatch();
                 TakeSnapshots();
                 PeriodJustClosed = World.Player.IsAlive;
@@ -375,6 +401,7 @@ namespace MistakesLife.Core.Game
                 if (!Events.StillFitsMoment(World, pending) || !Events.NarrowHeldOptions(World, pending))
                 {
                     expired.Add(pending.EventId);
+                    _expiredMoments.Add(pending);
                     Events.Expire(World, pending);
                 }
             }
@@ -433,6 +460,14 @@ namespace MistakesLife.Core.Game
 
             TimeMachine.Spend(snapshot);
             World = SaveGame.ReadSnapshot(Content, snapshot.Data, out int journalRead);
+
+            // La tanda del período que se borra ya no cuenta.
+            MomentsInBatch = 0;
+            ExpiredInBatch = Array.Empty<string>();
+            _expiredMoments.Clear();
+            _chosenInBatch.Clear();
+            PeriodWeeks = 0;
+            PeriodJustClosed = false;
             _journalRead = journalRead;
             PendingEvent? again = Pending;
             if (previous.HasValue && again != null && again.EventId == snapshot.EventId)
@@ -566,6 +601,11 @@ namespace MistakesLife.Core.Game
         {
             PendingEvent pending = Pending ?? throw new InvalidOperationException("No hay un evento pendiente.");
             Events.Choose(World, pending, optionIndex);
+            if (MomentsInBatch > 0)
+            {
+                _chosenInBatch.Add(new BatchChoice(pending.EventId, optionIndex, pending.Date, pending.PersonId));
+            }
+
             if (MomentsInBatch > 0)
             {
                 ExpireWhatNoLongerFits();
