@@ -46,10 +46,10 @@ namespace MistakesLife.Core.Saving
         /// <summary>La forma de vivir que rige al cerrar el año, si el jugador la cambió (desde la versión 107).</summary>
         public int? NextPace { get; set; }
 
-        /// <summary>Los momentos con "Decido yo desde ahora" (desde la versión 111; null si no hay).</summary>
+        /// <summary>Los momentos con "Decido yo desde ahora" (desde la versión 112; null si no hay).</summary>
         public List<string>? DecideYourself { get; set; }
 
-        /// <summary>Las personas marcadas con estrella (desde la versión 111; null si no hay).</summary>
+        /// <summary>Las personas marcadas con estrella (desde la versión 112; null si no hay).</summary>
         public List<int>? PausePeople { get; set; }
 
         public List<EventRecordData> EventHistory { get; set; } = new List<EventRecordData>();

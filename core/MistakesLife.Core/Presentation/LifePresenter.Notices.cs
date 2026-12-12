@@ -55,6 +55,7 @@ namespace MistakesLife.Core.Presentation
                 NoticeView? notice = Notice(app, app.Unread - had);
                 if (notice != null)
                 {
+                    notice.Brand = app.Brand;
                     notices.Add(notice);
                 }
             }
@@ -75,7 +76,7 @@ namespace MistakesLife.Core.Presentation
                 List<NoticeLineView> lines = money.Count < 2 ? new List<NoticeLineView>()
                     : money.Take(NoticeLines).Select(m => new NoticeLineView(m.Label, m.AmountLabel)).ToList();
                 notices.Add(new NoticeView(AppView.BankAppId, bank.BankName, T("ui.banco.ahora"), text, money.Count, -1,
-                    CountLabel("movimientos", money.Count), lines, MoreLabel(money.Count, lines.Count)));
+                    CountLabel("movimientos", money.Count), lines, MoreLabel(money.Count, lines.Count)) { Brand = bank.BankId });
             }
 
             // Lo que decidió tu costumbre llega al final, en un solo resumen (idea 44).

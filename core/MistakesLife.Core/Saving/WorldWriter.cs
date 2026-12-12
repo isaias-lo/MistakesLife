@@ -159,6 +159,8 @@ namespace MistakesLife.Core.Saving
                 PendingInheritance = c.PendingInheritance,
                 HeldInheritance = c.HeldInheritance,
                 InheritedHomeShare = c.InheritedHomeShare,
+                Will = WillData.From(c.Will),
+                WillDraft = WillData.From(c.WillDraft),
                 Inheritances = c.Inheritances.Count == 0 ? null : c.Inheritances.Select(i => new InheritanceRecordData
                 {
                     DeceasedId = i.DeceasedId,
@@ -179,6 +181,8 @@ namespace MistakesLife.Core.Saving
                     HomeShare = i.HomeShare,
                     HomeChoice = i.HomeChoice.Length == 0 ? null : i.HomeChoice,
                     Keepsake = i.Keepsake.Length == 0 ? null : i.Keepsake,
+                    Will = WillData.From(i.Will),
+                    FoundationShare = i.FoundationShare,
                 }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {

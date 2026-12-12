@@ -66,6 +66,10 @@ namespace MistakesLife.Core.Content
         public double HomeOwnershipAt(int age) =>
             HomeOwnership.Where(h => h.FromAge <= age).OrderBy(h => h.FromAge).Select(h => h.Probability).LastOrDefault();
 
+        /// <summary>Cómo hace su testamento el jugador (idea 18), o null si el país no lo tiene todavía.</summary>
+        [JsonProperty("testamento")]
+        public WillDefinition? Will { get; set; }
+
         /// <summary>Lo que el testamento puede dejarle al elegido: la libre disposición más las mejoras.</summary>
         public double WillPortion => FreePortion + Betterment;
     }
