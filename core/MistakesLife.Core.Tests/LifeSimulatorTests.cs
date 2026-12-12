@@ -89,7 +89,7 @@ namespace MistakesLife.Core.Tests
             var simulator = new LifeSimulator(RepoPacks.Content);
             SimulationReport young = null!, old = null!;
             HashSet<string> careers = null!, sick = null!, struggling = null!, careerSeeds = null!, separated = null!,
-                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, waiter = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, nightCar = null!, gerencia = null!, argentinaSplit = null!, chileChildhood = null!, wills = null!;
+                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, waiter = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, nightCar = null!, gerencia = null!, argentinaSplit = null!, chileChildhood = null!, wills = null!, foreclosure = null!;
             Parallel.Invoke(
                 () => young = simulator.Run(lives: 1000, finalAge: 25),
                 // 300 hasta los 85: algunos eventos de adultos le pasan a cerca del 1 % de las vidas
@@ -158,6 +158,8 @@ namespace MistakesLife.Core.Tests
                 () => disability = CareerAreaLives.DisabilityEvents(RepoPacks.Content, lives: 10),
                 // Y vidas en Chile que siguen los papeles de una casa usada con crédito (promesa, cláusula, tasación, títulos).
                 () => chilePapers = CareerAreaLives.ChileHomePaperworkEvents(RepoPacks.Content, lives: 40),
+                // Y vidas con casa propia que dejan de pagar el dividendo: cobranza, receptor, aviso y remate (D7b-3d).
+                () => foreclosure = CareerAreaLives.ForeclosureEvents(RepoPacks.Content, lives: 2),
                 // Y vidas en Argentina que siguen los papeles con crédito UVA (reserva, tasación, inhibición, escritura).
                 () => argentinaPapers = CareerAreaLives.ArgentinaHomePaperworkEvents(RepoPacks.Content, lives: 30),
                 // Y vidas con algo en la bolsa cuando llega una recesión, para el momento del desplome (Mercado 3c-1).
@@ -177,7 +179,7 @@ namespace MistakesLife.Core.Tests
                 // Y vidas que dejan listo su testamento (idea 18), para firmarlo en la notaría o de puño y letra.
                 () => wills = CareerAreaLives.WillEvents(RepoPacks.Content, lives: 6));
 
-            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(waiter).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(nightCar).Except(gerencia).Except(argentinaSplit).Except(chileChildhood).Except(wills).ToArray();
+            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(waiter).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(nightCar).Except(gerencia).Except(argentinaSplit).Except(chileChildhood).Except(wills).Except(foreclosure).ToArray();
 
             Assert.Empty(never);
         }

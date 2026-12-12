@@ -637,6 +637,11 @@ namespace MistakesLife.Core.Saving
             // 110 → 111: tu testamento (idea 18). Un guardado no tiene testamento firmado ni por firmar, y sus herencias
             // se leen sin el testamento de quien murió ni parte para una fundación.
             [110] = save => { },
+
+            // 111 → 112: si dejas de pagar el dividendo, la cobranza, el juicio y el remate (D7b-3d). Un guardado no
+            // tiene cobranza ni juicio ni casa rematada: se lee sin ellos (si debía dividendos, la cobranza empieza
+            // el mes siguiente).
+            [111] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

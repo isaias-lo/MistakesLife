@@ -33,5 +33,10 @@
   {"id": "correo.chile.casa.ofertas", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.ofertas"]},
   {"id": "correo.chile.casa.venta_cae", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.venta_cae"]},
   {"id": "correo.chile.casa.venta_arrepentida", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.venta_arrepentida"]},
-  {"id": "correo.chile.casa.vendida", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.vendida"]}
+  {"id": "correo.chile.casa.vendida", "remitente": "remitente.mi_techo", "tema": "personal", "al_anotar": ["diario.casa.vendida"]},
+  {"id": "correo.chile.remate.demanda", "remitente": "remitente.poder_judicial", "tema": "juzgado", "al_anotar": ["diario.remate.demanda"]},
+  {"id": "correo.chile.remate.aviso", "remitente": "remitente.poder_judicial", "tema": "juzgado", "al_anotar": ["diario.remate.aviso"]},
+  {"id": "correo.chile.remate.desierto", "remitente": "remitente.poder_judicial", "tema": "juzgado", "al_anotar": ["diario.remate.desierto"]},
+  {"id": "correo.chile.remate.rematada", "remitente": "remitente.poder_judicial", "tema": "juzgado", "al_anotar": ["diario.remate.rematada"]},
+  {"id": "correo.chile.remate.pagado", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.remate.pagado"]}
 ]

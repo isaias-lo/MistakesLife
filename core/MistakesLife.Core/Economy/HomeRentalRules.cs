@@ -188,6 +188,7 @@ namespace MistakesLife.Core.Economy
             "ui.arrendar.conoce_lazo",
             "ui.arrendar.respuesta.no_acepto",
             "ui.arrendar.rechazo.no_acepto",
+            "ui.arrendar.rechazo.rematada",
             "ui.arrendar.carta_de",
             "ui.arrendar.boton.pasar",
             "ui.arrendar.boton.aceptar_oferta",
@@ -294,6 +295,9 @@ namespace MistakesLife.Core.Economy
 
             /// <summary>Le ofreciste quedarse al medio y no quiso: se fue a otro aviso.</summary>
             Declined,
+
+            /// <summary>Se remató (D7b-3d): solo falta entregarla.</summary>
+            Auctioned,
         }
 
         /// <summary>A qué precio le arriendas a quien pidió rebaja (idea 3): al tuyo, al suyo o al medio.</summary>
@@ -385,6 +389,11 @@ namespace MistakesLife.Core.Economy
             if (Definition(content, player) == null || player.Residence == null)
             {
                 return Refusal.NotInCountry;
+            }
+
+            if (home.Foreclosure?.Auctioned == true)
+            {
+                return Refusal.Auctioned;
             }
 
             if (home.LivesThere)

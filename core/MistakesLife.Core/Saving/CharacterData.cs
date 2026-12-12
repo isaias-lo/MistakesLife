@@ -205,6 +205,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>La última casa que vendió (desde la versión 110), o null.</summary>
         public HomeSaleRecordData? SoldHome { get; set; }
 
+        /// <summary>La última casa que le remataron (desde la versión 112), o null.</summary>
+        public HomeForeclosureRecordData? ForeclosedHome { get; set; }
+
         /// <summary>Lo que hicieron con su último celular robado (desde la versión 103), o null.</summary>
         public FraudCaseData? Fraud { get; set; }
 

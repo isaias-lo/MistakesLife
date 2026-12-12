@@ -268,5 +268,10 @@
     "diario": "diario.bolsa.gerencia.nombrado",
     "titulo": "capitulo.chile.gerencia_general",
     "peso": 8
+  },
+  {
+    "diario": "diario.remate.entregada",
+    "titulo": "capitulo.chile.remate_casa",
+    "peso": 8
   }
 ]

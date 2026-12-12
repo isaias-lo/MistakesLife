@@ -589,6 +589,8 @@ namespace MistakesLife.Core.Presentation
                     return "opcion";
                 case HomeRentalRules.Refusal.Declined:
                     return "no_acepto";
+                case HomeRentalRules.Refusal.Auctioned:
+                    return "rematada";
                 default:
                     return "no_se_puede";
             }

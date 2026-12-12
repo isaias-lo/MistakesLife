@@ -835,6 +835,26 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 | La app sugiere bajar el precio (idea 4) | Portales inmobiliarios (marca "bajó de precio") | `sugiere_bajar_meses` 2: **estimación** |
 | Casas parecidas vendidas cerca (idea 2) | El rango ±5 % del valor de tu casa | 3 ventas en los últimos meses dentro del rango: **estimación** (no hay registro público por comuna en el juego) |
 
+## Si dejas de pagar tu casa: cobranza, demanda y remate (D7b-3d, `economia.vivienda.comprar.remate_casa`, 2026-12-12)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Con dividendos atrasados te llama cobranza del banco | Práctica de los bancos (cobranza prejudicial) | `meses_cobranza` 2: **estimación** |
+| El banco demanda con el juicio especial hipotecario: un receptor te requiere de pago y solo te puedes oponer por pago, prescripción o un título que no obliga | Ley General de Bancos (DFL 3 de 1997), art. 103 | `meses_demanda` 6 (al 6.º dividendo sin pagar): **estimación aprobada por Isaias (12-12-2026)** |
+| El banco solo cobra los dividendos impagos (no todo el crédito) | Corte Suprema, Rol 54.926-2024 | Lo que cobra el juicio = dividendos sin pagar + mora + costas |
+| Si no abres, el receptor deja la notificación igual | Código de Procedimiento Civil, art. 44 | Opción «No abro la puerta»: la demanda sigue |
+| El mínimo del primer remate cubre lo que se debe | Ley General de Bancos, art. 104 | Mínimo = saldo del crédito + mora + costas |
+| De la demanda al remate pasan meses (no hay estadística pública de duración) | — | `meses_remate` [6, 12]: **estimación aprobada por Isaias (12-12-2026)** |
+| El aviso del remate se publica antes (el primero al menos 15 días antes) | Código de Procedimiento Civil, art. 489 | `meses_aviso` 1 |
+| Remate por videoconferencia; los postores dejan una garantía (10 % con vale vista) | Ley 21.394; Acta 263-2021 de la Corte Suprema | Momento «Hoy rematan tu casa por videollamada»: puedes mirar, no pujar |
+| Interés por mora sobre los dividendos atrasados | Ley 18.010 (interés máximo convencional como tope) | `mora_mensual` 0,015 (1,5 % al mes): **estimación aprobada por Isaias (12-12-2026)** |
+| Costas del juicio | — | `costas` 0,02 del saldo: **estimación aprobada por Isaias (12-12-2026)** |
+| Lo que se paga en el remate | — | Entre el mínimo y `tope_precio` 0,9 del valor de tu casa: **estimación aprobada por Isaias (12-12-2026)** |
+| Remate desierto: se puede pedir uno nuevo con el mínimo rebajado hasta un tercio; después el acreedor puede quedarse con el bien | Código de Procedimiento Civil, arts. 499 y 500 | `desierto` 0,25 (1 de 4: **estimación aprobada por Isaias, 12-12-2026**), `rebaja_desierto` 1/3, `meses_nuevo_remate` 2 (**estimación**), `desiertos_para_banco` 2 |
+| Con el precio se paga al banco; el sobrante es tuyo y lo que falta lo sigues debiendo | Código Civil, arts. 2469 y 2465 (prenda general de los acreedores) | Sobrante a tu cuenta; saldo queda como deuda |
+| Entregas la casa después del remate | — | `meses_entrega` 1: **estimación** (en la vida real puede haber lanzamiento con la fuerza pública) |
+| Edad de quien llama de cobranza y del receptor | — | `edad_funcionarios` [28, 62]: **estimación** |
+
 ## Pensión de alimentos (familia_crecer.json, F2d)
 
 - `pension_fijada` 0,5 al año mientras vives solo con tu mamá y tu papá vive: ESTIMADO (no hay dato de cuántas separaciones llegan a una pensión fijada por el tribunal).

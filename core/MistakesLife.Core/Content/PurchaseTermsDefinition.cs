@@ -154,5 +154,9 @@ namespace MistakesLife.Core.Content
         /// <summary>Vender tu casa propia (D7b-3c), o null si el país todavía no lo tiene.</summary>
         [JsonProperty("vender_casa")]
         public HomeSaleDefinition? Sale { get; set; }
+
+        /// <summary>Si dejas de pagar el dividendo: cobranza, demanda y remate (D7b-3d), o null si el país todavía no lo tiene.</summary>
+        [JsonProperty("remate_casa")]
+        public HomeForeclosureDefinition? Foreclosure { get; set; }
     }
 }

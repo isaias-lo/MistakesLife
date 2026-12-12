@@ -263,5 +263,56 @@
         "carino": 3
       }
     ]
+  },
+  {
+    "id": "chat.cobranza.llamada",
+    "de": "cobranza",
+    "al_anotar": [
+      "diario.remate.cobranza"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.cobranza.llamada.resp.pago",
+        "carino": 0
+      },
+      {
+        "id": "chat.cobranza.llamada.resp.no_puedo",
+        "carino": 0
+      }
+    ]
+  },
+  {
+    "id": "chat.madre.casa_rematada",
+    "de": "madre",
+    "al_anotar": [
+      "diario.remate.rematada"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.madre.casa_rematada.resp.gracias",
+        "carino": 3
+      },
+      {
+        "id": "chat.madre.casa_rematada.resp.bien",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.casa_rematada",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.remate.rematada"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.casa_rematada.resp.juntos",
+        "carino": 3
+      },
+      {
+        "id": "chat.pareja.casa_rematada.resp.culpa",
+        "carino": 2
+      }
+    ]
   }
 ]

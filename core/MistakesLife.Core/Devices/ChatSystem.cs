@@ -242,6 +242,22 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case Economy.HomeForeclosureRules.CollectorSender:
+                    // D7b-3d: quien te llamó de cobranza del banco por el dividendo atrasado.
+                    if (Economy.HomeForeclosureRules.Collector(world, character) is Character collector)
+                    {
+                        ids.Add(collector.Id);
+                    }
+
+                    break;
+                case Economy.HomeForeclosureRules.ReceptorSender:
+                    // D7b-3d: el receptor judicial que te entregó el requerimiento del banco.
+                    if (Economy.HomeForeclosureRules.Receptor(world, character) is Character receptor)
+                    {
+                        ids.Add(receptor.Id);
+                    }
+
+                    break;
                 case "medico":
                     ids.AddRange(Health.HealthPlaceRules.Doctors(world, character).Select(c => c.Id));
                     break;

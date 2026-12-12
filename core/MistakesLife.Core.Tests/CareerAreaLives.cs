@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
+using MistakesLife.Core.Economy;
 using MistakesLife.Core.Decisions;
 using MistakesLife.Core.Events;
 using MistakesLife.Core.Game;
@@ -1393,6 +1394,57 @@ namespace MistakesLife.Core.Tests
                 int before = world.EventHistory.Count;
                 session.RequestMortgage(0.25, 20);
                 PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 4);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
+        /// Vidas de Chile de 30 años con una casa propia y un dividendo que no les alcanza (D7b-3d): no pagan, les
+        /// llama cobranza, el banco demanda, llega el receptor, sale el aviso y se remata. Eligen siempre no pagar
+        /// (la última opción) para ver los cuatro momentos.
+        /// </summary>
+        public static HashSet<string> ForeclosureEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3900 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile")
+                {
+                    continue;
+                }
+
+                ListingRules.MoveTo(world, content, player, "comuna.maipu");
+                var purchase = new HomePurchase("remate.vidas", "comuna.maipu", "vivienda.casa_pareada", 3000, 0, 0, 0, world.Date);
+                player.Home = new OwnedHome(purchase, world.Date) { LivesThere = true };
+                player.SetFlag(HousingRules.LivesOnOwnFlag);
+                double priceIndex = world.EconomyOf("pais.chile")?.PriceIndex ?? 1;
+                player.AddDebt(new Debt("deuda.chile.hipotecario", 50000000000m, 240, priceIndex) { AnnualRate = 0.045 });
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (3 * GameDate.WeeksPerYear);
+                while (player.IsAlive && world.Date.TotalWeeks < target && !world.EventHistory.Skip(before).Any(r => r.EventId == "evento.chile.remate.videollamada"))
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        bool foreclosure = pending.EventId.StartsWith("evento.chile.remate.", StringComparison.Ordinal);
+                        session.Choose(foreclosure ? pending.AvailableOptions[pending.AvailableOptions.Count - 1] : pending.AvailableOptions[0]);
+                        continue;
+                    }
+
+                    session.Advance(1);
+                }
+
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
             }
 
