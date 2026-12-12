@@ -234,6 +234,14 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case Economy.HomeSaleRules.BuyerSender:
+                    // D7b-3c: quien compra tu casa (o te ofreció comprarla sin publicar).
+                    if (Economy.HomeSaleRules.Writer(world, character) is Character buyer)
+                    {
+                        ids.Add(buyer.Id);
+                    }
+
+                    break;
                 case "medico":
                     ids.AddRange(Health.HealthPlaceRules.Doctors(world, character).Select(c => c.Id));
                     break;

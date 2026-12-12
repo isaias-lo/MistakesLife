@@ -33,19 +33,21 @@ namespace MistakesLife.Core.Presentation
             decimal owed = HomeValueRules.Owed(Session.Content, player);
             decimal mine = value - owed;
             double share = HomeValueRules.EquityShare(world, Session.Content, player);
-            string range = Text("ui.casa.rango", UnitLabel(terms, low), UnitLabel(terms, high), UnitLabel(terms, home.Purchase.AgreedUnitPrice));
+            // Chile: pesos grandes y la UF chica (decisión de Isaias del 10-12-2026); Argentina: dólares y pesos.
+            (string valueBig, string valueSmall) = PricePair(world, player, terms, units);
+            string range = Text("ui.casa.rango", PricePair(world, player, terms, low).Big, PricePair(world, player, terms, high).Big, PricePair(world, player, terms, home.Purchase.AgreedUnitPrice).Big);
             string mineLabel = Text("ui.casa.tuyo", MoneyLabel(Math.Max(0, mine)), Percent(share));
             string bankLabel = owed > 0 ? Text("ui.casa.del_banco", MoneyLabel(owed)) : T("ui.casa.sin_deuda");
             string lives = home.LivesThere ? T("ui.casa.vives_aqui")
                 : home.MoveDate is GameDate move ? Text("ui.casa.te_mudas", DateLabel(move))
                 : T("ui.casa.no_vives_aqui");
 
-            return new OwnedHomeView(
+            var view = new OwnedHomeView(
                 T(HasText(home.TypeId + ".titulo") ? home.TypeId + ".titulo" : home.TypeId) + " · " + T(home.CommuneId),
                 home.TypeId,
                 HousingRules.FormOf(Session.Content, player, home.TypeId),
                 HousingClass(player, home.TypeId),
-                UnitLabel(terms, units),
+                valueBig,
                 range,
                 (float)share,
                 mineLabel,
@@ -57,6 +59,67 @@ namespace MistakesLife.Core.Presentation
                     n.FirstName + " " + n.LastName.Split(' ')[0],
                     Text("ui.edad.anos", n.AgeInYears(world.Date)),
                     T(world.EventHistory.Any(r => r.CharacterId == player.Id && r.PersonId == n.Id) ? "ui.vivienda.vecino.se_conocen" : "ui.vivienda.vecino.no_se_conocen"))).ToList());
+            view.ValueSmall = valueSmall;
+            view.UnitNote = terms.ShowInPesos ? Text("ui.vender.unidad_nota", T(terms.Unit + ".nombre"), MoneyLabel(PurchaseRules.UnitValue(world, Session.Content, player))) : string.Empty;
+            OwnedHomeDoors(view, world, player);
+            return view;
+        }
+
+        /// <summary>
+        /// Tu casa con vida (D7b-3c): la tira de dividendos del año y las dos puertas, Arrendarla y Venderla,
+        /// cada una con su dato.
+        /// </summary>
+        private void OwnedHomeDoors(OwnedHomeView view, World world, Character player)
+        {
+            Debt? mortgage = HomeKeysRules.Mortgage(Session.Content, player);
+            if (mortgage != null)
+            {
+                var months = new List<RentMonthView>();
+                for (int month = 1; month <= 12; month++)
+                {
+                    bool paid = player.Account?.Movements.Any(m => m.Id == "movimiento.pago_deuda" && m.Detail == mortgage.TypeId && m.Date.Year == world.Date.Year && m.Date.Month == month) == true;
+                    bool late = !paid && month < world.Date.Month && mortgage.MonthsLate > 0 && month >= world.Date.Month - mortgage.MonthsLate;
+                    string initial = T("ui.mes." + month);
+                    months.Add(new RentMonthView(paid ? "✓" : late ? "!" : initial.Substring(0, 1).ToUpperInvariant(), paid) { Late = late });
+                }
+
+                view.Dividends = months;
+                view.DividendsTitle = T("ui.casa.dividendos_ano");
+            }
+
+            if (HomeRental() is HomeRentalView rental)
+            {
+                view.RentDoor = T("ui.vender.puerta.arrendar");
+                view.RentDoorFact = rental.TenantName.Length > 0 ? rental.TenantName : rental.Note.Length > 0 ? rental.Note : rental.MarketLabel;
+            }
+
+            if (SellHome() is SellHomeView sale)
+            {
+                view.SellDoor = T("ui.vender.puerta.vender");
+                switch (sale.Stage)
+                {
+                    case "esperando":
+                        view.SellDoorFact = T("ui.vender.puerta.esperando");
+                        break;
+                    case "ofertas":
+                        view.SellDoorFact = T("ui.vender.puerta.ofertas");
+                        view.SellDoorAlert = true;
+                        break;
+                    case "sin_publicar":
+                        view.SellDoorFact = T("ui.vender.puerta.sin_publicar");
+                        view.SellDoorAlert = true;
+                        break;
+                    case "venta":
+                        view.SellDoorFact = Text("ui.vender.puerta.venta", sale.Steps.FirstOrDefault(s => s.State == "ahora")?.Title ?? string.Empty);
+                        break;
+                    case "no_puede":
+                        view.SellDoorFact = sale.Note;
+                        break;
+                    default:
+                        view.SellDoorFact = T("ui.vender.puerta.publicar");
+                        break;
+                }
+            }
         }
 
         /// <summary>Las filas de Tu casa: dividendo, años que quedan, impuesto de la casa, avalúo y cómo le fue al mercado el año pasado.</summary>

@@ -205,8 +205,10 @@ namespace MistakesLife.Core.Tests
 
             OwnedHomeView view = presenter.OwnedHome()!;
 
-            Assert.StartsWith("UF ", view.ValueLabel);
-            Assert.Contains("UF 2.370", view.RangeLabel);
+            // Chile: pesos grandes y la UF chica al lado (decisión de Isaias del 10-12-2026).
+            Assert.StartsWith("$", view.ValueLabel);
+            Assert.StartsWith("UF ", view.ValueSmall);
+            Assert.Contains("$", view.RangeLabel);
             Assert.Equal(1f, view.EquityShare);
             Assert.Contains(view.Rows, r => r.Id == "impuesto" && r.Value == "Exenta");
             Assert.Contains(view.Rows, r => r.Id == "avaluo");

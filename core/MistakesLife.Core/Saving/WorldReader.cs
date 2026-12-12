@@ -309,6 +309,31 @@ namespace MistakesLife.Core.Saving
                     homeRental.ApplicantIds.AddRange(rental.ApplicantIds ?? new List<int>());
                     character.Home.Rental = homeRental;
                 }
+
+                if (owned.Sale is HomeSaleData sold)
+                {
+                    var sale = new Economy.HomeSale
+                    {
+                        AskedUnits = sold.AskedUnits,
+                        PriceStep = sold.PriceStep,
+                        ByBroker = sold.ByBroker,
+                        ListedWeek = sold.ListedWeek,
+                        OffersWeek = sold.OffersWeek,
+                        Lowered = sold.Lowered,
+                        FirstAskedUnits = sold.FirstAskedUnits,
+                        Unsolicited = sold.Unsolicited,
+                        BuyerId = sold.BuyerId,
+                        AgreedUnits = sold.AgreedUnits,
+                        AgreedOn = Week(sold.AgreedWeek),
+                        Step = sold.Step,
+                        StepEndsOn = Week(sold.StepEndsWeek),
+                        WillFall = sold.WillFall,
+                        DepositReceived = sold.DepositReceived,
+                        Falls = sold.Falls,
+                    };
+                    sale.OfferIds.AddRange(sold.OfferIds ?? new List<int>());
+                    character.Home.Sale = sale;
+                }
             }
 
             if (d.Appointment != null)
@@ -337,6 +362,27 @@ namespace MistakesLife.Core.Saving
             character.NightStep = d.NightStep ?? string.Empty;
             character.NightRide = d.NightRide ?? string.Empty;
             character.LandlordReview = d.LandlordReview ?? string.Empty;
+            if (d.SoldHome is HomeSaleRecordData soldRecord)
+            {
+                character.SoldHome = new Economy.HomeSaleRecord
+                {
+                    CountryId = soldRecord.CountryId,
+                    TypeId = soldRecord.TypeId,
+                    CommuneId = soldRecord.CommuneId,
+                    SoldOn = Date(soldRecord.SoldWeek),
+                    BuyerId = soldRecord.BuyerId,
+                    Units = soldRecord.Units,
+                    BoughtUnits = soldRecord.BoughtUnits,
+                    Price = soldRecord.Price,
+                    Mortgage = soldRecord.Mortgage,
+                    Prepayment = soldRecord.Prepayment,
+                    Broker = soldRecord.Broker,
+                    Costs = soldRecord.Costs,
+                    Tax = soldRecord.Tax,
+                    Net = soldRecord.Net,
+                    LivedThere = soldRecord.LivedThere,
+                };
+            }
             foreach (KeyValuePair<int, int> month in d.NightsByMonth ?? new Dictionary<int, int>())
             {
                 character.NightsByMonth[month.Key] = month.Value;

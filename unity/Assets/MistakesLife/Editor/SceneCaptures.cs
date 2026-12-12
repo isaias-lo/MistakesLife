@@ -1934,7 +1934,64 @@ namespace MistakesLife.Unity.Editor
             }
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-tu-casa.png"), housing: "casa", housingCommune: commune.Id);
-            return count + CaptureHomeRental(content, life, folder, commune.Id);
+            count += CaptureHomeSale(content, life, folder, commune.Id);
+            count += CaptureHomeRental(content, life, folder, commune.Id);
+            return count + CaptureHomeSold(content, life, folder, commune.Id);
+        }
+
+        /// <summary>
+        /// Venderla (D7b-3c): la página para publicar (precio y papel de lo que te queda), el aviso esperando
+        /// ofertas con las visitas del mes, las cartas de compradores y la venta paso a paso. Al final la casa
+        /// queda sin venta, para seguir con las capturas de Arrendarla.
+        /// </summary>
+        private static int CaptureHomeSale(ContentDatabase content, LifePresenter life, string folder, string communeId)
+        {
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (player.Home == null || MistakesLife.Core.Economy.HomeSaleRules.Definition(content, player) == null)
+            {
+                Debug.LogWarning("Capturas: en el país de esta vida no se venden casas propias; no salen las capturas de Venderla.");
+                return 0;
+            }
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-vender.png"), housing: "vender", housingCommune: communeId);
+            MistakesLife.Core.Economy.HomeSaleRules.List(world, content, player, 1, true);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-vender-esperando.png"), housing: "vender", housingCommune: communeId);
+            MistakesLife.Core.Economy.HomeSaleRules.ReceiveOffers(world, content, player);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-vender-ofertas.png"), housing: "vender", housingCommune: communeId);
+            IReadOnlyList<MistakesLife.Core.Characters.Character> offers = MistakesLife.Core.Economy.HomeSaleRules.Offers(world, player);
+            if (offers.Count > 0)
+            {
+                MistakesLife.Core.Economy.HomeSaleRules.Accept(world, content, player, offers[0]);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-vender-venta.png"), housing: "vender", housingCommune: communeId);
+            }
+
+            player.Home.Sale = null;
+            return count;
+        }
+
+        /// <summary>Vendida (D7b-3c): se vende a la primera oferta y se saca la liquidación con la última foto.</summary>
+        private static int CaptureHomeSold(ContentDatabase content, LifePresenter life, string folder, string communeId)
+        {
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (player.Home == null || MistakesLife.Core.Economy.HomeSaleRules.Definition(content, player) == null)
+            {
+                return 0;
+            }
+
+            player.Home.Rental = null;
+            MistakesLife.Core.Economy.HomeSaleRules.List(world, content, player, 1, true);
+            MistakesLife.Core.Economy.HomeSaleRules.ReceiveOffers(world, content, player);
+            IReadOnlyList<MistakesLife.Core.Characters.Character> offers = MistakesLife.Core.Economy.HomeSaleRules.Offers(world, player);
+            if (offers.Count == 0)
+            {
+                return 0;
+            }
+
+            MistakesLife.Core.Economy.HomeSaleRules.Accept(world, content, player, offers[0]);
+            MistakesLife.Core.Economy.HomeSaleRules.Complete(world, content, player);
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-vendida.png"), housing: "vender", housingCommune: communeId);
         }
 
         /// <summary>
