@@ -326,6 +326,12 @@ namespace MistakesLife.Unity
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
         }
 
+        /// <summary>Abre el celular ordenándose, con una app elegida (idea 10 de los logos), para las capturas.</summary>
+        public void OpenArrangingForCapture()
+        {
+            _phone.ShowArranging(_presenter!);
+        }
+
         /// <summary>Abre Mensajito con su entrada quieta encima (ideas 2 y 3 de los logos), para las capturas.</summary>
         public void OpenAppEntranceForCapture()
         {

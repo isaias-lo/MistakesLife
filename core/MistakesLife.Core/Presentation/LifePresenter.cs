@@ -2260,6 +2260,25 @@ namespace MistakesLife.Core.Presentation
                 installed.Add(StockMarketRules.AppId);
             }
 
+            // Ordenar tu celular (idea 10 de los logos): las apps van en el orden que dejó el jugador;
+            // las que llegaron después, al final, en el orden de siempre.
+            IReadOnlyList<string> order = player.Phone?.Order ?? (IReadOnlyList<string>)Array.Empty<string>();
+            if (order.Count > 0)
+            {
+                installed = installed
+                    .Select((id, i) => new { Id = id, At = IndexOf(order, id), I = i })
+                    .OrderBy(a => a.At < 0 ? int.MaxValue : a.At).ThenBy(a => a.I)
+                    .Select(a => a.Id).ToList();
+            }
+
+            // Descargar apps (idea 7): la primera vez que se mira este celular, lo que tiene cuenta como
+            // conocido; lo que llega después sale "Nueva" hasta que la abres.
+            if (player.Phone != null && player.Phone.Known == null)
+            {
+                player.Phone.Know(installed);
+            }
+
+            IReadOnlyList<string>? known = player.Phone?.Known;
             foreach (string appId in installed)
             {
                 int appUnread = appId == AppView.MailAppId ? unread
@@ -2280,10 +2299,50 @@ namespace MistakesLife.Core.Presentation
                 {
                     // El timbre ATRASADA sobre el ícono del banco (idea 6 de los logos, 07-12-2026).
                     Late = appId == AppView.BankAppId && CreditScoreRules.MonthsLate(player) > 0,
+                    IsNew = known != null && !known.Contains(appId),
                 });
             }
 
             return new PhoneView(player.Phone != null, player.Mail != null, unread, apps, player.Chats?.UnreadCount ?? 0);
+        }
+
+        /// <summary>
+        /// Ordenar tu celular (idea 10 de los logos, aprobada por Isaias el 07-12-2026): cambia de lugar
+        /// dos apps, como al moverlas en la pantalla de inicio. Las primeras cuatro van al dock, abajo.
+        /// Sin celular, o si alguna no está, no pasa nada.
+        /// </summary>
+        public void SwapApps(string first, string second)
+        {
+            Devices.Phone? phone = Session.World.Player.Phone;
+            List<string> ids = Phone().Apps.Select(a => a.AppId).ToList();
+            int a = ids.IndexOf(first);
+            int b = ids.IndexOf(second);
+            if (phone == null || a < 0 || b < 0 || a == b)
+            {
+                return;
+            }
+
+            ids[a] = second;
+            ids[b] = first;
+            // Las que el jugador ya había ordenado y ahora no se ven (el portal, que solo está mientras
+            // buscas trabajo) guardan su lugar al final.
+            phone.SetOrder(ids.Concat(phone.Order.Where(id => !ids.Contains(id))).ToList());
+        }
+
+        /// <summary>Abriste una app (idea 7 de los logos): deja de verse "Nueva".</summary>
+        public void OpenedApp(string appId) => Session.World.Player.Phone?.Know(new[] { appId });
+
+        private static int IndexOf(IReadOnlyList<string> list, string value)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] == value)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         /// <summary>Días de un mes de sueldo: un gasto se cuenta como parte de 30 días pagados.</summary>
