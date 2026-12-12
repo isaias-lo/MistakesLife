@@ -25,13 +25,6 @@ namespace MistakesLife.Unity
         /// </summary>
         private bool DrawNightBlocks(RectTransform card, LifePresenter presenter, EventView pending)
         {
-            // D8-E2c-3: la invitación del grupo, dentro de Mensajito.
-            if (presenter.NightInvitation() is NightInvitationView invitation)
-            {
-                DrawNightInvitation(card, presenter, pending, invitation);
-                return true;
-            }
-
             // D8-E2c-2: el juicio con el banco (la audiencia y la sentencia) se dibuja aparte.
             if (DrawCourtBlocks(card, presenter, pending))
             {

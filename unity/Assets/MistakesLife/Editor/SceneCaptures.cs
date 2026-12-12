@@ -1146,6 +1146,8 @@ namespace MistakesLife.Unity.Editor
             if (invitation)
             {
                 count += CaptureScreen(content, invited, false, Path.Combine(folder, "pantalla-noche-invitacion.png"));
+                // Al responder "Hasta que cierren", la escena queda en el bar y debajo "Lo que pasó".
+                count += CaptureScreen(content, invited, false, Path.Combine(folder, "pantalla-noche-lo-que-paso.png"), answer: 0);
             }
             else
             {
@@ -1164,12 +1166,6 @@ namespace MistakesLife.Unity.Editor
                 for (int moment = 0; moment < 20 && court.Phase == LifePhase.Choosing; moment++)
                 {
                     court.Choose(0);
-                }
-
-                // Sale un rato algunas semanas (para las barras de Tus noches, D8-E2c-3).
-                if (week % 3 == 0)
-                {
-                    RunEffect(content, court, "jugador.salir_de_noche('temprano')");
                 }
 
                 court.Session.Advance(1);
@@ -1217,11 +1213,9 @@ namespace MistakesLife.Unity.Editor
                         if (WaitForMoment(court, "evento.chile.noche.fraude_sentencia", 20))
                         {
                             count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-juicio-sentencia.png"));
+                            // La noche queda en Tu historia como una parada, con cómo terminó (11-12-2026).
                             court.Choose(court.FraudVerdict()!.Position);
-                            RunEffect(content, court, "jugador.salir_de_noche('temprano')");
-                            RunEffect(content, court, "jugador.salir_de_noche('temprano')");
-                            RunEffect(content, court, "jugador.salir_de_noche('temprano')");
-                            count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-noche-tus-noches.png"), health: "noches");
+                            count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-noche-historia.png"), lifeLineYear: -1);
                         }
                     }
                 }
@@ -3386,13 +3380,18 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1)
         {
             var root = new GameObject("Captura de pantalla");
             try
             {
                 LifeScreen screen = root.AddComponent<LifeScreen>();
                 screen.ShowForCapture(content, life, menu);
+                if (answer >= 0)
+                {
+                    // Se responde la carta del momento: queda la escena con "Lo que pasó" debajo.
+                    screen.AnswerMomentForCapture(answer);
+                }
                 if (faceTab != null)
                 {
                     // Una vida recién nacida (siempre la misma), para armarle la cara.

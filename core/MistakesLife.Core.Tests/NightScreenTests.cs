@@ -404,33 +404,82 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void LaInvitacion_EnElGrupo_TraeTresCajasConPrecioYLoQueGanasOPierdes()
+        public void LaInvitacion_EnElGrupo_TraeQuienInvita_ElGrupoYElMensajeSinComillas()
         {
             LifeSession session = Worker();
             NightRules.AddNights(session.World.Player, session.World.Date, 2);
             Character? friend = Invite(session);
-            var presenter = new LifePresenter(session);
 
-            NightInvitationView invitation = presenter.NightInvitation()!;
+            NightInvitationView invitation = new LifePresenter(session).NightInvitation()!;
 
             Assert.NotNull(invitation);
             Assert.Equal("Este mes: 2 noches afuera", invitation.MonthNights);
-            Assert.Equal(3, invitation.Options.Count);
-            Assert.Equal("\U0001F389", invitation.Options[0].Icon);
-            Assert.Equal("\U0001F68C", invitation.Options[1].Icon);
-            Assert.Equal("\U0001F6CB", invitation.Options[2].Icon);
-            Assert.Equal("$0", invitation.Options[2].Price);
-            Assert.NotEqual("$0", invitation.Options[0].Price);
-            Assert.Contains("Más ánimo", invitation.Options[0].Gains);
-            Assert.Contains("Vuelves de madrugada: hay que ver cómo", invitation.Options[0].Losses);
-            Assert.Contains("Descansas", invitation.Options[2].Gains);
             Assert.False(string.IsNullOrEmpty(invitation.Message));
             Assert.DoesNotContain("\"", invitation.Message);
+            Assert.Equal($"El grupo · {invitation.FaceIds.Count + 1} personas", invitation.Members);
             if (friend != null)
             {
                 Assert.Equal(friend.Id, invitation.FaceIds[0]);
                 Assert.EndsWith(" y tú", invitation.Group);
-                Assert.Contains(friend.FirstName + " lo nota", invitation.Options[2].Losses);
+            }
+        }
+
+        [Fact]
+        public void LaCartaDeLaInvitacion_TresRespuestasCortas_ConIconoPrecioYLoQueCambia()
+        {
+            LifeSession session = Worker();
+            Character? friend = Invite(session);
+
+            MomentCardView card = new LifePresenter(session).MomentCard()!;
+
+            Assert.Equal(new[] { "Hasta que cierren", "Un rato y vuelvo temprano", "Esta vez no voy" }, card.Choices.Select(c => c.Title));
+            Assert.Equal(new[] { "\U0001F389", "\U0001F68C", "\U0001F6CB" }, card.Choices.Select(c => c.Icon));
+            Assert.Equal("Salir hasta que cierren. Vuelves de madrugada.", card.Choices[0].Detail);
+            Assert.StartsWith("$", card.Choices[0].Price);
+            Assert.Equal(string.Empty, card.Choices[2].Price);
+            Assert.Contains("Más ánimo", card.Choices[0].Gains);
+            Assert.Contains("Llegas sin energía a la semana", card.Choices[0].Losses);
+            Assert.Contains("Vuelves de madrugada: hay que ver cómo", card.Choices[0].Losses);
+            Assert.Contains("Descansas", card.Choices[2].Gains);
+            Assert.Equal(string.Empty, card.Choices[0].FreeTime);
+            Assert.Single(card.Choices, c => c.Recommended);
+            Assert.StartsWith("$", card.Money);
+            Assert.StartsWith("Energía ", card.Energy);
+            if (friend != null)
+            {
+                Assert.Contains(friend.FirstName + " te quiere más", card.Choices[0].Gains);
+                Assert.Contains(friend.FirstName + " lo nota", card.Choices[2].Losses);
+            }
+        }
+
+        [Fact]
+        public void ConPocaEnergia_LaCartaMarcaLoQueNoCansa()
+        {
+            LifeSession session = Worker();
+            session.World.Player.Stats.Energy = LifePresenter.TiredEnergy - 10;
+            Invite(session);
+
+            MomentCardView card = new LifePresenter(session).MomentCard()!;
+
+            Assert.True(card.Choices[2].Recommended);
+            Assert.Single(card.Choices, c => c.Recommended);
+        }
+
+        [Fact]
+        public void ElDado_EligeUnaRespuestaQueExiste_YLaMismaVidaDaLosMismosTiros()
+        {
+            LifeSession first = Worker();
+            Invite(first);
+            LifeSession second = Worker();
+            Invite(second);
+            var one = new LifePresenter(first);
+            var two = new LifePresenter(second);
+
+            for (int i = 0; i < 6; i++)
+            {
+                int roll = one.RollDice();
+                Assert.InRange(roll, 0, 2);
+                Assert.Equal(roll, two.RollDice());
             }
         }
 
@@ -441,35 +490,23 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void TusNoches_MuestraSeisMeses_ElMesConMas_YLoQueTeDejaron()
+        public void LasNochesQueMarcaronAlgo_QuedanEnTuHistoria_YLasSalidasComunesNo()
         {
             LifeSession session = Worker();
             World world = session.World;
             Character player = world.Player;
-            NightRules.AddNights(player, world.Date, 5);
-            NightRules.AddNights(player, world.Date.AddWeeks(-6), 2);
             world.WriteJournal(player.Id, "diario.chile.noche.hurto");
             world.WriteJournal(player.Id, "diario.chile.noche.cierre");
+            world.WriteJournal(player.Id, "diario.chile.noche.seguro_cubre");
 
-            NightsView nights = new LifePresenter(session).Nights()!;
+            LifeLineView line = new LifePresenter(session).LifeLine();
 
-            Assert.Equal(LifePresenter.NightMonths, nights.Months.Count);
-            Assert.Equal(5, nights.Months[nights.Months.Count - 1].Nights);
-            Assert.True(nights.Months[nights.Months.Count - 1].Most);
-            Assert.Single(nights.Months, m => m.Most);
-            Assert.Equal("7 noches afuera en seis meses", nights.Total);
-            NightMemoryView memory = Assert.Single(nights.Memories);
-            Assert.Equal("\U0001F4F1", memory.Icon);
-            Assert.True(memory.Bad);
-            Assert.Equal(string.Empty, nights.DoctorSays);
-        }
-
-        [Fact]
-        public void SinNoches_NoHayTusNoches()
-        {
-            LifeSession session = Worker();
-            session.World.Player.NightsByMonth.Clear();
-            Assert.Null(new LifePresenter(session).Nights());
+            // Una sola parada para esa noche: el robo, y debajo cómo terminó (el seguro).
+            LifeLineEntryView night = Assert.Single(line.Entries, e => e.Tag == "La noche");
+            Assert.Equal("Volviendo de noche me robaron el celular.", night.Text);
+            Assert.EndsWith("El seguro me dio otro celular.", night.Detail);
+            Assert.Equal(LifePresenter.LineBack, night.Kind);
+            Assert.DoesNotContain(line.Entries, e => e.Text == "Salí con el grupo hasta que cerraron el bar.");
         }
     }
 }

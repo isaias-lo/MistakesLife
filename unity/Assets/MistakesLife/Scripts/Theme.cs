@@ -515,43 +515,6 @@ namespace MistakesLife.Unity
         };
 
         /// <summary>
-        /// Mensajito como bloque dentro de una carta (la invitación del grupo, D8-E2c-3): el fondo
-        /// beige de la conversación (nunca un bloque casi blanco sobre la pantalla oscura), tinta
-        /// negra y el verde de la app para quien escribe.
-        /// </summary>
-        public static readonly AppBrand Mensajito = new AppBrand
-        {
-            Id = "mensajito",
-            Header = ChatGreen,
-            HeaderInk = UiFactory.Hex(0xFFFFFF),
-            Screen = ChatWallpaper,
-            Card = ChatWallpaper,
-            Border = UiFactory.Hex(0xCFC6B8),
-            Shadow = ChatGreen,
-            FadedShadow = UiFactory.Hex(0xCFC6B8),
-            Ink = UiFactory.Hex(0x141414),
-            MutedInk = UiFactory.Hex(0x45494F),
-            FadedInk = UiFactory.Hex(0x5C6068),
-            Accent = ChatGreen,
-            AccentInk = UiFactory.Hex(0xFFFFFF),
-            SectionInk = ChatGreen,
-            Pay = BubbleMine,
-            PayInk = UiFactory.Hex(0x141414),
-            Badge = ChatBadge,
-            BadgeInk = UiFactory.Hex(0xFFFFFF),
-            Search = ChatWallpaper,
-            SearchInk = UiFactory.Hex(0x45494F),
-            Good = ChatGreen,
-            Bad = UiFactory.Hex(0xB3261E),
-            Sent = BubbleMine,
-            MarkInk = UiFactory.Hex(0x141414),
-            StampBack = new Color(0.925f, 0.898f, 0.867f, 0.9f),
-            IconTile = false,
-            ProfileCard = false,
-            LogoDot = ChatGreen,
-        };
-
-        /// <summary>
         /// Vacante, el portal de empleo de Chile (D15-3d, rediseño aprobado por Isaias el 30-11-2026):
         /// naranjo damasco arriba (más suave que el primero, elegido por Isaias el 30-11-2026),
         /// azul noche abajo y tarjetas con sombra dura del mismo naranjo.
@@ -1061,5 +1024,95 @@ namespace MistakesLife.Unity
             Good = Good,
             Bad = Bad,
         };
+
+        // ─── La carta del momento al centro (regla de Isaias del 11-12-2026) ───
+
+        /// <summary>El fondo detrás de la carta: la escena oscurecida, que se ve pero no se toca.</summary>
+        public static readonly Color MomentShade = new Color(0.03f, 0.03f, 0.03f, 0.74f);
+
+        /// <summary>Lo que ganas en la carta (✓): fondo verde oscuro, tinta verde clara.</summary>
+        public static readonly Color MomentGain = UiFactory.Hex(0x1E4A33);
+        public static readonly Color MomentGainInk = UiFactory.Hex(0xBFE8CF);
+
+        /// <summary>Lo que pierdes en la carta (▲): fondo rojo oscuro, tinta rosada.</summary>
+        public static readonly Color MomentLoss = UiFactory.Hex(0x4A1F1A);
+        public static readonly Color MomentLossInk = UiFactory.Hex(0xF4C4BB);
+
+        /// <summary>
+        /// La carta de un momento sin app (la mayoría): oscura y cálida como el juego, con el amarillo
+        /// de "lo tuyo" para la respuesta elegida y el botón.
+        /// </summary>
+        public static readonly AppBrand MomentCard = new AppBrand
+        {
+            Id = "momento",
+            Header = UiFactory.Hex(0x1A1714),
+            HeaderInk = UiFactory.Hex(0xEDEAE4),
+            Screen = UiFactory.Hex(0x161310),
+            Card = UiFactory.Hex(0x211D19),
+            Border = UiFactory.Hex(0x3A332C),
+            Shadow = UiFactory.Hex(0x0B0A09),
+            FadedShadow = UiFactory.Hex(0x3A332C),
+            Ink = UiFactory.Hex(0xEDEAE4),
+            MutedInk = UiFactory.Hex(0xC9BFB2),
+            FadedInk = UiFactory.Hex(0xB3A99C),
+            Accent = UiFactory.Hex(0xF2DC3A),
+            AccentInk = UiFactory.Hex(0x13110F),
+            SectionInk = UiFactory.Hex(0xF2DC3A),
+            Pay = UiFactory.Hex(0xF2DC3A),
+            PayInk = UiFactory.Hex(0x13110F),
+            Badge = UiFactory.Hex(0xF2DC3A),
+            BadgeInk = UiFactory.Hex(0x13110F),
+            Search = UiFactory.Hex(0x161310),
+            SearchInk = UiFactory.Hex(0xC9BFB2),
+            Good = UiFactory.Hex(0x7FCFA6),
+            Bad = UiFactory.Hex(0xE0634C),
+            Sent = UiFactory.Hex(0x2A2520),
+            MarkInk = UiFactory.Hex(0xEDEAE4),
+            StampBack = new Color(0.13f, 0.11f, 0.1f, 0.9f),
+            IconTile = false,
+            ProfileCard = false,
+            LogoDot = UiFactory.Hex(0xF2DC3A),
+        };
+
+        /// <summary>
+        /// Mensajito como carta al centro (la invitación del grupo, carta A aprobada el 11-12-2026):
+        /// el verde oscuro de la app en modo oscuro (nunca un bloque casi blanco sobre el fondo
+        /// oscurecido), con el verde claro de la app para lo elegido y el botón.
+        /// </summary>
+        public static readonly AppBrand MensajitoCard = new AppBrand
+        {
+            Id = "mensajito",
+            Header = UiFactory.Hex(0x0C1D14),
+            HeaderInk = UiFactory.Hex(0xE8F3EC),
+            Screen = UiFactory.Hex(0x10241A),
+            Card = UiFactory.Hex(0x183526),
+            Border = UiFactory.Hex(0x2A4A38),
+            Shadow = UiFactory.Hex(0x0C1D14),
+            FadedShadow = UiFactory.Hex(0x2A4A38),
+            Ink = UiFactory.Hex(0xE8F3EC),
+            MutedInk = UiFactory.Hex(0xC4DACB),
+            FadedInk = UiFactory.Hex(0xA3C2AF),
+            Accent = UiFactory.Hex(0x5BD08A),
+            AccentInk = UiFactory.Hex(0x10241A),
+            SectionInk = UiFactory.Hex(0x5BD08A),
+            Pay = UiFactory.Hex(0x5BD08A),
+            PayInk = UiFactory.Hex(0x10241A),
+            Badge = ChatBadge,
+            BadgeInk = UiFactory.Hex(0xFFFFFF),
+            Search = UiFactory.Hex(0x10241A),
+            SearchInk = UiFactory.Hex(0xC4DACB),
+            Good = UiFactory.Hex(0x5BD08A),
+            Bad = UiFactory.Hex(0xF0907F),
+            Sent = UiFactory.Hex(0x2F6B4A),
+            MarkInk = UiFactory.Hex(0xE8F3EC),
+            StampBack = new Color(0.06f, 0.14f, 0.1f, 0.9f),
+            IconTile = false,
+            ProfileCard = false,
+            LogoDot = UiFactory.Hex(0x5BD08A),
+        };
+
+        /// <summary>La burbuja de quien te escribe dentro de la carta de Mensajito: clara, con tinta oscura.</summary>
+        public static readonly Color MensajitoCardBubble = UiFactory.Hex(0xE8F3EC);
+        public static readonly Color MensajitoCardBubbleInk = UiFactory.Hex(0x10241A);
     }
 }

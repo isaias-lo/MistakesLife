@@ -1,0 +1,597 @@
+#nullable enable
+
+using System.Collections.Generic;
+using System.Linq;
+using MistakesLife.Core.Presentation;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MistakesLife.Unity
+{
+    /// <summary>
+    /// La carta del momento al centro de la pantalla (regla de Isaias del 11-12-2026: toda decisión
+    /// como la carta A de la invitación del grupo, al estilo de BitLife). La escena queda detrás,
+    /// oscurecida y bloqueada hasta que respondes. La carta lleva la identidad de su app o lugar
+    /// (logo, colores, caras), lo que tienes, cada respuesta corta con su ícono y su precio, y al
+    /// tocarla se abre lo que te cambia (▲ lo malo, ✓ lo bueno); se confirma con "Responder así".
+    /// Además: la que te conviene marcada solo con una franja (sin decir "el juego recomienda", Isaias 11-12-2026), el dado, "1 de 4" si vienen varios, tocar el fondo para mirar la
+    /// escena y "Responder así las próximas veces" (ideas 58 a 63). Al responder, la carta se va y
+    /// bajo el 3D queda "Lo que pasó" (<see cref="DrawWhatHappened"/>). Solo dibuja lo que da
+    /// LifePresenter.MomentCard() (y NightInvitation() para el grupo de Mensajito).
+    /// </summary>
+    public sealed partial class LifeScreen
+    {
+        private const int GroupFaceWidth = 84;
+        private const int CardFaceWidth = 96;
+        private const int ChoiceIcon = 60;
+        private const int CardMargin = 40;
+        private const int CardTop = 150;
+        private const int DiceIcon = 44;
+
+        /// <summary>Alto del botón del dado: del tamaño de un botón para el dedo (regla de accesibilidad).</summary>
+        private const int DiceHeight = 88;
+
+        /// <summary>La capa de la carta (el fondo oscuro con la carta encima), si está abierta.</summary>
+        private RectTransform? _momentLayer;
+
+        /// <summary>De qué momento es la carta abierta, para no rearmarla en cada Refresh.</summary>
+        private string? _momentKey;
+
+        /// <summary>La respuesta tocada (se abre lo que te cambia); al abrir, la que te conviene.</summary>
+        private int _momentPick = -1;
+
+        /// <summary>Si marcaste "Responder así las próximas veces".</summary>
+        private bool _momentAlways;
+
+        /// <summary>Si la carta está bajada para mirar la escena (idea 60).</summary>
+        private bool _momentPeek;
+
+        /// <summary>
+        /// Si el momento pendiente va como carta al centro: todos menos los que tienen su pantalla
+        /// propia en la hoja (la carta oferta que se lee antes de responder, y los de la noche con
+        /// cajas propias: la vuelta, el robo, el seguro, el fraude y el juicio). La invitación del
+        /// grupo sí va como carta, con Mensajito.
+        /// </summary>
+        private static bool UsesMomentCard(LifePresenter presenter)
+        {
+            if (presenter.NightInvitation() != null)
+            {
+                return true;
+            }
+
+            bool letter = presenter.OfferLetter() is OfferLetterView offer && offer.CanReply;
+            return !letter && presenter.NightCard() == null && presenter.FraudHearing() == null && presenter.FraudVerdict() == null;
+        }
+
+        /// <summary>
+        /// Abre (o deja abierta) la carta del momento que espera tu respuesta. Devuelve false si este
+        /// momento no va como carta (la llamada, la junta, la carta oferta y los momentos de la noche
+        /// con su pantalla propia se quedan bajo el 3D).
+        /// </summary>
+        private bool ShowMomentCard(LifePresenter presenter, EventView pending)
+        {
+            MomentCardView? card = presenter.MomentCard();
+            if (card == null || card.Choices.Count == 0)
+            {
+                return false;
+            }
+
+            string key = pending.EventId + "|" + pending.Text + "|" + presenter.Header().Date;
+            if (_momentLayer != null && _momentKey == key)
+            {
+                return true;
+            }
+
+            CloseMomentCard();
+            _momentKey = key;
+            _momentAlways = false;
+            _momentPeek = false;
+            _momentPick = -1;
+            for (int i = 0; i < card.Choices.Count; i++)
+            {
+                if (card.Choices[i].Recommended || card.Choices[i].Intuition)
+                {
+                    _momentPick = i;
+                    break;
+                }
+            }
+
+            if (pending.IsGrave)
+            {
+                Sounds.Play(Sound.Breaking);
+            }
+            else if (pending.IsGoodNews)
+            {
+                Sounds.Play(Sound.GoodNews);
+            }
+            else
+            {
+                Sounds.Play(Sound.PageTurn);
+            }
+
+            BuildMomentCard(presenter, pending, card, true);
+            return true;
+        }
+
+        /// <summary>Quita la carta (al responder, al cambiar de vida o al volver al pasado).</summary>
+        private void CloseMomentCard()
+        {
+            if (_momentLayer != null)
+            {
+                GameObject old = _momentLayer.gameObject;
+                old.SetActive(false);
+                if (Application.isPlaying)
+                {
+                    Destroy(old);
+                }
+                else
+                {
+                    DestroyImmediate(old);
+                }
+            }
+
+            _momentLayer = null;
+            _momentKey = null;
+        }
+
+        /// <summary>Arma la capa entera: el fondo que bloquea, la carta y la ayuda para mirar la escena.</summary>
+        private void BuildMomentCard(LifePresenter presenter, EventView pending, MomentCardView card, bool arriving)
+        {
+            if (_momentLayer != null)
+            {
+                // Se rearma entera (otra respuesta tocada, el dado): la anterior se quita primero.
+                string? key = _momentKey;
+                CloseMomentCard();
+                _momentKey = key;
+            }
+
+            NightInvitationView? invitation = presenter.NightInvitation();
+            AppBrand brand = invitation != null ? Theme.MensajitoCard : Theme.MomentCard;
+
+            // El fondo: la escena se ve oscurecida y no se toca. Tocarlo baja la carta para mirar la
+            // escena; tocarlo otra vez la sube (idea 60, sin exigir mantener apretado).
+            RectTransform layer = UiFactory.Overlay(_safe, "Carta del momento", Theme.MomentShade);
+            _momentLayer = layer;
+            Button shade = layer.gameObject.AddComponent<Button>();
+            shade.transition = Selectable.Transition.None;
+            shade.onClick.AddListener(() =>
+            {
+                _momentPeek = !_momentPeek;
+                BuildMomentCard(presenter, pending, card, false);
+            });
+
+            RectTransform hint = UiFactory.Child(layer, "Mirar la escena");
+            hint.anchorMin = new Vector2(0f, 0f);
+            hint.anchorMax = new Vector2(1f, 0f);
+            hint.pivot = new Vector2(0.5f, 0f);
+            hint.anchoredPosition = new Vector2(0f, 36f);
+            hint.sizeDelta = new Vector2(-2 * CardMargin, 60f);
+            TextMeshProUGUI hintLabel = UiFactory.Label(hint, presenter.Text(_momentPeek ? "ui.carta.volver" : "ui.carta.mirar"), TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            UiFactory.Stretch(hintLabel.rectTransform);
+            hintLabel.alignment = TextAlignmentOptions.Center;
+            hintLabel.raycastTarget = false;
+
+            if (_momentPeek)
+            {
+                // Mirando la escena: el fondo se aclara y la carta se esconde hasta que vuelvas a tocar.
+                layer.GetComponent<Image>().color = Color.clear;
+                return;
+            }
+
+            // La carta, centrada; si es más alta que la pantalla, se desliza por dentro.
+            RectTransform frame = UiFactory.Child(layer, "Marco");
+            frame.anchorMin = new Vector2(0f, 0f);
+            frame.anchorMax = new Vector2(1f, 1f);
+            frame.offsetMin = new Vector2(CardMargin, CardTop);
+            frame.offsetMax = new Vector2(-CardMargin, -CardTop);
+            VerticalLayoutGroup frameLayout = frame.gameObject.AddComponent<VerticalLayoutGroup>();
+            frameLayout.childAlignment = TextAnchor.MiddleCenter;
+            frameLayout.childControlWidth = true;
+            frameLayout.childControlHeight = true;
+            frameLayout.childForceExpandWidth = true;
+            frameLayout.childForceExpandHeight = false;
+
+            RectTransform scroll = UiFactory.Child(frame, "Carta");
+            LayoutElement scrollSize = scroll.gameObject.AddComponent<LayoutElement>();
+            ScrollRect scrollRect = scroll.gameObject.AddComponent<ScrollRect>();
+            scrollRect.horizontal = false;
+            scrollRect.movementType = ScrollRect.MovementType.Clamped;
+            RectTransform viewport = UiFactory.Child(scroll, "Vista");
+            UiFactory.Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            RectTransform body = UiFactory.Column(viewport, "Carta por dentro", 36, 18, brand.Card);
+            body.anchorMin = new Vector2(0f, 1f);
+            body.anchorMax = new Vector2(1f, 1f);
+            body.pivot = new Vector2(0.5f, 1f);
+            body.offsetMin = Vector2.zero;
+            body.offsetMax = Vector2.zero;
+            body.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scrollRect.viewport = viewport;
+            scrollRect.content = body;
+
+            DrawMomentTop(body, presenter, card, brand);
+            if (invitation != null)
+            {
+                DrawGroupIdentity(body, presenter, invitation, brand);
+            }
+            else
+            {
+                DrawMomentIdentity(body, presenter, pending, brand);
+            }
+
+            DrawMomentChoices(body, presenter, pending, card, brand, invitation);
+
+            // El alto: el de la carta, hasta lo que cabe en la pantalla.
+            // Primero el marco (para que la carta sepa su ancho; sin ancho cada palabra iría en su línea).
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(frame);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+            float room = ((RectTransform)_safe).rect.height - 2 * CardTop;
+            scrollSize.preferredHeight = Mathf.Min(LayoutUtility.GetPreferredHeight(body), Mathf.Max(room, 400f));
+
+            if (arriving)
+            {
+                // Idea 58: la carta baja un poco y aparece, como un aviso que llega. Una sola vez, corto.
+                CanvasGroup fade = frame.gameObject.AddComponent<CanvasGroup>();
+                Moves.Run(frame.gameObject, 0.3f, t =>
+                {
+                    fade.alpha = t;
+                    frame.offsetMin = new Vector2(CardMargin, CardTop - (1f - t) * 60f);
+                    frame.offsetMax = new Vector2(-CardMargin, -CardTop - (1f - t) * 60f);
+                });
+            }
+        }
+
+        /// <summary>
+        /// Arriba: cuándo (y "Momento clave"), "1 de 4" si vienen varios (idea 61), el dado, y lo que
+        /// tienes ahora (idea 59), para decidir sin cerrar la carta.
+        /// </summary>
+        private void DrawMomentTop(RectTransform body, LifePresenter presenter, MomentCardView card, AppBrand brand)
+        {
+            RectTransform row = Pieces.Line(body, "Cuando y dado");
+            HorizontalLayoutGroup rowLayout = row.GetComponent<HorizontalLayoutGroup>();
+            rowLayout.childAlignment = TextAnchor.MiddleLeft;
+            rowLayout.spacing = 16;
+            TextMeshProUGUI when = UiFactory.Label(row, card.Kicker, TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
+            when.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (card.Batch.Length > 0)
+            {
+                Pieces.MomentTag(row, card.Batch, brand.Accent, brand.AccentInk);
+            }
+
+            if (card.Choices.Count > 1)
+            {
+                // El dado (de BitLife): elige una al azar y la deja marcada; igual confirmas tú.
+                RectTransform dice = Pieces.MomentTag(row, presenter.Text("ui.carta.dado"), brand.Screen, brand.Ink);
+                Pieces.EmojiIcon(dice, "\U0001F3B2", DiceIcon).transform.SetAsFirstSibling();
+                HorizontalLayoutGroup diceLayout = dice.GetComponent<HorizontalLayoutGroup>();
+                diceLayout.spacing = 10;
+                diceLayout.childAlignment = TextAnchor.MiddleCenter;
+                diceLayout.padding = new RectOffset(20, 24, 14, 14);
+                dice.GetComponent<LayoutElement>().minHeight = DiceHeight;
+                Image diceBack = dice.GetComponent<Image>();
+                diceBack.raycastTarget = true;
+                Button roll = dice.gameObject.AddComponent<Button>();
+                roll.targetGraphic = diceBack;
+                roll.onClick.AddListener(() =>
+                {
+                    int picked = presenter.RollDice();
+                    if (picked >= 0)
+                    {
+                        Sounds.Play(Sound.PencilTap);
+                        _momentPick = picked;
+                        RebuildMomentCard(presenter);
+                    }
+                });
+            }
+
+            var have = new List<string> { card.Money, card.Energy };
+            if (card.FreeTime.Length > 0)
+            {
+                have.Add(card.FreeTime);
+            }
+
+            UiFactory.Label(body, presenter.Text("ui.carta.tienes") + " " + string.Join(" · ", have), TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono);
+        }
+
+        /// <summary>
+        /// Quién y dónde, para un momento sin app: su cara de carnet, el titular y, si es grave, la
+        /// franja "Última hora" con la ficha de cuándo, dónde y con quién. Si es un error que vuelve,
+        /// el recorte del día en que empezó.
+        /// </summary>
+        private void DrawMomentIdentity(RectTransform body, LifePresenter presenter, EventView pending, AppBrand brand)
+        {
+            if (pending.IsGrave)
+            {
+                Pieces.MomentTag(body, presenter.Text("ui.ultima_hora").ToUpperInvariant(), Theme.Bad, Theme.BrandInk);
+            }
+
+            RectTransform head = Pieces.Line(body, "Quien y que");
+            HorizontalLayoutGroup headLayout = head.GetComponent<HorizontalLayoutGroup>();
+            headLayout.childAlignment = TextAnchor.UpperLeft;
+            headLayout.spacing = 22;
+            if (pending.PersonId.HasValue)
+            {
+                _courtPhotos ??= new PeoplePhotos(transform);
+                Pieces.Carnet(head, _courtPhotos.Of(presenter, pending.PersonId.Value), CardFaceWidth);
+            }
+
+            RectTransform words = Pieces.Stack(head, "Titular", 8);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            var where = new List<string>();
+            if (pending.Place != null)
+            {
+                where.Add(pending.Place);
+            }
+
+            if (pending.Person != null)
+            {
+                where.Add(pending.Person);
+            }
+
+            if (where.Count > 0)
+            {
+                UiFactory.Label(words, string.Join(" · ", where), TextSize.Note, brand.Accent, FontStyles.Bold, Face.Mono);
+            }
+
+            UiFactory.Label(words, pending.Text, TextSize.Emphasis, pending.IsGrave ? brand.Bad : brand.Ink, FontStyles.Normal, Face.Title);
+
+            if (pending.Remembered)
+            {
+                UiFactory.Label(body, presenter.Text("ui.evento.se_recuerda"), TextSize.Note, brand.Ink, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            }
+
+            if (pending.Watching != null)
+            {
+                UiFactory.Label(body, pending.Watching, TextSize.Note, brand.MutedInk, FontStyles.Italic);
+            }
+
+            if (pending.Origin != null)
+            {
+                DrawOrigin(body, pending.Origin);
+            }
+        }
+
+        /// <summary>
+        /// La invitación del grupo como carta de Mensajito (carta A): el logo, el grupo con sus caras y
+        /// la burbuja de quien invita. Con solo ver el verde, el logo y las caras se entiende que es el
+        /// grupo que te invita a salir.
+        /// </summary>
+        private void DrawGroupIdentity(RectTransform body, LifePresenter presenter, NightInvitationView invitation, AppBrand brand)
+        {
+            _courtPhotos ??= new PeoplePhotos(transform);
+            RectTransform head = Pieces.Line(body, "El grupo");
+            HorizontalLayoutGroup row = head.GetComponent<HorizontalLayoutGroup>();
+            row.spacing = 18;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            Pieces.AppLogo(head, brand.Id, Pieces.AppBarLogo);
+            RectTransform names = Pieces.Stack(head, "Nombre", 4);
+            names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(names, invitation.Group, TextSize.Body, brand.Ink, FontStyles.Bold);
+            UiFactory.Label(names, invitation.Members, TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
+
+            RectTransform faces = Pieces.Line(body, "Caras");
+            faces.GetComponent<HorizontalLayoutGroup>().spacing = 12;
+            faces.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            foreach (int id in invitation.FaceIds)
+            {
+                Pieces.Carnet(faces, _courtPhotos.Of(presenter, id), GroupFaceWidth);
+            }
+
+            Texture? face = invitation.FromId.HasValue ? _courtPhotos.Of(presenter, invitation.FromId.Value) : null;
+            Pieces.ChatBubble(body, face, invitation.From, invitation.Message, Theme.ChatGreen, Theme.MensajitoCardBubble, Theme.MensajitoCardBubbleInk, false);
+
+            if (invitation.MonthNights.Length > 0)
+            {
+                UiFactory.Label(body, invitation.MonthNights, TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
+            }
+        }
+
+        /// <summary>
+        /// Las respuestas: cada una en su caja con ícono, nombre corto y precio. La tocada se abre con
+        /// lo que te cambia; la que te conviene lo dice. Abajo, "Responder así las próximas veces" (si
+        /// se puede) y el botón que confirma: un toque equivocado no cuenta.
+        /// </summary>
+        private void DrawMomentChoices(RectTransform body, LifePresenter presenter, EventView pending, MomentCardView card, AppBrand brand,
+            NightInvitationView? invitation)
+        {
+            UiFactory.Label(body, presenter.Text("ui.carta.que_respondes"), TextSize.Note, brand.FadedInk, FontStyles.UpperCase, Face.Mono);
+            for (int i = 0; i < card.Choices.Count; i++)
+            {
+                int index = i;
+                MomentChoiceView choice = card.Choices[i];
+                bool open = i == _momentPick;
+                RectTransform box = Pieces.MomentBox(body, open ? Color.Lerp(brand.Screen, brand.Accent, 0.16f) : brand.Screen, open ? brand.Accent : brand.Border,
+                    choice.Recommended ? brand.Accent : (Color?)null);
+                Button touch = box.gameObject.AddComponent<Button>();
+                touch.transition = Selectable.Transition.None;
+                touch.onClick.AddListener(() =>
+                {
+                    if (_momentPick == index)
+                    {
+                        return;
+                    }
+
+                    Sounds.Play(Sound.PencilTap);
+                    _momentPick = index;
+                    RebuildMomentCard(presenter);
+                });
+
+                RectTransform line = Pieces.Line(box, "Nombre y precio");
+                HorizontalLayoutGroup lineLayout = line.GetComponent<HorizontalLayoutGroup>();
+                lineLayout.spacing = 18;
+                lineLayout.childAlignment = TextAnchor.MiddleLeft;
+                if (choice.Icon.Length > 0)
+                {
+                    Pieces.EmojiIcon(line, choice.Icon, ChoiceIcon);
+                }
+
+                TextMeshProUGUI title = UiFactory.Label(line, choice.Title, TextSize.Body, brand.Ink, FontStyles.Bold);
+                title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                if (choice.Price.Length > 0 || choice.FreeTime.Length > 0)
+                {
+                    string cost = string.Join(" · ", new[] { choice.Price, choice.FreeTime }.Where(c => c.Length > 0));
+                    TextMeshProUGUI price = UiFactory.Label(line, cost, TextSize.Body, brand.Ink, FontStyles.Bold, Face.Mono);
+                    price.alignment = TextAlignmentOptions.Right;
+                    price.textWrappingMode = TextWrappingModes.NoWrap;
+                }
+
+                var tags = new List<string>();
+                if (choice.Intuition)
+                {
+                    tags.Add(presenter.Text("ui.carta.intuicion"));
+                }
+
+                if (choice.Urgent)
+                {
+                    tags.Add(presenter.Text("ui.urgente").ToUpperInvariant());
+                }
+
+                if (tags.Count > 0)
+                {
+                    UiFactory.Label(box, string.Join(" · ", tags), TextSize.Note, choice.Urgent ? brand.Bad : brand.Accent, FontStyles.Bold, Face.Mono);
+                }
+
+                if (!open)
+                {
+                    continue;
+                }
+
+                if (choice.Detail.Length > 0)
+                {
+                    UiFactory.Label(box, choice.Detail, TextSize.Note, brand.MutedInk);
+                }
+
+                Pieces.MomentChips(box, choice.Gains, choice.Losses);
+                if (choice.NoticedBy.Length > 0)
+                {
+                    UiFactory.Label(box, choice.NoticedBy, TextSize.Note, brand.MutedInk, FontStyles.Italic);
+                }
+
+                if (choice.Quiz)
+                {
+                    UiFactory.Label(box, presenter.Text("ui.tarea.saber.preguntas"), TextSize.Note, brand.MutedInk, FontStyles.Italic);
+                }
+            }
+
+            if (card.AllowsRule)
+            {
+                // Idea 63: responder así solo la próxima vez que pase. Se marca con ✓ escrito, no solo con color.
+                Button always = UiFactory.MakeButton(body, (_momentAlways ? "[✓] " : "[  ] ") + presenter.Text("ui.carta.siempre"), brand.Card, brand.MutedInk, () =>
+                {
+                    _momentAlways = !_momentAlways;
+                    RebuildMomentCard(presenter);
+                });
+                TMP_FontAsset? mono = Fonts.Get(Face.Mono);
+                if (mono != null)
+                {
+                    always.GetComponentInChildren<TextMeshProUGUI>().font = mono;
+                }
+            }
+
+            if (_momentPick < 0)
+            {
+                UiFactory.Label(body, presenter.Text("ui.carta.elige"), TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono).alignment = TextAlignmentOptions.Center;
+                return;
+            }
+
+            MomentChoiceView picked = card.Choices[_momentPick];
+            Pieces.AppButton(body, brand, presenter.Text("ui.carta.responder"), true, () => AnswerMoment(presenter, pending, card, picked, invitation, body, brand));
+        }
+
+        /// <summary>Vuelve a armar la carta abierta con lo que cambió (la respuesta tocada, el dado, la casilla).</summary>
+        private void RebuildMomentCard(LifePresenter presenter)
+        {
+            MomentCardView? card = presenter.MomentCard();
+            EventView? pending = presenter.Snapshot().PendingEvent;
+            if (card == null || pending == null)
+            {
+                CloseMomentCard();
+                return;
+            }
+
+            BuildMomentCard(presenter, pending, card, false);
+        }
+
+        /// <summary>
+        /// Responde: en la carta de Mensajito tu respuesta sale primero como burbuja tuya (idea 62) y
+        /// la carta se va al rato; en las demás se va al tiro. Lo respondido queda para "Lo que pasó".
+        /// </summary>
+        private void AnswerMoment(LifePresenter presenter, EventView pending, MomentCardView card, MomentChoiceView picked, NightInvitationView? invitation,
+            RectTransform body, AppBrand brand)
+        {
+            if (picked.Quiz)
+            {
+                CloseMomentCard();
+                OpenTaskQuiz();
+                return;
+            }
+
+            _whatHappened.Add(new MomentDone(picked, pending, invitation, _momentAlways));
+            bool always = _momentAlways && card.AllowsRule;
+            int option = picked.Position;
+            if (invitation != null && Application.isPlaying && Moves.Enabled)
+            {
+                Sounds.Play(Sound.PencilTap);
+                RectTransform mine = Pieces.ChatBubble(body, null, string.Empty, (picked.Icon.Length > 0 ? picked.Icon + " " : string.Empty) + picked.Title,
+                    brand.Accent, brand.Pay, brand.PayInk, true);
+                Moves.FadeIn(mine.gameObject, 0.2f);
+                Moves.Run(mine.gameObject, 0.01f, t =>
+                {
+                    if (t >= 1f && _momentLayer != null)
+                    {
+                        FinishAnswer(pending, option, always);
+                    }
+                }, 0.8f);
+                return;
+            }
+
+            FinishAnswer(pending, option, always);
+        }
+
+        /// <summary>Responde la carta abierta con una opción, como si la tocaras, para las capturas de "Lo que pasó".</summary>
+        public void AnswerMomentForCapture(int option)
+        {
+            LifePresenter presenter = _presenter!;
+            MomentCardView? card = presenter.MomentCard();
+            EventView? pending = presenter.Snapshot().PendingEvent;
+            if (card == null || pending == null || option < 0 || option >= card.Choices.Count)
+            {
+                return;
+            }
+
+            _whatHappened.Add(new MomentDone(card.Choices[option], pending, presenter.NightInvitation(), false));
+            FinishAnswer(pending, card.Choices[option].Position, false);
+        }
+
+        private void FinishAnswer(EventView pending, int option, bool always)
+        {
+            CloseMomentCard();
+            if (pending.IsGrave)
+            {
+                ShowStamp();
+            }
+
+            LifeSnapshot before = _presenter!.Snapshot();
+            if (always)
+            {
+                _presenter.ChooseAlways(option);
+                if (_whatHappened.Count > 0)
+                {
+                    _whatHappened[_whatHappened.Count - 1].RuleKey = _presenter.Rules().LastOrDefault()?.Key;
+                }
+            }
+            else
+            {
+                _presenter.Choose(option);
+            }
+
+            RememberStep(before, 0);
+            _checkMonth = true;
+            _monthWeeks = 0;
+            Refresh();
+            Save();
+        }
+    }
+}
