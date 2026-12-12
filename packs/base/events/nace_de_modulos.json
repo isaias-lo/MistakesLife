@@ -185,7 +185,7 @@
   },
   {
     "id": "evento.nace.pituto_se_sabe",
-    "con": "jefe",
+    "con": "testigo",
     "semilla": "semilla.nace.pituto_oculto",
     "lugar": "lugar.trabajo",
     "opciones": [
@@ -194,7 +194,7 @@
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno -= 3",
-          "persona.confianza -= 4"
+          "jugador.felicidad -= 2"
         ]
       },
       {
@@ -202,7 +202,8 @@
         "tendencia": "50",
         "efectos": [
           "jugador.desempeno -= 1",
-          "jugador.felicidad -= 2"
+          "jugador.felicidad -= 2",
+          "persona.carino -= 3"
         ]
       }
     ]
@@ -418,7 +419,7 @@
   },
   {
     "id": "evento.nace.dato_su_parte",
-    "con": "dato_bolsa",
+    "con": "dato_gano",
     "lugar": "lugar.barrio.bar",
     "condiciones": "jugador.gano_con_dato",
     "probabilidad_anual": 0.8,

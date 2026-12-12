@@ -120,6 +120,20 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void EventoDeSemilla_ConAlguienQueNoEsElTestigo_SeRechazaAlCargar()
+        {
+            // Al despertar la semilla el evento no sabe quién es "tu jefe": la persona quedaba vacía.
+            var content = new ContentDatabase();
+            content.AddSeedsJson("pack.prueba", "seeds/prueba.json", @"[ { ""id"": ""semilla.prueba"", ""tipo"": ""negativa"", ""fuerza"": 30 } ]");
+            content.AddEventsJson("pack.prueba", "events/prueba.json", @"[
+              { ""id"": ""evento.se_sabe"", ""semilla"": ""semilla.prueba"", ""con"": ""jefe"", ""opciones"": [ { ""texto"": ""a"", ""efectos"": [""persona.confianza -= 4""] } ] } ]");
+
+            var ex = Assert.Throws<ContentLoadException>(() => content.Build());
+
+            Assert.Contains(ex.Errors, e => e.Source.Contains("evento.se_sabe") && e.Message.Contains("testigo"));
+        }
+
+        [Fact]
         public void Semanas_DeUnAno_SonLas52()
         {
             Assert.Equal(GameDate.WeeksPerYear, ComesFromRules.Weeks(12));

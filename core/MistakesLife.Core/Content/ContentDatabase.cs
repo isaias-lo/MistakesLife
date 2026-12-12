@@ -4853,6 +4853,12 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, $"con '{EventDefinition.WitnessRole}' solo sirve en un evento de semilla."));
                 }
             }
+            else if (ev.With != null && ev.SeedType != null && !EventDefinition.IsNewPersonRole(ev.With))
+            {
+                // Al despertar una semilla, el evento pasa con su testigo o sin nadie: con otro "con"
+                // la persona quedaría vacía y sus efectos con persona fallarían.
+                _errors.Add(new ContentError(where, $"un evento de semilla pasa con '{EventDefinition.WitnessRole}' o sin \"con\"; '{ev.With}' no sirve ahí."));
+            }
             else if (EventDefinition.IsNewPersonRole(ev.With))
             {
                 if (ev.OnRequest != null || ev.SeedType != null || ev.OnBirthday)

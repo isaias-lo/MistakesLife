@@ -275,6 +275,17 @@ namespace MistakesLife.Core.Devices
                 case "flechazo":
                     ids.AddRange(FlechazoRules.DatePeople(world, character).Select(c => c.Id));
                     break;
+                case "dato_gano":
+                    // Tanda 3 de cartas: quien te pasó un dato de adentro con el que ganaste plata (lo que la bolsa aún recuerda).
+                    {
+                        Economy.StockMarket? market = character.Residence == null ? null : world.StockMarketOf(character.Residence.CountryId);
+                        if (market != null)
+                        {
+                            ids.AddRange(market.Tips.Where(t => t.ToId == character.Id && t.Inside && t.Gain > 0).Select(t => t.FromId).Distinct());
+                        }
+                    }
+
+                    break;
                 case "match_flechazo":
                     // Tanda 3 de cartas: los matches de Flechazo con quien conversas y todavía no conoces en persona.
                     if (character.Flechazo != null)
