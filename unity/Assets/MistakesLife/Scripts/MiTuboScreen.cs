@@ -36,9 +36,9 @@ namespace MistakesLife.Unity
         private const float WideHeight = 468f;
 
         /// <summary>Un corto: alto y ancho (9:16, como en el boceto).</summary>
-        private const float ShortWidth = 236f;
+        private const float ShortWidth = 262f;
 
-        private const float ShortHeight = 420f;
+        private const float ShortHeight = 466f;
 
         /// <summary>El alto que se toca de una pastilla o un filtro (lo que se ve es más fino).</summary>
         private const float TapHeight = 104f;
@@ -217,6 +217,9 @@ namespace MistakesLife.Unity
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = false;
             layout.childControlHeight = false;
+            // Sin estirarse: si no, la barra de arriba se queda con la mitad de la pantalla.
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
             Image icon = Icons.Place(bell.transform, "mitubo.campana", 64f, Theme.MiTuboInk);
             if (count <= 0)
             {
@@ -452,9 +455,11 @@ namespace MistakesLife.Unity
                 shade.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
                 shade.GetComponent<Image>().raycastTarget = false;
                 TextMeshProUGUI title = UiFactory.Label(shade, video.Title, TextSize.Note, Theme.MiTuboShadeInk, FontStyles.Bold);
-                title.maxVisibleLines = 3;
+                title.maxVisibleLines = 2;
                 title.overflowMode = TextOverflowModes.Ellipsis;
-                UiFactory.Label(shade, video.Views, TextSize.Note, Theme.MiTuboShadeInk, FontStyles.Normal, Face.Mono);
+                TextMeshProUGUI views = UiFactory.Label(shade, video.Views, TextSize.Note, Theme.MiTuboShadeInk);
+                views.textWrappingMode = TextWrappingModes.NoWrap;
+                views.overflowMode = TextOverflowModes.Ellipsis;
             }
 
             Space(frame.Body, 14f);
@@ -506,7 +511,8 @@ namespace MistakesLife.Unity
                 person.pivot = new Vector2(0.5f, 0f);
                 float tall = width.HasValue ? width.Value * 4f / 3f : height * 1.04f;
                 person.sizeDelta = new Vector2(tall * CutoutWidth / CutoutHeight, tall);
-                person.anchoredPosition = new Vector2(width.HasValue ? 0f : -height * 0.06f, 0f);
+                // En un corto la persona va más arriba: abajo va la sombra con el título.
+                person.anchoredPosition = new Vector2(0f, width.HasValue ? height * 0.12f : 0f);
                 RawImage cutout = person.gameObject.AddComponent<RawImage>();
                 cutout.texture = frame.Cutout(video.Figure);
                 cutout.raycastTarget = false;
@@ -529,6 +535,8 @@ namespace MistakesLife.Unity
             layout.padding = new RectOffset(14, 14, 4, 4);
             layout.childControlWidth = true;
             layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
             ContentSizeFitter fit = tag.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -1028,6 +1036,8 @@ namespace MistakesLife.Unity
             edgeLayout.padding = new RectOffset(border, border, border, border);
             edgeLayout.childControlWidth = true;
             edgeLayout.childControlHeight = true;
+            edgeLayout.childForceExpandWidth = false;
+            edgeLayout.childForceExpandHeight = false;
 
             RectTransform inside = UiFactory.Child(edge, "Dentro");
             Image insideImage = UiFactory.RoundedImage(inside.gameObject, fill);
