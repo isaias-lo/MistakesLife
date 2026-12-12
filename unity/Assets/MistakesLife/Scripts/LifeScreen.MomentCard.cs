@@ -240,6 +240,7 @@ namespace MistakesLife.Unity
             RectTransform hint = UiFactory.Child(frame, "Mirar la escena");
             LayoutElement hintSize = hint.gameObject.AddComponent<LayoutElement>();
             hintSize.minHeight = hintSize.preferredHeight = HintHeight;
+            hint.gameObject.AddComponent<Image>().color = Theme.MomentShade;
             MomentHint(hint, presenter, Theme.MutedInk);
 
             // El alto: el de la carta. Si no cabe, el marco la achica (nunca bajo MinCardHeight) y
