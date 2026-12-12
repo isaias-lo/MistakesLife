@@ -1024,5 +1024,39 @@ namespace MistakesLife.Unity
             Good = Good,
             Bad = Bad,
         };
+
+        // ─── Tu testamento (idea 18) ───
+
+        /// <summary>El lacre del testamento: el color de la cabecera y del sello de sus pantallas.</summary>
+        public static readonly Color WillSeal = UiFactory.Hex(0x7A2E2E);
+
+        /// <summary>
+        /// Tu testamento (idea 18, bocetos A-D): papel notarial beige con el lacre arriba, para que se sienta un
+        /// papel serio de notaría y no una lista. Lo tuyo (lo que eliges) en amarillo.
+        /// </summary>
+        public static readonly AppBrand Will = new AppBrand
+        {
+            Id = "testamento",
+            Header = WillSeal,
+            HeaderInk = BrandInk,
+            Screen = Background,
+            Card = Paper,
+            Border = PaperRule,
+            Ink = PaperInk,
+            MutedInk = PaperMutedInk,
+            Accent = WillSeal,
+            AccentInk = BrandInk,
+            Good = GoodPaperInk,
+            Bad = BadPaperInk,
+        };
+
+        /// <summary>
+        /// El fondo de la carta de elegir: casi opaco para que lo de atrás no se cuele y la carta quede sola al centro
+        /// (regla de cartas del 11-12). Azul noche, nunca negro puro.
+        /// </summary>
+        public static readonly Color WillShade = new Color(0.06f, 0.08f, 0.10f, 0.95f);
+
+        /// <summary>El color de cada parte de tu herencia en el anillo: lo que reparte la ley apagado; mejoras y libre, lo tuyo.</summary>
+        public static Color WillPart(int order, bool yours) => !yours ? EquityBank : order % 2 == 0 ? Accent : UiFactory.Hex(0xC9B42E);
     }
 }

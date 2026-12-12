@@ -3677,14 +3677,17 @@ namespace MistakesLife.Core.Content
                         // Tu testamento (idea 18): la línea del diario, el movimiento de la cuenta, cómo se firma y las fundaciones.
                         yield return new KeyValuePair<string, string>(Economy.WillRules.SignedJournal, $"país {country.Id}");
                         yield return new KeyValuePair<string, string>(Economy.WillRules.PaymentMove, $"país {country.Id}");
+                        yield return new KeyValuePair<string, string>(Economy.WillRules.SharedMove, $"país {country.Id}");
                         foreach (WillFormDefinition form in will.Forms)
                         {
                             yield return new KeyValuePair<string, string>(Economy.WillRules.FormKey(form.Id), $"país {country.Id}");
+                            yield return new KeyValuePair<string, string>(Economy.WillRules.FormKey(form.Id) + ".nota", $"país {country.Id}");
                         }
 
                         foreach (string foundation in will.Foundations)
                         {
                             yield return new KeyValuePair<string, string>(foundation, $"país {country.Id}");
+                            yield return new KeyValuePair<string, string>(foundation + ".ayuda", $"país {country.Id}");
                         }
                     }
                 }

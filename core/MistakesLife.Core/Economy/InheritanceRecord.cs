@@ -85,6 +85,9 @@ namespace MistakesLife.Core.Economy
         /// <summary>Lo que recibió la fundación que eligió el testamento (idea 23), en pesos de esa semana.</summary>
         public decimal FoundationShare { get; set; }
 
+        /// <summary>Si ya le ofreciste una parte a quien quedó fuera del testamento que te eligió (boceto D).</summary>
+        public bool SharedWithLeftOut { get; set; }
+
         /// <summary>Lo que dejó, sin las deudas.</summary>
         public decimal Assets => Cash + PensionFund + Home;
 

@@ -91,7 +91,7 @@ namespace MistakesLife.Unity
         private static void DrawWill(Transform parent, LifePresenter presenter, InheritanceView view)
         {
             var empty = new List<(string, string, bool, UnityEngine.Events.UnityAction?)>();
-            RectTransform will = Pieces.Receipt(parent, view.WillTitle, null, empty, null, view.WillQuote);
+            RectTransform will = Pieces.Receipt(parent, view.WillTitle, view.WillWritten.Length > 0 ? view.WillWritten : null, empty, null, view.WillQuote);
             if (view.ChoseYou)
             {
                 Pieces.MarkYours(will);

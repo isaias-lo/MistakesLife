@@ -181,6 +181,7 @@ namespace MistakesLife.Core.Saving
                     Keepsake = i.Keepsake.Length == 0 ? null : i.Keepsake,
                     Will = WillData.From(i.Will),
                     FoundationShare = i.FoundationShare,
+                    SharedWithLeftOut = i.SharedWithLeftOut,
                 }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {
