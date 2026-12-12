@@ -30,7 +30,8 @@
       "felicidad": -1
     },
     "efectos": [
-      "jugador.desempeno += 5"
+      "jugador.desempeno += 5",
+      "plantar('semilla.nace.pituto', persona)"
     ]
   },
   {

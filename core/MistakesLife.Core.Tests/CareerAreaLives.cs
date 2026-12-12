@@ -1979,6 +1979,142 @@ namespace MistakesLife.Core.Tests
             return seen;
         }
 
+        /// <summary>
+        /// Decisiones que nacen de lo que hiciste en un módulo (tanda 3 de cartas): el simulador no
+        /// usa acciones, Instante, Flechazo ni datos de la bolsa, así que estas vidas hacen a mano
+        /// lo que haría el jugador (le piden una recomendación, sube su foto de vacaciones, hace match,
+        /// gana con un dato de adentro) y siguen tres años para ver cada decisión y su consecuencia.
+        /// </summary>
+        public static HashSet<string> ModuleBornEvents(ContentDatabase content, int lives, int startAge = 32)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                seen.UnionWith(ModuleBornEventsFrom(content, i, startAge));
+            }
+
+            return seen;
+        }
+
+        /// <summary>Una de esas vidas: la número <paramref name="life"/>.</summary>
+        public static HashSet<string> ModuleBornEventsFrom(ContentDatabase content, int life, int startAge = 32)
+        {
+            string[] seeds =
+            {
+                "semilla.nace.te_recomendo", "semilla.nace.cubriste", "semilla.nace.te_pide_plata", "semilla.nace.le_prestaste",
+                "semilla.nace.pituto", "semilla.nace.pituto_oculto", "semilla.nace.karaoke", "semilla.nace.match_prestamo",
+                "semilla.nace.negaste_dato", "semilla.nace.estafa_dicom",
+            };
+            var seen = new HashSet<string>();
+            {
+                var session = new LifeSession(content, 2300 + (ulong)life, "pais.chile");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null)
+                {
+                    return seen;
+                }
+
+                player.Money = 5000000m;
+                if (player.Phone == null)
+                {
+                    Apply(session, new[] { "jugador.dar_celular()" });
+                }
+
+                Apply(session, new[] { "jugador.instalar_app('app.mensajito')", "jugador.instalar_app('app.instante')", "jugador.instalar_app('" + Devices.FlechazoRules.AppId + "')" });
+
+                // Quien te ve hacerlo: alguien que trabaja (para el pituto y la recomendación), de tu pega o amistad.
+                Character? witness = Work.WorkRules.Colleagues(world, player).FirstOrDefault(c => c.IsAlive && c.Job != null)
+                    ?? RelationshipRules.WithBond(world, player, RelationshipBond.Friend).FirstOrDefault(c => c.IsAlive && c.Job != null)
+                    ?? RelationshipRules.WithBond(world, player, RelationshipBond.Friend).FirstOrDefault(c => c.IsAlive);
+
+                // Sube sus fotos para todos y la pega le recomienda un ascenso.
+                player.Instante ??= new Devices.InstantAccount(0);
+                player.Instante.Add(new Devices.InstantPost("foto.vacaciones", world.Date, 0, isPublic: true));
+                player.Instante.Add(new Devices.InstantPost("foto.fiesta_bienvenida", world.Date, 0, isPublic: true));
+                world.WriteJournal(player.Id, "diario.ascenso_recomendado");
+                if (player.Lease != null && Economy.NeighborRules.Neighbors(world, player).Count == 0)
+                {
+                    Economy.NeighborRules.MoveIn(world, content, player);
+                }
+
+                // Un dato de adentro con el que ganó plata.
+                if (witness != null)
+                {
+                    Economy.StockMarketRules.Ensure(world, content, "pais.chile");
+                    Content.StockMarketDefinition market = content.GetCountry("pais.chile").Economy!.StockMarket!;
+                    string share = market.Instruments.Where(d => d.IsShare).OrderBy(d => d.Id).First().Id;
+                    var tip = new Economy.StockTip(world.Date, player.Id, witness.Id, share, up: true, inside: true, real: true);
+                    world.StockMarketOf("pais.chile")!.AddTip(tip);
+                    tip.Gain = 400000m;
+                    world.WriteJournal(player.Id, Economy.StockTipRules.InsideUpJournal);
+                }
+
+                // Una casa con grietas del terremoto que no arregló.
+                Apply(session, new[] { "jugador.marcar('casa_con_grietas')", "plantar('semilla.nace.grietas')" });
+
+                int before = world.EventHistory.Count;
+                int start = player.AgeInWeeks(world.Date);
+                bool quake = false;
+                for (int week = 1; week <= 3 * GameDate.WeeksPerYear && player.IsAlive; week++)
+                {
+                    PlayUntilWeek(session, start + week);
+                    // Lo que hace en los módulos, una cosa cada seis semanas (las semillas despiertan pocas por mes).
+                    if (witness != null && witness.IsAlive && week % 6 == 1 && week / 6 < seeds.Length)
+                    {
+                        var withWitness = new EventScope(world, content, player, null, readOnly: false, witness);
+                        Effect.Parse("plantar('" + seeds[week / 6] + "', persona)").Apply(withWitness);
+                    }
+
+                    if (week % 4 == 1 && player.Flechazo != null)
+                    {
+                        // Sigue usando Flechazo: le escribe a cada match nuevo.
+                        TalkOnFlechazo(session, player);
+                    }
+
+                    if (week % 8 == 0)
+                    {
+                        // Otras vacaciones con foto para todos.
+                        player.Instante.Add(new Devices.InstantPost("foto.vacaciones", world.Date, 0, isPublic: true));
+                    }
+
+                    if (!quake && week >= 40)
+                    {
+                        // Otro temblor fuerte: la casa con grietas se ve.
+                        world.AddNews(new NewsRecord(world.Date, "noticia.chile.terremoto", "pais.chile", null, "noticia.chile.terremoto"));
+                        quake = true;
+                    }
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>Da me gusta a los perfiles nuevos y le escribe a cada match nuevo.</summary>
+        private static void TalkOnFlechazo(LifeSession session, Character player)
+        {
+            Devices.FlechazoAccount account = player.Flechazo!;
+            for (int i = 0; i < account.Profiles.Count; i++)
+            {
+                if (account.Profiles[i].State == Devices.FlechazoProfileState.New)
+                {
+                    session.LikeFlechazo(i);
+                }
+            }
+
+            for (int m = 0; m < account.Matches.Count; m++)
+            {
+                if (account.Matches[m].Stage == Devices.FlechazoMatchStage.New)
+                {
+                    session.WriteFlechazo(m);
+                }
+            }
+
+        }
+
         private static void Play(LifeSession session, int age)
         {
             PlayUntilWeek(session, age * GameDate.WeeksPerYear);

@@ -650,6 +650,11 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)_character.LastDebtPayment);
                 case "moroso":
                     return Value.FromBool(_character.Delinquent);
+                case "gano_con_dato":
+                    // Tanda 3 de cartas: compró o vendió con un dato de adentro y le fue bien (el dato que
+                    // todavía recuerda la bolsa, del último año).
+                    return Value.FromBool(((EventScope)scope).World.StockMarkets
+                        .Any(m => m.Tips.Any(t => t.ToId == _character.Id && t.Inside && t.Gain > 0)));
                 case "puede_repactar":
                     return Value.FromBool(Economy.DebtSystem.CanReschedule(_character, Debts(scope)));
                 case "meses_cotizados":

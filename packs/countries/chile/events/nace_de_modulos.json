@@ -1,0 +1,105 @@
+[
+  {
+    "id": "evento.nace.reja_pasaje",
+    "con": "vecino",
+    "lugar": "lugar.calle",
+    "condiciones": "jugador.tiene_casa_propia",
+    "probabilidad_anual": 0.15,
+    "veces_maximas": 1,
+    "viene_de": {
+      "de": [
+        "diario.casa.llaves"
+      ],
+      "desde_meses": 3,
+      "hasta_meses": 120
+    },
+    "opciones": [
+      {
+        "texto": "opcion.nace.reja_pasaje.pagar",
+        "condiciones": "jugador.dinero >= precio(80000)",
+        "tendencia": "jugador.neuroticismo / 2 + 20",
+        "efectos": [
+          "jugador.dinero -= precio(80000)",
+          "persona.carino += 4",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.nace.reja_pasaje.firmar",
+        "tendencia": "40",
+        "efectos": [
+          "persona.carino += 1",
+          "plantar('semilla.nace.reja_cuota', persona)"
+        ]
+      },
+      {
+        "texto": "opcion.nace.reja_pasaje.no",
+        "tendencia": "jugador.apertura / 3",
+        "efectos": [
+          "persona.carino -= 6",
+          "persona.rencor += 4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.reja_cobro",
+    "con": "testigo",
+    "semilla": "semilla.nace.reja_cuota",
+    "lugar": "lugar.calle",
+    "opciones": [
+      {
+        "texto": "opcion.nace.reja_cobro.pagar",
+        "condiciones": "jugador.dinero >= precio(80000)",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.dinero -= precio(80000)",
+          "persona.carino += 2"
+        ]
+      },
+      {
+        "texto": "opcion.nace.reja_cobro.excusa",
+        "tendencia": "(100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "persona.carino -= 6",
+          "persona.rencor += 6",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.nace.grietas_abiertas",
+    "semilla": "semilla.nace.grietas",
+    "lugar": "lugar.casa",
+    "importante": true,
+    "opciones": [
+      {
+        "texto": "opcion.nace.grietas_abiertas.quedarse",
+        "tendencia": "(100 - jugador.neuroticismo) / 2",
+        "efectos": [
+          "jugador.salud -= 4",
+          "jugador.felicidad -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.nace.grietas_abiertas.familia",
+        "tendencia": "jugador.neuroticismo / 2 + 20",
+        "efectos": [
+          "jugador.felicidad -= 2",
+          "jugador.energia -= 4"
+        ]
+      },
+      {
+        "texto": "opcion.nace.grietas_abiertas.reparar",
+        "condiciones": "jugador.dinero >= precio(300000)",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.dinero -= precio(300000)",
+          "jugador.desmarcar('casa_con_grietas')",
+          "diario('diario.terremoto_reparar')"
+        ]
+      }
+    ]
+  }
+]

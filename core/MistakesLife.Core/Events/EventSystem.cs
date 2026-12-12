@@ -812,7 +812,9 @@ namespace MistakesLife.Core.Events
             // Una carta que todavía espera respuesta no vuelve a llegar el mismo mes.
             && !(definition.Card && world.Cards.Any(c => c.EventId == definition.Id && c.CharacterId == player.Id))
             // Un momento juntado para el cierre del período no vuelve a llegar antes de vivirlo.
-            && !world.PendingEvents.Any(p => p.EventId == definition.Id && p.CharacterId == player.Id);
+            && !world.PendingEvents.Any(p => p.EventId == definition.Id && p.CharacterId == player.Id)
+            // "viene_de" (tanda 3): solo si el jugador hizo antes eso en un módulo, una vez por cada cosa.
+            && (definition.ComesFrom == null || ComesFromRules.Source(world, definition, player) != null);
 
         /// <summary>Si el momento es de todos los países o del país donde vive esa persona.</summary>
         private static bool InCountry(EventDefinition definition, Character subject) =>

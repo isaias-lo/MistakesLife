@@ -1,0 +1,106 @@
+[
+  {
+    "id": "semilla.nace.te_recomendo",
+    "tipo": "ambigua",
+    "fuerza": 55,
+    "vence_anios": 6,
+    "dormir_min_semanas": 26,
+    "condiciones": "semilla('semilla.nace.te_recomendo').testigo != nada && semilla('semilla.nace.te_recomendo').testigo.trabaja && jugador.trabaja"
+  },
+  {
+    "id": "semilla.nace.cubriste",
+    "tipo": "negativa",
+    "fuerza": 35,
+    "vence_anios": 2,
+    "dormir_min_semanas": 8,
+    "condiciones": "semilla('semilla.nace.cubriste').testigo != nada && jugador.trabaja"
+  },
+  {
+    "id": "semilla.nace.te_pide_plata",
+    "tipo": "ambigua",
+    "fuerza": 45,
+    "vence_anios": 8,
+    "dormir_min_semanas": 52,
+    "condiciones": "semilla('semilla.nace.te_pide_plata').testigo != nada && jugador.dinero >= precio(75000)"
+  },
+  {
+    "id": "semilla.nace.le_prestaste",
+    "tipo": "ambigua",
+    "fuerza": 70,
+    "vence_anios": 3,
+    "dormir_min_semanas": 13,
+    "condiciones": "semilla('semilla.nace.le_prestaste').testigo != nada"
+  },
+  {
+    "id": "semilla.nace.pituto",
+    "tipo": "positiva",
+    "fuerza": 45,
+    "vence_anios": 3,
+    "dormir_min_semanas": 13,
+    "condiciones": "semilla('semilla.nace.pituto').testigo != nada && semilla('semilla.nace.pituto').testigo.trabaja && jugador.trabaja && jugador.edad < 60"
+  },
+  {
+    "id": "semilla.nace.pituto_oculto",
+    "tipo": "negativa",
+    "fuerza": 30,
+    "vence_anios": 2,
+    "dormir_min_semanas": 8,
+    "condiciones": "jugador.trabaja"
+  },
+  {
+    "id": "semilla.nace.karaoke",
+    "tipo": "ambigua",
+    "fuerza": 15,
+    "vence_anios": 1,
+    "dormir_min_semanas": 1,
+    "condiciones": "semilla('semilla.nace.karaoke').testigo != nada"
+  },
+  {
+    "id": "semilla.nace.match_prestamo",
+    "tipo": "ambigua",
+    "fuerza": 75,
+    "vence_anios": 2,
+    "dormir_min_semanas": 4,
+    "condiciones": "semilla('semilla.nace.match_prestamo').testigo != nada"
+  },
+  {
+    "id": "semilla.nace.negaste_dato",
+    "tipo": "negativa",
+    "fuerza": 40,
+    "vence_anios": 3,
+    "dormir_min_semanas": 8,
+    "condiciones": "semilla('semilla.nace.negaste_dato').testigo != nada"
+  },
+  {
+    "id": "semilla.nace.tarjeta_prestada",
+    "tipo": "ambigua",
+    "fuerza": 80,
+    "vence_anios": 2,
+    "dormir_min_semanas": 26,
+    "condiciones": "semilla('semilla.nace.tarjeta_prestada').testigo != nada"
+  },
+  {
+    "id": "semilla.nace.estafa_dicom",
+    "tipo": "negativa",
+    "fuerza": 90,
+    "vence_anios": 1,
+    "dormir_min_semanas": 4,
+    "condiciones": "jugador.vivo"
+  },
+  {
+    "id": "semilla.nace.reja_cuota",
+    "tipo": "negativa",
+    "fuerza": 70,
+    "vence_anios": 2,
+    "dormir_min_semanas": 13,
+    "condiciones": "semilla('semilla.nace.reja_cuota').testigo != nada && jugador.tiene_casa_propia"
+  },
+  {
+    "id": "semilla.nace.grietas",
+    "tipo": "negativa",
+    "fuerza": 90,
+    "vence_anios": 15,
+    "dormir_min_semanas": 26,
+    "condiciones": "noticia_reciente('noticia.chile.terremoto', 2) && jugador.tiene('casa_con_grietas')"
+  }
+]

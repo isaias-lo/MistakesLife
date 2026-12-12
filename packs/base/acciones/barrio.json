@@ -145,6 +145,9 @@
       "carino": 4,
       "salud": -1,
       "energia": -3
-    }
+    },
+    "efectos": [
+      "plantar('semilla.nace.karaoke', persona)"
+    ]
   }
 ]
