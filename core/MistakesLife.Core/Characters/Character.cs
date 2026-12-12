@@ -310,6 +310,12 @@ namespace MistakesLife.Core.Characters
         /// <summary>Su cuenta de Instante (fotos que subió y sus me gusta), o null si nunca tuvo la app. Ver <see cref="Devices.InstanteSystem"/>.</summary>
         public Devices.InstantAccount? Instante { get; set; }
 
+        /// <summary>Lo que hace en MiTubo como espectador (suscripciones, me gusta, comentarios), o null si nunca la abrió. Ver <see cref="Devices.MiTuboRules"/>.</summary>
+        public Devices.MiTuboAccount? MiTubo { get; set; }
+
+        /// <summary>Su canal de MiTubo, si es alguien de la vida del jugador que sube videos. Ver <see cref="Devices.MiTuboSystem"/>.</summary>
+        public Devices.MiTuboChannel? MiTuboChannel { get; set; }
+
         /// <summary>Su última liquidación de sueldo, o null si nunca ha recibido sueldo.</summary>
         public Economy.Payslip? LastPayslip { get; set; }
 

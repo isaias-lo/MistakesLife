@@ -67,6 +67,16 @@ namespace MistakesLife.Unity
         /// <summary>La foto, para ponerla en una RawImage.</summary>
         public RenderTexture Texture { get; }
 
+        /// <summary>
+        /// El fondo de la foto (liso, del color de las fotos carnet). Transparente para recortar a la
+        /// persona y ponerla encima de otra imagen (la miniatura de un video de MiTubo).
+        /// </summary>
+        public Color Background
+        {
+            get => _camera.backgroundColor;
+            set => _camera.backgroundColor = value;
+        }
+
         /// <summary>Saca la foto de tu personaje (si algo que se ve cambió desde la última).</summary>
         public void Show(HomeMemberView player) => Show(player, false);
 

@@ -578,6 +578,7 @@
         { "id": "dolar.chile", "tipo": "dolar", "nemotecnico": "USD", "rubro": "bolsa.rubro.fondos", "icono": "💵", "precio_inicial": 950, "beta": -0.3, "volatilidad": 0.1, "retorno_real_propio": -0.02, "dividendo": 0, "impuesto_unico": false }
       ]
     },
+    "mitubo": { "aportes": [1000, 2000, 5000] },
     "vacaciones": {
       "tramos": [{ "desde_anos": 0, "dias": 15 }],
       "unidad": "habiles",

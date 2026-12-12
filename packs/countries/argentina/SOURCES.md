@@ -314,3 +314,7 @@ Revisado el 06-12-2026.
 | Impuesto a la ganancia de quien vende | ITI derogado para inmuebles comprados desde 2018 (Ley 27.430); el cedular del 15 % **por verificar** | El juego no cobra impuesto a la ganancia |
 | Te ofrecen comprar tu casa sin publicarla (idea 9) y sugerir bajar el precio (idea 4) | — | `oferta_sin_publicar` 0,03 al año, `precio_sin_publicar` [−8 %, +2 %], `sugiere_bajar_meses` 2: **estimación** |
 
+
+## MiTubo, ver videos (parte 1, 2026-12-11, `mitubo` en `economia` de country.json)
+
+Montos para apoyar a un creador: $1.200, $2.500 y $6.000 pesos argentinos de hoy (**estimación**, se reajustan con los precios). Las demás reglas son las de Chile (ver `packs/countries/chile/SOURCES.md`).

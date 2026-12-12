@@ -1561,6 +1561,33 @@ Los gustos de un paquete van en `flechazo/*.json` (una lista):
 
 La cita es un momento con `"fecha": "cita_flechazo"`, `"con": "flechazo"` y el `lugar` donde la invitaste (`lugar.barrio.cafe`, `lugar.barrio.bar` o `lugar.barrio.parque`), que se elige con `jugador.lugar_cita_flechazo == 'lugar.barrio.cafe'`. Sus opciones llaman a `jugador.terminar_cita_flechazo()`: se conocieron en persona y se anota `diario.flechazo.primera_cita`, que hace que te escriba por Mensajito (`"de": "flechazo"`: la persona de tu última cita de Flechazo). Si la cita no alcanza a pasar en tres semanas, se pierde.
 
+## MiTubo (mitubo/)
+
+MiTubo es la app de videos del celular (parte 1, la gratis: bocetos v3 aprobados por Isaias el 11-12-2026, https://claude.ai/artifact/WacP9yAFWyrTnQEroVPCps). Llega con el primer celular. **Ver es libre a cualquier edad**; desde los 13 años, con cuenta, se da me gusta, se suscribe, comenta y comparte por Mensajito; desde los 18, se apoya con plata. Crear tu canal viene con el paquete Creador de contenido (más adelante): sin paquete, el botón "Crear tu canal" avisa una sola vez y desaparece.
+
+**Los videos de tu gente son de personas reales del juego** (`Devices.MiTuboSystem`): a cada persona de tu vida que ve lo que subes a Instante para "Todos" se le mira una vez, al cumplir 13 años o al conocerla, si tiene canal (12 % antes de los 25, 6 % hasta los 40, 3 % hasta los 60, 1 % después: **estimación**, no hay cifra pública). Su canal elige el tema que más le interesa (su carrera y su carácter) y sube un video cada cinco semanas más o menos; cada video junta sus vistas en cuatro semanas, con me gusta (2-6 % de las vistas) y comentarios (0,3-1 %) (**estimaciones**). Casi todos los canales son chicos (Bärtl 2018: 3 % de los canales se lleva el 85 % de las vistas). Lo que haces en su video le llega: me gusta +1 de cariño, suscribirte +2, compartirlo +2 (y una vista), apoyarlo +4 y +1 de confianza (le llega el 70 %, como en Super Thanks). Comentar tiene tres formas: apoyar (+3 de cariño), bromear (se ríe si te tiene 55 o más de cariño; si no, +3 de rencor) o dar un consejo (lo agradece si confía en ti 55 o más o es muy amable; si no, +3 de rencor). La respuesta queda guardada tal como te la dio.
+
+Los videos de desconocidos son de canales inventados (nombres propios, nada parecido a canales reales). La portada del mes se arma con lo que te interesa: tu carrera (+3), tu carácter (+1) y lo que ya miraste (+1 cada 5 videos, hasta +4); sale igual cada vez que entras en el mes.
+
+Un paquete trae sus categorías, canales de desconocidos, videos para tu gente y comentarios en `mitubo/*.json`:
+
+```json
+{
+  "categorias": [ { "id": "mitubo.cat.finanzas", "icono": "📊", "carreras": ["carrera.contabilidad"], "rasgo": "responsabilidad" } ],
+  "canales": [ { "id": "mitubo.canal.plata_clara", "categoria": "mitubo.cat.finanzas", "suscriptores": 90000,
+    "videos": [ { "id": "mitubo.video.plata_clara.presupuesto", "minutos": 12, "vistas": 64000 },
+                { "id": "mitubo.video.plata_clara.ahorro", "minutos": 1, "vistas": 800000, "corto": true } ] } ],
+  "videos_gente": [ { "id": "mitubo.gente.finanzas.primer_sueldo", "categoria": "mitubo.cat.finanzas", "minutos": 8 } ],
+  "comentarios": [ { "id": "mitubo.comentario.gente.1" },
+                   { "id": "mitubo.comentario.finanzas.feo", "categoria": "mitubo.cat.finanzas", "feo": true } ]
+}
+```
+
+- Los ids empiezan con `mitubo.cat.`, `mitubo.canal.`, `mitubo.video.`, `mitubo.gente.` y `mitubo.comentario.`, y son también la clave de su texto. El nombre del canal de alguien de tu gente es `mitubo.nombre_canal.<tema>` con su nombre (`{0}`).
+- `rasgo`: opcional, uno de `apertura`, `responsabilidad`, `extraversion`, `amabilidad`, `neuroticismo`.
+- Todo tema necesita videos para tu gente y al menos un comentario amable de desconocidos. Los comentarios sin `categoria` son los de tu gente; `feo` marca uno feo (sale con ⚠).
+- Los montos para apoyar van en el país: `"mitubo": { "aportes": [1000, 2000, 5000] }` en `economia` (pesos de hoy, se reajustan con los precios).
+
 ## La bolsa: Mercado (economia.bolsa)
 
 Mercado es la app de inversiones del celular, desde los 18 años (la edad para abrir una cuenta en una corredora). La bolsa de cada país va en `economia.bolsa` de su `country.json`; si falta, el país no tiene bolsa. **Las empresas de la bolsa son empresas del mundo**: al abrirse la bolsa se crean como empresas grandes (o se toma la que ya existía con ese nombre), contratan gente de las carreras que dicen, salen en los avisos de Vacante y no quiebran ni cambian de tamaño como las demás (les pasa lo de la bolsa). Su gerente general es una persona del juego que aparece la primera vez que alguien la mira (`StockMarketRules.ManagerFor`) y deja el cargo a los 65, si se va o si muere. El Banco Nacional de la bolsa es el mismo banco donde abres tu cuenta.

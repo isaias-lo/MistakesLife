@@ -890,3 +890,11 @@ Lo que pasa si te roban el celular y entran a tus apps. Bocetos aprobados por Is
 - **Probabilidad de que entren a tus apps.** **Estimación:** no hay cifra oficial. 50 % si te falta el bloqueo o tienes las claves en el celular; 5 % con bloqueo y claves fuera. Expertos dicen que vacían una cuenta en menos de 30 minutos; el SERNAC recibió 19.834 reclamos por fraudes financieros en 2024.
 - **Lo que se llevan.** **Estimación:** una transferencia de hasta $480.000, un crédito de consumo preaprobado de $2.000.000 en 36 cuotas (si tu banco te lo da con tu sueldo), todas tus acciones si no tienes segunda clave, y $150.000 que le piden a tu mamá. Si bloqueaste al tiro, solo la primera transferencia.
 - **El juicio.** **Estimación:** el abogado cobra $450.000. **Regla del juego:** con abogado y al menos uno de los dos cuidados (bloqueo o claves fuera), el banco no prueba la culpa grave y te devuelven todo; si no, pierdes y devuelves también lo que te habían devuelto (en 2026 una corte obligó a una persona a devolverle al banco las 35 UF, Corte de Santiago Rol 3165-2026). Aceptar lo que dice el banco te deja con lo devuelto y la deuda.
+
+## MiTubo, ver videos (parte 1, 2026-12-11, `mitubo` en `economia` de country.json y `packs/base/mitubo/`)
+
+- **Edad.** Cuenta desde 13 años (condiciones de las apps de videos, acordado con Isaias el 09-12-2026); pagar en la app desde 18.
+- **Apoyo.** Al creador le llega el 70 % de un Super Chat o Super Thanks (ayuda de YouTube). Montos de $1.000, $2.000 y $5.000: **estimación** (los montos chicos que ofrecen esas apps en pesos chilenos).
+- **Quién tiene canal.** **Estimación:** 12 % de los menores de 25, 6 % hasta 40, 3 % hasta 60, 1 % después; no hay cifra pública para Chile.
+- **Cómo crece un video.** **Estimación:** junta sus vistas en 4 semanas; me gusta 2-6 % de las vistas, comentarios 0,3-1 %, un suscriptor por cada 100 vistas; sube un video cada 5 semanas más o menos.
+- **Canales chicos.** Bärtl (2018): el 3 % de los canales se lleva el 85 % de las vistas; por eso los canales de tu gente parten con 8 a 2.500 suscriptores, casi todos cerca de lo mínimo.
