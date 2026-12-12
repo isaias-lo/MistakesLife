@@ -2552,6 +2552,36 @@ namespace MistakesLife.Unity
             return card.gameObject.AddComponent<CardSwipe>();
         }
 
+        /// <summary>
+        /// El dado (de BitLife, regla de Isaias del 12-12-2026): un botón con el dado dibujado y su palabra ("Al azar"),
+        /// para que el juego elija una opción al azar cuando no sabes cuál. Nunca decide solo: muestra la opción y eliges tú.
+        /// </summary>
+        public static RectTransform DiceButton(Transform parent, string label, UnityAction onClick)
+        {
+            RectTransform row = Line(parent, "Dado");
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 20;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            RectTransform dice = UiFactory.Child(row, "Al azar");
+            Image frame = dice.gameObject.AddComponent<Image>();
+            frame.sprite = Frame;
+            frame.type = Image.Type.Sliced;
+            frame.fillCenter = false;
+            frame.color = Theme.Accent;
+            UnityEngine.UI.Button button = dice.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = frame;
+            button.onClick.AddListener(onClick);
+            LayoutElement size = dice.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = ButtonHeight;
+            size.minHeight = size.preferredHeight = ButtonHeight;
+            Image icon = Icons.Place(dice, Icons.Dice, 64, Theme.Accent);
+            RectTransform iconRect = icon.rectTransform;
+            iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+            iconRect.anchoredPosition = Vector2.zero;
+            UiFactory.Label(row, label, TextSize.Body, Theme.BrandInk, FontStyles.Bold, Face.Mono);
+            return row;
+        }
+
         /// <summary>Lado del ícono de cada punto de lo que mueve una carta.</summary>
         private const float CardTouchIcon = 30f;
 

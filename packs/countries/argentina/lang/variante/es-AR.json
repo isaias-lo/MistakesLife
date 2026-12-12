@@ -851,5 +851,17 @@
   "evento.testamento.olografo": "Te sentás a la mesa con una hoja en blanco. Para que valga, tu testamento tiene que ir escrito entero de tu puño y letra, con la fecha y tu firma.",
   "opcion.testamento.olografo.firmar": "Lo escribís entero, le ponés la fecha y lo firmás.",
   "opcion.testamento.olografo.todavia_no": "Todavía no. Guardás la hoja en blanco.",
-  "diario.testamento.firmado": "Firmaste tu testamento. Nadie va a saber lo que dice hasta que mueras."
+  "diario.testamento.firmado": "Firmaste tu testamento. Nadie va a saber lo que dice hasta que mueras.",
+  "ui.testamento.si_mueres.ley": "Si morís hoy, lo tuyo se reparte como dice la ley.",
+  "ui.testamento.si_mueres.tuyo": "Si morís hoy, lo tuyo se reparte como dice tu testamento.",
+  "ui.testamento.partes.nota": "Un tercio puede ir a quien vos quieras. El resto lo reparte la ley.",
+  "ui.testamento.firmado_el": "Lo firmaste {0} en {1} de {2}, a los {3}. Nadie sabe lo que dice hasta que mueras.",
+  "ui.testamento.firmas.notaria": "Lo firmás la semana que viene en la escribanía.",
+  "ui.testamento.firmas.escribano": "Lo firmás la semana que viene en la escribanía.",
+  "ui.testamento.firmas.olografo": "Lo escribís la semana que viene en tu casa.",
+  "ui.testamento.pregunta.libre": "¿A quién le dejás tu tercio libre?",
+  "ui.testamento.mi_parte_libre": "mi tercio libre",
+  "ui.testamento.hecho.arrienda": "Alquila",
+  "ui.testamento.hecho.menos_plata": "Tiene menos plata que vos",
+  "ui.testamento.como_firmas": "¿Cómo lo firmás?"
 }

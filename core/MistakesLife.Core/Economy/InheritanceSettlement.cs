@@ -208,7 +208,8 @@ namespace MistakesLife.Core.Economy
                     continue;
                 }
 
-                if (heir.Key.Id == world.Player.Id && (heir.Key == chosen || will?.BettermentToId == heir.Key.Id) && share > 0)
+                // También a tus hijos cuando mueres tú (uno sigue la vida): así quien quedó fuera le puede escribir (boceto D).
+                if ((heir.Key.Id == world.Player.Id || record != null) && (heir.Key == chosen || will?.BettermentToId == heir.Key.Id) && share > 0)
                 {
                     world.WriteJournal(heir.Key.Id, WillJournal);
                 }

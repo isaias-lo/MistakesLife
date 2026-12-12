@@ -48,7 +48,14 @@ namespace MistakesLife.Core.Presentation
                 TotalAmount = MoneyLabel(record.Estate),
             };
 
-            if (record.HadWill)
+            if (record.Will != null && deceased != null)
+            {
+                // El testamento que firmó en vida quien murió (idea 18, boceto D): su frase y cuándo lo escribió.
+                view.WillTitle = T("ui.herencia.testamento." + (record.Will.Form.Length > 0 ? record.Will.Form : "notaria"));
+                view.WillQuote = WillQuote(deceased, record.Will);
+                view.WillWritten = WillWrittenLine(player, deceased, record.Will);
+            }
+            else if (record.HadWill)
             {
                 view.WillTitle = T("ui.herencia.testamento");
                 Character? chosen = Find(record.ChosenId);

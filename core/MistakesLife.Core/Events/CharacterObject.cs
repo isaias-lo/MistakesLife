@@ -1794,6 +1794,16 @@ namespace MistakesLife.Core.Events
                     ((EventScope)scope).RequireWritable("jugador.firmar_testamento");
                     Economy.WillRules.Sign(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
+                case "compartir_herencia":
+                    // Le das a quien quedó fuera del testamento la mitad de la diferencia (boceto D): jugador.compartir_herencia(persona).
+                    ((EventScope)scope).RequireWritable("jugador.compartir_herencia");
+                    if (args.Length != 1 || !(args[0].AsObject(method) is CharacterObject other))
+                    {
+                        throw new ScriptException("jugador.compartir_herencia(p): p es una persona.");
+                    }
+
+                    Economy.WillRules.ShareWithLeftOut(((EventScope)scope).World, _character, other.Character);
+                    return Value.Null;
                 case "postergar_testamento":
                     // No lo firmas todavía: el borrador se descarta.
                     ((EventScope)scope).RequireWritable("jugador.postergar_testamento");

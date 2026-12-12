@@ -345,6 +345,19 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Abre tu testamento (idea 18) o su carta de elegir a quién, para las capturas.</summary>
+        public void OpenWillForCapture(bool chooser)
+        {
+            if (chooser)
+            {
+                _folder.ShowWillChooser(_presenter!);
+            }
+            else
+            {
+                _folder.ShowWill(_presenter!);
+            }
+        }
+
         /// <summary>Abre la línea de tu vida (o el capítulo de un año), para las capturas.</summary>
         public void OpenLifeLineForCapture(int? year)
         {

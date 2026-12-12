@@ -245,6 +245,7 @@ namespace MistakesLife.Core.Saving
                     Keepsake = i.Keepsake ?? string.Empty,
                     Will = WillData.To(i.Will),
                     FoundationShare = i.FoundationShare,
+                    SharedWithLeftOut = i.SharedWithLeftOut,
                 };
                 foreach (KeyValuePair<int, decimal> share in i.Shares ?? new Dictionary<int, decimal>())
                 {

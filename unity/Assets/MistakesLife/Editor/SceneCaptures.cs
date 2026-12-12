@@ -2917,6 +2917,10 @@ namespace MistakesLife.Unity.Editor
             session.Advance(1);
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta.png"), folderPaper: -1);
+
+            // Tu testamento (idea 18): el papel de hoy, sin testamento (boceto A), y la carta para elegir a quién (boceto B).
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-testamento.png"), will: 1);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-testamento-elegir.png"), will: 2);
             FolderView papers = life.Folder(null);
             PaperView? open = papers.Papers.FirstOrDefault(p => p.Group == "trabajo") ?? papers.Papers.FirstOrDefault();
             if (open != null)
@@ -2957,6 +2961,13 @@ namespace MistakesLife.Unity.Editor
             {
                 mother.SetFlag(MistakesLife.Core.Economy.InheritanceSettlement.OwnsHomeFlag);
                 mother.Money = 8560000m;
+                // Su testamento, firmado hace 20 años (idea 18, boceto D): te dejó su parte libre, y la ficha lo dice.
+                mother.Will = new MistakesLife.Core.Economy.Will(session.World.Date.AddWeeks(-20 * MistakesLife.Core.Time.GameDate.WeeksPerYear), "notaria")
+                {
+                    FreeToId = player.Id,
+                    Reason = "acompano",
+                    AgeAtSigning = mother.AgeInYears(session.World.Date) - 20,
+                };
                 mother.Die(session.World.Date);
                 MistakesLife.Core.Economy.InheritanceSettlement.Settle(session.World, content, mother);
                 if (player.Inheritances.Count > 0)
@@ -2980,6 +2991,7 @@ namespace MistakesLife.Unity.Editor
                     }
 
                     count += InheritedHomeNotary(content, life, folder);
+                    count += WillSigning(content, life, folder);
                 }
             }
 
@@ -2990,6 +3002,55 @@ namespace MistakesLife.Unity.Editor
         /// La casa heredada (F2c-3): con la casa de la familia por decidir, se juega hasta que llega el momento en la
         /// notaría con quien quiere venderla (después del trámite de la herencia).
         /// </summary>
+        /// <summary>
+        /// Tu testamento (idea 18, boceto C): lo dejas listo con quien recomienda el juego, llega el momento de firmarlo en
+        /// la notaría, lo firmas y tu carpeta lo muestra otorgado, con la frase.
+        /// </summary>
+        private static int WillSigning(ContentDatabase content, LifePresenter life, string folder)
+        {
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            WillChoiceView choices = life.WillChoices(1, null, string.Empty);
+            if (choices.Cards.Count == 0 || player.Will != null)
+            {
+                Debug.LogWarning("Capturas: no hay a quién dejarle el testamento; no sale pantalla-momento-testamento.png.");
+                return 0;
+            }
+
+            WillCardView pick = choices.Cards[Mathf.Max(0, choices.Recommended)];
+            player.Money += 200000m;
+            if (!life.PrepareWill("notaria", pick.PersonId, pick.Foundation, null))
+            {
+                Debug.LogWarning("Capturas: no se pudo dejar listo el testamento; no sale pantalla-momento-testamento.png.");
+                return 0;
+            }
+
+            for (int step = 0; step < 200 && life.Phase != LifePhase.Over; step++)
+            {
+                if (life.Phase == LifePhase.Living)
+                {
+                    life.AdvanceUntilSomething();
+                    continue;
+                }
+
+                if (life.Phase != LifePhase.Choosing)
+                {
+                    break;
+                }
+
+                if (life.Session.Pending?.EventId == "evento.testamento.notaria")
+                {
+                    int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-momento-testamento.png"));
+                    life.Choose(0);
+                    return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-testamento-firmado.png"), will: 1);
+                }
+
+                life.Choose(0);
+            }
+
+            Debug.LogWarning("Capturas: no llegó el momento de firmar el testamento; no sale pantalla-momento-testamento.png.");
+            return 0;
+        }
+
         private static int InheritedHomeNotary(ContentDatabase content, LifePresenter life, string folder)
         {
             if (MistakesLife.Core.Economy.InheritedHomeRules.Pending(life.Session.World.Player) == null)
@@ -3336,7 +3397,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int will = 0)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -3477,6 +3538,11 @@ namespace MistakesLife.Unity.Editor
                 if (folderPaper >= -1)
                 {
                     screen.OpenFolderForCapture(folderPaper == -1 ? (int?)null : folderPaper);
+                }
+
+                if (will > 0)
+                {
+                    screen.OpenWillForCapture(will == 2);
                 }
 
                 if (lifeLineYear >= -1)
