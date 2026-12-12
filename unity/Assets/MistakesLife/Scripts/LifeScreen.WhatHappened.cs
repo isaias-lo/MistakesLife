@@ -25,15 +25,19 @@ namespace MistakesLife.Unity
         /// <summary>Una respuesta ya dada: lo que se muestra de ella en "Lo que pasó".</summary>
         private sealed class MomentDone
         {
-            public MomentDone(MomentChoiceView choice, EventView moment, NightInvitationView? invitation, bool always)
+            public MomentDone(MomentChoiceView choice, EventView moment, NightInvitationView? invitation, bool always, MomentSceneView? scene)
             {
                 Choice = choice;
+                Scene = scene;
                 Where = string.Join(" · ", new[] { moment.Place, moment.Person }.Where(w => !string.IsNullOrEmpty(w)));
                 FaceIds = invitation != null ? invitation.FaceIds.ToList() : moment.PersonId.HasValue ? new List<int> { moment.PersonId.Value } : new List<int>();
                 Always = always;
             }
 
             public MomentChoiceView Choice { get; }
+
+            /// <summary>El lugar 3D del momento, para que la escena se quede ahí mientras se lee.</summary>
+            public MomentSceneView? Scene { get; }
 
             /// <summary>Dónde y con quién ("En el bar · Amparo"), o vacío.</summary>
             public string Where { get; }
@@ -122,6 +126,8 @@ namespace MistakesLife.Unity
         {
             Sounds.Play(Sound.PageTurn);
             _whatHappened.Clear();
+            _checkMonth = true;
+            _monthWeeks = 0;
             Refresh();
         }
     }

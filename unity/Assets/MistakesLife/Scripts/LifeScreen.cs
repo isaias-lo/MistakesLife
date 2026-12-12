@@ -1306,6 +1306,16 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            MomentSceneView? answered = _whatHappened.Count > 0 ? _whatHappened[_whatHappened.Count - 1].Scene : null;
+            if (life.Phase == LifePhase.Living && answered != null)
+            {
+                // Recién respondiste una carta: la escena se queda donde pasó (el bar, la fiesta)
+                // mientras abajo se lee "Lo que pasó". Al cerrarlo con la X vuelve a seguir el mes.
+                _checkMonth = false;
+                ShowScene(answered);
+                return;
+            }
+
             if (life.Phase == LifePhase.Choosing)
             {
                 scene = presenter.MomentScene();
@@ -1861,7 +1871,7 @@ namespace MistakesLife.Unity
         private void DrawBars(LifePresenter presenter, LifeSnapshot life)
         {
             UiFactory.Clear(_bars);
-            bool show = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
+            bool show = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0;
             _bars.gameObject.SetActive(show);
             if (!show)
             {
@@ -2128,7 +2138,7 @@ namespace MistakesLife.Unity
         private void DrawFreeTime(LifePresenter presenter, LifeSnapshot life)
         {
             UiFactory.Clear(_freeTime);
-            FreeTimeView? free = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null ? presenter.FreeTime() : null;
+            FreeTimeView? free = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0 ? presenter.FreeTime() : null;
             _freeTime.gameObject.SetActive(free != null);
             if (free == null)
             {
@@ -2386,6 +2396,12 @@ namespace MistakesLife.Unity
         private void DrawLastStep(LifePresenter presenter)
         {
             UiFactory.Clear(_summary);
+            if (_whatHappened.Count > 0)
+            {
+                // "Lo que pasó" ocupa la hoja bajo el 3D: el resumen vuelve al cerrarlo con la X.
+                return;
+            }
+
             bool normal = presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
             if (!normal && _lastStep == null)
             {

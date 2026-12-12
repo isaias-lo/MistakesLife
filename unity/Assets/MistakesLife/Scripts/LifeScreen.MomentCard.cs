@@ -31,6 +31,8 @@ namespace MistakesLife.Unity
 
         /// <summary>Alto del botón del dado: del tamaño de un botón para el dedo (regla de accesibilidad).</summary>
         private const int DiceHeight = 88;
+        private const int HintHeight = 60;
+        private const int MinCardHeight = 360;
 
         /// <summary>La capa de la carta (el fondo oscuro con la carta encima), si está abierta.</summary>
         private RectTransform? _momentLayer;
@@ -135,6 +137,15 @@ namespace MistakesLife.Unity
             _momentKey = null;
         }
 
+        /// <summary>El aviso "Toca el fondo para mirar la escena" (o para volver a la carta).</summary>
+        private void MomentHint(RectTransform holder, LifePresenter presenter, Color ink)
+        {
+            TextMeshProUGUI label = UiFactory.Label(holder, presenter.Text(_momentPeek ? "ui.carta.volver" : "ui.carta.mirar"), TextSize.Note, ink, FontStyles.Normal, Face.Mono);
+            UiFactory.Stretch(label.rectTransform);
+            label.alignment = TextAlignmentOptions.Center;
+            label.raycastTarget = false;
+        }
+
         /// <summary>Arma la capa entera: el fondo que bloquea, la carta y la ayuda para mirar la escena.</summary>
         private void BuildMomentCard(LifePresenter presenter, EventView pending, MomentCardView card, bool arriving)
         {
@@ -161,21 +172,19 @@ namespace MistakesLife.Unity
                 BuildMomentCard(presenter, pending, card, false);
             });
 
-            RectTransform hint = UiFactory.Child(layer, "Mirar la escena");
-            hint.anchorMin = new Vector2(0f, 0f);
-            hint.anchorMax = new Vector2(1f, 0f);
-            hint.pivot = new Vector2(0.5f, 0f);
-            hint.anchoredPosition = new Vector2(0f, 36f);
-            hint.sizeDelta = new Vector2(-2 * CardMargin, 60f);
-            TextMeshProUGUI hintLabel = UiFactory.Label(hint, presenter.Text(_momentPeek ? "ui.carta.volver" : "ui.carta.mirar"), TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
-            UiFactory.Stretch(hintLabel.rectTransform);
-            hintLabel.alignment = TextAlignmentOptions.Center;
-            hintLabel.raycastTarget = false;
-
             if (_momentPeek)
             {
                 // Mirando la escena: el fondo se aclara y la carta se esconde hasta que vuelvas a tocar.
+                // El aviso va arriba, para no tapar la barra de secciones de abajo.
                 layer.GetComponent<Image>().color = Color.clear;
+                RectTransform peekHint = UiFactory.Child(layer, "Mirar la escena");
+                peekHint.anchorMin = new Vector2(0f, 1f);
+                peekHint.anchorMax = new Vector2(1f, 1f);
+                peekHint.pivot = new Vector2(0.5f, 1f);
+                peekHint.anchoredPosition = new Vector2(0f, -CardTop);
+                peekHint.sizeDelta = new Vector2(-2 * CardMargin, HintHeight);
+                peekHint.gameObject.AddComponent<Image>().color = Theme.MomentShade;
+                MomentHint(peekHint, presenter, Theme.Ink);
                 return;
             }
 
@@ -222,13 +231,22 @@ namespace MistakesLife.Unity
 
             DrawMomentChoices(body, presenter, pending, card, brand, invitation);
 
-            // El alto: el de la carta, hasta lo que cabe en la pantalla.
+            // Debajo de la carta, dentro del marco (así nunca tapa la barra de secciones).
+            RectTransform hint = UiFactory.Child(frame, "Mirar la escena");
+            LayoutElement hintSize = hint.gameObject.AddComponent<LayoutElement>();
+            hintSize.minHeight = hintSize.preferredHeight = HintHeight;
+            MomentHint(hint, presenter, Theme.MutedInk);
+
+            // El alto: el de la carta. Si no cabe, el marco la achica (nunca bajo MinCardHeight) y
+            // se desliza por dentro. Lo resuelve el marco al dibujarse, con el alto real de la pantalla.
             // Primero el marco (para que la carta sepa su ancho; sin ancho cada palabra iría en su línea).
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(frame);
             LayoutRebuilder.ForceRebuildLayoutImmediate(body);
-            float room = ((RectTransform)_safe).rect.height - 2 * CardTop;
-            scrollSize.preferredHeight = Mathf.Min(LayoutUtility.GetPreferredHeight(body), Mathf.Max(room, 400f));
+            scrollSize.minHeight = MinCardHeight;
+            scrollSize.preferredHeight = Mathf.Max(LayoutUtility.GetPreferredHeight(body), MinCardHeight);
+            scrollSize.flexibleHeight = 0f;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(frame);
 
             if (arriving)
             {
@@ -528,7 +546,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _whatHappened.Add(new MomentDone(picked, pending, invitation, _momentAlways));
+            _whatHappened.Add(new MomentDone(picked, pending, invitation, _momentAlways, presenter.MomentScene()));
             bool always = _momentAlways && card.AllowsRule;
             int option = picked.Position;
             if (invitation != null && Application.isPlaying && Moves.Enabled)
@@ -561,7 +579,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _whatHappened.Add(new MomentDone(card.Choices[option], pending, presenter.NightInvitation(), false));
+            _whatHappened.Add(new MomentDone(card.Choices[option], pending, presenter.NightInvitation(), false, presenter.MomentScene()));
             FinishAnswer(pending, card.Choices[option].Position, false);
         }
 
