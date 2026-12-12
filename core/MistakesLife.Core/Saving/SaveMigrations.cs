@@ -634,9 +634,13 @@ namespace MistakesLife.Core.Saving
             // venta ni liquidación.
             [109] = save => { },
 
-            // 110 → 111: MiTubo, la parte gratis (ver videos, me gusta, suscribirse, comentar). Una partida
-            // vieja no abrió nunca la app y nadie de su gente tiene canal todavía: se lee sin nada.
+            // 110 → 111: tu testamento (idea 18). Un guardado no tiene testamento firmado ni por firmar, y sus herencias
+            // se leen sin el testamento de quien murió ni parte para una fundación.
             [110] = save => { },
+
+            // 111 → 112: MiTubo, la parte gratis (ver videos, me gusta, suscribirse, comentar). Una partida
+            // vieja no abrió nunca la app y nadie de su gente tiene canal todavía: se lee sin nada.
+            [111] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

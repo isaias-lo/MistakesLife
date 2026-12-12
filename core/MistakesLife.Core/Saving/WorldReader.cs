@@ -222,6 +222,8 @@ namespace MistakesLife.Core.Saving
             character.PendingInheritance = d.PendingInheritance;
             character.HeldInheritance = d.HeldInheritance;
             character.InheritedHomeShare = d.InheritedHomeShare;
+            character.Will = WillData.To(d.Will);
+            character.WillDraft = WillData.To(d.WillDraft);
             foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
             {
                 var inheritance = new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
@@ -241,6 +243,8 @@ namespace MistakesLife.Core.Saving
                     HomeShare = i.HomeShare,
                     HomeChoice = i.HomeChoice ?? string.Empty,
                     Keepsake = i.Keepsake ?? string.Empty,
+                    Will = WillData.To(i.Will),
+                    FoundationShare = i.FoundationShare,
                 };
                 foreach (KeyValuePair<int, decimal> share in i.Shares ?? new Dictionary<int, decimal>())
                 {

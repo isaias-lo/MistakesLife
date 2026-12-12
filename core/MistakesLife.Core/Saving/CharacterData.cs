@@ -79,6 +79,12 @@ namespace MistakesLife.Core.Saving
         /// <summary>Tu parte de una casa heredada en comunidad (0 en guardados viejos).</summary>
         public decimal InheritedHomeShare { get; set; }
 
+        /// <summary>Su testamento firmado (idea 18), o null.</summary>
+        public WillData? Will { get; set; }
+
+        /// <summary>El testamento que dejó listo para firmar, o null.</summary>
+        public WillData? WillDraft { get; set; }
+
         /// <summary>Las herencias que le tocaron (null en guardados viejos o si no hay).</summary>
         public List<InheritanceRecordData>? Inheritances { get; set; }
 
@@ -111,10 +117,10 @@ namespace MistakesLife.Core.Saving
 
         public InstantAccountData? Instante { get; set; }
 
-        /// <summary>Lo que hace en MiTubo como espectador, o null (desde la versión 111).</summary>
+        /// <summary>Lo que hace en MiTubo como espectador, o null (desde la versión 112).</summary>
         public MiTuboAccountData? MiTubo { get; set; }
 
-        /// <summary>Su canal de MiTubo, o null (desde la versión 111).</summary>
+        /// <summary>Su canal de MiTubo, o null (desde la versión 112).</summary>
         public MiTuboChannelData? MiTuboChannel { get; set; }
 
         public FlechazoAccountData? Flechazo { get; set; }
