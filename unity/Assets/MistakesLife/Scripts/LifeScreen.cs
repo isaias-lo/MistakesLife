@@ -2880,13 +2880,7 @@ namespace MistakesLife.Unity
             if (pending.BatchSize > 1)
             {
                 // La tanda (P4g-2): cuál va ("2 de 4") y, si pasó hace meses, cuándo (idea 6).
-                string where = presenter.BatchCount(pending.BatchPosition, pending.BatchSize);
-                if (pending.HappenedEarlier)
-                {
-                    where += " · " + presenter.HappenedIn(pending);
-                }
-
-                UiFactory.Label(card, where, TextSize.Note, Theme.Ink, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+                UiFactory.Label(card, presenter.BatchCount(pending.BatchPosition, pending.BatchSize), TextSize.Note, Theme.Ink, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
             }
 
             if (pending.IsGrave)
@@ -2910,7 +2904,8 @@ namespace MistakesLife.Unity
             else
             {
                 // Arriba: cuándo (y "Momento clave" o "Esto se recuerda"), chico y en letra de máquina.
-                var tags = new List<string> { pending.BatchSize > 1 ? pending.When : header.Date, life.AgeLabel };
+                string when = pending.BatchSize <= 1 ? header.Date : pending.HappenedEarlier ? presenter.HappenedIn(pending) : pending.When;
+                var tags = new List<string> { when, life.AgeLabel };
                 if (pending.IsKeyMoment)
                 {
                     tags.Add(presenter.Text("ui.momento_clave"));

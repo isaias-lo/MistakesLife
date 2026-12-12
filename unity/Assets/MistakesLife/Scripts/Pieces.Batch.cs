@@ -15,7 +15,7 @@ namespace MistakesLife.Unity
     public static partial class Pieces
     {
         /// <summary>Ancho de la foto carnet de cada momento de la hoja.</summary>
-        private const int BatchFaceWidth = 88;
+        private const int BatchFaceWidth = 72;
 
         /// <summary>
         /// La hoja de la tanda: papel beige oscuro, lo que pasó en letra de máquina ("PASÓ UN AÑO") y
@@ -39,7 +39,7 @@ namespace MistakesLife.Unity
         {
             RectTransform row = Line(parent, "Momento de la tanda");
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(0, 0, 14, 14);
+            layout.padding = new RectOffset(0, 0, 10, 10);
             layout.spacing = 22;
             layout.childAlignment = TextAnchor.UpperLeft;
             if (face != null)
@@ -64,7 +64,7 @@ namespace MistakesLife.Unity
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             UiFactory.Label(words, head, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
             TextMeshProUGUI line = UiFactory.Label(words, text, TextSize.Body, Theme.PaperInk);
-            line.maxVisibleLines = 3;
+            line.maxVisibleLines = 2;
             line.overflowMode = TextOverflowModes.Ellipsis;
             if (keyStamp != null)
             {
