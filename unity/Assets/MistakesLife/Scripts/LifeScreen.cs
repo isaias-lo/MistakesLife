@@ -1306,6 +1306,16 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            MomentSceneView? answered = _whatHappened.Count > 0 ? _whatHappened[_whatHappened.Count - 1].Scene : null;
+            if (life.Phase == LifePhase.Living && answered != null)
+            {
+                // Recién respondiste una carta: la escena se queda donde pasó (el bar, la fiesta)
+                // mientras abajo se lee "Lo que pasó". Al cerrarlo con la X vuelve a seguir el mes.
+                _checkMonth = false;
+                ShowScene(answered);
+                return;
+            }
+
             if (life.Phase == LifePhase.Choosing)
             {
                 scene = presenter.MomentScene();
@@ -1639,7 +1649,7 @@ namespace MistakesLife.Unity
             float height = LayoutUtility.GetPreferredHeight(_sheetBody);
             // En un mes normal "Lo que pasa" es corto, para dejar a la vista el 3D y las barras;
             // la carta de un momento, un capítulo o la lista de volver al pasado tienen más alto.
-            bool normal = _presenter != null && _presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
+            bool normal = _presenter != null && _presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0;
             // Sin la franja de las secciones (capítulo y momento clave) la hoja gana ese alto.
             float room = _groups.parent.gameObject.activeSelf ? MaxSheetBody : MaxSheetBody + HiddenBarRoom;
             _sheetSize.preferredHeight = Mathf.Min(height, normal ? MaxWhatHappens : room);
@@ -1715,6 +1725,7 @@ namespace MistakesLife.Unity
             if (life.Phase != LifePhase.Choosing)
             {
                 _shownEvent = null;
+                CloseMomentCard();
             }
 
             switch (life.Phase)
@@ -1738,7 +1749,12 @@ namespace MistakesLife.Unity
                     UiFactory.Label(_sheetBody, presenter.Text("ui.fin"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
                     break;
                 default:
-                    DrawWeek(presenter, life);
+                    // Después de responder: "Lo que pasó", hasta que lo cierres con la X o avances.
+                    if (!DrawWhatHappened(presenter))
+                    {
+                        DrawWeek(presenter, life);
+                    }
+
                     break;
             }
         }
@@ -1855,7 +1871,7 @@ namespace MistakesLife.Unity
         private void DrawBars(LifePresenter presenter, LifeSnapshot life)
         {
             UiFactory.Clear(_bars);
-            bool show = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
+            bool show = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0;
             _bars.gameObject.SetActive(show);
             if (!show)
             {
@@ -2122,7 +2138,7 @@ namespace MistakesLife.Unity
         private void DrawFreeTime(LifePresenter presenter, LifeSnapshot life)
         {
             UiFactory.Clear(_freeTime);
-            FreeTimeView? free = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null ? presenter.FreeTime() : null;
+            FreeTimeView? free = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0 ? presenter.FreeTime() : null;
             _freeTime.gameObject.SetActive(free != null);
             if (free == null)
             {
@@ -2380,6 +2396,12 @@ namespace MistakesLife.Unity
         private void DrawLastStep(LifePresenter presenter)
         {
             UiFactory.Clear(_summary);
+            if (_whatHappened.Count > 0)
+            {
+                // "Lo que pasó" ocupa la hoja bajo el 3D: el resumen vuelve al cerrarlo con la X.
+                return;
+            }
+
             bool normal = presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
             if (!normal && _lastStep == null)
             {
@@ -2671,8 +2693,21 @@ namespace MistakesLife.Unity
             EventView pending = life.PendingEvent!;
             if (DrawCallCard(presenter, pending) || DrawMeetingCard(presenter, pending))
             {
+                CloseMomentCard();
                 return;
             }
+
+            // Regla de Isaias del 11-12-2026: toda decisión va como carta al centro, con la escena
+            // detrás oscurecida y bloqueada (LifeScreen.MomentCard). Bajo el 3D no queda ninguna
+            // pregunta. Siguen en la hoja solo los momentos con pantalla propia (la carta oferta, la
+            // vuelta y el robo de la noche, el seguro, el fraude y el juicio con el banco).
+            if (UsesMomentCard(presenter) && ShowMomentCard(presenter, pending))
+            {
+                _shownEvent = pending;
+                return;
+            }
+
+            CloseMomentCard();
 
             if (_animate && (_shownEvent == null || _shownEvent.EventId != pending.EventId || _shownEvent.Text != pending.Text))
             {
@@ -3079,6 +3114,7 @@ namespace MistakesLife.Unity
         private void Advance(AdvanceStep step)
         {
             Sounds.Play(Sound.WoodKnock);
+            _whatHappened.Clear();
             LifeSnapshot before = _presenter!.Snapshot();
             StudyMark studiesBefore = StudyMark.Of(_presenter);
             int weeks = step == AdvanceStep.Year ? _presenter.AdvanceYear() : step == AdvanceStep.Month ? _presenter.AdvanceMonth() : _presenter.AdvanceWeek();
@@ -3178,6 +3214,8 @@ namespace MistakesLife.Unity
         private void GoBack(int moment)
         {
             _presenter!.GoBack(moment);
+            CloseMomentCard();
+            _whatHappened.Clear();
             _pickingMoment = false;
             _confirmMoment = null;
             _checkMonth = true;
@@ -3192,6 +3230,8 @@ namespace MistakesLife.Unity
         private void ContinueWith(int heir)
         {
             _presenter!.ContinueWith(heir);
+            CloseMomentCard();
+            _whatHappened.Clear();
             _checkMonth = true;
             _monthWeeks = 0;
             _lastStep = null;

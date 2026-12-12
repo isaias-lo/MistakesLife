@@ -1113,6 +1113,47 @@ namespace MistakesLife.Unity.Editor
             MistakesLife.Core.Night.FraudRules.Claim(claim.Session.World, content, claim.Session.World.Player);
             count += CaptureScreen(content, claim, false, Path.Combine(folder, "pantalla-noche-reclamo.png"), night: "reclamo");
 
+            // D8-E2c-3: la invitación del grupo, dentro de Mensajito (puede tardar: el grupo invita unas veces al año).
+            LifePresenter invited = Copy();
+            invited.Session.World.Player.Routine = new MistakesLife.Core.Life.Routine("libre");
+            bool invitation = false;
+            for (int week = 0; week < 160 && !invitation && invited.Phase != LifePhase.Over; week++)
+            {
+                for (int moment = 0; moment < 20 && invited.Phase == LifePhase.Choosing && !invitation; moment++)
+                {
+                    // Una invitación que llegó sin plata para salir no sirve para la captura: se espera la que sigue.
+                    invitation = invited.Session.Pending?.EventId == "evento.chile.noche.invitacion"
+                        && invited.Session.Pending.AvailableOptions.Count >= 3;
+                    if (!invitation)
+                    {
+                        invited.Choose(0);
+                    }
+                }
+
+                if (!invitation && invited.Phase == LifePhase.Living)
+                {
+                    // Con plata en la cuenta, para que alcance para salir (si no, solo se puede quedar en la casa).
+                    MistakesLife.Core.Characters.Character guest = invited.Session.World.Player;
+                    if (guest.Money < 600000)
+                    {
+                        guest.Move(invited.Session.World.Date, "movimiento.prueba", 600000 - guest.Money);
+                    }
+
+                    invited.Session.Advance(1);
+                }
+            }
+
+            if (invitation)
+            {
+                count += CaptureScreen(content, invited, false, Path.Combine(folder, "pantalla-noche-invitacion.png"));
+                // Al responder "Hasta que cierren", la escena queda en el bar y debajo "Lo que pasó".
+                count += CaptureScreen(content, invited, false, Path.Combine(folder, "pantalla-noche-lo-que-paso.png"), answer: 0);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: no llegó la invitación del grupo; falta pantalla-noche-invitacion.png.");
+            }
+
             // D8-E2c-2, el juicio: la citación en el correo, la audiencia con quien juzga y la sentencia.
             LifePresenter court = Copy();
             MistakesLife.Core.Characters.Character accused = court.Session.World.Player;
@@ -1172,6 +1213,10 @@ namespace MistakesLife.Unity.Editor
                         if (WaitForMoment(court, "evento.chile.noche.fraude_sentencia", 20))
                         {
                             count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-juicio-sentencia.png"));
+                            // La noche queda en Tu historia como una parada, con cómo terminó (11-12-2026).
+                            court.Choose(court.FraudVerdict()!.Position);
+                            LifeLineEntryView? nightStop = court.LifeLine().Entries.LastOrDefault(e => e.Tag == court.Text("ui.vida_linea.etiqueta.noche"));
+                            count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-noche-historia.png"), lifeLineYear: nightStop?.Year ?? -1);
                         }
                     }
                 }
@@ -3336,13 +3381,18 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1)
         {
             var root = new GameObject("Captura de pantalla");
             try
             {
                 LifeScreen screen = root.AddComponent<LifeScreen>();
                 screen.ShowForCapture(content, life, menu);
+                if (answer >= 0)
+                {
+                    // Se responde la carta del momento: queda la escena con "Lo que pasó" debajo.
+                    screen.AnswerMomentForCapture(answer);
+                }
                 if (faceTab != null)
                 {
                     // Una vida recién nacida (siempre la misma), para armarle la cara.

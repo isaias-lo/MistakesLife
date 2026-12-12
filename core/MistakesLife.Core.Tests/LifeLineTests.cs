@@ -79,7 +79,8 @@ namespace MistakesLife.Core.Tests
 
             LifeLineView line = presenter.LifeLine();
 
-            var back = line.Entries.Where(e => e.Kind != LifePresenter.LineMilestone).ToList();
+            // Las noches que marcaron algo también son paradas, con su propia etiqueta (11-12-2026).
+            var back = line.Entries.Where(e => e.Kind != LifePresenter.LineMilestone && e.Tag != "La noche").ToList();
             Assert.NotEmpty(back);
             Assert.All(back, e =>
             {

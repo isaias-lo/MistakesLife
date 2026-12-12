@@ -1,5 +1,5 @@
 {
-  "ui.noche.este_mes": "Este mes: {0} noches",
+  "ui.noche.este_mes": "Este mes: {0} noches afuera",
   "ui.noche.como_vuelves": "¿Cómo vuelves?",
   "ui.noche.volver_asi": "Volver así",
   "ui.noche.elige_vuelta": "Toca una forma de volver",
@@ -69,6 +69,9 @@
   "ui.noche.escudos.timbre.no_usaste": "Este año no lo usaste",
   "ui.noche.escudos.cambiar": "Cambiar en tu presupuesto",
   "ui.chat.comprobante": "Comprobante",
+  "ui.noche.grupo.nombre": "{0} y tú",
+  "ui.noche.grupo.solo": "El grupo",
+  "ui.noche.este_mes.una": "Este mes: 1 noche afuera",
   "ui.noche.juicio.tribunal": "El juzgado",
   "ui.noche.juicio.juez.f": "Jueza",
   "ui.noche.juicio.juez.m": "Juez",
@@ -93,5 +96,6 @@
   "ui.noche.citacion.titulo": "Citación a audiencia",
   "ui.noche.citacion.partes": "{0} con {1}",
   "ui.noche.citacion.cuando": "Se cita a las partes a audiencia en {0}.",
-  "ui.noche.citacion.timbre": "Citado"
+  "ui.noche.citacion.timbre": "Citado",
+  "ui.noche.grupo.miembros": "El grupo · {0} personas"
 }
