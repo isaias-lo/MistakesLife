@@ -50,7 +50,8 @@
           "jugador.perder_celular()",
           "plantar('semilla.vitrina.celular_3_meses')",
           "persona.carino -= 1",
-          "jugador.felicidad -= 3"
+          "jugador.felicidad -= 3",
+          "jugador.marcar('vitrina.castigo_celular')"
         ]
       },
       {
@@ -75,7 +76,8 @@
       "jugador.perder_celular()",
       "plantar('semilla.vitrina.celular_6_meses')",
       "persona.carino -= 3",
-      "jugador.felicidad -= 4"
+      "jugador.felicidad -= 4",
+      "jugador.marcar('vitrina.castigo_celular')"
     ],
     "probabilidad_anual": 0.6
   },
@@ -86,7 +88,8 @@
     "efectos": [
       "jugador.dar_celular()",
       "jugador.instalar_app('app.mensajito')",
-      "jugador.felicidad += 2"
+      "jugador.felicidad += 2",
+      "jugador.desmarcar('vitrina.castigo_celular')"
     ]
   },
   {
@@ -96,7 +99,8 @@
     "efectos": [
       "jugador.dar_celular()",
       "jugador.instalar_app('app.mensajito')",
-      "jugador.felicidad += 2"
+      "jugador.felicidad += 2",
+      "jugador.desmarcar('vitrina.castigo_celular')"
     ]
   },
   {

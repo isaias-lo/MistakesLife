@@ -18,7 +18,7 @@
   },
   {
     "id": "evento.celular.comprar",
-    "condiciones": "!jugador.tiene_celular && (jugador.tiene('tuvo_celular') || jugador.edad >= 18)",
+    "condiciones": "!jugador.tiene_celular && !jugador.tiene('vitrina.castigo_celular') && (jugador.tiene('tuvo_celular') || jugador.edad >= 18)",
     "peso": 40,
     "enfriamiento_semanas": 8,
     "variantes": ["evento.celular.comprar.2", "evento.celular.comprar.3", "evento.celular.comprar.4", "evento.celular.comprar.5"],
