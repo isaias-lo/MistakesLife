@@ -81,11 +81,16 @@ namespace MistakesLife.Unity
         public void OfferCardForCapture()
         {
             FreeTimePlanView? plan = _presenter?.FreeTimePlan();
-            FreeTimeOfferView? offer = plan?.Offers.FirstOrDefault(o => o.Item.CanChange);
-            BudgetOptionView? option = offer?.Item.Options.Where(o => !o.Selected && offer.GainOf(o.Id) > 0).OrderByDescending(o => offer.GainOf(o.Id)).FirstOrDefault();
-            if (offer != null && option != null)
+            // La primera oferta que todavía tenga algo por activar (la que ya tienes no abre carta).
+            foreach (FreeTimeOfferView offer in plan?.Offers.Where(o => o.Item.CanChange) ?? Enumerable.Empty<FreeTimeOfferView>())
             {
-                OpenCard(offer, option);
+                BudgetOptionView? option = offer.Item.Options.Where(o => !o.Selected && offer.GainOf(o.Id) > 0)
+                    .OrderBy(o => offer.GainOf(o.Id)).FirstOrDefault();
+                if (option != null)
+                {
+                    OpenCard(offer, option);
+                    return;
+                }
             }
         }
 

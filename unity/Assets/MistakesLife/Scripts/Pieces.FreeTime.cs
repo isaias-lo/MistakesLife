@@ -105,6 +105,7 @@ namespace MistakesLife.Unity
             HorizontalLayoutGroup layout = bar.GetComponent<HorizontalLayoutGroup>();
             layout.spacing = 6;
             layout.childForceExpandHeight = true;
+            layout.childForceExpandWidth = false;
             bar.gameObject.AddComponent<LayoutElement>().minHeight = 112;
             foreach ((string icon, int amount) in taken)
             {
@@ -116,8 +117,10 @@ namespace MistakesLife.Unity
                 RectTransform piece = UiFactory.Child(bar, "Se lleva " + icon);
                 UiFactory.RoundedImage(piece.gameObject, Theme.FreeTimeTaken).raycastTarget = false;
                 LayoutElement width = piece.gameObject.AddComponent<LayoutElement>();
+                // El ancho sale solo de cuánto se lleva (flexible): lo que mide el número adentro no
+                // empuja la barra fuera de la pantalla.
                 width.flexibleWidth = amount;
-                width.minWidth = 64;
+                width.minWidth = width.preferredWidth = 56;
                 VerticalLayoutGroup inside = piece.gameObject.AddComponent<VerticalLayoutGroup>();
                 inside.childAlignment = TextAnchor.MiddleCenter;
                 inside.childControlWidth = false;
@@ -127,7 +130,7 @@ namespace MistakesLife.Unity
                 emoji.GetComponent<LayoutElement>().ignoreLayout = false;
                 TextMeshProUGUI number = UiFactory.Label(piece, amount.ToString(), TextSize.Note, Theme.Ink, FontStyles.Bold, Face.Mono);
                 number.alignment = TextAlignmentOptions.Center;
-                number.rectTransform.sizeDelta = new Vector2(64, 40);
+                number.rectTransform.sizeDelta = new Vector2(56, 40);
             }
 
             if (yours > 0)
@@ -136,7 +139,7 @@ namespace MistakesLife.Unity
                 UiFactory.RoundedImage(mine.gameObject, Theme.FreeTime).raycastTarget = false;
                 LayoutElement width = mine.gameObject.AddComponent<LayoutElement>();
                 width.flexibleWidth = yours;
-                width.minWidth = 96;
+                width.minWidth = width.preferredWidth = 80;
                 VerticalLayoutGroup inside = mine.gameObject.AddComponent<VerticalLayoutGroup>();
                 inside.childAlignment = TextAnchor.MiddleCenter;
                 inside.childControlWidth = false;
@@ -145,7 +148,7 @@ namespace MistakesLife.Unity
                 Icons.Place(mine, Icons.FreeTime, 44, Theme.FreeTimeOnChip);
                 TextMeshProUGUI number = UiFactory.Label(mine, yours.ToString(), TextSize.Note, Theme.FreeTimeOnChip, FontStyles.Bold, Face.Mono);
                 number.alignment = TextAlignmentOptions.Center;
-                number.rectTransform.sizeDelta = new Vector2(96, 40);
+                number.rectTransform.sizeDelta = new Vector2(80, 40);
             }
 
             UiFactory.Label(column, under, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
