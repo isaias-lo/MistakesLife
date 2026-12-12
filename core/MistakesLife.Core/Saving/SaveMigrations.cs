@@ -634,10 +634,14 @@ namespace MistakesLife.Core.Saving
             // venta ni liquidación.
             [109] = save => { },
 
-            // 110 → 111: ordenar tu celular y descargar apps (ideas 10 y 7 de los logos). Un celular guardado
+            // 110 → 111: tu testamento (idea 18). Un guardado no tiene testamento firmado ni por firmar, y sus herencias
+            // se leen sin el testamento de quien murió ni parte para una fundación.
+            [110] = save => { },
+
+            // 111 → 112: ordenar tu celular y descargar apps (ideas 10 y 7 de los logos). Un celular guardado
             // nunca se ordenó (sus apps quedan en el orden de siempre) y se lee sin apps conocidas: la próxima
             // vez que se mira, todas las que tiene cuentan como conocidas y ninguna sale "Nueva".
-            [110] = save => { },
+            [111] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

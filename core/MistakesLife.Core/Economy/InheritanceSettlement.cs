@@ -112,20 +112,41 @@ namespace MistakesLife.Core.Economy
 
             List<KeyValuePair<Character, double>> heirs = Heirs(world, deceased, inheritance);
             double totalShares = heirs.Sum(h => h.Value);
-            if (totalShares <= 0)
+            if (totalShares <= 0 && deceased.Will?.HasFreeChoice != true)
             {
+                // Sin herederos ni testamento, lo recibe el Estado. Con testamento, todo va a quien eligió (idea 23).
                 return;
             }
 
             // Testamento (herencia F2c): quien lo deja le da la libre disposición (y en Chile las mejoras)
             // al hijo o nieto que más quiere. Solo cambia algo si hay más de un hijo o nieto para elegir.
+            // El jugador decide el suyo (idea 18): a quién, también fuera de la familia o a una fundación (idea 23).
             List<Character> descendants = heirs.Select(h => h.Key).Where(h => IsDescendant(world, deceased, h)).ToList();
-            GameRandom random = new GameRandom(world.Seed ^ GameRandom.StableHash("herencia.testamento." + deceased.Id));
-            bool hadWill = inheritance.WillShare > 0 && random.Chance(inheritance.WillShare);
-            Character? chosen = hadWill && estate > 0 && descendants.Count > 1 && inheritance.WillPortion > 0
-                ? descendants.OrderByDescending(d => Liking(world, deceased, d)).ThenBy(d => d.Id).First()
-                : null;
-            decimal willPart = chosen == null ? 0 : estate * (decimal)inheritance.WillPortion;
+            Will? will = deceased.Will;
+            Character? chosen = null;
+            if (will == null)
+            {
+                GameRandom random = new GameRandom(world.Seed ^ GameRandom.StableHash("herencia.testamento." + deceased.Id));
+                bool drew = inheritance.WillShare > 0 && random.Chance(inheritance.WillShare);
+                chosen = drew && estate > 0 && descendants.Count > 1 && inheritance.WillPortion > 0
+                    ? descendants.OrderByDescending(d => Liking(world, deceased, d)).ThenBy(d => d.Id).First()
+                    : null;
+                will = !drew ? null : new Will(world.Date, string.Empty)
+                {
+                    FreeToId = chosen?.Id,
+                    BettermentToId = inheritance.Betterment > 0 ? chosen?.Id : null,
+                };
+            }
+            else if (will.FreeToId is int freeId && world.TryGetCharacter(freeId, out Character? freeTo) && freeTo.IsAlive)
+            {
+                chosen = freeTo;
+            }
+            else if (will.BettermentToId is int betterId && world.TryGetCharacter(betterId, out Character? betterTo) && betterTo.IsAlive)
+            {
+                chosen = betterTo;
+            }
+
+            bool hadWill = will != null;
 
             // El recuerdo de la familia (idea 13): sus cosas se quedan con el hijo o nieto que más quería, haya o no
             // testamento y aunque las deudas se coman la plata.
@@ -133,10 +154,22 @@ namespace MistakesLife.Core.Economy
                 : descendants.OrderByDescending(d => Liking(world, deceased, d)).ThenBy(d => d.Id).First();
 
             bool limited = estate < 0 && inheritance.LimitedToEstate;
+            WillDistribution distribution = WillRules.Distribute(world, deceased, inheritance, estate, heirs, will);
             var shares = new Dictionary<int, decimal>();
             foreach (KeyValuePair<Character, double> heir in heirs)
             {
-                shares[heir.Key.Id] = limited ? 0 : Math.Round(((estate - willPart) * (decimal)(heir.Value / totalShares)) + (heir.Key == chosen ? willPart : 0), MidpointRounding.AwayFromZero);
+                shares[heir.Key.Id] = limited ? 0 : distribution.Of(heir.Key.Id);
+            }
+
+            // Quien eligió el testamento sin ser heredero por ley (una amistad, la pareja sin vivir juntos: idea 23)
+            // recibe su parte directo; lo de una fundación sale de la familia.
+            foreach (KeyValuePair<int, decimal> other in distribution.People.Where(p => !shares.ContainsKey(p.Key)).ToList())
+            {
+                shares[other.Key] = limited ? 0 : other.Value;
+                if (!limited && other.Value > 0 && world.TryGetCharacter(other.Key, out Character? outsider))
+                {
+                    outsider.Move(world.Date, "movimiento.herencia", other.Value);
+                }
             }
 
             foreach (KeyValuePair<Character, double> heir in heirs)
@@ -151,6 +184,8 @@ namespace MistakesLife.Core.Economy
                     record.Debts = debts;
                     record.HadWill = hadWill;
                     record.ChosenId = chosen?.Id;
+                    record.Will = deceased.Will?.Copy();
+                    record.FoundationShare = limited ? 0 : distribution.ToFoundation;
                     record.Heirs = heirs.Count;
                     record.ByRepresentation = IsDescendant(world, deceased, heir.Key) && !IsChild(deceased, heir.Key);
                     record.YourShare = share;
@@ -173,7 +208,7 @@ namespace MistakesLife.Core.Economy
                     continue;
                 }
 
-                if (heir.Key == chosen && heir.Key.Id == world.Player.Id)
+                if (heir.Key.Id == world.Player.Id && (heir.Key == chosen || will?.BettermentToId == heir.Key.Id) && share > 0)
                 {
                     world.WriteJournal(heir.Key.Id, WillJournal);
                 }
@@ -360,7 +395,7 @@ namespace MistakesLife.Core.Economy
             child.MotherId == parent.Id || child.FatherId == parent.Id;
 
         /// <summary>Si es hijo o nieto de quien murió.</summary>
-        private static bool IsDescendant(World world, Character deceased, Character heir)
+        internal static bool IsDescendant(World world, Character deceased, Character heir)
         {
             if (IsChild(deceased, heir))
             {
@@ -379,7 +414,7 @@ namespace MistakesLife.Core.Economy
         }
 
         /// <summary>Cuánto quiere quien murió a esa persona: cariño menos rencor.</summary>
-        private static int Liking(World world, Character deceased, Character heir)
+        internal static int Liking(World world, Character deceased, Character heir)
         {
             Characters.Relationship feelings = Life.RelationshipRules.Feelings(world, deceased, heir);
             return feelings.Affection - feelings.Resentment;
