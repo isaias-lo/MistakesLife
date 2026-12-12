@@ -153,5 +153,20 @@
   "ui.herencia.recuerdo": "Lo que te quedó",
   "ui.herencia.recuerdo.reloj": "El reloj de pared de {0} ahora cuelga en tu pieza. Le das cuerda cada semana, como hacía.",
   "ui.herencia.recuerdo.maquina_coser": "La máquina de coser de {0} ahora está en tu pieza, con su pedal y su cajón de hilos.",
-  "ui.herencia.recuerdo.radio": "La radio de {0} ahora está en tu pieza. Todavía tiene marcada su emisora."
+  "ui.herencia.recuerdo.radio": "La radio de {0} ahora está en tu pieza. Todavía tiene marcada su emisora.",
+  "evento.testamento.notaria": "En la notaría, el notario lee tu testamento en voz alta frente a tres testigos. Si lo firmas, queda inscrito en el Registro de Testamentos y nadie sabrá lo que dice hasta que mueras.",
+  "opcion.testamento.firmar": "Firmas tu testamento.",
+  "opcion.testamento.todavia_no": "Todavía no. Te vas sin firmar.",
+  "evento.testamento.olografo": "Te sientas a la mesa con una hoja en blanco. Para que valga, tu testamento tiene que ir escrito entero de tu puño y letra, con la fecha y tu firma.",
+  "opcion.testamento.olografo.firmar": "Lo escribes entero, le pones la fecha y lo firmas.",
+  "opcion.testamento.olografo.todavia_no": "Todavía no. Guardas la hoja en blanco.",
+  "diario.testamento.firmado": "Firmaste tu testamento. Nadie sabrá lo que dice hasta que mueras.",
+  "movimiento.testamento": "Testamento",
+  "testamento.forma.notaria": "Ante notario",
+  "testamento.forma.escribano": "Ante escribano",
+  "testamento.forma.olografo": "De tu puño y letra",
+  "fundacion.ninez": "Una fundación de niñez",
+  "fundacion.mayores": "Una fundación de personas mayores",
+  "fundacion.calle": "Una fundación de personas en situación de calle",
+  "fundacion.animales": "Una fundación de animales"
 }

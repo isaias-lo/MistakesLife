@@ -845,5 +845,11 @@
   "evento.carta.videollamada": "{persona} te quiere enseñar a hacer videollamadas.",
   "opcion.carta.videollamada.no": "Le decís que vos preferís llamar y listo.",
   "evento.carta.escapada": "Viene un fin de semana largo y hay pasajes baratos a la costa.",
-  "opcion.carta.escapada.ir": "Te vas."
+  "opcion.carta.escapada.ir": "Te vas.",
+  "evento.testamento.notaria": "En la escribanía, el escribano lee tu testamento en voz alta frente a dos testigos. Si lo firmás, queda en su protocolo y nadie va a saber lo que dice hasta que mueras.",
+  "opcion.testamento.firmar": "Firmás tu testamento.",
+  "evento.testamento.olografo": "Te sentás a la mesa con una hoja en blanco. Para que valga, tu testamento tiene que ir escrito entero de tu puño y letra, con la fecha y tu firma.",
+  "opcion.testamento.olografo.firmar": "Lo escribís entero, le ponés la fecha y lo firmás.",
+  "opcion.testamento.olografo.todavia_no": "Todavía no. Guardás la hoja en blanco.",
+  "diario.testamento.firmado": "Firmaste tu testamento. Nadie va a saber lo que dice hasta que mueras."
 }

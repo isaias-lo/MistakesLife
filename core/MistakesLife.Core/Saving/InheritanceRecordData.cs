@@ -45,5 +45,11 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>El recuerdo que te quedó (idea 13); null si ninguno.</summary>
         public string? Keepsake { get; set; }
+
+        /// <summary>El testamento que firmó en vida quien murió (idea 18); null si no firmó uno.</summary>
+        public WillData? Will { get; set; }
+
+        /// <summary>Lo que recibió la fundación que eligió el testamento (idea 23).</summary>
+        public decimal FoundationShare { get; set; }
     }
 }
