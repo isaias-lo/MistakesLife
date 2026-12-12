@@ -9,7 +9,7 @@ namespace MistakesLife.Core.Presentation
     public sealed class MiTuboWatchView
     {
         public MiTuboWatchView(MiTuboCardView video, string subscribers, int likes, int commentCount, bool liked, bool subscribed,
-            bool canInteract, bool canComment, IReadOnlyList<string> tones, IReadOnlyList<MiTuboContactView> shareTo, bool shared,
+            bool canInteract, bool canComment, IReadOnlyList<string> tones, IReadOnlyList<string> toneNames, IReadOnlyList<MiTuboContactView> shareTo, bool shared,
             IReadOnlyList<string> supportAmounts, string supported, IReadOnlyList<MiTuboCommentView> comments, int moreComments, string lockReason)
         {
             Video = video;
@@ -21,6 +21,7 @@ namespace MistakesLife.Core.Presentation
             CanInteract = canInteract;
             CanComment = canComment;
             Tones = tones;
+            ToneNames = toneNames;
             ShareTo = shareTo;
             Shared = shared;
             SupportAmounts = supportAmounts;
@@ -51,6 +52,9 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Las formas de comentar (las claves de <see cref="Devices.MiTuboRules.Tones"/>).</summary>
         public IReadOnlyList<string> Tones { get; }
+
+        /// <summary>El nombre corto de cada forma de comentar, en el mismo orden ("Apoyar", "Bromear", "Un consejo").</summary>
+        public IReadOnlyList<string> ToneNames { get; }
 
         /// <summary>A quién se lo puedes mandar por Mensajito (vacío si ya lo compartiste o no tienes Mensajito).</summary>
         public IReadOnlyList<MiTuboContactView> ShareTo { get; }

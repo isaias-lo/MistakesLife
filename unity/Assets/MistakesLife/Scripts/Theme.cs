@@ -941,6 +941,15 @@ namespace MistakesLife.Unity
         /// <summary>La letra de lo feo y de lo que no se puede.</summary>
         public static Color MiTuboBadInk => LightMode ? UiFactory.Hex(0xA8321F) : UiFactory.Hex(0xFF9D8A);
 
+        /// <summary>La barra de abajo de MiTubo (Inicio, Cortos, Crear, Suscripciones, Tú) y la de arriba.</summary>
+        public static Color MiTuboTop => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x261A1A);
+
+        /// <summary>La sombra de abajo de un corto, para que su título se lea sobre la foto.</summary>
+        public static Color MiTuboShade => new Color(0.06f, 0.03f, 0.03f, 0.72f);
+
+        /// <summary>La letra sobre la sombra de un corto (siempre clara).</summary>
+        public static Color MiTuboShadeInk => UiFactory.Hex(0xFFFFFF);
+
         /// <summary>El largo del video, en su cajita sobre la miniatura.</summary>
         public static Color MiTuboBadge => UiFactory.Hex(0x140C0C);
 

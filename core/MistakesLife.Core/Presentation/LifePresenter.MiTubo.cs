@@ -123,7 +123,9 @@ namespace MistakesLife.Core.Presentation
                 account?.Subscriptions.Count(k => k.StartsWith("p:", StringComparison.Ordinal)) ?? 0,
                 most,
                 hasAccount && account?.LockSeen != true,
-                hasAccount);
+                hasAccount,
+                Member(player, string.Empty, isPlayer: true),
+                FullName(player));
         }
 
         /// <summary>Un video abierto: el video, su canal, lo que puedes hacer en él y sus comentarios. Null si la clave no es de un video.</summary>
@@ -209,6 +211,7 @@ namespace MistakesLife.Core.Presentation
                 hasAccount,
                 canComment,
                 tones,
+                canComment ? MiTuboRules.Tones.Select(t => T("ui.mitubo.tono." + t)).ToList() : new List<string>(),
                 shareTo,
                 account?.Shared.Contains(key) == true,
                 amounts,
@@ -285,9 +288,30 @@ namespace MistakesLife.Core.Presentation
                 WhenLabel(weeks),
                 LengthText(key, video.Minutes, video.IsShort),
                 video.IsShort,
-                null,
+                StrangerFigure(channel.Id),
                 string.Empty,
                 false);
+        }
+
+        /// <summary>
+        /// Quien sale en los videos de un canal de desconocidos: una persona de tu país, siempre la
+        /// misma para el canal (su cara la arma <see cref="FaceRules.Stranger"/>), para su miniatura.
+        /// </summary>
+        private HomeMemberView? StrangerFigure(string channelId)
+        {
+            World world = Session.World;
+            if (world.Player.Residence == null)
+            {
+                return null;
+            }
+
+            bool female = MiTuboRules.Stable("sexo:" + channelId) < 0.5;
+            int age = 22 + (int)(MiTuboRules.Stable("edad:" + channelId) * 22);
+            int id = -1 - (int)(Randomness.GameRandom.StableHash("mitubo:" + channelId) % 1000000000UL);
+            return new HomeMemberView(id, T(channelId), string.Empty, age, StageOf(age), female, false)
+            {
+                Face = FaceRules.Stranger(world, Session.Content, world.Player.Residence.CountryId, "mitubo." + channelId, female ? Gender.Female : Gender.Male),
+            };
         }
 
         /// <summary>El nombre del canal de alguien de tu gente: "La cocina de Pía".</summary>

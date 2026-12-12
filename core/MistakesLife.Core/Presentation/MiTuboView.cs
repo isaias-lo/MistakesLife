@@ -10,7 +10,8 @@ namespace MistakesLife.Core.Presentation
     public sealed class MiTuboView
     {
         public MiTuboView(IReadOnlyList<MiTuboChipView> chips, IReadOnlyList<MiTuboCardView> videos, IReadOnlyList<MiTuboCardView> shorts,
-            int newVideos, string monthHours, int following, int followingPeople, IReadOnlyList<MiTuboChipView> mostWatched, bool showLock, bool hasAccount)
+            int newVideos, string monthHours, int following, int followingPeople, IReadOnlyList<MiTuboChipView> mostWatched, bool showLock, bool hasAccount,
+            HomeMemberView me, string myName)
         {
             Chips = chips;
             Videos = videos;
@@ -22,6 +23,8 @@ namespace MistakesLife.Core.Presentation
             MostWatched = mostWatched;
             ShowLock = showLock;
             HasAccount = hasAccount;
+            Me = me;
+            MyName = myName;
         }
 
         /// <summary>Los botones de arriba: Todo, Tu gente y las categorías que más te interesan.</summary>
@@ -52,5 +55,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si tienes cuenta (13 años o más).</summary>
         public bool HasAccount { get; }
+
+        /// <summary>Tu figura, para tu cara en Tú.</summary>
+        public HomeMemberView Me { get; }
+
+        /// <summary>Tu nombre completo.</summary>
+        public string MyName { get; }
     }
 }

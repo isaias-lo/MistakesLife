@@ -14,9 +14,9 @@ namespace MistakesLife.Unity
     public sealed class PeoplePhotos
     {
         /// <summary>Ancho y alto de cada foto: 3 por 4, como una foto carnet.</summary>
-        private const int Width = 192;
+        private const int CarnetWidth = 192;
 
-        private const int Height = 256;
+        private const int CarnetHeight = 256;
 
         /// <summary>Cuántas fotos se guardan antes de botarlas todas y empezar de nuevo.</summary>
         private const int MaxKept = 60;
@@ -32,12 +32,27 @@ namespace MistakesLife.Unity
         private readonly Transform _owner;
         private readonly Vector3 _studio;
         private readonly Dictionary<string, RenderTexture> _photos = new Dictionary<string, RenderTexture>();
+        private readonly Color? _background;
+        private readonly int _width;
+        private readonly int _height;
         private PlayerPortrait? _camera;
 
         /// <param name="owner">Dueño de la cámara y la figura: al destruirlo se va todo.</param>
         public PeoplePhotos(Transform owner)
+            : this(owner, null, CarnetWidth, CarnetHeight)
+        {
+        }
+
+        /// <param name="owner">Dueño de la cámara y la figura: al destruirlo se va todo.</param>
+        /// <param name="background">El fondo de las fotos (transparente para recortar a la persona); null, el de siempre.</param>
+        /// <param name="width">Ancho de cada foto, en pixeles.</param>
+        /// <param name="height">Alto de cada foto (3 por 4 con el ancho: la cámara encuadra igual).</param>
+        public PeoplePhotos(Transform owner, Color? background, int width, int height)
         {
             _owner = owner;
+            _background = background;
+            _width = width;
+            _height = height;
             // Cada pantalla con fotos (Tu gente, Estudios, el lugar) tiene su propio estudio.
             _studio = Studio + new Vector3(StudioGap * _studios, 0f, 0f);
             _studios++;
@@ -63,8 +78,16 @@ namespace MistakesLife.Unity
                 return photo;
             }
 
-            _camera ??= new PlayerPortrait(_owner, _studio);
-            photo = new RenderTexture(Width, Height, 16) { antiAliasing = 4, name = "Foto carnet" };
+            if (_camera == null)
+            {
+                _camera = new PlayerPortrait(_owner, _studio);
+                if (_background.HasValue)
+                {
+                    _camera.Background = _background.Value;
+                }
+            }
+
+            photo = new RenderTexture(_width, _height, 16, RenderTextureFormat.ARGB32) { antiAliasing = 4, name = "Foto carnet" };
             _camera.ShootInto(figure, photo);
             _photos[key] = photo;
             return photo;

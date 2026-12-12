@@ -66,6 +66,18 @@ namespace MistakesLife.Unity
         private Image _scrollImage = null!;
         private RectTransform _body = null!;
         private RectTransform _dock = null!;
+
+        /// <summary>
+        /// Los botones de la derecha de la barra de la app (buscar y avisos en MiTubo). Vacíos y
+        /// ocultos salvo que la app los pida.
+        /// </summary>
+        private RectTransform _appTools = null!;
+
+        /// <summary>
+        /// La barra de abajo propia de una app (Inicio, Cortos, Crear… en MiTubo), entre lo que se
+        /// ve y la rayita. Vacía y oculta salvo que la app la pida.
+        /// </summary>
+        private RectTransform _appNav = null!;
         private TextMeshProUGUI _closeLabel = null!;
         private LifePresenter? _presenter;
 
@@ -77,6 +89,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Las fotos carnet de la gente de Flechazo (perfiles y matches); se arman la primera vez.</summary>
         private PeoplePhotos? _peoplePhotos;
+
+        /// <summary>Las personas recortadas, sin fondo, para ponerlas sobre la miniatura de un video de MiTubo.</summary>
+        private PeoplePhotos? _cutouts;
 
         public PhoneScreen(Transform parent)
         {
@@ -281,6 +296,14 @@ namespace MistakesLife.Unity
             _scrollImage = ((RectTransform)content.parent!.parent!).GetComponent<Image>();
             _scrollImage.color = Color.clear;
 
+            _appNav = UiFactory.Child(_screen, "Barra de abajo de la app");
+            VerticalLayoutGroup navColumn = _appNav.gameObject.AddComponent<VerticalLayoutGroup>();
+            navColumn.childControlWidth = true;
+            navColumn.childControlHeight = true;
+            navColumn.childForceExpandWidth = true;
+            navColumn.childForceExpandHeight = false;
+            _appNav.gameObject.SetActive(false);
+
             _dock = UiFactory.Child(_screen, "Dock");
             HorizontalLayoutGroup dock = _dock.gameObject.AddComponent<HorizontalLayoutGroup>();
             dock.padding = new RectOffset(28, 28, 18, 18);
@@ -412,6 +435,15 @@ namespace MistakesLife.Unity
             _appTitle = UiFactory.Label(_appBar, string.Empty, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold);
             NoWrap(_appTitle);
             _appTitle.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            _appTools = UiFactory.Child(_appBar, "Botones de la app");
+            HorizontalLayoutGroup tools = _appTools.gameObject.AddComponent<HorizontalLayoutGroup>();
+            tools.spacing = 4;
+            tools.childAlignment = TextAnchor.MiddleRight;
+            tools.childControlWidth = true;
+            tools.childControlHeight = true;
+            tools.childForceExpandWidth = false;
+            tools.childForceExpandHeight = false;
+            _appTools.gameObject.SetActive(false);
         }
 
         /// <summary>
@@ -1227,22 +1259,28 @@ namespace MistakesLife.Unity
         {
             PeoplePhotos photos = _peoplePhotos ??= new PeoplePhotos(_parent);
             photos.Trim();
+            // Las personas de las miniaturas, sin fondo y más grandes: van encima de su pieza en 3D.
+            PeoplePhotos cutouts = _cutouts ??= new PeoplePhotos(_parent, Color.clear, MiTuboScreen.CutoutWidth, MiTuboScreen.CutoutHeight);
+            cutouts.Trim();
             MiTuboScreen.Draw(new MiTuboScreen.Frame(
                 _body,
+                _appTools,
+                _appNav,
                 _presenter!,
-                title =>
+                (title, back) =>
                 {
-                    Prepare(home: false, title: string.Empty, back: DrawHome, logoId: "mitubo");
+                    Prepare(home: false, title: title, back: back ? (Action)(() => DrawMiTubo(MiTuboScreen.Page.Home, string.Empty)) : DrawHome, logoId: "mitubo");
                     _screenImage.color = Theme.MiTuboBack;
                     _scrollImage.color = Theme.MiTuboBack;
-                    _appBarImage.color = Theme.MiTuboBack;
+                    _appBarImage.color = Theme.MiTuboTop;
                     _appTitle.color = Theme.MiTuboInk;
                     _clock.color = Theme.MiTuboInk;
                     _back.GetComponentInChildren<TextMeshProUGUI>().color = Theme.MiTuboAccent;
                 },
                 DrawMiTubo,
                 () => Changed?.Invoke(),
-                figure => photos.Of(figure)), page, videoKey);
+                figure => photos.Of(figure),
+                figure => cutouts.Of(figure)), page, videoKey);
         }
 
         /// <summary>
@@ -1990,6 +2028,10 @@ namespace MistakesLife.Unity
 
             _dock.gameObject.SetActive(home);
             UiFactory.Clear(_dock);
+            UiFactory.Clear(_appTools);
+            _appTools.gameObject.SetActive(false);
+            UiFactory.Clear(_appNav);
+            _appNav.gameObject.SetActive(false);
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
         }
