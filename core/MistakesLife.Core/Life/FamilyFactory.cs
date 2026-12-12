@@ -224,6 +224,31 @@ namespace MistakesLife.Core.Life
         }
 
         /// <summary>
+        /// Alguien que trabaja en un trámite de <paramref name="person"/> (D7b-3d): quien llama de cobranza del
+        /// banco o el receptor judicial. Un adulto de su país, de una edad entre <paramref name="ages"/>, que
+        /// queda como conocido, sin lazo. <paramref name="purpose"/> separa el azar de cada uno.
+        /// </summary>
+        public static Character CreateOfficial(World world, ContentDatabase content, Character person, string purpose, System.Collections.Generic.IReadOnlyList<int> ages)
+        {
+            Check(world, content, person);
+            CountryDefinition country = content.GetCountry(person.Residence!.CountryId);
+            GameRandom random = world.Random.Fork($"familia.funcionario.{purpose}.{person.Id}.{world.Date.TotalWeeks}");
+            int min = ages.Count > 0 ? Math.Max(18, ages[0]) : 25;
+            int max = ages.Count > 1 ? Math.Max(min, ages[1]) : 60;
+            Sex sex = WorldFactory.RandomSex(random);
+            int age = random.NextInt(min, max + 1);
+            string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
+            string lastName = WorldFactory.Surnames(country, random.Pick(country.Names.Surnames), random.Pick(country.Names.Surnames));
+            Character other = WorldFactory.NewPerson(world, random, firstName, lastName, sex, WorldFactory.BirthDateForAge(world.Date, age, random));
+            other.Residence = person.Residence;
+            other.HouseholdLevel = Math.Max(0, Math.Min(100, 50 + random.NextInt(-15, 16)));
+            Diversity.AssignAtBirth(other, country, random);
+            world.AddCharacter(other);
+            RelationshipRules.SetBond(world, person, other, RelationshipBond.None);
+            return other;
+        }
+
+        /// <summary>
         /// Alguien que vive al lado de <paramref name="person"/> (D7a-5c): un adulto de cualquier edad,
         /// de su misma comuna y con un hogar del nivel de esa comuna, en lo que anda la gente de su
         /// edad en el país. Queda como conocido, sin lazo.

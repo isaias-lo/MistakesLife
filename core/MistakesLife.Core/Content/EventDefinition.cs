@@ -294,6 +294,18 @@ namespace MistakesLife.Core.Content
         /// </summary>
         public const string DisabilityDate = "invalidez";
 
+        /// <summary>
+        /// Fecha "remate_casa" (D7b-3d): el momento pasa cuando un paso de la cobranza o el juicio por el
+        /// dividendo espera al jugador (ver <see cref="Economy.HomeForeclosureRules.Due"/>): te llaman de
+        /// cobranza, el receptor llega a tu reja, sale el aviso del remate o se remata tu casa. Sus condiciones
+        /// dicen cuál (<c>jugador.remate_paso</c>).
+        /// </summary>
+        public const string ForeclosureDate = "remate_casa";
+
+        /// <summary>Si es un momento de la cobranza o el remate de tu casa.</summary>
+        [JsonIgnore]
+        public bool OnForeclosureStep => Date == ForeclosureDate;
+
         /// <summary>Si es un momento de la pensión de invalidez.</summary>
         [JsonIgnore]
         public bool OnDisabilityStep => Date == DisabilityDate;
@@ -407,7 +419,7 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting;
+        public bool OnPlayerDate => OnForeclosureStep || OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

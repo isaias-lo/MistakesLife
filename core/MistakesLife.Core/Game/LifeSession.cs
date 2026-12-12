@@ -115,6 +115,7 @@ namespace MistakesLife.Core.Game
                 .Register(new HomePurchaseSystem(content))
                 .Register(new HomeRentalSystem(content))
                 .Register(new HomeSaleSystem(content))
+                .Register(new HomeForeclosureSystem(content))
                 .Register(new Health.SickLeaveSystem(content))
                 .Register(new Health.DisabilitySystem(content))
                 .Register(new Night.NightSystem(content))

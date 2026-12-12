@@ -633,6 +633,11 @@ namespace MistakesLife.Core.Saving
             // 109 → 110: vender tu casa (D7b-3c). Un guardado no está vendiendo su casa ni vendió una: se lee sin
             // venta ni liquidación.
             [109] = save => { },
+
+            // 110 → 111: si dejas de pagar el dividendo, la cobranza, el juicio y el remate (D7b-3d). Un guardado no
+            // tiene cobranza ni juicio ni casa rematada: se lee sin ellos (si debía dividendos, la cobranza empieza
+            // el mes siguiente).
+            [110] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

@@ -3634,6 +3634,20 @@ namespace MistakesLife.Core.Content
                             }
                         }
 
+                        // D7b-3d: si dejas de pagar el dividendo (lo que se anota, los movimientos y la ley de la demanda).
+                        if (country.Economy.Housing.Purchase.Foreclosure is HomeForeclosureDefinition foreclosure)
+                        {
+                            foreach (string key in Economy.HomeForeclosureRules.Journals.Concat(Economy.HomeForeclosureRules.Movements))
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+
+                            if (foreclosure.Law != null)
+                            {
+                                yield return new KeyValuePair<string, string>(foreclosure.Law, $"país {country.Id}");
+                            }
+                        }
+
                         // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.
                         if (country.Economy.Housing.Purchase.DownPaymentHelp is DownPaymentHelpDefinition help)
                         {
