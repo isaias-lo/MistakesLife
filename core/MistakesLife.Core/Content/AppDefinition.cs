@@ -17,6 +17,28 @@ namespace MistakesLife.Core.Content
         [JsonProperty("de_fabrica")]
         public bool Preinstalled { get; set; }
 
+        /// <summary>
+        /// Vitrina (10-12-2026): la edad que pide la app para bajarla, como las apps reales
+        /// (13 para redes y videos, 18 para citas e inversiones). 0 = sin edad.
+        /// </summary>
+        [JsonProperty("edad_minima")]
+        public int MinAge { get; set; }
+
+        /// <summary>
+        /// Si la app revisa la edad de verdad (con tu carnet o tu cuenta del banco). Si no la
+        /// revisa, un menor puede mentir su edad para bajarla, con sus riesgos.
+        /// </summary>
+        [JsonProperty("verifica_edad")]
+        public bool VerifiesAge { get; set; }
+
+        /// <summary>Lo que pide además de la edad: <c>cuenta</c> (una cuenta en el banco) o nada.</summary>
+        [JsonProperty("requisito")]
+        public string Requirement { get; set; } = string.Empty;
+
+        /// <summary>Si aparece en Vitrina para bajarla (las de fábrica, como el correo, no).</summary>
+        [JsonProperty("en_vitrina")]
+        public bool Listed { get; set; } = true;
+
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
     }

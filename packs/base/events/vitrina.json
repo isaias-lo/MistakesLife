@@ -1,0 +1,152 @@
+[
+  {
+    "id": "evento.vitrina.instante_antes_de_tiempo",
+    "con": "companero",
+    "lugar": "lugar.patio",
+    "condiciones": "jugador.tiene_celular && jugador.edad >= 10 && jugador.edad < 13 && jugador.puede_mentir_edad('app.instante') && !jugador.tiene('vitrina.edad_falsa')",
+    "probabilidad_anual": 0.3,
+    "veces_maximas": 1,
+    "opciones": [
+      {
+        "texto": "opcion.vitrina.instante_antes_de_tiempo.esperar",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.felicidad -= 1",
+          "persona.carino -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.instante_antes_de_tiempo.mentir",
+        "tendencia": "15 + jugador.extraversion / 3 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.bajar_app_mintiendo('app.instante')",
+          "jugador.felicidad += 2",
+          "persona.carino += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.vitrina.mama_se_entera",
+    "con": "apoderado",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad < 18 && jugador.apps_edad_falsa && !jugador.tiene('vitrina.mama_supo')",
+    "opciones": [
+      {
+        "texto": "opcion.vitrina.mama_se_entera.perdon",
+        "tendencia": "20 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.marcar('vitrina.mama_supo')",
+          "jugador.borrar_apps_edad_falsa()",
+          "persona.carino += 2",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.mama_se_entera.todos",
+        "tendencia": "10 + jugador.extraversion / 4 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.marcar('vitrina.mama_supo')",
+          "jugador.perder_celular()",
+          "plantar('semilla.vitrina.celular_3_meses')",
+          "persona.carino -= 1",
+          "jugador.felicidad -= 3",
+          "jugador.marcar('vitrina.castigo_celular')"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.mama_se_entera.negar",
+        "tendencia": "5 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.marcar('vitrina.mama_supo')",
+          "persona.carino -= 1",
+          "jugador.marcar('vitrina.negaste')"
+        ]
+      }
+    ],
+    "probabilidad_anual": 0.5
+  },
+  {
+    "id": "evento.vitrina.mama_te_pilla",
+    "con": "apoderado",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad < 18 && jugador.tiene('vitrina.negaste') && jugador.apps_edad_falsa && jugador.tiene_celular",
+    "efectos": [
+      "jugador.desmarcar('vitrina.negaste')",
+      "jugador.perder_celular()",
+      "plantar('semilla.vitrina.celular_6_meses')",
+      "persona.carino -= 3",
+      "jugador.felicidad -= 4",
+      "jugador.marcar('vitrina.castigo_celular')"
+    ],
+    "probabilidad_anual": 0.6
+  },
+  {
+    "id": "evento.vitrina.celular_devuelto",
+    "semilla": "semilla.vitrina.celular_3_meses",
+    "lugar": "lugar.casa",
+    "efectos": [
+      "jugador.dar_celular()",
+      "jugador.instalar_app('app.mensajito')",
+      "jugador.felicidad += 2",
+      "jugador.desmarcar('vitrina.castigo_celular')"
+    ]
+  },
+  {
+    "id": "evento.vitrina.celular_devuelto_tarde",
+    "semilla": "semilla.vitrina.celular_6_meses",
+    "lugar": "lugar.casa",
+    "efectos": [
+      "jugador.dar_celular()",
+      "jugador.instalar_app('app.mensajito')",
+      "jugador.felicidad += 2",
+      "jugador.desmarcar('vitrina.castigo_celular')"
+    ]
+  },
+  {
+    "id": "evento.vitrina.cuenta_cerrada",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.apps_edad_falsa",
+    "probabilidad_anual": 0.15,
+    "efectos": [
+      "jugador.borrar_apps_edad_falsa()",
+      "jugador.felicidad -= 2",
+      "diario('diario.vitrina.cuenta_cerrada')"
+    ]
+  },
+  {
+    "id": "evento.vitrina.desconocido",
+    "importante": true,
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.apps_edad_falsa && jugador.tiene_app('app.instante')",
+    "probabilidad_anual": 0.1,
+    "veces_maximas": 1,
+    "opciones": [
+      {
+        "texto": "opcion.vitrina.desconocido.contar",
+        "tendencia": "25 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.borrar_apps_edad_falsa()",
+          "jugador.felicidad -= 1",
+          "jugador.marcar('vitrina.conto_desconocido')"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.desconocido.bloquear",
+        "tendencia": "20 + (100 - jugador.extraversion) / 4",
+        "efectos": [
+          "jugador.felicidad -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.desconocido.seguir",
+        "tendencia": "3 + jugador.apertura / 10",
+        "efectos": [
+          "jugador.felicidad -= 6",
+          "jugador.salud -= 2",
+          "jugador.marcar('victima.acoso_en_linea')"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,3 @@
+[
+  { "id": "correo.personal.instante_cuenta_cerrada", "remitente": "remitente.instante", "tema": "personal", "al_anotar": ["diario.vitrina.cuenta_cerrada"] }
+]

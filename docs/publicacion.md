@@ -398,7 +398,12 @@ Riesgos de Google Play revisados el 10-12-2026:
 - Un paquete descargado trae **solo datos y 3D, nunca código** ([abuso de dispositivo y red](https://support.google.com/googleplay/android-developer/answer/9888379)). Los paquetes del juego ya son JSON.
 - Vitrina **no se parece a Play Store ni a App Store**, ni en nombre ni en logo.
 
-Pendiente: bocetos de Vitrina y de la Tienda del menú (con tablero de ideas), y los próximos paquetes de vivencia.
+Bocetos aprobados por Isaias el 12-12-2026: https://claude.ai/artifact/52sCEe9ziauLT9QDYc5xXk, con las ideas 1 (lo que usa tu gente, solo 2 o 3 caras en circulito), 2 (reseñas de tu gente), 3 (anillo de descarga), 4 (app falsa del banco), 5 (permisos), 7 (control parental) y 10 (desinstalar también cuenta). Además, también acordado el 12-12-2026:
+
+- **La vida te avisa y tú bajas la app:** fuera de las de fábrica, ninguna app aparece sola; el banco, un amigo o un aviso te dicen que la bajes, y si no la bajas siempre hay otro camino (en persona o por la web).
+- **Requisitos reales:** todas piden celular; Mensajito, Instante y MiTubo (ver) 13 años; Flechazo 18; Mercado 18 y cuenta en el banco; la app del banco, cuenta en ese banco; Vacante y Mi Techo, nada.
+- **Se puede mentir la edad** en las apps que no la revisan, con riesgos reales: que te cierren la cuenta, que se enteren tus papás y te quiten el celular unos meses, que te escriba alguien peligroso.
+- **Los próximos paquetes de vivencia** (Músico, Tu negocio, Deportista) van, pero después de que el juego esté publicado, sin errores y con su identidad completa.
 
 ---
 
