@@ -1215,7 +1215,8 @@ namespace MistakesLife.Unity.Editor
                             count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-juicio-sentencia.png"));
                             // La noche queda en Tu historia como una parada, con cómo terminó (11-12-2026).
                             court.Choose(court.FraudVerdict()!.Position);
-                            count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-noche-historia.png"), lifeLineYear: -1);
+                            LifeLineEntryView? nightStop = court.LifeLine().Entries.LastOrDefault(e => e.Tag == court.Text("ui.vida_linea.etiqueta.noche"));
+                            count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-noche-historia.png"), lifeLineYear: nightStop?.Year ?? -1);
                         }
                     }
                 }
