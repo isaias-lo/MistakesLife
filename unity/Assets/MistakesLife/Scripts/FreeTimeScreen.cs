@@ -183,8 +183,18 @@ namespace MistakesLife.Unity
             {
                 (presenter.Text("ui.tiempo_libre.base_corto"), "+" + plan.Base, true, null),
             };
-            lines.AddRange(plan.Takes.Select(t => (t.Label, t.AmountLabel, false, (UnityAction?)(() => Open(Tab.Where)))));
-            lines.AddRange(plan.Gives.Select(g => (g.Label, g.AmountLabel, true, (UnityAction?)(() => Open(Tab.Gain)))));
+            UnityAction toWhere = () => Open(Tab.Where);
+            UnityAction toGain = () => Open(Tab.Gain);
+            foreach (FreeTimeLineView take in plan.Takes)
+            {
+                lines.Add((take.Label, take.AmountLabel, false, toWhere));
+            }
+
+            foreach (FreeTimeLineView give in plan.Gives)
+            {
+                lines.Add((give.Label, give.AmountLabel, true, toGain));
+            }
+
             RectTransform receipt = Pieces.Receipt(_body, presenter.Text("ui.tiempo_libre.boleta"), plan.MonthLabel, lines,
                 (presenter.Text("ui.tiempo_libre.total"), plan.Total.ToString(), true), plan.LimitNote.Length > 0 ? plan.LimitNote : null);
             RectTransform stamp = Pieces.ReceiptStamp(receipt, plan.MonthLabel.ToUpperInvariant(), false, clearTitle: true);

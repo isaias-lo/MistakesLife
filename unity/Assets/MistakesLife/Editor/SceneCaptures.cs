@@ -1550,6 +1550,9 @@ namespace MistakesLife.Unity.Editor
             player.Services["servicio.ayuda_casa"] = "servicio.ayuda_casa.sin_ayuda";
             player.GroceryBasketId = "compra.basica";
             player.Stats.Energy = Math.Max(player.Stats.Energy, 60);
+            // Esta vida se adelantó sin los sistemas de la partida: el horario (que marca desde cuándo hay
+            // tiempo libre) se le pone aquí, como lo haría el juego.
+            player.Routine ??= new MistakesLife.Core.Life.Routine("adulto");
             var life = new LifePresenter(session);
             if (life.FreeTimePlan() == null)
             {
