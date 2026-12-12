@@ -173,7 +173,7 @@ namespace MistakesLife.Unity
             if (_card == choices.Recommended)
             {
                 // El juego puede recomendar (quien más te quiere), pero eliges lo que quieras.
-                TextMeshProUGUI tip = UiFactory.Label(body, "★ " + presenter.Text("ui.testamento.recomendada"), TextSize.Note, Theme.Accent, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+                TextMeshProUGUI tip = UiFactory.Label(body, presenter.Text("ui.testamento.recomendada"), TextSize.Note, Theme.Accent, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
                 tip.alignment = TextAlignmentOptions.Center;
             }
 
@@ -371,7 +371,7 @@ namespace MistakesLife.Unity
         private RectTransform OpenShade()
         {
             CloseChooser();
-            _shade = UiFactory.Overlay(_parent, "Tu testamento · elegir", Theme.Shade);
+            _shade = UiFactory.Overlay(_parent, "Tu testamento · elegir", Theme.WillShade);
             VerticalLayoutGroup page = _shade.gameObject.AddComponent<VerticalLayoutGroup>();
             page.childControlWidth = true;
             page.childControlHeight = true;
@@ -379,6 +379,8 @@ namespace MistakesLife.Unity
             page.childForceExpandHeight = true;
             RectTransform body = UiFactory.ScrollColumn(_shade, "Carta", 48, 22);
             ((RectTransform)body.parent!.parent!).GetComponent<Image>().color = Color.clear;
+            // Margen arriba para que el título no quede bajo la barra del celular.
+            body.GetComponent<VerticalLayoutGroup>().padding.top = 120;
             return body;
         }
 
