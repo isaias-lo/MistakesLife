@@ -249,7 +249,7 @@ y en cada comuna, el arriendo típico de cada tipo (en dinero de los paquetes):
 { "id": "vivienda.depto_dos_dormitorios", "forma": "vivienda.departamento", "clase": "media", "m2": 55, "dormitorios": 2, "banos": 1, "pisos_edificio": 15, "detalles": ["detalle.con_ascensor"] }
 ```
 
-Las comunas del mapa de Dónde vives tienen `clase`, el viaje a la pega (`traslado_minutos`, `traslado_como` con su clave de texto y `tardes_traslado`: tardes libres al mes que se van en el viaje, solo para quien trabaja o estudia una carrera), los arriendos de sus viviendas con aviso (solo las de su misma clase) y `gastos_comunes` por tipo. `peso_nacimiento` 0 deja una comuna en el mapa sin que nadie nazca ahí todavía.
+Las comunas del mapa de Dónde vives tienen `clase`, el viaje a la pega (`traslado_minutos`, `traslado_como` con su clave de texto y `tardes_traslado`: tiempos libres al mes que se lleva el viaje, solo para quien trabaja o estudia una carrera), los arriendos de sus viviendas con aviso (solo las de su misma clase) y `gastos_comunes` por tipo. `peso_nacimiento` 0 deja una comuna en el mapa sin que nadie nazca ahí todavía.
 
 ```json
 { "id": "comuna.maipu", "peso_nacimiento": 0, "clase": "media", "traslado_minutos": 50, "tardes_traslado": 1, "traslado_como": "traslado.chile.metro_l5",
@@ -360,8 +360,28 @@ Lo que se paga cada mes porque el jugador lo **contrató** (el plan del celular;
 - `icono` (opcional, D15-3h2): el emoji del servicio en tu presupuesto, siempre junto a su nombre (su PNG de Twemoji va en `unity/Assets/MistakesLife/Resources/Iconos`). Todo servicio con `presupuesto` lo lleva, y `economia.supermercado` lleva el suyo (`"icono": "🛒"`); la prueba `CadaGastoQueSeCambia_TieneSuIconoConSuImagen` lo revisa.
 - **Cambiar un gasto en el presupuesto** (D15-3h2, decisión de Isaias del 04-12-2026): lo que el jugador cambia en Tu presupuesto rige desde el mes siguiente y cada gasto se cambia una sola vez al mes (`BudgetRules`; el cambio espera en `Character.PendingBudget` y empieza al cobrar los gastos del mes). La primera vez que elige un gasto rige al tiro. Cada cambio deja en el diario `diario.presupuesto.<última parte del id>` (`diario.presupuesto.celular`, `diario.presupuesto.compra`): si un correo la escucha con `al_anotar` (la compañía de celular y la de internet confirman el cambio), el comprobante lleva el timbre "Contratado"; si no, "Decidido". Un servicio nuevo con `presupuesto` necesita esa línea en `lang/` y, si en la vida real una empresa lo confirma, su correo. Lo que cambian los efectos (`jugador.contratar`, `jugador.elegir_compra`) sigue rigiendo al tiro.
 - `cantidad` (opcional): una expresión que dice por cuántos se paga cada mes. El jardín se paga por cada hijo chico (`"jugador.hijos_en_casa_entre(0, 3)"`) y el colegio por cada hijo en edad escolar (`"jugador.hijos_en_casa_entre(4, 17)"`). Si da 0, ese mes no se cobra. Si falta, se paga una vez.
-- Servicios que ya existen: `servicio.celular` (prepago, plan, plan_ilimitado) `servicio.transporte` (caminando, bus, bus_y_metro: el pasaje por 44 viajes al mes) `servicio.internet` (basico, rapido; compartido) `servicio.cuentas` (cuidando, normal, sin_cuidar: luz, agua y gas; compartido; no se cobra si el arriendo incluye las cuentas) `servicio.jardin_hijos` (en_casa, publico, particular; por cada hijo de 0 a 3 años; compartido) `servicio.colegio_hijos` (gratuito, copago, particular; por cada hijo de 4 a 17 años; compartido) y, solo en Chile, `servicio.personales` (austero, normal, gustos: ropa, salidas y cuidado personal) y `servicio.arancel` (gratuidad, familia, y por institución `pago_*`, `brecha_*` que es lo que no cubre el CAE, y `mitad_*` al pasarse de la duración formal con gratuidad; solo se cobra mientras estudia).
+- Servicios que ya existen: `servicio.celular` (prepago, plan, plan_ilimitado) `servicio.transporte` (caminando, bus, bus_y_metro: el pasaje por 44 viajes al mes) `servicio.internet` (basico, rapido; compartido) `servicio.cuentas` (cuidando, normal, sin_cuidar: luz, agua y gas; compartido; no se cobra si el arriendo incluye las cuentas) `servicio.jardin_hijos` (en_casa, publico, particular; por cada hijo de 0 a 3 años; compartido) `servicio.colegio_hijos` (gratuito, copago, particular; por cada hijo de 4 a 17 años; compartido) `servicio.compras` (en_persona, a_domicilio: el despacho de dos compras al mes; compartido) `servicio.ayuda_casa` (sin_ayuda, un_dia, media_jornada: trabajadora de casa particular con contrato; compartido) y, solo en Chile, `servicio.personales` (austero, normal, gustos: ropa, salidas y cuidado personal) y `servicio.arancel` (gratuidad, familia, y por institución `pago_*`, `brecha_*` que es lo que no cubre el CAE, y `mitad_*` al pasarse de la duración formal con gratuidad; solo se cobra mientras estudia).
 - Todo país debe tener los servicios y opciones que usan los eventos.
+
+#### Tiempo libre (`tiempo_libre`)
+
+12-12-2026 (acordado con Isaias): cuántos tiempos libres tiene el jugador cada mes para hacer cosas con el tiempo parado. Sale de su vida (`Life.FreeTimeRules.Breakdown`):
+
+```json
+"tiempo_libre": {
+  "base": 16, "tope": 12, "minimo": 1,
+  "causas": [
+    { "id": "tiempo.pega", "icono": "💼", "condiciones": "jugador.trabaja", "cuanto": "8" },
+    { "id": "tiempo.traslado", "icono": "🚇", "condiciones": "jugador.traslado > 0", "cuanto": "jugador.traslado" },
+    { "id": "tiempo.casa", "icono": "🏠", "condiciones": "jugador.tiene('vive_independiente')", "cuanto": "si(jugador.vive_con_pareja, 2, 3)" }
+  ]
+}
+```
+
+- `base`: los de un mes sin nada encima. `tope` (hasta 12) y `minimo`: el total queda entre ellos, aunque pague todo lo que devuelve tiempo o su vida esté llena.
+- `causas`: cada una con su id (`tiempo.`; es la clave de su nombre, y `id.detalle` la de su frase), su emoji (con su imagen en `Resources/Iconos`), cuándo cuenta y `cuanto` se lleva (una expresión). Se muestran de la que más se lleva a la que menos.
+- Lo que devuelve tiempo son los servicios con `"aporta": { "tiempo_libre": n }`.
+- Sin `tiempo_libre`, el jugador de ese país no tiene tiempo libre que gastar. Antes del colegio (sin horario) es 0.
 
 #### Lo que ganas y lo que pierdes con cada gasto (`aporta`, `meses`)
 
@@ -371,7 +391,7 @@ D6-3 (acordado con Isaias el 28-11-2026): cada opción de un servicio y cada com
 { "id": "servicio.cuentas.cuidando", "precio": 90070, "aporta": { "energia": -3, "salud": -1 }, "meses": [6, 7, 8] }
 ```
 
-- `aporta`: de -3 a 3. `animo`, `mente` y `salud` se mueven como con el horario (el ánimo cada semana, la mente y la salud cada mes); `energia` cambia la energía hacia la que lleva su vida; `carino` mueve cada mes el cariño con sus amistades, en las dos direcciones.
+- `aporta`: de -3 a 3. `animo`, `mente` y `salud` se mueven como con el horario (el ánimo cada semana, la mente y la salud cada mes); `energia` cambia la energía hacia la que lleva su vida; `carino` mueve cada mes el cariño con sus amistades, en las dos direcciones; `tiempo_libre` son los tiempos libres que te devuelve cada mes (súper a domicilio, ayuda en la casa, jardín; ver "Tiempo libre").
 - `meses` (opcional): solo aporta en esos meses, de 1 a 12. Por ejemplo, el frío de invierno al cuidar la luz y el gas.
 - Solo cuenta lo que de verdad se cobra ese mes: el servicio contratado con sus `condiciones`, y la compra mientras vive por su cuenta.
 - En Chile y Argentina: cuidar la luz y el gas deja frío en invierno; dejarlas sin cuidar abriga; ir a pie da salud y cansa; internet ayuda a estudiar y trabajar (más el rápido); el plan con gigas libres sube el ánimo; los gastos personales austeros bajan el ánimo y enfrían a las amistades, y los gustos al revés; la compra justa y la con antojos bajan la salud de a poco (la con antojos sube el ánimo). Lo demás se ve en momentos: llegar tarde a la pega en micro o a pie (`evento.llegas_tarde`) y quedarse sin saldo con el prepago (`evento.sin_saldo`). Cuánto mueve cada uno se calibra al final.
@@ -1948,7 +1968,7 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.compartir_arriendo()`, `jugador.dejar_de_compartir()`, `jugador.comparte_arriendo`, `jugador.roomies`, `jugador.cabe_roomie`, `persona.vive_contigo` | La persona del evento se viene a vivir con él como roomie y paga su parte del arriendo y los gastos comunes cada mes (se dividen entre él, su pareja y cada roomie; hasta `roomies_max` y una pieza para cada uno, D7a-2); dejar de compartir (con persona, se va esa; sin persona, se van todos); si comparte con alguien; cuántos roomies tiene; si cabe otro; y si esa persona vive con él |
 | `jugador.creditos_casa_aprobados`, `jugador.bancos_casa_esperando` | Cuántos bancos le preaprobaron el crédito de la casa que eligió, y cuántos todavía no contestan (D7b-1c) |
 | `jugador.hora_medica`, `jugador.lugar_hora` | Si su hora médica es esta semana (o ya pasó sin atenderse), y el lugar de salud de su hora (`nada` si no tiene) (D8-1b) |
-| `jugador.con_licencia`, `jugador.licencia_rechazada`, `jugador.tardes_libres` | Si está con licencia médica esta semana, si su licencia está rechazada y todavía puede reclamar (D8-2a), y cuántas tardes libres le quedan este mes |
+| `jugador.con_licencia`, `jugador.licencia_rechazada`, `jugador.tiempo_libre` (o `jugador.tardes_libres`, el nombre de antes), `jugador.traslado` | Si está con licencia médica esta semana, si su licencia está rechazada y todavía puede reclamar (D8-2a), cuántos tiempos libres le quedan este mes y cuántos se lleva el viaje desde su comuna (0 si no trabaja ni estudia) |
 | `jugador.causa_licencia` | La causa (id del diagnóstico) de la licencia que tiene esta semana, o `''` si no está con licencia (D8-2c; así la pieza muestra las muletas si fue un accidente) |
 | `jugador.invalidez_paso`, `jugador.invalidez`, `jugador.secuela` | El paso de la pensión de invalidez que espera su momento (`'propuesta'`, `'comision'`, `'rechazo'`, `'pega'` o `''`), el grado aprobado (`'parcial'`, `'total'` o `''`) y la secuela que le quedó (`'secuela.x'` o `''`) (D8-3a) |
 | `jugador.tiene_ayuda('ayuda.x')`, `jugador.riesgo_caida_casa` | Si tiene esa ayuda técnica de la invalidez (la compró o se la dio el Estado), y su riesgo al año de caerse en la casa según su secuela y su barra de apoyo (0 sin invalidez) (D8-3b parte 3) |

@@ -491,6 +491,10 @@ namespace MistakesLife.Unity
             {
                 Pieces.Clipping(_body, presenter.Text("ui.accion.cuando", result.DateLabel) + " · " + result.Title, result.Text);
                 Pieces.Changes(_body, result.Changes.Select(c => (c.Label, c.IsGood)));
+                if (result.TiredNote != null)
+                {
+                    UiFactory.Label(_body, result.TiredNote, TextSize.Note, Theme.Accent);
+                }
             }
 
             Pieces.Section(_body, presenter.Text("ui.lugar.hacer"), presenter.FreeTime()?.Label);
@@ -514,7 +518,7 @@ namespace MistakesLife.Unity
                     }
 
                     Draw(fresh, done);
-                });
+                }, action.FreeTimeCost);
             }
 
             foreach (ActionView request in card.Requests)

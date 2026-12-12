@@ -871,5 +871,11 @@
   "ui.tiempo_libre.te_quedan": "Te quedan {0} de {1}",
   "ui.tiempo_libre.grupo.trabajo": "El laburo",
   "ui.tiempo_libre.minimo": "Tu vida está llena, pero siempre te queda {0} para vos.",
-  "ui.tiempo_libre.por_que.nada": "Nada se lleva tu tiempo este mes: es todo tuyo."
+  "ui.tiempo_libre.por_que.nada": "Nada se lleva tu tiempo este mes: es todo tuyo.",
+  "ui.tiempo_libre.vuelve": "Lo que no uses no se guarda: el mes que viene vuelve entero.",
+  "ui.tiempo_libre.para_ti": "para vos quedan {0}",
+  "ui.tiempo_libre.nada_devuelve": "Por ahora nada. En Ganar tiempo ves qué podés pagar para tener más.",
+  "ui.tiempo_libre.sin_elegir": "Todavía no elegís",
+  "ui.tiempo_libre.energia": "El tiempo dice cuántas cosas hacés; la energía, qué tan bien te salen. Si estás sin energía, lo bueno rinde la mitad.",
+  "ui.tiempo_libre.lo_que_hiciste": "En qué lo usaste"
 }

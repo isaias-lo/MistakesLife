@@ -12,7 +12,7 @@ Este documento junta todo lo que Isaias y Claude acordaron el 16 de noviembre de
 ## Resumen
 
 - **El tiempo avanza por mes**, con un botón para avanzar un año, y siempre avanza el período completo: lo importante se junta y sale seguido al final, el momento clave primero. La fecha, la edad y el curso siempre se ven.
-- **Con el tiempo parado el jugador actúa** en sus módulos: estudiar, hablar con alguien, pedir un aumento, ir al médico. Cada acción gasta tardes libres del mes y da una mejora o un empeoramiento al tiro.
+- **Con el tiempo parado el jugador actúa** en sus módulos: estudiar, hablar con alguien, pedir un aumento, ir al médico. Cada acción gasta tiempo libre del mes y da una mejora o un empeoramiento al tiro.
 - **Nueve grupos** ordenan todo: Tu gente, Estudios y trabajo, Dinero, Dónde vives, Compras, Salud, Celular, Trámites y leyes, Tu historia.
 - **Pantalla principal aprobada:** 3D arriba, lo que pasa abajo, cinco barras grandes con ícono propio y porcentaje, botones Un mes y Un año, y el círculo chico de Volver al pasado.
 - **Estilo adulto y legible**, nunca infantil. Se toman las cualidades de BitLife (claro, rápido, con sonido en cada acción) pero con la profundidad que a BitLife le falta, y sin copiar su aspecto.
@@ -27,7 +27,7 @@ Este documento junta todo lo que Isaias y Claude acordaron el 16 de noviembre de
 - **El tiempo no se corta a mitad (pedido de Isaias del 10-12-2026).** Antes, apretar mes paraba a las 2 semanas y apretar año paraba a los 3 meses, en el momento importante: confundía y cansaba. Ahora los momentos que pasan en el período se juntan y, al cerrarlo, salen todos seguidos (3, 4, 5 o 6, como With Life y BitLife), con el momento clave primero, luego lo marcado "importante" (lo que también detiene la Vida ágil) y después por fecha; cada uno dice cuándo pasó. Como mucho se juntan 6: con 6 esperando no llegan más ese período. Solo la muerte del jugador o una cita que él agendó cortan el período antes.
 - **Lo de la rutina que tiene fecha** (prepararse o copiar en la prueba anunciada, la tarea o la entrega de la pega) no puede esperar al cierre, porque la prueba o la tarea llegan antes. Al avanzar por mes o año lo decide la costumbre en su semana, según los rasgos (nunca al azar); quien quiere decidirlo avanza por semana. Lo que el jugador agendó (ir a ver una casa, la entrevista, la hora médica, la cita) no espera: el período termina en la semana de esa cita y la tanda sale ahí, porque lo agendaste tú y tiene su fecha. Si al cierre un momento ya no se puede vivir (perdiste la pega, terminaste con tu pareja, o lo que elegiste en otro momento de la tanda lo cambió), se cae sin pasar nada.
 - **Siempre a la vista:** fecha, edad y curso o cargo, para que el jugador nunca se pierda en el tiempo.
-- **Con el tiempo parado** el jugador entra a sus módulos y actúa. Las tardes libres de su horario son el presupuesto real de esas acciones: si su semana está llena, puede hacer menos cosas.
+- **Con el tiempo parado** el jugador entra a sus módulos y actúa. Su **tiempo libre** del mes es el presupuesto real de esas acciones: si su vida está llena (pega, estudio, casa, hijos chicos), puede hacer menos cosas.
 
 El núcleo sigue avanzando de a una semana por dentro; "Un mes" y "Un año" son varias semanas seguidas (`LifeSession.AdvancePeriod`) y los momentos esperan juntos al final. Las herramientas y pruebas pueden seguir avanzando como antes (`LifeSession.Advance`, que se detiene en el momento).
 
@@ -124,7 +124,7 @@ Bocetos: https://claude.ai/artifact/PuJhYhmY4D8ZYbTmacKJfi. Isaias decidió:
 | Salud | corazón con pulso | |
 | Inteligencia | ampolleta | |
 | Apariencia | estrella | Se hereda de la mamá y el papá (más el azar de la partida). Cambia con deporte, sueño, carrete y salud; sube en la juventud y baja desde los 45. Pesa al buscar pega |
-| Energía | rayo | Baja con la pega, el estudio, un horario lleno, los hijos chicos y la enfermedad; sube con tardes libres, dormir temprano y vacaciones. Con los años cuesta más recuperarla. Bajo 30 rindes menos. La batería del celular la refleja |
+| Energía | rayo | Baja con la pega, el estudio, un horario lleno, los hijos chicos y la enfermedad; sube con tiempo libre, dormir temprano y vacaciones. Con los años cuesta más recuperarla. Bajo 30 rindes menos. La batería del celular la refleja |
 
 Colores según el nivel (ver "Identidad visual": verde desde 60, tinta clara entre 35 y 59, rojo bajo 35). **Reputación** existe como barra aparte. **Fama** queda preparada pero apagada hasta que lleguen MiTubo y Mercado. Los **talentos heredables** quedan para más adelante.
 
@@ -248,6 +248,16 @@ Con el tiempo parado, cada grupo ofrece acciones que **dan resultado al tiro** (
 
 Isaias eligió (17-11-2026) **el contador del mes**: "Te quedan 5 tardes libres", y cada acción gasta una. El número sale del horario real: los bloques vacíos o con tiempo muerto (tele, celular). También eligió que las acciones vivan **dentro de cada grupo** (boceto D3Grupo), con una franja del contador en la pantalla principal (boceto D3Contador) y el resultado al tiro (boceto D3Resultado). Las primeras acciones son estudiar para la prueba, repasar, estudiar con un compañero, juntarte con un amigo, salir con tu pareja, pasar la tarde con tu hijo, hacer deporte y descansar. Pedir un aumento ya está en la pega. Ir al médico llega con Salud (D8), porque necesita la previsión y las listas de espera reales.
 
+### Tiempo libre (acordado con Isaias el 12-12-2026)
+
+Reemplaza a las "tardes libres" (las fichas se entendían como tardes o noches y confundían). Un solo nombre en todo el juego: **tiempo libre**, contado como "3 tiempos libres". **El tiempo dice cuántas cosas haces; la energía, qué tan bien te salen.**
+
+- **De dónde sale:** de tu vida, no de un horario. Cada país dice cuántos tiene un mes sin nada encima (`tiempo_libre.base`, hoy 16) y lo que se lleva cada cosa: el colegio, los estudios, la pega (la jornada del país), el viaje desde tu comuna, los hijos chicos y en el colegio, la casa si vives por tu cuenta (menos en pareja) y la salud baja. Queda entre el mínimo (1: siempre algo para ti) y el tope (12). Medido en 60 vidas: con pega y casa propia, 4 al mes (2 a 6); con pega viviendo con tu familia, 7; con un hijo chico, 2; en el colegio, 10; jubilado, 9.
+- **Ganar tiempo pagando:** los servicios del presupuesto con `"aporta": {"tiempo_libre": n}` devuelven tiempo cada mes y se cobran todos los meses: súper a domicilio (+1), ayuda en la casa un día (+2) o media jornada (+3), jardín para los hijos chicos (+2). Todo con su costo y algo malo; el precio sale del sueldo mínimo y las cotizaciones reales (ver SOURCES.md de cada país).
+- **La energía:** si estás bajo 30, lo bueno de lo que haces rinde la mitad, y el resultado lo dice ("Estabas sin energía: lo bueno te rindió la mitad").
+- **Cómo se ve:** el **reloj de la tarde** (ícono B) en **rosa de la tarde** (color 3: #F4A3A8 en oscuro, #A8434B en claro), siempre con su número (el color nunca solo). Va en la cabecera debajo de tu plata, en la franja de la pantalla principal, en el costo de cada acción, en pedir hora, ir a ver una casa y en las respuestas de las cartas. Piezas: `Pieces.FreeTimeChip`, `FreeTimeClocks`, `FreeTimeMonthBar`, `FreeTimeCause`, `WithFreeTime` (`Pieces.FreeTime.cs`).
+- **Tu tiempo libre** (se abre tocando el reloj rosa): tres pestañas. *Este mes*: los relojes que quedan en grande, la boleta del mes con cada causa y su signo (timbrada con el mes) y en qué lo usaste. *A qué se va*: tu mes repartido en una barra (cada cosa su tramo, lo tuyo en rosa) y cada causa con su frase. *Ganar tiempo*: lo que puedes pagar cada mes; cada opción abre una carta al centro con el fondo bloqueado, y al activarla se timbra el comprobante. Rige el mes que viene, como todo el presupuesto.
+
 ## Tu gente y la pareja
 
 **Cómo se ve (D15-3, aprobado por Isaias el 29-11-2026):** cada persona tiene su **foto carnet**: su busto en 3D, con su misma cara y ropa, sobre un fondo liso y chica. Sirve igual para tu mamá que para alguien que viste una vez, y quien murió sale en blanco y negro. La lista parte con cuántos cercanos tienes, en número grande, y cuatro filas; el resto, los conocidos y la gente que podrías conocer van detrás de un toque. La ficha de una persona va toda en una página: foto carnet, la barra de lo unidos que son, su ficha de expediente (lo que no sabes de ella dice "todavía no lo sabes"), lo que pueden hacer en filas y lo vivido en recortes. Las acciones de todos los grupos van en filas: a la derecha lo que cuestan y abajo lo que traen, verde lo bueno y rojo lo malo.
@@ -275,7 +285,7 @@ Isaias eligió (17-11-2026) **el contador del mes**: "Te quedan 5 tardes libres"
 
 ### Acciones
 
-Hay acciones base (hablar, invitar a salir, pedir ayuda) y otras que **nacen de lo vivido** juntos (recomendarlo en tu pega, ser socios, vivir juntos). Todas gastan tardes libres.
+Hay acciones base (hablar, invitar a salir, pedir ayuda) y otras que **nacen de lo vivido** juntos (recomendarlo en tu pega, ser socios, vivir juntos). Todas gastan tiempo libre.
 
 ### La gente actúa sola
 
@@ -309,7 +319,7 @@ Isaias aprobó la opción B de D5c (bocetos en https://claude.ai/artifact/6m1J7W
 1. **Estudios** abre tu sala o tu aula, más grande. Tocas a un compañero y abajo salen sus opciones (conversar, estudiar juntos, invitarlo). Tocas tu libreta y ves tus notas; tocas la pizarra y ves lo que viene.
 2. **Trabajo** abre la oficina. Tocas a tu jefa y puedes pedirle un aumento o tus vacaciones; tu agenda muestra las tareas del mes; la cocina y los avisos también se tocan.
 3. **Tu gente** abre un mapa chico de tu barrio con lugares reales: tu casa, la plaza, el parque, el mall con cine, el gimnasio, un café, la casa de tus amigos y tu colegio (un bar cuando eres adulto). Tocas un lugar, eliges **qué hacer** y **con quién**, y la salida se ve en la escena con esa persona (por ejemplo, el cine con tu amigo, o una cita).
-4. **Cada opción dice lo que cuesta y lo que trae:** tardes libres, energía y plata (con los precios reales del país), y lo bueno que puede traer (más relación, felicidad, apariencia).
+4. **Cada opción dice lo que cuesta y lo que trae:** tiempo libre (con el reloj rosa), energía y plata (con los precios reales del país), y lo bueno que puede traer (más relación, felicidad, apariencia).
 5. **"Con quién" no es una lista larga:** salen 3 sugeridos grandes, cada uno con un motivo real ("le encanta el cine", "hace meses no salen"), y un botón para elegir a otra persona con buscador, pestañas por grupo (amigos, familia, pareja, curso, conocidos) y filas grandes, primero los más cercanos.
 6. **La lista con nombres sigue** como respaldo, debajo, para quien la prefiera.
 
@@ -403,7 +413,7 @@ La vida la ponen **el movimiento, los papeles de verdad y los datos que cuentan 
 - **Roomies:** con gente que conoces (amigos, hermanos, compañeros de la u o la pega), que acepta según el cariño y su plata, y también con desconocidos por un aviso de "busco roomie", con lo que pasa de verdad (que no pague su parte, el ruido, que se vaya antes). Primero se muestran los conocidos.
 - **Lo que piden para arrendar, como en Chile de verdad:** liquidaciones de sueldo, ganar 3 veces el arriendo, no estar en DICOM, un mes de garantía y un mes por adelantado, y la comisión del corredor si es por corredora. Si no te alcanza: aval (tu mamá, por ejemplo) o arrendar directo al dueño, que pide menos.
 - **El barrio vivo:** al mudarte cambia la calle en 3D (casas, veredas, árboles, autos, almacenes o malls según la comuna), hay una ficha de la comuna con datos reales (delitos, áreas verdes, colegios, salud) y vecinos con nombre con momentos del barrio (la feria, la junta de vecinos, un robo según la tasa real de la comuna).
-- **El viaje a la pega o al estudio cuenta:** el tiempo real de traslado según la comuna gasta tardes libres y cansa. Más adelante se verá si conviene medirlo en tardes o en energía.
+- **El viaje a la pega o al estudio cuenta:** el tiempo real de traslado según la comuna se lleva tiempo libre cada mes y cansa (decidido el 12-12-2026: se mide en tiempo libre; la energía dice qué tan bien te sale lo que haces).
 - Por ahora el 3D sigue con Blender; Isaias buscará más adelante un formato de diseño más profesional.
 - **Bocetos de D7a aprobados el 28-11-2026** (https://claude.ai/artifact/HABn7tVsxU6HLBT2cBZMK7): el mapa es una maqueta 3D de la ciudad con etiquetas grandes (opción B); los avisos son una lista como en un portal con la foto 3D chica (opción A) y la vivienda en 3D grande al abrir el aviso; la ficha de la comuna, el aviso con "lo que te piden", la respuesta con salidas (aval, roomie que suma su sueldo, dueño directo), los roomies y tu casa con vecinos quedan como en los bocetos. Las 9 viviendas con esos tamaños son la base. La identidad visual se está rediseñando aparte (D14).
 

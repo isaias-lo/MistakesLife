@@ -55,5 +55,22 @@
   "ui.tiempo_libre.hecho.vecino": "Hablar con un vecino",
   "ui.tiempo_libre.hecho.medico": "Ir al médico",
   "ui.tiempo_libre.hecho.tramite_salud": "Un trámite de salud",
-  "ui.tiempo_libre.hecho.otro": "Otra cosa"
+  "ui.tiempo_libre.hecho.otro": "Otra cosa",
+  "ui.tiempo_libre.base_corto": "Un mes sin nada encima",
+  "ui.tiempo_libre.boleta": "La cuenta de tu tiempo",
+  "ui.tiempo_libre.lo_que_hiciste": "En qué lo usaste",
+  "ui.tiempo_libre.usaste_n": "{0} usados",
+  "ui.tiempo_libre.de_n": "de {0}",
+  "ui.tiempo_libre.vuelve": "Lo que no uses no se guarda: el mes que viene vuelve entero.",
+  "ui.tiempo_libre.que_es_titulo": "¿Qué es el tiempo libre?",
+  "ui.tiempo_libre.energia": "El tiempo dice cuántas cosas haces; la energía, qué tan bien te salen. Si estás sin energía, lo bueno rinde la mitad.",
+  "ui.tiempo_libre.para_ti": "para ti quedan {0}",
+  "ui.tiempo_libre.nada_devuelve": "Por ahora nada. En Ganar tiempo ves qué puedes pagar para tener más.",
+  "ui.tiempo_libre.al_mes": "al mes",
+  "ui.tiempo_libre.ir_a_ganar": "Ver cómo ganar tiempo",
+  "ui.tiempo_libre.ganar_titulo": "Paga para que otro lo haga",
+  "ui.tiempo_libre.tope_n": "Lo más que se puede tener son {0}.",
+  "ui.tiempo_libre.hoy": "Hoy: {0}",
+  "ui.tiempo_libre.sin_elegir": "Todavía no eliges",
+  "ui.tiempo_libre.ahora_no": "Ahora no"
 }

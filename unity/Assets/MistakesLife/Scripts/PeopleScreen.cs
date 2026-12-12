@@ -241,7 +241,13 @@ namespace MistakesLife.Unity
             {
                 Pieces.Clipping(_body, presenter.Text("ui.accion.cuando", result.DateLabel) + " · " + result.Title, result.Text);
                 Pieces.Changes(_body, result.Changes.Select(c => (c.Label, c.IsGood)));
-                UiFactory.Label(_body, result.FreeTime.Label, TextSize.Note, Theme.MutedInk);
+                if (result.TiredNote != null)
+                {
+                    // Sin energía, lo bueno rindió la mitad (12-12-2026): se dice, no se adivina.
+                    UiFactory.Label(_body, result.TiredNote, TextSize.Note, Theme.Accent);
+                }
+
+                Pieces.FreeTimeChipLine(_body, result.FreeTime.Label, filled: result.FreeTime.Left > 0);
             }
 
             if (card.Facts.Count > 0)
@@ -308,7 +314,7 @@ namespace MistakesLife.Unity
                     {
                         DrawCard(fresh, result);
                     }
-                });
+                }, action.FreeTimeCost);
             }
 
             foreach (ActionView request in card.Requests)

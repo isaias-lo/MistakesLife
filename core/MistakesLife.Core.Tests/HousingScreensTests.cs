@@ -60,7 +60,7 @@ namespace MistakesLife.Core.Tests
 
             Assert.Equal("Maipú", profile.Name);
             Assert.Equal("Metro Línea 5 y Línea 1 · 50 min", profile.CommuteLabel);
-            Assert.Equal("El viaje te quita 1 tarde libre al mes", profile.CommuteNote);
+            Assert.Equal("El viaje te quita 1 tiempo libre al mes", profile.CommuteNote);
             Assert.Contains("avisos este mes", profile.RentsLabel);
             Assert.Contains(" a $", profile.RangeLabel);
         }
