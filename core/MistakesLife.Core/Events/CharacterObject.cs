@@ -318,6 +318,10 @@ namespace MistakesLife.Core.Events
                     return Value.FromText(_character.Disability?.SequelId ?? string.Empty);
                 case "riesgo_caida_casa":
                     return Value.FromNumber(MistakesLife.Core.Health.DisabilityAidRules.HomeFallRisk(((EventScope)scope).Content, _character));
+                case "traslado":
+                    // Los tiempos libres que se lleva el viaje a la pega o al estudio desde su comuna (D7a).
+                    return Value.FromNumber(Economy.ListingRules.CommuteAfternoons(((EventScope)scope).Content, _character));
+                case "tiempo_libre":
                 case "tardes_libres":
                     return Value.FromNumber(FreeTimeRules.Left(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "companeros":

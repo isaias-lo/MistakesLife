@@ -83,7 +83,7 @@
   "ui.salud.medico.oficio.m": "Médico general",
   "ui.salud.gratis": "Gratis",
   "ui.salud.ya_tienes_hora": "Ya tienes una hora pedida",
-  "ui.salud.sin_tardes": "No te quedan tardes libres este mes para ir",
+  "ui.salud.sin_tardes": "No te queda tiempo libre este mes para ir",
   "ui.salud.menor": "A tu edad, la hora la piden tus papás",
   "ui.salud.desde": "Desde {0}",
   "ui.salud.espera.esta_semana": "Te atienden esta semana",

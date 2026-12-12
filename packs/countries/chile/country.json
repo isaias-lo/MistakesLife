@@ -142,6 +142,19 @@
     "ley.genero_registral_no_binario": false,
     "ley.pension_garantizada_edad": 65
   },
+  "tiempo_libre": {
+    "base": 16, "tope": 12, "minimo": 1,
+    "causas": [
+      { "id": "tiempo.colegio", "icono": "🎒", "condiciones": "jugador.en_clases", "cuanto": "6" },
+      { "id": "tiempo.estudios", "icono": "📚", "condiciones": "jugador.estudia != nada", "cuanto": "6" },
+      { "id": "tiempo.pega", "icono": "💼", "condiciones": "jugador.trabaja", "cuanto": "8" },
+      { "id": "tiempo.traslado", "icono": "🚇", "condiciones": "jugador.traslado > 0", "cuanto": "jugador.traslado" },
+      { "id": "tiempo.hijos_chicos", "icono": "🍼", "condiciones": "jugador.hijos_en_casa_entre(0, 5) > 0", "cuanto": "2 + 2 * jugador.hijos_en_casa_entre(0, 5)" },
+      { "id": "tiempo.hijos_colegio", "icono": "🧒", "condiciones": "jugador.hijos_en_casa_entre(6, 13) > 0", "cuanto": "jugador.hijos_en_casa_entre(6, 13)" },
+      { "id": "tiempo.casa", "icono": "🏠", "condiciones": "jugador.tiene('vive_independiente')", "cuanto": "si(jugador.vive_con_pareja, 2, 3)" },
+      { "id": "tiempo.salud", "icono": "🩺", "condiciones": "jugador.salud < 40", "cuanto": "2" }
+    ]
+  },
   "economia": {
     "inflacion": {
       "regimen_inicial": "economia.inflacion.estable",
@@ -297,10 +310,19 @@
         { "id": "servicio.cuentas.normal", "precio": 134690 },
         { "id": "servicio.cuentas.sin_cuidar", "precio": 246247, "aporta": { "animo": 1 }, "meses": [6, 7, 8] }
       ] },
+      { "id": "servicio.compras", "icono": "🛒", "presupuesto": "casa", "condiciones": "jugador.tiene('vive_independiente')", "compartido": true, "opciones": [
+        { "id": "servicio.compras.en_persona", "precio": 0 },
+        { "id": "servicio.compras.a_domicilio", "precio": 7980, "aporta": { "tiempo_libre": 1 } }
+      ] },
+      { "id": "servicio.ayuda_casa", "icono": "🧹", "presupuesto": "casa", "condiciones": "jugador.tiene('vive_independiente') && jugador.edad >= 18", "compartido": true, "opciones": [
+        { "id": "servicio.ayuda_casa.sin_ayuda", "precio": 0 },
+        { "id": "servicio.ayuda_casa.un_dia", "precio": 112000, "aporta": { "tiempo_libre": 2 } },
+        { "id": "servicio.ayuda_casa.media_jornada", "precio": 295000, "aporta": { "tiempo_libre": 3 } }
+      ] },
       { "id": "servicio.jardin_hijos", "cantidad": "jugador.hijos_en_casa_entre(0, 3)", "compartido": true, "opciones": [
         { "id": "servicio.jardin_hijos.en_casa", "precio": 0 },
-        { "id": "servicio.jardin_hijos.publico", "precio": 0 },
-        { "id": "servicio.jardin_hijos.particular", "precio": 427957 }
+        { "id": "servicio.jardin_hijos.publico", "precio": 0, "aporta": { "tiempo_libre": 2 } },
+        { "id": "servicio.jardin_hijos.particular", "precio": 427957, "aporta": { "tiempo_libre": 2 } }
       ] },
       { "id": "servicio.colegio_hijos", "cantidad": "jugador.hijos_en_casa_entre(4, 17)", "compartido": true, "opciones": [
         { "id": "servicio.colegio_hijos.gratuito", "precio": 0 },
@@ -445,7 +467,7 @@
           { "id": "tarjeta.chile.platinum", "renta_minima": 900000, "puntaje_minimo": 600, "cupo_veces_sueldo": 2.5 },
           { "id": "tarjeta.chile.black", "renta_minima": 1600000, "puntaje_minimo": 600, "cupo_veces_sueldo": 3 }
         ],
-        "gastos": ["supermercado", "plan_salud", "servicio.celular", "servicio.internet", "servicio.cuentas", "servicio.transporte", "servicio.personales", "servicio.jardin_hijos", "servicio.colegio_hijos", "servicio.preu", "servicio.arancel"],
+        "gastos": ["supermercado", "plan_salud", "servicio.celular", "servicio.internet", "servicio.cuentas", "servicio.transporte", "servicio.personales", "servicio.compras", "servicio.ayuda_casa", "servicio.jardin_hijos", "servicio.colegio_hijos", "servicio.preu", "servicio.arancel"],
         "diario_aprobada": "diario.chile.banco.tarjeta_aprobada",
         "diario_minimo": "diario.chile.banco.tarjeta_minimo"
       },

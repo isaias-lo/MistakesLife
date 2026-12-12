@@ -11,15 +11,19 @@ namespace MistakesLife.Core.Content
     /// </summary>
     public abstract class HouseholdChoiceDefinition
     {
-        /// <summary>Lo que puede mover una opción: lo mismo que el horario (ver <see cref="ActivityDefinition"/>).</summary>
-        public static readonly string[] Contributions = { "animo", "mente", "salud", "energia", "carino" };
+        /// <summary>
+        /// Lo que puede mover una opción: lo mismo que el horario (ver <see cref="ActivityDefinition"/>)
+        /// y el tiempo libre que te devuelve al mes (12-12-2026: súper a domicilio, ayuda en la casa).
+        /// </summary>
+        public static readonly string[] Contributions = { "animo", "mente", "salud", "energia", "carino", "tiempo_libre" };
 
         /// <summary>Lo máximo que una opción puede mover, para arriba o para abajo (como un bloque del horario).</summary>
         public const int MaxContribution = 3;
 
         /// <summary>
         /// Cuánto mueve mientras la paga, de -3 a 3, igual que un bloque del horario:
-        /// <c>animo</c>, <c>mente</c>, <c>salud</c>, <c>energia</c> y <c>carino</c> (con sus amistades).
+        /// <c>animo</c>, <c>mente</c>, <c>salud</c>, <c>energia</c>, <c>carino</c> (con sus amistades) y
+        /// <c>tiempo_libre</c> (tiempos libres que te devuelve cada mes).
         /// </summary>
         [JsonProperty("aporta")]
         public Dictionary<string, int> Contributes { get; set; } = new Dictionary<string, int>();

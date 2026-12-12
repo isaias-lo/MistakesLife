@@ -1307,6 +1307,39 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>El tiempo libre del país (12-12-2026): base, tope y causas con id, condición y cuánto.</summary>
+        private void ValidateFreeTime(string where, FreeTimeDefinition? freeTime)
+        {
+            if (freeTime == null)
+            {
+                return;
+            }
+
+            where += ", tiempo_libre";
+            if (freeTime.Base < 0 || freeTime.Min < 0 || freeTime.Max < freeTime.Min || freeTime.Max > Life.FreeTimeRules.MaxPerMonth)
+            {
+                _errors.Add(new ContentError(where, $"base y minimo no pueden ser negativos; el tope va del minimo a {Life.FreeTimeRules.MaxPerMonth}."));
+            }
+
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (FreeTimeCauseDefinition cause in freeTime.Causes)
+            {
+                string causeWhere = $"{where}, {cause.Id}";
+                CheckId(causeWhere, cause.Id, "tiempo.");
+                if (!seen.Add(cause.Id))
+                {
+                    _errors.Add(new ContentError(causeWhere, "causa repetida."));
+                }
+
+                cause.CompiledConditions = CompileCondition(causeWhere, cause.Conditions);
+                cause.CompiledAmount = CompileCondition(causeWhere + " (cuanto)", cause.Amount);
+                if (cause.CompiledAmount == null && string.IsNullOrWhiteSpace(cause.Amount))
+                {
+                    _errors.Add(new ContentError(causeWhere, "falta cuanto."));
+                }
+            }
+        }
+
         /// <summary>La noche del país (D8-E2): vueltas con id, precio y riesgos entre 0 y 1.</summary>
         private void ValidateNight(string where, NightDefinition? night)
         {
@@ -1412,6 +1445,7 @@ namespace MistakesLife.Core.Content
             ValidateIncomeDistribution(where, country.Economy?.IncomeDistribution);
             ValidateSealOdds(where, country.SealOdds);
             ValidateNight(where, country.Night);
+            ValidateFreeTime(where, country.FreeTime);
             ValidateFraud($"{where}, noche.fraude", country, country.Night?.Fraud);
             if (country.SchoolYearStart != null)
             {
@@ -3463,6 +3497,15 @@ namespace MistakesLife.Core.Content
                         .Concat(disabilityRules.Aids.SelectMany(a => new[] { a.Id, a.Id + ".detalle" }))
                         .Concat(disabilityRules.Sequels.SelectMany(q => q.Can.Concat(q.Cannot)))
                         .Concat(disabilityRules.StateAid == null ? Array.Empty<string>() : new[] { disabilityRules.StateAid.Id }))
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+                }
+
+                if (country.FreeTime != null)
+                {
+                    // El tiempo libre (12-12-2026): el nombre y la explicación de cada causa.
+                    foreach (string key in country.FreeTime.Causes.SelectMany(c => new[] { c.Id, c.Id + ".detalle" }))
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                     }

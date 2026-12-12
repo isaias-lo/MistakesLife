@@ -1,60 +1,89 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
+using MistakesLife.Core.Economy;
+using MistakesLife.Core.Events;
 using MistakesLife.Core.Time;
 using MistakesLife.Core.Worlds;
 
 namespace MistakesLife.Core.Life
 {
     /// <summary>
-    /// Las tardes libres del mes, el presupuesto de lo que el jugador hace con el tiempo parado
-    /// (D3; Isaias eligió el contador del mes el 17-11-2026). Salen de su horario real: cada bloque
-    /// de la semana (una tarde o una noche) que está vacío o con tiempo muerto (la tele, el
-    /// celular: "tiempo_libre" en actividades/) es una tarde libre que puede usar este mes. Si su
-    /// semana está llena de deporte, amigos o hijos, le quedan menos; si la pega o la U lo dejan
-    /// sin energía, igual tiene las tardes, pero cansado rinde menos. Desde D7a, el viaje a la pega o
-    /// al estudio se lleva tardes según la comuna donde vive ("tardes_traslado").
+    /// El tiempo libre del mes (acordado con Isaias el 12-12-2026; antes "tardes libres", D3):
+    /// cuántas cosas para ti puede hacer el jugador este mes. Sale de su vida, no de un horario:
+    /// el país dice cuánto tiene un mes sin nada encima (<see cref="FreeTimeDefinition.Base"/>) y
+    /// cuánto se lleva cada cosa (la pega, el colegio, el viaje, los hijos chicos, la casa). Lo
+    /// que paga cada mes para ganar tiempo (súper a domicilio, ayuda en la casa, jardín) se lo
+    /// devuelve (<c>"aporta": {"tiempo_libre": n}</c> en los servicios). Queda entre el mínimo y el
+    /// tope del país. El tiempo dice cuántas cosas haces; la energía, qué tan bien te salen.
     /// </summary>
     public static class FreeTimeRules
     {
-        /// <summary>Lo más que puede tener en un mes, aunque su semana esté vacía.</summary>
-        public const int MaxPerMonth = 10;
+        /// <summary>Lo más que un país puede poner de tope (un tiempo libre es una salida, una tarde para ti).</summary>
+        public const int MaxPerMonth = 12;
+
+        /// <summary>La clave con que un servicio devuelve tiempo libre ("aporta").</summary>
+        public const string GainKey = "tiempo_libre";
 
         /// <summary>El mes de una fecha, como un solo número (año y mes).</summary>
         public static int MonthKey(GameDate date) => (date.Year * 12) + date.Month;
 
-        /// <summary>Las tardes libres que deja su horario este mes (0 si no tiene horario).</summary>
-        public static int Total(ContentDatabase content, Character character)
+        /// <summary>Los tiempos libres de este mes (0 si todavía no tiene horario, antes del colegio).</summary>
+        public static int Total(World world, ContentDatabase content, Character character) =>
+            Breakdown(world, content, character).Total;
+
+        /// <summary>De dónde salen sus tiempos libres este mes: la base, lo que se lleva y lo que devuelve.</summary>
+        public static FreeTimeBreakdown Breakdown(World world, ContentDatabase content, Character character)
         {
-            Routine? routine = character.Routine;
-            if (routine == null)
+            FreeTimeDefinition? rules = character.Residence == null ? null : content.GetCountry(character.Residence.CountryId).FreeTime;
+            if (character.Routine == null || rules == null)
             {
-                return 0;
+                return FreeTimeBreakdown.None;
             }
 
-            int free = 0;
-            foreach (string? slot in routine.Slots)
+            var scope = new EventScope(world, content, character, null, readOnly: true);
+            var takes = new List<FreeTimeLine>();
+            foreach (FreeTimeCauseDefinition cause in rules.Causes)
             {
-                ActivityDefinition? activity = slot == null ? null : content.Activity(slot);
-                if (slot == null || activity == null || activity.IsFreeTime)
+                if (cause.CompiledAmount == null || (cause.CompiledConditions != null && !cause.CompiledConditions.IsTrue(scope)))
                 {
-                    free++;
+                    continue;
+                }
+
+                int amount = (int)Math.Round(cause.CompiledAmount.Evaluate(scope).AsNumber("cuanto de " + cause.Id));
+                if (amount > 0)
+                {
+                    takes.Add(new FreeTimeLine(cause.Id, cause.Icon, -amount));
                 }
             }
 
-            // El viaje a la pega o al estudio se lleva tardes (D7a): más desde las comunas lejos.
-            return Math.Max(0, Math.Min(MaxPerMonth, free) - Economy.ListingRules.CommuteAfternoons(content, character));
+            var gives = new List<FreeTimeLine>();
+            int month = world.Date.Month;
+            foreach (ActiveChoice choice in HouseholdChoiceRules.Active(world, content, character))
+            {
+                int amount = choice.Choice.Contribution(GainKey, month);
+                if (amount != 0)
+                {
+                    string icon = ServiceRules.ServicesFor(content, character).FirstOrDefault(s => s.Id == choice.ItemId)?.Icon ?? string.Empty;
+                    gives.Add(new FreeTimeLine(choice.OptionId, icon, amount, choice.ItemId));
+                }
+            }
+
+            return new FreeTimeBreakdown(rules.Base, rules.Min, rules.Max,
+                takes.OrderBy(t => t.Amount).ToList(), gives.OrderByDescending(g => g.Amount).ToList());
         }
 
         /// <summary>Lo que ya usó este mes (nada si lo último que usó fue de otro mes).</summary>
         public static FreeTime? ThisMonth(World world, Character character) =>
             character.FreeTime != null && character.FreeTime.MonthKey == MonthKey(world.Date) ? character.FreeTime : null;
 
-        /// <summary>Las tardes libres que le quedan este mes.</summary>
+        /// <summary>Los tiempos libres que le quedan este mes.</summary>
         public static int Left(World world, ContentDatabase content, Character character) =>
-            Math.Max(0, Total(content, character) - (ThisMonth(world, character)?.Used ?? 0));
+            Math.Max(0, Total(world, content, character) - (ThisMonth(world, character)?.Used ?? 0));
 
-        /// <summary>Gasta tardes libres de este mes en lo que hizo (<paramref name="doneKey"/>).</summary>
+        /// <summary>Gasta tiempo libre de este mes en lo que hizo (<paramref name="doneKey"/>).</summary>
         public static void Spend(World world, Character character, int afternoons, string doneKey)
         {
             FreeTime month = ThisMonth(world, character) ?? new FreeTime(MonthKey(world.Date));
