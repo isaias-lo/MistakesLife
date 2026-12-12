@@ -22,9 +22,15 @@ namespace MistakesLife.Core.Events
         public static bool StopsInAgile(EventDefinition definition, bool fromSeed) =>
             definition.KeyDay || definition.Unique || fromSeed || definition.OnRequest != null || definition.Important;
 
-        /// <summary>Si este evento, que llega solo en la semana, lo decide la costumbre del jugador.</summary>
-        public static bool DecidedByHabit(World world, EventDefinition definition, Character subject, Seed? seed) =>
-            world.Pace == LifePace.Agile && subject.Id == world.PlayerId && !StopsInAgile(definition, seed != null);
+        /// <summary>
+        /// Si este evento, que llega solo en la semana, lo decide la costumbre del jugador. No lo decide si el
+        /// jugador dijo "Decido yo desde ahora" en ese momento (idea 39) ni si pasa con alguien que marcó con
+        /// estrella (idea 45).
+        /// </summary>
+        public static bool DecidedByHabit(World world, EventDefinition definition, Character subject, Seed? seed, int? personId = null) =>
+            world.Pace == LifePace.Agile && subject.Id == world.PlayerId && !StopsInAgile(definition, seed != null)
+            && !world.DecideYourself.Contains(definition.Id)
+            && !(personId.HasValue && world.PausePeople.Contains(personId.Value));
 
         /// <summary>
         /// La opción que toma la costumbre: la que el jugador eligió él mismo la última vez en este

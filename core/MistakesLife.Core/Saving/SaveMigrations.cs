@@ -633,6 +633,10 @@ namespace MistakesLife.Core.Saving
             // 109 → 110: vender tu casa (D7b-3c). Un guardado no está vendiendo su casa ni vendió una: se lee sin
             // venta ni liquidación.
             [109] = save => { },
+
+            // 110 → 111: tus costumbres una por una y la pausa por persona (ideas 39 y 45 de Vida ágil). Un
+            // guardado se lee sin momentos que decidas tú y sin personas con estrella.
+            [110] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

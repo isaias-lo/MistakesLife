@@ -248,6 +248,18 @@ namespace MistakesLife.Core.Game
         public void ChangePace(LifePace pace) => World.NextPace = pace == World.Pace ? (LifePace?)null : pace;
 
         /// <summary>
+        /// "Decido yo desde ahora" (idea 39): ese momento de rutina deja de decidirlo la costumbre y detiene
+        /// el tiempo; con false vuelve a decidirlo la costumbre. Rige desde ya.
+        /// </summary>
+        public void SetDecideYourself(string eventId, bool yourself) => World.SetDecideYourself(eventId, yourself);
+
+        /// <summary>
+        /// La estrella de una persona (pausa por persona, idea 45): todo lo que pase con ella detiene el
+        /// tiempo, aunque sea rutina. Con false se quita.
+        /// </summary>
+        public void SetPausePerson(int personId, bool pause) => World.SetPausePerson(personId, pause);
+
+        /// <summary>
         /// Avanza hasta <paramref name="maxWeeks"/> semanas; se detiene antes si
         /// llega un evento o un día clave. Devuelve las semanas que pasaron.
         /// </summary>

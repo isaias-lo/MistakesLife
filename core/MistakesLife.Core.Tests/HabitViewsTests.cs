@@ -178,5 +178,72 @@ namespace MistakesLife.Core.Tests
             // Ya avisado: no vuelve a bajar.
             Assert.DoesNotContain(presenter.TakeNotices(), n => n.AppId == LifePresenter.HabitAppId);
         }
+
+        [Fact]
+        public void DecidoYoDesdeAhora_LaCostumbreYaNoLoToma()
+        {
+            LifePresenter presenter = Agile(3);
+            World world = presenter.Session.World;
+            EventDefinition routine = RoutineWithSomeone(presenter);
+            Characters.Character player = world.Player;
+
+            Assert.True(HabitRules.DecidedByHabit(world, routine, player, null));
+            presenter.Session.SetDecideYourself(routine.Id, true);
+            Assert.False(HabitRules.DecidedByHabit(world, routine, player, null));
+            presenter.Session.SetDecideYourself(routine.Id, false);
+            Assert.True(HabitRules.DecidedByHabit(world, routine, player, null));
+        }
+
+        [Fact]
+        public void ConEstrella_LoQuePasaConEsaPersonaTeDetiene()
+        {
+            LifePresenter presenter = Agile(3);
+            World world = presenter.Session.World;
+            int mother = world.Player.MotherId!.Value;
+            EventDefinition routine = RoutineWithSomeone(presenter);
+
+            presenter.Session.SetPausePerson(mother, true);
+
+            Assert.True(presenter.IsPaused(mother));
+            Assert.False(HabitRules.DecidedByHabit(world, routine, world.Player, null, mother));
+            Assert.True(HabitRules.DecidedByHabit(world, routine, world.Player, null, null));
+        }
+
+        [Fact]
+        public void TusCostumbres_ListaLoQueDecideLaCostumbreYLoQueDecidesTu()
+        {
+            LifePresenter presenter = Agile(3);
+            World world = presenter.Session.World;
+            int mother = world.Player.MotherId!.Value;
+            EventDefinition routine = RoutineWithSomeone(presenter);
+            world.RecordEvent(new EventRecord(world.Date.AddWeeks(-8), routine.Id, world.PlayerId, 0, mother, byHabit: true));
+            world.RecordEvent(new EventRecord(world.Date.AddWeeks(-4), routine.Id, world.PlayerId, 0, mother, byHabit: true));
+
+            HabitItemView item = presenter.YourHabits().Single(h => h.EventId == routine.Id);
+            Assert.Equal("2 veces por costumbre", item.TimesLabel);
+            Assert.Equal(mother, item.PersonId);
+            Assert.False(item.DecideYourself);
+            Assert.StartsWith("La última vez: ", item.LastLabel);
+            Assert.DoesNotContain("opcion.", item.Choice);
+
+            presenter.Session.SetDecideYourself(routine.Id, true);
+            Assert.True(presenter.YourHabits().Single(h => h.EventId == routine.Id).DecideYourself);
+        }
+
+        [Fact]
+        public void TusCostumbresYEstrellas_SeGuardan()
+        {
+            LifePresenter presenter = Agile(3);
+            World world = presenter.Session.World;
+            int mother = world.Player.MotherId!.Value;
+            EventDefinition routine = RoutineWithSomeone(presenter);
+            presenter.Session.SetDecideYourself(routine.Id, true);
+            presenter.Session.SetPausePerson(mother, true);
+
+            World loaded = LifeSession.Load(RepoPacks.Content, presenter.Session.SaveToText()).World;
+
+            Assert.Contains(routine.Id, loaded.DecideYourself);
+            Assert.Contains(mother, loaded.PausePeople);
+        }
     }
 }

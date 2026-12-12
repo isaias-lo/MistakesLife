@@ -616,6 +616,65 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// Una de tus costumbres (idea 39, de las instrucciones al asistente de Football Manager, aprobada
+        /// por Isaias el 10-12-2026): la foto carnet de con quién pasa, lo que hace tu costumbre, cuántas
+        /// veces y cuándo fue la última. Si la decides tú lleva el timbre "Decides tú" (con palabra, no solo
+        /// color). Devuelve la columna de palabras, para poner debajo el botón que lo cambia.
+        /// </summary>
+        public static RectTransform HabitItem(Transform parent, Texture? face, string choice, string times, string last, string? stamp)
+        {
+            RectTransform card = Line(parent, "Una costumbre");
+            HorizontalLayoutGroup layout = card.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(24, 24, 20, 20);
+            layout.childAlignment = TextAnchor.UpperLeft;
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.HabitPaper;
+            paper.raycastTarget = false;
+            if (face != null)
+            {
+                Carnet(card, face, HabitFaceWidth);
+            }
+
+            RectTransform words = Stack(card, "Qué hace", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (stamp != null)
+            {
+                RectTransform stampRow = Line(words, "Fila del timbre");
+                RectTransform mark = Line(stampRow, "Timbre");
+                mark.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(14, 14, 4, 4);
+                mark.localEulerAngles = new Vector3(0f, 0f, HabitStampTurn);
+                Image back = mark.gameObject.AddComponent<Image>();
+                back.sprite = Straight;
+                back.type = Image.Type.Sliced;
+                back.color = Theme.HabitYouBack;
+                back.raycastTarget = false;
+                RectTransform border = UiFactory.Child(mark, "Borde");
+                border.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                UiFactory.Stretch(border);
+                Image frame = border.gameObject.AddComponent<Image>();
+                frame.sprite = Frame;
+                frame.type = Image.Type.Sliced;
+                frame.fillCenter = false;
+                frame.color = Theme.HabitYouInk;
+                frame.raycastTarget = false;
+                TextMeshProUGUI word = UiFactory.Label(mark, stamp, TextSize.Note, Theme.HabitYouInk, FontStyles.Bold, Face.Mono);
+                KeepWhole(word);
+                UiFactory.Child(stampRow, "Resto").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            UiFactory.Label(words, choice, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+            if (times.Length > 0)
+            {
+                UiFactory.Label(words, times, TextSize.Note, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+            }
+
+            UiFactory.Label(words, last, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            return words;
+        }
+
+        /// <summary>
         /// La racha de tu costumbre con una persona (idea 38, de Duolingo y Habitica, aprobada por Isaias
         /// el 10-12-2026), en su ficha: "4 veces seguidas" grande, lo que hace tu costumbre con ella y que
         /// la racha se rompe cuando decides tú. Un papel de costumbre chico, como un post-it.

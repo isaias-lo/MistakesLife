@@ -157,6 +157,45 @@ namespace MistakesLife.Core.Presentation
                 fresh.Count, -1, fresh.Count > 1 ? Text("ui.costumbre.aviso.cuenta", fresh.Count) : string.Empty, lines, MoreLabel(fresh.Count, lines.Count));
         }
 
+        /// <summary>
+        /// Tus costumbres, una por una (idea 39): cada momento de rutina que la costumbre decidió en los
+        /// últimos <see cref="HabitStreakRecentWeeks"/> semanas, y los que dijiste que decides tú, lo más
+        /// reciente primero. Desde aquí se cambia con "Decido yo desde ahora".
+        /// </summary>
+        public IReadOnlyList<HabitItemView> YourHabits()
+        {
+            World world = Session.World;
+            int since = world.Date.TotalWeeks - HabitStreakRecentWeeks;
+            var items = new List<(int Week, HabitItemView Item)>();
+            foreach (IGrouping<string, EventRecord> moment in world.EventHistory
+                .Where(r => r.CharacterId == world.PlayerId && r.ChosenOption.HasValue)
+                .GroupBy(r => r.EventId))
+            {
+                bool yourself = world.DecideYourself.Contains(moment.Key);
+                List<EventRecord> byHabit = moment.Where(r => r.ByHabit && r.Date.TotalWeeks >= since).ToList();
+                if ((byHabit.Count == 0 && !yourself) || !Session.Content.TryGetEvent(moment.Key, out EventDefinition? definition) || definition == null)
+                {
+                    continue;
+                }
+
+                EventRecord last = moment.OrderBy(r => r.Date.TotalWeeks).Last();
+                if (last.ChosenOption!.Value >= definition.Options.Count)
+                {
+                    continue;
+                }
+
+                items.Add((last.Date.TotalWeeks, new HabitItemView(moment.Key, ChoiceText(last, definition),
+                    byHabit.Count == 0 ? string.Empty : Text("ui.costumbre.lista.veces", Times(byHabit.Count)),
+                    Text("ui.costumbre.lista.ultima", T("ui.mes." + last.Date.Month), last.Date.Year),
+                    last.PersonId ?? world.PlayerId, yourself)));
+            }
+
+            return items.OrderByDescending(i => i.Week).ThenBy(i => i.Item.EventId, System.StringComparer.Ordinal).Select(i => i.Item).ToList();
+        }
+
+        /// <summary>Si esa persona tiene estrella (pausa por persona, idea 45): todo lo que pase con ella te detiene.</summary>
+        public bool IsPaused(int personId) => Session.World.PausePeople.Contains(personId);
+
         /// <summary>El "app" del resumen de tu costumbre (no es una app del celular: Unity le da su propio papel).</summary>
         public const string HabitAppId = "costumbre";
 
