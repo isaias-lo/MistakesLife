@@ -68,7 +68,7 @@ namespace MistakesLife.Unity
                 Texture? face = habit.PersonId.HasValue ? _photos.Of(presenter, habit.PersonId.Value) : null;
                 RectTransform words = Pieces.HabitItem(_body, face, habit.Choice, habit.TimesLabel, habit.LastLabel,
                     yourself ? presenter.Text("ui.costumbre.lista.timbre_yo") : null);
-                Pieces.Button(words, presenter.Text(yourself ? "ui.costumbre.lista.vuelve" : "ui.costumbre.lista.decido_yo"), ButtonKind.Secondary, () =>
+                Pieces.PaperButton(words, presenter.Text(yourself ? "ui.costumbre.lista.vuelve" : "ui.costumbre.lista.decido_yo"), () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     presenter.Session.SetDecideYourself(eventId, !yourself);

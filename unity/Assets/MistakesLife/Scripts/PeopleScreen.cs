@@ -257,11 +257,11 @@ namespace MistakesLife.Unity
                 bool paused = presenter.IsPaused(personId);
                 if (paused)
                 {
-                    UiFactory.Label(_body, "★ " + presenter.Text("ui.costumbre.estrella.timbre"), TextSize.Emphasis, Theme.Ink, TMPro.FontStyles.Bold, Face.Mono);
+                    UiFactory.Label(_body, presenter.Text("ui.costumbre.estrella.timbre"), TextSize.Emphasis, Theme.Ink, TMPro.FontStyles.Bold | TMPro.FontStyles.UpperCase, Face.Mono);
                     UiFactory.Label(_body, presenter.Text("ui.costumbre.estrella.nota", first), TextSize.Note, Theme.MutedInk);
                 }
 
-                Pieces.Button(_body, paused ? presenter.Text("ui.costumbre.estrella.quitar") : "★ " + presenter.Text("ui.costumbre.estrella.poner", first),
+                Pieces.Button(_body, paused ? presenter.Text("ui.costumbre.estrella.quitar") : presenter.Text("ui.costumbre.estrella.poner", first),
                     ButtonKind.Secondary, () =>
                     {
                         Sounds.Play(Sound.PencilTap);

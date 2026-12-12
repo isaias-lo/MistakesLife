@@ -168,6 +168,22 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// El botón sin relleno sobre un papel claro (la hoja de la costumbre, idea 39): la misma forma
+        /// recta, con borde y letra de tinta de papel para que se lea sobre el beige.
+        /// </summary>
+        public static UnityEngine.UI.Button PaperButton(Transform parent, string text, UnityAction onClick)
+        {
+            UnityEngine.UI.Button button = Button(parent, text, ButtonKind.Secondary, onClick);
+            button.GetComponent<Image>().color = Theme.PaperInk;
+            foreach (TextMeshProUGUI label in button.GetComponentsInChildren<TextMeshProUGUI>())
+            {
+                label.color = Theme.PaperInk;
+            }
+
+            return button;
+        }
+
+        /// <summary>
         /// Una opción de un momento: el mismo botón recto, con el texto a la izquierda y, si hay,
         /// una nota chica debajo (quién lo va a notar, qué abre). <see cref="ButtonKind.Primary"/>
         /// la pinta de amarillo (tu intuición); <see cref="ButtonKind.Urgent"/> le pone borde rojo.
