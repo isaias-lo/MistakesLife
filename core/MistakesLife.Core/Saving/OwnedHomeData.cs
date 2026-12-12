@@ -20,7 +20,7 @@ namespace MistakesLife.Core.Saving
         /// <summary>La venta de la casa (desde la versión 110), o null.</summary>
         public HomeSaleData? Sale { get; set; }
 
-        /// <summary>La cobranza o el juicio por el dividendo (desde la versión 111), o null.</summary>
+        /// <summary>La cobranza o el juicio por el dividendo (desde la versión 112), o null.</summary>
         public HomeForeclosureData? Foreclosure { get; set; }
     }
 }

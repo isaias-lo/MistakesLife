@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>La cobranza o el juicio por el dividendo de su casa, guardado (D7b-3d, desde la versión 111).</summary>
+    /// <summary>La cobranza o el juicio por el dividendo de su casa, guardado (D7b-3d, desde la versión 112).</summary>
     internal sealed class HomeForeclosureData
     {
         public int? CollectorId { get; set; }

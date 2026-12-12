@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>La última casa que le remataron, con su liquidación, guardada (D7b-3d, desde la versión 111).</summary>
+    /// <summary>La última casa que le remataron, con su liquidación, guardada (D7b-3d, desde la versión 112).</summary>
     internal sealed class HomeForeclosureRecordData
     {
         public string CountryId { get; set; } = string.Empty;
