@@ -2260,6 +2260,17 @@ namespace MistakesLife.Core.Presentation
                 installed.Add(StockMarketRules.AppId);
             }
 
+            // Ordenar tu celular (idea 10 de los logos): las apps van en el orden que dejó el jugador;
+            // las que llegaron después, al final, en el orden de siempre.
+            IReadOnlyList<string> order = player.Phone?.Order ?? (IReadOnlyList<string>)Array.Empty<string>();
+            if (order.Count > 0)
+            {
+                installed = installed
+                    .Select((id, i) => new { Id = id, At = IndexOf(order, id), I = i })
+                    .OrderBy(a => a.At < 0 ? int.MaxValue : a.At).ThenBy(a => a.I)
+                    .Select(a => a.Id).ToList();
+            }
+
             foreach (string appId in installed)
             {
                 int appUnread = appId == AppView.MailAppId ? unread
@@ -2284,6 +2295,42 @@ namespace MistakesLife.Core.Presentation
             }
 
             return new PhoneView(player.Phone != null, player.Mail != null, unread, apps, player.Chats?.UnreadCount ?? 0);
+        }
+
+        /// <summary>
+        /// Ordenar tu celular (idea 10 de los logos, aprobada por Isaias el 07-12-2026): cambia de lugar
+        /// dos apps, como al moverlas en la pantalla de inicio. Las primeras cuatro van al dock, abajo.
+        /// Sin celular, o si alguna no está, no pasa nada.
+        /// </summary>
+        public void SwapApps(string first, string second)
+        {
+            Devices.Phone? phone = Session.World.Player.Phone;
+            List<string> ids = Phone().Apps.Select(a => a.AppId).ToList();
+            int a = ids.IndexOf(first);
+            int b = ids.IndexOf(second);
+            if (phone == null || a < 0 || b < 0 || a == b)
+            {
+                return;
+            }
+
+            ids[a] = second;
+            ids[b] = first;
+            // Las que el jugador ya había ordenado y ahora no se ven (el portal, que solo está mientras
+            // buscas trabajo) guardan su lugar al final.
+            phone.SetOrder(ids.Concat(phone.Order.Where(id => !ids.Contains(id))).ToList());
+        }
+
+        private static int IndexOf(IReadOnlyList<string> list, string value)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] == value)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         /// <summary>Días de un mes de sueldo: un gasto se cuenta como parte de 30 días pagados.</summary>

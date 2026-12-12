@@ -17,6 +17,7 @@ namespace MistakesLife.Core.Devices
 
         private readonly List<string> _apps = new List<string>();
         private readonly List<PhoneCall> _calls = new List<PhoneCall>();
+        private readonly List<string> _order = new List<string>();
 
         public Phone(GameDate since)
         {
@@ -47,6 +48,26 @@ namespace MistakesLife.Core.Devices
 
         /// <summary>Desinstala una app (si no la tiene, no pasa nada).</summary>
         public void Uninstall(string appId) => _apps.Remove(appId);
+
+        /// <summary>
+        /// Ordenar tu celular (idea 10 de los logos, aprobada por Isaias el 07-12-2026): el orden en que
+        /// el jugador dejó sus apps, de la primera (el dock, abajo) a la última. Vacío si nunca lo ordenó.
+        /// Una app que no está aquí (porque llegó después) va al final.
+        /// </summary>
+        public IReadOnlyList<string> Order => _order;
+
+        /// <summary>Anota el orden de las apps que eligió el jugador (sin repetidas).</summary>
+        public void SetOrder(IEnumerable<string> order)
+        {
+            _order.Clear();
+            foreach (string appId in order)
+            {
+                if (!string.IsNullOrWhiteSpace(appId) && !_order.Contains(appId))
+                {
+                    _order.Add(appId);
+                }
+            }
+        }
 
         /// <summary>D15-3e: el historial de llamadas, la más vieja primero.</summary>
         public IReadOnlyList<PhoneCall> Calls => _calls;

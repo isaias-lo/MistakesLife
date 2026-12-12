@@ -491,6 +491,9 @@ namespace MistakesLife.Unity
         public static readonly Color PhoneHomeLine = new Color(1f, 1f, 1f, 0.6f);
         public static readonly Color PhoneBattery = new Color(1f, 1f, 1f, 0.45f);
 
+        /// <summary>El borde de la app que elegiste al ordenar tu celular (idea 10 de los logos); el texto dice cuál es.</summary>
+        public static readonly Color PhonePicked = new Color(1f, 1f, 1f, 0.9f);
+
         /// <summary>El globo rojo de avisos sobre una app.</summary>
         public static readonly Color PhoneNotice = UiFactory.Hex(0xE5483D);
 

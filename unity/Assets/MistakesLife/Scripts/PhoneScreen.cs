@@ -62,6 +62,13 @@ namespace MistakesLife.Unity
 
         /// <summary>La entrada de la app que se está abriendo, mientras se ve.</summary>
         private RectTransform? _entrance;
+
+        /// <summary>Si el jugador está ordenando su celular (idea 10 de los logos) y qué app eligió para mover.</summary>
+        private bool _arranging;
+        private string? _picked;
+
+        /// <summary>Cuánto se levanta la app elegida al ordenar.</summary>
+        private const float PickedLift = 1.12f;
         private Button _back = null!;
         private Image _scrollImage = null!;
         private RectTransform _body = null!;
@@ -214,6 +221,8 @@ namespace MistakesLife.Unity
         public void Close()
         {
             EndEntrance();
+            _arranging = false;
+            _picked = null;
             if (_layer != null)
             {
                 _layer.gameObject.SetActive(false);
@@ -416,6 +425,16 @@ namespace MistakesLife.Unity
 
             TextMeshProUGUI date = UiFactory.Label(_body, presenter.Snapshot().DateLabel, TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
             date.alignment = TextAlignmentOptions.Center;
+            if (phone.HasPhone && phone.Apps.Count > 1)
+            {
+                ArrangeBar(phone);
+            }
+            else
+            {
+                _arranging = false;
+                _picked = null;
+            }
+
             Space(_body, 40f);
 
             if (!phone.HasPhone)
@@ -507,6 +526,18 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Para las capturas: el celular ordenándose, con la primera app elegida (idea 10 de los logos).</summary>
+        public void ShowArranging(LifePresenter presenter)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            _arranging = true;
+            _picked = presenter.Phone().Apps.FirstOrDefault()?.AppId;
+            DrawHome();
+        }
+
         /// <summary>Lo que hace tocar una app: abrirla en su primera pantalla.</summary>
         private Action OpenAction(AppView app)
         {
@@ -525,13 +556,14 @@ namespace MistakesLife.Unity
 
         private void AddApp(RectTransform row, AppView app)
         {
-            Action open = OpenAction(app);
+            Action open = _arranging ? () => Pick(app.AppId) : OpenAction(app);
+            bool lifted = _arranging && _picked == app.AppId;
             string? logoId = AppLogos.ForApp(app.AppId, app.Brand);
             if (logoId != null)
             {
                 Icon(row, app.AppId, app.Name, app.Unread, open, logoId: logoId,
                     late: app.Late ? _presenter!.Text("ui.celular.atrasada") : null,
-                    opening: (icon, go) => OpenWithEntrance(icon, logoId, go));
+                    opening: _arranging ? null : (icon, go) => OpenWithEntrance(icon, logoId, go), lifted: lifted);
                 return;
             }
 
@@ -540,7 +572,7 @@ namespace MistakesLife.Unity
             {
                 // El ícono del portal lleva el color de su marca en el país (naranjo Vacante, celeste Laburo).
                 AppBrand brand = Theme.JobPortalBrand(portal.Brand);
-                Icon(row, app.AppId, app.Name, app.Unread, open, brand.Header, brand.HeaderInk);
+                Icon(row, app.AppId, app.Name, app.Unread, open, brand.Header, brand.HeaderInk, lifted: lifted);
                 return;
             }
 
@@ -549,18 +581,69 @@ namespace MistakesLife.Unity
             {
                 // El ícono de la app de casas lleva el color de su marca en el país (terracota Mi Techo, celeste Mudate).
                 AppBrand home = Theme.HomeMarketBrand(homeMarket.Brand);
-                Icon(row, app.AppId, app.Name, app.Unread, open, home.Accent, home.AccentInk);
+                Icon(row, app.AppId, app.Name, app.Unread, open, home.Accent, home.AccentInk, lifted: lifted);
                 return;
             }
 
             if (app.AppId == MistakesLife.Core.Economy.JobCallRules.AppId)
             {
                 // Llamadas: el verde de Contestar, con la letra oscura (o blanca en modo claro) para que se lea.
-                Icon(row, app.AppId, app.Name, app.Unread, open, Theme.CallAnswer, Theme.CallAnswerInk);
+                Icon(row, app.AppId, app.Name, app.Unread, open, Theme.CallAnswer, Theme.CallAnswerInk, lifted: lifted);
                 return;
             }
 
-            Icon(row, app.AppId, app.Name, app.Unread, open);
+            Icon(row, app.AppId, app.Name, app.Unread, open, lifted: lifted);
+        }
+
+        /// <summary>
+        /// Ordenar tu celular (idea 10 de los logos, aprobada por Isaias el 07-12-2026): el botón
+        /// Ordenar / Listo bajo la fecha y, mientras ordenas, qué hacer, en palabras. Se ordena tocando
+        /// (una app y después la otra), sin arrastrar ni apurarse.
+        /// </summary>
+        private void ArrangeBar(PhoneView phone)
+        {
+            LifePresenter presenter = _presenter!;
+            RectTransform bar = UiFactory.Child(_body, "Ordenar tu celular");
+            VerticalLayoutGroup column = bar.gameObject.AddComponent<VerticalLayoutGroup>();
+            column.spacing = 12;
+            column.childAlignment = TextAnchor.UpperCenter;
+            column.childControlWidth = true;
+            column.childControlHeight = true;
+            column.childForceExpandWidth = false;
+            column.childForceExpandHeight = false;
+            Button toggle = UiFactory.MakeButton(bar, presenter.Text(_arranging ? "ui.celular.ordenar_listo" : "ui.celular.ordenar"),
+                Theme.PhoneDock, Theme.Ink, () =>
+                {
+                    _arranging = !_arranging;
+                    _picked = null;
+                    DrawHome();
+                }, TextSize.Note, 0, 12);
+            LayoutElement toggleSize = toggle.GetComponent<LayoutElement>();
+            toggleSize.minWidth = toggleSize.preferredWidth = 240;
+            if (_arranging)
+            {
+                AppView? picked = _picked == null ? null : phone.Apps.FirstOrDefault(a => a.AppId == _picked);
+                TextMeshProUGUI help = UiFactory.Label(bar, picked != null ? presenter.Text("ui.celular.ordenar_elegida", picked.Name)
+                    : presenter.Text("ui.celular.ordenar_ayuda"), TextSize.Note, Theme.Ink);
+                help.alignment = TextAlignmentOptions.Center;
+            }
+        }
+
+        /// <summary>Al ordenar: la primera app que tocas se levanta; la segunda cambia de lugar con ella.</summary>
+        private void Pick(string appId)
+        {
+            if (_picked == null || _picked == appId)
+            {
+                _picked = _picked == appId ? null : appId;
+            }
+            else
+            {
+                _presenter!.SwapApps(_picked, appId);
+                _picked = null;
+                Sounds.Play(Sound.PencilTap);
+            }
+
+            DrawHome();
         }
 
         /// <summary>Una app que todavía no tiene nada adentro: su ícono grande, su nombre y el aviso.</summary>
@@ -1995,7 +2078,7 @@ namespace MistakesLife.Unity
         /// El ícono de una app: un cuadrado redondeado de su color con su logo (o su inicial, si
         /// todavía no tiene), el nombre debajo y, si tiene algo nuevo, el globo rojo con cuántos.
         /// </summary>
-        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null, Action<RectTransform, Action>? opening = null)
+        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null, Action<RectTransform, Action>? opening = null, bool lifted = false)
         {
             RectTransform cell = UiFactory.Child(parent, "App");
             LayoutElement share = cell.gameObject.AddComponent<LayoutElement>();
@@ -2016,6 +2099,15 @@ namespace MistakesLife.Unity
             size.minHeight = size.preferredHeight = IconSize;
             Image image = UiFactory.RoundedImage(icon.gameObject, logoId != null ? Theme.AppLogoTile(logoId) : color ?? Theme.App(appId));
             image.pixelsPerUnitMultiplier = 0.75f;
+            if (lifted)
+            {
+                // La app elegida al ordenar: se levanta y lleva un borde; el texto de arriba dice cuál es.
+                icon.localScale = new Vector3(PickedLift, PickedLift, 1f);
+                Outline border = icon.gameObject.AddComponent<Outline>();
+                border.effectColor = Theme.PhonePicked;
+                border.effectDistance = new Vector2(5f, -5f);
+            }
+
             Button button = icon.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(() =>

@@ -590,6 +590,7 @@ namespace MistakesLife.Core.Saving
                         Parse<Devices.PhoneCallStatus>(call.Status), call.Seconds));
                 }
 
+                phone.SetOrder(d.Phone.Order ?? new List<string>());
                 character.Phone = phone;
             }
 

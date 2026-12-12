@@ -11,5 +11,8 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Desde la versión 67: el historial de llamadas.</summary>
         public List<PhoneCallData> Calls { get; set; } = new List<PhoneCallData>();
+
+        /// <summary>Desde la versión 111: el orden en que el jugador dejó sus apps (idea 10 de los logos).</summary>
+        public List<string>? Order { get; set; }
     }
 }

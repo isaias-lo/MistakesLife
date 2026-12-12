@@ -585,6 +585,7 @@ namespace MistakesLife.Unity.Editor
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular.png"), phone: PhoneCapture.Home);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-entrada.png"), phone: PhoneCapture.Entrance);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-ordenar.png"), phone: PhoneCapture.Arrange);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-correo.png"), phone: PhoneCapture.Mail);
 
             // Mensajito: la lista de chats con la gente de su vida, y la conversación de más arriba.
@@ -3226,6 +3227,7 @@ namespace MistakesLife.Unity.Editor
             None,
             Home,
             Entrance,
+            Arrange,
             Mail,
             Chats,
             Chat,
@@ -3387,6 +3389,10 @@ namespace MistakesLife.Unity.Editor
                     else if (phone == PhoneCapture.Entrance)
                     {
                         screen.OpenAppEntranceForCapture();
+                    }
+                    else if (phone == PhoneCapture.Arrange)
+                    {
+                        screen.OpenArrangingForCapture();
                     }
                     else if (phone == PhoneCapture.JobPortal || phone == PhoneCapture.JobPosting || phone == PhoneCapture.JobApplications)
                     {

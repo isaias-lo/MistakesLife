@@ -633,6 +633,10 @@ namespace MistakesLife.Core.Saving
             // 109 → 110: vender tu casa (D7b-3c). Un guardado no está vendiendo su casa ni vendió una: se lee sin
             // venta ni liquidación.
             [109] = save => { },
+
+            // 110 → 111: ordenar tu celular (idea 10 de los logos). Un celular guardado nunca se ordenó: sus
+            // apps quedan en el orden de siempre.
+            [110] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
