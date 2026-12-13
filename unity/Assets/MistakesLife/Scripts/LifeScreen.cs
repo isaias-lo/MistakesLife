@@ -3167,11 +3167,19 @@ namespace MistakesLife.Unity
             Refresh();
             if (end)
             {
+                // El contenido se arma con layouts: hay que rehacerlos antes de bajar, o el alto sigue en cero.
                 Canvas.ForceUpdateCanvases();
                 foreach (ScrollRect scroll in GetComponentsInChildren<ScrollRect>())
                 {
+                    if (scroll.content != null)
+                    {
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                    }
+
                     scroll.verticalNormalizedPosition = 0f;
                 }
+
+                Canvas.ForceUpdateCanvases();
             }
 
             return true;
