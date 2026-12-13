@@ -3023,7 +3023,7 @@ namespace MistakesLife.Unity
             back.type = Image.Type.Sliced;
             back.color = Theme.NoticeCard;
             HorizontalLayoutGroup layout = card.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(logoId != null ? 22 : 0, 8, 0, 0);
+            layout.padding = new RectOffset(logoId != null ? 34 : 0, 8, 0, 0);
             layout.spacing = 22;
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = true;

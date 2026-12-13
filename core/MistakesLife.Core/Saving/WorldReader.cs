@@ -594,6 +594,12 @@ namespace MistakesLife.Core.Saving
                         Parse<Devices.PhoneCallStatus>(call.Status), call.Seconds));
                 }
 
+                phone.SetOrder(d.Phone.Order ?? new List<string>());
+                if (d.Phone.Known != null)
+                {
+                    phone.Know(d.Phone.Known);
+                }
+
                 character.Phone = phone;
             }
 
