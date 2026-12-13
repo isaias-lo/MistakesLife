@@ -3386,9 +3386,6 @@ namespace MistakesLife.Unity.Editor
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo-costumbre.png"), chapter: true);
 
-            // El final del capítulo: la hoja con el rasgo que pesó (idea 40) y la foto 3D de la costumbre (idea 43).
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo-costumbre-foto.png"), chapter: true, chapterEnd: true);
-
             // Tu año por costumbre (idea 41): la tarjeta que llega después de tu año en cifras.
             if (life.HabitYear(session.World.Date.Year - 1) != null)
             {

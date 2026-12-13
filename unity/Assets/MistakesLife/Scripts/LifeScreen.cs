@@ -2619,16 +2619,17 @@ namespace MistakesLife.Unity
             }
 
             // Vida ágil (P4a, boceto A aprobado el 10-12-2026): lo que decidió tu costumbre ese año.
+            // La costumbre en 3D (idea 43): la foto de lo que más hizo tu costumbre, en su lugar y con quien
+            // estaba, va antes de la hoja.
+            if (chapter.ByHabit.Count > 0 && presenter.HabitPhoto(chapter.Year) is YearPhotoView habitPhoto && habitPhoto.Scene != null)
+            {
+                _habitScenes ??= new YearPhotos(transform);
+                Pieces.YearPhoto(page, _habitScenes.Get(habitPhoto), habitPhoto.Caption);
+            }
+
             HabitSheet(presenter, page, presenter.Text("ui.costumbre.titulo"), chapter.ByHabit, true, MaxHabitLines);
             if (chapter.ByHabit.Count > 0)
             {
-                // La costumbre en 3D (idea 43): lo que más hizo tu costumbre, en su lugar y con quien estaba.
-                if (presenter.HabitPhoto(chapter.Year) is YearPhotoView habitPhoto && habitPhoto.Scene != null)
-                {
-                    _habitScenes ??= new YearPhotos(transform);
-                    Pieces.YearPhoto(page, _habitScenes.Get(habitPhoto), habitPhoto.Caption);
-                }
-
                 // Tus costumbres una por una (idea 39): desde aquí decides cuáles tomas tú.
                 Pieces.Button(page, presenter.Text("ui.costumbre.lista.titulo") + "  ›", ButtonKind.Secondary, () => _habits.Show(presenter));
             }
