@@ -33,8 +33,11 @@ namespace MistakesLife.Core.Life
         /// <summary>La demanda contra tu arrendatario que no paga (D7b-3b-2).</summary>
         public const string RentLawsuit = "demanda_arriendo";
 
+        /// <summary>La demanda del banco porque dejaste de pagar el dividendo de tu casa (D7b-3d).</summary>
+        public const string MortgageLawsuit = "demanda_hipotecaria";
+
         /// <summary>Todos los papeles que puede haber.</summary>
-        public static readonly string[] Kinds = { Contract, Severance, Degree, School, Lease, Deed, SickLeave, Disability, Meeting, Inheritance, RentDemand, RentLawsuit };
+        public static readonly string[] Kinds = { Contract, Severance, Degree, School, Lease, Deed, SickLeave, Disability, Meeting, Inheritance, RentDemand, RentLawsuit, MortgageLawsuit };
 
         /// <summary>Las pestañas de la carpeta, en orden.</summary>
         public static readonly string[] Groups = { "trabajo", "estudios", "casa", "dinero", "salud" };
@@ -54,6 +57,7 @@ namespace MistakesLife.Core.Life
                 case Deed:
                 case RentDemand:
                 case RentLawsuit:
+                case MortgageLawsuit:
                     return "casa";
                 case Meeting:
                 case Inheritance:

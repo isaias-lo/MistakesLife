@@ -650,6 +650,11 @@ namespace MistakesLife.Core.Saving
             // 113 → 114: tus costumbres una por una y la pausa por persona (ideas 39 y 45 de Vida ágil). Un
             // guardado se lee sin momentos que decidas tú y sin personas con estrella.
             [113] = save => { },
+
+            // 114 → 115: si dejas de pagar el dividendo, la cobranza, el juicio y el remate (D7b-3d). Un guardado no
+            // tiene cobranza ni juicio ni casa rematada: se lee sin ellos (si debía dividendos, la cobranza empieza
+            // el mes siguiente).
+            [114] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
