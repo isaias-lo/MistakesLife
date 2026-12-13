@@ -989,6 +989,15 @@ namespace MistakesLife.Core.Content
             foreach (AppDefinition app in _apps.Values)
             {
                 CheckId($"app {app.Id}", app.Id, "app.");
+                if (app.MinAge < 0 || app.MinAge > 99)
+                {
+                    _errors.Add(new ContentError($"app {app.Id}", "edad_minima va de 0 a 99."));
+                }
+
+                if (app.Requirement.Length > 0 && app.Requirement != Devices.AppStoreRules.AccountRequirement)
+                {
+                    _errors.Add(new ContentError($"app {app.Id}", $"requisito '{app.Requirement}' no existe (solo '{Devices.AppStoreRules.AccountRequirement}')."));
+                }
             }
 
             ValidateMails();
@@ -4051,7 +4060,8 @@ namespace MistakesLife.Core.Content
                 }
 
                 if ((reference.Function == "." + CharacterObject.InstallAppMethod || reference.Function == "." + CharacterObject.UninstallAppMethod
-                        || reference.Function == "." + CharacterObject.HasAppMethod)
+                        || reference.Function == "." + CharacterObject.HasAppMethod || reference.Function == "." + CharacterObject.LieDownloadMethod
+                        || reference.Function == "." + CharacterObject.CanLieMethod)
                     && !_apps.ContainsKey(reference.Argument))
                 {
                     _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): esa app no existe (packs/*/apps/)."));
