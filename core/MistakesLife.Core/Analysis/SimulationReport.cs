@@ -103,7 +103,7 @@ namespace MistakesLife.Core.Analysis
         /// </summary>
         public static readonly (int From, int To, string Goal)[] PaceStages =
         {
-            (0, 6, "3 a 5"), (6, 18, "10 a 15"), (18, 31, "15 a 25"), (31, 66, "8 a 12"), (66, 200, "5 a 8"),
+            (0, 6, "3 a 5"), (6, 18, "10 a 15"), (18, 31, "15 a 25"), (31, 66, "10 a 15"), (66, 200, "5 a 8"),
         };
 
         /// <summary>
@@ -117,6 +117,7 @@ namespace MistakesLife.Core.Analysis
         /// <see cref="PaceStages"/> (null si ninguna vida llegó a esa etapa).
         /// </summary>
         public double?[] CardsPerYear { get; } = new double?[PaceStages.Length];
+        public double?[] AskedPerYear { get; } = new double?[PaceStages.Length];
 
         /// <summary>Vidas que siguen vivas al final y tienen trabajo (con sueldo).</summary>
         public int Working { get; internal set; }
@@ -268,6 +269,18 @@ namespace MistakesLife.Core.Analysis
             }
 
             sb.AppendLine($"- Decisiones chicas en carta por año, según la edad: {string.Join("; ", cardsPace)}");
+            var askedPace = new List<string>();
+            for (int i = 0; i < PaceStages.Length; i++)
+            {
+                if (AskedPerYear[i].HasValue)
+                {
+                    (int from, int to, _) = PaceStages[i];
+                    string ages = to >= 200 ? $"{from}+" : $"{from}-{to - 1}";
+                    askedPace.Add($"{ages}: {AskedPerYear[i]!.Value.ToString("0.0", ci)}");
+                }
+            }
+
+            sb.AppendLine($"- Lo que el jugador pidió o agendó por año (no cuenta como parada): {string.Join("; ", askedPace)}");
             sb.AppendLine($"- Salud / felicidad / inteligencia al final (promedio): {AverageHealth.ToString("0", ci)} / {AverageHappiness.ToString("0", ci)} / {AverageSmarts.ToString("0", ci)}");
             sb.AppendLine($"- Muertes antes de los {FinalAge}: {Deaths}");
             sb.AppendLine($"- Siguen vivos al final: {Alive}; los porcentajes de trabajo, estudio, búsqueda y jubilación son sobre ellos");

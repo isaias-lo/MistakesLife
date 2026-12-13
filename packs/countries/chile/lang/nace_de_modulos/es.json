@@ -1,0 +1,13 @@
+{
+  "evento.nace.reja_pasaje": "{persona}, tu vecino, junta firmas para cerrar el pasaje con reja y portón. Hay que pedir el permiso a la municipalidad y poner una cuota.",
+  "opcion.nace.reja_pasaje.pagar": "Firmas y pagas tu cuota.",
+  "opcion.nace.reja_pasaje.firmar": "Firmas, pero la cuota después.",
+  "opcion.nace.reja_pasaje.no": "No firmas: no quieres un pasaje cerrado.",
+  "evento.nace.reja_cobro": "La reja ya está puesta. {persona} toca tu timbre con el cuaderno de las cuotas: falta la tuya.",
+  "opcion.nace.reja_cobro.pagar": "Pagas tu cuota.",
+  "opcion.nace.reja_cobro.excusa": "Le pides más tiempo otra vez.",
+  "evento.nace.grietas_abiertas": "Otro temblor fuerte. Las grietas que no arreglaste se abrieron más y cae polvo del techo.",
+  "opcion.nace.grietas_abiertas.quedarse": "Te quedas: es tu casa.",
+  "opcion.nace.grietas_abiertas.familia": "Te vas unos días donde tu familia.",
+  "opcion.nace.grietas_abiertas.reparar": "Pagas la reparación de una vez."
+}
