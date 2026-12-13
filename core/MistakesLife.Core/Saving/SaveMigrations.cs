@@ -646,6 +646,10 @@ namespace MistakesLife.Core.Saving
             // nunca se ordenó (sus apps quedan en el orden de siempre) y se lee sin apps conocidas: la próxima
             // vez que se mira, todas las que tiene cuentan como conocidas y ninguna sale "Nueva".
             [112] = save => { },
+
+            // 113 → 114: tus costumbres una por una y la pausa por persona (ideas 39 y 45 de Vida ágil). Un
+            // guardado se lee sin momentos que decidas tú y sin personas con estrella.
+            [113] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
