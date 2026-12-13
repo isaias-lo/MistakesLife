@@ -3266,6 +3266,9 @@ namespace MistakesLife.Unity.Editor
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo-costumbre.png"), chapter: true);
 
+            // El final del capítulo: la hoja con el rasgo que pesó (idea 40) y la foto 3D de la costumbre (idea 43).
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo-costumbre-foto.png"), chapter: true, chapterEnd: true);
+
             // Tu año por costumbre (idea 41): la tarjeta que llega después de tu año en cifras.
             if (life.HabitYear(session.World.Date.Year - 1) != null)
             {
@@ -3517,7 +3520,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, bool chapterEnd = false)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -3628,7 +3631,7 @@ namespace MistakesLife.Unity.Editor
                     screen.AskGoBackForCapture();
                 }
 
-                if (chapter && !screen.ShowChapterForCapture())
+                if (chapter && !screen.ShowChapterForCapture(chapterEnd))
                 {
                     Debug.LogWarning($"Capturas: la vida no ha cerrado ningún año; {Path.GetFileName(file)} sale sin capítulo.");
                 }

@@ -2955,7 +2955,8 @@ namespace MistakesLife.Unity
         /// Muestra el capítulo de un año ya cerrado, para las capturas: el último que tiene su día
         /// con lugar (o, si no hay, el último cerrado). False si la vida no ha cerrado ningún año.
         /// </summary>
-        public bool ShowChapterForCapture()
+        /// <param name="end">Baja hasta el final del capítulo (la hoja de la costumbre y su foto 3D).</param>
+        public bool ShowChapterForCapture(bool end = false)
         {
             ChapterView? chosen = null;
             foreach (ChapterView chapter in _presenter!.Chapters())
@@ -2977,6 +2978,15 @@ namespace MistakesLife.Unity
 
             _chapter = chosen;
             Refresh();
+            if (end)
+            {
+                Canvas.ForceUpdateCanvases();
+                foreach (ScrollRect scroll in GetComponentsInChildren<ScrollRect>())
+                {
+                    scroll.verticalNormalizedPosition = 0f;
+                }
+            }
+
             return true;
         }
 
