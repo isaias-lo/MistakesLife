@@ -651,9 +651,14 @@ namespace MistakesLife.Core.Saving
             // guardado se lee sin momentos que decidas tú y sin personas con estrella.
             [113] = save => { },
 
-            // 114 → 115: ofrecerle una parte a quien quedó fuera del testamento (boceto D). Las herencias guardadas se
-            // leen sin haberlo ofrecido.
+            // 114 → 115: si dejas de pagar el dividendo, la cobranza, el juicio y el remate (D7b-3d). Un guardado no
+            // tiene cobranza ni juicio ni casa rematada: se lee sin ellos (si debía dividendos, la cobranza empieza
+            // el mes siguiente).
             [114] = save => { },
+
+            // 115 → 116: ofrecerle una parte a quien quedó fuera del testamento (boceto D). Las herencias guardadas se
+            // leen sin haberlo ofrecido.
+            [115] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

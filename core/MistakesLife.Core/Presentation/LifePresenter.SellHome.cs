@@ -420,6 +420,8 @@ namespace MistakesLife.Core.Presentation
                     return "mas_bajo";
                 case HomeSaleRules.Refusal.Declined:
                     return "no_acepto";
+                case HomeSaleRules.Refusal.Auctioned:
+                    return "rematada";
                 default:
                     return "no_se_puede";
             }
