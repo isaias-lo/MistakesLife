@@ -495,6 +495,21 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// Un momento de la tanda que pasó hace meses (P4g-2, idea 6 de Recuerdos de Google Fotos): la
+        /// escena sale un poco apagada, como algo que ya ocurrió. Va después de <see cref="SetMood"/>.
+        /// </summary>
+        public void SetPast(bool past)
+        {
+            if (!past)
+            {
+                return;
+            }
+
+            _camera.backgroundColor = Color.Lerp(_camera.backgroundColor, GreySky, 0.5f);
+            _sun.intensity *= 0.8f;
+        }
+
+        /// <summary>
         /// Dibuja la vista actual en una imagen del tamaño pedido, sin pasar por la pantalla.
         /// Lo usan las capturas automáticas para revisar el diseño sin abrir el juego.
         /// </summary>

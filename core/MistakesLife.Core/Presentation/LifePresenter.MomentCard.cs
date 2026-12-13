@@ -81,7 +81,9 @@ namespace MistakesLife.Core.Presentation
             }
 
             Recommend(world, pending, definition, choices);
-            var kicker = new List<string> { Header().Date, AgeLabel(player, world.Date) };
+            // En la tanda (P4g-2) la carta dice cuándo pasó el momento, no la fecha del cierre.
+            string when = view.BatchSize <= 1 ? Header().Date : view.HappenedEarlier ? HappenedIn(view) : view.When;
+            var kicker = new List<string> { when, AgeLabel(player, world.Date) };
             if (view.IsKeyMoment)
             {
                 kicker.Add(T("ui.momento_clave"));
