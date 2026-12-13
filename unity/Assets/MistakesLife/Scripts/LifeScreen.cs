@@ -107,6 +107,7 @@ namespace MistakesLife.Unity
         private RectTransform? _monthSheet;
         private LifeLineScreen _lifeLine = null!;
         private FolderScreen _folder = null!;
+        private HabitsScreen _habits = null!;
         private StudiesScreen _studies = null!;
         private StudyScreen _study = null!;
         private TeamScreen _team = null!;
@@ -321,9 +322,27 @@ namespace MistakesLife.Unity
             _phone.ShowMercado(_presenter!, page, instrumentId);
         }
 
+        /// <summary>Abre MiTubo en el celular, en una de sus páginas, para las capturas.</summary>
+        public void OpenMiTuboForCapture(MiTuboScreen.Page page, string videoKey)
+        {
+            _phone.ShowMiTubo(_presenter!, page, videoKey);
+        }
+
         public void OpenPhoneForCapture(bool mail, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
+        }
+
+        /// <summary>Abre el celular ordenándose, con una app elegida (idea 10 de los logos), para las capturas.</summary>
+        public void OpenArrangingForCapture()
+        {
+            _phone.ShowArranging(_presenter!);
+        }
+
+        /// <summary>Abre Mensajito con su entrada quieta encima (ideas 2 y 3 de los logos), para las capturas.</summary>
+        public void OpenAppEntranceForCapture()
+        {
+            _phone.ShowAppEntrance(_presenter!);
         }
 
         /// <summary>Abre tu carpeta de papeles (o uno de sus papeles), para las capturas.</summary>
@@ -383,6 +402,25 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre Tu gente (la lista o la ficha de una persona), para las capturas.</summary>
+        /// <summary>Abre tus costumbres una por una (idea 39), para las capturas.</summary>
+        public void OpenHabitsForCapture()
+        {
+            _habits.Show(_presenter!);
+        }
+
+        /// <summary>Abre la ficha de esa persona, para las capturas.</summary>
+        public void OpenPersonForCapture(int personId)
+        {
+            _people.Show(_presenter!, personId);
+
+            // La ficha empieza arriba (con su cara y la racha), aunque sea más larga que la pantalla.
+            Canvas.ForceUpdateCanvases();
+            foreach (ScrollRect scroll in GetComponentsInChildren<ScrollRect>())
+            {
+                scroll.verticalNormalizedPosition = 1f;
+            }
+        }
+
         public void OpenPeopleForCapture(bool card)
         {
             LifePresenter presenter = _presenter!;
@@ -755,12 +793,22 @@ namespace MistakesLife.Unity
                     {
                         _bank.Show(_presenter!);
                     }
+                    else if (notice.AppId == LifePresenter.HabitAppId)
+                    {
+                        // Lo de tu costumbre está en tu diario (idea 44).
+                        ShowHistory(true);
+                    }
                     else
                     {
                         _phone.ShowApp(_presenter!, notice.AppId, notice.Target);
                     }
                 },
                 OpenPhone = () => _phone.Show(_presenter!),
+                Face = id =>
+                {
+                    _habitPhotos ??= new PeoplePhotos(transform);
+                    return _habitPhotos.Of(_presenter!, id);
+                },
             };
             _budget = new BudgetScreen(safe);
             _status = new StatusScreen(safe) { OpenHealth = presenter => _health.Show(presenter) };
@@ -770,6 +818,7 @@ namespace MistakesLife.Unity
             _court = new CourtScreen(safe);
             _lifeLine = new LifeLineScreen(safe, transform) { OpenJournal = () => ShowHistory(true) };
             _folder = new FolderScreen(safe);
+            _habits = new HabitsScreen(safe, transform);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
             _team = new TeamScreen(safe)
@@ -1277,6 +1326,16 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            MomentSceneView? answered = _whatHappened.Count > 0 ? _whatHappened[_whatHappened.Count - 1].Scene : null;
+            if (life.Phase == LifePhase.Living && answered != null)
+            {
+                // Recién respondiste una carta: la escena se queda donde pasó (el bar, la fiesta)
+                // mientras abajo se lee "Lo que pasó". Al cerrarlo con la X vuelve a seguir el mes.
+                _checkMonth = false;
+                ShowScene(answered);
+                return;
+            }
+
             if (life.Phase == LifePhase.Choosing)
             {
                 scene = presenter.MomentScene();
@@ -1436,6 +1495,7 @@ namespace MistakesLife.Unity
 
             _home.Show(life.Home, life.DailyPlace, life.Workplace);
             _home.SetMood(life.Happiness);
+            _home.SetPast(life.Phase == LifePhase.Choosing && life.PendingEvent != null && life.PendingEvent.HappenedEarlier);
             _roomButton.GetComponentInChildren<TextMeshProUGUI>().text = presenter.Text("ui.vista.casa");
             _blockButton.GetComponentInChildren<TextMeshProUGUI>().text = presenter.Text("ui.vista.barrio");
             _workButton.GetComponentInChildren<TextMeshProUGUI>().text = presenter.Text("ui.vista.trabajo");
@@ -1472,12 +1532,26 @@ namespace MistakesLife.Unity
                 _notices.Show(presenter);
             }
 
+            // La tanda de momentos (P4g-2): la hoja antes del primero y la cartola después del último.
+            if (!_capturing)
+            {
+                OpenMomentBatch(presenter);
+            }
+
             // Al cerrar el mes, las decisiones chicas que se juntaron llegan como cartas (D15-7).
-            if (presenter.CardsDue && _cardsOverlay == null && !_capturing)
+            if (presenter.CardsDue && _cardsOverlay == null && _batchOverlay == null && !_capturing)
             {
                 OpenCards(presenter);
             }
         }
+
+        // La tanda de momentos (P4g-2): la hoja antes de vivirlos y la cartola al terminar, una vez por tanda.
+        private RectTransform? _batchOverlay;
+        private int _batchSheetWeek = -1;
+        private int _batchClosingWeek = -1;
+
+        /// <summary>El capítulo del año que espera a que termine la tanda: se lee después de la cartola.</summary>
+        private ChapterView? _chapterAfterBatch;
 
         private RectTransform? _cardsOverlay;
         private int _cardsTotal;
@@ -1494,6 +1568,163 @@ namespace MistakesLife.Unity
             _cardsAnswered = 0;
             Sounds.Play(Sound.Clipping);
             ShowNextCard(presenter);
+        }
+
+        /// <summary>
+        /// La tanda de momentos (P4g-2, aprobada por Isaias el 11-12-2026): si salieron varios juntos y
+        /// todavía no se vive ninguno, la hoja "Tu año en N momentos"; si ya se vivieron todos, la
+        /// cartola del cierre. Cada una sale una sola vez por tanda.
+        /// </summary>
+        private void OpenMomentBatch(LifePresenter presenter)
+        {
+            if (_batchOverlay != null)
+            {
+                return;
+            }
+
+            int week = presenter.Session.World.Date.TotalWeeks;
+            MomentBatchView? batch = presenter.MomentBatch();
+            if (batch != null && _batchSheetWeek != week)
+            {
+                _batchSheetWeek = week;
+                ShowBatchSheet(presenter, batch);
+                return;
+            }
+
+            BatchClosingView? closing = presenter.BatchClosing();
+            if (closing != null && _batchClosingWeek != week)
+            {
+                _batchClosingWeek = week;
+                ShowBatchClosing(presenter, closing);
+                return;
+            }
+
+            // Si la tanda terminó sin cartola (la vida se acabó en ella), el capítulo igual se lee.
+            if (_chapterAfterBatch != null && presenter.Phase != LifePhase.Choosing && closing == null)
+            {
+                _chapter = _chapterAfterBatch;
+                _chapterAfterBatch = null;
+                Refresh();
+            }
+        }
+
+        /// <summary>
+        /// La hoja de la tanda (boceto 1A, idea 1 de With Life): encima de todo, cada momento con su mes,
+        /// su lugar y la cara de quien está; el clave primero con su timbre (idea 5). Se va con el botón.
+        /// </summary>
+        private void ShowBatchSheet(LifePresenter presenter, MomentBatchView batch)
+        {
+            RectTransform overlay = BatchOverlay("Tu tanda de momentos");
+            RectTransform sheet = Pieces.MomentBatchSheet(overlay, batch.Kicker, batch.Title);
+            _habitPhotos ??= new PeoplePhotos(transform);
+            foreach (BatchMomentView moment in batch.Moments)
+            {
+                string head = moment.Place != null ? moment.Month + " · " + moment.Place : moment.Month;
+                Texture? face = moment.PersonId.HasValue ? _habitPhotos.Of(presenter, moment.PersonId.Value) : null;
+                Pieces.BatchMomentRow(sheet, face, head, moment.Text, moment.IsKey ? batch.KeyStamp : null);
+            }
+
+            if (batch.HabitNote != null)
+            {
+                UiFactory.Label(sheet, batch.HabitNote, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
+            }
+
+            Moves.FadeIn(sheet.gameObject, 0.35f, 0.1f);
+            Sounds.Play(Sound.Clipping);
+            Pieces.Button(overlay, batch.Button, ButtonKind.Primary, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                CloseBatchOverlay();
+            });
+        }
+
+        /// <summary>
+        /// La cartola del cierre (idea 8): lo que decidiste tú, lo que ya no corría y lo que hizo tu
+        /// costumbre, con el timbre "Registrado" que cae una vez. Después viene el capítulo del año.
+        /// </summary>
+        private void ShowBatchClosing(LifePresenter presenter, BatchClosingView closing)
+        {
+            RectTransform overlay = BatchOverlay("Cartola de la tanda");
+            RectTransform paper = Pieces.BatchClosing(overlay, closing.Title, closing.Stamp);
+            Pieces.BatchClosingPart(paper, closing.DecidedLabel, closing.Decided.Count, closing.Decided.Select(l => (l.Month, l.Text)), null);
+            if (closing.Expired.Count > 0)
+            {
+                Pieces.BatchClosingPart(paper, closing.ExpiredLabel, closing.Expired.Count, closing.Expired.Select(l => (l.Month, l.Text)), closing.ExpiredNote);
+            }
+
+            if (closing.Habits > 0)
+            {
+                Pieces.BatchClosingPart(paper, closing.HabitLabel, closing.Habits, Enumerable.Empty<(string, string)>(), closing.HabitNote);
+            }
+
+            Moves.FadeIn(paper.gameObject, 0.35f, 0.1f);
+            RectTransform? stamp = paper.Find("Timbre") as RectTransform;
+            if (stamp != null)
+            {
+                Moves.StampHit(stamp, 0.5f);
+            }
+
+            Sounds.Play(Sound.Clipping);
+            string next = presenter.Text(_chapterAfterBatch != null ? "ui.tanda.cierre.capitulo" : "ui.tanda.cierre.seguir");
+            Pieces.Button(overlay, next, ButtonKind.Primary, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                CloseBatchOverlay();
+                if (_chapterAfterBatch != null)
+                {
+                    _chapter = _chapterAfterBatch;
+                    _chapterAfterBatch = null;
+                }
+
+                Refresh();
+            });
+        }
+
+        /// <summary>El fondo de la hoja o la cartola de la tanda, encima de todo, con lo de adentro al centro.</summary>
+        private RectTransform BatchOverlay(string name)
+        {
+            RectTransform overlay = UiFactory.Overlay(_safe, name, Theme.Shade);
+            _batchOverlay = overlay;
+            VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(40, 40, 48, 48);
+            layout.spacing = 28;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            return overlay;
+        }
+
+        private void CloseBatchOverlay()
+        {
+            if (_batchOverlay == null)
+            {
+                return;
+            }
+
+            Moves.PageAway(_batchOverlay, 0.45f, 0f);
+            _batchOverlay = null;
+        }
+
+        /// <summary>Muestra la hoja de la tanda de ahora, para las capturas.</summary>
+        public void ShowBatchSheetForCapture()
+        {
+            MomentBatchView? batch = _presenter!.MomentBatch();
+            if (batch != null)
+            {
+                ShowBatchSheet(_presenter, batch);
+            }
+        }
+
+        /// <summary>Muestra la cartola de la tanda que terminó, para las capturas.</summary>
+        public void ShowBatchClosingForCapture()
+        {
+            BatchClosingView? closing = _presenter!.BatchClosing();
+            if (closing != null)
+            {
+                ShowBatchClosing(_presenter, closing);
+            }
         }
 
         private void ShowNextCard(LifePresenter presenter)
@@ -1610,7 +1841,7 @@ namespace MistakesLife.Unity
             float height = LayoutUtility.GetPreferredHeight(_sheetBody);
             // En un mes normal "Lo que pasa" es corto, para dejar a la vista el 3D y las barras;
             // la carta de un momento, un capítulo o la lista de volver al pasado tienen más alto.
-            bool normal = _presenter != null && _presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
+            bool normal = _presenter != null && _presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0;
             // Sin la franja de las secciones (capítulo y momento clave) la hoja gana ese alto.
             float room = _groups.parent.gameObject.activeSelf ? MaxSheetBody : MaxSheetBody + HiddenBarRoom;
             _sheetSize.preferredHeight = Mathf.Min(height, normal ? MaxWhatHappens : room);
@@ -1686,6 +1917,7 @@ namespace MistakesLife.Unity
             if (life.Phase != LifePhase.Choosing)
             {
                 _shownEvent = null;
+                CloseMomentCard();
             }
 
             switch (life.Phase)
@@ -1709,7 +1941,12 @@ namespace MistakesLife.Unity
                     UiFactory.Label(_sheetBody, presenter.Text("ui.fin"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
                     break;
                 default:
-                    DrawWeek(presenter, life);
+                    // Después de responder: "Lo que pasó", hasta que lo cierres con la X o avances.
+                    if (!DrawWhatHappened(presenter))
+                    {
+                        DrawWeek(presenter, life);
+                    }
+
                     break;
             }
         }
@@ -1826,7 +2063,7 @@ namespace MistakesLife.Unity
         private void DrawBars(LifePresenter presenter, LifeSnapshot life)
         {
             UiFactory.Clear(_bars);
-            bool show = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
+            bool show = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0;
             _bars.gameObject.SetActive(show);
             if (!show)
             {
@@ -2093,7 +2330,7 @@ namespace MistakesLife.Unity
         private void DrawFreeTime(LifePresenter presenter, LifeSnapshot life)
         {
             UiFactory.Clear(_freeTime);
-            FreeTimeView? free = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null ? presenter.FreeTime() : null;
+            FreeTimeView? free = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0 ? presenter.FreeTime() : null;
             _freeTime.gameObject.SetActive(free != null);
             if (free == null)
             {
@@ -2191,6 +2428,12 @@ namespace MistakesLife.Unity
 
                 // Tu carpeta (D15-5c): los papeles de verdad que te dejó la vida.
                 MoreRow(Icons.Folder, presenter.Text("ui.carpeta.titulo"), () => _folder.Show(presenter));
+
+                // Tus costumbres (idea 39): en Vida ágil, o si ya tienes alguna.
+                if (presenter.Session.Pace == MistakesLife.Core.Worlds.LifePace.Agile || presenter.YourHabits().Count > 0)
+                {
+                    MoreRow(Icons.Settings, presenter.Text("ui.costumbre.lista.titulo"), () => _habits.Show(presenter));
+                }
             }
 
             MoreRow(Icons.Menu, presenter.Text("ui.mas.menu"), ShowMenu);
@@ -2302,6 +2545,11 @@ namespace MistakesLife.Unity
 
             // Vida ágil (P4a, boceto A aprobado el 10-12-2026): lo que decidió tu costumbre ese año.
             HabitSheet(presenter, page, presenter.Text("ui.costumbre.titulo"), chapter.ByHabit, true, MaxHabitLines);
+            if (chapter.ByHabit.Count > 0)
+            {
+                // Tus costumbres una por una (idea 39): desde aquí decides cuáles tomas tú.
+                Pieces.Button(page, presenter.Text("ui.costumbre.lista.titulo") + "  ›", ButtonKind.Secondary, () => _habits.Show(presenter));
+            }
         }
 
         /// <summary>
@@ -2351,6 +2599,12 @@ namespace MistakesLife.Unity
         private void DrawLastStep(LifePresenter presenter)
         {
             UiFactory.Clear(_summary);
+            if (_whatHappened.Count > 0)
+            {
+                // "Lo que pasó" ocupa la hoja bajo el 3D: el resumen vuelve al cerrarlo con la X.
+                return;
+            }
+
             bool normal = presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
             if (!normal && _lastStep == null)
             {
@@ -2490,6 +2744,8 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            int closedYear = year.Year;
+
             RectTransform overlay = UiFactory.Overlay(_safe, "Tu año en cifras", Theme.Shade);
             VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(48, 48, 48, 48);
@@ -2513,7 +2769,57 @@ namespace MistakesLife.Unity
             {
                 Sounds.Play(Sound.PageTurn);
                 Moves.PageAway(overlay, 0.45f, 0f);
+
+                // Detrás viene tu año por costumbre, si la costumbre decidió algo ese año (idea 41).
+                OpenHabitYear(presenter, presenter.HabitYear(closedYear));
             });
+        }
+
+        /// <summary>
+        /// Tu año por costumbre (idea 41, de Spotify Wrapped): la tarjeta que llega después de tu año en
+        /// cifras, con cuántas cosas decidió tu costumbre, con quién y lo que más repetiste. Se va al tocarla.
+        /// </summary>
+        private void OpenHabitYear(LifePresenter presenter, HabitYearView? year)
+        {
+            if (year == null)
+            {
+                return;
+            }
+
+            RectTransform overlay = UiFactory.Overlay(_safe, "Tu año por costumbre", Theme.Shade);
+            VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(48, 48, 48, 48);
+            layout.spacing = 24;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            _habitPhotos ??= new PeoplePhotos(transform);
+            RectTransform card = Pieces.HabitYearCard(overlay, year.Kicker, year.Total, year.TotalLabel,
+                presenter.Text("ui.costumbre.ano.gente"), year.People.Select(p => ((Texture?)_habitPhotos.Of(presenter, p.PersonId), p.Name, p.TimesLabel)),
+                presenter.Text("ui.costumbre.ano.repetiste"), year.TopChoice, year.TopChoiceTimes,
+                presenter.Text("ui.costumbre.ano.por_que"), presenter.Text("ui.costumbre.como_la_ultima_vez"), year.AsLastTime,
+                presenter.Text("ui.costumbre.por_como_eres"), year.ByNature);
+            Moves.FadeIn(card.gameObject, 0.35f, 0.1f);
+            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.ano.toca_seguir"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+            hint.alignment = TextAlignmentOptions.Center;
+
+            UnityEngine.UI.Button close = overlay.gameObject.AddComponent<UnityEngine.UI.Button>();
+            close.targetGraphic = overlay.GetComponent<Image>();
+            close.transition = Selectable.Transition.None;
+            close.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                Moves.PageAway(overlay, 0.45f, 0f);
+            });
+        }
+
+        /// <summary>Muestra tu año por costumbre del año pasado, para las capturas.</summary>
+        public void ShowHabitYearForCapture()
+        {
+            OpenHabitYear(_presenter!, _presenter!.HabitYear(_presenter.Session.World.Date.Year - 1));
         }
 
         /// <summary>Muestra tu año en cifras sin esperar a enero de verdad, para las capturas.</summary>
@@ -2563,6 +2869,12 @@ namespace MistakesLife.Unity
                 // (regla de Isaias del 05-12-2026). La parte del día va en la ficha de la carta.
                 string big = header.Month;
                 string small = $"{header.Day} · {life.AgeLabel}";
+                if (pending!.HappenedEarlier)
+                {
+                    // De la tanda (P4g-2): la fecha en que pasó, no la del cierre.
+                    big = pending.When;
+                    small = life.AgeLabel;
+                }
                 UiFactory.Label(_momentDate, big, TextSize.Amount, Theme.Ink, FontStyles.Bold, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
                 UiFactory.Label(_momentDate, small, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
             }
@@ -2590,8 +2902,21 @@ namespace MistakesLife.Unity
             EventView pending = life.PendingEvent!;
             if (DrawCallCard(presenter, pending) || DrawMeetingCard(presenter, pending))
             {
+                CloseMomentCard();
                 return;
             }
+
+            // Regla de Isaias del 11-12-2026: toda decisión va como carta al centro, con la escena
+            // detrás oscurecida y bloqueada (LifeScreen.MomentCard). Bajo el 3D no queda ninguna
+            // pregunta. Siguen en la hoja solo los momentos con pantalla propia (la carta oferta, la
+            // vuelta y el robo de la noche, el seguro, el fraude y el juicio con el banco).
+            if (UsesMomentCard(presenter) && ShowMomentCard(presenter, pending))
+            {
+                _shownEvent = pending;
+                return;
+            }
+
+            CloseMomentCard();
 
             if (_animate && (_shownEvent == null || _shownEvent.EventId != pending.EventId || _shownEvent.Text != pending.Text))
             {
@@ -2618,10 +2943,18 @@ namespace MistakesLife.Unity
             RectTransform card = UiFactory.Column(_sheetBody, "Evento", 0, 18);
             HeaderView header = presenter.Header();
 
+            if (pending.BatchSize > 1)
+            {
+                // La tanda (P4g-2): cuál va ("2 de 4") y, si pasó hace meses, cuándo (idea 6).
+                UiFactory.Label(card, presenter.BatchCount(pending.BatchPosition, pending.BatchSize), TextSize.Note, Theme.Ink, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            }
+
             if (pending.IsGrave)
             {
                 UiFactory.Label(card, pending.Text, TextSize.Title, Theme.Bad, FontStyles.UpperCase, Face.Title);
-                var lines = new List<(string Label, string Value)> { (presenter.Text("ui.ficha.cuando"), pending.Hour != null ? $"{header.Date} · {pending.Hour}" : $"{header.Date} · {life.AgeLabel}") };
+                // En la tanda (P4g-2) el momento dice cuándo pasó, no la fecha del cierre.
+                string date = pending.BatchSize > 1 ? pending.When : header.Date;
+                var lines = new List<(string Label, string Value)> { (presenter.Text("ui.ficha.cuando"), pending.Hour != null ? $"{date} · {pending.Hour}" : $"{date} · {life.AgeLabel}") };
                 if (pending.Place != null)
                 {
                     lines.Add((presenter.Text("ui.ficha.lugar"), pending.Place));
@@ -2637,7 +2970,8 @@ namespace MistakesLife.Unity
             else
             {
                 // Arriba: cuándo (y "Momento clave" o "Esto se recuerda"), chico y en letra de máquina.
-                var tags = new List<string> { header.Date, life.AgeLabel };
+                string when = pending.BatchSize <= 1 ? header.Date : pending.HappenedEarlier ? presenter.HappenedIn(pending) : pending.When;
+                var tags = new List<string> { when, life.AgeLabel };
                 if (pending.IsKeyMoment)
                 {
                     tags.Add(presenter.Text("ui.momento_clave"));
@@ -2998,11 +3332,19 @@ namespace MistakesLife.Unity
         private void Advance(AdvanceStep step)
         {
             Sounds.Play(Sound.WoodKnock);
+            _whatHappened.Clear();
             LifeSnapshot before = _presenter!.Snapshot();
             StudyMark studiesBefore = StudyMark.Of(_presenter);
             int weeks = step == AdvanceStep.Year ? _presenter.AdvanceYear() : step == AdvanceStep.Month ? _presenter.AdvanceMonth() : _presenter.AdvanceWeek();
             _habitWeeks = weeks;
             ChapterView? closed = _presenter.TakeClosedChapter();
+            if (closed != null && _presenter.MomentBatch() != null)
+            {
+                // Con varios momentos juntos, el capítulo del año se lee después de vivirlos (P4g-2).
+                _chapterAfterBatch = closed;
+                closed = null;
+            }
+
             if (closed != null)
             {
                 Sounds.Play(Sound.PageTurn);
@@ -3097,6 +3439,8 @@ namespace MistakesLife.Unity
         private void GoBack(int moment)
         {
             _presenter!.GoBack(moment);
+            CloseMomentCard();
+            _whatHappened.Clear();
             _pickingMoment = false;
             _confirmMoment = null;
             _checkMonth = true;
@@ -3111,6 +3455,8 @@ namespace MistakesLife.Unity
         private void ContinueWith(int heir)
         {
             _presenter!.ContinueWith(heir);
+            CloseMomentCard();
+            _whatHappened.Clear();
             _checkMonth = true;
             _monthWeeks = 0;
             _lastStep = null;

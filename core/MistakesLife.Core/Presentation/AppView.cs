@@ -27,6 +27,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Si tienes una cuota atrasada (solo la app del banco): su ícono lleva el timbre ATRASADA.</summary>
         public bool Late { get; set; }
 
+        /// <summary>
+        /// Descargar apps (idea 7 de los logos): la app llegó después de que miraste tu celular y todavía
+        /// no la abres. Unity la muestra descargándose (un anillo que se llena) y con el timbre "Nueva".
+        /// </summary>
+        public bool IsNew { get; set; }
+
         /// <summary>Cuántas cosas nuevas tiene (en el correo, los correos sin leer). 0 si nada.</summary>
         public int Unread { get; }
 

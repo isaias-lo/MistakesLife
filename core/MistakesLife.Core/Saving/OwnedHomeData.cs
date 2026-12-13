@@ -16,5 +16,8 @@ namespace MistakesLife.Core.Saving
         public int? MovedWeek { get; set; }
 
         public HomeRentalData? Rental { get; set; }
+
+        /// <summary>La venta de la casa (desde la versión 110), o null.</summary>
+        public HomeSaleData? Sale { get; set; }
     }
 }

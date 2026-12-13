@@ -34,6 +34,9 @@ namespace MistakesLife.Core.Economy
         /// <summary>El arriendo de esta casa a otra persona (D7b-3b), o null si no la has publicado.</summary>
         public HomeRental? Rental { get; set; }
 
+        /// <summary>La venta de esta casa (D7b-3c), o null si no la estás vendiendo.</summary>
+        public HomeSale? Sale { get; set; }
+
         /// <summary>
         /// Quien te arrendó esta casa la última vez y todavía no le dejas tu referencia (idea 8), o null.
         /// Ver <see cref="TenantReviewRules"/>.

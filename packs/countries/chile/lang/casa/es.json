@@ -168,5 +168,13 @@
   "correo.chile.casa.reajuste.asunto": "Se reajusta el arriendo de tu casa",
   "correo.chile.casa.reajuste": "Hola:\n\nSegún tu contrato, este mes se reajusta el arriendo con la variación del IPC. Ya lo ves en Dónde vives, con lo que pagaba y lo que paga ahora.\n\nEquipo Mi Techo",
   "correo.chile.casa.resena.asunto": "Gracias por tu referencia",
-  "correo.chile.casa.resena": "Hola:\n\nGuardamos tu referencia de quien te arrendó. La verán los dueños a los que postule en adelante.\n\nEquipo Mi Techo"
+  "correo.chile.casa.resena": "Hola:\n\nGuardamos tu referencia de quien te arrendó. La verán los dueños a los que postule en adelante.\n\nEquipo Mi Techo",
+  "correo.chile.casa.ofertas.asunto": "Llegaron ofertas por tu casa",
+  "correo.chile.casa.ofertas": "Hola:\n\nTu aviso de venta ya tiene ofertas. Revísalas en tu aviso: verás quién ofrece, cuánto y si trae el crédito preaprobado.\n\nPuedes aceptar una o contraofertar.\n\nEquipo Mi Techo",
+  "correo.chile.casa.venta_cae.asunto": "Se cayó la venta de tu casa",
+  "correo.chile.casa.venta_cae": "Hola:\n\nEl banco no le aprobó el crédito a quien iba a comprar tu casa. Si ya habían firmado la promesa, la multa queda para ti.\n\nVolvimos a publicar tu aviso con el mismo precio.\n\nEquipo Mi Techo",
+  "correo.chile.casa.venta_arrepentida.asunto": "Bajamos tu aviso de venta",
+  "correo.chile.casa.venta_arrepentida": "Hola:\n\nTe arrepentiste de vender y bajamos tu aviso. Si ya habías firmado la promesa, corresponde pagar la multa pactada.\n\nEquipo Mi Techo",
+  "correo.chile.casa.vendida.asunto": "Tu casa está vendida: tu liquidación",
+  "correo.chile.casa.vendida": "Hola:\n\nSe inscribió la venta en el Conservador. Con el precio se pagó tu crédito y tu banco alza la hipoteca. Lo que queda ya está en tu cuenta.\n\nEn tu aviso está la liquidación completa.\n\nEquipo Mi Techo"
 }

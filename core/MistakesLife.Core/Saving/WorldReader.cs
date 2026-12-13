@@ -144,6 +144,15 @@ namespace MistakesLife.Core.Saving
 
             world.Pace = data.Pace == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense;
             world.NextPace = data.NextPace.HasValue ? (data.NextPace.Value == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense) : (LifePace?)null;
+            foreach (string eventId in data.DecideYourself ?? new List<string>())
+            {
+                world.SetDecideYourself(eventId, true);
+            }
+
+            foreach (int personId in data.PausePeople ?? new List<int>())
+            {
+                world.SetPausePerson(personId, true);
+            }
 
             return world;
         }
@@ -222,6 +231,8 @@ namespace MistakesLife.Core.Saving
             character.PendingInheritance = d.PendingInheritance;
             character.HeldInheritance = d.HeldInheritance;
             character.InheritedHomeShare = d.InheritedHomeShare;
+            character.Will = WillData.To(d.Will);
+            character.WillDraft = WillData.To(d.WillDraft);
             foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
             {
                 var inheritance = new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
@@ -241,6 +252,8 @@ namespace MistakesLife.Core.Saving
                     HomeShare = i.HomeShare,
                     HomeChoice = i.HomeChoice ?? string.Empty,
                     Keepsake = i.Keepsake ?? string.Empty,
+                    Will = WillData.To(i.Will),
+                    FoundationShare = i.FoundationShare,
                 };
                 foreach (KeyValuePair<int, decimal> share in i.Shares ?? new Dictionary<int, decimal>())
                 {
@@ -309,6 +322,31 @@ namespace MistakesLife.Core.Saving
                     homeRental.ApplicantIds.AddRange(rental.ApplicantIds ?? new List<int>());
                     character.Home.Rental = homeRental;
                 }
+
+                if (owned.Sale is HomeSaleData sold)
+                {
+                    var sale = new Economy.HomeSale
+                    {
+                        AskedUnits = sold.AskedUnits,
+                        PriceStep = sold.PriceStep,
+                        ByBroker = sold.ByBroker,
+                        ListedWeek = sold.ListedWeek,
+                        OffersWeek = sold.OffersWeek,
+                        Lowered = sold.Lowered,
+                        FirstAskedUnits = sold.FirstAskedUnits,
+                        Unsolicited = sold.Unsolicited,
+                        BuyerId = sold.BuyerId,
+                        AgreedUnits = sold.AgreedUnits,
+                        AgreedOn = Week(sold.AgreedWeek),
+                        Step = sold.Step,
+                        StepEndsOn = Week(sold.StepEndsWeek),
+                        WillFall = sold.WillFall,
+                        DepositReceived = sold.DepositReceived,
+                        Falls = sold.Falls,
+                    };
+                    sale.OfferIds.AddRange(sold.OfferIds ?? new List<int>());
+                    character.Home.Sale = sale;
+                }
             }
 
             if (d.Appointment != null)
@@ -337,6 +375,27 @@ namespace MistakesLife.Core.Saving
             character.NightStep = d.NightStep ?? string.Empty;
             character.NightRide = d.NightRide ?? string.Empty;
             character.LandlordReview = d.LandlordReview ?? string.Empty;
+            if (d.SoldHome is HomeSaleRecordData soldRecord)
+            {
+                character.SoldHome = new Economy.HomeSaleRecord
+                {
+                    CountryId = soldRecord.CountryId,
+                    TypeId = soldRecord.TypeId,
+                    CommuneId = soldRecord.CommuneId,
+                    SoldOn = Date(soldRecord.SoldWeek),
+                    BuyerId = soldRecord.BuyerId,
+                    Units = soldRecord.Units,
+                    BoughtUnits = soldRecord.BoughtUnits,
+                    Price = soldRecord.Price,
+                    Mortgage = soldRecord.Mortgage,
+                    Prepayment = soldRecord.Prepayment,
+                    Broker = soldRecord.Broker,
+                    Costs = soldRecord.Costs,
+                    Tax = soldRecord.Tax,
+                    Net = soldRecord.Net,
+                    LivedThere = soldRecord.LivedThere,
+                };
+            }
             foreach (KeyValuePair<int, int> month in d.NightsByMonth ?? new Dictionary<int, int>())
             {
                 character.NightsByMonth[month.Key] = month.Value;
@@ -358,6 +417,10 @@ namespace MistakesLife.Core.Saving
                     Family = fraud.Family,
                     FamilyId = fraud.FamilyId,
                     HadSomeCare = fraud.HadSomeCare,
+                    HadLock = fraud.HadLock,
+                    HadKeys = fraud.HadKeys,
+                    BlockedInTime = fraud.BlockedInTime,
+                    JudgeId = fraud.JudgeId,
                     Claimed = fraud.Claimed,
                     Refunded = fraud.Refunded,
                     GraveFault = fraud.GraveFault,
@@ -540,6 +603,12 @@ namespace MistakesLife.Core.Saving
                         Parse<Devices.PhoneCallStatus>(call.Status), call.Seconds));
                 }
 
+                phone.SetOrder(d.Phone.Order ?? new List<string>());
+                if (d.Phone.Known != null)
+                {
+                    phone.Know(d.Phone.Known);
+                }
+
                 character.Phone = phone;
             }
 
@@ -672,6 +741,58 @@ namespace MistakesLife.Core.Saving
                 }
 
                 character.Instante = account;
+            }
+
+            if (d.MiTubo != null)
+            {
+                var account = new Devices.MiTuboAccount
+                {
+                    WatchMonthKey = d.MiTubo.WatchMonthKey,
+                    WatchMinutes = d.MiTubo.WatchMinutes,
+                    LockSeen = d.MiTubo.LockSeen,
+                    LastOpenedWeek = d.MiTubo.LastOpenedWeek,
+                };
+                account.Checked.UnionWith(d.MiTubo.Checked);
+                account.Subscriptions.UnionWith(d.MiTubo.Subscriptions);
+                account.Likes.UnionWith(d.MiTubo.Likes);
+                account.Shared.UnionWith(d.MiTubo.Shared);
+                foreach (KeyValuePair<string, decimal> pair in d.MiTubo.Supported)
+                {
+                    account.Supported[pair.Key] = pair.Value;
+                }
+
+                foreach (KeyValuePair<string, string> pair in d.MiTubo.Comments)
+                {
+                    account.Comments[pair.Key] = pair.Value;
+                }
+
+                foreach (KeyValuePair<string, string> pair in d.MiTubo.Replies)
+                {
+                    account.Replies[pair.Key] = pair.Value;
+                }
+
+                foreach (KeyValuePair<string, int> pair in d.MiTubo.Watched)
+                {
+                    account.Watched[pair.Key] = pair.Value;
+                }
+
+                character.MiTubo = account;
+            }
+
+            if (d.MiTuboChannel != null)
+            {
+                var channel = new Devices.MiTuboChannel(d.MiTuboChannel.CategoryId, Date(d.MiTuboChannel.OpenedWeek), d.MiTuboChannel.Subscribers);
+                foreach (MiTuboVideoData video in d.MiTuboChannel.Videos)
+                {
+                    channel.Add(new Devices.MiTuboVideo(video.TemplateId, Date(video.Week), video.TargetViews)
+                    {
+                        Views = video.Views,
+                        Likes = video.Likes,
+                        Comments = video.Comments,
+                    });
+                }
+
+                character.MiTuboChannel = channel;
             }
 
             if (d.LastAreaId != null && d.LastPositionId != null)

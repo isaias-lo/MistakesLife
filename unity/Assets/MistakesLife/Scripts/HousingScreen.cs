@@ -31,6 +31,7 @@ namespace MistakesLife.Unity
             Roommates,
             Person,
             Rent,
+            Sell,
         }
 
         /// <summary>Lo que se ve de una lista antes de "Ver más" (regla de forma 4).</summary>
@@ -132,6 +133,9 @@ namespace MistakesLife.Unity
                 case "arrendar":
                     Go(Page.Rent);
                     break;
+                case "vender":
+                    Go(Page.Sell);
+                    break;
                 default:
                     Go(Page.Home);
                     break;
@@ -209,7 +213,15 @@ namespace MistakesLife.Unity
                     DrawPerson(presenter);
                     break;
                 case Page.Rent:
-                    DrawRent(presenter);
+                case Page.Sell:
+                    if (_page == Page.Rent)
+                    {
+                        DrawRent(presenter);
+                    }
+                    else
+                    {
+                        DrawSell(presenter);
+                    }
 
                     // Cada hoja de la app empieza arriba, con tu aviso o tu casa a la vista.
                     UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
@@ -237,6 +249,12 @@ namespace MistakesLife.Unity
             {
                 DrawOwned(presenter, owned);
                 return;
+            }
+
+            // La casa que vendiste hace poco (D7b-3c): su liquidación y su última foto.
+            if (presenter.SoldHome() is SoldHomeView sold && sold.Recent)
+            {
+                Pieces.Door(_body, presenter.Text("ui.vender.pagina.vendida"), sold.Heading, false, () => Go(Page.Sell));
             }
 
             LeaseView? lease = presenter.CurrentLease();
@@ -290,9 +308,28 @@ namespace MistakesLife.Unity
         {
             Pieces.Photo(_body, _photos!.Get(owned.TypeId, owned.FormId, owned.Class), false, BigPhoto);
             Pieces.Header(_body, presenter.Text("ui.casa.titulo"), owned.Title);
-            Pieces.BigNumber(_body, presenter.Text("ui.casa.vale"), owned.ValueLabel, owned.RangeLabel);
+
+            // Lo que vale: en Chile pesos en grande y la UF chica (decisión del 10-12-2026); en Argentina dólares y pesos.
+            Pieces.BigNumber(_body, presenter.Text("ui.casa.vale"), owned.ValueLabel, owned.ValueSmall.Length > 0 ? owned.ValueSmall + " · " + owned.RangeLabel : owned.RangeLabel);
             Pieces.Equity(_body, owned.EquityShare, owned.MineLabel, owned.BankLabel);
+            if (owned.Dividends.Count > 0)
+            {
+                Pieces.MonthStrip(_body, Theme.OwnHome, owned.DividendsTitle, owned.Dividends.Select(m => (m.Label, m.Paid)).ToList(), owned.Dividends.Select(m => m.Late).ToList());
+            }
+
             Pieces.Row(_body, owned.LivesLabel);
+
+            // Dos puertas (D7b-3c): Arrendarla y Venderla, cada una con su dato.
+            if (owned.RentDoor.Length > 0)
+            {
+                Pieces.Door(_body, owned.RentDoor, owned.RentDoorFact, false, () => Go(Page.Rent));
+            }
+
+            if (owned.SellDoor.Length > 0)
+            {
+                Pieces.Door(_body, owned.SellDoor, owned.SellDoorFact, false, () => Go(Page.Sell));
+            }
+
             foreach (ProfileRowView row in owned.Rows)
             {
                 Pieces.Row(_body, row.Label, row.Value, row.Detail);
@@ -303,13 +340,6 @@ namespace MistakesLife.Unity
                 Pieces.Row(_body, presenter.Text("ui.casa.arriendas", lease.Title), lease.ShareAmount, lease.ContractLabel);
             }
 
-            // Arrendarla (D7b-3b): abre la página donde la publicas, eliges arrendatario o ves quién vive ahí.
-            if (presenter.HomeRental() is HomeRentalView rental)
-            {
-                string? rentNote = rental.TenantName.Length > 0 ? rental.TenantName : rental.Stage == "postulantes" || rental.Stage == "esperando" ? rental.Note : null;
-                Pieces.Row(_body, presenter.Text("ui.arrendar.titulo"), "›", rentNote, RowTone.Normal, () => Go(Page.Rent));
-            }
-
             if (owned.Neighbors.Count > 0)
             {
                 Section(presenter.Text("ui.vivienda.vecinos"));
@@ -317,6 +347,11 @@ namespace MistakesLife.Unity
                 {
                     Pieces.Row(_body, neighbor.Label, neighbor.Value, neighbor.Detail);
                 }
+            }
+
+            if (owned.UnitNote.Length > 0)
+            {
+                UiFactory.Label(_body, owned.UnitNote, TextSize.Note, Theme.MutedInk);
             }
 
             UiFactory.Label(_body, presenter.Text("ui.casa.papeles"), TextSize.Note, Theme.MutedInk);

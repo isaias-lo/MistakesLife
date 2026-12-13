@@ -232,5 +232,6 @@
   "vivienda.casa_piscina.titulo": "Casa grande con jardín y piscina",
   "moneda.uf": "UF {0}",
   "papel.licencia_escolar.etapa.chile.basica": "Licencia de Educación Básica",
-  "papel.licencia_escolar.etapa.chile.media": "Licencia de Enseñanza Media"
+  "papel.licencia_escolar.etapa.chile.media": "Licencia de Enseñanza Media",
+  "moneda.uf.nombre": "UF"
 }

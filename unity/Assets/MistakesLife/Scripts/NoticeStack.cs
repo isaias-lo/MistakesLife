@@ -37,6 +37,9 @@ namespace MistakesLife.Unity
         /// <summary>Abre el celular (para el aviso de "y N apps más").</summary>
         public System.Action? OpenPhone { get; set; }
 
+        /// <summary>La foto carnet de una persona (para el resumen de tu costumbre, idea 44); la pone LifeScreen.</summary>
+        public System.Func<int, Texture?>? Face { get; set; }
+
         /// <summary>
         /// Muestra lo nuevo desde el último aviso, en lugar de los de antes. Si no hay nada nuevo,
         /// los que estaban se quedan (la pantalla se vuelve a dibujar seguido, sin que pase el tiempo).
@@ -66,12 +69,16 @@ namespace MistakesLife.Unity
             {
                 NoticeView notice = notices[i];
                 bank |= notice.AppId == AppView.BankAppId;
+                // Cada aviso bajo el sello de su app (idea 13 de los logos): su logo en vez de su nombre.
+                string? logoId = AppLogos.ForApp(notice.AppId, notice.Brand);
                 RectTransform card = notice.IsGroup
                     ? Pieces.NoticeGroup(_stack, Theme.App(notice.AppId), notice.AppName, notice.CountLabel,
                         notice.Lines.Select(l => l.From).ToList(), notice.Lines.Select(l => l.Text).ToList(), notice.More,
-                        presenter.Text("ui.aviso.cerrar"), () => Tapped(notice), CloseOne)
+                        presenter.Text("ui.aviso.cerrar"), () => Tapped(notice), CloseOne,
+                        Face == null || notice.Lines.All(l => l.PersonId == null) ? null
+                            : notice.Lines.Select(l => l.PersonId.HasValue ? Face(l.PersonId.Value) : null).ToList(), logoId)
                     : Pieces.Notice(_stack, Theme.App(notice.AppId), notice.AppName, notice.From, notice.Text,
-                        presenter.Text("ui.aviso.cerrar"), () => Tapped(notice), CloseOne);
+                        presenter.Text("ui.aviso.cerrar"), () => Tapped(notice), CloseOne, logoId);
                 Moves.FadeIn(card.gameObject, 0.3f, 0.12f * i);
             }
 

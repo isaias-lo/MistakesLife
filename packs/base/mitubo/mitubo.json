@@ -1,0 +1,484 @@
+{
+  "categorias": [
+    {
+      "id": "mitubo.cat.cocina",
+      "icono": "🍳"
+    },
+    {
+      "id": "mitubo.cat.tecnologia",
+      "icono": "💻",
+      "carreras": [
+        "carrera.software"
+      ]
+    },
+    {
+      "id": "mitubo.cat.humor",
+      "icono": "🎭",
+      "rasgo": "extraversion"
+    },
+    {
+      "id": "mitubo.cat.musica",
+      "icono": "🎸",
+      "rasgo": "apertura"
+    },
+    {
+      "id": "mitubo.cat.viajes",
+      "icono": "✈️",
+      "rasgo": "apertura"
+    },
+    {
+      "id": "mitubo.cat.finanzas",
+      "icono": "📊",
+      "carreras": [
+        "carrera.contabilidad"
+      ],
+      "rasgo": "responsabilidad"
+    },
+    {
+      "id": "mitubo.cat.deporte",
+      "icono": "🏃",
+      "rasgo": "responsabilidad"
+    },
+    {
+      "id": "mitubo.cat.juegos",
+      "icono": "🧩"
+    },
+    {
+      "id": "mitubo.cat.bienestar",
+      "icono": "🧠",
+      "carreras": [
+        "carrera.psicologia"
+      ],
+      "rasgo": "neuroticismo"
+    }
+  ],
+  "canales": [
+    {
+      "id": "mitubo.canal.cocina_pia",
+      "categoria": "mitubo.cat.cocina",
+      "suscriptores": 220000,
+      "videos": [
+        {
+          "id": "mitubo.video.cocina_pia.empanadas",
+          "minutos": 14,
+          "vistas": 410000
+        },
+        {
+          "id": "mitubo.video.cocina_pia.pan_amasado",
+          "minutos": 11,
+          "vistas": 180000
+        },
+        {
+          "id": "mitubo.video.cocina_pia.completo",
+          "minutos": 1,
+          "vistas": 2100000,
+          "corto": true
+        }
+      ]
+    },
+    {
+      "id": "mitubo.canal.plata_clara",
+      "categoria": "mitubo.cat.finanzas",
+      "suscriptores": 340000,
+      "videos": [
+        {
+          "id": "mitubo.video.plata_clara.sueldo_tecnico",
+          "minutos": 14,
+          "vistas": 340000
+        },
+        {
+          "id": "mitubo.video.plata_clara.ahorrar_primer_sueldo",
+          "minutos": 12,
+          "vistas": 96000
+        },
+        {
+          "id": "mitubo.video.plata_clara.tarjeta",
+          "minutos": 1,
+          "vistas": 510000,
+          "corto": true
+        }
+      ]
+    },
+    {
+      "id": "mitubo.canal.bits_fierros",
+      "categoria": "mitubo.cat.tecnologia",
+      "suscriptores": 150000,
+      "videos": [
+        {
+          "id": "mitubo.video.bits_fierros.armar_pc",
+          "minutos": 22,
+          "vistas": 260000
+        },
+        {
+          "id": "mitubo.video.bits_fierros.excel",
+          "minutos": 1,
+          "vistas": 410000,
+          "corto": true
+        }
+      ]
+    },
+    {
+      "id": "mitubo.canal.risa_remota",
+      "categoria": "mitubo.cat.humor",
+      "suscriptores": 870000,
+      "videos": [
+        {
+          "id": "mitubo.video.risa_remota.tipos_micro",
+          "minutos": 9,
+          "vistas": 1300000
+        },
+        {
+          "id": "mitubo.video.risa_remota.perro_lunes",
+          "minutos": 1,
+          "vistas": 88000,
+          "corto": true
+        }
+      ]
+    },
+    {
+      "id": "mitubo.canal.cuerdas_libres",
+      "categoria": "mitubo.cat.musica",
+      "suscriptores": 64000,
+      "videos": [
+        {
+          "id": "mitubo.video.cuerdas_libres.primeros_acordes",
+          "minutos": 17,
+          "vistas": 520000
+        },
+        {
+          "id": "mitubo.video.cuerdas_libres.cancion_fogata",
+          "minutos": 8,
+          "vistas": 73000
+        }
+      ]
+    },
+    {
+      "id": "mitubo.canal.mochila_sur",
+      "categoria": "mitubo.cat.viajes",
+      "suscriptores": 410000,
+      "videos": [
+        {
+          "id": "mitubo.video.mochila_sur.carretera_austral",
+          "minutos": 24,
+          "vistas": 690000
+        },
+        {
+          "id": "mitubo.video.mochila_sur.viajar_barato",
+          "minutos": 13,
+          "vistas": 230000
+        }
+      ]
+    },
+    {
+      "id": "mitubo.canal.pulso_diario",
+      "categoria": "mitubo.cat.deporte",
+      "suscriptores": 120000,
+      "videos": [
+        {
+          "id": "mitubo.video.pulso_diario.correr_10k",
+          "minutos": 12,
+          "vistas": 150000
+        },
+        {
+          "id": "mitubo.video.pulso_diario.rutina_casa",
+          "minutos": 1,
+          "vistas": 330000,
+          "corto": true
+        }
+      ]
+    },
+    {
+      "id": "mitubo.canal.tablero_abierto",
+      "categoria": "mitubo.cat.juegos",
+      "suscriptores": 530000,
+      "videos": [
+        {
+          "id": "mitubo.video.tablero_abierto.juegos_mesa",
+          "minutos": 16,
+          "vistas": 210000
+        },
+        {
+          "id": "mitubo.video.tablero_abierto.jugando_30",
+          "minutos": 35,
+          "vistas": 95000
+        }
+      ]
+    },
+    {
+      "id": "mitubo.canal.mente_calma",
+      "categoria": "mitubo.cat.bienestar",
+      "suscriptores": 95000,
+      "videos": [
+        {
+          "id": "mitubo.video.mente_calma.ansiedad",
+          "minutos": 15,
+          "vistas": 380000
+        },
+        {
+          "id": "mitubo.video.mente_calma.dormir_mejor",
+          "minutos": 10,
+          "vistas": 140000
+        }
+      ]
+    }
+  ],
+  "videos_gente": [
+    {
+      "id": "mitubo.gente.cocina.receta_familia",
+      "categoria": "mitubo.cat.cocina",
+      "minutos": 9
+    },
+    {
+      "id": "mitubo.gente.cocina.cocinar_barato",
+      "categoria": "mitubo.cat.cocina",
+      "minutos": 11
+    },
+    {
+      "id": "mitubo.gente.cocina.primera_vez_horno",
+      "categoria": "mitubo.cat.cocina",
+      "minutos": 7
+    },
+    {
+      "id": "mitubo.gente.tecnologia.mi_setup",
+      "categoria": "mitubo.cat.tecnologia",
+      "minutos": 8
+    },
+    {
+      "id": "mitubo.gente.tecnologia.arreglando_celular",
+      "categoria": "mitubo.cat.tecnologia",
+      "minutos": 10
+    },
+    {
+      "id": "mitubo.gente.tecnologia.aprendiendo_programar",
+      "categoria": "mitubo.cat.tecnologia",
+      "minutos": 13
+    },
+    {
+      "id": "mitubo.gente.humor.tipos_de",
+      "categoria": "mitubo.cat.humor",
+      "minutos": 6
+    },
+    {
+      "id": "mitubo.gente.humor.imitando",
+      "categoria": "mitubo.cat.humor",
+      "minutos": 5
+    },
+    {
+      "id": "mitubo.gente.humor.broma",
+      "categoria": "mitubo.cat.humor",
+      "minutos": 4
+    },
+    {
+      "id": "mitubo.gente.musica.cover",
+      "categoria": "mitubo.cat.musica",
+      "minutos": 4
+    },
+    {
+      "id": "mitubo.gente.musica.cancion_propia",
+      "categoria": "mitubo.cat.musica",
+      "minutos": 5
+    },
+    {
+      "id": "mitubo.gente.musica.ensayo",
+      "categoria": "mitubo.cat.musica",
+      "minutos": 12
+    },
+    {
+      "id": "mitubo.gente.viajes.mes_en_mi_vida",
+      "categoria": "mitubo.cat.viajes",
+      "minutos": 12
+    },
+    {
+      "id": "mitubo.gente.viajes.paseo",
+      "categoria": "mitubo.cat.viajes",
+      "minutos": 15
+    },
+    {
+      "id": "mitubo.gente.viajes.mudanza",
+      "categoria": "mitubo.cat.viajes",
+      "minutos": 10
+    },
+    {
+      "id": "mitubo.gente.finanzas.como_ahorro",
+      "categoria": "mitubo.cat.finanzas",
+      "minutos": 11
+    },
+    {
+      "id": "mitubo.gente.finanzas.primer_sueldo",
+      "categoria": "mitubo.cat.finanzas",
+      "minutos": 9
+    },
+    {
+      "id": "mitubo.gente.deporte.entrenamiento",
+      "categoria": "mitubo.cat.deporte",
+      "minutos": 8
+    },
+    {
+      "id": "mitubo.gente.deporte.primera_carrera",
+      "categoria": "mitubo.cat.deporte",
+      "minutos": 10
+    },
+    {
+      "id": "mitubo.gente.deporte.partido",
+      "categoria": "mitubo.cat.deporte",
+      "minutos": 6
+    },
+    {
+      "id": "mitubo.gente.juegos.jugando",
+      "categoria": "mitubo.cat.juegos",
+      "minutos": 25
+    },
+    {
+      "id": "mitubo.gente.juegos.opinion_juego",
+      "categoria": "mitubo.cat.juegos",
+      "minutos": 12
+    },
+    {
+      "id": "mitubo.gente.bienestar.mi_rutina",
+      "categoria": "mitubo.cat.bienestar",
+      "minutos": 9
+    },
+    {
+      "id": "mitubo.gente.bienestar.lo_que_aprendi",
+      "categoria": "mitubo.cat.bienestar",
+      "minutos": 14
+    }
+  ],
+  "comentarios": [
+    {
+      "id": "mitubo.comentario.gente.1"
+    },
+    {
+      "id": "mitubo.comentario.gente.2"
+    },
+    {
+      "id": "mitubo.comentario.gente.3"
+    },
+    {
+      "id": "mitubo.comentario.gente.4"
+    },
+    {
+      "id": "mitubo.comentario.gente.5"
+    },
+    {
+      "id": "mitubo.comentario.gente.6"
+    },
+    {
+      "id": "mitubo.comentario.cocina.1",
+      "categoria": "mitubo.cat.cocina"
+    },
+    {
+      "id": "mitubo.comentario.cocina.2",
+      "categoria": "mitubo.cat.cocina"
+    },
+    {
+      "id": "mitubo.comentario.cocina.feo",
+      "categoria": "mitubo.cat.cocina",
+      "feo": true
+    },
+    {
+      "id": "mitubo.comentario.tecnologia.1",
+      "categoria": "mitubo.cat.tecnologia"
+    },
+    {
+      "id": "mitubo.comentario.tecnologia.2",
+      "categoria": "mitubo.cat.tecnologia"
+    },
+    {
+      "id": "mitubo.comentario.tecnologia.feo",
+      "categoria": "mitubo.cat.tecnologia",
+      "feo": true
+    },
+    {
+      "id": "mitubo.comentario.humor.1",
+      "categoria": "mitubo.cat.humor"
+    },
+    {
+      "id": "mitubo.comentario.humor.2",
+      "categoria": "mitubo.cat.humor"
+    },
+    {
+      "id": "mitubo.comentario.humor.feo",
+      "categoria": "mitubo.cat.humor",
+      "feo": true
+    },
+    {
+      "id": "mitubo.comentario.musica.1",
+      "categoria": "mitubo.cat.musica"
+    },
+    {
+      "id": "mitubo.comentario.musica.2",
+      "categoria": "mitubo.cat.musica"
+    },
+    {
+      "id": "mitubo.comentario.musica.feo",
+      "categoria": "mitubo.cat.musica",
+      "feo": true
+    },
+    {
+      "id": "mitubo.comentario.viajes.1",
+      "categoria": "mitubo.cat.viajes"
+    },
+    {
+      "id": "mitubo.comentario.viajes.2",
+      "categoria": "mitubo.cat.viajes"
+    },
+    {
+      "id": "mitubo.comentario.viajes.feo",
+      "categoria": "mitubo.cat.viajes",
+      "feo": true
+    },
+    {
+      "id": "mitubo.comentario.finanzas.1",
+      "categoria": "mitubo.cat.finanzas"
+    },
+    {
+      "id": "mitubo.comentario.finanzas.2",
+      "categoria": "mitubo.cat.finanzas"
+    },
+    {
+      "id": "mitubo.comentario.finanzas.feo",
+      "categoria": "mitubo.cat.finanzas",
+      "feo": true
+    },
+    {
+      "id": "mitubo.comentario.deporte.1",
+      "categoria": "mitubo.cat.deporte"
+    },
+    {
+      "id": "mitubo.comentario.deporte.2",
+      "categoria": "mitubo.cat.deporte"
+    },
+    {
+      "id": "mitubo.comentario.deporte.feo",
+      "categoria": "mitubo.cat.deporte",
+      "feo": true
+    },
+    {
+      "id": "mitubo.comentario.juegos.1",
+      "categoria": "mitubo.cat.juegos"
+    },
+    {
+      "id": "mitubo.comentario.juegos.2",
+      "categoria": "mitubo.cat.juegos"
+    },
+    {
+      "id": "mitubo.comentario.juegos.feo",
+      "categoria": "mitubo.cat.juegos",
+      "feo": true
+    },
+    {
+      "id": "mitubo.comentario.bienestar.1",
+      "categoria": "mitubo.cat.bienestar"
+    },
+    {
+      "id": "mitubo.comentario.bienestar.2",
+      "categoria": "mitubo.cat.bienestar"
+    },
+    {
+      "id": "mitubo.comentario.bienestar.feo",
+      "categoria": "mitubo.cat.bienestar",
+      "feo": true
+    }
+  ]
+}

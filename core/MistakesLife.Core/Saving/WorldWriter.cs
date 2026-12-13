@@ -106,6 +106,8 @@ namespace MistakesLife.Core.Saving
                 }).ToList(),
                 Pace = (int)world.Pace,
                 NextPace = world.NextPace.HasValue ? (int?)world.NextPace.Value : null,
+                DecideYourself = world.DecideYourself.Count == 0 ? null : world.DecideYourself.OrderBy(id => id, System.StringComparer.Ordinal).ToList(),
+                PausePeople = world.PausePeople.Count == 0 ? null : world.PausePeople.OrderBy(id => id).ToList(),
             };
             return data;
         }
@@ -157,6 +159,8 @@ namespace MistakesLife.Core.Saving
                 PendingInheritance = c.PendingInheritance,
                 HeldInheritance = c.HeldInheritance,
                 InheritedHomeShare = c.InheritedHomeShare,
+                Will = WillData.From(c.Will),
+                WillDraft = WillData.From(c.WillDraft),
                 Inheritances = c.Inheritances.Count == 0 ? null : c.Inheritances.Select(i => new InheritanceRecordData
                 {
                     DeceasedId = i.DeceasedId,
@@ -177,6 +181,8 @@ namespace MistakesLife.Core.Saving
                     HomeShare = i.HomeShare,
                     HomeChoice = i.HomeChoice.Length == 0 ? null : i.HomeChoice,
                     Keepsake = i.Keepsake.Length == 0 ? null : i.Keepsake,
+                    Will = WillData.From(i.Will),
+                    FoundationShare = i.FoundationShare,
                 }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {
@@ -251,6 +257,8 @@ namespace MistakesLife.Core.Saving
                 {
                     SinceWeek = c.Phone.Since.TotalWeeks,
                     Apps = c.Phone.Apps.ToList(),
+                    Order = c.Phone.Order.Count == 0 ? null : c.Phone.Order.ToList(),
+                    Known = c.Phone.Known?.ToList(),
                     Calls = c.Phone.Calls.Select(call => new PhoneCallData
                     {
                         CallerName = call.CallerName,
@@ -336,6 +344,36 @@ namespace MistakesLife.Core.Saving
                         IsPublic = p.IsPublic,
                         Archived = p.Archived,
                         Likes = p.Likes.Select(l => new InstantLikeData { PersonId = l.PersonId, Week = l.Date.TotalWeeks }).ToList(),
+                    }).ToList(),
+                },
+                MiTubo = c.MiTubo == null ? null : new MiTuboAccountData
+                {
+                    Checked = c.MiTubo.Checked.OrderBy(i => i).ToList(),
+                    Subscriptions = c.MiTubo.Subscriptions.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
+                    Likes = c.MiTubo.Likes.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
+                    Shared = c.MiTubo.Shared.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
+                    Supported = c.MiTubo.Supported.OrderBy(p => p.Key, System.StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
+                    Comments = c.MiTubo.Comments.OrderBy(p => p.Key, System.StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
+                    Replies = c.MiTubo.Replies.OrderBy(p => p.Key, System.StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
+                    Watched = c.MiTubo.Watched.OrderBy(p => p.Key, System.StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
+                    WatchMonthKey = c.MiTubo.WatchMonthKey,
+                    WatchMinutes = c.MiTubo.WatchMinutes,
+                    LockSeen = c.MiTubo.LockSeen,
+                    LastOpenedWeek = c.MiTubo.LastOpenedWeek,
+                },
+                MiTuboChannel = c.MiTuboChannel == null ? null : new MiTuboChannelData
+                {
+                    CategoryId = c.MiTuboChannel.CategoryId,
+                    OpenedWeek = c.MiTuboChannel.OpenedOn.TotalWeeks,
+                    Subscribers = c.MiTuboChannel.Subscribers,
+                    Videos = c.MiTuboChannel.Videos.Select(v => new MiTuboVideoData
+                    {
+                        TemplateId = v.TemplateId,
+                        Week = v.Date.TotalWeeks,
+                        TargetViews = v.TargetViews,
+                        Views = v.Views,
+                        Likes = v.Likes,
+                        Comments = v.Comments,
                     }).ToList(),
                 },
                 LastAreaId = c.LastPosition?.AreaId,
@@ -507,6 +545,26 @@ namespace MistakesLife.Core.Saving
                         AdjustAskIndex = c.Home.Rental.AdjustAskIndex,
                         AdjustFromIndex = c.Home.Rental.AdjustFromIndex,
                     },
+                    Sale = c.Home.Sale == null ? null : new HomeSaleData
+                    {
+                        AskedUnits = c.Home.Sale.AskedUnits,
+                        PriceStep = c.Home.Sale.PriceStep,
+                        ByBroker = c.Home.Sale.ByBroker,
+                        ListedWeek = c.Home.Sale.ListedWeek,
+                        OffersWeek = c.Home.Sale.OffersWeek,
+                        Lowered = c.Home.Sale.Lowered,
+                        FirstAskedUnits = c.Home.Sale.FirstAskedUnits,
+                        Unsolicited = c.Home.Sale.Unsolicited,
+                        OfferIds = c.Home.Sale.OfferIds.Count == 0 ? null : c.Home.Sale.OfferIds.ToList(),
+                        BuyerId = c.Home.Sale.BuyerId,
+                        AgreedUnits = c.Home.Sale.AgreedUnits,
+                        AgreedWeek = c.Home.Sale.AgreedOn?.TotalWeeks,
+                        Step = c.Home.Sale.Step,
+                        StepEndsWeek = c.Home.Sale.StepEndsOn?.TotalWeeks,
+                        WillFall = c.Home.Sale.WillFall,
+                        DepositReceived = c.Home.Sale.DepositReceived,
+                        Falls = c.Home.Sale.Falls,
+                    },
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
                 SickLeaves = c.SickLeaves.Count == 0 ? null : c.SickLeaves.Select(l => new SickLeaveData
@@ -518,6 +576,24 @@ namespace MistakesLife.Core.Saving
                 NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
                 NightRide = c.NightRide.Length == 0 ? null : c.NightRide,
                 LandlordReview = c.LandlordReview.Length == 0 ? null : c.LandlordReview,
+                SoldHome = c.SoldHome == null ? null : new HomeSaleRecordData
+                {
+                    CountryId = c.SoldHome.CountryId,
+                    TypeId = c.SoldHome.TypeId,
+                    CommuneId = c.SoldHome.CommuneId,
+                    SoldWeek = c.SoldHome.SoldOn.TotalWeeks,
+                    BuyerId = c.SoldHome.BuyerId,
+                    Units = c.SoldHome.Units,
+                    BoughtUnits = c.SoldHome.BoughtUnits,
+                    Price = c.SoldHome.Price,
+                    Mortgage = c.SoldHome.Mortgage,
+                    Prepayment = c.SoldHome.Prepayment,
+                    Broker = c.SoldHome.Broker,
+                    Costs = c.SoldHome.Costs,
+                    Tax = c.SoldHome.Tax,
+                    Net = c.SoldHome.Net,
+                    LivedThere = c.SoldHome.LivedThere,
+                },
                 NightsByMonth = c.NightsByMonth.Count == 0 ? null : c.NightsByMonth.OrderBy(p => p.Key).ToDictionary(p => p.Key, p => p.Value),
                 PoliceReports = c.PoliceReports.Count == 0 ? null : c.PoliceReports.Select(r => new PoliceReportData { Kind = r.Kind, Week = r.Date.TotalWeeks, Filed = r.Filed }).ToList(),
                 Fraud = c.Fraud == null ? null : new FraudCaseData
@@ -530,6 +606,10 @@ namespace MistakesLife.Core.Saving
                     Family = c.Fraud.Family,
                     FamilyId = c.Fraud.FamilyId,
                     HadSomeCare = c.Fraud.HadSomeCare,
+                    HadLock = c.Fraud.HadLock,
+                    HadKeys = c.Fraud.HadKeys,
+                    BlockedInTime = c.Fraud.BlockedInTime,
+                    JudgeId = c.Fraud.JudgeId,
                     Claimed = c.Fraud.Claimed,
                     Refunded = c.Fraud.Refunded,
                     GraveFault = c.Fraud.GraveFault,

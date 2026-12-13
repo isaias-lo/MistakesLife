@@ -114,6 +114,7 @@ namespace MistakesLife.Core.Game
                 .Register(new Health.AppointmentSystem())
                 .Register(new HomePurchaseSystem(content))
                 .Register(new HomeRentalSystem(content))
+                .Register(new HomeSaleSystem(content))
                 .Register(new Health.SickLeaveSystem(content))
                 .Register(new Health.DisabilitySystem(content))
                 .Register(new Night.NightSystem(content))
@@ -128,6 +129,7 @@ namespace MistakesLife.Core.Game
                 .Register(new MailSystem(content))
                 .Register(new ChatSystem(content))
                 .Register(new InstanteSystem(content))
+                .Register(new MiTuboSystem(content))
                 .Register(new FlechazoSystem(content))
                 .Register(new WishSystem(content))
                 .Register(new PaperSystem(content));
@@ -247,6 +249,18 @@ namespace MistakesLife.Core.Game
         public void ChangePace(LifePace pace) => World.NextPace = pace == World.Pace ? (LifePace?)null : pace;
 
         /// <summary>
+        /// "Decido yo desde ahora" (idea 39): ese momento de rutina deja de decidirlo la costumbre y detiene
+        /// el tiempo; con false vuelve a decidirlo la costumbre. Rige desde ya.
+        /// </summary>
+        public void SetDecideYourself(string eventId, bool yourself) => World.SetDecideYourself(eventId, yourself);
+
+        /// <summary>
+        /// La estrella de una persona (pausa por persona, idea 45): todo lo que pase con ella detiene el
+        /// tiempo, aunque sea rutina. Con false se quita.
+        /// </summary>
+        public void SetPausePerson(int personId, bool pause) => World.SetPausePerson(personId, pause);
+
+        /// <summary>
         /// Avanza hasta <paramref name="maxWeeks"/> semanas; se detiene antes si
         /// llega un evento o un día clave. Devuelve las semanas que pasaron.
         /// </summary>
@@ -272,6 +286,28 @@ namespace MistakesLife.Core.Game
         /// (su persona murió, lo que los hizo posibles cambió) y salieron sin efectos.
         /// </summary>
         public IReadOnlyList<string> ExpiredInBatch { get; private set; } = Array.Empty<string>();
+
+        /// <summary>
+        /// Los momentos de la tanda que vencieron antes de vivirse (al cierre o por lo que elegiste en
+        /// otro de la tanda), con su fecha y su persona: la cartola del cierre dice "ya no corría".
+        /// </summary>
+        public IReadOnlyList<PendingEvent> ExpiredMoments => _expiredMoments;
+
+        private readonly List<PendingEvent> _expiredMoments = new List<PendingEvent>();
+
+        /// <summary>Lo que el jugador eligió en los momentos de la tanda del último período, en orden.</summary>
+        public IReadOnlyList<BatchChoice> ChosenInBatch => _chosenInBatch;
+
+        private readonly List<BatchChoice> _chosenInBatch = new List<BatchChoice>();
+
+        /// <summary>Cuántas semanas pasaron en el último período con momentos juntos (0 si no se juntaron).</summary>
+        public int PeriodWeeks { get; private set; }
+
+        /// <summary>
+        /// Si la tanda del último período ya se vivió entera (salieron 2 o más juntos y no queda
+        /// ninguno): toca la cartola del cierre (P4g-2, idea 8).
+        /// </summary>
+        public bool BatchOver => MomentsInBatch >= 2 && MomentsWaiting == 0 && World.Player.IsAlive;
 
         /// <summary>Cuántos momentos del jugador esperan respuesta ahora, contando el que se vive.</summary>
         public int MomentsWaiting => World.PendingEvents.Count(p => p.CharacterId == World.PlayerId);
@@ -307,6 +343,9 @@ namespace MistakesLife.Core.Game
             TakeSnapshots();
             MomentsInBatch = 0;
             ExpiredInBatch = Array.Empty<string>();
+            _expiredMoments.Clear();
+            _chosenInBatch.Clear();
+            PeriodWeeks = 0;
             PeriodJustClosed = false;
             int total = 0;
             while (total < maxWeeks && World.Player.IsAlive)
@@ -338,6 +377,7 @@ namespace MistakesLife.Core.Game
 
             if (holdMoments)
             {
+                PeriodWeeks = total;
                 CloseBatch();
                 TakeSnapshots();
                 PeriodJustClosed = World.Player.IsAlive;
@@ -374,6 +414,7 @@ namespace MistakesLife.Core.Game
                 if (!Events.StillFitsMoment(World, pending) || !Events.NarrowHeldOptions(World, pending))
                 {
                     expired.Add(pending.EventId);
+                    _expiredMoments.Add(pending);
                     Events.Expire(World, pending);
                 }
             }
@@ -432,6 +473,14 @@ namespace MistakesLife.Core.Game
 
             TimeMachine.Spend(snapshot);
             World = SaveGame.ReadSnapshot(Content, snapshot.Data, out int journalRead);
+
+            // La tanda del período que se borra ya no cuenta.
+            MomentsInBatch = 0;
+            ExpiredInBatch = Array.Empty<string>();
+            _expiredMoments.Clear();
+            _chosenInBatch.Clear();
+            PeriodWeeks = 0;
+            PeriodJustClosed = false;
             _journalRead = journalRead;
             PendingEvent? again = Pending;
             if (previous.HasValue && again != null && again.EventId == snapshot.EventId)
@@ -565,6 +614,11 @@ namespace MistakesLife.Core.Game
         {
             PendingEvent pending = Pending ?? throw new InvalidOperationException("No hay un evento pendiente.");
             Events.Choose(World, pending, optionIndex);
+            if (MomentsInBatch > 0)
+            {
+                _chosenInBatch.Add(new BatchChoice(pending.EventId, optionIndex, pending.Date, pending.PersonId));
+            }
+
             if (MomentsInBatch > 0)
             {
                 ExpireWhatNoLongerFits();
@@ -1231,6 +1285,30 @@ namespace MistakesLife.Core.Game
         /// </summary>
         public void PublishInstant(int offerIndex, int captionIndex, bool isPublic) =>
             InstanteSystem.Publish(World, World.Player, offerIndex, captionIndex, isPublic);
+
+        /// <summary>El jugador abre un video de MiTubo (cuenta lo que ve este mes).</summary>
+        public void WatchMiTubo(string videoKey) => MiTuboRules.Watch(World, Content, World.Player, videoKey);
+
+        /// <summary>El jugador abre MiTubo: los videos nuevos de su gente ya no son avisos.</summary>
+        public void OpenMiTubo() => MiTuboRules.Open(World, World.Player);
+
+        /// <summary>Me gusta (o lo quita) a un video de MiTubo.</summary>
+        public void LikeMiTubo(string videoKey) => MiTuboRules.ToggleLike(World, Content, World.Player, videoKey);
+
+        /// <summary>Se suscribe (o se desuscribe) de un canal de MiTubo.</summary>
+        public void SubscribeMiTubo(string channelKey) => MiTuboRules.ToggleSubscribe(World, Content, World.Player, channelKey);
+
+        /// <summary>Comparte un video de MiTubo por Mensajito con esa persona.</summary>
+        public void ShareMiTubo(string videoKey, int toId) => MiTuboRules.Share(World, Content, World.Player, videoKey, toId);
+
+        /// <summary>Apoya con plata el video de alguien de su gente (con el monto número <paramref name="amountIndex"/>).</summary>
+        public MiTuboRules.Refusal SupportMiTubo(string videoKey, int amountIndex) => MiTuboRules.Support(World, Content, World.Player, videoKey, amountIndex);
+
+        /// <summary>Comenta un video de MiTubo de una de las formas de <see cref="MiTuboRules.Tones"/>.</summary>
+        public string CommentMiTubo(string videoKey, string tone) => MiTuboRules.Comment(World, Content, World.Player, videoKey, tone);
+
+        /// <summary>El jugador vio el aviso de que su canal viene con el paquete Creador de contenido.</summary>
+        public void SeeMiTuboLock() => MiTuboRules.SeeLock(World.Player);
 
         /// <summary>El jugador decide no subir esa foto a Instante.</summary>
         public void SkipInstant(int offerIndex) => InstanteSystem.Skip(World.Player, offerIndex);

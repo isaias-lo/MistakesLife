@@ -168,6 +168,22 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// El botón sin relleno sobre un papel claro (la hoja de la costumbre, idea 39): la misma forma
+        /// recta, con borde y letra de tinta de papel para que se lea sobre el beige.
+        /// </summary>
+        public static UnityEngine.UI.Button PaperButton(Transform parent, string text, UnityAction onClick)
+        {
+            UnityEngine.UI.Button button = Button(parent, text, ButtonKind.Secondary, onClick);
+            button.GetComponent<Image>().color = Theme.PaperInk;
+            foreach (TextMeshProUGUI label in button.GetComponentsInChildren<TextMeshProUGUI>())
+            {
+                label.color = Theme.PaperInk;
+            }
+
+            return button;
+        }
+
+        /// <summary>
         /// Una opción de un momento: el mismo botón recto, con el texto a la izquierda y, si hay,
         /// una nota chica debajo (quién lo va a notar, qué abre). <see cref="ButtonKind.Primary"/>
         /// la pinta de amarillo (tu intuición); <see cref="ButtonKind.Urgent"/> le pone borde rojo.
@@ -514,6 +530,187 @@ namespace MistakesLife.Unity
         private const float HabitTurn = -0.6f;
         private const float HabitStampTurn = -2f;
         private const int HabitFaceWidth = 96;
+
+        private const int HabitYearFaceWidth = 72;
+
+        /// <summary>
+        /// Tu año por costumbre (idea 41, de Spotify Wrapped, aprobada por Isaias el 10-12-2026): la
+        /// tarjeta que llega después de tu año en cifras. El número grande de cosas que decidió tu
+        /// costumbre, con quién (foto carnet y cuántas veces), lo que más repetiste y dos cajas que se
+        /// comparan: cuántas repitieron lo tuyo y cuántas salieron de cómo eres. Todo dice con palabras
+        /// qué es; el color solo acompaña.
+        /// </summary>
+        /// <param name="people">Foto, "Con Sebastián" o "Tú solo", y "5 veces".</param>
+        public static RectTransform HabitYearCard(Transform parent, string kicker, int total, string totalLabel,
+            string peopleTitle, IEnumerable<(Texture? Face, string Name, string Times)> people,
+            string repeatTitle, string topChoice, string topTimes,
+            string whyTitle, string asLastLabel, int asLast, string byNatureLabel, int byNature)
+        {
+            RectTransform card = Stack(parent, "Tu año por costumbre", 12);
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.HabitPaper;
+            paper.raycastTarget = false;
+            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 28, 32);
+            card.localEulerAngles = new Vector3(0f, 0f, HabitTurn);
+
+            UiFactory.Label(card, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            RectTransform big = Line(card, "Cuántas");
+            big.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.LowerLeft;
+            TextMeshProUGUI number = UiFactory.Label(big, total.ToString(), TextSize.Score, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            KeepWhole(number);
+            TextMeshProUGUI what = UiFactory.Label(big, totalLabel, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
+            what.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            RuleOf(card, Theme.PaperInk, 4);
+
+            bool any = false;
+            foreach ((Texture? face, string name, string times) in people)
+            {
+                if (!any)
+                {
+                    UiFactory.Label(card, peopleTitle, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+                    any = true;
+                }
+
+                RectTransform row = Line(card, "Con quién");
+                if (face != null)
+                {
+                    Carnet(row, face, HabitYearFaceWidth);
+                }
+
+                TextMeshProUGUI who = UiFactory.Label(row, name, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+                who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                TextMeshProUGUI count = UiFactory.Label(row, times, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+                count.alignment = TextAlignmentOptions.Right;
+                KeepWhole(count);
+            }
+
+            if (topChoice.Length > 0)
+            {
+                RuleOf(card, Theme.PaperRule, 2);
+                UiFactory.Label(card, repeatTitle, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+                RectTransform row = Line(card, "Lo que más repetiste");
+                row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
+                TextMeshProUGUI choice = UiFactory.Label(row, "«" + topChoice + "»", TextSize.Body, Theme.PaperInk, FontStyles.Italic);
+                choice.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                TextMeshProUGUI times = UiFactory.Label(row, topTimes, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+                KeepWhole(times);
+            }
+
+            RuleOf(card, Theme.PaperRule, 2);
+            UiFactory.Label(card, whyTitle, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            RectTransform boxes = Line(card, "Por qué");
+            boxes.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
+            HabitWhyBox(boxes, asLastLabel, asLast, Theme.HabitLastInk, Color.clear);
+            HabitWhyBox(boxes, byNatureLabel, byNature, Theme.HabitYouInk, Theme.HabitYouBack);
+            return card;
+        }
+
+        /// <summary>Una caja de "Por qué" en tu año por costumbre: el número grande y lo que es, con su borde de timbre.</summary>
+        private static void HabitWhyBox(Transform parent, string label, int count, Color ink, Color back)
+        {
+            RectTransform box = Stack(parent, "Caja", 2);
+            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(18, 18, 12, 14);
+            box.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            Image fill = box.gameObject.AddComponent<Image>();
+            fill.sprite = Straight;
+            fill.type = Image.Type.Sliced;
+            fill.color = back;
+            fill.raycastTarget = false;
+            RectTransform border = UiFactory.Child(box, "Borde");
+            border.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(border);
+            Image frame = border.gameObject.AddComponent<Image>();
+            frame.sprite = Frame;
+            frame.type = Image.Type.Sliced;
+            frame.fillCenter = false;
+            frame.color = ink;
+            frame.raycastTarget = false;
+            UiFactory.Label(box, count.ToString(), TextSize.Amount, ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(box, label, TextSize.Note, ink, FontStyles.Bold, Face.Mono);
+        }
+
+        /// <summary>
+        /// Una de tus costumbres (idea 39, de las instrucciones al asistente de Football Manager, aprobada
+        /// por Isaias el 10-12-2026): la foto carnet de con quién pasa, lo que hace tu costumbre, cuántas
+        /// veces y cuándo fue la última. Si la decides tú lleva el timbre "Decides tú" (con palabra, no solo
+        /// color). Devuelve la columna de palabras, para poner debajo el botón que lo cambia.
+        /// </summary>
+        public static RectTransform HabitItem(Transform parent, Texture? face, string choice, string times, string last, string? stamp)
+        {
+            RectTransform card = Line(parent, "Una costumbre");
+            HorizontalLayoutGroup layout = card.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(24, 24, 20, 20);
+            layout.childAlignment = TextAnchor.UpperLeft;
+            Image paper = card.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.HabitPaper;
+            paper.raycastTarget = false;
+            if (face != null)
+            {
+                Carnet(card, face, HabitFaceWidth);
+            }
+
+            RectTransform words = Stack(card, "Qué hace", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (stamp != null)
+            {
+                RectTransform stampRow = Line(words, "Fila del timbre");
+                RectTransform mark = Line(stampRow, "Timbre");
+                mark.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(14, 14, 4, 4);
+                mark.localEulerAngles = new Vector3(0f, 0f, HabitStampTurn);
+                Image back = mark.gameObject.AddComponent<Image>();
+                back.sprite = Straight;
+                back.type = Image.Type.Sliced;
+                back.color = Theme.HabitYouBack;
+                back.raycastTarget = false;
+                RectTransform border = UiFactory.Child(mark, "Borde");
+                border.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                UiFactory.Stretch(border);
+                Image frame = border.gameObject.AddComponent<Image>();
+                frame.sprite = Frame;
+                frame.type = Image.Type.Sliced;
+                frame.fillCenter = false;
+                frame.color = Theme.HabitYouInk;
+                frame.raycastTarget = false;
+                TextMeshProUGUI word = UiFactory.Label(mark, stamp, TextSize.Note, Theme.HabitYouInk, FontStyles.Bold, Face.Mono);
+                KeepWhole(word);
+                UiFactory.Child(stampRow, "Resto").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            UiFactory.Label(words, choice, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+            if (times.Length > 0)
+            {
+                UiFactory.Label(words, times, TextSize.Note, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+            }
+
+            UiFactory.Label(words, last, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            return words;
+        }
+
+        /// <summary>
+        /// La racha de tu costumbre con una persona (idea 38, de Duolingo y Habitica, aprobada por Isaias
+        /// el 10-12-2026), en su ficha: "4 veces seguidas" grande, lo que hace tu costumbre con ella y que
+        /// la racha se rompe cuando decides tú. Un papel de costumbre chico, como un post-it.
+        /// </summary>
+        public static RectTransform HabitStreak(Transform parent, string title, string label, string choice, string note)
+        {
+            RectTransform strip = Stack(parent, "Racha de tu costumbre", 4);
+            Image paper = strip.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.color = Theme.HabitPaper;
+            paper.raycastTarget = false;
+            strip.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(28, 28, 18, 20);
+            strip.localEulerAngles = new Vector3(0f, 0f, HabitTurn);
+            UiFactory.Label(strip, title, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
+            UiFactory.Label(strip, label, TextSize.Subtitle, Theme.HabitYouInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(strip, choice, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+            UiFactory.Label(strip, note, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            return strip;
+        }
 
         // ─── Cabecera de diario ───
 
@@ -1840,7 +2037,7 @@ namespace MistakesLife.Unity
         /// Devuelve el papel.
         /// </summary>
         public static RectTransform OptionCard(Transform parent, string title, string price, string? tag, IEnumerable<string> gains, IEnumerable<string> losses,
-            string? button, UnityAction? onClick, string? icon = null)
+            string? button, UnityAction? onClick, string? icon = null, string? note = null)
         {
             RectTransform card = UiFactory.Child(parent, "Opcion en papel");
             Image paper = card.gameObject.AddComponent<Image>();
@@ -1873,6 +2070,12 @@ namespace MistakesLife.Unity
             TextMeshProUGUI cost = UiFactory.Label(head, price, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
             cost.alignment = TextAlignmentOptions.Right;
             KeepWhole(cost);
+
+            if (!string.IsNullOrEmpty(note))
+            {
+                // Qué pasa si la eliges, en una frase ("Con al menos un cuidado, ganas").
+                UiFactory.Label(card, note!, TextSize.Body, Theme.PaperInk);
+            }
 
             foreach (string gain in gains)
             {
@@ -2783,13 +2986,16 @@ namespace MistakesLife.Unity
         /// qué dice; a la derecha la cruz para cerrarlo, del tamaño de un botón. Tocar el aviso
         /// lo abre. <paramref name="onClose"/> recibe el aviso, para quitarlo.
         /// </summary>
+        /// <param name="logoId">El logo de la app (idea 13 de los logos, 07-12-2026): si lo tiene, el aviso
+        /// se reconoce por su logo y no lleva ni la franja ni el nombre de la app; null si no tiene.</param>
         public static RectTransform Notice(Transform parent, Color app, string appName, string from, string text, string closeLabel,
-            UnityAction onTap, UnityAction<RectTransform> onClose)
+            UnityAction onTap, UnityAction<RectTransform> onClose, string? logoId = null)
         {
-            string head = from.Length > 0 ? appName + " · " + from : appName;
+            bool logo = logoId != null && AppLogos.Has(logoId);
+            string head = logo ? from : from.Length > 0 ? appName + " · " + from : appName;
             RectTransform? card = null;
             card = NoticeCard(parent, app, head, words => UiFactory.Label(words, text, TextSize.Body, Theme.Ink),
-                closeLabel, onTap, () => onClose(card!));
+                closeLabel, onTap, () => onClose(card!), logo ? logoId : null);
             return card;
         }
 
@@ -2800,21 +3006,38 @@ namespace MistakesLife.Unity
         /// "y N más" si quedan fuera. Debajo asoman dos hojas, como un mazo de avisos: el número
         /// siempre va escrito, las hojas solo acompañan. Devuelve el grupo entero (para cerrarlo).
         /// </summary>
+        /// <param name="faces">La foto carnet de cada línea (el resumen de tu costumbre, idea 44); null si no van caras.</param>
         public static RectTransform NoticeGroup(Transform parent, Color app, string appName, string countLabel,
             IReadOnlyList<string> froms, IReadOnlyList<string> texts, string more, string closeLabel,
-            UnityAction onTap, UnityAction<RectTransform> onClose)
+            UnityAction onTap, UnityAction<RectTransform> onClose, IReadOnlyList<Texture?>? faces = null, string? logoId = null)
         {
             RectTransform group = Stack(parent, "Avisos agrupados", 0);
             VerticalLayoutGroup layout = group.GetComponent<VerticalLayoutGroup>();
             layout.childControlWidth = true;
             layout.childForceExpandWidth = true;
 
-            string head = countLabel.Length > 0 ? appName + " · " + countLabel : appName;
+            // Con logo (idea 13 de los logos), el mazo va bajo su sello: el logo y cuántos son ("3 mensajes").
+            bool logo = logoId != null && AppLogos.Has(logoId);
+            string head = logo ? countLabel : countLabel.Length > 0 ? appName + " · " + countLabel : appName;
             NoticeCard(group, app, head, words =>
             {
                 for (int i = 0; i < froms.Count && i < texts.Count; i++)
                 {
-                    TextMeshProUGUI line = UiFactory.Label(words, "<b>" + froms[i] + "</b>   " + texts[i], TextSize.Body, Theme.Ink);
+                    Transform holder = words;
+                    if (faces != null && i < faces.Count && faces[i] != null)
+                    {
+                        RectTransform row = Line(words, "Línea con cara");
+                        row.GetComponent<HorizontalLayoutGroup>().spacing = 14;
+                        Carnet(row, faces[i], NoticeFaceWidth);
+                        holder = row;
+                    }
+
+                    TextMeshProUGUI line = UiFactory.Label(holder, "<b>" + froms[i] + "</b>   " + texts[i], TextSize.Body, Theme.Ink);
+                    if (holder != words)
+                    {
+                        line.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    }
+
                     line.richText = true;
                     line.textWrappingMode = TextWrappingModes.NoWrap;
                     line.overflowMode = TextOverflowModes.Ellipsis;
@@ -2824,12 +3047,15 @@ namespace MistakesLife.Unity
                 {
                     UiFactory.Label(words, more, TextSize.Note, Theme.MutedInk, FontStyles.Italic);
                 }
-            }, closeLabel, onTap, () => onClose(group));
+            }, closeLabel, onTap, () => onClose(group), logo ? logoId : null);
 
             NoticeSheet(group, NoticeSheetInset, Theme.NoticeSheet);
             NoticeSheet(group, NoticeSheetInset * 2, Theme.NoticeSheetBack);
             return group;
         }
+
+        /// <summary>Ancho de la foto carnet chica de una línea de aviso agrupado.</summary>
+        private const int NoticeFaceWidth = 48;
 
         /// <summary>Cuánto se entra cada hoja que asoma bajo un aviso agrupado, de cada lado.</summary>
         private const int NoticeSheetInset = 22;
@@ -2856,9 +3082,15 @@ namespace MistakesLife.Unity
             image.raycastTarget = false;
         }
 
-        /// <summary>La tarjeta de un aviso: franja con el color de la app, su nombre escrito, lo que dice y la cruz.</summary>
+        /// <summary>Alto del logo de la app arriba de un aviso (el sello de los avisos, idea 13 de los logos).</summary>
+        private const int NoticeLogo = 56;
+
+        /// <summary>
+        /// La tarjeta de un aviso: franja con el color de la app y su nombre escrito, o su logo si lo
+        /// tiene (<paramref name="logoId"/>); lo que dice y la cruz.
+        /// </summary>
         private static RectTransform NoticeCard(Transform parent, Color app, string head, System.Action<RectTransform> fillWords,
-            string closeLabel, UnityAction onTap, UnityAction onClose)
+            string closeLabel, UnityAction onTap, UnityAction onClose, string? logoId = null)
         {
             RectTransform card = UiFactory.Child(parent, "Aviso");
             Image back = card.gameObject.AddComponent<Image>();
@@ -2866,7 +3098,7 @@ namespace MistakesLife.Unity
             back.type = Image.Type.Sliced;
             back.color = Theme.NoticeCard;
             HorizontalLayoutGroup layout = card.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(0, 8, 0, 0);
+            layout.padding = new RectOffset(logoId != null ? 34 : 0, 8, 0, 0);
             layout.spacing = 22;
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = true;
@@ -2874,19 +3106,40 @@ namespace MistakesLife.Unity
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
 
-            RectTransform stripe = UiFactory.Child(card, "Color de la app");
-            Image stripeImage = stripe.gameObject.AddComponent<Image>();
-            stripeImage.color = app;
-            stripeImage.raycastTarget = false;
-            LayoutElement stripeSize = stripe.gameObject.AddComponent<LayoutElement>();
-            stripeSize.minWidth = stripeSize.preferredWidth = 12;
+            if (logoId == null)
+            {
+                RectTransform stripe = UiFactory.Child(card, "Color de la app");
+                Image stripeImage = stripe.gameObject.AddComponent<Image>();
+                stripeImage.color = app;
+                stripeImage.raycastTarget = false;
+                LayoutElement stripeSize = stripe.gameObject.AddComponent<LayoutElement>();
+                stripeSize.minWidth = stripeSize.preferredWidth = 12;
+            }
 
             RectTransform words = Stack(card, "Qué dice", 4);
             words.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 20, 22);
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI name = UiFactory.Label(words, head, TextSize.Note, Theme.MutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
-            name.textWrappingMode = TextWrappingModes.NoWrap;
-            name.overflowMode = TextOverflowModes.Ellipsis;
+            Transform headHolder = words;
+            if (logoId != null)
+            {
+                // El logo de la app manda (idea 13 de los logos): al lado, de quién o cuántos son.
+                RectTransform headRow = Line(words, "Logo y de quién");
+                headRow.GetComponent<HorizontalLayoutGroup>().spacing = 14;
+                AppLogo(headRow, logoId, NoticeLogo);
+                headHolder = headRow;
+            }
+
+            if (head.Length > 0)
+            {
+                TextMeshProUGUI name = UiFactory.Label(headHolder, head, TextSize.Note, Theme.MutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+                name.textWrappingMode = TextWrappingModes.NoWrap;
+                name.overflowMode = TextOverflowModes.Ellipsis;
+                if (headHolder != words)
+                {
+                    name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                }
+            }
+
             fillWords(words);
 
             UnityEngine.UI.Button open = card.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -3253,7 +3506,7 @@ namespace MistakesLife.Unity
             return column;
         }
 
-        private static RectTransform Stack(Transform parent, string name, int spacing)
+        internal static RectTransform Stack(Transform parent, string name, int spacing)
         {
             RectTransform column = UiFactory.Child(parent, name);
             VerticalLayoutGroup layout = column.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -3266,7 +3519,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Una fila horizontal sin fondo: lo de la izquierda se estira y lo de la derecha queda entero.</summary>
-        private static RectTransform Line(Transform parent, string name)
+        internal static RectTransform Line(Transform parent, string name)
         {
             RectTransform line = UiFactory.Child(parent, name);
             HorizontalLayoutGroup layout = line.gameObject.AddComponent<HorizontalLayoutGroup>();

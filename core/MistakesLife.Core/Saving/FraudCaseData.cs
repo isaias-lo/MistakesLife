@@ -19,6 +19,15 @@ namespace MistakesLife.Core.Saving
 
         public bool HadSomeCare { get; set; }
 
+        /// <summary>Desde la versión 109: cada cuidado por separado y quien juzga la causa.</summary>
+        public bool HadLock { get; set; }
+
+        public bool HadKeys { get; set; }
+
+        public bool BlockedInTime { get; set; }
+
+        public int? JudgeId { get; set; }
+
         public bool Claimed { get; set; }
 
         public decimal Refunded { get; set; }

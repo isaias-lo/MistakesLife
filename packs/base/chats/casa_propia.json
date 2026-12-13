@@ -182,5 +182,86 @@
         "carino": 0
       }
     ]
+  },
+  {
+    "id": "chat.comprador.trato",
+    "de": "comprador",
+    "al_anotar": [
+      "diario.casa.trato"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.comprador.trato.resp.dale",
+        "carino": 2
+      },
+      {
+        "id": "chat.comprador.trato.resp.gracias",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.comprador.credito",
+    "de": "comprador",
+    "al_anotar": [
+      "diario.casa.credito_aprobado"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.comprador.credito.resp.bien",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.comprador.sin_publicar",
+    "de": "comprador",
+    "al_anotar": [
+      "diario.casa.oferta_sin_publicar"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.comprador.sin_publicar.resp.veo",
+        "carino": 1
+      },
+      {
+        "id": "chat.comprador.sin_publicar.resp.no",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.madre.casa_vendida",
+    "de": "madre",
+    "al_anotar": [
+      "diario.casa.vendida"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.madre.casa_vendida.resp.bien",
+        "carino": 2
+      },
+      {
+        "id": "chat.madre.casa_vendida.resp.pena",
+        "carino": 3
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.casa_vendida",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.casa.vendida"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.casa_vendida.resp.nueva",
+        "carino": 3
+      },
+      {
+        "id": "chat.pareja.casa_vendida.resp.abrazo",
+        "carino": 3
+      }
+    ]
   }
 ]

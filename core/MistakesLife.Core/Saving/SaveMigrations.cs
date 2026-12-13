@@ -625,6 +625,31 @@ namespace MistakesLife.Core.Saving
             // 107 → 108: el recuerdo de la familia que te quedó en una herencia (idea 13). Las herencias guardadas se leen
             // sin recuerdo.
             [107] = save => { },
+
+            // 108 → 109: el juicio con el banco con su jueza o juez y "Tus pruebas" (D8-E2c-2). Un fraude guardado
+            // se lee sin quien juzga (la audiencia sale sin su cara) y sin el detalle de cada cuidado.
+            [108] = save => { },
+
+            // 109 → 110: vender tu casa (D7b-3c). Un guardado no está vendiendo su casa ni vendió una: se lee sin
+            // venta ni liquidación.
+            [109] = save => { },
+
+            // 110 → 111: tu testamento (idea 18). Un guardado no tiene testamento firmado ni por firmar, y sus herencias
+            // se leen sin el testamento de quien murió ni parte para una fundación.
+            [110] = save => { },
+
+            // 111 → 112: MiTubo, la parte gratis (ver videos, me gusta, suscribirse, comentar). Una partida
+            // vieja no abrió nunca la app y nadie de su gente tiene canal todavía: se lee sin nada.
+            [111] = save => { },
+
+            // 112 → 113: ordenar tu celular y descargar apps (ideas 10 y 7 de los logos). Un celular guardado
+            // nunca se ordenó (sus apps quedan en el orden de siempre) y se lee sin apps conocidas: la próxima
+            // vez que se mira, todas las que tiene cuentan como conocidas y ninguna sale "Nueva".
+            [112] = save => { },
+
+            // 113 → 114: tus costumbres una por una y la pausa por persona (ideas 39 y 45 de Vida ágil). Un
+            // guardado se lee sin momentos que decidas tú y sin personas con estrella.
+            [113] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

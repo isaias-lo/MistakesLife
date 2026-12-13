@@ -89,6 +89,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("bancos")]
         public BanksDefinition? Banks { get; set; }
 
+        /// <summary>Lo de MiTubo que depende del país (los montos para apoyar a un creador), o null.</summary>
+        [JsonProperty("mitubo")]
+        public MiTuboEconomyDefinition? MiTubo { get; set; }
+
         /// <summary>La bolsa del país (la app Mercado), o null si el país no la tiene cargada.</summary>
         [JsonProperty("bolsa")]
         public StockMarketDefinition? StockMarket { get; set; }

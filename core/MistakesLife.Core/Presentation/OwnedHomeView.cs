@@ -61,5 +61,28 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Tus vecinos de la casa (D7a-5c / D7b-2a-4).</summary>
         public IReadOnlyList<ProfileRowView> Neighbors { get; }
+
+        /// <summary>El valor en la otra moneda, chico al lado (UF en Chile, pesos en Argentina), o vacío.</summary>
+        public string ValueSmall { get; set; } = string.Empty;
+
+        /// <summary>Qué es la unidad del país (la UF), para quien no es de ahí; o vacío.</summary>
+        public string UnitNote { get; set; } = string.Empty;
+
+        /// <summary>La tira de dividendos del año (D7b-3c, Tu casa con vida): ✓ pagado, "!" atrasado, inicial lo que viene.</summary>
+        public string DividendsTitle { get; set; } = string.Empty;
+
+        public IReadOnlyList<RentMonthView> Dividends { get; set; } = new List<RentMonthView>();
+
+        /// <summary>Lo que dice la puerta de Arrendarla y la de Venderla (vacío si el país no lo tiene).</summary>
+        public string RentDoor { get; set; } = string.Empty;
+
+        public string RentDoorFact { get; set; } = string.Empty;
+
+        public string SellDoor { get; set; } = string.Empty;
+
+        public string SellDoorFact { get; set; } = string.Empty;
+
+        /// <summary>Si la puerta de Venderla pide atención (ofertas o alguien que quiere comprar).</summary>
+        public bool SellDoorAlert { get; set; }
     }
 }

@@ -72,6 +72,7 @@
 | Herencia: heredan los hijos y el cónyuge o conviviente civil, que recibe el doble que cada hijo (y no menos de un cuarto); sin hijos, el cónyuge con los padres | Código Civil arts. 988 y 989; Ley 20.830 (Acuerdo de Unión Civil) | `herencia.porciones_pareja` 2. Simplificado: sin hijos, la pareja hereda todo y sin el mínimo de un cuarto |
 | Las deudas se heredan, pero el heredero puede aceptar con beneficio de inventario (paga solo hasta lo que recibe) o repudiar la herencia | Código Civil arts. 1247 y 1225 | `beneficio_inventario` true: el juego asume que el heredero se protege |
 | Herencia con testamento: la mitad es legítima (se reparte por ley), un cuarto es de mejoras (solo para hijos, nietos o cónyuge) y un cuarto de libre disposición | Código Civil arts. 1167, 1184 y 1195 | `libre_disposicion` 0,25 y `mejoras` 0,25: quien deja testamento le deja las dos cuartas al hijo o nieto que más quiere (cariño menos rencor) |
+| Tu testamento (idea 18): testamento abierto ante notario y tres testigos; el notario lo inscribe en el Registro Nacional de Testamentos del Registro Civil. La cuarta libre puede ir a cualquier persona o institución; la de mejoras solo a hijos, nietos o cónyuge | Código Civil arts. 1014, 1184 y 1195; Ley 19.903 (Registro de Testamentos); arancel de inscripción del Registro Civil $29.014 | `testamento.formas` notaría `costo` 84014 = $55.000 de la notaría (**estimado**: las notarías cobran entre $30.000 y $80.000) + $29.014 del Registro Civil. El juego lo ofrece desde los 18 años (la ley chilena lo permite antes). `fundaciones` son tipos de causa (niñez, personas mayores, situación de calle, animales), sin nombrar instituciones reales |
 | Cuánta gente deja testamento | No encontramos cifra chilena (México: 4,7 %, Registro Nacional de Testamentos 2025) | `con_testamento` 0,1: **estimado** |
 | Derecho de representación: los hijos de un hijo que murió antes heredan su parte | Código Civil art. 984 | Se reparten la parte de su papá o mamá en partes iguales |
 | Dueños de la vivienda donde viven: jefes de hogar de 60 años y más 75,7 %; de 18 a 59, 48,4 % | Casen 2022, Personas Mayores, cuadro 84 | `casa_propia`: desde los 30 años 0,484 y desde los 60, 0,757. Antes de los 30, 0 (**estimado**: quien es joven casi nunca es dueño ni jefe de hogar). La casa es la de las familias de su comuna con su nivel del hogar (`casa_familia`) a su precio de venta |
@@ -816,6 +817,24 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 | Franja de lo que se arrienda en tu comuna (idea 1): el arriendo típico ±5 % | El mismo rango ±5 % del valor de tu casa, aprobado por Isaias el 06-12-2026 | **estimación** (código: `LifePresenter.BandHalf`) |
 | Lo que te rinde tu casa (idea 5) se compara con el depósito a plazo del paquete | `ahorro.chile.deposito`, `tasa_real` de este archivo | Arriendo × 12 / valor de hoy |
 
+## Vender tu casa (D7b-3c, `economia.vivienda.comprar.vender_casa`, 2026-12-10)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| El precio sale de lo que vale tu casa hoy (D7b-3a) | Ver "Valor de tu casa" de este archivo | `precios` [−5 %, 0, +5 %] |
+| Tiempo en el mercado: unos 3 meses (88 días casas, 97 departamentos, RM) | REMAX Chile, informe 2.º trimestre 2026 | `meses_ofertas` [2, 3, 5] con corredor (el del medio = 3 meses); `meses_sin_corredor` 1: **estimación** |
+| Más caro, menos ofertas; visitas que piden al mes (idea 1) | — | `ofertas_por_precio` [3, 2, 1], `visitas_por_precio` [8, 5, 2] ±1 cada mes: **estimación** |
+| La mitad de los compradores ofrece entre 3 % y 8 % menos | — (se negocia, sin estadística pública) | `ofrece_menos` 0,5, `rebaja` [0,03; 0,08]: **estimación aprobada por Isaias (10-12-2026)**; `acepta_al_medio` 0,5: **estimación** |
+| La venta se cae si no aprueban el crédito del comprador: 15 % de las veces | — | `preaprobado` 0,5; `se_cae` 0,2 sin preaprobación y `se_cae_preaprobado` 0,1 (en promedio 15 %): **estimación aprobada por Isaias (10-12-2026)** |
+| Promesa de compraventa con multa (cláusula penal) si alguien se arrepiente | Código Civil art. 1554 (promesa) y 1535 (cláusula penal) | `multa` 0,1 del precio: **estimación** (cada promesa fija la suya) |
+| Pasos: promesa en notaría, crédito del comprador (tasación y aprobación), escritura e inscripción en el Conservador | Práctica notarial; ChileAtiende "Compraventa de una propiedad" | `pasos` promesa 1 mes, crédito 2 meses, escritura 1 mes: **estimación** |
+| Comisión del corredor que paga quien vende: 2 % + IVA | RE/MAX First, 2x3.cl (fuentes comerciales) | `comision` 0,02, `impuesto_comision` 0,19 |
+| Pagar el crédito hipotecario antes: el banco puede cobrar hasta 1,5 meses de interés (créditos de hasta UF 5.000) | Ley 18.010 art. 10 | `prepago_meses_interes` 1,5 (se cobra también sobre UF 5.000: **simplificación**) |
+| La ganancia al vender una vivienda es exenta hasta 8.000 UF; sobre eso, impuesto único del 10 % (opcional) | Ley 20.780; SII Oficio 481 de 2015 | `ganancia_exenta` 8.000, `impuesto_ganancia` 0,1. La ganancia se mide en UF (el juego no suma mejoras) |
+| Te ofrecen comprar tu casa sin publicarla (idea 9) | — | `oferta_sin_publicar` 0,03 al año, `precio_sin_publicar` [−8 %, +2 %]: **estimación** |
+| La app sugiere bajar el precio (idea 4) | Portales inmobiliarios (marca "bajó de precio") | `sugiere_bajar_meses` 2: **estimación** |
+| Casas parecidas vendidas cerca (idea 2) | El rango ±5 % del valor de tu casa | 3 ventas en los últimos meses dentro del rango: **estimación** (no hay registro público por comuna en el juego) |
+
 ## Pensión de alimentos (familia_crecer.json, F2d)
 
 - `pension_fijada` 0,5 al año mientras vives solo con tu mamá y tu papá vive: ESTIMADO (no hay dato de cuántas separaciones llegan a una pensión fijada por el tribunal).
@@ -871,3 +890,11 @@ Lo que pasa si te roban el celular y entran a tus apps. Bocetos aprobados por Is
 - **Probabilidad de que entren a tus apps.** **Estimación:** no hay cifra oficial. 50 % si te falta el bloqueo o tienes las claves en el celular; 5 % con bloqueo y claves fuera. Expertos dicen que vacían una cuenta en menos de 30 minutos; el SERNAC recibió 19.834 reclamos por fraudes financieros en 2024.
 - **Lo que se llevan.** **Estimación:** una transferencia de hasta $480.000, un crédito de consumo preaprobado de $2.000.000 en 36 cuotas (si tu banco te lo da con tu sueldo), todas tus acciones si no tienes segunda clave, y $150.000 que le piden a tu mamá. Si bloqueaste al tiro, solo la primera transferencia.
 - **El juicio.** **Estimación:** el abogado cobra $450.000. **Regla del juego:** con abogado y al menos uno de los dos cuidados (bloqueo o claves fuera), el banco no prueba la culpa grave y te devuelven todo; si no, pierdes y devuelves también lo que te habían devuelto (en 2026 una corte obligó a una persona a devolverle al banco las 35 UF, Corte de Santiago Rol 3165-2026). Aceptar lo que dice el banco te deja con lo devuelto y la deuda.
+
+## MiTubo, ver videos (parte 1, 2026-12-11, `mitubo` en `economia` de country.json y `packs/base/mitubo/`)
+
+- **Edad.** Cuenta desde 13 años (condiciones de las apps de videos, acordado con Isaias el 09-12-2026); pagar en la app desde 18.
+- **Apoyo.** Al creador le llega el 70 % de un Super Chat o Super Thanks (ayuda de YouTube). Montos de $1.000, $2.000 y $5.000: **estimación** (los montos chicos que ofrecen esas apps en pesos chilenos).
+- **Quién tiene canal.** **Estimación:** 12 % de los menores de 25, 6 % hasta 40, 3 % hasta 60, 1 % después; no hay cifra pública para Chile.
+- **Cómo crece un video.** **Estimación:** junta sus vistas en 4 semanas; me gusta 2-6 % de las vistas, comentarios 0,3-1 %, un suscriptor por cada 100 vistas; sube un video cada 5 semanas más o menos.
+- **Canales chicos.** Bärtl (2018): el 3 % de los canales se lleva el 85 % de las vistas; por eso los canales de tu gente parten con 8 a 2.500 suscriptores, casi todos cerca de lo mínimo.

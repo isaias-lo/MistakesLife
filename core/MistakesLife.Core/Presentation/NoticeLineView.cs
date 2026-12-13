@@ -6,10 +6,11 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class NoticeLineView
     {
-        public NoticeLineView(string from, string text)
+        public NoticeLineView(string from, string text, int? personId = null)
         {
             From = from;
             Text = text;
+            PersonId = personId;
         }
 
         /// <summary>De quién viene ("Mamá", "Banco Pacífico", "Sueldo").</summary>
@@ -17,5 +18,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Lo que dice, corto.</summary>
         public string Text { get; }
+
+        /// <summary>Quién es, para su foto carnet (el resumen de tu costumbre, idea 44); null si no es una persona.</summary>
+        public int? PersonId { get; }
     }
 }

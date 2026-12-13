@@ -53,10 +53,46 @@ namespace MistakesLife.Unity
 
         /// <summary>Lado del logo en la barra de una app abierta del celular.</summary>
         private const int AppBarLogo = 72;
+
+        // La entrada de una app (ideas 2 y 3 de los logos): el tamaño del logo al centro y los tiempos.
+        private const float EntranceLogo = 240f;
+        private const float EntranceGrow = 0.3f;
+        private const float EntranceHold = 0.25f;
+        private const float EntranceFade = 0.3f;
+
+        /// <summary>La entrada de la app que se está abriendo, mientras se ve.</summary>
+        private RectTransform? _entrance;
+
+        /// <summary>Si el jugador está ordenando su celular (idea 10 de los logos) y qué app eligió para mover.</summary>
+        private bool _arranging;
+        private string? _picked;
+
+        /// <summary>Descargar apps (idea 7 de los logos): las apps nuevas que ya se vieron descargar en esta sesión.</summary>
+        private readonly HashSet<string> _downloaded = new HashSet<string>();
+
+        // Cuánto tarda en llenarse el anillo de una app que se descarga, cuánto espera y su tamaño en el ícono.
+        private const float DownloadSeconds = 0.9f;
+        private const float DownloadDelay = 0.2f;
+        private const float DownloadRing = 0.6f;
+
+        /// <summary>Cuánto se levanta la app elegida al ordenar.</summary>
+        private const float PickedLift = 1.12f;
         private Button _back = null!;
         private Image _scrollImage = null!;
         private RectTransform _body = null!;
         private RectTransform _dock = null!;
+
+        /// <summary>
+        /// Los botones de la derecha de la barra de la app (buscar y avisos en MiTubo). Vacíos y
+        /// ocultos salvo que la app los pida.
+        /// </summary>
+        private RectTransform _appTools = null!;
+
+        /// <summary>
+        /// La barra de abajo propia de una app (Inicio, Cortos, Crear… en MiTubo), entre lo que se
+        /// ve y la rayita. Vacía y oculta salvo que la app la pida.
+        /// </summary>
+        private RectTransform _appNav = null!;
         private TextMeshProUGUI _closeLabel = null!;
         private LifePresenter? _presenter;
 
@@ -68,6 +104,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Las fotos carnet de la gente de Flechazo (perfiles y matches); se arman la primera vez.</summary>
         private PeoplePhotos? _peoplePhotos;
+
+        /// <summary>Las personas recortadas, sin fondo, para ponerlas sobre la miniatura de un video de MiTubo.</summary>
+        private PeoplePhotos? _cutouts;
 
         public PhoneScreen(Transform parent)
         {
@@ -161,15 +200,35 @@ namespace MistakesLife.Unity
             DrawMercado(page, instrumentId);
         }
 
+        /// <summary>Abre MiTubo en una de sus páginas (para las capturas), con la clave del video si es uno.</summary>
+        public void ShowMiTubo(LifePresenter presenter, MiTuboScreen.Page page, string videoKey)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            DrawMiTubo(page, videoKey);
+        }
+
+        /// <summary>Solo para las capturas: el id del correo que se abre al mostrar el buzón (null = el buzón).</summary>
+        public static string? OpenMailForCapture { get; set; }
+
         public void Show(LifePresenter presenter, bool mail = false, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _presenter = presenter;
+            _arranging = false;
+            _picked = null;
             Ensure();
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             if (bank)
             {
                 DrawBankApp();
+            }
+            else if (mail && OpenMailForCapture != null && presenter.Mail().FirstOrDefault(m => m.MailId == OpenMailForCapture) is MailView open)
+            {
+                // Para las capturas: ese correo abierto (la citación del juzgado, D8-E2c-2).
+                DrawMessage(open);
             }
             else if (mail)
             {
@@ -196,6 +255,9 @@ namespace MistakesLife.Unity
 
         public void Close()
         {
+            EndEntrance();
+            _arranging = false;
+            _picked = null;
             if (_layer != null)
             {
                 _layer.gameObject.SetActive(false);
@@ -252,6 +314,14 @@ namespace MistakesLife.Unity
             _body = content;
             _scrollImage = ((RectTransform)content.parent!.parent!).GetComponent<Image>();
             _scrollImage.color = Color.clear;
+
+            _appNav = UiFactory.Child(_screen, "Barra de abajo de la app");
+            VerticalLayoutGroup navColumn = _appNav.gameObject.AddComponent<VerticalLayoutGroup>();
+            navColumn.childControlWidth = true;
+            navColumn.childControlHeight = true;
+            navColumn.childForceExpandWidth = true;
+            navColumn.childForceExpandHeight = false;
+            _appNav.gameObject.SetActive(false);
 
             _dock = UiFactory.Child(_screen, "Dock");
             HorizontalLayoutGroup dock = _dock.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -384,6 +454,15 @@ namespace MistakesLife.Unity
             _appTitle = UiFactory.Label(_appBar, string.Empty, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold);
             NoWrap(_appTitle);
             _appTitle.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            _appTools = UiFactory.Child(_appBar, "Botones de la app");
+            HorizontalLayoutGroup tools = _appTools.gameObject.AddComponent<HorizontalLayoutGroup>();
+            tools.spacing = 4;
+            tools.childAlignment = TextAnchor.MiddleRight;
+            tools.childControlWidth = true;
+            tools.childControlHeight = true;
+            tools.childForceExpandWidth = false;
+            tools.childForceExpandHeight = false;
+            _appTools.gameObject.SetActive(false);
         }
 
         /// <summary>
@@ -398,6 +477,16 @@ namespace MistakesLife.Unity
 
             TextMeshProUGUI date = UiFactory.Label(_body, presenter.Snapshot().DateLabel, TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
             date.alignment = TextAlignmentOptions.Center;
+            if (phone.HasPhone && phone.Apps.Count > 1)
+            {
+                ArrangeBar(phone);
+            }
+            else
+            {
+                _arranging = false;
+                _picked = null;
+            }
+
             Space(_body, 40f);
 
             if (!phone.HasPhone)
@@ -406,7 +495,9 @@ namespace MistakesLife.Unity
                 note.alignment = TextAlignmentOptions.Center;
                 if (phone.HasMail)
                 {
-                    Icon(_dock, AppView.MailAppId, presenter.Text(AppView.MailAppId), phone.UnreadMail, DrawInbox, logoId: AppLogos.ForApp(AppView.MailAppId));
+                    string? mailLogo = AppLogos.ForApp(AppView.MailAppId);
+                    Icon(_dock, AppView.MailAppId, presenter.Text(AppView.MailAppId), phone.UnreadMail, DrawInbox, logoId: mailLogo,
+                        opening: (icon, go) => OpenWithEntrance(icon, mailLogo, go));
                     FillRow(_dock, 1);
                 }
                 else
@@ -457,7 +548,7 @@ namespace MistakesLife.Unity
             _layer.SetAsLastSibling();
             if (appId == ChatAppId && target >= 0)
             {
-                DrawConversation(target);
+                OpenWithEntrance(null, AppLogos.ForApp(ChatAppId), () => DrawConversation(target));
                 return;
             }
 
@@ -468,11 +559,50 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            OpenAction(app)();
+            OpenWithEntrance(null, AppLogos.ForApp(app.AppId, app.Brand), OpenAction(app));
+        }
+
+        /// <summary>Para las capturas: Mensajito abierto con su entrada quieta encima (idea 3 de los logos).</summary>
+        public void ShowAppEntrance(LifePresenter presenter)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            EndEntrance();
+            DrawChats();
+            string? logoId = AppLogos.ForApp(ChatAppId);
+            if (logoId != null)
+            {
+                Entrance(logoId, out _);
+            }
+        }
+
+        /// <summary>Para las capturas: el celular ordenándose, con la primera app elegida (idea 10 de los logos).</summary>
+        public void ShowArranging(LifePresenter presenter)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            _arranging = true;
+            _picked = presenter.Phone().Apps.FirstOrDefault()?.AppId;
+            DrawHome();
         }
 
         /// <summary>Lo que hace tocar una app: abrirla en su primera pantalla.</summary>
         private Action OpenAction(AppView app)
+        {
+            Action go = FirstScreen(app);
+            // Abrirla le quita el timbre "Nueva" (idea 7 de los logos).
+            return () =>
+            {
+                _presenter?.OpenedApp(app.AppId);
+                go();
+            };
+        }
+
+        private Action FirstScreen(AppView app)
         {
             JobPortalView? portal = _presenter?.JobPortal();
             return app.IsMail ? (Action)DrawInbox
@@ -484,17 +614,24 @@ namespace MistakesLife.Unity
                 : app.AppId == MistakesLife.Core.Economy.JobCallRules.AppId ? (Action)DrawCallLog
                 : app.AppId == FlechazoScreen.AppId ? () => DrawFlechazo(FlechazoScreen.Page.Discover, -1)
                 : app.AppId == MercadoScreen.AppId ? () => DrawMercado(MercadoScreen.Page.Today, string.Empty)
+                : app.AppId == MiTuboScreen.AppId ? () => DrawMiTubo(MiTuboScreen.Page.Home, string.Empty)
                 : () => DrawEmptyApp(app);
         }
 
         private void AddApp(RectTransform row, AppView app)
         {
-            Action open = OpenAction(app);
+            Action open = _arranging ? () => Pick(app.AppId) : OpenAction(app);
+            bool lifted = _arranging && _picked == app.AppId;
+            // El timbre de la app: ATRASADA si debes una cuota; si no, Nueva si llegó y no la abres (idea 7).
+            string? stamp = app.Late ? _presenter!.Text("ui.celular.atrasada") : null;
+            string? fresh = !app.Late && app.IsNew ? _presenter!.Text("ui.celular.nueva") : null;
+            // Una app nueva se descarga una vez a la vista: el anillo se llena sobre su ícono.
+            bool download = app.IsNew && _downloaded.Add(app.AppId);
             string? logoId = AppLogos.ForApp(app.AppId, app.Brand);
             if (logoId != null)
             {
-                Icon(row, app.AppId, app.Name, app.Unread, open, logoId: logoId,
-                    late: app.Late ? _presenter!.Text("ui.celular.atrasada") : null);
+                Icon(row, app.AppId, app.Name, app.Unread, open, logoId: logoId, late: stamp, fresh: fresh,
+                    opening: _arranging ? null : (icon, go) => OpenWithEntrance(icon, logoId, go), lifted: lifted, download: download);
                 return;
             }
 
@@ -503,7 +640,7 @@ namespace MistakesLife.Unity
             {
                 // El ícono del portal lleva el color de su marca en el país (naranjo Vacante, celeste Laburo).
                 AppBrand brand = Theme.JobPortalBrand(portal.Brand);
-                Icon(row, app.AppId, app.Name, app.Unread, open, brand.Header, brand.HeaderInk);
+                Icon(row, app.AppId, app.Name, app.Unread, open, brand.Header, brand.HeaderInk, late: stamp, fresh: fresh, lifted: lifted, download: download);
                 return;
             }
 
@@ -512,18 +649,69 @@ namespace MistakesLife.Unity
             {
                 // El ícono de la app de casas lleva el color de su marca en el país (terracota Mi Techo, celeste Mudate).
                 AppBrand home = Theme.HomeMarketBrand(homeMarket.Brand);
-                Icon(row, app.AppId, app.Name, app.Unread, open, home.Accent, home.AccentInk);
+                Icon(row, app.AppId, app.Name, app.Unread, open, home.Accent, home.AccentInk, late: stamp, fresh: fresh, lifted: lifted, download: download);
                 return;
             }
 
             if (app.AppId == MistakesLife.Core.Economy.JobCallRules.AppId)
             {
                 // Llamadas: el verde de Contestar, con la letra oscura (o blanca en modo claro) para que se lea.
-                Icon(row, app.AppId, app.Name, app.Unread, open, Theme.CallAnswer, Theme.CallAnswerInk);
+                Icon(row, app.AppId, app.Name, app.Unread, open, Theme.CallAnswer, Theme.CallAnswerInk, late: stamp, fresh: fresh, lifted: lifted, download: download);
                 return;
             }
 
-            Icon(row, app.AppId, app.Name, app.Unread, open);
+            Icon(row, app.AppId, app.Name, app.Unread, open, late: stamp, fresh: fresh, lifted: lifted, download: download);
+        }
+
+        /// <summary>
+        /// Ordenar tu celular (idea 10 de los logos, aprobada por Isaias el 07-12-2026): el botón
+        /// Ordenar / Listo bajo la fecha y, mientras ordenas, qué hacer, en palabras. Se ordena tocando
+        /// (una app y después la otra), sin arrastrar ni apurarse.
+        /// </summary>
+        private void ArrangeBar(PhoneView phone)
+        {
+            LifePresenter presenter = _presenter!;
+            RectTransform bar = UiFactory.Child(_body, "Ordenar tu celular");
+            VerticalLayoutGroup column = bar.gameObject.AddComponent<VerticalLayoutGroup>();
+            column.spacing = 12;
+            column.childAlignment = TextAnchor.UpperCenter;
+            column.childControlWidth = true;
+            column.childControlHeight = true;
+            column.childForceExpandWidth = false;
+            column.childForceExpandHeight = false;
+            Button toggle = UiFactory.MakeButton(bar, presenter.Text(_arranging ? "ui.celular.ordenar_listo" : "ui.celular.ordenar"),
+                Theme.PhoneDock, Theme.Ink, () =>
+                {
+                    _arranging = !_arranging;
+                    _picked = null;
+                    DrawHome();
+                }, TextSize.Note, 0, 12);
+            LayoutElement toggleSize = toggle.GetComponent<LayoutElement>();
+            toggleSize.minWidth = toggleSize.preferredWidth = 240;
+            if (_arranging)
+            {
+                AppView? picked = _picked == null ? null : phone.Apps.FirstOrDefault(a => a.AppId == _picked);
+                TextMeshProUGUI help = UiFactory.Label(bar, picked != null ? presenter.Text("ui.celular.ordenar_elegida", picked.Name)
+                    : presenter.Text("ui.celular.ordenar_ayuda"), TextSize.Note, Theme.Ink);
+                help.alignment = TextAlignmentOptions.Center;
+            }
+        }
+
+        /// <summary>Al ordenar: la primera app que tocas se levanta; la segunda cambia de lugar con ella.</summary>
+        private void Pick(string appId)
+        {
+            if (_picked == null || _picked == appId)
+            {
+                _picked = _picked == appId ? null : appId;
+            }
+            else
+            {
+                _presenter!.SwapApps(_picked, appId);
+                _picked = null;
+                Sounds.Play(Sound.PencilTap);
+            }
+
+            DrawHome();
         }
 
         /// <summary>Una app que todavía no tiene nada adentro: su ícono grande, su nombre y el aviso.</summary>
@@ -1174,6 +1362,35 @@ namespace MistakesLife.Unity
                 figure => photos.Of(figure)), page, instrumentId);
         }
 
+        /// <summary>MiTubo, la app de videos: se dibuja en <see cref="MiTuboScreen"/>, con sus colores del modo del juego.</summary>
+        private void DrawMiTubo(MiTuboScreen.Page page, string videoKey)
+        {
+            PeoplePhotos photos = _peoplePhotos ??= new PeoplePhotos(_parent);
+            photos.Trim();
+            // Las personas de las miniaturas, sin fondo y más grandes: van encima de su pieza en 3D.
+            PeoplePhotos cutouts = _cutouts ??= new PeoplePhotos(_parent, Color.clear, MiTuboScreen.CutoutWidth, MiTuboScreen.CutoutHeight);
+            cutouts.Trim();
+            MiTuboScreen.Draw(new MiTuboScreen.Frame(
+                _body,
+                _appTools,
+                _appNav,
+                _presenter!,
+                (title, back) =>
+                {
+                    Prepare(home: false, title: title, back: back ? (Action)(() => DrawMiTubo(MiTuboScreen.Page.Home, string.Empty)) : DrawHome, logoId: "mitubo");
+                    _screenImage.color = Theme.MiTuboBack;
+                    _scrollImage.color = Theme.MiTuboBack;
+                    _appBarImage.color = Theme.MiTuboTop;
+                    _appTitle.color = Theme.MiTuboInk;
+                    _clock.color = Theme.MiTuboInk;
+                    _back.GetComponentInChildren<TextMeshProUGUI>().color = Theme.MiTuboAccent;
+                },
+                DrawMiTubo,
+                () => Changed?.Invoke(),
+                figure => photos.Of(figure),
+                figure => cutouts.Of(figure)), page, videoKey);
+        }
+
         /// <summary>
         /// Los colores de la app de casas del país: Mi Techo oscuro cálido con su terracota de techo,
         /// Mudate celeste porteño sobre tinta.
@@ -1498,6 +1715,18 @@ namespace MistakesLife.Unity
             {
                 Space(_body, 12f);
                 Pieces.Row(_body, message.Attachment, ruling.Stamp, presenter.Text("ui.correo.adjunto_abrir"), RowTone.Normal, () => OpenDisability.Invoke(presenter, ruling));
+            }
+
+            // O la citación del juzgado (D8-E2c-2): el papel con el tribunal, el rol, las partes,
+            // el mes de la audiencia (nunca el día) y la materia, con su timbre "Citado".
+            CourtSummonsView? summons = message.Attachment.Length > 0 ? presenter.MailCourtSummons(message.Index) : null;
+            if (summons != null)
+            {
+                Space(_body, 12f);
+                RectTransform paper = Pieces.Record(_body, presenter.Text("ui.noche.citacion.titulo"),
+                    new[] { summons.Court, summons.Rit, summons.Parties, summons.When }, summons.Matter);
+                RectTransform stamp = Pieces.ReceiptStamp(paper, summons.Stamp, true, true);
+                Moves.StampHit(stamp, 0.4f);
             }
 
             // O la resolución de Senadis (D8-3b parte 3): abre la hoja de esa ayuda, con su timbre de hoy.
@@ -1907,6 +2136,10 @@ namespace MistakesLife.Unity
 
             _dock.gameObject.SetActive(home);
             UiFactory.Clear(_dock);
+            UiFactory.Clear(_appTools);
+            _appTools.gameObject.SetActive(false);
+            UiFactory.Clear(_appNav);
+            _appNav.gameObject.SetActive(false);
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
         }
@@ -1946,7 +2179,7 @@ namespace MistakesLife.Unity
         /// El ícono de una app: un cuadrado redondeado de su color con su logo (o su inicial, si
         /// todavía no tiene), el nombre debajo y, si tiene algo nuevo, el globo rojo con cuántos.
         /// </summary>
-        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null)
+        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null, Action<RectTransform, Action>? opening = null, bool lifted = false, bool download = false, string? fresh = null)
         {
             RectTransform cell = UiFactory.Child(parent, "App");
             LayoutElement share = cell.gameObject.AddComponent<LayoutElement>();
@@ -1967,9 +2200,28 @@ namespace MistakesLife.Unity
             size.minHeight = size.preferredHeight = IconSize;
             Image image = UiFactory.RoundedImage(icon.gameObject, logoId != null ? Theme.AppLogoTile(logoId) : color ?? Theme.App(appId));
             image.pixelsPerUnitMultiplier = 0.75f;
+            if (lifted)
+            {
+                // La app elegida al ordenar: se levanta y lleva un borde; el texto de arriba dice cuál es.
+                icon.localScale = new Vector3(PickedLift, PickedLift, 1f);
+                Outline border = icon.gameObject.AddComponent<Outline>();
+                border.effectColor = Theme.PhonePicked;
+                border.effectDistance = new Vector2(5f, -5f);
+            }
+
             Button button = icon.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            button.onClick.AddListener(() => open());
+            button.onClick.AddListener(() =>
+            {
+                if (opening != null)
+                {
+                    opening(icon, open);
+                }
+                else
+                {
+                    open();
+                }
+            });
             if (logoId != null)
             {
                 // El logo de la app (07-12-2026); su nombre va solo aquí, debajo del ícono.
@@ -1984,10 +2236,21 @@ namespace MistakesLife.Unity
             label.alignment = TextAlignmentOptions.Center;
             NoWrap(label);
 
+            if (download)
+            {
+                Download(icon);
+            }
+
             if (late != null)
             {
-                // El timbre con su palabra (idea 6 de los logos): debes una cuota. Nunca solo el color.
+                // El timbre con su palabra (idea 6 de los logos): debes una cuota, o la app es nueva (idea 7). Nunca solo el color.
                 RectTransform stamp = Pieces.Stamp(icon, late, new Vector2(0.5f, 0f), new Vector2(0f, 10f));
+                stamp.localScale = new Vector3(LateStampScale, LateStampScale, 1f);
+            }
+            else if (fresh != null)
+            {
+                // Nueva (idea 7 de los logos): en azul, como el punto de una app recién bajada; la palabra lo dice.
+                RectTransform stamp = Pieces.Stamp(icon, fresh, new Vector2(0.5f, 0f), new Vector2(0f, 10f), Theme.PhoneNewInk, Theme.StampBack, Face.Mono);
                 stamp.localScale = new Vector3(LateStampScale, LateStampScale, 1f);
             }
 
@@ -2000,6 +2263,134 @@ namespace MistakesLife.Unity
                 UiFactory.Stretch(count.rectTransform);
                 NoWrap(count);
             }
+        }
+
+        /// <summary>
+        /// Abre una app con su entrada (ideas 2 y 3 de los logos, aprobadas por Isaias el 07-12-2026):
+        /// el cuadro del ícono crece hasta llenar la pantalla con el logo al centro, como un banco que
+        /// carga, y se desvanece sobre la app ya abierta. Dura menos de un segundo, pasa una vez, no
+        /// tapa nada que se pueda tocar y con el movimiento apagado (<see cref="Moves.Enabled"/>) la app
+        /// se abre de inmediato. Sin <paramref name="icon"/> (al tocar un aviso) la entrada no crece:
+        /// solo se ve el logo y se desvanece.
+        /// </summary>
+        private void OpenWithEntrance(RectTransform? icon, string? logoId, Action open)
+        {
+            Rect? from = icon != null ? LocalRect(icon) : (Rect?)null;
+            EndEntrance();
+            open();
+            if (logoId == null || !AppLogos.Has(logoId) || !Moves.Enabled || !Application.isPlaying)
+            {
+                return;
+            }
+
+            RectTransform cover = Entrance(logoId, out RectTransform symbol);
+            CanvasGroup group = cover.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            Rect screen = _screen.rect;
+            Vector2 startMin = from.HasValue ? from.Value.min - screen.min : Vector2.zero;
+            Vector2 startMax = from.HasValue ? from.Value.max - screen.max : Vector2.zero;
+            float startScale = from.HasValue ? from.Value.width / EntranceLogo : 1f;
+            Moves.Run(cover.gameObject, from.HasValue ? EntranceGrow : 0f, t =>
+            {
+                cover.offsetMin = Vector2.LerpUnclamped(startMin, Vector2.zero, t);
+                cover.offsetMax = Vector2.LerpUnclamped(startMax, Vector2.zero, t);
+                float scale = Mathf.Lerp(startScale, 1f, t);
+                symbol.localScale = new Vector3(scale, scale, 1f);
+            });
+            Moves.Run(cover.gameObject, EntranceFade, t =>
+            {
+                group.alpha = 1f - t;
+                if (t >= 1f && _entrance == cover)
+                {
+                    EndEntrance();
+                }
+            }, (from.HasValue ? EntranceGrow : 0f) + EntranceHold);
+        }
+
+        /// <summary>
+        /// La entrada de una app ya llena (idea 3): toda la pantalla del color de la app con su logo
+        /// grande al centro, sin el nombre.
+        /// </summary>
+        private RectTransform Entrance(string logoId, out RectTransform symbol)
+        {
+            RectTransform cover = UiFactory.Child(_screen, "Entrada de la app");
+            cover.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            cover.anchorMin = Vector2.zero;
+            cover.anchorMax = Vector2.one;
+            cover.offsetMin = cover.offsetMax = Vector2.zero;
+            Image tile = UiFactory.RoundedImage(cover.gameObject, Theme.AppLogoTile(logoId));
+            tile.pixelsPerUnitMultiplier = 0.6f;
+            tile.raycastTarget = false;
+            Image mark = Icons.Place(cover, "logo." + logoId, EntranceLogo, Theme.AppLogoInk(logoId));
+            mark.GetComponent<LayoutElement>().ignoreLayout = true;
+            symbol = mark.rectTransform;
+            symbol.anchorMin = symbol.anchorMax = symbol.pivot = new Vector2(0.5f, 0.5f);
+            symbol.anchoredPosition = Vector2.zero;
+            _entrance = cover;
+            return cover;
+        }
+
+        /// <summary>Quita la entrada que quedó (al cerrar el celular o al abrir otra app).</summary>
+        private void EndEntrance()
+        {
+            if (_entrance != null)
+            {
+                UnityEngine.Object.Destroy(_entrance.gameObject);
+                _entrance = null;
+            }
+        }
+
+        /// <summary>Dónde queda <paramref name="target"/> dentro de la pantalla del celular.</summary>
+        private Rect LocalRect(RectTransform target)
+        {
+            Vector3[] corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            Vector2 min = _screen.InverseTransformPoint(corners[0]);
+            Vector2 max = _screen.InverseTransformPoint(corners[2]);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        /// <summary>
+        /// Descargar apps (idea 7 de los logos, aprobada por Isaias el 07-12-2026): sobre el ícono de una
+        /// app que llegó, una sombra y un anillo que se llena, una sola vez; al llenarse se va. Con el
+        /// movimiento apagado no se dibuja: el timbre "Nueva" ya dice lo mismo en palabras.
+        /// </summary>
+        private static void Download(RectTransform icon)
+        {
+            if (!Moves.Enabled || !Application.isPlaying)
+            {
+                return;
+            }
+
+            RectTransform shade = UiFactory.Child(icon, "Descargando");
+            shade.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(shade);
+            Image shadeImage = UiFactory.RoundedImage(shade.gameObject, Theme.PhoneDownloadShade);
+            shadeImage.pixelsPerUnitMultiplier = 0.75f;
+            shadeImage.raycastTarget = false;
+            float ring = IconSize * DownloadRing;
+            Image track = Icons.Place(shade, Icons.Ring, ring, Theme.PhoneDownloadTrack);
+            Image fill = Icons.Place(shade, Icons.Ring, ring, Theme.PhoneDownloadFill);
+            foreach (Image part in new[] { track, fill })
+            {
+                part.GetComponent<LayoutElement>().ignoreLayout = true;
+                RectTransform rect = part.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = Vector2.zero;
+            }
+
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Radial360;
+            fill.fillOrigin = (int)Image.Origin360.Top;
+            fill.fillClockwise = true;
+            Moves.Run(shade.gameObject, DownloadSeconds, t =>
+            {
+                fill.fillAmount = t;
+                if (t >= 1f)
+                {
+                    UnityEngine.Object.Destroy(shade.gameObject);
+                }
+            }, DownloadDelay);
         }
 
         /// <summary>El símbolo del logo de una app al centro de su ícono, del color que va sobre su cuadro.</summary>

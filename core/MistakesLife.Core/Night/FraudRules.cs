@@ -4,6 +4,7 @@ using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Economy;
+using MistakesLife.Core.Life;
 using MistakesLife.Core.Randomness;
 using MistakesLife.Core.Worlds;
 
@@ -23,6 +24,21 @@ namespace MistakesLife.Core.Night
     /// </summary>
     public static class FraudRules
     {
+        /// <summary>D8-E2c: el lugar del juicio con el banco (la sala del Juzgado de Policía Local) y su escena.</summary>
+        public const string CourtPlace = "lugar.juzgado";
+
+        /// <summary>La forma de la escena del juzgado (modelo de Blender "salida.juzgado").</summary>
+        public const string CourtShape = "juzgado";
+
+        /// <summary>Edades de quien juzga (jueces de Policía Local con años de abogado).</summary>
+        public const int JudgeMinAge = 38;
+
+        /// <summary>Edad máxima de quien juzga.</summary>
+        public const int JudgeMaxAge = 68;
+
+        /// <summary>El nivel de su casa: un sueldo de juez.</summary>
+        public const int JudgeHousehold = 75;
+
         /// <summary>Cuidado: bloqueo de pantalla con huella o clave.</summary>
         public const string LockFlag = "cuidado_bloqueo";
 
@@ -59,7 +75,10 @@ namespace MistakesLife.Core.Night
         /// <summary>El título del reclamo en la app del banco ("Reclamo por fraude · Ley 21.673").</summary>
         public const string ClaimTitleKey = "noche.fraude.reclamo";
 
-        public static readonly string[] TextKeys = { TransferMovement, RefundMovement, LawyerMovement, DeductibleMovement, BankInsuranceMovement, LawNoteKey, ClaimTitleKey };
+        public static readonly string[] TextKeys = { TransferMovement, RefundMovement, LawyerMovement, DeductibleMovement, BankInsuranceMovement, LawNoteKey, ClaimTitleKey, MatterKey };
+
+        /// <summary>D8-E2c-2: la materia de la citación al juzgado, con la ley del país.</summary>
+        public const string MatterKey = "noche.fraude.materia";
 
         public static FraudDefinition? Of(ContentDatabase content, Character character) => NightRules.Of(content, character)?.Fraud;
 
@@ -174,6 +193,9 @@ namespace MistakesLife.Core.Night
             var record = new FraudCase(world.Date)
             {
                 HadSomeCare = character.HasFlag(LockFlag) || character.HasFlag(KeysFlag),
+                HadLock = character.HasFlag(LockFlag),
+                HadKeys = character.HasFlag(KeysFlag),
+                BlockedInTime = character.HasFlag(BlockedInTimeFlag),
             };
             character.Fraud = record;
             if (character.Account != null && character.Money > 0)
@@ -250,7 +272,35 @@ namespace MistakesLife.Core.Night
             if (!record.GraveFault)
             {
                 record.Outcome = "devuelto";
+                return;
             }
+
+            CallJudge(world, content, character, record);
+        }
+
+        /// <summary>
+        /// D8-E2c: quien juzga la causa en el Juzgado de Policía Local, una persona con nombre y cara
+        /// (la jueza o el juez de la audiencia y de la sentencia). Se conocen ahí: no queda ningún lazo.
+        /// </summary>
+        public static void CallJudge(World world, ContentDatabase content, Character character, FraudCase record)
+        {
+            if (record.JudgeId != null || character.Residence == null)
+            {
+                return;
+            }
+
+            GameRandom random = world.Random.Fork($"fraude.juez.{character.Id}.{record.Date.TotalWeeks}");
+            CountryDefinition country = content.GetCountry(character.Residence.CountryId);
+            Sex sex = WorldFactory.RandomSex(random);
+            string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
+            string lastName = WorldFactory.Surnames(country, random.Pick(country.Names.Surnames), random.Pick(country.Names.Surnames));
+            int age = random.NextInt(JudgeMinAge, JudgeMaxAge + 1);
+            Character judge = WorldFactory.NewPerson(world, random, firstName, lastName, sex, WorldFactory.BirthDateForAge(world.Date, age, random));
+            judge.Residence = character.Residence;
+            judge.HouseholdLevel = Math.Max(0, Math.Min(100, JudgeHousehold + random.NextInt(-10, 11)));
+            Diversity.AssignAtBirth(judge, country, random);
+            world.AddCharacter(judge);
+            record.JudgeId = judge.Id;
         }
 
         /// <summary>No reclama: pierde todo y el crédito sigue a su nombre.</summary>

@@ -178,5 +178,13 @@
   "correo.argentina.casa.reajuste.asunto": "Se ajusta el alquiler de tu casa",
   "correo.argentina.casa.reajuste": "Hola:\n\nSegún tu contrato, este mes se ajusta el alquiler. Ya lo ves en Dónde vivís, con lo que pagaba y lo que paga ahora.\n\nEquipo Mudate",
   "correo.argentina.casa.resena.asunto": "Gracias por tu referencia",
-  "correo.argentina.casa.resena": "Hola:\n\nGuardamos tu referencia de quien te alquiló. La van a ver los dueños a los que se postule de ahora en más.\n\nEquipo Mudate"
+  "correo.argentina.casa.resena": "Hola:\n\nGuardamos tu referencia de quien te alquiló. La van a ver los dueños a los que se postule de ahora en más.\n\nEquipo Mudate",
+  "correo.argentina.casa.ofertas.asunto": "Llegaron ofertas por tu casa",
+  "correo.argentina.casa.ofertas": "Hola:\n\nTu aviso de venta ya tiene ofertas. Revisalas en tu aviso: vas a ver quién ofrece, cuánto y si tiene el crédito preaprobado.\n\nPodés aceptar una o contraofertar.\n\nEquipo Mudate",
+  "correo.argentina.casa.venta_cae.asunto": "Se cayó la venta de tu casa",
+  "correo.argentina.casa.venta_cae": "Hola:\n\nQuien iba a comprar tu casa se bajó después de firmar el boleto. La seña queda para vos (art. 1059 del Código Civil y Comercial).\n\nVolvimos a publicar tu aviso con el mismo precio.\n\nEquipo Mudate",
+  "correo.argentina.casa.venta_arrepentida.asunto": "Bajamos tu aviso de venta",
+  "correo.argentina.casa.venta_arrepentida": "Hola:\n\nTe arrepentiste de vender y bajamos tu aviso. Si ya habías firmado el boleto, tenés que devolver la seña doble.\n\nEquipo Mudate",
+  "correo.argentina.casa.vendida.asunto": "Tu casa está vendida: tu liquidación",
+  "correo.argentina.casa.vendida": "Hola:\n\nSe firmó la escritura con el escribano y entregaste las llaves. Con el precio se canceló tu crédito, si tenías. Lo que queda ya está en tu cuenta.\n\nEn tu aviso está la liquidación completa.\n\nEquipo Mudate"
 }

@@ -41,5 +41,9 @@
   {"id": "correo.argentina.casa.reajuste", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.reajuste", "diario.casa.reajuste_pide"]},
   {"id": "correo.argentina.casa.resena", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.resena"]},
   {"id": "correo.argentina.casa.demanda", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.casa.demanda"]},
-  {"id": "correo.argentina.casa.lanzamiento", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.casa.lanzamiento"]}
+  {"id": "correo.argentina.casa.lanzamiento", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.casa.lanzamiento"]},
+  {"id": "correo.argentina.casa.ofertas", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.ofertas"]},
+  {"id": "correo.argentina.casa.venta_cae", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.venta_cae"]},
+  {"id": "correo.argentina.casa.venta_arrepentida", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.venta_arrepentida"]},
+  {"id": "correo.argentina.casa.vendida", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.vendida"]}
 ]

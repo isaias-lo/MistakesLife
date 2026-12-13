@@ -41,6 +41,7 @@ Primera versión (A2). **Todos los valores son de memoria y están por verificar
 | Un crédito con más de un año de atraso es "irrecuperable" (situación 5) y el banco lo previsiona al 100 %: lo da por perdido | BCRA, normas de previsiones mínimas por riesgo de incobrabilidad, de memoria | `meses_para_castigo` 12: desde ahí la deuda no suma intereses y el descubierto se cierra. Para refinanciar, el banco pide ingresos (`repactar_con_trabajo`). Por verificar |
 | Herencia: se responde por las deudas solo con lo heredado | Código Civil y Comercial, art. 2317 | `beneficio_inventario` true. La porción de la pareja es igual a la de cada hijo (`porciones_pareja` 1) |
 | Herencia con testamento: con hijos, la porción legítima es dos tercios y queda un tercio de libre disposición (con padres o cónyuge, la mitad) | Código Civil y Comercial, arts. 2444 y 2445 | `libre_disposicion` 0,3333: quien deja testamento le deja ese tercio al hijo o nieto que más quiere. Simplificado: sin hijos se usa el mismo tercio |
+| Tu testamento (idea 18): por acto público ante escribano y dos testigos, u ológrafo (escrito, fechado y firmado de puño y letra, sin costo) | Código Civil y Comercial, arts. 2477 y 2479; aranceles del Colegio de Escribanos de la Ciudad de Buenos Aires (testamento por acto público desde $765.000, noviembre de 2025) | `testamento.formas` escribano `costo` 582000 = $765.000 llevados a precios de fines de 2024 con la inflación del INDEC de ese año (~31 %): **estimado**. Ológrafo `costo` 0 y se firma en casa. `fundaciones`: tipos de causa, sin nombrar instituciones reales |
 | Cuánta gente deja testamento | No encontramos cifra argentina | `con_testamento` 0,1: **estimado** |
 | Derecho de representación | Código Civil y Comercial, art. 2427 | Los hijos de un hijo que murió antes se reparten su parte |
 | Hogares dueños de la vivienda y el terreno: 61,7 % | INDEC, EPH, Indicadores de condiciones de vida de los hogares, primer semestre de 2026 | `casa_propia` 0,617 desde los 30 años, sin separar por edad: **estimado** (no encontramos el cuadro por edad del jefe de hogar; los mayores suelen ser más dueños) |
@@ -298,3 +299,22 @@ Revisado el 06-12-2026.
 ## Hermanastros (familia_al_nacer: pareja_con_hijos, hijos_de_la_pareja; F2e)
 
 - `pareja_con_hijos` 0,5 y `hijos_de_la_pareja` [65, 35] (uno o dos): ESTIMADO. A los 30-45 años la mayoría de los adultos ya tiene hijos, y quienes rehacen su vida después de separarse suelen traerlos; falta un dato oficial de cuántas familias reconstituidas tienen hijos de los dos lados. Los hijos los tuvo entre los 20 y los 35 años.
+
+## Vender tu casa (D7b-3c, `economia.vivienda.comprar.vender_casa`, 2026-12-10)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Las casas se venden en dólares; el precio sale de lo que vale tu casa hoy (D7b-3a) | Práctica del mercado de CABA | `precios` [−5 %, 0, +5 %]; se muestra en US$ con los pesos al lado |
+| Tiempo en el mercado y ofertas | Igual que Chile (sin dato propio de CABA) | `meses_ofertas` [2, 3, 5], `meses_sin_corredor` 1, `ofertas_por_precio` [3, 2, 1], `visitas_por_precio` [8, 5, 2]: **estimación** |
+| Ofertas por debajo y venta que se cae | Igual que Chile | `ofrece_menos` 0,5, `rebaja` [0,03; 0,08], `acepta_al_medio` 0,5, `preaprobado` 0,5, `se_cae` 0,2, `se_cae_preaprobado` 0,1: **estimación aprobada por Isaias (10-12-2026)** |
+| Reserva, boleto con seña y escritura con escribano (entrega el mismo día) | Mudafy, iProfesional (2026) | `pasos` reserva 1 mes, boleto 1 mes, escritura 1 mes: **estimación** |
+| Seña: si quien compra se arrepiente la pierde; si quien vende se arrepiente la devuelve doble | Código Civil y Comercial art. 1059 | `multa` 0,1 del precio (la seña), `sena_adelantada` true: **estimación** del monto (cada boleto fija la suya) |
+| Inmobiliaria: ~3 % + IVA a quien vende | Mudafy, Hacecuentas (2026) | `comision` 0,03, `impuesto_comision` 0,21 |
+| Impuesto de Sellos CABA: 2,7 % (o 3,5 % sobre el tope), mitad cada parte; certificados ~0,2 % | Ámbito, iProfesional (2026) | `gastos_vendedor`: sellos 0,0135, certificados 0,002 (no se aplica la exención de vivienda única: **simplificación**) |
+| Impuesto a la ganancia de quien vende | ITI derogado para inmuebles comprados desde 2018 (Ley 27.430); el cedular del 15 % **por verificar** | El juego no cobra impuesto a la ganancia |
+| Te ofrecen comprar tu casa sin publicarla (idea 9) y sugerir bajar el precio (idea 4) | — | `oferta_sin_publicar` 0,03 al año, `precio_sin_publicar` [−8 %, +2 %], `sugiere_bajar_meses` 2: **estimación** |
+
+
+## MiTubo, ver videos (parte 1, 2026-12-11, `mitubo` en `economia` de country.json)
+
+Montos para apoyar a un creador: $1.200, $2.500 y $6.000 pesos argentinos de hoy (**estimación**, se reajustan con los precios). Las demás reglas son las de Chile (ver `packs/countries/chile/SOURCES.md`).
