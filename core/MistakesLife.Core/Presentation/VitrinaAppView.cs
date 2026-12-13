@@ -16,7 +16,8 @@ namespace MistakesLife.Core.Presentation
             string reason,
             IReadOnlyList<VitrinaRequirementView> requirements,
             IReadOnlyList<HomeMemberView> people,
-            bool canLie)
+            bool canLie,
+            bool fromLife)
         {
             AppId = appId;
             Name = name;
@@ -28,7 +29,11 @@ namespace MistakesLife.Core.Presentation
             Requirements = requirements;
             People = people;
             CanLie = canLie;
+            FromLife = fromLife;
         }
+
+        /// <summary>Si la sugiere tu vida (banco, búsqueda, casas, corredora): va arriba en "Para ti", grande.</summary>
+        public bool FromLife { get; }
 
         /// <summary>Id de la app ("app.instante"): con él se dibuja su logo.</summary>
         public string AppId { get; }

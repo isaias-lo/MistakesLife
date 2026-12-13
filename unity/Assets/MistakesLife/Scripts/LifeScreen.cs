@@ -322,6 +322,12 @@ namespace MistakesLife.Unity
             _phone.ShowMercado(_presenter!, page, instrumentId);
         }
 
+        /// <summary>Abre Vitrina en el celular, en una de sus páginas, para las capturas.</summary>
+        public void OpenVitrinaForCapture(VitrinaScreen.Page page, string appId)
+        {
+            _phone.ShowVitrina(_presenter!, page, appId);
+        }
+
         /// <summary>Abre MiTubo en el celular, en una de sus páginas, para las capturas.</summary>
         public void OpenMiTuboForCapture(MiTuboScreen.Page page, string videoKey)
         {

@@ -89,7 +89,7 @@ namespace MistakesLife.Core.Tests
             var simulator = new LifeSimulator(RepoPacks.Content);
             SimulationReport young = null!, old = null!;
             HashSet<string> careers = null!, sick = null!, struggling = null!, careerSeeds = null!, separated = null!,
-                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, waiter = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, nightCar = null!, gerencia = null!, argentinaSplit = null!, chileChildhood = null!, wills = null!;
+                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, waiter = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, nightCar = null!, gerencia = null!, argentinaSplit = null!, chileChildhood = null!, wills = null!, vitrina = null!;
             Parallel.Invoke(
                 () => young = simulator.Run(lives: 1000, finalAge: 25),
                 // 300 hasta los 85: algunos eventos de adultos le pasan a cerca del 1 % de las vidas
@@ -175,9 +175,11 @@ namespace MistakesLife.Core.Tests
                 () => argentinaSplit = CareerAreaLives.ChildhoodFamilyEvents(RepoPacks.Content, "pais.argentina", lives: 9),
                 () => chileChildhood = CareerAreaLives.ChildhoodFamilyEvents(RepoPacks.Content, "pais.chile", lives: 9),
                 // Y vidas que dejan listo su testamento (idea 18), para firmarlo en la notaría o de puño y letra.
-                () => wills = CareerAreaLives.WillEvents(RepoPacks.Content, lives: 6));
+                () => wills = CareerAreaLives.WillEvents(RepoPacks.Content, lives: 6),
+                // Y niños que quieren bajar Instante sin la edad (Vitrina parte 2: la carta solo la abre su botón).
+                () => vitrina = CareerAreaLives.VitrinaLieEvents(RepoPacks.Content, lives: 2));
 
-            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(waiter).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(nightCar).Except(gerencia).Except(argentinaSplit).Except(chileChildhood).Except(wills).ToArray();
+            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(waiter).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(nightCar).Except(gerencia).Except(argentinaSplit).Except(chileChildhood).Except(wills).Except(vitrina).ToArray();
 
             Assert.Empty(never);
         }

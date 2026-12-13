@@ -47,5 +47,21 @@
   "opcion.vitrina.mentir_edad.esperar.corta": "Esperar",
   "opcion.vitrina.mentir_edad.mentir": "Poner que naciste antes",
   "opcion.vitrina.mentir_edad.mentir.ojo": "Pueden cerrarte la cuenta, tus papás pueden quitarte el celular por meses y te puede escribir alguien peligroso",
-  "ui.vitrina.la_app": "la app"
+  "ui.vitrina.la_app": "la app",
+  "ui.vitrina.para_ti": "Para ti",
+  "ui.vitrina.todas": "Todas las apps",
+  "ui.vitrina.lo_que_vives": "Para lo que estás viviendo",
+  "ui.vitrina.tu_gente": "Lo que usa tu gente",
+  "ui.vitrina.nada": "Nada nuevo por ahora. Cuando tu vida te pida una app, aparece aquí.",
+  "ui.vitrina.usa": "{0} usa {1}",
+  "ui.vitrina.usan": "{0} y {1} usan {2}",
+  "ui.vitrina.usan_varios": "{0}, {1} y {2} usan {3}",
+  "ui.vitrina.lo_que_pide": "Lo que pide",
+  "ui.vitrina.gratis": "Gratis",
+  "ui.vitrina.bajar": "Bajar",
+  "ui.vitrina.la_tienes": "Ya la tienes en tu celular",
+  "ui.vitrina.crear_igual": "Crear la cuenta igual",
+  "ui.vitrina.revisa_edad": "Esta app revisa tu edad con tu carnet: hay que esperar.",
+  "ui.vitrina.abre_cuenta": "Primero abre una cuenta en un banco.",
+  "ui.vitrina.todas_gratis": "En Vitrina todo es gratis. Lo que se paga está en la Tienda del menú."
 }

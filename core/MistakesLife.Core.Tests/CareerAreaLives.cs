@@ -567,6 +567,40 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Vidas de 12 años con celular que quieren bajar Instante sin la edad (Vitrina parte 2): el
+        /// momento de crear la cuenta mintiendo solo lo abre el botón de Vitrina, que el simulador no aprieta.
+        /// </summary>
+        public static HashSet<string> VitrinaLieEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3300 + (ulong)i, "pais.chile");
+                Play(session, 12);
+                Character player = session.World.Player;
+                if (!player.IsAlive || session.Pending != null)
+                {
+                    continue;
+                }
+
+                if (player.Phone == null)
+                {
+                    Devices.PhoneRules.GivePhone(session.World, content, player);
+                }
+
+                Content.AppDefinition instante = content.App("app.instante")!;
+                if (!Devices.AppStoreRules.CanLie(session.World, player, instante) || !session.AskToLieForApp(instante.Id))
+                {
+                    continue;
+                }
+
+                seen.Add(session.Pending!.EventId);
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Vidas de 30 años en Chile y Argentina que dejan listo su testamento (idea 18: el simulador no lo hace), para
         /// los momentos de firmarlo en la notaría o escribanía y de puño y letra.
         /// </summary>

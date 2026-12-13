@@ -317,5 +317,11 @@ namespace MistakesLife.Core.Tests
             Assert.Null(AppStoreRules.AskedApp(session.World.Player));
             Assert.Throws<System.InvalidOperationException>(() => presenter.AskToLieForApp("app.mercado"));
         }
+
+        [Fact]
+        public void VidasDeDoceAnios_QueQuierenInstante_LlegaLaCarta()
+        {
+            Assert.Contains(AppStoreRules.LieEventId, CareerAreaLives.VitrinaLieEvents(RepoPacks.Content, lives: 2));
+        }
 }
 }

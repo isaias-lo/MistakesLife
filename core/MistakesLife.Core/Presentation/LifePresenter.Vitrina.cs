@@ -29,9 +29,9 @@ namespace MistakesLife.Core.Presentation
             }
 
             IReadOnlyList<AppSuggestion> suggestions = AppStoreRules.Suggestions(world, Session.Content, player);
-            var forYou = suggestions.Select(s => VitrinaApp(Session.Content.App(s.AppId)!, T(s.ReasonKey))).ToList();
+            var forYou = suggestions.Select(s => VitrinaApp(Session.Content.App(s.AppId)!, T(s.ReasonKey), s.FromLife)).ToList();
             var all = AppStoreRules.Catalog(Session.Content)
-                .Select(a => VitrinaApp(a, suggestions.FirstOrDefault(s => s.AppId == a.Id) is AppSuggestion s ? T(s.ReasonKey) : string.Empty))
+                .Select(a => suggestions.FirstOrDefault(s => s.AppId == a.Id) is AppSuggestion s ? VitrinaApp(a, T(s.ReasonKey), s.FromLife) : VitrinaApp(a, string.Empty, false))
                 .OrderBy(a => a.Status == AppStoreStatus.Available ? 0 : a.Status == AppStoreStatus.Installed ? 1 : 2)
                 .ToList();
             return new VitrinaView(
@@ -49,7 +49,7 @@ namespace MistakesLife.Core.Presentation
         /// </summary>
         public bool AskToLieForApp(string appId) => Session.AskToLieForApp(appId);
 
-        private VitrinaAppView VitrinaApp(AppDefinition app, string reason)
+        private VitrinaAppView VitrinaApp(AppDefinition app, string reason, bool fromLife)
         {
             World world = Session.World;
             Character player = world.Player;
@@ -98,7 +98,7 @@ namespace MistakesLife.Core.Presentation
                 : terms != null && app.Id == terms.AppId ? terms.Brand
                 : string.Empty;
             string name = app.Id == AppStoreRules.BankAppId && brand.Length > 0 ? T(brand) : T(app.Id);
-            return new VitrinaAppView(app.Id, name, brand, T(app.Id + ".vitrina"), status, statusLabel, reason, requirements, people, AppStoreRules.CanLie(world, player, app));
+            return new VitrinaAppView(app.Id, name, brand, T(app.Id + ".vitrina"), status, statusLabel, reason, requirements, people, AppStoreRules.CanLie(world, player, app), fromLife);
         }
     }
 }
