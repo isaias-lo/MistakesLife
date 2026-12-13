@@ -144,6 +144,15 @@ namespace MistakesLife.Core.Saving
 
             world.Pace = data.Pace == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense;
             world.NextPace = data.NextPace.HasValue ? (data.NextPace.Value == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense) : (LifePace?)null;
+            foreach (string eventId in data.DecideYourself ?? new List<string>())
+            {
+                world.SetDecideYourself(eventId, true);
+            }
+
+            foreach (int personId in data.PausePeople ?? new List<int>())
+            {
+                world.SetPausePerson(personId, true);
+            }
 
             return world;
         }
@@ -592,6 +601,12 @@ namespace MistakesLife.Core.Saving
                 {
                     phone.AddCall(new Devices.PhoneCall(call.CallerName, call.CompanyNameId, call.PositionId, call.Week, call.Day, call.MinuteOfDay,
                         Parse<Devices.PhoneCallStatus>(call.Status), call.Seconds));
+                }
+
+                phone.SetOrder(d.Phone.Order ?? new List<string>());
+                if (d.Phone.Known != null)
+                {
+                    phone.Know(d.Phone.Known);
                 }
 
                 character.Phone = phone;

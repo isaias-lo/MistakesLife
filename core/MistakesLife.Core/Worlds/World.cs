@@ -85,6 +85,47 @@ namespace MistakesLife.Core.Worlds
         /// </summary>
         public LifePace? NextPace { get; internal set; }
 
+        /// <summary>
+        /// Los momentos de rutina que el jugador decide él mismo aunque viva en Vida ágil ("Decido yo desde
+        /// ahora", idea 39): la costumbre no los toma y detienen el tiempo.
+        /// </summary>
+        public IReadOnlyCollection<string> DecideYourself => _decideYourself;
+
+        /// <summary>
+        /// Las personas que el jugador marcó con una estrella (pausa por persona, idea 45): todo lo que pasa
+        /// con ellas detiene el tiempo, aunque sea rutina.
+        /// </summary>
+        public IReadOnlyCollection<int> PausePeople => _pausePeople;
+
+        private readonly HashSet<string> _decideYourself = new HashSet<string>();
+        private readonly HashSet<int> _pausePeople = new HashSet<int>();
+
+        /// <summary>Marca o desmarca un momento como "Decido yo desde ahora".</summary>
+        internal void SetDecideYourself(string eventId, bool yourself)
+        {
+            if (yourself)
+            {
+                _decideYourself.Add(eventId);
+            }
+            else
+            {
+                _decideYourself.Remove(eventId);
+            }
+        }
+
+        /// <summary>Pone o quita la estrella de una persona.</summary>
+        internal void SetPausePerson(int personId, bool pause)
+        {
+            if (pause)
+            {
+                _pausePeople.Add(personId);
+            }
+            else
+            {
+                _pausePeople.Remove(personId);
+            }
+        }
+
         /// <summary>Eventos ya vividos.</summary>
         public IReadOnlyList<EventRecord> EventHistory => _eventHistory;
 
