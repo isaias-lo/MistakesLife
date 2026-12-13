@@ -1,0 +1,20 @@
+{
+  "evento.vitrina.instante_antes_de_tiempo": "En el recreo, {persona} te muestra su Instante: todo el curso está ahí. \"Pide 13 años, pero pon que naciste antes. Todos lo hacen.\"",
+  "opcion.vitrina.instante_antes_de_tiempo.esperar": "Esperar a cumplir 13",
+  "opcion.vitrina.instante_antes_de_tiempo.mentir": "Poner que naciste antes",
+  "evento.vitrina.mama_se_entera": "En tu pieza, con tu celular en la mano, te encara {persona}: \"Te llegó un aviso de Instante. ¿No que había que tener 13?\"",
+  "opcion.vitrina.mama_se_entera.perdon": "Pedir perdón y borrarla",
+  "opcion.vitrina.mama_se_entera.todos": "Decir que todos la tienen",
+  "opcion.vitrina.mama_se_entera.negar": "Negarlo",
+  "evento.vitrina.mama_te_pilla": "Te pillaron: seguías con la app que dijiste que no tenías. Se acabó la conversación: te quitan el celular por seis meses.",
+  "evento.vitrina.celular_devuelto": "Pasaron los tres meses. Al llegar a la casa, tu celular está sobre tu cama, con una nota: \"Confiamos en ti\".",
+  "evento.vitrina.celular_devuelto_tarde": "Pasaron los seis meses. Te devuelven el celular, sin las apps que tenías, y con reglas nuevas.",
+  "evento.vitrina.cuenta_cerrada": "Instante revisó tu cuenta y vio que tienes menos edad de la que pusiste: te la cerraron. Tus fotos y tus seguidores se perdieron.",
+  "evento.vitrina.desconocido": "Alguien que no conoces te escribe por Instante. Dice que tiene tu edad, pero sus fotos no calzan. Te pide que hablen por otro lado y que le mandes fotos tuyas.",
+  "opcion.vitrina.desconocido.contar": "Bloquearlo y contarle a un adulto",
+  "opcion.vitrina.desconocido.bloquear": "Bloquearlo y no contarle a nadie",
+  "opcion.vitrina.desconocido.seguir": "Seguir hablando",
+  "diario.vitrina.cuenta_cerrada": "Me cerraron la cuenta de Instante por mentir mi edad.",
+  "correo.personal.instante_cuenta_cerrada.asunto": "Cerramos tu cuenta",
+  "correo.personal.instante_cuenta_cerrada": "Hola. Revisamos tu cuenta y encontramos que no cumples la edad mínima para usar Instante (13 años). Por eso la cerramos, con sus fotos y seguidores. Cuando tengas la edad, puedes crear una cuenta nueva."
+}

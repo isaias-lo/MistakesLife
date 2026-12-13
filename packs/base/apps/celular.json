@@ -1,13 +1,13 @@
 [
-  { "id": "app.correo", "de_fabrica": true },
-  { "id": "app.llamadas", "de_fabrica": true },
-  { "id": "app.mensajito" },
-  { "id": "app.instante" },
-  { "id": "app.flechazo" },
-  { "id": "app.mitubo" },
-  { "id": "app.sonar" },
-  { "id": "app.banco" },
-  { "id": "app.mercado" },
-  { "id": "app.vacante" },
-  { "id": "app.mi_techo" }
+  {"id": "app.correo", "de_fabrica": true, "en_vitrina": false},
+  {"id": "app.llamadas", "de_fabrica": true, "en_vitrina": false},
+  {"id": "app.mensajito", "edad_minima": 13},
+  {"id": "app.instante", "edad_minima": 13},
+  {"id": "app.flechazo", "edad_minima": 18},
+  {"id": "app.mitubo", "edad_minima": 13},
+  {"id": "app.sonar", "edad_minima": 13},
+  {"id": "app.banco", "verifica_edad": true, "requisito": "cuenta"},
+  {"id": "app.mercado", "edad_minima": 18, "verifica_edad": true, "requisito": "cuenta"},
+  {"id": "app.vacante"},
+  {"id": "app.mi_techo"}
 ]
