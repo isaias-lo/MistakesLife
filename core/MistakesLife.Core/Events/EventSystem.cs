@@ -553,7 +553,7 @@ namespace MistakesLife.Core.Events
             var pending = new PendingEvent(definition.Id, subject.Id, world.Date, seed?.Id, options, person?.Id);
 
             // Vida ágil (P4a): la rutina que llega sola la decide la costumbre, sin detener el tiempo.
-            if (context != null && HabitRules.DecidedByHabit(world, definition, subject, seed))
+            if (context != null && HabitRules.DecidedByHabit(world, definition, subject, seed, person?.Id))
             {
                 ApplyOption(world, definition, subject, seed, person, HabitRules.Choose(world, Content, pending), byHabit: true);
                 return;
