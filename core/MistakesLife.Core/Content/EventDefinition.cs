@@ -63,6 +63,13 @@ namespace MistakesLife.Core.Content
         public bool Card { get; set; }
 
         /// <summary>
+        /// Lo que el jugador tuvo que hacer antes en un módulo para que este momento pueda pasar
+        /// (tanda 3 de cartas, ley del 11-12-2026); la carta lo muestra como "Viene de". Opcional.
+        /// </summary>
+        [JsonProperty("viene_de")]
+        public ComesFromDefinition? ComesFrom { get; set; }
+
+        /// <summary>
         /// Lo que hacen las opciones que solo sirve mientras dura lo que las hizo posibles: prepararse o
         /// copiar en la prueba anunciada, el trabajo (desempeño, amonestaciones, meta), los semestres,
         /// unirse con la pareja, las causas del juzgado, la entrevista o la llamada. Si eso cambió, la opción

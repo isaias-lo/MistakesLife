@@ -85,6 +85,7 @@ namespace MistakesLife.Core.Analysis
             var stops = new double[SimulationReport.PaceStages.Length];
             var stageYears = new double[SimulationReport.PaceStages.Length];
             var cards = new double[SimulationReport.PaceStages.Length];
+            var asked = new double[SimulationReport.PaceStages.Length];
 
             // Las vidas se juegan de a varias a la vez (una por procesador): cada una tiene su
             // propia semilla y no comparte nada que cambie, así que da lo mismo que de a una.
@@ -111,6 +112,7 @@ namespace MistakesLife.Core.Analysis
                 {
                     stops[st] += run.Stops[st];
                     cards[st] += run.Cards[st];
+                    asked[st] += run.Asked[st];
                 }
 
                 report.JobSearchHires += run.JobSearchHires;
@@ -367,6 +369,7 @@ namespace MistakesLife.Core.Analysis
             {
                 report.StopsPerYear[st] = stageYears[st] > 0 ? stops[st] / stageYears[st] : (double?)null;
                 report.CardsPerYear[st] = stageYears[st] > 0 ? cards[st] / stageYears[st] : (double?)null;
+                report.AskedPerYear[st] = stageYears[st] > 0 ? asked[st] / stageYears[st] : (double?)null;
             }
             report.AverageAnnualInflation = inflationLives == 0 ? 0 : inflation / inflationLives;
             report.AverageContributionDensity = densityLives == 0 ? 0 : density / densityLives;
@@ -407,6 +410,9 @@ namespace MistakesLife.Core.Analysis
             /// <summary>Cuántas decisiones chicas llegaron en carta, por etapa de edad.</summary>
             public double[] Cards { get; } = new double[SimulationReport.PaceStages.Length];
 
+            /// <summary>Cuántos momentos pidió o agendó el jugador, por etapa de edad (no cuentan como parada).</summary>
+            public double[] Asked { get; } = new double[SimulationReport.PaceStages.Length];
+
             public int JobSearchHires { get; set; }
 
             /// <summary>Trabajo en cada cumpleaños de esta vida.</summary>
@@ -437,7 +443,18 @@ namespace MistakesLife.Core.Analysis
                 PendingEvent? pending = session.Pending;
                 if (pending != null)
                 {
-                    run.Stops[PaceStage(session.PlayerAgeInYears)]++;
+                    // Lo que pidió o agendó el jugador (revisar un gasto, pedir vacaciones, su hora
+                    // médica, ir a ver una casa) no lo interrumpe: lo empezó él. Se cuenta aparte.
+                    EventDefinition asked = _content.GetEvent(pending.EventId);
+                    if (asked.OnRequest != null || asked.OnPlayerDate)
+                    {
+                        run.Asked[PaceStage(session.PlayerAgeInYears)]++;
+                    }
+                    else
+                    {
+                        run.Stops[PaceStage(session.PlayerAgeInYears)]++;
+                    }
+
                     JobSearch? search = session.World.Player.JobSearch;
                     int weeks = search?.Weeks ?? 0, interviews = search?.Interviews ?? 0;
                     session.Choose(decider.Choose(session.World, pending, chooser));

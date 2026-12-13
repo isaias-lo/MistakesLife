@@ -67,7 +67,8 @@
       "felicidad": -1
     },
     "efectos": [
-      "jugador.buscar_trabajo('busqueda.forma.contactos', persona)"
+      "jugador.buscar_trabajo('busqueda.forma.contactos', persona)",
+      "plantar('semilla.nace.te_recomendo', persona)"
     ]
   },
   {
