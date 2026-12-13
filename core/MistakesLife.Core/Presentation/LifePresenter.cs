@@ -6374,7 +6374,12 @@ namespace MistakesLife.Core.Presentation
                 .Where(e => e.CharacterId == player.Id && e.Date.Year == year)
                 .GroupBy(e => e.Date.Month)
                 .OrderBy(g => g.Key)
-                .Select(g => new ChapterMonthView(T("ui.mes." + g.Key), g.Select(e => T(e.TextKey)).ToList()))
+                .Select(g => new ChapterMonthView(T("ui.mes." + g.Key), g.Select(e => T(e.TextKey)).ToList())
+                {
+                    // Los sellos de las apps donde pasó algo ese mes (idea 14 de los logos).
+                    Apps = g.Select(e => AppMark(e.TextKey)).Where(m => m != null).Select(m => m!)
+                        .GroupBy(m => m.AppId).Select(m => m.First()).ToList(),
+                })
                 .ToList();
             return new ChapterView(year, text, AgeLabel(player, end), months, best == null ? null : PhotoOf(best, person), year == world.Date.Year)
             {

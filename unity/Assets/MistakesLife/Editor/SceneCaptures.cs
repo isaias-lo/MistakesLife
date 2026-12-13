@@ -3212,6 +3212,26 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: la vida no tiene ningún año con foto; no sale pantalla-linea-vida-foto.png.");
             }
 
+            // Los sellos de las apps en Tu vida (idea 14 de los logos): el capítulo más reciente con algo que
+            // pasó en una app. Si esta vida no tiene ninguno, solo para la captura se anotan en el diario de
+            // este mes una orden cumplida en Mercado y una primera cita de Flechazo.
+            int stampedYear = -1;
+            for (int year = session.World.Date.Year; year >= session.World.Player.BirthDate.Year && stampedYear < 0; year--)
+            {
+                if (life.Chapter(year).Months.Any(m => m.Apps.Count > 0))
+                {
+                    stampedYear = year;
+                }
+            }
+
+            if (stampedYear < 0)
+            {
+                session.World.WriteJournal(session.World.PlayerId, "diario.bolsa.orden_cumplida");
+                session.World.WriteJournal(session.World.PlayerId, "diario.flechazo.primera_cita");
+                stampedYear = session.World.Date.Year;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-linea-vida-sellos.png"), lifeLineYear: stampedYear);
             return count;
         }
 
