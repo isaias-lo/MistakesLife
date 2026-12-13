@@ -3098,7 +3098,7 @@ namespace MistakesLife.Unity
             back.type = Image.Type.Sliced;
             back.color = Theme.NoticeCard;
             HorizontalLayoutGroup layout = card.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(logoId != null ? 22 : 0, 8, 0, 0);
+            layout.padding = new RectOffset(logoId != null ? 34 : 0, 8, 0, 0);
             layout.spacing = 22;
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = true;
@@ -3506,7 +3506,7 @@ namespace MistakesLife.Unity
             return column;
         }
 
-        private static RectTransform Stack(Transform parent, string name, int spacing)
+        internal static RectTransform Stack(Transform parent, string name, int spacing)
         {
             RectTransform column = UiFactory.Child(parent, name);
             VerticalLayoutGroup layout = column.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -3519,7 +3519,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Una fila horizontal sin fondo: lo de la izquierda se estira y lo de la derecha queda entero.</summary>
-        private static RectTransform Line(Transform parent, string name)
+        internal static RectTransform Line(Transform parent, string name)
         {
             RectTransform line = UiFactory.Child(parent, name);
             HorizontalLayoutGroup layout = line.gameObject.AddComponent<HorizontalLayoutGroup>();
