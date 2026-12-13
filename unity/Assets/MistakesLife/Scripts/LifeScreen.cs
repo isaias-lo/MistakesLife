@@ -107,6 +107,7 @@ namespace MistakesLife.Unity
         private RectTransform? _monthSheet;
         private LifeLineScreen _lifeLine = null!;
         private FolderScreen _folder = null!;
+        private HabitsScreen _habits = null!;
         private StudiesScreen _studies = null!;
         private StudyScreen _study = null!;
         private TeamScreen _team = null!;
@@ -332,6 +333,12 @@ namespace MistakesLife.Unity
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
         }
 
+        /// <summary>Abre el celular ordenándose, con una app elegida (idea 10 de los logos), para las capturas.</summary>
+        public void OpenArrangingForCapture()
+        {
+            _phone.ShowArranging(_presenter!);
+        }
+
         /// <summary>Abre Mensajito con su entrada quieta encima (ideas 2 y 3 de los logos), para las capturas.</summary>
         public void OpenAppEntranceForCapture()
         {
@@ -408,6 +415,12 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre Tu gente (la lista o la ficha de una persona), para las capturas.</summary>
+        /// <summary>Abre tus costumbres una por una (idea 39), para las capturas.</summary>
+        public void OpenHabitsForCapture()
+        {
+            _habits.Show(_presenter!);
+        }
+
         /// <summary>Abre la ficha de esa persona, para las capturas.</summary>
         public void OpenPersonForCapture(int personId)
         {
@@ -818,6 +831,7 @@ namespace MistakesLife.Unity
             _court = new CourtScreen(safe);
             _lifeLine = new LifeLineScreen(safe, transform) { OpenJournal = () => ShowHistory(true) };
             _folder = new FolderScreen(safe);
+            _habits = new HabitsScreen(safe, transform);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
             _team = new TeamScreen(safe)
@@ -1325,6 +1339,16 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            MomentSceneView? answered = _whatHappened.Count > 0 ? _whatHappened[_whatHappened.Count - 1].Scene : null;
+            if (life.Phase == LifePhase.Living && answered != null)
+            {
+                // Recién respondiste una carta: la escena se queda donde pasó (el bar, la fiesta)
+                // mientras abajo se lee "Lo que pasó". Al cerrarlo con la X vuelve a seguir el mes.
+                _checkMonth = false;
+                ShowScene(answered);
+                return;
+            }
+
             if (life.Phase == LifePhase.Choosing)
             {
                 scene = presenter.MomentScene();
@@ -1658,7 +1682,7 @@ namespace MistakesLife.Unity
             float height = LayoutUtility.GetPreferredHeight(_sheetBody);
             // En un mes normal "Lo que pasa" es corto, para dejar a la vista el 3D y las barras;
             // la carta de un momento, un capítulo o la lista de volver al pasado tienen más alto.
-            bool normal = _presenter != null && _presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
+            bool normal = _presenter != null && _presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0;
             // Sin la franja de las secciones (capítulo y momento clave) la hoja gana ese alto.
             float room = _groups.parent.gameObject.activeSelf ? MaxSheetBody : MaxSheetBody + HiddenBarRoom;
             _sheetSize.preferredHeight = Mathf.Min(height, normal ? MaxWhatHappens : room);
@@ -1734,6 +1758,7 @@ namespace MistakesLife.Unity
             if (life.Phase != LifePhase.Choosing)
             {
                 _shownEvent = null;
+                CloseMomentCard();
             }
 
             switch (life.Phase)
@@ -1757,7 +1782,12 @@ namespace MistakesLife.Unity
                     UiFactory.Label(_sheetBody, presenter.Text("ui.fin"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
                     break;
                 default:
-                    DrawWeek(presenter, life);
+                    // Después de responder: "Lo que pasó", hasta que lo cierres con la X o avances.
+                    if (!DrawWhatHappened(presenter))
+                    {
+                        DrawWeek(presenter, life);
+                    }
+
                     break;
             }
         }
@@ -1874,7 +1904,7 @@ namespace MistakesLife.Unity
         private void DrawBars(LifePresenter presenter, LifeSnapshot life)
         {
             UiFactory.Clear(_bars);
-            bool show = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
+            bool show = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0;
             _bars.gameObject.SetActive(show);
             if (!show)
             {
@@ -2141,7 +2171,7 @@ namespace MistakesLife.Unity
         private void DrawFreeTime(LifePresenter presenter, LifeSnapshot life)
         {
             UiFactory.Clear(_freeTime);
-            FreeTimeView? free = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null ? presenter.FreeTime() : null;
+            FreeTimeView? free = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0 ? presenter.FreeTime() : null;
             _freeTime.gameObject.SetActive(free != null);
             if (free == null)
             {
@@ -2239,6 +2269,12 @@ namespace MistakesLife.Unity
 
                 // Tu carpeta (D15-5c): los papeles de verdad que te dejó la vida.
                 MoreRow(Icons.Folder, presenter.Text("ui.carpeta.titulo"), () => _folder.Show(presenter));
+
+                // Tus costumbres (idea 39): en Vida ágil, o si ya tienes alguna.
+                if (presenter.Session.Pace == MistakesLife.Core.Worlds.LifePace.Agile || presenter.YourHabits().Count > 0)
+                {
+                    MoreRow(Icons.Settings, presenter.Text("ui.costumbre.lista.titulo"), () => _habits.Show(presenter));
+                }
             }
 
             MoreRow(Icons.Menu, presenter.Text("ui.mas.menu"), ShowMenu);
@@ -2350,6 +2386,11 @@ namespace MistakesLife.Unity
 
             // Vida ágil (P4a, boceto A aprobado el 10-12-2026): lo que decidió tu costumbre ese año.
             HabitSheet(presenter, page, presenter.Text("ui.costumbre.titulo"), chapter.ByHabit, true, MaxHabitLines);
+            if (chapter.ByHabit.Count > 0)
+            {
+                // Tus costumbres una por una (idea 39): desde aquí decides cuáles tomas tú.
+                Pieces.Button(page, presenter.Text("ui.costumbre.lista.titulo") + "  ›", ButtonKind.Secondary, () => _habits.Show(presenter));
+            }
         }
 
         /// <summary>
@@ -2399,6 +2440,12 @@ namespace MistakesLife.Unity
         private void DrawLastStep(LifePresenter presenter)
         {
             UiFactory.Clear(_summary);
+            if (_whatHappened.Count > 0)
+            {
+                // "Lo que pasó" ocupa la hoja bajo el 3D: el resumen vuelve al cerrarlo con la X.
+                return;
+            }
+
             bool normal = presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
             if (!normal && _lastStep == null)
             {
@@ -2690,8 +2737,21 @@ namespace MistakesLife.Unity
             EventView pending = life.PendingEvent!;
             if (DrawCallCard(presenter, pending) || DrawMeetingCard(presenter, pending))
             {
+                CloseMomentCard();
                 return;
             }
+
+            // Regla de Isaias del 11-12-2026: toda decisión va como carta al centro, con la escena
+            // detrás oscurecida y bloqueada (LifeScreen.MomentCard). Bajo el 3D no queda ninguna
+            // pregunta. Siguen en la hoja solo los momentos con pantalla propia (la carta oferta, la
+            // vuelta y el robo de la noche, el seguro, el fraude y el juicio con el banco).
+            if (UsesMomentCard(presenter) && ShowMomentCard(presenter, pending))
+            {
+                _shownEvent = pending;
+                return;
+            }
+
+            CloseMomentCard();
 
             if (_animate && (_shownEvent == null || _shownEvent.EventId != pending.EventId || _shownEvent.Text != pending.Text))
             {
@@ -3098,6 +3158,7 @@ namespace MistakesLife.Unity
         private void Advance(AdvanceStep step)
         {
             Sounds.Play(Sound.WoodKnock);
+            _whatHappened.Clear();
             LifeSnapshot before = _presenter!.Snapshot();
             StudyMark studiesBefore = StudyMark.Of(_presenter);
             int weeks = step == AdvanceStep.Year ? _presenter.AdvanceYear() : step == AdvanceStep.Month ? _presenter.AdvanceMonth() : _presenter.AdvanceWeek();
@@ -3197,6 +3258,8 @@ namespace MistakesLife.Unity
         private void GoBack(int moment)
         {
             _presenter!.GoBack(moment);
+            CloseMomentCard();
+            _whatHappened.Clear();
             _pickingMoment = false;
             _confirmMoment = null;
             _checkMonth = true;
@@ -3211,6 +3274,8 @@ namespace MistakesLife.Unity
         private void ContinueWith(int heir)
         {
             _presenter!.ContinueWith(heir);
+            CloseMomentCard();
+            _whatHappened.Clear();
             _checkMonth = true;
             _monthWeeks = 0;
             _lastStep = null;

@@ -491,6 +491,17 @@ namespace MistakesLife.Unity
         public static readonly Color PhoneHomeLine = new Color(1f, 1f, 1f, 0.6f);
         public static readonly Color PhoneBattery = new Color(1f, 1f, 1f, 0.45f);
 
+        /// <summary>El borde de la app que elegiste al ordenar tu celular (idea 10 de los logos); el texto dice cuál es.</summary>
+        public static readonly Color PhonePicked = new Color(1f, 1f, 1f, 0.9f);
+
+        /// <summary>Descargar apps (idea 7 de los logos): la sombra sobre el ícono, el anillo de fondo y el que se llena.</summary>
+        public static readonly Color PhoneDownloadShade = new Color(0f, 0f, 0f, 0.5f);
+        public static readonly Color PhoneDownloadTrack = new Color(1f, 1f, 1f, 0.3f);
+        public static readonly Color PhoneDownloadFill = new Color(1f, 1f, 1f, 0.95f);
+
+        /// <summary>La tinta del timbre "Nueva" sobre una app recién bajada: azul claro, que se lea sobre el timbre oscuro.</summary>
+        public static readonly Color PhoneNewInk = UiFactory.Hex(0x8AB8FF);
+
         /// <summary>El globo rojo de avisos sobre una app.</summary>
         public static readonly Color PhoneNotice = UiFactory.Hex(0xE5483D);
 
@@ -1100,6 +1111,96 @@ namespace MistakesLife.Unity
             Good = Good,
             Bad = Bad,
         };
+
+        // ─── La carta del momento al centro (regla de Isaias del 11-12-2026) ───
+
+        /// <summary>El fondo detrás de la carta: la escena oscurecida, que se ve pero no se toca.</summary>
+        public static readonly Color MomentShade = new Color(0.03f, 0.03f, 0.03f, 0.74f);
+
+        /// <summary>Lo que ganas en la carta (✓): fondo verde oscuro, tinta verde clara.</summary>
+        public static readonly Color MomentGain = UiFactory.Hex(0x1E4A33);
+        public static readonly Color MomentGainInk = UiFactory.Hex(0xBFE8CF);
+
+        /// <summary>Lo que pierdes en la carta (▲): fondo rojo oscuro, tinta rosada.</summary>
+        public static readonly Color MomentLoss = UiFactory.Hex(0x4A1F1A);
+        public static readonly Color MomentLossInk = UiFactory.Hex(0xF4C4BB);
+
+        /// <summary>
+        /// La carta de un momento sin app (la mayoría): oscura y cálida como el juego, con el amarillo
+        /// de "lo tuyo" para la respuesta elegida y el botón.
+        /// </summary>
+        public static readonly AppBrand MomentCard = new AppBrand
+        {
+            Id = "momento",
+            Header = UiFactory.Hex(0x1A1714),
+            HeaderInk = UiFactory.Hex(0xEDEAE4),
+            Screen = UiFactory.Hex(0x161310),
+            Card = UiFactory.Hex(0x211D19),
+            Border = UiFactory.Hex(0x3A332C),
+            Shadow = UiFactory.Hex(0x0B0A09),
+            FadedShadow = UiFactory.Hex(0x3A332C),
+            Ink = UiFactory.Hex(0xEDEAE4),
+            MutedInk = UiFactory.Hex(0xC9BFB2),
+            FadedInk = UiFactory.Hex(0xB3A99C),
+            Accent = UiFactory.Hex(0xF2DC3A),
+            AccentInk = UiFactory.Hex(0x13110F),
+            SectionInk = UiFactory.Hex(0xF2DC3A),
+            Pay = UiFactory.Hex(0xF2DC3A),
+            PayInk = UiFactory.Hex(0x13110F),
+            Badge = UiFactory.Hex(0xF2DC3A),
+            BadgeInk = UiFactory.Hex(0x13110F),
+            Search = UiFactory.Hex(0x161310),
+            SearchInk = UiFactory.Hex(0xC9BFB2),
+            Good = UiFactory.Hex(0x7FCFA6),
+            Bad = UiFactory.Hex(0xE0634C),
+            Sent = UiFactory.Hex(0x2A2520),
+            MarkInk = UiFactory.Hex(0xEDEAE4),
+            StampBack = new Color(0.13f, 0.11f, 0.1f, 0.9f),
+            IconTile = false,
+            ProfileCard = false,
+            LogoDot = UiFactory.Hex(0xF2DC3A),
+        };
+
+        /// <summary>
+        /// Mensajito como carta al centro (la invitación del grupo, carta A aprobada el 11-12-2026):
+        /// el verde oscuro de la app en modo oscuro (nunca un bloque casi blanco sobre el fondo
+        /// oscurecido), con el verde claro de la app para lo elegido y el botón.
+        /// </summary>
+        public static readonly AppBrand MensajitoCard = new AppBrand
+        {
+            Id = "mensajito",
+            Header = UiFactory.Hex(0x0C1D14),
+            HeaderInk = UiFactory.Hex(0xE8F3EC),
+            Screen = UiFactory.Hex(0x10241A),
+            Card = UiFactory.Hex(0x183526),
+            Border = UiFactory.Hex(0x2A4A38),
+            Shadow = UiFactory.Hex(0x0C1D14),
+            FadedShadow = UiFactory.Hex(0x2A4A38),
+            Ink = UiFactory.Hex(0xE8F3EC),
+            MutedInk = UiFactory.Hex(0xC4DACB),
+            FadedInk = UiFactory.Hex(0xA3C2AF),
+            Accent = UiFactory.Hex(0x5BD08A),
+            AccentInk = UiFactory.Hex(0x10241A),
+            SectionInk = UiFactory.Hex(0x5BD08A),
+            Pay = UiFactory.Hex(0x5BD08A),
+            PayInk = UiFactory.Hex(0x10241A),
+            Badge = ChatBadge,
+            BadgeInk = UiFactory.Hex(0xFFFFFF),
+            Search = UiFactory.Hex(0x10241A),
+            SearchInk = UiFactory.Hex(0xC4DACB),
+            Good = UiFactory.Hex(0x5BD08A),
+            Bad = UiFactory.Hex(0xF0907F),
+            Sent = UiFactory.Hex(0x2F6B4A),
+            MarkInk = UiFactory.Hex(0xE8F3EC),
+            StampBack = new Color(0.06f, 0.14f, 0.1f, 0.9f),
+            IconTile = false,
+            ProfileCard = false,
+            LogoDot = UiFactory.Hex(0x5BD08A),
+        };
+
+        /// <summary>La burbuja de quien te escribe dentro de la carta de Mensajito: clara, con tinta oscura.</summary>
+        public static readonly Color MensajitoCardBubble = UiFactory.Hex(0xE8F3EC);
+        public static readonly Color MensajitoCardBubbleInk = UiFactory.Hex(0x10241A);
 
         // ─── Tu testamento (idea 18) ───
 
