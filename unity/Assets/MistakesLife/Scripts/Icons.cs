@@ -71,6 +71,9 @@ namespace MistakesLife.Unity
         /// <summary>Un círculo lleno, para el fondo de los íconos de las barras.</summary>
         public const string Disc = "disco";
 
+        /// <summary>Un anillo (la app que se descarga, idea 7 de los logos): se llena con el relleno radial de la imagen.</summary>
+        public const string Ring = "anillo";
+
         /// <summary>Tu familia: un árbol de tres personas (portada del menú).</summary>
         public const string Family = "familia";
 
@@ -126,6 +129,8 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M5 7h14").Stroke("M5 12h14").Stroke("M5 17h14");
                 case Disc:
                     return new VectorIcon().FillCircle(12f, 12f, 12f);
+                case Ring:
+                    return new VectorIcon().StrokeCircle(12f, 12f, 10f, 2.8f);
                 case Folder:
                     return new VectorIcon().Stroke("M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2H19a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z").Stroke("M3.5 10.5h17");
                 case Bill:

@@ -642,10 +642,19 @@ namespace MistakesLife.Core.Saving
             // vieja no abrió nunca la app y nadie de su gente tiene canal todavía: se lee sin nada.
             [111] = save => { },
 
-            // 112 → 113: si dejas de pagar el dividendo, la cobranza, el juicio y el remate (D7b-3d). Un guardado no
+            // 112 → 113: ordenar tu celular y descargar apps (ideas 10 y 7 de los logos). Un celular guardado
+            // nunca se ordenó (sus apps quedan en el orden de siempre) y se lee sin apps conocidas: la próxima
+            // vez que se mira, todas las que tiene cuentan como conocidas y ninguna sale "Nueva".
+            [112] = save => { },
+
+            // 113 → 114: tus costumbres una por una y la pausa por persona (ideas 39 y 45 de Vida ágil). Un
+            // guardado se lee sin momentos que decidas tú y sin personas con estrella.
+            [113] = save => { },
+
+            // 114 → 115: si dejas de pagar el dividendo, la cobranza, el juicio y el remate (D7b-3d). Un guardado no
             // tiene cobranza ni juicio ni casa rematada: se lee sin ellos (si debía dividendos, la cobranza empieza
             // el mes siguiente).
-            [112] = save => { },
+            [114] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
