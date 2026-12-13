@@ -6719,6 +6719,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Marca de los textos de la búsqueda que se cambia por la empresa que te llamó ("Moda Cordillera").</summary>
         public const string CompanyMark = "{empresa}";
 
+        /// <summary>Marca de los textos que se cambia por la app que quieres bajar sin la edad ("Instante", Vitrina).</summary>
+        public const string AskedAppMark = "{app}";
+
+        /// <summary>Marca de los textos que se cambia por la edad que pide esa app ("13").</summary>
+        public const string AskedAgeMark = "{edad_app}";
+
         /// <summary>Marca de los textos que se cambia por la nota de esa prueba ("5,8").</summary>
         public const string MarkMark = "{nota}";
 
@@ -6772,6 +6778,14 @@ namespace MistakesLife.Core.Presentation
             if (text.Contains(AdmissionMark))
             {
                 text = text.Replace(AdmissionMark, AdmissionScores());
+            }
+
+            if (text.Contains(AskedAppMark) || text.Contains(AskedAgeMark))
+            {
+                string? asked = Devices.AppStoreRules.AskedApp(Session.World.Player);
+                Content.AppDefinition? askedApp = asked == null ? null : Session.Content.App(asked);
+                text = text.Replace(AskedAppMark, askedApp != null ? T(askedApp.Id) : T("ui.vitrina.la_app"))
+                    .Replace(AskedAgeMark, (askedApp?.MinAge ?? 13).ToString(CultureInfo.InvariantCulture));
             }
 
             if (text.Contains(CompanyMark))

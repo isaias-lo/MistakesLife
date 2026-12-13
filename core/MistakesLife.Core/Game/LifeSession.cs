@@ -825,11 +825,21 @@ namespace MistakesLife.Core.Game
             Devices.AppStoreRules.Download(World, Content, World.Player, appId);
         }
 
-        /// <summary>El jugador baja una app de Vitrina poniendo que nació antes (con sus riesgos).</summary>
-        public void DownloadAppLying(string appId)
+        /// <summary>
+        /// El jugador quiere bajar una app sin tener la edad: se abre la carta al centro
+        /// (<see cref="Devices.AppStoreRules.LieEventId"/>) para que decida si miente. Devuelve si se abrió.
+        /// </summary>
+        public bool AskToLieForApp(string appId)
         {
             RequireNoPending();
-            Devices.AppStoreRules.DownloadLying(World, Content, World.Player, appId);
+            Devices.AppStoreRules.Ask(World, Content, World.Player, appId);
+            if (Events.StartNow(World, Devices.AppStoreRules.LieEventId))
+            {
+                return true;
+            }
+
+            Devices.AppStoreRules.ForgetAsked(World.Player);
+            return false;
         }
 
         /// <summary>El jugador se queda con la casa que ya vio (D7b-1b).</summary>

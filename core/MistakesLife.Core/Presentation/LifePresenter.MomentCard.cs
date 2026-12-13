@@ -95,6 +95,7 @@ namespace MistakesLife.Core.Presentation
                 Money = MoneyLabel(player.Money),
                 Energy = Text("ui.carta.energia", player.Stats.Energy),
                 AllowsRule = view.AllowsRule,
+                AppId = pending.EventId == Devices.AppStoreRules.LieEventId ? Devices.AppStoreRules.AskedApp(player) ?? string.Empty : string.Empty,
                 Choices = choices,
             };
         }

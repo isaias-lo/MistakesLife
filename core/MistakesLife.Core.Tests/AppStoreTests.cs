@@ -144,7 +144,7 @@ namespace MistakesLife.Core.Tests
         {
             var events = RepoPacks.Content.Events.Where(e => e.Id.StartsWith("evento.vitrina.")).ToList();
 
-            Assert.Equal(7, events.Count);
+            Assert.Equal(8, events.Count);
             Assert.All(events, e => Assert.False(string.IsNullOrEmpty(e.Place)));
         }
     
@@ -217,10 +217,6 @@ namespace MistakesLife.Core.Tests
             Assert.False(mercado.CanLie);
             Assert.Contains(mercado.Requirements, r => r.Text == "Tener cuenta en un banco" && !r.Met);
 
-            // Mentir trae lo bueno y lo malo (la carta nunca muestra solo lo bueno).
-            Assert.NotEmpty(vitrina.LieGood);
-            Assert.Equal(3, vitrina.LieBad.Count);
-
             // Las que se pueden bajar van primero; las que faltan, al final.
             Assert.Equal(AppStoreStatus.Available, vitrina.All[0].Status);
             Assert.True(vitrina.All.Last().Status == AppStoreStatus.TooYoung || vitrina.All.Last().Status == AppStoreStatus.NeedsAccount);
@@ -281,6 +277,45 @@ namespace MistakesLife.Core.Tests
             Assert.DoesNotContain("app.mi_techo", apps);
             Assert.DoesNotContain("app.mercado", apps);
             Assert.DoesNotContain("app.banco", apps);
+        }
+
+        [Fact]
+        public void QuererBajarSinLaEdad_AbreLaCartaConLaApp_YMentirLaBaja()
+        {
+            LifeSession session = SessionAtAge(12);
+            Run(session, "jugador.dar_celular()");
+            var presenter = new LifePresenter(session);
+
+            Assert.True(presenter.AskToLieForApp("app.instante"));
+            EventView pending = presenter.Snapshot().PendingEvent!;
+            Assert.Equal(AppStoreRules.LieEventId, pending.EventId);
+            Assert.Contains("Instante", pending.Text);
+            Assert.Contains("13 años", pending.Text);
+            MomentCardView card = presenter.MomentCard()!;
+            Assert.Equal("app.instante", card.AppId);
+            MomentChoiceView lie = card.Choices[1];
+            Assert.NotEmpty(lie.Gains);
+            Assert.Contains(lie.Losses, l => l.Contains("cerrarte la cuenta"));
+
+            session.Choose(1);
+            Assert.True(session.World.Player.Phone!.Has("app.instante"));
+            Assert.True(session.World.Player.HasFlag(AppStoreRules.LiedAppFlag("app.instante")));
+            Assert.Null(AppStoreRules.AskedApp(session.World.Player));
+        }
+
+        [Fact]
+        public void QuererBajarSinLaEdad_YEsperar_NoLaBaja_NiQuedaPedida()
+        {
+            LifeSession session = SessionAtAge(12);
+            Run(session, "jugador.dar_celular()");
+            var presenter = new LifePresenter(session);
+
+            Assert.True(presenter.AskToLieForApp("app.mitubo"));
+            session.Choose(0);
+
+            Assert.False(session.World.Player.Phone!.Has("app.mitubo"));
+            Assert.Null(AppStoreRules.AskedApp(session.World.Player));
+            Assert.Throws<System.InvalidOperationException>(() => presenter.AskToLieForApp("app.mercado"));
         }
 }
 }

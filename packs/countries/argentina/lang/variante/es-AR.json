@@ -860,6 +860,6 @@
   "vitrina.motivo.casas": "Ya tenés edad para buscar dónde vivir",
   "vitrina.motivo.mercado": "Tenés cuenta y edad para invertir",
   "vitrina.pide.edad_faltan": "Tener {0} años · tenés {1}",
-  "vitrina.mentir.bueno": "La tenés hoy, como tus amigos",
-  "vitrina.mentir.malo.papas": "Si tu mamá o tu papá se entera, te puede sacar el celular por meses"
+  "evento.vitrina.mentir_edad": "Vas a crear tu cuenta en {app}, pero pide {edad_app} años y vos no los tenés. Alcanza con poner otro año de nacimiento: nadie lo revisa.",
+  "opcion.vitrina.mentir_edad.mentir.ojo": "Te pueden cerrar la cuenta, tus papás te pueden sacar el celular por meses y te puede escribir alguien peligroso"
 }

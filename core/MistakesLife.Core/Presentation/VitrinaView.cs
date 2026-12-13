@@ -9,13 +9,11 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class VitrinaView
     {
-        public VitrinaView(int age, IReadOnlyList<VitrinaAppView> forYou, IReadOnlyList<VitrinaAppView> all, IReadOnlyList<string> lieGood, IReadOnlyList<string> lieBad)
+        public VitrinaView(int age, IReadOnlyList<VitrinaAppView> forYou, IReadOnlyList<VitrinaAppView> all)
         {
             Age = age;
             ForYou = forYou;
             All = all;
-            LieGood = lieGood;
-            LieBad = lieBad;
         }
 
         /// <summary>Tu edad (Vitrina la compara con la que pide cada app).</summary>
@@ -27,10 +25,5 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Todas las apps de la tienda: primero las que puedes bajar, luego las tuyas y al final las que te faltan.</summary>
         public IReadOnlyList<VitrinaAppView> All { get; }
 
-        /// <summary>Lo bueno de mentir la edad (para la carta).</summary>
-        public IReadOnlyList<string> LieGood { get; }
-
-        /// <summary>Lo malo de mentir la edad: los riesgos reales (para la carta).</summary>
-        public IReadOnlyList<string> LieBad { get; }
     }
 }

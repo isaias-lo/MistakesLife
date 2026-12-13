@@ -37,16 +37,17 @@ namespace MistakesLife.Core.Presentation
             return new VitrinaView(
                 player.AgeInYears(world.Date),
                 forYou,
-                all,
-                new[] { T("vitrina.mentir.bueno") },
-                new[] { T("vitrina.mentir.malo.papas"), T("vitrina.mentir.malo.cuenta"), T("vitrina.mentir.malo.desconocidos") });
+                all);
         }
 
         /// <summary>Baja una app de Vitrina. Ver <see cref="VitrinaAppView.CanDownload"/>.</summary>
         public void DownloadApp(string appId) => Session.DownloadApp(appId);
 
-        /// <summary>Baja una app poniendo que naciste antes. Ver <see cref="VitrinaAppView.CanLie"/>.</summary>
-        public void DownloadAppLying(string appId) => Session.DownloadAppLying(appId);
+        /// <summary>
+        /// Quieres bajar una app sin tener la edad (<see cref="VitrinaAppView.CanLie"/>): se abre la carta al
+        /// centro para decidir si pones que naciste antes. Devuelve si se abrió.
+        /// </summary>
+        public bool AskToLieForApp(string appId) => Session.AskToLieForApp(appId);
 
         private VitrinaAppView VitrinaApp(AppDefinition app, string reason)
         {

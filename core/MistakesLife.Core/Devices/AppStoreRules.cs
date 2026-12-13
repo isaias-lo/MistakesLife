@@ -191,6 +191,40 @@ namespace MistakesLife.Core.Devices
             return suggestions;
         }
 
+        /// <summary>El momento de crear la cuenta mintiendo la edad (la carta al centro).</summary>
+        public const string LieEventId = "evento.vitrina.mentir_edad";
+
+        /// <summary>
+        /// La marca de la app que el jugador quiere bajar sin tener la edad, mientras decide en la
+        /// carta: "vitrina.pide.app.instante". Se borra al responder.
+        /// </summary>
+        public const string AskedFlagPrefix = "vitrina.pide.";
+
+        /// <summary>La app que pidió bajar sin tener la edad (mientras decide), o null.</summary>
+        public static string? AskedApp(Character character) =>
+            character.Flags.Where(f => f.StartsWith(AskedFlagPrefix, StringComparison.Ordinal)).Select(f => f.Substring(AskedFlagPrefix.Length)).OrderBy(f => f, StringComparer.Ordinal).FirstOrDefault();
+
+        /// <summary>Anota la app que quiere bajar sin la edad (borra cualquier otra pedida antes).</summary>
+        public static void Ask(World world, ContentDatabase content, Character character, string appId)
+        {
+            if (!CanLie(world, character, Find(content, appId)))
+            {
+                throw new InvalidOperationException($"No hace falta o no se puede mentir la edad en {appId}.");
+            }
+
+            ForgetAsked(character);
+            character.SetFlag(AskedFlagPrefix + appId);
+        }
+
+        /// <summary>Olvida la app pedida (respondió la carta o no se pudo abrir).</summary>
+        public static void ForgetAsked(Character character)
+        {
+            foreach (string flag in character.Flags.Where(f => f.StartsWith(AskedFlagPrefix, StringComparison.Ordinal)).ToList())
+            {
+                character.ClearFlag(flag);
+            }
+        }
+
         private static AppDefinition Find(ContentDatabase content, string appId) =>
             content.App(appId) ?? throw new ArgumentException($"La app {appId} no existe.", nameof(appId));
     }
