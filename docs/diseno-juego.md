@@ -47,6 +47,15 @@ El jugador elige al crear la vida (paso "¿Cómo la vives?" de la ficha de Nueva
 - **Pantallas (bocetos aprobados el 10-12-2026, https://claude.ai/artifact/UtjdASrzH3ZVcd4Win1u8n):** el capítulo del año trae la hoja "Lo que hiciste por costumbre" (boceto A: cada decisión con la cara de quien estaba, el mes y el timbre "Como la última vez" o "Por cómo eres"); "Lo que pasa" muestra lo último que hizo la costumbre. Botones: Vida intensa "Una semana" y "Un mes"; Vida ágil "Seguir un mes" y "Un año". La forma de vivir **no** se escribe en la tira de la fecha (Isaias no la quiere ahí). Ideas 38 a 45 aprobadas.
 - **Lo que se ve de la costumbre fuera del capítulo (ideas 38, 41 y 44):** después de tu año en cifras llega **"Tu año por costumbre"** (de Spotify Wrapped): cuántas cosas decidió la costumbre, con quién (foto carnet y veces), lo que más repetiste y dos cajas que comparan "Como la última vez" con "Por cómo eres". Al avanzar, lo que decidió la costumbre baja en un **solo aviso agrupado** "Tu costumbre" con la cara de cada uno (del resumen programado de iOS); tocarlo abre tu diario. En la ficha de una persona, **la racha de tu costumbre** con ella ("4 veces seguidas", o "3 años seguidos" si cruza años) dice lo que haces siempre con ella y que se rompe cuando decides tú (de Duolingo y Habitica). Todo sale de lo que ya decidió la costumbre: no cambia ninguna regla del mundo.
 
+### La vida está en los módulos; las decisiones son su consecuencia (ley de Isaias del 11-12-2026)
+
+Lo que hace distinto a este juego de BitLife es que **el jugador no vive solo de responder cuadros de decisión**. El protagonismo lo tiene la vida *entre* los módulos: hablar con tu gente, usar las apps del celular (Mensajito, Flechazo, MiTubo, Mercado, el banco), la casa y la pega. Lo que haces ahí es lo que después genera polémicas y decisiones.
+
+- **Las decisiones son causa o consecuencia.** Un cuadro de decisión nace de algo que el jugador hizo en un módulo (le prestaste plata a alguien, publicaste algo, dejaste la casa sola y te roban) o de algo del mundo (un terremoto, una crisis). Nada de decisiones sueltas sin origen.
+- **Pocas y buenas, no una cuota.** Las cifras no se sacan por matemática (3 al mes no significa 36 al año): vale más un año con 10 decisiones importantes que con 20 tediosas. Lo chico lo decide la costumbre según tus rasgos y lo que elegiste antes.
+- **Cuántas salen juntas cuando el tiempo se detiene:** avanzando por semana, de 1 a 3; por mes, de 3 a 6; por año, de 10 a 16 importantes. Casi todas las semanas y muchos meses pasan sin detenerse. Es la misma vida en Vida intensa y Vida ágil: cambia cómo llegan, no cuántas cosas importantes te pasan.
+- **Importantes, a veces de broma, siempre nuevas.** Puede haber decisiones con humor, pero que importen. Que no se repitan: si el jugador ya vio una, pierde el interés. Cada tanda nueva se mide con el simulador (paradas por año y repeticiones).
+
 ### Mensajes con el tiempo
 
 - Con el tiempo parado, los mensajes son en vivo: la persona contesta en ese minuto o te deja en visto.

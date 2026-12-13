@@ -107,9 +107,13 @@ namespace MistakesLife.Core.Tests
             LifeSession session = WithAccount();
             World world = session.World;
             Run(world, "jugador.endeudarse('deuda.chile.consumo', 3000000)");
-            world.Player.Money = 0;
 
-            Play(session, 40);
+            // Sin un peso durante 40 semanas, pase lo que pase en su vida (no depende de la semilla).
+            for (int week = 0; week < 40 && world.Player.IsAlive; week++)
+            {
+                world.Player.Money = 0;
+                Play(session, 1);
+            }
 
             Assert.True(world.Player.Delinquent);
             CreditScoreView score = new LifePresenter(session).CreditScore()!;

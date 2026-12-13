@@ -1233,6 +1233,12 @@ El celular es un objeto de la vida: alguien se lo da (los papás, con `jugador.d
 |---|---|
 | `id` | Id estable: `app.<nombre>`. Es también la clave del nombre de la app en lang/ |
 | `de_fabrica` | Si viene en todo celular nuevo (las demás se instalan con `jugador.instalar_app('app.x')`) |
+| `edad_minima` | Vitrina: la edad que pide para bajarla, como la app real parecida (13 redes y videos, 18 citas e inversiones). 0 si falta |
+| `verifica_edad` | Si revisa la edad de verdad (con carnet o cuenta del banco): ahí no se puede mentir. `false` si falta |
+| `requisito` | Lo que pide además: `cuenta` (cuenta en el banco) o nada |
+| `en_vitrina` | Si aparece en Vitrina (`true` si falta; las de fábrica nunca) |
+
+**Vitrina** (`Devices.AppStoreRules`, acordada con Isaias el 12-12-2026, ver `docs/publicacion.md` 7.8): la tienda de apps del celular. Las apps se bajan gratis si cumples lo que piden; `AppStoreRules.Status` dice si se puede, si ya la tienes, si te falta edad (y cuántos años), cuenta o celular. Un menor puede **mentir su edad** en las apps que no la revisan: `jugador.puede_mentir_edad('app.x')` lo pregunta y `jugador.bajar_app_mintiendo('app.x')` la baja y deja las marcas `vitrina.edad_falsa` y `vitrina.edad_falsa.<app>`. `jugador.apps_edad_falsa` dice si todavía tiene alguna app bajada mintiendo sin la edad (lo que te instalaron tus papás no cuenta, y al cumplir la edad deja de contar); `jugador.borrar_apps_edad_falsa()` las borra. Los riesgos son momentos de `packs/base/events/vitrina.json`: una compañera te dice que mientas a los 10-12; meses después tu mamá o tu papá se entera (pedir perdón, decir que todos la tienen = sin celular 3 meses, negarlo = si te pillan, 6 meses), Instante te cierra la cuenta (15 % al año, estimación) y un desconocido adulto te escribe (10 % al año, estimación; seguir hablando deja la marca `victima.acoso_en_linea` para el módulo de Justicia). Hasta que exista la pantalla de Vitrina (parte 2), las apps se siguen instalando como antes.
 
 El **correo** es una cuenta, no está en el aparato: si pierde el celular, el correo sigue. Se crea con `jugador.crear_correo()` y desde ese día le llegan los avisos de su vida. Los correos de un paquete van en `mail/*.json` (una lista):
 
