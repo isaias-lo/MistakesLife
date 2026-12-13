@@ -1,0 +1,34 @@
+[
+  {
+    "id": "semilla.costumbre.amigo_siempre",
+    "tipo": "positiva",
+    "fuerza": 60,
+    "vence_anios": 15,
+    "dormir_min_semanas": 104,
+    "condiciones": "semilla('semilla.costumbre.amigo_siempre').testigo != nada && jugador.edad >= 18"
+  },
+  {
+    "id": "semilla.costumbre.amigo_nunca",
+    "tipo": "negativa",
+    "fuerza": 60,
+    "vence_anios": 5,
+    "dormir_min_semanas": 26,
+    "condiciones": "semilla('semilla.costumbre.amigo_nunca').testigo != nada"
+  },
+  {
+    "id": "semilla.costumbre.pareja_casa",
+    "tipo": "negativa",
+    "fuerza": 60,
+    "vence_anios": 4,
+    "dormir_min_semanas": 26,
+    "condiciones": "semilla('semilla.costumbre.pareja_casa').testigo != nada && semilla('semilla.costumbre.pareja_casa').testigo.es_tu_pareja"
+  },
+  {
+    "id": "semilla.costumbre.prueba_despues",
+    "tipo": "negativa",
+    "fuerza": 60,
+    "vence_anios": 2,
+    "dormir_min_semanas": 8,
+    "condiciones": "jugador.edad >= 10 && jugador.edad < 18"
+  }
+]
