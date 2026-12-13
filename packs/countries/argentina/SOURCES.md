@@ -321,3 +321,7 @@ Revisado el 06-12-2026.
 - **Ayuda en la casa.** Personal de casas particulares (Ley 26.844), categoría tareas generales: junio de 2026, $3.600,66 la hora con retiro y $441.729,02 al mes (Comisión Nacional de Trabajo en Casas Particulares, informado por El Economista y C5N). **Estimación:** un día a la semana (8 horas, unas 35 horas al mes) ≈ $124.700 + aportes ≈ $130.000; media jornada (20 horas a la semana, unas 87 al mes) ≈ $312.000 + aportes ≈ $320.000.
 - **Súper a domicilio.** **Estimación:** dos compras al mes con envío de unos $4.000 = $8.000.
 - El resto (base 16, tope 12, causas) es igual que en Chile: ver `packs/countries/chile/SOURCES.md`.
+
+## MiTubo, ver videos (parte 1, 2026-12-11, `mitubo` en `economia` de country.json)
+
+Montos para apoyar a un creador: $1.200, $2.500 y $6.000 pesos argentinos de hoy (**estimación**, se reajustan con los precios). Las demás reglas son las de Chile (ver `packs/countries/chile/SOURCES.md`).

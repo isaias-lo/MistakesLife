@@ -897,3 +897,11 @@ Lo que pasa si te roban el celular y entran a tus apps. Bocetos aprobados por Is
 - **La pega.** Ley 21.561 (40 horas): la jornada baja a 44 horas en 2024 y a 42 en abril de 2026. **Estimación:** se lleva 8 tiempos libres al mes.
 - **Ayuda en la casa.** Trabajadora de casa particular (Ley 20.786): sueldo mínimo $539.000 al mes en 2026 (Ley 21.751) para jornada completa; por días o por horas se paga en proporción, con contrato y cotizaciones (seguro de cesantía 3 %, indemnización a todo evento 4,11 %, SIS y seguro de accidentes; cerca de 9,5 % sobre el sueldo). **Estimación con el mínimo legal:** un día a la semana (8 horas de 42) ≈ $102.700 + cotizaciones ≈ $112.000 al mes; media jornada ≈ $269.500 + cotizaciones ≈ $295.000. En el mercado suele pagarse más que el mínimo.
 - **Súper a domicilio.** Los supermercados grandes cobran despacho por compra (Lider: gratis sobre $19.990 en la RM en promociones; el despacho normal va de unos $2.990 a $4.990). **Estimación:** dos compras al mes con despacho de $3.990 = $7.980.
+
+## MiTubo, ver videos (parte 1, 2026-12-11, `mitubo` en `economia` de country.json y `packs/base/mitubo/`)
+
+- **Edad.** Cuenta desde 13 años (condiciones de las apps de videos, acordado con Isaias el 09-12-2026); pagar en la app desde 18.
+- **Apoyo.** Al creador le llega el 70 % de un Super Chat o Super Thanks (ayuda de YouTube). Montos de $1.000, $2.000 y $5.000: **estimación** (los montos chicos que ofrecen esas apps en pesos chilenos).
+- **Quién tiene canal.** **Estimación:** 12 % de los menores de 25, 6 % hasta 40, 3 % hasta 60, 1 % después; no hay cifra pública para Chile.
+- **Cómo crece un video.** **Estimación:** junta sus vistas en 4 semanas; me gusta 2-6 % de las vistas, comentarios 0,3-1 %, un suscriptor por cada 100 vistas; sube un video cada 5 semanas más o menos.
+- **Canales chicos.** Bärtl (2018): el 3 % de los canales se lleva el 85 % de las vistas; por eso los canales de tu gente parten con 8 a 2.500 suscriptores, casi todos cerca de lo mínimo.

@@ -129,6 +129,7 @@ namespace MistakesLife.Core.Game
                 .Register(new MailSystem(content))
                 .Register(new ChatSystem(content))
                 .Register(new InstanteSystem(content))
+                .Register(new MiTuboSystem(content))
                 .Register(new FlechazoSystem(content))
                 .Register(new WishSystem(content))
                 .Register(new PaperSystem(content));
@@ -1232,6 +1233,30 @@ namespace MistakesLife.Core.Game
         /// </summary>
         public void PublishInstant(int offerIndex, int captionIndex, bool isPublic) =>
             InstanteSystem.Publish(World, World.Player, offerIndex, captionIndex, isPublic);
+
+        /// <summary>El jugador abre un video de MiTubo (cuenta lo que ve este mes).</summary>
+        public void WatchMiTubo(string videoKey) => MiTuboRules.Watch(World, Content, World.Player, videoKey);
+
+        /// <summary>El jugador abre MiTubo: los videos nuevos de su gente ya no son avisos.</summary>
+        public void OpenMiTubo() => MiTuboRules.Open(World, World.Player);
+
+        /// <summary>Me gusta (o lo quita) a un video de MiTubo.</summary>
+        public void LikeMiTubo(string videoKey) => MiTuboRules.ToggleLike(World, Content, World.Player, videoKey);
+
+        /// <summary>Se suscribe (o se desuscribe) de un canal de MiTubo.</summary>
+        public void SubscribeMiTubo(string channelKey) => MiTuboRules.ToggleSubscribe(World, Content, World.Player, channelKey);
+
+        /// <summary>Comparte un video de MiTubo por Mensajito con esa persona.</summary>
+        public void ShareMiTubo(string videoKey, int toId) => MiTuboRules.Share(World, Content, World.Player, videoKey, toId);
+
+        /// <summary>Apoya con plata el video de alguien de su gente (con el monto número <paramref name="amountIndex"/>).</summary>
+        public MiTuboRules.Refusal SupportMiTubo(string videoKey, int amountIndex) => MiTuboRules.Support(World, Content, World.Player, videoKey, amountIndex);
+
+        /// <summary>Comenta un video de MiTubo de una de las formas de <see cref="MiTuboRules.Tones"/>.</summary>
+        public string CommentMiTubo(string videoKey, string tone) => MiTuboRules.Comment(World, Content, World.Player, videoKey, tone);
+
+        /// <summary>El jugador vio el aviso de que su canal viene con el paquete Creador de contenido.</summary>
+        public void SeeMiTuboLock() => MiTuboRules.SeeLock(World.Player);
 
         /// <summary>El jugador decide no subir esa foto a Instante.</summary>
         public void SkipInstant(int offerIndex) => InstanteSystem.Skip(World.Player, offerIndex);
