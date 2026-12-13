@@ -323,5 +323,32 @@ namespace MistakesLife.Core.Tests
         {
             Assert.Contains(AppStoreRules.LieEventId, CareerAreaLives.VitrinaLieEvents(RepoPacks.Content, lives: 2));
         }
+
+        [Fact]
+        public void CadaOpcionConIcono_TieneSuImagen()
+        {
+            string icons = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(RepoPacks.Directory)!,
+                "unity", "Assets", "MistakesLife", "Resources", "Iconos");
+            foreach (var ev in RepoPacks.Content.Events)
+            {
+                foreach (var option in ev.Options.Where(o => o.Icon != null))
+                {
+                    string icon = option.Icon!;
+                    var codes = new System.Collections.Generic.List<string>();
+                    for (int i = 0; i < icon.Length; i += char.IsSurrogatePair(icon, i) ? 2 : 1)
+                    {
+                        int code = char.ConvertToUtf32(icon, i);
+                        if (code != 0xFE0F)
+                        {
+                            codes.Add(code.ToString("x"));
+                        }
+                    }
+
+                    string file = string.Join("-", codes);
+                    Assert.True(System.IO.File.Exists(System.IO.Path.Combine(icons, file + ".png")),
+                        $"Falta la imagen Resources/Iconos/{file}.png del ícono de {option.TextKey} ({ev.Id}).");
+                }
+            }
+        }
 }
 }

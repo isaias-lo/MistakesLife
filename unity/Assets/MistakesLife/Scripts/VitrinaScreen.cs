@@ -248,7 +248,7 @@ namespace MistakesLife.Unity
             Logo(center, app, TileLogo);
             TextMeshProUGUI name = UiFactory.Label(card, app.Name, TextSize.Body, Theme.VitrinaInk, FontStyles.Bold);
             name.alignment = TextAlignmentOptions.Center;
-            StatusLine(card, app).alignment = TextAlignmentOptions.Center;
+            StatusLine(card, app);
         }
 
         /// <summary>La ficha: el logo grande, qué es, Gratis, lo que pide, tu gente y Bajar (o lo que falta).</summary>
@@ -276,8 +276,9 @@ namespace MistakesLife.Unity
             {
                 RectTransform line = Row(asks, "Requisito", 14f);
                 line.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-                // ✓ solo existe en la letra de máquina; el candado es un emoji. Nunca solo el color.
-                UiFactory.Label(line, requirement.Met ? "✓" : "\U0001F512", TextSize.Body, requirement.Met ? Theme.VitrinaGood : Theme.VitrinaLocked, FontStyles.Bold, Face.Mono);
+                line.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+                // Marca dibujada (las letras no traen el candado): listo o candado, nunca solo el color.
+                Mark(line, requirement.Met, MarkSize);
                 TextMeshProUGUI text = UiFactory.Label(line, requirement.Text, TextSize.Body, requirement.Met ? Theme.VitrinaInk : Theme.VitrinaLocked);
                 text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             }
@@ -291,7 +292,8 @@ namespace MistakesLife.Unity
             Space(frame.Body, 8f);
             if (app.Status == AppStoreStatus.Installed)
             {
-                Muted(frame.Body, "✓ " + presenter.Text("ui.vitrina.la_tienes")).alignment = TextAlignmentOptions.Center;
+                StatusLine(frame.Body, app);
+                Muted(frame.Body, presenter.Text("ui.vitrina.la_tienes")).alignment = TextAlignmentOptions.Center;
             }
             else if (app.CanDownload)
             {
@@ -300,12 +302,12 @@ namespace MistakesLife.Unity
             else if (app.CanLie)
             {
                 // Le falta edad y la app no la revisa: la decisión va en la carta al centro.
-                StatusLine(frame.Body, app).alignment = TextAlignmentOptions.Center;
+                StatusLine(frame.Body, app);
                 Outlined(frame.Body, presenter.Text("ui.vitrina.crear_igual"), () => frame.AskToLie(app.AppId));
             }
             else
             {
-                StatusLine(frame.Body, app).alignment = TextAlignmentOptions.Center;
+                StatusLine(frame.Body, app);
                 string why = app.Status == AppStoreStatus.NeedsAccount ? presenter.Text("ui.vitrina.abre_cuenta") : presenter.Text("ui.vitrina.revisa_edad");
                 Muted(frame.Body, why).alignment = TextAlignmentOptions.Center;
             }
@@ -328,13 +330,30 @@ namespace MistakesLife.Unity
             });
         }
 
-        /// <summary>"✓ La tienes", "Bajar" o "🔒 Desde los 13": lo que dice la tienda, con su marca.</summary>
+        private const float MarkSize = 34f;
+
+        /// <summary>"La tienes" con su marca, "Bajar" o "Desde los 13" con candado: lo que dice la tienda, centrado.</summary>
         private static TextMeshProUGUI StatusLine(Transform parent, VitrinaAppView app)
         {
             bool locked = app.Status == AppStoreStatus.TooYoung || app.Status == AppStoreStatus.NeedsAccount || app.Status == AppStoreStatus.NoPhone;
-            string mark = app.Status == AppStoreStatus.Installed ? "✓ " : locked ? "\U0001F512 " : string.Empty;
-            Color ink = app.Status == AppStoreStatus.Installed ? Theme.VitrinaGood : locked ? Theme.VitrinaLocked : Theme.VitrinaAccent;
-            return UiFactory.Label(parent, mark + app.StatusLabel, TextSize.Note, ink, FontStyles.Bold, Face.Mono);
+            bool installed = app.Status == AppStoreStatus.Installed;
+            Color ink = installed ? Theme.VitrinaGood : locked ? Theme.VitrinaLocked : Theme.VitrinaAccent;
+            RectTransform row = Row(parent, "Estado", 8f);
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childForceExpandWidth = false;
+            if (installed || locked)
+            {
+                Mark(row, installed, MarkSize * 0.8f);
+            }
+
+            return UiFactory.Label(row, app.StatusLabel, TextSize.Note, ink, FontStyles.Bold, Face.Mono);
+        }
+
+        /// <summary>La marca dibujada: listo en verde o candado en el color de lo que falta.</summary>
+        private static void Mark(Transform parent, bool met, float size)
+        {
+            Icons.Place(parent, met ? "mitubo.listo" : "mitubo.candado", size, met ? Theme.VitrinaGood : Theme.VitrinaLocked);
         }
 
         private static void Logo(RectTransform parent, VitrinaAppView app, float size)
