@@ -491,6 +491,17 @@ namespace MistakesLife.Unity
         public static readonly Color PhoneHomeLine = new Color(1f, 1f, 1f, 0.6f);
         public static readonly Color PhoneBattery = new Color(1f, 1f, 1f, 0.45f);
 
+        /// <summary>El borde de la app que elegiste al ordenar tu celular (idea 10 de los logos); el texto dice cuál es.</summary>
+        public static readonly Color PhonePicked = new Color(1f, 1f, 1f, 0.9f);
+
+        /// <summary>Descargar apps (idea 7 de los logos): la sombra sobre el ícono, el anillo de fondo y el que se llena.</summary>
+        public static readonly Color PhoneDownloadShade = new Color(0f, 0f, 0f, 0.5f);
+        public static readonly Color PhoneDownloadTrack = new Color(1f, 1f, 1f, 0.3f);
+        public static readonly Color PhoneDownloadFill = new Color(1f, 1f, 1f, 0.95f);
+
+        /// <summary>La tinta del timbre "Nueva" sobre una app recién bajada: azul claro, que se lea sobre el timbre oscuro.</summary>
+        public static readonly Color PhoneNewInk = UiFactory.Hex(0x8AB8FF);
+
         /// <summary>El globo rojo de avisos sobre una app.</summary>
         public static readonly Color PhoneNotice = UiFactory.Hex(0xE5483D);
 
@@ -904,6 +915,82 @@ namespace MistakesLife.Unity
         /// <summary>Lo tuyo dentro de Mercado: la empresa donde trabajas y lo que ya tienes (amarillo, como en todo el juego).</summary>
         public static Color MercadoYours => LightMode ? UiFactory.Hex(0x6B4A00) : UiFactory.Hex(0xF2C94C);
 
+        // ─── MiTubo, la app de videos (bocetos v3 aprobados el 11-12-2026) ───
+        // Sigue el modo del juego: café oscuro con coral en oscuro (nunca negro), rosa muy claro con
+        // rojo tomate en claro. El rojo es el de su logo (tele de tubo).
+
+        /// <summary>El fondo de MiTubo.</summary>
+        public static Color MiTuboBack => LightMode ? UiFactory.Hex(0xFBF1EF) : UiFactory.Hex(0x1E1414);
+
+        /// <summary>Una tarjeta de MiTubo (un video, un comentario, tu perfil).</summary>
+        public static Color MiTuboCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x2D1F1F);
+
+        /// <summary>La letra de MiTubo.</summary>
+        public static Color MiTuboInk => LightMode ? UiFactory.Hex(0x2A1414) : UiFactory.Hex(0xF1E8E6);
+
+        /// <summary>La letra chica de MiTubo (canal, vistas, hace cuánto).</summary>
+        public static Color MiTuboMuted => LightMode ? UiFactory.Hex(0x76524E) : UiFactory.Hex(0xBFA9A5);
+
+        /// <summary>El color de MiTubo: coral en oscuro, rojo tomate en claro. Me gusta dado, suscrito, lo nuevo.</summary>
+        public static Color MiTuboAccent => LightMode ? UiFactory.Hex(0xC62828) : UiFactory.Hex(0xFF6B5E);
+
+        /// <summary>El texto sobre el color de MiTubo.</summary>
+        public static Color MiTuboAccentInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x1E1414);
+
+        /// <summary>El fondo de un botón secundario, de un filtro y de una línea separadora.</summary>
+        public static Color MiTuboSoft => LightMode ? UiFactory.Hex(0xEAD3CF) : UiFactory.Hex(0x43302E);
+
+        /// <summary>Lo tuyo dentro de MiTubo: tu comentario y tu apoyo (amarillo, como en todo el juego).</summary>
+        public static Color MiTuboMine => LightMode ? UiFactory.Hex(0xFFF4D6) : UiFactory.Hex(0x2E2716);
+
+        /// <summary>La letra sobre lo tuyo.</summary>
+        public static Color MiTuboMineInk => LightMode ? UiFactory.Hex(0x6B4A00) : UiFactory.Hex(0xF2C94C);
+
+        /// <summary>El fondo de un comentario feo (siempre con su marca, nunca solo el color).</summary>
+        public static Color MiTuboBad => LightMode ? UiFactory.Hex(0xFDE3E1) : UiFactory.Hex(0x3A1A1A);
+
+        /// <summary>La letra de lo feo y de lo que no se puede.</summary>
+        public static Color MiTuboBadInk => LightMode ? UiFactory.Hex(0xA8321F) : UiFactory.Hex(0xFF9D8A);
+
+        /// <summary>La barra de abajo de MiTubo (Inicio, Cortos, Crear, Suscripciones, Tú) y la de arriba.</summary>
+        public static Color MiTuboTop => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x261A1A);
+
+        /// <summary>La sombra de abajo de un corto, para que su título se lea sobre la foto.</summary>
+        public static Color MiTuboShade => new Color(0.06f, 0.03f, 0.03f, 0.72f);
+
+        /// <summary>La letra sobre la sombra de un corto (siempre clara).</summary>
+        public static Color MiTuboShadeInk => UiFactory.Hex(0xFFFFFF);
+
+        /// <summary>El largo del video, en su cajita sobre la miniatura.</summary>
+        public static Color MiTuboBadge => UiFactory.Hex(0x140C0C);
+
+        public static Color MiTuboBadgeInk => UiFactory.Hex(0xFFFFFF);
+
+        /// <summary>El fondo de la miniatura de un video, de un tono por categoría (el mismo cada vez).</summary>
+        public static Color MiTuboThumb(string categoryId)
+        {
+            int sum = 0;
+            foreach (char c in categoryId)
+            {
+                sum += c;
+            }
+
+            Color[] tones = LightMode ? MiTuboLightThumbs : MiTuboDarkThumbs;
+            return tones[sum % tones.Length];
+        }
+
+        private static readonly Color[] MiTuboDarkThumbs =
+        {
+            UiFactory.Hex(0x4A2A26), UiFactory.Hex(0x2B3A4A), UiFactory.Hex(0x3D4A2B), UiFactory.Hex(0x4A3B26),
+            UiFactory.Hex(0x3A2B4A), UiFactory.Hex(0x264A44), UiFactory.Hex(0x4A2640),
+        };
+
+        private static readonly Color[] MiTuboLightThumbs =
+        {
+            UiFactory.Hex(0xF6CFC8), UiFactory.Hex(0xC9DCEF), UiFactory.Hex(0xD6E8C4), UiFactory.Hex(0xF2DDB8),
+            UiFactory.Hex(0xDCCFF0), UiFactory.Hex(0xC4E8E2), UiFactory.Hex(0xF0C9E3),
+        };
+
         // ─── Flechazo, la app de citas (bocetos aprobados el 01-12-2026, identidad A "Vino") ───
         // Granate profundo con rosado en modo oscuro (nunca negro) y rosado claro con vino en modo
         // claro. Los titulares van en Fraunces (Fonts.Brands["flechazo"]).
@@ -1024,5 +1111,95 @@ namespace MistakesLife.Unity
             Good = Good,
             Bad = Bad,
         };
+
+        // ─── La carta del momento al centro (regla de Isaias del 11-12-2026) ───
+
+        /// <summary>El fondo detrás de la carta: la escena oscurecida, que se ve pero no se toca.</summary>
+        public static readonly Color MomentShade = new Color(0.03f, 0.03f, 0.03f, 0.74f);
+
+        /// <summary>Lo que ganas en la carta (✓): fondo verde oscuro, tinta verde clara.</summary>
+        public static readonly Color MomentGain = UiFactory.Hex(0x1E4A33);
+        public static readonly Color MomentGainInk = UiFactory.Hex(0xBFE8CF);
+
+        /// <summary>Lo que pierdes en la carta (▲): fondo rojo oscuro, tinta rosada.</summary>
+        public static readonly Color MomentLoss = UiFactory.Hex(0x4A1F1A);
+        public static readonly Color MomentLossInk = UiFactory.Hex(0xF4C4BB);
+
+        /// <summary>
+        /// La carta de un momento sin app (la mayoría): oscura y cálida como el juego, con el amarillo
+        /// de "lo tuyo" para la respuesta elegida y el botón.
+        /// </summary>
+        public static readonly AppBrand MomentCard = new AppBrand
+        {
+            Id = "momento",
+            Header = UiFactory.Hex(0x1A1714),
+            HeaderInk = UiFactory.Hex(0xEDEAE4),
+            Screen = UiFactory.Hex(0x161310),
+            Card = UiFactory.Hex(0x211D19),
+            Border = UiFactory.Hex(0x3A332C),
+            Shadow = UiFactory.Hex(0x0B0A09),
+            FadedShadow = UiFactory.Hex(0x3A332C),
+            Ink = UiFactory.Hex(0xEDEAE4),
+            MutedInk = UiFactory.Hex(0xC9BFB2),
+            FadedInk = UiFactory.Hex(0xB3A99C),
+            Accent = UiFactory.Hex(0xF2DC3A),
+            AccentInk = UiFactory.Hex(0x13110F),
+            SectionInk = UiFactory.Hex(0xF2DC3A),
+            Pay = UiFactory.Hex(0xF2DC3A),
+            PayInk = UiFactory.Hex(0x13110F),
+            Badge = UiFactory.Hex(0xF2DC3A),
+            BadgeInk = UiFactory.Hex(0x13110F),
+            Search = UiFactory.Hex(0x161310),
+            SearchInk = UiFactory.Hex(0xC9BFB2),
+            Good = UiFactory.Hex(0x7FCFA6),
+            Bad = UiFactory.Hex(0xE0634C),
+            Sent = UiFactory.Hex(0x2A2520),
+            MarkInk = UiFactory.Hex(0xEDEAE4),
+            StampBack = new Color(0.13f, 0.11f, 0.1f, 0.9f),
+            IconTile = false,
+            ProfileCard = false,
+            LogoDot = UiFactory.Hex(0xF2DC3A),
+        };
+
+        /// <summary>
+        /// Mensajito como carta al centro (la invitación del grupo, carta A aprobada el 11-12-2026):
+        /// el verde oscuro de la app en modo oscuro (nunca un bloque casi blanco sobre el fondo
+        /// oscurecido), con el verde claro de la app para lo elegido y el botón.
+        /// </summary>
+        public static readonly AppBrand MensajitoCard = new AppBrand
+        {
+            Id = "mensajito",
+            Header = UiFactory.Hex(0x0C1D14),
+            HeaderInk = UiFactory.Hex(0xE8F3EC),
+            Screen = UiFactory.Hex(0x10241A),
+            Card = UiFactory.Hex(0x183526),
+            Border = UiFactory.Hex(0x2A4A38),
+            Shadow = UiFactory.Hex(0x0C1D14),
+            FadedShadow = UiFactory.Hex(0x2A4A38),
+            Ink = UiFactory.Hex(0xE8F3EC),
+            MutedInk = UiFactory.Hex(0xC4DACB),
+            FadedInk = UiFactory.Hex(0xA3C2AF),
+            Accent = UiFactory.Hex(0x5BD08A),
+            AccentInk = UiFactory.Hex(0x10241A),
+            SectionInk = UiFactory.Hex(0x5BD08A),
+            Pay = UiFactory.Hex(0x5BD08A),
+            PayInk = UiFactory.Hex(0x10241A),
+            Badge = ChatBadge,
+            BadgeInk = UiFactory.Hex(0xFFFFFF),
+            Search = UiFactory.Hex(0x10241A),
+            SearchInk = UiFactory.Hex(0xC4DACB),
+            Good = UiFactory.Hex(0x5BD08A),
+            Bad = UiFactory.Hex(0xF0907F),
+            Sent = UiFactory.Hex(0x2F6B4A),
+            MarkInk = UiFactory.Hex(0xE8F3EC),
+            StampBack = new Color(0.06f, 0.14f, 0.1f, 0.9f),
+            IconTile = false,
+            ProfileCard = false,
+            LogoDot = UiFactory.Hex(0x5BD08A),
+        };
+
+        /// <summary>La burbuja de quien te escribe dentro de la carta de Mensajito: clara, con tinta oscura.</summary>
+        public static readonly Color MensajitoCardBubble = UiFactory.Hex(0xE8F3EC);
+        public static readonly Color MensajitoCardBubbleInk = UiFactory.Hex(0x10241A);
     }
 }

@@ -257,7 +257,7 @@ namespace MistakesLife.Core.Tests
             session.World.Player.Phone!.Uninstall(AppStoreRules.AppId);
 
             JObject save = JObject.Parse(session.SaveToText());
-            save["version"] = 111;
+            save["version"] = 114;
             LifeSession loaded = LifeSession.Load(RepoPacks.Content, save.ToString());
 
             var apps = loaded.World.Player.Phone!.Apps;
@@ -275,7 +275,7 @@ namespace MistakesLife.Core.Tests
             Run(session, "jugador.dar_celular()");
 
             JObject save = JObject.Parse(session.SaveToText());
-            save["version"] = 111;
+            save["version"] = 114;
             var apps = LifeSession.Load(RepoPacks.Content, save.ToString()).World.Player.Phone!.Apps;
 
             Assert.DoesNotContain("app.mi_techo", apps);

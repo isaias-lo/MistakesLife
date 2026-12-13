@@ -638,11 +638,24 @@ namespace MistakesLife.Core.Saving
             // se leen sin el testamento de quien murió ni parte para una fundación.
             [110] = save => { },
 
-            // 111 → 112: Vitrina, parte 2. Las apps ya no aparecen solas: se bajan. Para que nadie pierda
+            // 111 → 112: MiTubo, la parte gratis (ver videos, me gusta, suscribirse, comentar). Una partida
+            // vieja no abrió nunca la app y nadie de su gente tiene canal todavía: se lee sin nada.
+            [111] = save => { },
+
+            // 112 → 113: ordenar tu celular y descargar apps (ideas 10 y 7 de los logos). Un celular guardado
+            // nunca se ordenó (sus apps quedan en el orden de siempre) y se lee sin apps conocidas: la próxima
+            // vez que se mira, todas las que tiene cuentan como conocidas y ninguna sale "Nueva".
+            [112] = save => { },
+
+            // 113 → 114: tus costumbres una por una y la pausa por persona (ideas 39 y 45 de Vida ágil). Un
+            // guardado se lee sin momentos que decidas tú y sin personas con estrella.
+            [113] = save => { },
+
+            // 114 → 115: Vitrina, parte 2. Las apps ya no aparecen solas: se bajan. Para que nadie pierda
             // lo que veía, los celulares guardados reciben Vitrina y las apps que antes salían solas: la
             // del banco si tiene cuenta, el portal si está buscando trabajo, y la de casas y Mercado
             // desde los 18 (Chile y Argentina las tienen).
-            [111] = save =>
+            [114] = save =>
             {
                 int week = (int?)save.SelectToken("world.week") ?? 0;
                 foreach (JObject character in save.SelectTokens("world.characters[*]").OfType<JObject>())
@@ -652,15 +665,21 @@ namespace MistakesLife.Core.Saving
                         continue;
                     }
 
-                    void Install(string appId)
+                    void Install(string appId, bool seenBefore = true)
                     {
                         if (!apps.Any(a => (string?)a == appId))
                         {
                             apps.Add(appId);
+
+                            // Las apps que ya veía no salen "Nueva" (idea 7 de los logos); Vitrina sí, porque es nueva.
+                            if (seenBefore && phone["known"] is JArray known && !known.Any(k => (string?)k == appId))
+                            {
+                                known.Add(appId);
+                            }
                         }
                     }
 
-                    Install("app.vitrina");
+                    Install("app.vitrina", seenBefore: false);
                     if (character["account"] is JObject)
                     {
                         Install("app.banco");

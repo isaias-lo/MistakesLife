@@ -254,6 +254,8 @@
   "correo.vacante.descartada": "Revisamos tu postulación al aviso. En esta oportunidad seguimos con otros perfiles. Podés postularte a otros avisos cuando quieras.",
   "ui.vacante.ninguna": "Todavía no te postulaste a ningún aviso.",
   "ui.vacante.para_ti": "Para vos",
+  "ui.celular.ordenar_ayuda": "Tocá una app y después la app con la que querés cambiarla de lugar. Las cuatro de abajo son las que tenés más a mano.",
+  "ui.celular.ordenar_elegida": "Elegiste {0}. Ahora tocá la app con la que la cambiás.",
   "ui.vacante.postular": "Postularme",
   "ui.vacante.postulaste": "Ya te postulaste",
   "ui.vacante.no_buscas": "Para postularte, primero decidí buscar laburo.",

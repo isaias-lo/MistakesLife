@@ -14,6 +14,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.noche.invitacion.cierre",
+        "icono": "🎉",
         "condiciones": "jugador.dinero >= precio(10000)",
         "tendencia": "10 + jugador.extraversion / 2 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -27,6 +28,7 @@
       },
       {
         "texto": "opcion.chile.noche.invitacion.temprano",
+        "icono": "🚌",
         "condiciones": "jugador.dinero >= precio(5000)",
         "tendencia": "20 + jugador.responsabilidad / 3",
         "efectos": [
@@ -39,6 +41,7 @@
       },
       {
         "texto": "opcion.chile.noche.invitacion.no",
+        "icono": "🛋",
         "tendencia": "15 + jugador.responsabilidad / 4 + (100 - jugador.extraversion) / 4",
         "efectos": [
           "jugador.energia += 3",

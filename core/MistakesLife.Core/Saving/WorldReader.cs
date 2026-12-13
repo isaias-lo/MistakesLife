@@ -144,6 +144,15 @@ namespace MistakesLife.Core.Saving
 
             world.Pace = data.Pace == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense;
             world.NextPace = data.NextPace.HasValue ? (data.NextPace.Value == (int)LifePace.Agile ? LifePace.Agile : LifePace.Intense) : (LifePace?)null;
+            foreach (string eventId in data.DecideYourself ?? new List<string>())
+            {
+                world.SetDecideYourself(eventId, true);
+            }
+
+            foreach (int personId in data.PausePeople ?? new List<int>())
+            {
+                world.SetPausePerson(personId, true);
+            }
 
             return world;
         }
@@ -594,6 +603,12 @@ namespace MistakesLife.Core.Saving
                         Parse<Devices.PhoneCallStatus>(call.Status), call.Seconds));
                 }
 
+                phone.SetOrder(d.Phone.Order ?? new List<string>());
+                if (d.Phone.Known != null)
+                {
+                    phone.Know(d.Phone.Known);
+                }
+
                 character.Phone = phone;
             }
 
@@ -726,6 +741,58 @@ namespace MistakesLife.Core.Saving
                 }
 
                 character.Instante = account;
+            }
+
+            if (d.MiTubo != null)
+            {
+                var account = new Devices.MiTuboAccount
+                {
+                    WatchMonthKey = d.MiTubo.WatchMonthKey,
+                    WatchMinutes = d.MiTubo.WatchMinutes,
+                    LockSeen = d.MiTubo.LockSeen,
+                    LastOpenedWeek = d.MiTubo.LastOpenedWeek,
+                };
+                account.Checked.UnionWith(d.MiTubo.Checked);
+                account.Subscriptions.UnionWith(d.MiTubo.Subscriptions);
+                account.Likes.UnionWith(d.MiTubo.Likes);
+                account.Shared.UnionWith(d.MiTubo.Shared);
+                foreach (KeyValuePair<string, decimal> pair in d.MiTubo.Supported)
+                {
+                    account.Supported[pair.Key] = pair.Value;
+                }
+
+                foreach (KeyValuePair<string, string> pair in d.MiTubo.Comments)
+                {
+                    account.Comments[pair.Key] = pair.Value;
+                }
+
+                foreach (KeyValuePair<string, string> pair in d.MiTubo.Replies)
+                {
+                    account.Replies[pair.Key] = pair.Value;
+                }
+
+                foreach (KeyValuePair<string, int> pair in d.MiTubo.Watched)
+                {
+                    account.Watched[pair.Key] = pair.Value;
+                }
+
+                character.MiTubo = account;
+            }
+
+            if (d.MiTuboChannel != null)
+            {
+                var channel = new Devices.MiTuboChannel(d.MiTuboChannel.CategoryId, Date(d.MiTuboChannel.OpenedWeek), d.MiTuboChannel.Subscribers);
+                foreach (MiTuboVideoData video in d.MiTuboChannel.Videos)
+                {
+                    channel.Add(new Devices.MiTuboVideo(video.TemplateId, Date(video.Week), video.TargetViews)
+                    {
+                        Views = video.Views,
+                        Likes = video.Likes,
+                        Comments = video.Comments,
+                    });
+                }
+
+                character.MiTuboChannel = channel;
             }
 
             if (d.LastAreaId != null && d.LastPositionId != null)
