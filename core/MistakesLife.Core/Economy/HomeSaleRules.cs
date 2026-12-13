@@ -145,6 +145,7 @@ namespace MistakesLife.Core.Economy
             "ui.vender.rechazo.no_acepto",
             "ui.vender.rechazo.no_oferta",
             "ui.vender.rechazo.no_se_puede",
+            "ui.vender.rechazo.rematada",
             "ui.vender.rechazo.vendiendo",
             "ui.vender.respuesta.arrepentida",
             "ui.vender.respuesta.arrepentida_multa",
@@ -198,6 +199,9 @@ namespace MistakesLife.Core.Economy
 
             /// <summary>Le contraofertaste al medio y no quiso: se fue.</summary>
             Declined,
+
+            /// <summary>Se remató (D7b-3d): solo falta entregarla.</summary>
+            Auctioned,
         }
 
         /// <summary>Las reglas de vender tu casa de su país, o null si el país no las tiene.</summary>
@@ -262,6 +266,11 @@ namespace MistakesLife.Core.Economy
             if (Definition(content, player) == null || HomeValueRules.Definition(content, player) == null || player.Residence == null)
             {
                 return Refusal.NotInCountry;
+            }
+
+            if (home.Foreclosure?.Auctioned == true)
+            {
+                return Refusal.Auctioned;
             }
 
             if (home.MoveDate != null)
@@ -453,6 +462,11 @@ namespace MistakesLife.Core.Economy
             if (sale.HasBuyer)
             {
                 return Refusal.Selling;
+            }
+
+            if (player.Home!.Foreclosure?.Auctioned == true)
+            {
+                return Refusal.Auctioned;
             }
 
             if (HomeRentalRules.IsRented(player))
