@@ -638,9 +638,13 @@ namespace MistakesLife.Core.Saving
             // se leen sin el testamento de quien murió ni parte para una fundación.
             [110] = save => { },
 
-            // 111 → 112: ofrecerle una parte a quien quedó fuera del testamento (boceto D). Las herencias guardadas se
-            // leen sin haberlo ofrecido.
+            // 111 → 112: MiTubo, la parte gratis (ver videos, me gusta, suscribirse, comentar). Una partida
+            // vieja no abrió nunca la app y nadie de su gente tiene canal todavía: se lee sin nada.
             [111] = save => { },
+
+            // 112 → 113: ofrecerle una parte a quien quedó fuera del testamento (boceto D). Las herencias guardadas se
+            // leen sin haberlo ofrecido.
+            [112] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

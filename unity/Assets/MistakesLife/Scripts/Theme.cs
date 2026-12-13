@@ -904,6 +904,82 @@ namespace MistakesLife.Unity
         /// <summary>Lo tuyo dentro de Mercado: la empresa donde trabajas y lo que ya tienes (amarillo, como en todo el juego).</summary>
         public static Color MercadoYours => LightMode ? UiFactory.Hex(0x6B4A00) : UiFactory.Hex(0xF2C94C);
 
+        // ─── MiTubo, la app de videos (bocetos v3 aprobados el 11-12-2026) ───
+        // Sigue el modo del juego: café oscuro con coral en oscuro (nunca negro), rosa muy claro con
+        // rojo tomate en claro. El rojo es el de su logo (tele de tubo).
+
+        /// <summary>El fondo de MiTubo.</summary>
+        public static Color MiTuboBack => LightMode ? UiFactory.Hex(0xFBF1EF) : UiFactory.Hex(0x1E1414);
+
+        /// <summary>Una tarjeta de MiTubo (un video, un comentario, tu perfil).</summary>
+        public static Color MiTuboCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x2D1F1F);
+
+        /// <summary>La letra de MiTubo.</summary>
+        public static Color MiTuboInk => LightMode ? UiFactory.Hex(0x2A1414) : UiFactory.Hex(0xF1E8E6);
+
+        /// <summary>La letra chica de MiTubo (canal, vistas, hace cuánto).</summary>
+        public static Color MiTuboMuted => LightMode ? UiFactory.Hex(0x76524E) : UiFactory.Hex(0xBFA9A5);
+
+        /// <summary>El color de MiTubo: coral en oscuro, rojo tomate en claro. Me gusta dado, suscrito, lo nuevo.</summary>
+        public static Color MiTuboAccent => LightMode ? UiFactory.Hex(0xC62828) : UiFactory.Hex(0xFF6B5E);
+
+        /// <summary>El texto sobre el color de MiTubo.</summary>
+        public static Color MiTuboAccentInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x1E1414);
+
+        /// <summary>El fondo de un botón secundario, de un filtro y de una línea separadora.</summary>
+        public static Color MiTuboSoft => LightMode ? UiFactory.Hex(0xEAD3CF) : UiFactory.Hex(0x43302E);
+
+        /// <summary>Lo tuyo dentro de MiTubo: tu comentario y tu apoyo (amarillo, como en todo el juego).</summary>
+        public static Color MiTuboMine => LightMode ? UiFactory.Hex(0xFFF4D6) : UiFactory.Hex(0x2E2716);
+
+        /// <summary>La letra sobre lo tuyo.</summary>
+        public static Color MiTuboMineInk => LightMode ? UiFactory.Hex(0x6B4A00) : UiFactory.Hex(0xF2C94C);
+
+        /// <summary>El fondo de un comentario feo (siempre con su marca, nunca solo el color).</summary>
+        public static Color MiTuboBad => LightMode ? UiFactory.Hex(0xFDE3E1) : UiFactory.Hex(0x3A1A1A);
+
+        /// <summary>La letra de lo feo y de lo que no se puede.</summary>
+        public static Color MiTuboBadInk => LightMode ? UiFactory.Hex(0xA8321F) : UiFactory.Hex(0xFF9D8A);
+
+        /// <summary>La barra de abajo de MiTubo (Inicio, Cortos, Crear, Suscripciones, Tú) y la de arriba.</summary>
+        public static Color MiTuboTop => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x261A1A);
+
+        /// <summary>La sombra de abajo de un corto, para que su título se lea sobre la foto.</summary>
+        public static Color MiTuboShade => new Color(0.06f, 0.03f, 0.03f, 0.72f);
+
+        /// <summary>La letra sobre la sombra de un corto (siempre clara).</summary>
+        public static Color MiTuboShadeInk => UiFactory.Hex(0xFFFFFF);
+
+        /// <summary>El largo del video, en su cajita sobre la miniatura.</summary>
+        public static Color MiTuboBadge => UiFactory.Hex(0x140C0C);
+
+        public static Color MiTuboBadgeInk => UiFactory.Hex(0xFFFFFF);
+
+        /// <summary>El fondo de la miniatura de un video, de un tono por categoría (el mismo cada vez).</summary>
+        public static Color MiTuboThumb(string categoryId)
+        {
+            int sum = 0;
+            foreach (char c in categoryId)
+            {
+                sum += c;
+            }
+
+            Color[] tones = LightMode ? MiTuboLightThumbs : MiTuboDarkThumbs;
+            return tones[sum % tones.Length];
+        }
+
+        private static readonly Color[] MiTuboDarkThumbs =
+        {
+            UiFactory.Hex(0x4A2A26), UiFactory.Hex(0x2B3A4A), UiFactory.Hex(0x3D4A2B), UiFactory.Hex(0x4A3B26),
+            UiFactory.Hex(0x3A2B4A), UiFactory.Hex(0x264A44), UiFactory.Hex(0x4A2640),
+        };
+
+        private static readonly Color[] MiTuboLightThumbs =
+        {
+            UiFactory.Hex(0xF6CFC8), UiFactory.Hex(0xC9DCEF), UiFactory.Hex(0xD6E8C4), UiFactory.Hex(0xF2DDB8),
+            UiFactory.Hex(0xDCCFF0), UiFactory.Hex(0xC4E8E2), UiFactory.Hex(0xF0C9E3),
+        };
+
         // ─── Flechazo, la app de citas (bocetos aprobados el 01-12-2026, identidad A "Vino") ───
         // Granate profundo con rosado en modo oscuro (nunca negro) y rosado claro con vino en modo
         // claro. Los titulares van en Fraunces (Fonts.Brands["flechazo"]).
