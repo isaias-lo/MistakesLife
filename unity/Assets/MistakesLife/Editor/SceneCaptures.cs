@@ -585,6 +585,14 @@ namespace MistakesLife.Unity.Editor
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular.png"), phone: PhoneCapture.Home);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-entrada.png"), phone: PhoneCapture.Entrance);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-ordenar.png"), phone: PhoneCapture.Arrange);
+
+            // Descargar apps (idea 7 de los logos): una app que llega después sale con el timbre "Nueva".
+            if (life.Phone().HasPhone && !life.Phone().Apps.Any(a => a.AppId == "app.sonar"))
+            {
+                RunEffect(content, life, "jugador.instalar_app('app.sonar')");
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-nueva.png"), phone: PhoneCapture.Home);
+            }
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-correo.png"), phone: PhoneCapture.Mail);
 
             // Mensajito: la lista de chats con la gente de su vida, y la conversación de más arriba.
@@ -3345,6 +3353,27 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: la costumbre no tiene racha con nadie; no sale pantalla-costumbre-racha.png.");
             }
 
+            // Tus costumbres una por una (idea 39), con la primera marcada "Decido yo desde ahora", y la
+            // estrella de su mamá (idea 45).
+            IReadOnlyList<HabitItemView> yours = life.YourHabits();
+            if (yours.Count > 0)
+            {
+                session.SetDecideYourself(yours[0].EventId, true);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-costumbres.png"), habits: true);
+                session.SetDecideYourself(yours[0].EventId, false);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: la costumbre no decidió nada; no sale pantalla-costumbres.png.");
+            }
+
+            if (session.World.Player.MotherId is int mom && session.World.TryGetCharacter(mom, out MistakesLife.Core.Characters.Character? mother) && mother.IsAlive)
+            {
+                session.SetPausePerson(mom, true);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-costumbre-estrella.png"), person: mom);
+                session.SetPausePerson(mom, false);
+            }
+
             bool notice = false;
             for (int i = 0; i < 24; i++)
             {
@@ -3439,6 +3468,7 @@ namespace MistakesLife.Unity.Editor
             None,
             Home,
             Entrance,
+            Arrange,
             Mail,
             Chats,
             Chat,
@@ -3552,7 +3582,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, int batch = 0)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0)
         {
             var root = new GameObject("Captura de pantalla");
             try
@@ -3613,6 +3643,10 @@ namespace MistakesLife.Unity.Editor
                     else if (phone == PhoneCapture.Entrance)
                     {
                         screen.OpenAppEntranceForCapture();
+                    }
+                    else if (phone == PhoneCapture.Arrange)
+                    {
+                        screen.OpenArrangingForCapture();
                     }
                     else if (phone == PhoneCapture.JobPortal || phone == PhoneCapture.JobPosting || phone == PhoneCapture.JobApplications)
                     {
@@ -3743,6 +3777,11 @@ namespace MistakesLife.Unity.Editor
                 if (person >= 0)
                 {
                     screen.OpenPersonForCapture(person);
+                }
+
+                if (habits)
+                {
+                    screen.OpenHabitsForCapture();
                 }
 
                 if (studies >= 0)

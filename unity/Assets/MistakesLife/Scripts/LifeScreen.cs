@@ -107,6 +107,7 @@ namespace MistakesLife.Unity
         private RectTransform? _monthSheet;
         private LifeLineScreen _lifeLine = null!;
         private FolderScreen _folder = null!;
+        private HabitsScreen _habits = null!;
         private StudiesScreen _studies = null!;
         private StudyScreen _study = null!;
         private TeamScreen _team = null!;
@@ -332,6 +333,12 @@ namespace MistakesLife.Unity
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
         }
 
+        /// <summary>Abre el celular ordenándose, con una app elegida (idea 10 de los logos), para las capturas.</summary>
+        public void OpenArrangingForCapture()
+        {
+            _phone.ShowArranging(_presenter!);
+        }
+
         /// <summary>Abre Mensajito con su entrada quieta encima (ideas 2 y 3 de los logos), para las capturas.</summary>
         public void OpenAppEntranceForCapture()
         {
@@ -395,6 +402,12 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre Tu gente (la lista o la ficha de una persona), para las capturas.</summary>
+        /// <summary>Abre tus costumbres una por una (idea 39), para las capturas.</summary>
+        public void OpenHabitsForCapture()
+        {
+            _habits.Show(_presenter!);
+        }
+
         /// <summary>Abre la ficha de esa persona, para las capturas.</summary>
         public void OpenPersonForCapture(int personId)
         {
@@ -805,6 +818,7 @@ namespace MistakesLife.Unity
             _court = new CourtScreen(safe);
             _lifeLine = new LifeLineScreen(safe, transform) { OpenJournal = () => ShowHistory(true) };
             _folder = new FolderScreen(safe);
+            _habits = new HabitsScreen(safe, transform);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
             _team = new TeamScreen(safe)
@@ -2414,6 +2428,12 @@ namespace MistakesLife.Unity
 
                 // Tu carpeta (D15-5c): los papeles de verdad que te dejó la vida.
                 MoreRow(Icons.Folder, presenter.Text("ui.carpeta.titulo"), () => _folder.Show(presenter));
+
+                // Tus costumbres (idea 39): en Vida ágil, o si ya tienes alguna.
+                if (presenter.Session.Pace == MistakesLife.Core.Worlds.LifePace.Agile || presenter.YourHabits().Count > 0)
+                {
+                    MoreRow(Icons.Settings, presenter.Text("ui.costumbre.lista.titulo"), () => _habits.Show(presenter));
+                }
             }
 
             MoreRow(Icons.Menu, presenter.Text("ui.mas.menu"), ShowMenu);
@@ -2525,6 +2545,11 @@ namespace MistakesLife.Unity
 
             // Vida ágil (P4a, boceto A aprobado el 10-12-2026): lo que decidió tu costumbre ese año.
             HabitSheet(presenter, page, presenter.Text("ui.costumbre.titulo"), chapter.ByHabit, true, MaxHabitLines);
+            if (chapter.ByHabit.Count > 0)
+            {
+                // Tus costumbres una por una (idea 39): desde aquí decides cuáles tomas tú.
+                Pieces.Button(page, presenter.Text("ui.costumbre.lista.titulo") + "  ›", ButtonKind.Secondary, () => _habits.Show(presenter));
+            }
         }
 
         /// <summary>

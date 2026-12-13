@@ -67,7 +67,7 @@ namespace MistakesLife.Core.Presentation
             "ui.nacer.familia.residencia", "ui.nacer.familia.con_abuelos", "ui.nacer.familia.un_hermano", "ui.nacer.familia.una_hermana",
             "ui.nacer.familia.hermanos",
             "ui.nacer.paso", "ui.nacer.siguiente", "ui.nacer.nacer", "ui.nacer.volver", "ui.nacer.como_naces", "ui.nacer.desde_cuando", "ui.nacer.como_vives", "ui.nacer.fila.pais", "ui.nacer.fila.pais_azar", "ui.nacer.fila.comuna", "ui.nacer.fila.comuna_azar", "ui.nacer.fila.familia", "ui.nacer.fila.familia_azar", "ui.nacer.fila.nombre", "ui.nacer.fila.empieza", "ui.nacer.fila.empieza_nacer", "ui.nacer.al_azar", "ui.nacer.al_azar_linea", "ui.nacer.crear", "ui.nacer.crear_linea", "ui.nacer.desde_nace", "ui.nacer.desde_nace_linea", "ui.nacer.desde_18", "ui.nacer.desde_18_linea", "ui.nacer.intensa", "ui.nacer.intensa_linea", "ui.nacer.agil", "ui.nacer.agil_linea", "ui.nacer.pronto", "ui.nacer.elegida",
-            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres", "ui.costumbre.titulo", "ui.costumbre.mas", "ui.costumbre.nota", "ui.costumbre.recorte", "ui.boton.una_semana", "ui.boton.mes_corto", "ui.costumbre.ano.kicker", "ui.costumbre.ano.total", "ui.costumbre.ano.total.uno", "ui.costumbre.ano.con", "ui.costumbre.ano.solo", "ui.costumbre.ano.gente", "ui.costumbre.ano.repetiste", "ui.costumbre.ano.por_que", "ui.costumbre.vez", "ui.costumbre.veces", "ui.costumbre.racha.veces", "ui.costumbre.racha.anos", "ui.costumbre.racha.titulo", "ui.costumbre.racha.nota", "ui.costumbre.aviso.app", "ui.costumbre.aviso.tu", "ui.costumbre.aviso.cuenta",
+            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres", "ui.costumbre.titulo", "ui.costumbre.mas", "ui.costumbre.nota", "ui.costumbre.recorte", "ui.boton.una_semana", "ui.boton.mes_corto", "ui.costumbre.ano.kicker", "ui.costumbre.ano.total", "ui.costumbre.ano.total.uno", "ui.costumbre.ano.con", "ui.costumbre.ano.solo", "ui.costumbre.ano.gente", "ui.costumbre.ano.repetiste", "ui.costumbre.ano.por_que", "ui.costumbre.vez", "ui.costumbre.veces", "ui.costumbre.racha.veces", "ui.costumbre.racha.anos", "ui.costumbre.racha.titulo", "ui.costumbre.racha.nota", "ui.costumbre.aviso.app", "ui.costumbre.aviso.tu", "ui.costumbre.aviso.cuenta", "ui.costumbre.lista.veces", "ui.costumbre.lista.ultima", "ui.costumbre.lista.titulo", "ui.costumbre.lista.nota", "ui.costumbre.lista.decido_yo", "ui.costumbre.lista.vuelve", "ui.costumbre.lista.timbre_yo", "ui.costumbre.lista.vacia", "ui.costumbre.estrella.poner", "ui.costumbre.estrella.quitar", "ui.costumbre.estrella.nota", "ui.costumbre.estrella.timbre",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
@@ -2260,6 +2260,25 @@ namespace MistakesLife.Core.Presentation
                 installed.Add(StockMarketRules.AppId);
             }
 
+            // Ordenar tu celular (idea 10 de los logos): las apps van en el orden que dejó el jugador;
+            // las que llegaron después, al final, en el orden de siempre.
+            IReadOnlyList<string> order = player.Phone?.Order ?? (IReadOnlyList<string>)Array.Empty<string>();
+            if (order.Count > 0)
+            {
+                installed = installed
+                    .Select((id, i) => new { Id = id, At = IndexOf(order, id), I = i })
+                    .OrderBy(a => a.At < 0 ? int.MaxValue : a.At).ThenBy(a => a.I)
+                    .Select(a => a.Id).ToList();
+            }
+
+            // Descargar apps (idea 7): la primera vez que se mira este celular, lo que tiene cuenta como
+            // conocido; lo que llega después sale "Nueva" hasta que la abres.
+            if (player.Phone != null && player.Phone.Known == null)
+            {
+                player.Phone.Know(installed);
+            }
+
+            IReadOnlyList<string>? known = player.Phone?.Known;
             foreach (string appId in installed)
             {
                 int appUnread = appId == AppView.MailAppId ? unread
@@ -2281,10 +2300,50 @@ namespace MistakesLife.Core.Presentation
                 {
                     // El timbre ATRASADA sobre el ícono del banco (idea 6 de los logos, 07-12-2026).
                     Late = appId == AppView.BankAppId && CreditScoreRules.MonthsLate(player) > 0,
+                    IsNew = known != null && !known.Contains(appId),
                 });
             }
 
             return new PhoneView(player.Phone != null, player.Mail != null, unread, apps, player.Chats?.UnreadCount ?? 0);
+        }
+
+        /// <summary>
+        /// Ordenar tu celular (idea 10 de los logos, aprobada por Isaias el 07-12-2026): cambia de lugar
+        /// dos apps, como al moverlas en la pantalla de inicio. Las primeras cuatro van al dock, abajo.
+        /// Sin celular, o si alguna no está, no pasa nada.
+        /// </summary>
+        public void SwapApps(string first, string second)
+        {
+            Devices.Phone? phone = Session.World.Player.Phone;
+            List<string> ids = Phone().Apps.Select(a => a.AppId).ToList();
+            int a = ids.IndexOf(first);
+            int b = ids.IndexOf(second);
+            if (phone == null || a < 0 || b < 0 || a == b)
+            {
+                return;
+            }
+
+            ids[a] = second;
+            ids[b] = first;
+            // Las que el jugador ya había ordenado y ahora no se ven (el portal, que solo está mientras
+            // buscas trabajo) guardan su lugar al final.
+            phone.SetOrder(ids.Concat(phone.Order.Where(id => !ids.Contains(id))).ToList());
+        }
+
+        /// <summary>Abriste una app (idea 7 de los logos): deja de verse "Nueva".</summary>
+        public void OpenedApp(string appId) => Session.World.Player.Phone?.Know(new[] { appId });
+
+        private static int IndexOf(IReadOnlyList<string> list, string value)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] == value)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         /// <summary>Días de un mes de sueldo: un gasto se cuenta como parte de 30 días pagados.</summary>

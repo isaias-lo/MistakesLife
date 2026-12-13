@@ -249,6 +249,30 @@ namespace MistakesLife.Unity
                 Pieces.CaseFile(_body, card.Facts.Select(f => (f.Label, f.Value)));
             }
 
+            // Pausa por persona (idea 45): en Vida ágil, con estrella todo lo que pase con ella te detiene.
+            if (person.IsAlive && presenter.Session.Pace == MistakesLife.Core.Worlds.LifePace.Agile)
+            {
+                int personId = person.Id;
+                string first = person.Name.Split(' ')[0];
+                bool paused = presenter.IsPaused(personId);
+                if (paused)
+                {
+                    UiFactory.Label(_body, presenter.Text("ui.costumbre.estrella.timbre"), TextSize.Emphasis, Theme.Ink, TMPro.FontStyles.Bold | TMPro.FontStyles.UpperCase, Face.Mono);
+                    UiFactory.Label(_body, presenter.Text("ui.costumbre.estrella.nota", first), TextSize.Note, Theme.MutedInk);
+                }
+
+                Pieces.Button(_body, paused ? presenter.Text("ui.costumbre.estrella.quitar") : presenter.Text("ui.costumbre.estrella.poner", first),
+                    ButtonKind.Secondary, () =>
+                    {
+                        Sounds.Play(Sound.PencilTap);
+                        presenter.Session.SetPausePerson(personId, !paused);
+                        if (presenter.PersonCard(personId) is PersonCardView fresh)
+                        {
+                            DrawCard(fresh, null);
+                        }
+                    });
+            }
+
             // La racha de tu costumbre con esta persona (idea 38): se rompe cuando decides tú.
             if (person.IsAlive && presenter.HabitStreak(person.Id) is HabitStreakView streak)
             {
