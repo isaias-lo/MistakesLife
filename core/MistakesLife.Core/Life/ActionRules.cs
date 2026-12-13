@@ -160,6 +160,9 @@ namespace MistakesLife.Core.Life
             if (accepted && action.CompiledScripts.Count > 0)
             {
                 var scope = PersonScope(world, content, character, option.Person, readOnly: false);
+                // Tanda 3 de cartas: lo que una acción planta recuerda de dónde viene ("Viene de: le
+                // pediste un consejo a Laura"), para mostrarlo cuando vuelva.
+                scope.Origin = new Seeds.SeedOrigin(action.Id, null, null, option.Person?.Id);
                 foreach (Scripting.Effect effect in action.CompiledScripts)
                 {
                     effect.Apply(scope);
