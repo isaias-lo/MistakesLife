@@ -84,6 +84,7 @@ namespace MistakesLife.Core.Events
     /// ir_entrevista() (la entrevista en la oficina, con lo que respondió), faltar_entrevista(), pensar_oferta() (la oferta
     /// en persona pasa a carta oferta por correo), pedir_mas_por_correo() (responde la carta oferta pidiendo más),
     /// dar_celular(), perder_celular(), instalar_app('app'), desinstalar_app('app'), tiene_app('app'),
+    /// bajar_app_mintiendo('app'), puede_mentir_edad('app'), borrar_apps_edad_falsa() (Vitrina),
     /// crear_correo(), recibir_correo('correo'),
     /// afiliarse('previsión'), puede_atenderse('atención'), atenderse('atención'),
     /// hijos_en_casa_entre(desde, hasta) (hijos menores en su casa con esa edad, en años cumplidos).
@@ -148,6 +149,12 @@ namespace MistakesLife.Core.Events
 
         /// <summary>Método que pregunta si tiene esa app en el celular.</summary>
         public const string HasAppMethod = "tiene_app";
+
+        /// <summary>Vitrina: baja una app poniendo que nació antes (solo si le falta edad y la app no la revisa).</summary>
+        public const string LieDownloadMethod = "bajar_app_mintiendo";
+
+        /// <summary>Vitrina: pregunta si puede mentir la edad para bajar esa app.</summary>
+        public const string CanLieMethod = "puede_mentir_edad";
 
         /// <summary>Método que hace llegar un correo a su bandeja: la validación revisa que el correo exista.</summary>
         public const string ReceiveMailMethod = "recibir_correo";
@@ -853,6 +860,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(_character.Phone != null);
                 case "tiene_correo":
                     return Value.FromBool(_character.Mail != null);
+                case "apps_edad_falsa":
+                    return Value.FromBool(Devices.AppStoreRules.UnderageApps(((EventScope)scope).World, ((EventScope)scope).Content, _character).Count > 0);
                 case "correos":
                     return Value.FromNumber(_character.Mail?.Messages.Count ?? 0);
                 case "correos_sin_leer":
@@ -2520,6 +2529,33 @@ namespace MistakesLife.Core.Events
                         phone.Uninstall(appId);
                     }
 
+                    return Value.Null;
+                case LieDownloadMethod:
+                case CanLieMethod:
+                {
+                    string lieAppId = EventScope.SingleText("jugador." + method, args);
+                    Content.AppDefinition lieApp = ((EventScope)scope).Content.App(lieAppId)
+                        ?? throw new ScriptException($"jugador.{method}('{lieAppId}'): esa app no existe.");
+                    bool canLie = Devices.AppStoreRules.CanLie(((EventScope)scope).World, _character, lieApp);
+                    if (method == CanLieMethod)
+                    {
+                        return Value.FromBool(canLie);
+                    }
+
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    if (!canLie)
+                    {
+                        throw new ScriptException($"jugador.{method}('{lieAppId}'): no le falta edad, no tiene celular o la app revisa la edad (revisa jugador.puede_mentir_edad).");
+                    }
+
+                    Devices.AppStoreRules.DownloadLying(((EventScope)scope).World, ((EventScope)scope).Content, _character, lieAppId);
+                    return Value.Null;
+                }
+
+                case "borrar_apps_edad_falsa":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.borrar_apps_edad_falsa");
+                    Devices.AppStoreRules.RemoveUnderageApps(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
                 case HasAppMethod:
                     return Value.FromBool(_character.Phone?.Has(EventScope.SingleText("jugador." + method, args)) ?? false);

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "semilla.vitrina.celular_3_meses",
+    "tipo": "positiva",
+    "fuerza": 100,
+    "vence_anios": 2,
+    "dormir_min_semanas": 13,
+    "condiciones": "!jugador.tiene_celular"
+  },
+  {
+    "id": "semilla.vitrina.celular_6_meses",
+    "tipo": "positiva",
+    "fuerza": 100,
+    "vence_anios": 2,
+    "dormir_min_semanas": 26,
+    "condiciones": "!jugador.tiene_celular"
+  }
+]

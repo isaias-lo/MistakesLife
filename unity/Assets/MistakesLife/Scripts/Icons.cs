@@ -148,6 +148,36 @@ namespace MistakesLife.Unity
                 case Help:
                     return new VectorIcon().StrokeCircle(12f, 12f, 9f).Stroke("M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5").Stroke("M12 16.5v.5");
 
+                // MiTubo, la app de videos (boceto v3, 11-12-2026): la barra de abajo y los botones del video.
+                case "mitubo.inicio":
+                    return new VectorIcon().Stroke("M4 11 12 4.5l8 6.5").Stroke("M6 9.8V19h12V9.8").Stroke("M10 19v-5h4v5");
+                case "mitubo.cortos":
+                    return new VectorIcon().StrokeRect(7f, 3.5f, 10f, 17f, 2.5f).Fill("M10.5 9.3v5.4l4.3-2.7z");
+                case "mitubo.crear":
+                    return new VectorIcon().StrokeCircle(12f, 12f, 8.5f).Stroke("M12 8v8").Stroke("M8 12h8");
+                case "mitubo.suscripciones":
+                    return new VectorIcon().StrokeRect(3.5f, 8f, 17f, 12f, 2.2f).Stroke("M6.5 5h11").Fill("M10.5 11.3v5.4l4.3-2.7z");
+                case "mitubo.tu":
+                    return new VectorIcon().StrokeCircle(12f, 8.5f, 3.6f).Stroke("M5 20c0-4 3.1-6.5 7-6.5s7 2.5 7 6.5");
+                case "mitubo.buscar":
+                    return new VectorIcon().StrokeCircle(10.5f, 10.5f, 6f).Stroke("M15 15l5 5", 2.2f);
+                case "mitubo.campana":
+                    return new VectorIcon().Stroke("M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z").Stroke("M10 20.5a2 2 0 0 0 4 0");
+                case "mitubo.megusta":
+                    return new VectorIcon().Stroke("M4.5 10.5h3v9h-3z").Stroke("M7.5 10.5l4-6.5c1.3 0 2.2 1 2 2.3l-.6 3.2h5.3c1 0 1.8 1 1.5 2l-1.6 6.5c-.2.8-.9 1.5-1.8 1.5H7.5");
+                case "mitubo.megusta.dado":
+                    return new VectorIcon().Fill("M4.5 10.5h3v9h-3z").Fill("M7.5 10.5l4-6.5c1.3 0 2.2 1 2 2.3l-.6 3.2h5.3c1 0 1.8 1 1.5 2l-1.6 6.5c-.2.8-.9 1.5-1.8 1.5H7.5z");
+                case "mitubo.compartir":
+                    return new VectorIcon().Stroke("M14 5l6 6-6 6").Stroke("M20 11h-8a7 7 0 0 0-7 7v1");
+                case "mitubo.apoyar":
+                    return new VectorIcon().StrokeCircle(12f, 12f, 8.5f).Stroke("M14.5 9.3c-.5-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2 0 2.8 5 1.5 5 4.3 0 1.2-1.1 2-2.5 2-1.1 0-2.1-.5-2.6-1.5").Stroke("M12 6v1.6").Stroke("M12 16.4V18");
+                case "mitubo.candado":
+                    return new VectorIcon().StrokeRect(5.5f, 10.5f, 13f, 10f, 2f).Stroke("M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5").Stroke("M12 14.5v2");
+                case "mitubo.listo":
+                    return new VectorIcon().Stroke("M5 12.5l4.5 4.5L19 7.5", 2.2f);
+                case "mitubo.abajo":
+                    return new VectorIcon().Stroke("M7 10l5 5 5-5", 2f);
+
                 // Barras de la vida: dibujo blanco que va sobre el círculo de color (boceto S1Filas).
                 case "barra.felicidad":
                     return new VectorIcon().StrokeCircle(12f, 12f, 7.5f).FillCircle(9.3f, 10.3f, 1.1f).FillCircle(14.7f, 10.3f, 1.1f)
