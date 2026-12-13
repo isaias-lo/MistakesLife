@@ -177,7 +177,8 @@
         "efectos": [
           "jugador.dinero -= precio(100000)",
           "semilla('semilla.te_prestaron_plata').testigo.confianza += 8",
-          "semilla('semilla.te_prestaron_plata').testigo.carino += 3"
+          "semilla('semilla.te_prestaron_plata').testigo.carino += 3",
+          "plantar('semilla.nace.te_pide_plata', persona)"
         ]
       },
       {

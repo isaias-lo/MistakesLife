@@ -272,6 +272,14 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(MistakesLife.Core.Health.SickLeaveRules.CanAppeal(_character));
                 case "invalidez_paso":
                     return Value.FromText(MistakesLife.Core.Health.DisabilityRules.Step(_character));
+                case "remate_paso":
+                    // D7b-3d: lo que espera de la cobranza o el juicio por el dividendo ('cobranza', 'receptor', 'aviso', 'remate' o '').
+                    return Value.FromText(Economy.HomeForeclosureRules.Due(((EventScope)scope).World, _character) ?? string.Empty);
+                case "puede_pagar_atrasados_casa":
+                    return Value.FromBool(Economy.HomeForeclosureRules.CanCatchUp(((EventScope)scope).Content, _character));
+                case "atrasados_casa":
+                    // Lo que tiene que pagar para ponerse al día con el dividendo, en pesos de hoy.
+                    return Value.FromNumber((double)Economy.HomeForeclosureRules.ToCatchUp(((EventScope)scope).Content, _character));
                 case "noche_paso":
                     // D8-E2: lo que espera de su última noche afuera ('vuelta', 'hurto', 'asalto', 'caida', 'choque' o '').
                     return Value.FromText(MistakesLife.Core.Night.NightRules.Step(_character));
@@ -325,6 +333,10 @@ namespace MistakesLife.Core.Events
                     return Value.FromText(_character.Disability?.SequelId ?? string.Empty);
                 case "riesgo_caida_casa":
                     return Value.FromNumber(MistakesLife.Core.Health.DisabilityAidRules.HomeFallRisk(((EventScope)scope).Content, _character));
+                case "traslado":
+                    // Los tiempos libres que se lleva el viaje a la pega o al estudio desde su comuna (D7a).
+                    return Value.FromNumber(Economy.ListingRules.CommuteAfternoons(((EventScope)scope).Content, _character));
+                case "tiempo_libre":
                 case "tardes_libres":
                     return Value.FromNumber(FreeTimeRules.Left(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "companeros":
@@ -657,6 +669,11 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)_character.LastDebtPayment);
                 case "moroso":
                     return Value.FromBool(_character.Delinquent);
+                case "gano_con_dato":
+                    // Tanda 3 de cartas: compró o vendió con un dato de adentro y le fue bien (el dato que
+                    // todavía recuerda la bolsa, del último año).
+                    return Value.FromBool(((EventScope)scope).World.StockMarkets
+                        .Any(m => m.Tips.Any(t => t.ToId == _character.Id && t.Inside && t.Gain > 0)));
                 case "puede_repactar":
                     return Value.FromBool(Economy.DebtSystem.CanReschedule(_character, Debts(scope)));
                 case "meses_cotizados":
@@ -2029,6 +2046,18 @@ namespace MistakesLife.Core.Events
                         return Value.Null;
                     }
 
+                case "pagar_atrasados_casa":
+                    // D7b-3d (idea 5): paga lo atrasado del dividendo o todo lo que cobra el juicio; si no le alcanza, nada.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Economy.HomeForeclosureRules.CatchUp(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "remate_responder":
+                    // D7b-3d: cierra el momento de la cobranza o el remate que esperaba.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Economy.HomeForeclosureRules.Answer(_character);
+                    return Value.Null;
                 case "terminar_noche":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador." + method);

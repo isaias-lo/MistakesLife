@@ -211,6 +211,13 @@ namespace MistakesLife.Core.Content
         public NightDefinition? Night { get; set; }
 
         /// <summary>
+        /// El tiempo libre del país (12-12-2026): la base del mes, el tope y lo que se lleva cada
+        /// cosa de la vida. Si falta, el jugador no tiene tiempo libre que gastar.
+        /// </summary>
+        [JsonProperty("tiempo_libre")]
+        public FreeTimeDefinition? FreeTime { get; set; }
+
+        /// <summary>
         /// Las uniones que la ley del país reconoce (por ejemplo "union.chile.matrimonio"
         /// y "union.chile.auc"), para jugador.unirse('union.x'). Cómo se termina cada una
         /// (un divorcio en el juzgado, un aviso en el Registro Civil) lo dicen sus eventos.
