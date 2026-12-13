@@ -48,7 +48,7 @@
   "ahorro.argentina.money_market.ganas": "Lo sacás en el día y gana algo: {0} más que la caja en un año",
   "ahorro.argentina.money_market.pierdes": "Paga menos que la inflación: tu plata pierde un poco de a poco",
   "correo.argentina.banco.bienvenida.asunto": "Te damos la bienvenida: tu cuenta ya está activa",
-  "correo.argentina.banco.bienvenida": "Tu cuenta quedó abierta. Te adjuntamos el contrato, tu número de cuenta y tu CBU. Desde hoy podés ver tus movimientos en la app de tu banco.",
+  "correo.argentina.banco.bienvenida": "Tu cuenta quedó abierta. Te adjuntamos el contrato, tu número de cuenta y tu CBU. Para ver tus movimientos, bajá nuestra app desde Vitrina.",
   "correo.argentina.banco.solicitud_rechazada.asunto": "Respuesta a tu solicitud",
   "correo.argentina.banco.solicitud_rechazada": "Revisamos tu solicitud y por ahora no pudimos aprobarla, porque no cumplís los requisitos de ese producto. Podés volver a pedirlo cuando cambie tu situación.",
   "correo.argentina.banco.credito_aprobado.asunto": "Tu préstamo personal fue aprobado",

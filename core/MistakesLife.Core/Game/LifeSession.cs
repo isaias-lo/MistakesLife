@@ -805,6 +805,20 @@ namespace MistakesLife.Core.Game
             Economy.HomeVisitRules.Schedule(World, Content, World.Player, listingId);
         }
 
+        /// <summary>El jugador baja una app de Vitrina (si cumple lo que pide). Ver <see cref="Devices.AppStoreRules"/>.</summary>
+        public void DownloadApp(string appId)
+        {
+            RequireNoPending();
+            Devices.AppStoreRules.Download(World, Content, World.Player, appId);
+        }
+
+        /// <summary>El jugador baja una app de Vitrina poniendo que nació antes (con sus riesgos).</summary>
+        public void DownloadAppLying(string appId)
+        {
+            RequireNoPending();
+            Devices.AppStoreRules.DownloadLying(World, Content, World.Player, appId);
+        }
+
         /// <summary>El jugador se queda con la casa que ya vio (D7b-1b).</summary>
         public void ChooseHome()
         {

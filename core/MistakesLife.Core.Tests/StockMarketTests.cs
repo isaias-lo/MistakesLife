@@ -365,13 +365,17 @@ namespace MistakesLife.Core.Tests
             {
                 PhoneRules.GivePhone(session.World, Content, player);
             }
+
+            // Vitrina (parte 2): Mercado se baja; tu vida te la sugiere con cuenta y 18 años.
+            Assert.Contains(AppStoreRules.Suggestions(session.World, Content, player), s => s.AppId == StockMarketRules.AppId);
+            session.DownloadApp(StockMarketRules.AppId);
             Play(session, 3);
             player.Money = 5000000m;
             return session;
         }
 
         [Fact]
-        public void Mercado_ApareceEnElCelularDesdeLos18_SinInstalarla()
+        public void Mercado_SeBajaDeVitrinaDesdeLos18()
         {
             LifeSession session = WithApp();
             var presenter = new LifePresenter(session);
@@ -381,6 +385,7 @@ namespace MistakesLife.Core.Tests
             var young = new LifeSession(Content, 5, "pais.chile");
             new Simulation.WeekCycle().AdvanceWeeks(young.World, 16 * GameDate.WeeksPerYear, out _);
             PhoneRules.GivePhone(young.World, Content, young.World.Player);
+            young.World.Player.Phone!.Install(StockMarketRules.AppId);
             Assert.DoesNotContain(new LifePresenter(young).Phone().Apps, a => a.AppId == StockMarketRules.AppId);
             Assert.Null(new LifePresenter(young).Mercado());
         }

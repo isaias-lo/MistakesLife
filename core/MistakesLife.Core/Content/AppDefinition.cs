@@ -39,6 +39,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("en_vitrina")]
         public bool Listed { get; set; } = true;
 
+        /// <summary>
+        /// Si es una app que usa tu gente (mensajes, fotos, videos, música): Vitrina muestra las
+        /// caras de 2 o 3 personas de tu gente con edad para usarla y te la sugiere al cumplir la edad.
+        /// </summary>
+        [JsonProperty("de_tu_gente")]
+        public bool Social { get; set; }
+
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
     }

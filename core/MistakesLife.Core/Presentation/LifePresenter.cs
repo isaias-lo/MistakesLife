@@ -2232,33 +2232,15 @@ namespace MistakesLife.Core.Presentation
             int unread = player.Mail?.UnreadCount ?? 0;
             var apps = new List<AppView>();
             var installed = new List<string>(player.Phone?.Apps ?? (IReadOnlyList<string>)Array.Empty<string>());
-            // La app de tu banco viene con la cuenta (D6-1d): sin cuenta no hay app del banco.
-            installed.Remove(AppView.BankAppId);
-            if (player.Phone != null && player.Account != null)
-            {
-                installed.Add(AppView.BankAppId);
-            }
 
-            // El portal de empleo (D15-3d) aparece mientras buscas trabajo, si tu país tiene uno.
+            // Vitrina (parte 2, 13-12-2026): el celular muestra solo lo que bajaste; nada aparece solo.
+            // Una app que ya no sirve se esconde: la del banco sin cuenta y Mercado en un país sin bolsa.
             JobPortalDefinition? jobPortal = JobPortalRules.Definition(Session.Content, player);
-            if (player.Phone != null && jobPortal != null && player.HasFlag(JobSearchRules.SearchingFlag) && !installed.Contains(jobPortal.AppId))
-            {
-                installed.Add(jobPortal.AppId);
-            }
-
-            // La app de casas (D7b-1a: "Mi Techo" en Chile) está desde los 18, si tu país tiene casas a la venta.
             PurchaseTermsDefinition? purchase = PurchaseRules.Terms(Session.Content, player);
-            if (purchase != null && PurchaseRules.HasApp(Session.World, Session.Content, player) && !installed.Contains(purchase.AppId))
-            {
-                installed.Add(purchase.AppId);
-            }
-
-            // Mercado (D9c) está desde la edad de la corredora, si tu país tiene bolsa.
-            installed.Remove(StockMarketRules.AppId);
-            if (StockMarketRules.HasApp(Session.World, Session.Content, player))
-            {
-                installed.Add(StockMarketRules.AppId);
-            }
+            installed.RemoveAll(appId =>
+                (appId == AppView.BankAppId && player.Account == null)
+                || (appId == StockMarketRules.AppId && !StockMarketRules.HasApp(Session.World, Session.Content, player)));
+            int vitrinaNew = Devices.AppStoreRules.Suggestions(Session.World, Session.Content, player).Count(s => s.FromLife);
 
             foreach (string appId in installed)
             {
@@ -2268,6 +2250,7 @@ namespace MistakesLife.Core.Presentation
                     : appId == Devices.InstanteSystem.AppId ? (player.Instante?.UnseenLikes ?? 0) + (player.Instante?.Offers.Count ?? 0)
                     : appId == JobCallRules.AppId ? (JobCallRules.CanCallBack(Session.World, player) ? 1 : 0)
                     : appId == Devices.FlechazoRules.AppId ? player.Flechazo?.UnseenMatches ?? 0
+                    : appId == Devices.AppStoreRules.AppId ? vitrinaNew
                     : 0;
                 // Las apps que cambian por país llevan su marca, para su logo (07-12-2026). La del banco
                 // lleva el nombre de tu banco bajo el ícono ("Tapp"), como en un celular de verdad.

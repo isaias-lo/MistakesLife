@@ -1,6 +1,7 @@
 using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
+using MistakesLife.Core.Devices;
 using MistakesLife.Core.Economy;
 using MistakesLife.Core.Events;
 using MistakesLife.Core.Game;
@@ -226,6 +227,7 @@ namespace MistakesLife.Core.Tests
             world.Player.Money = 100000;
             Run(world, "jugador.dar_celular()");
             Run(world, "jugador.abrir_cuenta('banco.chile.tapp')");
+            session.DownloadApp(AppView.BankAppId);
             var presenter = new LifePresenter(session);
             presenter.TakeNotices();
 
@@ -284,6 +286,8 @@ namespace MistakesLife.Core.Tests
             world.Player.Money = 100000;
             Run(world, "jugador.dar_celular()");
             Run(world, "jugador.abrir_cuenta('banco.chile.tapp')");
+            session.DownloadApp(AppView.BankAppId);
+            session.DownloadApp("app.mi_techo");
             var presenter = new LifePresenter(session);
 
             // Bajo el ícono va el nombre de tu banco, y su marca elige el logo (07-12-2026).
@@ -306,6 +310,7 @@ namespace MistakesLife.Core.Tests
             world.Player.Money = 100000;
             Run(world, "jugador.dar_celular()");
             Run(world, "jugador.abrir_cuenta('banco.chile.nacional')");
+            session.DownloadApp(AppView.BankAppId);
             var presenter = new LifePresenter(session);
             Assert.False(Assert.Single(presenter.Phone().Apps, a => a.IsBank).Late);
 
@@ -342,6 +347,16 @@ namespace MistakesLife.Core.Tests
             Assert.Null(presenter.BankApp());
 
             Run(world, "jugador.abrir_cuenta('banco.chile.nacional')");
+
+            // Vitrina (parte 2): la app no aparece sola. El banco te pide bajarla y Vitrina lo marca.
+            Assert.DoesNotContain(presenter.Phone().Apps, a => a.IsBank);
+            int waiting = Assert.Single(presenter.Phone().Apps, a => a.AppId == AppStoreRules.AppId).Unread;
+            VitrinaAppView suggested = Assert.Single(presenter.Vitrina()!.ForYou, a => a.AppId == AppView.BankAppId);
+            Assert.Equal("Tu banco te pidió bajarla", suggested.Reason);
+            Assert.Equal("Banco Nacional", suggested.Name);
+            presenter.DownloadApp(AppView.BankAppId);
+            Assert.Equal(waiting - 1, Assert.Single(presenter.Phone().Apps, a => a.AppId == AppStoreRules.AppId).Unread);
+            Assert.DoesNotContain(presenter.Vitrina()!.ForYou, a => a.AppId == AppView.BankAppId);
             AppView app = Assert.Single(presenter.Phone().Apps, a => a.IsBank);
             Assert.Equal(0, app.Unread);
             Assert.Empty(presenter.BankApp()!.Notices);

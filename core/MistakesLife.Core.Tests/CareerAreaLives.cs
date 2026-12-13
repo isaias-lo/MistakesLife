@@ -1332,6 +1332,8 @@ namespace MistakesLife.Core.Tests
                 }
 
                 Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 player.Routine = new Life.Routine("libre");
                 Economy.SaleListing? listing = Economy.PurchaseRules.Listings(world, content, player, "comuna.la_matanza").FirstOrDefault();
                 if (listing == null || !Economy.HomeVisitRules.CanSchedule(world, content, player))
@@ -1475,6 +1477,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Devices.PhoneRules.CreateMail(world, player);
                 if (player.Account == null)
                 {
@@ -1601,6 +1605,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Economy.StockMarket market = Economy.StockMarketRules.Ensure(world, content, "pais.chile")!;
                 Content.StockMarketDefinition definition = content.GetCountry("pais.chile").Economy!.StockMarket!;
                 Economy.StockQuote quote = market.Quotes.Values.Where(q => q.CompanyId.HasValue && definition.Instrument(q.InstrumentId)!.IsShare).OrderBy(q => q.InstrumentId).ElementAt(i % 5);
@@ -1678,6 +1684,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 player.Job = new Economy.Job(Economy.JobKind.Employee, 1500000m, 1) { MonthsInJob = 24 };
                 player.LastPayslip = new Economy.Payslip(world.Date, Economy.JobKind.Employee, 1500000m, new List<Economy.PayslipLine>(), 1500000m);
                 if (player.Account == null)
@@ -1750,6 +1758,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
                 player.Chats ??= new Devices.ChatInbox(world.Journal.Count);
                 if (player.Account == null)
@@ -1874,6 +1884,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
                 player.Chats ??= new Devices.ChatInbox(world.Journal.Count);
                 if (player.Account == null || player.Account.BankId != "banco.argentina.patria")

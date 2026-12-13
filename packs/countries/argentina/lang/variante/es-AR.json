@@ -851,5 +851,13 @@
   "evento.testamento.olografo": "Te sentás a la mesa con una hoja en blanco. Para que valga, tu testamento tiene que ir escrito entero de tu puño y letra, con la fecha y tu firma.",
   "opcion.testamento.olografo.firmar": "Lo escribís entero, le ponés la fecha y lo firmás.",
   "opcion.testamento.olografo.todavia_no": "Todavía no. Guardás la hoja en blanco.",
-  "diario.testamento.firmado": "Firmaste tu testamento. Nadie va a saber lo que dice hasta que mueras."
+  "diario.testamento.firmado": "Firmaste tu testamento. Nadie va a saber lo que dice hasta que mueras.",
+  "app.flechazo.vitrina": "Citas: perfiles cerca tuyo.",
+  "app.mi_techo.vitrina": "Casas y deptos para comprar o alquilar.",
+  "vitrina.motivo.portal": "Estás buscando laburo: los avisos están acá",
+  "vitrina.motivo.casas": "Ya tenés edad para buscar dónde vivir",
+  "vitrina.motivo.mercado": "Tenés cuenta y edad para invertir",
+  "vitrina.pide.edad_faltan": "Tener {0} años · tenés {1}",
+  "vitrina.mentir.bueno": "La tenés hoy, como tus amigos",
+  "vitrina.mentir.malo.papas": "Si tu mamá o tu papá se entera, te puede sacar el celular por meses"
 }

@@ -637,6 +637,48 @@ namespace MistakesLife.Core.Saving
             // 110 → 111: tu testamento (idea 18). Un guardado no tiene testamento firmado ni por firmar, y sus herencias
             // se leen sin el testamento de quien murió ni parte para una fundación.
             [110] = save => { },
+
+            // 111 → 112: Vitrina, parte 2. Las apps ya no aparecen solas: se bajan. Para que nadie pierda
+            // lo que veía, los celulares guardados reciben Vitrina y las apps que antes salían solas: la
+            // del banco si tiene cuenta, el portal si está buscando trabajo, y la de casas y Mercado
+            // desde los 18 (Chile y Argentina las tienen).
+            [111] = save =>
+            {
+                int week = (int?)save.SelectToken("world.week") ?? 0;
+                foreach (JObject character in save.SelectTokens("world.characters[*]").OfType<JObject>())
+                {
+                    if (!(character["phone"] is JObject phone) || !(phone["apps"] is JArray apps))
+                    {
+                        continue;
+                    }
+
+                    void Install(string appId)
+                    {
+                        if (!apps.Any(a => (string?)a == appId))
+                        {
+                            apps.Add(appId);
+                        }
+                    }
+
+                    Install("app.vitrina");
+                    if (character["account"] is JObject)
+                    {
+                        Install("app.banco");
+                    }
+
+                    if (character["flags"] is JArray flags && flags.Any(f => (string?)f == "buscando_trabajo"))
+                    {
+                        Install("app.vacante");
+                    }
+
+                    int age = (week - ((int?)character["birthWeek"] ?? week)) / 52;
+                    if (age >= 18)
+                    {
+                        Install("app.mi_techo");
+                        Install("app.mercado");
+                    }
+                }
+            },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
