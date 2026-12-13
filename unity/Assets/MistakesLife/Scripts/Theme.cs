@@ -364,6 +364,25 @@ namespace MistakesLife.Unity
         /// <summary>Un puntito del contador de tardes ya usado (los que quedan van en amarillo).</summary>
         public static readonly Color DotUsed = UiFactory.Hex(0x3A3530);
 
+        // ─── Tiempo libre (12-12-2026: Isaias eligió el reloj de la tarde y el rosa de la tarde, color 3) ───
+        // Un solo color en todo el juego para el tiempo libre: el número de la cabecera, el costo de
+        // cada acción y de cada respuesta de las cartas. Siempre va con el reloj: el color nunca solo.
+
+        /// <summary>Rosa de la tarde: el tiempo libre (#F4A3A8 en oscuro; #A8434B, más hondo, en claro para que se lea).</summary>
+        public static Color FreeTime => LightMode ? UiFactory.Hex(0xA8434B) : UiFactory.Hex(0xF4A3A8);
+
+        /// <summary>Texto y reloj sobre una ficha rosa llena.</summary>
+        public static Color FreeTimeOnChip => LightMode ? UiFactory.Hex(0xFFF6F3) : UiFactory.Hex(0x191613);
+
+        /// <summary>Fondo suave rosa: la pestaña elegida, la caja del total, lo que devuelve tiempo.</summary>
+        public static Color FreeTimeSoft => LightMode ? new Color(0.659f, 0.263f, 0.294f, 0.12f) : new Color(0.957f, 0.639f, 0.659f, 0.14f);
+
+        /// <summary>Un tiempo libre ya usado este mes: el reloj apagado.</summary>
+        public static Color FreeTimeUsed => LightMode ? UiFactory.Hex(0xD9CFC4) : UiFactory.Hex(0x3A3530);
+
+        /// <summary>La raya de lo que se lleva tiempo en "A qué se va" (tinta apagada, para que el rosa sea lo tuyo).</summary>
+        public static Color FreeTimeTaken => LightMode ? UiFactory.Hex(0x8F8A83) : UiFactory.Hex(0x5A534B);
+
         // ─── Tu gente ───
 
         /// <summary>Texto y fichas sobre la franja ciruela de Tu gente.</summary>

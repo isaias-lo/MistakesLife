@@ -730,7 +730,10 @@ namespace MistakesLife.Core.Presentation
                 string? blocked = canAfford ? null : left < action.Afternoons ? T("ui.barrio.no_alcanza.tardes") : T("ui.barrio.no_alcanza.plata");
                 bool alone = mine.Any(o => o.Person == null);
                 int people = mine.Count(o => o.Person != null);
-                views.Add(new PlaceActivityView(action.Id, WithPerson(T(action.Id), (string?)null), T(action.WhyKey), costs, gives, canAfford, blocked, alone, action.With != null, people));
+                views.Add(new PlaceActivityView(action.Id, WithPerson(T(action.Id), (string?)null), T(action.WhyKey), costs, gives, canAfford, blocked, alone, action.With != null, people)
+                {
+                    FreeTimeCost = action.Afternoons,
+                });
             }
 
             return views;
@@ -1611,7 +1614,7 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
-            int total = Life.FreeTimeRules.Total(Session.Content, player);
+            int total = Life.FreeTimeRules.Total(Session.World, Session.Content, player);
             int left = Life.FreeTimeRules.Left(world, Session.Content, player);
             string month = T("ui.mes." + world.Date.Month);
             string label = left == 1 ? Text("ui.tardes.una", month) : Text("ui.tardes.varias", left, month);
@@ -1651,7 +1654,10 @@ namespace MistakesLife.Core.Presentation
                     WithPerson(T(o.Definition.WhyKey), o.Person),
                     o.Definition.Effects.Select(p => Change(p.Key, p.Value, o.Person)).ToList(),
                     o.Definition.Afternoons == 1 ? T("ui.tardes.costo_una") : Text("ui.tardes.costo", o.Definition.Afternoons),
-                    Life.ActionRules.CanAfford(world, Session.Content, player, o.Definition)))
+                    Life.ActionRules.CanAfford(world, Session.Content, player, o.Definition))
+                {
+                    FreeTimeCost = o.Definition.Afternoons,
+                })
                 .ToList();
         }
 
@@ -1668,7 +1674,8 @@ namespace MistakesLife.Core.Presentation
                 WithPerson(T(action.Id), person),
                 WithPerson(T(person == null && action.Alone ? action.AloneResultKey : outcome.Accepted ? action.ResultKey : action.DeclinedKey), person),
                 outcome.Changes.Select(c => Change(c.Key, c.Delta, person)).ToList(),
-                FreeTime()!);
+                FreeTime()!,
+                outcome.Tired ? T("ui.tiempo_libre.a_medias") : null);
         }
 
         /// <summary>
