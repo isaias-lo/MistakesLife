@@ -34,5 +34,8 @@
   "ui.lo_que_paso.costumbre": "Quedó como costumbre: la próxima vez respondes así solo.",
   "ui.lo_que_paso.quitar_costumbre": "Mejor no, preguntarme siempre",
   "ui.carta.volver": "Toca el fondo otra vez para volver a la carta",
-  "ui.carta.intuicion": "Tu intuición: la elegiste la otra vez"
+  "ui.carta.intuicion": "Tu intuición: la elegiste la otra vez",
+  "ui.carta.tiempo_libre": "Tiempo libre {0}",
+  "ui.carta.efecto.tiempo_libre.uno": "Usa 1 tiempo libre",
+  "ui.carta.efecto.tiempo_libre": "Usa {0} tiempos libres"
 }

@@ -570,7 +570,14 @@ namespace MistakesLife.Unity
                 UiFactory.Label(row, activity.Why, TextSize.Note, Theme.PaperMutedInk);
             }
 
-            var chips = activity.Costs.Select(c => new ChangeView(c, false)).Concat(activity.Gives.Select(g => new ChangeView(g, true))).ToList();
+            // El tiempo libre que gasta va con su reloj rosa (12-12-2026); el resto, en fichas.
+            if (activity.FreeTimeCost > 0)
+            {
+                Pieces.FreeTimeChipLine(row, activity.FreeTimeCost.ToString(), filled: activity.CanAfford);
+            }
+
+            var chips = activity.Costs.Skip(activity.FreeTimeCost > 0 ? 1 : 0).Select(c => new ChangeView(c, false))
+                .Concat(activity.Gives.Select(g => new ChangeView(g, true))).ToList();
             ActionsScreen.Chips(row, chips);
             if (activity.Blocked != null)
             {

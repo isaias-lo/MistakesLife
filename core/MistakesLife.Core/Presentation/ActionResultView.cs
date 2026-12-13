@@ -5,8 +5,9 @@ namespace MistakesLife.Core.Presentation
     /// <summary>Lo que pasó al hacer algo con el tiempo parado, al tiro (D3): qué hiciste, cómo te fue y lo que cambió.</summary>
     public sealed class ActionResultView
     {
-        public ActionResultView(string dateLabel, string title, string text, IReadOnlyList<ChangeView> changes, FreeTimeView freeTime)
+        public ActionResultView(string dateLabel, string title, string text, IReadOnlyList<ChangeView> changes, FreeTimeView freeTime, string? tiredNote = null)
         {
+            TiredNote = tiredNote;
             DateLabel = dateLabel;
             Title = title;
             Text = text;
@@ -26,7 +27,10 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Lo que cambió de verdad (en verde lo que subió bien, en rojo lo que costó).</summary>
         public IReadOnlyList<ChangeView> Changes { get; }
 
-        /// <summary>Las tardes libres que quedan después.</summary>
+        /// <summary>Los tiempos libres que quedan después.</summary>
         public FreeTimeView FreeTime { get; }
+
+        /// <summary>Si estabas cansado: "Estabas sin energía: te salió a medias" (o null).</summary>
+        public string? TiredNote { get; }
     }
 }
