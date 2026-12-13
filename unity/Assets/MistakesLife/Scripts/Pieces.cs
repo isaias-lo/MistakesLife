@@ -468,9 +468,10 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Una decisión de la costumbre: la foto carnet de quien estaba (o el ícono del diario si fue sin
-        /// nadie), el mes, lo que hiciste y un timbre chico que dice por qué. El color acompaña, nunca va solo.
+        /// nadie), el mes, lo que hiciste y un timbre chico que dice por qué; si salió de cómo eres, al lado el
+        /// rasgo que pesó en palabras (idea 40). El color acompaña, nunca va solo.
         /// </summary>
-        public static RectTransform HabitLine(Transform parent, Texture? face, string month, string choice, string reason, bool asLastTime)
+        public static RectTransform HabitLine(Transform parent, Texture? face, string month, string choice, string reason, bool asLastTime, string trait = "")
         {
             RectTransform row = Line(parent, "Costumbre");
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
@@ -523,7 +524,18 @@ namespace MistakesLife.Unity
             frame.raycastTarget = false;
             TextMeshProUGUI word = UiFactory.Label(stamp, reason, TextSize.Note, stampInk, FontStyles.Bold, Face.Mono);
             KeepWhole(word);
-            UiFactory.Child(stampRow, "Resto").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (trait.Length > 0)
+            {
+                // Idea 40: al lado del timbre, el rasgo que pesó en palabras (nunca con número).
+                stampRow.GetComponent<HorizontalLayoutGroup>().spacing = 16;
+                TextMeshProUGUI why = UiFactory.Label(stampRow, trait, TextSize.Note, Theme.HabitYouInk, FontStyles.Italic);
+                why.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+            else
+            {
+                UiFactory.Child(stampRow, "Resto").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
             return row;
         }
 
@@ -541,10 +553,11 @@ namespace MistakesLife.Unity
         /// qué es; el color solo acompaña.
         /// </summary>
         /// <param name="people">Foto, "Con Sebastián" o "Tú solo", y "5 veces".</param>
+        /// <param name="trait">El rasgo que más pesó (idea 40), "Lo que más pesó: te cuesta decir que no"; vacío si ninguno.</param>
         public static RectTransform HabitYearCard(Transform parent, string kicker, int total, string totalLabel,
             string peopleTitle, IEnumerable<(Texture? Face, string Name, string Times)> people,
             string repeatTitle, string topChoice, string topTimes,
-            string whyTitle, string asLastLabel, int asLast, string byNatureLabel, int byNature)
+            string whyTitle, string asLastLabel, int asLast, string byNatureLabel, int byNature, string trait = "")
         {
             RectTransform card = Stack(parent, "Tu año por costumbre", 12);
             Image paper = card.gameObject.AddComponent<Image>();
@@ -604,6 +617,12 @@ namespace MistakesLife.Unity
             boxes.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
             HabitWhyBox(boxes, asLastLabel, asLast, Theme.HabitLastInk, Color.clear);
             HabitWhyBox(boxes, byNatureLabel, byNature, Theme.HabitYouInk, Theme.HabitYouBack);
+            if (trait.Length > 0)
+            {
+                // Idea 40: el rasgo que más pesó en el año, en frase (los rasgos nunca muestran número).
+                UiFactory.Label(card, trait, TextSize.Body, Theme.HabitYouInk, FontStyles.Italic);
+            }
+
             return card;
         }
 
