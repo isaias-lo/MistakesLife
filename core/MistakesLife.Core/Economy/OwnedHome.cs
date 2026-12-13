@@ -37,6 +37,9 @@ namespace MistakesLife.Core.Economy
         /// <summary>La venta de esta casa (D7b-3c), o null si no la estás vendiendo.</summary>
         public HomeSale? Sale { get; set; }
 
+        /// <summary>Si dejaste de pagar el dividendo: la cobranza, la demanda y el remate (D7b-3d), o null.</summary>
+        public HomeForeclosure? Foreclosure { get; set; }
+
         /// <summary>
         /// Quien te arrendó esta casa la última vez y todavía no le dejas tu referencia (idea 8), o null.
         /// Ver <see cref="TenantReviewRules"/>.
