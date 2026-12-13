@@ -375,6 +375,11 @@
     "peso": 5
   },
   {
+    "diario": "diario.testamento.firmado",
+    "titulo": "capitulo.testamento.firmado",
+    "peso": 4
+  },
+  {
     "diario": "diario.herencia.casa.conservar",
     "titulo": "capitulo.herencia.casa.conservar",
     "peso": 5

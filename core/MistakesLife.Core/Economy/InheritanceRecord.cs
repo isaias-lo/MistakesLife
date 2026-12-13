@@ -76,6 +76,15 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public string Keepsake { get; set; } = string.Empty;
 
+        /// <summary>
+        /// El testamento que firmó en vida quien murió (idea 18), para que su familia lea a quién eligió y por qué
+        /// (boceto D); null si no firmó uno en el juego.
+        /// </summary>
+        public Will? Will { get; set; }
+
+        /// <summary>Lo que recibió la fundación que eligió el testamento (idea 23), en pesos de esa semana.</summary>
+        public decimal FoundationShare { get; set; }
+
         /// <summary>Lo que dejó, sin las deudas.</summary>
         public decimal Assets => Cash + PensionFund + Home;
 

@@ -653,6 +653,8 @@ namespace MistakesLife.Unity.Editor
             count += Flechazo(content, folder);
             // D9c: Mercado, la app de inversiones: Hoy (oscuro y claro), la ficha de una empresa, comprar y Lo tuyo.
             count += Mercado(content, folder);
+            // MiTubo parte 1: la portada (oscuro y claro), el video de tu mamá con tu comentario, compartir y Tú.
+            count += MiTubo(content, folder);
 
             // Lo que puedes hacer con el tiempo parado: Estudios a los 14, con las tardes libres del mes.
             count += Actions(content, folder);
@@ -1178,6 +1180,47 @@ namespace MistakesLife.Unity.Editor
             MistakesLife.Core.Night.FraudRules.Claim(claim.Session.World, content, claim.Session.World.Player);
             count += CaptureScreen(content, claim, false, Path.Combine(folder, "pantalla-noche-reclamo.png"), night: "reclamo");
 
+            // D8-E2c-3: la invitación del grupo, dentro de Mensajito (puede tardar: el grupo invita unas veces al año).
+            LifePresenter invited = Copy();
+            invited.Session.World.Player.Routine = new MistakesLife.Core.Life.Routine("libre");
+            bool invitation = false;
+            for (int week = 0; week < 160 && !invitation && invited.Phase != LifePhase.Over; week++)
+            {
+                for (int moment = 0; moment < 20 && invited.Phase == LifePhase.Choosing && !invitation; moment++)
+                {
+                    // Una invitación que llegó sin plata para salir no sirve para la captura: se espera la que sigue.
+                    invitation = invited.Session.Pending?.EventId == "evento.chile.noche.invitacion"
+                        && invited.Session.Pending.AvailableOptions.Count >= 3;
+                    if (!invitation)
+                    {
+                        invited.Choose(0);
+                    }
+                }
+
+                if (!invitation && invited.Phase == LifePhase.Living)
+                {
+                    // Con plata en la cuenta, para que alcance para salir (si no, solo se puede quedar en la casa).
+                    MistakesLife.Core.Characters.Character guest = invited.Session.World.Player;
+                    if (guest.Money < 600000)
+                    {
+                        guest.Move(invited.Session.World.Date, "movimiento.prueba", 600000 - guest.Money);
+                    }
+
+                    invited.Session.Advance(1);
+                }
+            }
+
+            if (invitation)
+            {
+                count += CaptureScreen(content, invited, false, Path.Combine(folder, "pantalla-noche-invitacion.png"));
+                // Al responder "Hasta que cierren", la escena queda en el bar y debajo "Lo que pasó".
+                count += CaptureScreen(content, invited, false, Path.Combine(folder, "pantalla-noche-lo-que-paso.png"), answer: 0);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: no llegó la invitación del grupo; falta pantalla-noche-invitacion.png.");
+            }
+
             // D8-E2c-2, el juicio: la citación en el correo, la audiencia con quien juzga y la sentencia.
             LifePresenter court = Copy();
             MistakesLife.Core.Characters.Character accused = court.Session.World.Player;
@@ -1237,6 +1280,10 @@ namespace MistakesLife.Unity.Editor
                         if (WaitForMoment(court, "evento.chile.noche.fraude_sentencia", 20))
                         {
                             count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-juicio-sentencia.png"));
+                            // La noche queda en Tu historia como una parada, con cómo terminó (11-12-2026).
+                            court.Choose(court.FraudVerdict()!.Position);
+                            LifeLineEntryView? nightStop = court.LifeLine().Entries.LastOrDefault(e => e.Tag == court.Text("ui.vida_linea.etiqueta.noche"));
+                            count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-noche-historia.png"), lifeLineYear: nightStop?.Year ?? -1);
                         }
                     }
                 }
@@ -2252,6 +2299,107 @@ namespace MistakesLife.Unity.Editor
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + ".png"), phone: PhoneCapture.JobPortal);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-aviso.png"), phone: PhoneCapture.JobPosting);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-postulaciones.png"), phone: PhoneCapture.JobApplications);
+            return count;
+        }
+
+        /// <summary>El video que se abre en las capturas de MiTubo.</summary>
+        private static string _mituboVideo = string.Empty;
+
+        /// <summary>
+        /// MiTubo parte 1 (ver gratis): una vida de 22 años en Chile con celular, MiTubo y Mensajito.
+        /// Su mamá y alguien más de su gente tienen canal con videos. La portada en oscuro y en claro;
+        /// el video de su mamá con me gusta, suscrita y comentado (con la respuesta); el panel para
+        /// compartir; y Tú, con lo que más mira.
+        /// </summary>
+        private static int MiTubo(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, "carrera.software.", 22) || !Settle(life, content, "carrera.software."))
+            {
+                Debug.LogWarning("Capturas: la vida no llegó a los 22; no sale pantalla-mitubo.png.");
+                return 0;
+            }
+
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            var scope = new EventScope(life.Session.World, content, player, null, readOnly: false);
+            if (player.Phone == null)
+            {
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+            }
+
+            Effect.Parse("jugador.instalar_app('app.mitubo')").Apply(scope);
+            Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
+            var random = new MistakesLife.Core.Randomness.GameRandom(11);
+            var people = MistakesLife.Core.Devices.MiTuboRules.People(life.Session.World, player)
+                .Where(p => p.IsAlive && p.AgeInYears(life.Session.World.Date) >= MistakesLife.Core.Devices.MiTuboRules.AccountAge)
+                .OrderBy(p => p.Id == player.MotherId ? 0 : 1).ThenBy(p => p.Id)
+                .Take(2)
+                .ToList();
+            if (people.Count == 0)
+            {
+                Debug.LogWarning("Capturas: la vida de MiTubo no tiene gente; no sale pantalla-mitubo.png.");
+                return 0;
+            }
+
+            foreach (MistakesLife.Core.Characters.Character person in people)
+            {
+                if (person.MiTuboChannel == null)
+                {
+                    MistakesLife.Core.Devices.MiTuboSystem.Open(life.Session.World, content, person, random);
+                }
+            }
+
+            AdvanceSettled(life, content, 6);
+            foreach (MistakesLife.Core.Characters.Character person in people)
+            {
+                MistakesLife.Core.Devices.MiTuboSystem.Upload(life.Session.World, content, person, random);
+            }
+
+            AdvanceSettled(life, content, 1);
+            if (!Settle(life, content, "carrera.software.") || life.MiTubo() == null)
+            {
+                Debug.LogWarning("Capturas: no hay MiTubo en el celular; no sale pantalla-mitubo.png.");
+                return 0;
+            }
+
+            // Lo que mira: unos videos de su tema (así la portada y Tú muestran lo que le interesa).
+            foreach (MiTuboCardView seen in life.MiTubo()!.Videos.Where(v => v.Figure == null).Take(4))
+            {
+                life.WatchMiTubo(seen.Key);
+            }
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo.png"), phone: PhoneCapture.MiTuboHome);
+            MiTuboScreen.ScrollForCapture = "cortos";
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-cortos.png"), phone: PhoneCapture.MiTuboHome);
+            MiTuboScreen.ScrollForCapture = string.Empty;
+            Theme.LightMode = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-claro.png"), phone: PhoneCapture.MiTuboHome);
+            }
+            finally
+            {
+                Theme.LightMode = false;
+            }
+
+            MistakesLife.Core.Characters.Character creator = people[0];
+            _mituboVideo = MistakesLife.Core.Devices.MiTuboRules.PersonVideoKey(creator.Id, creator.MiTuboChannel!.Videos.Count - 1);
+            life.OpenMiTubo();
+            life.WatchMiTubo(_mituboVideo);
+            life.LikeMiTubo(_mituboVideo);
+            life.SubscribeMiTubo(MistakesLife.Core.Devices.MiTuboRules.PersonChannelKey(creator.Id));
+            life.CommentMiTubo(_mituboVideo, 0);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-video.png"), phone: PhoneCapture.MiTuboWatch);
+            MiTuboScreen.ScrollForCapture = "comentarios";
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-comentarios.png"), phone: PhoneCapture.MiTuboWatch);
+
+            MiTuboScreen.OpenPanelForCapture("compartir");
+            MiTuboScreen.ScrollForCapture = "compartir";
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-compartir.png"), phone: PhoneCapture.MiTuboWatch);
+            MiTuboScreen.OpenPanelForCapture(string.Empty);
+            MiTuboScreen.ScrollForCapture = string.Empty;
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu.png"), phone: PhoneCapture.MiTuboProfile);
             return count;
         }
 
@@ -3308,6 +3456,9 @@ namespace MistakesLife.Unity.Editor
             MercadoCard,
             MercadoBuy,
             MercadoYours,
+            MiTuboHome,
+            MiTuboWatch,
+            MiTuboProfile,
             Call,
             CallLog,
         }
@@ -3401,13 +3552,18 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int batch = 0)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, int batch = 0)
         {
             var root = new GameObject("Captura de pantalla");
             try
             {
                 LifeScreen screen = root.AddComponent<LifeScreen>();
                 screen.ShowForCapture(content, life, menu);
+                if (answer >= 0)
+                {
+                    // Se responde la carta del momento: queda la escena con "Lo que pasó" debajo.
+                    screen.AnswerMomentForCapture(answer);
+                }
                 if (faceTab != null)
                 {
                     // Una vida recién nacida (siempre la misma), para armarle la cara.
@@ -3436,6 +3592,11 @@ namespace MistakesLife.Unity.Editor
                             : phone == PhoneCapture.MercadoMarket ? MercadoScreen.Page.Market
                             : phone == PhoneCapture.MercadoCard ? MercadoScreen.Page.Card
                             : phone == PhoneCapture.MercadoBuy ? MercadoScreen.Page.Buy : MercadoScreen.Page.Yours, _mercadoInstrument);
+                    }
+                    else if (phone == PhoneCapture.MiTuboHome || phone == PhoneCapture.MiTuboWatch || phone == PhoneCapture.MiTuboProfile)
+                    {
+                        screen.OpenMiTuboForCapture(phone == PhoneCapture.MiTuboHome ? MiTuboScreen.Page.Home
+                            : phone == PhoneCapture.MiTuboWatch ? MiTuboScreen.Page.Watch : MiTuboScreen.Page.Profile, _mituboVideo);
                     }
                     else if (phone == PhoneCapture.HomeMarket || phone == PhoneCapture.HomeSale)
                     {

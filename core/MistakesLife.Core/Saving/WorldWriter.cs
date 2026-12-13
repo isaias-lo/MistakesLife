@@ -157,6 +157,8 @@ namespace MistakesLife.Core.Saving
                 PendingInheritance = c.PendingInheritance,
                 HeldInheritance = c.HeldInheritance,
                 InheritedHomeShare = c.InheritedHomeShare,
+                Will = WillData.From(c.Will),
+                WillDraft = WillData.From(c.WillDraft),
                 Inheritances = c.Inheritances.Count == 0 ? null : c.Inheritances.Select(i => new InheritanceRecordData
                 {
                     DeceasedId = i.DeceasedId,
@@ -177,6 +179,8 @@ namespace MistakesLife.Core.Saving
                     HomeShare = i.HomeShare,
                     HomeChoice = i.HomeChoice.Length == 0 ? null : i.HomeChoice,
                     Keepsake = i.Keepsake.Length == 0 ? null : i.Keepsake,
+                    Will = WillData.From(i.Will),
+                    FoundationShare = i.FoundationShare,
                 }).ToList(),
                 Venture = c.Venture == null ? null : new VentureData
                 {
@@ -336,6 +340,36 @@ namespace MistakesLife.Core.Saving
                         IsPublic = p.IsPublic,
                         Archived = p.Archived,
                         Likes = p.Likes.Select(l => new InstantLikeData { PersonId = l.PersonId, Week = l.Date.TotalWeeks }).ToList(),
+                    }).ToList(),
+                },
+                MiTubo = c.MiTubo == null ? null : new MiTuboAccountData
+                {
+                    Checked = c.MiTubo.Checked.OrderBy(i => i).ToList(),
+                    Subscriptions = c.MiTubo.Subscriptions.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
+                    Likes = c.MiTubo.Likes.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
+                    Shared = c.MiTubo.Shared.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
+                    Supported = c.MiTubo.Supported.OrderBy(p => p.Key, System.StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
+                    Comments = c.MiTubo.Comments.OrderBy(p => p.Key, System.StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
+                    Replies = c.MiTubo.Replies.OrderBy(p => p.Key, System.StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
+                    Watched = c.MiTubo.Watched.OrderBy(p => p.Key, System.StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
+                    WatchMonthKey = c.MiTubo.WatchMonthKey,
+                    WatchMinutes = c.MiTubo.WatchMinutes,
+                    LockSeen = c.MiTubo.LockSeen,
+                    LastOpenedWeek = c.MiTubo.LastOpenedWeek,
+                },
+                MiTuboChannel = c.MiTuboChannel == null ? null : new MiTuboChannelData
+                {
+                    CategoryId = c.MiTuboChannel.CategoryId,
+                    OpenedWeek = c.MiTuboChannel.OpenedOn.TotalWeeks,
+                    Subscribers = c.MiTuboChannel.Subscribers,
+                    Videos = c.MiTuboChannel.Videos.Select(v => new MiTuboVideoData
+                    {
+                        TemplateId = v.TemplateId,
+                        Week = v.Date.TotalWeeks,
+                        TargetViews = v.TargetViews,
+                        Views = v.Views,
+                        Likes = v.Likes,
+                        Comments = v.Comments,
                     }).ToList(),
                 },
                 LastAreaId = c.LastPosition?.AreaId,

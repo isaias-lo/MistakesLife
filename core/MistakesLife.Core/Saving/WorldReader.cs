@@ -222,6 +222,8 @@ namespace MistakesLife.Core.Saving
             character.PendingInheritance = d.PendingInheritance;
             character.HeldInheritance = d.HeldInheritance;
             character.InheritedHomeShare = d.InheritedHomeShare;
+            character.Will = WillData.To(d.Will);
+            character.WillDraft = WillData.To(d.WillDraft);
             foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
             {
                 var inheritance = new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
@@ -241,6 +243,8 @@ namespace MistakesLife.Core.Saving
                     HomeShare = i.HomeShare,
                     HomeChoice = i.HomeChoice ?? string.Empty,
                     Keepsake = i.Keepsake ?? string.Empty,
+                    Will = WillData.To(i.Will),
+                    FoundationShare = i.FoundationShare,
                 };
                 foreach (KeyValuePair<int, decimal> share in i.Shares ?? new Dictionary<int, decimal>())
                 {
@@ -722,6 +726,58 @@ namespace MistakesLife.Core.Saving
                 }
 
                 character.Instante = account;
+            }
+
+            if (d.MiTubo != null)
+            {
+                var account = new Devices.MiTuboAccount
+                {
+                    WatchMonthKey = d.MiTubo.WatchMonthKey,
+                    WatchMinutes = d.MiTubo.WatchMinutes,
+                    LockSeen = d.MiTubo.LockSeen,
+                    LastOpenedWeek = d.MiTubo.LastOpenedWeek,
+                };
+                account.Checked.UnionWith(d.MiTubo.Checked);
+                account.Subscriptions.UnionWith(d.MiTubo.Subscriptions);
+                account.Likes.UnionWith(d.MiTubo.Likes);
+                account.Shared.UnionWith(d.MiTubo.Shared);
+                foreach (KeyValuePair<string, decimal> pair in d.MiTubo.Supported)
+                {
+                    account.Supported[pair.Key] = pair.Value;
+                }
+
+                foreach (KeyValuePair<string, string> pair in d.MiTubo.Comments)
+                {
+                    account.Comments[pair.Key] = pair.Value;
+                }
+
+                foreach (KeyValuePair<string, string> pair in d.MiTubo.Replies)
+                {
+                    account.Replies[pair.Key] = pair.Value;
+                }
+
+                foreach (KeyValuePair<string, int> pair in d.MiTubo.Watched)
+                {
+                    account.Watched[pair.Key] = pair.Value;
+                }
+
+                character.MiTubo = account;
+            }
+
+            if (d.MiTuboChannel != null)
+            {
+                var channel = new Devices.MiTuboChannel(d.MiTuboChannel.CategoryId, Date(d.MiTuboChannel.OpenedWeek), d.MiTuboChannel.Subscribers);
+                foreach (MiTuboVideoData video in d.MiTuboChannel.Videos)
+                {
+                    channel.Add(new Devices.MiTuboVideo(video.TemplateId, Date(video.Week), video.TargetViews)
+                    {
+                        Views = video.Views,
+                        Likes = video.Likes,
+                        Comments = video.Comments,
+                    });
+                }
+
+                character.MiTuboChannel = channel;
             }
 
             if (d.LastAreaId != null && d.LastPositionId != null)

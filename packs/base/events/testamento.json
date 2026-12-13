@@ -1,0 +1,50 @@
+[
+  {
+    "id": "evento.testamento.notaria",
+    "importante": true,
+    "lugar": "lugar.notaria",
+    "fecha": "testamento",
+    "condiciones": "jugador.testamento_forma != nada && jugador.testamento_forma != 'olografo'",
+    "opciones": [
+      {
+        "texto": "opcion.testamento.firmar",
+        "tendencia": "30 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.firmar_testamento()",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.testamento.todavia_no",
+        "tendencia": "15",
+        "efectos": [
+          "jugador.postergar_testamento()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.testamento.olografo",
+    "importante": true,
+    "lugar": "lugar.casa",
+    "fecha": "testamento",
+    "condiciones": "jugador.testamento_forma == 'olografo'",
+    "opciones": [
+      {
+        "texto": "opcion.testamento.olografo.firmar",
+        "tendencia": "30 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.firmar_testamento()",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.testamento.olografo.todavia_no",
+        "tendencia": "15",
+        "efectos": [
+          "jugador.postergar_testamento()"
+        ]
+      }
+    ]
+  }
+]

@@ -81,6 +81,8 @@ namespace MistakesLife.Core.Presentation
                     origin.Choice ?? origin.Moment, kind, T("ui.vida_linea.etiqueta." + kind), detail)));
             }
 
+            entries.AddRange(NightStops(world, player));
+
             // La línea siempre parte en tu nacimiento, aunque ese año no tenga título.
             if (!entries.Any(e => e.Entry.Age == 0 && e.Entry.Kind == LineMilestone))
             {
@@ -92,6 +94,57 @@ namespace MistakesLife.Core.Presentation
                 entries.OrderBy(e => e.Week).Select(e => e.Entry).ToList(), T("ui.vida_linea.toca"));
         }
     
+        /// <summary>La causa de la consulta que viene de salir mucho de noche (salud/ficha.json de base).</summary>
+        public const string NightsCause = "causa.noches_afuera";
+
+        /// <summary>
+        /// Las noches que marcaron algo (pedido de Isaias del 11-12-2026, en vez de la página "Tus
+        /// noches"): el robo, la caída, el fraude, el seguro, el juicio y lo que dijo tu médica de tus
+        /// salidas, como paradas de tu vida con su mes. Las salidas comunes quedan solo en el capítulo del año.
+        /// </summary>
+        private IEnumerable<(int Week, LifeLineEntryView Entry)> NightStops(World world, Character player)
+        {
+            string tag = T("ui.vida_linea.etiqueta.noche");
+
+            // Una parada por año: la noche que lo empezó (el robo, la caída) y, debajo, cómo terminó
+            // (el banco devolvió, el seguro no pagó). Así un robo con su fraude y su reclamo es una
+            // sola parada, no cuatro.
+            foreach (IGrouping<int, JournalEntry> year in world.Journal.Where(j => j.CharacterId == player.Id && IsNightStop(j.TextKey)).GroupBy(j => j.Date.Year))
+            {
+                JournalEntry first = year.First();
+                JournalEntry last = year.Last();
+                string kind = KindOf(last.TextKey);
+                bool good = year.All(j => GoodNight(KindOf(j.TextKey)));
+                int age = Math.Max(0, player.AgeInYears(first.Date));
+                string detail = last == first ? MonthLabel(first.Date) : MonthLabel(first.Date) + " · " + T(last.TextKey);
+                yield return (first.Date.TotalWeeks, new LifeLineEntryView(first.Date.Year, age, age.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    T(first.TextKey), good ? LineGood : (GoodNight(kind) ? LineBack : LineError), tag, detail));
+            }
+
+            // Lo que dijo tu médica de tus salidas: la primera vez de cada año, no cada consulta.
+            var years = new HashSet<int>();
+            foreach (Health.MedicalEntry medical in player.MedicalRecord.Where(m => m.Causes.Contains(NightsCause)))
+            {
+                if (!years.Add(medical.Date.Year))
+                {
+                    continue;
+                }
+
+                int age = Math.Max(0, player.AgeInYears(medical.Date));
+                yield return (medical.Date.TotalWeeks, new LifeLineEntryView(medical.Date.Year, age, age.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    Text("ui.vida_linea.medica", T(NightsCause)), LineError, tag, MonthLabel(medical.Date)));
+            }
+        }
+
+        private static string KindOf(string key) => key.Substring(key.LastIndexOf('.') + 1);
+
+        /// <summary>Lo que terminó bien después de una noche: el seguro pagó o el banco devolvió.</summary>
+        private static bool GoodNight(string kind) => kind == "seguro_cubre" || kind == "fraude_devuelto" || kind == "fraude_ganado";
+
+        /// <summary>Si una línea del diario es de una noche que marcó algo (no una salida común).</summary>
+        private static bool IsNightStop(string key) =>
+            key.StartsWith("diario.", StringComparison.Ordinal) && key.Contains(".noche.") && !key.EndsWith(".cierre", StringComparison.Ordinal);
+
         /// <summary>
         /// La foto de un año (D15-6g, idea 26): el lugar del momento que más lo marcó, en 3D, contigo
         /// y su persona con la edad que tenían ese año. Null si ese año no pasó nada con lugar, o si

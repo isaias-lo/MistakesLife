@@ -405,9 +405,19 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnBoardInterview => Date == BoardInterviewDate;
 
+        /// <summary>
+        /// Valor de "fecha" para firmar tu testamento (idea 18): el momento pasa la semana que elegiste para ir a la
+        /// notaría o escribanía, o para escribirlo en tu casa (ver <see cref="Economy.WillRules.IsDue"/>).
+        /// </summary>
+        public const string WillDate = "testamento";
+
+        /// <summary>Si es el momento de firmar tu testamento.</summary>
+        [JsonIgnore]
+        public bool OnWillSigning => Date == WillDate;
+
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting;
+        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting || OnWillSigning;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

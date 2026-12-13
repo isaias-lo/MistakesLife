@@ -298,6 +298,13 @@ namespace MistakesLife.Core.Tests
                     Assert.Equal(1, first.BatchPosition);
                     Assert.Equal(session.MomentsInBatch, first.BatchSize);
 
+                    // La carta del momento dice cuándo pasó, no la fecha del cierre.
+                    MomentCardView? card = presenter.MomentCard();
+                    if (card != null && first.HappenedEarlier)
+                    {
+                        Assert.StartsWith(presenter.HappenedIn(first), card.Kicker);
+                    }
+
                     presenter.Choose(0);
                     Assert.Null(presenter.MomentBatch());
                     AnswerAll(presenter);

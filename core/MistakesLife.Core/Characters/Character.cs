@@ -274,6 +274,12 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public decimal InheritedHomeShare { get; set; }
 
+        /// <summary>Su testamento firmado (idea 18), o null si no tiene: al morir lo reparte <see cref="Economy.InheritanceSettlement"/>.</summary>
+        public Economy.Will? Will { get; set; }
+
+        /// <summary>El testamento que dejó listo para firmar (en la notaría, la escribanía o en su casa), o null.</summary>
+        public Economy.Will? WillDraft { get; set; }
+
         /// <summary>Las herencias que le tocaron, la más antigua primero (herencia F2c, ficha "Lo que heredaste").</summary>
         public List<Economy.InheritanceRecord> Inheritances { get; } = new List<Economy.InheritanceRecord>();
 
@@ -303,6 +309,12 @@ namespace MistakesLife.Core.Characters
 
         /// <summary>Su cuenta de Instante (fotos que subió y sus me gusta), o null si nunca tuvo la app. Ver <see cref="Devices.InstanteSystem"/>.</summary>
         public Devices.InstantAccount? Instante { get; set; }
+
+        /// <summary>Lo que hace en MiTubo como espectador (suscripciones, me gusta, comentarios), o null si nunca la abrió. Ver <see cref="Devices.MiTuboRules"/>.</summary>
+        public Devices.MiTuboAccount? MiTubo { get; set; }
+
+        /// <summary>Su canal de MiTubo, si es alguien de la vida del jugador que sube videos. Ver <see cref="Devices.MiTuboSystem"/>.</summary>
+        public Devices.MiTuboChannel? MiTuboChannel { get; set; }
 
         /// <summary>Su última liquidación de sueldo, o null si nunca ha recibido sueldo.</summary>
         public Economy.Payslip? LastPayslip { get; set; }

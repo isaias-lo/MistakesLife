@@ -43,6 +43,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("urgente")]
         public bool Urgent { get; set; }
 
+        /// <summary>
+        /// El dibujo de la opción en la carta del momento (un emoji, por ejemplo "🎉"). Solo
+        /// acompaña: el nombre de la opción siempre va escrito al lado. Opcional.
+        /// </summary>
+        [JsonProperty("icono")]
+        public string? Icon { get; set; }
+
         [JsonProperty("efectos")]
         public List<string> Effects { get; set; } = new List<string>();
 
