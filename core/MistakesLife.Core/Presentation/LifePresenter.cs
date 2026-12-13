@@ -7561,7 +7561,11 @@ namespace MistakesLife.Core.Presentation
             }
 
             return new HomeView(player.Residence?.CommuneId ?? string.Empty, player.HouseholdLevel, StageOf(age), members, SceneObjects(player), housingForm,
-                StreetView.For(commune, ownHouse), ownHouse);
+                StreetView.For(commune, ownHouse), ownHouse)
+            {
+                // El logo de tu banco va en tus tarjetas sobre la mesa (idea 9 de los logos).
+                BankId = player.Account?.BankId,
+            };
         }
 
         /// <summary>

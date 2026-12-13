@@ -79,6 +79,7 @@ namespace MistakesLife.Unity.Editor
                 saved += InteriorShowcase(content, folder);
                 saved += RoomShowcase(content, folder);
                 saved += PeopleShowcase(folder);
+                saved += CardShowcase(folder);
                 saved += Screens(content, folder);
                 Debug.Log($"Capturas: {saved} imágenes en {folder}");
             }
@@ -489,6 +490,80 @@ namespace MistakesLife.Unity.Editor
                     RenderTexture.active = target;
                     var image = new Texture2D(width, height, TextureFormat.RGB24, false);
                     image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                    image.Apply();
+                    RenderTexture.active = null;
+                    camera.targetTexture = null;
+                    File.WriteAllBytes(Path.Combine(folder, name + ".png"), image.EncodeToPNG());
+                    UnityEngine.Object.DestroyImmediate(image);
+                    UnityEngine.Object.DestroyImmediate(target);
+                    count++;
+                }
+
+                kit.ReleaseMaterials();
+                return count;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        /// <summary>
+        /// Vitrina de las tarjetas (idea 9 de los logos): la tarjeta de débito y una de crédito de cada
+        /// banco de Chile y Argentina, vistas desde arriba, con el logo de su banco impreso
+        /// (vitrina-tarjetas-logos.png), y una de cerca (vitrina-tarjetas-logo-cerca.png). En la pieza
+        /// miden lo mismo; aquí se ven grandes para revisar el logo.
+        /// </summary>
+        private static int CardShowcase(string folder)
+        {
+            var root = new GameObject("Vitrina de las tarjetas");
+            try
+            {
+                var kit = new ShapeKit(root.transform);
+                string[] banks = { "banco.chile.nacional", "banco.chile.pacifico", "banco.chile.tapp", "banco.argentina.patria", "banco.argentina.porteno", "banco.argentina.plata" };
+                string[] levels = { "escena.casa.tarjeta_clasica", "escena.casa.tarjeta_gold", "escena.casa.tarjeta_platinum", "escena.casa.tarjeta_black", "escena.casa.tarjeta_clasica", "escena.casa.tarjeta_gold" };
+                for (int i = 0; i < banks.Length; i++)
+                {
+                    var anchor = new GameObject("Mesa " + banks[i]).transform;
+                    anchor.SetParent(root.transform, false);
+                    anchor.localPosition = new Vector3((i % 3) * 0.28f, 0f, (i / 3) * 0.2f);
+                    SceneObjectBuilder.PlaceObject(kit, anchor, "escena.casa.billetera_tarjeta", banks[i]);
+                    SceneObjectBuilder.PlaceObject(kit, anchor, levels[i], banks[i]);
+                }
+
+                kit.Box("Mesa", new Vector3(0.5f, 0.43f, 0.46f), new Vector3(1.4f, 0.02f, 0.9f), new Color(0.55f, 0.40f, 0.27f));
+                var light = new GameObject("Luz").AddComponent<Light>();
+                light.transform.SetParent(root.transform, false);
+                light.type = LightType.Directional;
+                light.transform.rotation = Quaternion.Euler(60f, 160f, 0f);
+                var fill = new GameObject("Luz de relleno").AddComponent<Light>();
+                fill.transform.SetParent(root.transform, false);
+                fill.type = LightType.Directional;
+                fill.intensity = 0.5f;
+                fill.transform.rotation = Quaternion.Euler(40f, 260f, 0f);
+                var camera = new GameObject("Camara").AddComponent<Camera>();
+                camera.transform.SetParent(root.transform, false);
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = new Color(0.79f, 0.78f, 0.77f);
+                camera.nearClipPlane = 0.01f;
+
+                int count = 0;
+                // Desde arriba, con el borde de arriba de las tarjetas hacia arriba de la foto.
+                foreach ((string name, Vector3 look, float height, float fov) in new[]
+                {
+                    ("vitrina-tarjetas-logos", new Vector3(0.53f, 0.45f, 0.46f), 0.8f, 40f),
+                    ("vitrina-tarjetas-logo-cerca", new Vector3(0.20f, 0.46f, 0.38f), 0.16f, 34f),
+                })
+                {
+                    camera.fieldOfView = fov;
+                    camera.transform.position = look + (Vector3.up * height);
+                    camera.transform.rotation = Quaternion.LookRotation(Vector3.down, Vector3.back);
+                    var target = new RenderTexture(1400, 900, 24) { antiAliasing = 4 };
+                    camera.targetTexture = target;
+                    camera.Render();
+                    RenderTexture.active = target;
+                    var image = new Texture2D(1400, 900, TextureFormat.RGB24, false);
+                    image.ReadPixels(new Rect(0, 0, 1400, 900), 0, 0);
                     image.Apply();
                     RenderTexture.active = null;
                     camera.targetTexture = null;

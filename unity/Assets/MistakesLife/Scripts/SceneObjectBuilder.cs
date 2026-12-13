@@ -26,10 +26,53 @@ namespace MistakesLife.Unity
                 string? anchor = AnchorOf(id);
                 if (anchor != null)
                 {
-                    Models.Place(kit, anchors[anchor], id, k => DrawSimple(k, id));
+                    PlaceObject(kit, anchors[anchor], id, home.BankId);
                 }
             }
         }
+
+        /// <summary>
+        /// Pone un objeto de la casa en su ancla (su modelo de Blender o la forma simple) y, si es una de
+        /// tus tarjetas, el logo de <paramref name="bankId"/> encima. La usa también la vitrina de capturas.
+        /// </summary>
+        public static GameObject PlaceObject(ShapeKit kit, Transform anchor, string id, string? bankId)
+        {
+            GameObject placed = Models.Place(kit, anchor, id, k => DrawSimple(k, id));
+            BankLogo(placed.transform, id, bankId);
+            return placed;
+        }
+
+        /// <summary>
+        /// El logo de tu banco impreso arriba a la derecha de tus tarjetas, como en una de verdad (idea 9
+        /// de los logos). Las medidas son las de los modelos de Blender (escena.casa.billetera_tarjeta.py
+        /// y tarjetas.py): centro de la tarjeta, giro y altura de su cara de arriba.
+        /// </summary>
+        private static void BankLogo(Transform holder, string id, string? bankId)
+        {
+            Vector3 center;
+            float yaw;
+            if (id == "escena.casa.billetera_tarjeta")
+            {
+                center = new Vector3(0.20f, 0.4613f, 0.38f);
+                yaw = 14f;
+            }
+            else if (id == "escena.casa.tarjeta_clasica" || id == "escena.casa.tarjeta_gold" || id == "escena.casa.tarjeta_platinum" || id == "escena.casa.tarjeta_black")
+            {
+                center = new Vector3(0.30f, 0.4416f, 0.33f);
+                yaw = 22f;
+            }
+            else
+            {
+                return;
+            }
+
+            // Arriba a la derecha de la tarjeta (en los modelos, "arriba" es hacia -z), lejos del chip y de los números.
+            Vector3 corner = Quaternion.Euler(0f, yaw, 0f) * new Vector3(0.028f, 0f, -0.016f);
+            LogoDecal.Place(holder, bankId, center + corner, LogoDecal.OnTable(yaw), CardLogoSize);
+        }
+
+        /// <summary>El lado del logo del banco en una tarjeta (85,6 x 54 mm): 13 mm, como el de un banco de verdad.</summary>
+        private const float CardLogoSize = 0.013f;
 
         /// <summary>En qué ancla va cada objeto. Un id que esta pantalla no conoce se salta.</summary>
         private static string? AnchorOf(string id) => id switch

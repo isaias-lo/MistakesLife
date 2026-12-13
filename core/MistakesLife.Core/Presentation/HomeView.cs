@@ -64,6 +64,13 @@ namespace MistakesLife.Core.Presentation
         /// <summary>La calle de su comuna (D7a-5d), o null si el paquete no la describe: se dibuja la calle de siempre.</summary>
         public StreetView? Street { get; }
 
+        /// <summary>
+        /// El banco donde el jugador tiene su cuenta ("banco.chile.tapp"), o null si no tiene: la escena
+        /// pone su logo en la tarjeta de débito y en la de crédito (idea 9 de los logos, aprobada por Isaias
+        /// el 07-12-2026: lo que se puede ver, se ve en 3D).
+        /// </summary>
+        public string? BankId { get; set; }
+
         /// <summary>Etapa del jugador: decide cuna, cama o escritorio en su pieza.</summary>
         public LifeStage PlayerStage { get; }
 
