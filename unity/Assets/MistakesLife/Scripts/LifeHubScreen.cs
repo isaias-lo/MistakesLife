@@ -552,12 +552,13 @@ namespace MistakesLife.Unity
 
             // Arriba, compacto y sin franja: tu foto (abre Tu historia), el nombre, la lupa y cerrar.
             RectTransform top = Row(_layer, "Arriba", 24);
-            RectTransform who = UiFactory.Child(top, "Foto");
-            HorizontalLayoutGroup whoRow = who.gameObject.AddComponent<HorizontalLayoutGroup>();
-            whoRow.childControlWidth = true;
-            whoRow.childControlHeight = true;
-            ProfileScreen.PortraitImage(who, _portrait, 120);
-            Touch(who, () =>
+            // La foto va directo en la fila (dentro de otra caja con su propio orden se estiraba a lo alto).
+            RawImage photo = ProfileScreen.PortraitImage(top, _portrait, 120);
+            Image ring = photo.transform.parent!.parent!.GetComponent<Image>();
+            ring.raycastTarget = true;
+            Button photoButton = ring.gameObject.AddComponent<Button>();
+            photoButton.targetGraphic = ring;
+            photoButton.onClick.AddListener(() =>
             {
                 Sounds.Play(Sound.PageTurn);
                 PhotoChosen?.Invoke();
