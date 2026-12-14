@@ -1,5 +1,32 @@
 [
   {
+    "id": "evento.vitrina.mentir_edad",
+    "lugar": "lugar.casa",
+    "importante": true,
+    "condiciones": "jugador.pide_app",
+    "probabilidad_anual": 1,
+    "opciones": [
+      {
+        "texto": "opcion.vitrina.mentir_edad.esperar",
+        "icono": "⏳",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.dejar_app_pedida()",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.mentir_edad.mentir",
+        "icono": "🤫",
+        "tendencia": "15 + jugador.extraversion / 3 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.bajar_app_pedida_mintiendo()",
+          "jugador.felicidad += 2"
+        ]
+      }
+    ]
+  },
+  {
     "id": "evento.vitrina.instante_antes_de_tiempo",
     "con": "companero",
     "lugar": "lugar.patio",

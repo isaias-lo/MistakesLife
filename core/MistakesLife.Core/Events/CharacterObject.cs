@@ -45,7 +45,7 @@ namespace MistakesLife.Core.Events
     /// carino, confianza, respeto, rencor (lo que siente por ese alguien, 0 a 100, se
     /// pueden cambiar) y vinculo ('amistad', 'colega', 'rival', 'ex' o nada), en_tu_equipo (si
     /// trabaja en el equipo de ese alguien), recomendado (si entró a ese equipo recomendado por él)
-    /// vive_contigo (si comparte el arriendo de ese alguien), es_tu_socio (si es su socio en un negocio)
+    /// vive_contigo (si comparte el arriendo de ese alguien), es_tu_socio (si es su socio en un negocio), es_tu_pareja (si es su pareja de hoy)
     /// quiere_amistad (si hay química para una amistad con ese alguien: ver SchoolRules.ReadyForFriendship),
     /// te_puede_gustar (si ese alguien podría invitarla a salir), pueden_salir (si además le gusta) y
     /// hay_quimica (adultos que se pueden gustar, aunque alguno tenga pareja),
@@ -84,7 +84,8 @@ namespace MistakesLife.Core.Events
     /// ir_entrevista() (la entrevista en la oficina, con lo que respondió), faltar_entrevista(), pensar_oferta() (la oferta
     /// en persona pasa a carta oferta por correo), pedir_mas_por_correo() (responde la carta oferta pidiendo más),
     /// dar_celular(), perder_celular(), instalar_app('app'), desinstalar_app('app'), tiene_app('app'),
-    /// bajar_app_mintiendo('app'), puede_mentir_edad('app'), borrar_apps_edad_falsa() (Vitrina),
+    /// bajar_app_mintiendo('app'), puede_mentir_edad('app'), borrar_apps_edad_falsa(),
+    /// bajar_app_pedida_mintiendo(), dejar_app_pedida(), pide_app (Vitrina),
     /// crear_correo(), recibir_correo('correo'),
     /// afiliarse('previsión'), puede_atenderse('atención'), atenderse('atención'),
     /// hijos_en_casa_entre(desde, hasta) (hijos menores en su casa con esa edad, en años cumplidos).
@@ -739,6 +740,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)(_character.Venture?.TotalShare ?? 0));
                 case "es_tu_socio":
                     return Value.FromBool(Viewer(member).Venture?.PartnerId == _character.Id);
+                case "es_tu_pareja":
+                    return Value.FromBool(Viewer(member).PartnerId == _character.Id);
                 case "tiene_equipo":
                     return Value.FromBool(Work.WorkRules.InTeam(_character));
                 case "comparte_arriendo":
@@ -880,6 +883,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(_character.Phone != null);
                 case "tiene_correo":
                     return Value.FromBool(_character.Mail != null);
+                case "pide_app":
+                    return Value.FromBool(Devices.AppStoreRules.AskedApp(_character) != null);
                 case "apps_edad_falsa":
                     return Value.FromBool(Devices.AppStoreRules.UnderageApps(((EventScope)scope).World, ((EventScope)scope).Content, _character).Count > 0);
                 case "correos":
@@ -2613,6 +2618,23 @@ namespace MistakesLife.Core.Events
                     }
 
                     Devices.AppStoreRules.DownloadLying(((EventScope)scope).World, ((EventScope)scope).Content, _character, lieAppId);
+                    return Value.Null;
+                }
+
+                case "bajar_app_pedida_mintiendo":
+                case "dejar_app_pedida":
+                {
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    string? askedId = Devices.AppStoreRules.AskedApp(_character);
+                    Devices.AppStoreRules.ForgetAsked(_character);
+                    if (method == "bajar_app_pedida_mintiendo" && askedId != null
+                        && ((EventScope)scope).Content.App(askedId) is Content.AppDefinition askedApp
+                        && Devices.AppStoreRules.CanLie(((EventScope)scope).World, _character, askedApp))
+                    {
+                        Devices.AppStoreRules.DownloadLying(((EventScope)scope).World, ((EventScope)scope).Content, _character, askedId);
+                    }
+
                     return Value.Null;
                 }
 
