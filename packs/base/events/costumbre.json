@@ -1,0 +1,92 @@
+[
+  {
+    "id": "evento.costumbre.amigo_siempre_vuelve",
+    "con": "testigo",
+    "semilla": "semilla.costumbre.amigo_siempre",
+    "lugar": "lugar.barrio.bar",
+    "condiciones": "semilla('semilla.costumbre.amigo_siempre').testigo != nada && jugador.edad >= 18",
+    "opciones": [
+      {
+        "texto": "opcion.costumbre.amigo_siempre_vuelve.ir",
+        "icono": "✈️",
+        "condiciones": "jugador.dinero >= precio(150000)",
+        "tendencia": "40 + jugador.extraversion / 3",
+        "efectos": ["jugador.dinero -= precio(150000)", "persona.carino += 10", "persona.confianza += 5", "jugador.felicidad += 8", "jugador.energia += 4"]
+      },
+      {
+        "texto": "opcion.costumbre.amigo_siempre_vuelve.no_puedo",
+        "icono": "💼",
+        "tendencia": "jugador.responsabilidad / 3",
+        "efectos": ["persona.carino -= 2"]
+      }
+    ]
+  },
+  {
+    "id": "evento.costumbre.amigo_nunca_vuelve",
+    "con": "testigo",
+    "semilla": "semilla.costumbre.amigo_nunca",
+    "lugar": "lugar.casa",
+    "condiciones": "semilla('semilla.costumbre.amigo_nunca').testigo != nada",
+    "opciones": [
+      {
+        "texto": "opcion.costumbre.amigo_nunca_vuelve.juntarse",
+        "icono": "🤝",
+        "tendencia": "jugador.amabilidad / 2",
+        "efectos": ["persona.carino += 6", "jugador.felicidad += 3", "jugador.dinero -= si(jugador.edad >= 18, precio(10000), 0)"]
+      },
+      {
+        "texto": "opcion.costumbre.amigo_nunca_vuelve.verdad",
+        "icono": "📱",
+        "tendencia": "jugador.neuroticismo / 3 + jugador.amabilidad / 4",
+        "efectos": ["persona.carino += 3", "persona.confianza += 4"]
+      },
+      {
+        "texto": "opcion.costumbre.amigo_nunca_vuelve.dejar",
+        "icono": "🛋️",
+        "tendencia": "(100 - jugador.extraversion) / 3",
+        "efectos": ["persona.carino -= 10"]
+      }
+    ]
+  },
+  {
+    "id": "evento.costumbre.pareja_casa_vuelve",
+    "con": "testigo",
+    "semilla": "semilla.costumbre.pareja_casa",
+    "lugar": "lugar.casa",
+    "condiciones": "semilla('semilla.costumbre.pareja_casa').testigo != nada && semilla('semilla.costumbre.pareja_casa').testigo.es_tu_pareja",
+    "opciones": [
+      {
+        "texto": "opcion.costumbre.pareja_casa_vuelve.salida",
+        "icono": "🍽️",
+        "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 4",
+        "efectos": ["jugador.dinero -= precio(30000)", "persona.carino += 8", "jugador.felicidad += 3"]
+      },
+      {
+        "texto": "opcion.costumbre.pareja_casa_vuelve.asi_bien",
+        "icono": "🛋️",
+        "tendencia": "(100 - jugador.extraversion) / 3",
+        "efectos": ["persona.carino -= 6"]
+      }
+    ]
+  },
+  {
+    "id": "evento.costumbre.prueba_despues_vuelve",
+    "semilla": "semilla.costumbre.prueba_despues",
+    "lugar": "lugar.colegio",
+    "condiciones": "jugador.edad >= 10 && jugador.edad < 18",
+    "opciones": [
+      {
+        "texto": "opcion.costumbre.prueba_despues_vuelve.prometer",
+        "icono": "📚",
+        "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
+        "efectos": ["jugador.inteligencia += 1", "jugador.felicidad -= 2"]
+      },
+      {
+        "texto": "opcion.costumbre.prueba_despues_vuelve.culpa",
+        "icono": "🎭",
+        "tendencia": "(100 - jugador.amabilidad) / 3",
+        "efectos": ["jugador.felicidad -= 1"]
+      }
+    ]
+  }
+]

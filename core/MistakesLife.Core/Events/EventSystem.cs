@@ -472,6 +472,14 @@ namespace MistakesLife.Core.Events
             }
 
             Finish(world, definition, subject, seed, optionIndex, person?.Id, byHabit);
+
+            // La costumbre que vuelve (idea 42): lo que repites con alguien deja una semilla.
+            HabitReturnDefinition? habit = definition.Options[optionIndex].HabitReturn;
+            if (habit?.CompiledPlant != null && (definition.With == null || person != null)
+                && HabitReturnRules.JustReached(world, definition.Id, subject.Id, optionIndex, person?.Id, habit.Times))
+            {
+                habit.CompiledPlant.Apply(scope);
+            }
         }
 
         /// <summary>

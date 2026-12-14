@@ -709,6 +709,7 @@ namespace MistakesLife.Unity.Editor
             count += MonthSheet(content, folder);
             count += DecisionCards(content, folder);
             count += AgileLife(content, folder);
+            count += HabitReturnMoment(content, folder);
 
             // Los estudios: la libreta y el curso del colegio, y la libreta, la sección y la malla de la U.
             count += Studies(content, folder);
@@ -3639,6 +3640,40 @@ namespace MistakesLife.Unity.Editor
         /// con sus botones (un mes o un año) y lo último que hizo la costumbre, y el capítulo con la hoja
         /// "Lo que hiciste por costumbre".
         /// </summary>
+        /// <summary>
+        /// La costumbre que vuelve (idea 42): tu amigo, al que siempre le dijiste que no, te escribe. Se
+        /// planta la semilla con ese amigo de testigo y se deja su momento de vuelta pendiente.
+        /// </summary>
+        private static int HabitReturnMoment(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 11, "pais.chile");
+            session.StartWithPace(MistakesLife.Core.Worlds.LifePace.Agile);
+            var life = new LifePresenter(session);
+            if (!LiveUntil(life, content, null, 24))
+            {
+                return 0;
+            }
+
+            MistakesLife.Core.Worlds.World world = session.World;
+            MistakesLife.Core.Characters.Character? friend = MistakesLife.Core.Devices.ChatSystem.PeopleAs(world, world.Player, "amigo", minAge: 0).FirstOrDefault(c => c.IsAlive);
+            if (friend == null)
+            {
+                Debug.LogWarning("Capturas: la vida no tiene amigos; no sale pantalla-momento-costumbre-vuelve.png.");
+                return 0;
+            }
+
+            // Se planta la semilla con ese amigo de testigo (como si le hubieras dicho que no las veces que
+            // pide) y se vive hasta que despierta.
+            const string seedType = "semilla.costumbre.amigo_nunca";
+            Effect.Parse("plantar('" + seedType + "', persona)").Apply(new EventScope(world, content, world.Player, null, readOnly: false, friend));
+            if (!WaitForMoment(life, "evento.costumbre.amigo_nunca_vuelve", 3 * 52))
+            {
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-momento-costumbre-vuelve.png"));
+        }
+
         private static int AgileLife(ContentDatabase content, string folder)
         {
             var session = new LifeSession(content, 11, "pais.chile");

@@ -50,6 +50,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("icono")]
         public string? Icon { get; set; }
 
+        /// <summary>
+        /// La costumbre que vuelve (idea 42 de Vida ágil): si el jugador elige esta opción las veces que
+        /// dice, con la misma persona, se planta esa semilla y años después vuelve como momento. Opcional.
+        /// </summary>
+        [JsonProperty("costumbre_vuelve")]
+        public HabitReturnDefinition? HabitReturn { get; set; }
+
         [JsonProperty("efectos")]
         public List<string> Effects { get; set; } = new List<string>();
 
