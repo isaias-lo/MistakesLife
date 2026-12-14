@@ -41,6 +41,13 @@ namespace MistakesLife.Core.Content
         public bool Listed { get; set; } = true;
 
         /// <summary>
+        /// Si es una app que usa tu gente (mensajes, fotos, videos, música): Vitrina muestra las
+        /// caras de 2 o 3 personas de tu gente con edad para usarla y te la sugiere al cumplir la edad.
+        /// </summary>
+        [JsonProperty("de_tu_gente")]
+        public bool Social { get; set; }
+
+        /// <summary>
         /// El logo de tu app en Tu vida (idea 14 de los logos, aprobada por Isaias el 07-12-2026): los
         /// comienzos de las claves del diario que pasan en esta app ("diario.flechazo."). Esas líneas
         /// llevan su sello en la línea de tu vida y en los capítulos.

@@ -277,6 +277,12 @@ namespace MistakesLife.Core.Tests
 
             Assert.Equal("Vacante", new LifePresenter(chile).JobPortal()!.Name);
             Assert.Equal("Laburo", new LifePresenter(argentina).JobPortal()!.Name);
+
+            // Vitrina (parte 2): buscando trabajo, la vida te pide bajar el portal; no aparece solo.
+            Assert.DoesNotContain(new LifePresenter(chile).Phone().Apps, a => a.AppId == "app.vacante");
+            Assert.Contains(new LifePresenter(chile).Vitrina()!.ForYou, a => a.AppId == "app.vacante" && a.Name == "Vacante" && a.Brand == "vacante");
+            Assert.Contains(new LifePresenter(argentina).Vitrina()!.ForYou, a => a.AppId == "app.vacante" && a.Name == "Laburo");
+            chile.DownloadApp("app.vacante");
             Assert.Contains(new LifePresenter(chile).Phone().Apps, a => a.AppId == "app.vacante" && a.Name == "Vacante");
         }
 

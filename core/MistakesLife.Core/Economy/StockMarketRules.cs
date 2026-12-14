@@ -26,13 +26,13 @@ namespace MistakesLife.Core.Economy
         public const string AppId = "app.mercado";
 
         /// <summary>
-        /// Si tiene Mercado en su celular: la baja cualquiera que tenga celular y la edad de la
-        /// corredora, en un país con bolsa (como la app de casas, no hay que instalarla).
+        /// Si tiene Mercado en su celular: la bajó de Vitrina (pide la edad de la corredora y cuenta
+        /// en el banco), en un país con bolsa.
         /// </summary>
         public static bool HasApp(World world, ContentDatabase content, Character character)
         {
             StockMarketDefinition? definition = For(content, character);
-            return definition != null && character.IsAlive && character.Phone != null && character.AgeInYears(world.Date) >= definition.MinAge;
+            return definition != null && character.IsAlive && character.Phone != null && character.Phone.Has(AppId) && character.AgeInYears(world.Date) >= definition.MinAge;
         }
 
         /// <summary>El movimiento de la cartola al comprar en la bolsa.</summary>

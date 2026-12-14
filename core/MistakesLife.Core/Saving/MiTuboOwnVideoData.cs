@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Un video del canal propio del jugador en MiTubo, guardado (desde la versión 117).</summary>
+    /// <summary>Un video del canal propio del jugador en MiTubo, guardado (desde la versión 118).</summary>
     internal sealed class MiTuboOwnVideoData
     {
         public string IdeaId { get; set; } = string.Empty;

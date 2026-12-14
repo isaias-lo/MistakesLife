@@ -660,9 +660,57 @@ namespace MistakesLife.Core.Saving
             // leen sin haberlo ofrecido.
             [115] = save => { },
 
-            // 116 → 117: el canal propio de MiTubo (paquete Creador de contenido, parte 2). Las cuentas guardadas se
+            // 116 → 117: Vitrina, parte 2. Las apps ya no aparecen solas: se bajan. Para que nadie pierda
+            // lo que veía, los celulares guardados reciben Vitrina y las apps que antes salían solas: la
+            // del banco si tiene cuenta, el portal si está buscando trabajo, y la de casas y Mercado
+            // desde los 18 (Chile y Argentina las tienen).
+            [116] = save =>
+            {
+                int week = (int?)save.SelectToken("world.week") ?? 0;
+                foreach (JObject character in save.SelectTokens("world.characters[*]").OfType<JObject>())
+                {
+                    if (!(character["phone"] is JObject phone) || !(phone["apps"] is JArray apps))
+                    {
+                        continue;
+                    }
+
+                    void Install(string appId, bool seenBefore = true)
+                    {
+                        if (!apps.Any(a => (string?)a == appId))
+                        {
+                            apps.Add(appId);
+
+                            // Las apps que ya veía no salen "Nueva" (idea 7 de los logos); Vitrina sí, porque es nueva.
+                            if (seenBefore && phone["known"] is JArray known && !known.Any(k => (string?)k == appId))
+                            {
+                                known.Add(appId);
+                            }
+                        }
+                    }
+
+                    Install("app.vitrina", seenBefore: false);
+                    if (character["account"] is JObject)
+                    {
+                        Install("app.banco");
+                    }
+
+                    if (character["flags"] is JArray flags && flags.Any(f => (string?)f == "buscando_trabajo"))
+                    {
+                        Install("app.vacante");
+                    }
+
+                    int age = (week - ((int?)character["birthWeek"] ?? week)) / 52;
+                    if (age >= 18)
+                    {
+                        Install("app.mi_techo");
+                        Install("app.mercado");
+                    }
+                }
+            },
+
+            // 117 → 118: el canal propio de MiTubo (paquete Creador de contenido, parte 2). Las cuentas guardadas se
             // leen sin canal: el jugador lo abre cuando tiene el paquete.
-            [116] = save => { },
+            [117] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

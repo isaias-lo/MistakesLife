@@ -599,6 +599,7 @@
       },
       {
         "texto": "opcion.carta.cita_pareja.casa",
+        "costumbre_vuelve": { "veces": 4, "semilla": "semilla.costumbre.pareja_casa" },
         "tendencia": "(100 - jugador.extraversion) / 3 + 10",
         "efectos": [
           "jugador.energia += 2",

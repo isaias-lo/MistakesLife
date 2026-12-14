@@ -568,6 +568,40 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Vidas de 12 años con celular que quieren bajar Instante sin la edad (Vitrina parte 2): el
+        /// momento de crear la cuenta mintiendo solo lo abre el botón de Vitrina, que el simulador no aprieta.
+        /// </summary>
+        public static HashSet<string> VitrinaLieEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3300 + (ulong)i, "pais.chile");
+                Play(session, 12);
+                Character player = session.World.Player;
+                if (!player.IsAlive || session.Pending != null)
+                {
+                    continue;
+                }
+
+                if (player.Phone == null)
+                {
+                    Devices.PhoneRules.GivePhone(session.World, content, player);
+                }
+
+                Content.AppDefinition instante = content.App("app.instante")!;
+                if (!Devices.AppStoreRules.CanLie(session.World, player, instante) || !session.AskToLieForApp(instante.Id))
+                {
+                    continue;
+                }
+
+                seen.Add(session.Pending!.EventId);
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Vidas de 30 años en Chile y Argentina que dejan listo su testamento (idea 18: el simulador no lo hace), para
         /// los momentos de firmarlo en la notaría o escribanía y de puño y letra.
         /// </summary>
@@ -1333,6 +1367,8 @@ namespace MistakesLife.Core.Tests
                 }
 
                 Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 player.Routine = new Life.Routine("libre");
                 Economy.SaleListing? listing = Economy.PurchaseRules.Listings(world, content, player, "comuna.la_matanza").FirstOrDefault();
                 if (listing == null || !Economy.HomeVisitRules.CanSchedule(world, content, player))
@@ -1527,6 +1563,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Devices.PhoneRules.CreateMail(world, player);
                 if (player.Account == null)
                 {
@@ -1653,6 +1691,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Economy.StockMarket market = Economy.StockMarketRules.Ensure(world, content, "pais.chile")!;
                 Content.StockMarketDefinition definition = content.GetCountry("pais.chile").Economy!.StockMarket!;
                 Economy.StockQuote quote = market.Quotes.Values.Where(q => q.CompanyId.HasValue && definition.Instrument(q.InstrumentId)!.IsShare).OrderBy(q => q.InstrumentId).ElementAt(i % 5);
@@ -1730,6 +1770,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 player.Job = new Economy.Job(Economy.JobKind.Employee, 1500000m, 1) { MonthsInJob = 24 };
                 player.LastPayslip = new Economy.Payslip(world.Date, Economy.JobKind.Employee, 1500000m, new List<Economy.PayslipLine>(), 1500000m);
                 if (player.Account == null)
@@ -1802,6 +1844,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
                 player.Chats ??= new Devices.ChatInbox(world.Journal.Count);
                 if (player.Account == null)
@@ -1926,6 +1970,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
                 player.Chats ??= new Devices.ChatInbox(world.Journal.Count);
                 if (player.Account == null || player.Account.BankId != "banco.argentina.patria")

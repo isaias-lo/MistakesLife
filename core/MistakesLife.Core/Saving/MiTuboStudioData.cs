@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>El canal propio del jugador en MiTubo (paquete Creador de contenido), guardado (desde la versión 117).</summary>
+    /// <summary>El canal propio del jugador en MiTubo (paquete Creador de contenido), guardado (desde la versión 118).</summary>
     internal sealed class MiTuboStudioData
     {
         public string NameKey { get; set; } = string.Empty;
