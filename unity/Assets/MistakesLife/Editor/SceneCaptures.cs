@@ -769,6 +769,7 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-pelo.png"), faceTab: "pelo");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-cara.png"), faceTab: "cara");
             count += WitnessCard(content, folder);
+            count += ComesFromCard(content, folder);
             count += MomentScenes(content, folder);
             count += DisabilityBoard(content, folder);
             count += NightScreens(content, folder);
@@ -1500,6 +1501,83 @@ namespace MistakesLife.Unity.Editor
 
             Debug.LogWarning("Capturas: no llegó la citación de la comisión; no sale pantalla-invalidez-comision.png.");
             return count;
+        }
+
+        /// <summary>
+        /// Una decisión que nace de lo que hiciste en una app (tanda 3 de cartas, idea A): una vida
+        /// que usa Flechazo hasta que un match le pide plata. La carta lleva arriba el sello
+        /// "VIENE DE" con el logo de Flechazo y abajo el recorte de cuándo hiciste match.
+        /// </summary>
+        private static int ComesFromCard(ContentDatabase content, string folder)
+        {
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                var life = new LifePresenter(new LifeSession(content, seed, "pais.chile"));
+                life.Session.TimeMachine.Enabled = false;
+                while ((life.Phase == LifePhase.Living || life.Phase == LifePhase.Choosing) && life.Session.PlayerAgeInYears < 28)
+                {
+                    if (life.Phase == LifePhase.Choosing)
+                    {
+                        life.Choose(0);
+                    }
+                    else
+                    {
+                        life.AdvanceMonth();
+                    }
+                }
+
+                if (life.Phase != LifePhase.Living && life.Phase != LifePhase.Choosing)
+                {
+                    continue;
+                }
+
+                if (life.Session.World.Player.Phone == null)
+                {
+                    RunEffect(content, life, "jugador.dar_celular()");
+                }
+
+                RunEffect(content, life, "jugador.instalar_app('app.flechazo')");
+                for (int week = 0; week < 4 * 52 && (life.Phase == LifePhase.Living || life.Phase == LifePhase.Choosing); week++)
+                {
+                    if (life.Phase == LifePhase.Choosing)
+                    {
+                        EventView pending = life.Snapshot().PendingEvent!;
+                        if (pending.Origin?.AppId != null)
+                        {
+                            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carta-viene-de.png"));
+                        }
+
+                        life.Choose(0);
+                        continue;
+                    }
+
+                    MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+                    player.Money = System.Math.Max(player.Money, 2000000m);
+                    if (week % 4 == 0 && player.Flechazo != null)
+                    {
+                        for (int i = 0; i < player.Flechazo.Profiles.Count; i++)
+                        {
+                            if (player.Flechazo.Profiles[i].State == MistakesLife.Core.Devices.FlechazoProfileState.New)
+                            {
+                                life.LikeFlechazo(i);
+                            }
+                        }
+
+                        for (int m = 0; m < player.Flechazo.Matches.Count; m++)
+                        {
+                            if (player.Flechazo.Matches[m].Stage == MistakesLife.Core.Devices.FlechazoMatchStage.New)
+                            {
+                                life.WriteFlechazo(m);
+                            }
+                        }
+                    }
+
+                    life.AdvanceWeek();
+                }
+            }
+
+            Debug.LogWarning("Capturas: ningún match pidió plata; no sale pantalla-carta-viene-de.png.");
+            return 0;
         }
 
         /// <summary>
