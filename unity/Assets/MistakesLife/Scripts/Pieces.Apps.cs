@@ -53,6 +53,45 @@ namespace MistakesLife.Unity
         /// El logo falso de una estafa (idea 5 de los logos): el de la app verdadera, pero con otro tono y
         /// el símbolo un poco más chico y corrido. Quien mira con atención lo nota, como en la vida real.
         /// </summary>
+        /// <summary>
+        /// Los sellos de las apps en Tu vida (idea 14 de los logos, aprobada por Isaias el 07-12-2026): sus
+        /// logos chicos, pegados en la esquina de arriba a la derecha de un recorte (fuera de su orden), como
+        /// estampillas. Lo que pasó en Flechazo lleva el de Flechazo; en tu banco, el de tu banco.
+        /// </summary>
+        public static RectTransform AppSeals(Transform card, IReadOnlyList<string> logoIds)
+        {
+            RectTransform seals = UiFactory.Child(card, "Sellos de las apps");
+            seals.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            seals.anchorMin = seals.anchorMax = seals.pivot = new Vector2(1f, 1f);
+            seals.anchoredPosition = new Vector2(-AppSealInset, -AppSealInset);
+            HorizontalLayoutGroup row = seals.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 8;
+            row.childAlignment = TextAnchor.UpperRight;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
+            seals.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            foreach (string logoId in logoIds)
+            {
+                AppLogo(seals, logoId, AppSealSize);
+            }
+
+            return seals;
+        }
+
+        /// <summary>El sello de una app sobre lo que pasó en la línea de tu vida (idea 14), a la izquierda y en su tamaño.</summary>
+        public static RectTransform AppSeal(Transform parent, string logoId)
+        {
+            RectTransform row = Line(parent, "Sello de la app");
+            AppLogo(row, logoId, AppSealSize);
+            return row;
+        }
+
+        /// <summary>Lado del sello de una app en Tu vida y cuánto se entra desde la esquina.</summary>
+        public const int AppSealSize = 48;
+        private const int AppSealInset = 18;
+
         public static RectTransform FakeAppLogo(Transform parent, string appId, float size)
         {
             RectTransform box = UiFactory.Child(parent, "Logo falso " + appId);

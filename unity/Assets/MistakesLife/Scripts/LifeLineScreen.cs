@@ -1,5 +1,6 @@
 #nullable enable
 
+using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Presentation;
 using UnityEngine;
@@ -57,6 +58,13 @@ namespace MistakesLife.Unity
                 RectTransform stop = Pieces.LifeStop(stops, entry.AgeLabel, entry.Text, entry.Tag, entry.Detail, tone,
                     entry.Kind == LifePresenter.LineMilestone, () => ShowYear(presenter, year), out RectTransform words);
 
+                // El sello de la app donde pasó (idea 14 de los logos): "Conociste a Dani" con el de Flechazo.
+                string? seal = entry.App == null ? null : AppLogos.ForApp(entry.App.AppId, entry.App.Brand);
+                if (seal != null)
+                {
+                    Pieces.AppSeal(words, seal).SetAsFirstSibling();
+                }
+
                 // La foto de ese año (idea 26): el momento que más lo marcó, en 3D, con su gente.
                 if (entry.Photo != null)
                 {
@@ -99,7 +107,13 @@ namespace MistakesLife.Unity
 
             foreach (ChapterMonthView month in chapter.Months)
             {
-                Pieces.Clipping(_body, month.Month, string.Join(" ", month.Lines));
+                RectTransform clipping = Pieces.Clipping(_body, month.Month, string.Join(" ", month.Lines));
+                // Los sellos de las apps donde pasó algo ese mes (idea 14 de los logos).
+                List<string> seals = month.Apps.Select(a => AppLogos.ForApp(a.AppId, a.Brand)).Where(l => l != null).Select(l => l!).ToList();
+                if (seals.Count > 0)
+                {
+                    Pieces.AppSeals(clipping, seals);
+                }
             }
 
             Done();

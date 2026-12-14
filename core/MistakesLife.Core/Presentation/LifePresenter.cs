@@ -6364,7 +6364,12 @@ namespace MistakesLife.Core.Presentation
                 .Where(e => e.CharacterId == player.Id && e.Date.Year == year)
                 .GroupBy(e => e.Date.Month)
                 .OrderBy(g => g.Key)
-                .Select(g => new ChapterMonthView(T("ui.mes." + g.Key), g.Select(e => T(e.TextKey)).ToList()))
+                .Select(g => new ChapterMonthView(T("ui.mes." + g.Key), g.Select(e => T(e.TextKey)).ToList())
+                {
+                    // Los sellos de las apps donde pasó algo ese mes (idea 14 de los logos).
+                    Apps = g.Select(e => AppMark(e.TextKey)).Where(m => m != null).Select(m => m!)
+                        .GroupBy(m => m.AppId).Select(m => m.First()).ToList(),
+                })
                 .ToList();
             return new ChapterView(year, text, AgeLabel(player, end), months, best == null ? null : PhotoOf(best, person), year == world.Date.Year)
             {
@@ -7624,7 +7629,11 @@ namespace MistakesLife.Core.Presentation
             }
 
             return new HomeView(player.Residence?.CommuneId ?? string.Empty, player.HouseholdLevel, StageOf(age), members, SceneObjects(player), housingForm,
-                StreetView.For(commune, ownHouse), ownHouse);
+                StreetView.For(commune, ownHouse), ownHouse)
+            {
+                // El logo de tu banco va en tus tarjetas sobre la mesa (idea 9 de los logos).
+                BankId = player.Account?.BankId,
+            };
         }
 
         /// <summary>
