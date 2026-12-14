@@ -177,7 +177,7 @@ namespace MistakesLife.Core.Tests
             InstanteView view = new LifePresenter(session).Instante()!;
             InstantPostView shown = view.Posts.First();
             Assert.NotEqual(string.Empty, view.Boss);
-            Assert.StartsWith(view.Boss, shown.BossSaw);
+            Assert.EndsWith(view.Boss, shown.BossSaw);
             Assert.NotNull(shown.Scene);
         }
 
