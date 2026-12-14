@@ -4656,11 +4656,11 @@ namespace MistakesLife.Core.Presentation
             };
         }
 
-        /// <summary>"Tu jefa, Paula".</summary>
+        /// <summary>"tu jefa Paula" (va dentro de una frase: "Ver como tu jefa Paula").</summary>
         private string BossLabel(Character player, Character boss) =>
-            Text(boss.Sex == Sex.Female ? "ui.instante.tu_jefa" : "ui.instante.tu_jefe", ContactName(player, boss));
+            Text(boss.Sex == Sex.Female ? "ui.instante.tu_jefa" : "ui.instante.tu_jefe", boss.FirstName);
 
-        /// <summary>"Tu jefa, Paula, vio tu foto", o vacío si no tienes jefe que te siga.</summary>
+        /// <summary>"La vio tu jefa Paula", o vacío si no tienes jefe que te siga.</summary>
         private string BossSaw(Character player)
         {
             Character? boss = Night.NightRules.Bosses(Session.World, player).FirstOrDefault();

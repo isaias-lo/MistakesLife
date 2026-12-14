@@ -1323,6 +1323,8 @@ namespace MistakesLife.Unity.Editor
             LifePresenter party = Copy();
             RunEffect(content, party, "jugador.dar_celular()");
             RunEffect(content, party, "jugador.instalar_app('app.instante')");
+            // Sin salir de noche por costumbre, para que la única foto sea la de esta noche.
+            party.Session.World.Player.Routine = new MistakesLife.Core.Life.Routine("libre");
             RunEffect(content, party, "jugador.dejar_trabajo()");
             RunEffect(content, party, "jugador.trabajar(sueldo_minimo(), 'dependiente')");
             // Una semana en la pega, para que tenga jefa o jefe que vea la foto.
