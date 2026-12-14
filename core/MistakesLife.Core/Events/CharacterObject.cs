@@ -2126,6 +2126,13 @@ namespace MistakesLife.Core.Events
                         return Value.Null;
                     }
 
+                case "rumor_en_la_pega":
+                    // D8-E2d-3b (idea 71): el rumor de la cuenta falsa le baja el respeto de sus colegas.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    MistakesLife.Core.Night.NightRules.Rumor(((EventScope)scope).World, _character);
+                    return Value.Null;
+
                 case "gastar_tiempo_libre":
                     {
                         // Un momento que se lleva tiempo libre de este mes (ir a Carabineros, a la PDI).

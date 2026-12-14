@@ -213,6 +213,7 @@
           "jugador.denunciar('denuncia.robo_celular')",
           "jugador.energia -= 4",
           "plantar('semilla.chile.noche.celular_venta')",
+          "plantar('semilla.chile.noche.cuenta_entrada')",
           "jugador.despues_del_robo()"
         ]
       },
@@ -224,6 +225,7 @@
           "jugador.no_denunciar('denuncia.robo_celular')",
           "jugador.energia -= 2",
           "plantar('semilla.chile.noche.celular_venta')",
+          "plantar('semilla.chile.noche.cuenta_entrada')",
           "jugador.despues_del_robo()"
         ]
       },
@@ -235,6 +237,7 @@
           "jugador.no_denunciar('denuncia.robo_celular')",
           "jugador.felicidad -= 2",
           "plantar('semilla.chile.noche.celular_venta')",
+          "plantar('semilla.chile.noche.cuenta_entrada')",
           "jugador.despues_del_robo()"
         ]
       }
@@ -300,6 +303,7 @@
           "jugador.denunciar('denuncia.asalto')",
           "jugador.energia -= 4",
           "plantar('semilla.chile.noche.celular_venta')",
+          "plantar('semilla.chile.noche.cuenta_entrada')",
           "jugador.despues_del_robo()"
         ]
       },
@@ -311,6 +315,7 @@
           "jugador.no_denunciar('denuncia.asalto')",
           "jugador.felicidad -= 2",
           "plantar('semilla.chile.noche.celular_venta')",
+          "plantar('semilla.chile.noche.cuenta_entrada')",
           "jugador.despues_del_robo()"
         ]
       }
@@ -601,6 +606,97 @@
         "efectos": [
           "jugador.felicidad -= 2",
           "jugador.terminar_noche()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.inicio_sesion",
+    "semilla": "semilla.chile.noche.cuenta_entrada",
+    "lugar": "lugar.casa",
+    "app": "app.instante",
+    "condiciones": "jugador.noche_paso == ''",
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.inicio_sesion.cambiar",
+        "icono": "🔐",
+        "tendencia": "25 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.energia -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.inicio_sesion.despues",
+        "icono": "⏳",
+        "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "plantar('semilla.chile.noche.fotos_filtradas')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.fotos_filtradas",
+    "semilla": "semilla.chile.noche.fotos_filtradas",
+    "lugar": "lugar.casa",
+    "app": "app.instante",
+    "condiciones": "jugador.noche_paso == ''",
+    "importante": true,
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.fotos_filtradas.reportar",
+        "icono": "🚩",
+        "tendencia": "25 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.felicidad -= 2",
+          "jugador.no_denunciar('denuncia.suplantacion')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.fotos_filtradas.pdi",
+        "icono": "🛡",
+        "condiciones": "jugador.tiempo_libre >= 1",
+        "tendencia": "15 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.gastar_tiempo_libre(1)",
+          "jugador.felicidad -= 1",
+          "jugador.denunciar('denuncia.suplantacion')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.fotos_filtradas.nada",
+        "icono": "🙈",
+        "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.no_denunciar('denuncia.suplantacion')",
+          "jugador.energia += 2",
+          "plantar('semilla.chile.noche.rumor_pega')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.rumor_pega",
+    "semilla": "semilla.chile.noche.rumor_pega",
+    "lugar": "lugar.trabajo",
+    "condiciones": "jugador.trabaja",
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.rumor_pega.aclarar",
+        "icono": "🗣",
+        "tendencia": "25 + jugador.extraversion / 3",
+        "efectos": [
+          "jugador.energia -= 3",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.rumor_pega.callar",
+        "icono": "🤐",
+        "tendencia": "10 + (100 - jugador.extraversion) / 4",
+        "efectos": [
+          "jugador.rumor_en_la_pega()",
+          "jugador.felicidad -= 2"
         ]
       }
     ]

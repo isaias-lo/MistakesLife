@@ -97,5 +97,6 @@
   "ui.noche.citacion.partes": "{0} con {1}",
   "ui.noche.citacion.cuando": "Se cita a las partes a audiencia en {0}.",
   "ui.noche.citacion.timbre": "Citado",
-  "ui.noche.grupo.miembros": "El grupo · {0} personas"
+  "ui.noche.grupo.miembros": "El grupo · {0} personas",
+  "ui.noche.robo.donde_esta": "Dónde está tu celular: la última vez se vio aquí ({0}). Si lo pones en la denuncia, sirve para buscarlo."
 }
