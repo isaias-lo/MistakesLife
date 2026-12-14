@@ -482,7 +482,9 @@ namespace MistakesLife.Core.Analysis
 
                 lastBirthday = RecordBirthdays(session, run, lastBirthday);
 
-                // Como quien juega mira el celular seguido: avanza de a un mes y contesta sus mensajes.
+                // Como quien juega mira el celular seguido: avanza de a un mes, baja lo que su vida le pide
+                // en Vitrina (banco, portal, casas, Mercado) y contesta sus mensajes.
+                DownloadAppsFromLife(session);
                 AnswerChats(session, texter);
                 if (TakeInitiative(session, initiative))
                 {
@@ -657,6 +659,21 @@ namespace MistakesLife.Core.Analysis
             if (listings.Count > 0)
             {
                 session.ScheduleHomeVisit(listings[chooser.NextInt(listings.Count)].Id);
+            }
+        }
+
+        /// <summary>
+        /// Baja las apps que su vida le pide (Vitrina, "la vida te avisa y tú la bajas"). Antes de
+        /// Vitrina estas aparecían solas; así el simulador juega igual que antes.
+        /// </summary>
+        private static void DownloadAppsFromLife(LifeSession session)
+        {
+            foreach (Devices.AppSuggestion suggestion in Devices.AppStoreRules.Suggestions(session.World, session.Content, session.World.Player))
+            {
+                if (suggestion.FromLife)
+                {
+                    session.DownloadApp(suggestion.AppId);
+                }
             }
         }
 
