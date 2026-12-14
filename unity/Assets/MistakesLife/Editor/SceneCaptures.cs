@@ -3341,6 +3341,11 @@ namespace MistakesLife.Unity.Editor
                         // D5c: tu pega que se toca, sola y tocando a un colega.
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega.png"), place: "trabajo");
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega-persona.png"), place: "trabajo", placePerson: true);
+                        if (withTasks)
+                        {
+                            count += TaskCard(content, life, folder);
+                        }
+
                         return count;
                     }
                 }
@@ -3353,6 +3358,39 @@ namespace MistakesLife.Unity.Editor
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// La carta de la tarea del mes (ronda 2 del hilo de pantallas sin vida, ideas 15 y 16): con el
+        /// sello de la pega, la respuesta rápida que avisa que puede salir con errores, y la carta dada
+        /// vuelta con cómo salió. Avanza hasta que llegue el momento de una tarea (contestando lo demás).
+        /// </summary>
+        private static int TaskCard(ContentDatabase content, LifePresenter life, string folder)
+        {
+            for (int week = 0; week < 16 && life.Phase != LifePhase.Over; week++)
+            {
+                for (int moment = 0; moment < 20 && life.Phase == LifePhase.Choosing; moment++)
+                {
+                    MomentCardView? card = life.MomentCard();
+                    int risky = card?.Choices.ToList().FindIndex(c => c.Risk.Length > 0) ?? -1;
+                    if (life.Session.Pending?.EventId.Contains(".tarea.") == true && risky >= 0)
+                    {
+                        int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carta-tarea.png"));
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carta-tarea-reverso.png"), answer: risky, flip: true);
+                        return count;
+                    }
+
+                    life.Choose(0);
+                }
+
+                if (life.Phase == LifePhase.Living)
+                {
+                    life.Session.Advance(1);
+                }
+            }
+
+            Debug.LogWarning("Capturas: no llegó el momento de una tarea; no sale pantalla-carta-tarea.png.");
+            return 0;
         }
 
         /// <summary>Lo que puedes hacer en Estudios a los 14 (D3): el contador del mes y la lista con lo que da cada cosa.</summary>
@@ -4029,7 +4067,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false)
         {
             if (!_keepVitrina)
             {
@@ -4041,7 +4079,12 @@ namespace MistakesLife.Unity.Editor
             {
                 LifeScreen screen = root.AddComponent<LifeScreen>();
                 screen.ShowForCapture(content, life, menu);
-                if (answer >= 0)
+                if (answer >= 0 && flip)
+                {
+                    // Idea 15: la carta ya dada vuelta, con lo que pasó por detrás.
+                    screen.FlipMomentForCapture(answer);
+                }
+                else if (answer >= 0)
                 {
                     // Se responde la carta del momento: queda la escena con "Lo que pasó" debajo.
                     screen.AnswerMomentForCapture(answer);

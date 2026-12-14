@@ -58,6 +58,20 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Si es la que elegiste antes de volver al pasado (la intuición).</summary>
         public bool Intuition { get; internal set; }
 
+        /// <summary>
+        /// Si puede salir mal, la frase que lo dice ("Puede salir con errores"), o vacío (idea 16,
+        /// aprobada por Isaias el 13-12-2026: el resultado con riesgo). Sale de las reglas de verdad
+        /// de la opción, nunca de una probabilidad inventada. Después, "Lo que pasó" dice cómo salió.
+        /// </summary>
+        public string Risk { get; internal set; } = string.Empty;
+
+        /// <summary>
+        /// Las fichas que dependen de cómo salga la tarea ("Si te resulta, sale bien igual"): ya van
+        /// dentro de <see cref="Gains"/> y <see cref="Losses"/>; cuando se sabe cómo salió, "Lo que
+        /// pasó" las cambia por el resultado.
+        /// </summary>
+        public IReadOnlyList<string> Pending { get; internal set; } = new List<string>();
+
         /// <summary>Si al elegirla se abren las tres preguntas de la tarea (D5b2).</summary>
         public bool Quiz { get; internal set; }
     }

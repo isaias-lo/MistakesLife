@@ -8,6 +8,7 @@ using MistakesLife.Core.Content;
 using MistakesLife.Core.Decisions;
 using MistakesLife.Core.Events;
 using MistakesLife.Core.Night;
+using MistakesLife.Core.Work;
 using MistakesLife.Core.Worlds;
 
 namespace MistakesLife.Core.Presentation
@@ -28,6 +29,9 @@ namespace MistakesLife.Core.Presentation
         /// <c>jugador.tiempo_libre &gt;= n</c> (o el nombre viejo, <c>tardes_libres</c>), y eso es lo que gasta.
         /// </summary>
         private static readonly Regex FreeTimeNeed = new Regex(@"jugador\.(?:tiempo_libre|tardes_libres)\s*>=\s*(\d+)", RegexOptions.CultureInvariant);
+
+        /// <summary>La forma de hacer la tarea del mes que elige la opción (<c>jugador.hacer_tarea('rapido')</c>).</summary>
+        private static readonly Regex TaskEffect = new Regex(@"^jugador\.hacer_tarea\('([a-z_]+)'\)$", RegexOptions.CultureInvariant);
 
         private static readonly Regex MoneyEffect = new Regex(@"^jugador\.dinero([+-])=(?:precio\((\d+)\)|(\d+))$", RegexOptions.CultureInvariant);
 
@@ -110,8 +114,12 @@ namespace MistakesLife.Core.Presentation
                 kicker.Add(T("ui.momento_clave"));
             }
 
+            string? seal = MomentSeals.Of(definition.Place);
             return new MomentCardView
             {
+                Seal = seal != null ? T("ui.carta.sello." + seal) : string.Empty,
+                SealIcon = seal != null ? MomentSeals.Icon(seal) : string.Empty,
+                SealKind = seal ?? string.Empty,
                 EventId = pending.EventId,
                 Kicker = string.Join(" · ", kicker),
                 Batch = monthCount ?? (view.BatchSize > 1 ? Text("ui.carta.tanda", view.BatchPosition, view.BatchSize) : string.Empty),
@@ -158,9 +166,24 @@ namespace MistakesLife.Core.Presentation
             var losses = new List<string>();
             string name = person?.FirstName ?? string.Empty;
             var seen = new HashSet<string>(StringComparer.Ordinal);
+            string risk = string.Empty;
+            var pendingChips = new List<string>();
             foreach (string effect in option.Effects)
             {
                 string e = effect.Replace(" ", string.Empty);
+                Match task = TaskEffect.Match(e);
+                if (task.Success)
+                {
+                    var taskGains = new List<string>();
+                    var taskLosses = new List<string>();
+                    risk = TaskChips(task.Groups[1].Value, taskGains, taskLosses);
+                    gains.AddRange(taskGains);
+                    losses.AddRange(taskLosses);
+                    pendingChips.AddRange(taskGains);
+                    pendingChips.AddRange(taskLosses);
+                    continue;
+                }
+
                 Match money = MoneyEffect.Match(e);
                 if (money.Success)
                 {
@@ -221,7 +244,72 @@ namespace MistakesLife.Core.Presentation
             {
                 Detail = title == fullText ? string.Empty : fullText,
                 FreeTime = freeTime > 0 ? freeTime.ToString(CultureInfo.InvariantCulture) : string.Empty,
+                Risk = risk,
+                Pending = pendingChips,
             };
+        }
+
+        /// <summary>
+        /// Lo que le cambia a cómo te ve tu jefa cada forma de hacer la tarea del mes, según las reglas
+        /// de <see cref="WorkTaskRules"/> (así ninguna parece solo buena: dejarla descansa, pero se
+        /// nota). Devuelve el riesgo si la forma puede salir mal (idea 16), o vacío.
+        /// </summary>
+        private string TaskChips(string approach, List<string> gains, List<string> losses)
+        {
+            WorkTask? pending = WorkTaskRules.Pending(Session.World.Player, Session.World.Date.TotalWeeks);
+            switch (approach)
+            {
+                case WorkTaskRules.Calmly:
+                    gains.Add(T("ui.carta.tarea.sale_bien"));
+                    return string.Empty;
+                case WorkTaskRules.Quickly:
+                    gains.Add(T("ui.carta.tarea.si_sale_bien"));
+                    losses.Add(T("ui.carta.tarea.si_sale_mal"));
+                    return T("ui.carta.riesgo.errores");
+                case WorkTaskRules.WithHelp:
+                    gains.Add(T("ui.carta.tarea.sale_bien_ayuda"));
+                    losses.Add(T("ui.carta.tarea.no_solo_tuyo"));
+                    return string.Empty;
+                case WorkTaskRules.Later:
+                    losses.Add(T(pending != null && pending.Postponed ? "ui.carta.tarea.no_entregada" : "ui.carta.tarea.se_nota"));
+                    return string.Empty;
+                case WorkTaskRules.Knowing:
+                    gains.Add(T("ui.carta.tarea.si_aciertas"));
+                    losses.Add(T("ui.carta.tarea.si_fallas"));
+                    return T("ui.carta.riesgo.preguntas");
+                default:
+                    return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// La tarea del mes que espera respuesta, para preguntar después cómo salió
+        /// (<see cref="TaskOutcome"/>); null si el momento no es de una tarea.
+        /// </summary>
+        public string? PendingTaskId() => WorkTaskRules.Pending(Session.World.Player, Session.World.Date.TotalWeeks)?.Id;
+
+        /// <summary>
+        /// Cómo salió la tarea ya respondida (idea 16: "Lo que pasó" dice si salió bien o con
+        /// errores, que antes solo llegaba al diario). Null si no se hizo (la dejaste para la otra
+        /// semana) o si no existe.
+        /// </summary>
+        public MomentOutcomeView? TaskOutcome(string taskId)
+        {
+            WorkTask? task = Session.World.Player.Job?.Tasks.FirstOrDefault(t => t.Id == taskId);
+            if (task?.Result == null)
+            {
+                return task != null && task.Postponed ? new MomentOutcomeView(T("ui.carta.resultado.para_despues"), false, T("ui.carta.timbre.aplazada")) : null;
+            }
+
+            int result = task.Result.Value;
+            if (result == WorkTaskRules.Late)
+            {
+                return new MomentOutcomeView(T("ui.carta.resultado.no_entregada"), false, T("ui.carta.timbre.no_entregada"));
+            }
+
+            bool good = result > 0;
+            string key = result == WorkTaskRules.Help ? "ui.carta.resultado.con_ayuda" : good ? "ui.carta.resultado.bien" : "ui.carta.resultado.errores";
+            return new MomentOutcomeView(T(key), good, T(good ? "ui.carta.timbre.entregada" : "ui.carta.timbre.con_errores"));
         }
 
         /// <summary>
