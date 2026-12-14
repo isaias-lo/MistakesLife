@@ -114,6 +114,7 @@ Cada tarea empieza con bocetos con opciones que Isaias aprueba; recién después
 | D8-E2d-2 | La foto del carrete en Instante: subirla para todos, solo a tu gente o guardarla; tu jefa la ve si es para todos; ver tu perfil como lo ve tu jefa (ideas 38, 64 y 65) | En revisión |
 | D8-E2d-3 | Después del robo, parte 1: "no soy yo" en tus grupos (45: avisar a todos, solo a tu mamá o después) y tu celular a la venta en Instante (43: con Carabineros, juntarte tú o dejarlo pasar). Las cartas pueden llevar el logo de su app (`"app"`). Sin guardado nuevo | En revisión |
 | D8-E2d-3b | Después del robo, parte 2: el aviso de inicio de sesión raro en Instante si tu celular no tenía clave (69), la cuenta falsa con tus fotos si no cambias la clave (reportarla, denunciar en la PDI o no hacer nada), el rumor en la pega si no haces nada (71) y dónde se vio tu celular en la pantalla del robo (68). Sin guardado nuevo | En revisión |
+| D8-E2d-4 | Tu barrio de noche en Dónde vives (idea 46): con dos robos o asaltos volviendo de noche desde tu última mudanza, se ve el lugar en 3D, cuántas veces y cuándo, y lo que puedes hacer (volver en Cabify con su precio, mirar otro barrio). Sin guardado nuevo | En revisión |
 | D8-E2d-4 | Tu barrio de noche en Dónde vives (idea 46), con ese hilo | Pendiente |
 | D8-E3 | Enfermedades comunes, parte 3: contagio por tu gente (idea 25), vacuna de invierno (idea 26), tu hijo enfermo y quién falta (idea 27) | Pendiente |
 | D8-E4 | Enfermedades comunes, parte 4: enfermedades de la pega | Pendiente |

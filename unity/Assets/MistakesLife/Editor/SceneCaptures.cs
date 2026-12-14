@@ -1386,6 +1386,24 @@ namespace MistakesLife.Unity.Editor
                 count += WaitForMoment(leaked, eventId, 20) ? CaptureScreen(content, leaked, false, Path.Combine(folder, file)) : 0;
             }
 
+            // D8-E2d-4, tu barrio de noche (idea 46): dos robos volviendo de noche, al final de Dónde vives.
+            LifePresenter barrio = Copy();
+            MistakesLife.Core.Worlds.World barrioWorld = barrio.Session.World;
+            barrioWorld.Player.NightRide = "vuelta.micro_nocturna";
+            barrioWorld.WriteJournal(barrioWorld.PlayerId, "diario.chile.noche.hurto");
+            barrioWorld.WriteJournal(barrioWorld.PlayerId, "diario.chile.noche.asalto");
+            if (barrio.NightNeighborhood() != null)
+            {
+                HousingScreen.ScrollToNightForCapture = true;
+                count += CaptureScreen(content, barrio, false, Path.Combine(folder, "pantalla-vivienda-barrio-noche.png"), housing: "casa",
+                    housingCommune: barrioWorld.Player.Residence?.CommuneId ?? string.Empty);
+                HousingScreen.ScrollToNightForCapture = false;
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: no salió tu barrio de noche; falta pantalla-vivienda-barrio-noche.png.");
+            }
+
             // D8-E2c-2, el juicio: la citación en el correo, la audiencia con quien juzga y la sentencia.
             LifePresenter court = Copy();
             MistakesLife.Core.Characters.Character accused = court.Session.World.Player;
