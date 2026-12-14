@@ -63,11 +63,24 @@ namespace MistakesLife.Core.Presentation
         public MomentCardView? MomentCard()
         {
             PendingEvent? pending = Session.Pending;
-            if (pending == null)
-            {
-                return null;
-            }
+            return pending == null ? null : CardOf(pending, null);
+        }
 
+        /// <summary>
+        /// La primera carta chica del mes (D15-7) dibujada como la carta al centro: sus respuestas con
+        /// lo que ganas y pierdes, la franja de la que te conviene y el dado. <paramref name="answered"/>
+        /// y <paramref name="total"/> dicen cuál vas ("2 de 4 decisiones"). Null si no quedan cartas.
+        /// Se responde con <see cref="ChooseCard"/>(0, posición).
+        /// </summary>
+        public MomentCardView? MonthCard(int answered, int total)
+        {
+            IReadOnlyList<PendingEvent> cards = Session.Cards;
+            return cards.Count == 0 ? null : CardOf(cards[0], DecisionCardCount(answered + 1, System.Math.Max(total, answered + cards.Count)));
+        }
+
+        /// <summary>La carta de un momento que espera respuesta: el de la semana o una carta chica del mes (con su cuenta).</summary>
+        private MomentCardView CardOf(PendingEvent pending, string? monthCount)
+        {
             World world = Session.World;
             Character player = world.Player;
             EventDefinition definition = Session.Content.GetEvent(pending.EventId);
@@ -87,8 +100,10 @@ namespace MistakesLife.Core.Presentation
             }
 
             Recommend(world, pending, definition, choices);
-            // En la tanda (P4g-2) la carta dice cuándo pasó el momento, no la fecha del cierre.
-            string when = view.BatchSize <= 1 ? Header().Date : view.HappenedEarlier ? HappenedIn(view) : view.When;
+            // En la tanda (P4g-2) la carta dice cuándo pasó el momento, no la fecha del cierre; una
+            // carta chica, el mes en que llegó.
+            string when = monthCount != null ? T("ui.mes." + pending.Date.Month)
+                : view.BatchSize <= 1 ? Header().Date : view.HappenedEarlier ? HappenedIn(view) : view.When;
             var kicker = new List<string> { when, AgeLabel(player, world.Date) };
             if (view.IsKeyMoment)
             {
@@ -99,11 +114,11 @@ namespace MistakesLife.Core.Presentation
             {
                 EventId = pending.EventId,
                 Kicker = string.Join(" · ", kicker),
-                Batch = view.BatchSize > 1 ? Text("ui.carta.tanda", view.BatchPosition, view.BatchSize) : string.Empty,
+                Batch = monthCount ?? (view.BatchSize > 1 ? Text("ui.carta.tanda", view.BatchPosition, view.BatchSize) : string.Empty),
                 Money = MoneyLabel(player.Money),
                 Energy = Text("ui.carta.energia", player.Stats.Energy),
                 FreeTime = FreeTime() is FreeTimeView free ? Text("ui.carta.tiempo_libre", free.Left) : string.Empty,
-                AllowsRule = view.AllowsRule,
+                AllowsRule = monthCount == null && view.AllowsRule,
                 Photo = NightPhotoCard(world, definition, person),
                 AppId = pending.EventId == Devices.AppStoreRules.LieEventId ? Devices.AppStoreRules.AskedApp(player) ?? string.Empty : string.Empty,
                 Choices = choices,
@@ -115,9 +130,13 @@ namespace MistakesLife.Core.Presentation
         /// entre las que hay. Sale del azar de la partida sin gastarlo (un generador aparte para este
         /// momento), así que la misma vida da el mismo dado. Devuelve la posición, o -1 si no hay momento.
         /// </summary>
-        public int RollDice()
+        public int RollDice() => RollDice(Session.Pending);
+
+        /// <summary>El dado de la primera carta chica del mes (ver <see cref="MonthCard"/>).</summary>
+        public int RollMonthCardDice() => RollDice(Session.Cards.Count == 0 ? null : Session.Cards[0]);
+
+        private int RollDice(PendingEvent? pending)
         {
-            PendingEvent? pending = Session.Pending;
             if (pending == null || pending.AvailableOptions.Count == 0)
             {
                 return -1;

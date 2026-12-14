@@ -1583,7 +1583,7 @@ namespace MistakesLife.Unity
             }
 
             // Al cerrar el mes, las decisiones chicas que se juntaron llegan como cartas (D15-7).
-            if (presenter.CardsDue && _cardsOverlay == null && _batchOverlay == null && !_capturing)
+            if (presenter.CardsDue && !_monthCardMode && _batchOverlay == null && !_capturing)
             {
                 OpenCards(presenter);
             }
@@ -1597,14 +1597,13 @@ namespace MistakesLife.Unity
         /// <summary>El capítulo del año que espera a que termine la tanda: se lee después de la cartola.</summary>
         private ChapterView? _chapterAfterBatch;
 
-        private RectTransform? _cardsOverlay;
         private int _cardsTotal;
         private int _cardsAnswered;
 
         /// <summary>
-        /// Las cartas del mes (D15-7, ideas 17 y 32): encima de todo, una a la vez. Se deslizan o se
-        /// responden con sus dos botones; arriba dice cuál vas ("2 de 4 decisiones del mes"). Mientras
-        /// quedan cartas no se puede seguir: son tus decisiones de este mes.
+        /// Las cartas del mes (D15-7, ideas 17 y 32): una a la vez, al centro como toda decisión (regla
+        /// del 11-12-2026), con franja, dado y "2 de 4 decisiones del mes". Mientras quedan cartas no se
+        /// puede seguir: son tus decisiones de este mes.
         /// </summary>
         private void OpenCards(LifePresenter presenter)
         {
@@ -1773,15 +1772,10 @@ namespace MistakesLife.Unity
 
         private void ShowNextCard(LifePresenter presenter)
         {
-            if (_cardsOverlay != null)
-            {
-                Destroy(_cardsOverlay.gameObject);
-                _cardsOverlay = null;
-            }
-
             IReadOnlyList<DecisionCardView> cards = presenter.DecisionCards();
             if (cards.Count == 0)
             {
+                _monthCardMode = false;
                 Save();
                 Refresh();
                 return;
@@ -1793,70 +1787,13 @@ namespace MistakesLife.Unity
                 ShowScene(card.Scene);
             }
 
-            // Arriba queda a la vista el lugar del momento (en 3D, con sombra); abajo, sobre fondo
-            // entero, la carta y sus botones, para que no se mezcle con lo que hay detrás.
-            RectTransform shade = UiFactory.Overlay(_safe, "Cartas del mes", Theme.Shade);
-            _cardsOverlay = shade;
-            VerticalLayoutGroup shadeLayout = shade.gameObject.AddComponent<VerticalLayoutGroup>();
-            shadeLayout.childControlWidth = true;
-            shadeLayout.childControlHeight = true;
-            shadeLayout.childForceExpandWidth = true;
-            shadeLayout.childForceExpandHeight = false;
-            UiFactory.Child(shade, "Lugar").gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
-
-            RectTransform overlay = UiFactory.Child(shade, "Carta y botones");
-            overlay.gameObject.AddComponent<Image>().color = Theme.Background;
-            // Solo el alto que necesita: lo que sobra queda arriba, para el lugar.
-            overlay.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0;
-            VerticalLayoutGroup layout = overlay.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(48, 48, 36, 48);
-            layout.spacing = 22;
-            layout.childAlignment = TextAnchor.UpperCenter;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
-
-            TextMeshProUGUI count = UiFactory.Label(overlay, presenter.DecisionCardCount(_cardsAnswered + 1, Mathf.Max(_cardsTotal, _cardsAnswered + cards.Count)),
-                TextSize.Note, Theme.Ink, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
-            count.alignment = TextAlignmentOptions.Center;
-
-            EventView moment = card.Moment;
-            string who = moment.Person ?? string.Empty;
-            CardSwipe swipe = Pieces.DecisionCard(overlay, card.When, presenter.Text("ui.carta.kicker"), who, moment.Text,
-                moment.Remembered ? presenter.Text("ui.evento.se_recuerda") : null,
-                moment.Options[0], moment.Options[1], presenter.Text("ui.carta.toca"),
-                card.TouchIds.Zip(card.Touches, (id, label) => (id, label)),
-                out TextMeshProUGUI leftLabel, out TextMeshProUGUI rightLabel);
-            Moves.FadeIn(swipe.gameObject, 0.3f);
-            swipe.Leaning = lean =>
+            // Al centro, como toda decisión (regla de Isaias del 11-12-2026): la escena detrás,
+            // oscurecida y bloqueada; la carta con franja, dado y lo que cambia cada respuesta.
+            if (!ShowMonthCard(presenter))
             {
-                // Mientras la arrastras, la opción hacia la que va se marca en negrita (no solo con color).
-                leftLabel.fontStyle = lean < -0.3f ? FontStyles.Bold : FontStyles.Normal;
-                rightLabel.fontStyle = lean > 0.3f ? FontStyles.Bold : FontStyles.Normal;
-            };
-            swipe.Chosen = side =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                presenter.ChooseCard(0, side);
-                _cardsAnswered++;
-                ShowNextCard(presenter);
-            };
-
-            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.carta.ayuda"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
-            hint.alignment = TextAlignmentOptions.Center;
-
-            // Los mismos dos caminos con botones: nada exige deslizar ni rapidez. El texto de cada
-            // camino ya está en la carta; el botón dice a qué lado va.
-            RectTransform buttons = UiFactory.Child(overlay, "Botones");
-            HorizontalLayoutGroup row = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.spacing = 22;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = true;
-            row.childForceExpandHeight = false;
-            Pieces.Button(buttons, presenter.Text("ui.carta.izquierda"), ButtonKind.Secondary, () => swipe.Throw(0));
-            Pieces.Button(buttons, presenter.Text("ui.carta.derecha"), ButtonKind.Secondary, () => swipe.Throw(1));
+                Save();
+                Refresh();
+            }
         }
 
         /// <summary>Muestra las cartas del mes sin esperar a que se cierre, para las capturas.</summary>
@@ -1958,7 +1895,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            if (life.Phase != LifePhase.Choosing)
+            if (life.Phase != LifePhase.Choosing && !_monthCardMode)
             {
                 _shownEvent = null;
                 CloseMomentCard();
@@ -3565,6 +3502,7 @@ namespace MistakesLife.Unity
         private void GoBack(int moment)
         {
             _presenter!.GoBack(moment);
+            _monthCardMode = false;
             CloseMomentCard();
             _whatHappened.Clear();
             _pickingMoment = false;
@@ -3581,6 +3519,7 @@ namespace MistakesLife.Unity
         private void ContinueWith(int heir)
         {
             _presenter!.ContinueWith(heir);
+            _monthCardMode = false;
             CloseMomentCard();
             _whatHappened.Clear();
             _checkMonth = true;

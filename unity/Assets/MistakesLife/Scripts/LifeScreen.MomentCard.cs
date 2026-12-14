@@ -56,6 +56,15 @@ namespace MistakesLife.Unity
         private YearPhotos? _cardPhotos;
 
         /// <summary>
+        /// Si la carta abierta es una de las chicas del mes (D15-7) y no el momento de la semana: se
+        /// arma con MonthCard() y se responde con ChooseCard(), como las demás cartas al centro.
+        /// </summary>
+        private bool _monthCardMode;
+
+        /// <summary>Lado del logo de la app en el sello "Viene de".</summary>
+        private const int OriginLogo = 44;
+
+        /// <summary>
         /// Si el momento pendiente va como carta al centro: todos menos los que tienen su pantalla
         /// propia en la hoja (la carta oferta que se lee antes de responder, y los de la noche con
         /// cajas propias: la vuelta, el robo, el seguro, el fraude y el juicio). La invitación del
@@ -226,6 +235,11 @@ namespace MistakesLife.Unity
             scrollRect.content = body;
 
             DrawMomentTop(body, presenter, card, brand);
+            if (pending.Origin != null)
+            {
+                DrawOriginSeal(body, pending.Origin, brand);
+            }
+
             if (invitation != null)
             {
                 DrawGroupIdentity(body, presenter, invitation, brand);
@@ -310,7 +324,7 @@ namespace MistakesLife.Unity
                 roll.targetGraphic = diceBack;
                 roll.onClick.AddListener(() =>
                 {
-                    int picked = presenter.RollDice();
+                    int picked = _monthCardMode ? presenter.RollMonthCardDice() : presenter.RollDice();
                     if (picked >= 0)
                     {
                         Sounds.Play(Sound.PencilTap);
@@ -544,9 +558,80 @@ namespace MistakesLife.Unity
             Pieces.AppButton(footer, brand, presenter.Text("ui.carta.responder"), true, () => AnswerMoment(presenter, pending, card, picked, invitation, footer, brand));
         }
 
+        /// <summary>
+        /// El sello "Viene de" (idea A de la tanda 3, aprobada por Isaias el 12-12-2026): arriba de la
+        /// carta, con el logo de la app donde empezó (Instante, Flechazo) si fue en una, para que se
+        /// entienda sin leer que esta decisión es consecuencia de algo que hiciste. El detalle (cuándo,
+        /// con quién, qué pasó) va en el recorte de abajo.
+        /// </summary>
+        private void DrawOriginSeal(RectTransform body, SeedOriginView origin, AppBrand brand)
+        {
+            RectTransform row = Pieces.Line(body, "Viene de");
+            HorizontalLayoutGroup rowLayout = row.GetComponent<HorizontalLayoutGroup>();
+            rowLayout.childAlignment = TextAnchor.MiddleLeft;
+            rowLayout.childForceExpandWidth = false;
+            RectTransform seal = Pieces.MomentTag(row, origin.Title.ToUpperInvariant(), brand.Accent, brand.AccentInk);
+            HorizontalLayoutGroup sealLayout = seal.GetComponent<HorizontalLayoutGroup>();
+            sealLayout.spacing = 10;
+            sealLayout.childAlignment = TextAnchor.MiddleLeft;
+            string? logo = origin.AppId == null ? null : AppLogos.ForApp(origin.AppId);
+            if (logo != null)
+            {
+                Pieces.AppLogo(seal, logo, OriginLogo).SetAsFirstSibling();
+            }
+        }
+
+        /// <summary>
+        /// La carta chica del mes que sigue, al centro como todas las decisiones (regla de Isaias del
+        /// 11-12-2026): franja de la que te conviene, dado, lo que cambia cada respuesta y "2 de 4".
+        /// Devuelve false si ya no quedan cartas.
+        /// </summary>
+        private bool ShowMonthCard(LifePresenter presenter)
+        {
+            IReadOnlyList<DecisionCardView> cards = presenter.DecisionCards();
+            MomentCardView? card = presenter.MonthCard(_cardsAnswered, _cardsTotal);
+            if (card == null || cards.Count == 0 || card.Choices.Count == 0)
+            {
+                _monthCardMode = false;
+                return false;
+            }
+
+            CloseMomentCard();
+            _monthCardMode = true;
+            _momentKey = "carta|" + card.EventId + "|" + _cardsAnswered;
+            _momentAlways = false;
+            _momentPeek = false;
+            _momentPick = -1;
+            for (int i = 0; i < card.Choices.Count; i++)
+            {
+                if (card.Choices[i].Recommended)
+                {
+                    _momentPick = i;
+                    break;
+                }
+            }
+
+            BuildMomentCard(presenter, cards[0].Moment, card, true);
+            return true;
+        }
+
         /// <summary>Vuelve a armar la carta abierta con lo que cambió (la respuesta tocada, el dado, la casilla).</summary>
         private void RebuildMomentCard(LifePresenter presenter)
         {
+            if (_monthCardMode)
+            {
+                IReadOnlyList<DecisionCardView> cards = presenter.DecisionCards();
+                MomentCardView? monthCard = presenter.MonthCard(_cardsAnswered, _cardsTotal);
+                if (monthCard == null || cards.Count == 0)
+                {
+                    CloseMomentCard();
+                    return;
+                }
+
+                BuildMomentCard(presenter, cards[0].Moment, monthCard, false);
+                return;
+            }
+
             MomentCardView? card = presenter.MomentCard();
             EventView? pending = presenter.Snapshot().PendingEvent;
             if (card == null || pending == null)
@@ -569,6 +654,17 @@ namespace MistakesLife.Unity
             {
                 CloseMomentCard();
                 OpenTaskQuiz();
+                return;
+            }
+
+            if (_monthCardMode)
+            {
+                // Una carta chica del mes: se responde y llega la que sigue (o se cierra el mes).
+                CloseMomentCard();
+                Sounds.Play(Sound.PageTurn);
+                presenter.ChooseCard(0, picked.Position);
+                _cardsAnswered++;
+                ShowNextCard(presenter);
                 return;
             }
 
