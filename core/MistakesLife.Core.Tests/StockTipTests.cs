@@ -80,6 +80,8 @@ namespace MistakesLife.Core.Tests
                 player.Phone.Install(ChatSystem.AppId);
             }
 
+            player.Phone.Install(StockMarketRules.AppId);
+
             PhoneRules.CreateMail(world, player);
             player.Chats ??= new ChatInbox(world.Journal.Count);
             player.Money = 5000000m;

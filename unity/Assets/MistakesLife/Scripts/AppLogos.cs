@@ -164,6 +164,15 @@ namespace MistakesLife.Unity
                         .FillCircle(15.37f, 8.25f, 0.36f)
                         .FillCircle(16.6f, 9.95f, 0.36f)
                         .FillCircle(12f, 12f, 1.68f);
+                case "vitrina":
+                    // Vitrina B "vidrio con apps" (elegido por Isaias el 10-12-2026): el vidrio y cuatro apps
+                    // (boceto: rect 18,18 64x64 rx13 trazo 7 · cuatro cuadros 17x17 rx4 en 30/53).
+                    return new VectorIcon()
+                        .StrokeRect(4.32f, 4.32f, 15.36f, 15.36f, 3.12f, 1.68f)
+                        .FillRect(7.2f, 7.2f, 4.08f, 4.08f, 0.96f)
+                        .FillRect(12.72f, 7.2f, 4.08f, 4.08f, 0.96f)
+                        .FillRect(7.2f, 12.72f, 4.08f, 4.08f, 0.96f)
+                        .FillRect(12.72f, 12.72f, 4.08f, 4.08f, 0.96f);
                 default:
                     return null;
             }

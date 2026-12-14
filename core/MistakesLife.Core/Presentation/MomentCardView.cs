@@ -29,6 +29,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Si se puede dejar como costumbre ("Responder así las próximas veces").</summary>
         public bool AllowsRule { get; internal set; }
 
+        /// <summary>
+        /// La app de la que se trata, para su logo arriba de la carta ("app.instante" al crear la cuenta en
+        /// Vitrina mintiendo la edad); vacío si la carta no es de una app.
+        /// </summary>
+        public string AppId { get; internal set; } = string.Empty;
+
         public IReadOnlyList<MomentChoiceView> Choices { get; internal set; } = new List<MomentChoiceView>();
     }
 }

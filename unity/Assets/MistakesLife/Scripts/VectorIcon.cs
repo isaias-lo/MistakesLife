@@ -47,6 +47,9 @@ namespace MistakesLife.Unity
         /// <summary>Un rectángulo con esquinas redondeadas, con borde.</summary>
         public VectorIcon StrokeRect(float x, float y, float w, float h, float rx, float width = 1.8f) => Stroke(RectPath(x, y, w, h, rx), width);
 
+        /// <summary>Un rectángulo relleno con las esquinas redondeadas (las cuatro apps del logo de Vitrina).</summary>
+        public VectorIcon FillRect(float x, float y, float w, float h, float rx) => Fill(RectPath(x, y, w, h, rx));
+
         /// <summary>
         /// Pinta el ícono en una grilla de <paramref name="size"/> × <paramref name="size"/>.
         /// Devuelve la transparencia de cada punto (0 a 1), fila por fila, empezando por la de

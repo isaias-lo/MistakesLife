@@ -31,6 +31,7 @@ namespace MistakesLife.Core.Tests
             new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
             Character player = world.Player;
             Run(world, "jugador.dar_celular()");
+            session.DownloadApp("app.mi_techo");
             player.Money = money;
             player.Job = new Job(JobKind.Employee, net, 1) { MonthsInJob = monthsInJob };
             player.LastPayslip = new Payslip(world.Date, JobKind.Employee, net, new List<PayslipLine>(), net);
@@ -194,7 +195,7 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void MiTecho_ApareceEnElCelularDesdeLos18_ConLosAvisosDeTuComuna()
+        public void MiTecho_SeBajaDesdeLos18_ConLosAvisosDeTuComuna()
         {
             LifeSession session = Adult();
             var presenter = new LifePresenter(session);
