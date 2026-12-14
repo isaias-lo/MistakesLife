@@ -45,11 +45,13 @@
     "opciones": [
       {
         "texto": "opcion.revisar_gastos_personales.seguir",
+        "icono": "➡️",
         "tendencia": "si(jugador.meses_en_rojo > 0, 15, 50)",
         "efectos": []
       },
       {
         "texto": "opcion.revisar_gastos_personales.austero",
+        "icono": "🪙",
         "condiciones": "jugador.servicio('servicio.personales') != 'servicio.personales.austero'",
         "tendencia": "si(jugador.meses_en_rojo > 0, 50, 8) + jugador.responsabilidad / 10",
         "efectos": [
@@ -60,6 +62,7 @@
       },
       {
         "texto": "opcion.revisar_gastos_personales.normal",
+        "icono": "🛍️",
         "condiciones": "jugador.servicio('servicio.personales') != 'servicio.personales.normal'",
         "tendencia": "20",
         "efectos": [
@@ -70,6 +73,7 @@
       },
       {
         "texto": "opcion.revisar_gastos_personales.gustos",
+        "icono": "🎁",
         "condiciones": "jugador.servicio('servicio.personales') != 'servicio.personales.gustos' && jugador.meses_en_rojo == 0",
         "tendencia": "si(jugador.sueldo_liquido > sueldo_tipico(), 20, 3) + jugador.extraversion / 10",
         "efectos": [

@@ -36,6 +36,7 @@
     "opciones": [
       {
         "texto": "opcion.oferta_trabajo_informal.aceptar",
+        "icono": "💵",
         "tendencia": "45 + (60 - jugador.nivel_hogar) / 2 + jugador.meses_en_rojo * 10",
         "efectos": [
           "jugador.desmarcar('buscando_trabajo')",
@@ -46,6 +47,7 @@
       },
       {
         "texto": "opcion.oferta_trabajo_informal.rechazar",
+        "icono": "📄",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.felicidad -= 1"

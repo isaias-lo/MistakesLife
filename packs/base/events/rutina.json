@@ -210,6 +210,7 @@
     "opciones": [
       {
         "texto": "opcion.rutina.estudiar_guia.mama",
+        "icono": "👩",
         "condiciones": "jugador.madre != nada",
         "tendencia": "jugador.madre.confianza / 3",
         "efectos": [
@@ -220,6 +221,7 @@
       },
       {
         "texto": "opcion.rutina.estudiar_guia.solo",
+        "icono": "📖",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.inteligencia += 1",
@@ -229,6 +231,7 @@
       },
       {
         "texto": "opcion.rutina.estudiar_guia.copiar",
+        "icono": "📋",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.inteligencia -= 1",

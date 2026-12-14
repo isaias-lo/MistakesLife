@@ -15,6 +15,7 @@
   "opciones": [
    {
     "texto": "opcion.enfermarse.consultorio",
+    "icono": "🏥",
     "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
     "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
     "efectos": [
@@ -26,6 +27,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_bono",
+    "icono": "🧾",
     "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
     "efectos": [
@@ -36,6 +38,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_particular",
+    "icono": "🩺",
     "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "si(jugador.prevision_privada, 60, 5)",
     "efectos": [
@@ -46,6 +49,7 @@
    },
    {
     "texto": "opcion.enfermedad.aguantar.resfrio",
+    "icono": "🍋",
     "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
     "efectos": [
      "jugador.salud -= 1"
@@ -68,6 +72,7 @@
   "opciones": [
    {
     "texto": "opcion.enfermarse.consultorio",
+    "icono": "🏥",
     "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
     "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
     "efectos": [
@@ -81,6 +86,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_bono",
+    "icono": "🧾",
     "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
     "efectos": [
@@ -93,6 +99,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_particular",
+    "icono": "🩺",
     "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "si(jugador.prevision_privada, 60, 5)",
     "efectos": [
@@ -127,6 +134,7 @@
   "opciones": [
    {
     "texto": "opcion.enfermarse.consultorio",
+    "icono": "🏥",
     "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
     "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
     "efectos": [
@@ -137,6 +145,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_bono",
+    "icono": "🧾",
     "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
     "efectos": [
@@ -147,6 +156,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_particular",
+    "icono": "🩺",
     "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "si(jugador.prevision_privada, 60, 5)",
     "efectos": [
@@ -179,6 +189,7 @@
   "opciones": [
    {
     "texto": "opcion.enfermarse.consultorio",
+    "icono": "🏥",
     "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
     "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
     "efectos": [
@@ -192,6 +203,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_bono",
+    "icono": "🧾",
     "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
     "efectos": [
@@ -204,6 +216,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_particular",
+    "icono": "🩺",
     "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "si(jugador.prevision_privada, 60, 5)",
     "efectos": [
@@ -237,6 +250,7 @@
   "opciones": [
    {
     "texto": "opcion.enfermarse.consultorio",
+    "icono": "🏥",
     "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
     "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
     "efectos": [
@@ -250,6 +264,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_bono",
+    "icono": "🧾",
     "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
     "efectos": [
@@ -262,6 +277,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_particular",
+    "icono": "🩺",
     "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "si(jugador.prevision_privada, 60, 5)",
     "efectos": [
@@ -296,6 +312,7 @@
   "opciones": [
    {
     "texto": "opcion.enfermarse.consultorio",
+    "icono": "🏥",
     "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
     "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
     "efectos": [
@@ -309,6 +326,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_bono",
+    "icono": "🧾",
     "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
     "efectos": [
@@ -321,6 +339,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_particular",
+    "icono": "🩺",
     "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "si(jugador.prevision_privada, 60, 5)",
     "efectos": [
@@ -356,6 +375,7 @@
   "opciones": [
    {
     "texto": "opcion.enfermarse.consultorio",
+    "icono": "🏥",
     "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
     "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
     "efectos": [
@@ -369,6 +389,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_bono",
+    "icono": "🧾",
     "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
     "efectos": [
@@ -381,6 +402,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_particular",
+    "icono": "🩺",
     "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "si(jugador.prevision_privada, 60, 5)",
     "efectos": [
@@ -414,6 +436,7 @@
   "opciones": [
    {
     "texto": "opcion.enfermarse.consultorio",
+    "icono": "🏥",
     "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
     "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
     "efectos": [
@@ -426,6 +449,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_bono",
+    "icono": "🧾",
     "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
     "efectos": [
@@ -437,6 +461,7 @@
    },
    {
     "texto": "opcion.enfermarse.consulta_particular",
+    "icono": "🩺",
     "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
     "tendencia": "si(jugador.prevision_privada, 60, 5)",
     "efectos": [

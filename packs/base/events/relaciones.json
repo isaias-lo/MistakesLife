@@ -16,6 +16,7 @@
     "opciones": [
       {
         "texto": "opcion.juntarse_con_amigos.ir",
+        "icono": "🍻",
         "costumbre_vuelve": { "veces": 5, "semilla": "semilla.costumbre.amigo_siempre" },
         "tendencia": "jugador.extraversion",
         "efectos": [
@@ -27,6 +28,7 @@
       },
       {
         "texto": "opcion.juntarse_con_amigos.no_ir",
+        "icono": "🎙️",
         "costumbre_vuelve": { "veces": 4, "semilla": "semilla.costumbre.amigo_nunca" },
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
@@ -431,6 +433,7 @@
     "opciones": [
       {
         "texto": "opcion.detalle_pareja.sorprender",
+        "icono": "🎁",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino += 5",
@@ -441,6 +444,7 @@
       },
       {
         "texto": "opcion.detalle_pareja.olvidar",
+        "icono": "😶",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "persona.rencor += 12",

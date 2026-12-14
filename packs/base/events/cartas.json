@@ -12,6 +12,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.prestar_tarea.si",
+        "icono": "📒",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 6",
@@ -20,6 +21,7 @@
       },
       {
         "texto": "opcion.carta.prestar_tarea.no",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino -= 3",
@@ -69,6 +71,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.ayudar_en_casa.ayudar",
+        "icono": "🍽️",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 4",
@@ -77,6 +80,7 @@
       },
       {
         "texto": "opcion.carta.ayudar_en_casa.jugar",
+        "icono": "🎮",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad += 2",
@@ -374,6 +378,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.salir_a_trotar.trotar",
+        "icono": "🏃",
         "tendencia": "jugador.responsabilidad / 3 + jugador.salud / 4",
         "efectos": [
           "jugador.salud += 2",
@@ -382,6 +387,7 @@
       },
       {
         "texto": "opcion.carta.salir_a_trotar.series",
+        "icono": "📺",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad += 2",
@@ -509,6 +515,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.dormir_temprano.serie",
+        "icono": "📺",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad += 2",
@@ -517,6 +524,7 @@
       },
       {
         "texto": "opcion.carta.dormir_temprano.dormir",
+        "icono": "😴",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.energia += 4"
