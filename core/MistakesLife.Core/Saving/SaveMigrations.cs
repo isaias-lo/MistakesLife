@@ -655,6 +655,10 @@ namespace MistakesLife.Core.Saving
             // tiene cobranza ni juicio ni casa rematada: se lee sin ellos (si debía dividendos, la cobranza empieza
             // el mes siguiente).
             [114] = save => { },
+
+            // 115 → 116: ofrecerle una parte a quien quedó fuera del testamento (boceto D). Las herencias guardadas se
+            // leen sin haberlo ofrecido.
+            [115] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
