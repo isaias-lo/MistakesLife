@@ -33,7 +33,7 @@ namespace MistakesLife.Unity
             LifePresenter presenter = _presenter!;
             WebPage(portal, applications ? "ui.portal_web.postulaciones" : "ui.portal_web.empleos");
             WebNav(portal, applications
-                ? (presenter.Text("ui.portal_web.volver"), () => DrawJobPortal(false))
+                ? (presenter.Text("ui.portal_web.ver_avisos"), () => DrawJobPortal(false))
                 : (presenter.Text("ui.portal_web.mis_postulaciones"), () => DrawJobPortal(true)));
             if (portal.ShowAppBanner)
             {
@@ -114,7 +114,7 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = _presenter!;
             WebPage(portal, "ui.portal_web.aviso");
-            WebNav(portal, (presenter.Text("ui.portal_web.volver"), () => DrawJobPortal(false)));
+            WebNav(portal, (presenter.Text("ui.portal_web.mis_postulaciones"), () => DrawJobPortal(true)));
             RectTransform page = UiFactory.Column(_body, "Aviso", WebPadding, 16);
             WebText(page, posting.Title, TextSize.Subtitle, Theme.WebInk, true);
             WebText(page, posting.Company + " · " + portal.Place, TextSize.Body, Theme.WebMuted, false);
@@ -271,7 +271,12 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PencilTap);
                 DrawVitrina(VitrinaScreen.Page.App, portal.AppId);
             }, TextSize.Note, UiFactory.MinButtonHeight, 28);
-            ApplyBrandFont(download.GetComponentInChildren<TextMeshProUGUI>(), brand, true);
+            TextMeshProUGUI downloadText = download.GetComponentInChildren<TextMeshProUGUI>();
+            ApplyBrandFont(downloadText, brand, true);
+            downloadText.textWrappingMode = TextWrappingModes.NoWrap;
+            LayoutElement downloadSize = download.GetComponent<LayoutElement>();
+            downloadSize.minWidth = downloadSize.preferredWidth = 190;
+            downloadSize.flexibleWidth = 0;
         }
 
         /// <summary>El buscador de la página: una caja con borde y el botón Buscar al lado.</summary>
@@ -330,7 +335,12 @@ namespace MistakesLife.Unity
                 input.DeactivateInputField();
                 FillWebPostings(portal);
             }, TextSize.Note, UiFactory.MinButtonHeight, 28);
-            WebFont(go.GetComponentInChildren<TextMeshProUGUI>(), true);
+            TextMeshProUGUI goText = go.GetComponentInChildren<TextMeshProUGUI>();
+            WebFont(goText, true);
+            goText.textWrappingMode = TextWrappingModes.NoWrap;
+            LayoutElement goSize = go.GetComponent<LayoutElement>();
+            goSize.minWidth = goSize.preferredWidth = 220;
+            goSize.flexibleWidth = 0;
         }
 
         /// <summary>Un dato del aviso: el nombre apagado a la izquierda y el valor a la derecha.</summary>
@@ -338,7 +348,9 @@ namespace MistakesLife.Unity
         {
             RectTransform row = HRow(parent, name, 20, TextAnchor.UpperLeft);
             TextMeshProUGUI label = WebText(row, name, TextSize.Note, Theme.WebMuted, false);
-            label.gameObject.AddComponent<LayoutElement>().preferredWidth = 230;
+            LayoutElement labelSize = label.gameObject.AddComponent<LayoutElement>();
+            labelSize.minWidth = labelSize.preferredWidth = 230;
+            labelSize.flexibleWidth = 0;
             TextMeshProUGUI text = WebText(row, value, TextSize.Body, Theme.WebInk, true);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
         }

@@ -2382,7 +2382,19 @@ namespace MistakesLife.Unity.Editor
                 return 0;
             }
 
-            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: TeamScreen.TeamPage);
+            // Sin la app del portal, la tarjeta dice "vacante.cl · para ti hoy" (la web); después se baja.
+            int count = 0;
+            _keepVitrina = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda-web.png"), team: TeamScreen.TeamPage);
+            }
+            finally
+            {
+                _keepVitrina = false;
+            }
+
+            return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: TeamScreen.TeamPage);
         }
 
         /// <summary>
@@ -2447,7 +2459,6 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web-postulaciones.png"), phone: PhoneCapture.JobApplications);
                 if (name == "vacante")
                 {
-                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda-web.png"), team: TeamScreen.TeamPage);
                     Theme.LightMode = true;
                     try
                     {
