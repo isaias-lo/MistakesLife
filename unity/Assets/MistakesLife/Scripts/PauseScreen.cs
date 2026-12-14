@@ -105,7 +105,7 @@ namespace MistakesLife.Unity
             LayoutElement size = close.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = Pieces.ButtonHeight;
             size.minHeight = size.preferredHeight = Pieces.ButtonHeight;
-            TextMeshProUGUI cross = UiFactory.Label(close, "✕", TextSize.Title, Theme.Ink, FontStyles.Bold);
+            TextMeshProUGUI cross = UiFactory.Label(close, "×", TextSize.BigTitle, Theme.Ink, FontStyles.Bold);
             UiFactory.Stretch(cross.rectTransform);
             cross.alignment = TextAlignmentOptions.Center;
         }
@@ -123,7 +123,7 @@ namespace MistakesLife.Unity
             UiFactory.Label(words, presenter.Text("ui.pausa.guardada"), TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
             UiFactory.Label(words, presenter.Text("ui.inicio.continuar_detalle", snapshot.PlayerName, snapshot.AgeLabel, snapshot.Place, snapshot.DateLabel),
                 TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
-            RectTransform stamp = Pieces.Stamp(card, presenter.Text("ui.config.timbre_guardada"), new Vector2(1f, 1f), new Vector2(-18f, -14f),
+            RectTransform stamp = Pieces.Stamp(card, presenter.Text("ui.config.timbre_guardada"), new Vector2(1f, 1f), new Vector2(-18f, 34f),
                 Theme.PauseSaved, Theme.StampBack, Face.Mono);
             Moves.StampHit(stamp);
         }

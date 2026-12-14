@@ -344,7 +344,8 @@ namespace MistakesLife.Unity
                 RectTransform row = Pieces.SettingRow(_paper, Text(key), line);
                 if (pending)
                 {
-                    Pieces.Stamp(row, Text("ui.config.timbre_pendiente"), new Vector2(1f, 1f), new Vector2(-10f, -6f));
+                    // Arriba, al medio de la fila: no tapa el botón Anular ni la línea.
+                    Pieces.Stamp(row, Text("ui.config.timbre_pendiente"), new Vector2(0.55f, 1f), new Vector2(0f, 26f));
                 }
 
                 string word = current ? "✓ " + Text("ui.config.forma_la_tuya") : Text(pending ? "ui.config.forma_anular" : "ui.config.forma_elegir");
@@ -376,7 +377,7 @@ namespace MistakesLife.Unity
                 LifeSnapshot snapshot = life.Snapshot();
                 string line = Text("ui.inicio.continuar_detalle", snapshot.PlayerName, snapshot.AgeLabel, snapshot.Place, snapshot.DateLabel);
                 RectTransform saved = Pieces.SettingRow(_paper, Text("ui.config.guardada_en_celular"), line);
-                Pieces.Stamp(saved, Text("ui.config.timbre_guardada"), new Vector2(1f, 0.5f), new Vector2(-10f, 0f), Theme.SettingsOn, Theme.Paper, Face.Mono);
+                Pieces.Stamp(saved, Text("ui.config.timbre_guardada"), new Vector2(1f, 1f), new Vector2(-10f, 44f), Theme.SettingsOn, Theme.Paper, Face.Mono);
             }
             else
             {
