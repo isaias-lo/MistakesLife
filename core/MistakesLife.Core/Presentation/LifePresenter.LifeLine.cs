@@ -163,11 +163,16 @@ namespace MistakesLife.Core.Presentation
                 return sign;
             }
 
-            if (scene == null)
-            {
-                return null;
-            }
+            return scene == null ? null : PhotoOfScene(scene, year);
+        }
 
+        /// <summary>
+        /// La foto de una escena de ese año: el lugar con tu figura y la de tu persona con la edad que
+        /// tenían. Null si el lugar no tiene un modelo entero (la sala de clases).
+        /// </summary>
+        private YearPhotoView? PhotoOfScene(MomentSceneView scene, int year)
+        {
+            World world = Session.World;
             string? shape = scene.Scene == MomentSceneView.Out && scene.Outing != null ? scene.Outing.Shape
                 : scene.Scene == MomentSceneView.Home || scene.Scene == MomentSceneView.Visit ? HomePhotoShape
                 : scene.Scene == MomentSceneView.Section && scene.Place?.Workplace != null ? WorkPhotoShape

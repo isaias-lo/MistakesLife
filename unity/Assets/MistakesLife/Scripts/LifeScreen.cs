@@ -146,6 +146,9 @@ namespace MistakesLife.Unity
         /// <summary>Las fotos carnet de "Lo que hiciste por costumbre" (P4a).</summary>
         private PeoplePhotos? _habitPhotos;
 
+        // La foto 3D de lo que más hizo tu costumbre en el año (idea 43).
+        private YearPhotos? _habitScenes;
+
         /// <summary>Cuántas decisiones de la costumbre se ven en el capítulo; el resto queda en el diario.</summary>
         private const int MaxHabitLines = 4;
 
@@ -2629,6 +2632,14 @@ namespace MistakesLife.Unity
             }
 
             // Vida ágil (P4a, boceto A aprobado el 10-12-2026): lo que decidió tu costumbre ese año.
+            // La costumbre en 3D (idea 43): la foto de lo que más hizo tu costumbre, en su lugar y con quien
+            // estaba, va antes de la hoja.
+            if (chapter.ByHabit.Count > 0 && presenter.HabitPhoto(chapter.Year) is YearPhotoView habitPhoto && habitPhoto.Scene != null)
+            {
+                _habitScenes ??= new YearPhotos(transform);
+                Pieces.YearPhoto(page, _habitScenes.Get(habitPhoto), habitPhoto.Caption);
+            }
+
             HabitSheet(presenter, page, presenter.Text("ui.costumbre.titulo"), chapter.ByHabit, true, MaxHabitLines);
             if (chapter.ByHabit.Count > 0)
             {
@@ -2654,7 +2665,7 @@ namespace MistakesLife.Unity
             {
                 HabitLineView line = lines[i];
                 Texture? face = line.PersonId.HasValue ? _habitPhotos.Of(presenter, line.PersonId.Value) : null;
-                Pieces.HabitLine(sheet, face, line.Month, line.Choice, line.Reason, line.AsLastTime);
+                Pieces.HabitLine(sheet, face, line.Month, line.Choice, line.Reason, line.AsLastTime, line.Trait);
             }
 
             if (lines.Count > max)
@@ -2671,6 +2682,7 @@ namespace MistakesLife.Unity
         private void CloseChapter()
         {
             _chapter = null;
+            _habitScenes?.Clear();
             Sounds.Play(Sound.PageTurn);
             // La escena deja la imagen del capítulo y vuelve a seguir lo que te pasa.
             _checkMonth = true;
@@ -2886,7 +2898,7 @@ namespace MistakesLife.Unity
                 presenter.Text("ui.costumbre.ano.gente"), year.People.Select(p => ((Texture?)_habitPhotos.Of(presenter, p.PersonId), p.Name, p.TimesLabel)),
                 presenter.Text("ui.costumbre.ano.repetiste"), year.TopChoice, year.TopChoiceTimes,
                 presenter.Text("ui.costumbre.ano.por_que"), presenter.Text("ui.costumbre.como_la_ultima_vez"), year.AsLastTime,
-                presenter.Text("ui.costumbre.por_como_eres"), year.ByNature);
+                presenter.Text("ui.costumbre.por_como_eres"), year.ByNature, year.TopTrait);
             Moves.FadeIn(card.gameObject, 0.35f, 0.1f);
             TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.ano.toca_seguir"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
             hint.alignment = TextAlignmentOptions.Center;
@@ -3216,7 +3228,8 @@ namespace MistakesLife.Unity
         /// Muestra el capítulo de un año ya cerrado, para las capturas: el último que tiene su día
         /// con lugar (o, si no hay, el último cerrado). False si la vida no ha cerrado ningún año.
         /// </summary>
-        public bool ShowChapterForCapture()
+        /// <param name="end">Baja hasta el final del capítulo (la hoja de la costumbre y su foto 3D).</param>
+        public bool ShowChapterForCapture(bool end = false)
         {
             ChapterView? chosen = null;
             foreach (ChapterView chapter in _presenter!.Chapters())
@@ -3238,6 +3251,23 @@ namespace MistakesLife.Unity
 
             _chapter = chosen;
             Refresh();
+            if (end)
+            {
+                // El contenido se arma con layouts: hay que rehacerlos antes de bajar, o el alto sigue en cero.
+                Canvas.ForceUpdateCanvases();
+                foreach (ScrollRect scroll in GetComponentsInChildren<ScrollRect>())
+                {
+                    if (scroll.content != null)
+                    {
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                    }
+
+                    scroll.verticalNormalizedPosition = 0f;
+                }
+
+                Canvas.ForceUpdateCanvases();
+            }
+
             return true;
         }
 
