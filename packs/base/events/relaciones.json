@@ -16,6 +16,7 @@
     "opciones": [
       {
         "texto": "opcion.juntarse_con_amigos.ir",
+        "costumbre_vuelve": { "veces": 5, "semilla": "semilla.costumbre.amigo_siempre" },
         "tendencia": "jugador.extraversion",
         "efectos": [
           "persona.carino += 10",
@@ -26,6 +27,7 @@
       },
       {
         "texto": "opcion.juntarse_con_amigos.no_ir",
+        "costumbre_vuelve": { "veces": 4, "semilla": "semilla.costumbre.amigo_nunca" },
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.carino -= 4"

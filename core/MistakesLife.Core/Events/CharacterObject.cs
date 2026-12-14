@@ -45,7 +45,7 @@ namespace MistakesLife.Core.Events
     /// carino, confianza, respeto, rencor (lo que siente por ese alguien, 0 a 100, se
     /// pueden cambiar) y vinculo ('amistad', 'colega', 'rival', 'ex' o nada), en_tu_equipo (si
     /// trabaja en el equipo de ese alguien), recomendado (si entró a ese equipo recomendado por él)
-    /// vive_contigo (si comparte el arriendo de ese alguien), es_tu_socio (si es su socio en un negocio)
+    /// vive_contigo (si comparte el arriendo de ese alguien), es_tu_socio (si es su socio en un negocio), es_tu_pareja (si es su pareja de hoy)
     /// quiere_amistad (si hay química para una amistad con ese alguien: ver SchoolRules.ReadyForFriendship),
     /// te_puede_gustar (si ese alguien podría invitarla a salir), pueden_salir (si además le gusta) y
     /// hay_quimica (adultos que se pueden gustar, aunque alguno tenga pareja),
@@ -740,6 +740,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)(_character.Venture?.TotalShare ?? 0));
                 case "es_tu_socio":
                     return Value.FromBool(Viewer(member).Venture?.PartnerId == _character.Id);
+                case "es_tu_pareja":
+                    return Value.FromBool(Viewer(member).PartnerId == _character.Id);
                 case "tiene_equipo":
                     return Value.FromBool(Work.WorkRules.InTeam(_character));
                 case "comparte_arriendo":

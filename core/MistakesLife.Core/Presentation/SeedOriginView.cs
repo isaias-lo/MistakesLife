@@ -40,5 +40,11 @@ namespace MistakesLife.Core.Presentation
         /// del recorte. Unity solo la dibuja.
         /// </summary>
         public HomeMemberView? Photo { get; internal set; }
+
+        /// <summary>
+        /// La app donde empezó, si fue en una ("app.instante", "app.flechazo"), para el sello "Viene de"
+        /// arriba de la carta con su logo (idea A de la tanda 3 de cartas). Null si no fue en una app.
+        /// </summary>
+        public string? AppId { get; internal set; }
     }
 }

@@ -76,6 +76,7 @@
       },
       {
         "texto": "opcion.prueba.anunciada.nada",
+        "costumbre_vuelve": { "veces": 4, "semilla": "semilla.costumbre.prueba_despues" },
         "regla": "nada",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
