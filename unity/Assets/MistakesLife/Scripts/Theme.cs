@@ -1180,6 +1180,37 @@ namespace MistakesLife.Unity
         /// <summary>El fondo detrás de la carta: la escena oscurecida, que se ve pero no se toca.</summary>
         public static readonly Color MomentShade = new Color(0.03f, 0.03f, 0.03f, 0.74f);
 
+        /// <summary>
+        /// Los seis sellos de lugar de la carta (ronda 2 del hilo de pantallas sin vida, 13-12-2026):
+        /// la pega, la casa, el colegio o la U, la plata y los trámites, la salud y la calle de noche.
+        /// Fondos oscuros que se leen con tinta clara; el sello siempre va con su dibujo y su nombre.
+        /// </summary>
+        public static readonly Color SealWork = UiFactory.Hex(0x2E4057);
+        public static readonly Color SealHome = UiFactory.Hex(0x5A3E2B);
+        public static readonly Color SealSchool = UiFactory.Hex(0x2F4F3A);
+        public static readonly Color SealMoney = UiFactory.Hex(0x5C4A1A);
+        public static readonly Color SealHealth = UiFactory.Hex(0x1F4E52);
+        public static readonly Color SealStreet = UiFactory.Hex(0x3B2E5A);
+        public static readonly Color SealInk = UiFactory.Hex(0xF1ECE4);
+
+        /// <summary>El color del sello de lugar ("pega", "casa"...); el de la carta si no se conoce.</summary>
+        public static Color Seal(string kind)
+        {
+            switch (kind)
+            {
+                case "pega": return SealWork;
+                case "casa": return SealHome;
+                case "estudio": return SealSchool;
+                case "plata": return SealMoney;
+                case "salud": return SealHealth;
+                case "calle": return SealStreet;
+                default: return MomentCard.Screen;
+            }
+        }
+
+        /// <summary>La carta da vuelta al confirmar (idea 15): su reverso, un poco más claro que el frente.</summary>
+        public static readonly Color MomentBack = UiFactory.Hex(0x2A251F);
+
         /// <summary>Lo que ganas en la carta (✓): fondo verde oscuro, tinta verde clara.</summary>
         public static readonly Color MomentGain = UiFactory.Hex(0x1E4A33);
         public static readonly Color MomentGainInk = UiFactory.Hex(0xBFE8CF);

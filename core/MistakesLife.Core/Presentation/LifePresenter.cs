@@ -6728,6 +6728,9 @@ namespace MistakesLife.Core.Presentation
             return new SeedOriginView(T("ui.origen.viene_de"), OriginWhen(source.Date), null, person == null ? null : PersonInMoment(definition, person), WithTest(moment), null)
             {
                 Photo = MemberAt(subject, source.Date),
+                AppId = source.Key == ComesFromDefinition.FlechazoMatch ? Devices.FlechazoRules.AppId
+                    : source.Key.StartsWith(ComesFromDefinition.PhotoPrefix, StringComparison.Ordinal) ? Devices.InstanteSystem.AppId
+                    : null,
             };
         }
 
