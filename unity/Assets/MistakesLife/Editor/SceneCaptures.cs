@@ -2253,7 +2253,7 @@ namespace MistakesLife.Unity.Editor
             }
 
             int count = 0;
-            MistakesLife.Core.Economy.HomeForeclosureDefinition definition = MistakesLife.Core.Economy.HomeForeclosureRules.Definition(content, original)!;
+            MistakesLife.Core.Content.HomeForeclosureDefinition definition = MistakesLife.Core.Economy.HomeForeclosureRules.Definition(content, original)!;
             LifePresenter collection = Late(definition.CollectionMonths);
             count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-vivienda-dividendo-atrasado.png"), housing: "dividendo", housingCommune: communeId);
             count += WaitForMoment(collection, "evento.chile.remate.cobranza") ? CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-remate-cobranza.png")) : 0;
