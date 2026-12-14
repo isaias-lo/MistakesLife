@@ -947,7 +947,7 @@
     "importante": true,
     "variantes": ["evento.robo_celular.2", "evento.robo_celular.3", "evento.robo_celular.4"],
     "condiciones": "jugador.edad >= 12 && jugador.tiene_celular",
-    "probabilidad_anual": 0.04,
+    "probabilidad_anual": 0.02,
     "opciones": [
       {
         "texto": "opcion.robo.perseguir",
