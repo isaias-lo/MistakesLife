@@ -51,7 +51,7 @@ namespace MistakesLife.Core.Presentation
                 studio != null,
                 names,
                 studio == null ? string.Empty : Text(studio.NameKey, player.FirstName),
-                studio == null ? string.Empty : Text("ui.mitubo.desde", MonthLabel(studio.OpenedOn) + " " + studio.OpenedOn.Year.ToString(CultureInfo.InvariantCulture)),
+                studio == null ? string.Empty : Text("ui.mitubo.desde", MonthLabel(studio.OpenedOn)),
                 SubscribersText(studio?.Subscribers ?? 0),
                 studio?.Subscribers ?? 0,
                 studio == null ? 0 : MiTuboStudioRules.YearHours(world, studio),

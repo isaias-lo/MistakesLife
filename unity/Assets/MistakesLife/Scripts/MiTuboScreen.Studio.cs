@@ -82,7 +82,7 @@ namespace MistakesLife.Unity
             RectTransform name = UiFactory.Column(head, "Nombre", 0, 2);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             UiFactory.Label(name, channel.Name, TextSize.Subtitle, Theme.MiTuboInk, FontStyles.Bold);
-            UiFactory.Label(name, channel.Subscribers + " · " + presenter.Text("ui.mitubo.tus_videos").ToLowerInvariant() + " " + channel.Videos.Count, TextSize.Note, Theme.MiTuboMuted);
+            UiFactory.Label(name, channel.Subscribers + " · " + presenter.Text("ui.mitubo.n_videos", channel.Videos.Count), TextSize.Note, Theme.MiTuboMuted);
             Muted(name, channel.Since);
 
             // Las dos metas del programa de socios (1.000 suscriptores y 4.000 horas en 12 meses), con su barra.
@@ -198,18 +198,23 @@ namespace MistakesLife.Unity
             RectTransform thumb = OwnThumb(frame, row, video.CategoryId, me, video.With, video.Thumbnail, video.BigText, video.Title, SmallThumb, SmallThumb * 16f / 9f);
             if (video.Scheduled)
             {
-                Corner(thumb, presenter.Text("ui.mitubo.programado"), new Vector2(0f, 1f), new Vector2(10f, -10f), Theme.MiTuboAccent, Theme.MiTuboAccentInk);
+                Corner(thumb, presenter.Text("ui.mitubo.programado"), new Vector2(0f, 0f), new Vector2(10f, 10f), Theme.MiTuboAccent, Theme.MiTuboAccentInk);
+            }
+            else if (video.Star)
+            {
+                // La combinación que te funcionó: su marca escrita en la miniatura (la letra no tiene estrella).
+                Corner(thumb, presenter.Text("ui.mitubo.combinacion_corta"), new Vector2(0f, 0f), new Vector2(10f, 10f), Theme.MiTuboMine, Theme.MiTuboMineInk);
             }
 
             RectTransform text = UiFactory.Column(row, "Texto", 0, 4);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI title = UiFactory.Label(text, (video.Star ? "★ " : string.Empty) + video.Title, TextSize.Note, Theme.MiTuboInk, FontStyles.Bold);
+            TextMeshProUGUI title = UiFactory.Label(text, video.Title, TextSize.Note, Theme.MiTuboInk, FontStyles.Bold);
             title.maxVisibleLines = 2;
             title.overflowMode = TextOverflowModes.Ellipsis;
             UiFactory.Label(text, video.Scheduled ? video.When : video.Views + " · " + video.When, TextSize.Note, Theme.MiTuboMuted);
             if (!video.Scheduled)
             {
-                UiFactory.Label(text, "♥ " + video.Likes.ToString("N0", Culture) + "   ✎ " + video.Comments.ToString("N0", Culture), TextSize.Note, Theme.MiTuboMuted, FontStyles.Normal, Face.Mono);
+                UiFactory.Label(text, presenter.Text("ui.mitubo.cifras", video.Likes.ToString("N0", Culture), video.Comments.ToString("N0", Culture)), TextSize.Note, Theme.MiTuboMuted);
             }
 
             Space(frame.Body, 6f);
@@ -336,7 +341,9 @@ namespace MistakesLife.Unity
 
             if (studio.Categories.Count % 2 == 1)
             {
-                UiFactory.Child(row, "Hueco").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    LayoutElement gap = UiFactory.Child(row, "Hueco").gameObject.AddComponent<LayoutElement>();
+                gap.preferredWidth = 0f;
+                gap.flexibleWidth = 1;
             }
         }
 
@@ -344,7 +351,10 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = frame.Presenter;
             RectTransform tile = Card(row, category.Name, category.Open ? Theme.MiTuboSoft : Theme.MiTuboBack, category.Open ? Theme.MiTuboCard : Theme.MiTuboBack, 22);
-            tile.parent.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            LayoutElement tileSize = tile.parent.gameObject.AddComponent<LayoutElement>();
+            tileSize.minWidth = 0f;
+            tileSize.preferredWidth = 0f;
+            tileSize.flexibleWidth = 1;
             tile.GetComponent<VerticalLayoutGroup>().spacing = 8;
             RectTransform top = Row(tile, "Arriba", 12);
             HorizontalLayoutGroup topLayout = top.GetComponent<HorizontalLayoutGroup>();
@@ -377,22 +387,20 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Un medidor de 1 a 5: su nombre, cinco rayitas (las prendidas de color) y el número escrito.</summary>
+        /// <summary>Un medidor de 1 a 5: su nombre arriba y abajo cinco rayitas (las prendidas de color) con el número escrito.</summary>
         private static void Meter(RectTransform parent, string name, int value, Color color)
         {
+            Muted(parent, name);
             RectTransform row = Row(parent, name, 8);
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
             layout.childForceExpandWidth = false;
             layout.childAlignment = TextAnchor.MiddleLeft;
-            TextMeshProUGUI label = UiFactory.Label(row, name, TextSize.Note, Theme.MiTuboMuted);
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             for (int i = 1; i <= 5; i++)
             {
                 RectTransform dot = UiFactory.Child(row, "Punto");
                 LayoutElement size = dot.gameObject.AddComponent<LayoutElement>();
-                size.minWidth = size.preferredWidth = 14f;
-                size.minHeight = size.preferredHeight = 22f;
+                size.minWidth = size.preferredWidth = 24f;
+                size.minHeight = size.preferredHeight = 16f;
                 Image image = UiFactory.RoundedImage(dot.gameObject, i <= value ? color : Theme.MiTuboSoft);
                 image.pixelsPerUnitMultiplier = 28f / 4f;
                 image.raycastTarget = false;
@@ -431,7 +439,12 @@ namespace MistakesLife.Unity
             topLayout.childForceExpandWidth = false;
             topLayout.childAlignment = TextAnchor.MiddleLeft;
             Pieces.AppLogo(top, "mitubo", 64f);
-            Kicker(top, (category?.Icon ?? string.Empty) + " " + (category?.Name ?? string.Empty));
+            if (category != null)
+            {
+                Pieces.EmojiIcon(top, category.Icon, 40f);
+            }
+
+            Kicker(top, category?.Name ?? string.Empty);
             UiFactory.Child(top, "Hueco").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             Pieces.MomentTag(top, presenter.Text("ui.mitubo.de", _ideaIndex + 1, studio.Ideas.Count), Theme.MiTuboSoft, Theme.MiTuboInk);
 
@@ -466,12 +479,12 @@ namespace MistakesLife.Unity
             Moves.FadeIn(card.parent.gameObject);
 
             RectTransform buttons = Row(frame.Body, "Botones", 22);
-            Outlined(buttons, "✕  " + presenter.Text("ui.mitubo.otra"), null, Theme.MiTuboSoft, Theme.MiTuboCard, Theme.MiTuboInk, Border, 40f, 30, true, () =>
+            Outlined(buttons, "‹  " + presenter.Text("ui.mitubo.otra"), null, Theme.MiTuboSoft, Theme.MiTuboCard, Theme.MiTuboInk, Border, 40f, 30, true, () =>
             {
                 _ideaIndex++;
                 frame.Open(Page.Studio, string.Empty);
             }).GetComponent<LayoutElement>().flexibleWidth = 1;
-            Outlined(buttons, "✓  " + presenter.Text("ui.mitubo.esta"), null, Theme.MiTuboAccent, Theme.MiTuboAccent, Theme.MiTuboAccentInk, Border, 40f, 30, true,
+            Outlined(buttons, presenter.Text("ui.mitubo.esta") + "  ›", null, Theme.MiTuboAccent, Theme.MiTuboAccent, Theme.MiTuboAccentInk, Border, 40f, 30, true,
                 () => TakeIdea(frame, idea)).GetComponent<LayoutElement>().flexibleWidth = 1;
             Pieces.DiceButton(frame.Body, presenter.Text("ui.mitubo.al_azar"), () =>
             {
@@ -492,7 +505,7 @@ namespace MistakesLife.Unity
         /// <summary>Un timbre de la carta: la marca escrita (✓, !, ★, ✕) y su texto, con su color.</summary>
         private static void IdeaTag(RectTransform card, MiTuboTagView tag)
         {
-            string mark = tag.Kind == "bueno" ? "✓" : tag.Kind == "estrella" ? "★" : tag.Kind == "malo" ? "✕" : "!";
+            string mark = tag.Kind == "bueno" ? "✓" : tag.Kind == "estrella" ? "+" : tag.Kind == "malo" ? "×" : "!";
             Color back = tag.Kind == "bueno" ? Theme.MiTuboGood : tag.Kind == "estrella" ? Theme.MiTuboMine : tag.Kind == "malo" ? Theme.MiTuboBad : Theme.MiTuboSoft;
             Color ink = tag.Kind == "bueno" ? Theme.MiTuboGoodInk : tag.Kind == "estrella" ? Theme.MiTuboMineInk : tag.Kind == "malo" ? Theme.MiTuboBadInk : Theme.MiTuboInk;
             RectTransform row = Row(card, "Timbre", 0);
@@ -547,7 +560,7 @@ namespace MistakesLife.Unity
             {
                 bool on = _draft.WithId == person.Id;
                 int id = person.Id;
-                string text = person.WillAppear ? person.Name : "✕ " + person.Name + " · " + presenter.Text("ui.mitubo.tag.no_quiere");
+                string text = person.WillAppear ? person.Name : "× " + person.Name + " · " + presenter.Text("ui.mitubo.tag.no_quiere");
                 Outlined(people, text, person.Figure == null ? null : frame.Photo(person.Figure), on ? Theme.MiTuboInk : Theme.MiTuboSoft, on ? Theme.MiTuboInk : Theme.MiTuboCard,
                     on ? Theme.MiTuboBack : person.WillAppear ? Theme.MiTuboInk : Theme.MiTuboMuted, Border, 40f, 26, on, () =>
                     {
@@ -641,7 +654,7 @@ namespace MistakesLife.Unity
             if (_refusal.Length > 0)
             {
                 RectTransform bad = Card(frame.Body, "No se pudo", Theme.MiTuboBadInk, Theme.MiTuboBad, 22);
-                UiFactory.Label(bad, "✕ " + _refusal, TextSize.Body, Theme.MiTuboBadInk, FontStyles.Bold);
+                UiFactory.Label(bad, "× " + _refusal, TextSize.Body, Theme.MiTuboBadInk, FontStyles.Bold);
             }
 
             MiTuboChoiceView? form = studio.Forms.FirstOrDefault(f => f.Id == _draft.Form);
@@ -686,7 +699,7 @@ namespace MistakesLife.Unity
 
             RectTransform expect = Card(frame.Body, "Lo que esperas", Theme.MiTuboSoft, Theme.MiTuboCard, 26);
             Kicker(expect, presenter.Text("ui.mitubo.lo_que_esperas"));
-            UiFactory.Label(expect, published.Expected, TextSize.Subtitle, Theme.MiTuboInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(expect, published.Expected, TextSize.Subtitle, Theme.MiTuboInk, FontStyles.Bold);
             Muted(expect, presenter.Text("ui.mitubo.esperas_nota"));
 
             RectTransform streak = Row(frame.Body, "Racha", 14);
@@ -699,7 +712,7 @@ namespace MistakesLife.Unity
             foreach (MiTuboFoundView found in published.Found)
             {
                 RectTransform banner = Card(frame.Body, "Descubriste", Theme.MiTuboMineInk, Theme.MiTuboMine, 24);
-                UiFactory.Label(banner, "★ " + presenter.Text("ui.mitubo.descubriste") + " " + found.Name, TextSize.Emphasis, Theme.MiTuboMineInk, FontStyles.Bold);
+                UiFactory.Label(banner, presenter.Text("ui.mitubo.descubriste") + " " + found.Name, TextSize.Emphasis, Theme.MiTuboMineInk, FontStyles.Bold);
                 UiFactory.Label(banner, found.What, TextSize.Note, Theme.MiTuboMineInk);
                 Moves.FadeIn(banner.parent.gameObject, 0.35f, 0.6f);
             }
@@ -805,7 +818,7 @@ namespace MistakesLife.Unity
                 Muted(text, note);
             }
 
-            Outlined(row, (on ? "● " : "○ ") + presenter.Text(on ? "ui.mitubo.si" : "ui.mitubo.no"), null, on ? Theme.MiTuboAccent : Theme.MiTuboSoft, on ? Theme.MiTuboAccent : Theme.MiTuboCard,
+            Outlined(row, on ? "✓ " + presenter.Text("ui.mitubo.si") : presenter.Text("ui.mitubo.no"), null, on ? Theme.MiTuboAccent : Theme.MiTuboSoft, on ? Theme.MiTuboAccent : Theme.MiTuboCard,
                 on ? Theme.MiTuboAccentInk : enabled ? Theme.MiTuboInk : Theme.MiTuboMuted, Border, 40f, 26, true, () =>
                 {
                     if (!enabled)
@@ -834,6 +847,8 @@ namespace MistakesLife.Unity
             Button big = Outlined(parent, text, null, Theme.MiTuboAccent, Theme.MiTuboAccent, Theme.MiTuboAccentInk, Border, 40f, 34, true, onClick, icon);
             big.GetComponent<LayoutElement>().flexibleWidth = 1;
             big.transform.GetChild(0).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            big.transform.GetChild(0).GetChild(0).GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+            big.transform.GetChild(0).GetChild(0).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
         }
 
         /// <summary>Hace que se pueda tocar una caja entera.</summary>

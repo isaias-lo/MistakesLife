@@ -348,7 +348,7 @@
   "ui.mitubo.found.colaborar": "Colaborar",
   "ui.mitubo.found.colaborar.como": "Llega a 100 suscriptores",
   "ui.mitubo.found.colaborar.que": "Grabar con gente de tu vida que tiene canal.",
-  "ui.mitubo.found.combinacion": "Combinaciones ★",
+  "ui.mitubo.found.combinacion": "Combinaciones que te funcionan",
   "ui.mitubo.found.combinacion.como": "Que a un video le vaya mejor que a los anteriores",
   "ui.mitubo.found.combinacion.que": "Ese tema con esa compañía te sale mejor.",
   "ui.mitubo.descubriste": "¡Descubriste!",
@@ -366,7 +366,7 @@
   "ui.mitubo.porque.nada": "Empiezas de cero",
   "ui.mitubo.tag.se_busca": "SE BUSCA",
   "ui.mitubo.tag.competencia": "MUCHA COMPETENCIA",
-  "ui.mitubo.tag.combinacion": "★ COMBINACIÓN",
+  "ui.mitubo.tag.combinacion": "COMBINACIÓN QUE TE FUNCIONA",
   "ui.mitubo.tag.sale": "SALE {0}",
   "ui.mitubo.tag.permiso": "Le pides permiso",
   "ui.mitubo.tag.no_quiere": "No quiere salir",
@@ -431,5 +431,8 @@
   "ui.mitubo.cambia.se_van": "Se van rápido",
   "ui.mitubo.cambia.comentan_feo": "Comentarios feos",
   "ui.mitubo.estudio": "Grabar",
-  "ui.mitubo.canal": "Tu canal"
+  "ui.mitubo.canal": "Tu canal",
+  "ui.mitubo.n_videos": "{0} videos",
+  "ui.mitubo.cifras": "{0} me gusta · {1} comentarios",
+  "ui.mitubo.combinacion_corta": "TE FUNCIONA"
 }
