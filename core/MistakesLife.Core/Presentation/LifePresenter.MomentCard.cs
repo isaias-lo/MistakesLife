@@ -23,6 +23,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Bajo esta energía, la carta recomienda una respuesta que no te canse.</summary>
         public const int TiredEnergy = 30;
 
+        /// <summary>
+        /// Lo que una respuesta pide de tiempo libre: el paquete la deja elegir solo con
+        /// <c>jugador.tiempo_libre &gt;= n</c> (o el nombre viejo, <c>tardes_libres</c>), y eso es lo que gasta.
+        /// </summary>
+        private static readonly Regex FreeTimeNeed = new Regex(@"jugador\.(?:tiempo_libre|tardes_libres)\s*>=\s*(\d+)", RegexOptions.CultureInvariant);
+
         private static readonly Regex MoneyEffect = new Regex(@"^jugador\.dinero([+-])=(?:precio\((\d+)\)|(\d+))$", RegexOptions.CultureInvariant);
 
         /// <summary>
@@ -81,7 +87,9 @@ namespace MistakesLife.Core.Presentation
             }
 
             Recommend(world, pending, definition, choices);
-            var kicker = new List<string> { Header().Date, AgeLabel(player, world.Date) };
+            // En la tanda (P4g-2) la carta dice cuándo pasó el momento, no la fecha del cierre.
+            string when = view.BatchSize <= 1 ? Header().Date : view.HappenedEarlier ? HappenedIn(view) : view.When;
+            var kicker = new List<string> { when, AgeLabel(player, world.Date) };
             if (view.IsKeyMoment)
             {
                 kicker.Add(T("ui.momento_clave"));
@@ -94,6 +102,7 @@ namespace MistakesLife.Core.Presentation
                 Batch = view.BatchSize > 1 ? Text("ui.carta.tanda", view.BatchPosition, view.BatchSize) : string.Empty,
                 Money = MoneyLabel(player.Money),
                 Energy = Text("ui.carta.energia", player.Stats.Energy),
+                FreeTime = FreeTime() is FreeTimeView free ? Text("ui.carta.tiempo_libre", free.Left) : string.Empty,
                 AllowsRule = view.AllowsRule,
                 Choices = choices,
             };
@@ -178,11 +187,20 @@ namespace MistakesLife.Core.Presentation
                 losses.Add(WithPerson(T(option.TextKey + ".ojo"), person));
             }
 
+            // El tiempo libre que pide: el reloj rosa junto al precio y, en lo malo, cuánto se lleva.
+            Match need = FreeTimeNeed.Match(option.Conditions ?? string.Empty);
+            int freeTime = need.Success ? int.Parse(need.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
+            if (freeTime > 0)
+            {
+                losses.Add(freeTime == 1 ? T("ui.carta.efecto.tiempo_libre.uno") : Text("ui.carta.efecto.tiempo_libre", freeTime));
+            }
+
             string shortKey = option.TextKey + ".corta";
             string title = HasText(shortKey) ? WithPerson(T(shortKey), person) : fullText;
             return new MomentChoiceView(position, option.Icon ?? string.Empty, title, price > 0 ? MoneyLabel(price) : string.Empty, gains, losses)
             {
                 Detail = title == fullText ? string.Empty : fullText,
+                FreeTime = freeTime > 0 ? freeTime.ToString(CultureInfo.InvariantCulture) : string.Empty,
             };
         }
 

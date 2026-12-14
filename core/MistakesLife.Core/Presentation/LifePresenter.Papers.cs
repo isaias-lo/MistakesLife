@@ -219,6 +219,32 @@ namespace MistakesLife.Core.Presentation
                     bool open = latest && player.Home?.Rental?.Trouble == RentTroubleStage.Lawsuit;
                     stamp = T(open ? "papel.timbre.demanda_arriendo.en_curso" : "papel.timbre.demanda_arriendo.terminada");
                     break;
+                case PaperRules.MortgageLawsuit:
+                    // La demanda del banco (D7b-3d): con qué ley, cuántos dividendos debías y cómo terminó.
+                    line = Name(paper.Issuer);
+                    lines.Add((T("ui.carpeta.linea.vivienda"), HomeName(paper.Subject)));
+                    if (line.Length > 0)
+                    {
+                        lines.Add((T("ui.carpeta.linea.ley"), line));
+                    }
+
+                    lines.Add((T("ui.carpeta.linea.dividendos_debe"), paper.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                    lines.Add((T("ui.carpeta.linea.fecha"), when));
+                    if (latest && player.Home?.Foreclosure is Economy.HomeForeclosure lawsuit && lawsuit.Sued && !lawsuit.Auctioned)
+                    {
+                        stamp = T("papel.timbre.demanda_hipotecaria.en_curso");
+                    }
+                    else if (latest && (player.ForeclosedHome != null || player.Home?.Foreclosure?.Auctioned == true))
+                    {
+                        stamp = T("papel.timbre.demanda_hipotecaria.rematada");
+                        bad = true;
+                    }
+                    else
+                    {
+                        stamp = T("papel.timbre.demanda_hipotecaria.pagada");
+                    }
+
+                    break;
                 case PaperRules.Inheritance:
                     // La ficha de la herencia (F2c-2): en la carpeta, quién murió y cuánto te tocó; se abre completa.
                     InheritanceView? inheritance = InheritanceSheet(paper.Number);

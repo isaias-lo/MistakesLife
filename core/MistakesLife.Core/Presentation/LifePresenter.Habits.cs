@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
@@ -26,6 +28,91 @@ namespace MistakesLife.Core.Presentation
         /// costumbre hacía de niño con alguien ya no es tu costumbre de hoy.
         /// </summary>
         public const int HabitStreakRecentWeeks = 2 * GameDate.WeeksPerYear;
+
+        /// <summary>
+        /// Cuánto tiene que alejarse un rasgo del medio (50) para decir que pesó (idea 40): con menos,
+        /// la costumbre decidió casi pareja y no se nombra ningún rasgo.
+        /// </summary>
+        public const int HabitTraitMargin = 15;
+
+        // Los cinco rasgos como se llaman en el lenguaje de los paquetes, con su valor en el jugador.
+        private static readonly (string Name, Func<Personality, int> Value)[] HabitTraits =
+        {
+            ("apertura", p => p.Openness),
+            ("responsabilidad", p => p.Conscientiousness),
+            ("extraversion", p => p.Extraversion),
+            ("amabilidad", p => p.Agreeableness),
+            ("neuroticismo", p => p.Neuroticism),
+        };
+
+        /// <summary>
+        /// El rasgo que pesó en una decisión de la costumbre (idea 40, de Crusader Kings): de los rasgos
+        /// que nombra la tendencia de la opción elegida, el que más empujó hacia ella (más lejos del medio,
+        /// en la dirección en que la tendencia lo cuenta: "100 - jugador.amabilidad" empuja con amabilidad
+        /// baja). Devuelve la clave de su frase ("ui.costumbre.rasgo.amabilidad.alto") o null si ninguno
+        /// pasa de <see cref="HabitTraitMargin"/>. Los rasgos siguen sin número: se descubren por frases.
+        /// </summary>
+        public string? HabitTraitKey(EventOptionDefinition option)
+        {
+            if (string.IsNullOrWhiteSpace(option.Tendency))
+            {
+                return null;
+            }
+
+            Personality personality = Session.World.Player.Personality;
+            string? best = null;
+            int bestPush = HabitTraitMargin - 1;
+            foreach ((string name, Func<Personality, int> value) in HabitTraits)
+            {
+                foreach (Match match in Regex.Matches(option.Tendency!, @"(\d+\s*-\s*)?jugador\." + name + @"\b"))
+                {
+                    bool against = match.Groups[1].Success;
+                    int push = (value(personality) - 50) * (against ? -1 : 1);
+                    if (push > bestPush)
+                    {
+                        bestPush = push;
+                        best = "ui.costumbre.rasgo." + name + "." + ((value(personality) >= 50) ? "alto" : "bajo");
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>
+        /// La costumbre en 3D (idea 43, del libre albedrío de Los Sims, aprobada por Isaias el 10-12-2026):
+        /// la foto de lo que más hizo tu costumbre ese año, en el lugar donde pasa y con quien estaba, con
+        /// la edad que tenían. Si lo que más repitió no tiene un lugar que se pueda armar (la sala de
+        /// clases), prueba lo siguiente; null si nada se puede mostrar (no se inventa una foto).
+        /// </summary>
+        public YearPhotoView? HabitPhoto(int year)
+        {
+            World world = Session.World;
+            var groups = HabitRecords(new GameDate((year - 1) * GameDate.WeeksPerYear), new GameDate((year * GameDate.WeeksPerYear) - 1))
+                .Where(r => r.Definition.Place != null)
+                .GroupBy(r => (r.Record.EventId, r.Record.PersonId))
+                .OrderByDescending(g => g.Count())
+                .ThenBy(g => g.Min(r => r.Record.Date.TotalWeeks));
+            foreach (var group in groups)
+            {
+                Character? person = group.Key.PersonId.HasValue ? Find(group.Key.PersonId.Value) : null;
+                MomentSceneView? scene = SceneOf(group.First().Definition.Place!, person, "ui.costumbre.foto");
+                YearPhotoView? photo = scene == null ? null : PhotoOfScene(scene, year);
+                if (photo != null)
+                {
+                    return photo;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>La frase del rasgo que pesó ("te cuesta decir que no"); vacía si ninguno pesó.</summary>
+        private string HabitTrait(EventOptionDefinition option)
+        {
+            string? trait = HabitTraitKey(option);
+            return trait == null ? string.Empty : T(trait);
+        }
 
         // Hasta qué semana ya se avisó lo de la costumbre (null: todavía no se preguntó).
         private int? _habitNoticedWeek;
@@ -74,9 +161,21 @@ namespace MistakesLife.Core.Presentation
             string topChoice = topTimes < 2 ? string.Empty : ChoiceText(top.First().Record, top.First().Definition);
 
             int asLastTime = records.Count(r => RepeatsOwnChoice(r.Record));
+            string? topTrait = records
+                .Where(r => !RepeatsOwnChoice(r.Record))
+                .Select(r => HabitTraitKey(r.Definition.Options[r.Record.ChosenOption!.Value]))
+                .Where(k => k != null)
+                .GroupBy(k => k!)
+                .OrderByDescending(g => g.Count())
+                .ThenBy(g => g.Key, StringComparer.Ordinal)
+                .Select(g => g.Key)
+                .FirstOrDefault();
             return new HabitYearView(year, Text("ui.costumbre.ano.kicker", year), records.Count,
                 T(records.Count == 1 ? "ui.costumbre.ano.total.uno" : "ui.costumbre.ano.total"),
-                people, topChoice, topTimes < 2 ? string.Empty : Times(topTimes), asLastTime, records.Count - asLastTime);
+                people, topChoice, topTimes < 2 ? string.Empty : Times(topTimes), asLastTime, records.Count - asLastTime)
+            {
+                TopTrait = topTrait == null ? string.Empty : Text("ui.costumbre.ano.rasgo", T(topTrait)),
+            };
         }
 
         /// <summary>

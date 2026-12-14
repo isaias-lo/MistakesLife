@@ -29,5 +29,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Con quién fue (para su foto carnet); si fue sin nadie, tú mismo.</summary>
         public int? PersonId { get; }
+
+        /// <summary>
+        /// El rasgo que pesó cuando salió de cómo eres (idea 40): "te cuesta decir que no". Vacío si
+        /// repitió lo tuyo o si ningún rasgo pesó.
+        /// </summary>
+        public string Trait { get; set; } = string.Empty;
     }
 }

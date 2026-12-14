@@ -49,5 +49,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Cuántas salieron de cómo eres.</summary>
         public int ByNature { get; }
+
+        /// <summary>
+        /// El rasgo que más pesó en lo que salió de cómo eres (idea 40): "Lo que más pesó: te cuesta decir
+        /// que no". Vacío si ningún rasgo pesó.
+        /// </summary>
+        public string TopTrait { get; set; } = string.Empty;
     }
 }

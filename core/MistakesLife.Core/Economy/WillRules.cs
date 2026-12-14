@@ -27,6 +27,9 @@ namespace MistakesLife.Core.Economy
         /// <summary>El movimiento de la cuenta cuando pagas la notaría o el escribano.</summary>
         public const string PaymentMove = "movimiento.testamento";
 
+        /// <summary>El movimiento de la cuenta cuando le das una parte a quien quedó fuera del testamento.</summary>
+        public const string SharedMove = "movimiento.herencia_compartida";
+
         /// <summary>La línea del diario cuando firmas tu testamento.</summary>
         public const string SignedJournal = "diario.testamento.firmado";
 
@@ -305,6 +308,64 @@ namespace MistakesLife.Core.Economy
             }
 
             return InheritanceSettlement.Liking(world, player, person) >= CloseLiking ? "acompano" : "quiero";
+        }
+    
+        /// <summary>Por cuántas semanas después de la herencia puede escribir quien quedó fuera del testamento.</summary>
+        public const int LeftOutWeeks = 8;
+
+        /// <summary>La herencia más nueva en que un testamento te eligió, si fue hace poco; o null.</summary>
+        public static InheritanceRecord? ChosenRecently(World world, Character player) =>
+            player.Inheritances.LastOrDefault(r => r.HadWill && r.ChosenId == player.Id && world.Date.WeeksSince(r.Date) <= LeftOutWeeks);
+
+        /// <summary>
+        /// Quienes heredaron contigo y recibieron menos porque el testamento te eligió a ti (boceto D): vivos y adultos,
+        /// de quien recibió menos a quien recibió más. Vacío si no te eligió un testamento hace poco o ya les ofreciste.
+        /// </summary>
+        public static IReadOnlyList<Character> LeftOut(World world, Character player)
+        {
+            InheritanceRecord? record = ChosenRecently(world, player);
+            if (record == null || record.SharedWithLeftOut)
+            {
+                return Array.Empty<Character>();
+            }
+
+            return record.Shares.Where(s => s.Key != player.Id && s.Value < record.YourShare).OrderBy(s => s.Value).ThenBy(s => s.Key)
+                .Select(s => world.TryGetCharacter(s.Key, out Character? c) ? c : null)
+                .Where(c => c != null && c.IsAlive && c.AgeInYears(world.Date) >= InheritanceSettlement.AdultAge)
+                .Select(c => c!).ToList();
+        }
+
+        /// <summary>
+        /// Lo que le ofreces a quien quedó fuera: la mitad de la diferencia entre lo que recibiste y lo que recibió (así
+        /// quedan iguales), en pesos de hoy, o menos si no te alcanza.
+        /// </summary>
+        public static decimal ShareFor(World world, Character player, Character other)
+        {
+            InheritanceRecord? record = ChosenRecently(world, player);
+            if (record == null || !record.Shares.TryGetValue(other.Id, out decimal theirs) || theirs >= record.YourShare)
+            {
+                return 0;
+            }
+
+            double index = player.Residence == null ? 1 : world.EconomyOf(player.Residence.CountryId)?.PriceIndex ?? 1;
+            decimal half = Math.Round((record.YourShare - theirs) / 2 * (decimal)(record.PriceIndex > 0 ? index / record.PriceIndex : 1), MidpointRounding.AwayFromZero);
+            return Math.Max(0, Math.Min(half, player.Money));
+        }
+
+        /// <summary>Le das a quien quedó fuera la mitad de la diferencia (<see cref="ShareFor"/>). Devuelve cuánto le diste.</summary>
+        public static decimal ShareWithLeftOut(World world, Character player, Character other)
+        {
+            InheritanceRecord? record = ChosenRecently(world, player);
+            decimal amount = ShareFor(world, player, other);
+            if (record == null || amount <= 0)
+            {
+                return 0;
+            }
+
+            player.Move(world.Date, SharedMove, -amount);
+            other.Money += amount;
+            record.SharedWithLeftOut = true;
+            return amount;
         }
     }
 }

@@ -134,10 +134,14 @@ namespace MistakesLife.Core.Life
                 }
             }
 
+            // El tiempo dice cuántas cosas haces; la energía, qué tan bien te salen (12-12-2026):
+            // cansado, lo bueno rinde la mitad (salvo descansar, que es justo para eso).
+            bool tired = character.Stats.Energy < EnergyRules.TiredBelow;
             var changes = new List<ActionChange>();
             foreach (KeyValuePair<string, int> pair in accepted ? action.Effects : action.IfDeclined)
             {
-                int delta = Apply(world, character, option.Person, pair.Key, pair.Value);
+                int amount = tired ? HalfIfTired(pair.Key, pair.Value) : pair.Value;
+                int delta = Apply(world, character, option.Person, pair.Key, amount);
                 if (delta != 0)
                 {
                     changes.Add(new ActionChange(pair.Key, delta));
@@ -160,14 +164,21 @@ namespace MistakesLife.Core.Life
             if (accepted && action.CompiledScripts.Count > 0)
             {
                 var scope = PersonScope(world, content, character, option.Person, readOnly: false);
+                // Tanda 3 de cartas: lo que una acción planta recuerda de dónde viene ("Viene de: le
+                // pediste un consejo a Laura"), para mostrarlo cuando vuelva.
+                scope.Origin = new Seeds.SeedOrigin(action.Id, null, null, option.Person?.Id);
                 foreach (Scripting.Effect effect in action.CompiledScripts)
                 {
                     effect.Apply(scope);
                 }
             }
 
-            return new ActionOutcome(accepted, changes);
+            return new ActionOutcome(accepted, changes, tired && accepted && action.Effects.Any(e => HalfIfTired(e.Key, e.Value) != e.Value));
         }
+
+        /// <summary>Lo bueno de una acción cuando estás cansado: la mitad (nunca menos de 1). La energía y lo malo no cambian.</summary>
+        public static int HalfIfTired(string key, int amount) =>
+            key == "energia" || amount <= 1 ? amount : Math.Max(1, amount / 2);
 
         /// <summary>
         /// Con quiénes se puede hacer una acción que dice "con": quienes ocupan ese lugar en su

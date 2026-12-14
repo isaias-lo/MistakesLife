@@ -1192,6 +1192,24 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "una carta tiene que mover algo de tu vida (dinero, energía, ánimo, salud, tu gente, la pega o el estudio): sus puntos al pie salen de ahí."));
                 }
 
+                if (ev.ComesFrom != null)
+                {
+                    if (ev.ComesFrom.Sources.Count == 0 || ev.ComesFrom.FromMonths < 0 || ev.ComesFrom.ToMonths < ev.ComesFrom.FromMonths)
+                    {
+                        _errors.Add(new ContentError(where, "viene_de necesita al menos una cosa en \"de\" y desde_meses <= hasta_meses."));
+                    }
+
+                    foreach (string source in ev.ComesFrom.Sources)
+                    {
+                        bool known = source == ComesFromDefinition.FlechazoMatch
+                            || (source.StartsWith(ComesFromDefinition.PhotoPrefix, StringComparison.Ordinal) ? _instantPhotos.ContainsKey(source) : source.StartsWith("diario.", StringComparison.Ordinal));
+                        if (!known)
+                        {
+                            _errors.Add(new ContentError(where, $"viene_de: '{source}' no es una línea del diario (diario.*), una foto de Instante (foto.*) ni flechazo.match."));
+                        }
+                    }
+                }
+
                 if (ev.PerPerson && ev.With == null)
                 {
                     _errors.Add(new ContentError(where, "por_persona necesita con: cuenta las veces con cada persona."));
@@ -1416,6 +1434,39 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>El tiempo libre del país (12-12-2026): base, tope y causas con id, condición y cuánto.</summary>
+        private void ValidateFreeTime(string where, FreeTimeDefinition? freeTime)
+        {
+            if (freeTime == null)
+            {
+                return;
+            }
+
+            where += ", tiempo_libre";
+            if (freeTime.Base < 0 || freeTime.Min < 0 || freeTime.Max < freeTime.Min || freeTime.Max > Life.FreeTimeRules.MaxPerMonth)
+            {
+                _errors.Add(new ContentError(where, $"base y minimo no pueden ser negativos; el tope va del minimo a {Life.FreeTimeRules.MaxPerMonth}."));
+            }
+
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (FreeTimeCauseDefinition cause in freeTime.Causes)
+            {
+                string causeWhere = $"{where}, {cause.Id}";
+                CheckId(causeWhere, cause.Id, "tiempo.");
+                if (!seen.Add(cause.Id))
+                {
+                    _errors.Add(new ContentError(causeWhere, "causa repetida."));
+                }
+
+                cause.CompiledConditions = CompileCondition(causeWhere, cause.Conditions);
+                cause.CompiledAmount = CompileCondition(causeWhere + " (cuanto)", cause.Amount);
+                if (cause.CompiledAmount == null && string.IsNullOrWhiteSpace(cause.Amount))
+                {
+                    _errors.Add(new ContentError(causeWhere, "falta cuanto."));
+                }
+            }
+        }
+
         /// <summary>La noche del país (D8-E2): vueltas con id, precio y riesgos entre 0 y 1.</summary>
         private void ValidateNight(string where, NightDefinition? night)
         {
@@ -1521,6 +1572,7 @@ namespace MistakesLife.Core.Content
             ValidateIncomeDistribution(where, country.Economy?.IncomeDistribution);
             ValidateSealOdds(where, country.SealOdds);
             ValidateNight(where, country.Night);
+            ValidateFreeTime(where, country.FreeTime);
             ValidateFraud($"{where}, noche.fraude", country, country.Night?.Fraud);
             if (country.SchoolYearStart != null)
             {
@@ -3601,6 +3653,15 @@ namespace MistakesLife.Core.Content
                     }
                 }
 
+                if (country.FreeTime != null)
+                {
+                    // El tiempo libre (12-12-2026): el nombre y la explicación de cada causa.
+                    foreach (string key in country.FreeTime.Causes.SelectMany(c => new[] { c.Id, c.Id + ".detalle" }))
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+                }
+
                 if (country.Night != null)
                 {
                     // La noche (D8-E2): el nombre de cada vuelta y el movimiento al pagarla.
@@ -3767,6 +3828,20 @@ namespace MistakesLife.Core.Content
                             }
                         }
 
+                        // D7b-3d: si dejas de pagar el dividendo (lo que se anota, los movimientos y la ley de la demanda).
+                        if (country.Economy.Housing.Purchase.Foreclosure is HomeForeclosureDefinition foreclosure)
+                        {
+                            foreach (string key in Economy.HomeForeclosureRules.Journals.Concat(Economy.HomeForeclosureRules.Movements))
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+
+                            if (foreclosure.Law != null)
+                            {
+                                yield return new KeyValuePair<string, string>(foreclosure.Law, $"país {country.Id}");
+                            }
+                        }
+
                         // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.
                         if (country.Economy.Housing.Purchase.DownPaymentHelp is DownPaymentHelpDefinition help)
                         {
@@ -3810,14 +3885,17 @@ namespace MistakesLife.Core.Content
                         // Tu testamento (idea 18): la línea del diario, el movimiento de la cuenta, cómo se firma y las fundaciones.
                         yield return new KeyValuePair<string, string>(Economy.WillRules.SignedJournal, $"país {country.Id}");
                         yield return new KeyValuePair<string, string>(Economy.WillRules.PaymentMove, $"país {country.Id}");
+                        yield return new KeyValuePair<string, string>(Economy.WillRules.SharedMove, $"país {country.Id}");
                         foreach (WillFormDefinition form in will.Forms)
                         {
                             yield return new KeyValuePair<string, string>(Economy.WillRules.FormKey(form.Id), $"país {country.Id}");
+                            yield return new KeyValuePair<string, string>(Economy.WillRules.FormKey(form.Id) + ".nota", $"país {country.Id}");
                         }
 
                         foreach (string foundation in will.Foundations)
                         {
                             yield return new KeyValuePair<string, string>(foundation, $"país {country.Id}");
+                            yield return new KeyValuePair<string, string>(foundation + ".ayuda", $"país {country.Id}");
                         }
                     }
                 }
@@ -5051,6 +5129,12 @@ namespace MistakesLife.Core.Content
                 {
                     _errors.Add(new ContentError(where, $"con '{EventDefinition.WitnessRole}' solo sirve en un evento de semilla."));
                 }
+            }
+            else if (ev.With != null && ev.SeedType != null && !EventDefinition.IsNewPersonRole(ev.With))
+            {
+                // Al despertar una semilla, el evento pasa con su testigo o sin nadie: con otro "con"
+                // la persona quedaría vacía y sus efectos con persona fallarían.
+                _errors.Add(new ContentError(where, $"un evento de semilla pasa con '{EventDefinition.WitnessRole}' o sin \"con\"; '{ev.With}' no sirve ahí."));
             }
             else if (EventDefinition.IsNewPersonRole(ev.With))
             {
