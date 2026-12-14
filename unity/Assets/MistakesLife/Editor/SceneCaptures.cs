@@ -1327,8 +1327,13 @@ namespace MistakesLife.Unity.Editor
             party.Session.World.Player.Routine = new MistakesLife.Core.Life.Routine("libre");
             RunEffect(content, party, "jugador.dejar_trabajo()");
             RunEffect(content, party, "jugador.trabajar(sueldo_minimo(), 'dependiente')");
-            // Una semana en la pega, para que tenga jefa o jefe que vea la foto.
-            WaitForMoment(party, "evento.ninguno", 0);
+            // Una semana en la pega, para que tenga jefa o jefe que vea la foto. Lo que llegue se contesta
+            // con la última opción (a la invitación del grupo, no ir), para que la única foto sea la de esta noche.
+            party.Session.Advance(1);
+            for (int moment = 0; moment < 20 && party.Phase == LifePhase.Choosing; moment++)
+            {
+                party.Choose(party.Session.Pending!.AvailableOptions.Count - 1);
+            }
 
             party.Session.World.Player.NightStep = MistakesLife.Core.Night.NightRules.PhotoStep;
             if (WaitForMoment(party, "evento.chile.noche.foto"))
