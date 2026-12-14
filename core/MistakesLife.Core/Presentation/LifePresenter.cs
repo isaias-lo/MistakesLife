@@ -2239,33 +2239,15 @@ namespace MistakesLife.Core.Presentation
             int unread = player.Mail?.UnreadCount ?? 0;
             var apps = new List<AppView>();
             var installed = new List<string>(player.Phone?.Apps ?? (IReadOnlyList<string>)Array.Empty<string>());
-            // La app de tu banco viene con la cuenta (D6-1d): sin cuenta no hay app del banco.
-            installed.Remove(AppView.BankAppId);
-            if (player.Phone != null && player.Account != null)
-            {
-                installed.Add(AppView.BankAppId);
-            }
 
-            // El portal de empleo (D15-3d) aparece mientras buscas trabajo, si tu país tiene uno.
+            // Vitrina (parte 2, 13-12-2026): el celular muestra solo lo que bajaste; nada aparece solo.
+            // Una app que ya no sirve se esconde: la del banco sin cuenta y Mercado en un país sin bolsa.
             JobPortalDefinition? jobPortal = JobPortalRules.Definition(Session.Content, player);
-            if (player.Phone != null && jobPortal != null && player.HasFlag(JobSearchRules.SearchingFlag) && !installed.Contains(jobPortal.AppId))
-            {
-                installed.Add(jobPortal.AppId);
-            }
-
-            // La app de casas (D7b-1a: "Mi Techo" en Chile) está desde los 18, si tu país tiene casas a la venta.
             PurchaseTermsDefinition? purchase = PurchaseRules.Terms(Session.Content, player);
-            if (purchase != null && PurchaseRules.HasApp(Session.World, Session.Content, player) && !installed.Contains(purchase.AppId))
-            {
-                installed.Add(purchase.AppId);
-            }
-
-            // Mercado (D9c) está desde la edad de la corredora, si tu país tiene bolsa.
-            installed.Remove(StockMarketRules.AppId);
-            if (StockMarketRules.HasApp(Session.World, Session.Content, player))
-            {
-                installed.Add(StockMarketRules.AppId);
-            }
+            installed.RemoveAll(appId =>
+                (appId == AppView.BankAppId && player.Account == null)
+                || (appId == StockMarketRules.AppId && !StockMarketRules.HasApp(Session.World, Session.Content, player)));
+            int vitrinaNew = Devices.AppStoreRules.Suggestions(Session.World, Session.Content, player).Count(s => s.FromLife);
 
             // Ordenar tu celular (idea 10 de los logos): las apps van en el orden que dejó el jugador;
             // las que llegaron después, al final, en el orden de siempre.
@@ -2294,6 +2276,7 @@ namespace MistakesLife.Core.Presentation
                     : appId == Devices.InstanteSystem.AppId ? (player.Instante?.UnseenLikes ?? 0) + (player.Instante?.Offers.Count ?? 0)
                     : appId == JobCallRules.AppId ? (JobCallRules.CanCallBack(Session.World, player) ? 1 : 0)
                     : appId == Devices.FlechazoRules.AppId ? player.Flechazo?.UnseenMatches ?? 0
+                    : appId == Devices.AppStoreRules.AppId ? vitrinaNew
                     : appId == Devices.MiTuboRules.AppId ? Devices.MiTuboRules.NewVideos(Session.World, player)
                     : 0;
                 // Las apps que cambian por país llevan su marca, para su logo (07-12-2026). La del banco
@@ -6815,6 +6798,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Marca de los textos de la búsqueda que se cambia por la empresa que te llamó ("Moda Cordillera").</summary>
         public const string CompanyMark = "{empresa}";
 
+        /// <summary>Marca de los textos que se cambia por la app que quieres bajar sin la edad ("Instante", Vitrina).</summary>
+        public const string AskedAppMark = "{app}";
+
+        /// <summary>Marca de los textos que se cambia por la edad que pide esa app ("13").</summary>
+        public const string AskedAgeMark = "{edad_app}";
+
         /// <summary>Marca de los textos que se cambia por la nota de esa prueba ("5,8").</summary>
         public const string MarkMark = "{nota}";
 
@@ -6868,6 +6857,14 @@ namespace MistakesLife.Core.Presentation
             if (text.Contains(AdmissionMark))
             {
                 text = text.Replace(AdmissionMark, AdmissionScores());
+            }
+
+            if (text.Contains(AskedAppMark) || text.Contains(AskedAgeMark))
+            {
+                string? asked = Devices.AppStoreRules.AskedApp(Session.World.Player);
+                Content.AppDefinition? askedApp = asked == null ? null : Session.Content.App(asked);
+                text = text.Replace(AskedAppMark, askedApp != null ? T(askedApp.Id) : T("ui.vitrina.la_app"))
+                    .Replace(AskedAgeMark, (askedApp?.MinAge ?? 13).ToString(CultureInfo.InvariantCulture));
             }
 
             if (text.Contains(CompanyMark))
