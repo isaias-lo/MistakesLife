@@ -661,6 +661,16 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular.png"), phone: PhoneCapture.Home);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-entrada.png"), phone: PhoneCapture.Entrance);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-ordenar.png"), phone: PhoneCapture.Arrange);
+            // Íconos en un color (idea 8 de los logos): el mismo celular con todas las apps de un tono.
+            PhoneScreen.OneColorIcons = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-un-color.png"), phone: PhoneCapture.OneColor);
+            }
+            finally
+            {
+                PhoneScreen.OneColorIcons = false;
+            }
 
             // Descargar apps (idea 7 de los logos): una app que llega después sale con el timbre "Nueva".
             if (life.Phone().HasPhone && !life.Phone().Apps.Any(a => a.AppId == "app.sonar"))
@@ -709,6 +719,7 @@ namespace MistakesLife.Unity.Editor
             count += MonthSheet(content, folder);
             count += DecisionCards(content, folder);
             count += AgileLife(content, folder);
+            count += HabitReturnMoment(content, folder);
 
             // Los estudios: la libreta y el curso del colegio, y la libreta, la sección y la malla de la U.
             count += Studies(content, folder);
@@ -739,6 +750,8 @@ namespace MistakesLife.Unity.Editor
             count += Mercado(content, folder);
             // MiTubo parte 1: la portada (oscuro y claro), el video de tu mamá con tu comentario, compartir y Tú.
             count += MiTubo(content, folder);
+            // Vitrina parte 2: Para ti (lo que tu vida te pide), todas las apps, la ficha y la carta de mentir la edad.
+            count += Vitrina(content, folder);
 
             // Lo que puedes hacer con el tiempo parado: Estudios a los 14, con las tardes libres del mes.
             count += Actions(content, folder);
@@ -769,6 +782,7 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-pelo.png"), faceTab: "pelo");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cara-cara.png"), faceTab: "cara");
             count += WitnessCard(content, folder);
+            count += ComesFromCard(content, folder);
             count += MomentScenes(content, folder);
             count += DisabilityBoard(content, folder);
             count += NightScreens(content, folder);
@@ -1500,6 +1514,83 @@ namespace MistakesLife.Unity.Editor
 
             Debug.LogWarning("Capturas: no llegó la citación de la comisión; no sale pantalla-invalidez-comision.png.");
             return count;
+        }
+
+        /// <summary>
+        /// Una decisión que nace de lo que hiciste en una app (tanda 3 de cartas, idea A): una vida
+        /// que usa Flechazo hasta que un match le pide plata. La carta lleva arriba el sello
+        /// "VIENE DE" con el logo de Flechazo y abajo el recorte de cuándo hiciste match.
+        /// </summary>
+        private static int ComesFromCard(ContentDatabase content, string folder)
+        {
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                var life = new LifePresenter(new LifeSession(content, seed, "pais.chile"));
+                life.Session.TimeMachine.Enabled = false;
+                while ((life.Phase == LifePhase.Living || life.Phase == LifePhase.Choosing) && life.Session.PlayerAgeInYears < 28)
+                {
+                    if (life.Phase == LifePhase.Choosing)
+                    {
+                        life.Choose(0);
+                    }
+                    else
+                    {
+                        life.AdvanceMonth();
+                    }
+                }
+
+                if (life.Phase != LifePhase.Living && life.Phase != LifePhase.Choosing)
+                {
+                    continue;
+                }
+
+                if (life.Session.World.Player.Phone == null)
+                {
+                    RunEffect(content, life, "jugador.dar_celular()");
+                }
+
+                RunEffect(content, life, "jugador.instalar_app('app.flechazo')");
+                for (int week = 0; week < 4 * 52 && (life.Phase == LifePhase.Living || life.Phase == LifePhase.Choosing); week++)
+                {
+                    if (life.Phase == LifePhase.Choosing)
+                    {
+                        EventView pending = life.Snapshot().PendingEvent!;
+                        if (pending.Origin?.AppId != null)
+                        {
+                            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carta-viene-de.png"));
+                        }
+
+                        life.Choose(0);
+                        continue;
+                    }
+
+                    MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+                    player.Money = System.Math.Max(player.Money, 2000000m);
+                    if (week % 4 == 0 && player.Flechazo != null)
+                    {
+                        for (int i = 0; i < player.Flechazo.Profiles.Count; i++)
+                        {
+                            if (player.Flechazo.Profiles[i].State == MistakesLife.Core.Devices.FlechazoProfileState.New)
+                            {
+                                life.LikeFlechazo(i);
+                            }
+                        }
+
+                        for (int m = 0; m < player.Flechazo.Matches.Count; m++)
+                        {
+                            if (player.Flechazo.Matches[m].Stage == MistakesLife.Core.Devices.FlechazoMatchStage.New)
+                            {
+                                life.WriteFlechazo(m);
+                            }
+                        }
+                    }
+
+                    life.AdvanceWeek();
+                }
+            }
+
+            Debug.LogWarning("Capturas: ningún match pidió plata; no sale pantalla-carta-viene-de.png.");
+            return 0;
         }
 
         /// <summary>
@@ -2541,6 +2632,113 @@ namespace MistakesLife.Unity.Editor
             return count;
         }
 
+        /// <summary>La app cuya ficha se abre en las capturas de Vitrina.</summary>
+        private static string _vitrinaApp = string.Empty;
+
+        /// <summary>Con true, las capturas no bajan solas las apps que la vida pide (para ver Vitrina con sus sugerencias).</summary>
+        private static bool _keepVitrina;
+
+        /// <summary>
+        /// Desde Vitrina (parte 2) las apps de tu vida no aparecen solas: se bajan. Las capturas las bajan
+        /// como lo haría quien juega (el banco, el portal, la app de casas y Mercado), para que las demás
+        /// pantallas se vean como siempre.
+        /// </summary>
+        private static void DownloadLifeApps(LifePresenter life)
+        {
+            if (life.Session.Pending != null || life.Session.World.Player.Phone == null)
+            {
+                return;
+            }
+
+            foreach (MistakesLife.Core.Devices.AppSuggestion suggestion in MistakesLife.Core.Devices.AppStoreRules.Suggestions(life.Session.World, life.Session.Content, life.Session.World.Player))
+            {
+                if (suggestion.FromLife)
+                {
+                    life.DownloadApp(suggestion.AppId);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Vitrina parte 2: una vida de 25 años en Chile con celular y cuenta en el banco: "Para ti" con lo
+        /// que su vida le pide (el banco, Mi Techo, Mercado) y lo que usa su gente, en oscuro y en claro, y
+        /// todas las apps. Después una vida de 12 años: la ficha de Instante con el candado de la edad y la
+        /// carta al centro de crear la cuenta igual.
+        /// </summary>
+        private static int Vitrina(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, "carrera.software.", 25) || !Settle(life, content, "carrera.software."))
+            {
+                Debug.LogWarning("Capturas: la vida no llegó a los 25; no sale pantalla-vitrina.png.");
+                return 0;
+            }
+
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            var scope = new EventScope(life.Session.World, content, player, null, readOnly: false);
+            if (player.Phone == null)
+            {
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+            }
+
+            if (player.Account == null)
+            {
+                Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(scope);
+            }
+
+            int count = 0;
+            _keepVitrina = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina.png"), phone: PhoneCapture.VitrinaForYou);
+                Theme.LightMode = true;
+                try
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-claro.png"), phone: PhoneCapture.VitrinaForYou);
+                }
+                finally
+                {
+                    Theme.LightMode = false;
+                }
+
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-todas.png"), phone: PhoneCapture.VitrinaAll);
+                _vitrinaApp = "app.banco";
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-ficha-banco.png"), phone: PhoneCapture.VitrinaApp);
+
+                var kid = new LifePresenter(new LifeSession(content, 2, "pais.chile"));
+                if (!LiveUntil(kid, content, null, 12) || !Settle(kid, content, null))
+                {
+                    Debug.LogWarning("Capturas: la vida no llegó a los 12; no sale pantalla-vitrina-ficha.png.");
+                    return count;
+                }
+
+                MistakesLife.Core.Characters.Character child = kid.Session.World.Player;
+                if (child.Phone == null)
+                {
+                    Effect.Parse("jugador.dar_celular()").Apply(new EventScope(kid.Session.World, content, child, null, readOnly: false));
+                }
+
+                _vitrinaApp = "app.instante";
+                if (kid.Vitrina()?.All.FirstOrDefault(a => a.AppId == _vitrinaApp)?.CanLie != true)
+                {
+                    Debug.LogWarning("Capturas: a los 12 no se puede mentir en Instante; no sale pantalla-vitrina-ficha.png.");
+                    return count;
+                }
+
+                count += CaptureScreen(content, kid, false, Path.Combine(folder, "pantalla-vitrina-ficha.png"), phone: PhoneCapture.VitrinaApp);
+                if (kid.AskToLieForApp(_vitrinaApp))
+                {
+                    count += CaptureScreen(content, kid, false, Path.Combine(folder, "pantalla-vitrina-carta.png"));
+                }
+            }
+            finally
+            {
+                _keepVitrina = false;
+            }
+
+            return count;
+        }
+
         /// <summary>Lo que se abre en las capturas de la ficha y de comprar en Mercado.</summary>
         private static string _mercadoInstrument = "accion.chile.banco_nacional";
 
@@ -3143,6 +3341,11 @@ namespace MistakesLife.Unity.Editor
                         // D5c: tu pega que se toca, sola y tocando a un colega.
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega.png"), place: "trabajo");
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega-persona.png"), place: "trabajo", placePerson: true);
+                        if (withTasks)
+                        {
+                            count += TaskCard(content, life, folder);
+                        }
+
                         return count;
                     }
                 }
@@ -3155,6 +3358,39 @@ namespace MistakesLife.Unity.Editor
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// La carta de la tarea del mes (ronda 2 del hilo de pantallas sin vida, ideas 15 y 16): con el
+        /// sello de la pega, la respuesta rápida que avisa que puede salir con errores, y la carta dada
+        /// vuelta con cómo salió. Avanza hasta que llegue el momento de una tarea (contestando lo demás).
+        /// </summary>
+        private static int TaskCard(ContentDatabase content, LifePresenter life, string folder)
+        {
+            for (int week = 0; week < 16 && life.Phase != LifePhase.Over; week++)
+            {
+                for (int moment = 0; moment < 20 && life.Phase == LifePhase.Choosing; moment++)
+                {
+                    MomentCardView? card = life.MomentCard();
+                    int risky = card?.Choices.ToList().FindIndex(c => c.Risk.Length > 0) ?? -1;
+                    if (life.Session.Pending?.EventId.Contains(".tarea.") == true && risky >= 0)
+                    {
+                        int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carta-tarea.png"));
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carta-tarea-reverso.png"), answer: risky, flip: true);
+                        return count;
+                    }
+
+                    life.Choose(0);
+                }
+
+                if (life.Phase == LifePhase.Living)
+                {
+                    life.Session.Advance(1);
+                }
+            }
+
+            Debug.LogWarning("Capturas: no llegó el momento de una tarea; no sale pantalla-carta-tarea.png.");
+            return 0;
         }
 
         /// <summary>Lo que puedes hacer en Estudios a los 14 (D3): el contador del mes y la lista con lo que da cada cosa.</summary>
@@ -3530,6 +3766,40 @@ namespace MistakesLife.Unity.Editor
         /// con sus botones (un mes o un año) y lo último que hizo la costumbre, y el capítulo con la hoja
         /// "Lo que hiciste por costumbre".
         /// </summary>
+        /// <summary>
+        /// La costumbre que vuelve (idea 42): tu amigo, al que siempre le dijiste que no, te escribe. Se
+        /// planta la semilla con ese amigo de testigo y se deja su momento de vuelta pendiente.
+        /// </summary>
+        private static int HabitReturnMoment(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 11, "pais.chile");
+            session.StartWithPace(MistakesLife.Core.Worlds.LifePace.Agile);
+            var life = new LifePresenter(session);
+            if (!LiveUntil(life, content, null, 24))
+            {
+                return 0;
+            }
+
+            MistakesLife.Core.Worlds.World world = session.World;
+            MistakesLife.Core.Characters.Character? friend = MistakesLife.Core.Devices.ChatSystem.PeopleAs(world, world.Player, "amigo", minAge: 0).FirstOrDefault(c => c.IsAlive);
+            if (friend == null)
+            {
+                Debug.LogWarning("Capturas: la vida no tiene amigos; no sale pantalla-momento-costumbre-vuelve.png.");
+                return 0;
+            }
+
+            // Se planta la semilla con ese amigo de testigo (como si le hubieras dicho que no las veces que
+            // pide) y se vive hasta que despierta.
+            const string seedType = "semilla.costumbre.amigo_nunca";
+            Effect.Parse("plantar('" + seedType + "', persona)").Apply(new EventScope(world, content, world.Player, null, readOnly: false, friend));
+            if (!WaitForMoment(life, "evento.costumbre.amigo_nunca_vuelve", 3 * 52))
+            {
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-momento-costumbre-vuelve.png"));
+        }
+
         private static int AgileLife(ContentDatabase content, string folder)
         {
             var session = new LifeSession(content, 11, "pais.chile");
@@ -3680,6 +3950,7 @@ namespace MistakesLife.Unity.Editor
             Home,
             Entrance,
             Arrange,
+            OneColor,
             Mail,
             Chats,
             Chat,
@@ -3700,6 +3971,9 @@ namespace MistakesLife.Unity.Editor
             MiTuboHome,
             MiTuboWatch,
             MiTuboProfile,
+            VitrinaForYou,
+            VitrinaAll,
+            VitrinaApp,
             Call,
             CallLog,
         }
@@ -3793,14 +4067,24 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false)
         {
+            if (!_keepVitrina)
+            {
+                DownloadLifeApps(life);
+            }
+
             var root = new GameObject("Captura de pantalla");
             try
             {
                 LifeScreen screen = root.AddComponent<LifeScreen>();
                 screen.ShowForCapture(content, life, menu);
-                if (answer >= 0)
+                if (answer >= 0 && flip)
+                {
+                    // Idea 15: la carta ya dada vuelta, con lo que pasó por detrás.
+                    screen.FlipMomentForCapture(answer);
+                }
+                else if (answer >= 0)
                 {
                     // Se responde la carta del momento: queda la escena con "Lo que pasó" debajo.
                     screen.AnswerMomentForCapture(answer);
@@ -3839,6 +4123,11 @@ namespace MistakesLife.Unity.Editor
                         screen.OpenMiTuboForCapture(phone == PhoneCapture.MiTuboHome ? MiTuboScreen.Page.Home
                             : phone == PhoneCapture.MiTuboWatch ? MiTuboScreen.Page.Watch : MiTuboScreen.Page.Profile, _mituboVideo);
                     }
+                    else if (phone == PhoneCapture.VitrinaForYou || phone == PhoneCapture.VitrinaAll || phone == PhoneCapture.VitrinaApp)
+                    {
+                        screen.OpenVitrinaForCapture(phone == PhoneCapture.VitrinaForYou ? VitrinaScreen.Page.ForYou
+                            : phone == PhoneCapture.VitrinaAll ? VitrinaScreen.Page.All : VitrinaScreen.Page.App, _vitrinaApp);
+                    }
                     else if (phone == PhoneCapture.HomeMarket || phone == PhoneCapture.HomeSale)
                     {
                         screen.OpenHomeMarketForCapture(phone == PhoneCapture.HomeMarket ? 0 : 1);
@@ -3855,7 +4144,7 @@ namespace MistakesLife.Unity.Editor
                     {
                         screen.OpenAppEntranceForCapture();
                     }
-                    else if (phone == PhoneCapture.Arrange)
+                    else if (phone == PhoneCapture.Arrange || phone == PhoneCapture.OneColor)
                     {
                         screen.OpenArrangingForCapture();
                     }

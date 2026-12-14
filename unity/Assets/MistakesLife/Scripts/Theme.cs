@@ -521,6 +521,13 @@ namespace MistakesLife.Unity
         /// <summary>La tinta del timbre "Nueva" sobre una app recién bajada: azul claro, que se lea sobre el timbre oscuro.</summary>
         public static readonly Color PhoneNewInk = UiFactory.Hex(0x8AB8FF);
 
+        /// <summary>
+        /// Íconos en un color (idea 8 de los logos, como el modo "teñido" de los celulares de verdad): todas
+        /// las apps con el mismo cuadro y el símbolo del mismo tono ámbar. El símbolo pasa 4,5:1 sobre el cuadro.
+        /// </summary>
+        public static Color PhoneOneTile => LightMode ? UiFactory.Hex(0xEDE4D3) : UiFactory.Hex(0x2B2620);
+        public static Color PhoneOneInk => LightMode ? UiFactory.Hex(0x6B4A12) : UiFactory.Hex(0xE8C47A);
+
         /// <summary>El globo rojo de avisos sobre una app.</summary>
         public static readonly Color PhoneNotice = UiFactory.Hex(0xE5483D);
 
@@ -711,6 +718,7 @@ namespace MistakesLife.Unity
             "banco.argentina.plata" => LightMode ? UiFactory.Hex(0x4A5568) : UiFactory.Hex(0x171A20),
             "mitecho" => LightMode ? UiFactory.Hex(0xB4472C) : UiFactory.Hex(0xE07A5F),
             "mudate" => LightMode ? UiFactory.Hex(0x1F6E96) : UiFactory.Hex(0x6CB4D9),
+            "vitrina" => LightMode ? UiFactory.Hex(0x9A5B12) : UiFactory.Hex(0x1F1A10),
             _ => App(appId),
         };
 
@@ -735,6 +743,7 @@ namespace MistakesLife.Unity
             "banco.argentina.plata" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xC9D1DE),
             "mitecho" => LightMode ? UiFactory.Hex(0xFFF7F0) : UiFactory.Hex(0x1A1714),
             "mudate" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x0F2330),
+            "vitrina" => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0xF2B544),
             _ => Color.white,
         };
 
@@ -771,6 +780,7 @@ namespace MistakesLife.Unity
             "banco.argentina.plata" => LightMode ? UiFactory.Hex(0x4A5568) : UiFactory.Hex(0xC9D1DE),
             "mitecho" => LightMode ? UiFactory.Hex(0xB4472C) : UiFactory.Hex(0xE07A5F),
             "mudate" => LightMode ? UiFactory.Hex(0x1F6E96) : UiFactory.Hex(0x6CB4D9),
+            "vitrina" => LightMode ? UiFactory.Hex(0x9A5B12) : UiFactory.Hex(0xF2B544),
             _ => App(appId),
         };
 
@@ -933,6 +943,40 @@ namespace MistakesLife.Unity
 
         /// <summary>Lo tuyo dentro de Mercado: la empresa donde trabajas y lo que ya tienes (amarillo, como en todo el juego).</summary>
         public static Color MercadoYours => LightMode ? UiFactory.Hex(0x6B4A00) : UiFactory.Hex(0xF2C94C);
+
+        // ─── Vitrina, la tienda de apps (logo B "vidrio con apps", elegido por Isaias el 10-12-2026) ───
+        // Sigue el modo del juego: ámbar sobre café muy oscuro en oscuro (nunca negro), papel tibio
+        // con ámbar tostado en claro. Los colores son los del tablero del logo (#1F1A10 / #F2B544).
+
+        /// <summary>El fondo de Vitrina.</summary>
+        public static Color VitrinaBack => LightMode ? UiFactory.Hex(0xFBF6EC) : UiFactory.Hex(0x1F1A10);
+
+        /// <summary>La barra de arriba de Vitrina (un poco más clara que el fondo en oscuro).</summary>
+        public static Color VitrinaTop => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x282114);
+
+        /// <summary>Una tarjeta de Vitrina (una app, lo que pide, tu gente).</summary>
+        public static Color VitrinaCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x2C2517);
+
+        /// <summary>El borde fino de tarjetas y pestañas.</summary>
+        public static Color VitrinaLine => LightMode ? UiFactory.Hex(0xE6DAC2) : UiFactory.Hex(0x463B25);
+
+        /// <summary>La letra de Vitrina.</summary>
+        public static Color VitrinaInk => LightMode ? UiFactory.Hex(0x2A1F0E) : UiFactory.Hex(0xF5EEDC);
+
+        /// <summary>La letra chica (lo que es cada app, los rótulos).</summary>
+        public static Color VitrinaMuted => LightMode ? UiFactory.Hex(0x6E5E45) : UiFactory.Hex(0xBFB397);
+
+        /// <summary>El color de Vitrina: Bajar, la pestaña abierta, el globo.</summary>
+        public static Color VitrinaAccent => LightMode ? UiFactory.Hex(0x9A5B12) : UiFactory.Hex(0xF2B544);
+
+        /// <summary>El texto sobre el color de Vitrina.</summary>
+        public static Color VitrinaAccentInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x1F1A10);
+
+        /// <summary>Lo que ya cumples (siempre con su ✓, nunca solo el color).</summary>
+        public static Color VitrinaGood => LightMode ? UiFactory.Hex(0x1E6B45) : UiFactory.Hex(0x8FD6A0);
+
+        /// <summary>Lo que te falta (siempre con su candado, nunca solo el color).</summary>
+        public static Color VitrinaLocked => LightMode ? UiFactory.Hex(0x9A3324) : UiFactory.Hex(0xF0A08F);
 
         // ─── MiTubo, la app de videos (bocetos v3 aprobados el 11-12-2026) ───
         // Sigue el modo del juego: café oscuro con coral en oscuro (nunca negro), rosa muy claro con
@@ -1135,6 +1179,37 @@ namespace MistakesLife.Unity
 
         /// <summary>El fondo detrás de la carta: la escena oscurecida, que se ve pero no se toca.</summary>
         public static readonly Color MomentShade = new Color(0.03f, 0.03f, 0.03f, 0.74f);
+
+        /// <summary>
+        /// Los seis sellos de lugar de la carta (ronda 2 del hilo de pantallas sin vida, 13-12-2026):
+        /// la pega, la casa, el colegio o la U, la plata y los trámites, la salud y la calle de noche.
+        /// Fondos oscuros que se leen con tinta clara; el sello siempre va con su dibujo y su nombre.
+        /// </summary>
+        public static readonly Color SealWork = UiFactory.Hex(0x2E4057);
+        public static readonly Color SealHome = UiFactory.Hex(0x5A3E2B);
+        public static readonly Color SealSchool = UiFactory.Hex(0x2F4F3A);
+        public static readonly Color SealMoney = UiFactory.Hex(0x5C4A1A);
+        public static readonly Color SealHealth = UiFactory.Hex(0x1F4E52);
+        public static readonly Color SealStreet = UiFactory.Hex(0x3B2E5A);
+        public static readonly Color SealInk = UiFactory.Hex(0xF1ECE4);
+
+        /// <summary>El color del sello de lugar ("pega", "casa"...); el de la carta si no se conoce.</summary>
+        public static Color Seal(string kind)
+        {
+            switch (kind)
+            {
+                case "pega": return SealWork;
+                case "casa": return SealHome;
+                case "estudio": return SealSchool;
+                case "plata": return SealMoney;
+                case "salud": return SealHealth;
+                case "calle": return SealStreet;
+                default: return MomentCard.Screen;
+            }
+        }
+
+        /// <summary>La carta da vuelta al confirmar (idea 15): su reverso, un poco más claro que el frente.</summary>
+        public static readonly Color MomentBack = UiFactory.Hex(0x2A251F);
 
         /// <summary>Lo que ganas en la carta (✓): fondo verde oscuro, tinta verde clara.</summary>
         public static readonly Color MomentGain = UiFactory.Hex(0x1E4A33);

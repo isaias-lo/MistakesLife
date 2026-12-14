@@ -54,6 +54,7 @@ namespace MistakesLife.Core.Tests
             }
 
             PhoneRules.CreateMail(world, player);
+            player.Phone!.Install(StockMarketRules.AppId);
             player.Money = 20000000m;
             StockMarketRules.Ensure(world, Content, "pais.chile");
             Assert.Equal(StockMarketRules.Refusal.None, StockMarketRules.Buy(world, Content, player, Bank, bankShares));

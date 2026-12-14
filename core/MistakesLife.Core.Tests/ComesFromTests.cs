@@ -3,6 +3,8 @@ using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Devices;
 using MistakesLife.Core.Events;
+using MistakesLife.Core.Game;
+using MistakesLife.Core.Presentation;
 using MistakesLife.Core.Simulation;
 using MistakesLife.Core.Time;
 using MistakesLife.Core.Worlds;
@@ -138,6 +140,32 @@ namespace MistakesLife.Core.Tests
         {
             Assert.Equal(GameDate.WeeksPerYear, ComesFromRules.Weeks(12));
             Assert.Equal(4, ComesFromRules.Weeks(1));
+        }
+
+        [Fact]
+        public void LaCartaQueNaceDeUnaFoto_LlevaElSelloVieneDe_ConLaAppDeLaFoto()
+        {
+            var session = new LifeSession(RepoPacks.Content, 5, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            World world = session.World;
+            new WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+            Character player = world.Player;
+            foreach (PendingEvent old in world.PendingEvents.ToList())
+            {
+                world.RemovePendingEvent(old);
+            }
+
+            player.Instante = new InstantAccount(0);
+            player.Instante.Add(new InstantPost("foto.vacaciones", world.Date, 0, isPublic: true));
+            Character neighbor = world.Characters.First(c => c.IsAlive && c.Id != player.Id);
+            EventDefinition casaSola = RepoPacks.Content.GetEvent("evento.nace.casa_sola");
+            world.AddPendingEvent(new PendingEvent(casaSola.Id, player.Id, world.Date, null, Enumerable.Range(0, casaSola.Options.Count).ToList(), neighbor.Id));
+
+            SeedOriginView origin = new LifePresenter(session).Snapshot().PendingEvent!.Origin!;
+
+            Assert.Equal("Viene de", origin.Title);
+            Assert.Equal("app.instante", origin.AppId);
+            Assert.Contains("Subiste tu foto para todos", origin.Moment);
         }
     }
 }
