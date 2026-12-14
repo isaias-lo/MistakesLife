@@ -742,6 +742,7 @@ namespace MistakesLife.Unity.Editor
 
             // Lo que puedes hacer con el tiempo parado: Estudios a los 14, con las tardes libres del mes.
             count += Actions(content, folder);
+            count += InheritedAsChild(content, folder);
 
             // Tu gente: la lista de cercanos y conocidos, y la ficha de una persona.
             count += People(content, folder);
@@ -3155,6 +3156,48 @@ namespace MistakesLife.Unity.Editor
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// "Tu plata tiene historia" (herencia F2c-2b, boceto C): a los 13 muere su mamá, que a sus 8 años firmó su
+        /// testamento en la notaría dejándole su parte libre. La ficha dice quién lo administra y la historia de esa
+        /// plata hasta que pase a su cuenta a los 18.
+        /// </summary>
+        private static int InheritedAsChild(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, null, 13) || life.Phase != LifePhase.Living)
+            {
+                return 0;
+            }
+
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            MistakesLife.Core.Characters.Character? deceased = player.MotherId is int mom && world.TryGetCharacter(mom, out MistakesLife.Core.Characters.Character? mother) ? mother : null;
+            if (deceased == null || !deceased.IsAlive)
+            {
+                Debug.LogWarning("Capturas: la vida no tiene mamá viva a los 13; no sale pantalla-herencia-historia.png.");
+                return 0;
+            }
+
+            deceased.Money = 12400000m;
+            deceased.Will = new MistakesLife.Core.Economy.Will(player.BirthDate.AddWeeks(8 * MistakesLife.Core.Time.GameDate.WeeksPerYear), "notaria")
+            {
+                FreeToId = player.Id,
+                Reason = "acompano",
+                AgeAtSigning = deceased.AgeInYears(world.Date) - 5,
+            };
+            deceased.Die(world.Date);
+            MistakesLife.Core.Economy.InheritanceSettlement.Settle(world, content, deceased);
+            MistakesLife.Core.Life.PaperSystem.Update(world, content, player);
+            int paper = player.Papers.FindLastIndex(p => p.Kind == MistakesLife.Core.Life.PaperRules.Inheritance);
+            if (paper < 0 || life.MoneyStory() == null)
+            {
+                Debug.LogWarning("Capturas: la herencia de la mamá no quedó guardada hasta los 18; no sale pantalla-herencia-historia.png.");
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-herencia-historia.png"), folderPaper: paper);
         }
 
         /// <summary>Lo que puedes hacer en Estudios a los 14 (D3): el contador del mes y la lista con lo que da cada cosa.</summary>

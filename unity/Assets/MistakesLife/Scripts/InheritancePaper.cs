@@ -81,7 +81,31 @@ namespace MistakesLife.Unity
             {
                 Pieces.Rule(parent);
                 UiFactory.Label(parent, view.HeldNote, TextSize.Body, Theme.Ink);
+                DrawStory(parent, presenter);
             }
+        }
+
+        /// <summary>
+        /// "Tu plata tiene historia" (F2c-2b, boceto C): si heredaste siendo menor, la línea de lo que pasó mientras
+        /// crecías hasta que la plata pasa a tu cuenta, y cuánto es en amarillo (lo tuyo).
+        /// </summary>
+        private static void DrawStory(Transform parent, LifePresenter presenter)
+        {
+            MoneyStoryView? story = presenter.MoneyStory();
+            if (story == null)
+            {
+                return;
+            }
+
+            Pieces.Section(parent, story.Title);
+            UiFactory.Label(parent, story.Note, TextSize.Body, Theme.MutedInk, FontStyles.Italic);
+            foreach (MoneyStoryLineView line in story.Lines)
+            {
+                Pieces.LifeStop(parent, line.Age, line.Text, string.Empty, string.Empty, RowTone.Normal, line.Yours, () => { });
+            }
+
+            RectTransform yours = Pieces.BigNumber(parent, story.YoursLabel.ToUpperInvariant(), story.Amount, story.Source, RowTone.Good);
+            Pieces.MarkYours(yours);
         }
 
         /// <summary>
