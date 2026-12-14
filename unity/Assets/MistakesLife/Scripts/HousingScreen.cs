@@ -220,21 +220,25 @@ namespace MistakesLife.Unity
                 case Page.Person:
                     DrawPerson(presenter);
                     break;
-                case Page.Dividend:
-                    DrawDividend(presenter);
-                    break;
-                case Page.Auctioned:
-                    DrawAuctioned(presenter);
-                    break;
                 case Page.Rent:
                 case Page.Sell:
+                case Page.Dividend:
+                case Page.Auctioned:
                     if (_page == Page.Rent)
                     {
                         DrawRent(presenter);
                     }
-                    else
+                    else if (_page == Page.Sell)
                     {
                         DrawSell(presenter);
+                    }
+                    else if (_page == Page.Dividend)
+                    {
+                        DrawDividend(presenter);
+                    }
+                    else
+                    {
+                        DrawAuctioned(presenter);
                     }
 
                     // Cada hoja de la app empieza arriba, con tu aviso o tu casa a la vista.

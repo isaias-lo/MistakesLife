@@ -13,9 +13,10 @@ namespace MistakesLife.Unity
     {
         private void DrawDividend(LifePresenter presenter)
         {
+            // Tu casa no es una app: franja de siempre (sin logo), con las piezas en los colores de Tu casa.
             AppBrand brand = Theme.OwnHome;
             Paint(brand.Screen);
-            Pieces.AppTopBar(_top, brand, presenter.Text("ui.remate.pagina.dividendo"), () =>
+            Pieces.TopBar(_top, presenter.Text("ui.remate.pagina.dividendo"), () =>
             {
                 _rentAnswer = null;
                 Back();

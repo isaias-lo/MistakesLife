@@ -26,7 +26,7 @@ namespace MistakesLife.Unity
 
             if (view.Countdown.Length > 0)
             {
-                Pieces.AppFigure(body, brand, view.CountdownNote, view.Countdown, string.Empty, false);
+                Pieces.AppFigure(body, brand, view.CountdownTitle, view.Countdown, view.CountdownNote, false);
             }
 
             if (view.PersonId.HasValue)

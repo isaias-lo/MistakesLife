@@ -77,11 +77,13 @@ namespace MistakesLife.Core.Presentation
             {
                 int left = Math.Max(0, definition.LawsuitMonths - late);
                 view.Countdown = left <= 1 ? T("ui.remate.cuenta.demanda_ya") : Text("ui.remate.cuenta.demanda", left);
+                view.CountdownTitle = T("ui.remate.cuenta.demanda_titulo");
                 view.CountdownNote = Text("ui.remate.cuenta.demanda_nota", definition.LawsuitMonths);
             }
             else if (!auctioned && HomeForeclosureRules.MonthsToAuction(world, player) is int toAuction)
             {
                 view.Countdown = toAuction <= 1 ? T("ui.remate.cuenta.remate_ya") : Text("ui.remate.cuenta.remate", toAuction);
+                view.CountdownTitle = T("ui.remate.cuenta.remate_titulo");
                 view.CountdownNote = T("ui.remate.cuenta.remate_nota");
             }
 

@@ -41,6 +41,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Los pasos, cada uno con su estado ("hecho", "ahora" o "falta").</summary>
         public IReadOnlyList<RentStepView> Steps { get; internal set; } = new List<RentStepView>();
 
+        /// <summary>Qué cuenta la cuenta regresiva ("Faltan para la demanda" o "Faltan para el remate").</summary>
+        public string CountdownTitle { get; internal set; } = string.Empty;
+
         /// <summary>Idea 1: cuántos meses faltan para la demanda o el remate, en grande.</summary>
         public string Countdown { get; internal set; } = string.Empty;
 
