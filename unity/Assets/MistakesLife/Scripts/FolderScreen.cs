@@ -217,6 +217,17 @@ namespace MistakesLife.Unity
             _body.anchoredPosition = Vector2.zero;
         }
 
+        /// <summary>Baja hasta el final del papel abierto, para las capturas (lo último de la ficha).</summary>
+        public void ScrollToEndForCapture()
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+            if (_body.GetComponentInParent<ScrollRect>() is ScrollRect scroll)
+            {
+                scroll.StopMovement();
+                scroll.verticalNormalizedPosition = 0.001f;
+            }
+        }
+
         private void Done()
         {
             LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
