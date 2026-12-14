@@ -16,11 +16,21 @@ namespace MistakesLife.Unity
         private const float Width = 7f;
         private const float Depth = 5.5f;
 
+        /// <summary>El lado del logo de Mercado en la pantalla de la junta (metros).</summary>
+        private const float JuntaLogoSize = 0.26f;
+
         public static void Build(ShapeKit kit, OutingView outing)
         {
             var anchor = new GameObject("Salida").transform;
             anchor.SetParent(kit.Parent, false);
             Models.Place(kit, anchor, "salida." + outing.Shape, k => Draw(k, outing.Shape));
+            if (outing.Shape == "junta_accionistas")
+            {
+                // Los votos que llegaron por el celular se cuentan en la pantalla del salón: arriba a la
+                // derecha va el logo de Mercado, la app con que votan los accionistas que no vinieron (idea 9
+                // de los logos). La pantalla mide 2,8 x 1,45 m y su cara mira a la cámara en z = 2,675.
+                LogoDecal.Place(anchor, "mercado", new Vector3(1.18f, 2.56f, 2.674f), Quaternion.identity, JuntaLogoSize);
+            }
 
             // Tú y quien fue contigo, adelante, mirando a la cámara.
             Vector3 you = outing.Companion == null ? new Vector3(0f, 0f, -1.2f) : new Vector3(-0.55f, 0f, -1.2f);

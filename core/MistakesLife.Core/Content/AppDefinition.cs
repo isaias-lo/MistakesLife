@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
 
 namespace MistakesLife.Core.Content
@@ -38,6 +39,14 @@ namespace MistakesLife.Core.Content
         /// <summary>Si aparece en Vitrina para bajarla (las de fábrica, como el correo, no).</summary>
         [JsonProperty("en_vitrina")]
         public bool Listed { get; set; } = true;
+
+        /// <summary>
+        /// El logo de tu app en Tu vida (idea 14 de los logos, aprobada por Isaias el 07-12-2026): los
+        /// comienzos de las claves del diario que pasan en esta app ("diario.flechazo."). Esas líneas
+        /// llevan su sello en la línea de tu vida y en los capítulos.
+        /// </summary>
+        [JsonProperty("diario")]
+        public List<string> JournalPrefixes { get; set; } = new List<string>();
 
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
