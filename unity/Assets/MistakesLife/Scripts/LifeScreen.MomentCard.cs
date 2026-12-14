@@ -52,6 +52,9 @@ namespace MistakesLife.Unity
         /// <summary>Si la carta está bajada para mirar la escena (idea 60).</summary>
         private bool _momentPeek;
 
+        /// <summary>Las fotos 3D que salen en una carta (la foto de la noche).</summary>
+        private YearPhotos? _cardPhotos;
+
         /// <summary>
         /// Si el momento pendiente va como carta al centro: todos menos los que tienen su pantalla
         /// propia en la hoja (la carta oferta que se lee antes de responder, y los de la noche con
@@ -230,6 +233,13 @@ namespace MistakesLife.Unity
             else
             {
                 DrawMomentIdentity(body, presenter, pending, brand);
+            }
+
+            // La foto que se decide en la carta (la del carrete, D8-E2d-2): el bar en 3D con tu gente.
+            if (card.Photo != null)
+            {
+                _cardPhotos ??= new YearPhotos(transform);
+                Pieces.YearPhoto(body, _cardPhotos.Get(card.Photo), card.Photo.Caption);
             }
 
             // El pie con "Responder así" queda fijo bajo lo que se desliza: el botón siempre a la vista.

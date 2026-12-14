@@ -32,6 +32,20 @@ namespace MistakesLife.Core.Content
         [JsonProperty("pesa_en_entrevista")]
         public bool WeighsOnHiring { get; set; }
 
+        /// <summary>
+        /// Dónde se sacó (un lugar de los momentos, "lugar.bar"), o null. Con lugar, la foto se ve en 3D:
+        /// ese lugar contigo y tu amigo más cercano (D8-E2d-2, la foto del carrete).
+        /// </summary>
+        [JsonProperty("lugar")]
+        public string? Place { get; set; }
+
+        /// <summary>
+        /// Lo que comenta cada quien que le da me gusta, por su rol contigo ("madre", "amigo", "pareja"):
+        /// la clave del texto. Quien no tiene comentario solo da me gusta.
+        /// </summary>
+        [JsonProperty("comentarios")]
+        public Dictionary<string, string> Comments { get; set; } = new Dictionary<string, string>();
+
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
     }

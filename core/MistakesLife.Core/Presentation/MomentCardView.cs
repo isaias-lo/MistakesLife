@@ -29,6 +29,11 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Si se puede dejar como costumbre ("Responder así las próximas veces").</summary>
         public bool AllowsRule { get; internal set; }
 
+        /// <summary>
+        /// La foto en 3D que se decide en la carta (la foto de la noche, D8-E2d-2), o null.
+        /// </summary>
+        public YearPhotoView? Photo { get; internal set; }
+
         public IReadOnlyList<MomentChoiceView> Choices { get; internal set; } = new List<MomentChoiceView>();
     }
 }
