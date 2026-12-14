@@ -28,5 +28,8 @@ namespace MistakesLife.Core.Saving
         public bool LockSeen { get; set; }
 
         public int LastOpenedWeek { get; set; }
+
+        /// <summary>Su canal propio (paquete Creador de contenido), desde la versión 117.</summary>
+        public MiTuboStudioData? Studio { get; set; }
     }
 }

@@ -122,6 +122,7 @@ namespace MistakesLife.Unity
             "escena.casa.carpeta_isapre" => "ancla.mesa",
             "escena.casa.licencia_reposo" => "ancla.cama",
             "escena.casa.muletas" => "ancla.cama",
+            "escena.casa.tripode_aro" => "ancla.cama",
             "escena.casa.resfriado" => "ancla.cama",
             "escena.casa.guatero" => "ancla.cama",
             "escena.casa.silla_ruedas" => "ancla.cama",
@@ -558,6 +559,11 @@ namespace MistakesLife.Unity
                     kit.Box("Velador", new Vector3(1.36f, 0.26f, 0.72f), new Vector3(0.42f, 0.52f, 0.38f), Palette.Wood);
                     kit.Box("Licencia medica", new Vector3(1.29f, 0.522f, 0.66f), new Vector3(0.16f, 0.004f, 0.22f), Palette.Paper);
                     kit.Box("Caja de remedio", new Vector3(1.47f, 0.543f, 0.82f), new Vector3(0.1f, 0.045f, 0.06f), Color.white);
+                    break;
+                case "escena.casa.tripode_aro":
+                    // Abriste tu canal de MiTubo (reserva mínima del modelo de Blender): el trípode con el aro de luz, a los pies de la cama.
+                    kit.Box("Tubo del tripode", new Vector3(1.25f, 0.72f, -0.75f), new Vector3(0.03f, 1.44f, 0.03f), new Color(0.08f, 0.08f, 0.09f));
+                    kit.Box("Aro de luz", new Vector3(1.25f, 1.61f, -0.75f), new Vector3(0.03f, 0.34f, 0.34f), Color.white);
                     break;
                 case "escena.casa.muletas":
                     // Licencia por un accidente (reserva mínima del modelo de Blender): las dos muletas apoyadas en el muro, junto al velador.

@@ -659,6 +659,10 @@ namespace MistakesLife.Core.Saving
             // 115 → 116: ofrecerle una parte a quien quedó fuera del testamento (boceto D). Las herencias guardadas se
             // leen sin haberlo ofrecido.
             [115] = save => { },
+
+            // 116 → 117: el canal propio de MiTubo (paquete Creador de contenido, parte 2). Las cuentas guardadas se
+            // leen sin canal: el jugador lo abre cuando tiene el paquete.
+            [116] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

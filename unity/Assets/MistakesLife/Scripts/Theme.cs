@@ -971,6 +971,12 @@ namespace MistakesLife.Unity
         /// <summary>La letra de lo feo y de lo que no se puede.</summary>
         public static Color MiTuboBadInk => LightMode ? UiFactory.Hex(0xA8321F) : UiFactory.Hex(0xFF9D8A);
 
+        /// <summary>Lo bueno dentro de MiTubo (SE BUSCA, lo que ya descubriste): verde, siempre con ✓ escrito.</summary>
+        public static Color MiTuboGood => LightMode ? UiFactory.Hex(0xE3F4E8) : UiFactory.Hex(0x1E3A2A);
+
+        /// <summary>La letra sobre lo bueno de MiTubo.</summary>
+        public static Color MiTuboGoodInk => LightMode ? UiFactory.Hex(0x1E6B3A) : UiFactory.Hex(0x9FE0B5);
+
         /// <summary>La barra de abajo de MiTubo (Inicio, Cortos, Crear, Suscripciones, Tú) y la de arriba.</summary>
         public static Color MiTuboTop => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x261A1A);
 

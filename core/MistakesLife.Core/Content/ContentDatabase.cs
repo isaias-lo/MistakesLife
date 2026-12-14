@@ -50,6 +50,8 @@ namespace MistakesLife.Core.Content
 
         private readonly SortedDictionary<string, MiTuboPeopleVideoDefinition> _miTuboPeopleVideos = new SortedDictionary<string, MiTuboPeopleVideoDefinition>(StringComparer.Ordinal);
 
+        private readonly SortedDictionary<string, MiTuboIdeaDefinition> _miTuboIdeas = new SortedDictionary<string, MiTuboIdeaDefinition>(StringComparer.Ordinal);
+
         private readonly SortedDictionary<string, MiTuboCommentDefinition> _miTuboComments = new SortedDictionary<string, MiTuboCommentDefinition>(StringComparer.Ordinal);
 
         private readonly SortedDictionary<string, InstantPhotoDefinition> _instantPhotos = new SortedDictionary<string, InstantPhotoDefinition>(StringComparer.Ordinal);
@@ -218,6 +220,12 @@ namespace MistakesLife.Core.Content
 
         /// <summary>El video de tu gente con ese id, o null.</summary>
         public MiTuboPeopleVideoDefinition? MiTuboPeopleVideo(string id) => _miTuboPeopleVideos.TryGetValue(id, out MiTuboPeopleVideoDefinition? video) ? video : null;
+
+        /// <summary>Las cartas de idea para grabar en tu canal de MiTubo, en orden de id.</summary>
+        public IEnumerable<MiTuboIdeaDefinition> MiTuboIdeas => _miTuboIdeas.Values;
+
+        /// <summary>La carta de idea de MiTubo con ese id, o null.</summary>
+        public MiTuboIdeaDefinition? MiTuboIdea(string id) => _miTuboIdeas.TryGetValue(id, out MiTuboIdeaDefinition? idea) ? idea : null;
 
         /// <summary>Los comentarios que deja la gente en MiTubo, en orden de id.</summary>
         public IEnumerable<MiTuboCommentDefinition> MiTuboComments => _miTuboComments.Values;
@@ -793,6 +801,18 @@ namespace MistakesLife.Core.Content
                 }
 
                 _errors.Add(new ContentError($"{sourceName} [{video.Id}]", "id de video de MiTubo repetido."));
+            }
+
+            foreach (MiTuboIdeaDefinition idea in file.Ideas)
+            {
+                idea.PackId = packId;
+                if (!_miTuboIdeas.ContainsKey(idea.Id))
+                {
+                    _miTuboIdeas.Add(idea.Id, idea);
+                    continue;
+                }
+
+                _errors.Add(new ContentError($"{sourceName} [{idea.Id}]", "id de idea de MiTubo repetido."));
             }
 
             foreach (MiTuboCommentDefinition comment in file.Comments)
@@ -3413,6 +3433,25 @@ namespace MistakesLife.Core.Content
                 yield return new KeyValuePair<string, string>(video.Id, $"video de MiTubo {video.Id}");
             }
 
+            foreach (MiTuboIdeaDefinition idea in _miTuboIdeas.Values)
+            {
+                string where = $"idea de MiTubo {idea.Id}";
+                yield return new KeyValuePair<string, string>(idea.Id, where);
+                yield return new KeyValuePair<string, string>(idea.Id + ".detalle", where);
+                for (int i = 0; i < Devices.MiTuboStudioRules.TitleStyles; i++)
+                {
+                    yield return new KeyValuePair<string, string>(idea.Id + ".titulo." + i, where);
+                }
+            }
+
+            foreach (MiTuboCategoryDefinition category in _miTuboCategories.Values)
+            {
+                if (category.OpenTextKey != null)
+                {
+                    yield return new KeyValuePair<string, string>(category.OpenTextKey, $"categoría de MiTubo {category.Id}, abrir");
+                }
+            }
+
             foreach (MiTuboCommentDefinition comment in _miTuboComments.Values)
             {
                 yield return new KeyValuePair<string, string>(comment.Id, $"comentario de MiTubo {comment.Id}");
@@ -5015,6 +5054,47 @@ namespace MistakesLife.Core.Content
                 if (!_miTuboComments.Values.Any(c => c.Category == category.Id && !c.IsRude))
                 {
                     _errors.Add(new ContentError(where, "falta al menos un comentario amable de desconocidos de esta categoría."));
+                }
+
+                if (!_miTuboIdeas.Values.Any(i => i.Category == category.Id && i.With == null))
+                {
+                    _errors.Add(new ContentError(where, "falta al menos una idea para grabar (ideas) de esta categoría que no pida a nadie."));
+                }
+
+                if ((category.OpenCondition == null) != (category.OpenTextKey == null))
+                {
+                    _errors.Add(new ContentError(where, "'abrir' y 'abrir_texto' van juntos."));
+                }
+
+                category.CompiledOpenCondition = CompileCondition(where + ", abrir", category.OpenCondition);
+            }
+
+            foreach (MiTuboIdeaDefinition idea in _miTuboIdeas.Values)
+            {
+                string where = $"idea de MiTubo {idea.Id}";
+                if (!idea.Id.StartsWith("mitubo.idea.", StringComparison.Ordinal))
+                {
+                    _errors.Add(new ContentError(where, "el id de una idea empieza con 'mitubo.idea.'."));
+                }
+
+                if (!_miTuboCategories.ContainsKey(idea.Category))
+                {
+                    _errors.Add(new ContentError(where, $"categoría '{idea.Category}' no existe."));
+                }
+
+                if (idea.With != null && !Devices.MiTuboStudioRules.Partners.Contains(idea.With))
+                {
+                    _errors.Add(new ContentError(where, $"'con' '{idea.With}' no existe (usa {string.Join(", ", Devices.MiTuboStudioRules.Partners)})."));
+                }
+
+                if (idea.Risk != null && !Devices.MiTuboStudioRules.Risks.Contains(idea.Risk))
+                {
+                    _errors.Add(new ContentError(where, $"riesgo '{idea.Risk}' no existe (usa {string.Join(", ", Devices.MiTuboStudioRules.Risks)})."));
+                }
+
+                if (idea.Demand < 1 || idea.Demand > 5 || idea.Competition < 1 || idea.Competition > 5)
+                {
+                    _errors.Add(new ContentError(where, "'se_busca' y 'competencia' van de 1 a 5."));
                 }
             }
 
