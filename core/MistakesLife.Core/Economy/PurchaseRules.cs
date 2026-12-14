@@ -36,11 +36,11 @@ namespace MistakesLife.Core.Economy
         public static PurchaseTermsDefinition? Terms(ContentDatabase content, Character character) =>
             HousingRules.RulesFor(content, character)?.Purchase;
 
-        /// <summary>Si ya tiene la app de casas en el celular: tiene celular, edad y su país tiene la app.</summary>
+        /// <summary>Si tiene la app de casas en el celular: la bajó de Vitrina, tiene la edad y su país tiene la app.</summary>
         public static bool HasApp(World world, ContentDatabase content, Character character)
         {
             PurchaseTermsDefinition? terms = Terms(content, character);
-            return terms != null && character.Phone != null && character.AgeInYears(world.Date) >= terms.AppAge;
+            return terms != null && character.Phone != null && character.Phone.Has(terms.AppId) && character.AgeInYears(world.Date) >= terms.AppAge;
         }
 
         /// <summary>Cuánto vale hoy una unidad (la UF) en pesos: sube con el índice de precios del país.</summary>

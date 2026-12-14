@@ -20,6 +20,9 @@ namespace MistakesLife.Core.Devices
         /// <summary>El id de la app Vitrina.</summary>
         public const string AppId = "app.vitrina";
 
+        /// <summary>El id de la app del banco (una sola app: lleva el nombre de tu banco).</summary>
+        public const string BankAppId = "app.banco";
+
         /// <summary>El requisito de tener cuenta en el banco.</summary>
         public const string AccountRequirement = "cuenta";
 
@@ -115,6 +118,110 @@ namespace MistakesLife.Core.Devices
             {
                 character.Phone!.Uninstall(appId);
                 character.ClearFlag(LiedAppFlag(appId));
+            }
+        }
+
+        /// <summary>Motivo: tu banco te pidió bajar su app al abrir la cuenta.</summary>
+        public const string BankReason = "vitrina.motivo.banco";
+
+        /// <summary>Motivo: estás buscando trabajo y los avisos están en el portal.</summary>
+        public const string JobPortalReason = "vitrina.motivo.portal";
+
+        /// <summary>Motivo: ya tienes edad para buscar casa en la app de casas.</summary>
+        public const string HomesReason = "vitrina.motivo.casas";
+
+        /// <summary>Motivo: tienes cuenta y edad para invertir en la bolsa.</summary>
+        public const string MarketReason = "vitrina.motivo.mercado";
+
+        /// <summary>Motivo: tu gente ya la usa.</summary>
+        public const string PeopleReason = "vitrina.motivo.tu_gente";
+
+        /// <summary>
+        /// "Para ti" (la vida te avisa y tú la bajas, 12-12-2026): las apps que se pueden bajar ya y
+        /// que tu vida te pide. Las de tu vida (banco, portal, casas, Mercado) aparecían solas en el
+        /// celular antes de Vitrina; ahora te avisan y tú las bajas. Fuera de las de fábrica, nada se
+        /// instala solo.
+        /// </summary>
+        public static IReadOnlyList<AppSuggestion> Suggestions(World world, ContentDatabase content, Character character)
+        {
+            var suggestions = new List<AppSuggestion>();
+            if (character.Phone == null || !character.IsAlive)
+            {
+                return suggestions;
+            }
+
+            void Add(string appId, string reason, bool fromLife)
+            {
+                AppDefinition? app = content.App(appId);
+                if (app != null && suggestions.All(s => s.AppId != appId) && Status(world, character, app) == AppStoreStatus.Available)
+                {
+                    suggestions.Add(new AppSuggestion(appId, reason, fromLife));
+                }
+            }
+
+            if (character.Account != null)
+            {
+                Add(BankAppId, BankReason, true);
+            }
+
+            JobPortalDefinition? jobPortal = Economy.JobPortalRules.Definition(content, character);
+            if (jobPortal != null && character.HasFlag(Economy.JobSearchRules.SearchingFlag))
+            {
+                Add(jobPortal.AppId, JobPortalReason, true);
+            }
+
+            int age = character.AgeInYears(world.Date);
+            PurchaseTermsDefinition? terms = Economy.PurchaseRules.Terms(content, character);
+            if (terms != null && age >= terms.AppAge)
+            {
+                Add(terms.AppId, HomesReason, true);
+            }
+
+            StockMarketDefinition? market = Economy.StockMarketRules.For(content, character);
+            if (market != null && age >= market.MinAge)
+            {
+                Add(Economy.StockMarketRules.AppId, MarketReason, true);
+            }
+
+            foreach (AppDefinition app in Catalog(content).Where(a => a.Social))
+            {
+                Add(app.Id, PeopleReason, false);
+            }
+
+            return suggestions;
+        }
+
+        /// <summary>El momento de crear la cuenta mintiendo la edad (la carta al centro).</summary>
+        public const string LieEventId = "evento.vitrina.mentir_edad";
+
+        /// <summary>
+        /// La marca de la app que el jugador quiere bajar sin tener la edad, mientras decide en la
+        /// carta: "vitrina.pide.app.instante". Se borra al responder.
+        /// </summary>
+        public const string AskedFlagPrefix = "vitrina.pide.";
+
+        /// <summary>La app que pidió bajar sin tener la edad (mientras decide), o null.</summary>
+        public static string? AskedApp(Character character) =>
+            character.Flags.Where(f => f.StartsWith(AskedFlagPrefix, StringComparison.Ordinal)).Select(f => f.Substring(AskedFlagPrefix.Length)).OrderBy(f => f, StringComparer.Ordinal).FirstOrDefault();
+
+        /// <summary>Anota la app que quiere bajar sin la edad (borra cualquier otra pedida antes).</summary>
+        public static void Ask(World world, ContentDatabase content, Character character, string appId)
+        {
+            if (!CanLie(world, character, Find(content, appId)))
+            {
+                throw new InvalidOperationException($"No hace falta o no se puede mentir la edad en {appId}.");
+            }
+
+            ForgetAsked(character);
+            character.SetFlag(AskedFlagPrefix + appId);
+        }
+
+        /// <summary>Olvida la app pedida (respondió la carta o no se pudo abrir).</summary>
+        public static void ForgetAsked(Character character)
+        {
+            foreach (string flag in character.Flags.Where(f => f.StartsWith(AskedFlagPrefix, StringComparison.Ordinal)).ToList())
+            {
+                character.ClearFlag(flag);
             }
         }
 

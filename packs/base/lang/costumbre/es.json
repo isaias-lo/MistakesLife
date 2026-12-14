@@ -1,0 +1,15 @@
+{
+  "evento.costumbre.amigo_siempre_vuelve": "Llevan años juntándose cada vez que {persona} te invita. Hoy, entre risas, te dice que eres de las pocas personas con las que siempre cuenta, y te propone un viaje al sur los dos.",
+  "opcion.costumbre.amigo_siempre_vuelve.ir": "Van. Se lo merecen.",
+  "opcion.costumbre.amigo_siempre_vuelve.no_puedo": "Le dices que este año no puedes.",
+  "evento.costumbre.amigo_nunca_vuelve": "Te escribe {persona}: «Ya no te invito porque siempre me dices que no. ¿Pasa algo conmigo?»",
+  "opcion.costumbre.amigo_nunca_vuelve.juntarse": "Lo llamas y quedan de juntarse esta semana.",
+  "opcion.costumbre.amigo_nunca_vuelve.verdad": "Le cuentas la verdad: andas sin ánimo para nada.",
+  "opcion.costumbre.amigo_nunca_vuelve.dejar": "Le dejas el visto.",
+  "evento.costumbre.pareja_casa_vuelve": "{persona} apaga la tele: «Siempre nos quedamos en la casa. Siento que somos roomies, no pareja.»",
+  "opcion.costumbre.pareja_casa_vuelve.salida": "Planeas una salida de verdad, solo para los dos.",
+  "opcion.costumbre.pareja_casa_vuelve.asi_bien": "Le dices que a ti así te gusta.",
+  "evento.costumbre.prueba_despues_vuelve": "La profe jefe citó a tu apoderado: dice que siempre dejas las pruebas para después y que se nota en tus notas. En la casa nadie está contento.",
+  "opcion.costumbre.prueba_despues_vuelve.prometer": "Prometes estudiar un poco todos los días.",
+  "opcion.costumbre.prueba_despues_vuelve.culpa": "Dices que la profe te tiene mala."
+}

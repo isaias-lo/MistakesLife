@@ -38,6 +38,7 @@ namespace MistakesLife.Core.Tests
             Character player = world.Player;
             Effect.Parse("jugador.dar_celular()").Apply(new EventScope(world, Content, player, null, readOnly: false));
             Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(new EventScope(world, Content, player, null, readOnly: false));
+            session.DownloadApp("app.mi_techo");
             player.Chats ??= new ChatInbox(world.Journal.Count);
             player.Money = 300000000m;
             player.Routine = new Routine("libre");

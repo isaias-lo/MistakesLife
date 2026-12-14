@@ -859,6 +859,30 @@ namespace MistakesLife.Core.Game
             Economy.HomeVisitRules.Schedule(World, Content, World.Player, listingId);
         }
 
+        /// <summary>El jugador baja una app de Vitrina (si cumple lo que pide). Ver <see cref="Devices.AppStoreRules"/>.</summary>
+        public void DownloadApp(string appId)
+        {
+            RequireNoPending();
+            Devices.AppStoreRules.Download(World, Content, World.Player, appId);
+        }
+
+        /// <summary>
+        /// El jugador quiere bajar una app sin tener la edad: se abre la carta al centro
+        /// (<see cref="Devices.AppStoreRules.LieEventId"/>) para que decida si miente. Devuelve si se abrió.
+        /// </summary>
+        public bool AskToLieForApp(string appId)
+        {
+            RequireNoPending();
+            Devices.AppStoreRules.Ask(World, Content, World.Player, appId);
+            if (Events.StartNow(World, Devices.AppStoreRules.LieEventId))
+            {
+                return true;
+            }
+
+            Devices.AppStoreRules.ForgetAsked(World.Player);
+            return false;
+        }
+
         /// <summary>El jugador se queda con la casa que ya vio (D7b-1b).</summary>
         public void ChooseHome()
         {
