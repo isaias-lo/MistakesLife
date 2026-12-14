@@ -20,6 +20,12 @@ namespace MistakesLife.Unity
         /// <summary>Un toque leve. Si el equipo no puede, no pasa nada.</summary>
         public static void Light()
         {
+            // La vibración se apaga en Configuración (Básico).
+            if (!Settings.Vibration)
+            {
+                return;
+            }
+
 #if UNITY_ANDROID && !UNITY_EDITOR
             if (_failed)
             {

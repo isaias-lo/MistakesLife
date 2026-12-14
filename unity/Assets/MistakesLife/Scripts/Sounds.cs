@@ -98,7 +98,7 @@ namespace MistakesLife.Unity
         private static readonly Dictionary<Sound, AudioClip> Clips = new Dictionary<Sound, AudioClip>();
         private static AudioSource? _source;
 
-        /// <summary>Si suenan (más adelante, un ajuste del menú).</summary>
+        /// <summary>Si suenan (el volumen y la vibración se eligen en Configuración, ver <see cref="Settings"/>).</summary>
         public static bool Enabled { get; set; } = true;
 
         /// <summary>Toca un sonido y da una vibración leve.</summary>
@@ -124,7 +124,13 @@ namespace MistakesLife.Unity
                 Clips[sound] = clip;
             }
 
-            _source.PlayOneShot(clip, 0.7f);
+            // El volumen de los efectos se elige en Configuración (Básico); apagado no suena, pero vibra si se quiere.
+            float volume = Settings.VolumeFactor;
+            if (volume > 0f)
+            {
+                _source.PlayOneShot(clip, 0.7f * volume);
+            }
+
             Haptics.Light();
         }
 

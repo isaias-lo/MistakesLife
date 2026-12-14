@@ -95,7 +95,12 @@ namespace MistakesLife.Unity
 
             _stack.SetAsLastSibling();
             // Suena la app del aviso de más arriba (idea 11 de los logos); el banco siempre gana, por la plata.
-            Sounds.Play(bank ? Sound.Register : Sounds.ForApp(notices[0].AppId));
+            // Cada app se puede callar en Configuración ("Sonido de cada app"): el aviso escrito baja igual.
+            string sounding = bank ? AppView.BankAppId : notices[0].AppId;
+            if (Settings.AppSounds(sounding))
+            {
+                Sounds.Play(bank ? Sound.Register : Sounds.ForApp(sounding));
+            }
         }
 
         /// <summary>Quita todos los avisos.</summary>
