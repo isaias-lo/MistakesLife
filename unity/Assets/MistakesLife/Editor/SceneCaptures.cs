@@ -3662,10 +3662,15 @@ namespace MistakesLife.Unity.Editor
                 return 0;
             }
 
+            // Se planta la semilla con ese amigo de testigo (como si le hubieras dicho que no las veces que
+            // pide) y se vive hasta que despierta.
             const string seedType = "semilla.costumbre.amigo_nunca";
             Effect.Parse("plantar('" + seedType + "', persona)").Apply(new EventScope(world, content, world.Player, null, readOnly: false, friend));
-            int seedId = world.Seeds.All.Last(s => s.TypeId == seedType).Id;
-            world.AddPendingEvent(new PendingEvent("evento.costumbre.amigo_nunca_vuelve", world.PlayerId, world.Date, seedId, new[] { 0, 1, 2 }.ToList(), friend.Id));
+            if (!WaitForMoment(life, "evento.costumbre.amigo_nunca_vuelve", 3 * 52))
+            {
+                return 0;
+            }
+
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-momento-costumbre-vuelve.png"));
         }
 
