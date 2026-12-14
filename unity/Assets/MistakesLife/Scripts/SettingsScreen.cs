@@ -349,7 +349,7 @@ namespace MistakesLife.Unity
                 }
 
                 string word = current ? "✓ " + Text("ui.config.forma_la_tuya") : Text(pending ? "ui.config.forma_anular" : "ui.config.forma_elegir");
-                Pieces.Button(row, word, current ? ButtonKind.Primary : ButtonKind.Secondary, () =>
+                UnityEngine.UI.Button choose = Pieces.Button(row, word, current ? ButtonKind.Primary : ButtonKind.Secondary, () =>
                 {
                     if (current && next == null)
                     {
@@ -360,6 +360,8 @@ namespace MistakesLife.Unity
                     life.Session.ChangePace(pending ? now : option);
                     Draw();
                 });
+                // La palabra en una sola línea ("Anular" se partía en dos en la captura).
+                choose.GetComponentInChildren<TextMeshProUGUI>().textWrappingMode = TextWrappingModes.NoWrap;
                 if (!current)
                 {
                     RecolorButton(row);
