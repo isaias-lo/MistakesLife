@@ -36,6 +36,9 @@ namespace MistakesLife.Unity
         /// <summary>Lo que tarda cada mitad del giro de la carta (idea 15).</summary>
         private const float FlipHalf = 0.16f;
 
+        /// <summary>Alto de la primera línea del reverso, donde cae el timbre.</summary>
+        private const int BackStampRow = 100;
+
         /// <summary>Alto del botón del dado: del tamaño de un botón para el dedo (regla de accesibilidad).</summary>
         private const int DiceHeight = 88;
         private const int HintHeight = 60;
@@ -863,6 +866,9 @@ namespace MistakesLife.Unity
 
             TextMeshProUGUI title = UiFactory.Label(body, presenter.Text("ui.lo_que_paso.titulo").ToUpperInvariant(), TextSize.Note, brand.FadedInk, FontStyles.Bold, Face.Mono);
             title.characterSpacing = 4f;
+            // La primera línea deja el alto del timbre, que va encima a la derecha: así no tapa a nadie.
+            title.gameObject.AddComponent<LayoutElement>().minHeight = BackStampRow;
+            title.alignment = TextAlignmentOptions.MidlineLeft;
 
             _courtPhotos ??= new PeoplePhotos(transform);
             RectTransform head = Pieces.Line(body, "Respuesta");
@@ -893,7 +899,7 @@ namespace MistakesLife.Unity
             if (stamp.Length > 0)
             {
                 bool bad = done.Outcome != null && !done.Outcome.Good;
-                RectTransform hit = Pieces.Stamp(body, stamp, new Vector2(1f, 1f), new Vector2(-28f, -28f), bad ? Theme.Bad : Theme.Good, Theme.StampBack, Face.Mono);
+                RectTransform hit = Pieces.Stamp(body, stamp, new Vector2(1f, 1f), new Vector2(-36f, -40f), bad ? Theme.Bad : Theme.Good, Theme.StampBack, Face.Mono);
                 Moves.StampHit(hit, FlipHalf + 0.1f);
             }
 
