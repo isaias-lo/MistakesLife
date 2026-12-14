@@ -70,5 +70,12 @@
     "vence_anios": 1,
     "dormir_min_semanas": 10,
     "condiciones": "semilla('semilla.libreta_firmada').testigo != nada"
+  },
+  {
+    "id": "semilla.chile.noche.celular_venta",
+    "tipo": "ambigua",
+    "fuerza": 2,
+    "vence_anios": 1,
+    "dormir_min_semanas": 4
   }
 ]
