@@ -1358,5 +1358,38 @@ namespace MistakesLife.Unity
 
         /// <summary>El color de cada app en su fila de "Sonido de cada app" (el mismo de sus avisos).</summary>
         public static Color SettingsApp(string appId) => App(appId);
+
+        // ─── Tu vida (opción A, bocetos MA2 y MA2b aprobados el 14-12-2026): toda la pantalla, sin franja ───
+
+        /// <summary>El fondo de Tu vida y de Tu historia: el negro cálido del juego, a pantalla completa.</summary>
+        public static readonly Color LifeHubBack = Background;
+
+        /// <summary>Cada cuadro de grupo y cada fila de módulo: un poco más claro que el fondo.</summary>
+        public static readonly Color LifeHubCard = UiFactory.Hex(0x1E1C1A);
+
+        /// <summary>Los botones redondos de arriba (buscar y cerrar) y los íconos chicos de los módulos.</summary>
+        public static readonly Color LifeHubChip = UiFactory.Hex(0x2A2723);
+
+        /// <summary>El número rojo de lo que espera (siempre con número y motivo, nunca solo color).</summary>
+        public static readonly Color LifeHubBadge = UiFactory.Hex(0xD2302A);
+
+        /// <summary>La letra blanca sobre el número rojo y sobre el color de cada grupo (contraste 4,9:1 o más).</summary>
+        public static readonly Color LifeHubBadgeInk = UiFactory.Hex(0xFFFFFF);
+
+        /// <summary>
+        /// El color propio de cada grupo, en el lomo del cuadro: verde salud, terracota casa, azul pega, frambuesa
+        /// tiempo libre y lavanda papeles. Cada grupo además tiene su ícono y su nombre: el color nunca va solo.
+        /// </summary>
+        public static Color LifeGroup(string groupId)
+        {
+            switch (groupId)
+            {
+                case "cuerpo": return UiFactory.Hex(0x2E7D63);
+                case "casa": return UiFactory.Hex(0x9C5F30);
+                case "pega": return UiFactory.Hex(0x3A659A);
+                case "tiempo": return UiFactory.Hex(0xA03F55);
+                default: return UiFactory.Hex(0x6E5F92);
+            }
+        }
     }
 }

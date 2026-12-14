@@ -199,8 +199,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Alto de la barra de grupos: ícono, nombre y márgenes (unos 70 puntos en un celular de 390).</summary>
         private const float GroupBarHeight = 194f;
-        private RectTransform _more = null!;
-        private RectTransform _moreBody = null!;
+        private LifeHubScreen _hub = null!;
+        private StoryScreen _story = null!;
+        private WillScreen? _will;
         private RectTransform _sheetBody = null!;
         private LayoutElement _sheetSize = null!;
         private RectTransform _footer = null!;
@@ -861,7 +862,6 @@ namespace MistakesLife.Unity
             BuildGroupBar(page);
             BuildHistory(safe);
             BuildNews(safe);
-            BuildMore(safe);
             _phone = new PhoneScreen(safe) { Changed = MailRead, CallChanged = CallChanged, OpenBank = presenter => _bank.Show(presenter), OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record),
                 OpenSickLeave = (presenter, leave) => _health.ShowLeave(presenter, leave), OpenDisability = (presenter, ruling) => _health.ShowDisability(presenter, ruling),
                 OpenAid = (presenter, aidId) => _health.ShowAid(presenter, aidId) };
@@ -1061,7 +1061,7 @@ namespace MistakesLife.Unity
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
 
-            // Tu cara, tu nombre y tu edad: un solo botón que abre tu ficha.
+            // Tu cara, tu nombre y tu edad: un solo botón que abre Tu historia (idea 53; tu ficha está adentro).
             RectTransform who = UiFactory.Child(top, "Quien");
             HorizontalLayoutGroup whoRow = who.gameObject.AddComponent<HorizontalLayoutGroup>();
             whoRow.spacing = 22;
@@ -1075,10 +1075,12 @@ namespace MistakesLife.Unity
             whoTouch.color = Color.clear;
             Button whoButton = who.gameObject.AddComponent<Button>();
             whoButton.transition = Selectable.Transition.None;
-            whoButton.onClick.AddListener(OpenProfile);
+            whoButton.onClick.AddListener(OpenStory);
 
             _portrait = new PlayerPortrait(transform);
             _profile = new ProfileScreen(_safe, _portrait);
+            _hub = new LifeHubScreen(_safe, _portrait.Texture) { ModuleChosen = OpenModule, PhotoChosen = OpenStory };
+            _story = new StoryScreen(_safe, _portrait.Texture) { DoorChosen = OpenStoryDoor };
             ProfileScreen.PortraitImage(who, _portrait.Texture, 112);
             RectTransform names = UiFactory.Column(who, "Nombre y edad", 0, 2);
             names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
@@ -1202,18 +1204,6 @@ namespace MistakesLife.Unity
             _pauseLabel.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
-        /// <summary>Abre tu ficha (al tocar tu cara o tu nombre).</summary>
-        private void OpenProfile()
-        {
-            if (_presenter == null || !_presenter.Session.World.Player.IsAlive)
-            {
-                return;
-            }
-
-            Sounds.Play(Sound.PageTurn);
-            _profile.Show(_presenter);
-        }
-
         /// <summary>
         /// El nombre y el primer apellido ("Vicente Flores Rivera" → "Vicente Flores"): en la
         /// cabecera va nombre, apellido y edad; el nombre completo está en tu ficha.
@@ -1249,16 +1239,6 @@ namespace MistakesLife.Unity
             row.childControlHeight = true;
             row.childForceExpandWidth = true;
             row.childForceExpandHeight = true;
-        }
-
-        /// <summary>"Más": una hoja con los grupos que no caben abajo y el menú del juego.</summary>
-        private void BuildMore(RectTransform safe)
-        {
-            _more = UiFactory.Column(safe, "Mas", 44, 20, Theme.Background);
-            UiFactory.Stretch(_more);
-            _moreBody = UiFactory.ScrollColumn(_more, "Lista", 0, 20);
-            ((RectTransform)_moreBody.parent!.parent!).GetComponent<Image>().color = Color.clear;
-            _more.gameObject.SetActive(false);
         }
 
         /// <summary>
@@ -2287,7 +2267,9 @@ namespace MistakesLife.Unity
 
             Group(Icons.Money, presenter.Text("ui.grupo.dinero"), living, money.Debts.Count > 0, () => _money.Show(presenter), Sound.Register);
             Group(Icons.Phone, presenter.Text("ui.grupo.celular"), living && hasPhone, phone.UnreadMail + phone.UnreadChats > 0 || phone.Apps.Any(a => a.IsBank && a.Unread > 0), () => _phone.Show(presenter), Sound.PencilTap);
-            Group(Icons.More, presenter.Text("ui.grupo.mas"), true, false, () => ShowMore(true), Sound.PageTurn);
+            // Tu vida (reemplaza a Más, 14-12-2026): los módulos en cinco grupos; el punto rojo si algo te espera.
+            bool waiting = living && presenter.LifeGroups().Waiting.Count > 0;
+            Group(Icons.LifeHub, presenter.Text("ui.grupo.tu_vida"), living, waiting, () => _hub.Show(presenter), Sound.PageTurn);
         }
 
         /// <summary>
@@ -2507,85 +2489,80 @@ namespace MistakesLife.Unity
             name.rectTransform.sizeDelta = new Vector2(210f, 44f);
         }
 
-        /// <summary>Abre o cierra "Más": los grupos que no caben abajo (el menú del juego pasó a Pausa).</summary>
-        private void ShowMore(bool show)
+        /// <summary>
+        /// Abre lo que eligió el jugador en Tu vida (opción A, 14-12-2026). Cada módulo nuevo del juego agrega aquí
+        /// su línea, además de su lugar en <see cref="LifePresenter.LifeGroups"/>.
+        /// </summary>
+        private void OpenModule(string moduleId)
         {
-            _more.gameObject.SetActive(show);
-            if (!show || _presenter == null)
+            if (_presenter == null)
             {
                 return;
             }
 
             LifePresenter presenter = _presenter;
-            UiFactory.Clear(_moreBody);
-            _moreBody.anchoredPosition = Vector2.zero;
-            UiFactory.Label(_moreBody, presenter.Text("ui.mas.titulo"), TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
-            bool living = presenter.Phase == LifePhase.Living;
-            if (living && StudiesScreen.HasStudies(presenter) && (presenter.Team() != null || presenter.JobSearchPage() != null))
+            switch (moduleId)
             {
-                // Si estudias y trabajas (o buscas pega) a la vez, Estudios va abajo y la pega aquí.
-                MoreRow(Icons.Work, presenter.Text("ui.grupo.trabajo"), () => _team.Show(presenter));
+                case "salud": _health.Show(presenter); break;
+                case "estados": _status.Show(presenter, null); break;
+                case "donde_vives": _housing.Show(presenter); break;
+                case "trabajo": OpenGroup(presenter, "trabajo"); break;
+                case "tiempo_libre": _freeTimeScreen.Show(presenter); break;
+                case "barrio": _map.Show(presenter); break;
+                case "tramites": _court.Show(presenter); break;
+                case "testamento":
+                    _will ??= new WillScreen(_safe);
+                    _will.Show(presenter, () => _hub.ShowGroup(presenter, "papeles"));
+                    break;
             }
-
-            if (living)
-            {
-                // Salud (D8-1c): tu salud, dónde atenderte, tus médicos y tu ficha médica.
-                MoreRow(Icons.Health, presenter.Text("ui.grupo.salud"), () => _health.Show(presenter));
-            }
-
-            if (living && HousingScreen.Has(presenter))
-            {
-                // Dónde vives (D7a-3b): tu arriendo, el mapa para buscar, los avisos y los roomies.
-                MoreRow(Icons.Home, presenter.Text("ui.grupo.donde_vives"), () => _housing.Show(presenter));
-            }
-
-            if (living && presenter.CourtCases().Count > 0)
-            {
-                MoreRow(Icons.Law, presenter.Text("ui.grupo.tramites"), () => _court.Show(presenter));
-            }
-
-            if (living)
-            {
-                // Tu historia (D15-5d): la línea de tu vida, y desde ahí el diario completo.
-                MoreRow(Icons.History, presenter.Text("ui.grupo.historia"), () => _lifeLine.Show(presenter));
-
-                // Tu carpeta (D15-5c): los papeles de verdad que te dejó la vida.
-                MoreRow(Icons.Folder, presenter.Text("ui.carpeta.titulo"), () => _folder.Show(presenter));
-
-                // Tus costumbres (idea 39): en Vida ágil, o si ya tienes alguna.
-                if (presenter.Session.Pace == MistakesLife.Core.Worlds.LifePace.Agile || presenter.YourHabits().Count > 0)
-                {
-                    MoreRow(Icons.Settings, presenter.Text("ui.costumbre.lista.titulo"), () => _habits.Show(presenter));
-                }
-            }
-
-            UiFactory.MakeButton(_moreBody, presenter.Text("ui.boton.cerrar"), Theme.Option, Theme.Ink, () => ShowMore(false));
         }
 
-        /// <summary>Una fila de "Más": ícono y nombre, ancha y fácil de tocar.</summary>
-        private void MoreRow(string icon, string label, UnityEngine.Events.UnityAction open)
+        /// <summary>Abre Tu historia (al tocar tu foto, idea 53).</summary>
+        private void OpenStory()
         {
-            RectTransform row = UiFactory.Child(_moreBody, label);
-            Image back = UiFactory.RoundedImage(row.gameObject, Theme.Panel);
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(36, 36, 30, 30);
-            layout.spacing = 32;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            Button button = row.gameObject.AddComponent<Button>();
-            button.targetGraphic = back;
-            button.onClick.AddListener(() =>
+            if (_presenter == null || !_presenter.Session.World.Player.IsAlive)
             {
-                Sounds.Play(Sound.PageTurn);
-                ShowMore(false);
-                open();
-            });
-            Icons.Place(row, icon, 72f, Theme.Ink);
-            UiFactory.Label(row, label, TextSize.Subtitle, Theme.Ink, FontStyles.Bold).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                return;
+            }
+
+            Sounds.Play(Sound.PageTurn);
+            _story.Show(_presenter);
         }
+
+        /// <summary>Lo que se abre desde Tu historia: tu ficha, tu línea, tu diario, tu carpeta o tus costumbres.</summary>
+        private void OpenStoryDoor(string door)
+        {
+            if (_presenter == null)
+            {
+                return;
+            }
+
+            LifePresenter presenter = _presenter;
+            switch (door)
+            {
+                case "ficha": _profile.Show(presenter); break;
+                case "linea": _lifeLine.Show(presenter); break;
+                case "diario": ShowHistory(true); break;
+                case "carpeta": _folder.Show(presenter); break;
+                case "costumbres": _habits.Show(presenter); break;
+            }
+        }
+
+        /// <summary>Abre Tu vida, para las capturas (en un grupo, o con los cinco si es null).</summary>
+        public void OpenLifeHubForCapture(string? group)
+        {
+            if (group == null)
+            {
+                _hub.Show(_presenter!);
+            }
+            else
+            {
+                _hub.ShowGroup(_presenter!, group);
+            }
+        }
+
+        /// <summary>Abre Tu historia, para las capturas.</summary>
+        public void OpenStoryForCapture() => _story.Show(_presenter!);
 
         /// <summary>Una fila de cosas del mismo ancho.</summary>
         private static RectTransform Row(RectTransform parent, string name)
