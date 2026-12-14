@@ -1538,6 +1538,65 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// D8-E2d-3b: vidas con pega e Instante a las que les abren una cuenta falsa con sus fotos y no
+        /// hacen nada, para el rumor en la pega (en vidas al azar casi todas tienen clave en el celular o
+        /// no tienen Instante, y la cadena no despierta).
+        /// </summary>
+        public static HashSet<string> LeakedPhotoEvents(ContentDatabase content, int lives)
+        {
+            const string Seed = "semilla.chile.noche.fotos_filtradas";
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3800 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (25 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile")
+                {
+                    continue;
+                }
+
+                foreach (string effect in new[]
+                {
+                    "jugador.dar_celular()", "jugador.instalar_app('app.instante')", "jugador.trabajar(sueldo_minimo(), 'dependiente')",
+                    "plantar('" + Seed + "')", "semilla('" + Seed + "').fuerza = 100",
+                })
+                {
+                    Effect.Parse(effect).Apply(new EventScope(world, content, player, null, readOnly: false));
+                }
+
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (2 * GameDate.WeeksPerYear);
+                while (player.IsAlive && world.Date.TotalWeeks < target && !world.EventHistory.Skip(before).Any(r => r.EventId == "evento.chile.noche.rumor_pega"))
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        // Ante la cuenta falsa no hace nada (así corre el rumor); en lo demás, la primera.
+                        EventDefinition shown = content.GetEvent(pending.EventId);
+                        int choice = pending.EventId == "evento.chile.noche.fotos_filtradas"
+                            ? pending.AvailableOptions.FirstOrDefault(o => shown.Options[o].TextKey.EndsWith(".nada", StringComparison.Ordinal))
+                            : pending.AvailableOptions[0];
+                        session.Choose(choice);
+                        continue;
+                    }
+
+                    session.Advance(1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Mercado 4b: vidas en Chile con acciones que deciden ir en persona a la junta de
         /// accionistas (el simulador no usa Mercado), para el momento en el salón del hotel.
         /// </summary>

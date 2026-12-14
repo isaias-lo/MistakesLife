@@ -89,7 +89,7 @@ namespace MistakesLife.Core.Tests
             var simulator = new LifeSimulator(RepoPacks.Content);
             SimulationReport young = null!, old = null!;
             HashSet<string> careers = null!, sick = null!, struggling = null!, careerSeeds = null!, separated = null!,
-                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, waiter = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, nightCar = null!, gerencia = null!, argentinaSplit = null!, chileChildhood = null!, wills = null!, foreclosure = null!, moduleBorn = null!, workshop = null!, vitrina = null!;
+                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, waiter = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, nightCar = null!, gerencia = null!, argentinaSplit = null!, chileChildhood = null!, wills = null!, foreclosure = null!, moduleBorn = null!, workshop = null!, vitrina = null!, leaked = null!;
             Parallel.Invoke(
                 () => young = simulator.Run(lives: 1000, finalAge: 25),
                 // 300 hasta los 85: algunos eventos de adultos le pasan a cerca del 1 % de las vidas
@@ -184,9 +184,12 @@ namespace MistakesLife.Core.Tests
                 // llega al 9º semestre: el compañero que no hace su parte salía en 1 de 1.000 vidas).
                 () => workshop = CareerAreaLives.SoftwareWorkshopEvents(RepoPacks.Content, lives: 6),
                 // Y niños que quieren bajar Instante sin la edad (Vitrina parte 2: la carta solo la abre su botón).
-                () => vitrina = CareerAreaLives.VitrinaLieEvents(RepoPacks.Content, lives: 2));
+                () => vitrina = CareerAreaLives.VitrinaLieEvents(RepoPacks.Content, lives: 2),
+                // Y vidas con pega e Instante a las que les abren una cuenta falsa con sus fotos (D8-E2d-3b: en vidas
+                // al azar casi todas tienen clave en el celular), para el rumor en la pega.
+                () => leaked = CareerAreaLives.LeakedPhotoEvents(RepoPacks.Content, lives: 2));
 
-            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(waiter).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(nightCar).Except(gerencia).Except(argentinaSplit).Except(chileChildhood).Except(wills).Except(foreclosure).Except(moduleBorn).Except(workshop).Except(vitrina).ToArray();
+            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(waiter).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(nightCar).Except(gerencia).Except(argentinaSplit).Except(chileChildhood).Except(wills).Except(foreclosure).Except(moduleBorn).Except(workshop).Except(vitrina).Except(leaked).ToArray();
 
             Assert.Empty(never);
         }
