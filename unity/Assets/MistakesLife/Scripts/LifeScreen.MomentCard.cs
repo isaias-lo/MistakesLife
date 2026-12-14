@@ -344,7 +344,7 @@ namespace MistakesLife.Unity
                     UiFactory.Label(alert, pending.Hour!, TextSize.Title, brand.Bad, FontStyles.Bold, Face.Mono);
                 }
             }
-            else if (card.Seal.Length > 0)
+            else if (card.Seal.Length > 0 && card.AppId.Length == 0)
             {
                 // El sello del lugar: con su dibujo y su nombre se sabe de qué se trata sin leer.
                 SealTag(body, card);
@@ -358,6 +358,11 @@ namespace MistakesLife.Unity
             {
                 _courtPhotos ??= new PeoplePhotos(transform);
                 Pieces.Carnet(head, _courtPhotos.Of(presenter, pending.PersonId.Value), CardFaceWidth);
+            }
+            else if (card.AppId.Length > 0 && AppLogos.ForApp(card.AppId) is string logoId)
+            {
+                // La carta de una app (crear la cuenta en Vitrina sin la edad): el logo de esa app la identifica.
+                Pieces.AppLogo(head, logoId, CardFaceWidth);
             }
 
             RectTransform words = Pieces.Stack(head, "Titular", 8);

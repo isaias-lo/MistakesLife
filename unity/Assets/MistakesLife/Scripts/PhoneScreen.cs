@@ -615,6 +615,7 @@ namespace MistakesLife.Unity
                 : app.AppId == FlechazoScreen.AppId ? () => DrawFlechazo(FlechazoScreen.Page.Discover, -1)
                 : app.AppId == MercadoScreen.AppId ? () => DrawMercado(MercadoScreen.Page.Today, string.Empty)
                 : app.AppId == MiTuboScreen.AppId ? () => DrawMiTubo(MiTuboScreen.Page.Home, string.Empty)
+                : app.AppId == VitrinaScreen.AppId ? () => DrawVitrina(VitrinaScreen.Page.ForYou, string.Empty)
                 : () => DrawEmptyApp(app);
         }
 
@@ -1389,6 +1390,53 @@ namespace MistakesLife.Unity
                 () => Changed?.Invoke(),
                 figure => photos.Of(figure),
                 figure => cutouts.Of(figure)), page, videoKey);
+        }
+
+        /// <summary>Vitrina, la tienda de apps: se dibuja en <see cref="VitrinaScreen"/>, con sus colores del modo del juego.</summary>
+        private void DrawVitrina(VitrinaScreen.Page page, string appId)
+        {
+            PeoplePhotos photos = _peoplePhotos ??= new PeoplePhotos(_parent);
+            photos.Trim();
+            VitrinaScreen.Draw(new VitrinaScreen.Frame(
+                _body,
+                _presenter!,
+                (title, back) =>
+                {
+                    Prepare(home: false, title: title, back: back ? (Action)(() => DrawVitrina(VitrinaScreen.Page.ForYou, string.Empty)) : DrawHome, logoId: VitrinaScreen.LogoId);
+                    _screenImage.color = Theme.VitrinaBack;
+                    _scrollImage.color = Theme.VitrinaBack;
+                    _appBarImage.color = Theme.VitrinaTop;
+                    _appTitle.color = Theme.VitrinaInk;
+                    _clock.color = Theme.VitrinaInk;
+                    _back.GetComponentInChildren<TextMeshProUGUI>().color = Theme.VitrinaAccent;
+                },
+                DrawVitrina,
+                () =>
+                {
+                    // La app bajada se descarga a la vista en el celular (el anillo de la idea 7).
+                    Changed?.Invoke();
+                    DrawHome();
+                },
+                appId =>
+                {
+                    // Sin la edad: la carta al centro la abre la vida, con el celular cerrado.
+                    if (_presenter!.AskToLieForApp(appId))
+                    {
+                        Close();
+                        CallChanged?.Invoke();
+                    }
+                },
+                figure => photos.Of(figure)), page, appId);
+        }
+
+        /// <summary>Abre Vitrina en una de sus páginas (para las capturas).</summary>
+        public void ShowVitrina(LifePresenter presenter, VitrinaScreen.Page page, string appId)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            DrawVitrina(page, appId);
         }
 
         /// <summary>

@@ -61,6 +61,7 @@ namespace MistakesLife.Core.Tests
             PhoneRules.CreateMail(world, player);
             player.Phone!.Install(ChatSystem.AppId);
             Effect.Parse("jugador.abrir_cuenta('banco.chile.pacifico')").Apply(new EventScope(world, Content, player, null, readOnly: false));
+            player.Phone.Install(StockMarketRules.AppId);
             player.Money = 20000000m;
             Place(world, player, Finance, months, performance);
             return session;
