@@ -1255,6 +1255,7 @@ namespace MistakesLife.Core.Content
                     option.CompiledConditions = CompileCondition(optionWhere, option.Conditions);
                     option.CompiledTendency = CompileCondition(optionWhere, option.Tendency);
                     CompileEffects(optionWhere, option.Effects, option.CompiledEffects);
+                    CompileHabitReturn(optionWhere, ev, option);
                 }
             }
 
@@ -5231,6 +5232,29 @@ namespace MistakesLife.Core.Content
             return parts.Length == 2 && int.TryParse(parts[0], out int day) && int.TryParse(parts[1], out int month)
                 ? GameDate.DayOfYearOf(day, month)
                 : null;
+        }
+
+        /// <summary>
+        /// La costumbre que vuelve de una opción (idea 42): se arma como un "plantar" más, con la persona del
+        /// momento de testigo si el momento pasa con alguien, para que se revise igual que cualquier efecto.
+        /// </summary>
+        private void CompileHabitReturn(string where, EventDefinition ev, EventOptionDefinition option)
+        {
+            HabitReturnDefinition? habit = option.HabitReturn;
+            if (habit == null)
+            {
+                return;
+            }
+
+            if (habit.Times < 2)
+            {
+                _errors.Add(new ContentError(where, "costumbre_vuelve: veces debe ser 2 o más (una costumbre es algo que se repite)."));
+            }
+
+            string source = ev.With == null ? $"plantar('{habit.SeedId}')" : $"plantar('{habit.SeedId}', persona)";
+            var compiled = new List<Effect>();
+            CompileEffects(where + ", costumbre_vuelve", new List<string> { source }, compiled);
+            habit.CompiledPlant = compiled.FirstOrDefault();
         }
 
         private static readonly System.Text.RegularExpressions.Regex PersonWord =

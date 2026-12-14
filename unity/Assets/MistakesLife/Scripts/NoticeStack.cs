@@ -94,7 +94,8 @@ namespace MistakesLife.Unity
             }
 
             _stack.SetAsLastSibling();
-            Sounds.Play(bank ? Sound.Register : Sound.PencilTap);
+            // Suena la app del aviso de más arriba (idea 11 de los logos); el banco siempre gana, por la plata.
+            Sounds.Play(bank ? Sound.Register : Sounds.ForApp(notices[0].AppId));
         }
 
         /// <summary>Quita todos los avisos.</summary>

@@ -106,6 +106,8 @@
   "ui.celular.ordenar_listo": "Listo",
   "ui.celular.ordenar_ayuda": "Toca una app y después la app con la que quieres cambiarla de lugar. Las cuatro de abajo son las que tienes más a mano.",
   "ui.celular.ordenar_elegida": "Elegiste {0}. Ahora toca la app con la que la cambias.",
+  "ui.celular.iconos_un_color": "Íconos en un color",
+  "ui.celular.iconos_color": "Íconos con su color",
   "ui.correo.titulo": "Correo",
   "ui.correo.recibidos": "Recibidos",
   "ui.correo.vacio": "No tienes correos.",
