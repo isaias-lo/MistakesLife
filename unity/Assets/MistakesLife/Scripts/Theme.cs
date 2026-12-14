@@ -521,6 +521,13 @@ namespace MistakesLife.Unity
         /// <summary>La tinta del timbre "Nueva" sobre una app recién bajada: azul claro, que se lea sobre el timbre oscuro.</summary>
         public static readonly Color PhoneNewInk = UiFactory.Hex(0x8AB8FF);
 
+        /// <summary>
+        /// Íconos en un color (idea 8 de los logos, como el modo "teñido" de los celulares de verdad): todas
+        /// las apps con el mismo cuadro y el símbolo del mismo tono ámbar. El símbolo pasa 4,5:1 sobre el cuadro.
+        /// </summary>
+        public static Color PhoneOneTile => LightMode ? UiFactory.Hex(0xEDE4D3) : UiFactory.Hex(0x2B2620);
+        public static Color PhoneOneInk => LightMode ? UiFactory.Hex(0x6B4A12) : UiFactory.Hex(0xE8C47A);
+
         /// <summary>El globo rojo de avisos sobre una app.</summary>
         public static readonly Color PhoneNotice = UiFactory.Hex(0xE5483D);
 

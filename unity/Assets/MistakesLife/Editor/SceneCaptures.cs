@@ -661,6 +661,16 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular.png"), phone: PhoneCapture.Home);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-entrada.png"), phone: PhoneCapture.Entrance);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-ordenar.png"), phone: PhoneCapture.Arrange);
+            // Íconos en un color (idea 8 de los logos): el mismo celular con todas las apps de un tono.
+            PhoneScreen.OneColorIcons = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-un-color.png"), phone: PhoneCapture.OneColor);
+            }
+            finally
+            {
+                PhoneScreen.OneColorIcons = false;
+            }
 
             // Descargar apps (idea 7 de los logos): una app que llega después sale con el timbre "Nueva".
             if (life.Phone().HasPhone && !life.Phone().Apps.Any(a => a.AppId == "app.sonar"))
@@ -3680,6 +3690,7 @@ namespace MistakesLife.Unity.Editor
             Home,
             Entrance,
             Arrange,
+            OneColor,
             Mail,
             Chats,
             Chat,
@@ -3855,7 +3866,7 @@ namespace MistakesLife.Unity.Editor
                     {
                         screen.OpenAppEntranceForCapture();
                     }
-                    else if (phone == PhoneCapture.Arrange)
+                    else if (phone == PhoneCapture.Arrange || phone == PhoneCapture.OneColor)
                     {
                         screen.OpenArrangingForCapture();
                     }

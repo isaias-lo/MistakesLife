@@ -668,6 +668,29 @@ namespace MistakesLife.Unity
         /// Ordenar / Listo bajo la fecha y, mientras ordenas, qué hacer, en palabras. Se ordena tocando
         /// (una app y después la otra), sin arrastrar ni apurarse.
         /// </summary>
+        /// <summary>La clave del ajuste "íconos en un color" en este teléfono.</summary>
+        private const string OneColorKey = "celular.iconos_un_color";
+
+        private static bool? _oneColor;
+
+        /// <summary>
+        /// Si las apps del celular se ven en un solo color (idea 8 de los logos). Es un gusto de quien juega,
+        /// no de la vida: se guarda en el teléfono (fuera de la partida) y no cambia el logo dentro de cada app.
+        /// </summary>
+        public static bool OneColorIcons
+        {
+            get => _oneColor ??= PlayerPrefs.GetInt(OneColorKey, 0) == 1;
+            set
+            {
+                _oneColor = value;
+                if (Application.isPlaying)
+                {
+                    PlayerPrefs.SetInt(OneColorKey, value ? 1 : 0);
+                    PlayerPrefs.Save();
+                }
+            }
+        }
+
         private void ArrangeBar(PhoneView phone)
         {
             LifePresenter presenter = _presenter!;
@@ -690,6 +713,16 @@ namespace MistakesLife.Unity
             toggleSize.minWidth = toggleSize.preferredWidth = 240;
             if (_arranging)
             {
+                // Íconos en un color (idea 8 de los logos): se elige aquí, como en los celulares de verdad,
+                // y queda guardado en este teléfono para todas las vidas.
+                Button tint = UiFactory.MakeButton(bar, presenter.Text(OneColorIcons ? "ui.celular.iconos_color" : "ui.celular.iconos_un_color"),
+                    Theme.PhoneDock, Theme.Ink, () =>
+                    {
+                        OneColorIcons = !OneColorIcons;
+                        DrawHome();
+                    }, TextSize.Note, 0, 12);
+                LayoutElement tintSize = tint.GetComponent<LayoutElement>();
+                tintSize.minWidth = tintSize.preferredWidth = 420;
                 AppView? picked = _picked == null ? null : phone.Apps.FirstOrDefault(a => a.AppId == _picked);
                 TextMeshProUGUI help = UiFactory.Label(bar, picked != null ? presenter.Text("ui.celular.ordenar_elegida", picked.Name)
                     : presenter.Text("ui.celular.ordenar_ayuda"), TextSize.Note, Theme.Ink);
@@ -2198,7 +2231,8 @@ namespace MistakesLife.Unity
             LayoutElement size = icon.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = IconSize;
             size.minHeight = size.preferredHeight = IconSize;
-            Image image = UiFactory.RoundedImage(icon.gameObject, logoId != null ? Theme.AppLogoTile(logoId) : color ?? Theme.App(appId));
+            Image image = UiFactory.RoundedImage(icon.gameObject, OneColorIcons ? Theme.PhoneOneTile
+                : logoId != null ? Theme.AppLogoTile(logoId) : color ?? Theme.App(appId));
             image.pixelsPerUnitMultiplier = 0.75f;
             if (lifted)
             {
@@ -2229,7 +2263,7 @@ namespace MistakesLife.Unity
             }
             else
             {
-                Letter(icon, name, 72, letterColor);
+                Letter(icon, name, 72, OneColorIcons ? Theme.PhoneOneInk : letterColor);
             }
 
             TextMeshProUGUI label = UiFactory.Label(cell, name, TextSize.Note, Theme.Ink);
@@ -2396,7 +2430,7 @@ namespace MistakesLife.Unity
         /// <summary>El símbolo del logo de una app al centro de su ícono, del color que va sobre su cuadro.</summary>
         private static void Symbol(RectTransform icon, string logoId, float size)
         {
-            Image symbol = Icons.Place(icon, "logo." + logoId, size, Theme.AppLogoInk(logoId));
+            Image symbol = Icons.Place(icon, "logo." + logoId, size, OneColorIcons ? Theme.PhoneOneInk : Theme.AppLogoInk(logoId));
             symbol.GetComponent<LayoutElement>().ignoreLayout = true;
             symbol.raycastTarget = false;
             RectTransform rect = symbol.rectTransform;
