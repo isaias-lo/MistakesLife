@@ -229,7 +229,7 @@ namespace MistakesLife.Unity
             }
             else
             {
-                DrawMomentIdentity(body, presenter, pending, brand);
+                DrawMomentIdentity(body, presenter, pending, card, brand);
             }
 
             // El pie con "Responder así" queda fijo bajo lo que se desliza: el botón siempre a la vista.
@@ -324,7 +324,7 @@ namespace MistakesLife.Unity
         /// franja "Última hora" con la ficha de cuándo, dónde y con quién. Si es un error que vuelve,
         /// el recorte del día en que empezó.
         /// </summary>
-        private void DrawMomentIdentity(RectTransform body, LifePresenter presenter, EventView pending, AppBrand brand)
+        private void DrawMomentIdentity(RectTransform body, LifePresenter presenter, EventView pending, MomentCardView card, AppBrand brand)
         {
             if (pending.IsGrave)
             {
@@ -339,6 +339,11 @@ namespace MistakesLife.Unity
             {
                 _courtPhotos ??= new PeoplePhotos(transform);
                 Pieces.Carnet(head, _courtPhotos.Of(presenter, pending.PersonId.Value), CardFaceWidth);
+            }
+            else if (card.AppId.Length > 0 && AppLogos.ForApp(card.AppId) is string logoId)
+            {
+                // La carta de una app (crear la cuenta en Vitrina sin la edad): el logo de esa app la identifica.
+                Pieces.AppLogo(head, logoId, CardFaceWidth);
             }
 
             RectTransform words = Pieces.Stack(head, "Titular", 8);

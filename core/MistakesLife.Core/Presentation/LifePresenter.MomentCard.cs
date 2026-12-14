@@ -104,6 +104,7 @@ namespace MistakesLife.Core.Presentation
                 Energy = Text("ui.carta.energia", player.Stats.Energy),
                 FreeTime = FreeTime() is FreeTimeView free ? Text("ui.carta.tiempo_libre", free.Left) : string.Empty,
                 AllowsRule = view.AllowsRule,
+                AppId = pending.EventId == Devices.AppStoreRules.LieEventId ? Devices.AppStoreRules.AskedApp(player) ?? string.Empty : string.Empty,
                 Choices = choices,
             };
         }
