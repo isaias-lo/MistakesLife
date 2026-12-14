@@ -85,12 +85,12 @@ namespace MistakesLife.Core.Tests
             Assert.False(story.Delivered);
             Assert.Equal(3, story.Lines.Count);
             Assert.Equal("Tus papás se separan.", story.Lines[0].Text);
-            Assert.Equal("4 años", story.Lines[1].Age);
+            Assert.Equal("4", story.Lines[1].Age);
             Assert.StartsWith("Muere tu mamá ", story.Lines[1].Text);
             Assert.Contains("lo administra por ti hasta que cumplas 18", story.Lines[1].Text);
             Assert.Equal(world.Player.MotherId, story.Lines[1].PersonId);
             Assert.True(story.Lines[2].Yours);
-            Assert.Equal("18 años", story.Lines[2].Age);
+            Assert.Equal("18", story.Lines[2].Age);
             Assert.StartsWith("Herencia de tu mamá ", story.Source);
             Assert.Equal(0, story.InheritanceIndex);
             NoKeys(story);
@@ -109,7 +109,7 @@ namespace MistakesLife.Core.Tests
 
             MoneyStoryView story = presenter.MoneyStory()!;
 
-            Assert.Equal("2 años", story.Lines[0].Age);
+            Assert.Equal("2", story.Lines[0].Age);
             Assert.Equal("Tu mamá " + mother.FirstName + " firma su testamento en la notaría: su parte libre, para ti.", story.Lines[0].Text);
             Assert.Contains("en su testamento te elige a ti", story.Lines[1].Text);
             NoKeys(story);
@@ -159,7 +159,7 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(player.Id, record.ChosenId);
             Assert.True(record.YourShare > 0);
             MoneyStoryView story = presenter.MoneyStory()!;
-            Assert.Equal("6 años", story.Lines[0].Age);
+            Assert.Equal("6", story.Lines[0].Age);
             Assert.StartsWith("Tu abuela Rosa firma su testamento", story.Lines[0].Text);
             NoKeys(story);
         }

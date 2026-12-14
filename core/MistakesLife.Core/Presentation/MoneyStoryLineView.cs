@@ -3,7 +3,7 @@ namespace MistakesLife.Core.Presentation
     /// <summary>Una parada de "Tu plata tiene historia": a qué edad pasó y qué pasó, con la cara de quien.</summary>
     public sealed class MoneyStoryLineView
     {
-        /// <summary>"4 años".</summary>
+        /// <summary>La edad en años, solo el número ("4"), como en la línea de tu vida.</summary>
         public string Age { get; set; } = string.Empty;
 
         /// <summary>"Tus papás se separan." / "Muere tu abuela Rosa. Tu mamá administra lo que heredaste...".</summary>

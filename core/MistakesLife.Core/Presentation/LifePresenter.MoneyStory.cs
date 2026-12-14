@@ -89,7 +89,7 @@ namespace MistakesLife.Core.Presentation
 
         private MoneyStoryLineView Stop(Character player, GameDate date, string text, int? personId) => new MoneyStoryLineView
         {
-            Age = AgeLabel(player, date),
+            Age = player.AgeInYears(date).ToString(System.Globalization.CultureInfo.InvariantCulture),
             Text = text,
             PersonId = personId,
         };
