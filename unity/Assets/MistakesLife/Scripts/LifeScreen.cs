@@ -83,6 +83,10 @@ namespace MistakesLife.Unity
         private string? _callOpenedFor;
         private MoneyScreen _money = null!;
         private BudgetScreen _budget = null!;
+        private FreeTimeScreen _freeTimeScreen = null!;
+
+        // El reloj rosa de la cabecera, al lado de tu plata (tiempo libre, 12-12-2026).
+        private RectTransform _freeTimeHeader = null!;
         private StatusScreen _status = null!;
 
         // Lo último que mostró cada barra: se mueve desde ahí solo si cambió (una vez, nunca en bucle).
@@ -141,6 +145,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Las fotos carnet de "Lo que hiciste por costumbre" (P4a).</summary>
         private PeoplePhotos? _habitPhotos;
+
+        // La foto 3D de lo que más hizo tu costumbre en el año (idea 43).
+        private YearPhotos? _habitScenes;
 
         /// <summary>Cuántas decisiones de la costumbre se ven en el capítulo; el resto queda en el diario.</summary>
         private const int MaxHabitLines = 4;
@@ -361,6 +368,19 @@ namespace MistakesLife.Unity
             else
             {
                 _folder.ShowPaper(_presenter!, paper.Value);
+            }
+        }
+
+        /// <summary>Abre tu testamento (idea 18) o su carta de elegir a quién, para las capturas.</summary>
+        public void OpenWillForCapture(bool chooser)
+        {
+            if (chooser)
+            {
+                _folder.ShowWillChooser(_presenter!);
+            }
+            else
+            {
+                _folder.ShowWill(_presenter!);
             }
         }
 
@@ -817,6 +837,7 @@ namespace MistakesLife.Unity
                 },
             };
             _budget = new BudgetScreen(safe);
+            _freeTimeScreen = new FreeTimeScreen(safe) { Changed = ActionDone };
             _status = new StatusScreen(safe) { OpenHealth = presenter => _health.Show(presenter) };
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
@@ -834,7 +855,7 @@ namespace MistakesLife.Unity
                 OpenPortal = page => _phone.ShowJobPortal(_presenter!, page),
                 OpenPosting = id => _phone.ShowJobPosting(_presenter!, id),
             };
-            _actions = new ActionsScreen(safe) { Changed = ActionDone };
+            _actions = new ActionsScreen(safe) { Changed = ActionDone, OpenFreeTime = presenter => _freeTimeScreen.Show(presenter) };
             _people = new PeopleScreen(safe) { Changed = ActionDone };
             _place = new PlaceScreen(safe, _home)
             {
@@ -1044,6 +1065,17 @@ namespace MistakesLife.Unity
             _incomeLabel.alignment = TextAlignmentOptions.Right;
             _incomeLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _incomeLabel.richText = true;
+
+            // El tiempo libre debajo de tu plata (12-12-2026): el reloj rosa con lo que te queda.
+            // Se toca y abre "Tu tiempo libre".
+            _freeTimeHeader = UiFactory.Child(money, "Tu tiempo libre");
+            HorizontalLayoutGroup freeLayout = _freeTimeHeader.gameObject.AddComponent<HorizontalLayoutGroup>();
+            freeLayout.childAlignment = TextAnchor.MiddleRight;
+            freeLayout.padding = new RectOffset(0, 0, 10, 0);
+            freeLayout.childControlWidth = true;
+            freeLayout.childControlHeight = true;
+            freeLayout.childForceExpandWidth = false;
+            freeLayout.childForceExpandHeight = false;
 
             BuildDateStrip(page);
         }
@@ -1498,6 +1530,7 @@ namespace MistakesLife.Unity
             _incomeLabel.gameObject.SetActive(_incomeLabel.text.Length > 0);
             _dateLabel.text = header.Date;
             _yearLabel.text = header.Year;
+            DrawFreeTimeHeader(presenter, life);
 
             _home.Show(life.Home, life.DailyPlace, life.Workplace);
             _home.SetMood(life.Happiness);
@@ -2329,9 +2362,9 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// La franja de las tardes libres (boceto D3Contador), entre "Lo que pasa" y las barras:
-        /// "5 tardes libres en marzo" y que se gastan en lo que haces en cada grupo. Solo en un mes
-        /// normal y cuando ya tienes horario.
+        /// La franja del tiempo libre (12-12-2026), entre "Lo que pasa" y las barras: el reloj rosa
+        /// con lo que te queda, "3 tiempos libres en marzo" y a qué se te va; un reloj por cada uno.
+        /// Se toca y abre "Tu tiempo libre". Solo en un mes normal y cuando ya tienes horario.
         /// </summary>
         private void DrawFreeTime(LifePresenter presenter, LifeSnapshot life)
         {
@@ -2343,9 +2376,64 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            string note = free.Left > 0 && free.Total > 0 ? presenter.Text("ui.tardes.donde") : free.Note;
-            RectTransform box = ActionsScreen.Counter(_freeTime, free, note, dots: false);
-            box.GetComponent<Image>().color = Theme.Panel;
+            RectTransform box = UiFactory.Column(_freeTime, "Tu tiempo libre", 0, 12, Theme.Panel);
+            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 24, 26);
+            RectTransform line = UiFactory.Child(box, "Cuánto te queda");
+            HorizontalLayoutGroup layout = line.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 20;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            Pieces.FreeTimeChip(line, free.Left.ToString(), filled: free.Left > 0, size: TextSize.Emphasis);
+            TextMeshProUGUI label = UiFactory.Label(line, free.Label, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(line, "›", TextSize.Title, Theme.MutedInk, FontStyles.Bold);
+            UiFactory.Label(box, free.Left > 0 && free.Total > 0 ? presenter.Text("ui.tardes.donde") : free.Note, TextSize.Note, Theme.MutedInk);
+
+            Button button = box.gameObject.AddComponent<Button>();
+            button.targetGraphic = box.GetComponent<Image>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                _freeTimeScreen.Show(presenter);
+            });
+        }
+
+        /// <summary>El reloj rosa de la cabecera, debajo de tu plata: lo que te queda este mes. Se toca y abre "Tu tiempo libre".</summary>
+        private void DrawFreeTimeHeader(LifePresenter presenter, LifeSnapshot life)
+        {
+            UiFactory.Clear(_freeTimeHeader);
+            FreeTimeView? free = life.Phase == LifePhase.Living ? presenter.FreeTime() : null;
+            _freeTimeHeader.gameObject.SetActive(free != null);
+            if (free == null)
+            {
+                return;
+            }
+
+            RectTransform chip = Pieces.FreeTimeChip(_freeTimeHeader, free.Left.ToString(), filled: free.Left > 0, size: TextSize.Body);
+            Button button = chip.gameObject.AddComponent<Button>();
+            Image image = chip.GetComponent<Image>();
+            image.raycastTarget = true;
+            button.targetGraphic = image;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                _freeTimeScreen.Show(presenter);
+            });
+        }
+
+        /// <summary>Abre "Tu tiempo libre" encima de la vida, para las capturas: en una pestaña, o con la carta de activar abierta.</summary>
+        public void OpenFreeTimeForCapture(FreeTimeScreen.Tab tab, bool card = false)
+        {
+            _freeTimeScreen.Show(_presenter!, tab);
+            if (card)
+            {
+                _freeTimeScreen.OfferCardForCapture();
+            }
         }
 
         /// <summary>Un botón de la barra de grupos: ícono de línea fina, nombre chico y, si hay algo, el punto rojo.</summary>
@@ -2550,6 +2638,14 @@ namespace MistakesLife.Unity
             }
 
             // Vida ágil (P4a, boceto A aprobado el 10-12-2026): lo que decidió tu costumbre ese año.
+            // La costumbre en 3D (idea 43): la foto de lo que más hizo tu costumbre, en su lugar y con quien
+            // estaba, va antes de la hoja.
+            if (chapter.ByHabit.Count > 0 && presenter.HabitPhoto(chapter.Year) is YearPhotoView habitPhoto && habitPhoto.Scene != null)
+            {
+                _habitScenes ??= new YearPhotos(transform);
+                Pieces.YearPhoto(page, _habitScenes.Get(habitPhoto), habitPhoto.Caption);
+            }
+
             HabitSheet(presenter, page, presenter.Text("ui.costumbre.titulo"), chapter.ByHabit, true, MaxHabitLines);
             if (chapter.ByHabit.Count > 0)
             {
@@ -2575,7 +2671,7 @@ namespace MistakesLife.Unity
             {
                 HabitLineView line = lines[i];
                 Texture? face = line.PersonId.HasValue ? _habitPhotos.Of(presenter, line.PersonId.Value) : null;
-                Pieces.HabitLine(sheet, face, line.Month, line.Choice, line.Reason, line.AsLastTime);
+                Pieces.HabitLine(sheet, face, line.Month, line.Choice, line.Reason, line.AsLastTime, line.Trait);
             }
 
             if (lines.Count > max)
@@ -2592,6 +2688,7 @@ namespace MistakesLife.Unity
         private void CloseChapter()
         {
             _chapter = null;
+            _habitScenes?.Clear();
             Sounds.Play(Sound.PageTurn);
             // La escena deja la imagen del capítulo y vuelve a seguir lo que te pasa.
             _checkMonth = true;
@@ -2807,7 +2904,7 @@ namespace MistakesLife.Unity
                 presenter.Text("ui.costumbre.ano.gente"), year.People.Select(p => ((Texture?)_habitPhotos.Of(presenter, p.PersonId), p.Name, p.TimesLabel)),
                 presenter.Text("ui.costumbre.ano.repetiste"), year.TopChoice, year.TopChoiceTimes,
                 presenter.Text("ui.costumbre.ano.por_que"), presenter.Text("ui.costumbre.como_la_ultima_vez"), year.AsLastTime,
-                presenter.Text("ui.costumbre.por_como_eres"), year.ByNature);
+                presenter.Text("ui.costumbre.por_como_eres"), year.ByNature, year.TopTrait);
             Moves.FadeIn(card.gameObject, 0.35f, 0.1f);
             TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.ano.toca_seguir"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
             hint.alignment = TextAlignmentOptions.Center;
@@ -3137,7 +3234,8 @@ namespace MistakesLife.Unity
         /// Muestra el capítulo de un año ya cerrado, para las capturas: el último que tiene su día
         /// con lugar (o, si no hay, el último cerrado). False si la vida no ha cerrado ningún año.
         /// </summary>
-        public bool ShowChapterForCapture()
+        /// <param name="end">Baja hasta el final del capítulo (la hoja de la costumbre y su foto 3D).</param>
+        public bool ShowChapterForCapture(bool end = false)
         {
             ChapterView? chosen = null;
             foreach (ChapterView chapter in _presenter!.Chapters())
@@ -3159,6 +3257,23 @@ namespace MistakesLife.Unity
 
             _chapter = chosen;
             Refresh();
+            if (end)
+            {
+                // El contenido se arma con layouts: hay que rehacerlos antes de bajar, o el alto sigue en cero.
+                Canvas.ForceUpdateCanvases();
+                foreach (ScrollRect scroll in GetComponentsInChildren<ScrollRect>())
+                {
+                    if (scroll.content != null)
+                    {
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                    }
+
+                    scroll.verticalNormalizedPosition = 0f;
+                }
+
+                Canvas.ForceUpdateCanvases();
+            }
+
             return true;
         }
 

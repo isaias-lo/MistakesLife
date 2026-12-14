@@ -364,6 +364,25 @@ namespace MistakesLife.Unity
         /// <summary>Un puntito del contador de tardes ya usado (los que quedan van en amarillo).</summary>
         public static readonly Color DotUsed = UiFactory.Hex(0x3A3530);
 
+        // ─── Tiempo libre (12-12-2026: Isaias eligió el reloj de la tarde y el rosa de la tarde, color 3) ───
+        // Un solo color en todo el juego para el tiempo libre: el número de la cabecera, el costo de
+        // cada acción y de cada respuesta de las cartas. Siempre va con el reloj: el color nunca solo.
+
+        /// <summary>Rosa de la tarde: el tiempo libre (#F4A3A8 en oscuro; #A8434B, más hondo, en claro para que se lea).</summary>
+        public static Color FreeTime => LightMode ? UiFactory.Hex(0xA8434B) : UiFactory.Hex(0xF4A3A8);
+
+        /// <summary>Texto y reloj sobre una ficha rosa llena.</summary>
+        public static Color FreeTimeOnChip => LightMode ? UiFactory.Hex(0xFFF6F3) : UiFactory.Hex(0x191613);
+
+        /// <summary>Fondo suave rosa: la pestaña elegida, la caja del total, lo que devuelve tiempo.</summary>
+        public static Color FreeTimeSoft => LightMode ? new Color(0.659f, 0.263f, 0.294f, 0.12f) : new Color(0.957f, 0.639f, 0.659f, 0.14f);
+
+        /// <summary>Un tiempo libre ya usado este mes: el reloj apagado.</summary>
+        public static Color FreeTimeUsed => LightMode ? UiFactory.Hex(0xD9CFC4) : UiFactory.Hex(0x3A3530);
+
+        /// <summary>La raya de lo que se lleva tiempo en "A qué se va" (tinta apagada, para que el rosa sea lo tuyo).</summary>
+        public static Color FreeTimeTaken => LightMode ? UiFactory.Hex(0x8F8A83) : UiFactory.Hex(0x5A534B);
+
         // ─── Tu gente ───
 
         /// <summary>Texto y fichas sobre la franja ciruela de Tu gente.</summary>
@@ -1238,5 +1257,39 @@ namespace MistakesLife.Unity
         /// <summary>La burbuja de quien te escribe dentro de la carta de Mensajito: clara, con tinta oscura.</summary>
         public static readonly Color MensajitoCardBubble = UiFactory.Hex(0xE8F3EC);
         public static readonly Color MensajitoCardBubbleInk = UiFactory.Hex(0x10241A);
+
+        // ─── Tu testamento (idea 18) ───
+
+        /// <summary>El lacre del testamento: el color de la cabecera y del sello de sus pantallas.</summary>
+        public static readonly Color WillSeal = UiFactory.Hex(0x7A2E2E);
+
+        /// <summary>
+        /// Tu testamento (idea 18, bocetos A-D): papel notarial beige con el lacre arriba, para que se sienta un
+        /// papel serio de notaría y no una lista. Lo tuyo (lo que eliges) en amarillo.
+        /// </summary>
+        public static readonly AppBrand Will = new AppBrand
+        {
+            Id = "testamento",
+            Header = WillSeal,
+            HeaderInk = BrandInk,
+            Screen = Background,
+            Card = Paper,
+            Border = PaperRule,
+            Ink = PaperInk,
+            MutedInk = PaperMutedInk,
+            Accent = WillSeal,
+            AccentInk = BrandInk,
+            Good = GoodPaperInk,
+            Bad = BadPaperInk,
+        };
+
+        /// <summary>
+        /// El fondo de la carta de elegir: casi opaco para que lo de atrás no se cuele y la carta quede sola al centro
+        /// (regla de cartas del 11-12). Azul noche, nunca negro puro.
+        /// </summary>
+        public static readonly Color WillShade = new Color(0.06f, 0.08f, 0.10f, 0.95f);
+
+        /// <summary>El color de cada parte de tu herencia en el anillo: lo que reparte la ley apagado; mejoras y libre, lo tuyo.</summary>
+        public static Color WillPart(int order, bool yours) => !yours ? EquityBank : order % 2 == 0 ? Accent : UiFactory.Hex(0xC9B42E);
     }
 }

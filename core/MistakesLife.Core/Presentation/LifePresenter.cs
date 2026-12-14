@@ -67,7 +67,7 @@ namespace MistakesLife.Core.Presentation
             "ui.nacer.familia.residencia", "ui.nacer.familia.con_abuelos", "ui.nacer.familia.un_hermano", "ui.nacer.familia.una_hermana",
             "ui.nacer.familia.hermanos",
             "ui.nacer.paso", "ui.nacer.siguiente", "ui.nacer.nacer", "ui.nacer.volver", "ui.nacer.como_naces", "ui.nacer.desde_cuando", "ui.nacer.como_vives", "ui.nacer.fila.pais", "ui.nacer.fila.pais_azar", "ui.nacer.fila.comuna", "ui.nacer.fila.comuna_azar", "ui.nacer.fila.familia", "ui.nacer.fila.familia_azar", "ui.nacer.fila.nombre", "ui.nacer.fila.empieza", "ui.nacer.fila.empieza_nacer", "ui.nacer.al_azar", "ui.nacer.al_azar_linea", "ui.nacer.crear", "ui.nacer.crear_linea", "ui.nacer.desde_nace", "ui.nacer.desde_nace_linea", "ui.nacer.desde_18", "ui.nacer.desde_18_linea", "ui.nacer.intensa", "ui.nacer.intensa_linea", "ui.nacer.agil", "ui.nacer.agil_linea", "ui.nacer.pronto", "ui.nacer.elegida",
-            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres", "ui.costumbre.titulo", "ui.costumbre.mas", "ui.costumbre.nota", "ui.costumbre.recorte", "ui.boton.una_semana", "ui.boton.mes_corto", "ui.costumbre.ano.kicker", "ui.costumbre.ano.total", "ui.costumbre.ano.total.uno", "ui.costumbre.ano.con", "ui.costumbre.ano.solo", "ui.costumbre.ano.gente", "ui.costumbre.ano.repetiste", "ui.costumbre.ano.por_que", "ui.costumbre.vez", "ui.costumbre.veces", "ui.costumbre.racha.veces", "ui.costumbre.racha.anos", "ui.costumbre.racha.titulo", "ui.costumbre.racha.nota", "ui.costumbre.aviso.app", "ui.costumbre.aviso.tu", "ui.costumbre.aviso.cuenta", "ui.costumbre.lista.veces", "ui.costumbre.lista.ultima", "ui.costumbre.lista.titulo", "ui.costumbre.lista.nota", "ui.costumbre.lista.decido_yo", "ui.costumbre.lista.vuelve", "ui.costumbre.lista.timbre_yo", "ui.costumbre.lista.vacia", "ui.costumbre.estrella.poner", "ui.costumbre.estrella.quitar", "ui.costumbre.estrella.nota", "ui.costumbre.estrella.timbre",
+            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres", "ui.costumbre.titulo", "ui.costumbre.mas", "ui.costumbre.nota", "ui.costumbre.recorte", "ui.boton.una_semana", "ui.boton.mes_corto", "ui.costumbre.ano.kicker", "ui.costumbre.ano.total", "ui.costumbre.ano.total.uno", "ui.costumbre.ano.con", "ui.costumbre.ano.solo", "ui.costumbre.ano.gente", "ui.costumbre.ano.repetiste", "ui.costumbre.ano.por_que", "ui.costumbre.vez", "ui.costumbre.veces", "ui.costumbre.racha.veces", "ui.costumbre.racha.anos", "ui.costumbre.racha.titulo", "ui.costumbre.racha.nota", "ui.costumbre.aviso.app", "ui.costumbre.aviso.tu", "ui.costumbre.aviso.cuenta", "ui.costumbre.lista.veces", "ui.costumbre.lista.ultima", "ui.costumbre.lista.titulo", "ui.costumbre.lista.nota", "ui.costumbre.lista.decido_yo", "ui.costumbre.lista.vuelve", "ui.costumbre.lista.timbre_yo", "ui.costumbre.lista.vacia", "ui.costumbre.estrella.poner", "ui.costumbre.estrella.quitar", "ui.costumbre.estrella.nota", "ui.costumbre.estrella.timbre", "ui.costumbre.ano.rasgo", "ui.costumbre.foto", "ui.costumbre.rasgo.apertura.alto", "ui.costumbre.rasgo.apertura.bajo", "ui.costumbre.rasgo.responsabilidad.alto", "ui.costumbre.rasgo.responsabilidad.bajo", "ui.costumbre.rasgo.extraversion.alto", "ui.costumbre.rasgo.extraversion.bajo", "ui.costumbre.rasgo.amabilidad.alto", "ui.costumbre.rasgo.amabilidad.bajo", "ui.costumbre.rasgo.neuroticismo.alto", "ui.costumbre.rasgo.neuroticismo.bajo",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
@@ -730,7 +730,10 @@ namespace MistakesLife.Core.Presentation
                 string? blocked = canAfford ? null : left < action.Afternoons ? T("ui.barrio.no_alcanza.tardes") : T("ui.barrio.no_alcanza.plata");
                 bool alone = mine.Any(o => o.Person == null);
                 int people = mine.Count(o => o.Person != null);
-                views.Add(new PlaceActivityView(action.Id, WithPerson(T(action.Id), (string?)null), T(action.WhyKey), costs, gives, canAfford, blocked, alone, action.With != null, people));
+                views.Add(new PlaceActivityView(action.Id, WithPerson(T(action.Id), (string?)null), T(action.WhyKey), costs, gives, canAfford, blocked, alone, action.With != null, people)
+                {
+                    FreeTimeCost = action.Afternoons,
+                });
             }
 
             return views;
@@ -1611,7 +1614,7 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
-            int total = Life.FreeTimeRules.Total(Session.Content, player);
+            int total = Life.FreeTimeRules.Total(Session.World, Session.Content, player);
             int left = Life.FreeTimeRules.Left(world, Session.Content, player);
             string month = T("ui.mes." + world.Date.Month);
             string label = left == 1 ? Text("ui.tardes.una", month) : Text("ui.tardes.varias", left, month);
@@ -1651,7 +1654,10 @@ namespace MistakesLife.Core.Presentation
                     WithPerson(T(o.Definition.WhyKey), o.Person),
                     o.Definition.Effects.Select(p => Change(p.Key, p.Value, o.Person)).ToList(),
                     o.Definition.Afternoons == 1 ? T("ui.tardes.costo_una") : Text("ui.tardes.costo", o.Definition.Afternoons),
-                    Life.ActionRules.CanAfford(world, Session.Content, player, o.Definition)))
+                    Life.ActionRules.CanAfford(world, Session.Content, player, o.Definition))
+                {
+                    FreeTimeCost = o.Definition.Afternoons,
+                })
                 .ToList();
         }
 
@@ -1668,7 +1674,8 @@ namespace MistakesLife.Core.Presentation
                 WithPerson(T(action.Id), person),
                 WithPerson(T(person == null && action.Alone ? action.AloneResultKey : outcome.Accepted ? action.ResultKey : action.DeclinedKey), person),
                 outcome.Changes.Select(c => Change(c.Key, c.Delta, person)).ToList(),
-                FreeTime()!);
+                FreeTime()!,
+                outcome.Tired ? T("ui.tiempo_libre.a_medias") : null);
         }
 
         /// <summary>
@@ -6416,7 +6423,10 @@ namespace MistakesLife.Core.Presentation
                     WithPerson(T(definition.Options[record.ChosenOption.Value].TextKey), name),
                     asLastTime,
                     T(asLastTime ? "ui.costumbre.como_la_ultima_vez" : "ui.costumbre.por_como_eres"),
-                    person?.Id ?? record.CharacterId));
+                    person?.Id ?? record.CharacterId)
+                {
+                    Trait = asLastTime ? string.Empty : HabitTrait(definition.Options[record.ChosenOption.Value]),
+                });
             }
 
             return lines;
@@ -6592,7 +6602,7 @@ namespace MistakesLife.Core.Presentation
                 IsGoodNews = definition.KeyDay && definition.Tone == EventDefinition.ToneGood,
                 Hour = definition.KeyDay ? DayPartLabel(definition.Hour) : null,
                 UrgentOptions = pending.AvailableOptions.Select(i => definition.Options[i].Urgent).ToList(),
-                Origin = seed == null ? null : OriginOf(seed),
+                Origin = seed == null ? ComesFromOrigin(definition, pending.CharacterId, person) : OriginOf(seed),
                 QuizOption = QuizPosition(pending, definition),
                 When = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(pending.Date), T("ui.mes." + pending.Date.Month)),
                 HappenedEarlier = pending.Date.TotalWeeks < Session.World.Date.TotalWeeks - 1,
@@ -6632,6 +6642,11 @@ namespace MistakesLife.Core.Presentation
         private SeedOriginView? OriginOf(Seed seed)
         {
             SeedOrigin? origin = seed.Origin;
+            if (origin != null && Session.Content.Actions.FirstOrDefault(a => a.Id == origin.EventId) is ActionDefinition action)
+            {
+                return ActionOrigin(seed, origin, action);
+            }
+
             if (origin == null || !Session.Content.TryGetEvent(origin.EventId, out EventDefinition? definition) || definition == null)
             {
                 return null;
@@ -6660,6 +6675,62 @@ namespace MistakesLife.Core.Presentation
                 Photo = MemberAt(world.Player, seed.PlantedDate),
             };
         }
+
+        /// <summary>
+        /// "Viene de" de lo que plantó una acción hecha con el tiempo parado (tanda 3): el texto de
+        /// la acción con su persona ("Le pediste un consejo a Laura").
+        /// </summary>
+        private SeedOriginView ActionOrigin(Seed seed, SeedOrigin origin, ActionDefinition action)
+        {
+            World world = Session.World;
+            int? personId = origin.PersonId ?? (seed.Witnesses.Count > 0 ? seed.Witnesses.First() : (int?)null);
+            Character? person = personId.HasValue && world.TryGetCharacter(personId.Value, out Character? c) ? c : null;
+            return new SeedOriginView(
+                T("ui.origen.viene_de"),
+                OriginWhen(seed.PlantedDate),
+                null,
+                person?.FirstName,
+                WithPerson(T(action.Id), person),
+                null)
+            {
+                Photo = MemberAt(world.Player, seed.PlantedDate),
+            };
+        }
+
+        /// <summary>
+        /// "Viene de" de un momento con "viene_de" (tanda 3, ley del 11-12-2026): lo que hiciste en un
+        /// módulo y de donde nace (una línea de tu diario, una foto que subiste, un match). Null si no
+        /// tiene "viene_de" o ya no se encuentra.
+        /// </summary>
+        private SeedOriginView? ComesFromOrigin(EventDefinition definition, int characterId, Character? person)
+        {
+            World world = Session.World;
+            if (definition.ComesFrom == null || !world.TryGetCharacter(characterId, out Character? subject))
+            {
+                return null;
+            }
+
+            // Lo último que calce: el momento ya puede estar en la historia cuando se mira.
+            ComesFromSource? source = ComesFromRules.Source(world, definition, subject, newerThanLastTime: false);
+            if (source == null)
+            {
+                return null;
+            }
+
+            string moment = source.Key == ComesFromDefinition.FlechazoMatch ? WithPerson(T("ui.origen.flechazo_match"), person)
+                : source.Key.StartsWith(ComesFromDefinition.PhotoPrefix, StringComparison.Ordinal) ? Text("ui.origen.foto", T(source.Key))
+                : WithPerson(T(source.Key), person);
+            return new SeedOriginView(T("ui.origen.viene_de"), OriginWhen(source.Date), null, person == null ? null : PersonInMoment(definition, person), WithTest(moment), null)
+            {
+                Photo = MemberAt(subject, source.Date),
+            };
+        }
+
+        /// <summary>"Última semana de marzo · 34 años": cuándo pasó lo que hoy vuelve.</summary>
+        private string OriginWhen(GameDate date) =>
+            string.Format(CultureInfo.InvariantCulture, T("ui.fecha.otro_ano"),
+                string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(date), T("ui.mes." + date.Month)),
+                AgeLabel(Session.World.Player, date));
 
         /// <summary>Una persona como era en esa fecha: su misma cara, con la edad y la etapa de entonces.</summary>
         private HomeMemberView MemberAt(Character character, GameDate date)

@@ -254,6 +254,7 @@ namespace MistakesLife.Core.Saving
                     Keepsake = i.Keepsake ?? string.Empty,
                     Will = WillData.To(i.Will),
                     FoundationShare = i.FoundationShare,
+                    SharedWithLeftOut = i.SharedWithLeftOut,
                 };
                 foreach (KeyValuePair<int, decimal> share in i.Shares ?? new Dictionary<int, decimal>())
                 {
@@ -347,6 +348,27 @@ namespace MistakesLife.Core.Saving
                     sale.OfferIds.AddRange(sold.OfferIds ?? new List<int>());
                     character.Home.Sale = sale;
                 }
+
+                if (owned.Foreclosure is HomeForeclosureData lawsuit)
+                {
+                    character.Home.Foreclosure = new Economy.HomeForeclosure
+                    {
+                        CollectorId = lawsuit.CollectorId,
+                        SuedWeek = lawsuit.SuedWeek,
+                        ReceptorId = lawsuit.ReceptorId,
+                        Owed = lawsuit.Owed,
+                        MonthsOwed = lawsuit.MonthsOwed,
+                        Penalty = lawsuit.Penalty,
+                        Costs = lawsuit.Costs,
+                        AuctionWeek = lawsuit.AuctionWeek,
+                        Minimum = lawsuit.Minimum,
+                        NoticeSent = lawsuit.NoticeSent,
+                        Deserted = lawsuit.Deserted,
+                        Step = lawsuit.Step ?? string.Empty,
+                        StepWeek = lawsuit.StepWeek,
+                        HandoverWeek = lawsuit.HandoverWeek,
+                    };
+                }
             }
 
             if (d.Appointment != null)
@@ -396,6 +418,27 @@ namespace MistakesLife.Core.Saving
                     LivedThere = soldRecord.LivedThere,
                 };
             }
+
+            if (d.ForeclosedHome is HomeForeclosureRecordData auctioned)
+            {
+                character.ForeclosedHome = new Economy.HomeForeclosureRecord
+                {
+                    CountryId = auctioned.CountryId,
+                    TypeId = auctioned.TypeId,
+                    CommuneId = auctioned.CommuneId,
+                    AuctionedOn = Date(auctioned.AuctionedWeek),
+                    Price = auctioned.Price,
+                    ToBank = auctioned.ToBank,
+                    Mortgage = auctioned.Mortgage,
+                    Penalty = auctioned.Penalty,
+                    Costs = auctioned.Costs,
+                    Surplus = auctioned.Surplus,
+                    Leftover = auctioned.Leftover,
+                    Value = auctioned.Value,
+                    LivedThere = auctioned.LivedThere,
+                };
+            }
+
             foreach (KeyValuePair<int, int> month in d.NightsByMonth ?? new Dictionary<int, int>())
             {
                 character.NightsByMonth[month.Key] = month.Value;

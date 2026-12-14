@@ -651,11 +651,20 @@ namespace MistakesLife.Core.Saving
             // guardado se lee sin momentos que decidas tú y sin personas con estrella.
             [113] = save => { },
 
-            // 114 → 115: Vitrina, parte 2. Las apps ya no aparecen solas: se bajan. Para que nadie pierda
+            // 114 → 115: si dejas de pagar el dividendo, la cobranza, el juicio y el remate (D7b-3d). Un guardado no
+            // tiene cobranza ni juicio ni casa rematada: se lee sin ellos (si debía dividendos, la cobranza empieza
+            // el mes siguiente).
+            [114] = save => { },
+
+            // 115 → 116: ofrecerle una parte a quien quedó fuera del testamento (boceto D). Las herencias guardadas se
+            // leen sin haberlo ofrecido.
+            [115] = save => { },
+
+            // 116 → 117: Vitrina, parte 2. Las apps ya no aparecen solas: se bajan. Para que nadie pierda
             // lo que veía, los celulares guardados reciben Vitrina y las apps que antes salían solas: la
             // del banco si tiene cuenta, el portal si está buscando trabajo, y la de casas y Mercado
             // desde los 18 (Chile y Argentina las tienen).
-            [114] = save =>
+            [116] = save =>
             {
                 int week = (int?)save.SelectToken("world.week") ?? 0;
                 foreach (JObject character in save.SelectTokens("world.characters[*]").OfType<JObject>())

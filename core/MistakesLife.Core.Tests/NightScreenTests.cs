@@ -453,6 +453,24 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void LaCarta_MuestraElTiempoLibreQueTienesYElQuePideCadaRespuesta()
+        {
+            LifeSession session = Worker();
+            World world = session.World;
+            int options = RepoPacks.Content.GetEvent("evento.chile.salud.licencia_rechazada").Options.Count;
+            world.AddPendingEvent(new PendingEvent("evento.chile.salud.licencia_rechazada", world.PlayerId, world.Date, null, Enumerable.Range(0, options).ToList(), null));
+
+            var life = new LifePresenter(session);
+            MomentCardView card = life.MomentCard()!;
+
+            Assert.Equal($"Tiempo libre {life.FreeTime()!.Left}", card.FreeTime);
+            Assert.Equal("1", card.Choices[0].FreeTime);
+            Assert.Contains("Usa 1 tiempo libre", card.Choices[0].Losses);
+            Assert.Equal("2", card.Choices[1].FreeTime);
+            Assert.Contains("Usa 2 tiempos libres", card.Choices[1].Losses);
+        }
+
+        [Fact]
         public void ConPocaEnergia_LaCartaMarcaLoQueNoCansa()
         {
             LifeSession session = Worker();

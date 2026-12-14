@@ -1,4 +1,4 @@
-# Íconos de cada trabajo, de los gustos de Flechazo y de la bolsa de Mercado
+# Íconos de cada trabajo, de los gustos de Flechazo, de la bolsa de Mercado y del tiempo libre
 
 Las imágenes de esta carpeta son emojis de **Twemoji** (https://github.com/jdecked/twemoji),
 © Twitter, Inc. y otros colaboradores, con licencia **CC-BY 4.0**

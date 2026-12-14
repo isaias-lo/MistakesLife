@@ -622,6 +622,7 @@ namespace MistakesLife.Unity.Editor
             // Tu banco (D6-1c): elegir dónde abrir la cuenta, la respuesta, la cuenta, la cartola y el aviso.
             count += Bank(content, folder);
             count += Budget(content, folder);
+            count += FreeTime(content, folder);
             count += MoneyPlan(content, folder);
             count += Statuses(content, folder);
 
@@ -1640,6 +1641,60 @@ namespace MistakesLife.Unity.Editor
             var life = new LifePresenter(session);
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-plan.png"), money: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-deudas.png"), money: true, moneyEnd: true);
+            return count;
+        }
+
+        /// <summary>
+        /// Tu tiempo libre (12-12-2026): una vida de 26 años que arrienda sola en Puente Alto, con pega,
+        /// que ya juntó a una amistad y descansó una tarde este mes. Salen la cabecera con el reloj rosa,
+        /// las tres pestañas (este mes, a qué se va, ganar tiempo) y la carta de activar la ayuda en la casa.
+        /// </summary>
+        private static int FreeTime(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 5, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            var world = session.World;
+            new MistakesLife.Core.Simulation.WeekCycle().AdvanceWeeks(world, (26 * MistakesLife.Core.Time.GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+            var player = world.Player;
+            double index = world.EconomyOf("pais.chile")!.PriceIndex;
+            player.SetFlag(MistakesLife.Core.Economy.HousingRules.LivesOnOwnFlag);
+            player.SetFlag("trabajando");
+            decimal net = MistakesLife.Core.Economy.PayrollCalculator.ToToday(850000m, index);
+            player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, net, 1);
+            player.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, net, new List<MistakesLife.Core.Economy.PayslipLine>(), net);
+            player.Lease = new MistakesLife.Core.Economy.Lease("vivienda.departamento", player.Residence!.CommuneId, 380000m, index, 12, 0);
+            player.Services.Clear();
+            player.Services["servicio.cuentas"] = "servicio.cuentas.normal";
+            player.Services["servicio.transporte"] = "servicio.transporte.bus_y_metro";
+            player.Services["servicio.celular"] = "servicio.celular.prepago";
+            player.Services["servicio.personales"] = "servicio.personales.normal";
+            player.Services["servicio.compras"] = "servicio.compras.a_domicilio";
+            player.Services["servicio.ayuda_casa"] = "servicio.ayuda_casa.sin_ayuda";
+            player.GroceryBasketId = "compra.basica";
+            player.Stats.Energy = Math.Max(player.Stats.Energy, 60);
+            // Esta vida se adelantó sin los sistemas de la partida: el horario (que marca desde cuándo hay
+            // tiempo libre) se le pone aquí, como lo haría el juego.
+            player.Routine ??= new MistakesLife.Core.Life.Routine("adulto");
+            var life = new LifePresenter(session);
+            if (life.FreeTimePlan() == null)
+            {
+                Debug.LogWarning("Capturas: esta vida todavía no tiene tiempo libre; no sale pantalla-tiempo-libre.png.");
+                return 0;
+            }
+
+            // Algo hecho este mes, para que "En qué lo usaste" no salga vacío.
+            if (life.Actions("salud").FirstOrDefault(a => a.Id == "accion.descansar" && a.CanAfford) != null)
+            {
+                life.DoAction("accion.descansar", null);
+            }
+
+            int count = 0;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-cabecera.png"));
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre.png"), freeTime: 0);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-a-que-se-va.png"), freeTime: 1);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-ganar.png"), freeTime: 2);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-carta.png"), freeTime: 3);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-acciones.png"), actions: "salud");
             return count;
         }
 
@@ -3247,6 +3302,10 @@ namespace MistakesLife.Unity.Editor
             session.Advance(1);
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-carpeta.png"), folderPaper: -1);
+
+            // Tu testamento (idea 18): el papel de hoy, sin testamento (boceto A), y la carta para elegir a quién (boceto B).
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-testamento.png"), will: 1);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-testamento-elegir.png"), will: 2);
             FolderView papers = life.Folder(null);
             PaperView? open = papers.Papers.FirstOrDefault(p => p.Group == "trabajo") ?? papers.Papers.FirstOrDefault();
             if (open != null)
@@ -3287,6 +3346,13 @@ namespace MistakesLife.Unity.Editor
             {
                 mother.SetFlag(MistakesLife.Core.Economy.InheritanceSettlement.OwnsHomeFlag);
                 mother.Money = 8560000m;
+                // Su testamento, firmado hace 20 años (idea 18, boceto D): te dejó su parte libre, y la ficha lo dice.
+                mother.Will = new MistakesLife.Core.Economy.Will(session.World.Date.AddWeeks(-20 * MistakesLife.Core.Time.GameDate.WeeksPerYear), "notaria")
+                {
+                    FreeToId = player.Id,
+                    Reason = "acompano",
+                    AgeAtSigning = mother.AgeInYears(session.World.Date) - 20,
+                };
                 mother.Die(session.World.Date);
                 MistakesLife.Core.Economy.InheritanceSettlement.Settle(session.World, content, mother);
                 if (player.Inheritances.Count > 0)
@@ -3310,6 +3376,7 @@ namespace MistakesLife.Unity.Editor
                     }
 
                     count += InheritedHomeNotary(content, life, folder);
+                    count += WillSigning(content, life, folder);
                 }
             }
 
@@ -3320,6 +3387,55 @@ namespace MistakesLife.Unity.Editor
         /// La casa heredada (F2c-3): con la casa de la familia por decidir, se juega hasta que llega el momento en la
         /// notaría con quien quiere venderla (después del trámite de la herencia).
         /// </summary>
+        /// <summary>
+        /// Tu testamento (idea 18, boceto C): lo dejas listo con quien recomienda el juego, llega el momento de firmarlo en
+        /// la notaría, lo firmas y tu carpeta lo muestra otorgado, con la frase.
+        /// </summary>
+        private static int WillSigning(ContentDatabase content, LifePresenter life, string folder)
+        {
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            WillChoiceView choices = life.WillChoices(1, null, string.Empty);
+            if (choices.Cards.Count == 0 || player.Will != null)
+            {
+                Debug.LogWarning("Capturas: no hay a quién dejarle el testamento; no sale pantalla-momento-testamento.png.");
+                return 0;
+            }
+
+            WillCardView pick = choices.Cards[Mathf.Max(0, choices.Recommended)];
+            player.Money += 200000m;
+            if (!life.PrepareWill("notaria", pick.PersonId, pick.Foundation, null))
+            {
+                Debug.LogWarning("Capturas: no se pudo dejar listo el testamento; no sale pantalla-momento-testamento.png.");
+                return 0;
+            }
+
+            for (int step = 0; step < 200 && life.Phase != LifePhase.Over; step++)
+            {
+                if (life.Phase == LifePhase.Living)
+                {
+                    life.AdvanceUntilSomething();
+                    continue;
+                }
+
+                if (life.Phase != LifePhase.Choosing)
+                {
+                    break;
+                }
+
+                if (life.Session.Pending?.EventId == "evento.testamento.notaria")
+                {
+                    int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-momento-testamento.png"));
+                    life.Choose(0);
+                    return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-testamento-firmado.png"), will: 1);
+                }
+
+                life.Choose(0);
+            }
+
+            Debug.LogWarning("Capturas: no llegó el momento de firmar el testamento; no sale pantalla-momento-testamento.png.");
+            return 0;
+        }
+
         private static int InheritedHomeNotary(ContentDatabase content, LifePresenter life, string folder)
         {
             if (MistakesLife.Core.Economy.InheritedHomeRules.Pending(life.Session.World.Player) == null)
@@ -3694,7 +3810,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false)
         {
             if (!_keepVitrina)
             {
@@ -3815,7 +3931,7 @@ namespace MistakesLife.Unity.Editor
                     screen.AskGoBackForCapture();
                 }
 
-                if (chapter && !screen.ShowChapterForCapture())
+                if (chapter && !screen.ShowChapterForCapture(chapterEnd))
                 {
                     Debug.LogWarning($"Capturas: la vida no ha cerrado ningún año; {Path.GetFileName(file)} sale sin capítulo.");
                 }
@@ -3828,6 +3944,11 @@ namespace MistakesLife.Unity.Editor
                 if (bank == BankCapture.Notice)
                 {
                     screen.ShowBankNoticeForCapture();
+                }
+                else if (freeTime >= 0)
+                {
+                    // Tu tiempo libre (12-12-2026): 0 este mes, 1 a qué se va, 2 ganar tiempo, 3 la carta de activar.
+                    screen.OpenFreeTimeForCapture(freeTime >= 3 ? FreeTimeScreen.Tab.Gain : (FreeTimeScreen.Tab)freeTime, freeTime >= 3);
                 }
                 else if (bank == BankCapture.Budget || bank == BankCapture.BudgetCompare || bank == BankCapture.BudgetReceipt)
                 {
@@ -3859,6 +3980,11 @@ namespace MistakesLife.Unity.Editor
                 if (folderPaper >= -1)
                 {
                     screen.OpenFolderForCapture(folderPaper == -1 ? (int?)null : folderPaper);
+                }
+
+                if (will > 0)
+                {
+                    screen.OpenWillForCapture(will == 2);
                 }
 
                 if (lifeLineYear >= -1)

@@ -458,10 +458,15 @@ namespace MistakesLife.Unity
 
                 TextMeshProUGUI title = UiFactory.Label(line, choice.Title, TextSize.Body, brand.Ink, FontStyles.Bold);
                 title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                if (choice.Price.Length > 0 || choice.FreeTime.Length > 0)
+                // Lo que cuesta: el reloj rosa con el tiempo libre que pide y, al lado, la plata.
+                if (choice.FreeTime.Length > 0)
                 {
-                    string cost = string.Join(" · ", new[] { choice.Price, choice.FreeTime }.Where(c => c.Length > 0));
-                    TextMeshProUGUI price = UiFactory.Label(line, cost, TextSize.Body, brand.Ink, FontStyles.Bold, Face.Mono);
+                    Pieces.FreeTimeChip(line, choice.FreeTime);
+                }
+
+                if (choice.Price.Length > 0)
+                {
+                    TextMeshProUGUI price = UiFactory.Label(line, choice.Price, TextSize.Body, brand.Ink, FontStyles.Bold, Face.Mono);
                     price.alignment = TextAlignmentOptions.Right;
                     price.textWrappingMode = TextWrappingModes.NoWrap;
                 }

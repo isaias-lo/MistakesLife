@@ -835,6 +835,26 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 | La app sugiere bajar el precio (idea 4) | Portales inmobiliarios (marca "bajó de precio") | `sugiere_bajar_meses` 2: **estimación** |
 | Casas parecidas vendidas cerca (idea 2) | El rango ±5 % del valor de tu casa | 3 ventas en los últimos meses dentro del rango: **estimación** (no hay registro público por comuna en el juego) |
 
+## Si dejas de pagar tu casa: cobranza, demanda y remate (D7b-3d, `economia.vivienda.comprar.remate_casa`, 2026-12-12)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Con dividendos atrasados te llama cobranza del banco | Práctica de los bancos (cobranza prejudicial) | `meses_cobranza` 2: **estimación** |
+| El banco demanda con el juicio especial hipotecario: un receptor te requiere de pago y solo te puedes oponer por pago, prescripción o un título que no obliga | Ley General de Bancos (DFL 3 de 1997), art. 103 | `meses_demanda` 6 (al 6.º dividendo sin pagar): **estimación aprobada por Isaias (12-12-2026)** |
+| El banco solo cobra los dividendos impagos (no todo el crédito) | Corte Suprema, Rol 54.926-2024 | Lo que cobra el juicio = dividendos sin pagar + mora + costas |
+| Si no abres, el receptor deja la notificación igual | Código de Procedimiento Civil, art. 44 | Opción «No abro la puerta»: la demanda sigue |
+| El mínimo del primer remate cubre lo que se debe | Ley General de Bancos, art. 104 | Mínimo = saldo del crédito + mora + costas |
+| De la demanda al remate pasan meses (no hay estadística pública de duración) | — | `meses_remate` [6, 12]: **estimación aprobada por Isaias (12-12-2026)** |
+| El aviso del remate se publica antes (el primero al menos 15 días antes) | Código de Procedimiento Civil, art. 489 | `meses_aviso` 1 |
+| Remate por videoconferencia; los postores dejan una garantía (10 % con vale vista) | Ley 21.394; Acta 263-2021 de la Corte Suprema | Momento «Hoy rematan tu casa por videollamada»: puedes mirar, no pujar |
+| Interés por mora sobre los dividendos atrasados | Ley 18.010 (interés máximo convencional como tope) | `mora_mensual` 0,015 (1,5 % al mes): **estimación aprobada por Isaias (12-12-2026)** |
+| Costas del juicio | — | `costas` 0,02 del saldo: **estimación aprobada por Isaias (12-12-2026)** |
+| Lo que se paga en el remate | — | Entre el mínimo y `tope_precio` 0,9 del valor de tu casa: **estimación aprobada por Isaias (12-12-2026)** |
+| Remate desierto: se puede pedir uno nuevo con el mínimo rebajado hasta un tercio; después el acreedor puede quedarse con el bien | Código de Procedimiento Civil, arts. 499 y 500 | `desierto` 0,25 (1 de 4: **estimación aprobada por Isaias, 12-12-2026**), `rebaja_desierto` 1/3, `meses_nuevo_remate` 2 (**estimación**), `desiertos_para_banco` 2 |
+| Con el precio se paga al banco; el sobrante es tuyo y lo que falta lo sigues debiendo | Código Civil, arts. 2469 y 2465 (prenda general de los acreedores) | Sobrante a tu cuenta; saldo queda como deuda |
+| Entregas la casa después del remate | — | `meses_entrega` 1: **estimación** (en la vida real puede haber lanzamiento con la fuerza pública) |
+| Edad de quien llama de cobranza y del receptor | — | `edad_funcionarios` [28, 62]: **estimación** |
+
 ## Pensión de alimentos (familia_crecer.json, F2d)
 
 - `pension_fijada` 0,5 al año mientras vives solo con tu mamá y tu papá vive: ESTIMADO (no hay dato de cuántas separaciones llegan a una pensión fijada por el tribunal).
@@ -890,6 +910,13 @@ Lo que pasa si te roban el celular y entran a tus apps. Bocetos aprobados por Is
 - **Probabilidad de que entren a tus apps.** **Estimación:** no hay cifra oficial. 50 % si te falta el bloqueo o tienes las claves en el celular; 5 % con bloqueo y claves fuera. Expertos dicen que vacían una cuenta en menos de 30 minutos; el SERNAC recibió 19.834 reclamos por fraudes financieros en 2024.
 - **Lo que se llevan.** **Estimación:** una transferencia de hasta $480.000, un crédito de consumo preaprobado de $2.000.000 en 36 cuotas (si tu banco te lo da con tu sueldo), todas tus acciones si no tienes segunda clave, y $150.000 que le piden a tu mamá. Si bloqueaste al tiro, solo la primera transferencia.
 - **El juicio.** **Estimación:** el abogado cobra $450.000. **Regla del juego:** con abogado y al menos uno de los dos cuidados (bloqueo o claves fuera), el banco no prueba la culpa grave y te devuelven todo; si no, pierdes y devuelves también lo que te habían devuelto (en 2026 una corte obligó a una persona a devolverle al banco las 35 UF, Corte de Santiago Rol 3165-2026). Aceptar lo que dice el banco te deja con lo devuelto y la deuda.
+
+## Tiempo libre (12-12-2026)
+
+- **Cuánto tiempo libre tiene la gente.** ENUT 2023 (INE, síntesis de resultados): ocio y vida social 3 h 08 min al día las mujeres y 3 h 34 min los hombres; las personas ocupadas hacen además trabajo no remunerado (casa y cuidados) 4 h 49 min al día las mujeres y 2 h 53 min los hombres. **Regla del juego (estimación):** un "tiempo libre" es una salida o una tarde para ti; un mes sin nada encima tiene 16 y lo más son 12. Lo que se lleva cada cosa (`tiempo_libre.causas` en `country.json`) está calibrado para que, con pega y casa propia, queden 3 a 5 al mes, y con hijos chicos 1 a 2, como dice la ENUT: más trabajo no remunerado, menos ocio.
+- **La pega.** Ley 21.561 (40 horas): la jornada baja a 44 horas en 2024 y a 42 en abril de 2026. **Estimación:** se lleva 8 tiempos libres al mes.
+- **Ayuda en la casa.** Trabajadora de casa particular (Ley 20.786): sueldo mínimo $539.000 al mes en 2026 (Ley 21.751) para jornada completa; por días o por horas se paga en proporción, con contrato y cotizaciones (seguro de cesantía 3 %, indemnización a todo evento 4,11 %, SIS y seguro de accidentes; cerca de 9,5 % sobre el sueldo). **Estimación con el mínimo legal:** un día a la semana (8 horas de 42) ≈ $102.700 + cotizaciones ≈ $112.000 al mes; media jornada ≈ $269.500 + cotizaciones ≈ $295.000. En el mercado suele pagarse más que el mínimo.
+- **Súper a domicilio.** Los supermercados grandes cobran despacho por compra (Lider: gratis sobre $19.990 en la RM en promociones; el despacho normal va de unos $2.990 a $4.990). **Estimación:** dos compras al mes con despacho de $3.990 = $7.980.
 
 ## MiTubo, ver videos (parte 1, 2026-12-11, `mitubo` en `economia` de country.json y `packs/base/mitubo/`)
 

@@ -39,5 +39,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si le quedan tardes libres para hacerla este mes.</summary>
         public bool CanAfford { get; }
+
+        /// <summary>Cuántos tiempos libres gasta (12-12-2026): la pantalla lo dibuja con el reloj rosa, nunca solo con texto.</summary>
+        public int FreeTimeCost { get; set; }
     }
 }

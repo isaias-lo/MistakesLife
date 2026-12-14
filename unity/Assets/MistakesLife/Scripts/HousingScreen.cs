@@ -508,6 +508,11 @@ namespace MistakesLife.Unity
                 string label = presenter.Text(listing.Visited ? "ui.vivienda.postular" : "ui.vivienda.ir_a_verla");
                 string hint = listing.Visited ? presenter.Text("ui.vivienda.ya_la_viste") : presenter.Text("ui.vivienda.ir_a_verla_nota", listing.AfternoonsLeft);
                 Pieces.Button(_body, label, ButtonKind.Primary, () => Apply(presenter, id, null), hint);
+                if (!listing.Visited)
+                {
+                    // Ir a verla gasta un tiempo libre: el reloj rosa lo dice sin leer.
+                    Pieces.FreeTimeChipLine(_body, presenter.Text("ui.tardes.costo_una"));
+                }
                 return;
             }
 

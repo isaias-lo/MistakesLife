@@ -63,6 +63,13 @@ namespace MistakesLife.Core.Content
         public bool Card { get; set; }
 
         /// <summary>
+        /// Lo que el jugador tuvo que hacer antes en un módulo para que este momento pueda pasar
+        /// (tanda 3 de cartas, ley del 11-12-2026); la carta lo muestra como "Viene de". Opcional.
+        /// </summary>
+        [JsonProperty("viene_de")]
+        public ComesFromDefinition? ComesFrom { get; set; }
+
+        /// <summary>
         /// Lo que hacen las opciones que solo sirve mientras dura lo que las hizo posibles: prepararse o
         /// copiar en la prueba anunciada, el trabajo (desempeño, amonestaciones, meta), los semestres,
         /// unirse con la pareja, las causas del juzgado, la entrevista o la llamada. Si eso cambió, la opción
@@ -294,6 +301,18 @@ namespace MistakesLife.Core.Content
         /// </summary>
         public const string DisabilityDate = "invalidez";
 
+        /// <summary>
+        /// Fecha "remate_casa" (D7b-3d): el momento pasa cuando un paso de la cobranza o el juicio por el
+        /// dividendo espera al jugador (ver <see cref="Economy.HomeForeclosureRules.Due"/>): te llaman de
+        /// cobranza, el receptor llega a tu reja, sale el aviso del remate o se remata tu casa. Sus condiciones
+        /// dicen cuál (<c>jugador.remate_paso</c>).
+        /// </summary>
+        public const string ForeclosureDate = "remate_casa";
+
+        /// <summary>Si es un momento de la cobranza o el remate de tu casa.</summary>
+        [JsonIgnore]
+        public bool OnForeclosureStep => Date == ForeclosureDate;
+
         /// <summary>Si es un momento de la pensión de invalidez.</summary>
         [JsonIgnore]
         public bool OnDisabilityStep => Date == DisabilityDate;
@@ -417,7 +436,7 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting || OnWillSigning;
+        public bool OnPlayerDate => OnForeclosureStep || OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting || OnWillSigning;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

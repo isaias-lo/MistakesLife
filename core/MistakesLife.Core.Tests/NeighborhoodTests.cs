@@ -107,7 +107,8 @@ namespace MistakesLife.Core.Tests
             PlaceActivityView cine = presenter.PlaceActivities("lugar.barrio.mall").Single(a => a.Id == "accion.barrio.mall.cine");
 
             Assert.Equal("Ver una película", cine.Title);
-            Assert.Contains("1 tarde", cine.Costs);
+            Assert.Contains("1 tiempo libre", cine.Costs);
+            Assert.Equal(1, cine.FreeTimeCost);
             Assert.Contains("Lo paga tu casa", cine.Costs);
             Assert.Contains("+ relación", cine.Gives);
             Assert.True(cine.CanGoAlone);
