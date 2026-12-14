@@ -162,6 +162,18 @@ namespace MistakesLife.Core.Presentation
                     continue;
                 }
 
+                // Ponerte al día con el dividendo (D7b-3d): el precio es lo que debes hoy, y lo bueno, que se acaba el cobro.
+                if (e.StartsWith("jugador.pagar_atrasados_casa(", StringComparison.Ordinal))
+                {
+                    price += Economy.HomeForeclosureRules.ToCatchUp(Session.Content, Session.World.Player);
+                    if (seen.Add("ui.carta.efecto.al_dia_casa"))
+                    {
+                        gains.Add(T("ui.carta.efecto.al_dia_casa"));
+                    }
+
+                    continue;
+                }
+
                 foreach ((string start, string key, bool good) in CardEffects)
                 {
                     bool needsName = start.StartsWith("persona.", StringComparison.Ordinal);

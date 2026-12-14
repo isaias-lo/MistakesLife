@@ -275,6 +275,9 @@ namespace MistakesLife.Core.Events
                 case "remate_paso":
                     // D7b-3d: lo que espera de la cobranza o el juicio por el dividendo ('cobranza', 'receptor', 'aviso', 'remate' o '').
                     return Value.FromText(Economy.HomeForeclosureRules.Due(((EventScope)scope).World, _character) ?? string.Empty);
+                case "casa_en_juicio":
+                    // D7b-3d-2: el banco ya lo demandó por el dividendo y la casa aún no se remata (el aviso sobre la mesa).
+                    return Value.FromBool(_character.Home?.Foreclosure is Economy.HomeForeclosure lawsuit && lawsuit.Sued && !lawsuit.Auctioned);
                 case "puede_pagar_atrasados_casa":
                     return Value.FromBool(Economy.HomeForeclosureRules.CanCatchUp(((EventScope)scope).Content, _character));
                 case "atrasados_casa":

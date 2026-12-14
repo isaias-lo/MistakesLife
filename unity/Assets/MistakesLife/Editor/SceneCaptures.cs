@@ -2185,6 +2185,7 @@ namespace MistakesLife.Unity.Editor
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-tu-casa.png"), housing: "casa", housingCommune: commune.Id);
             count += CaptureHomeSale(content, life, folder, commune.Id);
+            count += CaptureHomeForeclosure(content, life, folder, commune.Id);
             count += CaptureHomeRental(content, life, folder, commune.Id);
             return count + CaptureHomeSold(content, life, folder, commune.Id);
         }
@@ -2217,6 +2218,66 @@ namespace MistakesLife.Unity.Editor
             }
 
             player.Home.Sale = null;
+            return count;
+        }
+
+        /// <summary>
+        /// Si dejas de pagar tu casa (D7b-3d), en copias de la vida (la original sigue al día): con 2 dividendos
+        /// sin pagar, Tu dividendo atrasado (pantalla-vivienda-dividendo-atrasado.png) y la carta de la llamada de
+        /// cobranza (pantalla-remate-cobranza.png); con 6, el juicio (pantalla-vivienda-dividendo-juicio.png) y la
+        /// carta del receptor (pantalla-remate-receptor.png); y el remate: la liquidación REMATADA
+        /// (pantalla-vivienda-rematada.png) y la carta de la videollamada (pantalla-remate-videollamada.png).
+        /// </summary>
+        private static int CaptureHomeForeclosure(ContentDatabase content, LifePresenter life, string folder, string communeId)
+        {
+            MistakesLife.Core.Characters.Character original = life.Session.World.Player;
+            if (original.Home == null || MistakesLife.Core.Economy.HomeForeclosureRules.Definition(content, original) == null
+                || MistakesLife.Core.Economy.HomeKeysRules.Mortgage(content, original) == null)
+            {
+                Debug.LogWarning("Capturas: esta vida no tiene casa con crédito en un país con remate; no salen las capturas del remate.");
+                return 0;
+            }
+
+            byte[] saved = life.Session.SaveToBytes();
+            LifePresenter Late(int months)
+            {
+                var copy = new LifePresenter(LifeSession.LoadFromBytes(content, saved));
+                MistakesLife.Core.Worlds.World world = copy.Session.World;
+                MistakesLife.Core.Characters.Character player = world.Player;
+                player.Money = 0;
+                MistakesLife.Core.Economy.HomeKeysRules.Mortgage(content, player)!.MonthsLate = months;
+                MistakesLife.Core.Economy.HomeForeclosureRules.Month(world, content, player);
+                return copy;
+            }
+
+            int count = 0;
+            MistakesLife.Core.Economy.HomeForeclosureDefinition definition = MistakesLife.Core.Economy.HomeForeclosureRules.Definition(content, original)!;
+            LifePresenter collection = Late(definition.CollectionMonths);
+            count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-vivienda-dividendo-atrasado.png"), housing: "dividendo", housingCommune: communeId);
+            count += WaitForMoment(collection, "evento.chile.remate.cobranza") ? CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-remate-cobranza.png")) : 0;
+
+            LifePresenter sued = Late(definition.LawsuitMonths);
+            count += CaptureScreen(content, sued, false, Path.Combine(folder, "pantalla-vivienda-dividendo-juicio.png"), housing: "dividendo", housingCommune: communeId);
+            count += WaitForMoment(sued, "evento.chile.remate.receptor") ? CaptureScreen(content, sued, false, Path.Combine(folder, "pantalla-remate-receptor.png")) : 0;
+
+            LifePresenter auction = Late(definition.LawsuitMonths);
+            MistakesLife.Core.Worlds.World auctionWorld = auction.Session.World;
+            MistakesLife.Core.Characters.Character owner = auctionWorld.Player;
+            for (int tries = 0; tries < 4 && owner.ForeclosedHome == null && owner.Home?.Foreclosure != null; tries++)
+            {
+                // El remate llega ya (puede quedar desierto: se vuelve a fijar para esta semana).
+                owner.Home.Foreclosure.AuctionWeek = auctionWorld.Date.TotalWeeks;
+                MistakesLife.Core.Economy.HomeForeclosureRules.Week(auctionWorld, content, owner);
+            }
+
+            if (owner.ForeclosedHome == null)
+            {
+                Debug.LogWarning("Capturas: el remate no se adjudicó; no salen la liquidación ni la videollamada.");
+                return count;
+            }
+
+            count += CaptureScreen(content, auction, false, Path.Combine(folder, "pantalla-vivienda-rematada.png"), housing: "rematada", housingCommune: communeId);
+            count += WaitForMoment(auction, "evento.chile.remate.videollamada") ? CaptureScreen(content, auction, false, Path.Combine(folder, "pantalla-remate-videollamada.png")) : 0;
             return count;
         }
 
