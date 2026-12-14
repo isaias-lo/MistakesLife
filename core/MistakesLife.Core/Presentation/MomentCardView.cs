@@ -35,6 +35,19 @@ namespace MistakesLife.Core.Presentation
         public YearPhotoView? Photo { get; internal set; }
 
         /// <summary>
+        /// El sello del lugar donde pasa, para un momento en persona (idea de la ronda 2 del hilo de
+        /// pantallas sin vida, 12-12-2026): los lugares de los paquetes se juntan en seis sellos
+        /// (<see cref="MomentSeals"/>). Vacío si el momento no tiene lugar.
+        /// </summary>
+        public string Seal { get; internal set; } = string.Empty;
+
+        /// <summary>El dibujo del sello ("💼"), vacío si no hay sello.</summary>
+        public string SealIcon { get; internal set; } = string.Empty;
+
+        /// <summary>Cuál de los seis sellos es ("pega", "casa"...), para su color; vacío si no hay.</summary>
+        public string SealKind { get; internal set; } = string.Empty;
+
+        /// <summary>
         /// La app de la que se trata, para su logo arriba de la carta ("app.instante" al crear la cuenta en
         /// Vitrina mintiendo la edad); vacío si la carta no es de una app.
         /// </summary>
