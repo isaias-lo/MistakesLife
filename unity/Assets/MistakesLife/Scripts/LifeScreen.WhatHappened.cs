@@ -47,6 +47,9 @@ namespace MistakesLife.Unity
             /// <summary>Si la dejaste como costumbre ("Responder así las próximas veces").</summary>
             public bool Always { get; }
 
+            /// <summary>Cómo salió, si podía salir de más de una forma (idea 16); null si no.</summary>
+            public MomentOutcomeView? Outcome { get; set; }
+
             /// <summary>La costumbre que quedó, para poder quitarla al tiro; null si no dejaste ninguna.</summary>
             public string? RuleKey { get; set; }
         }
@@ -103,7 +106,7 @@ namespace MistakesLife.Unity
                     Pieces.ReceiptStamp(receipt, presenter.Text("ui.lo_que_paso.timbre"), false, true);
                 }
 
-                Pieces.MomentChips(block, done.Choice.Gains, done.Choice.Losses);
+                DoneChips(block, done);
                 if (done.RuleKey != null)
                 {
                     UiFactory.Label(block, presenter.Text("ui.lo_que_paso.costumbre"), TextSize.Note, Theme.MutedInk);
@@ -119,6 +122,32 @@ namespace MistakesLife.Unity
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Lo que te cambió una respuesta ya dada. Si podía salir mal y ya se sabe cómo salió (idea
+        /// 16), las fichas de "si te resulta / si no" se cambian por el resultado, primero.
+        /// </summary>
+        private static void DoneChips(Transform parent, MomentDone done)
+        {
+            MomentOutcomeView? outcome = done.Outcome;
+            IEnumerable<string> gains = done.Choice.Gains;
+            IEnumerable<string> losses = done.Choice.Losses;
+            if (outcome != null)
+            {
+                gains = gains.Except(done.Choice.Pending);
+                losses = losses.Except(done.Choice.Pending);
+                if (outcome.Good)
+                {
+                    gains = new[] { outcome.Text }.Concat(gains);
+                }
+                else
+                {
+                    losses = new[] { outcome.Text }.Concat(losses);
+                }
+            }
+
+            Pieces.MomentChips(parent, gains, losses);
         }
 
         /// <summary>La X de "Lo que pasó": vuelve la hoja de siempre.</summary>

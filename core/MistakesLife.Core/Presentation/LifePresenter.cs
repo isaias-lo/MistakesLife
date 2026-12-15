@@ -2513,6 +2513,11 @@ namespace MistakesLife.Core.Presentation
                 doors.Add(new BankDoorView(BankDoorView.Credit, T("ui.banco.puerta.credito"), fact, late || player.Delinquent));
             }
 
+            if (DividendDoor(player) is BankDoorView dividend)
+            {
+                doors.Add(dividend);
+            }
+
             SavingsView? savings = Savings();
             if (savings != null)
             {
@@ -6728,6 +6733,9 @@ namespace MistakesLife.Core.Presentation
             return new SeedOriginView(T("ui.origen.viene_de"), OriginWhen(source.Date), null, person == null ? null : PersonInMoment(definition, person), WithTest(moment), null)
             {
                 Photo = MemberAt(subject, source.Date),
+                AppId = source.Key == ComesFromDefinition.FlechazoMatch ? Devices.FlechazoRules.AppId
+                    : source.Key.StartsWith(ComesFromDefinition.PhotoPrefix, StringComparison.Ordinal) ? Devices.InstanteSystem.AppId
+                    : null,
             };
         }
 

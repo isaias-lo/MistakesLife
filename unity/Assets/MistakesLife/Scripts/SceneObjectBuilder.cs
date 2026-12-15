@@ -120,6 +120,7 @@ namespace MistakesLife.Unity
             "escena.casa.sobre_aporte" => "ancla.mesa",
             "escena.casa.bono_y_receta" => "ancla.mesa",
             "escena.casa.carpeta_isapre" => "ancla.mesa",
+            "escena.casa.aviso_remate" => "ancla.mesa",
             "escena.casa.licencia_reposo" => "ancla.cama",
             "escena.casa.muletas" => "ancla.cama",
             "escena.casa.tripode_aro" => "ancla.cama",
@@ -609,6 +610,11 @@ namespace MistakesLife.Unity
                     // Firmaste con una isapre: la carpeta del contrato de salud, parada al fondo de la mesa.
                     kit.Box("Carpeta de la isapre", new Vector3(0.62f, 0.6f, 0.3f), new Vector3(0.035f, 0.3f, 0.24f), new Color(0.20f, 0.58f, 0.55f));
                     kit.Box("Etiqueta de la carpeta", new Vector3(0.6f, 0.66f, 0.3f), new Vector3(0.005f, 0.06f, 0.14f), Palette.Paper);
+                    break;
+                case "escena.casa.aviso_remate":
+                    // Te demandó el banco por el dividendo (reserva mínima): el diario con el aviso de remate sobre la mesa.
+                    kit.Box("Diario con el aviso de remate", new Vector3(-0.05f, 0.442f, 0.05f), new Vector3(0.42f, 0.003f, 0.3f), Palette.Paper);
+                    kit.Box("Notificacion del receptor", new Vector3(0.2f, 0.445f, -0.12f), new Vector3(0.15f, 0.003f, 0.2f), Color.white);
                     break;
                 case "escena.casa.grietas":
                     // No reparaste la casa después del terremoto: grietas en zigzag en el muro.
