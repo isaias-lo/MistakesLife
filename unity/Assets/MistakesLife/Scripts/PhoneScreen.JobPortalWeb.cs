@@ -96,7 +96,8 @@ namespace MistakesLife.Unity
                 });
 
                 RectTransform top = HRow(row, "Cargo", 12, TextAnchor.MiddleLeft);
-                TextMeshProUGUI link = WebText(top, posting.Title, TextSize.Body, Theme.WebLink, true);
+                // Lo que no te van a llamar se ve apagado, con lo que te falta en palabras (no solo el color).
+                TextMeshProUGUI link = WebText(top, posting.Title, TextSize.Body, posting.Blocked ? Theme.WebMuted : Theme.WebLink, true);
                 link.fontStyle |= FontStyles.Underline;
                 if (posting.Applied || posting.Yours)
                 {
@@ -104,6 +105,10 @@ namespace MistakesLife.Unity
                 }
 
                 WebText(row, posting.Company + " · " + posting.Salary, TextSize.Note, Theme.WebMuted, false);
+                if (posting.Blocked && posting.Reasons.Count > 0)
+                {
+                    WebText(row, posting.Reasons[0], TextSize.Note, Theme.WebMuted, false).fontStyle |= FontStyles.Italic;
+                }
             }
 
             WebLine(_webList);
