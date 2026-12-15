@@ -359,7 +359,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre tu carpeta de papeles (o uno de sus papeles), para las capturas.</summary>
-        public void OpenFolderForCapture(int? paper, bool end = false)
+        public void OpenFolderForCapture(int? paper, string? scrollTo = null)
         {
             if (paper == null)
             {
@@ -370,9 +370,9 @@ namespace MistakesLife.Unity
                 _folder.ShowPaper(_presenter!, paper.Value);
             }
 
-            if (end)
+            if (scrollTo != null)
             {
-                _folder.ScrollToEndForCapture();
+                _folder.ScrollToTextForCapture(scrollTo);
             }
         }
 

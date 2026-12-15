@@ -217,15 +217,25 @@ namespace MistakesLife.Unity
             _body.anchoredPosition = Vector2.zero;
         }
 
-        /// <summary>Baja hasta el final del papel abierto, para las capturas (lo último de la ficha).</summary>
-        public void ScrollToEndForCapture()
+        /// <summary>
+        /// Baja el papel abierto hasta el texto pedido (por ejemplo, el título de una sección), para las capturas: así
+        /// sale lo que se quiere mostrar aunque esté a mitad de la ficha.
+        /// </summary>
+        public void ScrollToTextForCapture(string text)
         {
             LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
-            if (_body.GetComponentInParent<ScrollRect>() is ScrollRect scroll)
+            ScrollRect? scroll = _body.GetComponentInParent<ScrollRect>();
+            TMPro.TMP_Text? label = _body.GetComponentsInChildren<TMPro.TMP_Text>()
+                .FirstOrDefault(t => string.Equals(t.text, text, System.StringComparison.OrdinalIgnoreCase));
+            if (scroll == null || label == null || scroll.viewport == null)
             {
-                scroll.StopMovement();
-                scroll.verticalNormalizedPosition = 0.001f;
+                return;
             }
+
+            scroll.StopMovement();
+            float top = -_body.InverseTransformPoint(label.rectTransform.position).y - label.rectTransform.rect.height;
+            float room = Mathf.Max(0f, _body.rect.height - scroll.viewport.rect.height);
+            _body.anchoredPosition = new Vector2(_body.anchoredPosition.x, Mathf.Clamp(top - 40f, 0f, room));
         }
 
         private void Done()
