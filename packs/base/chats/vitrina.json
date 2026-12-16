@@ -1,0 +1,35 @@
+[
+  {
+    "id": "chat.apoderado.vitrina_permiso_si",
+    "de": "apoderado",
+    "al_anotar": [
+      "diario.vitrina.permiso_si"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.apoderado.vitrina_permiso_si.resp.gracias",
+        "carino": 1
+      },
+      {
+        "id": "chat.apoderado.vitrina_permiso_si.resp.ya"
+      }
+    ]
+  },
+  {
+    "id": "chat.apoderado.vitrina_permiso_no",
+    "de": "apoderado",
+    "al_anotar": [
+      "diario.vitrina.permiso_no"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.apoderado.vitrina_permiso_no.resp.ya",
+        "carino": 1
+      },
+      {
+        "id": "chat.apoderado.vitrina_permiso_no.resp.todos",
+        "carino": -1
+      }
+    ]
+  }
+]

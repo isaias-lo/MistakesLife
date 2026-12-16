@@ -2873,6 +2873,17 @@ namespace MistakesLife.Unity.Editor
                 _vitrinaApp = "app.banco";
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-ficha-banco.png"), phone: PhoneCapture.VitrinaApp);
 
+                // Parte 3: la ficha de una red que ya tienes, con las reseñas de tu gente y Borrar del celular.
+                MistakesLife.Core.Content.AppDefinition instante = content.App("app.instante")!;
+                if (MistakesLife.Core.Devices.AppStoreRules.Status(life.Session.World, player, instante) == MistakesLife.Core.Devices.AppStoreStatus.Available)
+                {
+                    life.DownloadApp("app.instante");
+                }
+
+                _vitrinaApp = "app.instante";
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-ficha-resenas.png"), phone: PhoneCapture.VitrinaApp);
+                count += VitrinaParentalControl(content, folder);
+
                 var kid = new LifePresenter(new LifeSession(content, 2, "pais.chile"));
                 if (!LiveUntil(kid, content, null, 12) || !Settle(kid, content, null))
                 {
@@ -2905,6 +2916,53 @@ namespace MistakesLife.Unity.Editor
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// Vitrina parte 3, control parental (idea 7): una vida de 13 años en Chile cuya mamá (o papá) es
+        /// estricta. La ficha de Instante dice "Pedirle permiso a tu mamá" y la carta al centro para pedirlo.
+        /// Se busca la primera semilla con una mamá así (se sabe al nacer), sin tocar a nadie.
+        /// </summary>
+        private static int VitrinaParentalControl(ContentDatabase content, string folder)
+        {
+            for (int seed = 3; seed < 60; seed++)
+            {
+                var session = new LifeSession(content, seed, "pais.chile");
+                MistakesLife.Core.Characters.Character? parent = MistakesLife.Core.Devices.AppStoreRules.Guardian(session.World, session.World.Player);
+                if (parent == null || parent.Personality.Conscientiousness < MistakesLife.Core.Devices.AppStoreRules.StrictParent)
+                {
+                    continue;
+                }
+
+                var kid = new LifePresenter(session);
+                if (!LiveUntil(kid, content, null, 13) || !Settle(kid, content, null))
+                {
+                    continue;
+                }
+
+                MistakesLife.Core.Characters.Character child = kid.Session.World.Player;
+                if (child.Phone == null)
+                {
+                    Effect.Parse("jugador.dar_celular()").Apply(new EventScope(kid.Session.World, content, child, null, readOnly: false));
+                }
+
+                _vitrinaApp = "app.instante";
+                if (kid.Vitrina()?.All.FirstOrDefault(a => a.AppId == _vitrinaApp)?.NeedsPermission != true)
+                {
+                    continue;
+                }
+
+                int count = CaptureScreen(content, kid, false, Path.Combine(folder, "pantalla-vitrina-ficha-permiso.png"), phone: PhoneCapture.VitrinaApp);
+                if (kid.AskParentForApp(_vitrinaApp))
+                {
+                    count += CaptureScreen(content, kid, false, Path.Combine(folder, "pantalla-vitrina-carta-permiso.png"));
+                }
+
+                return count;
+            }
+
+            Debug.LogWarning("Capturas: ninguna vida de 13 años con control parental; no sale pantalla-vitrina-ficha-permiso.png.");
+            return 0;
         }
 
         /// <summary>Lo que se abre en las capturas de la ficha y de comprar en Mercado.</summary>

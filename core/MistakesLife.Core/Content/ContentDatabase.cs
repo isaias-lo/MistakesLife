@@ -3268,6 +3268,13 @@ namespace MistakesLife.Core.Content
                 yield return new KeyValuePair<string, string>(app.Id, $"app {app.Id}");
             }
 
+            if (_apps.ContainsKey(Devices.AppStoreRules.AppId))
+            {
+                // Vitrina parte 3: la respuesta de tu mamá al pedirle permiso la anota el núcleo.
+                yield return new KeyValuePair<string, string>(Devices.AppStoreRules.PermissionYesJournal, "núcleo (Vitrina)");
+                yield return new KeyValuePair<string, string>(Devices.AppStoreRules.PermissionNoJournal, "núcleo (Vitrina)");
+            }
+
             foreach (DiagnosisDefinition diagnosis in _diagnoses.Values)
             {
                 foreach (DiagnosisCauseDefinition cause in diagnosis.Causes)

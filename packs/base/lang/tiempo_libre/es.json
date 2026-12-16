@@ -72,5 +72,7 @@
   "ui.tiempo_libre.tope_n": "Lo más que se puede tener son {0}.",
   "ui.tiempo_libre.hoy": "Hoy: {0}",
   "ui.tiempo_libre.sin_elegir": "Todavía no eliges",
-  "ui.tiempo_libre.ahora_no": "Ahora no"
+  "ui.tiempo_libre.ahora_no": "Ahora no",
+  "tiempo.sin_redes": "Sin redes",
+  "tiempo.sin_redes.detalle": "Desde que borraste la app te queda más tiempo: en un estudio, dejar Facebook liberó cerca de una hora al día."
 }

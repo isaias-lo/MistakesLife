@@ -590,7 +590,7 @@ namespace MistakesLife.Core.Tests
                 }
 
                 Content.AppDefinition instante = content.App("app.instante")!;
-                if (!Devices.AppStoreRules.CanLie(session.World, player, instante) || !session.AskToLieForApp(instante.Id))
+                if (!Devices.AppStoreRules.CanLie(session.World, session.Content, player, instante) || !session.AskToLieForApp(instante.Id))
                 {
                     continue;
                 }

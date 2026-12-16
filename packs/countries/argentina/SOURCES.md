@@ -325,3 +325,9 @@ Revisado el 06-12-2026.
 ## MiTubo, ver videos (parte 1, 2026-12-11, `mitubo` en `economia` de country.json)
 
 Montos para apoyar a un creador: $1.200, $2.500 y $6.000 pesos argentinos de hoy (**estimación**, se reajustan con los precios). Las demás reglas son las de Chile (ver `packs/countries/chile/SOURCES.md`).
+
+## Vitrina parte 3: control parental y dejar las redes (16-12-2026)
+
+- `ley.edad_consentimiento_datos` = 13: Argentina no tiene una edad de consentimiento para datos en la Ley 25.326; se usa la de Google para manejar tu propia cuenta, 13 años (support.google.com/accounts/answer/1350409). Antes de esa edad, el control parental (Family Link) puede pedir permiso para cada descarga.
+- Qué mamás y papás activan "pedir permiso para descargar" y cuándo dicen que sí: **estimación** (igual que en Chile).
+- `tiempo.sin_redes`: Allcott y otros (2020), American Economic Review 110(3): 629-676 (ver el SOURCES.md de Chile).

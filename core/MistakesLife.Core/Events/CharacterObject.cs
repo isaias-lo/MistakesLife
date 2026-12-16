@@ -86,6 +86,7 @@ namespace MistakesLife.Core.Events
     /// dar_celular(), perder_celular(), instalar_app('app'), desinstalar_app('app'), tiene_app('app'),
     /// bajar_app_mintiendo('app'), puede_mentir_edad('app'), borrar_apps_edad_falsa(),
     /// bajar_app_pedida_mintiendo(), dejar_app_pedida(), pide_app (Vitrina),
+    /// pide_permiso_app, pedir_permiso_app(puntos), dejar_permiso_pedido(), volver_a_bajar_red() (Vitrina parte 3),
     /// crear_correo(), recibir_correo('correo'),
     /// afiliarse('previsión'), puede_atenderse('atención'), atenderse('atención'),
     /// hijos_en_casa_entre(desde, hasta) (hijos menores en su casa con esa edad, en años cumplidos).
@@ -888,6 +889,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(_character.Mail != null);
                 case "pide_app":
                     return Value.FromBool(Devices.AppStoreRules.AskedApp(_character) != null);
+                case "pide_permiso_app":
+                    return Value.FromBool(Devices.AppStoreRules.PermissionApp(_character) != null);
                 case "apps_edad_falsa":
                     return Value.FromBool(Devices.AppStoreRules.UnderageApps(((EventScope)scope).World, ((EventScope)scope).Content, _character).Count > 0);
                 case "correos":
@@ -2586,7 +2589,7 @@ namespace MistakesLife.Core.Events
                     string lieAppId = EventScope.SingleText("jugador." + method, args);
                     Content.AppDefinition lieApp = ((EventScope)scope).Content.App(lieAppId)
                         ?? throw new ScriptException($"jugador.{method}('{lieAppId}'): esa app no existe.");
-                    bool canLie = Devices.AppStoreRules.CanLie(((EventScope)scope).World, _character, lieApp);
+                    bool canLie = Devices.AppStoreRules.CanLie(((EventScope)scope).World, ((EventScope)scope).Content, _character, lieApp);
                     if (method == CanLieMethod)
                     {
                         return Value.FromBool(canLie);
@@ -2611,7 +2614,7 @@ namespace MistakesLife.Core.Events
                     Devices.AppStoreRules.ForgetAsked(_character);
                     if (method == "bajar_app_pedida_mintiendo" && askedId != null
                         && ((EventScope)scope).Content.App(askedId) is Content.AppDefinition askedApp
-                        && Devices.AppStoreRules.CanLie(((EventScope)scope).World, _character, askedApp))
+                        && Devices.AppStoreRules.CanLie(((EventScope)scope).World, ((EventScope)scope).Content, _character, askedApp))
                     {
                         Devices.AppStoreRules.DownloadLying(((EventScope)scope).World, ((EventScope)scope).Content, _character, askedId);
                     }
@@ -2619,6 +2622,29 @@ namespace MistakesLife.Core.Events
                     return Value.Null;
                 }
 
+                case "pedir_permiso_app":
+                {
+                    if (args.Length != 1)
+                    {
+                        throw new ScriptException("jugador.pedir_permiso_app() necesita un número: cuánto ayuda cómo lo pides (10 = 10 % más).");
+                    }
+
+                    int points = (int)args[0].AsNumber("jugador." + method);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Devices.AppStoreRules.ResolvePermission(((EventScope)scope).World, ((EventScope)scope).Content, _character, points);
+                    return Value.Null;
+                }
+
+                case "dejar_permiso_pedido":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Devices.AppStoreRules.ForgetPermission(_character);
+                    return Value.Null;
+                case "volver_a_bajar_red":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Devices.AppStoreRules.Reinstall(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
                 case "borrar_apps_edad_falsa":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.borrar_apps_edad_falsa");

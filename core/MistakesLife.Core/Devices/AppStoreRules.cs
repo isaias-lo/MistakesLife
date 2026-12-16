@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
+using MistakesLife.Core.Randomness;
 using MistakesLife.Core.Worlds;
 
 namespace MistakesLife.Core.Devices
@@ -63,11 +64,14 @@ namespace MistakesLife.Core.Devices
         public static int YearsLeft(World world, Character character, AppDefinition app) =>
             Math.Max(0, app.MinAge - character.AgeInYears(world.Date));
 
-        /// <summary>Si puede mentir su edad para bajarla: le falta edad y la app no la revisa.</summary>
-        public static bool CanLie(World world, Character character, AppDefinition app) =>
-            !app.VerifiesAge && Status(world, character, app) == AppStoreStatus.TooYoung;
+        /// <summary>
+        /// Si puede mentir su edad para bajarla: le falta edad, la app no la revisa y nadie lo
+        /// supervisa (con el control parental, la cuenta ya sabe su edad de verdad).
+        /// </summary>
+        public static bool CanLie(World world, ContentDatabase content, Character character, AppDefinition app) =>
+            !app.VerifiesAge && Status(world, character, app) == AppStoreStatus.TooYoung && Supervisor(world, content, character) == null;
 
-        /// <summary>Baja la app, si se puede.</summary>
+        /// <summary>Baja la app, si se puede (y si nadie tiene que darle permiso).</summary>
         public static void Download(World world, ContentDatabase content, Character character, string appId)
         {
             AppDefinition app = Find(content, appId);
@@ -77,19 +81,260 @@ namespace MistakesLife.Core.Devices
                 throw new InvalidOperationException($"No se puede bajar {appId}: {status}.");
             }
 
-            character.Phone!.Install(app.Id);
+            if (Supervisor(world, content, character) != null)
+            {
+                throw new InvalidOperationException($"No se puede bajar {appId} sin permiso: tiene control parental (revisa NeedsPermission).");
+            }
+
+            Install(content, character, app);
         }
+
+        /// <summary>Instala la app: ya no cuenta como borrada y, si es una red, se acaba la desconexión.</summary>
+        private static void Install(ContentDatabase content, Character character, AppDefinition app)
+        {
+            character.Phone!.Install(app.Id);
+            character.ClearFlag(DeletedFlag(app.Id));
+            if (app.Disconnects)
+            {
+                foreach (string flag in character.Flags.Where(f => f == DisconnectedFlag || f.StartsWith(DisconnectedFlag + ".", StringComparison.Ordinal)).ToList())
+                {
+                    character.ClearFlag(flag);
+                }
+            }
+        }
+
+        // ---- Idea 10: desinstalar también cuenta ----
+
+        /// <summary>La marca de una app que borró: <c>vitrina.borrada.app.flechazo</c>. Se va al volver a bajarla.</summary>
+        public static string DeletedFlag(string appId) => "vitrina.borrada." + appId;
+
+        /// <summary>
+        /// Borró una red (Instante, MiTubo) y no ha bajado otra: más ánimo y un tiempo libre al mes
+        /// (<c>tiempo.sin_redes</c> en el tiempo libre del país). Con <c>.app.x</c>, cuál borró.
+        /// </summary>
+        public const string DisconnectedFlag = "vitrina.desconectado";
+
+        /// <summary>La semilla del momento "un mes sin la app", que despierta cuatro semanas después.</summary>
+        public const string MonthWithoutSeedId = "semilla.vitrina.un_mes_sin";
+
+        /// <summary>Si puede borrar la app: la tiene y no es de fábrica (el correo y las llamadas no se borran).</summary>
+        public static bool CanUninstall(ContentDatabase content, Character character, string appId) =>
+            character.Phone != null && character.Phone.Has(appId) && content.App(appId) is AppDefinition app && !app.Preinstalled;
+
+        /// <summary>
+        /// Borra la app del celular. Queda la marca <see cref="DeletedFlag"/>; si era una red, empieza
+        /// la desconexión y, cuatro semanas después, el momento de cómo te fue sin ella.
+        /// </summary>
+        public static void Uninstall(World world, ContentDatabase content, Character character, string appId)
+        {
+            if (!CanUninstall(content, character, appId))
+            {
+                throw new InvalidOperationException($"No se puede borrar {appId}: no la tiene o es de fábrica.");
+            }
+
+            AppDefinition app = Find(content, appId);
+            character.Phone!.Uninstall(appId);
+            character.ClearFlag(LiedAppFlag(appId));
+            character.SetFlag(DeletedFlag(appId));
+            if (!app.Disconnects)
+            {
+                return;
+            }
+
+            character.SetFlag(DisconnectedFlag);
+            character.SetFlag(DisconnectedFlag + "." + appId);
+            if (!world.Seeds.OpenFor(character.Id).Any(s => s.TypeId == MonthWithoutSeedId))
+            {
+                world.Seeds.Plant(content.GetSeedType(MonthWithoutSeedId).ToSeedDefinition(content), character.Id, world.Date, character.AgeInYears(world.Date), null);
+            }
+        }
+
+        /// <summary>La red que borró y de la que habla el momento "un mes sin", o null.</summary>
+        public static string? DisconnectedApp(Character character) =>
+            FirstWithPrefix(character, DisconnectedFlag + ".");
+
+        /// <summary>Vuelve a bajar la red que borró (si todavía cumple lo que pide). Devuelve si la bajó.</summary>
+        public static bool Reinstall(World world, ContentDatabase content, Character character)
+        {
+            string? appId = DisconnectedApp(character);
+            if (appId == null || content.App(appId) is not AppDefinition app || Status(world, character, app) != AppStoreStatus.Available)
+            {
+                return false;
+            }
+
+            Install(content, character, app);
+            return true;
+        }
+
+        // ---- Idea 7: control parental ----
+
+        /// <summary>La ley del país con la edad desde la que uno da su consentimiento para sus datos (Chile 14, Ley 21.719).</summary>
+        public const string ConsentLaw = "ley.edad_consentimiento_datos";
+
+        /// <summary>
+        /// Desde qué responsabilidad (0 a 100) una mamá o un papá activa "pedir permiso para
+        /// descargar" en el control parental. Estimación: no hay cifras de cuántos lo activan.
+        /// </summary>
+        public const int StrictParent = 60;
+
+        /// <summary>Línea del diario cuando tu mamá o tu papá aprueba la descarga.</summary>
+        public const string PermissionYesJournal = "diario.vitrina.permiso_si";
+
+        /// <summary>Línea del diario cuando tu mamá o tu papá dice que no.</summary>
+        public const string PermissionNoJournal = "diario.vitrina.permiso_no";
+
+        /// <summary>El momento de pedirle permiso a tu mamá (o tu papá) para bajar una app.</summary>
+        public const string PermissionEventId = "evento.vitrina.pedir_permiso";
+
+        /// <summary>La app que pidió con permiso, mientras decide cómo pedirlo: "vitrina.permiso.pide.app.instante".</summary>
+        public const string PermissionFlagPrefix = "vitrina.permiso.pide.";
+
+        /// <summary>La mamá (si está viva) o el papá: quien maneja el control parental.</summary>
+        public static Character? Guardian(World world, Character character)
+        {
+            foreach (int? id in new[] { character.MotherId, character.FatherId })
+            {
+                if (id.HasValue && world.TryGetCharacter(id.Value, out Character? parent) && parent.IsAlive)
+                {
+                    return parent;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Quien le revisa las descargas: su mamá o su papá, si es estricto y el jugador todavía no
+        /// tiene la edad de la ley para manejar su propia cuenta (como Family Link). Null si nadie.
+        /// </summary>
+        public static Character? Supervisor(World world, ContentDatabase content, Character character)
+        {
+            if (character.Residence == null
+                || !content.GetCountry(character.Residence.CountryId).TryGetLaw(ConsentLaw, out Scripting.Value law)
+                || character.AgeInYears(world.Date) >= (int)law.AsNumber(ConsentLaw))
+            {
+                return null;
+            }
+
+            Character? guardian = Guardian(world, character);
+            return guardian != null && guardian.Personality.Conscientiousness >= StrictParent ? guardian : null;
+        }
+
+        /// <summary>Si la app se puede bajar pero su mamá o su papá tiene que dar permiso.</summary>
+        public static bool NeedsPermission(World world, ContentDatabase content, Character character, AppDefinition app) =>
+            Status(world, character, app) == AppStoreStatus.Available && Supervisor(world, content, character) != null;
+
+        private static string RefusedFlag(World world, Character character, string appId) =>
+            "vitrina.permiso_no." + appId + "." + character.AgeInYears(world.Date);
+
+        /// <summary>Si su mamá o su papá ya le dijo que no este año (puede volver a pedirla al cumplir otro).</summary>
+        public static bool Refused(World world, Character character, string appId) =>
+            character.HasFlag(RefusedFlag(world, character, appId));
+
+        /// <summary>Anota la app para la que va a pedir permiso (se abre la carta).</summary>
+        public static void AskPermission(World world, ContentDatabase content, Character character, string appId)
+        {
+            if (!NeedsPermission(world, content, character, Find(content, appId)) || Refused(world, character, appId))
+            {
+                throw new InvalidOperationException($"No hace falta o ya le dijeron que no a {appId} este año.");
+            }
+
+            ForgetPermission(character);
+            character.SetFlag(PermissionFlagPrefix + appId);
+        }
+
+        /// <summary>La app para la que está pidiendo permiso, o null.</summary>
+        public static string? PermissionApp(Character character) => FirstWithPrefix(character, PermissionFlagPrefix);
+
+        /// <summary>Olvida el permiso pedido (respondió la carta o no se pudo abrir).</summary>
+        public static void ForgetPermission(Character character)
+        {
+            foreach (string flag in character.Flags.Where(f => f.StartsWith(PermissionFlagPrefix, StringComparison.Ordinal)).ToList())
+            {
+                character.ClearFlag(flag);
+            }
+        }
+
+        /// <summary>
+        /// Su mamá o su papá decide: dice que sí con más probabilidad mientras más amable es
+        /// (amabilidad / 200 sobre 0,3) y según cómo se lo pidió (<paramref name="points"/>: 10 = 10 %
+        /// más). Estimación. Si dice que sí, se baja; si no, no se puede volver a pedir hasta otro
+        /// cumpleaños. Queda en el diario (y su mensaje por Mensajito). Devuelve si dijo que sí.
+        /// </summary>
+        public static bool ResolvePermission(World world, ContentDatabase content, Character character, int points)
+        {
+            string? appId = PermissionApp(character);
+            ForgetPermission(character);
+            Character? parent = Supervisor(world, content, character);
+            if (appId == null || parent == null || content.App(appId) is not AppDefinition app || Status(world, character, app) != AppStoreStatus.Available)
+            {
+                return false;
+            }
+
+            double chance = Math.Max(0.05, Math.Min(0.95, 0.3 + parent.Personality.Agreeableness / 200.0 + points / 100.0));
+            GameRandom random = world.Random.Fork("vitrina.permiso." + character.Id + "." + world.Date.TotalWeeks);
+            if (random.Chance(chance))
+            {
+                Install(content, character, app);
+                world.WriteJournal(character.Id, PermissionYesJournal);
+                return true;
+            }
+
+            character.SetFlag(RefusedFlag(world, character, appId));
+            world.WriteJournal(character.Id, PermissionNoJournal);
+            return false;
+        }
+
+        // ---- Idea 2: reseñas con cara de tu gente ----
+
+        /// <summary>
+        /// Las estrellas que le pone una persona de tu gente a la app, según cómo es (estimación del
+        /// juego, sin cifras): a quien es sociable le gustan las redes y a quien es más ordenado, las
+        /// apps de plata; a quien se angustia fácil, las citas y la bolsa le gustan menos; y las redes
+        /// les gustan menos a los mayores de 35.
+        /// </summary>
+        public static int ReviewStars(World world, Character person, AppDefinition app)
+        {
+            Personality p = person.Personality;
+            int age = person.AgeInYears(world.Date);
+            double stars = 3;
+            if (app.Disconnects || (app.Social && app.Id != ChatSystem.AppId))
+            {
+                stars += (p.Extraversion - 50) / 25.0 + (p.Openness - 50) / 50.0 - Math.Max(0, age - 35) / 15.0;
+            }
+            else if (app.Social)
+            {
+                stars += 0.5 + (p.Extraversion - 50) / 40.0 - Math.Max(0, age - 50) / 25.0;
+            }
+            else if (app.MinAge >= 18 && app.Requirement.Length == 0)
+            {
+                stars += (p.Extraversion - 50) / 25.0 - (p.Neuroticism - 50) / 25.0;
+            }
+            else if (app.Requirement == AccountRequirement)
+            {
+                stars += (p.Conscientiousness - 50) / 25.0 - (p.Neuroticism - 50) / 40.0 + (app.MinAge >= 18 ? (p.Openness - 50) / 25.0 : 0);
+            }
+            else
+            {
+                stars += (p.Conscientiousness - 50) / 30.0 - (p.Neuroticism - 50) / 30.0;
+            }
+
+            return (int)Math.Max(1, Math.Min(5, Math.Round(stars, MidpointRounding.AwayFromZero)));
+        }
+
+        private static string? FirstWithPrefix(Character character, string prefix) =>
+            character.Flags.Where(f => f.StartsWith(prefix, StringComparison.Ordinal)).Select(f => f.Substring(prefix.Length)).OrderBy(f => f, StringComparer.Ordinal).FirstOrDefault();
 
         /// <summary>Baja la app poniendo que nació antes. Deja la marca <see cref="LiedFlag"/>.</summary>
         public static void DownloadLying(World world, ContentDatabase content, Character character, string appId)
         {
             AppDefinition app = Find(content, appId);
-            if (!CanLie(world, character, app))
+            if (!CanLie(world, content, character, app))
             {
                 throw new InvalidOperationException($"No hace falta o no se puede mentir la edad en {appId}.");
             }
 
-            character.Phone!.Install(app.Id);
+            Install(content, character, app);
             character.SetFlag(LiedFlag);
             character.SetFlag(LiedAppFlag(app.Id));
         }
@@ -155,7 +400,8 @@ namespace MistakesLife.Core.Devices
                 AppDefinition? app = content.App(appId);
                 if (app != null && suggestions.All(s => s.AppId != appId) && Status(world, character, app) == AppStoreStatus.Available)
                 {
-                    suggestions.Add(new AppSuggestion(appId, reason, fromLife));
+                    // La que borraste no vuelve a pedirte que la bajes: sigue en "Para ti", pero sin aviso.
+                    suggestions.Add(new AppSuggestion(appId, reason, fromLife && !character.HasFlag(DeletedFlag(appId))));
                 }
             }
 
@@ -201,13 +447,19 @@ namespace MistakesLife.Core.Devices
         public const string AskedFlagPrefix = "vitrina.pide.";
 
         /// <summary>La app que pidió bajar sin tener la edad (mientras decide), o null.</summary>
-        public static string? AskedApp(Character character) =>
-            character.Flags.Where(f => f.StartsWith(AskedFlagPrefix, StringComparison.Ordinal)).Select(f => f.Substring(AskedFlagPrefix.Length)).OrderBy(f => f, StringComparer.Ordinal).FirstOrDefault();
+        public static string? AskedApp(Character character) => FirstWithPrefix(character, AskedFlagPrefix);
+
+        /// <summary>
+        /// La app de la que habla la carta de Vitrina que está abierta (mentir la edad, pedir permiso o
+        /// un mes sin ella): su nombre va en {app} y su logo arriba de la carta. Null si ninguna.
+        /// </summary>
+        public static string? CardApp(Character character) =>
+            AskedApp(character) ?? PermissionApp(character) ?? DisconnectedApp(character);
 
         /// <summary>Anota la app que quiere bajar sin la edad (borra cualquier otra pedida antes).</summary>
         public static void Ask(World world, ContentDatabase content, Character character, string appId)
         {
-            if (!CanLie(world, character, Find(content, appId)))
+            if (!CanLie(world, content, character, Find(content, appId)))
             {
                 throw new InvalidOperationException($"No hace falta o no se puede mentir la edad en {appId}.");
             }
