@@ -14,6 +14,7 @@
   { "id": "escena.casa.mochila", "lugar": "casa", "condiciones": "jugador.edad >= 6 && jugador.edad < 18" },
   { "id": "escena.casa.diploma", "lugar": "casa", "condiciones": "jugador.titulado" },
   { "id": "escena.casa.notebook", "lugar": "casa", "condiciones": "jugador.trabaja && jugador.tipo_trabajo != 'informal'" },
+  { "id": "escena.casa.tripode_aro", "lugar": "casa", "condiciones": "jugador.tiene_canal" },
   { "id": "escena.casa.avisos_trabajo", "lugar": "casa", "condiciones": "jugador.tiene('buscando_trabajo') && !jugador.trabaja" },
   { "id": "escena.casa.cartas_rechazo", "lugar": "casa", "condiciones": "jugador.rechazos >= 2" },
   { "id": "escena.casa.ropa_entrevista", "lugar": "casa", "condiciones": "jugador.entrevista_pendiente || jugador.tiene_oferta" },

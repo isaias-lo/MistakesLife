@@ -32,12 +32,16 @@
       "carreras": [
         "carrera.contabilidad"
       ],
-      "rasgo": "responsabilidad"
+      "rasgo": "responsabilidad",
+      "abrir": "jugador.tiene_acciones",
+      "abrir_texto": "mitubo.cat.finanzas.abrir"
     },
     {
       "id": "mitubo.cat.deporte",
       "icono": "🏃",
-      "rasgo": "responsabilidad"
+      "rasgo": "responsabilidad",
+      "abrir": "jugador.en_horario('actividad.deporte') >= 2",
+      "abrir_texto": "mitubo.cat.deporte.abrir"
     },
     {
       "id": "mitubo.cat.juegos",
@@ -479,6 +483,188 @@
       "id": "mitubo.comentario.bienestar.feo",
       "categoria": "mitubo.cat.bienestar",
       "feo": true
+    }
+  ],
+  "ideas": [
+    {
+      "id": "mitubo.idea.cocina.almuerzo_barato",
+      "categoria": "mitubo.cat.cocina",
+      "se_busca": 4,
+      "competencia": 4
+    },
+    {
+      "id": "mitubo.idea.cocina.receta_abuela",
+      "categoria": "mitubo.cat.cocina",
+      "con": "familia",
+      "se_busca": 4,
+      "competencia": 3
+    },
+    {
+      "id": "mitubo.idea.cocina.primera_vez",
+      "categoria": "mitubo.cat.cocina",
+      "se_busca": 3,
+      "competencia": 2
+    },
+    {
+      "id": "mitubo.idea.tecnologia.armar_pc",
+      "categoria": "mitubo.cat.tecnologia",
+      "se_busca": 4,
+      "competencia": 5
+    },
+    {
+      "id": "mitubo.idea.tecnologia.celular_viejo",
+      "categoria": "mitubo.cat.tecnologia",
+      "se_busca": 3,
+      "competencia": 3
+    },
+    {
+      "id": "mitubo.idea.tecnologia.ayudar_familia",
+      "categoria": "mitubo.cat.tecnologia",
+      "con": "familia",
+      "se_busca": 3,
+      "competencia": 2,
+      "riesgo": "privacidad"
+    },
+    {
+      "id": "mitubo.idea.humor.tipos_gente",
+      "categoria": "mitubo.cat.humor",
+      "se_busca": 5,
+      "competencia": 5
+    },
+    {
+      "id": "mitubo.idea.humor.broma_amigo",
+      "categoria": "mitubo.cat.humor",
+      "con": "amigo",
+      "se_busca": 4,
+      "competencia": 4,
+      "riesgo": "conocido"
+    },
+    {
+      "id": "mitubo.idea.humor.imitar_trabajo",
+      "categoria": "mitubo.cat.humor",
+      "se_busca": 4,
+      "competencia": 3,
+      "riesgo": "conocido"
+    },
+    {
+      "id": "mitubo.idea.musica.cover",
+      "categoria": "mitubo.cat.musica",
+      "se_busca": 4,
+      "competencia": 5
+    },
+    {
+      "id": "mitubo.idea.musica.cancion_propia",
+      "categoria": "mitubo.cat.musica",
+      "se_busca": 2,
+      "competencia": 2
+    },
+    {
+      "id": "mitubo.idea.musica.duo",
+      "categoria": "mitubo.cat.musica",
+      "con": "amigo",
+      "se_busca": 3,
+      "competencia": 3
+    },
+    {
+      "id": "mitubo.idea.viajes.mi_barrio",
+      "categoria": "mitubo.cat.viajes",
+      "se_busca": 3,
+      "competencia": 2
+    },
+    {
+      "id": "mitubo.idea.viajes.paseo_pareja",
+      "categoria": "mitubo.cat.viajes",
+      "con": "pareja",
+      "se_busca": 4,
+      "competencia": 4,
+      "riesgo": "privacidad"
+    },
+    {
+      "id": "mitubo.idea.viajes.familia_viaje",
+      "categoria": "mitubo.cat.viajes",
+      "con": "familia",
+      "se_busca": 3,
+      "competencia": 3,
+      "riesgo": "privacidad"
+    },
+    {
+      "id": "mitubo.idea.finanzas.primer_sueldo",
+      "categoria": "mitubo.cat.finanzas",
+      "se_busca": 5,
+      "competencia": 4
+    },
+    {
+      "id": "mitubo.idea.finanzas.mis_acciones",
+      "categoria": "mitubo.cat.finanzas",
+      "se_busca": 4,
+      "competencia": 4
+    },
+    {
+      "id": "mitubo.idea.finanzas.consejo_familia",
+      "categoria": "mitubo.cat.finanzas",
+      "con": "familia",
+      "se_busca": 3,
+      "competencia": 2
+    },
+    {
+      "id": "mitubo.idea.deporte.rutina",
+      "categoria": "mitubo.cat.deporte",
+      "se_busca": 4,
+      "competencia": 5
+    },
+    {
+      "id": "mitubo.idea.deporte.reto_amigo",
+      "categoria": "mitubo.cat.deporte",
+      "con": "amigo",
+      "se_busca": 4,
+      "competencia": 4
+    },
+    {
+      "id": "mitubo.idea.deporte.empezar",
+      "categoria": "mitubo.cat.deporte",
+      "se_busca": 3,
+      "competencia": 3
+    },
+    {
+      "id": "mitubo.idea.juegos.partida",
+      "categoria": "mitubo.cat.juegos",
+      "se_busca": 4,
+      "competencia": 5
+    },
+    {
+      "id": "mitubo.idea.juegos.mesa_familia",
+      "categoria": "mitubo.cat.juegos",
+      "con": "familia",
+      "se_busca": 3,
+      "competencia": 2
+    },
+    {
+      "id": "mitubo.idea.juegos.amigo_versus",
+      "categoria": "mitubo.cat.juegos",
+      "con": "amigo",
+      "se_busca": 4,
+      "competencia": 4
+    },
+    {
+      "id": "mitubo.idea.bienestar.mala_semana",
+      "categoria": "mitubo.cat.bienestar",
+      "se_busca": 3,
+      "competencia": 3,
+      "riesgo": "privacidad"
+    },
+    {
+      "id": "mitubo.idea.bienestar.dormir",
+      "categoria": "mitubo.cat.bienestar",
+      "se_busca": 4,
+      "competencia": 4
+    },
+    {
+      "id": "mitubo.idea.bienestar.conversacion",
+      "categoria": "mitubo.cat.bienestar",
+      "con": "amigo",
+      "se_busca": 2,
+      "competencia": 2,
+      "riesgo": "privacidad"
     }
   ]
 }

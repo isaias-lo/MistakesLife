@@ -1311,6 +1311,22 @@ namespace MistakesLife.Core.Game
         public void PublishInstant(int offerIndex, int captionIndex, bool isPublic) =>
             InstanteSystem.Publish(World, World.Player, offerIndex, captionIndex, isPublic);
 
+        /// <summary>
+        /// Los paquetes de vivencia que compró la persona que juega (por ejemplo
+        /// <see cref="MiTuboStudioRules.CreatorPack"/>). Se compran afuera de la vida, sirven para
+        /// todas sus vidas y no se guardan en la partida: los pone la tienda del juego al cargarla.
+        /// </summary>
+        public ISet<string> OwnedPacks { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Si compró el paquete Creador de contenido.</summary>
+        public bool OwnsCreatorPack => OwnedPacks.Contains(MiTuboStudioRules.CreatorPack);
+
+        /// <summary>Abre su canal de MiTubo con uno de los nombres de <see cref="MiTuboStudioRules.NameKeys"/>.</summary>
+        public MiTuboStudioRules.Refusal OpenMiTuboChannel(string nameKey) => MiTuboStudioRules.Open(World, Content, World.Player, OwnsCreatorPack, nameKey);
+
+        /// <summary>Graba y publica un video en su canal de MiTubo.</summary>
+        public MiTuboPublishResult PublishMiTubo(MiTuboDraft draft) => MiTuboStudioRules.Publish(World, Content, World.Player, OwnsCreatorPack, draft);
+
         /// <summary>El jugador abre un video de MiTubo (cuenta lo que ve este mes).</summary>
         public void WatchMiTubo(string videoKey) => MiTuboRules.Watch(World, Content, World.Player, videoKey);
 

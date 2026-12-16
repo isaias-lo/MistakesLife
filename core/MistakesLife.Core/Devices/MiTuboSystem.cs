@@ -43,6 +43,7 @@ namespace MistakesLife.Core.Devices
 
             GameRandom random = context.RandomFor(SystemId);
             MiTuboAccount account = player.MiTubo ??= new MiTuboAccount();
+            MiTuboStudioRules.Grow(world, player);
             foreach (Character person in MiTuboRules.People(world, player).OrderBy(p => p.Id))
             {
                 if (!person.IsAlive)

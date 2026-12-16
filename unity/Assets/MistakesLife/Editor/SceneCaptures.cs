@@ -2361,6 +2361,7 @@ namespace MistakesLife.Unity.Editor
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-tu-casa.png"), housing: "casa", housingCommune: commune.Id);
             count += CaptureHomeSale(content, life, folder, commune.Id);
+            count += CaptureHomeForeclosure(content, life, folder, commune.Id);
             count += CaptureHomeRental(content, life, folder, commune.Id);
             return count + CaptureHomeSold(content, life, folder, commune.Id);
         }
@@ -2393,6 +2394,66 @@ namespace MistakesLife.Unity.Editor
             }
 
             player.Home.Sale = null;
+            return count;
+        }
+
+        /// <summary>
+        /// Si dejas de pagar tu casa (D7b-3d), en copias de la vida (la original sigue al día): con 2 dividendos
+        /// sin pagar, Tu dividendo atrasado (pantalla-vivienda-dividendo-atrasado.png) y la carta de la llamada de
+        /// cobranza (pantalla-remate-cobranza.png); con 6, el juicio (pantalla-vivienda-dividendo-juicio.png) y la
+        /// carta del receptor (pantalla-remate-receptor.png); y el remate: la liquidación REMATADA
+        /// (pantalla-vivienda-rematada.png) y la carta de la videollamada (pantalla-remate-videollamada.png).
+        /// </summary>
+        private static int CaptureHomeForeclosure(ContentDatabase content, LifePresenter life, string folder, string communeId)
+        {
+            MistakesLife.Core.Characters.Character original = life.Session.World.Player;
+            if (original.Home == null || MistakesLife.Core.Economy.HomeForeclosureRules.Definition(content, original) == null
+                || MistakesLife.Core.Economy.HomeKeysRules.Mortgage(content, original) == null)
+            {
+                Debug.LogWarning("Capturas: esta vida no tiene casa con crédito en un país con remate; no salen las capturas del remate.");
+                return 0;
+            }
+
+            byte[] saved = life.Session.SaveToBytes();
+            LifePresenter Late(int months)
+            {
+                var copy = new LifePresenter(LifeSession.LoadFromBytes(content, saved));
+                MistakesLife.Core.Worlds.World world = copy.Session.World;
+                MistakesLife.Core.Characters.Character player = world.Player;
+                player.Money = 0;
+                MistakesLife.Core.Economy.HomeKeysRules.Mortgage(content, player)!.MonthsLate = months;
+                MistakesLife.Core.Economy.HomeForeclosureRules.Month(world, content, player);
+                return copy;
+            }
+
+            int count = 0;
+            MistakesLife.Core.Content.HomeForeclosureDefinition definition = MistakesLife.Core.Economy.HomeForeclosureRules.Definition(content, original)!;
+            LifePresenter collection = Late(definition.CollectionMonths);
+            count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-vivienda-dividendo-atrasado.png"), housing: "dividendo", housingCommune: communeId);
+            count += WaitForMoment(collection, "evento.chile.remate.cobranza") ? CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-remate-cobranza.png")) : 0;
+
+            LifePresenter sued = Late(definition.LawsuitMonths);
+            count += CaptureScreen(content, sued, false, Path.Combine(folder, "pantalla-vivienda-dividendo-juicio.png"), housing: "dividendo", housingCommune: communeId);
+            count += WaitForMoment(sued, "evento.chile.remate.receptor") ? CaptureScreen(content, sued, false, Path.Combine(folder, "pantalla-remate-receptor.png")) : 0;
+
+            LifePresenter auction = Late(definition.LawsuitMonths);
+            MistakesLife.Core.Worlds.World auctionWorld = auction.Session.World;
+            MistakesLife.Core.Characters.Character owner = auctionWorld.Player;
+            for (int tries = 0; tries < 4 && owner.ForeclosedHome == null && owner.Home?.Foreclosure != null; tries++)
+            {
+                // El remate llega ya (puede quedar desierto: se vuelve a fijar para esta semana).
+                owner.Home.Foreclosure.AuctionWeek = auctionWorld.Date.TotalWeeks;
+                MistakesLife.Core.Economy.HomeForeclosureRules.Week(auctionWorld, content, owner);
+            }
+
+            if (owner.ForeclosedHome == null)
+            {
+                Debug.LogWarning("Capturas: el remate no se adjudicó; no salen la liquidación ni la videollamada.");
+                return count;
+            }
+
+            count += CaptureScreen(content, auction, false, Path.Combine(folder, "pantalla-vivienda-rematada.png"), housing: "rematada", housingCommune: communeId);
+            count += WaitForMoment(auction, "evento.chile.remate.videollamada") ? CaptureScreen(content, auction, false, Path.Combine(folder, "pantalla-remate-videollamada.png")) : 0;
             return count;
         }
 
@@ -2714,6 +2775,73 @@ namespace MistakesLife.Unity.Editor
             MiTuboScreen.ScrollForCapture = string.Empty;
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu.png"), phone: PhoneCapture.MiTuboProfile);
+            count += MiTuboStudio(content, folder, life);
+            return count;
+        }
+
+        /// <summary>
+        /// MiTubo parte 2 (tu canal y crear, paquete Creador de contenido): la misma vida compra el
+        /// paquete. Abrir tu canal; el estudio en sus 5 pasos (categoría, la carta de idea, cómo lo
+        /// haces, la miniatura, el título); ¡Subido!; y tu canal con sus videos un mes después.
+        /// </summary>
+        private static int MiTuboStudio(ContentDatabase content, string folder, LifePresenter life)
+        {
+            var world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            life.Session.OwnedPacks.Add(MistakesLife.Core.Devices.MiTuboStudioRules.CreatorPack);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-abrir-canal.png"), phone: PhoneCapture.MiTuboProfile);
+            if (!life.OpenMiTuboChannel(0))
+            {
+                Debug.LogWarning("Capturas: no se pudo abrir el canal de MiTubo; no salen las del estudio.");
+                return count;
+            }
+
+            // Dos videos de antes, para que tu canal tenga historia (con tiempo libre de sobra).
+            foreach (string idea in new[] { "mitubo.idea.cocina.primera_vez", "mitubo.idea.cocina.almuerzo_barato" })
+            {
+                player.FreeTime = null;
+                life.PublishMiTubo(new MistakesLife.Core.Devices.MiTuboDraft { CategoryId = "mitubo.cat.cocina", IdeaId = idea, Title = 1, Thumbnail = 1 });
+                AdvanceSettled(life, content, 5);
+            }
+
+            player.FreeTime = null;
+            MiTuboScreen.StudioForCapture(1, new MistakesLife.Core.Devices.MiTuboDraft());
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-crear-1.png"), phone: PhoneCapture.MiTuboStudio);
+            var draft = new MistakesLife.Core.Devices.MiTuboDraft { CategoryId = "mitubo.cat.cocina" };
+            MiTuboScreen.StudioForCapture(2, draft);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-crear-2.png"), phone: PhoneCapture.MiTuboStudio);
+            draft = new MistakesLife.Core.Devices.MiTuboDraft { CategoryId = "mitubo.cat.cocina", IdeaId = "mitubo.idea.cocina.receta_abuela" };
+            var family = MistakesLife.Core.Devices.MiTuboStudioRules.Partner(world, player, "familia");
+            if (family == null)
+            {
+                draft.IdeaId = "mitubo.idea.cocina.almuerzo_barato";
+            }
+            else
+            {
+                draft.WithId = family.Id;
+            }
+
+            MiTuboScreen.StudioForCapture(3, draft);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-crear-3.png"), phone: PhoneCapture.MiTuboStudio);
+            draft.Thumbnail = 1;
+            MiTuboScreen.StudioForCapture(4, draft);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-crear-4.png"), phone: PhoneCapture.MiTuboStudio);
+            draft.Title = 1;
+            MiTuboScreen.StudioForCapture(5, draft);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-crear-5.png"), phone: PhoneCapture.MiTuboStudio);
+
+            MiTuboPublishedView published = life.PublishMiTubo(draft);
+            if (!published.Done)
+            {
+                Debug.LogWarning("Capturas: no se pudo publicar en MiTubo (" + published.Refusal + "); no sale ¡Subido!.");
+                return count;
+            }
+
+            MiTuboScreen.StudioForCapture(6, draft, published);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-subido.png"), phone: PhoneCapture.MiTuboStudio);
+            AdvanceSettled(life, content, 3);
+            MiTuboScreen.StartStudio();
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-canal.png"), phone: PhoneCapture.MiTuboProfile);
             return count;
         }
 
@@ -4056,6 +4184,7 @@ namespace MistakesLife.Unity.Editor
             MiTuboHome,
             MiTuboWatch,
             MiTuboProfile,
+            MiTuboStudio,
             InstanteHome,
             InstanteProfile,
             InstanteAsBoss,
@@ -4206,10 +4335,11 @@ namespace MistakesLife.Unity.Editor
                             : phone == PhoneCapture.MercadoCard ? MercadoScreen.Page.Card
                             : phone == PhoneCapture.MercadoBuy ? MercadoScreen.Page.Buy : MercadoScreen.Page.Yours, _mercadoInstrument);
                     }
-                    else if (phone == PhoneCapture.MiTuboHome || phone == PhoneCapture.MiTuboWatch || phone == PhoneCapture.MiTuboProfile)
+                    else if (phone == PhoneCapture.MiTuboHome || phone == PhoneCapture.MiTuboWatch || phone == PhoneCapture.MiTuboProfile || phone == PhoneCapture.MiTuboStudio)
                     {
                         screen.OpenMiTuboForCapture(phone == PhoneCapture.MiTuboHome ? MiTuboScreen.Page.Home
-                            : phone == PhoneCapture.MiTuboWatch ? MiTuboScreen.Page.Watch : MiTuboScreen.Page.Profile, _mituboVideo);
+                            : phone == PhoneCapture.MiTuboWatch ? MiTuboScreen.Page.Watch
+                            : phone == PhoneCapture.MiTuboStudio ? MiTuboScreen.Page.Studio : MiTuboScreen.Page.Profile, _mituboVideo);
                     }
                     else if (phone == PhoneCapture.InstanteHome || phone == PhoneCapture.InstanteProfile || phone == PhoneCapture.InstanteAsBoss)
                     {
