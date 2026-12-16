@@ -30,6 +30,22 @@ namespace MistakesLife.Core.Content
         [JsonProperty("rasgo")]
         public string? Trait { get; set; }
 
+        /// <summary>
+        /// Para grabar videos de esta categoría en tu canal (paquete Creador de contenido), una
+        /// condición del lenguaje de condiciones que la abre, opcional: sin ella está abierta. Por
+        /// ejemplo deporte con <c>jugador.en_horario('actividad.deporte') >= 2</c>. Mientras no se
+        /// cumple sale con candado y el texto de <see cref="OpenTextKey"/> (lo que falta).
+        /// </summary>
+        [JsonProperty("abrir")]
+        public string? OpenCondition { get; set; }
+
+        /// <summary>La clave del texto de lo que falta para abrirla ("Ve al gimnasio dos veces por semana").</summary>
+        [JsonProperty("abrir_texto")]
+        public string? OpenTextKey { get; set; }
+
+        [JsonIgnore]
+        public Scripting.Expression? CompiledOpenCondition { get; set; }
+
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
     }

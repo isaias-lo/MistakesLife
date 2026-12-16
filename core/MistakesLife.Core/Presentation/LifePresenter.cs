@@ -2513,6 +2513,11 @@ namespace MistakesLife.Core.Presentation
                 doors.Add(new BankDoorView(BankDoorView.Credit, T("ui.banco.puerta.credito"), fact, late || player.Delinquent));
             }
 
+            if (DividendDoor(player) is BankDoorView dividend)
+            {
+                doors.Add(dividend);
+            }
+
             SavingsView? savings = Savings();
             if (savings != null)
             {

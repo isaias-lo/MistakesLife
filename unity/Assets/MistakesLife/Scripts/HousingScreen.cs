@@ -32,6 +32,8 @@ namespace MistakesLife.Unity
             Person,
             Rent,
             Sell,
+            Dividend,
+            Auctioned,
         }
 
         /// <summary>Lo que se ve de una lista antes de "Ver más" (regla de forma 4).</summary>
@@ -136,6 +138,12 @@ namespace MistakesLife.Unity
                 case "vender":
                     Go(Page.Sell);
                     break;
+                case "dividendo":
+                    Go(Page.Dividend);
+                    break;
+                case "rematada":
+                    Go(Page.Auctioned);
+                    break;
                 default:
                     Go(Page.Home);
                     break;
@@ -214,13 +222,23 @@ namespace MistakesLife.Unity
                     break;
                 case Page.Rent:
                 case Page.Sell:
+                case Page.Dividend:
+                case Page.Auctioned:
                     if (_page == Page.Rent)
                     {
                         DrawRent(presenter);
                     }
-                    else
+                    else if (_page == Page.Sell)
                     {
                         DrawSell(presenter);
+                    }
+                    else if (_page == Page.Dividend)
+                    {
+                        DrawDividend(presenter);
+                    }
+                    else
+                    {
+                        DrawAuctioned(presenter);
                     }
 
                     // Cada hoja de la app empieza arriba, con tu aviso o tu casa a la vista.
@@ -255,6 +273,12 @@ namespace MistakesLife.Unity
             if (presenter.SoldHome() is SoldHomeView sold && sold.Recent)
             {
                 Pieces.Door(_body, presenter.Text("ui.vender.pagina.vendida"), sold.Heading, false, () => Go(Page.Sell));
+            }
+
+            // La casa que te remataron hace poco (D7b-3d): su liquidación y su última foto.
+            if (presenter.AuctionedHome() is AuctionedHomeView auctioned && auctioned.Recent)
+            {
+                Pieces.Door(_body, presenter.Text("ui.remate.pagina.rematada"), auctioned.Heading, true, () => Go(Page.Auctioned));
             }
 
             LeaseView? lease = presenter.CurrentLease();
@@ -318,6 +342,13 @@ namespace MistakesLife.Unity
             }
 
             Pieces.Row(_body, owned.LivesLabel);
+
+            // Si dejaste de pagar el dividendo (D7b-3d): la puerta en rojo, primero, con cómo va.
+            if (presenter.HomeForeclosure() is HomeForeclosureView late)
+            {
+                Pieces.Door(_body, presenter.Text(late.Auctioned ? "ui.remate.pagina.rematada" : "ui.remate.pagina.dividendo"), late.DoorFact, true,
+                    () => Go(late.Auctioned ? Page.Auctioned : Page.Dividend));
+            }
 
             // Dos puertas (D7b-3c): Arrendarla y Venderla, cada una con su dato.
             if (owned.RentDoor.Length > 0)

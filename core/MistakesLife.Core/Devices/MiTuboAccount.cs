@@ -45,6 +45,9 @@ namespace MistakesLife.Core.Devices
         /// <summary>Si ya viste el aviso de que crear tu canal viene con el paquete Creador de contenido (se muestra una sola vez).</summary>
         public bool LockSeen { get; internal set; }
 
+        /// <summary>Tu canal (paquete Creador de contenido), o null si no lo has abierto.</summary>
+        public MiTuboStudio? Studio { get; internal set; }
+
         /// <summary>La semana (desde el inicio de los tiempos) en que abriste la app por última vez: los videos de tu gente más nuevos son avisos.</summary>
         public int LastOpenedWeek { get; internal set; }
     }

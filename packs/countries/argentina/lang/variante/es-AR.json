@@ -970,5 +970,11 @@
   "opcion.nace.curva_evaluacion.defender": "Defendés al equipo ante la gerencia.",
   "opcion.nace.reencuentro_organizar.organizar": "Lo organizás vos: lugar, lista y karaoke.",
   "opcion.nace.reencuentro_organizar.ir": "No lo organizás, pero vas.",
-  "opcion.nace.reencuentro_organizar.sticker": "Mandás un sticker de aplausos y no vas."
+  "opcion.nace.reencuentro_organizar.sticker": "Mandás un sticker de aplausos y no vas.",
+  "ui.plata_historia.empiezas": "Empezás con {0}",
+  "ui.plata_historia.tendras": "A los 18 vas a tener {0}",
+  "ui.plata_historia.testamento": "{0} firma su testamento {1}: su parte libre, para vos.",
+  "ui.plata_historia.muere_te_eligio": "muere {0} y en su testamento te elige a vos.",
+  "ui.plata_historia.administra": "{0} lo administra por vos hasta que cumplas 18.",
+  "ui.plata_historia.cumples": "Cumplís 18 y pasa a tu cuenta. Es tuyo."
 }
