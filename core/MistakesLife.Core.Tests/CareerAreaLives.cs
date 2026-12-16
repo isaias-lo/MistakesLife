@@ -602,6 +602,78 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Vitrina parte 3: lo que solo pasa cuando el jugador toca un botón de Vitrina (el simulador no
+        /// lo hace). Un niño de 13 con mamá estricta pide permiso para Instante; alguien de 16 borra
+        /// Instante y vive el mes sin ella; y alguien con pareja borra Flechazo y vive el año.
+        /// </summary>
+        public static HashSet<string> VitrinaLifeEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            int asked = 0;
+            for (ulong seed = 3400; seed < 3480 && asked < lives; seed++)
+            {
+                var session = new LifeSession(content, seed, "pais.chile");
+                Character? parent = Devices.AppStoreRules.Guardian(session.World, session.World.Player);
+                if (parent == null || parent.Personality.Conscientiousness < Devices.AppStoreRules.StrictParent)
+                {
+                    continue;
+                }
+
+                Play(session, 13);
+                Character kid = session.World.Player;
+                if (!kid.IsAlive || session.Pending != null)
+                {
+                    continue;
+                }
+
+                if (kid.Phone == null)
+                {
+                    Devices.PhoneRules.GivePhone(session.World, content, kid);
+                }
+
+                Content.AppDefinition instante = content.App("app.instante")!;
+                if (Devices.AppStoreRules.NeedsPermission(session.World, content, kid, instante) && session.AskParentForApp(instante.Id))
+                {
+                    seen.Add(session.Pending!.EventId);
+                    asked++;
+                }
+            }
+
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3500 + (ulong)i, "pais.chile");
+                Play(session, 28);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || session.Pending != null)
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                if (player.Phone == null)
+                {
+                    Effect.Parse("jugador.dar_celular()").Apply(scope);
+                }
+
+                if (!Expression.Parse("jugador.pareja != nada").IsTrue(scope))
+                {
+                    Effect.Parse("jugador.formar_pareja()").Apply(scope);
+                }
+
+                Effect.Parse("jugador.instalar_app('app.instante')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.flechazo')").Apply(scope);
+                session.UninstallApp("app.instante");
+                session.UninstallApp("app.flechazo");
+                int before = world.EventHistory.Count;
+                PlayUntilWeek(session, 29 * GameDate.WeeksPerYear);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Vidas de 30 años en Chile y Argentina que dejan listo su testamento (idea 18: el simulador no lo hace), para
         /// los momentos de firmarlo en la notaría o escribanía y de puño y letra.
         /// </summary>
