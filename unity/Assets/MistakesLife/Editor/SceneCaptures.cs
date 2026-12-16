@@ -755,6 +755,7 @@ namespace MistakesLife.Unity.Editor
 
             // Lo que puedes hacer con el tiempo parado: Estudios a los 14, con las tardes libres del mes.
             count += Actions(content, folder);
+            count += InheritedAsChild(content, folder);
 
             // Tu gente: la lista de cercanos y conocidos, y la ficha de una persona.
             count += People(content, folder);
@@ -3528,6 +3529,48 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>
+        /// "Tu plata tiene historia" (herencia F2c-2b, boceto C): a los 13 muere su mamá, que a sus 8 años firmó su
+        /// testamento en la notaría dejándole su parte libre. La ficha dice quién lo administra y la historia de esa
+        /// plata hasta que pase a su cuenta a los 18.
+        /// </summary>
+        private static int InheritedAsChild(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, null, 13) || life.Phase != LifePhase.Living)
+            {
+                return 0;
+            }
+
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            MistakesLife.Core.Characters.Character? deceased = player.MotherId is int mom && world.TryGetCharacter(mom, out MistakesLife.Core.Characters.Character? mother) ? mother : null;
+            if (deceased == null || !deceased.IsAlive)
+            {
+                Debug.LogWarning("Capturas: la vida no tiene mamá viva a los 13; no sale pantalla-herencia-historia.png.");
+                return 0;
+            }
+
+            deceased.Money = 12400000m;
+            deceased.Will = new MistakesLife.Core.Economy.Will(player.BirthDate.AddWeeks(8 * MistakesLife.Core.Time.GameDate.WeeksPerYear), "notaria")
+            {
+                FreeToId = player.Id,
+                Reason = "acompano",
+                AgeAtSigning = deceased.AgeInYears(world.Date) - 5,
+            };
+            deceased.Die(world.Date);
+            MistakesLife.Core.Economy.InheritanceSettlement.Settle(world, content, deceased);
+            MistakesLife.Core.Life.PaperSystem.Update(world, content, player);
+            int paper = player.Papers.FindLastIndex(p => p.Kind == MistakesLife.Core.Life.PaperRules.Inheritance);
+            if (paper < 0 || life.MoneyStory() == null)
+            {
+                Debug.LogWarning("Capturas: la herencia de la mamá no quedó guardada hasta los 18; no sale pantalla-herencia-historia.png.");
+                return 0;
+            }
+
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-herencia-historia.png"), folderPaper: paper, folderScroll: life.MoneyStory()!.Title);
+        }
+
+        /// <summary>
         /// La carta de la tarea del mes (ronda 2 del hilo de pantallas sin vida, ideas 15 y 16): con el
         /// sello de la pega, la respuesta rápida que avisa que puede salir con errores, y la carta dada
         /// vuelta con cómo salió. Avanza hasta que llegue el momento de una tarea (contestando lo demás).
@@ -4235,7 +4278,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null)
         {
             if (!_keepVitrina)
             {
@@ -4410,7 +4453,7 @@ namespace MistakesLife.Unity.Editor
 
                 if (folderPaper >= -1)
                 {
-                    screen.OpenFolderForCapture(folderPaper == -1 ? (int?)null : folderPaper);
+                    screen.OpenFolderForCapture(folderPaper == -1 ? (int?)null : folderPaper, folderScroll);
                 }
 
                 if (will > 0)
