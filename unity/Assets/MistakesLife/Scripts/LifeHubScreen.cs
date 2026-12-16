@@ -427,6 +427,11 @@ namespace MistakesLife.Unity
             layout.padding = new RectOffset(14, 14, 4, 4);
             layout.childControlWidth = true;
             layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            LayoutElement size = stamp.gameObject.AddComponent<LayoutElement>();
+            size.flexibleWidth = 0f;
+            size.flexibleHeight = 0f;
             TextMeshProUGUI label = UiFactory.Label(stamp, text, TextSize.Note, Theme.LifeHubStamp, FontStyles.Bold, Face.Mono);
             label.textWrappingMode = TextWrappingModes.NoWrap;
         }
@@ -451,6 +456,8 @@ namespace MistakesLife.Unity
             center.childForceExpandHeight = false;
 
             RectTransform card = UiFactory.Column(_card, "Carta de " + action.Verb, 0, 0, Theme.LifeHubCard);
+            LayoutElement cardSize = card.gameObject.AddComponent<LayoutElement>();
+            cardSize.flexibleHeight = 0f;
             card.gameObject.AddComponent<RectMask2D>();
             RectTransform band = UiFactory.Column(card, "Franja", 0, 4, Theme.LifePlace(place.Id));
             band.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 26, 26);
