@@ -21,6 +21,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Tus metas de ahorro.</summary>
         public const string Savings = "ahorro";
 
+        /// <summary>El dividendo de tu casa: al día o atrasado, con el camino al remate (D7b-3d).</summary>
+        public const string Dividend = "dividendo";
+
         public BankDoorView(string id, string title, string fact, bool bad)
         {
             Id = id;
