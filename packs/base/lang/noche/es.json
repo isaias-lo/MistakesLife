@@ -107,5 +107,6 @@
   "ui.noche.barrio.que_hacer": "Lo que puedes hacer",
   "ui.noche.barrio.consejo.vuelta": "Volver en {0} desde el carrete: unos {1}, sin esperar en la calle.",
   "ui.noche.barrio.consejo.mudarte": "Mirar arriendos en un barrio con más luz y menos paraderos solos.",
-  "ui.noche.barrio.consejo.independizarte": "Cuando te vayas de la casa, mirar barrios con más luz y menos paraderos solos."
+  "ui.noche.barrio.consejo.independizarte": "Cuando te vayas de la casa, mirar barrios con más luz y menos paraderos solos.",
+  "ui.noche.barrio.boton.vuelta": "Volver en {0} de ahora en adelante"
 }

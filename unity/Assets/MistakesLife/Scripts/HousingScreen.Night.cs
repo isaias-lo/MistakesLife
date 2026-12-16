@@ -45,6 +45,18 @@ namespace MistakesLife.Unity
 
             Section(night.TipsTitle);
             Pieces.CauseList(_body, night.Tips.Select(t => (t, false)).ToList());
+            if (night.RideId.Length > 0)
+            {
+                // Un toque: queda como tu costumbre de noche y el consejo desaparece.
+                Pieces.Button(_body, night.RideButton, ButtonKind.Secondary, () =>
+                {
+                    if (presenter.ChooseNightRide(night.RideId))
+                    {
+                        Sounds.Play(Sound.PencilTap);
+                        Redraw();
+                    }
+                });
+            }
 
             if (ScrollToNightForCapture)
             {

@@ -62,7 +62,8 @@ namespace MistakesLife.Core.Tests
             NightNeighborhoodView night = presenter.NightNeighborhood()!;
 
             Assert.NotNull(night);
-            Assert.StartsWith(presenter.Text("lugar.calle"), night.Heading);
+            Assert.Equal(presenter.Text(player.Residence!.CommuneId), night.Heading);
+            Assert.Equal("vuelta.cabify", night.RideId);
             Assert.Contains("2", night.Summary);
             Assert.Equal(2, night.Incidents.Count);
             Assert.StartsWith(presenter.Text("ui.noche.barrio.tipo.hurto"), night.Incidents[0]);
@@ -84,6 +85,26 @@ namespace MistakesLife.Core.Tests
             NightNeighborhoodView night = new LifePresenter(session).NightNeighborhood()!;
 
             Assert.Single(night.Tips);
+        }
+
+        [Fact]
+        public void ElegirVolverEnLoMasSeguro_QuedaDeCostumbre_YElConsejoSeVa()
+        {
+            LifeSession session = Adult();
+            Character player = session.World.Player;
+            player.NightRide = "vuelta.caminar";
+            Write(session, "diario.chile.noche.asalto");
+            Write(session, "diario.chile.noche.asalto");
+            var presenter = new LifePresenter(session);
+            NightNeighborhoodView before = presenter.NightNeighborhood()!;
+
+            Assert.True(presenter.ChooseNightRide(before.RideId));
+
+            Assert.Equal("vuelta.cabify", player.NightRide);
+            NightNeighborhoodView after = presenter.NightNeighborhood()!;
+            Assert.Empty(after.RideId);
+            Assert.Single(after.Tips);
+            Assert.False(presenter.ChooseNightRide("vuelta.auto"));
         }
 
         [Fact]

@@ -11,8 +11,10 @@ namespace MistakesLife.Core.Presentation
     public sealed class NightNeighborhoodView
     {
         public NightNeighborhoodView(string tag, string heading, string summary, IReadOnlyList<string> incidents,
-            string tipsTitle, IReadOnlyList<string> tips, YearPhotoView? photo)
+            string tipsTitle, IReadOnlyList<string> tips, YearPhotoView? photo, string rideId, string rideButton)
         {
+            RideId = rideId;
+            RideButton = rideButton;
             Tag = tag;
             Heading = heading;
             Summary = summary;
@@ -25,7 +27,7 @@ namespace MistakesLife.Core.Presentation
         /// <summary>"▲ Tu barrio de noche": la marca de algo malo, con palabra y no solo color.</summary>
         public string Tag { get; }
 
-        /// <summary>Dónde pasó la última vez y en qué comuna ("En el paradero · Puente Alto").</summary>
+        /// <summary>Tu comuna ("Puente Alto"); el lugar de la última vez va bajo la foto, no se repite aquí.</summary>
         public string Heading { get; }
 
         /// <summary>"Te pasó 2 veces volviendo de noche desde que vives aquí. La última: hace 3 meses."</summary>
@@ -42,5 +44,14 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>El lugar de la última vez en 3D, contigo; null si ese lugar no tiene modelo.</summary>
         public YearPhotoView? Photo { get; }
+
+        /// <summary>
+        /// La forma de volver más segura que puedes dejar como costumbre con un toque
+        /// (<see cref="LifePresenter.ChooseNightRide"/>); vacío si ya vuelves así.
+        /// </summary>
+        public string RideId { get; }
+
+        /// <summary>"Volver en Cabify de ahora en adelante"; vacío si no hay <see cref="RideId"/>.</summary>
+        public string RideButton { get; }
     }
 }
