@@ -312,8 +312,8 @@ namespace MistakesLife.Unity
             LifePresenter presenter = frame.Presenter;
             if (app.Status == AppStoreStatus.Installed)
             {
+                // Solo "La tienes" con su marca: la frase larga repetía lo mismo (revisión crítica, punto 7).
                 StatusLine(frame.Body, app);
-                Muted(frame.Body, presenter.Text("ui.vitrina.la_tienes")).alignment = TextAlignmentOptions.Center;
                 if (app.CanUninstall)
                 {
                     // Lo que cambia se lee antes de tocar (idea 10): borrar una red da ánimo y tiempo libre.

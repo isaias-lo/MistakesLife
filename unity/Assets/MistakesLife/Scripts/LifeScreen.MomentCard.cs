@@ -24,6 +24,9 @@ namespace MistakesLife.Unity
     {
         private const int GroupFaceWidth = 84;
         private const int CardFaceWidth = 96;
+
+        /// <summary>El logo chico de la app arriba de una carta que también lleva cara.</summary>
+        private const int AppTagSize = 72;
         private const int ChoiceIcon = 60;
         private const int CardMargin = 40;
         private const int CardTop = 150;
@@ -378,6 +381,14 @@ namespace MistakesLife.Unity
             {
                 // El sello del lugar: con su dibujo y su nombre se sabe de qué se trata sin leer.
                 SealTag(body, card);
+            }
+            else if (card.AppId.Length > 0 && pending.PersonId.HasValue && AppLogos.ForApp(card.AppId) is string appLogo)
+            {
+                // La carta de una app con alguien (pedirle permiso a tu mamá en Vitrina): su cara va abajo
+                // y el logo de la app arriba, para saber de qué app se trata sin leer.
+                RectTransform appLine = Pieces.Line(body, "App");
+                appLine.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+                Pieces.AppLogo(appLine, appLogo, AppTagSize);
             }
 
             RectTransform head = Pieces.Line(body, "Quien y que");
