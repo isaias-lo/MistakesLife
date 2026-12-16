@@ -4907,6 +4907,7 @@ namespace MistakesLife.Core.Presentation
                 .ToList();
 
             string? blocked = !searching ? T("ui.vacante.no_buscas") : left <= 0 ? T("ui.vacante.sin_postulaciones") : null;
+            bool installed = player.Phone != null && player.Phone.Has(portal.AppId);
             return new JobPortalView(
                 portal.AppId,
                 T(portal.AppId),
@@ -4921,8 +4922,16 @@ namespace MistakesLife.Core.Presentation
                 sorted,
                 applications,
                 applications.Count(a => a.Kind == JobApplicationState.Called),
-                applications.Count(a => a.Kind == JobApplicationState.Rejected));
+                applications.Count(a => a.Kind == JobApplicationState.Rejected))
+            {
+                Installed = installed,
+                WebAddress = T("web." + portal.Brand),
+                ShowAppBanner = !installed && !player.HasFlag(JobPortalRules.WebBannerClosedFlag),
+            };
         }
+
+        /// <summary>Cierra la franja "Mejor en la app" de la página web del portal (sale una sola vez).</summary>
+        public void CloseJobPortalWebBanner() => Session.CloseJobPortalWebBanner();
 
         /// <summary>El rubro de los avisos sin carrera (los de las empresas del país).</summary>
         public const string RubroGeneral = "general";

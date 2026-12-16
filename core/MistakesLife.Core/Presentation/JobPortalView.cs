@@ -31,6 +31,22 @@ namespace MistakesLife.Core.Presentation
 
         public string AppId { get; }
 
+        /// <summary>
+        /// Si tienes la app en el celular. Sin ella, "Tu búsqueda" abre el portal en el navegador,
+        /// como una página web sencilla (acordado con Isaias el 14-12-2026): la misma cuenta y los
+        /// mismos avisos, pero sin el globo de lo nuevo (la web no avisa).
+        /// </summary>
+        public bool Installed { get; internal set; } = true;
+
+        /// <summary>La dirección de la página web del portal ("vacante.cl", "laburo.com.ar").</summary>
+        public string WebAddress { get; internal set; } = string.Empty;
+
+        /// <summary>Si la página web muestra la franja "Mejor en la app" (sin la app y sin haberla cerrado).</summary>
+        public bool ShowAppBanner { get; internal set; }
+
+        /// <summary>Dónde lo ves: el nombre de la app, o su dirección web si no la tienes.</summary>
+        public string Where => Installed ? Name : WebAddress;
+
         /// <summary>El nombre de la app en tu país.</summary>
         public string Name { get; }
 

@@ -2533,7 +2533,19 @@ namespace MistakesLife.Unity.Editor
                 return 0;
             }
 
-            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: TeamScreen.TeamPage);
+            // Sin la app del portal, la tarjeta dice "vacante.cl · para ti hoy" (la web); después se baja.
+            int count = 0;
+            _keepVitrina = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda-web.png"), team: TeamScreen.TeamPage);
+            }
+            finally
+            {
+                _keepVitrina = false;
+            }
+
+            return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: TeamScreen.TeamPage);
         }
 
         /// <summary>
@@ -2587,7 +2599,34 @@ namespace MistakesLife.Unity.Editor
                 Settle(life, content, "carrera.software.");
             }
 
-            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + ".png"), phone: PhoneCapture.JobPortal);
+            // Sin la app (14-12-2026): Tu búsqueda abre el portal en la web, como una página sencilla.
+            // Se saca primero, antes de que las capturas bajen las apps de la vida.
+            int count = 0;
+            _keepVitrina = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web.png"), phone: PhoneCapture.JobPortal);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web-aviso.png"), phone: PhoneCapture.JobPosting);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web-postulaciones.png"), phone: PhoneCapture.JobApplications);
+                if (name == "vacante")
+                {
+                    Theme.LightMode = true;
+                    try
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web-claro.png"), phone: PhoneCapture.JobPortal);
+                    }
+                    finally
+                    {
+                        Theme.LightMode = false;
+                    }
+                }
+            }
+            finally
+            {
+                _keepVitrina = false;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + ".png"), phone: PhoneCapture.JobPortal);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-aviso.png"), phone: PhoneCapture.JobPosting);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-postulaciones.png"), phone: PhoneCapture.JobApplications);
             return count;
