@@ -327,6 +327,8 @@ namespace MistakesLife.Unity
         /// </summary>
         private static void StepCategory(Frame frame, MiTuboStudioView studio)
         {
+            // Lo que cuesta, antes de tocar (revisión crítica del 15-12).
+            Muted(frame.Body, frame.Presenter.Text("ui.mitubo.costo_grabar", studio.FreeTime));
             RectTransform row = null!;
             for (int i = 0; i < studio.Categories.Count; i++)
             {
@@ -486,6 +488,19 @@ namespace MistakesLife.Unity
             }).GetComponent<LayoutElement>().flexibleWidth = 1;
             Outlined(buttons, presenter.Text("ui.mitubo.esta") + "  ›", null, Theme.MiTuboAccent, Theme.MiTuboAccent, Theme.MiTuboAccentInk, Border, 40f, 30, true,
                 () => TakeIdea(frame, idea)).GetComponent<LayoutElement>().flexibleWidth = 1;
+            // Publicar ya (revisión crítica del 15-12: menos toques hasta vivirlo): la idea con lo
+            // recomendado (largo, de cerca, con gancho) en un toque; los pasos 3 a 5 quedan para quien quiere elegir.
+            Outlined(frame.Body, presenter.Text("ui.mitubo.publicar_ya"), null, Theme.MiTuboSoft, Theme.MiTuboCard, Theme.MiTuboInk, Border, 40f, 30, true, () =>
+            {
+                _draft.IdeaId = idea.Id;
+                _draft.WithId = idea.With?.Id;
+                _draft.Form = MiTuboStudioRules.FormLong;
+                _draft.Thumbnail = 1;
+                _draft.Title = 1;
+                Publish(frame, presenter);
+            }, "mitubo.crear").GetComponent<LayoutElement>().flexibleWidth = 1;
+            Muted(frame.Body, presenter.Text("ui.mitubo.publicar_ya.nota", studio.FreeTime));
+
             Pieces.DiceButton(frame.Body, presenter.Text("ui.mitubo.al_azar"), () =>
             {
                 // El dado muestra otra carta al azar: nunca elige por ti.
@@ -658,26 +673,30 @@ namespace MistakesLife.Unity
             }
 
             MiTuboChoiceView? form = studio.Forms.FirstOrDefault(f => f.Id == _draft.Form);
-            Big(frame.Body, "mitubo.crear", presenter.Text("ui.mitubo.publicar"), () =>
-            {
-                MiTuboPublishedView published = presenter.PublishMiTubo(_draft);
-                if (!published.Done)
-                {
-                    _refusal = published.Refusal;
-                    frame.Open(Page.Studio, string.Empty);
-                    return;
-                }
-
-                _published = published;
-                _step = 6;
-                Sounds.Play(Sound.Approved);
-                frame.Changed();
-                frame.Open(Page.Studio, string.Empty);
-            });
+            Big(frame.Body, "mitubo.crear", presenter.Text("ui.mitubo.publicar"), () => Publish(frame, presenter));
             if (form != null)
             {
                 Muted(frame.Body, form.Note + " · " + presenter.Text("ui.mitubo.te_quedan", studio.FreeTime));
             }
+        }
+
+        /// <summary>Publica el borrador: ¡Subido!, o vuelve al paso 5 con por qué no se pudo.</summary>
+        private static void Publish(Frame frame, LifePresenter presenter)
+        {
+            MiTuboPublishedView published = presenter.PublishMiTubo(_draft);
+            if (!published.Done)
+            {
+                _refusal = published.Refusal;
+                _step = 5;
+                frame.Open(Page.Studio, string.Empty);
+                return;
+            }
+
+            _published = published;
+            _step = 6;
+            Sounds.Play(Sound.Approved);
+            frame.Changed();
+            frame.Open(Page.Studio, string.Empty);
         }
 
         /// <summary>
