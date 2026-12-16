@@ -2925,7 +2925,7 @@ namespace MistakesLife.Unity.Editor
         /// </summary>
         private static int VitrinaParentalControl(ContentDatabase content, string folder)
         {
-            for (int seed = 3; seed < 60; seed++)
+            for (ulong seed = 3; seed < 60; seed++)
             {
                 var session = new LifeSession(content, seed, "pais.chile");
                 MistakesLife.Core.Characters.Character? parent = MistakesLife.Core.Devices.AppStoreRules.Guardian(session.World, session.World.Player);
