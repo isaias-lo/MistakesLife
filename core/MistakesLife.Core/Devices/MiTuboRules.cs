@@ -547,7 +547,7 @@ namespace MistakesLife.Core.Devices
             return player.MiTubo ??= new MiTuboAccount();
         }
 
-        private static IEnumerable<string> Careers(Character character)
+        internal static IEnumerable<string> Careers(Character character)
         {
             if (character.Studies != null)
             {
@@ -565,7 +565,7 @@ namespace MistakesLife.Core.Devices
             }
         }
 
-        private static int TraitOf(Personality personality, string trait) => trait switch
+        internal static int TraitOf(Personality personality, string trait) => trait switch
         {
             "apertura" => personality.Openness,
             "responsabilidad" => personality.Conscientiousness,
