@@ -1595,7 +1595,7 @@ La cita es un momento con `"fecha": "cita_flechazo"`, `"con": "flechazo"` y el `
 
 ## MiTubo (mitubo/)
 
-MiTubo es la app de videos del celular (parte 1, la gratis: bocetos v3 aprobados por Isaias el 11-12-2026, https://claude.ai/artifact/WacP9yAFWyrTnQEroVPCps). Llega con el primer celular. **Ver es libre a cualquier edad**; desde los 13 años, con cuenta, se da me gusta, se suscribe, comenta y comparte por Mensajito; desde los 18, se apoya con plata. Crear tu canal viene con el paquete Creador de contenido (más adelante): sin paquete, el botón "Crear tu canal" avisa una sola vez y desaparece.
+MiTubo es la app de videos del celular (parte 1, la gratis: bocetos v3 aprobados por Isaias el 11-12-2026, https://claude.ai/artifact/WacP9yAFWyrTnQEroVPCps). Llega con el primer celular. **Ver es libre a cualquier edad**; desde los 13 años, con cuenta, se da me gusta, se suscribe, comenta y comparte por Mensajito; desde los 18, se apoya con plata. Crear tu canal viene con el paquete Creador de contenido (ver "Tu canal y crear" abajo): sin paquete, el botón "Crear tu canal" avisa una sola vez y desaparece.
 
 **Los videos de tu gente son de personas reales del juego** (`Devices.MiTuboSystem`): a cada persona de tu vida que ve lo que subes a Instante para "Todos" se le mira una vez, al cumplir 13 años o al conocerla, si tiene canal (12 % antes de los 25, 6 % hasta los 40, 3 % hasta los 60, 1 % después: **estimación**, no hay cifra pública). Su canal elige el tema que más le interesa (su carrera y su carácter) y sube un video cada cinco semanas más o menos; cada video junta sus vistas en cuatro semanas, con me gusta (2-6 % de las vistas) y comentarios (0,3-1 %) (**estimaciones**). Casi todos los canales son chicos (Bärtl 2018: 3 % de los canales se lleva el 85 % de las vistas). Lo que haces en su video le llega: me gusta +1 de cariño, suscribirte +2, compartirlo +2 (y una vista), apoyarlo +4 y +1 de confianza (le llega el 70 %, como en Super Thanks). Comentar tiene tres formas: apoyar (+3 de cariño), bromear (se ríe si te tiene 55 o más de cariño; si no, +3 de rencor) o dar un consejo (lo agradece si confía en ti 55 o más o es muy amable; si no, +3 de rencor). La respuesta queda guardada tal como te la dio.
 
@@ -1619,6 +1619,23 @@ Un paquete trae sus categorías, canales de desconocidos, videos para tu gente y
 - `rasgo`: opcional, uno de `apertura`, `responsabilidad`, `extraversion`, `amabilidad`, `neuroticismo`.
 - Todo tema necesita videos para tu gente y al menos un comentario amable de desconocidos. Los comentarios sin `categoria` son los de tu gente; `feo` marca uno feo (sale con ⚠).
 - Los montos para apoyar van en el país: `"mitubo": { "aportes": [1000, 2000, 5000] }` en `economia` (pesos de hoy, se reajustan con los precios).
+
+### Tu canal y crear (parte 2, paquete Creador de contenido)
+
+Con el paquete Creador de contenido (US$3,99, se compra afuera de la vida: `LifeSession.OwnedPacks` con `paquete.creador`) y cuenta (13+), el jugador abre su canal con uno de tres nombres (`mitubo.nombre_canal.propio` y los de sus dos temas favoritos, con `{0}` = su nombre) y graba en 5 toques (`Devices.MiTuboStudioRules`): categoría → carta de idea → largo y con quién → miniatura → título (honesto, con gancho o clickbait) y publicar. Grabar gasta tiempo libre del mes: corto 1, largo 2, serie de 3 partes 4. Los cortos se descubren con 5 videos, las series con 3 videos seguidos del mismo tema, colaborar (grabar con gente de tu vida que tiene canal) con 100 suscriptores, y una combinación de tema y compañía queda con ★ cuando a un video le va mejor que a los anteriores (+0,1 de calidad la próxima vez). Quien sale contigo tiene que tenerte 35 o más de cariño (si no, no quiere salir); grabar juntos sube 2 de cariño a los dos. Anuncios solo desde los 18. "Esperar a fin de mes" deja el video programado para la última semana del mes. La racha cuenta los meses seguidos con al menos un video. Las vistas salen de lo que llega (40 + 12 % de tus suscriptores), los clics (título y miniatura), lo que se busca y la competencia de la idea, la calidad (sabes del tema +0,2, te sale natural +0,1, sale alguien +0,1), el largo (un corto se ve tres veces más) y la suerte; uno de cada cien se hace viral (×20). Todo **estimación** del juego. Las metas del programa de socios (1.000 suscriptores y 4.000 horas vistas en 12 meses) se muestran desde ya; cobrar llega en la parte 5. `jugador.tiene_canal` dice si abrió su canal (la escena muestra el trípode con aro de luz, `escena.casa.tripode_aro`).
+
+Cada categoría trae sus cartas de idea en `ideas` (al menos una que no pida a nadie), y puede cerrarse con `abrir` (una condición) y `abrir_texto` (la clave de cómo se abre):
+
+```json
+{
+  "categorias": [ { "id": "mitubo.cat.deporte", "icono": "🏃", "abrir": "jugador.en_horario('actividad.deporte') >= 2", "abrir_texto": "mitubo.cat.deporte.abrir" } ],
+  "ideas": [ { "id": "mitubo.idea.cocina.receta_abuela", "categoria": "mitubo.cat.cocina", "con": "familia", "se_busca": 4, "competencia": 3, "riesgo": "privacidad" } ]
+}
+```
+
+- El id empieza con `mitubo.idea.` y es la clave del texto de la idea; también lleva `<id>.detalle` y sus tres títulos `<id>.titulo.0` (honesto), `.1` (con gancho) y `.2` (clickbait).
+- `con`: opcional, `familia`, `pareja` o `amigo` (sale quien de ese tipo más te quiere; si no tienes a nadie así, la carta no sale).
+- `se_busca` y `competencia`: de 1 a 5 (3 si faltan). `riesgo`: opcional, `privacidad` o `conocido` (por ahora es un timbre en la carta; sus consecuencias llegan en la parte 6).
 
 ## La bolsa: Mercado (economia.bolsa)
 

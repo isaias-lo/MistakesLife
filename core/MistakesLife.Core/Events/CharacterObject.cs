@@ -292,6 +292,9 @@ namespace MistakesLife.Core.Events
                 case "descuidado":
                     // D8-E2b: le falta el bloqueo de pantalla o tiene sus claves en el celular (lo que el banco llama culpa grave).
                     return Value.FromBool(MistakesLife.Core.Night.FraudRules.IsCareless(_character));
+                case "tiene_canal":
+                    // MiTubo parte 2: abrió su canal (paquete Creador de contenido).
+                    return Value.FromBool(_character.MiTubo?.Studio != null);
                 case "tiene_acciones":
                     return Value.FromBool(_character.Portfolio != null && _character.Portfolio.Holdings.Any());
                 case "fraude_tenia_cuidado":
