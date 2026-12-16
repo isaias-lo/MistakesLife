@@ -3482,12 +3482,21 @@ namespace MistakesLife.Unity.Editor
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-juzgado.png"), court: true);
 
-            // Tu vida (opción A, 14-12-2026) en la misma vida a los 30, con su causa abierta: los cinco grupos con
-            // "Te espera", un grupo por dentro, la búsqueda vacía y Tu historia (se abre al tocar tu foto).
+            // Tu vida por lugares (opción A, 16-12-2026) en la misma vida a los 30, con su causa abierta: arriba (tiempo
+            // libre y Cuidarte), Tu barrio y Tu pega, la carta de una acción ("!" la abre) y Papeles; después Tu historia.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida.png"), lifeHub: string.Empty);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida-cuerpo.png"), lifeHub: "cuerpo");
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida-papeles.png"), lifeHub: "papeles");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida-barrio.png"), lifeHub: "barrio");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida-carta.png"), lifeHub: "cuidarte!");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida-papeles.png"), lifeHub: "casa");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-historia.png"), story: true);
+
+            // Tu vida de una niña o un niño de 10: lo que sí puede hacer (su barrio, cuidarse) y lo apagado con su requisito.
+            var child = new LifePresenter(new LifeSession(content, 5, "pais.chile"));
+            if (LiveUntil(child, content, null, 10))
+            {
+                count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-tu-vida-nino.png"), lifeHub: string.Empty);
+            }
+
             return count;
         }
 
@@ -4335,7 +4344,9 @@ namespace MistakesLife.Unity.Editor
 
                 if (lifeHub != null)
                 {
-                    screen.OpenLifeHubForCapture(lifeHub.Length == 0 ? null : lifeHub);
+                    bool card = lifeHub.EndsWith("!", System.StringComparison.Ordinal);
+                    string hubPlace = lifeHub.TrimEnd('!');
+                    screen.OpenLifeHubForCapture(hubPlace.Length == 0 ? null : hubPlace, card);
                 }
 
                 if (story)

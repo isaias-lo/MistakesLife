@@ -13,19 +13,23 @@ using UnityEngine.UI;
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// "Tu vida" (reemplaza a "Más"; opción A aprobada por Isaias el 14-12-2026, bocetos MA2 y MA2b): toda la
-    /// pantalla, sin franja azul ni título grande. Arriba tu foto (abre Tu historia, idea 53), la lupa (idea 52)
-    /// y cerrar; después "Te espera" con lo pendiente de todos los grupos (idea 46) y los cinco grupos fijos, como
-    /// las secciones de BitLife: cada uno con su color, su número rojo, la línea de cómo vas (idea 47) y cuántas
-    /// cosas tiene. Al tocar un grupo se ven sus módulos en subgrupos; lo que todavía no tienes va al final con
-    /// candado y lo que pide la vida real (idea 48), y lo recién abierto llega con el timbre NUEVO una vez (idea 49).
-    /// Solo dibuja lo que da <see cref="LifePresenter.LifeGroups"/>; qué pantalla abre cada módulo lo decide
-    /// <see cref="ModuleChosen"/>.
+    /// "Tu vida" por lugares (opción A elegida por Isaias el 16-12-2026, bocetos de la ronda 2; reemplaza a los cinco
+    /// grupos del 14-12, que eran un menú de menús). Toda la pantalla, sin franja azul: arriba tu foto (abre Tu
+    /// historia), la lupa y cerrar; después tu tiempo libre del mes con sus relojes (idea 65) y lo que quieres en esta
+    /// etapa (idea 58). Luego cada lugar de tu vida con su foto 3D, su color y lo que puedes HACER ahí: una acción se
+    /// toca y sale la carta al centro con lo que cuesta y lo que cambia (idea 60) y "Hacerlo"; una actividad del barrio
+    /// abre el mapa en ese lugar para elegir con quién vas (idea 62); una puerta abre su módulo, con el logo de la app
+    /// si pasa en una (idea 63); lo que todavía no puedes va apagado con su requisito real (idea 59).
+    /// Solo dibuja lo que da <see cref="LifePresenter.LifePlaces"/>.
     /// </summary>
     public sealed class LifeHubScreen
     {
+        /// <summary>Alto de la foto de cada lugar.</summary>
+        private const float PhotoHeight = 300f;
+
         private readonly Transform _parent;
         private readonly Texture _portrait;
+        private readonly PeoplePhotos _faces;
         private RectTransform? _layer;
         private RectTransform _body = null!;
         private RectTransform _searchBox = null!;
@@ -33,35 +37,72 @@ namespace MistakesLife.Unity
         private TextMeshProUGUI _title = null!;
         private TextMeshProUGUI _subtitle = null!;
         private TextMeshProUGUI _closeMark = null!;
+        private RectTransform? _card;
         private LifePresenter? _presenter;
-        private string? _group;
         private bool _searching;
         private string _query = string.Empty;
 
-        public LifeHubScreen(Transform parent, Texture portrait)
+        public LifeHubScreen(Transform parent, Texture portrait, Transform studioOwner)
         {
             _parent = parent;
             _portrait = portrait;
+            _faces = new PeoplePhotos(studioOwner);
         }
 
-        /// <summary>Se llama al tocar un módulo abierto, con su id ("salud", "donde_vives", "testamento"…).</summary>
+        /// <summary>Se llama al tocar una puerta, con el id del módulo ("salud", "donde_vives", "tiempo_libre"…).</summary>
         public Action<string>? ModuleChosen { get; set; }
+
+        /// <summary>Se llama al tocar una actividad del barrio: abre el mapa en ese lugar con esa actividad (lugar, actividad).</summary>
+        public Action<string, string>? PlaceChosen { get; set; }
 
         /// <summary>Se llama al tocar tu foto: abre Tu historia.</summary>
         public Action? PhotoChosen { get; set; }
 
+        /// <summary>Se llama después de hacer una acción (cambió tu tiempo libre, tu plata, tus barras).</summary>
+        public Action? Changed { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
-        /// <summary>Abre Tu vida con los cinco grupos.</summary>
+        /// <summary>Abre Tu vida.</summary>
         public void Show(LifePresenter presenter)
         {
-            Open(presenter, null);
+            Ensure();
+            _presenter = presenter;
+            _searching = false;
+            _query = string.Empty;
+            _search.SetTextWithoutNotify(string.Empty);
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            Draw();
         }
 
-        /// <summary>Abre Tu vida directo en un grupo (desde una línea de "Te espera" y para las capturas).</summary>
-        public void ShowGroup(LifePresenter presenter, string groupId)
+        /// <summary>Para las capturas: baja hasta un lugar ("barrio", "pega") y, si se pide, abre la carta de su primera acción.</summary>
+        public bool PrepareForCapture(string placeId, bool card)
         {
-            Open(presenter, groupId);
+            if (_presenter == null || !IsOpen)
+            {
+                return false;
+            }
+
+            LifePlaceView? place = _presenter.LifePlaces().Places.FirstOrDefault(p => p.Id == placeId);
+            if (place == null)
+            {
+                return false;
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+            Transform? target = _body.Find(place.Title);
+            if (target is RectTransform rect)
+            {
+                _body.anchoredPosition = new Vector2(0f, Mathf.Max(0f, -rect.anchoredPosition.y - rect.rect.height * (1f - rect.pivot.y) - 24f));
+            }
+
+            if (card && place.Rows.FirstOrDefault(r => r.Kind == LifeDoView.ActionKind && r.CanAfford) is LifeDoView action)
+            {
+                ShowCard(_presenter, place, action);
+            }
+
+            return true;
         }
 
         public void Close()
@@ -72,30 +113,23 @@ namespace MistakesLife.Unity
             }
 
             Sounds.Play(Sound.WoodKnock);
+            CloseCard();
             _layer.gameObject.SetActive(false);
         }
 
-        private void Open(LifePresenter presenter, string? groupId)
-        {
-            Ensure();
-            _presenter = presenter;
-            _group = groupId;
-            _searching = false;
-            _query = string.Empty;
-            _search.SetTextWithoutNotify(string.Empty);
-            _layer!.gameObject.SetActive(true);
-            _layer.SetAsLastSibling();
-            Draw();
-        }
-
-        /// <summary>Atrás: de la búsqueda o de un grupo vuelve a los grupos; de los grupos, cierra.</summary>
+        /// <summary>Atrás: de la búsqueda vuelve a los lugares; de los lugares, cierra.</summary>
         private void Back()
         {
-            if (_presenter != null && (_searching || _group != null))
+            if (_card != null)
+            {
+                CloseCard();
+                return;
+            }
+
+            if (_presenter != null && _searching)
             {
                 Sounds.Play(Sound.PageTurn);
                 _searching = false;
-                _group = null;
                 Draw();
                 return;
             }
@@ -107,7 +141,6 @@ namespace MistakesLife.Unity
         {
             Sounds.Play(Sound.PencilTap);
             _searching = !_searching;
-            _group = null;
             _query = string.Empty;
             _search.SetTextWithoutNotify(string.Empty);
             Draw();
@@ -127,34 +160,33 @@ namespace MistakesLife.Unity
             LifePresenter presenter = _presenter;
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
-            LifeGroupsView view = presenter.LifeGroups();
+            LifePlacesView view = presenter.LifePlaces();
             HashSet<string> seen = Seen(presenter, view);
             LifeSnapshot life = presenter.Snapshot();
             _searchBox.gameObject.SetActive(_searching);
-            _closeMark.text = _group != null || _searching ? "‹" : "×";
+            _closeMark.text = _searching ? "‹" : "×";
+            _title.text = presenter.Text("ui.vida.titulo");
+            _subtitle.text = _searching ? presenter.Text("ui.vida.buscar") : presenter.Text("ui.vida.quien", ShortName(life.PlayerName), life.AgeInYears, life.Place);
 
             if (_searching)
             {
-                _title.text = presenter.Text("ui.vida.titulo");
-                _subtitle.text = presenter.Text("ui.vida.buscar");
                 DrawSearch(presenter, view, seen);
-            }
-            else if (_group != null && view.Groups.FirstOrDefault(g => g.Id == _group) is LifeGroupView group)
-            {
-                _title.text = group.Title;
-                _subtitle.text = Count(presenter, group.Count);
-                DrawGroup(presenter, group, seen);
-                MarkSeen(presenter, seen, group.Modules.Where(m => m.IsOpen).Select(m => m.Id));
             }
             else
             {
-                _group = null;
-                _title.text = presenter.Text("ui.vida.titulo");
-                _subtitle.text = presenter.Text("ui.vida.quien", ShortName(life.PlayerName), life.AgeInYears, life.Place);
-                DrawWaiting(presenter, view);
-                foreach (LifeGroupView each in view.Groups)
+                if (view.FreeTime != null)
                 {
-                    GroupCard(presenter, each, each.Modules.Any(m => m.IsOpen && !seen.Contains(m.Id)));
+                    FreeTimeStrip(presenter, view.FreeTime);
+                }
+
+                if (view.Wishes.Count > 0)
+                {
+                    WishesBlock(presenter, view.Wishes);
+                }
+
+                foreach (LifePlaceView place in view.Places)
+                {
+                    PlaceCard(presenter, place, seen);
                 }
 
                 TextMeshProUGUI foot = UiFactory.Label(_body, presenter.Text("ui.vida.pie"), TextSize.Note, Theme.MutedInk);
@@ -164,196 +196,351 @@ namespace MistakesLife.Unity
             LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
         }
 
-        // ─── Los cinco grupos ───
+        // ─── Arriba: tu tiempo libre y lo que quieres ───
 
-        /// <summary>"Te espera": el papel beige con lo pendiente de todos los grupos, cada línea con su motivo.</summary>
-        private void DrawWaiting(LifePresenter presenter, LifeGroupsView view)
+        /// <summary>Tu tiempo libre del mes (idea 65): el reloj rosa con el número y un reloj por cada uno. Se toca y abre "Tu tiempo libre".</summary>
+        private void FreeTimeStrip(LifePresenter presenter, FreeTimeView free)
         {
-            RectTransform card = UiFactory.Column(_body, "Te espera", 36, 14, Theme.Paper);
-            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 30, 34);
-            string kicker = presenter.Text("ui.vida.espera").ToUpperInvariant() + (view.Waiting.Count > 0 ? " · " + view.Waiting.Count : string.Empty);
-            TextMeshProUGUI head = UiFactory.Label(card, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
-            head.characterSpacing = 2f;
-            if (view.Waiting.Count == 0)
+            RectTransform box = UiFactory.Column(_body, "Tu tiempo libre", 0, 12, Theme.LifeHubCard);
+            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 26, 28);
+            RectTransform line = Row(box, "Cuanto te queda", 20);
+            Pieces.FreeTimeChip(line, free.Left.ToString(CultureInfo.InvariantCulture), filled: free.Left > 0, size: TextSize.Title);
+            TextMeshProUGUI label = UiFactory.Label(line, free.Label, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            Chevron(line);
+            if (free.Total > 0)
             {
-                UiFactory.Label(card, presenter.Text("ui.vida.nada_espera"), TextSize.Body, Theme.PaperInk);
-                return;
+                Pieces.FreeTimeClocks(box, free.Left, free.Total, 40);
             }
 
-            foreach (LifeWaitingView waiting in view.Waiting)
+            UiFactory.Label(box, free.Note, TextSize.Note, Theme.MutedInk);
+            Touch(box, () => Choose("tiempo_libre"));
+        }
+
+        /// <summary>Lo que quieres en esta etapa (idea 58): hasta dos deseos en papel, con destacador los que persigues.</summary>
+        private void WishesBlock(LifePresenter presenter, IReadOnlyList<WishView> wishes)
+        {
+            Kicker(presenter.Text("ui.vida.deseos"));
+            foreach (WishView wish in wishes)
             {
-                RectTransform row = Row(card, waiting.Title, 20);
-                row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 8, 8);
-                Icons.Place(row, ModuleIcon(waiting.ModuleId), 52f, Theme.PaperInk);
-                TextMeshProUGUI line = UiFactory.Label(row, $"<b>{waiting.Title}</b> · {waiting.Detail}", TextSize.Body, Theme.PaperInk);
-                line.richText = true;
-                line.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                string module = waiting.ModuleId;
-                Touch(row, () => Choose(module));
+                RectTransform note = UiFactory.Column(_body, "Deseo", 0, 0, Theme.Paper);
+                note.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 22, 24);
+                string text = wish.Highlighted ? "★  " + wish.Text : wish.Text;
+                UiFactory.Label(note, text, TextSize.Body, Theme.PaperInk, wish.Highlighted ? FontStyles.Bold : FontStyles.Normal);
             }
         }
 
-        /// <summary>Un grupo: el lomo de su color con su ícono, el nombre con el número rojo, cómo vas y cuántas cosas tiene.</summary>
-        private void GroupCard(LifePresenter presenter, LifeGroupView group, bool fresh)
+        // ─── Un lugar ───
+
+        /// <summary>
+        /// Un lugar: su foto 3D, la franja de su color con su ícono, nombre, cómo estás ahí y su número rojo; si hay
+        /// alguien (tu jefatura), su cara. Debajo, una fila por cada cosa que puedes hacer.
+        /// </summary>
+        private void PlaceCard(LifePresenter presenter, LifePlaceView place, HashSet<string> seen)
         {
-            RectTransform card = UiFactory.Child(_body, group.Title);
-            Image back = UiFactory.RoundedImage(card.gameObject, Theme.LifeHubCard);
-            HorizontalLayoutGroup layout = card.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = true;
-            card.gameObject.AddComponent<LayoutElement>().minHeight = 236;
+            RectTransform card = UiFactory.Column(_body, place.Title, 0, 0, Theme.LifeHubCard);
+            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 12);
+            card.gameObject.AddComponent<RectMask2D>();
+            bool asleep = place.AllLocked;
 
-            RectTransform spine = UiFactory.Child(card, "Lomo");
-            UiFactory.RoundedImage(spine.gameObject, Theme.LifeGroup(group.Id));
-            LayoutElement spineSize = spine.gameObject.AddComponent<LayoutElement>();
-            spineSize.minWidth = spineSize.preferredWidth = 172;
-            CenterIcon(spine, GroupIcon(group.Id), 92f, Theme.LifeHubBadgeInk);
-
-            RectTransform middle = UiFactory.Column(card, "Texto", 0, 10);
-            middle.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 16, 28, 28);
-            middle.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
-            middle.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            RectTransform titleRow = Row(middle, "Nombre", 16);
-            UiFactory.Label(titleRow, group.Title, TextSize.Subtitle, Theme.Ink, FontStyles.Normal, Face.Title);
-            if (group.Badge > 0)
+            Texture2D? photo = Resources.Load<Texture2D>("TuVida/" + place.Id);
+            if (photo != null)
             {
-                Badge(titleRow, group.Badge);
+                RectTransform frame = UiFactory.Child(card, "Foto");
+                LayoutElement frameSize = frame.gameObject.AddComponent<LayoutElement>();
+                frameSize.minHeight = frameSize.preferredHeight = asleep ? PhotoHeight * 0.5f : PhotoHeight;
+                RawImage image = frame.gameObject.AddComponent<RawImage>();
+                image.texture = photo;
+                image.color = asleep ? Theme.LifeHubAsleep : Color.white;
+                CoverCrop crop = frame.gameObject.AddComponent<CoverCrop>();
+                crop.SourceAspect = (float)photo.width / photo.height;
+                crop.FocusY = 0.45f;
+                if (place.PersonId is int personId && _faces.Of(presenter, personId) is Texture face)
+                {
+                    RectTransform who = UiFactory.Child(frame, "Quien");
+                    who.anchorMin = who.anchorMax = who.pivot = new Vector2(0f, 0f);
+                    who.anchoredPosition = new Vector2(28f, 20f);
+                    HorizontalLayoutGroup whoRow = who.gameObject.AddComponent<HorizontalLayoutGroup>();
+                    whoRow.spacing = 16;
+                    whoRow.padding = new RectOffset(10, 28, 10, 10);
+                    whoRow.childAlignment = TextAnchor.MiddleLeft;
+                    whoRow.childControlWidth = true;
+                    whoRow.childControlHeight = true;
+                    whoRow.childForceExpandWidth = false;
+                    whoRow.childForceExpandHeight = false;
+                    UiFactory.RoundedImage(who.gameObject, Theme.LifeHubShade);
+                    who.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                    who.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+                    ProfileScreen.PortraitImage(who, face, 84);
+                    UiFactory.Label(who, place.PersonLine ?? string.Empty, TextSize.Note, Theme.LifeHubBadgeInk, FontStyles.Bold);
+                }
             }
 
-            UiFactory.Label(middle, group.Line, TextSize.Body, Theme.MutedInk);
-            RectTransform chips = Row(middle, "Modulos", 10);
-            foreach (LifeModuleView module in group.Modules.Take(6))
-            {
-                RectTransform chip = UiFactory.Child(chips, module.Id);
-                UiFactory.RoundedImage(chip.gameObject, Theme.LifeHubChip);
-                LayoutElement chipSize = chip.gameObject.AddComponent<LayoutElement>();
-                chipSize.minWidth = chipSize.preferredWidth = 64;
-                chipSize.minHeight = chipSize.preferredHeight = 64;
-                CenterIcon(chip, module.IsOpen ? ModuleIcon(module.Id) : Icons.Lock, 40f, Theme.MutedInk);
-            }
-
-            UiFactory.Label(chips, Count(presenter, group.Count), TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
-            Chevron(card);
-            if (fresh)
-            {
-                Pieces.Stamp(card, presenter.Text("ui.vida.nuevo"), new Vector2(1f, 1f), new Vector2(-24f, 20f), Theme.Accent, Theme.LifeHubCard, Face.Mono);
-            }
-
-            Button button = card.gameObject.AddComponent<Button>();
-            button.targetGraphic = back;
-            string id = group.Id;
-            button.onClick.AddListener(() =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                _group = id;
-                Draw();
-            });
-        }
-
-        // ─── Dentro de un grupo ───
-
-        /// <summary>Un grupo por dentro: sus módulos en subgrupos y, al final, lo que todavía no tienes.</summary>
-        private void DrawGroup(LifePresenter presenter, LifeGroupView group, HashSet<string> seen)
-        {
-            RectTransform band = UiFactory.Child(_body, "Franja del grupo");
-            UiFactory.RoundedImage(band.gameObject, Theme.LifeGroup(group.Id));
+            RectTransform band = UiFactory.Child(card, "Franja");
+            band.gameObject.AddComponent<Image>().color = asleep ? Theme.LifeHubChip : Theme.LifePlace(place.Id);
             HorizontalLayoutGroup bandRow = band.gameObject.AddComponent<HorizontalLayoutGroup>();
-            bandRow.padding = new RectOffset(40, 40, 32, 32);
-            bandRow.spacing = 28;
+            bandRow.padding = new RectOffset(32, 32, 22, 22);
+            bandRow.spacing = 24;
             bandRow.childAlignment = TextAnchor.MiddleLeft;
             bandRow.childControlWidth = true;
             bandRow.childControlHeight = true;
             bandRow.childForceExpandWidth = false;
             bandRow.childForceExpandHeight = false;
-            Icons.Place(band, GroupIcon(group.Id), 96f, Theme.LifeHubBadgeInk);
-            TextMeshProUGUI line = UiFactory.Label(band, group.Line, TextSize.Emphasis, Theme.LifeHubBadgeInk, FontStyles.Bold);
-            line.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-
-            foreach (IGrouping<string, LifeModuleView> section in group.Modules.Where(m => m.IsOpen).GroupBy(m => m.Section))
+            Icons.Place(band, PlaceIcon(place.Id), 72f, Theme.LifeHubBadgeInk);
+            RectTransform names = UiFactory.Column(band, "Nombre", 0, 2);
+            names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            RectTransform titleRow = Row(names, "Titulo", 16);
+            UiFactory.Label(titleRow, place.Title, TextSize.Subtitle, Theme.LifeHubBadgeInk, FontStyles.Normal, Face.Title);
+            if (place.Badge > 0)
             {
-                Kicker(section.Key);
-                foreach (LifeModuleView module in section)
-                {
-                    ModuleRow(presenter, group.Id, module, !seen.Contains(module.Id));
-                }
+                Badge(titleRow, place.Badge);
             }
 
-            List<LifeModuleView> locked = group.Modules.Where(m => !m.IsOpen).ToList();
-            if (locked.Count > 0)
+            UiFactory.Label(names, place.Line, TextSize.Note, Theme.LifeHubBadgeInk);
+
+            for (int i = 0; i < place.Rows.Count; i++)
             {
-                Kicker(presenter.Text("ui.vida.todavia_no"));
-                foreach (LifeModuleView module in locked)
-                {
-                    ModuleRow(presenter, group.Id, module, false);
-                }
+                DoRow(presenter, place, place.Rows[i], card, i > 0, seen);
             }
         }
 
-        /// <summary>
-        /// Un módulo: su ícono en el color del grupo, el nombre con su número, cómo vas y la flecha. Si está
-        /// cerrado: candado, letra apagada y lo que pide la vida real, sin flecha ni toque.
-        /// </summary>
-        private void ModuleRow(LifePresenter presenter, string groupId, LifeModuleView module, bool fresh)
+        /// <summary>Una fila: lo que haces (verbo), por qué o dónde, y a la derecha lo que cuesta o la flecha.</summary>
+        private void DoRow(LifePresenter presenter, LifePlaceView place, LifeDoView row, Transform parent, bool rule, HashSet<string> seen)
         {
-            RectTransform row = UiFactory.Child(_body, module.Title);
-            Image back = UiFactory.RoundedImage(row.gameObject, Theme.LifeHubCard);
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(28, 16, 26, 26);
-            layout.spacing = 28;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            row.gameObject.AddComponent<LayoutElement>().minHeight = UiFactory.MinButtonHeight + 40;
-
-            RectTransform chip = UiFactory.Child(row, "Icono");
-            UiFactory.RoundedImage(chip.gameObject, module.IsOpen ? Theme.LifeGroup(groupId) : Theme.LifeHubChip);
-            LayoutElement chipSize = chip.gameObject.AddComponent<LayoutElement>();
-            chipSize.minWidth = chipSize.preferredWidth = 104;
-            chipSize.minHeight = chipSize.preferredHeight = 104;
-            CenterIcon(chip, module.IsOpen ? ModuleIcon(module.Id) : Icons.Lock, 60f, module.IsOpen ? Theme.LifeHubBadgeInk : Theme.MutedInk);
-
-            RectTransform text = UiFactory.Column(row, "Texto", 0, 6);
-            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            RectTransform titleRow = Row(text, "Nombre", 16);
-            UiFactory.Label(titleRow, module.Title, TextSize.Emphasis, module.IsOpen ? Theme.Ink : Theme.MutedInk, FontStyles.Bold);
-            if (module.Badge > 0)
+            RectTransform line = Row(parent, row.Verb, 24);
+            HorizontalLayoutGroup layout = line.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(32, 24, 24, 24);
+            line.gameObject.AddComponent<LayoutElement>().minHeight = UiFactory.MinButtonHeight + 24;
+            if (rule)
             {
-                Badge(titleRow, module.Badge);
+                RectTransform hair = UiFactory.Child(line, "Linea");
+                hair.gameObject.AddComponent<Image>().color = Theme.LifeHubChip;
+                hair.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                hair.anchorMin = new Vector2(0f, 1f);
+                hair.anchorMax = new Vector2(1f, 1f);
+                hair.offsetMin = new Vector2(32f, -2f);
+                hair.offsetMax = new Vector2(-32f, 0f);
             }
 
-            UiFactory.Label(text, module.Locked ?? module.Line, TextSize.Body, Theme.MutedInk);
-            if (!module.IsOpen)
+            // El ícono: el logo de la app si pasa en una, el candado si todavía no, o el del lugar.
+            if (row.App != null && AppLogos.Has(row.App) && !row.IsLocked)
             {
+                Pieces.AppLogo(line, row.App, 88f);
+            }
+            else
+            {
+                RectTransform chip = UiFactory.Child(line, "Icono");
+                UiFactory.RoundedImage(chip.gameObject, row.IsLocked ? Theme.LifeHubChip : Theme.LifePlace(place.Id));
+                LayoutElement chipSize = chip.gameObject.AddComponent<LayoutElement>();
+                chipSize.minWidth = chipSize.preferredWidth = 88;
+                chipSize.minHeight = chipSize.preferredHeight = 88;
+                CenterIcon(chip, row.IsLocked ? Icons.Lock : RowIcon(place.Id, row), 52f, row.IsLocked ? Theme.MutedInk : Theme.LifeHubBadgeInk);
+            }
+
+            RectTransform text = UiFactory.Column(line, "Texto", 0, 6);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            RectTransform titleRow = Row(text, "Verbo", 14);
+            TextMeshProUGUI verb = UiFactory.Label(titleRow, row.Verb, TextSize.Emphasis, row.IsLocked ? Theme.MutedInk : Theme.Ink, FontStyles.Bold);
+            verb.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (row.Badge > 0)
+            {
+                Badge(titleRow, row.Badge);
+            }
+
+            if (row.IsLocked)
+            {
+                UiFactory.Label(text, row.Locked!, TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
+                UiFactory.Label(text, row.Line, TextSize.Note, Theme.MutedInk);
                 return;
             }
 
-            Chevron(row);
-            if (fresh)
+            UiFactory.Label(text, row.Blocked ?? row.Line, TextSize.Note, row.Blocked != null ? Theme.Bad : Theme.MutedInk);
+            bool doable = row.Kind == LifeDoView.ActionKind || row.Kind == LifeDoView.PlaceKind;
+            if (doable)
             {
-                Pieces.Stamp(row, presenter.Text("ui.vida.nuevo"), new Vector2(1f, 1f), new Vector2(-64f, 18f), Theme.Accent, Theme.LifeHubCard, Face.Mono);
+                // Lo que cuesta, antes de tocar (idea 60): el reloj rosa del tiempo libre y la plata; y las veces del mes (idea 61).
+                RectTransform costs = Row(text, "Costo", 14);
+                if (row.FreeTimeCost > 0)
+                {
+                    Pieces.FreeTimeChip(costs, row.FreeTimeCost.ToString(CultureInfo.InvariantCulture), filled: row.CanAfford);
+                }
+
+                if (!string.IsNullOrEmpty(row.Price))
+                {
+                    UiFactory.Label(costs, row.Price!, TextSize.Note, Theme.Ink, FontStyles.Bold, Face.Mono);
+                }
+
+                if (row.Times != null)
+                {
+                    TimesStamp(costs, row.Times);
+                }
+
+                Pieces.Changes(text, row.Gives.Select(g => (g.Label, g.IsGood)));
+            }
+            else
+            {
+                Chevron(line);
+                if (row.Kind == LifeDoView.DoorKind && !seen.Contains(DoorKey(row)))
+                {
+                    Pieces.Stamp(line, presenter.Text("ui.vida.nuevo"), new Vector2(1f, 1f), new Vector2(-72f, 14f), Theme.Accent, Theme.LifeHubCard, Face.Mono);
+                }
             }
 
-            Button button = row.gameObject.AddComponent<Button>();
-            button.targetGraphic = back;
-            string id = module.Id;
-            button.onClick.AddListener(() => Choose(id));
+            if (!row.CanAfford)
+            {
+                line.gameObject.AddComponent<CanvasGroup>().alpha = Pieces.DisabledAlpha;
+                return;
+            }
+
+            LifeDoView chosen = row;
+            Touch(line, () =>
+            {
+                switch (chosen.Kind)
+                {
+                    case LifeDoView.ActionKind:
+                        Sounds.Play(Sound.PencilTap);
+                        ShowCard(presenter, place, chosen);
+                        break;
+                    case LifeDoView.PlaceKind:
+                        Sounds.Play(Sound.PageTurn);
+                        _layer!.gameObject.SetActive(false);
+                        PlaceChosen?.Invoke(chosen.PlaceId!, chosen.Id);
+                        break;
+                    default:
+                        MarkSeen(presenter, Seen(presenter, presenter.LifePlaces()), new[] { DoorKey(chosen) });
+                        Choose(chosen.Id);
+                        break;
+                }
+            });
+        }
+
+        /// <summary>El timbre de las veces del mes ("HASTA 2 AL MES", "1 DE 2"), en letra de máquina con borde amarillo.</summary>
+        private static void TimesStamp(Transform parent, string text)
+        {
+            RectTransform stamp = UiFactory.Child(parent, "Veces");
+            Image frame = stamp.gameObject.AddComponent<Image>();
+            frame.sprite = Pieces.Frame;
+            frame.type = Image.Type.Sliced;
+            frame.fillCenter = false;
+            frame.color = Theme.LifeHubStamp;
+            HorizontalLayoutGroup layout = stamp.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(14, 14, 4, 4);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            TextMeshProUGUI label = UiFactory.Label(stamp, text, TextSize.Note, Theme.LifeHubStamp, FontStyles.Bold, Face.Mono);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+        }
+
+        // ─── La carta al centro (regla de cartas del 11-12-2026) ───
+
+        /// <summary>
+        /// La carta de una acción: fondo oscurecido y bloqueado, la franja del lugar, lo que haces, lo que te cuesta
+        /// (tiempo libre y plata), lo que cambia y las veces del mes; "Hacerlo" la hace al tiro y la misma carta
+        /// cuenta qué pasó; "Ahora no" la cierra sin gastar nada.
+        /// </summary>
+        private void ShowCard(LifePresenter presenter, LifePlaceView place, LifeDoView action)
+        {
+            CloseCard();
+            _card = UiFactory.Overlay(_layer!, "Carta", Theme.LifeHubShade);
+            VerticalLayoutGroup center = _card.gameObject.AddComponent<VerticalLayoutGroup>();
+            center.padding = new RectOffset(56, 56, 80, 80);
+            center.childAlignment = TextAnchor.MiddleCenter;
+            center.childControlWidth = true;
+            center.childControlHeight = true;
+            center.childForceExpandWidth = true;
+            center.childForceExpandHeight = false;
+
+            RectTransform card = UiFactory.Column(_card, "Carta de " + action.Verb, 0, 0, Theme.LifeHubCard);
+            card.gameObject.AddComponent<RectMask2D>();
+            RectTransform band = UiFactory.Column(card, "Franja", 0, 4, Theme.LifePlace(place.Id));
+            band.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 26, 26);
+            UiFactory.Label(band, place.Title.ToUpperInvariant(), TextSize.Note, Theme.LifeHubBadgeInk, FontStyles.Bold, Face.Mono).characterSpacing = 2f;
+            UiFactory.Label(band, action.Verb, TextSize.Title, Theme.LifeHubBadgeInk, FontStyles.Normal, Face.Title);
+
+            RectTransform inside = UiFactory.Column(card, "Dentro", 0, 18);
+            inside.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 28, 36);
+            UiFactory.Label(inside, action.Line, TextSize.Body, Theme.Ink);
+
+            UiFactory.Label(inside, presenter.Text("ui.vida.te_cuesta").ToUpperInvariant(), TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
+            RectTransform costs = Row(inside, "Costo", 18);
+            if (action.FreeTimeCost > 0)
+            {
+                Pieces.FreeTimeChip(costs, action.FreeTimeCost.ToString(CultureInfo.InvariantCulture), size: TextSize.Body);
+            }
+
+            if (!string.IsNullOrEmpty(action.Price))
+            {
+                UiFactory.Label(costs, action.Price!, TextSize.Emphasis, Theme.Ink, FontStyles.Bold, Face.Mono);
+            }
+
+            if (action.Times != null)
+            {
+                TimesStamp(costs, action.Times);
+            }
+
+            UiFactory.Label(inside, presenter.Text("ui.vida.te_da").ToUpperInvariant(), TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
+            ActionsScreen.Chips(inside, action.Gives);
+
+            RectTransform buttons = UiFactory.Column(inside, "Botones", 0, 14);
+            buttons.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 12, 0);
+            string id = action.Id;
+            int? person = action.PersonId;
+            Pieces.Button(buttons, presenter.Text("ui.vida.hacerlo"), ButtonKind.Primary, () =>
+            {
+                ActionResultView result = presenter.DoAction(id, person);
+                Sounds.Play(Sound.PencilTap);
+                ShowResult(presenter, inside, result);
+                Changed?.Invoke();
+            });
+            Pieces.Button(buttons, presenter.Text("ui.vida.ahora_no"), ButtonKind.Secondary, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                CloseCard();
+            });
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_card);
+        }
+
+        /// <summary>Lo que pasó, en la misma carta: el recorte con cuándo y qué, lo que cambió de verdad y "Listo".</summary>
+        private void ShowResult(LifePresenter presenter, RectTransform inside, ActionResultView result)
+        {
+            UiFactory.Clear(inside);
+            Pieces.Clipping(inside, presenter.Text("ui.accion.cuando", result.DateLabel), result.Text);
+            ActionsScreen.Chips(inside, result.Changes);
+            if (result.TiredNote != null)
+            {
+                UiFactory.Label(inside, result.TiredNote, TextSize.Body, Theme.Accent);
+            }
+
+            UiFactory.Label(inside, result.FreeTime.Label, TextSize.Note, Theme.MutedInk);
+            Pieces.Button(inside, presenter.Text("ui.boton.listo"), ButtonKind.Primary, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                CloseCard();
+                Draw();
+            });
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_card!);
+        }
+
+        private void CloseCard()
+        {
+            if (_card != null)
+            {
+                UnityEngine.Object.Destroy(_card.gameObject);
+                _card = null;
+            }
         }
 
         // ─── Buscar (idea 52) ───
 
-        /// <summary>Lo que calza con lo escrito, en cualquier grupo; con la caja vacía, todos los módulos por grupo.</summary>
-        private void DrawSearch(LifePresenter presenter, LifeGroupsView view, HashSet<string> seen)
+        /// <summary>Lo que calza con lo escrito, en cualquier lugar; con la caja vacía, todo lo que se puede hacer.</summary>
+        private void DrawSearch(LifePresenter presenter, LifePlacesView view, HashSet<string> seen)
         {
             string query = Plain(_query);
             bool any = false;
-            foreach (LifeGroupView group in view.Groups)
+            foreach (LifePlaceView place in view.Places)
             {
-                List<LifeModuleView> found = group.Modules
-                    .Where(m => query.Length == 0 || Plain(m.Title).Contains(query) || Plain(m.Line).Contains(query) || Plain(group.Title).Contains(query))
+                List<LifeDoView> found = place.Rows
+                    .Where(r => query.Length == 0 || Plain(r.Verb).Contains(query) || Plain(r.Line).Contains(query) || Plain(place.Title).Contains(query))
                     .ToList();
                 if (found.Count == 0)
                 {
@@ -361,10 +548,11 @@ namespace MistakesLife.Unity
                 }
 
                 any = true;
-                Kicker(group.Title);
-                foreach (LifeModuleView module in found)
+                Kicker(place.Title);
+                RectTransform box = UiFactory.Column(_body, place.Title, 0, 0, Theme.LifeHubCard);
+                for (int i = 0; i < found.Count; i++)
                 {
-                    ModuleRow(presenter, group.Id, module, module.IsOpen && !seen.Contains(module.Id));
+                    DoRow(presenter, place, found[i], box, i > 0, seen);
                 }
             }
 
@@ -392,17 +580,19 @@ namespace MistakesLife.Unity
 
         // ─── Timbre NUEVO (idea 49) ───
 
+        private static string DoorKey(LifeDoView row) => row.Id + "/" + row.Verb;
+
         /// <summary>
-        /// Los módulos que ya viste en esta vida (se guarda en el teléfono, como la configuración). La primera vez
-        /// que se abre Tu vida en una vida se anotan todos los abiertos, para que el timbre salga solo con lo que
-        /// se abra después (te dan la licencia, firmas un arriendo).
+        /// Las puertas que ya viste en esta vida (se guarda en el teléfono, como la configuración). La primera vez
+        /// que se abre Tu vida en una vida se anotan todas, para que el timbre salga solo con lo que se abra después
+        /// (firmas un arriendo, te dan tu primera pega).
         /// </summary>
-        private static HashSet<string> Seen(LifePresenter presenter, LifeGroupsView view)
+        private static HashSet<string> Seen(LifePresenter presenter, LifePlacesView view)
         {
             string key = SeenKey(presenter);
             if (!PlayerPrefs.HasKey(key))
             {
-                var first = new HashSet<string>(view.Groups.SelectMany(g => g.Modules).Where(m => m.IsOpen).Select(m => m.Id));
+                var first = new HashSet<string>(view.Places.SelectMany(p => p.Rows).Where(r => r.Kind == LifeDoView.DoorKind).Select(DoorKey));
                 PlayerPrefs.SetString(key, string.Join(",", first));
                 PlayerPrefs.Save();
                 return first;
@@ -429,18 +619,13 @@ namespace MistakesLife.Unity
         private static string SeenKey(LifePresenter presenter)
         {
             LifeSnapshot life = presenter.Snapshot();
-            return "tu_vida_visto_" + life.Seed.ToString(CultureInfo.InvariantCulture) + "_" + life.Generation.ToString(CultureInfo.InvariantCulture);
+            return "tu_vida_puertas_" + life.Seed.ToString(CultureInfo.InvariantCulture) + "_" + life.Generation.ToString(CultureInfo.InvariantCulture);
         }
 
         // ─── Piezas ───
 
         private void Choose(string moduleId)
         {
-            if (_presenter != null)
-            {
-                MarkSeen(_presenter, Seen(_presenter, _presenter.LifeGroups()), new[] { moduleId });
-            }
-
             Sounds.Play(Sound.PageTurn);
             _layer!.gameObject.SetActive(false);
             ModuleChosen?.Invoke(moduleId);
@@ -470,14 +655,20 @@ namespace MistakesLife.Unity
             TextMeshProUGUI arrow = UiFactory.Label(parent, "›", TextSize.BigTitle, Theme.MutedInk, FontStyles.Bold);
             arrow.alignment = TextAlignmentOptions.Center;
             LayoutElement size = arrow.gameObject.AddComponent<LayoutElement>();
-            size.minWidth = size.preferredWidth = 64;
+            size.minWidth = size.preferredWidth = 56;
         }
 
         private static void Touch(RectTransform row, UnityEngine.Events.UnityAction action)
         {
-            Image touch = row.gameObject.AddComponent<Image>();
-            touch.color = Color.clear;
+            Image touch = row.GetComponent<Image>();
+            if (touch == null)
+            {
+                touch = row.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+            }
+
             Button button = row.gameObject.AddComponent<Button>();
+            button.targetGraphic = touch;
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(action);
         }
@@ -495,42 +686,43 @@ namespace MistakesLife.Unity
             return row;
         }
 
-        private static string Count(LifePresenter presenter, int count) =>
-            count == 1 ? presenter.Text("ui.vida.una_cosa") : presenter.Text("ui.vida.cosas", count);
-
         private static string ShortName(string fullName)
         {
             string[] parts = fullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             return parts.Length > 0 ? parts[0] : fullName;
         }
 
-        /// <summary>El ícono de cada grupo.</summary>
-        public static string GroupIcon(string groupId)
+        /// <summary>El ícono de cada lugar.</summary>
+        public static string PlaceIcon(string placeId)
         {
-            switch (groupId)
+            switch (placeId)
             {
-                case "cuerpo": return Icons.Health;
+                case "cuidarte": return Icons.Health;
                 case "casa": return Icons.Home;
                 case "pega": return Icons.Work;
-                case "tiempo": return Icons.FreeTime;
+                case "barrio": return Icons.People;
                 default: return Icons.Law;
             }
         }
 
-        /// <summary>El ícono de cada módulo (uno nuevo agrega aquí su línea).</summary>
-        public static string ModuleIcon(string moduleId)
+        /// <summary>El ícono de una fila: el de su módulo si es una puerta, el del tiempo libre si se hace, el del lugar si no.</summary>
+        private static string RowIcon(string placeId, LifeDoView row)
         {
-            switch (moduleId)
+            if (row.Kind == LifeDoView.ActionKind || row.Kind == LifeDoView.PlaceKind)
+            {
+                return Icons.FreeTime;
+            }
+
+            switch (row.Id)
             {
                 case "salud": return Icons.Health;
                 case "estados": return Icons.Status;
                 case "donde_vives": return Icons.Home;
                 case "trabajo": return Icons.Work;
-                case "tiempo_libre": return Icons.FreeTime;
                 case "barrio": return Icons.People;
                 case "tramites": return Icons.Law;
                 case "testamento": return Icons.Folder;
-                default: return Icons.LifeHub;
+                default: return PlaceIcon(placeId);
             }
         }
 
@@ -604,7 +796,7 @@ namespace MistakesLife.Unity
             });
             _searchBox.gameObject.SetActive(false);
 
-            _body = UiFactory.ScrollColumn(_layer, "Lista", 0, 20);
+            _body = UiFactory.ScrollColumn(_layer, "Lista", 0, 24);
             ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
             _body.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 48);
             _layer.gameObject.SetActive(false);
@@ -626,7 +818,7 @@ namespace MistakesLife.Unity
             return round;
         }
 
-        /// <summary>Un ícono al centro de su cuadro (el lomo de un grupo, el cuadrito de un módulo, un botón redondo).</summary>
+        /// <summary>Un ícono al centro de su cuadro (el cuadrito de una fila, un botón redondo).</summary>
         public static void CenterIcon(Transform parent, string icon, float size, Color color)
         {
             Image image = Icons.Place(parent, icon, size, color);

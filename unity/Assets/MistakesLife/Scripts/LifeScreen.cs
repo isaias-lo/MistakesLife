@@ -1079,7 +1079,13 @@ namespace MistakesLife.Unity
 
             _portrait = new PlayerPortrait(transform);
             _profile = new ProfileScreen(_safe, _portrait);
-            _hub = new LifeHubScreen(_safe, _portrait.Texture) { ModuleChosen = OpenModule, PhotoChosen = OpenStory };
+            _hub = new LifeHubScreen(_safe, _portrait.Texture, transform)
+            {
+                ModuleChosen = OpenModule,
+                PhotoChosen = OpenStory,
+                PlaceChosen = (place, activity) => _map.ShowAt(_presenter!, place, activity),
+                Changed = ActionDone,
+            };
             _story = new StoryScreen(_safe, _portrait.Texture) { DoorChosen = OpenStoryDoor };
             ProfileScreen.PortraitImage(who, _portrait.Texture, 112);
             RectTransform names = UiFactory.Column(who, "Nombre y edad", 0, 2);
@@ -2268,7 +2274,7 @@ namespace MistakesLife.Unity
             Group(Icons.Money, presenter.Text("ui.grupo.dinero"), living, money.Debts.Count > 0, () => _money.Show(presenter), Sound.Register);
             Group(Icons.Phone, presenter.Text("ui.grupo.celular"), living && hasPhone, phone.UnreadMail + phone.UnreadChats > 0 || phone.Apps.Any(a => a.IsBank && a.Unread > 0), () => _phone.Show(presenter), Sound.PencilTap);
             // Tu vida (reemplaza a Más, 14-12-2026): los módulos en cinco grupos; el punto rojo si algo te espera.
-            bool waiting = living && presenter.LifeGroups().Waiting.Count > 0;
+            bool waiting = living && presenter.LifePlaces().Badge > 0;
             Group(Icons.LifeHub, presenter.Text("ui.grupo.tu_vida"), living, waiting, () => _hub.Show(presenter), Sound.PageTurn);
         }
 
@@ -2491,7 +2497,7 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Abre lo que eligió el jugador en Tu vida (opción A, 14-12-2026). Cada módulo nuevo del juego agrega aquí
-        /// su línea, además de su lugar en <see cref="LifePresenter.LifeGroups"/>.
+        /// su línea, además de su lugar en <see cref="LifePresenter.LifePlaces"/>.
         /// </summary>
         private void OpenModule(string moduleId)
         {
@@ -2512,7 +2518,7 @@ namespace MistakesLife.Unity
                 case "tramites": _court.Show(presenter); break;
                 case "testamento":
                     _will ??= new WillScreen(_safe);
-                    _will.Show(presenter, () => _hub.ShowGroup(presenter, "papeles"));
+                    _will.Show(presenter, () => _hub.Show(presenter));
                     break;
             }
         }
@@ -2548,16 +2554,13 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Abre Tu vida, para las capturas (en un grupo, o con los cinco si es null).</summary>
-        public void OpenLifeHubForCapture(string? group)
+        /// <summary>Abre Tu vida, para las capturas: arriba, o bajando hasta un lugar ("barrio") y con la carta de su primera acción.</summary>
+        public void OpenLifeHubForCapture(string? place, bool card)
         {
-            if (group == null)
+            _hub.Show(_presenter!);
+            if (place != null)
             {
-                _hub.Show(_presenter!);
-            }
-            else
-            {
-                _hub.ShowGroup(_presenter!, group);
+                _hub.PrepareForCapture(place, card);
             }
         }
 
