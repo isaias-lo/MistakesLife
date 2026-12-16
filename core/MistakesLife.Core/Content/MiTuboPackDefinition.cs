@@ -15,6 +15,9 @@ namespace MistakesLife.Core.Content
         [JsonProperty("videos_gente")]
         public List<MiTuboPeopleVideoDefinition> PeopleVideos { get; set; } = new List<MiTuboPeopleVideoDefinition>();
 
+        [JsonProperty("ideas")]
+        public List<MiTuboIdeaDefinition> Ideas { get; set; } = new List<MiTuboIdeaDefinition>();
+
         [JsonProperty("comentarios")]
         public List<MiTuboCommentDefinition> Comments { get; set; } = new List<MiTuboCommentDefinition>();
     }
