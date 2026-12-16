@@ -819,6 +819,46 @@ namespace MistakesLife.Core.Saving
                     account.Watched[pair.Key] = pair.Value;
                 }
 
+                if (d.MiTubo.Studio != null)
+                {
+                    MiTuboStudioData sd = d.MiTubo.Studio;
+                    var studio = new Devices.MiTuboStudio(sd.NameKey, Date(sd.OpenedWeek))
+                    {
+                        Subscribers = sd.Subscribers,
+                        Streak = sd.Streak,
+                        LastUploadMonth = sd.LastUploadMonth,
+                    };
+                    foreach (MiTuboOwnVideoData v in sd.Videos)
+                    {
+                        studio.Add(new Devices.MiTuboOwnVideo(v.IdeaId, v.CategoryId, v.Form, v.Part, Date(v.Week))
+                        {
+                            WithId = v.WithId,
+                            Thumbnail = v.Thumbnail,
+                            BigText = v.BigText,
+                            Title = v.Title,
+                            Ads = v.Ads,
+                            CommentsOpen = v.CommentsOpen,
+                            Quality = v.Quality,
+                            Retention = v.Retention,
+                            TargetViews = v.TargetViews,
+                            Views = v.Views,
+                            Likes = v.Likes,
+                            Comments = v.Comments,
+                            WatchMinutes = v.WatchMinutes,
+                            NewSubscribers = v.NewSubscribers,
+                        });
+                    }
+
+                    studio.Found.UnionWith(sd.Found);
+                    studio.Stars.UnionWith(sd.Stars);
+                    foreach (KeyValuePair<int, int> pair in sd.MonthMinutes)
+                    {
+                        studio.MonthMinutes[pair.Key] = pair.Value;
+                    }
+
+                    account.Studio = studio;
+                }
+
                 character.MiTubo = account;
             }
 

@@ -68,6 +68,9 @@ namespace MistakesLife.Unity
         /// </summary>
         private bool _monthCardMode;
 
+        /// <summary>Hasta cuántas letras la cuenta de la tanda ("2 de 4") va junto al dado.</summary>
+        private const int ShortBatch = 10;
+
         /// <summary>Lado del logo de la app en el sello "Viene de".</summary>
         private const int OriginLogo = 44;
 
@@ -310,7 +313,10 @@ namespace MistakesLife.Unity
             rowLayout.spacing = 16;
             TextMeshProUGUI when = UiFactory.Label(row, card.Kicker, TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
             when.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            if (card.Batch.Length > 0)
+            // "2 de 4" cabe junto al dado; "2 de 4 decisiones del mes" no (la etiqueta no corta
+            // palabras): esa va en su propia línea, bajo la fecha.
+            bool longBatch = card.Batch.Length > ShortBatch;
+            if (card.Batch.Length > 0 && !longBatch)
             {
                 Pieces.MomentTag(row, card.Batch, brand.Accent, brand.AccentInk);
             }
@@ -339,6 +345,13 @@ namespace MistakesLife.Unity
                         RebuildMomentCard(presenter);
                     }
                 });
+            }
+
+            if (longBatch)
+            {
+                RectTransform batchRow = Pieces.Line(body, "Cuenta");
+                batchRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+                Pieces.MomentTag(batchRow, card.Batch, brand.Accent, brand.AccentInk);
             }
 
             var have = new List<string> { card.Money, card.Energy };

@@ -45,6 +45,11 @@ namespace MistakesLife.Unity
         // D8-E2c: la página de tu reclamo por fraude (Ley 21.673).
         private bool _claim;
 
+        // D7b-3d: la puerta "Tu dividendo" (al día, o atrasado con el camino al remate) y lo que respondió el pago.
+        private bool _dividend;
+        private HousingAnswerView? _dividendAnswer;
+        private PeoplePhotos? _faces;
+
         // En la pestaña "Ahorro": la meta que estás abriendo (eliges dónde guardarla) y lo último que pasó.
         private string? _openingGoal;
         private string _savingsNote = string.Empty;
@@ -77,6 +82,8 @@ namespace MistakesLife.Unity
             _loan = false;
             _cards = false;
             _savings = false;
+            _dividend = false;
+            _dividendAnswer = null;
             _openingGoal = null;
             _savingsNote = string.Empty;
             _loanAmount = 0;
@@ -241,7 +248,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Si está mirando la tarjeta y las puertas (ninguna puerta abierta).</summary>
-        private bool AtHome => !_movements && !_statement && !_score && !_loan && !_savings && !_claim;
+        private bool AtHome => !_movements && !_statement && !_score && !_loan && !_savings && !_claim && !_dividend;
 
         /// <summary>Vuelve a la tarjeta y las puertas.</summary>
         private void Home()
@@ -253,6 +260,8 @@ namespace MistakesLife.Unity
             _cards = false;
             _savings = false;
             _claim = false;
+            _dividend = false;
+            _dividendAnswer = null;
             _openingGoal = null;
             _savingsNote = string.Empty;
             _month = 0;
@@ -284,6 +293,7 @@ namespace MistakesLife.Unity
             _score = id == BankDoorView.Score;
             _loan = id == BankDoorView.Credit;
             _savings = id == BankDoorView.Savings;
+            _dividend = id == BankDoorView.Dividend;
             Redraw();
         }
 
@@ -294,6 +304,53 @@ namespace MistakesLife.Unity
             Home();
             _claim = true;
             Redraw();
+        }
+
+        /// <summary>Para las capturas: abre la puerta "Tu dividendo".</summary>
+        public void ShowDividendForCapture()
+        {
+            Home();
+            _dividend = true;
+            Redraw();
+        }
+
+        /// <summary>
+        /// Tu dividendo (D7b-3d): si estás al día, lo que pagas al mes y la tira del año; si no, el recibo
+        /// ATRASADO, el camino al remate y el botón para ponerte al día (el mismo dibujo que en Tu casa).
+        /// </summary>
+        private void DrawDividend(LifePresenter presenter)
+        {
+            AppBrand brand = Theme.OwnHome;
+            if (_dividendAnswer != null)
+            {
+                RectTransform said = Pieces.AppCard(_body, brand);
+                UiFactory.Label(said, _dividendAnswer.Title, TextSize.Subtitle, _dividendAnswer.Done ? brand.Good : brand.Bad, FontStyles.Bold);
+                UiFactory.Label(said, _dividendAnswer.Message, TextSize.Body, brand.Ink);
+            }
+
+            if (presenter.HomeForeclosure() is HomeForeclosureView late)
+            {
+                _faces ??= new PeoplePhotos(_parent);
+                Texture? face = late.PersonId is int id ? _faces.Of(presenter, id) : null;
+                ForeclosureDrawing.Draw(_body, brand, late, face, () =>
+                {
+                    _dividendAnswer = presenter.CatchUpHome();
+                    Sounds.Play(_dividendAnswer.Done ? Sound.Approved : Sound.RedMark);
+                    Haptics.Light();
+                    if (_dividendAnswer.Done)
+                    {
+                        Changed?.Invoke();
+                    }
+
+                    Redraw();
+                });
+                return;
+            }
+
+            if (presenter.OwnedHome() is OwnedHomeView owned && owned.Dividends.Count > 0)
+            {
+                Pieces.MonthStrip(_body, brand, owned.DividendsTitle, owned.Dividends.Select(m => (m.Label, m.Paid)).ToList(), owned.Dividends.Select(m => m.Late).ToList());
+            }
         }
 
         /// <summary>Para las capturas: abre tu reclamo por fraude.</summary>
@@ -383,7 +440,14 @@ namespace MistakesLife.Unity
             CardsView? cards = presenter.Cards();
             SavingsView? savings = presenter.Savings();
             FraudClaimView? claim = presenter.FraudClaim();
-            if (_claim && claim != null)
+            if (_dividend)
+            {
+                Begin(presenter.Text("ui.banco.puerta.dividendo"));
+                Sheet();
+                BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
+                DrawDividend(presenter);
+            }
+            else if (_claim && claim != null)
             {
                 Begin(presenter.Text("ui.noche.reclamo.titulo"));
                 Sheet();
