@@ -11,6 +11,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.pedir_taller.actuacion",
+        "icono": "🎭",
         "tendencia": "jugador.extraversion / 2 + jugador.apertura / 3",
         "efectos": [
           "jugador.inscribir_taller('actuacion')",
@@ -20,6 +21,7 @@
       },
       {
         "texto": "opcion.colegio.pedir_taller.musica",
+        "icono": "🎸",
         "tendencia": "jugador.apertura / 2 + (100 - jugador.extraversion) / 5",
         "efectos": [
           "jugador.inscribir_taller('musica')",
@@ -29,6 +31,7 @@
       },
       {
         "texto": "opcion.colegio.pedir_taller.futbol",
+        "icono": "⚽",
         "tendencia": "jugador.extraversion / 3 + jugador.salud / 3",
         "efectos": [
           "jugador.inscribir_taller('futbol')",
@@ -38,6 +41,7 @@
       },
       {
         "texto": "opcion.colegio.pedir_taller.ninguno",
+        "icono": "🚫",
         "tendencia": "(100 - jugador.apertura) / 4"
       }
     ]

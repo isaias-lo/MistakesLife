@@ -84,6 +84,7 @@
     "opciones": [
       {
         "texto": "opcion.invitacion.pega.ir",
+        "icono": "☕",
         "tendencia": "35 + jugador.extraversion / 2",
         "efectos": [
           "persona.vincular('amistad')",
@@ -94,6 +95,7 @@
       },
       {
         "texto": "opcion.invitacion.pega.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.extraversion) / 3 + jugador.responsabilidad / 6",
         "efectos": [
           "persona.carino -= 5"

@@ -39,11 +39,13 @@
     "opciones": [
       {
         "texto": "opcion.revisar_plan_celular.seguir",
+        "icono": "➡️",
         "tendencia": "si(jugador.meses_en_rojo > 0, 10, 50)",
         "efectos": []
       },
       {
         "texto": "opcion.revisar_plan_celular.prepago",
+        "icono": "💳",
         "condiciones": "jugador.servicio('servicio.celular') != 'servicio.celular.prepago'",
         "tendencia": "si(jugador.meses_en_rojo > 0, 60, 5) + jugador.responsabilidad / 10",
         "efectos": [
@@ -52,6 +54,7 @@
       },
       {
         "texto": "opcion.revisar_plan_celular.plan",
+        "icono": "📱",
         "condiciones": "jugador.servicio('servicio.celular') != 'servicio.celular.plan'",
         "tendencia": "15",
         "efectos": [
@@ -60,6 +63,7 @@
       },
       {
         "texto": "opcion.revisar_plan_celular.plan_ilimitado",
+        "icono": "📶",
         "condiciones": "jugador.servicio('servicio.celular') != 'servicio.celular.plan_ilimitado' && jugador.meses_en_rojo == 0",
         "tendencia": "si(jugador.sueldo_liquido > sueldo_tipico(), 20, 3) + jugador.extraversion / 10",
         "efectos": [
@@ -111,11 +115,13 @@
     "opciones": [
       {
         "texto": "opcion.revisar_transporte.seguir",
+        "icono": "➡️",
         "tendencia": "si(jugador.meses_en_rojo > 0, 15, 55)",
         "efectos": []
       },
       {
         "texto": "opcion.revisar_transporte.caminando",
+        "icono": "🚶",
         "condiciones": "jugador.servicio('servicio.transporte') != 'servicio.transporte.caminando'",
         "tendencia": "si(jugador.meses_en_rojo > 0, 45, 5)",
         "efectos": [
@@ -124,6 +130,7 @@
       },
       {
         "texto": "opcion.revisar_transporte.bus",
+        "icono": "🚌",
         "condiciones": "jugador.servicio('servicio.transporte') != 'servicio.transporte.bus'",
         "tendencia": "si(jugador.meses_en_rojo > 0, 25, 10)",
         "efectos": [
@@ -132,6 +139,7 @@
       },
       {
         "texto": "opcion.revisar_transporte.bus_y_metro",
+        "icono": "🚇",
         "condiciones": "jugador.servicio('servicio.transporte') != 'servicio.transporte.bus_y_metro' && jugador.meses_en_rojo == 0",
         "tendencia": "20",
         "efectos": [
@@ -416,6 +424,7 @@
     "opciones": [
       {
         "texto": "opcion.llegas_tarde.disculparte",
+        "icono": "🙏",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.desempeno -= 3",
@@ -424,6 +433,7 @@
       },
       {
         "texto": "opcion.llegas_tarde.salir_antes",
+        "icono": "⏰",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.desempeno -= 1",
@@ -433,6 +443,7 @@
       },
       {
         "texto": "opcion.llegas_tarde.metro",
+        "icono": "🚇",
         "condiciones": "jugador.meses_en_rojo == 0",
         "tendencia": "jugador.responsabilidad / 4 + 10",
         "efectos": [
@@ -458,6 +469,7 @@
     "opciones": [
       {
         "texto": "opcion.sin_saldo.recargar",
+        "icono": "📞",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.dinero -= precio(3000)"
@@ -465,6 +477,7 @@
       },
       {
         "texto": "opcion.sin_saldo.esperar",
+        "icono": "📅",
         "tendencia": "(100 - jugador.amabilidad) / 2 + si(jugador.meses_en_rojo > 0, 30, 0)",
         "efectos": [
           "persona.carino -= 3",
@@ -473,6 +486,7 @@
       },
       {
         "texto": "opcion.sin_saldo.plan",
+        "icono": "📱",
         "condiciones": "jugador.meses_en_rojo == 0",
         "tendencia": "jugador.responsabilidad / 4",
         "efectos": [

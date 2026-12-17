@@ -46,6 +46,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.pedir_cimarra.plaza",
+        "icono": "🌳",
         "tendencia": "jugador.apertura / 3 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.faltar(1)",
@@ -58,6 +59,7 @@
       },
       {
         "texto": "opcion.colegio.pedir_cimarra.dos_dias",
+        "icono": "📅",
         "condiciones": "jugador.edad >= 15",
         "tendencia": "(100 - jugador.responsabilidad) / 2 + jugador.extraversion / 5",
         "efectos": [
@@ -71,6 +73,7 @@
       },
       {
         "texto": "opcion.colegio.pedir_cimarra.entrar",
+        "icono": "🏫",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino -= 1"
@@ -201,6 +204,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.cimarra_descubierta.reconocer",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 3 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.felicidad -= 1",
@@ -211,6 +215,7 @@
       },
       {
         "texto": "opcion.colegio.cimarra_descubierta.mentir",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad -= 3",
@@ -219,6 +224,7 @@
       },
       {
         "texto": "opcion.colegio.cimarra_descubierta.culpar",
+        "icono": "👉",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "jugador.felicidad -= 1",

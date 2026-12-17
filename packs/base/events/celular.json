@@ -25,23 +25,27 @@
     "opciones": [
       {
         "texto": "opcion.celular.comprar.nuevo",
+        "icono": "📱",
         "condiciones": "jugador.dinero >= precio(sueldo_minimo() * 0.5)",
         "tendencia": "10 + jugador.apertura / 4 + jugador.nivel_hogar / 4",
         "efectos": ["jugador.dinero -= precio(sueldo_minimo() * 0.5)", "jugador.dar_celular()", "jugador.instalar_app('app.mensajito')", "jugador.marcar('tuvo_celular')", "jugador.felicidad += 1", "diario('diario.celular.nuevo')"]
       },
       {
         "texto": "opcion.celular.comprar.usado",
+        "icono": "♻️",
         "condiciones": "jugador.dinero >= precio(sueldo_minimo() * 0.15)",
         "tendencia": "25 + jugador.responsabilidad / 3",
         "efectos": ["jugador.dinero -= precio(sueldo_minimo() * 0.15)", "jugador.dar_celular()", "jugador.instalar_app('app.mensajito')", "jugador.marcar('tuvo_celular')", "diario('diario.celular.nuevo')"]
       },
       {
         "texto": "opcion.celular.comprar.prestado",
+        "icono": "🫴",
         "tendencia": "20 + jugador.amabilidad / 4",
         "efectos": ["jugador.dar_celular()", "jugador.instalar_app('app.mensajito')", "jugador.marcar('tuvo_celular')", "jugador.felicidad -= 1", "diario('diario.celular.nuevo')"]
       },
       {
         "texto": "opcion.celular.comprar.sin_celular",
+        "icono": "🚫",
         "tendencia": "5 + jugador.edad / 10",
         "efectos": ["jugador.felicidad -= 1"]
       }
@@ -57,11 +61,13 @@
     "opciones": [
       {
         "texto": "opcion.celular.pantalla.afuera",
+        "icono": "🔌",
         "tendencia": "15 + jugador.responsabilidad / 2",
         "efectos": ["jugador.salud += 1", "jugador.felicidad -= 1"]
       },
       {
         "texto": "opcion.celular.pantalla.seguir",
+        "icono": "📱",
         "tendencia": "25 + (100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 4",
         "efectos": ["jugador.salud -= 2", "jugador.inteligencia -= 1"]
       }
@@ -141,11 +147,13 @@
     "opciones": [
       {
         "texto": "opcion.celular.instante.crear",
+        "icono": "📸",
         "tendencia": "30 + jugador.extraversion / 3",
         "efectos": ["jugador.instalar_app('app.instante')", "persona.carino += 1"]
       },
       {
         "texto": "opcion.celular.instante.no",
+        "icono": "🙅",
         "tendencia": "15 + (100 - jugador.extraversion) / 4"
       }
     ]

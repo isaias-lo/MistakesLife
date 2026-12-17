@@ -111,5 +111,47 @@ namespace MistakesLife.Core.Tests
             Assert.False(outcome.Good);
             Assert.Equal("Aplazada", outcome.Stamp);
         }
+        /// <summary>El nombre de la imagen de un emoji: sus códigos en hexadecimal sin el FE0F, unidos por "-".</summary>
+        private static string IconFile(string icon)
+        {
+            var codes = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < icon.Length; i += char.IsSurrogatePair(icon, i) ? 2 : 1)
+            {
+                int code = char.ConvertToUtf32(icon, i);
+                if (code != 0xFE0F)
+                {
+                    codes.Add(code.ToString("x"));
+                }
+            }
+
+            return string.Join("-", codes) + ".png";
+        }
+
+        [Fact]
+        public void CadaIconoDeRespuestaYDeSello_TieneSuImagen()
+        {
+            string folder = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(RepoPacks.Directory)!, "unity", "Assets", "MistakesLife", "Resources", "Iconos");
+            var used = RepoPacks.Content.Events.SelectMany(e => e.Options).Where(o => !string.IsNullOrEmpty(o.Icon)).Select(o => (o.TextKey, o.Icon!))
+                .Concat(MomentSeals.All.Select(s => ("sello." + s, MomentSeals.Icon(s))));
+            foreach ((string what, string icon) in used)
+            {
+                Assert.True(System.IO.File.Exists(System.IO.Path.Combine(folder, IconFile(icon))), $"Falta la imagen Resources/Iconos/{IconFile(icon)} del ícono de {what}.");
+            }
+        }
+
+        [Fact]
+        public void LosTitulosCortos_SonCortos()
+        {
+            var life = new LifePresenter(AtBugMoment());
+            var keys = RepoPacks.Content.Events.SelectMany(e => e.Options).Select(o => o.TextKey + ".corta").Distinct();
+            foreach (string key in keys)
+            {
+                string text = life.Text(key);
+                if (text != key)
+                {
+                    Assert.True(text.Length <= 45, $"El título corto {key} tiene {text.Length} letras: \"{text}\".");
+                }
+            }
+        }
     }
 }

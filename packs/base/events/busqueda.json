@@ -17,6 +17,7 @@
     "opciones": [
       {
         "texto": "opcion.busqueda.como_buscar.portales",
+        "icono": "💻",
         "tendencia": "45 + jugador.apertura / 5",
         "efectos": [
           "jugador.buscar_trabajo('busqueda.forma.portales')"
@@ -24,6 +25,7 @@
       },
       {
         "texto": "opcion.busqueda.como_buscar.a_mano",
+        "icono": "✍️",
         "tendencia": "15 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.buscar_trabajo('busqueda.forma.a_mano')"
@@ -31,6 +33,7 @@
       },
       {
         "texto": "opcion.busqueda.como_buscar.contactos",
+        "icono": "🤝",
         "condiciones": "jugador.puede_buscar_con('busqueda.forma.contactos')",
         "tendencia": "30 + jugador.extraversion / 2",
         "efectos": [
@@ -39,6 +42,7 @@
       },
       {
         "texto": "opcion.busqueda.como_buscar.omil",
+        "icono": "🏛️",
         "condiciones": "jugador.puede_buscar_con('busqueda.forma.omil')",
         "tendencia": "10 + (60 - jugador.nivel_hogar) / 2",
         "efectos": [
@@ -69,6 +73,7 @@
       },
       {
         "texto": "opcion.busqueda.como_buscar.portales",
+        "icono": "💻",
         "condiciones": "jugador.busqueda != 'busqueda.forma.portales'",
         "tendencia": "35",
         "efectos": [
@@ -78,6 +83,7 @@
       },
       {
         "texto": "opcion.busqueda.como_buscar.a_mano",
+        "icono": "✍️",
         "condiciones": "jugador.busqueda != 'busqueda.forma.a_mano'",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
@@ -87,6 +93,7 @@
       },
       {
         "texto": "opcion.busqueda.cambiar_forma.pedir_ayuda",
+        "icono": "🤝",
         "condiciones": "jugador.busqueda != 'busqueda.forma.contactos' && jugador.puede_buscar_con('busqueda.forma.contactos')",
         "tendencia": "25 + jugador.extraversion / 2",
         "efectos": [
@@ -95,6 +102,7 @@
       },
       {
         "texto": "opcion.busqueda.como_buscar.omil",
+        "icono": "🏛️",
         "condiciones": "jugador.busqueda != 'busqueda.forma.omil' && jugador.puede_buscar_con('busqueda.forma.omil')",
         "tendencia": "10 + (60 - jugador.nivel_hogar) / 2",
         "efectos": [
@@ -138,10 +146,12 @@
     "opciones": [
       {
         "texto": "opcion.busqueda.cambiar_forma_ahora.seguir",
+        "icono": "➡️",
         "tendencia": "30 + jugador.responsabilidad / 3"
       },
       {
         "texto": "opcion.busqueda.como_buscar.portales",
+        "icono": "💻",
         "condiciones": "jugador.busqueda != 'busqueda.forma.portales'",
         "tendencia": "35",
         "efectos": [
@@ -150,6 +160,7 @@
       },
       {
         "texto": "opcion.busqueda.como_buscar.a_mano",
+        "icono": "✍️",
         "condiciones": "jugador.busqueda != 'busqueda.forma.a_mano'",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
@@ -158,6 +169,7 @@
       },
       {
         "texto": "opcion.busqueda.cambiar_forma.pedir_ayuda",
+        "icono": "🤝",
         "condiciones": "jugador.busqueda != 'busqueda.forma.contactos' && jugador.puede_buscar_con('busqueda.forma.contactos')",
         "tendencia": "25 + jugador.extraversion / 2",
         "efectos": [
@@ -166,6 +178,7 @@
       },
       {
         "texto": "opcion.busqueda.como_buscar.omil",
+        "icono": "🏛️",
         "condiciones": "jugador.busqueda != 'busqueda.forma.omil' && jugador.puede_buscar_con('busqueda.forma.omil')",
         "tendencia": "10 + (60 - jugador.nivel_hogar) / 2",
         "efectos": [
@@ -187,6 +200,7 @@
     "opciones": [
       {
         "texto": "opcion.busqueda.entrevista.preparar",
+        "icono": "👔",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.dar_entrevista(12)",
@@ -195,6 +209,7 @@
       },
       {
         "texto": "opcion.busqueda.entrevista.natural",
+        "icono": "🙂",
         "tendencia": "15 + jugador.extraversion / 2",
         "efectos": [
           "jugador.dar_entrevista(0)"
@@ -202,6 +217,7 @@
       },
       {
         "texto": "opcion.busqueda.entrevista.colegio",
+        "icono": "🏫",
         "condiciones": "jugador.edad < 30 && (jugador.tiene('fue_centro_alumnos') || jugador.tiene('le_gusta_actuar') || jugador.tiene('le_gusta_musica') || jugador.tiene('le_gusta_futbol'))",
         "tendencia": "15 + jugador.extraversion / 3",
         "efectos": [
@@ -210,6 +226,7 @@
       },
       {
         "texto": "opcion.busqueda.entrevista.inflar",
+        "icono": "🎭",
         "tendencia": "(100 - jugador.amabilidad) / 7 + (100 - jugador.responsabilidad) / 10",
         "efectos": [
           "jugador.dar_entrevista(18)",
@@ -254,6 +271,7 @@
     "opciones": [
       {
         "texto": "opcion.busqueda.oferta.aceptar",
+        "icono": "✅",
         "condiciones": "jugador.contacto == nada",
         "tendencia": "60 + jugador.meses_en_rojo * 10 + jugador.semanas_buscando / 2",
         "efectos": [
@@ -263,6 +281,7 @@
       },
       {
         "texto": "opcion.busqueda.oferta.agradecer",
+        "icono": "📞",
         "condiciones": "jugador.contacto != nada",
         "tendencia": "60 + jugador.meses_en_rojo * 10 + jugador.semanas_buscando / 2",
         "efectos": [
@@ -274,6 +293,7 @@
       },
       {
         "texto": "opcion.busqueda.oferta.negociar",
+        "icono": "💬",
         "tendencia": "jugador.extraversion / 3 + (100 - jugador.amabilidad) / 5",
         "efectos": [
           "jugador.negociar_oferta()"
@@ -281,6 +301,7 @@
       },
       {
         "texto": "opcion.busqueda.oferta.rechazar",
+        "icono": "✋",
         "tendencia": "jugador.nivel_hogar / 6 + 3",
         "efectos": [
           "jugador.rechazar_oferta()",
@@ -306,6 +327,7 @@
       },
       {
         "texto": "opcion.busqueda.oferta.agradecer",
+        "icono": "📞",
         "condiciones": "jugador.contacto != nada",
         "tendencia": "90",
         "efectos": [
@@ -317,6 +339,7 @@
       },
       {
         "texto": "opcion.busqueda.oferta.rechazar",
+        "icono": "✋",
         "tendencia": "5",
         "efectos": [
           "jugador.rechazar_oferta()"
@@ -341,6 +364,7 @@
       },
       {
         "texto": "opcion.busqueda.oferta.agradecer",
+        "icono": "📞",
         "condiciones": "jugador.contacto != nada",
         "tendencia": "70",
         "efectos": [
@@ -352,6 +376,7 @@
       },
       {
         "texto": "opcion.busqueda.oferta.rechazar",
+        "icono": "✋",
         "tendencia": "10 + jugador.nivel_hogar / 6",
         "efectos": [
           "jugador.rechazar_oferta()",
@@ -486,6 +511,7 @@
       },
       {
         "texto": "opcion.busqueda.oferta.rechazar",
+        "icono": "✋",
         "tendencia": "jugador.nivel_hogar / 6 + 3",
         "efectos": [
           "jugador.rechazar_oferta()",
@@ -512,6 +538,7 @@
       },
       {
         "texto": "opcion.busqueda.oferta.rechazar",
+        "icono": "✋",
         "tendencia": "5",
         "efectos": [
           "jugador.rechazar_oferta()",
@@ -538,6 +565,7 @@
       },
       {
         "texto": "opcion.busqueda.oferta.rechazar",
+        "icono": "✋",
         "tendencia": "10 + jugador.nivel_hogar / 6",
         "efectos": [
           "jugador.rechazar_oferta()",
