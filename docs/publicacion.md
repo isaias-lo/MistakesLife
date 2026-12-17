@@ -32,7 +32,7 @@ Los datos de Google Play se revisaron el 22-11-2026. Google cambia sus reglas ca
 | # | Pregunta | Elegido |
 |---|---|---|
 | 1 | ¿Cuenta de desarrollador personal o de empresa? | **Personal ahora.** La SpA se crea cuando el juego gane unos $1 millón al mes por 3 meses seguidos, o antes de empezar a gastar en serio, y la app se **transfiere** a la cuenta de la empresa (Google Play mantiene jugadores, descargas y reseñas). Antes de la primera venta: inicio de actividades en el SII como persona natural, y consultar a un contador |
-| 2 | ¿Nombre del paquete (id de la app)? | **`com.<estudio>.<juego>`.** Isaias quiere un estudio de juegos y "MistakesLife" no es el nombre final: **los dos nombres quedan pendientes** y deben estar elegidos (y su marca revisada) antes de la primera subida a Play. El APK de prueba sigue con `com.mistakeslife.game` |
+| 2 | ¿Nombre del juego y del paquete (id de la app)? | **"SoonLater"**, elegido por Isaias el 17-12-2026 (de *sooner or later*, "tarde o temprano"), en inglés y sin traducir en todos los países, como BitLife. Título en la ficha de Google Play: **"SoonLater: Life Simulator"** (25 de 30 letras); bajo el ícono del celular solo "SoonLater". Id del paquete: **`com.soonlater.game`**: la cuenta es personal, así que el id no lleva estudio. "MistakesLife" queda solo como nombre interno del repositorio y del código. Falta revisar la marca en INAPI y OMPI (lo hace Isaias) |
 | 3 | ¿Para qué edad es el juego? | **Solo adultos (18+).** Lo sexual sigue siendo solo entre personajes adultos |
 | 4 | ¿Idiomas? | **Español, inglés y portugués de Brasil desde el lanzamiento**, que sale con Chile y Argentina. Después vienen Brasil y quizá Estados Unidos como países. Los nombres propios y culturales no se traducen (Puente Alto, Fonasa, PAES) |
 | 4b | ¿Quién traduce? | **Claude, por capas** (pantallas, vida, preguntas), con probadores nativos de cada idioma que revisan. Desde P5, **todo contenido nuevo llega en los tres idiomas en el mismo PR**. Nada de traducir en vivo con una API (rompe el juego sin internet) ni idiomas como descarga aparte (pesan menos de 1 MB) |
@@ -83,7 +83,7 @@ Los datos de Google Play se revisaron el 22-11-2026. Google cambia sus reglas ca
 
 ### 2.4 Otros detalles
 
-- **Nombre y marca:** "MistakesLife" se buscó en la web sin coincidencias, pero la marca no está verificada. Antes de pagar la ficha, buscar en INAPI (Chile) y en la base de marcas de la OMPI.
+- **Nombre y marca:** "SoonLater" se buscó en Google Play y en la web el 16-12-2026 sin apps ni marcas iguales (solo nombres parecidos de otro rubro, como "Sooner Or Later ToDo"). La marca no está verificada: antes de la primera subida, Isaias busca "SoonLater" en INAPI (Chile) y en la base de marcas de la OMPI, clases 9 (software) y 41 (entretenimiento). También quedan pendientes el dominio y las redes.
 - **Apps parodia** (Instante, Mensajito, Flechazo, MiTubo): no deben usar logos ni colores de las marcas reales. Ya se hacen originales; mantenerlo.
 - **Unity Personal** es gratis mientras los ingresos del año sean menores a lo que fije Unity (hoy US$200.000); en Unity 6 la pantalla de "Made with Unity" es opcional.
 - **Verificación de desarrolladores de Android (2026):** Google empezó a exigir que todo desarrollador tenga identidad verificada, incluso para apps fuera de la tienda. Con la cuenta de Play Console verificada ya se cumple; ojo con repartir APK por fuera a probadores en algunos países.
@@ -111,7 +111,7 @@ Los dos usan lo mismo: nombre, id del paquete, Android mínimo 26 (Android 8), o
 El repositorio es **público**: la llave nunca va en git (`.gitignore` ignora `*.keystore` y `*.jks`), ni dentro de un archivo que el armado deje para descargar. Hay que guardar una copia del archivo y sus claves en un lugar seguro. Si se pierde o se filtra, el dueño de la cuenta de Play Console puede pedir a Google que **cambie la llave de subida** (la app no se pierde, porque la llave final la tiene Google).
 
 **Antes de la primera subida a Play** (no se puede cambiar después):
-1. Cambiar `ApplicationId` (hoy el provisional `com.mistakeslife.game`), `ProductName` y `CompanyName` en `AndroidBuild.cs` por los nombres elegidos (decisión 2).
+1. ~~Cambiar `ApplicationId`, `ProductName` y `CompanyName` en `AndroidBuild.cs` por los nombres elegidos (decisión 2).~~ Hecho el 17-12-2026: `com.soonlater.game` y "SoonLater". Ojo: un APK de prueba nuevo ya no se instala encima de uno viejo con `com.mistakeslife.game`; se instala como otra app y la vieja se borra a mano.
 2. Correr "AAB para Google Play" y subir ese AAB en la prueba cerrada (P6).
 3. Revisar en Play Console el informe de compatibilidad (páginas de 16 KB, API objetivo).
 
