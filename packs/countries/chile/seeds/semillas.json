@@ -77,5 +77,28 @@
     "fuerza": 2,
     "vence_anios": 1,
     "dormir_min_semanas": 4
+  },
+  {
+    "id": "semilla.chile.noche.cuenta_entrada",
+    "tipo": "negativa",
+    "fuerza": 100,
+    "vence_anios": 1,
+    "dormir_min_semanas": 1,
+    "condiciones": "!jugador.tiene('cuidado_bloqueo') && jugador.tiene_app('app.instante')"
+  },
+  {
+    "id": "semilla.chile.noche.fotos_filtradas",
+    "tipo": "negativa",
+    "fuerza": 60,
+    "vence_anios": 1,
+    "dormir_min_semanas": 3
+  },
+  {
+    "id": "semilla.chile.noche.rumor_pega",
+    "tipo": "negativa",
+    "fuerza": 60,
+    "vence_anios": 1,
+    "dormir_min_semanas": 2,
+    "condiciones": "jugador.trabaja"
   }
 ]

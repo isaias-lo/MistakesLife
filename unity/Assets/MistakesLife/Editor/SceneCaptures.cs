@@ -1383,6 +1383,23 @@ namespace MistakesLife.Unity.Editor
             RunEffect(content, sale, "semilla('semilla.chile.noche.celular_venta').fuerza = 100");
             count += WaitForMoment(sale, "evento.chile.noche.celular_venta", 20) ? CaptureScreen(content, sale, false, Path.Combine(folder, "pantalla-noche-celular-venta.png")) : 0;
 
+            // D8-E2d-3b: el aviso de inicio de sesión raro (idea 69) y la cuenta falsa con tus fotos.
+            foreach ((string seedId, string eventId, string file) in new[]
+            {
+                ("semilla.chile.noche.cuenta_entrada", "evento.chile.noche.inicio_sesion", "pantalla-noche-inicio-sesion.png"),
+                ("semilla.chile.noche.fotos_filtradas", "evento.chile.noche.fotos_filtradas", "pantalla-noche-fotos-filtradas.png"),
+            })
+            {
+                LifePresenter leaked = Copy();
+                RunEffect(content, leaked, "jugador.dar_celular()");
+                RunEffect(content, leaked, "jugador.instalar_app('app.instante')");
+                leaked.Session.World.Player.ClearFlag(MistakesLife.Core.Night.FraudRules.LockFlag);
+                leaked.Session.World.Player.Routine = new MistakesLife.Core.Life.Routine("libre");
+                RunEffect(content, leaked, "plantar('" + seedId + "')");
+                RunEffect(content, leaked, "semilla('" + seedId + "').fuerza = 100");
+                count += WaitForMoment(leaked, eventId, 20) ? CaptureScreen(content, leaked, false, Path.Combine(folder, file)) : 0;
+            }
+
             // D8-E2c-2, el juicio: la citación en el correo, la audiencia con quien juzga y la sentencia.
             LifePresenter court = Copy();
             MistakesLife.Core.Characters.Character accused = court.Session.World.Player;

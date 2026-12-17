@@ -37,6 +37,12 @@ namespace MistakesLife.Core.Night
         /// </summary>
         public const int BossRespectLoss = 3;
 
+        /// <summary>
+        /// Cuánto respeto le pierde cada colega cuando corre el rumor de la cuenta falsa con sus fotos y no
+        /// lo aclara (idea 71, D8-E2d-3b). Estimación, en SOURCES.md.
+        /// </summary>
+        public const int RumorRespectLoss = 4;
+
         public const string Theft = "hurto";
         public const string Robbery = "asalto";
         public const string Fall = "caida";
@@ -238,6 +244,21 @@ namespace MistakesLife.Core.Night
             Devices.ChatSystem.PeopleAs(world, character, "jefe", Devices.InstanteSystem.MinAge);
 
         /// <summary>Terminó el momento de la noche: ya no espera nada.</summary>
+        /// <summary>
+        /// Idea 71: corre en la pega el rumor de la cuenta falsa con sus fotos y no lo aclara; cada colega le
+        /// tiene un poco menos de respeto. Devuelve a quienes les llegó.
+        /// </summary>
+        public static IReadOnlyList<Character> Rumor(World world, Character character)
+        {
+            List<Character> colleagues = Devices.ChatSystem.PeopleAs(world, character, "colega", 0).ToList();
+            foreach (Character colleague in colleagues)
+            {
+                RelationshipRules.Edit(world, colleague, character).Respect -= RumorRespectLoss;
+            }
+
+            return colleagues;
+        }
+
         public static void Finish(Character character) => character.NightStep = string.Empty;
 
         /// <summary>
