@@ -92,7 +92,7 @@ namespace MistakesLife.Unity
         private const int YoursGap = 18;
 
         /// <summary>Lo apagada que se ve una fila que no se puede tocar.</summary>
-        private const float DisabledAlpha = 0.45f;
+        public const float DisabledAlpha = 0.45f;
 
         private static Sprite? _straight;
         private static Sprite? _frame;
@@ -3615,7 +3615,7 @@ namespace MistakesLife.Unity
         private static Sprite Straight => _straight ??= MakeBox(ButtonCorner, 0);
 
         /// <summary>Solo el borde de un rectángulo casi recto (los botones sin relleno y el timbre).</summary>
-        private static Sprite Frame => _frame ??= MakeBox(ButtonCorner, BorderWidth);
+        public static Sprite Frame => _frame ??= MakeBox(ButtonCorner, BorderWidth);
 
         /// <summary>Un puntito de la trama, para repetirlo sobre toda la foto.</summary>
         /// <summary>Una línea de cuaderno: una raya fina abajo de un renglón alto, que se repite.</summary>

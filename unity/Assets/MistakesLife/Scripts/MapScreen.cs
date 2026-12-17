@@ -133,6 +133,26 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>
+        /// Abre el mapa ya parado en un lugar y con una de sus actividades elegida (desde Tu vida): falta solo
+        /// elegir con quién vas (idea 62) e ir.
+        /// </summary>
+        public void ShowAt(LifePresenter presenter, string placeId, string activityId)
+        {
+            Show(presenter);
+            if (!presenter.Neighborhood()!.Places.Any(p => p.Id == placeId))
+            {
+                return;
+            }
+
+            SelectPlace(placeId);
+            PlaceActivityView? activity = presenter.PlaceActivities(placeId).FirstOrDefault(a => a.Id == activityId);
+            if (activity != null)
+            {
+                SelectActivity(activity);
+            }
+        }
+
         /// <summary>Para las capturas: toca un lugar y, si se pide, elige lo primero que se puede hacer, abre "elegir a otra persona" o va.</summary>
         public bool PrepareForCapture(string placeId, bool choose, bool go)
         {
