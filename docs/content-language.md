@@ -1529,6 +1529,15 @@ No se puede escribir a quien espera que le contestes, ni dos veces sin respuesta
 
 ## Instante (instante/)
 
+### Después del robo (D8-E2d-3)
+
+Ideas 45 y 43, aprobadas por Isaias el 14-12-2026:
+
+- **"No soy yo, me robaron"** (idea 45). Si entraron a tus apps sin que bloquearas a tiempo y tu mamá tiene plata, la plata de tu mamá no se va al tiro: el paso de la noche queda en `'aviso'` (`FraudRules.WarnStep`). Su momento ofrece `jugador.avisar_robo('todos')` (nadie le transfiere al ladrón), `jugador.avisar_robo('mama')` (tu mamá se salva, pero el ladrón le escribe a tu amigo más cercano y le transfiere) o `jugador.avisar_robo('despues')` (tu mamá le transfiere, como antes). Después sigue el seguro o el fraude.
+- **Tu celular a la venta** (idea 43). Las opciones del robo plantan `semilla.chile.noche.celular_venta`; al despertar, tu celular aparece en un grupo de ventas de Instante. `jugador.buscar_celular('carabineros')` o `jugador.buscar_celular('solo')` tiran el azar con `venta_recupera_carabineros`, `venta_recupera_solo` y `venta_asalto_solo` (dentro de `fraude` en country.json, estimaciones): el paso queda en `'celular_recuperado'`, `'celular_perdido'` o, si te juntaste solo, `'asalto'`.
+- `jugador.gastar_tiempo_libre(n)` gasta tiempo libre de este mes (ir a Carabineros). Pon también `jugador.tiempo_libre >= n` en las condiciones de la opción, para que la carta muestre el reloj.
+- Un evento puede llevar `"app"` (`"app.instante"`): la carta muestra el logo de esa app en vez del sello del lugar.
+
 Instante es la app de fotos del celular. **Nada se inventa**: cada foto nace de algo que le pasó al jugador (una línea de su diario: se tituló, abrió un negocio, se fue a vivir con su pareja) y queda lista para subir durante 4 semanas. El jugador decide si la sube, con cuál de sus tres textos (o sin texto) y quién la ve: "Todos" o solo su gente. No hay seguidores desconocidos: le dan me gusta las personas reales de su vida durante las dos semanas siguientes, más probable de quien más lo quiere y nunca de quien le tiene mucho rencor. Si la foto es solo para su gente, la ven su familia, su pareja y sus amigos; si es para "Todos", también sus colegas, su jefatura, sus compañeros, sus vecinos y sus ex. La cuenta se tiene desde los 13 años (lo que piden las apps de fotos por la ley COPPA). Las fotos de un paquete van en `instante/*.json` (una lista):
 
 ```json

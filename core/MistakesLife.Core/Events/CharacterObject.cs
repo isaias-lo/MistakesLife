@@ -2104,6 +2104,53 @@ namespace MistakesLife.Core.Events
                         return Value.Null;
                     }
 
+                case "avisar_robo":
+                    {
+                        // D8-E2d-3 (idea 45): a quién avisas que te robaron el celular antes de que el ladrón pida plata.
+                        string who = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        if (who != "todos" && who != "mama" && who != "despues")
+                        {
+                            throw new ScriptException($"jugador.{method}('{who}'): usa 'todos', 'mama' o 'despues'.");
+                        }
+
+                        MistakesLife.Core.Night.FraudRules.Warn(((EventScope)scope).World, ((EventScope)scope).Content, _character, who);
+                        return Value.Null;
+                    }
+
+                case "buscar_celular":
+                    {
+                        // D8-E2d-3 (idea 43): tu celular robado apareció a la venta; lo buscas con Carabineros o tú.
+                        string how = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        if (how != "carabineros" && how != "solo")
+                        {
+                            throw new ScriptException($"jugador.{method}('{how}'): usa 'carabineros' o 'solo'.");
+                        }
+
+                        MistakesLife.Core.Night.FraudRules.LookForPhone(((EventScope)scope).World, ((EventScope)scope).Content, _character, how == "carabineros");
+                        return Value.Null;
+                    }
+
+                case "gastar_tiempo_libre":
+                    {
+                        // Un momento que se lleva tiempo libre de este mes (ir a Carabineros, a la PDI).
+                        if (args.Length != 1)
+                        {
+                            throw new ScriptException($"jugador.{method}(n) necesita cuántos tiempos libres.");
+                        }
+
+                        int afternoons = (int)args[0].AsNumber("jugador." + method);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        if (afternoons < 1)
+                        {
+                            throw new ScriptException($"jugador.{method}({afternoons}): tiene que ser 1 o más.");
+                        }
+
+                        FreeTimeRules.Spend(((EventScope)scope).World, _character, afternoons, "momento");
+                        return Value.Null;
+                    }
+
                 case "terminar_noche":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador." + method);

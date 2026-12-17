@@ -1363,6 +1363,26 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: no llegó la foto del carrete; falta pantalla-noche-foto.png.");
             }
 
+            // D8-E2d-3, después del robo: el aviso en Mensajito (idea 45) y tu celular a la venta en Instante (idea 43).
+            LifePresenter warned = Copy();
+            MistakesLife.Core.Characters.Character warnedPlayer = warned.Session.World.Player;
+            MistakesLife.Core.Night.FraudRules.Commit(warned.Session.World, content, warnedPlayer, fraud);
+            if (warnedPlayer.MotherId is int warnedMotherId && warned.Session.World.TryGetCharacter(warnedMotherId, out MistakesLife.Core.Characters.Character? warnedMother))
+            {
+                warnedMother.Money = Math.Max(warnedMother.Money, 1000000);
+            }
+
+            warnedPlayer.NightStep = MistakesLife.Core.Night.FraudRules.WarnStep;
+            count += WaitForMoment(warned, "evento.chile.noche.aviso") ? CaptureScreen(content, warned, false, Path.Combine(folder, "pantalla-noche-aviso.png")) : 0;
+
+            LifePresenter sale = Copy();
+            RunEffect(content, sale, "jugador.dar_celular()");
+            RunEffect(content, sale, "jugador.instalar_app('app.instante')");
+            sale.Session.World.Player.Routine = new MistakesLife.Core.Life.Routine("libre");
+            RunEffect(content, sale, "plantar('semilla.chile.noche.celular_venta')");
+            RunEffect(content, sale, "semilla('semilla.chile.noche.celular_venta').fuerza = 100");
+            count += WaitForMoment(sale, "evento.chile.noche.celular_venta", 20) ? CaptureScreen(content, sale, false, Path.Combine(folder, "pantalla-noche-celular-venta.png")) : 0;
+
             // D8-E2c-2, el juicio: la citación en el correo, la audiencia con quien juzga y la sentencia.
             LifePresenter court = Copy();
             MistakesLife.Core.Characters.Character accused = court.Session.World.Player;

@@ -5240,6 +5240,11 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, $"lugar '{ev.Place}' debe empezar con 'lugar.'."));
             }
 
+            if (ev.App != null && !_apps.ContainsKey(ev.App))
+            {
+                _errors.Add(new ContentError(where, $"la app '{ev.App}' no existe."));
+            }
+
             if (ev.Activity != null && !_activities.ContainsKey(ev.Activity))
             {
                 _errors.Add(new ContentError(where, $"la actividad '{ev.Activity}' no existe."));

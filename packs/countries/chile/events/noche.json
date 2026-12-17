@@ -158,6 +158,41 @@
     ]
   },
   {
+    "id": "evento.chile.noche.aviso",
+    "fecha": "noche",
+    "lugar": "lugar.casa",
+    "app": "app.mensajito",
+    "condiciones": "jugador.noche_paso == 'aviso'",
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.aviso.todos",
+        "icono": "📣",
+        "tendencia": "25 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.felicidad -= 1",
+          "jugador.avisar_robo('todos')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.aviso.mama",
+        "icono": "👩",
+        "tendencia": "15 + jugador.amabilidad / 4",
+        "efectos": [
+          "jugador.avisar_robo('mama')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.aviso.despues",
+        "icono": "⏳",
+        "tendencia": "5 + (100 - jugador.responsabilidad) / 5",
+        "efectos": [
+          "jugador.energia += 2",
+          "jugador.avisar_robo('despues')"
+        ]
+      }
+    ]
+  },
+  {
     "id": "evento.chile.noche.hurto",
     "fecha": "noche",
     "lugar": "lugar.paradero",
@@ -182,6 +217,7 @@
           "jugador.marcar('bloqueo_a_tiempo')",
           "jugador.denunciar('denuncia.robo_celular')",
           "jugador.energia -= 4",
+          "plantar('semilla.chile.noche.celular_venta')",
           "jugador.despues_del_robo()"
         ]
       },
@@ -192,6 +228,7 @@
           "jugador.marcar('bloqueo_a_tiempo')",
           "jugador.no_denunciar('denuncia.robo_celular')",
           "jugador.energia -= 2",
+          "plantar('semilla.chile.noche.celular_venta')",
           "jugador.despues_del_robo()"
         ]
       },
@@ -202,6 +239,7 @@
           "jugador.desmarcar('bloqueo_a_tiempo')",
           "jugador.no_denunciar('denuncia.robo_celular')",
           "jugador.felicidad -= 2",
+          "plantar('semilla.chile.noche.celular_venta')",
           "jugador.despues_del_robo()"
         ]
       }
@@ -266,6 +304,7 @@
           "jugador.marcar('bloqueo_a_tiempo')",
           "jugador.denunciar('denuncia.asalto')",
           "jugador.energia -= 4",
+          "plantar('semilla.chile.noche.celular_venta')",
           "jugador.despues_del_robo()"
         ]
       },
@@ -276,6 +315,7 @@
           "jugador.desmarcar('bloqueo_a_tiempo')",
           "jugador.no_denunciar('denuncia.asalto')",
           "jugador.felicidad -= 2",
+          "plantar('semilla.chile.noche.celular_venta')",
           "jugador.despues_del_robo()"
         ]
       }
@@ -484,6 +524,88 @@
           "jugador.desmarcar('fraude_con_abogado')",
           "jugador.felicidad -= 8",
           "diario('diario.chile.noche.fraude_perdido')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.celular_venta",
+    "semilla": "semilla.chile.noche.celular_venta",
+    "lugar": "lugar.casa",
+    "app": "app.instante",
+    "condiciones": "jugador.noche_paso == ''",
+    "importante": true,
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.celular_venta.carabineros",
+        "icono": "🚓",
+        "condiciones": "jugador.tiempo_libre >= 1",
+        "tendencia": "25 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.gastar_tiempo_libre(1)",
+          "jugador.denunciar('denuncia.receptacion')",
+          "jugador.buscar_celular('carabineros')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.celular_venta.solo",
+        "icono": "🤝",
+        "tendencia": "10 + jugador.extraversion / 4",
+        "efectos": [
+          "jugador.no_denunciar('denuncia.receptacion')",
+          "jugador.buscar_celular('solo')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.celular_venta.dejar",
+        "icono": "🙈",
+        "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.no_denunciar('denuncia.receptacion')",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.celular_recuperado",
+    "fecha": "noche",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.noche_paso == 'celular_recuperado'",
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.celular_recuperado.repuesto",
+        "icono": "📦",
+        "tendencia": "20 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.felicidad += 4",
+          "jugador.terminar_noche()"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.celular_recuperado.vender",
+        "icono": "💵",
+        "tendencia": "10 + (100 - jugador.apertura) / 4",
+        "efectos": [
+          "jugador.dinero += precio(sueldo_minimo() * 0.15)",
+          "jugador.felicidad += 2",
+          "jugador.terminar_noche()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.noche.celular_perdido",
+    "fecha": "noche",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.noche_paso == 'celular_perdido'",
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.celular_perdido.ok",
+        "icono": "📱",
+        "efectos": [
+          "jugador.felicidad -= 2",
+          "jugador.terminar_noche()"
         ]
       }
     ]

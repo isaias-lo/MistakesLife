@@ -246,6 +246,8 @@ namespace MistakesLife.Core.Tests
 
             mother.Money = 1000000;
             FraudCase record = FraudRules.Commit(world, Content, player, Chile);
+            // No avisaste a tiempo (D8-E2d-3): tu mamá le transfirió al ladrón.
+            FraudRules.Warn(world, Content, player, "despues");
             player.Chats ??= new Devices.ChatInbox(0);
             player.Chats.Receive(mother.Id, world.Date, "chat.madre.fraude_plata", expectsReply: true);
 

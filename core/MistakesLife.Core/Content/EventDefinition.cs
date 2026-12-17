@@ -249,6 +249,13 @@ namespace MistakesLife.Core.Content
         /// <summary>Si el "con" crea a una persona nueva al pasar.</summary>
         public static bool IsNewPersonRole(string? role) => role == NewPersonRole || role == NewPersonOfPartnerRole;
 
+        /// <summary>
+        /// La app donde pasa el momento ("app.instante"), para su logo en la carta (D8-E2d-3): el aviso
+        /// que te llega en Mensajito, tu celular a la venta en Instante. Opcional.
+        /// </summary>
+        [JsonProperty("app")]
+        public string? App { get; set; }
+
         /// <summary>Dónde pasa el momento: la clave de un lugar con nombre ("lugar.plaza"). Opcional.</summary>
         [JsonProperty("lugar")]
         public string? Place { get; set; }
