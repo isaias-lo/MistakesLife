@@ -65,6 +65,19 @@ namespace MistakesLife.Unity
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>Abre Configuración en una pestaña.</summary>
+        /// <summary>Para las capturas: abre una pestaña bajada hasta el fondo (en Tu vida, qué te detiene y momentos difíciles).</summary>
+        public void ShowScrolledForCapture(int tab)
+        {
+            Show(tab);
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_paper);
+            ScrollRect? scroll = _paper.GetComponentInParent<ScrollRect>();
+            if (scroll != null)
+            {
+                scroll.verticalNormalizedPosition = 0f;
+            }
+        }
+
         public void Show(int tab = Basic)
         {
             Ensure();
@@ -317,11 +330,98 @@ namespace MistakesLife.Unity
                 UiFactory.Label(_paper, Text("ui.config.forma_sin_vida"), TextSize.Note, Theme.PaperMutedInk);
             }
 
+            DrawStops(living ? life : null);
+            DrawDifficult(life);
+
             Pieces.SettingsSection(_paper, Text("ui.config.pasado"));
             RectTransform ask = Pieces.SettingRow(_paper, Text("ui.config.preguntar_volver"), Text("ui.config.preguntar_volver_linea"));
             Switch(ask, Settings.AskBeforeGoBack, on =>
             {
                 Settings.AskBeforeGoBack = on;
+                Draw();
+            });
+        }
+
+        /// <summary>
+        /// Qué te detiene el tiempo (boceto CF4): las siete partes de la vida en fichas de a dos, cada una con lo que
+        /// cambia al apagarla (cuántas veces te detuvo el último año, o "Al diario"); abajo, con candado, que los
+        /// momentos clave detienen siempre. Lo guarda la vida (núcleo), no el teléfono: es parte de cómo la vives.
+        /// </summary>
+        private void DrawStops(LifePresenter? life)
+        {
+            Pieces.SettingsSection(_paper, Text("ui.config.detiene"));
+            if (life == null)
+            {
+                UiFactory.Label(_paper, Text("ui.config.detiene_sin_vida"), TextSize.Note, Theme.PaperMutedInk);
+                return;
+            }
+
+            UiFactory.Label(_paper, Text("ui.config.detiene_linea"), TextSize.Note, Theme.PaperMutedInk);
+            IReadOnlyList<StopTopicView> topics = life.StopTopics();
+            for (int i = 0; i < topics.Count; i += 2)
+            {
+                RectTransform pair = UiFactory.Child(_paper, "Partes");
+                HorizontalLayoutGroup layout = pair.gameObject.AddComponent<HorizontalLayoutGroup>();
+                layout.spacing = 18;
+                layout.padding = new RectOffset(0, 0, 9, 9);
+                layout.childControlWidth = true;
+                layout.childControlHeight = true;
+                layout.childForceExpandWidth = true;
+                layout.childForceExpandHeight = true;
+                for (int j = i; j < i + 2; j++)
+                {
+                    if (j >= topics.Count)
+                    {
+                        // La última ficha sola ocupa la mitad, como las demás.
+                        UiFactory.Child(pair, "Hueco").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                        continue;
+                    }
+
+                    StopTopicView topic = topics[j];
+                    string line = !topic.Stops ? Text("ui.config.detiene_apagado")
+                        : topic.StoppedLastYear == 0 ? Text("ui.config.detiene_ninguna")
+                        : topic.StoppedLastYear == 1 ? Text("ui.config.detiene_una")
+                        : Text("ui.config.detiene_veces", topic.StoppedLastYear);
+                    string id = topic.Id;
+                    Pieces.SettingTopic(pair, topic.Title, line, topic.Stops, on =>
+                    {
+                        life.Session.SetQuietTopic(id, !on);
+                        Draw();
+                    });
+                }
+            }
+
+            RectTransform key = UiFactory.Child(_paper, "Clave");
+            HorizontalLayoutGroup keyRow = key.gameObject.AddComponent<HorizontalLayoutGroup>();
+            keyRow.spacing = 16;
+            keyRow.padding = new RectOffset(0, 0, 12, 12);
+            keyRow.childAlignment = TextAnchor.UpperLeft;
+            keyRow.childControlWidth = true;
+            keyRow.childControlHeight = true;
+            keyRow.childForceExpandWidth = false;
+            keyRow.childForceExpandHeight = false;
+            Icons.Place(key, Icons.Lock, 40f, Theme.PaperMutedInk);
+            UiFactory.Label(key, Text("ui.config.detiene_clave"), TextSize.Note, Theme.PaperMutedInk).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+        }
+
+        /// <summary>
+        /// Momentos difíciles (boceto CF4): avisar antes de una muerte, un asalto o un diagnóstico grave, y mostrar la
+        /// línea de ayuda real del país (Chile: *4141). Se guardan en el teléfono, como el resto de cómo se ve el juego.
+        /// </summary>
+        private void DrawDifficult(LifePresenter? life)
+        {
+            Pieces.SettingsSection(_paper, Text("ui.config.dificiles"));
+            RectTransform warn = Pieces.SettingRow(_paper, Text("ui.config.avisar_antes"), Text("ui.config.avisar_antes_linea"));
+            Switch(warn, Settings.WarnDifficult, on =>
+            {
+                Settings.WarnDifficult = on;
+                Draw();
+            });
+            string? help = life?.HelpLine();
+            RectTransform line = Pieces.SettingRow(_paper, Text("ui.config.linea_ayuda"), help ?? Text(life == null ? "ui.config.linea_ayuda_pais" : "ui.config.linea_ayuda_sin"));
+            Switch(line, Settings.ShowHelpLine, on =>
+            {
+                Settings.ShowHelpLine = on;
                 Draw();
             });
         }

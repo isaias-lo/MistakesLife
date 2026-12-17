@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.chile.accidente.trabajo",
+    "dificil": "salud",
     "condiciones": "jugador.edad >= 18 && jugador.trabaja && jugador.tipo_trabajo != 'informal'",
     "probabilidad_anual": 0.026,
     "lugar": "lugar.trabajo",
@@ -36,6 +37,7 @@
   },
   {
     "id": "evento.chile.accidente.trayecto",
+    "dificil": "salud",
     "condiciones": "jugador.edad >= 18 && jugador.trabaja && jugador.tipo_trabajo != 'informal' && !jugador.con_licencia",
     "probabilidad_anual": 0.01,
     "lugar": "lugar.micro",
@@ -69,6 +71,7 @@
   },
   {
     "id": "evento.chile.accidente.transito",
+    "dificil": "salud",
     "condiciones": "jugador.edad >= 18",
     "probabilidad_anual": 0.0023,
     "lugar": "lugar.calle",
@@ -91,6 +94,7 @@
   },
   {
     "id": "evento.chile.invalidez.caida_casa",
+    "dificil": "salud",
     "condiciones": "jugador.invalidez != '' && !jugador.con_licencia",
     "probabilidad_anual": 1,
     "probabilidad_por": "jugador.riesgo_caida_casa",

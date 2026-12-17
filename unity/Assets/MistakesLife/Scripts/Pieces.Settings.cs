@@ -166,6 +166,52 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
+        /// Una parte de la vida en "Qué te detiene el tiempo" (boceto CF4): una ficha del alto de un botón que se toca
+        /// para encenderla o apagarla. Encendida va en Pacífico con "✓" y su nombre; apagada, solo con borde, sin ✓.
+        /// Debajo, en letra chica, lo que cambia (cuántas veces te detuvo o "Al diario"): el color nunca va solo.
+        /// </summary>
+        public static UnityEngine.UI.Button SettingTopic(Transform parent, string title, string line, bool on, UnityAction<bool> changed)
+        {
+            RectTransform chip = UiFactory.Child(parent, title);
+            Image back = UiFactory.RoundedImage(chip.gameObject, on ? Theme.SettingsOn : Color.clear);
+            VerticalLayoutGroup layout = chip.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(24, 24, 14, 16);
+            layout.spacing = 2;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            LayoutElement size = chip.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = ButtonHeight;
+            size.flexibleWidth = 1;
+            if (!on)
+            {
+                RectTransform border = UiFactory.Child(chip, "Borde");
+                border.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                UiFactory.Stretch(border);
+                Image frame = border.gameObject.AddComponent<Image>();
+                frame.sprite = Frame;
+                frame.type = Image.Type.Sliced;
+                frame.fillCenter = false;
+                frame.color = Theme.PaperMutedInk;
+                frame.raycastTarget = false;
+            }
+
+            Color ink = on ? Theme.SettingsOnInk : Theme.PaperMutedInk;
+            TextMeshProUGUI name = UiFactory.Label(chip, (on ? "✓ " : string.Empty) + title, TextSize.Body, ink, FontStyles.Bold);
+            KeepWhole(name);
+            UiFactory.Label(chip, line, TextSize.Note, ink, FontStyles.Normal, Face.Mono);
+            UnityEngine.UI.Button button = chip.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = back;
+            button.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PencilTap);
+                changed(!on);
+            });
+            return button;
+        }
+
+        /// <summary>
         /// Varias opciones en una franja (Apagado, Bajo, Medio, Alto): la elegida en Pacífico y con "✓"
         /// delante, las otras con su palabra. Cada una del alto de un botón.
         /// </summary>

@@ -87,6 +87,7 @@
   },
   {
     "id": "evento.psicologia.sospecha_maltrato",
+    "dificil": "violencia",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.area == 'carrera.psicologia.area.educacional'",
     "probabilidad_anual": 0.2,
@@ -113,6 +114,7 @@
   },
   {
     "id": "evento.psicologia.callo_maltrato_sale_a_la_luz",
+    "dificil": "violencia",
     "semilla": "semilla.psicologia.callo_maltrato",
     "peso": 10,
     "dia_clave": true,

@@ -27,10 +27,30 @@ namespace MistakesLife.Core.Events
         /// jugador dijo "Decido yo desde ahora" en ese momento (idea 39) ni si pasa con alguien que marcó con
         /// estrella (idea 45).
         /// </summary>
-        public static bool DecidedByHabit(World world, EventDefinition definition, Character subject, Seed? seed, int? personId = null) =>
-            world.Pace == LifePace.Agile && subject.Id == world.PlayerId && !StopsInAgile(definition, seed != null)
-            && !world.DecideYourself.Contains(definition.Id)
-            && !(personId.HasValue && world.PausePeople.Contains(personId.Value));
+        public static bool DecidedByHabit(World world, EventDefinition definition, Character subject, Seed? seed, int? personId = null)
+        {
+            if (subject.Id != world.PlayerId || world.DecideYourself.Contains(definition.Id)
+                || (personId.HasValue && world.PausePeople.Contains(personId.Value)) || StopsAlways(definition, seed != null))
+            {
+                return false;
+            }
+
+            // "Qué te detiene el tiempo" (Configuración): lo apagado lo decide la costumbre en las dos formas de vivir.
+            string? topic = MomentTopics.Of(definition);
+            if (topic != null && world.QuietTopics.Contains(topic))
+            {
+                return true;
+            }
+
+            return world.Pace == LifePace.Agile && !definition.Important;
+        }
+
+        /// <summary>
+        /// Los momentos clave, que detienen el tiempo siempre, en cualquier forma de vivir y aunque su parte de la
+        /// vida esté apagada: los días clave, lo que pasa una sola vez, el error que vuelve y lo que pediste tú.
+        /// </summary>
+        public static bool StopsAlways(EventDefinition definition, bool fromSeed) =>
+            definition.KeyDay || definition.Unique || fromSeed || definition.OnRequest != null;
 
         /// <summary>
         /// La opción que toma la costumbre: la que el jugador eligió él mismo la última vez en este

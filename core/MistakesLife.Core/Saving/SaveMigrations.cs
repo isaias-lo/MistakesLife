@@ -711,6 +711,9 @@ namespace MistakesLife.Core.Saving
             // 117 → 118: el canal propio de MiTubo (paquete Creador de contenido, parte 2). Las cuentas guardadas se
             // leen sin canal: el jugador lo abre cuando tiene el paquete.
             [117] = save => { },
+
+            // 118 → 119: "Qué te detiene el tiempo" (Configuración). Las partidas guardadas se leen con todo encendido.
+            [118] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

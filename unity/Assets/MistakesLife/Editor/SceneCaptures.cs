@@ -713,6 +713,7 @@ namespace MistakesLife.Unity.Editor
 
             // La carpeta del juzgado, con un juicio por deudas que ya avanzó unas semanas.
             count += CourtFolder(content, folder);
+            count += DifficultWarning(content, folder);
             count += PapersFolder(content, folder);
             count += LifeLine(content, folder);
             count += ClosedFile(content, folder);
@@ -780,6 +781,10 @@ namespace MistakesLife.Unity.Editor
             life.Session.ChangePace(livedPace == MistakesLife.Core.Worlds.LifePace.Intense ? MistakesLife.Core.Worlds.LifePace.Agile : MistakesLife.Core.Worlds.LifePace.Intense);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-tu-vida.png"), settings: 2);
             life.Session.ChangePace(livedPace);
+            // Más abajo en Tu vida: qué te detiene el tiempo (con Estudios apagado) y momentos difíciles.
+            life.Session.SetQuietTopic(MistakesLife.Core.Events.MomentTopics.Studies, true);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-detiene.png"), settings: 5);
+            life.Session.SetQuietTopic(MistakesLife.Core.Events.MomentTopics.Studies, false);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-cuenta.png"), settings: 3);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-sonido-apps.png"), settings: 4);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pausa.png"), pause: true);
@@ -3705,6 +3710,38 @@ namespace MistakesLife.Unity.Editor
         /// La carpeta del juzgado: una vida en Chile hasta los 30 a la que le abren un juicio por
         /// deudas, y unas semanas después, para que se vea la línea del proceso avanzando.
         /// </summary>
+        /// <summary>
+        /// El aviso antes de un momento difícil (Configuración > Momentos difíciles): una vida en Chile hasta que le
+        /// llega el primero (una muerte, un asalto o un diagnóstico grave), con la línea de ayuda *4141.
+        /// </summary>
+        private static int DifficultWarning(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 2, "pais.chile"));
+            for (int step = 0; step < 4000 && life.Phase != LifePhase.Over; step++)
+            {
+                if (life.Phase == LifePhase.Living)
+                {
+                    life.AdvanceUntilSomething();
+                    continue;
+                }
+
+                if (life.Phase != LifePhase.Choosing)
+                {
+                    break;
+                }
+
+                if (life.Snapshot().PendingEvent?.Difficult != null)
+                {
+                    return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-aviso-dificil.png"));
+                }
+
+                life.Choose(0);
+            }
+
+            Debug.LogWarning("Capturas: no llegó ningún momento difícil; falta pantalla-aviso-dificil.png.");
+            return 0;
+        }
+
         private static int CourtFolder(ContentDatabase content, string folder)
         {
             var session = new LifeSession(content, 1, "pais.chile");
@@ -4580,6 +4617,10 @@ namespace MistakesLife.Unity.Editor
                     if (settings == 4)
                     {
                         screen.OpenAppSoundsForCapture();
+                    }
+                    else if (settings == 5)
+                    {
+                        screen.OpenSettingsScrolledForCapture(2);
                     }
                     else
                     {

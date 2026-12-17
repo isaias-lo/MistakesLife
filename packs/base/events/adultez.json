@@ -235,6 +235,7 @@
   },
   {
     "id": "evento.infarto",
+    "dificil": "salud",
     "semilla": "semilla.hipertension_sin_tratar",
     "dia_clave": true,
     "tono": "grave",
@@ -299,6 +300,7 @@
   },
   {
     "id": "evento.complicacion_diabetes",
+    "dificil": "salud",
     "semilla": "semilla.diabetes_sin_tratar",
     "dia_clave": true,
     "tono": "grave",
@@ -310,6 +312,7 @@
   },
   {
     "id": "evento.diagnostico_cancer",
+    "dificil": "salud",
     "condiciones": "jugador.edad >= 50 && !jugador.tiene('tuvo_cancer')",
     "probabilidad_anual": 0.006,
     "dia_clave": true,

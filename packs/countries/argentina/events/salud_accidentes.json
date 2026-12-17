@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.argentina.accidente.trabajo",
+    "dificil": "salud",
     "condiciones": "jugador.edad >= 18 && jugador.trabaja && jugador.tipo_trabajo == 'dependiente'",
     "probabilidad_anual": 0.0376,
     "lugar": "lugar.trabajo",
@@ -36,6 +37,7 @@
   },
   {
     "id": "evento.argentina.accidente.in_itinere",
+    "dificil": "salud",
     "condiciones": "jugador.edad >= 18 && jugador.trabaja && jugador.tipo_trabajo == 'dependiente' && !jugador.con_licencia",
     "probabilidad_anual": 0.013,
     "lugar": "lugar.micro",
