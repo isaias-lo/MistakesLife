@@ -105,6 +105,54 @@
     ]
   },
   {
+    "id": "evento.chile.noche.foto",
+    "fecha": "noche",
+    "lugar": "lugar.bar",
+    "condiciones": "jugador.noche_paso == 'foto'",
+    "variantes": [
+      "evento.chile.noche.foto.2"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.chile.noche.foto.todos_jefe",
+        "icono": "🔥",
+        "condiciones": "jugador.jefe_ve_fotos",
+        "tendencia": "10 + jugador.extraversion / 2",
+        "efectos": [
+          "jugador.felicidad += 2",
+          "jugador.subir_foto_noche('todos')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.foto.todos",
+        "icono": "🔥",
+        "condiciones": "!jugador.jefe_ve_fotos",
+        "tendencia": "15 + jugador.extraversion / 2",
+        "efectos": [
+          "jugador.felicidad += 2",
+          "jugador.subir_foto_noche('todos')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.foto.tuyos",
+        "icono": "⭐",
+        "tendencia": "20 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.felicidad += 1",
+          "jugador.subir_foto_noche('tuyos')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.noche.foto.guardar",
+        "icono": "🗂",
+        "tendencia": "10 + (100 - jugador.extraversion) / 4",
+        "efectos": [
+          "jugador.terminar_noche()"
+        ]
+      }
+    ]
+  },
+  {
     "id": "evento.chile.noche.hurto",
     "fecha": "noche",
     "lugar": "lugar.paradero",

@@ -127,6 +127,7 @@ namespace MistakesLife.Core.Presentation
                 Energy = Text("ui.carta.energia", player.Stats.Energy),
                 FreeTime = FreeTime() is FreeTimeView free ? Text("ui.carta.tiempo_libre", free.Left) : string.Empty,
                 AllowsRule = monthCount == null && view.AllowsRule,
+                Photo = NightPhotoCard(world, definition, person),
                 AppId = pending.EventId.StartsWith("evento.vitrina.", StringComparison.Ordinal) ? Devices.AppStoreRules.CardApp(player) ?? string.Empty : string.Empty,
                 Choices = choices,
             };
@@ -152,6 +153,24 @@ namespace MistakesLife.Core.Presentation
             _dice++;
             var random = Session.World.Random.Fork($"dado.{pending.EventId}.{Session.World.Date.TotalWeeks}.{_dice}");
             return random.NextInt(pending.AvailableOptions.Count);
+        }
+
+        /// <summary>
+        /// La foto de la noche en 3D para su carta: el lugar de la foto (el bar) contigo y la persona del
+        /// momento. Null si el momento no es el de la foto de la noche.
+        /// </summary>
+        private YearPhotoView? NightPhotoCard(World world, EventDefinition definition, Character? person)
+        {
+            Character player = world.Player;
+            if (definition.Date != EventDefinition.NightDate || NightRules.Step(player) != NightRules.PhotoStep)
+            {
+                return null;
+            }
+
+            NightDefinition? night = NightRules.Of(Session.Content, player);
+            InstantPhotoDefinition? photo = night?.Photo == null ? null : Session.Content.InstantPhoto(night.Photo);
+            MomentSceneView? scene = photo?.Place == null ? null : SceneOf(photo.Place, person ?? ClosestFriend(), null);
+            return scene == null ? null : PhotoOfScene(scene, world.Date.Year);
         }
 
         /// <summary>Cuántas veces se tiró el dado en esta partida abierta (cada tiro da otro número).</summary>
@@ -236,7 +255,13 @@ namespace MistakesLife.Core.Presentation
                 gains.Insert(0, Text("ui.carta.efecto.recibes", MoneyLabel(income)));
             }
 
-            // Lo que el paquete quiere avisar además (la vuelta de madrugada): "<opción>.ojo".
+            // Lo que el paquete quiere avisar además (la vuelta de madrugada): "<opción>.ojo"; y lo
+            // bueno que no sale de un efecto con número (más me gusta en Instante): "<opción>.bien".
+            if (HasText(option.TextKey + ".bien"))
+            {
+                gains.Insert(0, WithPerson(T(option.TextKey + ".bien"), person));
+            }
+
             if (HasText(option.TextKey + ".ojo"))
             {
                 losses.Add(WithPerson(T(option.TextKey + ".ojo"), person));

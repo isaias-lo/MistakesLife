@@ -689,6 +689,7 @@
   "noche": {
     "actividad": "actividad.carrete",
     "costumbre": "vuelta.micro_nocturna",
+    "foto": "foto.chile.carrete",
     "hasta_tarde": 1.5,
     "vueltas": [
       { "id": "vuelta.cabify", "icono": "📱", "a_favor": ["ventaja.vuelta.puerta_a_puerta"], "en_contra": ["riesgo.vuelta.precio_sube"], "precio": 3700, "riesgos": { "hurto": 0.00025, "asalto": 0.000125 } },

@@ -132,6 +132,18 @@ namespace MistakesLife.Core.Devices
             return post;
         }
 
+        /// <summary>
+        /// Sube una foto que no estaba en la lista por subir (la de la noche, que se decide en su
+        /// momento): con el primer texto, para "Todos" o solo para su gente.
+        /// </summary>
+        public static InstantPost Post(World world, Character character, string photoId, bool isPublic)
+        {
+            InstantAccount account = character.Instante ??= new InstantAccount(world.Journal.Count);
+            var post = new InstantPost(photoId, world.Date, 0, isPublic);
+            account.Add(post);
+            return post;
+        }
+
         /// <summary>El jugador decide no subir esa foto.</summary>
         public static void Skip(Character character, int offerIndex)
         {

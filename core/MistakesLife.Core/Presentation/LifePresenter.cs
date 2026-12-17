@@ -4617,7 +4617,12 @@ namespace MistakesLife.Core.Presentation
                     InstantPhotoDefinition? photo = Session.Content.InstantPhoto(post.PhotoId);
                     string caption = photo != null && post.CaptionIndex >= 0 && post.CaptionIndex < photo.CaptionKeys.Count ? T(photo.CaptionKeys[post.CaptionIndex]) : string.Empty;
                     posts.Add(new InstantPostView(i, post.PhotoId, T(post.PhotoId), caption, WhenLabel(world.Date.WeeksSince(post.Date)),
-                        post.IsPublic, post.Archived, post.Likes.Count, LikedBy(player, post), photo?.WeighsOnHiring == true));
+                        post.IsPublic, post.Archived, post.Likes.Count, LikedBy(player, post), photo?.WeighsOnHiring == true)
+                    {
+                        Scene = photo == null ? null : InstantScene(photo, post),
+                        Comments = photo == null ? new List<InstantCommentView>() : InstantComments(player, photo, post),
+                        BossSaw = photo?.WeighsOnHiring == true && post.IsPublic && !post.Archived ? BossSaw(player) : string.Empty,
+                    });
                 }
 
                 // Los avisos: cada me gusta, en el orden en que llegaron; los que pasan de los ya vistos son nuevos.
@@ -4643,14 +4648,83 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
+            Character? boss = Night.NightRules.Bosses(world, player).FirstOrDefault();
             return new InstanteView(
                 offers,
                 posts,
                 notices,
                 account?.UnseenLikes ?? 0,
                 Devices.InstanteSystem.Viewers(world, player, isPublic: true).Count,
-                Devices.InstanteSystem.Footprint(Session.Content, player).Select(p => T(p.PhotoId)).ToList());
+                Devices.InstanteSystem.Footprint(Session.Content, player).Select(p => T(p.PhotoId)).ToList())
+            {
+                Boss = boss == null ? string.Empty : BossLabel(player, boss),
+            };
         }
+
+        /// <summary>"tu jefa Paula" (va dentro de una frase: "Ver como tu jefa Paula").</summary>
+        private string BossLabel(Character player, Character boss) =>
+            Text(boss.Sex == Sex.Female ? "ui.instante.tu_jefa" : "ui.instante.tu_jefe", boss.FirstName);
+
+        /// <summary>"La vio tu jefa Paula", o vacío si no tienes jefe que te siga.</summary>
+        private string BossSaw(Character player)
+        {
+            Character? boss = Night.NightRules.Bosses(Session.World, player).FirstOrDefault();
+            return boss == null ? string.Empty : Text("ui.instante.jefe_vio", BossLabel(player, boss));
+        }
+
+        /// <summary>
+        /// La foto en 3D de una foto con lugar: ese lugar, contigo y quien más te quiere de los que le
+        /// dieron me gusta (o tu amigo más cercano), con la edad de cuando se sacó.
+        /// </summary>
+        private YearPhotoView? InstantScene(InstantPhotoDefinition photo, Devices.InstantPost post)
+        {
+            if (photo.Place == null)
+            {
+                return null;
+            }
+
+            MomentSceneView? scene = SceneOf(photo.Place, ClosestFriend(), null);
+            return scene == null ? null : PhotoOfScene(scene, post.Date.Year);
+        }
+
+        /// <summary>Tu amigo o amiga que más te quiere (para las fotos con el grupo), o null si no tienes.</summary>
+        private Character? ClosestFriend()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            return Devices.ChatSystem.PeopleAs(world, player, "amigo", Devices.InstanteSystem.MinAge)
+                .OrderByDescending(p => RelationshipRules.Feelings(world, p, player).Affection)
+                .ThenBy(p => p.Id)
+                .FirstOrDefault();
+        }
+
+        /// <summary>Lo que comentó tu gente: cada quien que le dio me gusta y tiene texto para su rol.</summary>
+        private List<InstantCommentView> InstantComments(Character player, InstantPhotoDefinition photo, Devices.InstantPost post)
+        {
+            var comments = new List<InstantCommentView>();
+            World world = Session.World;
+            foreach (Devices.InstantLike like in post.Likes)
+            {
+                if (comments.Count >= MaxInstantComments || !world.TryGetCharacter(like.PersonId, out Character? person))
+                {
+                    continue;
+                }
+
+                string? key = photo.Comments
+                    .Where(c => Devices.ChatSystem.PeopleAs(world, player, c.Key, Devices.InstanteSystem.MinAge).Any(p => p.Id == person.Id))
+                    .Select(c => c.Value)
+                    .FirstOrDefault();
+                if (key != null)
+                {
+                    comments.Add(new InstantCommentView(person.Id, ContactName(player, person), T(key)));
+                }
+            }
+
+            return comments;
+        }
+
+        /// <summary>Cuántos comentarios muestra una foto.</summary>
+        public const int MaxInstantComments = 3;
 
         /// <summary>Sube una foto de <see cref="InstanteView.Offers"/> con un texto (o -1, sin texto), para "Todos" o solo tu gente.</summary>
         public void PublishInstant(int offerIndex, int captionIndex, bool isPublic) => Session.PublishInstant(offerIndex, captionIndex, isPublic);

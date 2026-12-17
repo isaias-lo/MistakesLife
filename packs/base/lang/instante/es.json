@@ -99,5 +99,13 @@
   "ui.instante.me_gusta": "me gusta",
   "foto.gerencia_general.texto.1": "Nuevo desafío: gerente general",
   "foto.gerencia_general.texto.2": "Gracias a todos los que me acompañaron hasta acá",
-  "foto.gerencia_general.texto.3": "Empieza una etapa nueva"
+  "foto.gerencia_general.texto.3": "Empieza una etapa nueva",
+  "ui.instante.tu_jefa": "tu jefa {0}",
+  "ui.instante.tu_jefe": "tu jefe {0}",
+  "ui.instante.jefe_vio": "La vio {0}",
+  "ui.instante.ver_como": "Ver como {0}",
+  "ui.instante.ver_como.volver": "Volver a tu perfil",
+  "ui.instante.ver_como.aviso": "Así ve tu perfil {0}: solo lo que subiste para todos.",
+  "ui.instante.ver_como.nada": "No ve ninguna foto tuya.",
+  "ui.instante.comentarios": "Comentarios"
 }

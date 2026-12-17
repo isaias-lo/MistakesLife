@@ -43,6 +43,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("fraude")]
         public FraudDefinition? Fraud { get; set; }
 
+        /// <summary>
+        /// La foto de la noche (D8-E2d-2, idea 38): la de instante/ que se ofrece al llegar bien a la
+        /// casa después de quedarse hasta que cierran, o null si el país no la tiene.
+        /// </summary>
+        [JsonProperty("foto")]
+        public string? Photo { get; set; }
+
         public NightRideDefinition? Ride(string? id) => id == null ? null : Rides.FirstOrDefault(r => r.Id == id);
     }
 }
