@@ -468,9 +468,10 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Una decisión de la costumbre: la foto carnet de quien estaba (o el ícono del diario si fue sin
-        /// nadie), el mes, lo que hiciste y un timbre chico que dice por qué. El color acompaña, nunca va solo.
+        /// nadie), el mes, lo que hiciste y un timbre chico que dice por qué; si salió de cómo eres, al lado el
+        /// rasgo que pesó en palabras (idea 40). El color acompaña, nunca va solo.
         /// </summary>
-        public static RectTransform HabitLine(Transform parent, Texture? face, string month, string choice, string reason, bool asLastTime)
+        public static RectTransform HabitLine(Transform parent, Texture? face, string month, string choice, string reason, bool asLastTime, string trait = "")
         {
             RectTransform row = Line(parent, "Costumbre");
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
@@ -523,7 +524,18 @@ namespace MistakesLife.Unity
             frame.raycastTarget = false;
             TextMeshProUGUI word = UiFactory.Label(stamp, reason, TextSize.Note, stampInk, FontStyles.Bold, Face.Mono);
             KeepWhole(word);
-            UiFactory.Child(stampRow, "Resto").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (trait.Length > 0)
+            {
+                // Idea 40: al lado del timbre, el rasgo que pesó en palabras (nunca con número).
+                stampRow.GetComponent<HorizontalLayoutGroup>().spacing = 16;
+                TextMeshProUGUI why = UiFactory.Label(stampRow, trait, TextSize.Note, Theme.HabitYouInk, FontStyles.Italic);
+                why.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+            else
+            {
+                UiFactory.Child(stampRow, "Resto").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
             return row;
         }
 
@@ -541,10 +553,11 @@ namespace MistakesLife.Unity
         /// qué es; el color solo acompaña.
         /// </summary>
         /// <param name="people">Foto, "Con Sebastián" o "Tú solo", y "5 veces".</param>
+        /// <param name="trait">El rasgo que más pesó (idea 40), "Lo que más pesó: te cuesta decir que no"; vacío si ninguno.</param>
         public static RectTransform HabitYearCard(Transform parent, string kicker, int total, string totalLabel,
             string peopleTitle, IEnumerable<(Texture? Face, string Name, string Times)> people,
             string repeatTitle, string topChoice, string topTimes,
-            string whyTitle, string asLastLabel, int asLast, string byNatureLabel, int byNature)
+            string whyTitle, string asLastLabel, int asLast, string byNatureLabel, int byNature, string trait = "")
         {
             RectTransform card = Stack(parent, "Tu año por costumbre", 12);
             Image paper = card.gameObject.AddComponent<Image>();
@@ -604,6 +617,12 @@ namespace MistakesLife.Unity
             boxes.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
             HabitWhyBox(boxes, asLastLabel, asLast, Theme.HabitLastInk, Color.clear);
             HabitWhyBox(boxes, byNatureLabel, byNature, Theme.HabitYouInk, Theme.HabitYouBack);
+            if (trait.Length > 0)
+            {
+                // Idea 40: el rasgo que más pesó en el año, en frase (los rasgos nunca muestran número).
+                UiFactory.Label(card, trait, TextSize.Body, Theme.HabitYouInk, FontStyles.Italic);
+            }
+
             return card;
         }
 
@@ -1599,7 +1618,14 @@ namespace MistakesLife.Unity
         /// y abajo por qué tiene sentido y lo que trae, en verde lo bueno y en rojo lo malo. Si no
         /// se puede hacer, se ve apagada y no se toca.
         /// </summary>
-        public static RectTransform ActionRow(Transform parent, string title, string cost, string? note, IEnumerable<(string Text, bool Good)> gives, bool enabled, UnityAction onClick)
+        public static RectTransform ActionRow(Transform parent, string title, string cost, string? note, IEnumerable<(string Text, bool Good)> gives, bool enabled, UnityAction onClick) =>
+            ActionRow(parent, title, cost, note, gives, enabled, onClick, 0);
+
+        /// <summary>
+        /// La fila de una acción con su costo en tiempo libre (12-12-2026): en vez del texto, la
+        /// ficha rosa con el reloj y cuántos gasta, para que se entienda sin leer.
+        /// </summary>
+        public static RectTransform ActionRow(Transform parent, string title, string cost, string? note, IEnumerable<(string Text, bool Good)> gives, bool enabled, UnityAction onClick, int freeTime)
         {
             RectTransform row = Stack(parent, "Accion", 0);
             Rule(row);
@@ -1609,7 +1635,11 @@ namespace MistakesLife.Unity
             RectTransform line = Line(body, "Nombre y costo");
             TextMeshProUGUI name = UiFactory.Label(line, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            if (cost.Length > 0)
+            if (freeTime > 0)
+            {
+                FreeTimeChip(line, freeTime.ToString(), filled: enabled);
+            }
+            else if (cost.Length > 0)
             {
                 TextMeshProUGUI price = UiFactory.Label(line, cost, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
                 price.alignment = TextAlignmentOptions.Right;
@@ -2625,6 +2655,36 @@ namespace MistakesLife.Unity
             }
 
             return card.gameObject.AddComponent<CardSwipe>();
+        }
+
+        /// <summary>
+        /// El dado (de BitLife, regla de Isaias del 12-12-2026): un botón con el dado dibujado y su palabra ("Al azar"),
+        /// para que el juego elija una opción al azar cuando no sabes cuál. Nunca decide solo: muestra la opción y eliges tú.
+        /// </summary>
+        public static RectTransform DiceButton(Transform parent, string label, UnityAction onClick)
+        {
+            RectTransform row = Line(parent, "Dado");
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 20;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            RectTransform dice = UiFactory.Child(row, "Al azar");
+            Image frame = dice.gameObject.AddComponent<Image>();
+            frame.sprite = Frame;
+            frame.type = Image.Type.Sliced;
+            frame.fillCenter = false;
+            frame.color = Theme.Accent;
+            UnityEngine.UI.Button button = dice.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = frame;
+            button.onClick.AddListener(onClick);
+            LayoutElement size = dice.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = ButtonHeight;
+            size.minHeight = size.preferredHeight = ButtonHeight;
+            Image icon = Icons.Place(dice, Icons.Dice, 64, Theme.Accent);
+            RectTransform iconRect = icon.rectTransform;
+            iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+            iconRect.anchoredPosition = Vector2.zero;
+            UiFactory.Label(row, label, TextSize.Body, Theme.BrandInk, FontStyles.Bold, Face.Mono);
+            return row;
         }
 
         /// <summary>Lado del ícono de cada punto de lo que mueve una carta.</summary>

@@ -22,7 +22,7 @@ namespace MistakesLife.Unity
     /// Accesible: lo elegido va en negrita y con borde o fondo (nunca solo el color), lo feo con
     /// ⚠, todo lo tocable tiene el alto de un botón aunque se vea más fino, nada parpadea.
     /// </summary>
-    public static class MiTuboScreen
+    public static partial class MiTuboScreen
     {
         /// <summary>Id de la app.</summary>
         public const string AppId = "app.mitubo";
@@ -55,6 +55,9 @@ namespace MistakesLife.Unity
             Home,
             Watch,
             Profile,
+
+            /// <summary>El estudio para grabar un video en 5 pasos (paquete Creador de contenido).</summary>
+            Studio,
         }
 
         /// <summary>Lo que el celular le presta a MiTubo para dibujarse.</summary>
@@ -134,7 +137,8 @@ namespace MistakesLife.Unity
         public static void Draw(Frame frame, Page page, string videoKey)
         {
             LifePresenter presenter = frame.Presenter;
-            string title = page == Page.Watch ? presenter.Text("ui.mitubo.video") : page == Page.Profile ? presenter.Text("ui.mitubo.tu") : string.Empty;
+            string title = page == Page.Watch ? presenter.Text("ui.mitubo.video") : page == Page.Profile ? presenter.Text("ui.mitubo.tu")
+                : page == Page.Studio ? presenter.Text("ui.mitubo.estudio") : string.Empty;
             frame.Prepare(title, page == Page.Watch);
             MiTuboView? view = presenter.MiTubo(Filter);
             if (view == null)
@@ -149,6 +153,9 @@ namespace MistakesLife.Unity
             {
                 case Page.Watch:
                     DrawWatch(frame, videoKey);
+                    break;
+                case Page.Studio:
+                    DrawStudio(frame);
                     break;
                 case Page.Profile:
                     DrawProfile(frame, view);
@@ -258,7 +265,7 @@ namespace MistakesLife.Unity
             RectTransform row = Row(nav, "Botones", 0);
             row.gameObject.AddComponent<Image>().color = Theme.MiTuboTop;
             row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(6, 6, 0, 8);
-            string current = page == Page.Profile ? "tu" : Filter == LifePresenter.MiTuboPeople ? "siguiendo" : "inicio";
+            string current = page == Page.Studio ? "crear" : page == Page.Profile ? "tu" : Filter == LifePresenter.MiTuboPeople ? "siguiendo" : "inicio";
             NavItem(frame, row, "mitubo.inicio", presenter.Text("ui.mitubo.inicio"), current == "inicio", () =>
             {
                 Filter = LifePresenter.MiTuboAll;
@@ -270,8 +277,15 @@ namespace MistakesLife.Unity
                 _scrollGoal = "cortos";
                 frame.Open(Page.Home, string.Empty);
             });
-            NavItem(frame, row, "mitubo.crear", presenter.Text("ui.mitubo.nav.crear"), false, () =>
+            NavItem(frame, row, "mitubo.crear", presenter.Text("ui.mitubo.nav.crear"), page == Page.Studio, () =>
             {
+                if (presenter.MiTuboChannel()?.HasChannel == true)
+                {
+                    StartStudio();
+                    frame.Open(Page.Studio, string.Empty);
+                    return;
+                }
+
                 _lockOpen = true;
                 frame.Open(Page.Profile, string.Empty);
             });
@@ -862,15 +876,29 @@ namespace MistakesLife.Unity
         private static void DrawProfile(Frame frame, MiTuboView view)
         {
             LifePresenter presenter = frame.Presenter;
-            RectTransform me = Row(frame.Body, "Tú", 26);
-            HorizontalLayoutGroup meLayout = me.GetComponent<HorizontalLayoutGroup>();
-            meLayout.childForceExpandWidth = false;
-            meLayout.childAlignment = TextAnchor.MiddleLeft;
-            Avatar(frame, me, view.Me, view.MyName, 140f);
-            RectTransform name = UiFactory.Column(me, "Nombre", 0, 2);
-            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(name, view.MyName, TextSize.Subtitle, Theme.MiTuboInk, FontStyles.Bold);
-            Muted(name, presenter.Text("ui.mitubo.sin_canal"));
+            MiTuboChannelView? channel = presenter.MiTuboChannel();
+            if (channel != null && channel.HasPack)
+            {
+                // Con el paquete: arriba tu canal (o abrirlo); abajo lo que ves, como antes.
+                DrawChannel(frame, channel);
+            }
+
+            if (channel == null || !channel.HasChannel)
+            {
+                RectTransform me = Row(frame.Body, "Tú", 26);
+                HorizontalLayoutGroup meLayout = me.GetComponent<HorizontalLayoutGroup>();
+                meLayout.childForceExpandWidth = false;
+                meLayout.childAlignment = TextAnchor.MiddleLeft;
+                Avatar(frame, me, view.Me, view.MyName, 140f);
+                RectTransform name = UiFactory.Column(me, "Nombre", 0, 2);
+                name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                UiFactory.Label(name, view.MyName, TextSize.Subtitle, Theme.MiTuboInk, FontStyles.Bold);
+                Muted(name, presenter.Text("ui.mitubo.sin_canal"));
+            }
+            else
+            {
+                Kicker(frame.Body, presenter.Text("ui.mitubo.viste"));
+            }
 
             RectTransform tiles = Row(frame.Body, "Cuadros", 18);
             Tile(tiles, presenter.Text("ui.mitubo.este_mes"), view.MonthHours, presenter.Text("ui.mitubo.viendo_videos"));
@@ -894,7 +922,7 @@ namespace MistakesLife.Unity
                 Muted(most, presenter.Text("ui.mitubo.lo_que_mas_ves_nota"));
             }
 
-            if (!view.HasAccount || (!view.ShowLock && !_lockOpen))
+            if (!view.HasAccount || (channel != null && channel.HasPack) || (!view.ShowLock && !_lockOpen))
             {
                 _lockOpen = false;
                 return;

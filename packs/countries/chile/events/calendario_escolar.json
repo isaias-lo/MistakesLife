@@ -10,6 +10,7 @@
     "opciones": [
       {
         "texto": "opcion.fecha.chile.inicio_clases.sentarse",
+        "icono": "👋",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 3",
         "efectos": [
           "jugador.conocer('amistad')",
@@ -19,11 +20,13 @@
       },
       {
         "texto": "opcion.fecha.chile.inicio_clases.los_de_siempre",
+        "icono": "👥",
         "tendencia": "40",
         "efectos": []
       },
       {
         "texto": "opcion.fecha.chile.inicio_clases.burla",
+        "icono": "😏",
         "tendencia": "(100 - jugador.amabilidad) / 4",
         "efectos": [
           "jugador.felicidad += 1",

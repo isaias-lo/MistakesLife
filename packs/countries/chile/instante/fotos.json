@@ -20,5 +20,21 @@
       "foto.gerencia_general.texto.2",
       "foto.gerencia_general.texto.3"
     ]
+  },
+  {
+    "id": "foto.chile.carrete",
+    "lugar": "lugar.bar",
+    "pesa_en_entrevista": true,
+    "textos": [
+      "foto.chile.carrete.texto.1",
+      "foto.chile.carrete.texto.2",
+      "foto.chile.carrete.texto.3"
+    ],
+    "comentarios": {
+      "madre": "foto.chile.carrete.comentario.madre",
+      "padre": "foto.chile.carrete.comentario.padre",
+      "pareja": "foto.chile.carrete.comentario.pareja",
+      "amigo": "foto.chile.carrete.comentario.amigo"
+    }
   }
 ]

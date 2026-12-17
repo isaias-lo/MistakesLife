@@ -316,6 +316,7 @@ namespace MistakesLife.Core.Events
             || (ev.OnAppointment && Health.HealthPlaceRules.IsDue(world, player))
             || (ev.OnSickLeaveRejected && Health.SickLeaveRules.CanAppeal(player))
             || (ev.OnDisabilityStep && Health.DisabilityRules.IsDue(player))
+            || (ev.OnForeclosureStep && Economy.HomeForeclosureRules.IsDue(world, player))
             || (ev.OnNightStep && Night.NightRules.IsDue(player))
             || (ev.OnHouseVisit && Economy.HomeVisitRules.IsDue(world, player))
             || (ev.OnMortgageAnswer && Economy.MortgageRules.IsDue(player))
@@ -471,6 +472,14 @@ namespace MistakesLife.Core.Events
             }
 
             Finish(world, definition, subject, seed, optionIndex, person?.Id, byHabit);
+
+            // La costumbre que vuelve (idea 42): lo que repites con alguien deja una semilla.
+            HabitReturnDefinition? habit = definition.Options[optionIndex].HabitReturn;
+            if (habit?.CompiledPlant != null && (definition.With == null || person != null)
+                && HabitReturnRules.JustReached(world, definition.Id, subject.Id, optionIndex, person?.Id, habit.Times))
+            {
+                habit.CompiledPlant.Apply(scope);
+            }
         }
 
         /// <summary>
@@ -812,7 +821,9 @@ namespace MistakesLife.Core.Events
             // Una carta que todavía espera respuesta no vuelve a llegar el mismo mes.
             && !(definition.Card && world.Cards.Any(c => c.EventId == definition.Id && c.CharacterId == player.Id))
             // Un momento juntado para el cierre del período no vuelve a llegar antes de vivirlo.
-            && !world.PendingEvents.Any(p => p.EventId == definition.Id && p.CharacterId == player.Id);
+            && !world.PendingEvents.Any(p => p.EventId == definition.Id && p.CharacterId == player.Id)
+            // "viene_de" (tanda 3): solo si el jugador hizo antes eso en un módulo, una vez por cada cosa.
+            && (definition.ComesFrom == null || ComesFromRules.Source(world, definition, player) != null);
 
         /// <summary>Si el momento es de todos los países o del país donde vive esa persona.</summary>
         private static bool InCountry(EventDefinition definition, Character subject) =>

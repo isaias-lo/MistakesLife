@@ -67,7 +67,7 @@ namespace MistakesLife.Core.Presentation
             "ui.nacer.familia.residencia", "ui.nacer.familia.con_abuelos", "ui.nacer.familia.un_hermano", "ui.nacer.familia.una_hermana",
             "ui.nacer.familia.hermanos",
             "ui.nacer.paso", "ui.nacer.siguiente", "ui.nacer.nacer", "ui.nacer.volver", "ui.nacer.como_naces", "ui.nacer.desde_cuando", "ui.nacer.como_vives", "ui.nacer.fila.pais", "ui.nacer.fila.pais_azar", "ui.nacer.fila.comuna", "ui.nacer.fila.comuna_azar", "ui.nacer.fila.familia", "ui.nacer.fila.familia_azar", "ui.nacer.fila.nombre", "ui.nacer.fila.empieza", "ui.nacer.fila.empieza_nacer", "ui.nacer.al_azar", "ui.nacer.al_azar_linea", "ui.nacer.crear", "ui.nacer.crear_linea", "ui.nacer.desde_nace", "ui.nacer.desde_nace_linea", "ui.nacer.desde_18", "ui.nacer.desde_18_linea", "ui.nacer.intensa", "ui.nacer.intensa_linea", "ui.nacer.agil", "ui.nacer.agil_linea", "ui.nacer.pronto", "ui.nacer.elegida",
-            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres", "ui.costumbre.titulo", "ui.costumbre.mas", "ui.costumbre.nota", "ui.costumbre.recorte", "ui.boton.una_semana", "ui.boton.mes_corto", "ui.costumbre.ano.kicker", "ui.costumbre.ano.total", "ui.costumbre.ano.total.uno", "ui.costumbre.ano.con", "ui.costumbre.ano.solo", "ui.costumbre.ano.gente", "ui.costumbre.ano.repetiste", "ui.costumbre.ano.por_que", "ui.costumbre.vez", "ui.costumbre.veces", "ui.costumbre.racha.veces", "ui.costumbre.racha.anos", "ui.costumbre.racha.titulo", "ui.costumbre.racha.nota", "ui.costumbre.aviso.app", "ui.costumbre.aviso.tu", "ui.costumbre.aviso.cuenta", "ui.costumbre.lista.veces", "ui.costumbre.lista.ultima", "ui.costumbre.lista.titulo", "ui.costumbre.lista.nota", "ui.costumbre.lista.decido_yo", "ui.costumbre.lista.vuelve", "ui.costumbre.lista.timbre_yo", "ui.costumbre.lista.vacia", "ui.costumbre.estrella.poner", "ui.costumbre.estrella.quitar", "ui.costumbre.estrella.nota", "ui.costumbre.estrella.timbre",
+            "ui.crear.titulo", "ui.crear.inscripcion", "ui.crear.ciudad", "ui.crear.sexo", "ui.crear.mujer", "ui.crear.hombre", "ui.crear.familia.ambos", "ui.crear.familia.solo_mama", "ui.crear.familia.solo_papa", "ui.crear.familia.familia", "ui.crear.familia.residencia", "ui.crear.clase.justo", "ui.crear.clase.medio", "ui.crear.clase.acomodado", "ui.crear.nota.hogar_uno", "ui.crear.nota.hogares", "ui.crear.nota.apellidos", "ui.crear.nota.familia", "ui.crear.dado", "ui.crear.cara", "ui.crear.cara_linea", "ui.crear.cara_lista", "ui.crear.talento", "ui.crear.talento_pronto", "ui.crear.cerrar", "ui.costumbre.como_la_ultima_vez", "ui.costumbre.por_como_eres", "ui.costumbre.titulo", "ui.costumbre.mas", "ui.costumbre.nota", "ui.costumbre.recorte", "ui.boton.una_semana", "ui.boton.mes_corto", "ui.costumbre.ano.kicker", "ui.costumbre.ano.total", "ui.costumbre.ano.total.uno", "ui.costumbre.ano.con", "ui.costumbre.ano.solo", "ui.costumbre.ano.gente", "ui.costumbre.ano.repetiste", "ui.costumbre.ano.por_que", "ui.costumbre.vez", "ui.costumbre.veces", "ui.costumbre.racha.veces", "ui.costumbre.racha.anos", "ui.costumbre.racha.titulo", "ui.costumbre.racha.nota", "ui.costumbre.aviso.app", "ui.costumbre.aviso.tu", "ui.costumbre.aviso.cuenta", "ui.costumbre.lista.veces", "ui.costumbre.lista.ultima", "ui.costumbre.lista.titulo", "ui.costumbre.lista.nota", "ui.costumbre.lista.decido_yo", "ui.costumbre.lista.vuelve", "ui.costumbre.lista.timbre_yo", "ui.costumbre.lista.vacia", "ui.costumbre.estrella.poner", "ui.costumbre.estrella.quitar", "ui.costumbre.estrella.nota", "ui.costumbre.estrella.timbre", "ui.costumbre.ano.rasgo", "ui.costumbre.foto", "ui.costumbre.rasgo.apertura.alto", "ui.costumbre.rasgo.apertura.bajo", "ui.costumbre.rasgo.responsabilidad.alto", "ui.costumbre.rasgo.responsabilidad.bajo", "ui.costumbre.rasgo.extraversion.alto", "ui.costumbre.rasgo.extraversion.bajo", "ui.costumbre.rasgo.amabilidad.alto", "ui.costumbre.rasgo.amabilidad.bajo", "ui.costumbre.rasgo.neuroticismo.alto", "ui.costumbre.rasgo.neuroticismo.bajo",
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
@@ -730,7 +730,10 @@ namespace MistakesLife.Core.Presentation
                 string? blocked = canAfford ? null : left < action.Afternoons ? T("ui.barrio.no_alcanza.tardes") : T("ui.barrio.no_alcanza.plata");
                 bool alone = mine.Any(o => o.Person == null);
                 int people = mine.Count(o => o.Person != null);
-                views.Add(new PlaceActivityView(action.Id, WithPerson(T(action.Id), (string?)null), T(action.WhyKey), costs, gives, canAfford, blocked, alone, action.With != null, people));
+                views.Add(new PlaceActivityView(action.Id, WithPerson(T(action.Id), (string?)null), T(action.WhyKey), costs, gives, canAfford, blocked, alone, action.With != null, people)
+                {
+                    FreeTimeCost = action.Afternoons,
+                });
             }
 
             return views;
@@ -1611,7 +1614,7 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
-            int total = Life.FreeTimeRules.Total(Session.Content, player);
+            int total = Life.FreeTimeRules.Total(Session.World, Session.Content, player);
             int left = Life.FreeTimeRules.Left(world, Session.Content, player);
             string month = T("ui.mes." + world.Date.Month);
             string label = left == 1 ? Text("ui.tardes.una", month) : Text("ui.tardes.varias", left, month);
@@ -1651,7 +1654,10 @@ namespace MistakesLife.Core.Presentation
                     WithPerson(T(o.Definition.WhyKey), o.Person),
                     o.Definition.Effects.Select(p => Change(p.Key, p.Value, o.Person)).ToList(),
                     o.Definition.Afternoons == 1 ? T("ui.tardes.costo_una") : Text("ui.tardes.costo", o.Definition.Afternoons),
-                    Life.ActionRules.CanAfford(world, Session.Content, player, o.Definition)))
+                    Life.ActionRules.CanAfford(world, Session.Content, player, o.Definition))
+                {
+                    FreeTimeCost = o.Definition.Afternoons,
+                })
                 .ToList();
         }
 
@@ -1668,7 +1674,8 @@ namespace MistakesLife.Core.Presentation
                 WithPerson(T(action.Id), person),
                 WithPerson(T(person == null && action.Alone ? action.AloneResultKey : outcome.Accepted ? action.ResultKey : action.DeclinedKey), person),
                 outcome.Changes.Select(c => Change(c.Key, c.Delta, person)).ToList(),
-                FreeTime()!);
+                FreeTime()!,
+                outcome.Tired ? T("ui.tiempo_libre.a_medias") : null);
         }
 
         /// <summary>
@@ -2232,33 +2239,15 @@ namespace MistakesLife.Core.Presentation
             int unread = player.Mail?.UnreadCount ?? 0;
             var apps = new List<AppView>();
             var installed = new List<string>(player.Phone?.Apps ?? (IReadOnlyList<string>)Array.Empty<string>());
-            // La app de tu banco viene con la cuenta (D6-1d): sin cuenta no hay app del banco.
-            installed.Remove(AppView.BankAppId);
-            if (player.Phone != null && player.Account != null)
-            {
-                installed.Add(AppView.BankAppId);
-            }
 
-            // El portal de empleo (D15-3d) aparece mientras buscas trabajo, si tu país tiene uno.
+            // Vitrina (parte 2, 13-12-2026): el celular muestra solo lo que bajaste; nada aparece solo.
+            // Una app que ya no sirve se esconde: la del banco sin cuenta y Mercado en un país sin bolsa.
             JobPortalDefinition? jobPortal = JobPortalRules.Definition(Session.Content, player);
-            if (player.Phone != null && jobPortal != null && player.HasFlag(JobSearchRules.SearchingFlag) && !installed.Contains(jobPortal.AppId))
-            {
-                installed.Add(jobPortal.AppId);
-            }
-
-            // La app de casas (D7b-1a: "Mi Techo" en Chile) está desde los 18, si tu país tiene casas a la venta.
             PurchaseTermsDefinition? purchase = PurchaseRules.Terms(Session.Content, player);
-            if (purchase != null && PurchaseRules.HasApp(Session.World, Session.Content, player) && !installed.Contains(purchase.AppId))
-            {
-                installed.Add(purchase.AppId);
-            }
-
-            // Mercado (D9c) está desde la edad de la corredora, si tu país tiene bolsa.
-            installed.Remove(StockMarketRules.AppId);
-            if (StockMarketRules.HasApp(Session.World, Session.Content, player))
-            {
-                installed.Add(StockMarketRules.AppId);
-            }
+            installed.RemoveAll(appId =>
+                (appId == AppView.BankAppId && player.Account == null)
+                || (appId == StockMarketRules.AppId && !StockMarketRules.HasApp(Session.World, Session.Content, player)));
+            int vitrinaNew = Devices.AppStoreRules.Suggestions(Session.World, Session.Content, player).Count(s => s.FromLife);
 
             // Ordenar tu celular (idea 10 de los logos): las apps van en el orden que dejó el jugador;
             // las que llegaron después, al final, en el orden de siempre.
@@ -2287,6 +2276,7 @@ namespace MistakesLife.Core.Presentation
                     : appId == Devices.InstanteSystem.AppId ? (player.Instante?.UnseenLikes ?? 0) + (player.Instante?.Offers.Count ?? 0)
                     : appId == JobCallRules.AppId ? (JobCallRules.CanCallBack(Session.World, player) ? 1 : 0)
                     : appId == Devices.FlechazoRules.AppId ? player.Flechazo?.UnseenMatches ?? 0
+                    : appId == Devices.AppStoreRules.AppId ? vitrinaNew
                     : appId == Devices.MiTuboRules.AppId ? Devices.MiTuboRules.NewVideos(Session.World, player)
                     : 0;
                 // Las apps que cambian por país llevan su marca, para su logo (07-12-2026). La del banco
@@ -2521,6 +2511,11 @@ namespace MistakesLife.Core.Presentation
                 }
 
                 doors.Add(new BankDoorView(BankDoorView.Credit, T("ui.banco.puerta.credito"), fact, late || player.Delinquent));
+            }
+
+            if (DividendDoor(player) is BankDoorView dividend)
+            {
+                doors.Add(dividend);
             }
 
             SavingsView? savings = Savings();
@@ -4622,7 +4617,12 @@ namespace MistakesLife.Core.Presentation
                     InstantPhotoDefinition? photo = Session.Content.InstantPhoto(post.PhotoId);
                     string caption = photo != null && post.CaptionIndex >= 0 && post.CaptionIndex < photo.CaptionKeys.Count ? T(photo.CaptionKeys[post.CaptionIndex]) : string.Empty;
                     posts.Add(new InstantPostView(i, post.PhotoId, T(post.PhotoId), caption, WhenLabel(world.Date.WeeksSince(post.Date)),
-                        post.IsPublic, post.Archived, post.Likes.Count, LikedBy(player, post), photo?.WeighsOnHiring == true));
+                        post.IsPublic, post.Archived, post.Likes.Count, LikedBy(player, post), photo?.WeighsOnHiring == true)
+                    {
+                        Scene = photo == null ? null : InstantScene(photo, post),
+                        Comments = photo == null ? new List<InstantCommentView>() : InstantComments(player, photo, post),
+                        BossSaw = photo?.WeighsOnHiring == true && post.IsPublic && !post.Archived ? BossSaw(player) : string.Empty,
+                    });
                 }
 
                 // Los avisos: cada me gusta, en el orden en que llegaron; los que pasan de los ya vistos son nuevos.
@@ -4648,14 +4648,83 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
+            Character? boss = Night.NightRules.Bosses(world, player).FirstOrDefault();
             return new InstanteView(
                 offers,
                 posts,
                 notices,
                 account?.UnseenLikes ?? 0,
                 Devices.InstanteSystem.Viewers(world, player, isPublic: true).Count,
-                Devices.InstanteSystem.Footprint(Session.Content, player).Select(p => T(p.PhotoId)).ToList());
+                Devices.InstanteSystem.Footprint(Session.Content, player).Select(p => T(p.PhotoId)).ToList())
+            {
+                Boss = boss == null ? string.Empty : BossLabel(player, boss),
+            };
         }
+
+        /// <summary>"tu jefa Paula" (va dentro de una frase: "Ver como tu jefa Paula").</summary>
+        private string BossLabel(Character player, Character boss) =>
+            Text(boss.Sex == Sex.Female ? "ui.instante.tu_jefa" : "ui.instante.tu_jefe", boss.FirstName);
+
+        /// <summary>"La vio tu jefa Paula", o vacío si no tienes jefe que te siga.</summary>
+        private string BossSaw(Character player)
+        {
+            Character? boss = Night.NightRules.Bosses(Session.World, player).FirstOrDefault();
+            return boss == null ? string.Empty : Text("ui.instante.jefe_vio", BossLabel(player, boss));
+        }
+
+        /// <summary>
+        /// La foto en 3D de una foto con lugar: ese lugar, contigo y quien más te quiere de los que le
+        /// dieron me gusta (o tu amigo más cercano), con la edad de cuando se sacó.
+        /// </summary>
+        private YearPhotoView? InstantScene(InstantPhotoDefinition photo, Devices.InstantPost post)
+        {
+            if (photo.Place == null)
+            {
+                return null;
+            }
+
+            MomentSceneView? scene = SceneOf(photo.Place, ClosestFriend(), null);
+            return scene == null ? null : PhotoOfScene(scene, post.Date.Year);
+        }
+
+        /// <summary>Tu amigo o amiga que más te quiere (para las fotos con el grupo), o null si no tienes.</summary>
+        private Character? ClosestFriend()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            return Devices.ChatSystem.PeopleAs(world, player, "amigo", Devices.InstanteSystem.MinAge)
+                .OrderByDescending(p => RelationshipRules.Feelings(world, p, player).Affection)
+                .ThenBy(p => p.Id)
+                .FirstOrDefault();
+        }
+
+        /// <summary>Lo que comentó tu gente: cada quien que le dio me gusta y tiene texto para su rol.</summary>
+        private List<InstantCommentView> InstantComments(Character player, InstantPhotoDefinition photo, Devices.InstantPost post)
+        {
+            var comments = new List<InstantCommentView>();
+            World world = Session.World;
+            foreach (Devices.InstantLike like in post.Likes)
+            {
+                if (comments.Count >= MaxInstantComments || !world.TryGetCharacter(like.PersonId, out Character? person))
+                {
+                    continue;
+                }
+
+                string? key = photo.Comments
+                    .Where(c => Devices.ChatSystem.PeopleAs(world, player, c.Key, Devices.InstanteSystem.MinAge).Any(p => p.Id == person.Id))
+                    .Select(c => c.Value)
+                    .FirstOrDefault();
+                if (key != null)
+                {
+                    comments.Add(new InstantCommentView(person.Id, ContactName(player, person), T(key)));
+                }
+            }
+
+            return comments;
+        }
+
+        /// <summary>Cuántos comentarios muestra una foto.</summary>
+        public const int MaxInstantComments = 3;
 
         /// <summary>Sube una foto de <see cref="InstanteView.Offers"/> con un texto (o -1, sin texto), para "Todos" o solo tu gente.</summary>
         public void PublishInstant(int offerIndex, int captionIndex, bool isPublic) => Session.PublishInstant(offerIndex, captionIndex, isPublic);
@@ -4912,6 +4981,7 @@ namespace MistakesLife.Core.Presentation
                 .ToList();
 
             string? blocked = !searching ? T("ui.vacante.no_buscas") : left <= 0 ? T("ui.vacante.sin_postulaciones") : null;
+            bool installed = player.Phone != null && player.Phone.Has(portal.AppId);
             return new JobPortalView(
                 portal.AppId,
                 T(portal.AppId),
@@ -4926,8 +4996,16 @@ namespace MistakesLife.Core.Presentation
                 sorted,
                 applications,
                 applications.Count(a => a.Kind == JobApplicationState.Called),
-                applications.Count(a => a.Kind == JobApplicationState.Rejected));
+                applications.Count(a => a.Kind == JobApplicationState.Rejected))
+            {
+                Installed = installed,
+                WebAddress = T("web." + portal.Brand),
+                ShowAppBanner = !installed && !player.HasFlag(JobPortalRules.WebBannerClosedFlag),
+            };
         }
+
+        /// <summary>Cierra la franja "Mejor en la app" de la página web del portal (sale una sola vez).</summary>
+        public void CloseJobPortalWebBanner() => Session.CloseJobPortalWebBanner();
 
         /// <summary>El rubro de los avisos sin carrera (los de las empresas del país).</summary>
         public const string RubroGeneral = "general";
@@ -6374,7 +6452,12 @@ namespace MistakesLife.Core.Presentation
                 .Where(e => e.CharacterId == player.Id && e.Date.Year == year)
                 .GroupBy(e => e.Date.Month)
                 .OrderBy(g => g.Key)
-                .Select(g => new ChapterMonthView(T("ui.mes." + g.Key), g.Select(e => T(e.TextKey)).ToList()))
+                .Select(g => new ChapterMonthView(T("ui.mes." + g.Key), g.Select(e => T(e.TextKey)).ToList())
+                {
+                    // Los sellos de las apps donde pasó algo ese mes (idea 14 de los logos).
+                    Apps = g.Select(e => AppMark(e.TextKey)).Where(m => m != null).Select(m => m!)
+                        .GroupBy(m => m.AppId).Select(m => m.First()).ToList(),
+                })
                 .ToList();
             return new ChapterView(year, text, AgeLabel(player, end), months, best == null ? null : PhotoOf(best, person), year == world.Date.Year)
             {
@@ -6433,7 +6516,10 @@ namespace MistakesLife.Core.Presentation
                     WithPerson(T(definition.Options[record.ChosenOption.Value].TextKey), name),
                     asLastTime,
                     T(asLastTime ? "ui.costumbre.como_la_ultima_vez" : "ui.costumbre.por_como_eres"),
-                    person?.Id ?? record.CharacterId));
+                    person?.Id ?? record.CharacterId)
+                {
+                    Trait = asLastTime ? string.Empty : HabitTrait(definition.Options[record.ChosenOption.Value]),
+                });
             }
 
             return lines;
@@ -6609,7 +6695,7 @@ namespace MistakesLife.Core.Presentation
                 IsGoodNews = definition.KeyDay && definition.Tone == EventDefinition.ToneGood,
                 Hour = definition.KeyDay ? DayPartLabel(definition.Hour) : null,
                 UrgentOptions = pending.AvailableOptions.Select(i => definition.Options[i].Urgent).ToList(),
-                Origin = seed == null ? null : OriginOf(seed),
+                Origin = seed == null ? ComesFromOrigin(definition, pending.CharacterId, person) : OriginOf(seed),
                 QuizOption = QuizPosition(pending, definition),
                 When = string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(pending.Date), T("ui.mes." + pending.Date.Month)),
                 HappenedEarlier = pending.Date.TotalWeeks < Session.World.Date.TotalWeeks - 1,
@@ -6649,6 +6735,11 @@ namespace MistakesLife.Core.Presentation
         private SeedOriginView? OriginOf(Seed seed)
         {
             SeedOrigin? origin = seed.Origin;
+            if (origin != null && Session.Content.Actions.FirstOrDefault(a => a.Id == origin.EventId) is ActionDefinition action)
+            {
+                return ActionOrigin(seed, origin, action);
+            }
+
             if (origin == null || !Session.Content.TryGetEvent(origin.EventId, out EventDefinition? definition) || definition == null)
             {
                 return null;
@@ -6677,6 +6768,65 @@ namespace MistakesLife.Core.Presentation
                 Photo = MemberAt(world.Player, seed.PlantedDate),
             };
         }
+
+        /// <summary>
+        /// "Viene de" de lo que plantó una acción hecha con el tiempo parado (tanda 3): el texto de
+        /// la acción con su persona ("Le pediste un consejo a Laura").
+        /// </summary>
+        private SeedOriginView ActionOrigin(Seed seed, SeedOrigin origin, ActionDefinition action)
+        {
+            World world = Session.World;
+            int? personId = origin.PersonId ?? (seed.Witnesses.Count > 0 ? seed.Witnesses.First() : (int?)null);
+            Character? person = personId.HasValue && world.TryGetCharacter(personId.Value, out Character? c) ? c : null;
+            return new SeedOriginView(
+                T("ui.origen.viene_de"),
+                OriginWhen(seed.PlantedDate),
+                null,
+                person?.FirstName,
+                WithPerson(T(action.Id), person),
+                null)
+            {
+                Photo = MemberAt(world.Player, seed.PlantedDate),
+            };
+        }
+
+        /// <summary>
+        /// "Viene de" de un momento con "viene_de" (tanda 3, ley del 11-12-2026): lo que hiciste en un
+        /// módulo y de donde nace (una línea de tu diario, una foto que subiste, un match). Null si no
+        /// tiene "viene_de" o ya no se encuentra.
+        /// </summary>
+        private SeedOriginView? ComesFromOrigin(EventDefinition definition, int characterId, Character? person)
+        {
+            World world = Session.World;
+            if (definition.ComesFrom == null || !world.TryGetCharacter(characterId, out Character? subject))
+            {
+                return null;
+            }
+
+            // Lo último que calce: el momento ya puede estar en la historia cuando se mira.
+            ComesFromSource? source = ComesFromRules.Source(world, definition, subject, newerThanLastTime: false);
+            if (source == null)
+            {
+                return null;
+            }
+
+            string moment = source.Key == ComesFromDefinition.FlechazoMatch ? WithPerson(T("ui.origen.flechazo_match"), person)
+                : source.Key.StartsWith(ComesFromDefinition.PhotoPrefix, StringComparison.Ordinal) ? Text("ui.origen.foto", T(source.Key))
+                : WithPerson(T(source.Key), person);
+            return new SeedOriginView(T("ui.origen.viene_de"), OriginWhen(source.Date), null, person == null ? null : PersonInMoment(definition, person), WithTest(moment), null)
+            {
+                Photo = MemberAt(subject, source.Date),
+                AppId = source.Key == ComesFromDefinition.FlechazoMatch ? Devices.FlechazoRules.AppId
+                    : source.Key.StartsWith(ComesFromDefinition.PhotoPrefix, StringComparison.Ordinal) ? Devices.InstanteSystem.AppId
+                    : null,
+            };
+        }
+
+        /// <summary>"Última semana de marzo · 34 años": cuándo pasó lo que hoy vuelve.</summary>
+        private string OriginWhen(GameDate date) =>
+            string.Format(CultureInfo.InvariantCulture, T("ui.fecha.otro_ano"),
+                string.Format(CultureInfo.InvariantCulture, T("ui.fecha.dia"), WeekOfMonthLabel(date), T("ui.mes." + date.Month)),
+                AgeLabel(Session.World.Player, date));
 
         /// <summary>Una persona como era en esa fecha: su misma cara, con la edad y la etapa de entonces.</summary>
         private HomeMemberView MemberAt(Character character, GameDate date)
@@ -6736,6 +6886,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Marca de los textos de la búsqueda que se cambia por la empresa que te llamó ("Moda Cordillera").</summary>
         public const string CompanyMark = "{empresa}";
 
+        /// <summary>Marca de los textos que se cambia por la app que quieres bajar sin la edad ("Instante", Vitrina).</summary>
+        public const string AskedAppMark = "{app}";
+
+        /// <summary>Marca de los textos que se cambia por la edad que pide esa app ("13").</summary>
+        public const string AskedAgeMark = "{edad_app}";
+
         /// <summary>Marca de los textos que se cambia por la nota de esa prueba ("5,8").</summary>
         public const string MarkMark = "{nota}";
 
@@ -6789,6 +6945,14 @@ namespace MistakesLife.Core.Presentation
             if (text.Contains(AdmissionMark))
             {
                 text = text.Replace(AdmissionMark, AdmissionScores());
+            }
+
+            if (text.Contains(AskedAppMark) || text.Contains(AskedAgeMark))
+            {
+                string? asked = Devices.AppStoreRules.AskedApp(Session.World.Player);
+                Content.AppDefinition? askedApp = asked == null ? null : Session.Content.App(asked);
+                text = text.Replace(AskedAppMark, askedApp != null ? T(askedApp.Id) : T("ui.vitrina.la_app"))
+                    .Replace(AskedAgeMark, (askedApp?.MinAge ?? 13).ToString(CultureInfo.InvariantCulture));
             }
 
             if (text.Contains(CompanyMark))
@@ -7556,7 +7720,11 @@ namespace MistakesLife.Core.Presentation
             }
 
             return new HomeView(player.Residence?.CommuneId ?? string.Empty, player.HouseholdLevel, StageOf(age), members, SceneObjects(player), housingForm,
-                StreetView.For(commune, ownHouse), ownHouse);
+                StreetView.For(commune, ownHouse), ownHouse)
+            {
+                // El logo de tu banco va en tus tarjetas sobre la mesa (idea 9 de los logos).
+                BankId = player.Account?.BankId,
+            };
         }
 
         /// <summary>

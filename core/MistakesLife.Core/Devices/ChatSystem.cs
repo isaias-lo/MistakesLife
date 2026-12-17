@@ -242,11 +242,31 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case Economy.HomeForeclosureRules.CollectorSender:
+                    // D7b-3d: quien te llamó de cobranza del banco por el dividendo atrasado.
+                    if (Economy.HomeForeclosureRules.Collector(world, character) is Character collector)
+                    {
+                        ids.Add(collector.Id);
+                    }
+
+                    break;
+                case Economy.HomeForeclosureRules.ReceptorSender:
+                    // D7b-3d: el receptor judicial que te entregó el requerimiento del banco.
+                    if (Economy.HomeForeclosureRules.Receptor(world, character) is Character receptor)
+                    {
+                        ids.Add(receptor.Id);
+                    }
+
+                    break;
                 case "medico":
                     ids.AddRange(Health.HealthPlaceRules.Doctors(world, character).Select(c => c.Id));
                     break;
                 case "corredor":
                     ids.AddRange(Economy.HomeVisitRules.Agents(world, character).Select(c => c.Id));
+                    break;
+                case "fuera_testamento":
+                    // Tu testamento, boceto D: quien heredó contigo y recibió menos porque el testamento te eligió.
+                    ids.AddRange(Economy.WillRules.LeftOut(world, character).Select(c => c.Id));
                     break;
                 case "coheredero":
                     // Herencia F2c-3: quien heredó contigo la casa que todavía no deciden.
@@ -274,6 +294,25 @@ namespace MistakesLife.Core.Devices
                     break;
                 case "flechazo":
                     ids.AddRange(FlechazoRules.DatePeople(world, character).Select(c => c.Id));
+                    break;
+                case "dato_gano":
+                    // Tanda 3 de cartas: quien te pasó un dato de adentro con el que ganaste plata (lo que la bolsa aún recuerda).
+                    {
+                        Economy.StockMarket? market = character.Residence == null ? null : world.StockMarketOf(character.Residence.CountryId);
+                        if (market != null)
+                        {
+                            ids.AddRange(market.Tips.Where(t => t.ToId == character.Id && t.Inside && t.Gain > 0).Select(t => t.FromId).Distinct());
+                        }
+                    }
+
+                    break;
+                case "match_flechazo":
+                    // Tanda 3 de cartas: los matches de Flechazo con quien conversas y todavía no conoces en persona.
+                    if (character.Flechazo != null)
+                    {
+                        ids.AddRange(character.Flechazo.Matches.Where(m => m.Stage == FlechazoMatchStage.Talking).Select(m => m.PersonId));
+                    }
+
                     break;
                 case "profe":
                     if (Education.SchoolRules.Teacher(world, character) is Character teacher)

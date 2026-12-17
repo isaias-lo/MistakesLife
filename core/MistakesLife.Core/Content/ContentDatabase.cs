@@ -50,6 +50,8 @@ namespace MistakesLife.Core.Content
 
         private readonly SortedDictionary<string, MiTuboPeopleVideoDefinition> _miTuboPeopleVideos = new SortedDictionary<string, MiTuboPeopleVideoDefinition>(StringComparer.Ordinal);
 
+        private readonly SortedDictionary<string, MiTuboIdeaDefinition> _miTuboIdeas = new SortedDictionary<string, MiTuboIdeaDefinition>(StringComparer.Ordinal);
+
         private readonly SortedDictionary<string, MiTuboCommentDefinition> _miTuboComments = new SortedDictionary<string, MiTuboCommentDefinition>(StringComparer.Ordinal);
 
         private readonly SortedDictionary<string, InstantPhotoDefinition> _instantPhotos = new SortedDictionary<string, InstantPhotoDefinition>(StringComparer.Ordinal);
@@ -218,6 +220,12 @@ namespace MistakesLife.Core.Content
 
         /// <summary>El video de tu gente con ese id, o null.</summary>
         public MiTuboPeopleVideoDefinition? MiTuboPeopleVideo(string id) => _miTuboPeopleVideos.TryGetValue(id, out MiTuboPeopleVideoDefinition? video) ? video : null;
+
+        /// <summary>Las cartas de idea para grabar en tu canal de MiTubo, en orden de id.</summary>
+        public IEnumerable<MiTuboIdeaDefinition> MiTuboIdeas => _miTuboIdeas.Values;
+
+        /// <summary>La carta de idea de MiTubo con ese id, o null.</summary>
+        public MiTuboIdeaDefinition? MiTuboIdea(string id) => _miTuboIdeas.TryGetValue(id, out MiTuboIdeaDefinition? idea) ? idea : null;
 
         /// <summary>Los comentarios que deja la gente en MiTubo, en orden de id.</summary>
         public IEnumerable<MiTuboCommentDefinition> MiTuboComments => _miTuboComments.Values;
@@ -795,6 +803,18 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError($"{sourceName} [{video.Id}]", "id de video de MiTubo repetido."));
             }
 
+            foreach (MiTuboIdeaDefinition idea in file.Ideas)
+            {
+                idea.PackId = packId;
+                if (!_miTuboIdeas.ContainsKey(idea.Id))
+                {
+                    _miTuboIdeas.Add(idea.Id, idea);
+                    continue;
+                }
+
+                _errors.Add(new ContentError($"{sourceName} [{idea.Id}]", "id de idea de MiTubo repetido."));
+            }
+
             foreach (MiTuboCommentDefinition comment in file.Comments)
             {
                 comment.PackId = packId;
@@ -1192,6 +1212,24 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "una carta tiene que mover algo de tu vida (dinero, energía, ánimo, salud, tu gente, la pega o el estudio): sus puntos al pie salen de ahí."));
                 }
 
+                if (ev.ComesFrom != null)
+                {
+                    if (ev.ComesFrom.Sources.Count == 0 || ev.ComesFrom.FromMonths < 0 || ev.ComesFrom.ToMonths < ev.ComesFrom.FromMonths)
+                    {
+                        _errors.Add(new ContentError(where, "viene_de necesita al menos una cosa en \"de\" y desde_meses <= hasta_meses."));
+                    }
+
+                    foreach (string source in ev.ComesFrom.Sources)
+                    {
+                        bool known = source == ComesFromDefinition.FlechazoMatch
+                            || (source.StartsWith(ComesFromDefinition.PhotoPrefix, StringComparison.Ordinal) ? _instantPhotos.ContainsKey(source) : source.StartsWith("diario.", StringComparison.Ordinal));
+                        if (!known)
+                        {
+                            _errors.Add(new ContentError(where, $"viene_de: '{source}' no es una línea del diario (diario.*), una foto de Instante (foto.*) ni flechazo.match."));
+                        }
+                    }
+                }
+
                 if (ev.PerPerson && ev.With == null)
                 {
                     _errors.Add(new ContentError(where, "por_persona necesita con: cuenta las veces con cada persona."));
@@ -1237,6 +1275,7 @@ namespace MistakesLife.Core.Content
                     option.CompiledConditions = CompileCondition(optionWhere, option.Conditions);
                     option.CompiledTendency = CompileCondition(optionWhere, option.Tendency);
                     CompileEffects(optionWhere, option.Effects, option.CompiledEffects);
+                    CompileHabitReturn(optionWhere, ev, option);
                 }
             }
 
@@ -1415,6 +1454,39 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>El tiempo libre del país (12-12-2026): base, tope y causas con id, condición y cuánto.</summary>
+        private void ValidateFreeTime(string where, FreeTimeDefinition? freeTime)
+        {
+            if (freeTime == null)
+            {
+                return;
+            }
+
+            where += ", tiempo_libre";
+            if (freeTime.Base < 0 || freeTime.Min < 0 || freeTime.Max < freeTime.Min || freeTime.Max > Life.FreeTimeRules.MaxPerMonth)
+            {
+                _errors.Add(new ContentError(where, $"base y minimo no pueden ser negativos; el tope va del minimo a {Life.FreeTimeRules.MaxPerMonth}."));
+            }
+
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (FreeTimeCauseDefinition cause in freeTime.Causes)
+            {
+                string causeWhere = $"{where}, {cause.Id}";
+                CheckId(causeWhere, cause.Id, "tiempo.");
+                if (!seen.Add(cause.Id))
+                {
+                    _errors.Add(new ContentError(causeWhere, "causa repetida."));
+                }
+
+                cause.CompiledConditions = CompileCondition(causeWhere, cause.Conditions);
+                cause.CompiledAmount = CompileCondition(causeWhere + " (cuanto)", cause.Amount);
+                if (cause.CompiledAmount == null && string.IsNullOrWhiteSpace(cause.Amount))
+                {
+                    _errors.Add(new ContentError(causeWhere, "falta cuanto."));
+                }
+            }
+        }
+
         /// <summary>La noche del país (D8-E2): vueltas con id, precio y riesgos entre 0 y 1.</summary>
         private void ValidateNight(string where, NightDefinition? night)
         {
@@ -1520,6 +1592,7 @@ namespace MistakesLife.Core.Content
             ValidateIncomeDistribution(where, country.Economy?.IncomeDistribution);
             ValidateSealOdds(where, country.SealOdds);
             ValidateNight(where, country.Night);
+            ValidateFreeTime(where, country.FreeTime);
             ValidateFraud($"{where}, noche.fraude", country, country.Night?.Fraud);
             if (country.SchoolYearStart != null)
             {
@@ -3361,6 +3434,25 @@ namespace MistakesLife.Core.Content
                 yield return new KeyValuePair<string, string>(video.Id, $"video de MiTubo {video.Id}");
             }
 
+            foreach (MiTuboIdeaDefinition idea in _miTuboIdeas.Values)
+            {
+                string where = $"idea de MiTubo {idea.Id}";
+                yield return new KeyValuePair<string, string>(idea.Id, where);
+                yield return new KeyValuePair<string, string>(idea.Id + ".detalle", where);
+                for (int i = 0; i < Devices.MiTuboStudioRules.TitleStyles; i++)
+                {
+                    yield return new KeyValuePair<string, string>(idea.Id + ".titulo." + i, where);
+                }
+            }
+
+            foreach (MiTuboCategoryDefinition category in _miTuboCategories.Values)
+            {
+                if (category.OpenTextKey != null)
+                {
+                    yield return new KeyValuePair<string, string>(category.OpenTextKey, $"categoría de MiTubo {category.Id}, abrir");
+                }
+            }
+
             foreach (MiTuboCommentDefinition comment in _miTuboComments.Values)
             {
                 yield return new KeyValuePair<string, string>(comment.Id, $"comentario de MiTubo {comment.Id}");
@@ -3600,6 +3692,15 @@ namespace MistakesLife.Core.Content
                     }
                 }
 
+                if (country.FreeTime != null)
+                {
+                    // El tiempo libre (12-12-2026): el nombre y la explicación de cada causa.
+                    foreach (string key in country.FreeTime.Causes.SelectMany(c => new[] { c.Id, c.Id + ".detalle" }))
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+                }
+
                 if (country.Night != null)
                 {
                     // La noche (D8-E2): el nombre de cada vuelta y el movimiento al pagarla.
@@ -3766,6 +3867,20 @@ namespace MistakesLife.Core.Content
                             }
                         }
 
+                        // D7b-3d: si dejas de pagar el dividendo (lo que se anota, los movimientos y la ley de la demanda).
+                        if (country.Economy.Housing.Purchase.Foreclosure is HomeForeclosureDefinition foreclosure)
+                        {
+                            foreach (string key in Economy.HomeForeclosureRules.Journals.Concat(Economy.HomeForeclosureRules.Movements))
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
+
+                            if (foreclosure.Law != null)
+                            {
+                                yield return new KeyValuePair<string, string>(foreclosure.Law, $"país {country.Id}");
+                            }
+                        }
+
                         // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.
                         if (country.Economy.Housing.Purchase.DownPaymentHelp is DownPaymentHelpDefinition help)
                         {
@@ -3809,14 +3924,17 @@ namespace MistakesLife.Core.Content
                         // Tu testamento (idea 18): la línea del diario, el movimiento de la cuenta, cómo se firma y las fundaciones.
                         yield return new KeyValuePair<string, string>(Economy.WillRules.SignedJournal, $"país {country.Id}");
                         yield return new KeyValuePair<string, string>(Economy.WillRules.PaymentMove, $"país {country.Id}");
+                        yield return new KeyValuePair<string, string>(Economy.WillRules.SharedMove, $"país {country.Id}");
                         foreach (WillFormDefinition form in will.Forms)
                         {
                             yield return new KeyValuePair<string, string>(Economy.WillRules.FormKey(form.Id), $"país {country.Id}");
+                            yield return new KeyValuePair<string, string>(Economy.WillRules.FormKey(form.Id) + ".nota", $"país {country.Id}");
                         }
 
                         foreach (string foundation in will.Foundations)
                         {
                             yield return new KeyValuePair<string, string>(foundation, $"país {country.Id}");
+                            yield return new KeyValuePair<string, string>(foundation + ".ayuda", $"país {country.Id}");
                         }
                     }
                 }
@@ -4938,6 +5056,47 @@ namespace MistakesLife.Core.Content
                 {
                     _errors.Add(new ContentError(where, "falta al menos un comentario amable de desconocidos de esta categoría."));
                 }
+
+                if (!_miTuboIdeas.Values.Any(i => i.Category == category.Id && i.With == null))
+                {
+                    _errors.Add(new ContentError(where, "falta al menos una idea para grabar (ideas) de esta categoría que no pida a nadie."));
+                }
+
+                if ((category.OpenCondition == null) != (category.OpenTextKey == null))
+                {
+                    _errors.Add(new ContentError(where, "'abrir' y 'abrir_texto' van juntos."));
+                }
+
+                category.CompiledOpenCondition = CompileCondition(where + ", abrir", category.OpenCondition);
+            }
+
+            foreach (MiTuboIdeaDefinition idea in _miTuboIdeas.Values)
+            {
+                string where = $"idea de MiTubo {idea.Id}";
+                if (!idea.Id.StartsWith("mitubo.idea.", StringComparison.Ordinal))
+                {
+                    _errors.Add(new ContentError(where, "el id de una idea empieza con 'mitubo.idea.'."));
+                }
+
+                if (!_miTuboCategories.ContainsKey(idea.Category))
+                {
+                    _errors.Add(new ContentError(where, $"categoría '{idea.Category}' no existe."));
+                }
+
+                if (idea.With != null && !Devices.MiTuboStudioRules.Partners.Contains(idea.With))
+                {
+                    _errors.Add(new ContentError(where, $"'con' '{idea.With}' no existe (usa {string.Join(", ", Devices.MiTuboStudioRules.Partners)})."));
+                }
+
+                if (idea.Risk != null && !Devices.MiTuboStudioRules.Risks.Contains(idea.Risk))
+                {
+                    _errors.Add(new ContentError(where, $"riesgo '{idea.Risk}' no existe (usa {string.Join(", ", Devices.MiTuboStudioRules.Risks)})."));
+                }
+
+                if (idea.Demand < 1 || idea.Demand > 5 || idea.Competition < 1 || idea.Competition > 5)
+                {
+                    _errors.Add(new ContentError(where, "'se_busca' y 'competencia' van de 1 a 5."));
+                }
             }
 
             foreach (MiTuboChannelDefinition channel in _miTuboChannels.Values)
@@ -5007,7 +5166,9 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "el id de una foto empieza con 'foto.'."));
                 }
 
-                if (photo.OnJournal.Count == 0)
+                // La foto de la noche (D8-E2d-2) nace en su propio momento: no necesita línea del diario.
+                bool nightPhoto = _countries.Values.Any(c => c.Night?.Photo == photo.Id);
+                if (photo.OnJournal.Count == 0 && !nightPhoto)
                 {
                     _errors.Add(new ContentError(where, "falta al_anotar: una foto nace de algo que le pasó al jugador."));
                 }
@@ -5050,6 +5211,12 @@ namespace MistakesLife.Core.Content
                 {
                     _errors.Add(new ContentError(where, $"con '{EventDefinition.WitnessRole}' solo sirve en un evento de semilla."));
                 }
+            }
+            else if (ev.With != null && ev.SeedType != null && !EventDefinition.IsNewPersonRole(ev.With))
+            {
+                // Al despertar una semilla, el evento pasa con su testigo o sin nadie: con otro "con"
+                // la persona quedaría vacía y sus efectos con persona fallarían.
+                _errors.Add(new ContentError(where, $"un evento de semilla pasa con '{EventDefinition.WitnessRole}' o sin \"con\"; '{ev.With}' no sirve ahí."));
             }
             else if (EventDefinition.IsNewPersonRole(ev.With))
             {
@@ -5147,6 +5314,29 @@ namespace MistakesLife.Core.Content
             return parts.Length == 2 && int.TryParse(parts[0], out int day) && int.TryParse(parts[1], out int month)
                 ? GameDate.DayOfYearOf(day, month)
                 : null;
+        }
+
+        /// <summary>
+        /// La costumbre que vuelve de una opción (idea 42): se arma como un "plantar" más, con la persona del
+        /// momento de testigo si el momento pasa con alguien, para que se revise igual que cualquier efecto.
+        /// </summary>
+        private void CompileHabitReturn(string where, EventDefinition ev, EventOptionDefinition option)
+        {
+            HabitReturnDefinition? habit = option.HabitReturn;
+            if (habit == null)
+            {
+                return;
+            }
+
+            if (habit.Times < 2)
+            {
+                _errors.Add(new ContentError(where, "costumbre_vuelve: veces debe ser 2 o más (una costumbre es algo que se repite)."));
+            }
+
+            string source = ev.With == null ? $"plantar('{habit.SeedId}')" : $"plantar('{habit.SeedId}', persona)";
+            var compiled = new List<Effect>();
+            CompileEffects(where + ", costumbre_vuelve", new List<string> { source }, compiled);
+            habit.CompiledPlant = compiled.FirstOrDefault();
         }
 
         private static readonly System.Text.RegularExpressions.Regex PersonWord =

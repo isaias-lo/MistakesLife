@@ -1,0 +1,135 @@
+[
+  {
+    "id": "evento.chile.remate.cobranza",
+    "con": "cobranza",
+    "lugar": "lugar.casa",
+    "fecha": "remate_casa",
+    "importante": true,
+    "condiciones": "jugador.remate_paso == 'cobranza'",
+    "enfriamiento_semanas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.chile.remate.cobranza.pagar",
+        "condiciones": "jugador.puede_pagar_atrasados_casa",
+        "tendencia": "30 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.pagar_atrasados_casa()",
+          "jugador.remate_responder()",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.chile.remate.cobranza.prometer",
+        "tendencia": "25 + jugador.amabilidad / 4",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.chile.remate.cobranza.cortar",
+        "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 1",
+          "jugador.energia -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.remate.receptor",
+    "con": "receptor",
+    "lugar": "lugar.casa",
+    "fecha": "remate_casa",
+    "dia_clave": true,
+    "tono": "grave",
+    "condiciones": "jugador.remate_paso == 'receptor'",
+    "enfriamiento_semanas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.chile.remate.receptor.pagar",
+        "condiciones": "jugador.puede_pagar_atrasados_casa",
+        "tendencia": "30 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.pagar_atrasados_casa()",
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.chile.remate.receptor.recibir",
+        "tendencia": "30 + jugador.responsabilidad / 5",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 5"
+        ]
+      },
+      {
+        "texto": "opcion.chile.remate.receptor.no_abrir",
+        "tendencia": "10 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 4",
+          "jugador.energia -= 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.remate.aviso",
+    "lugar": "lugar.casa",
+    "fecha": "remate_casa",
+    "importante": true,
+    "condiciones": "jugador.remate_paso == 'aviso'",
+    "enfriamiento_semanas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.chile.remate.aviso.pagar",
+        "condiciones": "jugador.puede_pagar_atrasados_casa",
+        "tendencia": "40 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.pagar_atrasados_casa()",
+          "jugador.remate_responder()",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.chile.remate.aviso.esperar",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.remate.videollamada",
+    "lugar": "lugar.casa",
+    "fecha": "remate_casa",
+    "dia_clave": true,
+    "tono": "grave",
+    "condiciones": "jugador.remate_paso == 'remate'",
+    "enfriamiento_semanas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.chile.remate.videollamada.mirar",
+        "tendencia": "25 + jugador.apertura / 4",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 5"
+        ]
+      },
+      {
+        "texto": "opcion.chile.remate.videollamada.no_mirar",
+        "tendencia": "25 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 3",
+          "jugador.energia -= 3"
+        ]
+      }
+    ]
+  }
+]

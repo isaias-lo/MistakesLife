@@ -11,6 +11,9 @@ namespace MistakesLife.Core.Presentation
             Lines = lines;
         }
 
+        /// <summary>Las apps donde pasó algo ese mes, sin repetir, para sus sellos (idea 14 de los logos).</summary>
+        public IReadOnlyList<AppMarkView> Apps { get; set; } = new AppMarkView[0];
+
         public string Month { get; }
 
         public IReadOnlyList<string> Lines { get; }

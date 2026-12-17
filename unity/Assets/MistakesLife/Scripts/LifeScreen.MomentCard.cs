@@ -31,6 +31,13 @@ namespace MistakesLife.Unity
         /// <summary>Abajo la carta deja libre la barra de secciones (no la tapa ni su aviso).</summary>
         private const int CardBottom = 220;
         private const int DiceIcon = 44;
+        private const int SealIcon = 40;
+
+        /// <summary>Lo que tarda cada mitad del giro de la carta (idea 15).</summary>
+        private const float FlipHalf = 0.16f;
+
+        /// <summary>Alto de la primera línea del reverso, donde cae el timbre.</summary>
+        private const int BackStampRow = 100;
 
         /// <summary>Alto del botón del dado: del tamaño de un botón para el dedo (regla de accesibilidad).</summary>
         private const int DiceHeight = 88;
@@ -51,6 +58,21 @@ namespace MistakesLife.Unity
 
         /// <summary>Si la carta está bajada para mirar la escena (idea 60).</summary>
         private bool _momentPeek;
+
+        /// <summary>Las fotos 3D que salen en una carta (la foto de la noche).</summary>
+        private YearPhotos? _cardPhotos;
+
+        /// <summary>
+        /// Si la carta abierta es una de las chicas del mes (D15-7) y no el momento de la semana: se
+        /// arma con MonthCard() y se responde con ChooseCard(), como las demás cartas al centro.
+        /// </summary>
+        private bool _monthCardMode;
+
+        /// <summary>Hasta cuántas letras la cuenta de la tanda ("2 de 4") va junto al dado.</summary>
+        private const int ShortBatch = 10;
+
+        /// <summary>Lado del logo de la app en el sello "Viene de".</summary>
+        private const int OriginLogo = 44;
 
         /// <summary>
         /// Si el momento pendiente va como carta al centro: todos menos los que tienen su pantalla
@@ -223,13 +245,25 @@ namespace MistakesLife.Unity
             scrollRect.content = body;
 
             DrawMomentTop(body, presenter, card, brand);
+            if (pending.Origin != null)
+            {
+                DrawOriginSeal(body, pending.Origin, brand);
+            }
+
             if (invitation != null)
             {
                 DrawGroupIdentity(body, presenter, invitation, brand);
             }
             else
             {
-                DrawMomentIdentity(body, presenter, pending, brand);
+                DrawMomentIdentity(body, presenter, pending, card, brand);
+            }
+
+            // La foto que se decide en la carta (la del carrete, D8-E2d-2): el bar en 3D con tu gente.
+            if (card.Photo != null)
+            {
+                _cardPhotos ??= new YearPhotos(transform);
+                Pieces.YearPhoto(body, _cardPhotos.Get(card.Photo), card.Photo.Caption);
             }
 
             // El pie con "Responder así" queda fijo bajo lo que se desliza: el botón siempre a la vista.
@@ -273,13 +307,17 @@ namespace MistakesLife.Unity
         /// </summary>
         private void DrawMomentTop(RectTransform body, LifePresenter presenter, MomentCardView card, AppBrand brand)
         {
-            RectTransform row = Pieces.Line(body, "Cuando y dado");
+            // Cuándo va en su propia línea: al lado del "1 de 4" y del dado no cabía y los tapaba.
+            UiFactory.Label(body, card.Kicker, TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
+            RectTransform row = Pieces.Line(body, "Tanda y dado");
             HorizontalLayoutGroup rowLayout = row.GetComponent<HorizontalLayoutGroup>();
             rowLayout.childAlignment = TextAnchor.MiddleLeft;
             rowLayout.spacing = 16;
-            TextMeshProUGUI when = UiFactory.Label(row, card.Kicker, TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
-            when.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            if (card.Batch.Length > 0)
+            rowLayout.childForceExpandWidth = false;
+            // "2 de 4" cabe junto al dado; "2 de 4 decisiones del mes" no (la etiqueta no corta
+            // palabras): esa va en su propia línea.
+            bool longBatch = card.Batch.Length > ShortBatch;
+            if (card.Batch.Length > 0 && !longBatch)
             {
                 Pieces.MomentTag(row, card.Batch, brand.Accent, brand.AccentInk);
             }
@@ -300,7 +338,7 @@ namespace MistakesLife.Unity
                 roll.targetGraphic = diceBack;
                 roll.onClick.AddListener(() =>
                 {
-                    int picked = presenter.RollDice();
+                    int picked = _monthCardMode ? presenter.RollMonthCardDice() : presenter.RollDice();
                     if (picked >= 0)
                     {
                         Sounds.Play(Sound.PencilTap);
@@ -308,6 +346,19 @@ namespace MistakesLife.Unity
                         RebuildMomentCard(presenter);
                     }
                 });
+            }
+
+            if (row.childCount == 0)
+            {
+                // Sin tanda ni dado (una sola respuesta): la línea vacía no ocupa lugar.
+                row.gameObject.SetActive(false);
+            }
+
+            if (longBatch)
+            {
+                RectTransform batchRow = Pieces.Line(body, "Cuenta");
+                batchRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+                Pieces.MomentTag(batchRow, card.Batch, brand.Accent, brand.AccentInk);
             }
 
             var have = new List<string> { card.Money, card.Energy };
@@ -324,11 +375,26 @@ namespace MistakesLife.Unity
         /// franja "Última hora" con la ficha de cuándo, dónde y con quién. Si es un error que vuelve,
         /// el recorte del día en que empezó.
         /// </summary>
-        private void DrawMomentIdentity(RectTransform body, LifePresenter presenter, EventView pending, AppBrand brand)
+        private void DrawMomentIdentity(RectTransform body, LifePresenter presenter, EventView pending, MomentCardView card, AppBrand brand)
         {
             if (pending.IsGrave)
             {
-                Pieces.MomentTag(body, presenter.Text("ui.ultima_hora").ToUpperInvariant(), Theme.Bad, Theme.BrandInk);
+                // Última hora: la franja roja y la hora grande del paquete ("hora"), en letra normal.
+                RectTransform alert = Pieces.Line(body, "Ultima hora");
+                HorizontalLayoutGroup alertLayout = alert.GetComponent<HorizontalLayoutGroup>();
+                alertLayout.spacing = 20;
+                alertLayout.childAlignment = TextAnchor.MiddleLeft;
+                alertLayout.childForceExpandWidth = false;
+                Pieces.MomentTag(alert, presenter.Text("ui.ultima_hora").ToUpperInvariant(), Theme.Bad, Theme.BrandInk);
+                if (!string.IsNullOrEmpty(pending.Hour))
+                {
+                    UiFactory.Label(alert, pending.Hour!, TextSize.Title, brand.Bad, FontStyles.Bold, Face.Mono);
+                }
+            }
+            else if (card.Seal.Length > 0 && card.AppId.Length == 0)
+            {
+                // El sello del lugar: con su dibujo y su nombre se sabe de qué se trata sin leer.
+                SealTag(body, card);
             }
 
             RectTransform head = Pieces.Line(body, "Quien y que");
@@ -339,6 +405,11 @@ namespace MistakesLife.Unity
             {
                 _courtPhotos ??= new PeoplePhotos(transform);
                 Pieces.Carnet(head, _courtPhotos.Of(presenter, pending.PersonId.Value), CardFaceWidth);
+            }
+            else if (card.AppId.Length > 0 && AppLogos.ForApp(card.AppId) is string logoId)
+            {
+                // La carta de una app (crear la cuenta en Vitrina sin la edad): el logo de esa app la identifica.
+                Pieces.AppLogo(head, logoId, CardFaceWidth);
             }
 
             RectTransform words = Pieces.Stack(head, "Titular", 8);
@@ -375,6 +446,18 @@ namespace MistakesLife.Unity
             {
                 DrawOrigin(body, pending.Origin);
             }
+        }
+
+        /// <summary>El sello del lugar del momento (💼 Tu pega), con el color de su lugar.</summary>
+        private static RectTransform SealTag(Transform parent, MomentCardView card)
+        {
+            RectTransform seal = Pieces.MomentTag(parent, card.Seal.ToUpperInvariant(), Theme.Seal(card.SealKind), Theme.SealInk);
+            HorizontalLayoutGroup layout = seal.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 10;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.padding = new RectOffset(14, 18, 8, 8);
+            Pieces.EmojiIcon(seal, card.SealIcon, SealIcon).transform.SetAsFirstSibling();
+            return seal;
         }
 
         /// <summary>
@@ -453,10 +536,15 @@ namespace MistakesLife.Unity
 
                 TextMeshProUGUI title = UiFactory.Label(line, choice.Title, TextSize.Body, brand.Ink, FontStyles.Bold);
                 title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                if (choice.Price.Length > 0 || choice.FreeTime.Length > 0)
+                // Lo que cuesta: el reloj rosa con el tiempo libre que pide y, al lado, la plata.
+                if (choice.FreeTime.Length > 0)
                 {
-                    string cost = string.Join(" · ", new[] { choice.Price, choice.FreeTime }.Where(c => c.Length > 0));
-                    TextMeshProUGUI price = UiFactory.Label(line, cost, TextSize.Body, brand.Ink, FontStyles.Bold, Face.Mono);
+                    Pieces.FreeTimeChip(line, choice.FreeTime);
+                }
+
+                if (choice.Price.Length > 0)
+                {
+                    TextMeshProUGUI price = UiFactory.Label(line, choice.Price, TextSize.Body, brand.Ink, FontStyles.Bold, Face.Mono);
                     price.alignment = TextAlignmentOptions.Right;
                     price.textWrappingMode = TextWrappingModes.NoWrap;
                 }
@@ -475,6 +563,12 @@ namespace MistakesLife.Unity
                 if (tags.Count > 0)
                 {
                     UiFactory.Label(box, string.Join(" · ", tags), TextSize.Note, choice.Urgent ? brand.Bad : brand.Accent, FontStyles.Bold, Face.Mono);
+                }
+
+                if (choice.Risk.Length > 0)
+                {
+                    // Idea 16: si puede salir mal, se dice antes de elegir (con el signo escrito, no solo el color).
+                    UiFactory.Label(box, "! " + choice.Risk, TextSize.Note, brand.Bad, FontStyles.Bold, Face.Mono);
                 }
 
                 if (!open)
@@ -507,11 +601,15 @@ namespace MistakesLife.Unity
                     _momentAlways = !_momentAlways;
                     RebuildMomentCard(presenter);
                 });
+                TextMeshProUGUI alwaysLabel = always.GetComponentInChildren<TextMeshProUGUI>();
                 TMP_FontAsset? mono = Fonts.Get(Face.Mono);
                 if (mono != null)
                 {
-                    always.GetComponentInChildren<TextMeshProUGUI>().font = mono;
+                    alwaysLabel.font = mono;
                 }
+
+                // Letra de nota: es una casilla secundaria y no debe quitarle espacio a las respuestas.
+                alwaysLabel.fontSize = TextSize.Note;
             }
 
             if (_momentPick < 0)
@@ -524,9 +622,80 @@ namespace MistakesLife.Unity
             Pieces.AppButton(footer, brand, presenter.Text("ui.carta.responder"), true, () => AnswerMoment(presenter, pending, card, picked, invitation, footer, brand));
         }
 
+        /// <summary>
+        /// El sello "Viene de" (idea A de la tanda 3, aprobada por Isaias el 12-12-2026): arriba de la
+        /// carta, con el logo de la app donde empezó (Instante, Flechazo) si fue en una, para que se
+        /// entienda sin leer que esta decisión es consecuencia de algo que hiciste. El detalle (cuándo,
+        /// con quién, qué pasó) va en el recorte de abajo.
+        /// </summary>
+        private void DrawOriginSeal(RectTransform body, SeedOriginView origin, AppBrand brand)
+        {
+            RectTransform row = Pieces.Line(body, "Viene de");
+            HorizontalLayoutGroup rowLayout = row.GetComponent<HorizontalLayoutGroup>();
+            rowLayout.childAlignment = TextAnchor.MiddleLeft;
+            rowLayout.childForceExpandWidth = false;
+            RectTransform seal = Pieces.MomentTag(row, origin.Title.ToUpperInvariant(), brand.Accent, brand.AccentInk);
+            HorizontalLayoutGroup sealLayout = seal.GetComponent<HorizontalLayoutGroup>();
+            sealLayout.spacing = 10;
+            sealLayout.childAlignment = TextAnchor.MiddleLeft;
+            string? logo = origin.AppId == null ? null : AppLogos.ForApp(origin.AppId);
+            if (logo != null)
+            {
+                Pieces.AppLogo(seal, logo, OriginLogo).SetAsFirstSibling();
+            }
+        }
+
+        /// <summary>
+        /// La carta chica del mes que sigue, al centro como todas las decisiones (regla de Isaias del
+        /// 11-12-2026): franja de la que te conviene, dado, lo que cambia cada respuesta y "2 de 4".
+        /// Devuelve false si ya no quedan cartas.
+        /// </summary>
+        private bool ShowMonthCard(LifePresenter presenter)
+        {
+            IReadOnlyList<DecisionCardView> cards = presenter.DecisionCards();
+            MomentCardView? card = presenter.MonthCard(_cardsAnswered, _cardsTotal);
+            if (card == null || cards.Count == 0 || card.Choices.Count == 0)
+            {
+                _monthCardMode = false;
+                return false;
+            }
+
+            CloseMomentCard();
+            _monthCardMode = true;
+            _momentKey = "carta|" + card.EventId + "|" + _cardsAnswered;
+            _momentAlways = false;
+            _momentPeek = false;
+            _momentPick = -1;
+            for (int i = 0; i < card.Choices.Count; i++)
+            {
+                if (card.Choices[i].Recommended)
+                {
+                    _momentPick = i;
+                    break;
+                }
+            }
+
+            BuildMomentCard(presenter, cards[0].Moment, card, true);
+            return true;
+        }
+
         /// <summary>Vuelve a armar la carta abierta con lo que cambió (la respuesta tocada, el dado, la casilla).</summary>
         private void RebuildMomentCard(LifePresenter presenter)
         {
+            if (_monthCardMode)
+            {
+                IReadOnlyList<DecisionCardView> cards = presenter.DecisionCards();
+                MomentCardView? monthCard = presenter.MonthCard(_cardsAnswered, _cardsTotal);
+                if (monthCard == null || cards.Count == 0)
+                {
+                    CloseMomentCard();
+                    return;
+                }
+
+                BuildMomentCard(presenter, cards[0].Moment, monthCard, false);
+                return;
+            }
+
             MomentCardView? card = presenter.MomentCard();
             EventView? pending = presenter.Snapshot().PendingEvent;
             if (card == null || pending == null)
@@ -549,6 +718,17 @@ namespace MistakesLife.Unity
             {
                 CloseMomentCard();
                 OpenTaskQuiz();
+                return;
+            }
+
+            if (_monthCardMode)
+            {
+                // Una carta chica del mes: se responde y llega la que sigue (o se cierra el mes).
+                CloseMomentCard();
+                Sounds.Play(Sound.PageTurn);
+                presenter.ChooseCard(0, picked.Position);
+                _cardsAnswered++;
+                ShowNextCard(presenter);
                 return;
             }
 
@@ -590,12 +770,36 @@ namespace MistakesLife.Unity
             FinishAnswer(pending, card.Choices[option].Position, false);
         }
 
+        /// <summary>Responde la carta abierta y la deja dada vuelta (idea 15), para la captura del reverso.</summary>
+        public void FlipMomentForCapture(int option)
+        {
+            _flipForCapture = true;
+            try
+            {
+                AnswerMomentForCapture(option);
+            }
+            finally
+            {
+                _flipForCapture = false;
+            }
+        }
+
+        /// <summary>Si la carta se da vuelta aunque el juego no esté corriendo (solo para la captura).</summary>
+        private bool _flipForCapture;
+
         private void FinishAnswer(EventView pending, int option, bool always)
         {
-            CloseMomentCard();
-            if (pending.IsGrave)
+            // La tarea del mes que se responde, para saber después cómo salió (idea 16).
+            string? taskId = _presenter!.PendingTaskId();
+            bool flip = (_flipForCapture || (Application.isPlaying && Moves.Enabled)) && _momentLayer != null && _whatHappened.Count > 0;
+            RectTransform? front = flip ? _momentLayer!.Find("Marco") as RectTransform : null;
+            if (front == null)
             {
-                ShowStamp();
+                CloseMomentCard();
+                if (pending.IsGrave)
+                {
+                    ShowStamp();
+                }
             }
 
             LifeSnapshot before = _presenter!.Snapshot();
@@ -612,11 +816,129 @@ namespace MistakesLife.Unity
                 _presenter.Choose(option);
             }
 
+            if (taskId != null && _whatHappened.Count > 0)
+            {
+                _whatHappened[_whatHappened.Count - 1].Outcome = _presenter.TaskOutcome(taskId);
+            }
+
             RememberStep(before, 0);
             _checkMonth = true;
             _monthWeeks = 0;
-            Refresh();
             Save();
+            if (front != null)
+            {
+                // Idea 15: la carta gira una vez y por detrás dice lo que pasó, antes de volver al 3D.
+                FlipMomentCard(front, _whatHappened[_whatHappened.Count - 1], pending);
+                return;
+            }
+
+            Refresh();
+        }
+
+        /// <summary>
+        /// Idea 15 (de las cartas de Reigns y Slay the Spire, aprobada por Isaias el 13-12-2026): al
+        /// confirmar, la carta se cierra de lado, se da vuelta y por detrás muestra lo que pasó (la
+        /// respuesta, cómo salió si podía salir mal, lo que te cambió y su timbre). Gira una sola vez
+        /// y corto; con el movimiento apagado no gira y se pasa directo a "Lo que pasó" bajo el 3D.
+        /// Se cierra con "Seguir" o tocando el fondo, sin apuro.
+        /// </summary>
+        private void FlipMomentCard(RectTransform front, MomentDone done, EventView pending)
+        {
+            Sounds.Play(Sound.PageTurn);
+            Moves.Run(front.gameObject, FlipHalf, t =>
+            {
+                front.localScale = new Vector3(Mathf.Max(0.001f, 1f - t), 1f, 1f);
+                if (t < 1f || _momentLayer == null)
+                {
+                    return;
+                }
+
+                RectTransform back = BuildMomentBack(done);
+                back.localScale = new Vector3(0.001f, 1f, 1f);
+                front.gameObject.SetActive(false);
+                Moves.Run(back.gameObject, FlipHalf, u => back.localScale = new Vector3(Mathf.Max(0.001f, u), 1f, 1f));
+            });
+
+            void Leave()
+            {
+                CloseMomentCard();
+                if (pending.IsGrave)
+                {
+                    ShowStamp();
+                }
+
+                Refresh();
+            }
+
+            Button shade = _momentLayer!.GetComponent<Button>();
+            shade.onClick.RemoveAllListeners();
+            shade.onClick.AddListener(Leave);
+            _momentLeave = Leave;
+        }
+
+        /// <summary>Lo que hace "Seguir" en el reverso de la carta (cerrarla y volver al 3D).</summary>
+        private System.Action? _momentLeave;
+
+        /// <summary>El reverso de la carta: lo que pasó con la respuesta elegida.</summary>
+        private RectTransform BuildMomentBack(MomentDone done)
+        {
+            LifePresenter presenter = _presenter!;
+            AppBrand brand = Theme.MomentCard;
+            RectTransform frame = UiFactory.Child(_momentLayer!, "Reverso");
+            frame.anchorMin = new Vector2(0f, 0.5f);
+            frame.anchorMax = new Vector2(1f, 0.5f);
+            frame.pivot = new Vector2(0.5f, 0.5f);
+            frame.offsetMin = new Vector2(CardMargin, 0f);
+            frame.offsetMax = new Vector2(-CardMargin, 0f);
+            RectTransform body = UiFactory.Column(frame, "Reverso por dentro", 40, 20, Theme.MomentBack);
+            body.anchorMin = new Vector2(0f, 0.5f);
+            body.anchorMax = new Vector2(1f, 0.5f);
+            body.pivot = new Vector2(0.5f, 0.5f);
+            body.offsetMin = Vector2.zero;
+            body.offsetMax = Vector2.zero;
+            body.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            TextMeshProUGUI title = UiFactory.Label(body, presenter.Text("ui.lo_que_paso.titulo").ToUpperInvariant(), TextSize.Note, brand.FadedInk, FontStyles.Bold, Face.Mono);
+            title.characterSpacing = 4f;
+            // La primera línea deja el alto del timbre, que va encima a la derecha: así no tapa a nadie.
+            title.gameObject.AddComponent<LayoutElement>().minHeight = BackStampRow;
+            title.alignment = TextAlignmentOptions.MidlineLeft;
+
+            _courtPhotos ??= new PeoplePhotos(transform);
+            RectTransform head = Pieces.Line(body, "Respuesta");
+            HorizontalLayoutGroup headLayout = head.GetComponent<HorizontalLayoutGroup>();
+            headLayout.spacing = 18;
+            headLayout.childAlignment = TextAnchor.MiddleLeft;
+            foreach (int id in done.FaceIds.Take(1))
+            {
+                Pieces.Carnet(head, _courtPhotos.Of(presenter, id), DoneFaceWidth);
+            }
+
+            RectTransform words = Pieces.Stack(head, "Que elegiste", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (done.Where.Length > 0)
+            {
+                UiFactory.Label(words, done.Where, TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
+            }
+
+            UiFactory.Label(words, (done.Choice.Icon.Length > 0 ? done.Choice.Icon + " " : string.Empty) + done.Choice.Title, TextSize.Emphasis, brand.Ink, FontStyles.Bold, Face.Title);
+            if (done.Choice.Detail.Length > 0)
+            {
+                UiFactory.Label(body, done.Choice.Detail, TextSize.Body, brand.MutedInk);
+            }
+
+            DoneChips(body, done);
+
+            string stamp = done.Outcome?.Stamp ?? (done.Choice.Price.Length > 0 ? presenter.Text("ui.lo_que_paso.timbre") : string.Empty);
+            if (stamp.Length > 0)
+            {
+                bool bad = done.Outcome != null && !done.Outcome.Good;
+                RectTransform hit = Pieces.Stamp(body, stamp, new Vector2(1f, 1f), new Vector2(-36f, -40f), bad ? Theme.Bad : Theme.Good, Theme.StampBack, Face.Mono);
+                Moves.StampHit(hit, FlipHalf + 0.1f);
+            }
+
+            Pieces.AppButton(body, brand, presenter.Text("ui.carta.seguir"), true, () => _momentLeave?.Invoke());
+            return frame;
         }
     }
 }

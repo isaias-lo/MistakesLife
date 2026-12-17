@@ -163,8 +163,15 @@ namespace MistakesLife.Unity
                 label.font = font;
             }
 
+            if (face == Face.Hand)
+            {
+                // Se marca para poder cambiarla por letra impresa en vivo (Configuración, Ver mejor).
+                label.gameObject.name = HandLabel;
+            }
+
             label.text = text;
-            label.fontSize = Mathf.Max(size, MinFontSize);
+            // El tamaño elegido en Configuración (Ver mejor) agranda toda la letra a la vez.
+            label.fontSize = Mathf.Max(Settings.Scaled(size), MinFontSize);
             label.fontStyle = style;
             label.color = color;
             label.alignment = TextAlignmentOptions.TopLeft;
@@ -250,6 +257,26 @@ namespace MistakesLife.Unity
             scrollRect.viewport = viewport;
             scrollRect.content = content;
             return content;
+        }
+
+        /// <summary>El nombre de los textos en letra a mano (ver <see cref="Fonts.RefreshHand"/>).</summary>
+        public const string HandLabel = "Texto a mano";
+
+        /// <summary>
+        /// Cambia en vivo el tamaño de toda la letra que ya está en pantalla, de una escala a otra (Configuración,
+        /// Ver mejor). Lo que se dibuje después ya sale con la escala nueva (<see cref="Settings.Scaled"/>).
+        /// </summary>
+        public static void RescaleLetters(Transform root, float from, float to)
+        {
+            if (Mathf.Approximately(from, to))
+            {
+                return;
+            }
+
+            foreach (TextMeshProUGUI label in root.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                label.fontSize = Mathf.Max(Mathf.Round(label.fontSize / from * to), MinFontSize);
+            }
         }
 
         /// <summary>Borra todos los hijos de un contenedor.</summary>

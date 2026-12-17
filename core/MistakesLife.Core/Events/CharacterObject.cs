@@ -45,7 +45,7 @@ namespace MistakesLife.Core.Events
     /// carino, confianza, respeto, rencor (lo que siente por ese alguien, 0 a 100, se
     /// pueden cambiar) y vinculo ('amistad', 'colega', 'rival', 'ex' o nada), en_tu_equipo (si
     /// trabaja en el equipo de ese alguien), recomendado (si entró a ese equipo recomendado por él)
-    /// vive_contigo (si comparte el arriendo de ese alguien), es_tu_socio (si es su socio en un negocio)
+    /// vive_contigo (si comparte el arriendo de ese alguien), es_tu_socio (si es su socio en un negocio), es_tu_pareja (si es su pareja de hoy)
     /// quiere_amistad (si hay química para una amistad con ese alguien: ver SchoolRules.ReadyForFriendship),
     /// te_puede_gustar (si ese alguien podría invitarla a salir), pueden_salir (si además le gusta) y
     /// hay_quimica (adultos que se pueden gustar, aunque alguno tenga pareja),
@@ -84,7 +84,8 @@ namespace MistakesLife.Core.Events
     /// ir_entrevista() (la entrevista en la oficina, con lo que respondió), faltar_entrevista(), pensar_oferta() (la oferta
     /// en persona pasa a carta oferta por correo), pedir_mas_por_correo() (responde la carta oferta pidiendo más),
     /// dar_celular(), perder_celular(), instalar_app('app'), desinstalar_app('app'), tiene_app('app'),
-    /// bajar_app_mintiendo('app'), puede_mentir_edad('app'), borrar_apps_edad_falsa() (Vitrina),
+    /// bajar_app_mintiendo('app'), puede_mentir_edad('app'), borrar_apps_edad_falsa(),
+    /// bajar_app_pedida_mintiendo(), dejar_app_pedida(), pide_app (Vitrina),
     /// crear_correo(), recibir_correo('correo'),
     /// afiliarse('previsión'), puede_atenderse('atención'), atenderse('atención'),
     /// hijos_en_casa_entre(desde, hasta) (hijos menores en su casa con esa edad, en años cumplidos).
@@ -272,14 +273,31 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(MistakesLife.Core.Health.SickLeaveRules.CanAppeal(_character));
                 case "invalidez_paso":
                     return Value.FromText(MistakesLife.Core.Health.DisabilityRules.Step(_character));
+                case "remate_paso":
+                    // D7b-3d: lo que espera de la cobranza o el juicio por el dividendo ('cobranza', 'receptor', 'aviso', 'remate' o '').
+                    return Value.FromText(Economy.HomeForeclosureRules.Due(((EventScope)scope).World, _character) ?? string.Empty);
+                case "casa_en_juicio":
+                    // D7b-3d-2: el banco ya lo demandó por el dividendo y la casa aún no se remata (el aviso sobre la mesa).
+                    return Value.FromBool(_character.Home?.Foreclosure is Economy.HomeForeclosure lawsuit && lawsuit.Sued && !lawsuit.Auctioned);
+                case "puede_pagar_atrasados_casa":
+                    return Value.FromBool(Economy.HomeForeclosureRules.CanCatchUp(((EventScope)scope).Content, _character));
+                case "atrasados_casa":
+                    // Lo que tiene que pagar para ponerse al día con el dividendo, en pesos de hoy.
+                    return Value.FromNumber((double)Economy.HomeForeclosureRules.ToCatchUp(((EventScope)scope).Content, _character));
                 case "noche_paso":
                     // D8-E2: lo que espera de su última noche afuera ('vuelta', 'hurto', 'asalto', 'caida', 'choque' o '').
                     return Value.FromText(MistakesLife.Core.Night.NightRules.Step(_character));
+                case "jefe_ve_fotos":
+                    // D8-E2d-2: tiene jefe o jefa que ve en Instante lo que sube para "Todos".
+                    return Value.FromBool(MistakesLife.Core.Night.NightRules.Bosses(((EventScope)scope).World, _character).Count > 0);
                 case "noches_del_mes":
                     return Value.FromNumber(MistakesLife.Core.Night.NightRules.NightsInMonth(_character, ((EventScope)scope).World.Date));
                 case "descuidado":
                     // D8-E2b: le falta el bloqueo de pantalla o tiene sus claves en el celular (lo que el banco llama culpa grave).
                     return Value.FromBool(MistakesLife.Core.Night.FraudRules.IsCareless(_character));
+                case "tiene_canal":
+                    // MiTubo parte 2: abrió su canal (paquete Creador de contenido).
+                    return Value.FromBool(_character.MiTubo?.Studio != null);
                 case "tiene_acciones":
                     return Value.FromBool(_character.Portfolio != null && _character.Portfolio.Holdings.Any());
                 case "fraude_tenia_cuidado":
@@ -325,6 +343,10 @@ namespace MistakesLife.Core.Events
                     return Value.FromText(_character.Disability?.SequelId ?? string.Empty);
                 case "riesgo_caida_casa":
                     return Value.FromNumber(MistakesLife.Core.Health.DisabilityAidRules.HomeFallRisk(((EventScope)scope).Content, _character));
+                case "traslado":
+                    // Los tiempos libres que se lleva el viaje a la pega o al estudio desde su comuna (D7a).
+                    return Value.FromNumber(Economy.ListingRules.CommuteAfternoons(((EventScope)scope).Content, _character));
+                case "tiempo_libre":
                 case "tardes_libres":
                     return Value.FromNumber(FreeTimeRules.Left(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "companeros":
@@ -657,6 +679,11 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)_character.LastDebtPayment);
                 case "moroso":
                     return Value.FromBool(_character.Delinquent);
+                case "gano_con_dato":
+                    // Tanda 3 de cartas: compró o vendió con un dato de adentro y le fue bien (el dato que
+                    // todavía recuerda la bolsa, del último año).
+                    return Value.FromBool(((EventScope)scope).World.StockMarkets
+                        .Any(m => m.Tips.Any(t => t.ToId == _character.Id && t.Inside && t.Gain > 0)));
                 case "puede_repactar":
                     return Value.FromBool(Economy.DebtSystem.CanReschedule(_character, Debts(scope)));
                 case "meses_cotizados":
@@ -719,6 +746,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)(_character.Venture?.TotalShare ?? 0));
                 case "es_tu_socio":
                     return Value.FromBool(Viewer(member).Venture?.PartnerId == _character.Id);
+                case "es_tu_pareja":
+                    return Value.FromBool(Viewer(member).PartnerId == _character.Id);
                 case "tiene_equipo":
                     return Value.FromBool(Work.WorkRules.InTeam(_character));
                 case "comparte_arriendo":
@@ -860,6 +889,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(_character.Phone != null);
                 case "tiene_correo":
                     return Value.FromBool(_character.Mail != null);
+                case "pide_app":
+                    return Value.FromBool(Devices.AppStoreRules.AskedApp(_character) != null);
                 case "apps_edad_falsa":
                     return Value.FromBool(Devices.AppStoreRules.UnderageApps(((EventScope)scope).World, ((EventScope)scope).Content, _character).Count > 0);
                 case "correos":
@@ -1803,6 +1834,16 @@ namespace MistakesLife.Core.Events
                     ((EventScope)scope).RequireWritable("jugador.firmar_testamento");
                     Economy.WillRules.Sign(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
+                case "compartir_herencia":
+                    // Le das a quien quedó fuera del testamento la mitad de la diferencia (boceto D): jugador.compartir_herencia(persona).
+                    ((EventScope)scope).RequireWritable("jugador.compartir_herencia");
+                    if (args.Length != 1 || !(args[0].AsObject(method) is CharacterObject other))
+                    {
+                        throw new ScriptException("jugador.compartir_herencia(p): p es una persona.");
+                    }
+
+                    Economy.WillRules.ShareWithLeftOut(((EventScope)scope).World, _character, other.Character);
+                    return Value.Null;
                 case "postergar_testamento":
                     // No lo firmas todavía: el borrador se descarta.
                     ((EventScope)scope).RequireWritable("jugador.postergar_testamento");
@@ -2024,6 +2065,40 @@ namespace MistakesLife.Core.Events
                         catch (InvalidOperationException e)
                         {
                             throw new ScriptException($"jugador.{method}('{rideId}'): {e.Message}");
+                        }
+
+                        return Value.Null;
+                    }
+
+                case "pagar_atrasados_casa":
+                    // D7b-3d (idea 5): paga lo atrasado del dividendo o todo lo que cobra el juicio; si no le alcanza, nada.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Economy.HomeForeclosureRules.CatchUp(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "remate_responder":
+                    // D7b-3d: cierra el momento de la cobranza o el remate que esperaba.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Economy.HomeForeclosureRules.Answer(_character);
+                    return Value.Null;
+                case "subir_foto_noche":
+                    {
+                        // D8-E2d-2 (idea 38): sube la foto de la noche para 'todos' o solo para 'tuyos' y termina la noche.
+                        string who = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        if (who != "todos" && who != "tuyos")
+                        {
+                            throw new ScriptException($"jugador.{method}('{who}'): usa 'todos' o 'tuyos' (solo tu gente).");
+                        }
+
+                        try
+                        {
+                            MistakesLife.Core.Night.NightRules.PostPhoto(((EventScope)scope).World, ((EventScope)scope).Content, _character, who == "todos");
+                        }
+                        catch (InvalidOperationException e)
+                        {
+                            throw new ScriptException($"jugador.{method}('{who}'): {e.Message}");
                         }
 
                         return Value.Null;
@@ -2549,6 +2624,23 @@ namespace MistakesLife.Core.Events
                     }
 
                     Devices.AppStoreRules.DownloadLying(((EventScope)scope).World, ((EventScope)scope).Content, _character, lieAppId);
+                    return Value.Null;
+                }
+
+                case "bajar_app_pedida_mintiendo":
+                case "dejar_app_pedida":
+                {
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    string? askedId = Devices.AppStoreRules.AskedApp(_character);
+                    Devices.AppStoreRules.ForgetAsked(_character);
+                    if (method == "bajar_app_pedida_mintiendo" && askedId != null
+                        && ((EventScope)scope).Content.App(askedId) is Content.AppDefinition askedApp
+                        && Devices.AppStoreRules.CanLie(((EventScope)scope).World, _character, askedApp))
+                    {
+                        Devices.AppStoreRules.DownloadLying(((EventScope)scope).World, ((EventScope)scope).Content, _character, askedId);
+                    }
+
                     return Value.Null;
                 }
 

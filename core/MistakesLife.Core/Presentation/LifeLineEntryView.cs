@@ -39,6 +39,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>La foto de ese año (idea 26), solo en los hitos de cada año; null si ese año no pasó nada con lugar.</summary>
         public YearPhotoView? Photo { get; }
 
+        /// <summary>La app donde pasó, para su sello (idea 14 de los logos); null si no pasó en una app.</summary>
+        public AppMarkView? App { get; set; }
+
         /// <summary>De dónde viene, si volvió algo ("Elegiste: «Copiar en la prueba» · a los 15"), o vacío.</summary>
         public string Detail { get; }
     }

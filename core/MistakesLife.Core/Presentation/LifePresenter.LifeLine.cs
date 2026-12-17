@@ -59,7 +59,7 @@ namespace MistakesLife.Core.Presentation
                 }
                 int age = Math.Max(0, player.AgeInYears(best.Date));
                 entries.Add((best.Date.TotalWeeks, new LifeLineEntryView(year, age, age.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    WithPerson(T(title.TitleKey), person?.FirstName), LineMilestone, string.Empty, string.Empty, photo)));
+                    WithPerson(T(title.TitleKey), person?.FirstName), LineMilestone, string.Empty, string.Empty, photo) { App = AppMark(best.TextKey) }));
             }
 
             // Lo que volvió de tu pasado: cada semilla tuya que despertó, con la decisión de donde viene.
@@ -94,6 +94,36 @@ namespace MistakesLife.Core.Presentation
                 entries.OrderBy(e => e.Week).Select(e => e.Entry).ToList(), T("ui.vida_linea.toca"));
         }
     
+        /// <summary>
+        /// El sello de Tu vida (idea 14 de los logos): la app donde pasó esa línea del diario, según los
+        /// comienzos de clave de cada app en sus paquetes (<see cref="AppDefinition.JournalPrefixes"/>). La
+        /// del banco lleva la marca de tu banco. Null si no pasó en una app.
+        /// </summary>
+        public AppMarkView? AppMark(string journalKey)
+        {
+            AppDefinition? app = null;
+            int longest = 0;
+            foreach (AppDefinition candidate in Session.Content.Apps)
+            {
+                foreach (string prefix in candidate.JournalPrefixes)
+                {
+                    if (prefix.Length > longest && journalKey.StartsWith(prefix, StringComparison.Ordinal))
+                    {
+                        app = candidate;
+                        longest = prefix.Length;
+                    }
+                }
+            }
+
+            if (app == null)
+            {
+                return null;
+            }
+
+            string brand = app.Id == AppView.BankAppId ? Session.World.Player.Account?.BankId ?? string.Empty : string.Empty;
+            return new AppMarkView(app.Id, brand);
+        }
+
         /// <summary>La causa de la consulta que viene de salir mucho de noche (salud/ficha.json de base).</summary>
         public const string NightsCause = "causa.noches_afuera";
 
@@ -163,11 +193,16 @@ namespace MistakesLife.Core.Presentation
                 return sign;
             }
 
-            if (scene == null)
-            {
-                return null;
-            }
+            return scene == null ? null : PhotoOfScene(scene, year);
+        }
 
+        /// <summary>
+        /// La foto de una escena de ese año: el lugar con tu figura y la de tu persona con la edad que
+        /// tenían. Null si el lugar no tiene un modelo entero (la sala de clases).
+        /// </summary>
+        private YearPhotoView? PhotoOfScene(MomentSceneView scene, int year)
+        {
+            World world = Session.World;
             string? shape = scene.Scene == MomentSceneView.Out && scene.Outing != null ? scene.Outing.Shape
                 : scene.Scene == MomentSceneView.Home || scene.Scene == MomentSceneView.Visit ? HomePhotoShape
                 : scene.Scene == MomentSceneView.Section && scene.Place?.Workplace != null ? WorkPhotoShape

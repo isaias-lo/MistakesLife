@@ -105,6 +105,9 @@ namespace MistakesLife.Unity
         /// <summary>Las fotos carnet de la gente de Flechazo (perfiles y matches); se arman la primera vez.</summary>
         private PeoplePhotos? _peoplePhotos;
 
+        /// <summary>Las fotos 3D de Instante (la del carrete en el bar), sacadas una vez cada una.</summary>
+        private YearPhotos? _instantPhotos;
+
         /// <summary>Las personas recortadas, sin fondo, para ponerlas sobre la miniatura de un video de MiTubo.</summary>
         private PeoplePhotos? _cutouts;
 
@@ -208,6 +211,17 @@ namespace MistakesLife.Unity
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             DrawMiTubo(page, videoKey);
+        }
+
+        /// <summary>Solo para las capturas: abre Instante en una página; con <paramref name="asBoss"/>, el perfil como lo ve tu jefe o jefa.</summary>
+        public void ShowInstante(LifePresenter presenter, InstanteScreen.Page page, bool asBoss)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            InstanteScreen.AsBossForCapture = asBoss;
+            DrawInstante(page);
         }
 
         /// <summary>Solo para las capturas: el id del correo que se abre al mostrar el buzón (null = el buzón).</summary>
@@ -615,6 +629,7 @@ namespace MistakesLife.Unity
                 : app.AppId == FlechazoScreen.AppId ? () => DrawFlechazo(FlechazoScreen.Page.Discover, -1)
                 : app.AppId == MercadoScreen.AppId ? () => DrawMercado(MercadoScreen.Page.Today, string.Empty)
                 : app.AppId == MiTuboScreen.AppId ? () => DrawMiTubo(MiTuboScreen.Page.Home, string.Empty)
+                : app.AppId == VitrinaScreen.AppId ? () => DrawVitrina(VitrinaScreen.Page.ForYou, string.Empty)
                 : () => DrawEmptyApp(app);
         }
 
@@ -668,6 +683,29 @@ namespace MistakesLife.Unity
         /// Ordenar / Listo bajo la fecha y, mientras ordenas, qué hacer, en palabras. Se ordena tocando
         /// (una app y después la otra), sin arrastrar ni apurarse.
         /// </summary>
+        /// <summary>La clave del ajuste "íconos en un color" en este teléfono.</summary>
+        private const string OneColorKey = "celular.iconos_un_color";
+
+        private static bool? _oneColor;
+
+        /// <summary>
+        /// Si las apps del celular se ven en un solo color (idea 8 de los logos). Es un gusto de quien juega,
+        /// no de la vida: se guarda en el teléfono (fuera de la partida) y no cambia el logo dentro de cada app.
+        /// </summary>
+        public static bool OneColorIcons
+        {
+            get => _oneColor ??= PlayerPrefs.GetInt(OneColorKey, 0) == 1;
+            set
+            {
+                _oneColor = value;
+                if (Application.isPlaying)
+                {
+                    PlayerPrefs.SetInt(OneColorKey, value ? 1 : 0);
+                    PlayerPrefs.Save();
+                }
+            }
+        }
+
         private void ArrangeBar(PhoneView phone)
         {
             LifePresenter presenter = _presenter!;
@@ -690,6 +728,16 @@ namespace MistakesLife.Unity
             toggleSize.minWidth = toggleSize.preferredWidth = 240;
             if (_arranging)
             {
+                // Íconos en un color (idea 8 de los logos): se elige aquí, como en los celulares de verdad,
+                // y queda guardado en este teléfono para todas las vidas.
+                Button tint = UiFactory.MakeButton(bar, presenter.Text(OneColorIcons ? "ui.celular.iconos_color" : "ui.celular.iconos_un_color"),
+                    Theme.PhoneDock, Theme.Ink, () =>
+                    {
+                        OneColorIcons = !OneColorIcons;
+                        DrawHome();
+                    }, TextSize.Note, 0, 12);
+                LayoutElement tintSize = tint.GetComponent<LayoutElement>();
+                tintSize.minWidth = tintSize.preferredWidth = 420;
                 AppView? picked = _picked == null ? null : phone.Apps.FirstOrDefault(a => a.AppId == _picked);
                 TextMeshProUGUI help = UiFactory.Label(bar, picked != null ? presenter.Text("ui.celular.ordenar_elegida", picked.Name)
                     : presenter.Text("ui.celular.ordenar_ayuda"), TextSize.Note, Theme.Ink);
@@ -1298,7 +1346,9 @@ namespace MistakesLife.Unity
                 },
                 DrawInstante,
                 () => Changed?.Invoke(),
-                DrawConversation), page);
+                DrawConversation,
+                scene => (_instantPhotos ??= new YearPhotos(_parent)).Get(scene),
+                id => (_peoplePhotos ??= new PeoplePhotos(_parent)).Of(_presenter!, id)), page);
         }
 
         /// <summary>Flechazo, la app de citas: se dibuja en <see cref="FlechazoScreen"/>, con sus colores del modo del juego.</summary>
@@ -1389,6 +1439,53 @@ namespace MistakesLife.Unity
                 () => Changed?.Invoke(),
                 figure => photos.Of(figure),
                 figure => cutouts.Of(figure)), page, videoKey);
+        }
+
+        /// <summary>Vitrina, la tienda de apps: se dibuja en <see cref="VitrinaScreen"/>, con sus colores del modo del juego.</summary>
+        private void DrawVitrina(VitrinaScreen.Page page, string appId)
+        {
+            PeoplePhotos photos = _peoplePhotos ??= new PeoplePhotos(_parent);
+            photos.Trim();
+            VitrinaScreen.Draw(new VitrinaScreen.Frame(
+                _body,
+                _presenter!,
+                (title, back) =>
+                {
+                    Prepare(home: false, title: title, back: back ? (Action)(() => DrawVitrina(VitrinaScreen.Page.ForYou, string.Empty)) : DrawHome, logoId: VitrinaScreen.LogoId);
+                    _screenImage.color = Theme.VitrinaBack;
+                    _scrollImage.color = Theme.VitrinaBack;
+                    _appBarImage.color = Theme.VitrinaTop;
+                    _appTitle.color = Theme.VitrinaInk;
+                    _clock.color = Theme.VitrinaInk;
+                    _back.GetComponentInChildren<TextMeshProUGUI>().color = Theme.VitrinaAccent;
+                },
+                DrawVitrina,
+                () =>
+                {
+                    // La app bajada se descarga a la vista en el celular (el anillo de la idea 7).
+                    Changed?.Invoke();
+                    DrawHome();
+                },
+                appId =>
+                {
+                    // Sin la edad: la carta al centro la abre la vida, con el celular cerrado.
+                    if (_presenter!.AskToLieForApp(appId))
+                    {
+                        Close();
+                        CallChanged?.Invoke();
+                    }
+                },
+                figure => photos.Of(figure)), page, appId);
+        }
+
+        /// <summary>Abre Vitrina en una de sus páginas (para las capturas).</summary>
+        public void ShowVitrina(LifePresenter presenter, VitrinaScreen.Page page, string appId)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            DrawVitrina(page, appId);
         }
 
         /// <summary>
@@ -2198,7 +2295,8 @@ namespace MistakesLife.Unity
             LayoutElement size = icon.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = IconSize;
             size.minHeight = size.preferredHeight = IconSize;
-            Image image = UiFactory.RoundedImage(icon.gameObject, logoId != null ? Theme.AppLogoTile(logoId) : color ?? Theme.App(appId));
+            Image image = UiFactory.RoundedImage(icon.gameObject, OneColorIcons ? Theme.PhoneOneTile
+                : logoId != null ? Theme.AppLogoTile(logoId) : color ?? Theme.App(appId));
             image.pixelsPerUnitMultiplier = 0.75f;
             if (lifted)
             {
@@ -2229,7 +2327,7 @@ namespace MistakesLife.Unity
             }
             else
             {
-                Letter(icon, name, 72, letterColor);
+                Letter(icon, name, 72, OneColorIcons ? Theme.PhoneOneInk : letterColor);
             }
 
             TextMeshProUGUI label = UiFactory.Label(cell, name, TextSize.Note, Theme.Ink);
@@ -2396,7 +2494,7 @@ namespace MistakesLife.Unity
         /// <summary>El símbolo del logo de una app al centro de su ícono, del color que va sobre su cuadro.</summary>
         private static void Symbol(RectTransform icon, string logoId, float size)
         {
-            Image symbol = Icons.Place(icon, "logo." + logoId, size, Theme.AppLogoInk(logoId));
+            Image symbol = Icons.Place(icon, "logo." + logoId, size, OneColorIcons ? Theme.PhoneOneInk : Theme.AppLogoInk(logoId));
             symbol.GetComponent<LayoutElement>().ignoreLayout = true;
             symbol.raycastTarget = false;
             RectTransform rect = symbol.rectTransform;

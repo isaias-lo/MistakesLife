@@ -277,7 +277,53 @@ namespace MistakesLife.Core.Tests
 
             Assert.Equal("Vacante", new LifePresenter(chile).JobPortal()!.Name);
             Assert.Equal("Laburo", new LifePresenter(argentina).JobPortal()!.Name);
+
+            // Vitrina (parte 2): buscando trabajo, la vida te pide bajar el portal; no aparece solo.
+            Assert.DoesNotContain(new LifePresenter(chile).Phone().Apps, a => a.AppId == "app.vacante");
+            Assert.Contains(new LifePresenter(chile).Vitrina()!.ForYou, a => a.AppId == "app.vacante" && a.Name == "Vacante" && a.Brand == "vacante");
+            Assert.Contains(new LifePresenter(argentina).Vitrina()!.ForYou, a => a.AppId == "app.vacante" && a.Name == "Laburo");
+            chile.DownloadApp("app.vacante");
             Assert.Contains(new LifePresenter(chile).Phone().Apps, a => a.AppId == "app.vacante" && a.Name == "Vacante");
+        }
+
+        [Fact]
+        public void SinLaApp_TuBusquedaAbreLaPaginaWeb_ConSuDireccion_YLaFranjaDeLaAppUnaSolaVez()
+        {
+            LifeSession chile = Searching();
+            LifeSession argentina = Searching("pais.argentina");
+            Run(chile, "jugador.dar_celular()");
+            Run(argentina, "jugador.dar_celular()");
+
+            JobPortalView web = new LifePresenter(chile).JobPortal()!;
+            Assert.False(web.Installed);
+            Assert.Equal("vacante.cl", web.WebAddress);
+            Assert.Equal("vacante.cl", web.Where);
+            Assert.True(web.ShowAppBanner);
+            Assert.Equal("laburo.com.ar", new LifePresenter(argentina).JobPortal()!.WebAddress);
+
+            // Idea 1: la franja "Mejor en la app" se cierra y no vuelve.
+            new LifePresenter(chile).CloseJobPortalWebBanner();
+            Assert.False(new LifePresenter(chile).JobPortal()!.ShowAppBanner);
+            Assert.False(new LifePresenter(chile).JobPortal()!.Installed);
+        }
+
+        [Fact]
+        public void ConLaApp_ElPortalEsLaApp_SinFranja_YLoPostuladoEnLaWebSigueAhi()
+        {
+            LifeSession session = Searching(degree: true);
+            Run(session, "jugador.dar_celular()");
+            JobPostingView posting = new LifePresenter(session).JobPortal()!.Postings.First(p => !p.Blocked);
+
+            // Idea 3: una sola cuenta. Lo que postulas en la web sale en la app al bajarla.
+            session.ApplyToPosting(posting.Id);
+            session.DownloadApp("app.vacante");
+            JobPortalView app = new LifePresenter(session).JobPortal()!;
+
+            Assert.True(app.Installed);
+            Assert.Equal("Vacante", app.Where);
+            Assert.False(app.ShowAppBanner);
+            Assert.Single(app.Applications);
+            Assert.True(app.Postings.Single(p => p.Id == posting.Id).Applied);
         }
 
         [Fact]

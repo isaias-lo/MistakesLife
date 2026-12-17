@@ -51,5 +51,8 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Lo que recibió la fundación que eligió el testamento (idea 23).</summary>
         public decimal FoundationShare { get; set; }
+
+        /// <summary>Si le ofreciste una parte a quien quedó fuera del testamento.</summary>
+        public bool SharedWithLeftOut { get; set; }
     }
 }

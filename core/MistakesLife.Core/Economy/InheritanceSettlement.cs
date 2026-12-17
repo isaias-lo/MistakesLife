@@ -163,13 +163,66 @@ namespace MistakesLife.Core.Economy
 
             // Quien eligió el testamento sin ser heredero por ley (una amistad, la pareja sin vivir juntos: idea 23)
             // recibe su parte directo; lo de una fundación sale de la familia.
-            foreach (KeyValuePair<int, decimal> other in distribution.People.Where(p => !shares.ContainsKey(p.Key)).ToList())
+            List<int> outsiders = distribution.People.Keys.Where(id => !shares.ContainsKey(id)).ToList();
+            foreach (int id in outsiders)
             {
-                shares[other.Key] = limited ? 0 : other.Value;
-                if (!limited && other.Value > 0 && world.TryGetCharacter(other.Key, out Character? outsider))
+                shares[id] = limited ? 0 : distribution.People[id];
+            }
+
+            void Note(InheritanceRecord record, Character heir, decimal share)
+            {
+                record.Cash = cash;
+                record.PensionFund = fund;
+                record.Home = home;
+                record.Debts = debts;
+                record.HadWill = hadWill;
+                record.ChosenId = chosen?.Id;
+                record.Will = deceased.Will?.Copy();
+                record.FoundationShare = limited ? 0 : distribution.ToFoundation;
+                record.Heirs = heirs.Count;
+                record.ByRepresentation = IsDescendant(world, deceased, heir) && !IsChild(deceased, heir);
+                record.YourShare = share;
+                record.PriceIndex = priceIndex;
+                foreach (KeyValuePair<int, decimal> other in shares)
                 {
-                    outsider.Move(world.Date, "movimiento.herencia", other.Value);
+                    record.Shares[other.Key] = other.Value;
                 }
+            }
+
+            foreach (int id in outsiders)
+            {
+                decimal share = shares[id];
+                if (share <= 0 || !world.TryGetCharacter(id, out Character? outsider))
+                {
+                    continue;
+                }
+
+                // Un nieto con su papá vivo, una amistad: no hereda por ley pero el testamento lo eligió. Le queda su
+                // ficha si es el jugador y, si es menor de edad, también lo administra quien lo cría hasta los 18.
+                InheritanceRecord? record = RecordFor(world, deceased, outsider);
+                if (record != null)
+                {
+                    Note(record, outsider, share);
+                }
+
+                if (outsider.Id == world.Player.Id)
+                {
+                    world.WriteJournal(outsider.Id, WillJournal);
+                }
+
+                if (outsider.AgeInYears(world.Date) < AdultAge)
+                {
+                    outsider.HeldInheritance += share / (decimal)(priceIndex > 0 ? priceIndex : 1);
+                    if (record != null)
+                    {
+                        record.HeldUntilAdult = true;
+                    }
+
+                    world.WriteJournal(outsider.Id, HeldJournal);
+                    continue;
+                }
+
+                outsider.Move(world.Date, "movimiento.herencia", share);
             }
 
             foreach (KeyValuePair<Character, double> heir in heirs)
@@ -178,23 +231,8 @@ namespace MistakesLife.Core.Economy
                 InheritanceRecord? record = RecordFor(world, deceased, heir.Key);
                 if (record != null)
                 {
-                    record.Cash = cash;
-                    record.PensionFund = fund;
-                    record.Home = home;
-                    record.Debts = debts;
-                    record.HadWill = hadWill;
-                    record.ChosenId = chosen?.Id;
-                    record.Will = deceased.Will?.Copy();
-                    record.FoundationShare = limited ? 0 : distribution.ToFoundation;
-                    record.Heirs = heirs.Count;
-                    record.ByRepresentation = IsDescendant(world, deceased, heir.Key) && !IsChild(deceased, heir.Key);
-                    record.YourShare = share;
-                    record.PriceIndex = priceIndex;
+                    Note(record, heir.Key, share);
                     record.Keepsake = KeepsakeRules.For(world, deceased, heir.Key, keepsakeHeir);
-                    foreach (KeyValuePair<int, decimal> other in shares)
-                    {
-                        record.Shares[other.Key] = other.Value;
-                    }
                 }
 
                 if (limited)
@@ -208,7 +246,8 @@ namespace MistakesLife.Core.Economy
                     continue;
                 }
 
-                if (heir.Key.Id == world.Player.Id && (heir.Key == chosen || will?.BettermentToId == heir.Key.Id) && share > 0)
+                // También a tus hijos cuando mueres tú (uno sigue la vida): así quien quedó fuera le puede escribir (boceto D).
+                if ((heir.Key.Id == world.Player.Id || record != null) && (heir.Key == chosen || will?.BettermentToId == heir.Key.Id) && share > 0)
                 {
                     world.WriteJournal(heir.Key.Id, WillJournal);
                 }

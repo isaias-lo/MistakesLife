@@ -40,6 +40,12 @@ namespace MistakesLife.Unity
         /// <summary>La fuente de TextMeshPro de esa letra, o null si falta su archivo (se usa la de TextMeshPro).</summary>
         public static TMP_FontAsset? Get(Face face)
         {
+            // "Todo en letra impresa" (Configuración, Ver mejor): sin letra a mano, ni en notas cortas.
+            if (face == Face.Hand && Settings.PrintedOnly)
+            {
+                return Get(Face.Body);
+            }
+
             if (Loaded.TryGetValue(face, out TMP_FontAsset? asset))
             {
                 return asset;
@@ -72,6 +78,27 @@ namespace MistakesLife.Unity
             return asset;
         }
 
+        /// <summary>
+        /// Pone en vivo la letra que toca a los textos a mano que ya están en pantalla: la impresa si el jugador
+        /// eligió "Todo en letra impresa", la de mano si no.
+        /// </summary>
+        public static void RefreshHand(Transform root)
+        {
+            TMP_FontAsset? font = Get(Face.Hand);
+            if (font == null)
+            {
+                return;
+            }
+
+            foreach (TMP_Text label in root.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (label.gameObject.name == UiFactory.HandLabel)
+                {
+                    label.font = font;
+                }
+            }
+        }
+
         private static readonly Dictionary<string, TMP_FontAsset?> LoadedFiles = new Dictionary<string, TMP_FontAsset?>();
 
         /// <summary>
@@ -87,6 +114,8 @@ namespace MistakesLife.Unity
             { "llamadas", ("Figtree-ExtraBold", "Figtree-SemiBold") },
             { "flechazo", ("Fraunces-Bold", "Fraunces-SemiBold") },
             { "mercado", ("SpaceGrotesk-Bold", "SpaceGrotesk-Medium") },
+            // Las páginas web sencillas (el portal de empleo sin la app): una letra común de sitio.
+            { "web", ("Figtree-ExtraBold", "Figtree-SemiBold") },
         };
 
         /// <summary>La letra de titular (<paramref name="title"/>) o de texto de una marca, o null si no tiene propia.</summary>

@@ -26,10 +26,53 @@ namespace MistakesLife.Unity
                 string? anchor = AnchorOf(id);
                 if (anchor != null)
                 {
-                    Models.Place(kit, anchors[anchor], id, k => DrawSimple(k, id));
+                    PlaceObject(kit, anchors[anchor], id, home.BankId);
                 }
             }
         }
+
+        /// <summary>
+        /// Pone un objeto de la casa en su ancla (su modelo de Blender o la forma simple) y, si es una de
+        /// tus tarjetas, el logo de <paramref name="bankId"/> encima. La usa también la vitrina de capturas.
+        /// </summary>
+        public static GameObject PlaceObject(ShapeKit kit, Transform anchor, string id, string? bankId)
+        {
+            GameObject placed = Models.Place(kit, anchor, id, k => DrawSimple(k, id));
+            BankLogo(placed.transform, id, bankId);
+            return placed;
+        }
+
+        /// <summary>
+        /// El logo de tu banco impreso arriba a la derecha de tus tarjetas, como en una de verdad (idea 9
+        /// de los logos). Las medidas son las de los modelos de Blender (escena.casa.billetera_tarjeta.py
+        /// y tarjetas.py): centro de la tarjeta, giro y altura de su cara de arriba.
+        /// </summary>
+        private static void BankLogo(Transform holder, string id, string? bankId)
+        {
+            Vector3 center;
+            float yaw;
+            if (id == "escena.casa.billetera_tarjeta")
+            {
+                center = new Vector3(0.20f, 0.4613f, 0.38f);
+                yaw = 14f;
+            }
+            else if (id == "escena.casa.tarjeta_clasica" || id == "escena.casa.tarjeta_gold" || id == "escena.casa.tarjeta_platinum" || id == "escena.casa.tarjeta_black")
+            {
+                center = new Vector3(0.30f, 0.4416f, 0.33f);
+                yaw = 22f;
+            }
+            else
+            {
+                return;
+            }
+
+            // Arriba a la derecha de la tarjeta (en los modelos, "arriba" es hacia -z), lejos del chip y de los números.
+            Vector3 corner = Quaternion.Euler(0f, yaw, 0f) * new Vector3(0.028f, 0f, -0.016f);
+            LogoDecal.Place(holder, bankId, center + corner, LogoDecal.OnTable(yaw), CardLogoSize);
+        }
+
+        /// <summary>El lado del logo del banco en una tarjeta (85,6 x 54 mm): 13 mm, como el de un banco de verdad.</summary>
+        private const float CardLogoSize = 0.013f;
 
         /// <summary>En qué ancla va cada objeto. Un id que esta pantalla no conoce se salta.</summary>
         private static string? AnchorOf(string id) => id switch
@@ -77,8 +120,10 @@ namespace MistakesLife.Unity
             "escena.casa.sobre_aporte" => "ancla.mesa",
             "escena.casa.bono_y_receta" => "ancla.mesa",
             "escena.casa.carpeta_isapre" => "ancla.mesa",
+            "escena.casa.aviso_remate" => "ancla.mesa",
             "escena.casa.licencia_reposo" => "ancla.cama",
             "escena.casa.muletas" => "ancla.cama",
+            "escena.casa.tripode_aro" => "ancla.cama",
             "escena.casa.resfriado" => "ancla.cama",
             "escena.casa.guatero" => "ancla.cama",
             "escena.casa.silla_ruedas" => "ancla.cama",
@@ -516,6 +561,11 @@ namespace MistakesLife.Unity
                     kit.Box("Licencia medica", new Vector3(1.29f, 0.522f, 0.66f), new Vector3(0.16f, 0.004f, 0.22f), Palette.Paper);
                     kit.Box("Caja de remedio", new Vector3(1.47f, 0.543f, 0.82f), new Vector3(0.1f, 0.045f, 0.06f), Color.white);
                     break;
+                case "escena.casa.tripode_aro":
+                    // Abriste tu canal de MiTubo (reserva mínima del modelo de Blender): el trípode con el aro de luz, a los pies de la cama.
+                    kit.Box("Tubo del tripode", new Vector3(1.25f, 0.72f, -0.75f), new Vector3(0.03f, 1.44f, 0.03f), new Color(0.08f, 0.08f, 0.09f));
+                    kit.Box("Aro de luz", new Vector3(1.25f, 1.61f, -0.75f), new Vector3(0.03f, 0.34f, 0.34f), Color.white);
+                    break;
                 case "escena.casa.muletas":
                     // Licencia por un accidente (reserva mínima del modelo de Blender): las dos muletas apoyadas en el muro, junto al velador.
                     kit.Box("Muleta", new Vector3(1.66f, 0.48f, 0.80f), new Vector3(0.025f, 0.96f, 0.025f), new Color(0.74f, 0.76f, 0.79f));
@@ -560,6 +610,11 @@ namespace MistakesLife.Unity
                     // Firmaste con una isapre: la carpeta del contrato de salud, parada al fondo de la mesa.
                     kit.Box("Carpeta de la isapre", new Vector3(0.62f, 0.6f, 0.3f), new Vector3(0.035f, 0.3f, 0.24f), new Color(0.20f, 0.58f, 0.55f));
                     kit.Box("Etiqueta de la carpeta", new Vector3(0.6f, 0.66f, 0.3f), new Vector3(0.005f, 0.06f, 0.14f), Palette.Paper);
+                    break;
+                case "escena.casa.aviso_remate":
+                    // Te demandó el banco por el dividendo (reserva mínima): el diario con el aviso de remate sobre la mesa.
+                    kit.Box("Diario con el aviso de remate", new Vector3(-0.05f, 0.442f, 0.05f), new Vector3(0.42f, 0.003f, 0.3f), Palette.Paper);
+                    kit.Box("Notificacion del receptor", new Vector3(0.2f, 0.445f, -0.12f), new Vector3(0.15f, 0.003f, 0.2f), Color.white);
                     break;
                 case "escena.casa.grietas":
                     // No reparaste la casa después del terremoto: grietas en zigzag en el muro.

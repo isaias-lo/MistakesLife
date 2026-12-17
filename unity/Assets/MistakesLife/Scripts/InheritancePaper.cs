@@ -5,6 +5,7 @@ using System.Linq;
 using MistakesLife.Core.Presentation;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MistakesLife.Unity
 {
@@ -21,6 +22,9 @@ namespace MistakesLife.Unity
     /// </summary>
     public static class InheritancePaper
     {
+        /// <summary>El ancho de la foto carnet en cada parada de la historia de tu plata.</summary>
+        private const int StoryFaceWidth = 96;
+
         public static void Draw(Transform parent, LifePresenter presenter, InheritanceView view, PeoplePhotos? photos)
         {
             Pieces.PersonHead(parent, photos?.Of(presenter, view.DeceasedId), true, view.DeceasedName, view.DeceasedLine, string.Empty, -1f, RowTone.Normal);
@@ -42,6 +46,9 @@ namespace MistakesLife.Unity
             {
                 UiFactory.Label(parent, view.TodayLine, TextSize.Body, Theme.MutedInk, FontStyles.Italic);
             }
+
+            // La historia de esa plata (F2c-2b) va justo bajo tu parte: es lo primero que se pregunta un niño que hereda.
+            bool story = view.HeldNote.Length > 0 && DrawStory(parent, presenter, photos);
 
             if (view.KeepsakeLine.Length > 0)
             {
@@ -79,9 +86,42 @@ namespace MistakesLife.Unity
 
             if (view.HeldNote.Length > 0)
             {
-                Pieces.Rule(parent);
-                UiFactory.Label(parent, view.HeldNote, TextSize.Body, Theme.Ink);
+                // Si hay historia de la plata, ella ya dice quién la administra: la nota suelta se repetiría.
+                if (!story)
+                {
+                    Pieces.Rule(parent);
+                    UiFactory.Label(parent, view.HeldNote, TextSize.Body, Theme.Ink);
+                }
             }
+        }
+
+        /// <summary>
+        /// "Tu plata tiene historia" (F2c-2b, boceto C): si heredaste siendo menor, la línea de lo que pasó mientras
+        /// crecías hasta que la plata pasa a tu cuenta, y cuánto es en amarillo (lo tuyo).
+        /// </summary>
+        private static bool DrawStory(Transform parent, LifePresenter presenter, PeoplePhotos? photos)
+        {
+            MoneyStoryView? story = presenter.MoneyStory();
+            if (story == null)
+            {
+                return false;
+            }
+
+            Pieces.Section(parent, story.Title);
+            UiFactory.Label(parent, story.Note, TextSize.Body, Theme.MutedInk, FontStyles.Italic);
+            foreach (MoneyStoryLineView line in story.Lines)
+            {
+                Pieces.LifeStop(parent, line.Age, line.Text, string.Empty, string.Empty, RowTone.Normal, line.Yours, () => { }, out RectTransform words);
+                if (line.PersonId is int person)
+                {
+                    // La cara de quien hizo esa parada (quien firmó, quien murió): la historia es de personas.
+                    RawImage face = Pieces.Carnet(words, photos?.Of(presenter, person), StoryFaceWidth, true);
+                    face.transform.SetSiblingIndex(0);
+                }
+            }
+
+            // El monto ya está arriba en tu parte: aquí no se repite (en "Desde los 18" sí va, con su "Empiezas con").
+            return true;
         }
 
         /// <summary>
@@ -91,7 +131,7 @@ namespace MistakesLife.Unity
         private static void DrawWill(Transform parent, LifePresenter presenter, InheritanceView view)
         {
             var empty = new List<(string, string, bool, UnityEngine.Events.UnityAction?)>();
-            RectTransform will = Pieces.Receipt(parent, view.WillTitle, null, empty, null, view.WillQuote);
+            RectTransform will = Pieces.Receipt(parent, view.WillTitle, view.WillWritten.Length > 0 ? view.WillWritten : null, empty, null, view.WillQuote);
             if (view.ChoseYou)
             {
                 Pieces.MarkYours(will);

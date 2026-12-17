@@ -52,6 +52,36 @@ namespace MistakesLife.Unity
 
         /// <summary>Tomar un recorte de diario: el papel que cruje corto.</summary>
         Clipping,
+
+        // Idea 11 de los logos: cada app suena distinto cuando llega su aviso (siempre con el aviso
+        // escrito en pantalla: nada depende solo del sonido).
+
+        /// <summary>Mensajito: dos burbujas cortas que suben.</summary>
+        MessagePop,
+
+        /// <summary>Correo: un soplido suave, la carta que entra.</summary>
+        MailWhoosh,
+
+        /// <summary>Llamadas: dos pulsos cortos del timbre del teléfono.</summary>
+        CallRing,
+
+        /// <summary>Flechazo: dos latidos graves y una nota clara.</summary>
+        Heartbeat,
+
+        /// <summary>MiTubo: dos notas que suben, como darle a reproducir.</summary>
+        VideoPlay,
+
+        /// <summary>Sonar: tres notas rápidas, un pedacito de melodía.</summary>
+        MusicNotes,
+
+        /// <summary>Mercado: dos golpes de teletipo y una nota alta, la pizarra que cambia.</summary>
+        MarketTicker,
+
+        /// <summary>Vacante y Laburo: el broche del maletín, dos clics y un golpe grave.</summary>
+        JobLatch,
+
+        /// <summary>Mi Techo y Mudate: dos golpes en la puerta.</summary>
+        HomeKnock,
     }
 
     /// <summary>
@@ -68,7 +98,7 @@ namespace MistakesLife.Unity
         private static readonly Dictionary<Sound, AudioClip> Clips = new Dictionary<Sound, AudioClip>();
         private static AudioSource? _source;
 
-        /// <summary>Si suenan (más adelante, un ajuste del menú).</summary>
+        /// <summary>Si suenan (el volumen y la vibración se eligen en Configuración, ver <see cref="Settings"/>).</summary>
         public static bool Enabled { get; set; } = true;
 
         /// <summary>Toca un sonido y da una vibración leve.</summary>
@@ -94,9 +124,35 @@ namespace MistakesLife.Unity
                 Clips[sound] = clip;
             }
 
-            _source.PlayOneShot(clip, 0.7f);
+            // El volumen de los efectos se elige en Configuración (Básico); apagado no suena, pero vibra si se quiere.
+            float volume = Settings.VolumeFactor;
+            if (volume > 0f)
+            {
+                _source.PlayOneShot(clip, 0.7f * volume);
+            }
+
             Haptics.Light();
         }
+
+        /// <summary>
+        /// El sonido del aviso de una app (idea 11 de los logos, aprobada por Isaias el 07-12-2026): así se
+        /// sabe de dónde viene sin mirar, como en un celular de verdad. El aviso escrito sale igual.
+        /// </summary>
+        public static Sound ForApp(string appId) => appId switch
+        {
+            "app.mensajito" => Sound.MessagePop,
+            "app.correo" => Sound.MailWhoosh,
+            "app.llamadas" => Sound.CallRing,
+            "app.flechazo" => Sound.Heartbeat,
+            "app.instante" => Sound.PhotoClick,
+            "app.mitubo" => Sound.VideoPlay,
+            "app.sonar" => Sound.MusicNotes,
+            "app.banco" => Sound.Register,
+            "app.mercado" => Sound.MarketTicker,
+            "app.vacante" => Sound.JobLatch,
+            "app.mi_techo" => Sound.HomeKnock,
+            _ => Sound.PencilTap,
+        };
 
         /// <summary>Arma el sonido: cada uno dura menos de medio segundo y tiene su propia forma.</summary>
         private static AudioClip Build(Sound sound)
@@ -133,6 +189,16 @@ namespace MistakesLife.Unity
                 Sound.GoodNews => Then(Tone(0.1f, 523f, 0.4f, t => Decay(t, 18f)), Then(Tone(0.1f, 659f, 0.4f, t => Decay(t, 18f)), Tone(0.28f, 784f, 0.45f, t => Decay(t, 8f)))),
                 // Papel que cruje: dos roces cortos.
                 Sound.Clipping => Then(Noise(0.06f, 0.35f, t => Decay(t, 45f), 3), Noise(0.1f, 0.3f, t => Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.1f)), 5)),
+                // Idea 11 de los logos: el sonido de cada app.
+                Sound.MessagePop => Then(Tone(0.06f, 880f, 0.4f, t => Decay(t, 40f)), Tone(0.1f, 1175f, 0.4f, t => Decay(t, 28f))),
+                Sound.MailWhoosh => Mix(Noise(0.28f, 0.3f, t => Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.28f)), 3), Then(Silence(0.18f), Tone(0.16f, 1047f, 0.15f, t => Decay(t, 16f)))),
+                Sound.CallRing => Then(Mix(Tone(0.12f, 440f, 0.3f, t => 1f), Tone(0.12f, 480f, 0.3f, t => 1f)), Then(Silence(0.06f), Mix(Tone(0.12f, 440f, 0.3f, t => 1f), Tone(0.12f, 480f, 0.3f, t => 1f)))),
+                Sound.Heartbeat => Then(Tone(0.1f, 65f, 0.9f, t => Decay(t, 30f)), Then(Tone(0.14f, 60f, 0.8f, t => Decay(t, 26f)), Tone(0.24f, 988f, 0.25f, t => Decay(t, 12f)))),
+                Sound.VideoPlay => Then(Tone(0.08f, 587f, 0.4f, t => Decay(t, 25f)), Tone(0.2f, 880f, 0.4f, t => Decay(t, 12f))),
+                Sound.MusicNotes => Then(Tone(0.08f, 440f, 0.35f, t => Decay(t, 22f)), Then(Tone(0.08f, 523f, 0.35f, t => Decay(t, 22f)), Tone(0.22f, 659f, 0.4f, t => Decay(t, 10f)))),
+                Sound.MarketTicker => Then(Tick(), Then(Silence(0.04f), Then(Tick(), Then(Silence(0.03f), Tone(0.18f, 1397f, 0.25f, t => Decay(t, 14f)))))),
+                Sound.JobLatch => Then(Tick(), Then(Silence(0.03f), Then(Tick(), Tone(0.16f, 110f, 0.6f, t => Decay(t, 24f))))),
+                Sound.HomeKnock => Then(Mix(Tone(0.1f, 180f, 0.7f, t => Decay(t, 40f)), Noise(0.03f, 0.3f, t => Decay(t, 80f), 4)), Then(Silence(0.08f), Mix(Tone(0.12f, 180f, 0.7f, t => Decay(t, 40f)), Noise(0.03f, 0.3f, t => Decay(t, 80f), 4)))),
                 _ => Silence(0.01f),
             };
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
+using MistakesLife.Core.Economy;
 using MistakesLife.Core.Decisions;
 using MistakesLife.Core.Events;
 using MistakesLife.Core.Game;
@@ -561,6 +562,40 @@ namespace MistakesLife.Core.Tests
                 int before = session.World.EventHistory.Count;
                 Play(session, finalAge);
                 seen.UnionWith(session.World.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
+        /// Vidas de 12 años con celular que quieren bajar Instante sin la edad (Vitrina parte 2): el
+        /// momento de crear la cuenta mintiendo solo lo abre el botón de Vitrina, que el simulador no aprieta.
+        /// </summary>
+        public static HashSet<string> VitrinaLieEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3300 + (ulong)i, "pais.chile");
+                Play(session, 12);
+                Character player = session.World.Player;
+                if (!player.IsAlive || session.Pending != null)
+                {
+                    continue;
+                }
+
+                if (player.Phone == null)
+                {
+                    Devices.PhoneRules.GivePhone(session.World, content, player);
+                }
+
+                Content.AppDefinition instante = content.App("app.instante")!;
+                if (!Devices.AppStoreRules.CanLie(session.World, player, instante) || !session.AskToLieForApp(instante.Id))
+                {
+                    continue;
+                }
+
+                seen.Add(session.Pending!.EventId);
             }
 
             return seen;
@@ -1332,6 +1367,8 @@ namespace MistakesLife.Core.Tests
                 }
 
                 Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 player.Routine = new Life.Routine("libre");
                 Economy.SaleListing? listing = Economy.PurchaseRules.Listings(world, content, player, "comuna.la_matanza").FirstOrDefault();
                 if (listing == null || !Economy.HomeVisitRules.CanSchedule(world, content, player))
@@ -1393,6 +1430,57 @@ namespace MistakesLife.Core.Tests
                 int before = world.EventHistory.Count;
                 session.RequestMortgage(0.25, 20);
                 PlayUntilWeek(session, player.AgeInWeeks(world.Date) + 4);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
+        /// Vidas de Chile de 30 años con una casa propia y un dividendo que no les alcanza (D7b-3d): no pagan, les
+        /// llama cobranza, el banco demanda, llega el receptor, sale el aviso y se remata. Eligen siempre no pagar
+        /// (la última opción) para ver los cuatro momentos.
+        /// </summary>
+        public static HashSet<string> ForeclosureEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3900 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile")
+                {
+                    continue;
+                }
+
+                ListingRules.MoveTo(world, content, player, "comuna.maipu");
+                var purchase = new HomePurchase("remate.vidas", "comuna.maipu", "vivienda.casa_pareada", 3000, 0, 0, 0, world.Date);
+                player.Home = new OwnedHome(purchase, world.Date) { LivesThere = true };
+                player.SetFlag(HousingRules.LivesOnOwnFlag);
+                double priceIndex = world.EconomyOf("pais.chile")?.PriceIndex ?? 1;
+                player.AddDebt(new Debt("deuda.chile.hipotecario", 50000000000m, 240, priceIndex) { AnnualRate = 0.045 });
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (3 * GameDate.WeeksPerYear);
+                while (player.IsAlive && world.Date.TotalWeeks < target && !world.EventHistory.Skip(before).Any(r => r.EventId == "evento.chile.remate.videollamada"))
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        bool foreclosure = pending.EventId.StartsWith("evento.chile.remate.", StringComparison.Ordinal);
+                        session.Choose(foreclosure ? pending.AvailableOptions[pending.AvailableOptions.Count - 1] : pending.AvailableOptions[0]);
+                        continue;
+                    }
+
+                    session.Advance(1);
+                }
+
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
             }
 
@@ -1475,6 +1563,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Devices.PhoneRules.CreateMail(world, player);
                 if (player.Account == null)
                 {
@@ -1601,6 +1691,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Economy.StockMarket market = Economy.StockMarketRules.Ensure(world, content, "pais.chile")!;
                 Content.StockMarketDefinition definition = content.GetCountry("pais.chile").Economy!.StockMarket!;
                 Economy.StockQuote quote = market.Quotes.Values.Where(q => q.CompanyId.HasValue && definition.Instrument(q.InstrumentId)!.IsShare).OrderBy(q => q.InstrumentId).ElementAt(i % 5);
@@ -1678,6 +1770,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 player.Job = new Economy.Job(Economy.JobKind.Employee, 1500000m, 1) { MonthsInJob = 24 };
                 player.LastPayslip = new Economy.Payslip(world.Date, Economy.JobKind.Employee, 1500000m, new List<Economy.PayslipLine>(), 1500000m);
                 if (player.Account == null)
@@ -1750,6 +1844,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
                 player.Chats ??= new Devices.ChatInbox(world.Journal.Count);
                 if (player.Account == null)
@@ -1874,6 +1970,8 @@ namespace MistakesLife.Core.Tests
 
                 var scope = new EventScope(world, content, player, null, readOnly: false);
                 Effect.Parse("jugador.dar_celular()").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mi_techo')").Apply(scope);
+                Effect.Parse("jugador.instalar_app('app.mercado')").Apply(scope);
                 Effect.Parse("jugador.instalar_app('app.mensajito')").Apply(scope);
                 player.Chats ??= new Devices.ChatInbox(world.Journal.Count);
                 if (player.Account == null || player.Account.BankId != "banco.argentina.patria")
@@ -1973,6 +2071,178 @@ namespace MistakesLife.Core.Tests
                     }
                 }
 
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
+        /// Decisiones que nacen de lo que hiciste en un módulo (tanda 3 de cartas): el simulador no
+        /// usa acciones, Instante, Flechazo ni datos de la bolsa, así que estas vidas hacen a mano
+        /// lo que haría el jugador (le piden una recomendación, sube su foto de vacaciones, hace match,
+        /// gana con un dato de adentro) y siguen tres años para ver cada decisión y su consecuencia.
+        /// </summary>
+        public static HashSet<string> ModuleBornEvents(ContentDatabase content, int lives, int startAge = 32)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                seen.UnionWith(ModuleBornEventsFrom(content, i, startAge));
+            }
+
+            return seen;
+        }
+
+        /// <summary>Una de esas vidas: la número <paramref name="life"/>.</summary>
+        public static HashSet<string> ModuleBornEventsFrom(ContentDatabase content, int life, int startAge = 32)
+        {
+            string[] seeds =
+            {
+                "semilla.nace.te_recomendo", "semilla.nace.cubriste", "semilla.nace.te_pide_plata", "semilla.nace.le_prestaste",
+                "semilla.nace.pituto", "semilla.nace.pituto_oculto", "semilla.nace.karaoke", "semilla.nace.match_prestamo",
+                "semilla.nace.negaste_dato", "semilla.nace.estafa_dicom",
+            };
+            var seen = new HashSet<string>();
+            {
+                var session = new LifeSession(content, 2300 + (ulong)life, "pais.chile");
+                Play(session, startAge);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null)
+                {
+                    return seen;
+                }
+
+                player.Money = 5000000m;
+                if (player.Phone == null)
+                {
+                    Apply(session, new[] { "jugador.dar_celular()" });
+                }
+
+                Apply(session, new[] { "jugador.instalar_app('app.mensajito')", "jugador.instalar_app('app.instante')", "jugador.instalar_app('" + Devices.FlechazoRules.AppId + "')" });
+
+                // Quien te ve hacerlo: alguien que trabaja (para el pituto y la recomendación), de tu pega o amistad.
+                Character? witness = Work.WorkRules.Colleagues(world, player).FirstOrDefault(c => c.IsAlive && c.Job != null)
+                    ?? RelationshipRules.WithBond(world, player, RelationshipBond.Friend).FirstOrDefault(c => c.IsAlive && c.Job != null)
+                    ?? RelationshipRules.WithBond(world, player, RelationshipBond.Friend).FirstOrDefault(c => c.IsAlive);
+
+                // Sube sus fotos para todos y la pega le recomienda un ascenso.
+                player.Instante ??= new Devices.InstantAccount(0);
+                player.Instante.Add(new Devices.InstantPost("foto.vacaciones", world.Date, 0, isPublic: true));
+                player.Instante.Add(new Devices.InstantPost("foto.fiesta_bienvenida", world.Date, 0, isPublic: true));
+                world.WriteJournal(player.Id, "diario.ascenso_recomendado");
+                if (player.Lease != null && Economy.NeighborRules.Neighbors(world, player).Count == 0)
+                {
+                    Economy.NeighborRules.MoveIn(world, content, player);
+                }
+
+                // Un dato de adentro con el que ganó plata.
+                if (witness != null)
+                {
+                    Economy.StockMarketRules.Ensure(world, content, "pais.chile");
+                    Content.StockMarketDefinition market = content.GetCountry("pais.chile").Economy!.StockMarket!;
+                    string share = market.Instruments.Where(d => d.IsShare).OrderBy(d => d.Id).First().Id;
+                    var tip = new Economy.StockTip(world.Date, player.Id, witness.Id, share, up: true, inside: true, real: true);
+                    world.StockMarketOf("pais.chile")!.AddTip(tip);
+                    tip.Gain = 400000m;
+                    world.WriteJournal(player.Id, Economy.StockTipRules.InsideUpJournal);
+                }
+
+                // Una casa con grietas del terremoto que no arregló.
+                Apply(session, new[] { "jugador.marcar('casa_con_grietas')", "plantar('semilla.nace.grietas')" });
+
+                int before = world.EventHistory.Count;
+                int start = player.AgeInWeeks(world.Date);
+                bool quake = false;
+                for (int week = 1; week <= 3 * GameDate.WeeksPerYear && player.IsAlive; week++)
+                {
+                    PlayUntilWeek(session, start + week);
+                    // Lo que hace en los módulos, una cosa cada seis semanas (las semillas despiertan pocas por mes).
+                    if (witness != null && witness.IsAlive && week % 6 == 1 && week / 6 < seeds.Length)
+                    {
+                        var withWitness = new EventScope(world, content, player, null, readOnly: false, witness);
+                        Effect.Parse("plantar('" + seeds[week / 6] + "', persona)").Apply(withWitness);
+                    }
+
+                    if (week % 4 == 1 && player.Flechazo != null)
+                    {
+                        // Sigue usando Flechazo: le escribe a cada match nuevo.
+                        TalkOnFlechazo(session, player);
+                    }
+
+                    if (week % 8 == 0)
+                    {
+                        // Otras vacaciones con foto para todos.
+                        player.Instante.Add(new Devices.InstantPost("foto.vacaciones", world.Date, 0, isPublic: true));
+                    }
+
+                    if (!quake && week >= 40)
+                    {
+                        // Otro temblor fuerte: la casa con grietas se ve.
+                        world.AddNews(new NewsRecord(world.Date, "noticia.chile.terremoto", "pais.chile", null, "noticia.chile.terremoto"));
+                        quake = true;
+                    }
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>Da me gusta a los perfiles nuevos y le escribe a cada match nuevo.</summary>
+        private static void TalkOnFlechazo(LifeSession session, Character player)
+        {
+            Devices.FlechazoAccount account = player.Flechazo!;
+            for (int i = 0; i < account.Profiles.Count; i++)
+            {
+                if (account.Profiles[i].State == Devices.FlechazoProfileState.New)
+                {
+                    session.LikeFlechazo(i);
+                }
+            }
+
+            for (int m = 0; m < account.Matches.Count; m++)
+            {
+                if (account.Matches[m].Stage == Devices.FlechazoMatchStage.New)
+                {
+                    session.WriteFlechazo(m);
+                }
+            }
+
+        }
+
+        /// <summary>
+        /// Vidas que estudian Ingeniería Civil en Computación desde el 9º semestre, cuando toca el
+        /// Taller de Desarrollo, para los momentos del taller (las entregas y el compañero que no hace
+        /// su parte). En vidas al azar casi nadie llega a ese ramo: en 1.000 vidas jóvenes salía en 1.
+        /// </summary>
+        public static HashSet<string> SoftwareWorkshopEvents(ContentDatabase content, int lives, int startAge = 22)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3900 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (startAge * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                Character player = world.Player;
+                if (!player.IsAlive)
+                {
+                    continue;
+                }
+
+                Apply(session, new[] { "estudiar('carrera.software.nivel.ingenieria_civil_computacion')" });
+                if (player.Studies == null)
+                {
+                    continue;
+                }
+
+                player.Studies.CompletedSemesters = 8;
+                player.Studies.GradedSemesters = 8;
+                int before = world.EventHistory.Count;
+                PlayUntilWeek(session, (startAge + 1) * GameDate.WeeksPerYear);
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
             }
 

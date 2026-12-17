@@ -43,6 +43,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Lo que dice el testamento, a mano y corto ("Dejo la parte libre a mi nieta Antonia.").</summary>
         public string WillQuote { get; set; } = string.Empty;
 
+        /// <summary>"Lo escribió tu papá hace 29 años, cuando tenía 52." (si firmó su testamento en el juego), o vacío.</summary>
+        public string WillWritten { get; set; } = string.Empty;
+
         /// <summary>Si te eligió a ti en el testamento.</summary>
         public bool ChoseYou { get; set; }
 

@@ -95,6 +95,35 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void LaCartaDelMes_SeVeComoLaCartaAlCentro_ConFranjaDadoYCuenta()
+        {
+            // Regla de Isaias del 11-12-2026: toda decisión como la carta al centro, también las chicas del mes.
+            LifePresenter presenter = UntilCards(3);
+            int total = presenter.Session.Cards.Count;
+
+            MomentCardView card = presenter.MonthCard(0, total)!;
+
+            Assert.Equal(2, card.Choices.Count);
+            Assert.Single(card.Choices, c => c.Recommended);
+            Assert.Equal(presenter.DecisionCardCount(1, total), card.Batch);
+            Assert.False(card.AllowsRule);
+            int dice = presenter.RollMonthCardDice();
+            Assert.InRange(dice, 0, 1);
+
+            presenter.ChooseCard(0, dice);
+
+            Assert.Equal(total - 1, presenter.Session.Cards.Count);
+            if (total > 1)
+            {
+                Assert.Equal(presenter.DecisionCardCount(2, total), presenter.MonthCard(1, total)!.Batch);
+            }
+            else
+            {
+                Assert.Null(presenter.MonthCard(1, total));
+            }
+        }
+
+        [Fact]
         public void LasCartas_SeGuardanYVuelven()
         {
             LifePresenter presenter = UntilCards(3);

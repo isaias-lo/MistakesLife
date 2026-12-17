@@ -115,6 +115,7 @@ namespace MistakesLife.Core.Game
                 .Register(new HomePurchaseSystem(content))
                 .Register(new HomeRentalSystem(content))
                 .Register(new HomeSaleSystem(content))
+                .Register(new HomeForeclosureSystem(content))
                 .Register(new Health.SickLeaveSystem(content))
                 .Register(new Health.DisabilitySystem(content))
                 .Register(new Night.NightSystem(content))
@@ -858,6 +859,36 @@ namespace MistakesLife.Core.Game
             Economy.HomeVisitRules.Schedule(World, Content, World.Player, listingId);
         }
 
+        /// <summary>El jugador baja una app de Vitrina (si cumple lo que pide). Ver <see cref="Devices.AppStoreRules"/>.</summary>
+        public void DownloadApp(string appId)
+        {
+            RequireNoPending();
+            Devices.AppStoreRules.Download(World, Content, World.Player, appId);
+        }
+
+        /// <summary>El jugador cierra la franja "Mejor en la app" de la página web del portal de empleo: no vuelve a salir.</summary>
+        public void CloseJobPortalWebBanner()
+        {
+            World.Player.SetFlag(Economy.JobPortalRules.WebBannerClosedFlag);
+        }
+
+        /// <summary>
+        /// El jugador quiere bajar una app sin tener la edad: se abre la carta al centro
+        /// (<see cref="Devices.AppStoreRules.LieEventId"/>) para que decida si miente. Devuelve si se abrió.
+        /// </summary>
+        public bool AskToLieForApp(string appId)
+        {
+            RequireNoPending();
+            Devices.AppStoreRules.Ask(World, Content, World.Player, appId);
+            if (Events.StartNow(World, Devices.AppStoreRules.LieEventId))
+            {
+                return true;
+            }
+
+            Devices.AppStoreRules.ForgetAsked(World.Player);
+            return false;
+        }
+
         /// <summary>El jugador se queda con la casa que ya vio (D7b-1b).</summary>
         public void ChooseHome()
         {
@@ -1285,6 +1316,22 @@ namespace MistakesLife.Core.Game
         /// </summary>
         public void PublishInstant(int offerIndex, int captionIndex, bool isPublic) =>
             InstanteSystem.Publish(World, World.Player, offerIndex, captionIndex, isPublic);
+
+        /// <summary>
+        /// Los paquetes de vivencia que compró la persona que juega (por ejemplo
+        /// <see cref="MiTuboStudioRules.CreatorPack"/>). Se compran afuera de la vida, sirven para
+        /// todas sus vidas y no se guardan en la partida: los pone la tienda del juego al cargarla.
+        /// </summary>
+        public ISet<string> OwnedPacks { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Si compró el paquete Creador de contenido.</summary>
+        public bool OwnsCreatorPack => OwnedPacks.Contains(MiTuboStudioRules.CreatorPack);
+
+        /// <summary>Abre su canal de MiTubo con uno de los nombres de <see cref="MiTuboStudioRules.NameKeys"/>.</summary>
+        public MiTuboStudioRules.Refusal OpenMiTuboChannel(string nameKey) => MiTuboStudioRules.Open(World, Content, World.Player, OwnsCreatorPack, nameKey);
+
+        /// <summary>Graba y publica un video en su canal de MiTubo.</summary>
+        public MiTuboPublishResult PublishMiTubo(MiTuboDraft draft) => MiTuboStudioRules.Publish(World, Content, World.Player, OwnsCreatorPack, draft);
 
         /// <summary>El jugador abre un video de MiTubo (cuenta lo que ve este mes).</summary>
         public void WatchMiTubo(string videoKey) => MiTuboRules.Watch(World, Content, World.Player, videoKey);

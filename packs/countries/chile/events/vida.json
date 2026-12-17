@@ -45,6 +45,7 @@
     "opciones": [
       {
         "texto": "opcion.berrinche.gritar",
+        "icono": "😭",
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -52,6 +53,7 @@
       },
       {
         "texto": "opcion.berrinche.calmarse",
+        "icono": "😤",
         "tendencia": "100 - jugador.neuroticismo",
         "efectos": [
           "jugador.felicidad += 1"
@@ -175,6 +177,7 @@
     "opciones": [
       {
         "texto": "opcion.prueba.estudiar",
+        "icono": "📚",
         "regla": "estudiar",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
@@ -184,6 +187,7 @@
       },
       {
         "texto": "opcion.prueba.copiar",
+        "icono": "📜",
         "regla": "copiar",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + (100 - jugador.amabilidad) / 6",
         "efectos": [
@@ -192,6 +196,7 @@
       },
       {
         "texto": "opcion.prueba.nada",
+        "icono": "🤷",
         "regla": "nada",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
@@ -920,6 +925,7 @@
     "opciones": [
       {
         "texto": "opcion.dieciocho.fonda",
+        "icono": "🎪",
         "efectos": [
           "jugador.felicidad += 3",
           "jugador.salud -= 1"
@@ -927,12 +933,14 @@
       },
       {
         "texto": "opcion.dieciocho.asado",
+        "icono": "🍖",
         "efectos": [
           "jugador.felicidad += 3"
         ]
       },
       {
         "texto": "opcion.dieciocho.trabajar",
+        "icono": "💵",
         "condiciones": "jugador.edad >= 16",
         "efectos": [
           "jugador.felicidad += 1",
@@ -947,7 +955,7 @@
     "importante": true,
     "variantes": ["evento.robo_celular.2", "evento.robo_celular.3", "evento.robo_celular.4"],
     "condiciones": "jugador.edad >= 12 && jugador.tiene_celular",
-    "probabilidad_anual": 0.04,
+    "probabilidad_anual": 0.02,
     "opciones": [
       {
         "texto": "opcion.robo.perseguir",
@@ -1162,6 +1170,7 @@
     "opciones": [
       {
         "texto": "opcion.temporal_lluvia.ayudar_vecino",
+        "icono": "🪣",
         "condiciones": "jugador.edad >= 12",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
@@ -1172,6 +1181,7 @@
       },
       {
         "texto": "opcion.temporal_lluvia.adentro",
+        "icono": "🕯️",
         "tendencia": "40",
         "efectos": []
       }

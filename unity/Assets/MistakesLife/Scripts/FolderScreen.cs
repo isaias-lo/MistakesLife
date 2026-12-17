@@ -23,6 +23,7 @@ namespace MistakesLife.Unity
         private RectTransform _body = null!;
         private int _tab;
         private PeoplePhotos? _photos;
+        private WillScreen? _will;
 
         public FolderScreen(Transform parent)
         {
@@ -50,6 +51,15 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 Show(presenter, picked);
             });
+
+            if (presenter.MyWill() is WillView will)
+            {
+                // Tu testamento (idea 18): siempre arriba en tu carpeta, con su timbre (Sin testamento, Por firmar, Otorgado).
+                int back = tab;
+                RectTransform row = Pieces.Row(_body, will.Title, will.Stamp, presenter.Text("ui.testamento.abrir"), RowTone.Normal, () =>
+                    ShowWill(presenter, back));
+                Pieces.MarkYours(row);
+            }
 
             if (folder.Papers.Count == 0)
             {
@@ -79,6 +89,20 @@ namespace MistakesLife.Unity
             }
 
             Done();
+        }
+
+        /// <summary>Abre tu testamento (idea 18) encima de la carpeta; al volver, la carpeta queda en la misma pestaña.</summary>
+        public void ShowWill(LifePresenter presenter, int tab = 0)
+        {
+            _will ??= new WillScreen(_parent);
+            _will.Show(presenter, () => Show(presenter, tab));
+        }
+
+        /// <summary>Para las capturas: la carta de elegir a quién (boceto B).</summary>
+        public void ShowWillChooser(LifePresenter presenter)
+        {
+            _will ??= new WillScreen(_parent);
+            _will.ShowChooserForCapture(presenter);
         }
 
         /// <summary>Abre un papel completo, con su timbre.</summary>
@@ -191,6 +215,27 @@ namespace MistakesLife.Unity
             UiFactory.Clear(_top);
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
+        }
+
+        /// <summary>
+        /// Baja el papel abierto hasta el texto pedido (por ejemplo, el título de una sección), para las capturas: así
+        /// sale lo que se quiere mostrar aunque esté a mitad de la ficha.
+        /// </summary>
+        public void ScrollToTextForCapture(string text)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+            ScrollRect? scroll = _body.GetComponentInParent<ScrollRect>();
+            TMPro.TMP_Text? label = _body.GetComponentsInChildren<TMPro.TMP_Text>()
+                .FirstOrDefault(t => string.Equals(t.text, text, System.StringComparison.OrdinalIgnoreCase));
+            if (scroll == null || label == null || scroll.viewport == null)
+            {
+                return;
+            }
+
+            scroll.StopMovement();
+            float top = -_body.InverseTransformPoint(label.rectTransform.position).y - label.rectTransform.rect.height;
+            float room = Mathf.Max(0f, _body.rect.height - scroll.viewport.rect.height);
+            _body.anchoredPosition = new Vector2(_body.anchoredPosition.x, Mathf.Clamp(top - 40f, 0f, room));
         }
 
         private void Done()
