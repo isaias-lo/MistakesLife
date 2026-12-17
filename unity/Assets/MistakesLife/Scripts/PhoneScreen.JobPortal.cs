@@ -54,6 +54,13 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            // Sin la app (14-12-2026), el portal se abre en el navegador, como una página web sencilla.
+            if (!portal.Installed)
+            {
+                DrawJobPortalWeb(portal, applications);
+                return;
+            }
+
             AppBrand brand = Theme.JobPortalBrand(portal.Brand);
             Prepare(home: false, title: string.Empty, back: DrawHome, logoId: AppLogos.ForApp(portal.AppId, portal.Brand));
             JobPortalTheme(brand, portal, presenter.Text("ui.vacante.para_ti"));
@@ -437,6 +444,12 @@ namespace MistakesLife.Unity
             if (portal == null || posting == null)
             {
                 DrawJobPortal(false);
+                return;
+            }
+
+            if (!portal.Installed)
+            {
+                DrawJobPostingWeb(portal, posting);
                 return;
             }
 
