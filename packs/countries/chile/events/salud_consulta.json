@@ -9,6 +9,7 @@
     "opciones": [
       {
         "texto": "opcion.salud.cabecera.bien.agradecer",
+        "icono": "🙏",
         "condiciones": "jugador.riesgos_altos == 0 && jugador.diagnosticos_sin_tratar == 0",
         "tendencia": "60",
         "efectos": [
@@ -21,6 +22,7 @@
       },
       {
         "texto": "opcion.salud.cabecera.habitos.comprometerse",
+        "icono": "✋",
         "condiciones": "jugador.riesgos_altos > 0 && jugador.diagnosticos_sin_tratar == 0",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
@@ -32,6 +34,7 @@
       },
       {
         "texto": "opcion.salud.cabecera.habitos.excusa",
+        "icono": "⏳",
         "condiciones": "jugador.riesgos_altos > 0 && jugador.diagnosticos_sin_tratar == 0",
         "tendencia": "20 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
@@ -42,6 +45,7 @@
       },
       {
         "texto": "opcion.salud.cabecera.tratamiento.escuchar",
+        "icono": "👂",
         "condiciones": "jugador.diagnosticos_sin_tratar > 0",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
@@ -53,6 +57,7 @@
       },
       {
         "texto": "opcion.salud.cabecera.tratamiento.negarse",
+        "icono": "🤔",
         "condiciones": "jugador.diagnosticos_sin_tratar > 0",
         "tendencia": "15 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
@@ -73,6 +78,7 @@
     "opciones": [
       {
         "texto": "opcion.salud.cabecera.bien.agradecer",
+        "icono": "🙏",
         "condiciones": "jugador.riesgos_altos == 0 && jugador.diagnosticos_sin_tratar == 0",
         "tendencia": "60",
         "efectos": [
@@ -85,6 +91,7 @@
       },
       {
         "texto": "opcion.salud.cabecera.habitos.comprometerse",
+        "icono": "✋",
         "condiciones": "jugador.riesgos_altos > 0 && jugador.diagnosticos_sin_tratar == 0",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
@@ -96,6 +103,7 @@
       },
       {
         "texto": "opcion.salud.cabecera.habitos.excusa",
+        "icono": "⏳",
         "condiciones": "jugador.riesgos_altos > 0 && jugador.diagnosticos_sin_tratar == 0",
         "tendencia": "20 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
@@ -106,6 +114,7 @@
       },
       {
         "texto": "opcion.salud.cabecera.tratamiento.escuchar",
+        "icono": "👂",
         "condiciones": "jugador.diagnosticos_sin_tratar > 0",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
@@ -117,6 +126,7 @@
       },
       {
         "texto": "opcion.salud.cabecera.tratamiento.negarse",
+        "icono": "🤔",
         "condiciones": "jugador.diagnosticos_sin_tratar > 0",
         "tendencia": "15 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
@@ -136,6 +146,7 @@
     "opciones": [
       {
         "texto": "opcion.salud.consulta.contar_todo",
+        "icono": "🗣️",
         "tendencia": "30 + jugador.apertura / 3",
         "efectos": [
           "jugador.atender_hora()",
@@ -145,6 +156,7 @@
       },
       {
         "texto": "opcion.salud.consulta.lo_justo",
+        "icono": "🤐",
         "tendencia": "30 + (100 - jugador.extraversion) / 3",
         "efectos": [
           "jugador.atender_hora()",
@@ -166,6 +178,7 @@
     "opciones": [
       {
         "texto": "opcion.salud.consulta.contar_todo",
+        "icono": "🗣️",
         "tendencia": "30 + jugador.apertura / 3",
         "efectos": [
           "jugador.atender_hora()",
@@ -175,6 +188,7 @@
       },
       {
         "texto": "opcion.salud.consulta.lo_justo",
+        "icono": "🤐",
         "tendencia": "30 + (100 - jugador.extraversion) / 3",
         "efectos": [
           "jugador.atender_hora()",

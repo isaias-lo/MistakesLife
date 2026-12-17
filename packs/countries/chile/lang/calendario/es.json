@@ -2,8 +2,10 @@
   "evento.fecha.chile.inicio_clases": "Primer día de clases. Alguien nuevo se sentó solo al fondo de la sala y no levanta la vista del cuaderno.",
   "evento.fecha.chile.inicio_clases.2": "Vuelta a clases. Cambiaron los puestos y te tocó al lado de alguien que llegó este año y no habla con nadie.",
   "opcion.fecha.chile.inicio_clases.sentarse": "Ir a hablarle en el recreo",
+  "opcion.fecha.chile.inicio_clases.sentarse.corta": "Hablarle en el recreo",
   "opcion.fecha.chile.inicio_clases.los_de_siempre": "Quedarte con los de siempre",
   "opcion.fecha.chile.inicio_clases.burla": "Hacer un chiste para que se rían los demás",
+  "opcion.fecha.chile.inicio_clases.burla.corta": "Hacer un chiste",
   "diario.fecha.chile.inicio_clases.sentarse": "En el recreo le hablé al nuevo del curso. Le gustan las mismas cosas que a mí.",
   "diario.fecha.chile.inicio_clases.burla": "Hice un chiste del nuevo y todos se rieron. Él no.",
 

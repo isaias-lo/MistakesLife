@@ -95,6 +95,7 @@
     "opciones": [
       {
         "texto": "opcion.mundial_futbol.amigos",
+        "icono": "⚽",
         "condiciones": "jugador.amigo != nada",
         "tendencia": "jugador.extraversion",
         "efectos": [
@@ -105,6 +106,7 @@
       },
       {
         "texto": "opcion.mundial_futbol.familia",
+        "icono": "📺",
         "condiciones": "jugador.hijos > 0 || (jugador.madre != nada && jugador.madre.vivo)",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
@@ -113,6 +115,7 @@
       },
       {
         "texto": "opcion.mundial_futbol.nada",
+        "icono": "🤷",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": []
       }

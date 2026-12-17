@@ -64,6 +64,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.noche.vuelta.cabify",
+        "icono": "🚕",
         "condiciones": "jugador.puede_volver('vuelta.cabify')",
         "tendencia": "10 + jugador.responsabilidad / 3 + jugador.nivel_hogar / 3",
         "efectos": [
@@ -72,6 +73,7 @@
       },
       {
         "texto": "opcion.chile.noche.vuelta.micro",
+        "icono": "🚌",
         "condiciones": "jugador.puede_volver('vuelta.micro_nocturna')",
         "tendencia": "30 + jugador.responsabilidad / 4",
         "efectos": [
@@ -80,6 +82,7 @@
       },
       {
         "texto": "opcion.chile.noche.vuelta.caminar",
+        "icono": "🚶",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4 + (100 - jugador.nivel_hogar) / 5",
         "efectos": [
           "jugador.volver_de_noche('vuelta.caminar')"
@@ -87,6 +90,7 @@
       },
       {
         "texto": "opcion.chile.noche.vuelta.quedarse",
+        "icono": "🛋️",
         "tendencia": "10 + jugador.amabilidad / 5",
         "efectos": [
           "jugador.volver_de_noche('vuelta.quedarse')",
@@ -95,6 +99,7 @@
       },
       {
         "texto": "opcion.chile.noche.vuelta.auto",
+        "icono": "🚗",
         "condiciones": "jugador.puede_volver('vuelta.auto')",
         "tendencia": "5 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -710,6 +715,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.celular.bloqueo.activar",
+        "icono": "🔐",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.marcar('cuidado_bloqueo')"
@@ -717,6 +723,7 @@
       },
       {
         "texto": "opcion.chile.celular.bloqueo.despues",
+        "icono": "⏳",
         "tendencia": "20 + (100 - jugador.responsabilidad) / 3",
         "efectos": []
       }
@@ -731,6 +738,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.celular.claves.fuera",
+        "icono": "📓",
         "tendencia": "15 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.marcar('cuidado_claves')"
@@ -738,6 +746,7 @@
       },
       {
         "texto": "opcion.chile.celular.claves.notas",
+        "icono": "📱",
         "tendencia": "25 + (100 - jugador.responsabilidad) / 3",
         "efectos": []
       }

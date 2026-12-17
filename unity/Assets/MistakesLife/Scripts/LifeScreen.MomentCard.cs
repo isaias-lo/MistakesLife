@@ -307,14 +307,15 @@ namespace MistakesLife.Unity
         /// </summary>
         private void DrawMomentTop(RectTransform body, LifePresenter presenter, MomentCardView card, AppBrand brand)
         {
-            RectTransform row = Pieces.Line(body, "Cuando y dado");
+            // Cuándo va en su propia línea: al lado del "1 de 4" y del dado no cabía y los tapaba.
+            UiFactory.Label(body, card.Kicker, TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
+            RectTransform row = Pieces.Line(body, "Tanda y dado");
             HorizontalLayoutGroup rowLayout = row.GetComponent<HorizontalLayoutGroup>();
             rowLayout.childAlignment = TextAnchor.MiddleLeft;
             rowLayout.spacing = 16;
-            TextMeshProUGUI when = UiFactory.Label(row, card.Kicker, TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
-            when.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            rowLayout.childForceExpandWidth = false;
             // "2 de 4" cabe junto al dado; "2 de 4 decisiones del mes" no (la etiqueta no corta
-            // palabras): esa va en su propia línea, bajo la fecha.
+            // palabras): esa va en su propia línea.
             bool longBatch = card.Batch.Length > ShortBatch;
             if (card.Batch.Length > 0 && !longBatch)
             {
@@ -345,6 +346,12 @@ namespace MistakesLife.Unity
                         RebuildMomentCard(presenter);
                     }
                 });
+            }
+
+            if (row.childCount == 0)
+            {
+                // Sin tanda ni dado (una sola respuesta): la línea vacía no ocupa lugar.
+                row.gameObject.SetActive(false);
             }
 
             if (longBatch)
@@ -594,11 +601,15 @@ namespace MistakesLife.Unity
                     _momentAlways = !_momentAlways;
                     RebuildMomentCard(presenter);
                 });
+                TextMeshProUGUI alwaysLabel = always.GetComponentInChildren<TextMeshProUGUI>();
                 TMP_FontAsset? mono = Fonts.Get(Face.Mono);
                 if (mono != null)
                 {
-                    always.GetComponentInChildren<TextMeshProUGUI>().font = mono;
+                    alwaysLabel.font = mono;
                 }
+
+                // Letra de nota: es una casilla secundaria y no debe quitarle espacio a las respuestas.
+                alwaysLabel.fontSize = TextSize.Note;
             }
 
             if (_momentPick < 0)

@@ -8,8 +8,11 @@
   "accion.colegio.cimarra": "Hacer la cimarra",
   "evento.colegio.pedir_cimarra": "A la entrada le dices a {persona} que hoy no tienes ganas de entrar. Te mira y se ríe: le pasa lo mismo.",
   "opcion.colegio.pedir_cimarra.plaza": "Irse a la plaza hasta la hora de salida",
+  "opcion.colegio.pedir_cimarra.plaza.corta": "A la plaza hasta la salida",
   "opcion.colegio.pedir_cimarra.dos_dias": "Faltar hoy y mañana: total, nadie revisa",
+  "opcion.colegio.pedir_cimarra.dos_dias.corta": "Faltar hoy y mañana",
   "opcion.colegio.pedir_cimarra.entrar": "Al final entrar a clases",
+  "opcion.colegio.pedir_cimarra.entrar.corta": "Entrar a clases",
   "diario.colegio.pedir_cimarra": "Hice la cimarra. Pasamos la mañana en la plaza, mirando la hora para volver justo a la salida.",
   "diario.colegio.pedir_cimarra.dos_dias": "Falté dos días seguidos al colegio. A la casa dije que había ido.",
 
@@ -35,8 +38,11 @@
 
   "evento.colegio.cimarra_descubierta": "Suena el teléfono de la casa. Es el inspector del colegio: pregunta por qué no fuiste a clases. Te pasan el teléfono y en la casa todos te miran.",
   "opcion.colegio.cimarra_descubierta.reconocer": "Reconocer que hiciste la cimarra",
+  "opcion.colegio.cimarra_descubierta.reconocer.corta": "Reconocerlo",
   "opcion.colegio.cimarra_descubierta.mentir": "Decir que te sentías mal y te devolviste",
+  "opcion.colegio.cimarra_descubierta.mentir.corta": "Decir que te sentías mal",
   "opcion.colegio.cimarra_descubierta.culpar": "Decir que te convencieron",
+  "opcion.colegio.cimarra_descubierta.culpar.corta": "Decir que te convencieron",
   "diario.colegio.cimarra_descubierta": "Del colegio llamaron a la casa por la cimarra. Lo reconocí. Ahora tengo citación de apoderado.",
 
   "evento.colegio.aviso_asistencia": "Al final de la clase, {persona} te llama a su escritorio. Te muestra el libro de clases: llevas muchas faltas. «Con menos de 85 % de asistencia se repite, aunque tengas buenas notas».",

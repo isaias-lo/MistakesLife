@@ -1,0 +1,291 @@
+#nullable enable
+
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+namespace MistakesLife.Unity
+{
+    /// <summary>
+    /// Las piezas de Configuración (P3a, bocetos CF1 a CF7 aprobados por Isaias el 06-12-2026): la carpeta de
+    /// archivador con pestañas, cada fila con su nombre, una línea que dice qué hace (idea 29) y su control,
+    /// interruptores que dicen "SÍ" o "NO" adentro (nunca solo el color) y opciones con "✓" en la elegida.
+    /// Todo del tamaño de un botón.
+    /// </summary>
+    public static partial class Pieces
+    {
+        /// <summary>Lo que mide un interruptor de Configuración.</summary>
+        private const int SwitchWidth = 230;
+
+        /// <summary>
+        /// Las pestañas de la carpeta: la abierta del color del papel y un poco más alta; las otras más oscuras.
+        /// Tocar una suena a hoja de archivador (idea 33).
+        /// </summary>
+        public static RectTransform FolderTabs(Transform parent, IReadOnlyList<string> names, int selected, UnityAction<int> pick)
+        {
+            RectTransform row = UiFactory.Child(parent, "Pestañas");
+            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(8, 8, 0, 0);
+            layout.spacing = 8;
+            layout.childAlignment = TextAnchor.LowerLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            for (int i = 0; i < names.Count; i++)
+            {
+                int index = i;
+                bool open = i == selected;
+                RectTransform tab = UiFactory.Child(row, names[i]);
+                Image back = UiFactory.RoundedImage(tab.gameObject, open ? Theme.Paper : Theme.SettingsTab);
+                UnityEngine.UI.Button button = tab.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = back;
+                button.onClick.AddListener(() =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    pick(index);
+                });
+                LayoutElement size = tab.gameObject.AddComponent<LayoutElement>();
+                size.minHeight = size.preferredHeight = open ? ButtonHeight + 16 : ButtonHeight;
+                size.flexibleWidth = 1;
+                TextMeshProUGUI label = UiFactory.Label(tab, names[i], TextSize.Note, open ? Theme.PaperInk : Theme.SettingsTabInk, FontStyles.Normal, Face.Title);
+                UiFactory.Stretch(label.rectTransform);
+                label.alignment = TextAlignmentOptions.Center;
+                label.textWrappingMode = TextWrappingModes.Normal;
+            }
+
+            return row;
+        }
+
+        /// <summary>El nombre de una parte de la pestaña ("SONIDO"), en letra de máquina y apagado.</summary>
+        public static TextMeshProUGUI SettingsSection(Transform parent, string title)
+        {
+            TextMeshProUGUI label = UiFactory.Label(parent, title, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase | FontStyles.Bold, Face.Mono);
+            label.gameObject.AddComponent<LayoutElement>().minHeight = 70;
+            label.alignment = TextAlignmentOptions.BottomLeft;
+            return label;
+        }
+
+        /// <summary>
+        /// Una fila de Configuración: el nombre, debajo la línea de qué hace, y a la derecha el lugar del control
+        /// (lo que devuelve). Abajo, una raya fina como en una hoja.
+        /// </summary>
+        public static RectTransform SettingRow(Transform parent, string title, string? line)
+        {
+            RectTransform row = UiFactory.Child(parent, title);
+            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(0, 0, 22, 22);
+            layout.spacing = 28;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            row.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
+
+            RectTransform words = UiFactory.Column(row, "Palabras", 0, 4);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(words, title, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
+            if (!string.IsNullOrEmpty(line))
+            {
+                UiFactory.Label(words, line!, TextSize.Note, Theme.PaperMutedInk);
+            }
+
+            RectTransform rule = UiFactory.Child(row, "Raya");
+            rule.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            rule.gameObject.AddComponent<Image>().color = Theme.PaperRule;
+            rule.anchorMin = Vector2.zero;
+            rule.anchorMax = new Vector2(1f, 0f);
+            rule.offsetMin = Vector2.zero;
+            rule.offsetMax = new Vector2(0f, ThinLine);
+            return row;
+        }
+
+        /// <summary>
+        /// El interruptor: una píldora con "SÍ" o "NO" escrito adentro y la bolita al lado que corresponde.
+        /// Encendido va en Pacífico; apagado, solo el borde. Se toca entero.
+        /// </summary>
+        public static UnityEngine.UI.Button SettingSwitch(Transform parent, bool on, string yes, string no, UnityAction<bool> changed)
+        {
+            RectTransform pill = UiFactory.Child(parent, "Interruptor");
+            Image back = UiFactory.RoundedImage(pill.gameObject, on ? Theme.SettingsOn : Color.clear);
+            LayoutElement size = pill.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = SwitchWidth;
+            size.minHeight = size.preferredHeight = ButtonHeight - 20;
+            UnityEngine.UI.Button button = pill.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = back;
+            button.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PencilTap);
+                changed(!on);
+            });
+
+            if (!on)
+            {
+                RectTransform border = UiFactory.Child(pill, "Borde");
+                border.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                UiFactory.Stretch(border);
+                Image frame = border.gameObject.AddComponent<Image>();
+                frame.sprite = Frame;
+                frame.type = Image.Type.Sliced;
+                frame.fillCenter = false;
+                frame.color = Theme.PaperMutedInk;
+                frame.raycastTarget = false;
+            }
+
+            HorizontalLayoutGroup layout = pill.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(16, 16, 12, 12);
+            layout.spacing = 14;
+            layout.childAlignment = on ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            Color ink = on ? Theme.SettingsOnInk : Theme.PaperMutedInk;
+            TextMeshProUGUI word = UiFactory.Label(pill, on ? yes : no, TextSize.Note, ink, FontStyles.Normal, Face.Title);
+            word.alignment = TextAlignmentOptions.Center;
+            KeepWhole(word);
+            RectTransform knob = UiFactory.Child(pill, "Bolita");
+            Image dot = knob.gameObject.AddComponent<Image>();
+            dot.sprite = Icons.Get(Icons.Disc);
+            dot.color = on ? Theme.SettingsOnInk : Theme.PaperMutedInk;
+            dot.raycastTarget = false;
+            LayoutElement dotSize = knob.gameObject.AddComponent<LayoutElement>();
+            dotSize.minWidth = dotSize.preferredWidth = 72;
+            dotSize.minHeight = dotSize.preferredHeight = 72;
+            if (!on)
+            {
+                // Apagado, la bolita va primero (a la izquierda), como un interruptor de verdad.
+                knob.SetAsFirstSibling();
+            }
+
+            return button;
+        }
+
+        /// <summary>
+        /// Varias opciones en una franja (Apagado, Bajo, Medio, Alto): la elegida en Pacífico y con "✓"
+        /// delante, las otras con su palabra. Cada una del alto de un botón.
+        /// </summary>
+        public static RectTransform SettingChoice(Transform parent, IReadOnlyList<string> options, int selected, UnityAction<int> pick)
+        {
+            RectTransform strip = UiFactory.Child(parent, "Opciones");
+            Image back = UiFactory.RoundedImage(strip.gameObject, Theme.PaperOption);
+            back.raycastTarget = false;
+            HorizontalLayoutGroup layout = strip.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(8, 8, 8, 8);
+            layout.spacing = 8;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
+            for (int i = 0; i < options.Count; i++)
+            {
+                int index = i;
+                bool chosen = i == selected;
+                RectTransform option = UiFactory.Child(strip, options[i]);
+                Image fill = UiFactory.RoundedImage(option.gameObject, chosen ? Theme.SettingsOn : Color.clear);
+                UnityEngine.UI.Button button = option.gameObject.AddComponent<UnityEngine.UI.Button>();
+                button.targetGraphic = fill;
+                button.onClick.AddListener(() =>
+                {
+                    Sounds.Play(Sound.PencilTap);
+                    pick(index);
+                });
+                LayoutElement size = option.gameObject.AddComponent<LayoutElement>();
+                size.minHeight = ButtonHeight - 16;
+                size.flexibleWidth = 1;
+                TextMeshProUGUI label = UiFactory.Label(option, (chosen ? "✓ " : string.Empty) + options[i], TextSize.Note,
+                    chosen ? Theme.SettingsOnInk : Theme.PaperInk, chosen ? FontStyles.Bold : FontStyles.Normal);
+                UiFactory.Stretch(label.rectTransform);
+                label.alignment = TextAlignmentOptions.Center;
+                label.margin = new Vector4(8, 0, 8, 0);
+            }
+
+            return strip;
+        }
+
+        /// <summary>Una fila que abre otra hoja: a la derecha lo que tiene elegido y la flecha.</summary>
+        public static RectTransform SettingLink(Transform parent, string title, string? line, string value, UnityAction open)
+        {
+            RectTransform row = SettingRow(parent, title, line);
+            Image touch = row.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = touch;
+            button.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                open();
+            });
+            TextMeshProUGUI chosen = UiFactory.Label(row, value + "  ›", TextSize.Body, Theme.PaperInk);
+            chosen.alignment = TextAlignmentOptions.Right;
+            KeepWhole(chosen);
+            return row;
+        }
+
+        /// <summary>Una fila que solo informa (el idioma, la versión): el valor a la derecha, sin flecha.</summary>
+        public static RectTransform SettingInfo(Transform parent, string title, string? line, string value)
+        {
+            RectTransform row = SettingRow(parent, title, line);
+            TextMeshProUGUI chosen = UiFactory.Label(row, value, TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Mono);
+            chosen.alignment = TextAlignmentOptions.Right;
+            KeepWhole(chosen);
+            return row;
+        }
+
+        /// <summary>
+        /// La muestra del diario de Ver mejor (idea 27): un recorte de papel claro con una línea de la vida y
+        /// una anotación corta a mano, que cambia en vivo al cambiar la letra.
+        /// </summary>
+        public static RectTransform ReadingSample(Transform parent, string kicker, string text, string note)
+        {
+            RectTransform slip = UiFactory.Column(parent, "Muestra", 40, 12, Theme.SettingsSample);
+            slip.localEulerAngles = new Vector3(0f, 0f, -0.6f);
+            UiFactory.Label(slip, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+            UiFactory.Label(slip, text, TextSize.Subtitle, Theme.PaperInk);
+            TextMeshProUGUI hand = UiFactory.Label(slip, note, TextSize.Handwriting, Theme.Bad, FontStyles.Normal, Face.Hand);
+            hand.alignment = TextAlignmentOptions.Right;
+            return slip;
+        }
+
+        /// <summary>
+        /// La muestra de un tema (Oscuro, Claro) en Básico: el fondo, un papel encima con la raya amarilla y su
+        /// nombre. La elegida lleva el timbre ELEGIDO; la que todavía no existe, el timbre PRONTO y no se puede tocar (sin apagarla, para que se lea).
+        /// </summary>
+        public static UnityEngine.UI.Button ThemeSample(Transform parent, string name, Color background, Color paper, string? stamp, bool chosen, bool available, UnityAction pick)
+        {
+            RectTransform card = UiFactory.Column(parent, name, 20, 14, chosen ? Theme.SettingsOn : Theme.PaperOption);
+            card.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UnityEngine.UI.Button button = card.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = card.GetComponent<Image>();
+            button.onClick.AddListener(pick);
+            button.interactable = available;
+
+            RectTransform view = UiFactory.Child(card, "Vista");
+            view.gameObject.AddComponent<Image>().color = background;
+            view.gameObject.AddComponent<LayoutElement>().minHeight = 150;
+            RectTransform sheet = UiFactory.Child(view, "Papel");
+            sheet.gameObject.AddComponent<Image>().color = paper;
+            sheet.anchorMin = new Vector2(0.1f, 0f);
+            sheet.anchorMax = new Vector2(0.75f, 0.8f);
+            sheet.offsetMin = sheet.offsetMax = Vector2.zero;
+            RectTransform stripe = UiFactory.Child(sheet, "Raya");
+            stripe.gameObject.AddComponent<Image>().color = Theme.Accent;
+            stripe.anchorMin = new Vector2(0.12f, 0.62f);
+            stripe.anchorMax = new Vector2(0.6f, 0.74f);
+            stripe.offsetMin = stripe.offsetMax = Vector2.zero;
+
+            UiFactory.Label(card, name, TextSize.Emphasis, chosen ? Theme.SettingsOnInk : Theme.PaperInk, FontStyles.Normal, Face.Title);
+            if (stamp != null)
+            {
+                Stamp(card, stamp, new Vector2(1f, 1f), new Vector2(10f, 14f), chosen ? Theme.SettingsOnInk : Theme.PaperInk,
+                    chosen ? Theme.SettingsOn : Theme.Paper, Face.Mono);
+            }
+
+            return button;
+        }
+    }
+}

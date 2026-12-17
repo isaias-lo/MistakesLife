@@ -24,18 +24,25 @@ namespace MistakesLife.Unity.Editor
         /// <summary>La escena principal: vacía, porque la pantalla se arma sola desde código.</summary>
         public const string MainScene = "Assets/MistakesLife/Scenes/Main.unity";
 
-        /// <summary>Nombre que se ve bajo el ícono del celular. Provisional: cambia cuando Isaias elija el nombre del juego.</summary>
-        public const string ProductName = "MistakesLife";
-
-        /// <summary>Nombre del estudio. Provisional: cambia cuando Isaias elija el nombre del estudio.</summary>
-        public const string CompanyName = "MistakesLife";
+        /// <summary>
+        /// Nombre que se ve bajo el ícono del celular: "SoonLater", elegido por Isaias el 17-12-2026.
+        /// En la ficha de Google Play el título es "SoonLater: Life Simulator"; bajo el ícono va solo
+        /// "SoonLater" porque Android corta los nombres largos.
+        /// </summary>
+        public const string ProductName = "SoonLater";
 
         /// <summary>
-        /// Id del paquete en Android. PROVISIONAL: la decisión 2 de docs/publicacion.md es
-        /// "com.&lt;estudio&gt;.&lt;juego&gt;". Ojo: el primer AAB que se sube a Google Play deja este id
-        /// fijo para siempre, así que se cambia aquí ANTES de esa primera subida.
+        /// Nombre de quien publica. La cuenta de Google Play es personal (sin estudio), así que va
+        /// el mismo nombre del juego.
         /// </summary>
-        public const string ApplicationId = "com.mistakeslife.game";
+        public const string CompanyName = "SoonLater";
+
+        /// <summary>
+        /// Id del paquete en Android: "com.soonlater.game", aprobado por Isaias el 17-12-2026
+        /// (decisión 2 de docs/publicacion.md; cuenta personal, sin estudio en el id).
+        /// Ojo: el primer AAB que se sube a Google Play deja este id fijo PARA SIEMPRE.
+        /// </summary>
+        public const string ApplicationId = "com.soonlater.game";
 
         /// <summary>
         /// Versión de Android a la que apunta el juego. Google Play exige 36 (Android 16)
@@ -46,8 +53,8 @@ namespace MistakesLife.Unity.Editor
         /// <summary>Versión más vieja de Android que acepta el juego (26 = Android 8).</summary>
         public const int MinSdk = 26;
 
-        private const string DefaultApkOutput = "Builds/Android/MistakesLife.apk";
-        private const string DefaultAabOutput = "Builds/Android/MistakesLife.aab";
+        private const string DefaultApkOutput = "Builds/Android/SoonLater.apk";
+        private const string DefaultAabOutput = "Builds/Android/SoonLater.aab";
 
         [MenuItem("MistakesLife/Armar APK de prueba")]
         public static void BuildFromMenu() => Build();

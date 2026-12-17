@@ -318,6 +318,13 @@ namespace MistakesLife.Core.Life
             return get() - before;
         }
 
+        /// <summary>
+        /// Cuántas veces la hizo este mes (sola o con esa persona), para el timbre "1 DE 2" de Tu vida (idea 61):
+        /// se compara con <see cref="ActionDefinition.PerMonth"/>.
+        /// </summary>
+        public static int TimesDoneThisMonth(World world, Character character, ActionDefinition action, Character? person) =>
+            TimesThisMonth(FreeTimeRules.ThisMonth(world, character), DoneKey(action, person));
+
         private static string DoneKey(ActionDefinition action, Character? person) =>
             person == null ? action.Id : action.Id + "#" + person.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
