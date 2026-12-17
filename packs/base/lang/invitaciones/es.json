@@ -13,5 +13,7 @@
   "evento.invitacion.pega.2": "{persona} te pregunta si te sumas el viernes a las cervezas después de la pega con un par de colegas.",
   "evento.invitacion.pega.3": "{persona} celebra su cumpleaños el sábado en su casa y te dice que le encantaría que fueras.",
   "opcion.invitacion.pega.ir": "Ir, y conversar de algo más que de la pega",
-  "opcion.invitacion.pega.no": "Decirle que otro día, que hoy no puedes"
+  "opcion.invitacion.pega.ir.corta": "Ir al café",
+  "opcion.invitacion.pega.no": "Decirle que otro día, que hoy no puedes",
+  "opcion.invitacion.pega.no.corta": "Otro día"
 }

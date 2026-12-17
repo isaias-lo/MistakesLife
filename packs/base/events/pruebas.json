@@ -15,6 +15,7 @@
     "opciones": [
       {
         "texto": "opcion.prueba.aviso_libreta.estudiar",
+        "icono": "📚",
         "regla": "estudiar",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
@@ -24,6 +25,7 @@
       },
       {
         "texto": "opcion.prueba.aviso_libreta.repasar",
+        "icono": "📝",
         "regla": "repasar",
         "tendencia": "40",
         "efectos": [
@@ -32,6 +34,7 @@
       },
       {
         "texto": "opcion.prueba.aviso_libreta.jugar",
+        "icono": "⚽",
         "regla": "nada",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
@@ -59,6 +62,7 @@
     "opciones": [
       {
         "texto": "opcion.prueba.anunciada.estudiar",
+        "icono": "📚",
         "regla": "estudiar",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
@@ -68,6 +72,7 @@
       },
       {
         "texto": "opcion.prueba.anunciada.repasar",
+        "icono": "📝",
         "regla": "repasar",
         "tendencia": "jugador.responsabilidad / 2 + jugador.neuroticismo / 4",
         "efectos": [
@@ -76,6 +81,7 @@
       },
       {
         "texto": "opcion.prueba.anunciada.nada",
+        "icono": "🛋️",
         "costumbre_vuelve": { "veces": 4, "semilla": "semilla.costumbre.prueba_despues" },
         "regla": "nada",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
@@ -174,6 +180,7 @@
     "opciones": [
       {
         "texto": "opcion.prueba.devuelta_buena.mostrar",
+        "icono": "😃",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.carino += 3",
@@ -182,6 +189,7 @@
       },
       {
         "texto": "opcion.prueba.devuelta_buena.refri",
+        "icono": "🧲",
         "tendencia": "jugador.apertura / 2",
         "efectos": [
           "persona.carino += 2",
@@ -191,6 +199,7 @@
       },
       {
         "texto": "opcion.prueba.devuelta_buena.nada",
+        "icono": "🤐",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.felicidad += 1"

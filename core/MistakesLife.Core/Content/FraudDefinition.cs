@@ -59,6 +59,21 @@ namespace MistakesLife.Core.Content
         [JsonProperty("seguro_banco")]
         public string? BankInsurance { get; set; }
 
+        /// <summary>
+        /// Después del robo (D8-E2d-3, idea 43): la probabilidad de recuperar tu celular cuando aparece a
+        /// la venta y vas con Carabineros (estimación, en SOURCES.md).
+        /// </summary>
+        [JsonProperty("venta_recupera_carabineros")]
+        public double SaleRecoveryPolice { get; set; }
+
+        /// <summary>La probabilidad de recuperarlo si te juntas tú con el vendedor (estimación).</summary>
+        [JsonProperty("venta_recupera_solo")]
+        public double SaleRecoverySelf { get; set; }
+
+        /// <summary>La probabilidad de que te asalte el vendedor si te juntas tú y no lo recuperas (estimación).</summary>
+        [JsonProperty("venta_asalto_solo")]
+        public double SaleRobberySelf { get; set; }
+
         /// <summary>La causa (courts/*.json) con que el banco te lleva al juzgado si alega culpa grave.</summary>
         [JsonProperty("causa", Required = Required.Always)]
         public string CourtCase { get; set; } = string.Empty;

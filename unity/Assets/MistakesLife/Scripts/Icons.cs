@@ -96,6 +96,18 @@ namespace MistakesLife.Unity
         /// <summary>El dado de cada fila de Crear tu vida: deja ese dato al azar.</summary>
         public const string Dice = "dado";
 
+        /// <summary>Tu vida (reemplaza a Más, 14-12-2026): cuatro cuadros redondeados, tus grupos.</summary>
+        public const string LifeHub = "tu_vida";
+
+        /// <summary>Buscar en Tu vida (idea 52): una lupa.</summary>
+        public const string Search = "buscar";
+
+        /// <summary>Lo que todavía no tienes (idea 48): un candado.</summary>
+        public const string Lock = "candado";
+
+        /// <summary>Cómo estás: un medidor con su aguja.</summary>
+        public const string Status = "estados";
+
         /// <summary>
         /// El dibujo de un ícono, por su nombre. Los de las barras son "barra." más el id de la
         /// barra ("barra.felicidad", "barra.salud", "barra.inteligencia", "barra.apariencia",
@@ -154,6 +166,15 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M7 3h10").Stroke("M7 21h10").Stroke("M8 3c0 5 8 5 8 9s-8 4-8 9").Stroke("M16 3c0 5-8 5-8 9s8 4 8 9");
                 case Settings:
                     return new VectorIcon().Stroke("M4 7h10").Stroke("M18 7h2").Stroke("M4 17h4").Stroke("M12 17h8").StrokeCircle(16f, 7f, 2f).StrokeCircle(10f, 17f, 2f);
+                case LifeHub:
+                    return new VectorIcon().StrokeRect(4f, 4f, 7f, 7f, 2f).StrokeRect(13f, 4f, 7f, 7f, 2f)
+                        .StrokeRect(4f, 13f, 7f, 7f, 2f).StrokeRect(13f, 13f, 7f, 7f, 2f);
+                case Search:
+                    return new VectorIcon().StrokeCircle(10.5f, 10.5f, 6f).Stroke("M15 15l5 5");
+                case Lock:
+                    return new VectorIcon().StrokeRect(5f, 10.5f, 14f, 10f, 2f).Stroke("M8 10.5V8a4 4 0 0 1 8 0v2.5").Stroke("M12 14.5v2");
+                case Status:
+                    return new VectorIcon().Stroke("M4 17a8 8 0 0 1 16 0").Stroke("M12 17l3.5-5").FillCircle(12f, 17f, 1.4f);
                 case Dice:
                     return new VectorIcon().StrokeRect(4f, 4f, 16f, 16f, 3f, 2f)
                         .FillCircle(9f, 9f, 1.3f).FillCircle(15f, 15f, 1.3f).FillCircle(15f, 9f, 1.3f).FillCircle(9f, 15f, 1.3f);

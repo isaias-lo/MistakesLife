@@ -145,6 +145,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.te_invita.si",
+        "icono": "❤️",
         "tendencia": "40 + jugador.extraversion / 3",
         "efectos": [
           "jugador.salir_con()",
@@ -154,6 +155,7 @@
       },
       {
         "texto": "opcion.pareja.te_invita.no",
+        "icono": "🙅",
         "tendencia": "15 + (100 - jugador.extraversion) / 4",
         "efectos": [
           "persona.carino -= 4"
@@ -170,6 +172,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.te_pide_pololeo.si",
+        "icono": "❤️",
         "tendencia": "55 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.pololear()",
@@ -180,6 +183,7 @@
       },
       {
         "texto": "opcion.pareja.te_pide_pololeo.todavia",
+        "icono": "⏳",
         "tendencia": "20",
         "efectos": [
           "persona.carino -= 3"
@@ -187,6 +191,7 @@
       },
       {
         "texto": "opcion.pareja.te_pide_pololeo.terminar",
+        "icono": "💔",
         "tendencia": "8",
         "efectos": [
           "persona.rencor += 8",

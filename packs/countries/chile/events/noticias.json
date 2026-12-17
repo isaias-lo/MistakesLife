@@ -240,6 +240,7 @@
     "opciones": [
       {
         "texto": "opcion.incendio_ayuda.voluntario",
+        "icono": "🦺",
         "condiciones": "jugador.amigo != nada && jugador.edad >= 18 && jugador.edad < 70",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 3",
         "efectos": [
@@ -253,6 +254,7 @@
       },
       {
         "texto": "opcion.incendio_ayuda.donar",
+        "icono": "💵",
         "condiciones": "jugador.edad >= 18 && jugador.dinero >= precio(15000)",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
@@ -262,6 +264,7 @@
       },
       {
         "texto": "opcion.incendio_ayuda.nada",
+        "icono": "📺",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": []
       }

@@ -206,6 +206,9 @@ namespace MistakesLife.Core.Tests
 
             mother.Money = 1000000;
             FraudCase record = FraudRules.Commit(world, Content, player, Chile);
+            // Desde D8-E2d-3 la plata de tu mamá se va en el paso del aviso, si no avisas a tiempo.
+            Assert.Equal(1000000m, mother.Money);
+            FraudRules.Warn(world, Content, player, "despues");
 
             Assert.True(record.Family > 0);
             Assert.Equal(1000000 - record.Family, mother.Money);
@@ -240,6 +243,11 @@ namespace MistakesLife.Core.Tests
             Run(world, "jugador.contratar('servicio.seguro_celular.robo')");
 
             FraudRules.AfterTheft(world, Content, player);
+            if (player.NightStep == FraudRules.WarnStep)
+            {
+                // Entraron y tu mamá tenía plata: primero el aviso (D8-E2d-3), después el seguro.
+                FraudRules.Warn(world, Content, player, "todos");
+            }
 
             Assert.Equal(FraudRules.InsuranceStep, player.NightStep);
             FraudRules.AfterInsurance(player);

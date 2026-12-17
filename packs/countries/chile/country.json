@@ -711,7 +711,10 @@
       "deducible_celular": 155990,
       "seguro_celular": "servicio.seguro_celular",
       "seguro_banco": "servicio.seguro_banco",
-      "causa": "causa.chile.fraude_bancario"
+      "causa": "causa.chile.fraude_bancario",
+      "venta_recupera_carabineros": 0.3,
+      "venta_recupera_solo": 0.5,
+      "venta_asalto_solo": 0.3
     }
   }
 }

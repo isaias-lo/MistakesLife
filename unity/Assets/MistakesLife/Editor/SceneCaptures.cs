@@ -772,6 +772,19 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-diario.png"), news: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo.png"), chapter: true);
             count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu.png"));
+            // Configuración (P3a): las cuatro pestañas de la carpeta, el sonido de cada app, Pausa y la primera vez.
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion.png"), settings: 0);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor.png"), settings: 1);
+            // Con un cambio de forma de vivir pendiente, para que se vea el timbre PENDIENTE (y después se anula).
+            MistakesLife.Core.Worlds.LifePace livedPace = life.Session.Pace;
+            life.Session.ChangePace(livedPace == MistakesLife.Core.Worlds.LifePace.Intense ? MistakesLife.Core.Worlds.LifePace.Agile : MistakesLife.Core.Worlds.LifePace.Intense);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-tu-vida.png"), settings: 2);
+            life.Session.ChangePace(livedPace);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-cuenta.png"), settings: 3);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-sonido-apps.png"), settings: 4);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pausa.png"), pause: true);
+            count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-primera-vez-edad.png"), firstTime: 2);
+            count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-primera-vez-leer.png"), firstTime: 3);
             // Nueva vida (P4b): la ficha del Registro Civil en sus tres pasos.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-1.png"), birthStep: 1);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-2.png"), birthStep: 2);
@@ -1349,6 +1362,26 @@ namespace MistakesLife.Unity.Editor
             {
                 Debug.LogWarning("Capturas: no llegó la foto del carrete; falta pantalla-noche-foto.png.");
             }
+
+            // D8-E2d-3, después del robo: el aviso en Mensajito (idea 45) y tu celular a la venta en Instante (idea 43).
+            LifePresenter warned = Copy();
+            MistakesLife.Core.Characters.Character warnedPlayer = warned.Session.World.Player;
+            MistakesLife.Core.Night.FraudRules.Commit(warned.Session.World, content, warnedPlayer, fraud);
+            if (warnedPlayer.MotherId is int warnedMotherId && warned.Session.World.TryGetCharacter(warnedMotherId, out MistakesLife.Core.Characters.Character? warnedMother))
+            {
+                warnedMother.Money = Math.Max(warnedMother.Money, 1000000);
+            }
+
+            warnedPlayer.NightStep = MistakesLife.Core.Night.FraudRules.WarnStep;
+            count += WaitForMoment(warned, "evento.chile.noche.aviso") ? CaptureScreen(content, warned, false, Path.Combine(folder, "pantalla-noche-aviso.png")) : 0;
+
+            LifePresenter sale = Copy();
+            RunEffect(content, sale, "jugador.dar_celular()");
+            RunEffect(content, sale, "jugador.instalar_app('app.instante')");
+            sale.Session.World.Player.Routine = new MistakesLife.Core.Life.Routine("libre");
+            RunEffect(content, sale, "plantar('semilla.chile.noche.celular_venta')");
+            RunEffect(content, sale, "semilla('semilla.chile.noche.celular_venta').fuerza = 100");
+            count += WaitForMoment(sale, "evento.chile.noche.celular_venta", 20) ? CaptureScreen(content, sale, false, Path.Combine(folder, "pantalla-noche-celular-venta.png")) : 0;
 
             // D8-E2c-2, el juicio: la citación en el correo, la audiencia con quien juzga y la sentencia.
             LifePresenter court = Copy();
@@ -3765,7 +3798,24 @@ namespace MistakesLife.Unity.Editor
                 session.Advance(1);
             }
 
-            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-juzgado.png"), court: true);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-juzgado.png"), court: true);
+
+            // Tu vida por lugares (opción A, 16-12-2026) en la misma vida a los 30, con su causa abierta: arriba (tiempo
+            // libre y Cuidarte), Tu barrio y Tu pega, la carta de una acción ("!" la abre) y Papeles; después Tu historia.
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida.png"), lifeHub: string.Empty);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida-barrio.png"), lifeHub: "barrio");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida-carta.png"), lifeHub: "cuidarte!");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida-papeles.png"), lifeHub: "casa");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-historia.png"), story: true);
+
+            // Tu vida de una niña o un niño de 10: lo que sí puede hacer (su barrio, cuidarse) y lo apagado con su requisito.
+            var child = new LifePresenter(new LifeSession(content, 5, "pais.chile"));
+            if (LiveUntil(child, content, null, 10))
+            {
+                count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-tu-vida-nino.png"), lifeHub: string.Empty);
+            }
+
+            return count;
         }
 
         /// <summary>
@@ -4369,7 +4419,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, int firstTime = 0, string? lifeHub = null, bool story = false)
         {
             if (!_keepVitrina)
             {
@@ -4600,6 +4650,41 @@ namespace MistakesLife.Unity.Editor
                 if (habits)
                 {
                     screen.OpenHabitsForCapture();
+                }
+
+                if (settings >= 0)
+                {
+                    // Configuración: 0 a 3 las pestañas, 4 la hoja del sonido de cada app.
+                    if (settings == 4)
+                    {
+                        screen.OpenAppSoundsForCapture();
+                    }
+                    else
+                    {
+                        screen.OpenSettingsForCapture(settings);
+                    }
+                }
+
+                if (pause)
+                {
+                    screen.OpenPauseForCapture();
+                }
+
+                if (lifeHub != null)
+                {
+                    bool card = lifeHub.EndsWith("!", System.StringComparison.Ordinal);
+                    string hubPlace = lifeHub.TrimEnd('!');
+                    screen.OpenLifeHubForCapture(hubPlace.Length == 0 ? null : hubPlace, card);
+                }
+
+                if (story)
+                {
+                    screen.OpenStoryForCapture();
+                }
+
+                if (firstTime > 0)
+                {
+                    screen.OpenFirstTimeForCapture(firstTime);
                 }
 
                 if (studies >= 0)

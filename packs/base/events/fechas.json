@@ -13,6 +13,7 @@
     "opciones": [
       {
         "texto": "opcion.fecha.cumple_mama_nino.tarjeta",
+        "icono": "💌",
         "tendencia": "jugador.amabilidad / 2 + jugador.apertura / 4",
         "efectos": [
           "persona.carino += 5",
@@ -23,6 +24,7 @@
       },
       {
         "texto": "opcion.fecha.cumple_mama_nino.saludar",
+        "icono": "🤗",
         "tendencia": "40",
         "efectos": [
           "persona.carino += 1"
@@ -30,6 +32,7 @@
       },
       {
         "texto": "opcion.fecha.cumple_mama_nino.nada",
+        "icono": "🎮",
         "tendencia": "(100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.carino -= 3",
@@ -52,6 +55,7 @@
     "opciones": [
       {
         "texto": "opcion.fecha.cumple_mama_grande.quedarse",
+        "icono": "🎂",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 5",
@@ -60,6 +64,7 @@
       },
       {
         "texto": "opcion.fecha.cumple_mama_grande.mensaje",
+        "icono": "💬",
         "condiciones": "jugador.tiene_celular",
         "tendencia": "jugador.extraversion / 3",
         "efectos": [
@@ -68,6 +73,7 @@
       },
       {
         "texto": "opcion.fecha.cumple_mama_grande.olvidar",
+        "icono": "⏳",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "persona.carino -= 4",
@@ -92,6 +98,7 @@
     "opciones": [
       {
         "texto": "opcion.fecha.cumple_amigo.hecho",
+        "icono": "🎨",
         "tendencia": "jugador.amabilidad / 2 + jugador.apertura / 4",
         "efectos": [
           "persona.carino += 4",
@@ -100,6 +107,7 @@
       },
       {
         "texto": "opcion.fecha.cumple_amigo.sin_regalo",
+        "icono": "🙌",
         "tendencia": "jugador.extraversion / 3",
         "efectos": [
           "persona.carino += 2"
@@ -107,6 +115,7 @@
       },
       {
         "texto": "opcion.fecha.cumple_amigo.excusa",
+        "icono": "🤒",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": [
           "persona.carino -= 4",
@@ -129,6 +138,7 @@
     "opciones": [
       {
         "texto": "opcion.fecha.navidad.abrazo",
+        "icono": "🤗",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 3",
@@ -137,6 +147,7 @@
       },
       {
         "texto": "opcion.fecha.navidad.no_importa",
+        "icono": "😐",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": [
           "persona.carino -= 1"
@@ -144,6 +155,7 @@
       },
       {
         "texto": "opcion.fecha.navidad.reclamar",
+        "icono": "😠",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.carino -= 5",

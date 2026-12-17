@@ -107,5 +107,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MistakesLife-aab-0.1.${{ github.run_number }}
+          name: SoonLater-aab-0.1.${{ github.run_number }}
           path: build/Android

@@ -60,6 +60,21 @@ namespace MistakesLife.Core.Night
         /// <summary>Paso de la noche: ver lo que hicieron y reclamar.</summary>
         public const string FraudStep = "fraude";
 
+        /// <summary>
+        /// Paso de la noche (D8-E2d-3, idea 45): desde tu número viejo le escriben a tu gente pidiendo plata
+        /// y decides si avisas que te robaron.
+        /// </summary>
+        public const string WarnStep = "aviso";
+
+        /// <summary>Paso de la noche: tu celular robado apareció a la venta y lo recuperaste.</summary>
+        public const string RecoveredStep = "celular_recuperado";
+
+        /// <summary>Paso de la noche: tu celular robado apareció a la venta, pero no lo recuperaste.</summary>
+        public const string NotRecoveredStep = "celular_perdido";
+
+        /// <summary>Cuánta confianza pierde quien le transfirió al ladrón creyendo que eras tú.</summary>
+        public const int FooledTrustLoss = 5;
+
         public const string TransferMovement = "movimiento.fraude";
         public const string RefundMovement = "movimiento.fraude_devolucion";
         public const string LawyerMovement = "movimiento.abogado";
@@ -174,10 +189,83 @@ namespace MistakesLife.Core.Night
                 }
             }
 
-            character.NightStep = fraud != null && HasPhoneInsurance(content, character)
-                ? InsuranceStep
-                : committed != null ? FraudStep : string.Empty;
+            character.NightStep = committed != null && FamilyAtRisk(world, character)
+                ? WarnStep
+                : NextStep(content, character, committed != null);
             return committed;
+        }
+
+        /// <summary>Lo que sigue después del robo (o del aviso): el seguro si lo tenía, el fraude si entraron, o nada.</summary>
+        private static string NextStep(ContentDatabase content, Character character, bool committed) =>
+            Of(content, character) != null && HasPhoneInsurance(content, character)
+                ? InsuranceStep
+                : committed ? FraudStep : string.Empty;
+
+        /// <summary>
+        /// Si entraron a sus apps sin que bloqueara a tiempo y su mamá tiene plata: desde su número le van a
+        /// pedir plata ("cambié de número"), salvo que avise antes.
+        /// </summary>
+        public static bool FamilyAtRisk(World world, Character character) =>
+            character.Fraud is FraudCase record && !record.BlockedInTime && record.Family == 0
+            && character.MotherId is int motherId && world.TryGetCharacter(motherId, out Character? mother)
+            && mother.IsAlive && mother.Money > 0;
+
+        /// <summary>
+        /// Idea 45, "No soy yo, me robaron": avisar en todos sus grupos ('todos') salva a todos; avisar
+        /// solo a su mamá ('mama') la salva a ella, pero el ladrón le escribe al amigo más cercano, que le
+        /// transfiere; no avisar todavía ('despues') deja que su mamá transfiera. Después sigue el seguro o el fraude.
+        /// </summary>
+        public static void Warn(World world, ContentDatabase content, Character character, string who)
+        {
+            FraudDefinition? fraud = Of(content, character);
+            if (fraud != null && character.Fraud is FraudCase record)
+            {
+                if (who == "despues")
+                {
+                    TakeFamily(world, character, fraud, record);
+                }
+                else if (who == "mama" && ClosestFriend(world, character) is Character friend && friend.Money > 0)
+                {
+                    friend.Money -= Math.Min(friend.Money, Today(world, character, fraud.Family));
+                    Relationship? toPlayer = friend.RelationshipWith(character.Id);
+                    if (toPlayer != null)
+                    {
+                        toPlayer.Trust -= FooledTrustLoss;
+                    }
+                }
+            }
+
+            character.NightStep = NextStep(content, character, character.Fraud != null);
+        }
+
+        /// <summary>El amigo o amiga que más quiere al jugador (al que el ladrón le escribe primero).</summary>
+        public static Character? ClosestFriend(World world, Character character) =>
+            Devices.ChatSystem.PeopleAs(world, character, "amigo", 0)
+                .OrderByDescending(p => p.RelationshipWith(character.Id)?.Affection ?? 0)
+                .ThenBy(p => p.Id)
+                .FirstOrDefault();
+
+        /// <summary>
+        /// Idea 43: su celular robado aparece a la venta. Con Carabineros ('carabineros') o juntándose él
+        /// ('solo') se tira el azar de recuperarlo; si se junta solo y no lo recupera, puede que el vendedor lo asalte.
+        /// </summary>
+        public static void LookForPhone(World world, ContentDatabase content, Character character, bool withPolice)
+        {
+            FraudDefinition? fraud = Of(content, character);
+            if (fraud == null)
+            {
+                return;
+            }
+
+            GameRandom random = world.Random.Fork("celular_venta." + character.Id + "." + world.Date.TotalWeeks);
+            if (random.Chance(withPolice ? fraud.SaleRecoveryPolice : fraud.SaleRecoverySelf))
+            {
+                character.NightStep = RecoveredStep;
+            }
+            else
+            {
+                character.NightStep = !withPolice && random.Chance(fraud.SaleRobberySelf) ? NightRules.Robbery : NotRecoveredStep;
+            }
         }
 
         /// <summary>Después del seguro del celular: si entraron a sus apps, le toca verlo y reclamar.</summary>
@@ -241,6 +329,13 @@ namespace MistakesLife.Core.Night
                 character.Move(world.Date, TransferMovement, -record.Stocks, "fraude.acciones");
             }
 
+            // La plata de su mamá no se la llevan aquí: llega el paso del aviso (idea 45) y ahí se decide.
+            return record;
+        }
+
+        /// <summary>Su mamá le cree a "su" mensaje y le transfiere al ladrón: pierde su plata y algo de confianza.</summary>
+        public static void TakeFamily(World world, Character character, FraudDefinition fraud, FraudCase record)
+        {
             if (character.MotherId is int motherId && world.TryGetCharacter(motherId, out Character? mother) && mother.IsAlive && mother.Money > 0)
             {
                 record.Family = Math.Min(mother.Money, Today(world, character, fraud.Family));
@@ -249,12 +344,9 @@ namespace MistakesLife.Core.Night
                 Relationship? toPlayer = mother.RelationshipWith(character.Id);
                 if (toPlayer != null)
                 {
-                    // Le creyó a "tu" mensaje y perdió su plata: algo de confianza se va.
-                    toPlayer.Trust -= 5;
+                    toPlayer.Trust -= FooledTrustLoss;
                 }
             }
-
-            return record;
         }
 
         /// <summary>
