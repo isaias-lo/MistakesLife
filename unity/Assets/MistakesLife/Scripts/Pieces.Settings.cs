@@ -183,6 +183,9 @@ namespace MistakesLife.Unity
             layout.childForceExpandHeight = false;
             LayoutElement size = chip.gameObject.AddComponent<LayoutElement>();
             size.minHeight = ButtonHeight;
+            // Todas del mismo ancho, sin importar lo largo del nombre.
+            size.minWidth = 0;
+            size.preferredWidth = 0;
             size.flexibleWidth = 1;
             if (!on)
             {

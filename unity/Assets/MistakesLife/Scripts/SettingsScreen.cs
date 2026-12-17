@@ -373,7 +373,9 @@ namespace MistakesLife.Unity
                     if (j >= topics.Count)
                     {
                         // La última ficha sola ocupa la mitad, como las demás.
-                        UiFactory.Child(pair, "Hueco").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                        LayoutElement gap = UiFactory.Child(pair, "Hueco").gameObject.AddComponent<LayoutElement>();
+                        gap.preferredWidth = 0;
+                        gap.flexibleWidth = 1;
                         continue;
                     }
 
