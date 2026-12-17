@@ -978,6 +978,46 @@ namespace MistakesLife.Unity
         /// <summary>Lo que te falta (siempre con su candado, nunca solo el color).</summary>
         public static Color VitrinaLocked => LightMode ? UiFactory.Hex(0x9A3324) : UiFactory.Hex(0xF0A08F);
 
+        // ─── El portal de empleo en la web (sin la app; boceto aprobado por Isaias el 14-12-2026) ───
+        // Una página sencilla en el navegador: barra gris, fondo liso, enlaces azules subrayados.
+        // Sigue el modo del juego (en oscuro, gris oscuro, nunca negro puro).
+
+        /// <summary>La barra del navegador (arriba, con la dirección).</summary>
+        public static Color WebChrome => LightMode ? UiFactory.Hex(0xECECEF) : UiFactory.Hex(0x2E3035);
+
+        /// <summary>La letra de la barra del navegador.</summary>
+        public static Color WebChromeInk => LightMode ? UiFactory.Hex(0x3C3C43) : UiFactory.Hex(0xD6D7DC);
+
+        /// <summary>El fondo de la página.</summary>
+        public static Color WebBack => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x1F2023);
+
+        /// <summary>La letra de la página.</summary>
+        public static Color WebInk => LightMode ? UiFactory.Hex(0x222222) : UiFactory.Hex(0xE8E8EA);
+
+        /// <summary>La letra apagada (empresa, sueldo, pie de página).</summary>
+        public static Color WebMuted => LightMode ? UiFactory.Hex(0x5C5C63) : UiFactory.Hex(0xA9AAB1);
+
+        /// <summary>Un enlace (siempre subrayado: no solo el color).</summary>
+        public static Color WebLink => LightMode ? UiFactory.Hex(0x1A5FB4) : UiFactory.Hex(0x8AB4F8);
+
+        /// <summary>El botón de la página (Buscar, Enviar postulación).</summary>
+        public static Color WebButton => LightMode ? UiFactory.Hex(0x1A5FB4) : UiFactory.Hex(0x8AB4F8);
+
+        /// <summary>La letra sobre el botón de la página.</summary>
+        public static Color WebButtonInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x10233F);
+
+        /// <summary>Las rayas entre avisos y los bordes de las cajas.</summary>
+        public static Color WebLine => LightMode ? UiFactory.Hex(0xDEDEE2) : UiFactory.Hex(0x3A3C42);
+
+        /// <summary>El fondo del pie de página y de la caja de búsqueda.</summary>
+        public static Color WebSoft => LightMode ? UiFactory.Hex(0xF4F4F5) : UiFactory.Hex(0x27292D);
+
+        /// <summary>La franja "Mejor en la app".</summary>
+        public static Color WebBanner => LightMode ? UiFactory.Hex(0xFFF3E8) : UiFactory.Hex(0x3A2E24);
+
+        /// <summary>La etiqueta "nuevo" de un aviso de tu área.</summary>
+        public static Color WebTag => LightMode ? UiFactory.Hex(0xE6F0FB) : UiFactory.Hex(0x23324A);
+
         // ─── MiTubo, la app de videos (bocetos v3 aprobados el 11-12-2026) ───
         // Sigue el modo del juego: café oscuro con coral en oscuro (nunca negro), rosa muy claro con
         // rojo tomate en claro. El rojo es el de su logo (tele de tubo).

@@ -866,6 +866,12 @@ namespace MistakesLife.Core.Game
             Devices.AppStoreRules.Download(World, Content, World.Player, appId);
         }
 
+        /// <summary>El jugador cierra la franja "Mejor en la app" de la página web del portal de empleo: no vuelve a salir.</summary>
+        public void CloseJobPortalWebBanner()
+        {
+            World.Player.SetFlag(Economy.JobPortalRules.WebBannerClosedFlag);
+        }
+
         /// <summary>
         /// El jugador quiere bajar una app sin tener la edad: se abre la carta al centro
         /// (<see cref="Devices.AppStoreRules.LieEventId"/>) para que decida si miente. Devuelve si se abrió.
