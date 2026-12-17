@@ -261,6 +261,17 @@ namespace MistakesLife.Core.Game
         /// </summary>
         public void SetPausePerson(int personId, bool pause) => World.SetPausePerson(personId, pause);
 
+        /// <summary>Apaga (o vuelve a encender) una parte de la vida en "Qué te detiene el tiempo" ("trabajo", "estudios"…).</summary>
+        public void SetQuietTopic(string topic, bool quiet)
+        {
+            if (System.Array.IndexOf(MistakesLife.Core.Events.MomentTopics.All, topic) < 0)
+            {
+                throw new System.ArgumentException($"No existe el tema '{topic}'.", nameof(topic));
+            }
+
+            World.SetQuietTopic(topic, quiet);
+        }
+
         /// <summary>
         /// Avanza hasta <paramref name="maxWeeks"/> semanas; se detiene antes si
         /// llega un evento o un día clave. Devuelve las semanas que pasaron.

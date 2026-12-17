@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.duelo.velorio",
+    "dificil": "muerte",
     "con": "fallecido",
     "condiciones": "jugador.edad >= 10 && persona.semanas_desde_muerte <= 2 && persona.peso_duelo >= 30 && persona.lazo != 'colega' && persona.lazo != 'jefe' && persona.lazo != 'conocido' && persona.lazo != 'rival'",
     "probabilidad_anual": 1,
@@ -51,6 +52,7 @@
   },
   {
     "id": "evento.duelo.te_enteras",
+    "dificil": "muerte",
     "con": "fallecido",
     "condiciones": "jugador.edad >= 10 && persona.semanas_desde_muerte >= 1 && persona.semanas_desde_muerte <= 26 && (persona.peso_duelo < 30 || persona.lazo == 'colega' || persona.lazo == 'jefe' || persona.lazo == 'conocido' || persona.lazo == 'rival')",
     "probabilidad_anual": 0.9,
@@ -84,6 +86,7 @@
   },
   {
     "id": "evento.duelo.cuesta",
+    "dificil": "muerte",
     "con": "fallecido",
     "condiciones": "jugador.edad >= 10 && persona.lazo != 'pareja' && persona.peso_duelo >= 40 && persona.semanas_desde_muerte >= 4 && persona.semanas_desde_muerte <= 12",
     "probabilidad_anual": 0.99,
@@ -119,6 +122,7 @@
   },
   {
     "id": "evento.duelo.un_ano",
+    "dificil": "muerte",
     "con": "fallecido",
     "condiciones": "jugador.edad >= 8 && persona.lazo != 'pareja' && persona.peso_duelo >= 40 && persona.semanas_desde_muerte >= 52 && persona.semanas_desde_muerte <= 56",
     "probabilidad_anual": 1,

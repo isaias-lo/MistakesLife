@@ -97,6 +97,27 @@ namespace MistakesLife.Core.Worlds
         /// </summary>
         public IReadOnlyCollection<int> PausePeople => _pausePeople;
 
+        /// <summary>
+        /// Las partes de la vida que el jugador apagó en "Qué te detiene el tiempo" (Configuración, boceto CF4):
+        /// sus momentos de rutina los decide la costumbre y llegan igual al diario. Los momentos clave detienen siempre.
+        /// </summary>
+        public IReadOnlyCollection<string> QuietTopics => _quietTopics;
+
+        private readonly HashSet<string> _quietTopics = new HashSet<string>();
+
+        /// <summary>Apaga o enciende una parte de la vida en "Qué te detiene el tiempo".</summary>
+        internal void SetQuietTopic(string topic, bool quiet)
+        {
+            if (quiet)
+            {
+                _quietTopics.Add(topic);
+            }
+            else
+            {
+                _quietTopics.Remove(topic);
+            }
+        }
+
         private readonly HashSet<string> _decideYourself = new HashSet<string>();
         private readonly HashSet<int> _pausePeople = new HashSet<int>();
 

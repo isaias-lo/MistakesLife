@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.chile.duelo.funeral",
+    "dificil": "muerte",
     "con": "fallecido",
     "condiciones": "jugador.edad >= 18 && (persona.lazo == 'madre' || persona.lazo == 'padre' || persona.lazo == 'pareja' || persona.lazo == 'hijo') && persona.semanas_desde_muerte <= 3",
     "probabilidad_anual": 1,
@@ -38,6 +39,7 @@
   },
   {
     "id": "evento.chile.duelo.permiso",
+    "dificil": "muerte",
     "con": "fallecido",
     "condiciones": "jugador.trabaja && jugador.tipo_trabajo == 'dependiente' && (persona.lazo == 'madre' || persona.lazo == 'padre' || persona.lazo == 'hijo' || persona.lazo == 'hermano') && persona.semanas_desde_muerte <= 2",
     "probabilidad_anual": 1,

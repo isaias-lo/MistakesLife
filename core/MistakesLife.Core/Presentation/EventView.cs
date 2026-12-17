@@ -60,6 +60,15 @@ namespace MistakesLife.Core.Presentation
         public string? Hour { get; internal set; }
 
         /// <summary>
+        /// Si el momento es difícil de vivir, de qué habla, para el aviso antes de mostrarlo ("Lo que viene habla de
+        /// una muerte"); null si no es difícil. La pantalla lo muestra solo si "Avisarme antes" está encendido.
+        /// </summary>
+        public string? Difficult { get; internal set; }
+
+        /// <summary>La línea de ayuda real de tu país ("En Chile: *4141…"), para el aviso de un momento difícil; null si no hay.</summary>
+        public string? HelpLine { get; internal set; }
+
+        /// <summary>
         /// Por cada opción de <see cref="Options"/>, si corre contra el tiempo (<c>urgente</c> en
         /// el paquete): la pantalla la marca en rojo. Vacía si ninguna lo es.
         /// </summary>

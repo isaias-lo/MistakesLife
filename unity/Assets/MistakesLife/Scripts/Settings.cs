@@ -35,6 +35,8 @@ namespace MistakesLife.Unity
         private const string PrintedKey = "ajuste_letra_impresa";
         private const string StillKey = "ajuste_menos_movimiento";
         private const string AskGoBackKey = "ajuste_preguntar_volver";
+        private const string WarnDifficultKey = "ajuste_avisar_dificiles";
+        private const string HelpLineKey = "ajuste_linea_ayuda";
         private const string FirstTimeKey = "ajuste_primera_vez";
 
         /// <summary>Cuánto crece la letra en cada tamaño.</summary>
@@ -95,6 +97,20 @@ namespace MistakesLife.Unity
         {
             get => PlayerPrefs.GetInt(AskGoBackKey, 1) == 1;
             set => Save(AskGoBackKey, value ? 1 : 0);
+        }
+
+        /// <summary>Momentos difíciles: avisar antes de una muerte, un asalto o un diagnóstico grave (boceto CF4). Viene encendido.</summary>
+        public static bool WarnDifficult
+        {
+            get => PlayerPrefs.GetInt(WarnDifficultKey, 1) == 1;
+            set => Save(WarnDifficultKey, value ? 1 : 0);
+        }
+
+        /// <summary>Momentos difíciles: mostrar la línea de ayuda real del país en el aviso. Viene encendido.</summary>
+        public static bool ShowHelpLine
+        {
+            get => PlayerPrefs.GetInt(HelpLineKey, 1) == 1;
+            set => Save(HelpLineKey, value ? 1 : 0);
         }
 
         /// <summary>Si ya se respondieron las tres preguntas de la primera vez (idea 37).</summary>

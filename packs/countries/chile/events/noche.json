@@ -283,6 +283,7 @@
   },
   {
     "id": "evento.chile.noche.asalto",
+    "dificil": "violencia",
     "fecha": "noche",
     "lugar": "lugar.calle",
     "condiciones": "jugador.noche_paso == 'asalto'",
@@ -361,6 +362,7 @@
   },
   {
     "id": "evento.chile.noche.choque",
+    "dificil": "salud",
     "fecha": "noche",
     "lugar": "lugar.calle",
     "condiciones": "jugador.noche_paso == 'choque'",

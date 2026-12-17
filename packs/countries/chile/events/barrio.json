@@ -73,6 +73,7 @@
   },
   {
     "id": "evento.chile.vecino.robo",
+    "dificil": "violencia",
     "importante": true,
     "con": "vecino",
     "lugar": "lugar.casa",
