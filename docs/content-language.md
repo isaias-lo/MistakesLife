@@ -28,7 +28,23 @@ Ningún texto para el jugador va dentro de los eventos: se usan **claves** (`eve
 
 Los textos se pueden repartir en subcarpetas por tema (`lang/familia/es.json`): el idioma es el nombre del archivo.
 
-El validador exige que **toda clave usada exista en español** (`es`): textos de eventos y opciones, claves de `diario('...')`, nombres de país, ciudad, comuna y etapas, y `diario.<etapa>`. Otros idiomas (`en.json`, `pt-BR.json`) pueden faltar: se muestra el español mientras tanto.
+El validador exige que **toda clave usada exista en español** (`es`): textos de eventos y opciones, claves de `diario('...')`, nombres de país, ciudad, comuna y etapas, y `diario.<etapa>`. Otros idiomas (`en.json`, `pt.json`) pueden faltar: se muestra el español mientras tanto.
+
+### Otros idiomas (`en`, `pt`) — P5
+
+El juego sale en español, inglés y portugués de Brasil (decisión 4 de `docs/publicacion.md`). Cada traducción va **junto al archivo en español**, en la misma carpeta: `lang/vivienda/es.json` → `lang/vivienda/en.json` y `lang/vivienda/pt.json`.
+
+- **Portugués = `pt.json`**, escrito en portugués de Brasil. Se usa el código general (`pt`, no `pt-BR`) porque las variantes (`pt-BR`, `pt-PT`) solo cambian textos que ya existen en su idioma general; si algún día llega Portugal, trae su `pt-PT.json` con lo que cambia.
+- Una traducción solo traduce claves que existen en `es` (si sobra una, el validador avisa).
+- **Huecos:** una traducción conserva todos los huecos del español (`{0}`, `{1}`, `{persona}`, `{plazo}`), aunque cambie su orden en la frase ("{1} de {0}" puede quedar "{0} {1}"). Si falta o sobra uno, el validador avisa. Una variante de país sí puede dejar fuera un hueco (es-AR: "de la inmobiliaria" en vez del nombre), pero no agregar uno.
+- **No se traducen** nombres propios ni culturales: comunas, ciudades, instituciones y siglas reales (Puente Alto, Fonasa, Isapre, AFP, PAES, ANSES), nombres de personas, ni los nombres de marca de las apps del juego ("Vacante", "Mi Techo", "Mensajito", "Instante", "Flechazo", "Mercado"). La plata se escribe como en el país de la vida (pesos con punto de miles).
+- **Género:** cuando una frase cambia según el género de una persona, el núcleo pide dos claves, `<clave>.f` y `<clave>.m` ("ui.lugar.profe.f" / "ui.lugar.profe.m"). Cada idioma trae las dos, aunque en inglés queden iguales ("Teacher"). Si un idioma necesita género donde el español no, se agrega el par en `es` también y el núcleo elige.
+- **Plural:** igual, con dos claves cuando la frase cambia con la cantidad (`.una`/`.varias`, `.uno`/`.varios`, como hoy en `ui.lugar.agenda.una`).
+- **Capas:** se traduce por capas (`TextLayers`): *pantallas* (claves `ui.`), *vida* (todo lo demás) y *preguntas* (`pregunta.` y `tema.`).
+- **Cuándo se ofrece un idioma:** solo cuando cada capa tiene al menos el 95 % de sus textos (`LanguageChoice.Ready`); lo que falte se ve en español. El idioma del jugador se guarda en el celular, no en la partida: el que eligió, si no el del celular, si no español (`LanguageChoice.Choose`, y en Unity `PlayerLanguage`).
+- **Informe:** `dotnet run --project tools/MistakesLife.Translation` dice cuántos textos y palabras faltan por idioma y capa; `... -- faltan en --capa pantallas --out faltan.json` saca los textos en español que faltan, listos para traducir.
+- **Idioma estirado `qps`** (`StretchedLanguage`): un idioma de prueba armado desde el español, con acentos, 30 % más largo y entre corchetes. No es para jugar: sirve para ver en capturas si una pantalla corta un texto largo o si quedó un texto escrito en el código (se ve sin corchetes). Se activa guardando `qps` como idioma elegido.
+- Desde P5, **todo texto nuevo llega en los tres idiomas en el mismo PR** (decisión 4b).
 
 ### Variantes por país (`es-CL`, `es-AR`)
 
