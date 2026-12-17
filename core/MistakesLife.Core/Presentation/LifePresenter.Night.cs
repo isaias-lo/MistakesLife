@@ -37,7 +37,7 @@ namespace MistakesLife.Core.Presentation
                     return RideCard(player, options);
                 case NightRules.Theft:
                 case NightRules.Robbery:
-                    return TheftCard(player, options);
+                    return TheftCard(player, options, definition.Place);
                 case FraudRules.InsuranceStep:
                     return InsuranceCard(player);
                 case FraudRules.FraudStep:
@@ -81,7 +81,7 @@ namespace MistakesLife.Core.Presentation
             };
         }
 
-        private NightCardView TheftCard(Character player, IReadOnlyList<EventOptionDefinition> options)
+        private NightCardView TheftCard(Character player, IReadOnlyList<EventOptionDefinition> options, string? place)
         {
             var choices = new List<NightTheftOptionView>();
             for (int i = 0; i < options.Count; i++)
@@ -97,6 +97,11 @@ namespace MistakesLife.Core.Presentation
             }
 
             var notes = new List<string> { Text("ui.noche.robo.apagado") };
+            if (place != null)
+            {
+                // Idea 68 (Encontrar mi dispositivo): dónde se vio tu celular por última vez, para la denuncia.
+                notes.Add(Text("ui.noche.robo.donde_esta", T(place)));
+            }
             if (FraudRules.HasPhoneInsurance(Session.Content, player))
             {
                 notes.Add(Text("ui.noche.robo.seguro_pide_denuncia"));

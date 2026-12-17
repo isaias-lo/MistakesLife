@@ -117,7 +117,8 @@ namespace MistakesLife.Core.Tests
             Assert.All(card.TheftOptions[0].Steps, s => Assert.True(s.Done));
             Assert.All(card.TheftOptions[2].Steps, s => Assert.False(s.Done));
             Assert.True(card.TheftOptions[1].Steps[0].Done && !card.TheftOptions[1].Steps[1].Done);
-            Assert.Single(card.TheftNotes);
+            // Lo que se apaga y, desde D8-E2d-3b (idea 68), dónde se vio tu celular por última vez.
+            Assert.Equal(2, card.TheftNotes.Count);
         }
 
         [Fact]
