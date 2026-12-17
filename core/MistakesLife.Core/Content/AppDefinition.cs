@@ -48,6 +48,14 @@ namespace MistakesLife.Core.Content
         public bool Social { get; set; }
 
         /// <summary>
+        /// Vitrina parte 3, idea 10 (12-12-2026): si borrarla es desconectarse de una red (fotos,
+        /// videos). Quien la borra gana algo de ánimo y un tiempo libre al mes mientras no baje otra,
+        /// como en el estudio de Allcott y otros (2020) al dejar Facebook cuatro semanas.
+        /// </summary>
+        [JsonProperty("desconecta")]
+        public bool Disconnects { get; set; }
+
+        /// <summary>
         /// El logo de tu app en Tu vida (idea 14 de los logos, aprobada por Isaias el 07-12-2026): los
         /// comienzos de las claves del diario que pasan en esta app ("diario.flechazo."). Esas líneas
         /// llevan su sello en la línea de tu vida y en los capítulos.

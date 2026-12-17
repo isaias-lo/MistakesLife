@@ -1475,6 +1475,15 @@ namespace MistakesLife.Unity
                         CallChanged?.Invoke();
                     }
                 },
+                appId =>
+                {
+                    // Con control parental: la carta para pedir permiso la abre la vida, con el celular cerrado.
+                    if (_presenter!.AskParentForApp(appId))
+                    {
+                        Close();
+                        CallChanged?.Invoke();
+                    }
+                },
                 figure => photos.Of(figure)), page, appId);
         }
 

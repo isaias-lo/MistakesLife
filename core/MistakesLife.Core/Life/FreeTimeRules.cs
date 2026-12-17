@@ -45,6 +45,7 @@ namespace MistakesLife.Core.Life
 
             var scope = new EventScope(world, content, character, null, readOnly: true);
             var takes = new List<FreeTimeLine>();
+            var gives = new List<FreeTimeLine>();
             foreach (FreeTimeCauseDefinition cause in rules.Causes)
             {
                 if (cause.CompiledAmount == null || (cause.CompiledConditions != null && !cause.CompiledConditions.IsTrue(scope)))
@@ -57,9 +58,13 @@ namespace MistakesLife.Core.Life
                 {
                     takes.Add(new FreeTimeLine(cause.Id, cause.Icon, -amount));
                 }
+                else if (amount < 0)
+                {
+                    // Una causa con cuanto negativo devuelve tiempo (dejar las redes, Vitrina parte 3).
+                    gives.Add(new FreeTimeLine(cause.Id, cause.Icon, -amount));
+                }
             }
 
-            var gives = new List<FreeTimeLine>();
             int month = world.Date.Month;
             foreach (ActiveChoice choice in HouseholdChoiceRules.Active(world, content, character))
             {

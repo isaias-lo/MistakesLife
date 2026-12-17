@@ -128,6 +128,7 @@
   "uniones_civiles": ["union.chile.matrimonio", "union.chile.auc"],
   "leyes": {
     "ley.mayoria_edad": 18,
+    "ley.edad_consentimiento_datos": 14,
     "ley.edad_voto": 18,
     "ley.voto_obligatorio": true,
     "ley.elecciones_mes": 11,
@@ -152,7 +153,8 @@
       { "id": "tiempo.hijos_chicos", "icono": "🍼", "condiciones": "jugador.hijos_en_casa_entre(0, 5) > 0", "cuanto": "2 + 2 * jugador.hijos_en_casa_entre(0, 5)" },
       { "id": "tiempo.hijos_colegio", "icono": "🧒", "condiciones": "jugador.hijos_en_casa_entre(6, 13) > 0", "cuanto": "jugador.hijos_en_casa_entre(6, 13)" },
       { "id": "tiempo.casa", "icono": "🏠", "condiciones": "jugador.tiene('vive_independiente')", "cuanto": "si(jugador.vive_con_pareja, 2, 3)" },
-      { "id": "tiempo.salud", "icono": "🩺", "condiciones": "jugador.salud < 40", "cuanto": "2" }
+      { "id": "tiempo.salud", "icono": "🩺", "condiciones": "jugador.salud < 40", "cuanto": "2" },
+      { "id": "tiempo.sin_redes", "icono": "📵", "condiciones": "jugador.tiene('vitrina.desconectado')", "cuanto": "-1" }
     ]
   },
   "economia": {

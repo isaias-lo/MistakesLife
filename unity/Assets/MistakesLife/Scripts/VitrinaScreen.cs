@@ -51,8 +51,9 @@ namespace MistakesLife.Unity
         public sealed class Frame
         {
             public Frame(RectTransform body, LifePresenter presenter, Action<string, bool> prepare, Action<Page, string> open,
-                Action downloaded, Action<string> askToLie, Func<HomeMemberView, Texture> photo)
+                Action downloaded, Action<string> askToLie, Action<string> askParent, Func<HomeMemberView, Texture> photo)
             {
+                AskParent = askParent;
                 Body = body;
                 Presenter = presenter;
                 Prepare = prepare;
@@ -78,6 +79,9 @@ namespace MistakesLife.Unity
 
             /// <summary>Quiere bajarla sin la edad: se cierra el celular y la vida abre la carta.</summary>
             public Action<string> AskToLie { get; }
+
+            /// <summary>Con control parental: se cierra el celular y la vida abre la carta para pedirle permiso a tu mamá o tu papá.</summary>
+            public Action<string> AskParent { get; }
 
             /// <summary>La foto carnet de una figura, para las caras redondas.</summary>
             public Func<HomeMemberView, Texture> Photo { get; }
@@ -270,6 +274,9 @@ namespace MistakesLife.Unity
                 UiFactory.Label(frame.Body, app.Reason, TextSize.Body, Theme.VitrinaInk, FontStyles.Bold);
             }
 
+            // Lo que puedes hacer va arriba, como en una tienda real: bajar, pedir permiso, crear la cuenta igual o borrarla.
+            AppAction(frame, app);
+
             RectTransform asks = Card(frame.Body, "Lo que pide", 26);
             Kicker(asks, presenter.Text("ui.vitrina.lo_que_pide"));
             foreach (VitrinaRequirementView requirement in app.Requirements)
@@ -289,15 +296,43 @@ namespace MistakesLife.Unity
                 PeopleLine(frame, frame.Body, app, null);
             }
 
-            Space(frame.Body, 8f);
+            if (app.Reviews.Count > 0)
+            {
+                Kicker(frame.Body, presenter.Text("ui.vitrina.resenas"));
+                foreach (VitrinaReviewView review in app.Reviews)
+                {
+                    Review(frame, review);
+                }
+            }
+        }
+
+        /// <summary>Lo que puedes hacer con la app, según lo que dice la tienda.</summary>
+        private static void AppAction(Frame frame, VitrinaAppView app)
+        {
+            LifePresenter presenter = frame.Presenter;
             if (app.Status == AppStoreStatus.Installed)
             {
+                // Solo "La tienes" con su marca: la frase larga repetía lo mismo (revisión crítica, punto 7).
                 StatusLine(frame.Body, app);
-                Muted(frame.Body, presenter.Text("ui.vitrina.la_tienes")).alignment = TextAlignmentOptions.Center;
+                if (app.CanUninstall)
+                {
+                    // Lo que cambia se lee antes de tocar (idea 10): borrar una red da ánimo y tiempo libre.
+                    Muted(frame.Body, app.UninstallNote);
+                    Outlined(frame.Body, presenter.Text("ui.vitrina.borrar"), () =>
+                    {
+                        presenter.UninstallApp(app.AppId);
+                        Sounds.Play(Sound.PencilTap);
+                        frame.Downloaded();
+                    });
+                }
             }
-            else if (app.CanDownload)
+            else if (app.CanDownload || app.NeedsPermission)
             {
                 Download(frame, frame.Body, app);
+                if (app.ParentNote.Length > 0)
+                {
+                    Muted(frame.Body, app.ParentNote).alignment = TextAlignmentOptions.Center;
+                }
             }
             else if (app.CanLie)
             {
@@ -308,14 +343,52 @@ namespace MistakesLife.Unity
             else
             {
                 StatusLine(frame.Body, app);
-                string why = app.Status == AppStoreStatus.NeedsAccount ? presenter.Text("ui.vitrina.abre_cuenta") : presenter.Text("ui.vitrina.revisa_edad");
+                string why = app.Status == AppStoreStatus.NeedsAccount ? presenter.Text("ui.vitrina.abre_cuenta")
+                    : app.ParentNote.Length > 0 ? app.ParentNote
+                    : presenter.Text("ui.vitrina.revisa_edad");
                 Muted(frame.Body, why).alignment = TextAlignmentOptions.Center;
             }
         }
 
+        /// <summary>Una reseña de tu gente: su cara, quién es, sus estrellas (llenas y vacías) y lo que dice.</summary>
+        private static void Review(Frame frame, VitrinaReviewView review)
+        {
+            RectTransform card = Card(frame.Body, "Reseña", 22);
+            RectTransform row = Row(card, "Cara y estrellas", 18f);
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.childForceExpandWidth = false;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            Avatar(frame, row, review.Person);
+            RectTransform who = UiFactory.Column(row, "Quién", 0, 6);
+            who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            string name = review.Person.Relation.Length > 0 ? review.Person.Relation : FirstName(review.Person.Name);
+            UiFactory.Label(who, name, TextSize.Body, Theme.VitrinaInk, FontStyles.Bold);
+            RectTransform stars = Row(who, "Estrellas", 4f);
+            stars.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            for (int i = 1; i <= 5; i++)
+            {
+                Icons.Place(stars, i <= review.Stars ? "vitrina.estrella" : "vitrina.estrella.vacia", StarSize, i <= review.Stars ? Theme.VitrinaAccent : Theme.VitrinaMuted);
+            }
+
+            UiFactory.Label(card, "\u201C" + review.Text + "\u201D", TextSize.Body, Theme.VitrinaInk);
+        }
+
+        private const float StarSize = 30f;
+
         /// <summary>El botón Bajar, en el color de Vitrina. Al bajarla vuelve al celular, donde se descarga a la vista.</summary>
         private static void Download(Frame frame, RectTransform parent, VitrinaAppView app)
         {
+            if (app.NeedsPermission && !app.Refused)
+            {
+                // Control parental (idea 7): la descarga le llega a tu mamá o tu papá; se pide en una carta.
+                UiFactory.MakeButton(parent, frame.Presenter.Text("ui.vitrina.pedir_permiso", app.Parent), Theme.VitrinaAccent, Theme.VitrinaAccentInk, () =>
+                {
+                    Sounds.Play(Sound.PencilTap);
+                    frame.AskParent(app.AppId);
+                });
+                return;
+            }
+
             if (!app.CanDownload)
             {
                 StatusLine(parent, app);
@@ -335,7 +408,7 @@ namespace MistakesLife.Unity
         /// <summary>"La tienes" con su marca, "Bajar" o "Desde los 13" con candado: lo que dice la tienda, centrado.</summary>
         private static TextMeshProUGUI StatusLine(Transform parent, VitrinaAppView app)
         {
-            bool locked = app.Status == AppStoreStatus.TooYoung || app.Status == AppStoreStatus.NeedsAccount || app.Status == AppStoreStatus.NoPhone;
+            bool locked = app.Status == AppStoreStatus.TooYoung || app.Status == AppStoreStatus.NeedsAccount || app.Status == AppStoreStatus.NoPhone || app.Refused;
             bool installed = app.Status == AppStoreStatus.Installed;
             Color ink = installed ? Theme.VitrinaGood : locked ? Theme.VitrinaLocked : Theme.VitrinaAccent;
             RectTransform row = Row(parent, "Estado", 8f);

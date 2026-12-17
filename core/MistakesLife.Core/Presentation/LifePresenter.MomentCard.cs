@@ -128,7 +128,7 @@ namespace MistakesLife.Core.Presentation
                 FreeTime = FreeTime() is FreeTimeView free ? Text("ui.carta.tiempo_libre", free.Left) : string.Empty,
                 AllowsRule = monthCount == null && view.AllowsRule,
                 Photo = NightPhotoCard(world, definition, person),
-                AppId = pending.EventId == Devices.AppStoreRules.LieEventId ? Devices.AppStoreRules.AskedApp(player) ?? string.Empty : definition.App ?? string.Empty,
+                AppId = pending.EventId.StartsWith("evento.vitrina.", StringComparison.Ordinal) ? Devices.AppStoreRules.CardApp(player) ?? definition.App ?? string.Empty : definition.App ?? string.Empty,
                 Choices = choices,
             };
         }

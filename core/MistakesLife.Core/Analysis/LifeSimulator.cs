@@ -670,7 +670,7 @@ namespace MistakesLife.Core.Analysis
         {
             foreach (Devices.AppSuggestion suggestion in Devices.AppStoreRules.Suggestions(session.World, session.Content, session.World.Player))
             {
-                if (suggestion.FromLife)
+                if (suggestion.FromLife && Devices.AppStoreRules.Supervisor(session.World, session.Content, session.World.Player) == null)
                 {
                     session.DownloadApp(suggestion.AppId);
                 }

@@ -49,7 +49,8 @@ namespace MistakesLife.Core.Characters
 
         public GameDate BirthDate { get; }
 
-        public Personality Personality { get; }
+        /// <summary>Su forma de ser. Solo las pruebas la cambian (para no depender de la semilla).</summary>
+        public Personality Personality { get; internal set; }
 
         public Stats Stats { get; }
 
