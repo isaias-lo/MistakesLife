@@ -5166,7 +5166,9 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "el id de una foto empieza con 'foto.'."));
                 }
 
-                if (photo.OnJournal.Count == 0)
+                // La foto de la noche (D8-E2d-2) nace en su propio momento: no necesita línea del diario.
+                bool nightPhoto = _countries.Values.Any(c => c.Night?.Photo == photo.Id);
+                if (photo.OnJournal.Count == 0 && !nightPhoto)
                 {
                     _errors.Add(new ContentError(where, "falta al_anotar: una foto nace de algo que le pasó al jugador."));
                 }

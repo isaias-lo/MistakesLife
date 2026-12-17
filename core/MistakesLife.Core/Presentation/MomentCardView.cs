@@ -30,6 +30,11 @@ namespace MistakesLife.Core.Presentation
         public bool AllowsRule { get; internal set; }
 
         /// <summary>
+        /// La foto en 3D que se decide en la carta (la foto de la noche, D8-E2d-2), o null.
+        /// </summary>
+        public YearPhotoView? Photo { get; internal set; }
+
+        /// <summary>
         /// El sello del lugar donde pasa, para un momento en persona (idea de la ronda 2 del hilo de
         /// pantallas sin vida, 12-12-2026): los lugares de los paquetes se juntan en seis sellos
         /// (<see cref="MomentSeals"/>). Vacío si el momento no tiene lugar.

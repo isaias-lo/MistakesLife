@@ -105,6 +105,9 @@ namespace MistakesLife.Unity
         /// <summary>Las fotos carnet de la gente de Flechazo (perfiles y matches); se arman la primera vez.</summary>
         private PeoplePhotos? _peoplePhotos;
 
+        /// <summary>Las fotos 3D de Instante (la del carrete en el bar), sacadas una vez cada una.</summary>
+        private YearPhotos? _instantPhotos;
+
         /// <summary>Las personas recortadas, sin fondo, para ponerlas sobre la miniatura de un video de MiTubo.</summary>
         private PeoplePhotos? _cutouts;
 
@@ -208,6 +211,17 @@ namespace MistakesLife.Unity
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             DrawMiTubo(page, videoKey);
+        }
+
+        /// <summary>Solo para las capturas: abre Instante en una página; con <paramref name="asBoss"/>, el perfil como lo ve tu jefe o jefa.</summary>
+        public void ShowInstante(LifePresenter presenter, InstanteScreen.Page page, bool asBoss)
+        {
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            InstanteScreen.AsBossForCapture = asBoss;
+            DrawInstante(page);
         }
 
         /// <summary>Solo para las capturas: el id del correo que se abre al mostrar el buzón (null = el buzón).</summary>
@@ -1332,7 +1346,9 @@ namespace MistakesLife.Unity
                 },
                 DrawInstante,
                 () => Changed?.Invoke(),
-                DrawConversation), page);
+                DrawConversation,
+                scene => (_instantPhotos ??= new YearPhotos(_parent)).Get(scene),
+                id => (_peoplePhotos ??= new PeoplePhotos(_parent)).Of(_presenter!, id)), page);
         }
 
         /// <summary>Flechazo, la app de citas: se dibuja en <see cref="FlechazoScreen"/>, con sus colores del modo del juego.</summary>

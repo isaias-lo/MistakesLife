@@ -142,7 +142,9 @@ namespace MistakesLife.Core.Tests
                 LifeSession session = Adult(seed);
                 Run(session.World, "jugador.salir_de_noche('tarde')");
                 Run(session.World, "jugador.volver_de_noche('vuelta.quedarse')");
-                Assert.Equal(string.Empty, session.World.Player.NightStep);
+
+                // Llega bien: a lo más queda la foto de la noche por subir (D8-E2d-2).
+                Assert.Contains(session.World.Player.NightStep, new[] { string.Empty, NightRules.PhotoStep });
             }
         }
 
