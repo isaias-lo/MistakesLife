@@ -179,6 +179,15 @@ namespace MistakesLife.Unity
         private TextMeshProUGUI _dateLabel = null!;
         private TextMeshProUGUI _yearLabel = null!;
         private PlayerPortrait _portrait = null!;
+
+        /// <summary>Configuración (P3a): se abre desde la portada y desde Pausa.</summary>
+        private SettingsScreen _settings = null!;
+
+        /// <summary>Pausa (opción A del 14-12-2026): guardado, interruptores rápidos, Configuración y salir al menú.</summary>
+        private PauseScreen _pause = null!;
+
+        /// <summary>El botón Pausa de la tira de la fecha y su palabra.</summary>
+        private TextMeshProUGUI _pauseLabel = null!;
         private PlayerPortrait? _pastPortrait;
 
         /// <summary>Dónde se arma tu figura del pasado para su foto (lejos de los otros retratos).</summary>
@@ -229,6 +238,7 @@ namespace MistakesLife.Unity
 
         private void Start()
         {
+            Settings.Apply();
             Build();
             try
             {
@@ -241,8 +251,14 @@ namespace MistakesLife.Unity
                     CurrentLife = () => _presenter?.Snapshot(),
                 };
                 _tutorial = new Tutorial(_safe, _content);
+                BuildSettings(_content);
                 ContinueSavedLife();
                 ShowMenu();
+                if (!Settings.FirstTimeDone)
+                {
+                    // La primera vez (idea 37): idioma, 18+ y "¿Cómo lees mejor?", encima de la portada.
+                    new FirstTimeScreen(_safe, _content).Show();
+                }
             }
             catch (System.Exception ex)
             {
@@ -253,6 +269,44 @@ namespace MistakesLife.Unity
                 Debug.LogException(ex);
             }
         }
+
+        /// <summary>Arma Configuración y Pausa, y los conecta con la portada, el tutorial y el guardado.</summary>
+        private void BuildSettings(ContentDatabase content)
+        {
+            _settings = new SettingsScreen(_safe, content)
+            {
+                CurrentLife = () => _presenter,
+                HelpChosen = () => _tutorial!.Show(),
+                Closed = () =>
+                {
+                    // Lo de atrás se vuelve a dibujar con lo elegido (la letra, los íconos).
+                    if (_presenter != null && _menu != null && !_menu.IsOpen)
+                    {
+                        Refresh();
+                    }
+                },
+            };
+            _menu!.SettingsChosen = () => _settings.Show();
+            _pause = new PauseScreen(_safe, _portrait)
+            {
+                SaveLife = Save,
+                OpenSettings = () => _settings.Show(),
+                OpenHelp = () => _tutorial!.Show(),
+                ExitToMenu = ShowMenu,
+            };
+        }
+
+        /// <summary>Abre Configuración en una pestaña (0 a 3), para las capturas.</summary>
+        public void OpenSettingsForCapture(int tab) => _settings.Show(tab);
+
+        /// <summary>Abre la hoja del sonido de cada app, para las capturas.</summary>
+        public void OpenAppSoundsForCapture() => _settings.ShowAppSounds();
+
+        /// <summary>Abre Pausa, para las capturas.</summary>
+        public void OpenPauseForCapture() => _pause.Show(_presenter!);
+
+        /// <summary>Abre una pregunta de la primera vez (1 a 3), para las capturas.</summary>
+        public void OpenFirstTimeForCapture(int step) => new FirstTimeScreen(_safe, _content!).Show(step);
 
         /// <summary>
         /// Solo para las capturas automáticas (SceneCaptures): arma la pantalla con una vida
@@ -271,6 +325,7 @@ namespace MistakesLife.Unity
                 CurrentLife = () => _presenter?.Snapshot(),
             };
             _tutorial = new Tutorial(_safe, content);
+            BuildSettings(content);
             _presenter = life;
             ReloadJournal();
             Refresh();
@@ -1112,13 +1167,49 @@ namespace MistakesLife.Unity
             row.childAlignment = TextAnchor.MiddleLeft;
             row.childControlWidth = true;
             row.childControlHeight = true;
-            row.childForceExpandWidth = true;
+            row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
+            row.spacing = 28;
+            row.padding = new RectOffset(44, 24, 8, 8);
             _dateLabel = UiFactory.Label(strip, string.Empty, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
             _dateLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _dateLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             _yearLabel = UiFactory.Label(strip, string.Empty, TextSize.Body, Theme.MutedInk, FontStyles.Normal, Face.Mono);
             _yearLabel.alignment = TextAlignmentOptions.Right;
             _yearLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            BuildPauseButton(strip);
+        }
+
+        /// <summary>
+        /// El botón Pausa, a la derecha de la tira de la fecha (boceto MA1 de la opción A, 14-12-2026): lo que es
+        /// del juego (Configuración, Cómo se juega, salir al menú) queda aquí, aparte de lo que vives.
+        /// </summary>
+        private void BuildPauseButton(RectTransform strip)
+        {
+            RectTransform button = UiFactory.Child(strip, "Pausa");
+            Image back = UiFactory.RoundedImage(button.gameObject, Theme.PauseButton);
+            Button touch = button.gameObject.AddComponent<Button>();
+            touch.targetGraphic = back;
+            touch.onClick.AddListener(() =>
+            {
+                if (_presenter != null && !_capturing)
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    _pause.Show(_presenter);
+                }
+            });
+            HorizontalLayoutGroup layout = button.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(28, 32, 14, 14);
+            layout.spacing = 14;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            button.gameObject.AddComponent<LayoutElement>().minHeight = Pieces.ButtonHeight - 16;
+            Icons.Place(button, Icons.Settings, 56f, Theme.Ink);
+            _pauseLabel = UiFactory.Label(button, string.Empty, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            _pauseLabel.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         /// <summary>Abre tu ficha (al tocar tu cara o tu nombre).</summary>
@@ -1540,6 +1631,7 @@ namespace MistakesLife.Unity
             _incomeLabel.gameObject.SetActive(_incomeLabel.text.Length > 0);
             _dateLabel.text = header.Date;
             _yearLabel.text = header.Year;
+            _pauseLabel.text = presenter.Text("ui.pausa.titulo");
             DrawFreeTimeHeader(presenter, life);
 
             _home.Show(life.Home, life.DailyPlace, life.Workplace);
@@ -2425,7 +2517,7 @@ namespace MistakesLife.Unity
             name.rectTransform.sizeDelta = new Vector2(210f, 44f);
         }
 
-        /// <summary>Abre o cierra "Más": los grupos que no caben abajo y el menú del juego.</summary>
+        /// <summary>Abre o cierra "Más": los grupos que no caben abajo (el menú del juego pasó a Pausa).</summary>
         private void ShowMore(bool show)
         {
             _more.gameObject.SetActive(show);
@@ -2477,7 +2569,6 @@ namespace MistakesLife.Unity
                 }
             }
 
-            MoreRow(Icons.Menu, presenter.Text("ui.mas.menu"), ShowMenu);
             UiFactory.MakeButton(_moreBody, presenter.Text("ui.boton.cerrar"), Theme.Option, Theme.Ink, () => ShowMore(false));
         }
 
@@ -3268,6 +3359,13 @@ namespace MistakesLife.Unity
         /// <summary>Elige un momento de la lista: primero se pregunta, todavía no se gasta la carga.</summary>
         private void AskGoBack(int moment)
         {
+            // Con "Preguntar antes de Volver al pasado" apagado en Configuración, se vuelve directo.
+            if (!Settings.AskBeforeGoBack)
+            {
+                GoBack(moment);
+                return;
+            }
+
             _confirmMoment = moment;
             Refresh();
         }
