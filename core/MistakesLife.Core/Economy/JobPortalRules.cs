@@ -23,6 +23,12 @@ namespace MistakesLife.Core.Economy
         /// <summary>Se anota cuando una empresa del portal avisa que quedaste fuera (llega como correo).</summary>
         public const string RejectionJournal = "diario.vacante.descartada";
 
+        /// <summary>
+        /// Se anota cuando el jugador cierra la franja "Mejor en la app" de la página web del portal
+        /// (idea 1 del boceto de la versión web, 14-12-2026): sale una sola vez.
+        /// </summary>
+        public const string WebBannerClosedFlag = "portal_web.franja_cerrada";
+
         /// <summary>Cuántas postulaciones guarda la búsqueda (las más viejas ya contestadas se borran).</summary>
         public const int MaxApplications = 40;
 

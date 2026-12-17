@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MistakesLife.Core.Presentation
 {
     /// <summary>Una foto que subiste a Instante.</summary>
@@ -42,5 +44,14 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si una empresa la miraría con malos ojos (cuando la ven "Todos").</summary>
         public bool WeighsOnHiring { get; }
+
+        /// <summary>La foto en 3D (el lugar donde se sacó, contigo y tu amigo más cercano), o null si es solo texto.</summary>
+        public YearPhotoView? Scene { get; internal set; }
+
+        /// <summary>Lo que comentó tu gente, en el orden en que le dio me gusta (como mucho tres).</summary>
+        public IReadOnlyList<InstantCommentView> Comments { get; internal set; } = new List<InstantCommentView>();
+
+        /// <summary>"Tu jefa, Paula, vio tu foto" si es para "Todos", pesa en una entrevista y tienes jefe; si no, vacío.</summary>
+        public string BossSaw { get; internal set; } = string.Empty;
     }
 }

@@ -42,6 +42,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Qué muestran las fotos que una empresa vería con malos ojos (para "Todos" y sin archivar). Vacía si ninguna.</summary>
         public IReadOnlyList<string> Footprint { get; }
 
+        /// <summary>
+        /// Tu jefe o jefa ("Tu jefa, Paula"), para ver tu perfil como lo ve (D8-E2d-2, idea 65): solo
+        /// las fotos para "Todos" sin archivar. Vacío si no tienes jefe que te siga.
+        /// </summary>
+        public string Boss { get; internal set; } = string.Empty;
+
         /// <summary>Cuántos avisos muestra.</summary>
         public const int MaxNotices = 20;
     }

@@ -4,6 +4,7 @@ using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Economy;
+using MistakesLife.Core.Life;
 using MistakesLife.Core.Randomness;
 using MistakesLife.Core.Time;
 using MistakesLife.Core.Worlds;
@@ -22,6 +23,19 @@ namespace MistakesLife.Core.Night
     {
         /// <summary>Paso: tiene que elegir cómo vuelve.</summary>
         public const string RideStep = "vuelta";
+
+        /// <summary>
+        /// Paso: llegó bien a la casa y tiene la foto de la noche para subir a Instante (D8-E2d-2).
+        /// Si le robaron el celular no hay foto.
+        /// </summary>
+        public const string PhotoStep = "foto";
+
+        /// <summary>
+        /// Cuánto respeto le pierde su jefe o jefa al ver la foto del carrete para "Todos".
+        /// **Estimación** (SOURCES.md): 34 % de los empleadores reprendió o despidió a alguien por lo
+        /// que subió (CareerBuilder y The Harris Poll, 2018); aquí solo baja un poco el respeto.
+        /// </summary>
+        public const int BossRespectLoss = 3;
 
         public const string Theft = "hurto";
         public const string Robbery = "asalto";
@@ -139,7 +153,7 @@ namespace MistakesLife.Core.Night
             character.NightRide = ride.Id;
             GameRandom random = world.Random.Fork("noche." + character.Id + "." + world.Date.TotalWeeks);
             string incident = Roll(random, ride, night.LateFactor);
-            character.NightStep = incident;
+            character.NightStep = incident.Length == 0 && HasPhoto(world, content, character, night) ? PhotoStep : incident;
             return incident;
         }
 
@@ -187,6 +201,41 @@ namespace MistakesLife.Core.Night
 
             return string.Empty;
         }
+
+        /// <summary>Si al llegar bien tiene la foto de la noche para subir: el país la tiene y usa Instante.</summary>
+        private static bool HasPhoto(World world, ContentDatabase content, Character character, NightDefinition night) =>
+            night.Photo != null && content.InstantPhoto(night.Photo) != null && character.Phone != null
+            && character.Phone.Has(Devices.InstanteSystem.AppId) && character.AgeInYears(world.Date) >= Devices.InstanteSystem.MinAge;
+
+        /// <summary>
+        /// Sube la foto de la noche a Instante, para "Todos" o solo para su gente, y termina la noche.
+        /// Si es para "Todos" y pesa en una entrevista, su jefe o jefa la ve y le pierde un poco de
+        /// respeto (<see cref="BossRespectLoss"/>). Devuelve quienes la vieron siendo su jefe.
+        /// </summary>
+        public static IReadOnlyList<Character> PostPhoto(World world, ContentDatabase content, Character character, bool isPublic)
+        {
+            NightDefinition night = Of(content, character) ?? throw new InvalidOperationException($"{character.Id} vive en un país sin noche.");
+            InstantPhotoDefinition photo = (night.Photo == null ? null : content.InstantPhoto(night.Photo))
+                ?? throw new InvalidOperationException("La noche de su país no tiene foto (campo foto en noche).");
+            Devices.InstanteSystem.Post(world, character, photo.Id, isPublic);
+            Finish(character);
+            if (!isPublic || !photo.WeighsOnHiring)
+            {
+                return Array.Empty<Character>();
+            }
+
+            IReadOnlyList<Character> bosses = Bosses(world, character);
+            foreach (Character boss in bosses)
+            {
+                RelationshipRules.Edit(world, boss, character).Respect -= BossRespectLoss;
+            }
+
+            return bosses;
+        }
+
+        /// <summary>Su jefe o jefa, si la ve en Instante (le llega lo que sube para "Todos").</summary>
+        public static IReadOnlyList<Character> Bosses(World world, Character character) =>
+            Devices.ChatSystem.PeopleAs(world, character, "jefe", Devices.InstanteSystem.MinAge);
 
         /// <summary>Terminó el momento de la noche: ya no espera nada.</summary>
         public static void Finish(Character character) => character.NightStep = string.Empty;

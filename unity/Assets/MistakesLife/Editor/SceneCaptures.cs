@@ -1333,6 +1333,36 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: no llegó la invitación del grupo; falta pantalla-noche-invitacion.png.");
             }
 
+            // D8-E2d-2, la foto del carrete: la carta con la foto 3D y después Instante con los comentarios y la jefa.
+            LifePresenter party = Copy();
+            RunEffect(content, party, "jugador.dar_celular()");
+            RunEffect(content, party, "jugador.instalar_app('app.instante')");
+            // Sin salir de noche por costumbre, para que la única foto sea la de esta noche.
+            party.Session.World.Player.Routine = new MistakesLife.Core.Life.Routine("libre");
+            RunEffect(content, party, "jugador.dejar_trabajo()");
+            RunEffect(content, party, "jugador.trabajar(sueldo_minimo(), 'dependiente')");
+            // Una semana en la pega, para que tenga jefa o jefe que vea la foto. Lo que llegue se contesta
+            // con la última opción (a la invitación del grupo, no ir), para que la única foto sea la de esta noche.
+            party.Session.Advance(1);
+            for (int moment = 0; moment < 20 && party.Phase == LifePhase.Choosing; moment++)
+            {
+                party.Choose(party.Session.Pending!.AvailableOptions.Count - 1);
+            }
+
+            party.Session.World.Player.NightStep = MistakesLife.Core.Night.NightRules.PhotoStep;
+            if (WaitForMoment(party, "evento.chile.noche.foto"))
+            {
+                count += CaptureScreen(content, party, false, Path.Combine(folder, "pantalla-noche-foto.png"));
+                // La primera respuesta la sube para todos: la jefa la ve y los amigos comentan.
+                party.Choose(0);
+                count += CaptureScreen(content, party, false, Path.Combine(folder, "pantalla-instante-foto-carrete.png"), phone: PhoneCapture.InstanteHome);
+                count += CaptureScreen(content, party, false, Path.Combine(folder, "pantalla-instante-ver-como-jefa.png"), phone: PhoneCapture.InstanteAsBoss);
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: no llegó la foto del carrete; falta pantalla-noche-foto.png.");
+            }
+
             // D8-E2c-2, el juicio: la citación en el correo, la audiencia con quien juzga y la sentencia.
             LifePresenter court = Copy();
             MistakesLife.Core.Characters.Character accused = court.Session.World.Player;
@@ -2546,7 +2576,19 @@ namespace MistakesLife.Unity.Editor
                 return 0;
             }
 
-            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: TeamScreen.TeamPage);
+            // Sin la app del portal, la tarjeta dice "vacante.cl · para ti hoy" (la web); después se baja.
+            int count = 0;
+            _keepVitrina = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda-web.png"), team: TeamScreen.TeamPage);
+            }
+            finally
+            {
+                _keepVitrina = false;
+            }
+
+            return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: TeamScreen.TeamPage);
         }
 
         /// <summary>
@@ -2600,7 +2642,34 @@ namespace MistakesLife.Unity.Editor
                 Settle(life, content, "carrera.software.");
             }
 
-            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + ".png"), phone: PhoneCapture.JobPortal);
+            // Sin la app (14-12-2026): Tu búsqueda abre el portal en la web, como una página sencilla.
+            // Se saca primero, antes de que las capturas bajen las apps de la vida.
+            int count = 0;
+            _keepVitrina = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web.png"), phone: PhoneCapture.JobPortal);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web-aviso.png"), phone: PhoneCapture.JobPosting);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web-postulaciones.png"), phone: PhoneCapture.JobApplications);
+                if (name == "vacante")
+                {
+                    Theme.LightMode = true;
+                    try
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web-claro.png"), phone: PhoneCapture.JobPortal);
+                    }
+                    finally
+                    {
+                        Theme.LightMode = false;
+                    }
+                }
+            }
+            finally
+            {
+                _keepVitrina = false;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + ".png"), phone: PhoneCapture.JobPortal);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-aviso.png"), phone: PhoneCapture.JobPosting);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-postulaciones.png"), phone: PhoneCapture.JobApplications);
             return count;
@@ -4173,6 +4242,9 @@ namespace MistakesLife.Unity.Editor
             MiTuboWatch,
             MiTuboProfile,
             MiTuboStudio,
+            InstanteHome,
+            InstanteProfile,
+            InstanteAsBoss,
             VitrinaForYou,
             VitrinaAll,
             VitrinaApp,
@@ -4325,6 +4397,11 @@ namespace MistakesLife.Unity.Editor
                         screen.OpenMiTuboForCapture(phone == PhoneCapture.MiTuboHome ? MiTuboScreen.Page.Home
                             : phone == PhoneCapture.MiTuboWatch ? MiTuboScreen.Page.Watch
                             : phone == PhoneCapture.MiTuboStudio ? MiTuboScreen.Page.Studio : MiTuboScreen.Page.Profile, _mituboVideo);
+                    }
+                    else if (phone == PhoneCapture.InstanteHome || phone == PhoneCapture.InstanteProfile || phone == PhoneCapture.InstanteAsBoss)
+                    {
+                        screen.OpenInstanteForCapture(phone == PhoneCapture.InstanteHome ? InstanteScreen.Page.Home : InstanteScreen.Page.Profile,
+                            phone == PhoneCapture.InstanteAsBoss);
                     }
                     else if (phone == PhoneCapture.VitrinaForYou || phone == PhoneCapture.VitrinaAll || phone == PhoneCapture.VitrinaApp)
                     {

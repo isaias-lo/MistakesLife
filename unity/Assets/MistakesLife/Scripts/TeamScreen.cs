@@ -226,7 +226,7 @@ namespace MistakesLife.Unity
             RectTransform card = Pieces.ShadowCard(_body, brand.Card, brand.Border, brand.Shadow, 0, 0);
 
             RectTransform head = UiFactory.Column(card, "Marca", 28, 0, brand.Header);
-            UiFactory.Label(head, presenter.Text("ui.busqueda.para_ti", portal.Name), TextSize.Emphasis, brand.HeaderInk, TMPro.FontStyles.Bold);
+            UiFactory.Label(head, presenter.Text("ui.busqueda.para_ti", portal.Where), TextSize.Emphasis, brand.HeaderInk, TMPro.FontStyles.Bold);
 
             RectTransform list = UiFactory.Column(card, "Avisos", 28, 0);
             // Primero los de tu carrera u oficio, después los que cumples (como "Nuevo para ti" en la app).
@@ -243,7 +243,7 @@ namespace MistakesLife.Unity
                 });
             }
 
-            UiFactory.MakeButton(card, presenter.Text("ui.busqueda.ver_avisos", portal.Postings.Count, portal.Name), brand.Accent, brand.AccentInk, () =>
+            UiFactory.MakeButton(card, presenter.Text("ui.busqueda.ver_avisos", portal.Postings.Count, portal.Where), brand.Accent, brand.AccentInk, () =>
             {
                 Sounds.Play(Sound.PencilTap);
                 OpenPortal?.Invoke(0);

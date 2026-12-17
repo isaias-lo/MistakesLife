@@ -397,6 +397,11 @@ namespace MistakesLife.Unity
             _phone.ShowMiTubo(_presenter!, page, videoKey);
         }
 
+        public void OpenInstanteForCapture(InstanteScreen.Page page, bool asBoss)
+        {
+            _phone.ShowInstante(_presenter!, page, asBoss);
+        }
+
         public void OpenPhoneForCapture(bool mail, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);

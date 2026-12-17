@@ -114,6 +114,8 @@ namespace MistakesLife.Unity
             { "llamadas", ("Figtree-ExtraBold", "Figtree-SemiBold") },
             { "flechazo", ("Fraunces-Bold", "Fraunces-SemiBold") },
             { "mercado", ("SpaceGrotesk-Bold", "SpaceGrotesk-Medium") },
+            // Las páginas web sencillas (el portal de empleo sin la app): una letra común de sitio.
+            { "web", ("Figtree-ExtraBold", "Figtree-SemiBold") },
         };
 
         /// <summary>La letra de titular (<paramref name="title"/>) o de texto de una marca, o null si no tiene propia.</summary>

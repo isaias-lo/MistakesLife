@@ -287,6 +287,9 @@ namespace MistakesLife.Core.Events
                 case "noche_paso":
                     // D8-E2: lo que espera de su última noche afuera ('vuelta', 'hurto', 'asalto', 'caida', 'choque' o '').
                     return Value.FromText(MistakesLife.Core.Night.NightRules.Step(_character));
+                case "jefe_ve_fotos":
+                    // D8-E2d-2: tiene jefe o jefa que ve en Instante lo que sube para "Todos".
+                    return Value.FromBool(MistakesLife.Core.Night.NightRules.Bosses(((EventScope)scope).World, _character).Count > 0);
                 case "noches_del_mes":
                     return Value.FromNumber(MistakesLife.Core.Night.NightRules.NightsInMonth(_character, ((EventScope)scope).World.Date));
                 case "descuidado":
@@ -2079,6 +2082,28 @@ namespace MistakesLife.Core.Events
                     ((EventScope)scope).RequireWritable("jugador." + method);
                     Economy.HomeForeclosureRules.Answer(_character);
                     return Value.Null;
+                case "subir_foto_noche":
+                    {
+                        // D8-E2d-2 (idea 38): sube la foto de la noche para 'todos' o solo para 'tuyos' y termina la noche.
+                        string who = EventScope.SingleText("jugador." + method, args);
+                        ((EventScope)scope).RequireWritable("jugador." + method);
+                        if (who != "todos" && who != "tuyos")
+                        {
+                            throw new ScriptException($"jugador.{method}('{who}'): usa 'todos' o 'tuyos' (solo tu gente).");
+                        }
+
+                        try
+                        {
+                            MistakesLife.Core.Night.NightRules.PostPhoto(((EventScope)scope).World, ((EventScope)scope).Content, _character, who == "todos");
+                        }
+                        catch (InvalidOperationException e)
+                        {
+                            throw new ScriptException($"jugador.{method}('{who}'): {e.Message}");
+                        }
+
+                        return Value.Null;
+                    }
+
                 case "terminar_noche":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador." + method);

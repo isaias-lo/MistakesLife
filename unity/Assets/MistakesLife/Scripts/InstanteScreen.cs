@@ -35,7 +35,8 @@ namespace MistakesLife.Unity
         /// <summary>Lo que el celular le presta a Instante para dibujarse.</summary>
         public sealed class Frame
         {
-            public Frame(RectTransform body, LifePresenter presenter, Action<string> prepare, Action<Page> open, Action changed, Action<int> openChat)
+            public Frame(RectTransform body, LifePresenter presenter, Action<string> prepare, Action<Page> open, Action changed, Action<int> openChat,
+                Func<YearPhotoView, Texture?>? picture = null, Func<int, Texture?>? face = null)
             {
                 Body = body;
                 Presenter = presenter;
@@ -43,7 +44,15 @@ namespace MistakesLife.Unity
                 Open = open;
                 Changed = changed;
                 OpenChat = openChat;
+                Picture = picture;
+                Face = face;
             }
+
+            /// <summary>Saca la foto 3D de una foto con lugar (la del carrete), o null si no se puede.</summary>
+            public Func<YearPhotoView, Texture?>? Picture { get; }
+
+            /// <summary>La cara de carnet de una persona, para los comentarios.</summary>
+            public Func<int, Texture?>? Face { get; }
 
             /// <summary>Donde va lo que se ve (con scroll).</summary>
             public RectTransform Body { get; }
@@ -66,6 +75,18 @@ namespace MistakesLife.Unity
         /// <summary>El texto elegido en Subir (-1 sin texto) y para quién; se recuerdan mientras eliges.</summary>
         private static int _caption;
         private static bool _public = true;
+
+        /// <summary>Si Tu perfil se ve como lo ve tu jefe o jefa (idea 65): solo lo que subiste para todos.</summary>
+        private static bool _asBoss;
+
+        /// <summary>Solo para las capturas: deja el perfil mirado como lo ve tu jefe o jefa.</summary>
+        public static bool AsBossForCapture
+        {
+            set => _asBoss = value;
+        }
+
+        /// <summary>Ancho de la cara en un comentario.</summary>
+        private const int CommentFace = 56;
 
         /// <summary>Dibuja una página de Instante.</summary>
         public static void Draw(Frame frame, Page page)
@@ -146,15 +167,16 @@ namespace MistakesLife.Unity
 
                 RectTransform card = UiFactory.Column(frame.Body, "Foto", 20, 10, Theme.InstanteCard);
                 UiFactory.Label(card, presenter.Text("ui.instante.tu_foto") + " · " + post.When, TextSize.Note, Theme.InstanteMuted, FontStyles.Bold, Face.Mono);
-                Photo(card, post.PhotoId, post.Photo, 360f);
+                Photo(frame, card, post, 360f);
                 if (post.Caption.Length > 0)
                 {
                     UiFactory.Label(card, post.Caption, TextSize.Body, Theme.InstanteInk);
                 }
 
                 UiFactory.Label(card, Audience(presenter, post.IsPublic), TextSize.Note, Theme.InstanteMuted, FontStyles.Normal, Face.Mono);
-                UiFactory.Label(card, post.LikedBy.Length > 0 ? post.LikedBy : presenter.Text("ui.instante.sin_me_gusta"), TextSize.Note,
+                UiFactory.Label(card, post.LikedBy.Length > 0 ? "♥ " + post.LikedBy : presenter.Text("ui.instante.sin_me_gusta"), TextSize.Note,
                     post.LikedBy.Length > 0 ? Theme.InstanteInk : Theme.InstanteMuted);
+                DrawComments(frame, card, post);
                 Space(frame.Body, 10f);
             }
         }
@@ -287,6 +309,28 @@ namespace MistakesLife.Unity
             UiFactory.Label(footprint, presenter.Text("ui.instante.archivar_nota"), TextSize.Note, Theme.InstanteMuted);
             Space(frame.Body, 12f);
 
+            // Idea 65: ver tu perfil como lo ve tu jefe o jefa (de "Ver como" de Facebook).
+            if (view.Boss.Length == 0)
+            {
+                _asBoss = false;
+            }
+            else
+            {
+                UiFactory.MakeButton(frame.Body, _asBoss ? presenter.Text("ui.instante.ver_como.volver") : presenter.Text("ui.instante.ver_como", view.Boss),
+                    _asBoss ? Theme.InstanteAccent : Theme.InstanteCard, _asBoss ? Theme.InstanteAccentInk : Theme.InstanteInk, () =>
+                    {
+                        _asBoss = !_asBoss;
+                        frame.Open(Page.Profile);
+                    });
+                Space(frame.Body, 12f);
+            }
+
+            if (_asBoss)
+            {
+                DrawAsBoss(frame, view);
+                return;
+            }
+
             foreach (InstantPostView post in view.Posts)
             {
                 RectTransform card = UiFactory.Column(frame.Body, "Foto", 20, 8, Theme.InstanteCard);
@@ -315,6 +359,60 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>
+        /// Lo que comentó tu gente (cara, nombre y texto) y, si es para todos y tu jefe o jefa te
+        /// sigue, el aviso de que la vio (con "!", no solo el color).
+        /// </summary>
+        private static void DrawComments(Frame frame, RectTransform card, InstantPostView post)
+        {
+            foreach (InstantCommentView comment in post.Comments)
+            {
+                RectTransform line = Row(card, "Comentario", 12);
+                line.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+                Pieces.Carnet(line, frame.Face?.Invoke(comment.PersonId), CommentFace);
+                TextMeshProUGUI words = UiFactory.Label(line, "<b>" + comment.Who + "</b> " + comment.Text, TextSize.Note, Theme.InstanteInk);
+                words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            if (post.BossSaw.Length > 0)
+            {
+                RectTransform note = UiFactory.Column(card, "La vio tu jefatura", 14, 0, Theme.InstanteNote);
+                UiFactory.Label(note, "! " + post.BossSaw, TextSize.Note, Theme.InstanteWarning, FontStyles.Bold);
+            }
+        }
+
+        /// <summary>Tu perfil como lo ve tu jefe o jefa: solo las fotos para todos sin archivar, con la foto.</summary>
+        private static void DrawAsBoss(Frame frame, InstanteView view)
+        {
+            LifePresenter presenter = frame.Presenter;
+            RectTransform banner = UiFactory.Column(frame.Body, "Como lo ve", 18, 6, Theme.InstanteNote);
+            UiFactory.Label(banner, presenter.Text("ui.instante.ver_como.aviso", view.Boss), TextSize.Note, Theme.InstanteInk, FontStyles.Bold);
+            Space(frame.Body, 10f);
+            bool any = false;
+            foreach (InstantPostView post in view.Posts)
+            {
+                if (!post.IsPublic || post.Archived)
+                {
+                    continue;
+                }
+
+                any = true;
+                RectTransform card = UiFactory.Column(frame.Body, "Foto", 20, 10, Theme.InstanteCard);
+                Photo(frame, card, post, 300f);
+                if (post.WeighsOnHiring)
+                {
+                    UiFactory.Label(card, "! " + presenter.Text("ui.instante.huella_pesa"), TextSize.Note, Theme.InstanteWarning);
+                }
+
+                Space(frame.Body, 8f);
+            }
+
+            if (!any)
+            {
+                UiFactory.Label(frame.Body, presenter.Text("ui.instante.ver_como.nada"), TextSize.Body, Theme.InstanteMuted);
+            }
+        }
+
         private static string Audience(LifePresenter presenter, bool isPublic) =>
             presenter.Text(isPublic ? "ui.instante.la_ven_todos" : "ui.instante.la_ve_tu_gente");
 
@@ -322,6 +420,21 @@ namespace MistakesLife.Unity
         /// La foto: un cuadro con marco de papel de foto, de un tono que no cambia para cada foto, y abajo
         /// lo que se ve en ella. (La imagen sacada de la escena 3D llega en una parte siguiente.)
         /// </summary>
+        private static void Photo(Frame frame, RectTransform parent, InstantPostView post, float height)
+        {
+            Texture? picture = post.Scene == null ? null : frame.Picture?.Invoke(post.Scene);
+            if (picture == null)
+            {
+                Photo(parent, post.PhotoId, post.Photo, height);
+                return;
+            }
+
+            // La foto sacada de la escena 3D (el bar con tu gente), con su marco de papel de foto.
+            RectTransform paper = UiFactory.Column(parent, "Marco de la foto", 14, 8, Theme.InstantePhotoFrame);
+            Pieces.Photo(paper, picture, false, (int)height);
+            UiFactory.Label(paper, post.Photo, TextSize.Note, Theme.InstanteCaptionInk);
+        }
+
         private static void Photo(RectTransform parent, string photoId, string what, float height)
         {
             RectTransform frame = UiFactory.Column(parent, "Marco de la foto", 14, 0, Theme.InstantePhotoFrame);
