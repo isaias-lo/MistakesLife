@@ -100,7 +100,9 @@ namespace MistakesLife.Core.Presentation
             if (place != null)
             {
                 // Idea 68 (Encontrar mi dispositivo): dónde se vio tu celular por última vez, para la denuncia.
-                notes.Add(Text("ui.noche.robo.donde_esta", T(place)));
+                // El lugar va dentro de la frase: "aquí (en el paradero)", no "aquí (En el paradero)".
+                string where = T(place);
+                notes.Add(Text("ui.noche.robo.donde_esta", where.Length == 0 ? where : char.ToLowerInvariant(where[0]) + where.Substring(1)));
             }
             if (FraudRules.HasPhoneInsurance(Session.Content, player))
             {

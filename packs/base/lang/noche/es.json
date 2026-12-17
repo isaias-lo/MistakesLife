@@ -98,5 +98,15 @@
   "ui.noche.citacion.cuando": "Se cita a las partes a audiencia en {0}.",
   "ui.noche.citacion.timbre": "Citado",
   "ui.noche.grupo.miembros": "El grupo · {0} personas",
-  "ui.noche.robo.donde_esta": "Dónde está tu celular: la última vez se vio aquí ({0}). Si lo pones en la denuncia, sirve para buscarlo."
+  "ui.noche.robo.donde_esta": "Dónde está tu celular: la última vez se vio aquí ({0}). Si lo pones en la denuncia, sirve para buscarlo.",
+  "ui.noche.barrio.etiqueta": "▲ Tu barrio de noche",
+  "ui.noche.barrio.resumen": "Te robaron o asaltaron {0} veces volviendo de noche desde que vives aquí. La última: {1}.",
+  "ui.noche.barrio.tipo.hurto": "Te robaron el celular",
+  "ui.noche.barrio.tipo.hurto_billetera": "Te sacaron la billetera",
+  "ui.noche.barrio.tipo.asalto": "Asalto",
+  "ui.noche.barrio.que_hacer": "Lo que puedes hacer",
+  "ui.noche.barrio.consejo.vuelta": "Volver en {0} desde el carrete: unos {1}, sin esperar en la calle.",
+  "ui.noche.barrio.consejo.mudarte": "Mirar arriendos en un barrio con más luz y menos paraderos solos.",
+  "ui.noche.barrio.consejo.independizarte": "Cuando te vayas de la casa, mirar barrios con más luz y menos paraderos solos.",
+  "ui.noche.barrio.boton.vuelta": "Volver en {0} de ahora en adelante"
 }
