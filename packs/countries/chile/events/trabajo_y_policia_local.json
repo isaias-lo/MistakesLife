@@ -187,7 +187,6 @@
   },
   {
     "id": "evento.chile.posesion_efectiva",
-    "importante": true,
     "condiciones": "jugador.herencia_pendiente > 0 && !causa('causa.chile.posesion_efectiva').abierta",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 52,
