@@ -14,5 +14,13 @@
     "vence_anios": 2,
     "dormir_min_semanas": 26,
     "condiciones": "!jugador.tiene_celular"
+  },
+  {
+    "id": "semilla.vitrina.un_mes_sin",
+    "tipo": "positiva",
+    "fuerza": 100,
+    "vence_anios": 1,
+    "dormir_min_semanas": 4,
+    "condiciones": "jugador.tiene('vitrina.desconectado')"
   }
 ]

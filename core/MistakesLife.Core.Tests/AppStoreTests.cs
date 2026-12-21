@@ -1,4 +1,5 @@
 using System.Linq;
+using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Devices;
 using MistakesLife.Core.Events;
@@ -21,11 +22,19 @@ namespace MistakesLife.Core.Tests
         private static Value Eval(LifeSession session, string expression) =>
             Expression.Parse(expression).Evaluate(new EventScope(session.World, session.Content, session.World.Player, null, readOnly: true));
 
-        private static LifeSession SessionAtAge(int years)
+        private static LifeSession SessionAtAge(int years, string country = "pais.chile", int parentResponsibility = 40)
         {
-            var session = new LifeSession(RepoPacks.Content, 5, "pais.chile");
+            var session = new LifeSession(RepoPacks.Content, 5, country);
             session.TimeMachine.Enabled = false;
             new WeekCycle().AdvanceWeeks(session.World, years * GameDate.WeeksPerYear + 2);
+            // Sin depender de la semilla: la mamá (o el papá) es estricta o no según la prueba.
+            Character? parent = AppStoreRules.Guardian(session.World, session.World.Player);
+            if (parent != null)
+            {
+                Personality p = parent.Personality;
+                parent.Personality = new Personality(p.Openness, parentResponsibility, p.Extraversion, p.Agreeableness, p.Neuroticism);
+            }
+
             return session;
         }
 
@@ -144,7 +153,7 @@ namespace MistakesLife.Core.Tests
         {
             var events = RepoPacks.Content.Events.Where(e => e.Id.StartsWith("evento.vitrina.")).ToList();
 
-            Assert.Equal(8, events.Count);
+            Assert.Equal(11, events.Count);
             Assert.All(events, e => Assert.False(string.IsNullOrEmpty(e.Place)));
         }
     

@@ -49,7 +49,8 @@
           "jugador.bajar_app_mintiendo('app.instante')",
           "jugador.felicidad += 2",
           "persona.carino += 1"
-        ]
+        ],
+        "condiciones": "jugador.puede_mentir_edad('app.instante')"
       }
     ]
   },
@@ -174,6 +175,78 @@
           "jugador.marcar('victima.acoso_en_linea')"
         ]
       }
+    ]
+  },
+  {
+    "id": "evento.vitrina.pedir_permiso",
+    "con": "apoderado",
+    "lugar": "lugar.casa",
+    "importante": true,
+    "condiciones": "jugador.pide_permiso_app",
+    "probabilidad_anual": 1,
+    "opciones": [
+      {
+        "texto": "opcion.vitrina.pedir_permiso.explicar",
+        "icono": "💬",
+        "tendencia": "20 + jugador.extraversion / 3",
+        "efectos": [
+          "jugador.pedir_permiso_app(10)"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.pedir_permiso.reglas",
+        "icono": "🤝",
+        "tendencia": "15 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.pedir_permiso_app(25)",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.pedir_permiso.esperar",
+        "icono": "⏳",
+        "tendencia": "10 + (100 - jugador.extraversion) / 5",
+        "efectos": [
+          "jugador.dejar_permiso_pedido()",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.vitrina.un_mes_sin",
+    "semilla": "semilla.vitrina.un_mes_sin",
+    "lugar": "lugar.casa",
+    "opciones": [
+      {
+        "texto": "opcion.vitrina.un_mes_sin.seguir",
+        "icono": "🌿",
+        "tendencia": "20 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.un_mes_sin.volver",
+        "icono": "📱",
+        "tendencia": "20 + jugador.extraversion / 3",
+        "efectos": [
+          "jugador.volver_a_bajar_red()"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.vitrina.borraste_flechazo",
+    "con": "pareja",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.tiene('vitrina.borrada.app.flechazo') && !jugador.tiene_app('app.flechazo') && jugador.pareja != nada",
+    "probabilidad_anual": 0.8,
+    "veces_maximas": 1,
+    "por_persona": true,
+    "efectos": [
+      "persona.carino += 2",
+      "persona.confianza += 2"
     ]
   }
 ]

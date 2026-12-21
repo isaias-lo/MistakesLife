@@ -65,7 +65,31 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Si le falta edad y la app no la revisa: puede poner que nació antes (con sus riesgos).</summary>
         public bool CanLie { get; }
 
-        /// <summary>Si se puede bajar ya.</summary>
-        public bool CanDownload => Status == AppStoreStatus.Available;
+        /// <summary>
+        /// Si se puede bajar ya, sin pedirle permiso a nadie. Con control parental se ve
+        /// <see cref="NeedsPermission"/> en su lugar.
+        /// </summary>
+        public bool CanDownload => Status == AppStoreStatus.Available && !NeedsPermission;
+
+        /// <summary>Si se puede borrar del celular (la tienes y no es de fábrica). Idea 10 de la parte 3.</summary>
+        public bool CanUninstall { get; set; }
+
+        /// <summary>Si se puede bajar, pero tu mamá o tu papá tiene que dar permiso (control parental, idea 7).</summary>
+        public bool NeedsPermission { get; set; }
+
+        /// <summary>Si ya te dijeron que no este año (se puede volver a pedir al cumplir otro).</summary>
+        public bool Refused { get; set; }
+
+        /// <summary>Quién da el permiso: "tu mamá" o "tu papá". Vacío si nadie te supervisa.</summary>
+        public string Parent { get; set; } = string.Empty;
+
+        /// <summary>"Tu celular tiene control parental: tu mamá aprueba lo que bajas hasta que cumplas 14." o cuándo volver a pedirla.</summary>
+        public string ParentNote { get; set; } = string.Empty;
+
+        /// <summary>Lo que cambia si la borras (si es una red: ánimo y un tiempo libre más, pero te enteras menos).</summary>
+        public string UninstallNote { get; set; } = string.Empty;
+
+        /// <summary>Hasta dos reseñas de tu gente, de quienes tienen edad para usarla (idea 2).</summary>
+        public System.Collections.Generic.IReadOnlyList<VitrinaReviewView> Reviews { get; set; } = System.Array.Empty<VitrinaReviewView>();
     }
 }

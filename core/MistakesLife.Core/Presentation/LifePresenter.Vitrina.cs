@@ -98,7 +98,81 @@ namespace MistakesLife.Core.Presentation
                 : terms != null && app.Id == terms.AppId ? terms.Brand
                 : string.Empty;
             string name = app.Id == AppStoreRules.BankAppId && brand.Length > 0 ? T(brand) : T(app.Id);
-            return new VitrinaAppView(app.Id, name, brand, T(app.Id + ".vitrina"), status, statusLabel, reason, requirements, people, AppStoreRules.CanLie(world, player, app), fromLife);
+            Character? supervisor = AppStoreRules.Supervisor(world, Session.Content, player);
+            bool needsPermission = AppStoreRules.NeedsPermission(world, Session.Content, player, app);
+            bool refused = needsPermission && AppStoreRules.Refused(world, player, app.Id);
+            if (refused)
+            {
+                statusLabel = Text("vitrina.estado.dijo_que_no", T(supervisor!.Sex == Sex.Female ? "ui.momento.madre" : "ui.momento.padre"));
+            }
+
+            return new VitrinaAppView(app.Id, name, brand, T(app.Id + ".vitrina"), status, statusLabel, reason, requirements, people, AppStoreRules.CanLie(world, Session.Content, player, app), fromLife)
+            {
+                CanUninstall = AppStoreRules.CanUninstall(Session.Content, player, app.Id),
+                NeedsPermission = needsPermission,
+                Refused = refused,
+                Parent = supervisor == null ? string.Empty : T(supervisor.Sex == Sex.Female ? "ui.momento.madre" : "ui.momento.padre"),
+                ParentNote = supervisor == null ? string.Empty
+                    : refused ? Text("ui.vitrina.dijo_que_no", age + 1)
+                    : Text("ui.vitrina.control_parental", T(supervisor.Sex == Sex.Female ? "ui.momento.madre" : "ui.momento.padre"), ConsentAge(player)),
+                UninstallNote = app.Disconnects ? T("ui.vitrina.borrar_red") : T("ui.vitrina.borrar_otra"),
+                Reviews = Reviews(app),
+            };
         }
+
+        private int ConsentAge(Character player) =>
+            player.Residence != null && Session.Content.GetCountry(player.Residence.CountryId).TryGetLaw(AppStoreRules.ConsentLaw, out Scripting.Value law)
+                ? (int)law.AsNumber(AppStoreRules.ConsentLaw)
+                : 0;
+
+        /// <summary>Cuántas reseñas de tu gente salen en la ficha de una app.</summary>
+        public const int VitrinaReviews = 2;
+
+        /// <summary>
+        /// Reseñas con cara de tu gente (idea 2): la persona que más te quiere y, al lado, la que
+        /// opina más distinto de ella (tu prima le pone 5 y tu mamá 2). Solo quienes tienen edad
+        /// para usarla. Las estrellas salen de cómo es cada uno (<see cref="AppStoreRules.ReviewStars"/>).
+        /// </summary>
+        private IReadOnlyList<VitrinaReviewView> Reviews(AppDefinition app)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            int minAge = System.Math.Max(13, app.MinAge);
+            var people = ChatSystem.Contacts(world, player)
+                .Where(c => c.AgeInYears(world.Date) >= minAge)
+                .OrderByDescending(c => RelationshipRules.Feelings(world, c, player).Affection)
+                .ThenBy(c => c.Id)
+                .Take(6)
+                .Select(c => (Person: c, Stars: AppStoreRules.ReviewStars(world, c, app)))
+                .ToList();
+            if (people.Count == 0)
+            {
+                return new List<VitrinaReviewView>();
+            }
+
+            var chosen = new List<(Character Person, int Stars)> { people[0] };
+            var other = people.Skip(1).OrderByDescending(p => System.Math.Abs(p.Stars - people[0].Stars)).FirstOrDefault();
+            if (other.Person != null && VitrinaReviews > 1)
+            {
+                chosen.Add(other);
+            }
+
+            string key = "vitrina.resena." + app.Id.Substring("app.".Length) + ".";
+            return chosen
+                .Select(p => new VitrinaReviewView(
+                    Member(p.Person, ContactRelation(player, p.Person), isPlayer: false),
+                    p.Stars,
+                    T(key + (p.Stars >= 4 ? "alta" : p.Stars == 3 ? "media" : "baja"))))
+                .ToList();
+        }
+
+        /// <summary>Borra una app desde su ficha en Vitrina (<see cref="VitrinaAppView.CanUninstall"/>).</summary>
+        public void UninstallApp(string appId) => Session.UninstallApp(appId);
+
+        /// <summary>
+        /// Con control parental (<see cref="VitrinaAppView.NeedsPermission"/>): se abre la carta para
+        /// pedirle permiso a tu mamá o tu papá. Devuelve si se abrió.
+        /// </summary>
+        public bool AskParentForApp(string appId) => Session.AskParentForApp(appId);
     }
 }

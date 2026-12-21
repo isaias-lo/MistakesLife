@@ -214,6 +214,12 @@ namespace MistakesLife.Unity
                 case "mitubo.abajo":
                     return new VectorIcon().Stroke("M7 10l5 5 5-5", 2f);
 
+                // Vitrina (parte 3): las estrellas de las reseñas de tu gente, llena y vacía (nunca solo el color).
+                case "vitrina.estrella":
+                    return new VectorIcon().Fill("M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z");
+                case "vitrina.estrella.vacia":
+                    return new VectorIcon().Stroke("M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z", 1.6f);
+
                 // Barras de la vida: dibujo blanco que va sobre el círculo de color (boceto S1Filas).
                 case "barra.felicidad":
                     return new VectorIcon().StrokeCircle(12f, 12f, 7.5f).FillCircle(9.3f, 10.3f, 1.1f).FillCircle(14.7f, 10.3f, 1.1f)

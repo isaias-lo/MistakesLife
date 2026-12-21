@@ -980,5 +980,14 @@
   "ui.plata_historia.testamento": "{0} firma su testamento {1}: su parte libre, para vos.",
   "ui.plata_historia.muere_te_eligio": "muere {0} y en su testamento te elige a vos.",
   "ui.plata_historia.administra": "{0} lo administra por vos hasta que cumplas 18.",
-  "ui.plata_historia.cumples": "Cumplís 18 y pasa a tu cuenta. Es tuyo."
+  "ui.plata_historia.cumples": "Cumplís 18 y pasa a tu cuenta. Es tuyo.",
+  "opcion.vitrina.pedir_permiso.reglas.ojo": "Es más fácil que diga que sí, pero a la noche el celular se queda fuera de tu cuarto",
+  "chat.apoderado.vitrina_permiso_si": "Bueno, te la aprobé. Pero a la noche el celular se queda en el living 😉",
+  "chat.apoderado.vitrina_permiso_si.resp.ya": "Dale",
+  "chat.apoderado.vitrina_permiso_no": "Esa app todavía no. Cuando seas más grande lo hablamos, ¿dale?",
+  "chat.apoderado.vitrina_permiso_no.resp.ya": "Bueno, está bien",
+  "vitrina.resena.vacante.alta": "Conseguí laburo postulando desde acá.",
+  "vitrina.resena.sonar.alta": "La uso todo el día, en el colectivo y en casa.",
+  "vitrina.resena.instante.baja": "Pura pose. Cada uno muestra lo lindo nomás.",
+  "vitrina.resena.mercado.media": "Útil, pero ver todo el día cómo sube y baja pone nervioso."
 }

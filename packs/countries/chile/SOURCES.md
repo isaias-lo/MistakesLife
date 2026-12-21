@@ -928,3 +928,9 @@ Lo que pasa si te roban el celular y entran a tus apps. Bocetos aprobados por Is
 - **Quién tiene canal.** **Estimación:** 12 % de los menores de 25, 6 % hasta 40, 3 % hasta 60, 1 % después; no hay cifra pública para Chile.
 - **Cómo crece un video.** **Estimación:** junta sus vistas en 4 semanas; me gusta 2-6 % de las vistas, comentarios 0,3-1 %, un suscriptor por cada 100 vistas; sube un video cada 5 semanas más o menos.
 - **Canales chicos.** Bärtl (2018): el 3 % de los canales se lleva el 85 % de las vistas; por eso los canales de tu gente parten con 8 a 2.500 suscriptores, casi todos cerca de lo mínimo.
+
+## Vitrina parte 3: control parental y dejar las redes (16-12-2026)
+
+- `ley.edad_consentimiento_datos` = 14: la Ley 21.719 de datos personales (2024, art. 16 quáter) pide el consentimiento de los papás para tratar los datos de menores de 14 años; desde los 14 el adolescente consiente por sí mismo (salvo datos sensibles). Google usa la misma edad en Chile para que alguien maneje su propia cuenta (support.google.com/accounts/answer/1350409). Antes de esa edad, el control parental (Family Link) puede pedir permiso para cada descarga.
+- Qué mamás y papás activan "pedir permiso para descargar": **estimación** (responsabilidad 60 o más, `AppStoreRules.StrictParent`); no hay cifras públicas. Que digan que sí (0,3 + amabilidad / 200, más lo que suma cómo se lo pides) también es **estimación**.
+- `tiempo.sin_redes` (un tiempo libre más al mes al borrar Instante o MiTubo) y el ánimo del momento "un mes sin": Allcott, Braghieri, Eichmeyer y Gentzkow (2020), "The Welfare Effects of Social Media", American Economic Review 110(3): 629-676. Quienes dejaron Facebook cuatro semanas ganaron cerca de una hora al día, pasaron más tiempo con su gente en persona, se sintieron algo mejor y supieron menos de las noticias. Cuánto ánimo da en el juego es **estimación**.

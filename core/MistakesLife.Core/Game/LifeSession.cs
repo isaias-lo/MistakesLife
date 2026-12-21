@@ -866,6 +866,33 @@ namespace MistakesLife.Core.Game
             Devices.AppStoreRules.Download(World, Content, World.Player, appId);
         }
 
+        /// <summary>
+        /// El jugador borra una app de su celular desde Vitrina (idea 10 de la parte 3). Si era una
+        /// red, empieza su desconexión. Ver <see cref="Devices.AppStoreRules.Uninstall"/>.
+        /// </summary>
+        public void UninstallApp(string appId)
+        {
+            RequireNoPending();
+            Devices.AppStoreRules.Uninstall(World, Content, World.Player, appId);
+        }
+
+        /// <summary>
+        /// El jugador tiene control parental y quiere bajar una app: se abre la carta para pedirle
+        /// permiso a su mamá o su papá (<see cref="Devices.AppStoreRules.PermissionEventId"/>). Devuelve si se abrió.
+        /// </summary>
+        public bool AskParentForApp(string appId)
+        {
+            RequireNoPending();
+            Devices.AppStoreRules.AskPermission(World, Content, World.Player, appId);
+            if (Events.StartNow(World, Devices.AppStoreRules.PermissionEventId))
+            {
+                return true;
+            }
+
+            Devices.AppStoreRules.ForgetPermission(World.Player);
+            return false;
+        }
+
         /// <summary>El jugador cierra la franja "Mejor en la app" de la página web del portal de empleo: no vuelve a salir.</summary>
         public void CloseJobPortalWebBanner()
         {
