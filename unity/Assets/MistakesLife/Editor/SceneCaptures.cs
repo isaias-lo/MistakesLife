@@ -714,6 +714,7 @@ namespace MistakesLife.Unity.Editor
             // La carpeta del juzgado, con un juicio por deudas que ya avanzó unas semanas.
             count += CourtFolder(content, folder);
             count += DifficultWarning(content, folder);
+            count += Childhood(content, folder);
             count += PapersFolder(content, folder);
             count += LifeLine(content, folder);
             count += ClosedFile(content, folder);
@@ -794,6 +795,9 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-1.png"), birthStep: 1);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-2.png"), birthStep: 2);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-3.png"), birthStep: 3);
+            // Desde los 18 (P4d) elegido en el paso 2, y el paso 3 que dice cuándo empieza.
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-desde-18.png"), birthStep: 6);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-desde-18-3.png"), birthStep: 7);
             // Crear tu vida (P4c): la ficha "¿Quién eres?" con un dado por fila y la lista de comunas.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-crear-tu-vida.png"), birthStep: 4);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-crear-tu-vida-comuna.png"), birthStep: 5);
@@ -3827,6 +3831,18 @@ namespace MistakesLife.Unity.Editor
         /// El aviso antes de un momento difícil (Configuración > Momentos difíciles): una vida en Chile hasta que le
         /// llega el primero (una muerte, un asalto o un diagnóstico grave), con la línea de ayuda *4141.
         /// </summary>
+        /// <summary>
+        /// Desde los 18 (P4d): una vida de Chile cuya infancia vivió el simulador. "Tu infancia en un minuto"
+        /// arriba (los recuerdos) y al final (con qué llegas a 4° medio).
+        /// </summary>
+        private static int Childhood(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 6, "pais.chile"));
+            life.Session.LiveChildhood();
+            return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-infancia.png"), childhood: 1)
+                + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-infancia-llegas.png"), childhood: 2);
+        }
+
         private static int DifficultWarning(ContentDatabase content, string folder)
         {
             var life = new LifePresenter(new LifeSession(content, 2, "pais.chile"));
@@ -4491,7 +4507,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, int firstTime = 0, string? lifeHub = null, bool story = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0)
         {
             if (!_keepVitrina)
             {
@@ -4756,6 +4772,11 @@ namespace MistakesLife.Unity.Editor
                 if (story)
                 {
                     screen.OpenStoryForCapture();
+                }
+
+                if (childhood > 0)
+                {
+                    screen.OpenChildhoodForCapture(childhood == 2);
                 }
 
                 if (firstTime > 0)
