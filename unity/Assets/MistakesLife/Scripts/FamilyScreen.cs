@@ -254,8 +254,9 @@ namespace MistakesLife.Unity
 
             Pieces.Rule(paper);
             Pieces.PaperFile(paper, lines);
-            // El timbre arriba a la derecha, sobre el nombre del servicio: no tapa ningún dato.
-            RectTransform stamp = Pieces.Stamp(paper, presenter.Text("ui.familia.ficha.timbre"), new Vector2(1f, 1f), new Vector2(-30f, -20f));
+            // El timbre abajo a la derecha, en un espacio propio bajo los datos: no tapa ninguna letra.
+            StampRoom(paper);
+            RectTransform stamp = Pieces.Stamp(paper, presenter.Text("ui.familia.ficha.timbre"), new Vector2(1f, 0f), new Vector2(-30f, 24f));
             Moves.StampHit(stamp, 0.35f);
 
             // Cómo naciste (idea 2): con quién llegaste a la casa, con sus caras.
@@ -354,7 +355,8 @@ namespace MistakesLife.Unity
                 UiFactory.Label(sheet, paper.Text, TextSize.Body, Theme.PaperInk);
                 // El timbre dice la palabra ("No llegó · a los 11"): el rojo nunca va solo.
                 Color ink = paper.Bad ? Theme.Bad : Theme.Good;
-                RectTransform stamp = Pieces.Stamp(sheet, paper.Stamp, new Vector2(1f, 1f), new Vector2(-24f, -10f), ink, Theme.StampBack, Face.Mono);
+                StampRoom(sheet);
+                RectTransform stamp = Pieces.Stamp(sheet, paper.Stamp, new Vector2(1f, 0f), new Vector2(-24f, 20f), ink, Theme.StampBack, Face.Mono);
                 Moves.StampHit(stamp, 0.35f + (0.15f * order++));
             }
 
@@ -362,6 +364,13 @@ namespace MistakesLife.Unity
         }
 
         // ─── Piezas de la pantalla ───
+
+        /// <summary>El espacio vacío al pie de un papel donde cae su timbre.</summary>
+        private static void StampRoom(Transform paper)
+        {
+            RectTransform room = UiFactory.Child(paper, "Lugar del timbre");
+            room.gameObject.AddComponent<LayoutElement>().minHeight = 96;
+        }
 
         /// <summary>Para las capturas: baja hasta un texto (el título de una parte).</summary>
         private void ScrollToTextForCapture(string text)
