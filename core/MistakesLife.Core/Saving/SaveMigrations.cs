@@ -714,6 +714,10 @@ namespace MistakesLife.Core.Saving
 
             // 118 → 119: "Qué te detiene el tiempo" (Configuración). Las partidas guardadas se leen con todo encendido.
             [118] = save => { },
+
+            // 119 → 120: la foto familiar de cada año (pantallas de tu familia). Las partidas guardadas se leen sin
+            // fotos: la del año que cumples se saca la primera semana que se juega.
+            [119] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

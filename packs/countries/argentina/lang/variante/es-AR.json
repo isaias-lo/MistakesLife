@@ -989,5 +989,20 @@
   "vitrina.resena.vacante.alta": "Conseguí laburo postulando desde acá.",
   "vitrina.resena.sonar.alta": "La uso todo el día, en el colectivo y en casa.",
   "vitrina.resena.instante.baja": "Pura pose. Cada uno muestra lo lindo nomás.",
-  "vitrina.resena.mercado.media": "Útil, pero ver todo el día cómo sube y baja pone nervioso."
+  "vitrina.resena.mercado.media": "Útil, pero ver todo el día cómo sube y baja pone nervioso.",
+  "ui.familia.nota.murio": "murió cuando tenías {0}",
+  "ui.familia.vives.con": "Vivís con {0}",
+  "ui.familia.vives.solo": "Vivís solo",
+  "ui.familia.vives.residencia": "Vivís en un hogar",
+  "ui.familia.caso.cuidado": "Cuidado personal",
+  "ui.familia.caso.cuidado.mama": "Vivís con tu mamá. Lo dejaron por escrito y el juzgado lo homologó.",
+  "ui.familia.caso.cuidado.papa": "Vivís con tu papá. Lo dejaron por escrito y el juzgado lo homologó.",
+  "ui.familia.caso.cuidado.compartido": "Vivís con los dos: cuidado compartido, un tiempo con cada uno.",
+  "ui.familia.caso.relacion.papa": "Régimen de comunicación con tu papá",
+  "ui.familia.caso.relacion.mama": "Régimen de comunicación con tu mamá",
+  "ui.familia.caso.timbre.aprobado": "Homologado · a los {0}",
+  "ui.familia.caso.pension": "Cuota alimentaria",
+  "ui.familia.caso.pension.texto": "Tu papá tiene que pagar una cuota alimentaria todos los meses para tus gastos.",
+  "ui.familia.caso.timbre.fijada": "Fijada · a los {0}",
+  "ui.familia.tu": "Vos"
 }

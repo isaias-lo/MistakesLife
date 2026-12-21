@@ -162,6 +162,7 @@ namespace MistakesLife.Core.Saving
                 InheritedHomeShare = c.InheritedHomeShare,
                 Will = WillData.From(c.Will),
                 WillDraft = WillData.From(c.WillDraft),
+                FamilyPhotos = c.FamilyPhotos.Count == 0 ? null : c.FamilyPhotos.Select(f => new FamilyPhotoData { Week = f.Date.TotalWeeks, Age = f.Age, People = f.PeopleIds.ToList(), CommuneId = f.CommuneId.Length == 0 ? null : f.CommuneId }).ToList(),
                 Inheritances = c.Inheritances.Count == 0 ? null : c.Inheritances.Select(i => new InheritanceRecordData
                 {
                     DeceasedId = i.DeceasedId,
