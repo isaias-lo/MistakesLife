@@ -382,6 +382,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.cesfam')",
      "jugador.anotar_ficha('diagnostico.depresion')",
+     "jugador.marcar('terapia.derivado')",
      "jugador.retirar_remedio('diagnostico.depresion')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.dar_licencia('diagnostico.depresion', 60)",
@@ -396,6 +397,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.consulta_particular')",
      "jugador.anotar_ficha('diagnostico.depresion')",
+     "jugador.marcar('terapia.derivado')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.dar_licencia('diagnostico.depresion', 60)",
      "jugador.salud += 9"
@@ -409,6 +411,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.consulta_particular')",
      "jugador.anotar_ficha('diagnostico.depresion')",
+     "jugador.marcar('terapia.derivado')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.dar_licencia('diagnostico.depresion', 60)",
      "jugador.salud += 9"

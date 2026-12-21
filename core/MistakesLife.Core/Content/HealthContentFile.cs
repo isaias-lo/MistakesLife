@@ -27,6 +27,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("remedios")]
         public List<MedicineDefinition> Medicines { get; set; } = new List<MedicineDefinition>();
 
+        /// <summary>La terapia con psicóloga del país (D8-4a), o null.</summary>
+        [JsonProperty("terapia")]
+        public TherapyRulesDefinition? Therapy { get; set; }
+
         [JsonProperty("riesgos")]
         public List<HealthRiskDefinition> Risks { get; set; } = new List<HealthRiskDefinition>();
     }

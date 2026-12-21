@@ -458,6 +458,9 @@ namespace MistakesLife.Core.Characters
         /// <summary>Sus licencias médicas (D8-2a), de la más antigua a la más nueva. La última puede estar en curso.</summary>
         public System.Collections.Generic.List<Health.SickLeave> SickLeaves { get; } = new System.Collections.Generic.List<Health.SickLeave>();
 
+        /// <summary>Sus terapias con psicóloga (D8-4a), de la más antigua a la más nueva. Ver <see cref="Health.TherapyRules"/>.</summary>
+        public System.Collections.Generic.List<Health.Therapy> Therapies { get; } = new System.Collections.Generic.List<Health.Therapy>();
+
         /// <summary>Su invalidez (D8-3a): la secuela, el trámite de la pensión y lo que recibe; null si no tiene.</summary>
         public Health.Disability? Disability { get; set; }
 

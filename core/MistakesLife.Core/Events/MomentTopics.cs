@@ -33,7 +33,7 @@ namespace MistakesLife.Core.Events
             ("companero", Studies), ("profe", Studies), ("apoderado", Studies),
             ("amigo", People), ("vecino", People), ("vecino_casa", People), ("companero_casa", People),
             ("conocido", People), ("rival", People), ("cualquiera", People),
-            ("medico", Health),
+            ("medico", Health), ("psicologa", Health),
             ("cobranza", Money), ("receptor", Money), ("coheredero", Money), ("corredor", Money),
         };
 

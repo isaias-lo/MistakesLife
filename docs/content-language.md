@@ -1366,6 +1366,22 @@ El paquete de un país dice en su `salud/*.json` dónde se atiende la gente y qu
 
 Pedir hora gasta una tarde libre del mes y deja la hora para dentro de `espera_semanas`. El día de la hora pasa el momento de la consulta: un evento con `"fecha": "hora_medica"`, `"con": "medico"` (el médico de tu hora) y el `lugar` del centro, que en sus efectos llama a `jugador.atender_hora()`: se paga lo que cobra ese médico con tu previsión (queda en la cartola del mes) y la consulta se anota. Si esa semana pasa otro momento, la consulta llega la siguiente; si pasan tres semanas sin llegar, la hora se pierde sin pagar. Con tres consultas con la misma persona, es tu médico de cabecera (`persona.consultas_contigo >= 3`): sus momentos le dan al jugador su conclusión, que llega por correo con la ficha adjunta.
 
+### Terapia con psicóloga (D8-4a)
+
+El objeto `"terapia"` de un archivo `salud/` del paquete de un país (Chile: `salud/terapia.json`) dice cómo se va a la psicóloga (`Health.TherapyRules`). Nada empieza solo: tu médica te deriva poniendo la marca `terapia.derivado` en la opción de la consulta (hoy, la depresión), y el momento `evento.chile.terapia.elegir` te deja elegir la forma con `jugador.empezar_terapia('terapia.ges')` o decir que no.
+
+| Campo | Qué es |
+|---|---|
+| `diagnosticos` | Los diagnósticos con que tu médica deriva (la terapia queda con el más reciente) |
+| `formas[].id` | `terapia.<algo>`; su nombre en lang y su explicación en `<id>.detalle` |
+| `formas[].pide` | Condición para poder usarla (por ejemplo, Fonasa sin tramo A para el bono). Vacía: todos |
+| `formas[].precio_mes`, `formas[].precio_sesion`, `formas[].sesiones_mes` | El mes cuesta `precio_mes + precio_sesion × sesiones_mes`, a precios de hoy |
+| `formas[].lugar` | Dónde son las sesiones |
+| `avance_por_sesion`, `freno_por_causa`, `apoyo` | Cada sesión avanza `avance_por_sesion`, menos `freno_por_causa` por cada causa del diagnóstico que sigue en tu vida, más `apoyo` si le contaste a alguien (marca `terapia.conto`); al menos 1. Con 100 es el alta |
+| `edad_psicologa` | [desde, hasta]: tu psicóloga es una persona con nombre, la misma siempre para esa forma |
+
+Al empezar cada mes se pagan las sesiones (`movimiento.terapia`); sin plata ese mes no vas (`diario.terapia.sin_plata`). Diario: `diario.terapia.empieza`, `diario.terapia.alta` (marca `terapia.alta`, +10 felicidad) y `diario.terapia.dejo` (marca `terapia.dejo`, que es la causa `causa.dejo_terapia` de la depresión: puede volver). En los momentos: `jugador.en_terapia`, `jugador.derivado_psicologa`, `jugador.terapia_forma`, `jugador.terapia_sesiones`, `jugador.terapia_avance`, y los efectos `jugador.avanzar_terapia(n)` (lo que respondes en una sesión) y `jugador.dejar_terapia()`. Las sesiones que detienen el tiempo van con `"con": "psicologa"` (también remitente de Mensajito).
+
 ### Licencias médicas (D8-2a)
 
 Un archivo `salud/` del paquete de un país puede traer `"licencias"`: cómo funcionan las licencias médicas ahí, con la ley y las cifras reales. Un país sin ese objeto todavía no da licencias (el efecto `dar_licencia` no hace nada).

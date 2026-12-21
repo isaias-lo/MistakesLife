@@ -226,6 +226,11 @@
           "id": "causa.estres_reciente",
           "si": "jugador.semanas_desde_diagnostico('diagnostico.estres') < 26",
           "por": 2.0
+        },
+        {
+          "id": "causa.dejo_terapia",
+          "si": "jugador.tiene('terapia.dejo')",
+          "por": 2.0
         }
       ]
     },

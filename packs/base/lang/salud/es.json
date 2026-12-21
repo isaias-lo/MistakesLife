@@ -58,6 +58,8 @@
   "causa.soledad.bien": "Tienes gente cerca.",
   "causa.estres_reciente": "Hace poco tuviste estrés y ansiedad.",
   "causa.estres_reciente.bien": "No has tenido estrés hace poco.",
+  "causa.dejo_terapia": "Dejaste la terapia a medias.",
+  "causa.dejo_terapia.bien": "No dejaste una terapia a medias.",
   "causa.turnos_de_noche": "Trabajas en turnos de noche.",
   "causa.turnos_de_noche.bien": "No trabajas de noche.",
   "causa.noches_afuera": "Sales mucho de noche y duermes poco.",

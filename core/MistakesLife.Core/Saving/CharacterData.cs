@@ -194,6 +194,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Sus licencias médicas (desde la versión 66 del formato).</summary>
         public List<SickLeaveData>? SickLeaves { get; set; }
 
+        /// <summary>Sus terapias con psicóloga (desde la versión 120).</summary>
+        public List<TherapyData>? Therapies { get; set; }
+
         /// <summary>Lo que espera de su última noche afuera (desde la versión 98), o null si nada.</summary>
         public string? NightStep { get; set; }
 

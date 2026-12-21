@@ -625,6 +625,11 @@ namespace MistakesLife.Core.Saving
                     Status = l.Status.ToString(), DecidedWeek = l.DecidedDate?.TotalWeeks, AppealWeek = l.AppealDate?.TotalWeeks,
                     AppealWithReport = l.AppealWithReport, PaidDays = l.PaidDays, Ended = l.Ended, WorkRelated = l.WorkRelated,
                 }).ToList(),
+                Therapies = c.Therapies.Count == 0 ? null : c.Therapies.Select(t => new TherapyData
+                {
+                    FormId = t.FormId, TherapistId = t.TherapistId, DiagnosisId = t.DiagnosisId, StartWeek = t.Start.TotalWeeks,
+                    Sessions = t.Sessions, Progress = t.Progress, EndWeek = t.End?.TotalWeeks, EndReason = t.EndReason,
+                }).ToList(),
                 NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
                 NightRide = c.NightRide.Length == 0 ? null : c.NightRide,
                 LandlordReview = c.LandlordReview.Length == 0 ? null : c.LandlordReview,

@@ -261,6 +261,14 @@ namespace MistakesLife.Core.Devices
                 case "medico":
                     ids.AddRange(Health.HealthPlaceRules.Doctors(world, character).Select(c => c.Id));
                     break;
+                case Health.TherapyRules.Sender:
+                    // D8-4a: tu psicóloga (la de tu terapia de ahora o la última).
+                    if (Health.TherapyRules.Therapist(world, character) is Character therapist)
+                    {
+                        ids.Add(therapist.Id);
+                    }
+
+                    break;
                 case "corredor":
                     ids.AddRange(Economy.HomeVisitRules.Agents(world, character).Select(c => c.Id));
                     break;
