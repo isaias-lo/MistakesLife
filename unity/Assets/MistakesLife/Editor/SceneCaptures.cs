@@ -2932,7 +2932,7 @@ namespace MistakesLife.Unity.Editor
                 player.FreeTime = null;
                 life.PublishMiTubo(new MistakesLife.Core.Devices.MiTuboDraft { CategoryId = "mitubo.cat.cocina", IdeaId = "mitubo.idea.cocina.almuerzo_barato", Title = 1, Thumbnail = 1 });
                 good = studio.Videos[studio.Videos.Count - 1];
-                good.TargetViews = 1800 + (tries * 400);
+                MistakesLife.Core.Devices.MiTuboStudioRules.SetTargetViewsForCaptures(good, 1800 + (tries * 400));
                 AdvanceSettled(life, content, 3);
                 if (good.Thread.Any(MistakesLife.Core.Devices.MiTuboAfterRules.ToReview))
                 {
@@ -2945,7 +2945,7 @@ namespace MistakesLife.Unity.Editor
                 return 0;
             }
 
-            int index = studio.Videos.IndexOf(good);
+            int index = studio.Videos.ToList().IndexOf(good);
             _mituboOwn = index.ToString(System.Globalization.CultureInfo.InvariantCulture);
             MiTuboVideoPageView? page = life.MiTuboOwnVideo(index);
             if (page == null)
@@ -2981,7 +2981,7 @@ namespace MistakesLife.Unity.Editor
             player.FreeTime = null;
             life.PublishMiTubo(new MistakesLife.Core.Devices.MiTuboDraft { CategoryId = "mitubo.cat.cocina", IdeaId = "mitubo.idea.cocina.primera_vez", Title = 0, Thumbnail = 0 });
             MistakesLife.Core.Devices.MiTuboOwnVideo fresh = studio.Videos[studio.Videos.Count - 1];
-            fresh.TargetViews = 4;
+            MistakesLife.Core.Devices.MiTuboStudioRules.SetTargetViewsForCaptures(fresh, 4);
             _mituboOwn = (studio.Videos.Count - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
             MiTuboScreen.MyVideoForCapture(false, false, -1, "compartir");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu-video-nadie.png"), phone: PhoneCapture.MiTuboMyVideo);

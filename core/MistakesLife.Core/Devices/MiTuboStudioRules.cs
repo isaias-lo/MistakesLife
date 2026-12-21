@@ -489,6 +489,12 @@ namespace MistakesLife.Core.Devices
             video.TargetViews = Math.Max(3, (int)Math.Round(reach * clicks * demand * competition * (0.4 + video.Quality) * form * luck));
         }
 
+        /// <summary>
+        /// Solo para las capturas de pantalla (Unity): fija hasta cuántas vistas llega un video, para
+        /// mostrar uno al que le fue bien sin jugar meses. Nunca se usa en una partida.
+        /// </summary>
+        public static void SetTargetViewsForCaptures(MiTuboOwnVideo video, int targetViews) => video.TargetViews = Math.Max(video.Views, targetViews);
+
         /// <summary>Cuánto más entran por el título, la miniatura y las letras grandes (1 = lo de siempre).</summary>
         internal static double Clicks(MiTuboOwnVideo video) =>
             TitleClicks[video.Title] * ThumbnailClicks[video.Thumbnail] * (video.BigText ? 1.1 : 1.0);
