@@ -3203,11 +3203,11 @@ namespace MistakesLife.Unity
                 // Tú, como eras ese día, en blanco y negro: el pasado no va a color.
                 _pastPortrait ??= new PlayerPortrait(transform, PastStudio);
                 _pastPortrait.Show(origin.Photo);
-                Pieces.PastClipping(card, _pastPortrait.Texture, string.Join(" · ", where), text);
+                Pieces.PastClipping(card, _pastPortrait.Texture, KeepTogether(string.Join(" · ", where)), text);
             }
             else
             {
-                Pieces.Clipping(card, string.Join(" · ", where), text);
+                Pieces.Clipping(card, KeepTogether(string.Join(" · ", where)), text);
             }
 
         }
