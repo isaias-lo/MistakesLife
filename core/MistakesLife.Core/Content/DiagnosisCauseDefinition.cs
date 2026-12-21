@@ -26,6 +26,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("por", Required = Required.Always)]
         public double Factor { get; set; } = 1;
 
+        /// <summary>
+        /// Si protege en vez de pesar (por menos de 1, D8-4b: lo que aprendiste en terapia). Una causa que
+        /// protege no tiene texto <c>.bien</c>: la médica la nombra con ✓ solo cuando la tienes.
+        /// </summary>
+        [JsonIgnore]
+        public bool Protects => Factor < 1;
+
         [JsonIgnore]
         public Expression? CompiledWhen { get; set; }
     }

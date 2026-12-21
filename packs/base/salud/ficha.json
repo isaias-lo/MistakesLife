@@ -231,6 +231,16 @@
           "id": "causa.dejo_terapia",
           "si": "jugador.tiene('terapia.dejo')",
           "por": 2.0
+        },
+        {
+          "id": "causa.sedentarismo",
+          "si": "jugador.riesgo('riesgo.actividad_fisica') == 'alto'",
+          "por": 1.2
+        },
+        {
+          "id": "causa.aprendio_terapia",
+          "si": "jugador.tiene('terapia.alta')",
+          "por": 0.64
         }
       ]
     },

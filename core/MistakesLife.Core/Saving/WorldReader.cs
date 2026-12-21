@@ -401,13 +401,22 @@ namespace MistakesLife.Core.Saving
 
             foreach (TherapyData data in d.Therapies ?? new List<TherapyData>())
             {
-                character.Therapies.Add(new Health.Therapy(data.FormId, data.TherapistId, data.DiagnosisId, Date(data.StartWeek))
+                var therapy = new Health.Therapy(data.FormId, data.TherapistId, data.DiagnosisId, Date(data.StartWeek))
                 {
                     Sessions = data.Sessions,
                     Progress = data.Progress,
                     End = data.EndWeek.HasValue ? Date(data.EndWeek.Value) : (GameDate?)null,
                     EndReason = data.EndReason,
-                });
+                };
+                foreach (int[] month in data.Months ?? new List<int[]>())
+                {
+                    if (month.Length == 3)
+                    {
+                        therapy.Months.Add(new Health.TherapyMonth(Date(month[0]), month[1], month[2]));
+                    }
+                }
+
+                character.Therapies.Add(therapy);
             }
 
             character.NightStep = d.NightStep ?? string.Empty;

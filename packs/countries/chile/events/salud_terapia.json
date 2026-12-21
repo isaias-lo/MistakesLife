@@ -39,20 +39,20 @@
     "condiciones": "jugador.en_terapia && jugador.terapia_sesiones >= 2",
     "probabilidad_anual": 1,
     "unico": true,
-    "lugar": "lugar.salud.chile.consulta",
+    "lugar": "lugar.salud.psicologa",
     "opciones": [
       {
         "texto": "opcion.terapia.futuro.ganas",
         "icono": "🙂",
         "tendencia": "40 + jugador.apertura / 4",
-        "efectos": ["jugador.avanzar_terapia(6)", "jugador.felicidad += 2", "persona.confianza += 3"]
+        "efectos": ["jugador.avanzar_terapia(6)", "jugador.felicidad += 2", "persona.confianza += 3", "jugador.marcar('terapia.aprendio.ganas')"]
       },
       {
         "texto": "opcion.terapia.futuro.pega",
         "icono": "💼",
         "condiciones": "jugador.trabaja",
         "tendencia": "25 + si(jugador.energia < 35, 20, 0)",
-        "efectos": ["jugador.avanzar_terapia(3)", "jugador.marcar('ley_karin.sabe')", "persona.confianza += 2"]
+        "efectos": ["jugador.avanzar_terapia(3)", "jugador.marcar('ley_karin.sabe')", "persona.confianza += 2", "jugador.marcar('terapia.aprendio.limites')"]
       },
       {
         "texto": "opcion.terapia.futuro.callar",
@@ -68,13 +68,13 @@
     "condiciones": "jugador.en_terapia && jugador.terapia_sesiones >= 6 && !jugador.tiene('terapia.conto')",
     "probabilidad_anual": 1,
     "unico": true,
-    "lugar": "lugar.salud.chile.consulta",
+    "lugar": "lugar.salud.psicologa",
     "opciones": [
       {
         "texto": "opcion.terapia.contar.si",
         "icono": "💬",
         "tendencia": "35 + jugador.extraversion / 4",
-        "efectos": ["jugador.marcar('terapia.conto')", "jugador.avanzar_terapia(3)", "persona.confianza += 2"]
+        "efectos": ["jugador.marcar('terapia.conto')", "jugador.avanzar_terapia(3)", "persona.confianza += 2", "jugador.marcar('terapia.aprendio.pedir_ayuda')"]
       },
       {
         "texto": "opcion.terapia.contar.no",
@@ -90,7 +90,7 @@
     "condiciones": "jugador.en_terapia && jugador.terapia_sesiones >= 10 && jugador.terapia_avance < 85",
     "probabilidad_anual": 1,
     "unico": true,
-    "lugar": "lugar.salud.chile.consulta",
+    "lugar": "lugar.salud.psicologa",
     "importante": true,
     "opciones": [
       {

@@ -1382,6 +1382,10 @@ El objeto `"terapia"` de un archivo `salud/` del paquete de un país (Chile: `sa
 
 Al empezar cada mes se pagan las sesiones (`movimiento.terapia`); sin plata ese mes no vas (`diario.terapia.sin_plata`). Diario: `diario.terapia.empieza`, `diario.terapia.alta` (marca `terapia.alta`, +10 felicidad) y `diario.terapia.dejo` (marca `terapia.dejo`, que es la causa `causa.dejo_terapia` de la depresión: puede volver). En los momentos: `jugador.en_terapia`, `jugador.derivado_psicologa`, `jugador.terapia_forma`, `jugador.terapia_sesiones`, `jugador.terapia_avance`, y los efectos `jugador.avanzar_terapia(n)` (lo que respondes en una sesión) y `jugador.dejar_terapia()`. Las sesiones que detienen el tiempo van con `"con": "psicologa"` (también remitente de Mensajito).
 
+D8-4b: cada forma necesita además `<id>.etiqueta` (dónde atiende: "Cesfam · GES") y `<id>.estilo` (cómo trabaja esa psicóloga), y si tiene `pide`, `<id>.pide` (por qué no la puedes usar). Las sesiones con pregunta pasan en `lugar.salud.psicologa`, que tiene su escena propia (el modelo de Blender `salida.psicologa`). Lo que aprendiste se marca con `jugador.marcar('terapia.aprendio.<algo>')`: su texto es la misma clave y queda en "Tu terapia" para siempre. Desde Salud también se elige psicóloga, se cambia a otra (lo avanzado sigue) o se deja la terapia. Cada mes queda en la tira del ánimo (sesiones y felicidad al cerrar el mes).
+
+**Causas que protegen.** Una causa de un diagnóstico con `por` menor que 1 protege en vez de pesar (por ejemplo `causa.aprendio_terapia`, por 0,64): no lleva texto `.bien`, la médica la nombra con ✓ solo cuando la tienes y no frena las sesiones de terapia.
+
 ### Licencias médicas (D8-2a)
 
 Un archivo `salud/` del paquete de un país puede traer `"licencias"`: cómo funcionan las licencias médicas ahí, con la ley y las cifras reales. Un país sin ese objeto todavía no da licencias (el efecto `dar_licencia` no hace nada).

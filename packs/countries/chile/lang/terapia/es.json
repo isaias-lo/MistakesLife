@@ -10,7 +10,6 @@
   "diario.terapia.alta": "Mi psicóloga me dio el alta. Me siento yo otra vez.",
   "diario.terapia.dejo": "Dejé de ir a la psicóloga.",
   "diario.terapia.sin_plata": "Este mes no me alcanzó para ir a la psicóloga.",
-
   "evento.chile.terapia.elegir": "Tu médica te deriva a psicóloga. Te explica que con GES te atienden en el consultorio por un copago chico, pero que hay otras formas.",
   "opcion.terapia.ges": "Pides hora con la psicóloga del consultorio, por GES.",
   "opcion.terapia.ges.corta": "Psicóloga por GES",
@@ -24,7 +23,6 @@
   "opcion.terapia.no_por_ahora": "Le dices a tu médica que lo vas a pensar. Por ahora no.",
   "opcion.terapia.no_por_ahora.corta": "No por ahora",
   "opcion.terapia.no_por_ahora.ojo": "Lo que te pasa sigue ahí",
-
   "evento.chile.terapia.pregunta.futuro": "{persona} te mira con calma: “Si en un año todo estuviera mejor, ¿qué sería lo primero que notarías?”",
   "opcion.terapia.futuro.ganas": "“Que llego a la casa con ganas de algo.”",
   "opcion.terapia.futuro.ganas.corta": "Hablar de ti",
@@ -35,7 +33,6 @@
   "opcion.terapia.futuro.callar": "“No sé. Prefiero no hablar de eso.”",
   "opcion.terapia.futuro.callar.corta": "No hablar de eso",
   "opcion.terapia.futuro.callar.ojo": "Está bien, pero avanza más lento",
-
   "evento.chile.terapia.pregunta.contar": "{persona} te pregunta si alguien de tu gente sabe que vienes a terapia. “No es obligación, pero acompaña.”",
   "opcion.terapia.contar.si": "Le dices que se lo vas a contar a alguien de confianza.",
   "opcion.terapia.contar.si.corta": "Contarle a alguien",
@@ -43,14 +40,12 @@
   "opcion.terapia.contar.si.bien": "Con alguien que te acompaña, cada sesión avanza más",
   "opcion.terapia.contar.no": "Le dices que prefieres que nadie sepa.",
   "opcion.terapia.contar.no.corta": "Que nadie sepa",
-
   "evento.chile.terapia.pregunta.seguir": "{persona} nota que hoy llegaste con pocas ganas. “Llevamos varias sesiones. ¿Cómo te has sentido viniendo?”",
   "opcion.terapia.seguir.si": "“Cuesta, pero me sirve. Sigamos.”",
   "opcion.terapia.seguir.si.corta": "Seguir aunque cueste",
   "opcion.terapia.seguir.dejar": "“Ya me siento mejor. Creo que hasta aquí no más.”",
   "opcion.terapia.seguir.dejar.corta": "Dejar la terapia",
   "opcion.terapia.seguir.dejar.ojo": "Si la dejas a medias, la depresión puede volver",
-
   "chat.psicologa.bienvenida": "Hola, te escribo de la consulta. Te espero en tu primera sesión. Cualquier cosa, me escribes por aquí.",
   "chat.psicologa.bienvenida.resp.gracias": "Gracias, ahí estaré.",
   "chat.psicologa.alta": "Hoy terminamos. Hiciste un trabajo enorme. Si algún día lo necesitas, aquí estoy.",
@@ -67,5 +62,17 @@
   "chat.pareja.terapia.resp.todo_bien": "Todo bien, no te preocupes.",
   "chat.amigo.terapia": "Oye, hace rato que no sé de ti. ¿Todo bien?",
   "chat.amigo.terapia.resp.contar": "No tan bien, pero estoy yendo a la psicóloga.",
-  "chat.amigo.terapia.resp.todo_bien": "Todo bien, mucha pega no más."
+  "chat.amigo.terapia.resp.todo_bien": "Todo bien, mucha pega no más.",
+  "lugar.salud.psicologa": "La consulta de tu psicóloga",
+  "terapia.aprendio.ganas": "Sabes qué te hace bien",
+  "terapia.aprendio.limites": "Pones límites en la pega",
+  "terapia.aprendio.pedir_ayuda": "Pides ayuda a tu gente",
+  "terapia.ges.estilo": "Escucha mucho y habla poco. Cupo en el Cesfam, sesión cada dos semanas.",
+  "terapia.bono.estilo": "Va al grano y te deja tareas para la semana. Sesión todas las semanas.",
+  "terapia.particular.estilo": "A la hora que puedas, desde tu pieza. Sin lista de espera.",
+  "terapia.ges.etiqueta": "Cesfam · GES",
+  "terapia.bono.etiqueta": "Consulta · bono Fonasa",
+  "terapia.particular.etiqueta": "Particular · en línea",
+  "terapia.bono.pide": "Solo con Fonasa B, C o D",
+  "ui.terapia.ayuda": "Llama al *4141 desde cualquier celular, gratis y a toda hora. También está Salud Responde, 600 360 7777."
 }

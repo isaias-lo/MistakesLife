@@ -30,6 +30,8 @@ namespace MistakesLife.Unity
             Room,
             Aid,
             Consult,
+            Therapy,
+            Therapists,
         }
 
         /// <summary>Alto de la foto de tu pieza, antes y ahora.</summary>
@@ -45,6 +47,10 @@ namespace MistakesLife.Unity
         private readonly Transform _studioOwner;
         private HousingPhotos? _photos;
         private RoomAidPhotos? _roomPhotos;
+        private PeoplePhotos? _people;
+
+        // Si se está preguntando "¿dejar la terapia a medias?" (D8-4b).
+        private bool _askingQuit;
 
         // La ayuda técnica cuya hoja se está mirando (D8-3b parte 3).
         private string _aidId = string.Empty;
@@ -152,6 +158,13 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            if (page == "terapia" || page == "terapia_elegir")
+            {
+                TherapyView? therapy = presenter.Therapy();
+                Open(presenter, therapy == null ? Page.Home : page == "terapia" ? Page.Therapy : Page.Therapists);
+                return;
+            }
+
             if (page == "consulta")
             {
                 Open(presenter, presenter.LastConsult() != null ? Page.Consult : Page.Home);
@@ -190,6 +203,7 @@ namespace MistakesLife.Unity
             _mailRecord = null;
             _mailLeave = null;
             _mailDisability = null;
+            _askingQuit = false;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             Redraw();
@@ -216,6 +230,7 @@ namespace MistakesLife.Unity
             _page = page;
             _doctorId = null;
             _booked = false;
+            _askingQuit = false;
             Redraw();
         }
 
@@ -297,6 +312,23 @@ namespace MistakesLife.Unity
                     }
 
                     break;
+                case Page.Therapy:
+                case Page.Therapists:
+                    TherapyView? therapy = presenter.Therapy();
+                    if (therapy == null)
+                    {
+                        DrawHome(presenter);
+                    }
+                    else if (_page == Page.Therapy)
+                    {
+                        DrawTherapy(presenter, therapy);
+                    }
+                    else
+                    {
+                        DrawTherapists(presenter, therapy);
+                    }
+
+                    break;
                 case Page.Aid:
                     DisabilityAidSheetView? sheet = presenter.DisabilityAidSheet(_aidId);
                     if (sheet != null)
@@ -365,6 +397,18 @@ namespace MistakesLife.Unity
             if (lastConsult != null)
             {
                 Pieces.Row(_body, presenter.Text("ui.consulta.titulo"), "›", lastConsult.Title + " · " + lastConsult.When, RowTone.Normal, () => Go(Page.Consult));
+            }
+
+            TherapyView? therapyRow = presenter.Therapy();
+            if (therapyRow != null)
+            {
+                RectTransform row = Pieces.Row(_body, therapyRow.Title, "›", therapyRow.Summary, therapyRow.Referred ? RowTone.Bad : RowTone.Normal,
+                    () => Go(therapyRow.Referred ? Page.Therapists : Page.Therapy));
+                if (therapyRow.Referred)
+                {
+                    // Lo que tienes pendiente se ve como tuyo: la raya amarilla.
+                    Pieces.MarkYours(row);
+                }
             }
 
             if (leave != null)
@@ -672,6 +716,151 @@ namespace MistakesLife.Unity
         /// Tu última consulta (enfermedades comunes, parte 1, boceto B): el papel con el nombre de lo
         /// que tienes, el reposo y el remedio, y abajo por qué te pasó, con lo que vio tu médico.
         /// </summary>
+        /// <summary>
+        /// "Tu terapia" (D8-4b, boceto E): la consulta de tu psicóloga por dentro (Blender), con quién vas
+        /// y cuánto avanzaste, tu ánimo mes a mes (idea 72), lo que te pesa y lo que te ayuda (ideas 73 y
+        /// 78), lo que aprendiste (idea 74) y dónde pedir ayuda. Abajo, cambiarte (idea 76) o dejarla.
+        /// </summary>
+        private void DrawTherapy(LifePresenter presenter, TherapyView view)
+        {
+            Pieces.TopBar(_top, view.Title, Back);
+            _photos ??= new HousingPhotos(_studioOwner, RoomView);
+            Pieces.Photo(_body, _photos.Get(view.RoomModel, "vivienda.casa", "media"), false, PlacePhoto);
+
+            if (view.TherapistId is int therapistId)
+            {
+                RowTone tone = view.StampBad ? RowTone.Bad : RowTone.Good;
+                Pieces.PersonHead(_body, People.Of(presenter, therapistId), false, view.TherapistName, view.TherapistLine, view.ProgressLabel,
+                    view.Progress / 100f, tone);
+            }
+
+            if (_askingQuit)
+            {
+                DrawQuitQuestion(presenter, view);
+                return;
+            }
+
+            if (view.Months.Count > 0)
+            {
+                Pieces.Section(_body, view.MonthsTitle);
+                Pieces.MoodStrip(_body, view.Months.Select(m => (MoodFace(m.Mood), m.MoodWord, m.Mood - TherapyMonthView.Middle, m.Month, m.Sessions, m.Now)).ToList());
+            }
+
+            if (view.Note.Length > 0)
+            {
+                RectTransform paper = Pieces.Record(_body, view.NoteTitle, new List<string> { view.Note }, string.Empty);
+                if (view.Stamp.Length > 0)
+                {
+                    RectTransform stamp = Pieces.ReceiptStamp(paper, view.Stamp, view.StampBad);
+                    Moves.StampHit(stamp, 0.35f);
+                }
+            }
+
+            if (view.Learned.Count > 0)
+            {
+                Pieces.Section(_body, view.LearnedTitle);
+                Pieces.CauseList(_body, view.Learned.Select(l => (l, false)).ToList());
+            }
+
+            if (view.Causes.Count > 0)
+            {
+                Pieces.Section(_body, view.CausesTitle);
+                Pieces.CauseList(_body, view.Causes.Select(c => (c.Text, c.Active)).ToList());
+                UiFactory.Label(_body, presenter.Text("ui.terapia.causas.nota"), TextSize.Note, Theme.MutedInk);
+            }
+
+            Pieces.Record(_body, presenter.Text("ui.terapia.ayuda.titulo"), new List<string> { view.Help }, string.Empty);
+
+            if (view.CanChange)
+            {
+                Pieces.Button(_body, presenter.Text("ui.terapia.cambiar"), ButtonKind.Secondary, () => Go(Page.Therapists),
+                    presenter.Text("ui.terapia.cambiar.nota"));
+            }
+
+            if (view.CanQuit)
+            {
+                Pieces.Button(_body, presenter.Text("ui.terapia.dejar"), ButtonKind.Secondary, () =>
+                {
+                    _askingQuit = true;
+                    Redraw();
+                }, view.QuitNote);
+            }
+        }
+
+        /// <summary>La pregunta antes de dejar la terapia a medias: lo que pasa, y seguir es lo que se destaca.</summary>
+        private void DrawQuitQuestion(LifePresenter presenter, TherapyView view)
+        {
+            Pieces.Record(_body, presenter.Text("ui.terapia.dejar.pregunta"), new List<string> { view.QuitNote }, string.Empty);
+            Pieces.Button(_body, presenter.Text("ui.terapia.dejar.no"), ButtonKind.Primary, () =>
+            {
+                _askingQuit = false;
+                Redraw();
+            });
+            Pieces.Button(_body, presenter.Text("ui.terapia.dejar.si"), ButtonKind.Urgent, () =>
+            {
+                presenter.QuitTherapy();
+                _askingQuit = false;
+                Sounds.Play(Sound.PageTurn);
+                Changed?.Invoke();
+                Redraw();
+            });
+        }
+
+        /// <summary>
+        /// Elegir a tu psicóloga (D8-4b, boceto C): cada una es una persona con cara, dónde atiende, su
+        /// estilo, la nota de sus pacientes (idea 76) y lo que cuesta. La que conviene lleva la raya
+        /// amarilla, sin palabras; la que no puedes usar se ve apagada con el porqué.
+        /// </summary>
+        private void DrawTherapists(LifePresenter presenter, TherapyView view)
+        {
+            Pieces.TopBar(_top, presenter.Text("ui.terapia.elegir.titulo"), Back);
+            if (view.Lead.Length > 0)
+            {
+                UiFactory.Label(_body, view.Lead, TextSize.Body, Theme.Ink);
+            }
+            else
+            {
+                UiFactory.Label(_body, presenter.Text("ui.terapia.cambiar.nota"), TextSize.Body, Theme.Ink);
+            }
+
+            foreach (TherapistChoiceView choice in presenter.TherapistChoices())
+            {
+                string formId = choice.FormId;
+                RectTransform card = Pieces.PersonRow(_body, People.Of(presenter, choice.PersonId), false, choice.Name, choice.Tag, -1f, RowTone.Normal, null);
+                UiFactory.Label(_body, choice.Style, TextSize.Body, Theme.MutedInk);
+                Pieces.Stars(_body, choice.Stars, presenter.Text("ui.terapia.estrellas", choice.Stars));
+                Pieces.Row(_body, choice.Price, null, choice.Why);
+                if (choice.CanChoose)
+                {
+                    string first = choice.Name.Split(' ')[0];
+                    Pieces.Button(_body, presenter.Text("ui.terapia.elegir.boton", first), choice.Recommended ? ButtonKind.Primary : ButtonKind.Secondary, () =>
+                    {
+                        presenter.ChooseTherapist(formId);
+                        Sounds.Play(Sound.PageTurn);
+                        Changed?.Invoke();
+                        _history.Clear();
+                        _page = Page.Therapy;
+                        Redraw();
+                    });
+                }
+                else
+                {
+                    Pieces.Dim(card);
+                }
+
+                if (choice.Recommended)
+                {
+                    Pieces.MarkYours(card);
+                }
+            }
+        }
+
+        /// <summary>Las fotos carnet de la gente (tu psicóloga), sacadas en su propio estudio.</summary>
+        private PeoplePhotos People => _people ??= new PeoplePhotos(_studioOwner);
+
+        /// <summary>La cara del ánimo de un mes: mal, más o menos o bien (la palabra va al lado).</summary>
+        private static string MoodFace(int mood) => mood == TherapyMonthView.Low ? "\U0001F61E" : mood == TherapyMonthView.Good ? "\U0001F642" : "\U0001F610";
+
         private void DrawConsult(LifePresenter presenter, ConsultView consult)
         {
             Pieces.TopBar(_top, presenter.Text("ui.consulta.titulo"), Back);

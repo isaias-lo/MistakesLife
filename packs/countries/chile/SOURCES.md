@@ -934,3 +934,15 @@ Lo que pasa si te roban el celular y entran a tus apps. Bocetos aprobados por Is
 - `ley.edad_consentimiento_datos` = 14: la Ley 21.719 de datos personales (2024, art. 16 quáter) pide el consentimiento de los papás para tratar los datos de menores de 14 años; desde los 14 el adolescente consiente por sí mismo (salvo datos sensibles). Google usa la misma edad en Chile para que alguien maneje su propia cuenta (support.google.com/accounts/answer/1350409). Antes de esa edad, el control parental (Family Link) puede pedir permiso para cada descarga.
 - Qué mamás y papás activan "pedir permiso para descargar": **estimación** (responsabilidad 60 o más, `AppStoreRules.StrictParent`); no hay cifras públicas. Que digan que sí (0,3 + amabilidad / 200, más lo que suma cómo se lo pides) también es **estimación**.
 - `tiempo.sin_redes` (un tiempo libre más al mes al borrar Instante o MiTubo) y el ánimo del momento "un mes sin": Allcott, Braghieri, Eichmeyer y Gentzkow (2020), "The Welfare Effects of Social Media", American Economic Review 110(3): 629-676. Quienes dejaron Facebook cuatro semanas ganaron cerca de una hora al día, pasaron más tiempo con su gente en persona, se sintieron algo mejor y supieron menos de las noticias. Cuánto ánimo da en el juego es **estimación**.
+
+## Terapia con psicóloga (D8-4a y 4b, 21-12-2026, `salud/terapia.json`, `events/salud_terapia.json`, causas de la depresión en `salud/ficha.json` de base)
+
+- GES 34, depresión desde los 15 años: atención por especialista dentro de 30 días (en el juego, "dentro del mes") y copago del 20 %: $2.440 al mes en la depresión moderada (cartilla GES 2025, Superintendencia de Salud). https://www.superdesalud.gob.cl/orientacion-en-salud/garantias-explicitas-en-salud-ges/
+- Ley Karin (Ley 21.643, 2024): acoso y violencia en el trabajo. La psicóloga la nombra si la causa es tu pega; solo deja la marca `ley_karin.sabe` para el módulo de justicia.
+- Lo que te protege de volver a tener depresión (causa `causa.aprendio_terapia`, por 0,64): Biesheuvel-Leliefeld y otros (2015), "Effectiveness of psychological interventions in preventing recurrence of depressive disorder", Journal of Affective Disorders 174: 400-410. Las terapias psicológicas bajan el riesgo de recaída (riesgo relativo 0,64).
+- No moverse (causa `causa.sedentarismo`, por 1,2): Schuch y otros (2018), "Physical Activity and Incident Depression", American Journal of Psychiatry 175(7): 631-648. Más actividad física baja la probabilidad de depresión (razón de odds 0,83; 1 / 0,83 ≈ 1,2).
+
+**ESTIMACIONES (por confirmar):**
+- Sesión de psicólogo con bono Fonasa en libre elección: ~$20.610 (arancel MLE 2025, nivel 3, por confirmar). Particular: ~$35.000 la sesión (comparadores de precios 2026, rango $25.000-45.000).
+- Sesiones al mes: GES 2 (cupos del Cesfam), bono y particular 4. Cuánto avanza cada sesión (6 de 100), cuánto frena cada causa que sigue (2) y cuánto suma contarle a tu gente (1): estimación para que una terapia dure entre 6 meses y un año, como en las guías.
+- Edad de las psicólogas (27 a 55 años) y la nota de sus pacientes (de 3 a 5 estrellas según su amabilidad): estimación.

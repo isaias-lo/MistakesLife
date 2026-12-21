@@ -864,6 +864,27 @@ namespace MistakesLife.Core.Game
             Health.DisabilityAidRules.Apply(World, Content, World.Player, aidId);
         }
 
+        /// <summary>El jugador empieza su terapia desde Salud (D8-4b), si su médica lo derivó y no eligió en el momento.</summary>
+        public void StartTherapy(string formId)
+        {
+            RequireNoPending();
+            Health.TherapyRules.Start(World, Content, World.Player, formId);
+        }
+
+        /// <summary>El jugador se cambia a la psicóloga de otra forma (D8-4b, idea 76): lo avanzado sigue.</summary>
+        public void ChangeTherapy(string formId)
+        {
+            RequireNoPending();
+            Health.TherapyRules.Change(World, Content, World.Player, formId);
+        }
+
+        /// <summary>El jugador deja su terapia a medias desde Salud (la depresión puede volver).</summary>
+        public void QuitTherapy()
+        {
+            RequireNoPending();
+            Health.TherapyRules.Quit(World, World.Player);
+        }
+
         /// <summary>El jugador pide una visita a una casa en venta de la app de casas (D7b-1b): gasta una tarde libre.</summary>
         public void ScheduleHomeVisit(string listingId)
         {

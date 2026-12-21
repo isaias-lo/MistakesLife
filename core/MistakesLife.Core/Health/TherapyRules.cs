@@ -32,6 +32,18 @@ namespace MistakesLife.Core.Health
         /// <summary>Le contaste a alguien de tu gente que vas a la psicóloga: la terapia avanza más.</summary>
         public const string SupportFlag = "terapia.conto";
 
+        /// <summary>
+        /// Lo que aprendiste en una terapia (idea 74): marcas <c>terapia.aprendio.&lt;algo&gt;</c> que dejan
+        /// las respuestas de las sesiones. Quedan para siempre; su texto es la misma clave.
+        /// </summary>
+        public const string LearnedPrefix = "terapia.aprendio.";
+
+        /// <summary>El lugar de las sesiones (D8-4b): la consulta de tu psicóloga, con su escena propia.</summary>
+        public const string Place = "lugar.salud.psicologa";
+
+        /// <summary>La forma de su escena: el modelo de Blender "salida.psicologa".</summary>
+        public const string Shape = "psicologa";
+
         /// <summary>El "con" y el remitente de Mensajito de tu psicóloga.</summary>
         public const string Sender = "psicologa";
 
@@ -48,7 +60,7 @@ namespace MistakesLife.Core.Health
         /// <summary>Cuánto sube la felicidad con el alta.</summary>
         public const int DoneHappiness = 10;
 
-        public static readonly string[] TextKeys = { PayMovement, StartJournal, DoneJournal, QuitJournal, NoMoneyJournal };
+        public static readonly string[] TextKeys = { PayMovement, StartJournal, DoneJournal, QuitJournal, NoMoneyJournal, Place };
 
         /// <summary>Las reglas de terapia del país donde vive, o null.</summary>
         public static TherapyRulesDefinition? RulesFor(ContentDatabase content, Character character) =>
@@ -152,6 +164,7 @@ namespace MistakesLife.Core.Health
             if (player.Money < cost)
             {
                 world.WriteJournal(player.Id, NoMoneyJournal);
+                therapy.Months.Add(new TherapyMonth(world.Date, 0, player.Stats.Happiness));
                 return;
             }
 
@@ -161,14 +174,58 @@ namespace MistakesLife.Core.Health
             }
 
             therapy.Sessions += form.SessionsPerMonth;
+            therapy.Months.Add(new TherapyMonth(world.Date, form.SessionsPerMonth, player.Stats.Happiness));
             Advance(world, player, therapy, form.SessionsPerMonth * PerSession(world, content, player, therapy, rules));
+        }
+
+        /// <summary>
+        /// Las causas del diagnóstico de esa terapia que hoy le pesan (las que suben el riesgo); las que
+        /// protegen (por menos de 1, como lo que aprendiste) no frenan.
+        /// </summary>
+        public static IReadOnlyList<DiagnosisCauseDefinition> Brakes(World world, ContentDatabase content, Character player, Therapy therapy)
+        {
+            DiagnosisDefinition? diagnosis = content.Diagnosis(therapy.DiagnosisId);
+            return diagnosis == null
+                ? (IReadOnlyList<DiagnosisCauseDefinition>)Array.Empty<DiagnosisCauseDefinition>()
+                : MedicalRecordRules.ActiveCauses(world, content, player, diagnosis).Where(c => c.Factor > 1).ToList();
+        }
+
+        /// <summary>Lo que aprendió en sus terapias (idea 74), en el orden en que lo aprendió.</summary>
+        public static IReadOnlyList<string> Learned(Character player) =>
+            player.Flags.Where(f => f.StartsWith(LearnedPrefix, StringComparison.Ordinal)).OrderBy(f => f, StringComparer.Ordinal).ToList();
+
+        /// <summary>Si puede cambiarse a la psicóloga de esa forma (idea 76): tiene una terapia de otra forma y esa forma es para su previsión.</summary>
+        public static bool CanChange(World world, ContentDatabase content, Character player, string formId)
+        {
+            Therapy? therapy = Current(player);
+            return therapy != null && therapy.FormId != formId && Forms(world, content, player).Any(f => f.Id == formId);
+        }
+
+        /// <summary>
+        /// Se cambia de psicóloga (idea 76, "si no hay química, te cambias"): la terapia de ahora termina
+        /// sin la marca de dejarla y empieza otra de esa forma con lo que ya avanzó y sus meses.
+        /// </summary>
+        public static Therapy Change(World world, ContentDatabase content, Character player, string formId)
+        {
+            if (!CanChange(world, content, player, formId))
+            {
+                throw new InvalidOperationException($"No puede cambiarse a la terapia {formId} ahora.");
+            }
+
+            Therapy old = Current(player)!;
+            old.End = world.Date;
+            old.EndReason = Therapy.Changed;
+            Character therapist = TherapistFor(world, content, player, formId);
+            var therapy = new Therapy(formId, therapist.Id, old.DiagnosisId, world.Date) { Progress = old.Progress };
+            therapy.Months.AddRange(old.Months);
+            player.Therapies.Add(therapy);
+            return therapy;
         }
 
         /// <summary>Cuánto avanza hoy cada sesión de esa terapia.</summary>
         public static int PerSession(World world, ContentDatabase content, Character player, Therapy therapy, TherapyRulesDefinition rules)
         {
-            DiagnosisDefinition? diagnosis = content.Diagnosis(therapy.DiagnosisId);
-            int causes = diagnosis == null ? 0 : MedicalRecordRules.ActiveCauses(world, content, player, diagnosis).Count;
+            int causes = Brakes(world, content, player, therapy).Count;
             int support = player.HasFlag(SupportFlag) ? rules.Support : 0;
             return Math.Max(1, rules.ProgressPerSession - (rules.BrakePerCause * causes) + support);
         }

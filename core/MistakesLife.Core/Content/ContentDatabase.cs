@@ -3303,7 +3303,10 @@ namespace MistakesLife.Core.Content
                 foreach (DiagnosisCauseDefinition cause in diagnosis.Causes)
                 {
                     yield return new KeyValuePair<string, string>(cause.Id, $"diagnóstico {diagnosis.Id}");
-                    yield return new KeyValuePair<string, string>(cause.Id + ".bien", $"diagnóstico {diagnosis.Id}");
+                    if (!cause.Protects)
+                    {
+                        yield return new KeyValuePair<string, string>(cause.Id + ".bien", $"diagnóstico {diagnosis.Id}");
+                    }
                 }
             }
 
@@ -3712,7 +3715,7 @@ namespace MistakesLife.Core.Content
 
                 if (TherapyRules(country.Id) is TherapyRulesDefinition therapyRules)
                 {
-                    foreach (string key in Health.TherapyRules.TextKeys.Concat(therapyRules.Forms.SelectMany(f => new[] { f.Id, f.Id + ".detalle" })))
+                    foreach (string key in Health.TherapyRules.TextKeys.Concat(therapyRules.Forms.SelectMany(f => new[] { f.Id, f.Id + ".detalle", f.Id + ".estilo", f.Id + ".etiqueta" }.Concat(f.When == null ? Array.Empty<string>() : new[] { f.Id + ".pide" }))))
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                     }

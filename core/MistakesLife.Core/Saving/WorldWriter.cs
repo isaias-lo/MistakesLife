@@ -629,6 +629,7 @@ namespace MistakesLife.Core.Saving
                 {
                     FormId = t.FormId, TherapistId = t.TherapistId, DiagnosisId = t.DiagnosisId, StartWeek = t.Start.TotalWeeks,
                     Sessions = t.Sessions, Progress = t.Progress, EndWeek = t.End?.TotalWeeks, EndReason = t.EndReason,
+                    Months = t.Months.Count == 0 ? null : t.Months.Select(m => new[] { m.Date.TotalWeeks, m.Sessions, m.Mood }).ToList(),
                 }).ToList(),
                 NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
                 NightRide = c.NightRide.Length == 0 ? null : c.NightRide,

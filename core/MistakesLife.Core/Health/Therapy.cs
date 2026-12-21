@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using MistakesLife.Core.Time;
 
 namespace MistakesLife.Core.Health
@@ -14,6 +15,9 @@ namespace MistakesLife.Core.Health
 
         /// <summary>El jugador la dejó a medias.</summary>
         public const string Quit = "dejo";
+
+        /// <summary>Se cambió a otra psicóloga (idea 76): el avance sigue en la terapia nueva.</summary>
+        public const string Changed = "cambio";
 
         public Therapy(string formId, int therapistId, string diagnosisId, GameDate start)
         {
@@ -46,8 +50,14 @@ namespace MistakesLife.Core.Health
         /// <summary>Cuándo terminó, o null si sigue.</summary>
         public GameDate? End { get; set; }
 
-        /// <summary>Cómo terminó (<see cref="Discharged"/> o <see cref="Quit"/>), o null si sigue.</summary>
+        /// <summary>Cómo terminó (<see cref="Discharged"/>, <see cref="Quit"/> o <see cref="Changed"/>), o null si sigue.</summary>
         public string? EndReason { get; set; }
+
+        /// <summary>
+        /// Cada mes de la terapia (idea 72 "cómo estás este mes"): cuántas sesiones fue y cómo estaba su
+        /// ánimo al cerrar el mes. Al cambiarse de psicóloga, los meses siguen en la terapia nueva.
+        /// </summary>
+        public List<TherapyMonth> Months { get; } = new List<TherapyMonth>();
 
         public bool Active => End == null;
     }
