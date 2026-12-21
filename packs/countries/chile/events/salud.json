@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.chile.elegir_prevision",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.edad >= 18 && jugador.tipo_trabajo == 'dependiente' && !jugador.tiene('eligio_prevision')",
     "probabilidad_anual": 1,
     "unico": true,
@@ -114,6 +115,7 @@
   },
   {
     "id": "evento.chile.enfermarse",
+    "lugar": "lugar.casa",
     "veces_maximas": 12,
     "condiciones": "jugador.edad >= 18",
     "probabilidad_anual": 0.35,

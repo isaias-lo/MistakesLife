@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.contabilidad.primer_balance",
+    "lugar": "lugar.sala_u",
     "condiciones": "jugador.estudia == 'carrera.contabilidad'",
     "peso": 100,
     "unico": true,
@@ -89,6 +90,7 @@
   },
   {
     "id": "evento.contabilidad.boleta_asado",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.estudia == 'carrera.contabilidad' && jugador.tiene('hizo_practica')",
     "peso": 30,
     "unico": true,
@@ -213,6 +215,7 @@
   },
   {
     "id": "evento.contabilidad.fiscalizacion",
+    "lugar": "lugar.trabajo",
     "semilla": "semilla.contabilidad.gasto_falso",
     "peso": 10,
     "dia_clave": true,

@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.celular.primero",
+    "lugar": "lugar.casa",
     "condiciones": "!jugador.tiene_celular && !jugador.tiene('tuvo_celular') && jugador.edad >= 8 && jugador.edad < 18",
     "probabilidad_anual": 0.45,
     "opciones": [
@@ -53,6 +54,7 @@
   },
   {
     "id": "evento.celular.pantalla",
+    "lugar": "lugar.pieza",
     "carta": true,
     "condiciones": "jugador.tiene_celular && jugador.edad >= 11 && jugador.edad < 18 && (!jugador.tiene('celular_con_reglas') || jugador.edad >= 15)",
     "probabilidad_anual": 0.35,

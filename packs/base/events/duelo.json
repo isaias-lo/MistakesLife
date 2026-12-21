@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.duelo.velorio",
+    "lugar": "lugar.casa",
     "dificil": "muerte",
     "con": "fallecido",
     "condiciones": "jugador.edad >= 10 && persona.semanas_desde_muerte <= 2 && persona.peso_duelo >= 30 && persona.lazo != 'colega' && persona.lazo != 'jefe' && persona.lazo != 'conocido' && persona.lazo != 'rival'",

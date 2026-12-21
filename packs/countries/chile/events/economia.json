@@ -88,6 +88,7 @@
   },
   {
     "id": "evento.fin_de_mes_en_rojo",
+    "lugar": "lugar.dinero",
     "condiciones": "jugador.meses_en_rojo >= 2",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 52,
@@ -138,6 +139,7 @@
   },
   {
     "id": "evento.cobranza",
+    "lugar": "lugar.dinero",
     "condiciones": "jugador.moroso",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 52,
@@ -195,6 +197,7 @@
   },
   {
     "id": "evento.oferta_tarjeta",
+    "lugar": "lugar.dinero",
     "condiciones": "jugador.trabaja && jugador.puede_pedir_tarjeta",
     "probabilidad_anual": 0.25,
     "enfriamiento_semanas": 104,
@@ -218,6 +221,7 @@
   },
   {
     "id": "evento.compra_tarjeta",
+    "lugar": "lugar.barrio.mall",
     "condiciones": "jugador.puede_cargar_tarjeta(sueldo_tipico() * 0.6)",
     "probabilidad_anual": 0.35,
     "enfriamiento_semanas": 78,
@@ -248,6 +252,7 @@
   },
   {
     "id": "evento.despido_crisis",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tiene('trabajando') && jugador.edad >= 18 && mundo.ciclo != 'economia.ciclo.normal'",
     "probabilidad_anual": 0.07,
     "enfriamiento_semanas": 52,

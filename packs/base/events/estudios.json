@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.estudios.semestre_pesado",
+    "lugar": "lugar.sala_u",
     "veces_maximas": 4,
     "condiciones": "jugador.estudia != nada && jugador.semestres_aprobados >= 1",
     "probabilidad_anual": 0.6,
@@ -33,6 +34,7 @@
   },
   {
     "id": "evento.estudios.dudas_de_carrera",
+    "lugar": "lugar.campus",
     "condiciones": "jugador.estudia != nada && jugador.semestres_aprobados <= 2",
     "probabilidad_anual": 0.6,
     "unico": true,

@@ -11,6 +11,7 @@
   },
   {
     "id": "evento.primera_palabra",
+    "lugar": "lugar.casa",
     "condiciones": "jugador.edad_semanas >= 50 && jugador.edad < 2",
     "peso": 40,
     "unico": true,
@@ -110,6 +111,7 @@
   },
   {
     "id": "evento.primer_dia_colegio",
+    "lugar": "lugar.sala",
     "condiciones": "jugador.etapa == 'etapa.chile.basica'",
     "peso": 100,
     "dia_clave": true,
@@ -137,6 +139,7 @@
   },
   {
     "id": "evento.companero_molestado",
+    "lugar": "lugar.patio",
     "condiciones": "jugador.edad >= 8 && jugador.edad < 13",
     "peso": 15,
     "unico": true,
@@ -168,6 +171,7 @@
   },
   {
     "id": "evento.prueba_dificil",
+    "lugar": "lugar.casa",
     "veces_maximas": 9,
     "regla": "regla.prueba",
     "condiciones": "jugador.edad >= 9 && jugador.edad < 18 && jugador.en_clases",
@@ -207,6 +211,7 @@
   },
   {
     "id": "evento.computador_en_casa",
+    "lugar": "lugar.casa",
     "carta": true,
     "condiciones": "jugador.edad >= 9 && jugador.edad < 14 && jugador.nivel_hogar >= 25",
     "peso": 10,
@@ -231,6 +236,7 @@
   },
   {
     "id": "evento.taller_robotica",
+    "lugar": "lugar.colegio",
     "carta": true,
     "condiciones": "jugador.edad >= 10 && jugador.edad < 14 && jugador.inteligencia >= 45",
     "peso": 8,
@@ -264,6 +270,7 @@
   },
   {
     "id": "evento.temblor_adulto",
+    "lugar": "lugar.casa",
     "carta": true,
     "condiciones": "noticia_reciente('noticia.chile.temblor', 2) && jugador.edad >= 18",
     "probabilidad_anual": 1,
@@ -314,6 +321,7 @@
   },
   {
     "id": "evento.primer_carrete",
+    "lugar": "lugar.carrete",
     "condiciones": "jugador.edad >= 15 && jugador.edad < 18",
     "peso": 12,
     "unico": true,
@@ -802,6 +810,7 @@
   },
   {
     "id": "evento.profesor_recuerda_copia",
+    "lugar": "lugar.sala",
     "veces_maximas": 1,
     "semilla": "semilla.copio_prueba_colegio",
     "peso": 10,
@@ -824,6 +833,7 @@
   },
   {
     "id": "evento.entrevista_testigo_copia",
+    "lugar": "lugar.entrevista",
     "semilla": "semilla.copio_paes",
     "peso": 10,
     "dia_clave": true,
@@ -917,6 +927,7 @@
   },
   {
     "id": "evento.fiestas_patrias",
+    "lugar": "lugar.chile.fonda",
     "condiciones": "noticia_reciente('noticia.chile.fiestas_patrias', 3) && jugador.edad >= 4",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 260,
@@ -952,6 +963,7 @@
   },
   {
     "id": "evento.robo_celular",
+    "lugar": "lugar.paradero",
     "importante": true,
     "variantes": ["evento.robo_celular.2", "evento.robo_celular.3", "evento.robo_celular.4"],
     "condiciones": "jugador.edad >= 12 && jugador.tiene_celular",
@@ -979,6 +991,7 @@
   },
   {
     "id": "evento.viaje_largo",
+    "lugar": "lugar.micro",
     "condiciones": "jugador.edad >= 18 && (jugador.estudia != nada || jugador.tiene('trabajando'))",
     "peso": 10,
     "unico": true,
@@ -1006,6 +1019,7 @@
   },
   {
     "id": "evento.trabajo_temporada",
+    "lugar": "lugar.barrio.mall",
     "condiciones": "jugador.edad >= 16 && jugador.edad < 20",
     "peso": 5,
     "unico": true,
@@ -1108,6 +1122,7 @@
   },
   {
     "id": "evento.ofrecen_pito",
+    "lugar": "lugar.plaza",
     "carta": true,
     "condiciones": "jugador.edad >= 14 && jugador.edad < 18",
     "peso": 5,
@@ -1133,6 +1148,7 @@
   },
   {
     "id": "evento.mama_se_entera",
+    "lugar": "lugar.casa",
     "semilla": "semilla.vecino_vio_pito",
     "condiciones": "jugador.madre != nada && jugador.madre.vivo",
     "peso": 10,
@@ -1158,6 +1174,7 @@
   },
   {
     "id": "evento.temporal_lluvia",
+    "lugar": "lugar.casa",
     "condiciones": "noticia_reciente('noticia.chile.sistema_frontal', 2) && jugador.edad >= 6",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 156,

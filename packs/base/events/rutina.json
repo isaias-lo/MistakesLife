@@ -173,6 +173,7 @@
   },
   {
     "id": "evento.mama_encuentra_fuente",
+    "lugar": "lugar.casa",
     "semilla": "semilla.fuente_escondida",
     "condiciones": "semilla('semilla.fuente_escondida').testigo != nada",
     "opciones": [
@@ -300,6 +301,7 @@
   },
   {
     "id": "evento.citan_apoderado_video",
+    "lugar": "lugar.colegio",
     "semilla": "semilla.video_reenviado",
     "condiciones": "jugador.madre != nada && jugador.edad < 18",
     "opciones": [

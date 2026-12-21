@@ -130,6 +130,7 @@
   },
   {
     "id": "evento.reunion_apoderados_libreta",
+    "lugar": "lugar.casa",
     "semilla": "semilla.libreta_firmada",
     "condiciones": "semilla('semilla.libreta_firmada').testigo != nada",
     "opciones": [

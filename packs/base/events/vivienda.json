@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.desalojo",
+    "lugar": "lugar.casa",
     "condiciones": "jugador.vivienda != nada && jugador.meses_en_rojo >= 4",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 26,

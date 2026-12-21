@@ -242,6 +242,7 @@
   },
   {
     "id": "evento.rival_zancadilla",
+    "lugar": "lugar.trabajo",
     "con": "rival",
     "condiciones": "persona.rencor >= 30",
     "probabilidad_anual": 0.3,
@@ -289,6 +290,7 @@
   },
   {
     "id": "evento.discusion_adolescente",
+    "lugar": "lugar.casa",
     "carta": true,
     "con": "madre",
     "condiciones": "jugador.edad >= 13 && jugador.edad < 18",
@@ -387,6 +389,7 @@
   },
   {
     "id": "evento.discusion_plata_pareja",
+    "lugar": "lugar.casa",
     "carta": true,
     "con": "pareja",
     "condiciones": "jugador.vive_con_pareja && jugador.meses_en_rojo >= 2",

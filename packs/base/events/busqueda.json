@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.busqueda.como_buscar",
+    "lugar": "lugar.casa",
     "condiciones": "jugador.tiene('buscando_trabajo') && jugador.busqueda == nada && jugador.edad >= 15 && (!jugador.titulado || jugador.busca_en != nada)",
     "probabilidad_anual": 1,
     "variantes": [
@@ -53,6 +54,7 @@
   },
   {
     "id": "evento.busqueda.cambiar_forma",
+    "lugar": "lugar.casa",
     "condiciones": "jugador.busqueda != nada && jugador.semanas_buscando >= 20 && !jugador.entrevista_pendiente && !jugador.tiene_oferta",
     "peso": 30,
     "enfriamiento_semanas": 26,
@@ -417,6 +419,7 @@
   },
   {
     "id": "evento.busqueda.cv_descubierto",
+    "lugar": "lugar.trabajo",
     "semilla": "semilla.mintio_en_cv",
     "condiciones": "jugador.trabaja && jugador.tiene('trabajando')",
     "peso": 20,

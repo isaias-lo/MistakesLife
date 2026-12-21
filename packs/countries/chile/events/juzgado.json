@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.chile.casarse",
+    "lugar": "lugar.casa",
     "importante": true,
     "con": "pareja",
     "por_persona": true,
@@ -103,6 +104,7 @@
   },
   {
     "id": "evento.chile.divorcio_audiencia_preparatoria",
+    "lugar": "lugar.juzgado",
     "condiciones": "causa_en('causa.chile.divorcio', 'audiencia_preparatoria') && jugador.conyuge != nada",
     "probabilidad_anual": 1,
     "dia_clave": true,
@@ -136,6 +138,7 @@
   },
   {
     "id": "evento.chile.divorcio_audiencia_juicio",
+    "lugar": "lugar.juzgado",
     "condiciones": "causa_en('causa.chile.divorcio', 'audiencia_juicio') && jugador.conyuge != nada",
     "probabilidad_anual": 1,
     "dia_clave": true,
@@ -209,6 +212,7 @@
   },
   {
     "id": "evento.chile.cobro_requerimiento",
+    "lugar": "lugar.casa",
     "condiciones": "causa_en('causa.chile.cobro_deuda', 'requerimiento')",
     "probabilidad_anual": 1,
     "dia_clave": true,
@@ -274,6 +278,7 @@
   },
   {
     "id": "evento.chile.cobro_embargo",
+    "lugar": "lugar.casa",
     "condiciones": "causa_en('causa.chile.cobro_deuda', 'embargo')",
     "probabilidad_anual": 1,
     "dia_clave": true,

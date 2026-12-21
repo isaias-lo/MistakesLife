@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.software.primer_ramo",
+    "lugar": "lugar.sala_u",
     "condiciones": "jugador.estudia == 'carrera.software'",
     "peso": 100,
     "unico": true,
@@ -173,6 +174,7 @@
   },
   {
     "id": "evento.software.entrevista_tecnica",
+    "lugar": "lugar.entrevista",
     "semilla": "semilla.copio_tarea_programacion",
     "peso": 10,
     "opciones": [
