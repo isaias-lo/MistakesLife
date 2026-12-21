@@ -271,7 +271,6 @@
         "tendencia": "15 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.app_falsa('revisar')",
-          "jugador.energia -= 2",
           "jugador.felicidad += 1"
         ]
       },
@@ -284,7 +283,8 @@
           "jugador.felicidad -= 1"
         ]
       }
-    ]
+    ],
+    "sin_regla": true
   },
   {
     "id": "evento.vitrina.app_falsa_denuncia",
@@ -331,8 +331,7 @@
         "icono": "🖼️",
         "tendencia": "20 + jugador.responsabilidad / 3",
         "efectos": [
-          "jugador.permisos_app('fotos')",
-          "jugador.energia -= 1"
+          "jugador.permisos_app('fotos')"
         ]
       },
       {
@@ -344,6 +343,7 @@
           "jugador.felicidad -= 1"
         ]
       }
-    ]
+    ],
+    "sin_regla": true
   }
 ]

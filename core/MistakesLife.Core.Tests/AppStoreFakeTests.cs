@@ -131,6 +131,7 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(Fake, card.AppId);
             Assert.Equal(AppStoreRules.BankAppId, card.AppImitates);
             Assert.Equal(session.World.Player.Account!.BankId, card.AppBrand);
+            Assert.False(card.AllowsRule);
             Assert.False(session.World.Player.Phone!.Has(Fake));
         }
 
@@ -204,6 +205,7 @@ namespace MistakesLife.Core.Tests
             Assert.True(presenter.AskAppPermissions("app.instante"));
             Assert.Equal(AppStoreRules.PermissionsEventId, presenter.Snapshot().PendingEvent!.EventId);
             Assert.Equal("app.instante", presenter.MomentCard()!.AppId);
+            Assert.False(presenter.MomentCard()!.AllowsRule);
 
             session.Choose(0);
 
