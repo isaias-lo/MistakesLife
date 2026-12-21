@@ -4088,6 +4088,17 @@ namespace MistakesLife.Unity.Editor
                 MistakesLife.Core.Health.TherapyRules.Month(world, content, player);
             }
 
+            // Los tres meses se jugaron en la misma semana: se les pone su mes de verdad, uno por mes hacia atrás.
+            MistakesLife.Core.Health.Therapy therapy = MistakesLife.Core.Health.TherapyRules.Current(player)!;
+            var played = therapy.Months.ToList();
+            therapy.Months.Clear();
+            for (int i = 0; i < played.Count; i++)
+            {
+                int weeksBack = (played.Count - 1 - i) * 5;
+                therapy.Months.Add(new MistakesLife.Core.Health.TherapyMonth(
+                    new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - weeksBack)), played[i].Sessions, played[i].Mood));
+            }
+
             player.SetFlag("terapia.aprendio.pedir_ayuda");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-terapia.png"), health: "terapia");
 
