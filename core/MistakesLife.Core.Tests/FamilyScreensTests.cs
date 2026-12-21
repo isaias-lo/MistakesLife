@@ -329,5 +329,33 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(month.Count, month.Select(a => a.PersonId).Distinct().Count());
             NoKeys(month.Select(a => a.Title));
         }
-    }
+
+        [Fact]
+        public void TusPapasNuncaVivieronJuntosPeroFijanPension_LaCarpetaSoloTraeLaPension()
+        {
+            LifePresenter presenter = BornWithBoth();
+            World world = presenter.Session.World;
+            Years(world, 3);
+            world.WriteJournal(world.Player.Id, LifePresenter.PensionSetJournal);
+
+            FamilyCaseView familyCase = Assert.IsType<FamilyCaseView>(presenter.FamilyCase());
+
+            FamilyCasePaperView paper = Assert.Single(familyCase.Papers);
+            Assert.False(paper.Bad);
+        }
+
+        [Fact]
+        public void VivesCon_NombraALaGenteConSuRelacion()
+        {
+            LifePresenter presenter = BornWithBoth();
+            World world = presenter.Session.World;
+            Split(world);
+            (Character partner, Character stepChild) = MotherGetsPartner(world);
+
+            string line = presenter.FamilyTree().LivingWith;
+
+            Assert.Contains(partner.FirstName, line);
+            Assert.Contains(presenter.Text("ui.familia.tu_hermanastra") + " " + stepChild.FirstName, line);
+        }
+}
 }

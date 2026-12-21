@@ -202,7 +202,7 @@ namespace MistakesLife.Unity
             }
 
             UiFactory.Label(_body, presenter.Text(titleKey).ToUpperInvariant(), TextSize.Note, Theme.FadedInk, TMPro.FontStyles.Bold, Face.Mono);
-            RectTransform row = Pieces.SideRow(_body, 430, 12);
+            RectTransform row = Pieces.SideRow(_body, 560, 8);
             string atHome = presenter.Text("ui.familia.en_casa");
             int order = 0;
             foreach (FamilyNodeView node in people)
@@ -226,7 +226,7 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = _presenter!;
             BirthCertificateView view = presenter.BirthCertificate();
-            StartPage(view.Title, () => DrawHome(null));
+            StartPage(presenter.Text("ui.familia.ficha.pantalla"), () => DrawHome(null));
 
             RectTransform paper = Pieces.ShadowCard(_body, Theme.Paper, Theme.PaperRule, Theme.PaperBehind, 36, 12);
             UiFactory.Label(paper, view.Registry.ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, TMPro.FontStyles.Bold, Face.Mono);
@@ -252,8 +252,10 @@ namespace MistakesLife.Unity
                 lines.Add((view.Father.Relation, view.Father.Name));
             }
 
-            Pieces.CaseFile(paper, lines);
-            RectTransform stamp = Pieces.Stamp(paper, presenter.Text("ui.familia.ficha.timbre"), new Vector2(1f, 0f), new Vector2(-40f, 40f));
+            Pieces.Rule(paper);
+            Pieces.PaperFile(paper, lines);
+            // El timbre arriba a la derecha, sobre el nombre del servicio: no tapa ningún dato.
+            RectTransform stamp = Pieces.Stamp(paper, presenter.Text("ui.familia.ficha.timbre"), new Vector2(1f, 1f), new Vector2(-30f, -20f));
             Moves.StampHit(stamp, 0.35f);
 
             // Cómo naciste (idea 2): con quién llegaste a la casa, con sus caras.
@@ -261,10 +263,16 @@ namespace MistakesLife.Unity
             UiFactory.Label(_body, view.AtBirth, TextSize.Body, Theme.Ink);
             if (view.AtBirthPeopleIds.Count > 0)
             {
-                RectTransform row = Pieces.SideRow(_body, 230, 16);
+                RectTransform row = Pieces.SideRow(_body, 300, 16);
                 foreach (int id in view.AtBirthPeopleIds)
                 {
-                    Pieces.Carnet(row, Faces.Of(presenter, id), 150);
+                    RectTransform person = Pieces.Stack(row, "Quién estaba", 6);
+                    person.gameObject.AddComponent<LayoutElement>().preferredWidth = 150;
+                    Pieces.Carnet(person, Faces.Of(presenter, id), 150);
+                    if (presenter.PersonCard(id) is PersonCardView card)
+                    {
+                        UiFactory.Label(person, card.Person.Name.Split(' ')[0], TextSize.Note, Theme.MutedInk);
+                    }
                 }
             }
 
@@ -293,14 +301,15 @@ namespace MistakesLife.Unity
             // Del más nuevo al más viejo, como un álbum que se hojea hacia atrás.
             foreach (FamilyPhotoView photo in album.Photos.Reverse())
             {
-                foreach (FamilyMomentView moment in photo.Between)
-                {
-                    Pieces.Clipping(_body, presenter.Text("ui.familia.album.a_los", moment.Age), moment.Text);
-                }
-
                 RectTransform print = Pieces.FamilyAlbumPhoto(_body, Photos.Get(photo), photo.Caption,
                     photo.Changes.Select(c => (c.Name, c.Why, c.Arrived)).ToList(), arrived, left);
                 Moves.FadeIn(print.gameObject, 0.3f, 0.08f * order++);
+
+                // Debajo, lo que pasó antes de esta foto (desde la anterior), también del más nuevo al más viejo.
+                foreach (FamilyMomentView moment in photo.Between.Reverse())
+                {
+                    Pieces.Clipping(_body, presenter.Text("ui.familia.album.a_los", moment.Age), moment.Text);
+                }
             }
 
             Done();

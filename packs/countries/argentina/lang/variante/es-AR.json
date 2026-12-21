@@ -1008,5 +1008,6 @@
   "ui.familia.gen.tuyos": "Vos y los tuyos",
   "ui.familia.ficha.timbre": "Inscripto",
   "ui.familia.ficha.copia_titulo": "Copia de la partida",
-  "ui.familia.ficha.copia_nota": "Se pide en el Registro de las Personas cuando un trámite la pide."
+  "ui.familia.ficha.copia_nota": "Se pide en el Registro de las Personas cuando un trámite la pide.",
+  "ui.familia.ficha.circunscripcion": "Inscripto en"
 }

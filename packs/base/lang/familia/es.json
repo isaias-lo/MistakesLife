@@ -334,7 +334,7 @@
   "ui.familia.gen.papas": "Tus papás",
   "ui.familia.gen.tuyos": "Tú y los tuyos",
   "ui.familia.gen.hijos": "Tus hijos",
-  "ui.familia.en_casa": "Vive contigo",
+  "ui.familia.en_casa": "En casa",
   "ui.familia.mes": "Este mes con tu familia",
   "ui.familia.mes.nada": "Este mes no queda nada que hacer con tu familia.",
   "ui.familia.papeles": "Tus papeles de familia",
@@ -347,10 +347,13 @@
   "ui.familia.caso.titulo": "Carpeta del caso",
   "ui.familia.ficha.nombre": "Nombre",
   "ui.familia.ficha.nacio": "Nació en",
-  "ui.familia.ficha.circunscripcion": "Circunscripción",
-  "ui.familia.ficha.numero": "Inscripción",
+  "ui.familia.ficha.circunscripcion": "Inscrito en",
+  "ui.familia.ficha.numero": "Número",
   "ui.familia.ficha.timbre": "Inscrito",
   "ui.familia.ficha.como": "Cómo naciste",
   "ui.familia.ficha.copia_titulo": "Copia del certificado",
-  "ui.familia.ficha.copia_nota": "Se pide en el Registro Civil cuando un trámite la pide."
+  "ui.familia.ficha.copia_nota": "Se pide en el Registro Civil cuando un trámite la pide.",
+  "ui.familia.vives.persona": "{0} {1}",
+  "ui.familia.mes.con": "{0} con {1}",
+  "ui.familia.ficha.pantalla": "Tu nacimiento"
 }

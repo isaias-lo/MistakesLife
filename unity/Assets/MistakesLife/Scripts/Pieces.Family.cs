@@ -16,7 +16,10 @@ namespace MistakesLife.Unity
     public static partial class Pieces
     {
         /// <summary>Ancho de la foto carnet de cada persona en el árbol.</summary>
-        private const int FamilyFaceWidth = 150;
+        private const int FamilyFaceWidth = 170;
+
+        /// <summary>Ancho de cada persona del árbol (más que la foto, para que "tu hermanastra" quepa en una línea).</summary>
+        private const int FamilyNodeWidth = 220;
 
         /// <summary>Alto de la raya de bajo la foto (llena o punteada).</summary>
         private const int FamilyLine = 8;
@@ -41,24 +44,26 @@ namespace MistakesLife.Unity
         {
             RectTransform node = Stack(parent, "Persona del árbol", 6);
             LayoutElement width = node.gameObject.AddComponent<LayoutElement>();
-            width.minWidth = width.preferredWidth = FamilyFaceWidth + 20;
-            node.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(10, 10, 0, 0);
+            width.minWidth = width.preferredWidth = FamilyNodeWidth;
+            VerticalLayoutGroup column = node.GetComponent<VerticalLayoutGroup>();
+            column.padding = new RectOffset(8, 8, 0, 0);
+            // La foto y su raya quedan de su ancho, a la izquierda; las palabras usan todo el ancho.
+            column.childForceExpandWidth = false;
+            column.childAlignment = TextAnchor.UpperLeft;
 
             Carnet(node, face, FamilyFaceWidth, past);
             FamilyBloodLine(node, blood, FamilyFaceWidth);
 
-            TextMeshProUGUI who = UiFactory.Label(node, name, TextSize.Body, Theme.Ink, FontStyles.Bold);
-            who.textWrappingMode = TextWrappingModes.NoWrap;
-            who.overflowMode = TextOverflowModes.Ellipsis;
-            UiFactory.Label(node, relation, TextSize.Note, Theme.MutedInk);
+            FamilyWords(node, name, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Body);
+            FamilyWords(node, relation, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Body);
             if (note.Length > 0)
             {
-                UiFactory.Label(node, note, TextSize.Note, past ? Theme.MutedInk : Theme.FadedInk, FontStyles.Italic);
+                FamilyWords(node, note, TextSize.Note, Theme.FadedInk, FontStyles.Italic, Face.Body);
             }
 
             if (!string.IsNullOrEmpty(atHome))
             {
-                UiFactory.Label(node, atHome!.ToUpperInvariant(), TextSize.Note, Theme.FadedInk, FontStyles.Bold, Face.Mono);
+                FamilyWords(node, atHome!.ToUpperInvariant(), TextSize.Note, Theme.FadedInk, FontStyles.Bold, Face.Mono);
             }
 
             if (isYou)
@@ -79,19 +84,27 @@ namespace MistakesLife.Unity
             return node;
         }
 
-        /// <summary>La leyenda del árbol: la raya llena es "de sangre", la punteada "llegó a tu familia".</summary>
+        /// <summary>Una línea de palabras de una persona del árbol: todo el ancho, y nunca se aprieta hasta desaparecer.</summary>
+        private static void FamilyWords(Transform parent, string text, int size, Color color, FontStyles style, Face face)
+        {
+            TextMeshProUGUI label = UiFactory.Label(parent, text, size, color, style, face);
+            LayoutElement room = label.gameObject.AddComponent<LayoutElement>();
+            room.minWidth = room.preferredWidth = FamilyNodeWidth - 16;
+            room.minHeight = size * 1.2f;
+        }
+
+        /// <summary>La leyenda del árbol: la raya llena es "de sangre", la punteada "llegó a tu familia", cada una con su palabra.</summary>
         public static RectTransform FamilyLegend(Transform parent, string blood, string arrived)
         {
             RectTransform line = Line(parent, "Leyenda del árbol");
-            line.GetComponent<HorizontalLayoutGroup>().spacing = 18;
+            line.GetComponent<HorizontalLayoutGroup>().spacing = 16;
             foreach ((bool isBlood, string word) in new[] { (true, blood), (false, arrived) })
             {
-                RectTransform sample = Stack(line, "Muestra", 0);
-                sample.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
-                LayoutElement size = sample.gameObject.AddComponent<LayoutElement>();
-                size.minWidth = size.preferredWidth = 64;
-                FamilyBloodLine(sample, isBlood, 64);
-                UiFactory.Label(line, word, TextSize.Note, Theme.MutedInk);
+                FamilyBloodLine(line, isBlood, 64);
+                TextMeshProUGUI label = UiFactory.Label(line, word, TextSize.Note, Theme.MutedInk);
+                LayoutElement room = label.gameObject.AddComponent<LayoutElement>();
+                room.flexibleWidth = 0;
+                room.preferredWidth = label.preferredWidth + 24;
             }
 
             return line;
@@ -99,7 +112,8 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// La raya de bajo la foto: llena (de sangre) o con puntos separados (llegó a tu familia). La diferencia está en
-        /// la forma, no en el color, para que se vea igual con cualquier vista.
+        /// la forma, no en el color, para que se vea igual con cualquier vista. Los puntos se ponen a mano (sin armado
+        /// automático), para que siempre midan lo mismo.
         /// </summary>
         private static void FamilyBloodLine(Transform parent, bool blood, int width)
         {
@@ -107,29 +121,41 @@ namespace MistakesLife.Unity
             LayoutElement size = line.gameObject.AddComponent<LayoutElement>();
             size.minHeight = size.preferredHeight = FamilyLine;
             size.minWidth = size.preferredWidth = width;
-            if (blood)
+            size.flexibleWidth = 0;
+            size.flexibleHeight = 0;
+            int pieces = blood ? 1 : (FamilyDots * 2) - 1;
+            for (int i = 0; i < pieces; i += blood ? 1 : 2)
             {
-                Image full = line.gameObject.AddComponent<Image>();
-                full.color = Theme.Ink;
-                full.raycastTarget = false;
-                return;
-            }
-
-            HorizontalLayoutGroup dots = line.gameObject.AddComponent<HorizontalLayoutGroup>();
-            float dotWidth = Mathf.Min(FamilyLine * 1.6f, width / ((FamilyDots * 2f) - 1f));
-            dots.spacing = (width - (FamilyDots * dotWidth)) / (FamilyDots - 1);
-            dots.childControlWidth = true;
-            dots.childControlHeight = true;
-            dots.childForceExpandWidth = false;
-            dots.childForceExpandHeight = true;
-            for (int i = 0; i < FamilyDots; i++)
-            {
-                RectTransform dot = UiFactory.Child(line, "Punto");
-                dot.gameObject.AddComponent<LayoutElement>().preferredWidth = dotWidth;
-                Image ink = dot.gameObject.AddComponent<Image>();
+                RectTransform piece = UiFactory.Child(line, blood ? "Raya" : "Punto");
+                piece.anchorMin = new Vector2((float)i / pieces, 0f);
+                piece.anchorMax = new Vector2((float)(i + 1) / pieces, 1f);
+                piece.offsetMin = piece.offsetMax = Vector2.zero;
+                Image ink = piece.gameObject.AddComponent<Image>();
                 ink.color = Theme.Ink;
                 ink.raycastTarget = false;
             }
+        }
+
+        /// <summary>
+        /// Un papel oficial impreso (tu ficha del Registro Civil): a la izquierda lo que se anota (NOMBRE, NÚMERO) y a la
+        /// derecha el dato, en letra de máquina con la tinta del papel, entre dos líneas finas.
+        /// </summary>
+        public static RectTransform PaperFile(Transform parent, IEnumerable<(string Label, string Value)> lines)
+        {
+            RectTransform file = Stack(parent, "Datos del papel", 10);
+            file.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 16, 16);
+            foreach ((string label, string value) in lines)
+            {
+                RectTransform line = Line(file, label);
+                line.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
+                TextMeshProUGUI name = UiFactory.Label(line, label, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+                LayoutElement nameSize = name.gameObject.AddComponent<LayoutElement>();
+                nameSize.minWidth = nameSize.preferredWidth = 250;
+                TextMeshProUGUI text = UiFactory.Label(line, value, TextSize.Note, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+                text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
+            return file;
         }
 
         /// <summary>

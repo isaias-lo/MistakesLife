@@ -191,7 +191,14 @@ namespace MistakesLife.Core.Presentation
                     cost += " · " + PriceLabel(world, player, o.Definition);
                 }
 
-                return new DoableActionView(o.Definition.Id, o.Person!.Id, WithPerson(T(o.Definition.Id), o.Person), WithPerson(T(o.Definition.WhyKey), o.Person),
+                // "Ver una película con Emma": en la lista de tu familia siempre se dice con quién.
+                string title = WithPerson(T(o.Definition.Id), o.Person);
+                if (!title.Contains(o.Person!.FirstName))
+                {
+                    title = Text("ui.familia.mes.con", title, o.Person.FirstName);
+                }
+
+                return new DoableActionView(o.Definition.Id, o.Person!.Id, title, WithPerson(T(o.Definition.WhyKey), o.Person),
                     o.Definition.Effects.Select(p => Change(p.Key, p.Value, o.Person)).ToList(), cost,
                     ActionRules.CanAfford(world, Session.Content, player, o.Definition))
                 {
@@ -233,28 +240,32 @@ namespace MistakesLife.Core.Presentation
             Character player = world.Player;
             List<JournalEntry> mine = world.Journal.Where(e => e.CharacterId == player.Id).ToList();
             JournalEntry? split = mine.FirstOrDefault(e => e.TextKey == ParentsSplitJournal);
-            if (split == null)
+            JournalEntry? pension = mine.FirstOrDefault(e => e.TextKey == PensionSetJournal);
+            // La causa se abre con la separación o, si tus papás nunca vivieron juntos, con la pensión de alimentos.
+            JournalEntry? opened = split ?? pension;
+            if (opened == null)
             {
                 return null;
             }
 
             Character? mother = Find(player.MotherId);
             Character? father = Find(player.FatherId);
-            int splitAge = player.AgeInYears(split.Date);
             var papers = new List<FamilyCasePaperView>();
-            string approved = Text("ui.familia.caso.timbre.aprobado", splitAge);
-            string livesWith = player.SharedCustody ? "ui.familia.caso.cuidado.compartido"
-                : player.LivesWithId.HasValue && player.LivesWithId == player.FatherId ? "ui.familia.caso.cuidado.papa"
-                : "ui.familia.caso.cuidado.mama";
-            papers.Add(new FamilyCasePaperView(T("ui.familia.caso.cuidado"), T(livesWith), approved, false));
-            if (!player.SharedCustody)
+            if (split != null)
             {
-                bool withFather = livesWith == "ui.familia.caso.cuidado.papa";
-                papers.Add(new FamilyCasePaperView(T(withFather ? "ui.familia.caso.relacion.mama" : "ui.familia.caso.relacion.papa"),
-                    T("ui.familia.caso.relacion.texto"), approved, false));
+                string approved = Text("ui.familia.caso.timbre.aprobado", player.AgeInYears(split.Date));
+                string livesWith = player.SharedCustody ? "ui.familia.caso.cuidado.compartido"
+                    : player.LivesWithId.HasValue && player.LivesWithId == player.FatherId ? "ui.familia.caso.cuidado.papa"
+                    : "ui.familia.caso.cuidado.mama";
+                papers.Add(new FamilyCasePaperView(T("ui.familia.caso.cuidado"), T(livesWith), approved, false));
+                if (!player.SharedCustody)
+                {
+                    bool withFather = livesWith == "ui.familia.caso.cuidado.papa";
+                    papers.Add(new FamilyCasePaperView(T(withFather ? "ui.familia.caso.relacion.mama" : "ui.familia.caso.relacion.papa"),
+                        T("ui.familia.caso.relacion.texto"), approved, false));
+                }
             }
 
-            JournalEntry? pension = mine.FirstOrDefault(e => e.TextKey == PensionSetJournal);
             if (pension != null)
             {
                 JournalEntry? missed = mine.LastOrDefault(e => e.TextKey == PensionMissedJournal);
@@ -265,9 +276,9 @@ namespace MistakesLife.Core.Presentation
             }
 
             string country = player.Residence?.CountryId ?? string.Empty;
-            FamilyPhoto? atSplit = player.FamilyPhotos.LastOrDefault(p => p.Date <= split.Date);
-            string commune = atSplit != null && atSplit.CommuneId.Length > 0 ? atSplit.CommuneId : player.Residence?.CommuneId ?? string.Empty;
-            int number = 1000 + (int)((uint)(player.Id * 104729 + split.Date.TotalWeeks * 13) % 8000);
+            FamilyPhoto? atStart = player.FamilyPhotos.LastOrDefault(p => p.Date <= opened.Date);
+            string commune = atStart != null && atStart.CommuneId.Length > 0 ? atStart.CommuneId : player.Residence?.CommuneId ?? string.Empty;
+            int number = 1000 + (int)((uint)(player.Id * 104729 + opened.Date.TotalWeeks * 13) % 8000);
             return new FamilyCaseView(
                 Text(ByCountry("ui.familia.caso.tribunal", country), commune.Length == 0 ? string.Empty : T(commune)),
                 Text("ui.familia.caso.numero", number),
@@ -384,7 +395,7 @@ namespace MistakesLife.Core.Presentation
             return Text("ui.familia.vives.con", list);
         }
 
-        /// <summary>Tus papás y abuelos por su relación ("tu mamá"); el resto por su nombre.</summary>
+        /// <summary>Cómo se nombra a alguien en "Vives con...": tus papás por su relación, el resto con relación y nombre.</summary>
         private string ShortRelation(Character player, Character person)
         {
             if (person.Id == player.MotherId || person.Id == player.FatherId || person.Id == player.PartnerId)
@@ -392,7 +403,10 @@ namespace MistakesLife.Core.Presentation
                 return FamilyRelation(player, person);
             }
 
-            return person.FirstName;
+            // "tu abuela Martina", "tu hermano Mateo"; la pareja de tu mamá y el resto, solo por su nombre (el árbol dice quién es).
+            string relation = FamilyRelation(player, person);
+            bool partnerOfParent = new[] { Find(player.MotherId), Find(player.FatherId) }.Any(p => p != null && p.PartnerId == person.Id);
+            return relation.Length == 0 || partnerOfParent ? person.FirstName : Text("ui.familia.vives.persona", relation, person.FirstName);
         }
 
         /// <summary>Qué es tuyo esa persona, para el árbol y las fotos ("tu mamá", "tu hermanastra").</summary>
