@@ -84,6 +84,16 @@ namespace MistakesLife.Unity
             UiFactory.Label(name, channel.Name, TextSize.Subtitle, Theme.MiTuboInk, FontStyles.Bold);
             UiFactory.Label(name, channel.Subscribers + " · " + presenter.Text("ui.mitubo.n_videos", channel.Videos.Count), TextSize.Note, Theme.MiTuboMuted);
             Muted(name, channel.Since);
+            if (_scrollWanted == "arriba")
+            {
+                _scrollTarget = head;
+            }
+
+            if (channel.Videos.Count == 0)
+            {
+                // Canal nuevo: lo primero que se ve es qué grabar (con tus temas), no metas en cero.
+                FirstVideo(frame);
+            }
 
             // Las dos metas del programa de socios (1.000 suscriptores y 4.000 horas en 12 meses), con su barra.
             RectTransform goals = Card(frame.Body, "Socios", Theme.MiTuboSoft, Theme.MiTuboCard, 26);
@@ -107,10 +117,6 @@ namespace MistakesLife.Unity
             Muted(frame.Body, presenter.Text("ui.mitubo.te_quedan", channel.FreeTime));
 
             Kicker(frame.Body, presenter.Text("ui.mitubo.tus_videos"));
-            if (channel.Videos.Count == 0)
-            {
-                FirstVideo(frame);
-            }
 
             foreach (MiTuboOwnCardView video in channel.Videos.Take(6))
             {
@@ -199,6 +205,7 @@ namespace MistakesLife.Unity
                 if (presenter.OpenMiTuboChannel(_nameChoice))
                 {
                     _nameChoice = 0;
+                    _scrollGoal = "arriba";
                     frame.Changed();
                 }
 

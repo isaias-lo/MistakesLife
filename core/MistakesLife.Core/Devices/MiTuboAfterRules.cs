@@ -218,7 +218,10 @@ namespace MistakesLife.Core.Devices
                     continue;
                 }
 
-                MiTuboCommentDefinition text = pool[(int)(MiTuboRules.Stable(seed + ":t") * pool.Count)];
+                // Un mismo texto no se repite en el video mientras queden otros.
+                List<MiTuboCommentDefinition> fresh = pool.Where(c => video.Thread.All(t => t.TextKey != c.Id)).ToList();
+                List<MiTuboCommentDefinition> choices = fresh.Count > 0 ? fresh : pool;
+                MiTuboCommentDefinition text = choices[(int)(MiTuboRules.Stable(seed + ":t") * choices.Count)];
                 int likes = kind == KindFan ? (int)(MiTuboRules.Stable(seed + ":l") * Math.Max(3, video.Views / 200.0)) : 0;
                 video.Thread.Add(new MiTuboComment(kind, text.Id, world.Date) { Seed = author, Likes = likes });
             }
@@ -605,9 +608,19 @@ namespace MistakesLife.Core.Devices
             return Percents(weights);
         }
 
-        /// <summary>Cuántas veces lo normal (la mitad de tus videos anteriores ya terminados) lleva este video, o null si es el primero.</summary>
+        /// <summary>
+        /// Cuántas veces lo normal lleva este video: sus vistas contra la mitad de tus videos
+        /// anteriores ya terminados, a la misma edad (en su primera semana se compara con un cuarto
+        /// de lo normal, como las apps de videos). Null si es el primero o todavía no sale.
+        /// </summary>
         public static double? VersusNormal(World world, MiTuboStudio studio, MiTuboOwnVideo video)
         {
+            int weeks = world.Date.WeeksSince(video.Date);
+            if (weeks < 0)
+            {
+                return null;
+            }
+
             List<int> before = studio.Videos
                 .Where(v => !ReferenceEquals(v, video) && v.Date.TotalWeeks < video.Date.TotalWeeks && world.Date.WeeksSince(v.Date) >= MiTuboRules.GrowWeeks)
                 .Select(v => v.Views).OrderBy(v => v).ToList();
@@ -618,6 +631,7 @@ namespace MistakesLife.Core.Devices
 
             int middle = before.Count / 2;
             double median = before.Count % 2 == 1 ? before[middle] : (before[middle - 1] + before[middle]) / 2.0;
+            median *= Math.Min(weeks + 1, MiTuboRules.GrowWeeks) / (double)MiTuboRules.GrowWeeks;
             return median <= 0 ? (double?)null : Math.Round(video.Views / median, 1);
         }
 

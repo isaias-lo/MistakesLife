@@ -2855,7 +2855,9 @@ namespace MistakesLife.Unity.Editor
             }
 
             // Parte 3: el canal recién abierto, sin videos, invita a grabar el primero con tus temas.
+            MiTuboScreen.ScrollForCapture = "arriba";
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-canal-vacio.png"), phone: PhoneCapture.MiTuboProfile);
+            MiTuboScreen.ScrollForCapture = string.Empty;
 
             // Dos videos de antes, para que tu canal tenga historia (con tiempo libre de sobra).
             foreach (string idea in new[] { "mitubo.idea.cocina.primera_vez", "mitubo.idea.cocina.almuerzo_barato" })
