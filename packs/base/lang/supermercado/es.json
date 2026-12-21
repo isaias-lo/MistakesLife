@@ -9,7 +9,6 @@
   "evento.revisar_compra": "Revisas la boleta del supermercado del mes. Los precios cambian y tu vida también: ¿sigues comprando igual?",
   "evento.revisar_compra.2": "Ordenando las bolsas del súper, te preguntas si lo que compras cada semana sigue siendo lo que quieres gastar.",
   "opcion.revisar_compra.seguir": "Sigues comprando igual.",
-  "opcion.revisar_compra.seguir.corta": "Comprar igual",
   "opcion.revisar_compra.justa": "Te ajustas: compras lo justo y dejas los gustos para otro momento.",
   "opcion.revisar_compra.justa.corta": "Comprar lo justo",
   "opcion.revisar_compra.basica": "Vuelves a la canasta básica: comer bien sin pasarte.",

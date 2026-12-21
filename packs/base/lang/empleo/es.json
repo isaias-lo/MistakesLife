@@ -6,7 +6,6 @@
   "opcion.fin_contrato_joven.descansar.corta": "Unas semanas de descanso",
   "evento.oferta_trabajo_informal": "Un conocido te ofrece trabajo en un taller del barrio. Pagan en efectivo, sin contrato ni aportes para la jubilación.",
   "opcion.oferta_trabajo_informal.aceptar": "Aceptas. La plata hace falta ahora.",
-  "opcion.oferta_trabajo_informal.aceptar.corta": "Aceptar, sin contrato",
   "opcion.oferta_trabajo_informal.rechazar": "Le das las gracias y sigues buscando algo con contrato.",
   "opcion.oferta_trabajo_informal.rechazar.corta": "Buscar algo con contrato",
   "evento.contrato_tras_informal": "En el trabajo te ofrecen por fin firmar contrato. Te descontarán la jubilación y la salud, así que lo que recibes en mano baja.",

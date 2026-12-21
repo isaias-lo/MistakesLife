@@ -14,7 +14,6 @@
   "vivienda.casa": "Arriendo de la casa",
   "evento.fin_contrato_arriendo": "Se cumplió el plazo de tu contrato de arriendo. El dueño pregunta si renuevas por otro período o si te vas.",
   "opcion.fin_contrato.renovar": "Renuevas el contrato y te quedas donde estás.",
-  "opcion.fin_contrato.renovar.corta": "Renovar y quedarte",
   "opcion.fin_contrato.pieza": "Te cambias a una pieza más barata, con las cuentas incluidas.",
   "opcion.fin_contrato.pieza.corta": "Una pieza más barata",
   "opcion.fin_contrato.departamento": "Buscas un departamento en la comuna y te cambias.",
