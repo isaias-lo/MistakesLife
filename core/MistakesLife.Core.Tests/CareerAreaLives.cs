@@ -670,6 +670,50 @@ namespace MistakesLife.Core.Tests
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
             }
 
+            // Parte 3b: la app falsa del banco (sale con su probabilidad de cada año; aquí se fuerza), poner la
+            // clave y la denuncia de la semana siguiente; y los permisos al abrir Instante por primera vez.
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3520 + (ulong)i, "pais.chile");
+                Play(session, 28);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || session.Pending != null)
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                if (player.Phone == null)
+                {
+                    Effect.Parse("jugador.dar_celular()").Apply(scope);
+                }
+
+                if (player.Account == null)
+                {
+                    Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(scope);
+                }
+
+                player.Phone!.Uninstall(Devices.AppStoreRules.BankAppId);
+                player.SetFlag(Devices.AppStoreRules.FakeAskedPrefix + "app.banco_falso");
+                int before = world.EventHistory.Count;
+                if (session.DownloadFakeApp("app.banco_falso"))
+                {
+                    seen.Add(session.Pending!.EventId);
+                    session.Choose(0);
+                }
+
+                Effect.Parse("jugador.instalar_app('app.instante')").Apply(scope);
+                if (session.AskAppPermissions("app.instante"))
+                {
+                    seen.Add(session.Pending!.EventId);
+                    session.Choose(0);
+                }
+
+                PlayUntilWeek(session, 29 * GameDate.WeeksPerYear);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
             return seen;
         }
 

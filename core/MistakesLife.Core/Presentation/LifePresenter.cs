@@ -6891,6 +6891,26 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Marca de los textos que se cambia por la app de la carta de Vitrina ("Instante"): la que quieres bajar o la que borraste.</summary>
         public const string AskedAppMark = "{app}";
 
+        /// <summary>
+        /// El nombre de la app de la carta: el de tu banco si es su app, y casi igual (una letra cambiada) si es
+        /// la app falsa que lo imita (Vitrina parte 3, idea 4).
+        /// </summary>
+        private string CardAppName(Content.AppDefinition app)
+        {
+            string real = app.Imitates.Length > 0 ? app.Imitates : app.Id;
+            string? bank = real == Devices.AppStoreRules.BankAppId ? Session.World.Player.Account?.BankId : null;
+            string name = bank != null ? T(bank) : T(app.Imitates.Length > 0 ? real : app.Id);
+            return app.Imitates.Length > 0 ? Devices.AppStoreRules.FakeName(name) : name;
+        }
+
+        /// <summary>La marca del logo de la app de la carta (el banco del jugador para su app o la que la imita).</summary>
+        private string CardAppBrand(string appId)
+        {
+            Content.AppDefinition? app = Session.Content.App(appId);
+            string real = app != null && app.Imitates.Length > 0 ? app.Imitates : appId;
+            return real == Devices.AppStoreRules.BankAppId ? Session.World.Player.Account?.BankId ?? string.Empty : string.Empty;
+        }
+
         /// <summary>Marca de los textos que se cambia por la edad que pide esa app ("13").</summary>
         public const string AskedAgeMark = "{edad_app}";
 
@@ -6953,7 +6973,7 @@ namespace MistakesLife.Core.Presentation
             {
                 string? asked = Devices.AppStoreRules.CardApp(Session.World.Player);
                 Content.AppDefinition? askedApp = asked == null ? null : Session.Content.App(asked);
-                text = text.Replace(AskedAppMark, askedApp != null ? T(askedApp.Id) : T("ui.vitrina.la_app"))
+                text = text.Replace(AskedAppMark, askedApp != null ? CardAppName(askedApp) : T("ui.vitrina.la_app"))
                     .Replace(AskedAgeMark, (askedApp?.MinAge ?? 13).ToString(CultureInfo.InvariantCulture));
             }
 

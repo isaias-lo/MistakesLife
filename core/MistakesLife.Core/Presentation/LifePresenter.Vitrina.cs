@@ -34,11 +34,51 @@ namespace MistakesLife.Core.Presentation
                 .Select(a => suggestions.FirstOrDefault(s => s.AppId == a.Id) is AppSuggestion s ? VitrinaApp(a, T(s.ReasonKey), s.FromLife) : VitrinaApp(a, string.Empty, false))
                 .OrderBy(a => a.Status == AppStoreStatus.Available ? 0 : a.Status == AppStoreStatus.Installed ? 1 : 2)
                 .ToList();
+
+            // La app falsa casi igual (idea 4): sale justo al lado de la de tu banco, como en una tienda real.
+            if (AppStoreRules.VisibleFake(world, Session.Content, player) is AppDefinition fake)
+            {
+                int real = all.FindIndex(a => a.AppId == fake.Imitates);
+                all.Insert(real < 0 ? 0 : real + 1, FakeVitrinaApp(fake));
+            }
+
             return new VitrinaView(
                 player.AgeInYears(world.Date),
                 forYou,
                 all);
         }
+
+        /// <summary>
+        /// La ficha de la app falsa: el nombre de tu banco con una letra cambiada, el logo casi igual,
+        /// y solo pide celular (la de verdad pide la cuenta). Sin caras ni reseñas de tu gente.
+        /// </summary>
+        private VitrinaAppView FakeVitrinaApp(AppDefinition fake)
+        {
+            Character player = Session.World.Player;
+            string brand = fake.Imitates == AppStoreRules.BankAppId ? player.Account?.BankId ?? string.Empty : string.Empty;
+            string realName = brand.Length > 0 ? T(brand) : T(fake.Imitates);
+            var requirements = new List<VitrinaRequirementView> { new VitrinaRequirementView(T("vitrina.pide.celular"), true) };
+            return new VitrinaAppView(fake.Id, AppStoreRules.FakeName(realName), brand, T(fake.Id + ".vitrina"), AppStoreStatus.Available,
+                T("vitrina.estado.bajar"), string.Empty, requirements, new List<HomeMemberView>(), false, false)
+            {
+                Imitates = fake.Imitates,
+            };
+        }
+
+        /// <summary>
+        /// Baja la app falsa (<see cref="VitrinaAppView.IsFake"/>): no se instala, se abre al tiro y la carta
+        /// al centro te pide tu clave. Devuelve si se abrió la carta.
+        /// </summary>
+        public bool DownloadFakeApp(string appId) => Session.DownloadFakeApp(appId);
+
+        /// <summary>
+        /// Antes de abrir una app por primera vez (idea 5): si pide permisos, se abre la carta al centro y
+        /// devuelve true (cierra el celular); si no, false y la app se abre como siempre.
+        /// </summary>
+        public bool AskAppPermissions(string appId) => Session.AskAppPermissions(appId);
+
+        /// <summary>Vuelve a preguntar los permisos de una app la próxima vez que la abras (desde su ficha).</summary>
+        public void ResetAppPermissions(string appId) => AppStoreRules.ResetAppPermissions(Session.Content, Session.World.Player, appId);
 
         /// <summary>Baja una app de Vitrina. Ver <see cref="VitrinaAppView.CanDownload"/>.</summary>
         public void DownloadApp(string appId) => Session.DownloadApp(appId);
@@ -117,7 +157,23 @@ namespace MistakesLife.Core.Presentation
                     : Text("ui.vitrina.control_parental", T(supervisor.Sex == Sex.Female ? "ui.momento.madre" : "ui.momento.padre"), ConsentAge(player)),
                 UninstallNote = app.Disconnects ? T("ui.vitrina.borrar_red") : T("ui.vitrina.borrar_otra"),
                 Reviews = Reviews(app),
+                PermissionsNote = PermissionsNote(app),
             };
+        }
+
+        /// <summary>Qué permisos le diste a la app (idea 5), para su ficha; vacío si no pide o no has respondido.</summary>
+        private string PermissionsNote(AppDefinition app)
+        {
+            Character player = Session.World.Player;
+            if (app.Permissions.Count == 0 || !player.HasFlag(AppStoreRules.PermissionsAnsweredFlag(app.Id)))
+            {
+                return string.Empty;
+            }
+
+            string given = player.HasFlag(AppStoreRules.NoPhotosFlag(app.Id)) ? "nada"
+                : app.Permissions.Contains("ubicacion") && player.HasFlag(AppStoreRules.LocationFlag) ? "todo"
+                : "fotos";
+            return T("ui.vitrina.permisos." + given);
         }
 
         private int ConsentAge(Character player) =>

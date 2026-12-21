@@ -246,6 +246,7 @@
     "importante": true,
     "condiciones": "jugador.tiene_casa_propia || jugador.vivienda != nada",
     "probabilidad_anual": 0.75,
+    "probabilidad_por": "si(jugador.tiene('vitrina.permisos.app.instante') && !jugador.tiene('permiso.ubicacion'), 0.6, 1)",
     "enfriamiento_semanas": 26,
     "viene_de": {
       "de": [

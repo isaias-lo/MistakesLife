@@ -399,13 +399,13 @@ namespace MistakesLife.Unity
                 // El sello del lugar: con su dibujo y su nombre se sabe de qué se trata sin leer.
                 SealTag(body, card);
             }
-            else if (card.AppId.Length > 0 && pending.PersonId.HasValue && AppLogos.ForApp(card.AppId) is string appLogo)
+            else if (card.AppId.Length > 0 && pending.PersonId.HasValue && CardLogoId(card) is string appLogo)
             {
                 // La carta de una app con alguien (pedirle permiso a tu mamá en Vitrina): su cara va abajo
                 // y el logo de la app arriba, para saber de qué app se trata sin leer.
                 RectTransform appLine = Pieces.Line(body, "App");
                 appLine.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-                Pieces.AppLogo(appLine, appLogo, AppTagSize);
+                CardLogo(appLine, card, appLogo, AppTagSize);
             }
 
             RectTransform head = Pieces.Line(body, "Quien y que");
@@ -417,10 +417,10 @@ namespace MistakesLife.Unity
                 _courtPhotos ??= new PeoplePhotos(transform);
                 Pieces.Carnet(head, _courtPhotos.Of(presenter, pending.PersonId.Value), CardFaceWidth);
             }
-            else if (card.AppId.Length > 0 && AppLogos.ForApp(card.AppId) is string logoId)
+            else if (card.AppId.Length > 0 && CardLogoId(card) is string logoId)
             {
                 // La carta de una app (crear la cuenta en Vitrina sin la edad): el logo de esa app la identifica.
-                Pieces.AppLogo(head, logoId, CardFaceWidth);
+                CardLogo(head, card, logoId, CardFaceWidth);
             }
 
             RectTransform words = Pieces.Stack(head, "Titular", 8);
@@ -456,6 +456,23 @@ namespace MistakesLife.Unity
             if (pending.Origin != null)
             {
                 DrawOrigin(body, pending.Origin);
+            }
+        }
+
+        /// <summary>El logo de la app de la carta: el de tu banco si es su app, o el de la que imita si es falsa.</summary>
+        private static string? CardLogoId(MomentCardView card) =>
+            card.AppImitates.Length > 0 ? AppLogos.ForApp(card.AppImitates, card.AppBrand) : AppLogos.ForApp(card.AppId, card.AppBrand);
+
+        /// <summary>Dibuja el logo de la carta; la app falsa (Vitrina, idea 4) con su logo casi igual.</summary>
+        private static void CardLogo(Transform parent, MomentCardView card, string logoId, float size)
+        {
+            if (card.AppImitates.Length > 0)
+            {
+                Pieces.FakeAppLogo(parent, logoId, size);
+            }
+            else
+            {
+                Pieces.AppLogo(parent, logoId, size);
             }
         }
 

@@ -53,6 +53,15 @@ namespace MistakesLife.Core.Presentation
         /// </summary>
         public string AppId { get; internal set; } = string.Empty;
 
+        /// <summary>La marca del logo (el banco del jugador si es su app o la falsa que la imita); vacío si no cambia.</summary>
+        public string AppBrand { get; internal set; } = string.Empty;
+
+        /// <summary>
+        /// Si la app de la carta es falsa (Vitrina parte 3, idea 4), la que imita ("app.banco"): su logo se dibuja
+        /// casi igual. Vacío si es de verdad.
+        /// </summary>
+        public string AppImitates { get; internal set; } = string.Empty;
+
         public IReadOnlyList<MomentChoiceView> Choices { get; internal set; } = new List<MomentChoiceView>();
     }
 }
