@@ -141,6 +141,22 @@ namespace MistakesLife.Unity
                 case "dividendo":
                     Go(Page.Dividend);
                     break;
+                case "dividendo-repactar":
+                    // Tus salidas (D7b-3d-3): la misma página, bajada hasta que "Tus salidas" queda arriba.
+                    Go(Page.Dividend);
+                    Canvas.ForceUpdateCanvases();
+                    if (_exitsChild >= 0 && _exitsChild < _body.childCount
+                        && _body.GetComponentInParent<UnityEngine.UI.ScrollRect>() is UnityEngine.UI.ScrollRect exitsScroll && exitsScroll.viewport != null)
+                    {
+                        var viewport = new Vector3[4];
+                        var target = new Vector3[4];
+                        exitsScroll.viewport.GetWorldCorners(viewport);
+                        ((RectTransform)_body.GetChild(_exitsChild)).GetWorldCorners(target);
+                        exitsScroll.content.position += new Vector3(0f, viewport[1].y - target[1].y, 0f);
+                        Canvas.ForceUpdateCanvases();
+                    }
+
+                    break;
                 case "dividendo-salidas":
                     // Tus salidas (D7b-3d-3): la misma página, bajada hasta repactar, tu gente y el seguro.
                     Go(Page.Dividend);

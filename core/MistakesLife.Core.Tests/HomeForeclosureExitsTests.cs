@@ -409,10 +409,10 @@ namespace MistakesLife.Core.Tests
             Assert.StartsWith("Pagas $", view.RescheduleOptions[2].Extra);
             Assert.StartsWith("Baja $", view.RescheduleOptions[2].Change);
             Assert.True(view.RescheduleOptions[2].Lower);
-            Assert.StartsWith("Te presta si", view.PeopleNote);
+            Assert.StartsWith("Te faltan $", view.PeopleNote);
             Assert.Equal("El banco pide que tengas trabajo para repactar.", view.RescheduleBlocked);
             Assert.True(view.ShowPeople);
-            Assert.Contains(view.People, p => p.PersonId == mother.Id && p.Button.StartsWith("Pedirle $"));
+            Assert.Contains(view.People, p => p.PersonId == mother.Id && p.Button == "Pedirle a " + mother.FirstName);
             Assert.True(view.ShowInsurance);
             Assert.False(view.CanContract);
         }

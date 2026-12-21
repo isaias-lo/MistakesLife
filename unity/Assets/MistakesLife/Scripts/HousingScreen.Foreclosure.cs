@@ -14,6 +14,9 @@ namespace MistakesLife.Unity
         /// <summary>Cuántos años alargar al repactar: el paso elegido (por defecto el del medio).</summary>
         private int _rescheduleStep = 1;
 
+        /// <summary>Dónde empiezan "Tus salidas" en la página (hijo de _body), para la captura que baja hasta ahí.</summary>
+        private int _exitsChild = -1;
+
         private void DrawDividend(LifePresenter presenter)
         {
             // Tu casa no es una app: franja de siempre (sin logo), con las piezas en los colores de Tu casa.
@@ -38,8 +41,10 @@ namespace MistakesLife.Unity
                 ForeclosureDrawing.Draw(_body, brand, view, face, () => RentAction(presenter.CatchUpHome()));
             }
 
+            _exitsChild = -1;
             if (presenter.HomeExits() is HomeExitsView exits)
             {
+                _exitsChild = _body.childCount;
                 ForeclosureDrawing.DrawExits(_body, brand, exits, presenter.Text("ui.remate.salidas"), _rescheduleStep, id => Faces.Of(presenter, id),
                     step =>
                     {

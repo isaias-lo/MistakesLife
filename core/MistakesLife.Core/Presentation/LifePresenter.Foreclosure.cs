@@ -265,11 +265,10 @@ namespace MistakesLife.Core.Presentation
             {
                 view.ShowPeople = true;
                 view.PeopleTitle = T("ui.remate.gente.titulo");
-                view.PeopleNote = T("ui.remate.gente.nota");
-                string amount = MoneyLabel(HomeForeclosureRules.ToCatchUp(Session.Content, player));
+                view.PeopleNote = Text("ui.remate.gente.nota", MoneyLabel(HomeForeclosureRules.ToCatchUp(Session.Content, player)));
                 view.People = HomeLoanRules.Candidates(world, Session.Content, player)
                     .Take(3)
-                    .Select(p => new HomeLenderView(p.Id, p.FirstName + " " + p.LastName.Split(' ')[0], LenderRole(player, p, ask), Text("ui.remate.gente.boton", amount)))
+                    .Select(p => new HomeLenderView(p.Id, p.FirstName + " " + p.LastName.Split(' ')[0], LenderRole(player, p, ask), Text("ui.remate.gente.boton", p.FirstName)))
                     .ToList();
                 view.PeopleEmpty = player.HomeLoan != null
                     ? Text("ui.remate.gente.ya_debes", HomeLoanRules.Lender(world, player)?.FirstName ?? string.Empty)
