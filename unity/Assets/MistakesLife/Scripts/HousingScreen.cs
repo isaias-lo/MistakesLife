@@ -252,6 +252,7 @@ namespace MistakesLife.Unity
                     break;
                 default:
                     DrawHome(presenter);
+                    DrawNightNeighborhood(presenter);
                     break;
             }
         }
