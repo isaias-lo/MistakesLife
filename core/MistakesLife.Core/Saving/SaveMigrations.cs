@@ -714,6 +714,10 @@ namespace MistakesLife.Core.Saving
 
             // 118 → 119: "Qué te detiene el tiempo" (Configuración). Las partidas guardadas se leen con todo encendido.
             [118] = save => { },
+
+            // 119 → 120: salidas del remate (D7b-3d-3): repactar, el seguro de cesantía del crédito y la plata que te
+            // presta tu gente. Las partidas guardadas se leen sin seguro, sin repactación y sin préstamo.
+            [119] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

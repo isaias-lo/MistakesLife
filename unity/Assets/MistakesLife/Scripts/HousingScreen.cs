@@ -141,6 +141,16 @@ namespace MistakesLife.Unity
                 case "dividendo":
                     Go(Page.Dividend);
                     break;
+                case "dividendo-salidas":
+                    // Tus salidas (D7b-3d-3): la misma página, bajada hasta repactar, tu gente y el seguro.
+                    Go(Page.Dividend);
+                    Canvas.ForceUpdateCanvases();
+                    if (_body.GetComponentInParent<UnityEngine.UI.ScrollRect>() is UnityEngine.UI.ScrollRect scroll)
+                    {
+                        scroll.verticalNormalizedPosition = 0f;
+                    }
+
+                    break;
                 case "rematada":
                     Go(Page.Auctioned);
                     break;

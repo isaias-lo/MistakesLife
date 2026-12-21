@@ -314,5 +314,22 @@
         "carino": 2
       }
     ]
+  },
+  {
+    "id": "chat.prestamista.prestamo_casa",
+    "de": "prestamista",
+    "al_anotar": [
+      "diario.remate.prestamo"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.prestamista.prestamo_casa.resp.gracias",
+        "carino": 3
+      },
+      {
+        "id": "chat.prestamista.prestamo_casa.resp.verguenza",
+        "carino": 2
+      }
+    ]
   }
 ]

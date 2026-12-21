@@ -11,6 +11,9 @@ namespace MistakesLife.Unity
     /// </summary>
     public sealed partial class HousingScreen
     {
+        /// <summary>Cuántos años alargar al repactar: el paso elegido (por defecto el del medio).</summary>
+        private int _rescheduleStep = 1;
+
         private void DrawDividend(LifePresenter presenter)
         {
             // Tu casa no es una app: franja de siempre (sin logo), con las piezas en los colores de Tu casa.
@@ -33,6 +36,20 @@ namespace MistakesLife.Unity
             {
                 Texture? face = view.PersonId is int id ? Faces.Of(presenter, id) : null;
                 ForeclosureDrawing.Draw(_body, brand, view, face, () => RentAction(presenter.CatchUpHome()));
+            }
+
+            if (presenter.HomeExits() is HomeExitsView exits)
+            {
+                ForeclosureDrawing.DrawExits(_body, brand, exits, presenter.Text("ui.remate.salidas"), _rescheduleStep, id => Faces.Of(presenter, id),
+                    step =>
+                    {
+                        _rescheduleStep = step;
+                        Redraw();
+                    },
+                    years => RentAction(presenter.AskReschedule(years)),
+                    id => RentAction(presenter.AskHomeLoan(id)),
+                    () => RentAction(presenter.ContractHomeInsurance()),
+                    () => RentAction(presenter.CancelHomeInsurance()));
             }
         }
 

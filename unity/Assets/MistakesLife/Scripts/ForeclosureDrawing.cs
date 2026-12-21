@@ -52,6 +52,84 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>
+        /// Las salidas (D7b-3d-3, ideas 2, 3 y 7): repactar con el banco eligiendo los años en pasos y viendo la cuota
+        /// nueva y cuánto pagas de más antes de pedirlo; pedirle plata a tu gente, cada uno con su cara; y el seguro de
+        /// cesantía del crédito con lo que cubre. Solo arma piezas de <see cref="Pieces"/> con <c>HomeExits()</c>.
+        /// </summary>
+        public static void DrawExits(Transform body, AppBrand brand, HomeExitsView exits, string kicker, int selected, System.Func<int, Texture?> face,
+            UnityAction<int> onPickYears, UnityAction<int> onReschedule, UnityAction<int> onAsk, UnityAction onContract, UnityAction onCancel)
+        {
+            if (exits.ShowReschedule || exits.ShowPeople)
+            {
+                Pieces.AppKicker(body, brand, kicker);
+            }
+
+            if (exits.ShowReschedule)
+            {
+                RectTransform card = Pieces.AppCard(body, brand);
+                UiFactory.Label(card, exits.RescheduleTitle, TextSize.Subtitle, brand.Ink, TMPro.FontStyles.Bold);
+                UiFactory.Label(card, exits.RescheduleNote, TextSize.Note, brand.MutedInk);
+                if (exits.RescheduleOptions.Count > 0)
+                {
+                    int pick = Mathf.Clamp(selected, 0, exits.RescheduleOptions.Count - 1);
+                    HomeRescheduleOptionView option = exits.RescheduleOptions[pick];
+                    Pieces.Steps(body, brand, exits.RescheduleOptions.Select(o => (o.Label, o.Installment)).ToList(), pick, onPickYears);
+                    Pieces.AppFigure(body, brand, option.Label, option.Installment, option.Extra, false);
+                    if (exits.RescheduleBlocked.Length == 0)
+                    {
+                        Pieces.AppButton(body, brand, option.Button, false, () => onReschedule(option.Years));
+                    }
+                }
+
+                if (exits.RescheduleBlocked.Length > 0)
+                {
+                    RectTransform why = Pieces.AppCard(body, brand);
+                    UiFactory.Label(why, exits.RescheduleBlocked, TextSize.Note, brand.Bad);
+                }
+            }
+
+            if (exits.ShowPeople)
+            {
+                RectTransform card = Pieces.AppCard(body, brand);
+                UiFactory.Label(card, exits.PeopleTitle, TextSize.Subtitle, brand.Ink, TMPro.FontStyles.Bold);
+                if (exits.People.Count == 0)
+                {
+                    UiFactory.Label(card, exits.PeopleEmpty, TextSize.Note, brand.MutedInk);
+                }
+
+                foreach (HomeLenderView person in exits.People)
+                {
+                    int id = person.PersonId;
+                    Pieces.AppPerson(body, brand, face(id), person.Name, person.Line);
+                    Pieces.AppButton(body, brand, person.Button, false, () => onAsk(id));
+                }
+            }
+
+            DrawInsurance(body, brand, exits, onContract, onCancel);
+        }
+
+        /// <summary>El seguro de cesantía del crédito (idea 3): lo que cubre o lo que está pagando, y contratarlo o dejarlo.</summary>
+        public static void DrawInsurance(Transform body, AppBrand brand, HomeExitsView exits, UnityAction onContract, UnityAction onCancel)
+        {
+            if (!exits.ShowInsurance)
+            {
+                return;
+            }
+
+            RectTransform card = Pieces.AppCard(body, brand);
+            UiFactory.Label(card, exits.InsuranceTitle, TextSize.Subtitle, brand.Ink, TMPro.FontStyles.Bold);
+            UiFactory.Label(card, exits.InsuranceLine, TextSize.Body, exits.InsurancePaying ? brand.Good : brand.Ink);
+            if (exits.CanContract)
+            {
+                Pieces.AppButton(body, brand, exits.ContractLabel, false, onContract);
+            }
+            else if (exits.CanCancel)
+            {
+                Pieces.AppButton(body, brand, exits.CancelLabel, false, onCancel);
+            }
+        }
+
         /// <summary>La liquidación del remate (pantalla F): la última foto, el papel con timbre REMATADA y lo que valía.</summary>
         public static void DrawAuctioned(Transform body, AuctionedHomeView view, Texture? photo, int photoHeight)
         {
