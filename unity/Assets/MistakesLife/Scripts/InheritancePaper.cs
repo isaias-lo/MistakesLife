@@ -109,14 +109,23 @@ namespace MistakesLife.Unity
 
             Pieces.Section(parent, story.Title);
             UiFactory.Label(parent, story.Note, TextSize.Body, Theme.MutedInk, FontStyles.Italic);
+            var shown = new HashSet<int>();
             foreach (MoneyStoryLineView line in story.Lines)
             {
                 Pieces.LifeStop(parent, line.Age, line.Text, string.Empty, string.Empty, RowTone.Normal, line.Yours, () => { }, out RectTransform words);
-                if (line.PersonId is int person)
+                if (line.PersonId is int person && shown.Add(person))
                 {
-                    // La cara de quien hizo esa parada (quien firmó, quien murió): la historia es de personas.
-                    RawImage face = Pieces.Carnet(words, photos?.Of(presenter, person), StoryFaceWidth, true);
-                    face.transform.SetSiblingIndex(0);
+                    // La cara de quien hizo esa parada (quien firmó, quien murió), la primera vez que sale: la historia
+                    // es de personas. Va en su propia fila para que la foto no se estire al ancho del texto.
+                    RectTransform holder = UiFactory.Child(words, "Cara");
+                    HorizontalLayoutGroup row = holder.gameObject.AddComponent<HorizontalLayoutGroup>();
+                    row.childControlWidth = true;
+                    row.childControlHeight = true;
+                    row.childForceExpandWidth = false;
+                    row.childForceExpandHeight = false;
+                    row.childAlignment = TextAnchor.UpperLeft;
+                    holder.SetSiblingIndex(0);
+                    Pieces.Carnet(holder, photos?.Of(presenter, person), StoryFaceWidth, true);
                 }
             }
 
