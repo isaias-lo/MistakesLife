@@ -1560,6 +1560,76 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Remate parte 3 (D7b-3d-3): vidas con casa propia que atrasan el dividendo y le piden la plata
+        /// a alguien de su gente que les tiene cariño y confianza. Meses después esa persona les pide
+        /// que se la devuelvan (evento.devolver_prestamo_casa), que solo nace de ese botón.
+        /// </summary>
+        public static HashSet<string> HomeLoanEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3950 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile")
+                {
+                    continue;
+                }
+
+                ListingRules.MoveTo(world, content, player, "comuna.maipu");
+                var purchase = new HomePurchase("prestamo.vidas", "comuna.maipu", "vivienda.casa_pareada", 3000, 0, 0, 0, world.Date);
+                player.Home = new OwnedHome(purchase, world.Date) { LivesThere = true };
+                player.SetFlag(HousingRules.LivesOnOwnFlag);
+                double priceIndex = world.EconomyOf("pais.chile")?.PriceIndex ?? 1;
+                player.AddDebt(new Debt("deuda.chile.hipotecario", 60000000m, 240, priceIndex) { AnnualRate = 0.045 });
+                player.Job = null;
+                player.Money = 0;
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (4 * GameDate.WeeksPerYear);
+                bool asked = false;
+                while (player.IsAlive && world.Date.TotalWeeks < target && !world.EventHistory.Skip(before).Any(r => r.EventId == "evento.devolver_prestamo_casa"))
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        bool foreclosure = pending.EventId.StartsWith("evento.chile.remate.", StringComparison.Ordinal);
+                        session.Choose(foreclosure ? pending.AvailableOptions[pending.AvailableOptions.Count - 1] : pending.AvailableOptions[0]);
+                        continue;
+                    }
+
+                    if (!asked && HomeForeclosureRules.ToCatchUp(content, player) > 0)
+                    {
+                        foreach (Character person in HomeLoanRules.Candidates(world, content, player))
+                        {
+                            Relationship feelings = RelationshipRules.Edit(world, person, player);
+                            feelings.Affection = 90;
+                            feelings.Trust = 90;
+                            if (HomeLoanRules.WouldAnswer(world, content, player, person) == HomeLoanRules.Answer.Lent
+                                && HomeLoanRules.Ask(world, content, player, person) == HomeLoanRules.Answer.Lent)
+                            {
+                                asked = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    session.Advance(1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// La noche (D8-E2a): vidas en Chile con auto propio (la marca que pondrá el módulo de autos)
         /// que vuelven manejando después del carrete, para el momento del choque. El simulador no
         /// tiene autos, así que en vidas al azar no sale.

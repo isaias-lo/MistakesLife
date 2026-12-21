@@ -868,7 +868,7 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 | Carencia de 90 días | BancoEstado, seguro de desempleo para trabajador dependiente asociado a créditos hipotecarios no subsidiados | `carencia_meses` 3 |
 | Solo para trabajador dependiente despedido (no renuncia), con meses en la misma pega | Pólizas de BancoEstado y bancos privados (180 días con el mismo empleador) | `meses_en_pega` 6; `marcas` = las del despido sin culpa (`despedido_necesidades`, `despedido_quiebra`) |
 | Prima mensual, cobrada con el dividendo | BancoEstado (prima mensual en el dividendo); Falabella (tasa por mil sobre el crédito, sin cifra publicada encontrada) | `prima` 0,015 del dividendo: **estimación** |
-| Pedirle plata a tu familia o a un amigo | — | Presta con cariño ≥ 60 y confianza ≥ 50, hasta 6 meses de lo que gana (madre, padre, pareja) o 2 (amigo): **estimación** |
+| Pedirle plata a tu familia o a un amigo | — | Presta con cariño ≥ 60 y confianza ≥ 50, hasta 6 meses de lo que gana (madre, padre, pareja) o 2 (amigo): **estimación**. Lo que gana: su sueldo, o el sueldo mediano del país si trabaja sin una pega del juego; si está jubilada, su pensión o el sueldo mediano (como en `ayuda_pie`); nada si no trabaja ni está jubilada |
 
 ## Pensión de alimentos (familia_crecer.json, F2d)
 

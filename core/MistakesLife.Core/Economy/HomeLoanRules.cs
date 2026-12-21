@@ -58,7 +58,7 @@ namespace MistakesLife.Core.Economy
             foreach (string role in definition.Roles)
             {
                 foreach (Character person in ChatSystem.PeopleAs(world, player, role, definition.MinAge)
-                    .Where(p => p.IsAlive && Earns(p) > 0 && lawsuit?.AskedIds.Contains(p.Id) != true)
+                    .Where(p => p.IsAlive && Earns(world, content, p) > 0 && lawsuit?.AskedIds.Contains(p.Id) != true)
                     .OrderByDescending(p => RelationshipRules.Feelings(world, p, player).Affection))
                 {
                     if (!people.Any(p => p.Id == person.Id))
@@ -71,8 +71,27 @@ namespace MistakesLife.Core.Economy
             return people;
         }
 
-        /// <summary>Lo que gana esa persona al mes, en pesos de hoy (sueldo o pensión; 0 si nada).</summary>
-        public static decimal Earns(Character person) => person.Job?.Salary ?? person.Pension ?? 0;
+        /// <summary>
+        /// Lo que gana esa persona al mes, en pesos de hoy. Igual que la ayuda para el pie (DownPaymentHelpRules):
+        /// quien trabaja gana su sueldo, o el sueldo mediano de su país si trabaja sin una pega del juego; quien
+        /// está jubilada, su pensión o, si el juego no la calculó, el sueldo mediano (estimación). Si no trabaja
+        /// ni está jubilada, 0.
+        /// </summary>
+        public static decimal Earns(World world, ContentDatabase content, Character person)
+        {
+            if (person.WorkStatus == WorkStatus.Retired && person.Job == null)
+            {
+                if (person.Pension is decimal pension && pension > 0)
+                {
+                    return pension;
+                }
+
+                decimal median = person.Residence == null ? 0 : content.GetCountry(person.Residence.CountryId).Economy?.Housing?.Terms?.WorkerMedianIncome ?? 0;
+                return ListingRules.Today(world, person, median);
+            }
+
+            return RoommateRules.Income(world, content, person);
+        }
 
         /// <summary>Si es de tu familia cercana (madre, padre o pareja), que presta más meses de lo que gana.</summary>
         public static bool IsFamily(World world, Character player, Character person) =>
@@ -88,7 +107,7 @@ namespace MistakesLife.Core.Economy
             }
 
             double months = IsFamily(world, player, person) ? definition.FamilyMonths : definition.FriendMonths;
-            return Math.Round(Earns(person) * (decimal)months, MidpointRounding.AwayFromZero);
+            return Math.Round(Earns(world, content, person) * (decimal)months, MidpointRounding.AwayFromZero);
         }
 
         /// <summary>Qué te contestaría esa persona si le pides lo que necesitas hoy.</summary>

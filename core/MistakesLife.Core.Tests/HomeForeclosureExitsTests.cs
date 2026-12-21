@@ -268,7 +268,9 @@ namespace MistakesLife.Core.Tests
         {
             Character? mother = Devices.ChatSystem.PeopleAs(world, player, "madre", 0).FirstOrDefault(p => p.IsAlive);
             Assert.NotNull(mother);
-            mother!.Job = new Job(JobKind.Employee, 2000000m, 1);
+            // Como la gente que nadie juega: trabaja sin una pega del juego (gana el sueldo mediano del país).
+            mother!.Job = null;
+            mother.WorkStatus = WorkStatus.Working;
             return mother;
         }
 
@@ -313,17 +315,36 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void PedirPlata_SiNoLeAlcanza_NoPresta()
+        public void PedirPlata_SiNoTrabajaNiEstaJubilada_NoSeLePuedePedir()
         {
             LifeSession session = Owner();
             World world = session.World;
             Character player = world.Player;
             Until(world, () => Mortgage(player).MonthsLate >= 2);
             Character mother = Mother(world, player);
-            mother.Job = new Job(JobKind.Employee, 100000m, 1);
+            mother.WorkStatus = WorkStatus.Inactive;
             Relationship feelings = RelationshipRules.Edit(world, mother, player);
             feelings.Affection = 90;
             feelings.Trust = 90;
+
+            Assert.Equal(0, HomeLoanRules.Earns(world, Content, mother));
+            Assert.Equal(HomeLoanRules.Answer.NotPossible, HomeLoanRules.WouldAnswer(world, Content, player, mother));
+        }
+
+        [Fact]
+        public void PedirPlata_SiLoQueGanaNoAlcanza_NoPresta()
+        {
+            LifeSession session = Owner();
+            World world = session.World;
+            Character player = world.Player;
+            Until(world, () => Mortgage(player).MonthsLate >= 2);
+            Character mother = Mother(world, player);
+            Relationship feelings = RelationshipRules.Edit(world, mother, player);
+            feelings.Affection = 90;
+            feelings.Trust = 90;
+            decimal lends = HomeLoanRules.MostLent(world, Content, player, mother);
+            Assert.True(lends > 0);
+            Until(world, () => HomeForeclosureRules.ToCatchUp(Content, player) > lends);
 
             Assert.Equal(HomeLoanRules.Answer.CannotAfford, HomeLoanRules.WouldAnswer(world, Content, player, mother));
         }
@@ -446,6 +467,13 @@ namespace MistakesLife.Core.Tests
             }
 
             Assert.Contains(Content.Events, e => e.Id == "evento.devolver_prestamo_casa");
+        }
+    
+        [Fact]
+        public void PedirPlata_EnUnaVidaQueSigue_MesesDespuesTePidenLaPlata()
+        {
+            System.Collections.Generic.HashSet<string> seen = CareerAreaLives.HomeLoanEvents(Content, lives: 1);
+            Assert.Contains("evento.devolver_prestamo_casa", seen);
         }
     }
 }
