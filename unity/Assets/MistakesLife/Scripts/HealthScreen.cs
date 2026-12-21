@@ -773,8 +773,8 @@ namespace MistakesLife.Unity
 
             if (view.CanChange)
             {
-                Pieces.Button(_body, presenter.Text("ui.terapia.cambiar"), ButtonKind.Secondary, () => Go(Page.Therapists),
-                    presenter.Text("ui.terapia.cambiar.nota"));
+                Pieces.Button(_body, presenter.Text("ui.terapia.cambiar"), ButtonKind.Secondary, () => Go(Page.Therapists));
+                UiFactory.Label(_body, presenter.Text("ui.terapia.cambiar.nota"), TextSize.Note, Theme.MutedInk);
             }
 
             if (view.CanQuit)
@@ -783,7 +783,8 @@ namespace MistakesLife.Unity
                 {
                     _askingQuit = true;
                     Redraw();
-                }, view.QuitNote);
+                });
+                UiFactory.Label(_body, view.QuitNote, TextSize.Note, Theme.MutedInk);
             }
         }
 

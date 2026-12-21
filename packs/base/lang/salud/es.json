@@ -346,7 +346,7 @@
   "ui.terapia.elige": "Tu médica te derivó: elige a tu psicóloga",
   "ui.terapia.elige.lead": "Son personas, cada una con su forma de trabajar y su precio. Más seguido mejora antes, pero cuesta plata o tiempo.",
   "ui.terapia.elegir": "Elegir a tu psicóloga",
-  "ui.terapia.elegir.titulo": "Tu psicóloga",
+  "ui.terapia.elegir.titulo": "Con quién vas a terapia",
   "ui.terapia.elegir.boton": "Ir con {0}",
   "ui.terapia.cambiar": "Cambiarte de psicóloga",
   "ui.terapia.cambiar.nota": "Si no hay química, te cambias. Lo que avanzaste sigue contigo.",

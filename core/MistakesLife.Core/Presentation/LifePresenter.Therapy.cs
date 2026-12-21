@@ -17,6 +17,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Cuántos meses muestra la tira del ánimo.</summary>
         public const int TherapyMonthsShown = 6;
 
+        /// <summary>Cuántas cosas que están bien (✓) muestra como máximo, para que lo que pesa no se pierda.</summary>
+        private const int TherapyGoodShown = 3;
+
         /// <summary>Felicidad bajo la que el mes se ve "mal".</summary>
         private const int LowMood = 35;
 
@@ -223,7 +226,7 @@ namespace MistakesLife.Core.Presentation
             var active = new HashSet<string>(MedicalRecordRules.ActiveCauses(world, Session.Content, player, diagnosis).Select(c => c.Id));
             return diagnosis.Causes.Where(c => !c.Protects && active.Contains(c.Id)).Select(c => new ConsultCauseView(T(c.Id), true))
                 .Concat(diagnosis.Causes.Where(c => c.Protects && active.Contains(c.Id)).Select(c => new ConsultCauseView(T(c.Id), false)))
-                .Concat(diagnosis.Causes.Where(c => !c.Protects && !active.Contains(c.Id)).Select(c => new ConsultCauseView(T(c.Id + ".bien"), false)))
+                .Concat(diagnosis.Causes.Where(c => !c.Protects && !active.Contains(c.Id)).Take(TherapyGoodShown).Select(c => new ConsultCauseView(T(c.Id + ".bien"), false)))
                 .ToList();
         }
     }
