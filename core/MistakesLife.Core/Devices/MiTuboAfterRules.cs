@@ -206,11 +206,12 @@ namespace MistakesLife.Core.Devices
                     continue;
                 }
 
-                string author = seed;
+                // El nombre de usuario sale de un hash: lo que cambia va al medio para que dos desconocidos no se llamen igual.
+                string author = seed + ":autor";
                 if (kind == KindRude && MiTuboRules.Stable(seed + ":vuelve") < TrollReturns)
                 {
                     MiTuboComment? troll = studio.Videos.SelectMany(v => v.Thread).LastOrDefault(c => c.Kind == KindRude && !c.Blocked);
-                    author = troll?.Seed ?? seed;
+                    author = troll?.Seed ?? author;
                 }
 
                 if (studio.Blocked.Contains(author))
@@ -616,7 +617,7 @@ namespace MistakesLife.Core.Devices
         public static double? VersusNormal(World world, MiTuboStudio studio, MiTuboOwnVideo video)
         {
             int weeks = world.Date.WeeksSince(video.Date);
-            if (weeks < 0)
+            if (weeks < 0 || (weeks == 0 && video.Views == 0))
             {
                 return null;
             }
