@@ -49,6 +49,7 @@
     "opciones": [
       {
         "texto": "opcion.pelea_amigo.perdon",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "persona.rencor -= 5",
@@ -58,6 +59,7 @@
       },
       {
         "texto": "opcion.pelea_amigo.orgullo",
+        "icono": "😤",
         "tendencia": "100 - jugador.amabilidad",
         "efectos": [
           "persona.rencor += 25",
@@ -299,6 +301,7 @@
     "opciones": [
       {
         "texto": "opcion.discusion_adolescente.conversar",
+        "icono": "🗣️",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "persona.confianza += 5",
@@ -307,6 +310,7 @@
       },
       {
         "texto": "opcion.discusion_adolescente.portazo",
+        "icono": "🚪",
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "persona.rencor += 10",

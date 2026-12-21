@@ -7,6 +7,7 @@
     "opciones": [
       {
         "texto": "opcion.fin_contrato_joven.buscar",
+        "icono": "📨",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desmarcar('trabajando')",
@@ -17,6 +18,7 @@
       },
       {
         "texto": "opcion.fin_contrato_joven.descansar",
+        "icono": "🛋️",
         "tendencia": "jugador.neuroticismo / 2 + 20",
         "efectos": [
           "jugador.desmarcar('trabajando')",

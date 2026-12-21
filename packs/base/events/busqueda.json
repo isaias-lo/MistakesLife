@@ -68,6 +68,7 @@
     "opciones": [
       {
         "texto": "opcion.busqueda.cambiar_forma.seguir",
+        "icono": "🔁",
         "tendencia": "30 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.felicidad -= 2"
@@ -125,6 +126,7 @@
     "opciones": [
       {
         "texto": "opcion.busqueda.empezar.si",
+        "icono": "🔎",
         "tendencia": "40 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.marcar('buscando_trabajo')"
@@ -132,6 +134,7 @@
       },
       {
         "texto": "opcion.busqueda.empezar.no",
+        "icono": "⏳",
         "tendencia": "30"
       }
     ]

@@ -11,6 +11,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.permiso_carrete.pedir",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "persona.confianza += 4",
@@ -19,6 +20,7 @@
       },
       {
         "texto": "opcion.carta.permiso_carrete.inventar",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad += 3",
@@ -101,6 +103,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.torpedo.no",
+        "icono": "📚",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.inteligencia += 1",
@@ -109,6 +112,7 @@
       },
       {
         "texto": "opcion.carta.torpedo.usar",
+        "icono": "📜",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad += 2",
@@ -243,6 +247,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.vaca_regalo.poner",
+        "icono": "🪙",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.dinero -= precio(5000)",
@@ -251,6 +256,7 @@
       },
       {
         "texto": "opcion.carta.vaca_regalo.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 2"

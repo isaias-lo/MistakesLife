@@ -7,11 +7,13 @@
     "opciones": [
       {
         "texto": "opcion.celular.primero.reglas",
+        "icono": "📏",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": ["jugador.dar_celular()", "jugador.instalar_app('app.mensajito')", "jugador.marcar('tuvo_celular')", "jugador.marcar('celular_con_reglas')", "jugador.felicidad += 1", "diario('diario.celular.primero')"]
       },
       {
         "texto": "opcion.celular.primero.libre",
+        "icono": "🔓",
         "tendencia": "15 + (100 - jugador.responsabilidad) / 3 + jugador.extraversion / 4",
         "efectos": ["jugador.dar_celular()", "jugador.instalar_app('app.mensajito')", "jugador.instalar_app('app.mitubo')", "jugador.marcar('tuvo_celular')", "jugador.felicidad += 2", "diario('diario.celular.primero')"]
       }
@@ -83,11 +85,13 @@
     "opciones": [
       {
         "texto": "opcion.correo.crear.nombre",
+        "icono": "📧",
         "tendencia": "20 + jugador.responsabilidad / 2 + jugador.edad",
         "efectos": ["jugador.crear_correo()", "jugador.recibir_correo('correo.bienvenida')"]
       },
       {
         "texto": "opcion.correo.crear.apodo",
+        "icono": "😜",
         "tendencia": "10 + jugador.extraversion / 3 + (100 - jugador.responsabilidad) / 4",
         "condiciones": "jugador.edad < 25",
         "efectos": ["jugador.crear_correo()", "jugador.recibir_correo('correo.bienvenida')", "plantar('semilla.correo_apodo')"]

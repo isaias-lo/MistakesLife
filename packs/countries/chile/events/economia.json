@@ -48,6 +48,7 @@
     "opciones": [
       {
         "texto": "opcion.irse.arrendar",
+        "icono": "🔑",
         "condiciones": "(!jugador.vive_con_pareja) && !jugador.moroso && jugador.dinero >= precio(arriendo('vivienda.departamento'))",
         "tendencia": "si(jugador.sueldo_liquido > precio(arriendo('vivienda.departamento')) * 2.5, 60, 5) + jugador.extraversion / 5",
         "efectos": [
@@ -58,6 +59,7 @@
       },
       {
         "texto": "opcion.irse.pieza",
+        "icono": "🛏️",
         "condiciones": "(!jugador.vive_con_pareja) && !jugador.moroso && jugador.dinero >= precio(arriendo('vivienda.pieza'))",
         "tendencia": "si(jugador.sueldo_liquido > precio(arriendo('vivienda.pieza')) * 2, 40, 8) + jugador.extraversion / 6",
         "efectos": [
@@ -68,6 +70,7 @@
       },
       {
         "texto": "opcion.irse.con_pareja",
+        "icono": "💑",
         "condiciones": "(jugador.etapa_pareja == 'pololeo' || jugador.vive_con_pareja) && !jugador.moroso && jugador.dinero >= precio(arriendo('vivienda.departamento'))",
         "tendencia": "70",
         "efectos": [
@@ -79,6 +82,7 @@
       },
       {
         "texto": "opcion.irse.quedarse",
+        "icono": "🏠",
         "tendencia": "40 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -102,6 +106,7 @@
     "opciones": [
       {
         "texto": "opcion.rojo.pedir_familia",
+        "icono": "👩",
         "condiciones": "jugador.madre != nada && jugador.madre.vivo",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
@@ -111,6 +116,7 @@
       },
       {
         "texto": "opcion.rojo.volver_casa",
+        "icono": "🏠",
         "condiciones": "jugador.vivienda != nada && jugador.madre != nada && jugador.madre.vivo",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
@@ -120,6 +126,7 @@
       },
       {
         "texto": "opcion.rojo.credito",
+        "icono": "🏦",
         "condiciones": "jugador.trabaja && !jugador.moroso && jugador.deuda_de('deuda.chile.consumo') == 0",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
@@ -129,6 +136,7 @@
       },
       {
         "texto": "opcion.rojo.apretarse",
+        "icono": "🍝",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.felicidad -= 3"

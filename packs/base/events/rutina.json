@@ -278,6 +278,7 @@
     "opciones": [
       {
         "texto": "opcion.rutina.video_companero.reenviar",
+        "icono": "📤",
         "tendencia": "(100 - jugador.amabilidad) / 3 + jugador.extraversion / 5",
         "efectos": [
           "jugador.felicidad += 1",
@@ -286,11 +287,13 @@
       },
       {
         "texto": "opcion.rutina.video_companero.salir",
+        "icono": "🚪",
         "tendencia": "jugador.neuroticismo / 4",
         "efectos": []
       },
       {
         "texto": "opcion.rutina.video_companero.borrar",
+        "icono": "🗑️",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.felicidad -= 1",

@@ -1,7 +1,9 @@
 {
   "evento.fin_contrato_joven": "Se termina tu contrato a plazo fijo y no te lo renuevan. \"Ahora no hay trabajo, pero te tenemos en cuenta\", te dicen.",
   "opcion.fin_contrato_joven.buscar": "Esa misma noche mandas currículums a todos los avisos que encuentras.",
+  "opcion.fin_contrato_joven.buscar.corta": "Mandar currículums esta noche",
   "opcion.fin_contrato_joven.descansar": "Te tomas unas semanas antes de volver a buscar.",
+  "opcion.fin_contrato_joven.descansar.corta": "Unas semanas de descanso",
   "evento.oferta_trabajo_informal": "Un conocido te ofrece trabajo en un taller del barrio. Pagan en efectivo, sin contrato ni aportes para la jubilación.",
   "opcion.oferta_trabajo_informal.aceptar": "Aceptas. La plata hace falta ahora.",
   "opcion.oferta_trabajo_informal.aceptar.corta": "Aceptar, sin contrato",

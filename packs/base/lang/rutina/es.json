@@ -63,8 +63,11 @@
 
   "evento.rutina.video_companero": "Al grupo del curso llega un video de un compañero llorando en el baño. Alguien escribe: \"reenvíenlo\".",
   "opcion.rutina.video_companero.reenviar": "Reenviarlo a tus amigos",
+  "opcion.rutina.video_companero.reenviar.corta": "Reenviarlo",
   "opcion.rutina.video_companero.salir": "Salirte del grupo sin decir nada",
+  "opcion.rutina.video_companero.salir.corta": "Salirte del grupo",
   "opcion.rutina.video_companero.borrar": "Escribir que lo borren",
+  "opcion.rutina.video_companero.borrar.corta": "Pedir que lo borren",
   "diario.rutina.video_companero.borrar": "Escribí en el grupo que borraran el video. Me dijeron pesado, pero lo borraron.",
 
   "evento.citan_apoderado_video": "La profesora jefe cita a tu mamá. El video del compañero llegó a la dirección y tu nombre está en la lista de los que lo reenviaron.",
