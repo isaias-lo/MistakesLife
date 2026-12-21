@@ -159,6 +159,8 @@ namespace MistakesLife.Core.Saving
                 world.SetQuietTopic(topic, true);
             }
 
+            world.TookOverDate = data.TookOverWeek.HasValue ? Date(data.TookOverWeek.Value) : (GameDate?)null;
+
             return world;
         }
 
