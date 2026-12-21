@@ -280,5 +280,54 @@ namespace MistakesLife.Core.Tests
 
             Assert.Equal(new[] { 0, 1, 2 }, session.World.Player.FamilyPhotos.Select(p => p.Age).ToArray());
         }
+
+        [Fact]
+        public void LaFotoDeHaceAnos_TraeLasFigurasConLaEdadDeEseAno()
+        {
+            LifePresenter presenter = BornWithBoth();
+            World world = presenter.Session.World;
+            Years(world, 3);
+            FamilyPhotoSystem.Take(world, world.Player);
+            Split(world);
+            Years(world, 4);
+            FamilyPhotoSystem.Take(world, world.Player);
+
+            FamilyAlbumView album = presenter.FamilyAlbum();
+
+            FamilyPhotoView then = Assert.IsType<FamilyPhotoView>(album.Flashback);
+            Assert.Equal(then.People.Select(p => p.PersonId), then.Figures.Select(f => f.Id));
+            HomeMemberView you = Assert.Single(then.Figures, f => f.IsPlayer);
+            Assert.Equal(3, you.AgeInYears);
+            Character mother = world.GetCharacter(world.Player.MotherId!.Value);
+            Assert.Equal(mother.AgeInYears(world.Date) - 4, then.Figures.Single(f => f.Id == mother.Id).AgeInYears);
+            Assert.NotEqual(then.Key, album.Photos[album.Photos.Count - 1].Key);
+        }
+
+        [Fact]
+        public void EsteMesConTuFamilia_SoloTraeGenteDeTuFamilia_UnaCosaPorPersona()
+        {
+            var session = new LifeSession(Content, 5, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            var presenter = new LifePresenter(session);
+            World world = session.World;
+            while (world.Player.AgeInYears(world.Date) < 13)
+            {
+                session.Advance(GameDate.WeeksPerYear);
+                foreach (PendingEvent pending in world.PendingEvents.ToList())
+                {
+                    world.RemovePendingEvent(pending);
+                }
+            }
+
+            IReadOnlyList<DoableActionView> month = presenter.FamilyThisMonth();
+
+            FamilyTreeView tree = presenter.FamilyTree();
+            var family = new HashSet<int>(tree.Grandparents.Concat(tree.Parents).Concat(tree.Yours).Concat(tree.Children).Select(n => n.PersonId));
+            Assert.NotEmpty(month);
+            Assert.True(month.Count <= LifePresenter.FamilyMonthShown);
+            Assert.All(month, a => Assert.Contains(a.PersonId!.Value, family));
+            Assert.Equal(month.Count, month.Select(a => a.PersonId).Distinct().Count());
+            NoKeys(month.Select(a => a.Title));
+        }
     }
 }

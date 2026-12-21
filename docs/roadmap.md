@@ -435,7 +435,7 @@ La familia empieza al nacer con las proporciones reales del país y cambia con l
 | F3 | Cuidado del Estado: familia de acogida, residencia (Mejor Niñez / hogar convivencial), adopción y egreso a los 18 con las ayudas reales (Ley 27.364 en Argentina) | Pendiente |
 | F4 | Pantallas de tu familia (bocetos aprobados por Isaias el 21-12-2026: https://claude.ai/artifact/GFzn6xhxNVpMPHhMijAsoM; ideas 1-6 y 28, 29, 31-35) | En curso |
 | F4a | Núcleo: con quién vives bajo el mismo techo (`HouseholdRules`), la foto familiar de cada año (`FamilyPhotoSystem`, guardado v120), el árbol con sangre y familia que llega (`LifePresenter.FamilyTree`, ideas 1, 29 y 32), el álbum con quién llegó, quién se fue y "Hace N años" (`FamilyAlbum`, ideas 3 y 31), tu ficha del Registro Civil (`BirthCertificate`, idea 2) y la carpeta del caso cuando tus papás se separan (`FamilyCase`, idea 6) | En revisión |
-| F4b | Pantallas de Unity: Tu familia (foto 3D del living con botón de años + árbol con caras + lo que puedes hacer este mes, idea 28), ficha, álbum con "Hace N años" y carpeta | Pendiente |
+| F4b | Pantallas de Unity (`FamilyScreen`, desde Tu gente): Tu familia (foto 3D del living con "Hoy / Hace N años" en `FamilyPhotos`, árbol con caras y raya llena o punteada en `Pieces.FamilyNode`, lo que puedes hacer este mes con tu familia en `LifePresenter.FamilyThisMonth`, idea 28), ficha del Registro Civil, álbum y carpeta del caso | En revisión |
 | F4c | La vida con ellos: tu pieza en 3D (Blender), carta de hermanos con hitos de rivales a aliados (idea 33), el grupo "Familia" en Mensajito (idea 34) y el calendario de las dos casas (idea 35) | Pendiente |
 
 ## Forma de trabajar (detalle en `docs/trabajo-en-paralelo.md`)

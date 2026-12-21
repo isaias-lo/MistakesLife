@@ -139,6 +139,67 @@ namespace MistakesLife.Core.Presentation
                 flashback == null || today == null ? 0 : today.Age - flashback.Age);
         }
 
+        /// <summary>Cuántas cosas para hacer con tu familia se muestran en "Este mes con tu familia" (idea 28).</summary>
+        public const int FamilyMonthShown = 3;
+
+        /// <summary>
+        /// "Este mes con tu familia" (idea 28): lo primero que puedes hacer este mes con cada persona de tu familia,
+        /// primero con quienes viven contigo y después con el resto (tu papá en la otra casa, tus abuelos). Una cosa por
+        /// persona, hasta <see cref="FamilyMonthShown"/>; son las mismas acciones de su ficha en Tu gente.
+        /// </summary>
+        public IReadOnlyList<DoableActionView> FamilyThisMonth()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            if (!player.IsAlive)
+            {
+                return new List<DoableActionView>();
+            }
+
+            FamilyTreeView tree = FamilyTree();
+            List<FamilyNodeView> family = tree.Parents.Concat(tree.Yours).Concat(tree.Children).Concat(tree.Grandparents)
+                .Where(n => !n.IsYou && n.IsAlive).OrderByDescending(n => n.LivesWithYou).ToList();
+            if (Session.Pending != null)
+            {
+                return new List<DoableActionView>();
+            }
+
+            var order = family.Select((n, i) => (n.PersonId, i)).ToDictionary(p => p.PersonId, p => p.i);
+            var options = ActionRules.Available(world, Session.Content, player, null)
+                .Where(o => o.Person != null && order.ContainsKey(o.Person.Id))
+                .OrderBy(o => order[o.Person!.Id])
+                .ThenByDescending(o => ActionRules.CanAfford(world, Session.Content, player, o.Definition))
+                .ToList();
+
+            // Una cosa por persona, sin repetir la misma salida con dos personas.
+            var chosen = new List<ActionOption>();
+            foreach (IGrouping<int, ActionOption> person in options.GroupBy(o => o.Person!.Id))
+            {
+                ActionOption? pick = person.FirstOrDefault(o => chosen.All(c => c.Definition.Id != o.Definition.Id)) ?? person.First();
+                chosen.Add(pick);
+                if (chosen.Count == FamilyMonthShown)
+                {
+                    break;
+                }
+            }
+
+            return chosen.Select(o =>
+            {
+                string cost = o.Definition.Afternoons == 1 ? T("ui.tardes.costo_una") : Text("ui.tardes.costo", o.Definition.Afternoons);
+                if (ActionRules.ListPrice(world, player, o.Definition) > 0)
+                {
+                    cost += " · " + PriceLabel(world, player, o.Definition);
+                }
+
+                return new DoableActionView(o.Definition.Id, o.Person!.Id, WithPerson(T(o.Definition.Id), o.Person), WithPerson(T(o.Definition.WhyKey), o.Person),
+                    o.Definition.Effects.Select(p => Change(p.Key, p.Value, o.Person)).ToList(), cost,
+                    ActionRules.CanAfford(world, Session.Content, player, o.Definition))
+                {
+                    FreeTimeCost = o.Definition.Afternoons,
+                };
+            }).ToList();
+        }
+
         /// <summary>Tu ficha del Registro Civil (idea 2).</summary>
         public BirthCertificateView BirthCertificate()
         {
@@ -267,7 +328,21 @@ namespace MistakesLife.Core.Presentation
                 caption += " · " + T(photo.CommuneId);
             }
 
-            return new FamilyPhotoView(photo.Age, caption, people, changes, moments, changed);
+            var figures = new List<HomeMemberView>();
+            foreach (FamilyNodeView node in people)
+            {
+                if (Find(node.PersonId) is Character person)
+                {
+                    int age = Math.Max(0, person.AgeInYears(photo.Date));
+                    figures.Add(new HomeMemberView(person.Id, person.FirstName, node.Relation, age, StageOf(age), person.Sex == Sex.Female, node.IsYou,
+                        person.Stats.Happiness)
+                    {
+                        Face = FaceRules.Peek(world, Session.Content, person),
+                    });
+                }
+            }
+
+            return new FamilyPhotoView(photo.Age, caption, people, changes, moments, changed) { Figures = figures };
         }
 
         /// <summary>La línea corta bajo la cara en el árbol: a qué edad tuya murió, o dónde vive si no vive contigo.</summary>
