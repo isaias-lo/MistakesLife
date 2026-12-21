@@ -357,6 +357,8 @@
   "ui.terapia.dejar.no": "Seguir yendo",
   "ui.terapia.es_tuya": "Es tu psicóloga",
   "ui.terapia.fila": "Con {0} · vas en {1} de 100",
+  "ui.terapia.fila.alta": "Terminaste con {0}: te dio el alta",
+  "ui.terapia.fila.dejo": "La dejaste a medias con {0}",
   "ui.terapia.avance": "Vas en {0} de 100 · {1} sesiones",
   "ui.terapia.timbre.alta": "ALTA",
   "ui.terapia.timbre.dejaste": "LA DEJASTE",

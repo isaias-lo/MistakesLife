@@ -80,7 +80,8 @@ namespace MistakesLife.Core.Presentation
             }
 
             string first = therapist?.FirstName ?? string.Empty;
-            view.Summary = therapy.Active ? Text("ui.terapia.fila", first, therapy.Progress) : view.Stamp;
+            view.Summary = therapy.Active ? Text("ui.terapia.fila", first, therapy.Progress)
+                : Text(therapy.EndReason == Health.Therapy.Discharged ? "ui.terapia.fila.alta" : "ui.terapia.fila.dejo", first);
             view.NoteTitle = Text("ui.terapia.anoto", first);
             view.Note = T("ui.terapia.nota." + NoteBand(therapy));
             int shown = Math.Min(TherapyMonthsShown, therapy.Months.Count);

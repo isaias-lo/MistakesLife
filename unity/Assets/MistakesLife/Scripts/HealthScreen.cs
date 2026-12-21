@@ -345,6 +345,14 @@ namespace MistakesLife.Unity
                     DrawHome(presenter);
                     break;
             }
+
+            // Cada página empieza arriba: sin esto, la hoja larga quedaba mirando el final.
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+            if (_body.GetComponentInParent<UnityEngine.UI.ScrollRect>() is UnityEngine.UI.ScrollRect scroll)
+            {
+                scroll.StopMovement();
+                scroll.verticalNormalizedPosition = 1f;
+            }
         }
 
         /// <summary>
