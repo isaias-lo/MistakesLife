@@ -547,6 +547,45 @@ namespace MistakesLife.Core.Game
             new WorldSnapshot(TimeMachine.NextSnapshotId, kind, World.Date, World.PlayerId, age, stage, eventId, SaveGame.SnapshotBytes(World, _journalRead));
 
         /// <summary>
+        /// Si el jugador puede terminar su vida ahora: está vivo y no hay una decisión esperando
+        /// (frente a una decisión, primero se decide).
+        /// </summary>
+        public bool CanEndLife => World.Player.IsAlive && Pending == null;
+
+        /// <summary>Causa de muerte cuando el jugador decide terminar su vida desde Pausa: sin enfermedad ni accidente.</summary>
+        public const string CauseEndedLife = "causa.fin_de_vida";
+
+        /// <summary>
+        /// Terminar esta vida (Isaias, 21-12-2026, como With Life): el jugador muere aquí, sin causa ni
+        /// enfermedad, y no se simula el resto. Lo que deja se reparte como en cualquier muerte
+        /// (herencia, pareja, duelo de su gente). Después elige: seguir con un hijo
+        /// (<see cref="ContinueWith"/>), empezar otra vida o volver al pasado con una carga.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Si ya murió o hay una decisión pendiente.</exception>
+        public void EndLife()
+        {
+            if (!CanEndLife)
+            {
+                throw new InvalidOperationException("Solo se termina una vida con el jugador vivo y sin una decisión pendiente.");
+            }
+
+            Character player = World.Player;
+            player.Die(World.Date, CauseEndedLife);
+            Economy.InheritanceSettlement.Settle(World, Content, player);
+            if (player.PartnerId.HasValue)
+            {
+                FamilyFactory.EndPartnership(World, player, breakUp: false);
+            }
+
+            foreach (PendingEvent card in World.Cards.Where(p => p.CharacterId == player.Id).ToList())
+            {
+                World.RemoveCard(card);
+            }
+
+            World.WriteJournal(player.Id, "diario.muerte");
+        }
+
+        /// <summary>
         /// Los hijos vivos con quienes se puede seguir jugando cuando el jugador
         /// muere (del mayor al menor). Vacío mientras el jugador vive.
         /// </summary>

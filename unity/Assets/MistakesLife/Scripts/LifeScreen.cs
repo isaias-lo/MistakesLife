@@ -294,6 +294,11 @@ namespace MistakesLife.Unity
                 OpenSettings = () => _settings.Show(),
                 OpenHelp = () => _tutorial!.Show(),
                 ExitToMenu = ShowMenu,
+                LifeEnded = () =>
+                {
+                    Save();
+                    Refresh();
+                },
             };
         }
 
@@ -308,6 +313,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Abre Pausa, para las capturas.</summary>
         public void OpenPauseForCapture() => _pause.Show(_presenter!);
+
+        /// <summary>Abre Pausa con la pregunta de terminar esta vida, para las capturas.</summary>
+        public void OpenPauseEndForCapture() => _pause.ShowAskingEnd(_presenter!);
 
         /// <summary>Abre una pregunta de la primera vez (1 a 3), para las capturas.</summary>
         public void OpenFirstTimeForCapture(int step) => new FirstTimeScreen(_safe, _content!).Show(step);
@@ -3420,6 +3428,11 @@ namespace MistakesLife.Unity
             else if (life.Phase == LifePhase.Over)
             {
                 Pieces.Button(_footer, presenter.Text("ui.boton.nueva_vida"), ButtonKind.Primary, () => _menu!.ShowBirths());
+            }
+            else if (life.Phase == LifePhase.ChoosingHeir)
+            {
+                // Con hijos también se puede empezar de cero (21-12-2026): seguir con un hijo o empezar otra vida.
+                Pieces.Button(_footer, presenter.Text("ui.boton.nueva_vida"), ButtonKind.Secondary, () => _menu!.ShowBirths());
             }
         }
 
