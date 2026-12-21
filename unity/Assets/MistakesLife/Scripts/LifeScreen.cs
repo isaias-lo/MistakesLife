@@ -300,6 +300,9 @@ namespace MistakesLife.Unity
         /// <summary>Abre Configuración en una pestaña (0 a 3), para las capturas.</summary>
         public void OpenSettingsForCapture(int tab) => _settings.Show(tab);
 
+        /// <summary>Abre una pestaña de Configuración bajada hasta el fondo, para las capturas.</summary>
+        public void OpenSettingsScrolledForCapture(int tab) => _settings.ShowScrolledForCapture(tab);
+
         /// <summary>Abre la hoja del sonido de cada app, para las capturas.</summary>
         public void OpenAppSoundsForCapture() => _settings.ShowAppSounds();
 
@@ -3021,6 +3024,11 @@ namespace MistakesLife.Unity
         private void DrawEventCard(LifePresenter presenter, LifeSnapshot life)
         {
             EventView pending = life.PendingEvent!;
+            if (DrawDifficultWarning(presenter, pending))
+            {
+                return;
+            }
+
             if (DrawCallCard(presenter, pending) || DrawMeetingCard(presenter, pending))
             {
                 CloseMomentCard();

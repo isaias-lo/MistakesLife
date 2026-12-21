@@ -52,6 +52,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Las personas marcadas con estrella (desde la versión 114; null si no hay).</summary>
         public List<int>? PausePeople { get; set; }
 
+        /// <summary>Las partes de la vida apagadas en "Qué te detiene el tiempo" (desde la versión 119; null si no hay).</summary>
+        public List<string>? QuietTopics { get; set; }
+
         public List<EventRecordData> EventHistory { get; set; } = new List<EventRecordData>();
 
         /// <summary>Las empresas que conoce el mundo (desde la versión 6).</summary>

@@ -154,6 +154,11 @@ namespace MistakesLife.Core.Saving
                 world.SetPausePerson(personId, true);
             }
 
+            foreach (string topic in data.QuietTopics ?? new List<string>())
+            {
+                world.SetQuietTopic(topic, true);
+            }
+
             return world;
         }
 

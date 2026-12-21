@@ -186,6 +186,7 @@
   },
   {
     "id": "evento.argentina.familia.sin_papas",
+    "dificil": "muerte",
     "texto": "evento.familia.sin_papas",
     "con": "fallecido",
     "lugar": "lugar.casa",

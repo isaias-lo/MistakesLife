@@ -241,5 +241,6 @@
   "moneda.uf": "UF {0}",
   "papel.licencia_escolar.etapa.chile.basica": "Licencia de Educación Básica",
   "papel.licencia_escolar.etapa.chile.media": "Licencia de Enseñanza Media",
-  "moneda.uf.nombre": "UF"
+  "moneda.uf.nombre": "UF",
+  "ui.ayuda.linea.pais.chile": "En Chile: *4141, Línea de Prevención del Suicidio del Minsal. Gratis, a toda hora."
 }

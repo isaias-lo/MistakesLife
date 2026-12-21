@@ -119,6 +119,31 @@ namespace MistakesLife.Core.Content
         [JsonProperty("importante")]
         public bool Important { get; set; }
 
+        /// <summary>
+        /// De qué parte de la vida es el momento ("trabajo", "plata", "salud", "amor", "familia", "estudios",
+        /// "gente"), para "Qué te detiene el tiempo" en Configuración. Opcional: sin esto el juego lo deduce de
+        /// con quién pasa, de su id y de su lugar (ver <see cref="Events.MomentTopics"/>).
+        /// </summary>
+        [JsonProperty("tema")]
+        public string? Topic { get; set; }
+
+        /// <summary>
+        /// Si el momento es difícil de vivir ("muerte", "violencia", "salud" o "salud_mental": una muerte, un asalto, un
+        /// diagnóstico grave). Con "Momentos difíciles" encendido en Configuración, el juego avisa antes de
+        /// mostrarlo y puede mostrar la línea de ayuda del país. Solo cambia cómo se muestra, no lo que pasa.
+        /// </summary>
+        [JsonProperty("dificil")]
+        public string? Difficult { get; set; }
+
+        /// <summary>Los valores que acepta "dificil".</summary>
+        public static readonly string[] DifficultKinds = { "muerte", "violencia", "salud", "salud_mental" };
+
+        /// <summary>
+        /// Con qué momentos difíciles se muestra la línea de ayuda del país (prevención del suicidio): una muerte y
+        /// la salud mental. Ante un asalto o un diagnóstico del cuerpo esa línea no es la que corresponde.
+        /// </summary>
+        public static readonly string[] HelpLineKinds = { "muerte", "salud_mental" };
+
         /// <summary>El tono "grave": algo que sale mal (un despido, un diagnóstico, un juicio).</summary>
         public const string ToneGrave = "grave";
 

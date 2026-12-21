@@ -6694,6 +6694,8 @@ namespace MistakesLife.Core.Presentation
                 IsGrave = definition.KeyDay && definition.Tone == EventDefinition.ToneGrave,
                 IsGoodNews = definition.KeyDay && definition.Tone == EventDefinition.ToneGood,
                 Hour = definition.KeyDay ? DayPartLabel(definition.Hour) : null,
+                Difficult = definition.Difficult == null ? null : T("ui.dificil.habla." + definition.Difficult),
+                HelpLine = System.Array.IndexOf(EventDefinition.HelpLineKinds, definition.Difficult) >= 0 ? HelpLine() : null,
                 UrgentOptions = pending.AvailableOptions.Select(i => definition.Options[i].Urgent).ToList(),
                 Origin = seed == null ? ComesFromOrigin(definition, pending.CharacterId, person) : OriginOf(seed),
                 QuizOption = QuizPosition(pending, definition),
