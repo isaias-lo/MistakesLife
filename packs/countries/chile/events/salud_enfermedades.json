@@ -363,7 +363,7 @@
   "id": "evento.chile.enfermedad.depresion",
   "dificil": "salud_mental",
   "condiciones": "jugador.edad >= 18",
-  "probabilidad_anual": 0.03,
+  "probabilidad_anual": 0.004,
   "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.depresion')",
   "lugar": "lugar.casa",
   "dia_clave": true,
