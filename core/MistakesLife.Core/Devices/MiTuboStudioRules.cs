@@ -120,6 +120,9 @@ namespace MistakesLife.Core.Devices
 
         private static readonly double[] TitleKeep = { 1.0, 0.9, 0.7 };
 
+        /// <summary>De los que se suscriben, cuántos se van al rato, por título (estimación: el clickbait espanta).</summary>
+        private static readonly double[] LostShare = { 0.02, 0.05, 0.15 };
+
         private static readonly double[] ThumbnailClicks = { 1.0, 1.15, 1.35 };
 
         private static readonly double[] ThumbnailKeep = { 1.0, 1.0, 0.9 };
@@ -470,10 +473,11 @@ namespace MistakesLife.Core.Devices
             quality += video.Form == FormSeries ? 0.05 : 0;
             video.Quality = Math.Max(0.1, Math.Min(0.95, quality));
 
-            double clicks = TitleClicks[video.Title] * ThumbnailClicks[video.Thumbnail] * (video.BigText ? 1.1 : 1.0);
+            double clicks = Clicks(video);
             video.Retention = Math.Max(0.05, Math.Min(0.95, video.Quality * TitleKeep[video.Title] * ThumbnailKeep[video.Thumbnail]));
 
             string key = $"studio:{player.Id}:{studio.Videos.Count}:{video.Date.TotalWeeks}";
+            video.ClickRate = ClickRate(video, MiTuboRules.Stable(key + ":ctr"));
             double u1 = Math.Max(1e-9, MiTuboRules.Stable(key + ":a"));
             double u2 = MiTuboRules.Stable(key + ":b");
             double normal = Math.Sqrt(-2 * Math.Log(u1)) * Math.Cos(2 * Math.PI * u2);
@@ -485,13 +489,28 @@ namespace MistakesLife.Core.Devices
             video.TargetViews = Math.Max(3, (int)Math.Round(reach * clicks * demand * competition * (0.4 + video.Quality) * form * luck));
         }
 
+        /// <summary>Cuánto más entran por el título, la miniatura y las letras grandes (1 = lo de siempre).</summary>
+        internal static double Clicks(MiTuboOwnVideo video) =>
+            TitleClicks[video.Title] * ThumbnailClicks[video.Thumbnail] * (video.BigText ? 1.1 : 1.0);
+
+        /// <summary>Cuánto de la gente se queda por el título y la miniatura (1 = no espanta a nadie).</summary>
+        internal static double Keep(MiTuboOwnVideo video) => TitleKeep[video.Title] * ThumbnailKeep[video.Thumbnail];
+
+        /// <summary>
+        /// De cada 100 a las que se lo muestran, cuántas entran: 3,5 por lo que atraen el título y la
+        /// miniatura, con suerte de ±20 %. La mitad de los canales está entre 2 y 10 (ayuda de
+        /// YouTube sobre el porcentaje de clics de las impresiones).
+        /// </summary>
+        internal static double ClickRate(MiTuboOwnVideo video, double luck) =>
+            Math.Round(3.5 * Clicks(video) * (0.8 + (0.4 * luck)), 1);
+
         /// <summary>
         /// Cada semana (lo llama <see cref="MiTuboSystem"/>): tus videos ya publicados juntan vistas,
         /// me gusta, comentarios, minutos vistos y suscriptores durante sus primeras semanas; al
         /// terminar, si a un video le fue bien (se quedó mucha gente y le fue mejor que a tus
         /// últimos), su combinación queda con ★. Con 100 suscriptores se descubre colaborar.
         /// </summary>
-        public static void Grow(World world, Character player)
+        public static void Grow(World world, ContentDatabase content, Character player)
         {
             MiTuboStudio? studio = Studio(player);
             if (studio == null)
@@ -523,7 +542,10 @@ namespace MistakesLife.Core.Devices
                 studio.MonthMinutes[month] = (studio.MonthMinutes.TryGetValue(month, out int sum) ? sum : 0) + minutes;
                 int subscribers = (int)Math.Round(added * SubscribersPerView * (0.4 + video.Retention));
                 video.NewSubscribers += subscribers;
-                studio.Subscribers += subscribers;
+                int lost = (int)Math.Round(subscribers * LostShare[video.Title]);
+                video.LostSubscribers += lost;
+                studio.Subscribers += subscribers - lost;
+                MiTuboAfterRules.Week(world, content, player, studio, video, weeks);
 
                 if (weeks == MiTuboRules.GrowWeeks - 1 && video.Retention >= 0.5)
                 {

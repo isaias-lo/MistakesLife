@@ -714,6 +714,11 @@ namespace MistakesLife.Core.Saving
 
             // 118 → 119: "Qué te detiene el tiempo" (Configuración). Las partidas guardadas se leen con todo encendido.
             [118] = save => { },
+
+            // 119 → 120: MiTubo parte 3, después de subir (comentarios, avisos y estadísticas de tus videos). Los
+            // videos guardados se leen sin comentarios ni avisos guardados; su porcentaje de clics se saca del
+            // título y la miniatura al leerlos.
+            [119] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

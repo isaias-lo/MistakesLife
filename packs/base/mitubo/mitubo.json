@@ -483,6 +483,18 @@
       "id": "mitubo.comentario.bienestar.feo",
       "categoria": "mitubo.cat.bienestar",
       "feo": true
+    },
+    {
+      "id": "mitubo.comentario.spam.1",
+      "spam": true
+    },
+    {
+      "id": "mitubo.comentario.spam.2",
+      "spam": true
+    },
+    {
+      "id": "mitubo.comentario.spam.3",
+      "spam": true
     }
   ],
   "ideas": [

@@ -239,7 +239,7 @@ namespace MistakesLife.Core.Presentation
                 title += " (" + video.Part.ToString(CultureInfo.InvariantCulture) + "/3)";
             }
 
-            return new MiTuboOwnCardView(
+            var card = new MiTuboOwnCardView(
                 title,
                 video.CategoryId,
                 Session.Content.MiTuboCategory(video.CategoryId)?.Icon ?? string.Empty,
@@ -254,6 +254,22 @@ namespace MistakesLife.Core.Presentation
                 video.BigText,
                 with == null ? null : PersonFigure(with.Id),
                 studio.Stars.Contains(MiTuboStudioRules.ComboKey(video.CategoryId, MiTuboStudioRules.KindOf(world, player, with))));
+            card.Index = IndexOfVideo(studio, video);
+            card.NewNews = video.News.Count(n => !n.Seen);
+            return card;
+        }
+
+        private static int IndexOfVideo(MiTuboStudio studio, MiTuboOwnVideo video)
+        {
+            for (int i = 0; i < studio.Videos.Count; i++)
+            {
+                if (ReferenceEquals(studio.Videos[i], video))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         private List<MiTuboFoundView> FoundViews(MiTuboStudio? studio) =>

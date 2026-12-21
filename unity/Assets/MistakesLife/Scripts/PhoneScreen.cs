@@ -1427,7 +1427,7 @@ namespace MistakesLife.Unity
                 _presenter!,
                 (title, back) =>
                 {
-                    Prepare(home: false, title: title, back: back ? (Action)(() => DrawMiTubo(MiTuboScreen.Page.Home, string.Empty)) : DrawHome, logoId: "mitubo");
+                    Prepare(home: false, title: title, back: back ? (Action)(() => DrawMiTubo(page == MiTuboScreen.Page.MyVideo ? MiTuboScreen.Page.Profile : MiTuboScreen.Page.Home, string.Empty)) : DrawHome, logoId: "mitubo");
                     _screenImage.color = Theme.MiTuboBack;
                     _scrollImage.color = Theme.MiTuboBack;
                     _appBarImage.color = Theme.MiTuboTop;

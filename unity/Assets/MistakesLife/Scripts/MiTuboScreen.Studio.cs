@@ -109,7 +109,7 @@ namespace MistakesLife.Unity
             Kicker(frame.Body, presenter.Text("ui.mitubo.tus_videos"));
             if (channel.Videos.Count == 0)
             {
-                Muted(frame.Body, presenter.Text("ui.mitubo.sin_videos_propios"));
+                FirstVideo(frame);
             }
 
             foreach (MiTuboOwnCardView video in channel.Videos.Take(6))
@@ -119,6 +119,48 @@ namespace MistakesLife.Unity
 
             Found(frame, channel.Found);
             Space(frame.Body, 20f);
+        }
+
+        /// <summary>
+        /// Canal nuevo sin videos (revisión crítica del 15-12: no dejarlo vacío): los temas que
+        /// sabes o te salen natural, cada uno con por qué; tocar uno va directo a sus cartas de idea.
+        /// </summary>
+        private static void FirstVideo(Frame frame)
+        {
+            LifePresenter presenter = frame.Presenter;
+            MiTuboStudioView? studio = presenter.MiTuboStudio();
+            RectTransform card = Card(frame.Body, "Primer video", Theme.MiTuboAccent, Theme.MiTuboCard, 26);
+            Kicker(card, presenter.Text("ui.mitubo.tv.primer"));
+            Muted(card, presenter.Text("ui.mitubo.sin_videos_propios"));
+            if (studio == null)
+            {
+                return;
+            }
+
+            foreach (MiTuboCategoryOptionView category in studio.Categories.Where(c => c.Open).Take(3))
+            {
+                RectTransform box = Pieces.MomentBox(card, Theme.MiTuboBack, Theme.MiTuboSoft);
+                RectTransform row = Row(box, "Tema", 16);
+                HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+                layout.childForceExpandWidth = false;
+                layout.childAlignment = TextAnchor.MiddleLeft;
+                Pieces.IconTile(row, category.Icon, 72f, Theme.MiTuboThumb(category.Id));
+                RectTransform text = UiFactory.Column(row, "Texto", 0, 2);
+                text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                UiFactory.Label(text, category.Name, TextSize.Body, Theme.MiTuboInk, FontStyles.Bold);
+                Muted(text, category.Why);
+                UiFactory.Label(row, "›", TextSize.Title, Theme.MiTuboAccent, FontStyles.Bold);
+                string id = category.Id;
+                TapWhole(box, () =>
+                {
+                    StartStudio();
+                    _draft.CategoryId = id;
+                    _step = 2;
+                    frame.Open(Page.Studio, string.Empty);
+                });
+            }
+
+            Muted(card, presenter.Text("ui.mitubo.tv.primer_nota"));
         }
 
         /// <summary>Abrir tu canal: el logo, elegir uno de los tres nombres y Abrir.</summary>
@@ -217,6 +259,15 @@ namespace MistakesLife.Unity
                 UiFactory.Label(text, presenter.Text("ui.mitubo.cifras", video.Likes.ToString("N0", Culture), video.Comments.ToString("N0", Culture)), TextSize.Note, Theme.MiTuboMuted);
             }
 
+            if (video.NewNews > 0)
+            {
+                // Lo nuevo de este video (comentarios, quién lo compartió, metas): se ve en la fila y al abrirlo.
+                Pieces.MomentTag(text, presenter.Text(video.NewNews == 1 ? "ui.mitubo.tv.un_aviso" : "ui.mitubo.tv.n_avisos", video.NewNews), Theme.MiTuboAccent, Theme.MiTuboAccentInk);
+            }
+
+            // Toda la fila abre tu video (después de subir: avisos, comentarios y estadísticas).
+            int index = video.Index;
+            TapWhole(row, () => OpenMyVideo(frame, index));
             Space(frame.Body, 6f);
         }
 
@@ -536,6 +587,10 @@ namespace MistakesLife.Unity
         private static void StepHow(Frame frame, MiTuboStudioView studio)
         {
             LifePresenter presenter = frame.Presenter;
+            // El set en 3D (revisión crítica del 15-12): tu pieza del tema con quien sale contigo; cambia al elegir.
+            Kicker(frame.Body, presenter.Text("ui.mitubo.tv.en_el_set"));
+            HomeMemberView? companion = studio.Companions.FirstOrDefault(c => c.Id == _draft.WithId)?.Figure;
+            OwnThumb(frame, frame.Body, _draft.CategoryId, studio.Me, companion, 0, false, string.Empty, WideHeight * 0.62f, null);
             foreach (MiTuboChoiceView form in studio.Forms)
             {
                 bool chosen = _draft.Form == form.Id;
@@ -635,6 +690,12 @@ namespace MistakesLife.Unity
         private static void StepTitle(Frame frame, MiTuboStudioView studio)
         {
             LifePresenter presenter = frame.Presenter;
+            // Así se verá en Para ti (revisión crítica del 15-12): tu miniatura en 3D con el título elegido debajo.
+            Kicker(frame.Body, presenter.Text("ui.mitubo.tv.asi_se_vera"));
+            HomeMemberView? with = studio.Companions.FirstOrDefault(c => c.Id == _draft.WithId)?.Figure;
+            string chosenTitle = _draft.Title < studio.Titles.Count ? studio.Titles[_draft.Title].Name : string.Empty;
+            OwnThumb(frame, frame.Body, _draft.CategoryId, studio.Me, with, _draft.Thumbnail, _draft.BigText, chosenTitle, WideHeight * 0.62f, null);
+            UiFactory.Label(frame.Body, chosenTitle, TextSize.Body, Theme.MiTuboInk, FontStyles.Bold);
             string[][] gains = { new[] { "se_quedan" }, new[] { "mas_clics" }, new[] { "muchos_clics" } };
             string[][] losses = { new[] { "menos_clics" }, new string[0], new[] { "se_van", "comentan_feo" } };
             foreach (MiTuboChoiceView choice in studio.Titles)
@@ -710,7 +771,12 @@ namespace MistakesLife.Unity
             RectTransform thumb = OwnThumb(frame, frame.Body, _draft.CategoryId, studio.Me, video.With, video.Thumbnail, video.BigText, video.Title, WideHeight, null);
             RectTransform stamp = Pieces.Stamp(thumb, presenter.Text("ui.mitubo.subido"), new Vector2(1f, 0f), new Vector2(-30f, 30f), Theme.MiTuboAccent, Theme.MiTuboCard, Face.Mono);
             Moves.StampHit(stamp);
-            UiFactory.Label(frame.Body, video.Title, TextSize.Emphasis, Theme.MiTuboInk, FontStyles.Bold);
+            if (!video.BigText)
+            {
+                // Con letras grandes el título ya se lee en la miniatura: no se repite abajo.
+                UiFactory.Label(frame.Body, video.Title, TextSize.Emphasis, Theme.MiTuboInk, FontStyles.Bold);
+            }
+
             if (published.When.Length > 0)
             {
                 Pieces.MomentTag(frame.Body, presenter.Text("ui.mitubo.programado") + " · " + published.When, Theme.MiTuboAccent, Theme.MiTuboAccentInk);
@@ -736,11 +802,16 @@ namespace MistakesLife.Unity
                 Moves.FadeIn(banner.parent.gameObject, 0.35f, 0.6f);
             }
 
-            Big(frame.Body, "mitubo.listo", presenter.Text("ui.mitubo.listo"), () =>
+            Big(frame.Body, "mitubo.listo", presenter.Text("ui.mitubo.tv.ver_como_va") + "  ›", () =>
+            {
+                StartStudio();
+                OpenMyVideo(frame, video.Index);
+            });
+            Outlined(frame.Body, presenter.Text("ui.mitubo.listo"), null, Theme.MiTuboSoft, Theme.MiTuboCard, Theme.MiTuboInk, Border, 40f, 30, true, () =>
             {
                 StartStudio();
                 frame.Open(Page.Profile, string.Empty);
-            });
+            }).GetComponent<LayoutElement>().flexibleWidth = 1;
             Space(frame.Body, 30f);
         }
 

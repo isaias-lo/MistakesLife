@@ -1371,6 +1371,30 @@ namespace MistakesLife.Core.Game
         /// <summary>Graba y publica un video en su canal de MiTubo.</summary>
         public MiTuboPublishResult PublishMiTubo(MiTuboDraft draft) => MiTuboStudioRules.Publish(World, Content, World.Player, OwnsCreatorPack, draft);
 
+        /// <summary>Abre uno de sus videos de MiTubo: sus avisos quedan vistos (-1: todos, al abrir su canal).</summary>
+        public void SeeOwnMiTuboVideo(int index) => MiTuboAfterRules.MarkSeen(World.Player, index);
+
+        /// <summary>Corazón (o lo quita) a un comentario de uno de sus videos.</summary>
+        public void HeartMiTuboComment(int video, int comment) => MiTuboAfterRules.Heart(World, World.Player, video, comment);
+
+        /// <summary>Fija (o suelta) un comentario de uno de sus videos.</summary>
+        public void PinMiTuboComment(int video, int comment) => MiTuboAfterRules.Pin(World.Player, video, comment);
+
+        /// <summary>Responde un comentario de uno de sus videos de una de las formas de <see cref="MiTuboAfterRules.Tones"/>.</summary>
+        public void ReplyMiTuboComment(int video, int comment, string tone) => MiTuboAfterRules.Reply(World, Content, World.Player, video, comment, tone);
+
+        /// <summary>Borra un comentario de uno de sus videos.</summary>
+        public void DeleteMiTuboComment(int video, int comment) => MiTuboAfterRules.Delete(World, World.Player, video, comment);
+
+        /// <summary>Bloquea a quien escribió ese comentario (un desconocido).</summary>
+        public void BlockMiTuboComment(int video, int comment) => MiTuboAfterRules.Block(World.Player, video, comment);
+
+        /// <summary>Manda uno de sus videos por Mensajito a esa persona.</summary>
+        public void ShareOwnMiTubo(int video, int toId) => MiTuboAfterRules.Share(World, Content, World.Player, video, toId);
+
+        /// <summary>Le cambia la miniatura a uno de sus videos (una vez).</summary>
+        public void ChangeMiTuboThumbnail(int video, int thumbnail, bool bigText) => MiTuboAfterRules.ChangeThumbnail(World, World.Player, video, thumbnail, bigText);
+
         /// <summary>El jugador abre un video de MiTubo (cuenta lo que ve este mes).</summary>
         public void WatchMiTubo(string videoKey) => MiTuboRules.Watch(World, Content, World.Player, videoKey);
 
