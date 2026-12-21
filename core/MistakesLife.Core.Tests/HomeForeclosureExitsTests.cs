@@ -407,6 +407,9 @@ namespace MistakesLife.Core.Tests
             Assert.True(view.ShowReschedule);
             Assert.Equal(new[] { "Mismo plazo", "+5 años", "+10 años" }, view.RescheduleOptions.Select(o => o.Label));
             Assert.StartsWith("Pagas $", view.RescheduleOptions[2].Extra);
+            Assert.StartsWith("Baja $", view.RescheduleOptions[2].Change);
+            Assert.True(view.RescheduleOptions[2].Lower);
+            Assert.StartsWith("Te presta si", view.PeopleNote);
             Assert.Equal("El banco pide que tengas trabajo para repactar.", view.RescheduleBlocked);
             Assert.True(view.ShowPeople);
             Assert.Contains(view.People, p => p.PersonId == mother.Id && p.Button.StartsWith("Pedirle $"));

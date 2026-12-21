@@ -211,8 +211,10 @@ namespace MistakesLife.Core.Presentation
                 view.ShowReschedule = true;
                 view.RescheduleTitle = T("ui.remate.repactar.titulo");
                 view.RescheduleNote = T("ui.remate.repactar.nota");
+                view.InstallmentTitle = T("ui.remate.repactar.cuota");
                 MortgageRescheduleRules.Refusal why = MortgageRescheduleRules.WhyNot(world, Session.Content, player);
                 view.RescheduleBlocked = why == MortgageRescheduleRules.Refusal.None ? string.Empty : T("ui.remate.repactar.no." + RefusalKey(why));
+                decimal today = HomeForeclosureRules.Installment(Session.Content, player);
                 view.RescheduleOptions = MortgageRescheduleRules.Options(world, Session.Content, player)
                     .Select(years => MortgageRescheduleRules.Quote(Session.Content, player, years))
                     .Where(q => q != null)
@@ -220,6 +222,8 @@ namespace MistakesLife.Core.Presentation
                         q!.Years,
                         q.Years == 0 ? T("ui.remate.repactar.mismo_plazo") : Text("ui.remate.repactar.anos", q.Years),
                         MoneyLabel(q.Installment),
+                        Text(q.Installment <= today ? "ui.remate.repactar.baja" : "ui.remate.repactar.sube", MoneyLabel(System.Math.Abs(today - q.Installment))),
+                        q.Installment <= today,
                         q.ExtraTotal > 0 ? Text("ui.remate.repactar.mas_total", MoneyLabel(q.ExtraTotal)) : T("ui.remate.repactar.sin_mas"),
                         q.Years == 0 ? T("ui.remate.repactar.boton_mismo") : Text("ui.remate.repactar.boton", q.Years)))
                     .ToList();
@@ -261,6 +265,7 @@ namespace MistakesLife.Core.Presentation
             {
                 view.ShowPeople = true;
                 view.PeopleTitle = T("ui.remate.gente.titulo");
+                view.PeopleNote = T("ui.remate.gente.nota");
                 string amount = MoneyLabel(HomeForeclosureRules.ToCatchUp(Session.Content, player));
                 view.People = HomeLoanRules.Candidates(world, Session.Content, player)
                     .Take(3)

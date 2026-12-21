@@ -51,6 +51,12 @@ namespace MistakesLife.Core.Presentation
 
         public string PeopleTitle { get; internal set; } = string.Empty;
 
+        /// <summary>Quién presta y qué pasa después: te la piden de vuelta.</summary>
+        public string PeopleNote { get; internal set; } = string.Empty;
+
+        /// <summary>"Tu cuota nueva", sobre la cuota de la opción elegida.</summary>
+        public string InstallmentTitle { get; internal set; } = string.Empty;
+
         /// <summary>A quiénes les puedes pedir, con su cara.</summary>
         public IReadOnlyList<HomeLenderView> People { get; internal set; } = new List<HomeLenderView>();
 

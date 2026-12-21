@@ -74,18 +74,27 @@ namespace MistakesLife.Unity
                 {
                     int pick = Mathf.Clamp(selected, 0, exits.RescheduleOptions.Count - 1);
                     HomeRescheduleOptionView option = exits.RescheduleOptions[pick];
-                    Pieces.Steps(body, brand, exits.RescheduleOptions.Select(o => (o.Label, o.Installment)).ToList(), pick, onPickYears);
-                    Pieces.AppFigure(body, brand, option.Label, option.Installment, option.Extra, false);
+                    Pieces.Steps(card, brand, exits.RescheduleOptions.Select(o => (o.Label, o.Installment)).ToList(), pick, onPickYears);
+                    // La cuota nueva va neutra: lo bueno y lo malo de esa opción van abajo, cada uno con su
+                    // marca (✓ lo que mejora, ▲ lo que cuesta), nunca solo con el color.
+                    UiFactory.Label(card, exits.InstallmentTitle, TextSize.Note, brand.MutedInk);
+                    TMPro.TextMeshProUGUI big = UiFactory.Label(card, option.Installment, TextSize.Amount, brand.Ink, TMPro.FontStyles.Bold, Face.Mono);
+                    big.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+                    UiFactory.Label(card, (option.Lower ? "✓ " : "▲ ") + option.Change, TextSize.Body, option.Lower ? brand.Good : brand.Bad, TMPro.FontStyles.Normal, Face.Mono);
+                    if (option.Years > 0)
+                    {
+                        UiFactory.Label(card, "▲ " + option.Extra, TextSize.Body, brand.Bad, TMPro.FontStyles.Normal, Face.Mono);
+                    }
+
                     if (exits.RescheduleBlocked.Length == 0)
                     {
-                        Pieces.AppButton(body, brand, option.Button, false, () => onReschedule(option.Years));
+                        Pieces.AppButton(card, brand, option.Button, true, () => onReschedule(option.Years));
                     }
                 }
 
                 if (exits.RescheduleBlocked.Length > 0)
                 {
-                    RectTransform why = Pieces.AppCard(body, brand);
-                    UiFactory.Label(why, exits.RescheduleBlocked, TextSize.Note, brand.Bad);
+                    UiFactory.Label(card, "× " + exits.RescheduleBlocked, TextSize.Note, brand.Bad);
                 }
             }
 
@@ -93,16 +102,12 @@ namespace MistakesLife.Unity
             {
                 RectTransform card = Pieces.AppCard(body, brand);
                 UiFactory.Label(card, exits.PeopleTitle, TextSize.Subtitle, brand.Ink, TMPro.FontStyles.Bold);
-                if (exits.People.Count == 0)
-                {
-                    UiFactory.Label(card, exits.PeopleEmpty, TextSize.Note, brand.MutedInk);
-                }
-
+                UiFactory.Label(card, exits.People.Count == 0 ? exits.PeopleEmpty : exits.PeopleNote, TextSize.Note, brand.MutedInk);
                 foreach (HomeLenderView person in exits.People)
                 {
                     int id = person.PersonId;
-                    Pieces.AppPerson(body, brand, face(id), person.Name, person.Line);
-                    Pieces.AppButton(body, brand, person.Button, false, () => onAsk(id));
+                    Pieces.AppPerson(card, brand, face(id), person.Name, person.Line);
+                    Pieces.AppButton(card, brand, person.Button, false, () => onAsk(id));
                 }
             }
 
