@@ -31,11 +31,13 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// Un recuerdo de la infancia: la foto chica en blanco y negro con borde de papel (si ese año tuvo foto),
-        /// la edad en letra de máquina y lo que pasó. Lo que volvió de tu pasado lleva su palabra con flecha:
-        /// el color nunca va solo.
+        /// Un recuerdo de la infancia: a la izquierda, siempre del mismo tamaño, la foto chica en blanco y negro
+        /// con borde de papel; si ese año no tuvo foto, una ficha oscura con la edad grande. La edad sale una
+        /// sola vez. Lo que volvió de tu pasado lleva su palabra con flecha: el color nunca va solo.
         /// </summary>
-        public static RectTransform ChildhoodMemory(Transform parent, string age, string text, string tag, RowTone tone, Texture? photo)
+        /// <param name="ageNumber">La edad en números ("7"), para la ficha sin foto.</param>
+        /// <param name="ageWord">"años", "año" o vacío (al nacer), bajo el número de la ficha sin foto.</param>
+        public static RectTransform ChildhoodMemory(Transform parent, string age, string ageNumber, string ageWord, string text, string tag, RowTone tone, Texture? photo)
         {
             RectTransform row = Line(parent, "Recuerdo");
             row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
@@ -44,26 +46,42 @@ namespace MistakesLife.Unity
             LayoutElement frameSize = frame.gameObject.AddComponent<LayoutElement>();
             frameSize.minWidth = frameSize.preferredWidth = ChildhoodPhotoSide;
             frameSize.minHeight = frameSize.preferredHeight = ChildhoodPhotoSide;
+            frameSize.flexibleWidth = 0;
+            Image paper = frame.gameObject.AddComponent<Image>();
+            paper.sprite = Straight;
+            paper.type = Image.Type.Sliced;
+            paper.raycastTarget = false;
+            VerticalLayoutGroup inside = frame.GetComponent<VerticalLayoutGroup>();
             if (photo != null)
             {
-                Image paper = frame.gameObject.AddComponent<Image>();
-                paper.sprite = Straight;
-                paper.type = Image.Type.Sliced;
                 paper.color = Theme.Ink;
-                paper.raycastTarget = false;
-                frame.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(10, 10, 10, 10);
+                inside.padding = new RectOffset(10, 10, 10, 10);
                 Photo(frame, photo, true, ChildhoodPhotoSide - 20);
             }
             else
             {
-                // Sin foto ese año: la edad grande ocupa su lugar, para que la columna no se corra.
-                TextMeshProUGUI big = UiFactory.Label(frame, age, TextSize.Score, Theme.FadedInk, FontStyles.Bold, Face.Mono);
+                // Sin foto ese año (pasó en la sala de clases, que no tiene modelo entero): la edad grande, una sola vez.
+                paper.color = Theme.PhotoEmpty;
+                inside.childAlignment = TextAnchor.MiddleCenter;
+                inside.childForceExpandHeight = false;
+                TextMeshProUGUI big = UiFactory.Label(frame, ageNumber, TextSize.Score, Theme.Ink, FontStyles.Bold, Face.Mono);
                 big.alignment = TextAlignmentOptions.Center;
+                big.textWrappingMode = TextWrappingModes.NoWrap;
+                if (ageWord.Length > 0)
+                {
+                    UiFactory.Label(frame, ageWord, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono).alignment = TextAlignmentOptions.Center;
+                }
             }
 
             RectTransform words = Stack(row, "Qué pasó", 4);
-            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(words, age, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            LayoutElement wordsSize = words.gameObject.AddComponent<LayoutElement>();
+            wordsSize.flexibleWidth = 1;
+            wordsSize.minWidth = 0;
+            if (photo != null)
+            {
+                UiFactory.Label(words, age, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono);
+            }
+
             if (tag.Length > 0)
             {
                 string arrow = tone == RowTone.Bad ? "▼ " : tone == RowTone.Good ? "▲ " : "↺ ";

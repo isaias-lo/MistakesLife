@@ -55,7 +55,9 @@ namespace MistakesLife.Unity
                     photo = _photos.Get(memory.Photo);
                 }
 
-                RectTransform row = Pieces.ChildhoodMemory(body, AgeOf(presenter, memory.Age), memory.Text, memory.Tag, tone, photo);
+                RectTransform row = Pieces.ChildhoodMemory(body, AgeOf(presenter, memory.Age), memory.Age.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    memory.Age == 0 ? presenter.Text("ui.infancia.al_nacer") : memory.Age == 1 ? presenter.Text("ui.infancia.ano") : presenter.Text("ui.infancia.anos"),
+                    memory.Text, memory.Tag, tone, photo);
                 // Idea 17: los recuerdos pasan solos, uno tras otro, una sola vez (se apaga con Menos movimiento).
                 Moves.FadeIn(row.gameObject, 0.35f, Mathf.Min(0.25f * order++, 4f));
             }
