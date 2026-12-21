@@ -311,7 +311,7 @@ namespace MistakesLife.Unity
         private void DrawMomentTop(RectTransform body, LifePresenter presenter, MomentCardView card, AppBrand brand)
         {
             // Cuándo va en su propia línea: al lado del "1 de 4" y del dado no cabía y los tapaba.
-            UiFactory.Label(body, card.Kicker, TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
+            UiFactory.Label(body, KeepTogether(card.Kicker), TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
             RectTransform row = Pieces.Line(body, "Tanda y dado");
             HorizontalLayoutGroup rowLayout = row.GetComponent<HorizontalLayoutGroup>();
             rowLayout.childAlignment = TextAnchor.MiddleLeft;
@@ -370,7 +370,7 @@ namespace MistakesLife.Unity
                 have.Add(card.FreeTime);
             }
 
-            UiFactory.Label(body, presenter.Text("ui.carta.tienes") + " " + string.Join(" · ", have), TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono);
+            UiFactory.Label(body, presenter.Text("ui.carta.tienes") + " " + KeepTogether(string.Join(" · ", have)), TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono);
         }
 
         /// <summary>
@@ -455,7 +455,8 @@ namespace MistakesLife.Unity
 
             if (pending.Origin != null)
             {
-                DrawOrigin(body, pending.Origin);
+                // El título ya va arriba, en el sello "Viene de": aquí solo el recorte (sin repetirlo).
+                DrawOrigin(body, pending.Origin, withTitle: false);
             }
         }
 
@@ -607,20 +608,28 @@ namespace MistakesLife.Unity
             if (card.AllowsRule)
             {
                 // Idea 63: responder así solo la próxima vez que pase. Se marca con ✓ escrito, no solo con color.
-                Button always = UiFactory.MakeButton(footer, (_momentAlways ? "[✓] " : "[  ] ") + presenter.Text("ui.carta.siempre"), brand.Card, brand.MutedInk, () =>
+                // Una línea chica, del alto del dado (revisión crítica del 15-12-2026: como botón grande
+                // ocupaba dos líneas y tapaba la primera respuesta).
+                RectTransform alwaysRow = UiFactory.Child(footer, "Responder así siempre");
+                alwaysRow.gameObject.AddComponent<LayoutElement>().minHeight = DiceHeight;
+                HorizontalLayoutGroup alwaysLayout = alwaysRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+                alwaysLayout.childAlignment = TextAnchor.MiddleCenter;
+                alwaysLayout.childControlWidth = true;
+                alwaysLayout.childControlHeight = true;
+                alwaysLayout.childForceExpandWidth = true;
+                alwaysLayout.childForceExpandHeight = false;
+                Image alwaysBack = alwaysRow.gameObject.AddComponent<Image>();
+                alwaysBack.color = Color.clear;
+                Button always = alwaysRow.gameObject.AddComponent<Button>();
+                always.targetGraphic = alwaysBack;
+                always.onClick.AddListener(() =>
                 {
                     _momentAlways = !_momentAlways;
                     RebuildMomentCard(presenter);
                 });
-                TextMeshProUGUI alwaysLabel = always.GetComponentInChildren<TextMeshProUGUI>();
-                TMP_FontAsset? mono = Fonts.Get(Face.Mono);
-                if (mono != null)
-                {
-                    alwaysLabel.font = mono;
-                }
-
-                // Letra de nota: es una casilla secundaria y no debe quitarle espacio a las respuestas.
-                alwaysLabel.fontSize = TextSize.Note;
+                TextMeshProUGUI alwaysLabel = UiFactory.Label(alwaysRow, (_momentAlways ? "[✓] " : "[  ] ") + presenter.Text("ui.carta.siempre"), TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono);
+                alwaysLabel.alignment = TextAlignmentOptions.Center;
+                alwaysLabel.raycastTarget = false;
             }
 
             if (_momentPick < 0)
@@ -632,6 +641,14 @@ namespace MistakesLife.Unity
             MomentChoiceView picked = card.Choices[_momentPick];
             Pieces.AppButton(footer, brand, presenter.Text("ui.carta.responder"), true, () => AnswerMoment(presenter, pending, card, picked, invitation, footer, brand));
         }
+
+        /// <summary>
+        /// Une con espacios que no se cortan las palabras de cada parte ("29 años", "Tiempo libre 12"):
+        /// la línea solo puede saltar en los " · " (revisión crítica del 15-12-2026: "29 / años" quedaba
+        /// partido en dos líneas).
+        /// </summary>
+        private static string KeepTogether(string line) =>
+            string.Join(" · ", line.Split(new[] { " · " }, System.StringSplitOptions.None).Select(part => part.Replace(' ', '\u00A0')));
 
         /// <summary>
         /// El sello "Viene de" (idea A de la tanda 3, aprobada por Isaias el 12-12-2026): arriba de la

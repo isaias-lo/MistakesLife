@@ -18,7 +18,8 @@
         "texto": "opcion.psicologia.crisis_madrugada.protocolo",
         "tendencia": "50",
         "efectos": [
-          "jugador.desempeno += 2"
+          "jugador.desempeno += 2",
+          "jugador.felicidad -= 2"
         ]
       }
     ]
@@ -138,7 +139,8 @@
         "texto": "opcion.psicologia.mediar_equipo.escuchar",
         "tendencia": "jugador.amabilidad",
         "efectos": [
-          "jugador.desempeno += 5"
+          "jugador.desempeno += 5",
+          "jugador.energia -= 4"
         ]
       },
       {

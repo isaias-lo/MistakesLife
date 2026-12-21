@@ -206,7 +206,8 @@
         "texto": "opcion.contabilidad.cierre.irse",
         "tendencia": "100 - jugador.responsabilidad",
         "efectos": [
-          "jugador.felicidad += 1"
+          "jugador.felicidad += 1",
+          "jugador.energia -= 2"
         ]
       }
     ]

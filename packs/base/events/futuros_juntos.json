@@ -90,7 +90,8 @@
         "efectos": [
           "jugador.desempeno += 3",
           "persona.carino += 4",
-          "diario('diario.futuro.recomendado_cumple')"
+          "diario('diario.futuro.recomendado_cumple')",
+          "jugador.dinero -= precio(15000)"
         ]
       },
       {
@@ -99,7 +100,8 @@
         "efectos": [
           "jugador.desempeno += 3",
           "persona.confianza += 2",
-          "diario('diario.futuro.recomendado_cumple')"
+          "diario('diario.futuro.recomendado_cumple')",
+          "persona.carino -= 1"
         ]
       }
     ]

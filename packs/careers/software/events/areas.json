@@ -91,7 +91,8 @@
         "texto": "opcion.software.caso_absurdo.rapido",
         "tendencia": "50",
         "efectos": [
-          "jugador.desempeno += 1"
+          "jugador.desempeno += 1",
+          "jugador.felicidad -= 1"
         ]
       }
     ]
@@ -108,7 +109,8 @@
         "texto": "opcion.software.correo_sospechoso.escalar",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
-          "jugador.desempeno += 3"
+          "jugador.desempeno += 3",
+          "jugador.felicidad -= 1"
         ]
       },
       {
@@ -278,7 +280,8 @@
         "tendencia": "jugador.apertura",
         "efectos": [
           "jugador.inteligencia += 1",
-          "jugador.desempeno += 4"
+          "jugador.desempeno += 4",
+          "jugador.energia -= 4"
         ]
       },
       {

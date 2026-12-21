@@ -76,7 +76,8 @@
         "efectos": [
           "persona.carino += 8",
           "jugador.felicidad += 1",
-          "plantar('semilla.carta.recreo', persona)"
+          "plantar('semilla.carta.recreo', persona)",
+          "jugador.energia -= 2"
         ]
       },
       {
@@ -84,7 +85,8 @@
         "icono": "👥",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
-          "jugador.felicidad += 1"
+          "jugador.felicidad += 1",
+          "persona.carino -= 2"
         ]
       }
     ]
@@ -170,7 +172,8 @@
         "icono": "😴",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
-          "jugador.energia += 3"
+          "jugador.energia += 3",
+          "jugador.salud -= 1"
         ]
       }
     ]
@@ -226,7 +229,8 @@
         "texto": "opcion.carta.correo_sabado.lunes",
         "tendencia": "(100 - jugador.responsabilidad) / 2 + 10",
         "efectos": [
-          "jugador.energia += 2"
+          "jugador.energia += 2",
+          "persona.confianza -= 2"
         ]
       }
     ]
@@ -281,7 +285,8 @@
         "texto": "opcion.carta.proyecto_extra.no",
         "tendencia": "(100 - jugador.apertura) / 2",
         "efectos": [
-          "jugador.energia += 1"
+          "jugador.energia += 1",
+          "persona.respeto -= 2"
         ]
       }
     ]
@@ -309,7 +314,8 @@
         "texto": "opcion.carta.capacitacion.descansar",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
-          "jugador.energia += 2"
+          "jugador.energia += 2",
+          "persona.respeto -= 1"
         ]
       }
     ]
@@ -336,7 +342,8 @@
         "texto": "opcion.carta.escapada.quedarse",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
-          "jugador.energia += 2"
+          "jugador.energia += 2",
+          "jugador.felicidad -= 2"
         ]
       }
     ]
@@ -363,7 +370,8 @@
         "texto": "opcion.carta.gimnasio.casa",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + 10",
         "efectos": [
-          "jugador.salud += 1"
+          "jugador.salud += 1",
+          "jugador.felicidad -= 1"
         ]
       }
     ]
@@ -589,7 +597,8 @@
         "texto": "opcion.carta.donar_ropa.guardar",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
-          "jugador.energia += 1"
+          "jugador.energia += 1",
+          "jugador.felicidad -= 1"
         ]
       }
     ]
@@ -617,7 +626,8 @@
         "texto": "opcion.carta.colega_nuevo.lo_tuyo",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
-          "jugador.desempeno += 1"
+          "jugador.desempeno += 1",
+          "persona.carino -= 2"
         ]
       }
     ]
@@ -748,14 +758,16 @@
         "tendencia": "jugador.extraversion / 2 + 15",
         "efectos": [
           "persona.carino += 4",
-          "jugador.felicidad += 2"
+          "jugador.felicidad += 2",
+          "jugador.energia -= 2"
         ]
       },
       {
         "texto": "opcion.carta.vecina_conversa.seguir",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
-          "jugador.energia += 1"
+          "jugador.energia += 1",
+          "persona.carino -= 1"
         ]
       }
     ]
@@ -785,7 +797,8 @@
         "texto": "opcion.carta.memorias.contar",
         "tendencia": "(100 - jugador.apertura) / 2",
         "efectos": [
-          "persona.carino += 2"
+          "persona.carino += 2",
+          "jugador.felicidad -= 1"
         ]
       }
     ]

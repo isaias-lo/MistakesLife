@@ -300,7 +300,8 @@
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "persona.confianza += 5",
-          "persona.carino += 2"
+          "persona.carino += 2",
+          "jugador.felicidad -= 1"
         ]
       },
       {
@@ -487,7 +488,8 @@
         "tendencia": "20 + jugador.extraversion / 2",
         "efectos": [
           "persona.carino += 5",
-          "jugador.felicidad += 2"
+          "jugador.felicidad += 2",
+          "jugador.energia -= 2"
         ]
       },
       {

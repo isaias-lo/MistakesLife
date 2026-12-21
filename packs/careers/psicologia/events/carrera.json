@@ -46,7 +46,8 @@
         "texto": "opcion.psicologia.amigos.limites",
         "tendencia": "100 - jugador.amabilidad",
         "efectos": [
-          "jugador.felicidad += 1"
+          "jugador.felicidad += 1",
+          "jugador.energia -= 1"
         ]
       }
     ]
@@ -63,7 +64,8 @@
         "tendencia": "jugador.apertura / 2 + jugador.neuroticismo / 3",
         "efectos": [
           "jugador.felicidad += 3",
-          "jugador.marcar('hizo_terapia')"
+          "jugador.marcar('hizo_terapia')",
+          "jugador.energia -= 2"
         ]
       },
       {

@@ -21,7 +21,8 @@
           "persona.vincular('amistad')",
           "persona.carino += 5",
           "jugador.felicidad += 3",
-          "diario('diario.curso.amistad')"
+          "diario('diario.curso.amistad')",
+          "jugador.energia -= 3"
         ]
       },
       {
@@ -55,7 +56,8 @@
           "persona.vincular('amistad')",
           "persona.carino += 5",
           "jugador.felicidad += 3",
-          "diario('diario.curso.amistad')"
+          "diario('diario.curso.amistad')",
+          "jugador.energia -= 4"
         ]
       },
       {
@@ -90,7 +92,8 @@
           "persona.vincular('amistad')",
           "persona.carino += 5",
           "jugador.felicidad += 3",
-          "diario('diario.pega.amistad')"
+          "diario('diario.pega.amistad')",
+          "jugador.energia -= 3"
         ]
       },
       {

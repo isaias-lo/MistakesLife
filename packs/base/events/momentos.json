@@ -173,7 +173,8 @@
         "efectos": [
           "jugador.conocer('amistad')",
           "jugador.felicidad += 4",
-          "diario('diario.reencuentro_curso')"
+          "diario('diario.reencuentro_curso')",
+          "jugador.energia -= 3"
         ]
       },
       {
@@ -198,7 +199,8 @@
         "efectos": [
           "jugador.felicidad += 7",
           "persona.carino += 5",
-          "diario('diario.cumpleanos_sorpresa')"
+          "diario('diario.cumpleanos_sorpresa')",
+          "jugador.energia -= 3"
         ]
       },
       {
@@ -206,7 +208,8 @@
         "tendencia": "100 - jugador.extraversion",
         "efectos": [
           "jugador.felicidad += 2",
-          "persona.carino += 2"
+          "persona.carino += 2",
+          "persona.confianza -= 1"
         ]
       }
     ]
@@ -236,7 +239,8 @@
         "texto": "opcion.amigo_pide_consejo.apoyar",
         "tendencia": "jugador.amabilidad",
         "efectos": [
-          "persona.carino += 6"
+          "persona.carino += 6",
+          "jugador.energia -= 2"
         ]
       }
     ]
@@ -469,7 +473,8 @@
         "efectos": [
           "jugador.madre.carino += 6",
           "jugador.felicidad += 3",
-          "diario('diario.mama_historia')"
+          "diario('diario.mama_historia')",
+          "jugador.energia -= 3"
         ]
       },
       {
@@ -529,7 +534,8 @@
         "efectos": [
           "jugador.padre.carino += 6",
           "jugador.padre.respeto += 4",
-          "diario('diario.papa_consejo')"
+          "diario('diario.papa_consejo')",
+          "jugador.felicidad -= 1"
         ]
       },
       {
