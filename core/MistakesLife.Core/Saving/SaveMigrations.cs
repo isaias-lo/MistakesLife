@@ -715,8 +715,10 @@ namespace MistakesLife.Core.Saving
             // 118 → 119: "Qué te detiene el tiempo" (Configuración). Las partidas guardadas se leen con todo encendido.
             [118] = save => { },
 
-            // 119 → 120 (D8-4a): las terapias con psicóloga del personaje (Character.Therapies). Los guardados viejos no tienen ninguna.
+            // 119 → 120: Desde los 18 (P4d). Las partidas guardadas se vivieron desde que nace.
             [119] = save => { },
+            // 120 → 121 (D8-4a): las terapias con psicóloga del personaje (Character.Therapies). Los guardados viejos no tienen ninguna.
+            [120] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
