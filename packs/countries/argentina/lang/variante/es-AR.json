@@ -989,5 +989,20 @@
   "vitrina.resena.vacante.alta": "Conseguí laburo postulando desde acá.",
   "vitrina.resena.sonar.alta": "La uso todo el día, en el colectivo y en casa.",
   "vitrina.resena.instante.baja": "Pura pose. Cada uno muestra lo lindo nomás.",
-  "vitrina.resena.mercado.media": "Útil, pero ver todo el día cómo sube y baja pone nervioso."
+  "vitrina.resena.mercado.media": "Útil, pero ver todo el día cómo sube y baja pone nervioso.",
+  "app.banco_falso.vitrina": "Tu banco, ahora más rápido. Activá tu cuenta con tu DNI y tu clave.",
+  "evento.vitrina.app_falsa": "Abrís {app}. Tiene el logo de tu banco, casi igual, y te pide tu DNI y tu clave para \"activar la cuenta\". Arriba dice que la publicó \"Banca Movil Soporte\".",
+  "opcion.vitrina.app_falsa.clave": "Poner tu DNI y tu clave",
+  "opcion.vitrina.app_falsa.clave.ojo": "Entrás enseguida, pero si la app no es de tu banco le das tu clave a un desconocido",
+  "opcion.vitrina.app_falsa.revisar.ojo": "Te lleva un rato y tenés que llamar al banco, pero bajás la app de verdad",
+  "opcion.vitrina.app_falsa.borrar.ojo": "Tu plata queda a salvo, pero seguís sin la app de tu banco y nadie más se entera de la trampa",
+  "opcion.vitrina.app_falsa_denuncia.denunciar.ojo": "Queda registro de lo que pasó, pero el banco puede decir que vos diste tu clave y no devolverte nada",
+  "evento.vitrina.permisos": "Es la primera vez que abrís {app}. Antes de entrar te pide permiso para ver tu ubicación, tus contactos y tus fotos.",
+  "opcion.vitrina.permisos.todo.ojo": "Tu gente te encuentra enseguida, pero cada foto dice dónde estás: si subís las vacaciones, se sabe que tu casa está sola",
+  "opcion.vitrina.permisos.fotos.ojo": "Tus fotos no dicen dónde vivís, pero tenés que buscar a tu gente uno por uno",
+  "opcion.vitrina.permisos.nada.ojo": "La app no sabe nada de vos, pero sin fotos no podés subir ninguna",
+  "correo.banco.app_falsa_robo": "Hola. Registramos una transferencia desde tu cuenta a una cuenta que no está en tus destinatarios. Si no la hiciste vos, llamanos y bloqueá tu clave. Recordá: nunca te vamos a pedir tu clave en una app que no sea la nuestra.",
+  "correo.banco.app_falsa_aviso": "Hola. Gracias por avisarnos de la app falsa con nuestro nombre: ya pedimos que la den de baja. Nuestra app oficial es la que publica el banco; nunca te vamos a pedir tu clave por otra.",
+  "ui.vitrina.permisos.fotos": "Le diste solo tus fotos: no sabe dónde estás ni a quién conocés.",
+  "ui.vitrina.permisos.nada": "No le diste ningún permiso: no podés subir fotos."
 }

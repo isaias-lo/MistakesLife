@@ -153,7 +153,7 @@ namespace MistakesLife.Core.Tests
         {
             var events = RepoPacks.Content.Events.Where(e => e.Id.StartsWith("evento.vitrina.")).ToList();
 
-            Assert.Equal(11, events.Count);
+            Assert.Equal(14, events.Count);
             Assert.All(events, e => Assert.False(string.IsNullOrEmpty(e.Place)));
         }
     
