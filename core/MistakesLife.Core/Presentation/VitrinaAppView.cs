@@ -89,6 +89,15 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Lo que cambia si la borras (si es una red: ánimo y un tiempo libre más, pero te enteras menos).</summary>
         public string UninstallNote { get; set; } = string.Empty;
 
+        /// <summary>La app que imita, si es una app falsa casi igual (idea 4): "app.banco". Vacío si es de verdad.</summary>
+        public string Imitates { get; set; } = string.Empty;
+
+        /// <summary>Si es la app falsa: su logo se dibuja casi igual al de la que imita y bajarla abre la carta.</summary>
+        public bool IsFake => Imitates.Length > 0;
+
+        /// <summary>Qué permisos le diste ("Le diste tu ubicación, tus contactos y tus fotos"); vacío si no pide.</summary>
+        public string PermissionsNote { get; set; } = string.Empty;
+
         /// <summary>Hasta dos reseñas de tu gente, de quienes tienen edad para usarla (idea 2).</summary>
         public System.Collections.Generic.IReadOnlyList<VitrinaReviewView> Reviews { get; set; } = System.Array.Empty<VitrinaReviewView>();
     }

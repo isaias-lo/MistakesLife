@@ -971,6 +971,44 @@ namespace MistakesLife.Core.Game
             return false;
         }
 
+        /// <summary>
+        /// El jugador baja la app falsa que aparece en Vitrina (idea 4): se abre al tiro la carta que le pide su
+        /// RUT y su clave. Devuelve si se abrió.
+        /// </summary>
+        public bool DownloadFakeApp(string appId)
+        {
+            RequireNoPending();
+            Devices.AppStoreRules.DownloadFake(World, Content, World.Player, appId);
+            if (Events.StartNow(World, Devices.AppStoreRules.FakeEventId))
+            {
+                return true;
+            }
+
+            Devices.AppStoreRules.ForgetFake(World.Player);
+            return false;
+        }
+
+        /// <summary>
+        /// El jugador abre por primera vez una app que pide permisos (idea 5): se abre la carta de los permisos.
+        /// Devuelve si se abrió (si no, la app se abre normal).
+        /// </summary>
+        public bool AskAppPermissions(string appId)
+        {
+            if (Pending != null || !Devices.AppStoreRules.NeedsAppPermissions(Content, World.Player, appId))
+            {
+                return false;
+            }
+
+            Devices.AppStoreRules.AskAppPermissions(Content, World.Player, appId);
+            if (Events.StartNow(World, Devices.AppStoreRules.PermissionsEventId))
+            {
+                return true;
+            }
+
+            Devices.AppStoreRules.ForgetAppPermissions(World.Player);
+            return false;
+        }
+
         /// <summary>El jugador cierra la franja "Mejor en la app" de la página web del portal de empleo: no vuelve a salir.</summary>
         public void CloseJobPortalWebBanner()
         {

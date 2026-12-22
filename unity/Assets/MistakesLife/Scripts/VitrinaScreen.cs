@@ -51,9 +51,10 @@ namespace MistakesLife.Unity
         public sealed class Frame
         {
             public Frame(RectTransform body, LifePresenter presenter, Action<string, bool> prepare, Action<Page, string> open,
-                Action downloaded, Action<string> askToLie, Action<string> askParent, Func<HomeMemberView, Texture> photo)
+                Action downloaded, Action<string> askToLie, Action<string> askParent, Action<string> downloadFake, Func<HomeMemberView, Texture> photo)
             {
                 AskParent = askParent;
+                DownloadFake = downloadFake;
                 Body = body;
                 Presenter = presenter;
                 Prepare = prepare;
@@ -82,6 +83,9 @@ namespace MistakesLife.Unity
 
             /// <summary>Con control parental: se cierra el celular y la vida abre la carta para pedirle permiso a tu mamá o tu papá.</summary>
             public Action<string> AskParent { get; }
+
+            /// <summary>Bajar la app falsa: se cierra el celular y la vida abre la carta que te pide tu clave.</summary>
+            public Action<string> DownloadFake { get; }
 
             /// <summary>La foto carnet de una figura, para las caras redondas.</summary>
             public Func<HomeMemberView, Texture> Photo { get; }
@@ -314,6 +318,20 @@ namespace MistakesLife.Unity
             {
                 // Solo "La tienes" con su marca: la frase larga repetía lo mismo (revisión crítica, punto 7).
                 StatusLine(frame.Body, app);
+                if (app.PermissionsNote.Length > 0)
+                {
+                    // Idea 5: lo que le diste a la app, y cambiarlo (te lo vuelve a pedir al abrirla).
+                    RectTransform permissions = Card(frame.Body, "Permisos", 18);
+                    Kicker(permissions, presenter.Text("ui.vitrina.permisos"));
+                    UiFactory.Label(permissions, app.PermissionsNote, TextSize.Body, Theme.VitrinaInk);
+                    Outlined(permissions, presenter.Text("ui.vitrina.cambiar_permisos"), () =>
+                    {
+                        presenter.ResetAppPermissions(app.AppId);
+                        Sounds.Play(Sound.PencilTap);
+                        frame.Open(Page.App, app.AppId);
+                    });
+                }
+
                 if (app.CanUninstall)
                 {
                     // Lo que cambia se lee antes de tocar (idea 10): borrar una red da ánimo y tiempo libre.
@@ -397,6 +415,14 @@ namespace MistakesLife.Unity
 
             UiFactory.MakeButton(parent, frame.Presenter.Text("ui.vitrina.bajar"), Theme.VitrinaAccent, Theme.VitrinaAccentInk, () =>
             {
+                if (app.IsFake)
+                {
+                    // La app falsa se ve igual que cualquiera: nada avisa antes de tocar (así engaña de verdad).
+                    Sounds.Play(Sound.PencilTap);
+                    frame.DownloadFake(app.AppId);
+                    return;
+                }
+
                 frame.Presenter.DownloadApp(app.AppId);
                 Sounds.Play(Sound.PencilTap);
                 frame.Downloaded();
@@ -431,6 +457,13 @@ namespace MistakesLife.Unity
 
         private static void Logo(RectTransform parent, VitrinaAppView app, float size)
         {
+            if (app.IsFake && AppLogos.ForApp(app.Imitates, app.Brand) is string imitated)
+            {
+                // Idea 4: el logo casi igual (otro tono, el símbolo un poco más chico y corrido).
+                Pieces.FakeAppLogo(parent, imitated, size);
+                return;
+            }
+
             string? logoId = AppLogos.ForApp(app.AppId, app.Brand);
             if (logoId != null)
             {

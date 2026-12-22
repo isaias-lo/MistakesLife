@@ -3273,6 +3273,8 @@ namespace MistakesLife.Core.Content
                 // Vitrina parte 3: la respuesta de tu mamá al pedirle permiso la anota el núcleo.
                 yield return new KeyValuePair<string, string>(Devices.AppStoreRules.PermissionYesJournal, "núcleo (Vitrina)");
                 yield return new KeyValuePair<string, string>(Devices.AppStoreRules.PermissionNoJournal, "núcleo (Vitrina)");
+                yield return new KeyValuePair<string, string>(Devices.AppStoreRules.FakeStolenJournal, "núcleo (Vitrina)");
+                yield return new KeyValuePair<string, string>(Devices.AppStoreRules.FakeWarnedJournal, "núcleo (Vitrina)");
             }
 
             foreach (DiagnosisDefinition diagnosis in _diagnoses.Values)

@@ -331,3 +331,5 @@ Montos para apoyar a un creador: $1.200, $2.500 y $6.000 pesos argentinos de hoy
 - `ley.edad_consentimiento_datos` = 13: Argentina no tiene una edad de consentimiento para datos en la Ley 25.326; se usa la de Google para manejar tu propia cuenta, 13 años (support.google.com/accounts/answer/1350409). Antes de esa edad, el control parental (Family Link) puede pedir permiso para cada descarga.
 - Qué mamás y papás activan "pedir permiso para descargar" y cuándo dicen que sí: **estimación** (igual que en Chile).
 - `tiempo.sin_redes`: Allcott y otros (2020), American Economic Review 110(3): 629-676 (ver el SOURCES.md de Chile).
+
+- App falsa del banco en Vitrina (`app.banco_falso`, `probabilidad_anual` 0,12) y permisos de Instante (`probabilidad_por` 0,6 en la casa sola): **estimaciones**, las mismas que en Chile (ver el SOURCES.md de Chile). En Argentina el banco pide DNI y clave.
