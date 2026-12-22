@@ -86,6 +86,18 @@ namespace MistakesLife.Core.Worlds
         public LifePace? NextPace { get; internal set; }
 
         /// <summary>
+        /// Desde los 18 (P4d): la fecha en que el jugador tomó su vida, al empezar el último año del colegio,
+        /// después de que el simulador vivió su infancia. Null si la vive desde que nace.
+        /// </summary>
+        public GameDate? TookOverDate { get; internal set; }
+
+        /// <summary>
+        /// Mientras el simulador vive la infancia (Desde los 18): todo lo del jugador lo decide la costumbre,
+        /// según sus rasgos. No se guarda: solo dura lo que tarda <c>LifeSession.LiveChildhood</c>.
+        /// </summary>
+        internal bool LivingChildhood { get; set; }
+
+        /// <summary>
         /// Los momentos de rutina que el jugador decide él mismo aunque viva en Vida ágil ("Decido yo desde
         /// ahora", idea 39): la costumbre no los toma y detienen el tiempo.
         /// </summary>

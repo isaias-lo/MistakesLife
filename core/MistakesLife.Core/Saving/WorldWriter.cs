@@ -109,6 +109,7 @@ namespace MistakesLife.Core.Saving
                 DecideYourself = world.DecideYourself.Count == 0 ? null : world.DecideYourself.OrderBy(id => id, System.StringComparer.Ordinal).ToList(),
                 PausePeople = world.PausePeople.Count == 0 ? null : world.PausePeople.OrderBy(id => id).ToList(),
                 QuietTopics = world.QuietTopics.Count == 0 ? null : world.QuietTopics.OrderBy(t => t, System.StringComparer.Ordinal).ToList(),
+                TookOverWeek = world.TookOverDate?.TotalWeeks,
             };
             return data;
         }
