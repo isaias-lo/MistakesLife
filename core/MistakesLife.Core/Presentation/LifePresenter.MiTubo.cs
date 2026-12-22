@@ -341,7 +341,7 @@ namespace MistakesLife.Core.Presentation
 
             // En el video de tu gente, tu comentario ya está contado: los demás son los que quedan.
             int budget = comments.Count > 0 && creator != null ? commentCount - 1 : commentCount;
-            List<MiTuboCommentDefinition> generic = content.MiTuboComments.Where(c => c.Category == null).ToList();
+            List<MiTuboCommentDefinition> generic = content.MiTuboComments.Where(c => c.Category == null && !c.IsSpam).ToList();
             if (creator != null && generic.Count > 0)
             {
                 foreach (Character friend in MiTuboRules.People(world, player)
