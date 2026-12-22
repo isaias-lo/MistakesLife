@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MistakesLife.Core.Time;
 
 namespace MistakesLife.Core.Devices
@@ -75,5 +76,23 @@ namespace MistakesLife.Core.Devices
 
         /// <summary>Los suscriptores que trajo.</summary>
         public int NewSubscribers { get; internal set; }
+
+        /// <summary>Los suscriptores que se fueron por este video (un título que no cumple espanta).</summary>
+        public int LostSubscribers { get; internal set; }
+
+        /// <summary>De cada 100 personas a las que la app se lo mostró, cuántas entraron (título y miniatura).</summary>
+        public double ClickRate { get; internal set; }
+
+        /// <summary>Si ya le cambiaste la miniatura después de subirlo (se puede una vez).</summary>
+        public bool ThumbnailChanged { get; internal set; }
+
+        /// <summary>Los comentarios que importan (tu gente, otros canales, los feos, la propaganda y algunos desconocidos), del más viejo al más nuevo.</summary>
+        public List<MiTuboComment> Thread { get; } = new List<MiTuboComment>();
+
+        /// <summary>A quiénes de tu gente les mandaste el video por Mensajito.</summary>
+        public List<int> SharedWith { get; } = new List<int>();
+
+        /// <summary>Lo que pasó con el video y llega como aviso, del más viejo al más nuevo.</summary>
+        public List<MiTuboNews> News { get; } = new List<MiTuboNews>();
     }
 }
