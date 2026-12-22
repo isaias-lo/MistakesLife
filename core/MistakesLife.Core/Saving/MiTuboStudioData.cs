@@ -21,7 +21,7 @@ namespace MistakesLife.Core.Saving
 
         public int LastUploadMonth { get; set; }
 
-        /// <summary>Los desconocidos bloqueados (desde la versión 120).</summary>
+        /// <summary>Los desconocidos bloqueados (desde la versión 121).</summary>
         public List<string> Blocked { get; set; } = new List<string>();
 
         public Dictionary<int, int> MonthMinutes { get; set; } = new Dictionary<int, int>();

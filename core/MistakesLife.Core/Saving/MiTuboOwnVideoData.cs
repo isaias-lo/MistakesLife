@@ -43,7 +43,7 @@ namespace MistakesLife.Core.Saving
 
         public int NewSubscribers { get; set; }
 
-        // Desde la versión 120 (parte 3, después de subir).
+        // Desde la versión 121 (parte 3, después de subir).
         public int LostSubscribers { get; set; }
 
         public double ClickRate { get; set; }

@@ -29,6 +29,13 @@ namespace MistakesLife.Core.Events
         /// </summary>
         public static bool DecidedByHabit(World world, EventDefinition definition, Character subject, Seed? seed, int? personId = null)
         {
+            // Desde los 18: mientras el simulador vive tu infancia, todo lo tuyo lo decide la costumbre (tus rasgos),
+            // también los días clave y el error que vuelve. Nunca al azar puro.
+            if (world.LivingChildhood && subject.Id == world.PlayerId)
+            {
+                return true;
+            }
+
             if (subject.Id != world.PlayerId || world.DecideYourself.Contains(definition.Id)
                 || (personId.HasValue && world.PausePeople.Contains(personId.Value)) || StopsAlways(definition, seed != null))
             {

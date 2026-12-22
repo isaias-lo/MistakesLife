@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Un aviso de un video propio de MiTubo, guardado (desde la versión 120).</summary>
+    /// <summary>Un aviso de un video propio de MiTubo, guardado (desde la versión 121).</summary>
     internal sealed class MiTuboNewsData
     {
         public string Kind { get; set; } = string.Empty;

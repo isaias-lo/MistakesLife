@@ -159,6 +159,8 @@ namespace MistakesLife.Core.Saving
                 world.SetQuietTopic(topic, true);
             }
 
+            world.TookOverDate = data.TookOverWeek.HasValue ? Date(data.TookOverWeek.Value) : (GameDate?)null;
+
             return world;
         }
 
@@ -884,7 +886,7 @@ namespace MistakesLife.Core.Saving
 
                         if (video.ClickRate <= 0)
                         {
-                            // Guardados de la versión 118-119: el porcentaje de clics sale del título y la miniatura, sin suerte.
+                            // Guardados de la versión 118-120: el porcentaje de clics sale del título y la miniatura, sin suerte.
                             video.ClickRate = Devices.MiTuboStudioRules.ClickRate(video, 0.5);
                         }
 

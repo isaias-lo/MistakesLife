@@ -1,6 +1,6 @@
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Un comentario en un video propio de MiTubo, guardado (desde la versión 120).</summary>
+    /// <summary>Un comentario en un video propio de MiTubo, guardado (desde la versión 121).</summary>
     internal sealed class MiTuboCommentData
     {
         public string Kind { get; set; } = string.Empty;
