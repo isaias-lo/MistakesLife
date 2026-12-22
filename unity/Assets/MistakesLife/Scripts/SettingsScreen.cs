@@ -436,7 +436,8 @@ namespace MistakesLife.Unity
 
         private void DrawSeeBetter()
         {
-            Pieces.ReadingSample(_paper, Text("ui.config.muestra_fecha"), Text("ui.config.muestra_texto"), Text("ui.config.muestra_nota"));
+            Pieces.ReadingSample(_paper, Text("ui.config.muestra_fecha"), Text("ui.config.muestra_texto"), Text("ui.config.muestra_nota"),
+                Text("ui.config.muestra_gana"), Text("ui.config.muestra_pierde"));
 
             Pieces.SettingsSection(_paper, Text("ui.config.perfiles"));
             string[] profiles = { Text("ui.config.perfil_0"), Text("ui.config.perfil_1"), Text("ui.config.perfil_2") };

@@ -607,6 +607,8 @@
   "ui.config.muestra_fecha": "Así se lee · marzo",
   "ui.config.muestra_texto": "Te llegó la liquidación de sueldo. El arriendo se lleva casi la mitad.",
   "ui.config.muestra_nota": "¡Ojo con marzo!",
+  "ui.config.muestra_gana": "Sueldo +$612.000",
+  "ui.config.muestra_pierde": "Arriendo -$290.000",
   "ui.config.perfiles": "De un toque",
   "ui.config.perfil_0": "Como viene",
   "ui.config.perfil_1": "Leer más fácil",
