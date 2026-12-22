@@ -3888,6 +3888,32 @@ namespace MistakesLife.Core.Content
                             {
                                 yield return new KeyValuePair<string, string>(foreclosure.Law, $"país {country.Id}");
                             }
+
+                            // D7b-3d-3: las salidas (repactar, el seguro de cesantía y la plata de tu gente).
+                            var exits = new List<string>();
+                            if (foreclosure.Reschedule != null)
+                            {
+                                exits.AddRange(new[] { Economy.MortgageRescheduleRules.RescheduledJournal, Economy.MortgageRescheduleRules.RefusedJournal });
+                            }
+
+                            if (foreclosure.Insurance != null)
+                            {
+                                exits.AddRange(new[]
+                                {
+                                    Economy.MortgageInsuranceRules.ContractedJournal, Economy.MortgageInsuranceRules.PaysJournal, Economy.MortgageInsuranceRules.LapsedJournal,
+                                    Economy.MortgageInsuranceRules.PremiumMovement, Economy.MortgageInsuranceRules.PaysMovement,
+                                });
+                            }
+
+                            if (foreclosure.AskPeople != null)
+                            {
+                                exits.AddRange(new[] { Economy.HomeLoanRules.LentJournal, Economy.HomeLoanRules.LoanMovement, Economy.HomeLoanRules.RepayMovement });
+                            }
+
+                            foreach (string key in exits)
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                            }
                         }
 
                         // D7b-1c2: lo que contesta tu familia cuando le pides ayuda para el pie.

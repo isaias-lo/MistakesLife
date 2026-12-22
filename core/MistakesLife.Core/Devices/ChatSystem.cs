@@ -242,6 +242,14 @@ namespace MistakesLife.Core.Devices
                     }
 
                     break;
+                case Economy.HomeLoanRules.LenderSender:
+                    // D7b-3d-3: quien te prestó plata para ponerte al día con el dividendo.
+                    if (Economy.HomeLoanRules.Lender(world, character) is Character lender)
+                    {
+                        ids.Add(lender.Id);
+                    }
+
+                    break;
                 case Economy.HomeForeclosureRules.CollectorSender:
                     // D7b-3d: quien te llamó de cobranza del banco por el dividendo atrasado.
                     if (Economy.HomeForeclosureRules.Collector(world, character) is Character collector)

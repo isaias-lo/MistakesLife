@@ -855,6 +855,21 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 | Entregas la casa después del remate | — | `meses_entrega` 1: **estimación** (en la vida real puede haber lanzamiento con la fuerza pública) |
 | Edad de quien llama de cobranza y del receptor | — | `edad_funcionarios` [28, 62]: **estimación** |
 
+### Salidas del remate: repactar, seguro de cesantía y pedirle plata a tu gente (D7b-3d-3, ideas 2, 3 y 7, 2026-12-21)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Los bancos reprograman dividendos atrasados, a veces alargando el crédito (casos de hasta 20 años más); no están obligados | DF (Banco de Chile, reprogramación de dividendos, 2020); Cámara de Diputados (deudores de BancoEstado, 16-04-2024); DS de beneficios a deudores habitacionales 2023 (BCN 1193350) | `repactar.anos_extra` [0, 5, 10]. Lo atrasado y (con demanda) la mora y las costas quedan dentro del crédito, a la misma tasa |
+| Probabilidad de que el banco acepte | — | `acepta` 0,6 y `acepta_demandado` 0,35: **estimación** (no hay estadística pública) |
+| El banco pide ingresos para repactar | Práctica de los bancos | `con_trabajo` true |
+| Edad máxima al terminar de pagar un crédito hipotecario | Práctica común de los bancos (por el seguro de desgravamen) | `edad_maxima_fin` 80: **estimación** |
+| Una repactación por año | — | `meses_entre` 12: **estimación** |
+| Seguro de desempleo del crédito hipotecario: paga hasta 6 dividendos por evento | Banco Falabella, información mínima del seguro de cesantía e incapacidad temporal hipotecario; Minvu (subsidiados: 6 meses de dividendo) | `seguro_cesantia.dividendos` 6 |
+| Carencia de 90 días | BancoEstado, seguro de desempleo para trabajador dependiente asociado a créditos hipotecarios no subsidiados | `carencia_meses` 3 |
+| Solo para trabajador dependiente despedido (no renuncia), con meses en la misma pega | Pólizas de BancoEstado y bancos privados (180 días con el mismo empleador) | `meses_en_pega` 6; `marcas` = las del despido sin culpa (`despedido_necesidades`, `despedido_quiebra`) |
+| Prima mensual, cobrada con el dividendo | BancoEstado (prima mensual en el dividendo); Falabella (tasa por mil sobre el crédito, sin cifra publicada encontrada) | `prima` 0,015 del dividendo: **estimación** |
+| Pedirle plata a tu familia o a un amigo | — | Presta con cariño ≥ 60 y confianza ≥ 50, hasta 6 meses de lo que gana (madre, padre, pareja) o 2 (amigo): **estimación**. Lo que gana: su sueldo, o el sueldo mediano del país si trabaja sin una pega del juego; si está jubilada, su pensión o el sueldo mediano (como en `ayuda_pie`); nada si no trabaja ni está jubilada |
+
 ## Pensión de alimentos (familia_crecer.json, F2d)
 
 - `pension_fijada` 0,5 al año mientras vives solo con tu mamá y tu papá vive: ESTIMADO (no hay dato de cuántas separaciones llegan a una pensión fijada por el tribunal).

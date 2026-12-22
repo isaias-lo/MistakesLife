@@ -46,6 +46,21 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public int? LastTenantId { get; set; }
 
+        /// <summary>La semana en que repactaste el crédito con el banco (idea 2), o null si nunca.</summary>
+        public int? RescheduledWeek { get; set; }
+
+        /// <summary>La semana en que pediste repactar por última vez (el banco contesta una vez al mes), o null.</summary>
+        public int? RescheduleAskedWeek { get; set; }
+
+        /// <summary>La semana en que contrataste el seguro de cesantía del crédito (idea 3), o null si no lo tienes.</summary>
+        public int? InsuredSince { get; set; }
+
+        /// <summary>La semana en que empezó la cesantía que el seguro está cubriendo, o null.</summary>
+        public int? InsuranceClaimWeek { get; set; }
+
+        /// <summary>Cuántos dividendos ya pagó el seguro por esa cesantía.</summary>
+        public int InsurancePaid { get; set; }
+
         /// <summary>La vivienda ("vivienda.depto_dos_dormitorios").</summary>
         public string TypeId => Purchase.TypeId;
 
