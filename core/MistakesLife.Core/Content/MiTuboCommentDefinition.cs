@@ -6,7 +6,8 @@ namespace MistakesLife.Core.Content
     /// Un comentario que puede dejar alguien en un video de MiTubo (packs/*/mitubo/). Su id es la
     /// clave del texto. Sin "categoria" es de los que deja tu gente en cualquier video ("¡Qué
     /// orgullo!"); con categoría, de los que deja un desconocido en un video de esa categoría.
-    /// "feo" marca los comentarios desagradables (los que un creador después tendrá que moderar).
+    /// "feo" marca los comentarios desagradables y "spam" la propaganda (los que el creador modera en
+    /// los comentarios de sus videos).
     /// </summary>
     public sealed class MiTuboCommentDefinition
     {
@@ -21,6 +22,10 @@ namespace MistakesLife.Core.Content
         /// <summary>Si es desagradable.</summary>
         [JsonProperty("feo")]
         public bool IsRude { get; set; }
+
+        /// <summary>Si es propaganda o una estafa ("gana plata desde tu casa"): va sin categoría, pero no lo escribe tu gente.</summary>
+        [JsonProperty("spam")]
+        public bool IsSpam { get; set; }
 
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
