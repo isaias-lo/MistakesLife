@@ -46,6 +46,9 @@ namespace MistakesLife.Core.Devices
         /// <summary>Los minutos que vio la gente sus videos, por mes (los últimos doce cuentan para el programa de socios).</summary>
         public Dictionary<int, int> MonthMinutes { get; } = new Dictionary<int, int>();
 
+        /// <summary>Los desconocidos que bloqueaste (con qué se arma su nombre de usuario): no vuelven a comentar.</summary>
+        public HashSet<string> Blocked { get; } = new HashSet<string>();
+
         internal void Add(MiTuboOwnVideo video) => _videos.Add(video);
     }
 }

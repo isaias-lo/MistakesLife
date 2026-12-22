@@ -136,6 +136,11 @@ namespace MistakesLife.Core.Presentation
                 return new NoticeView(app.AppId, app.Name, string.Empty, fresh == 1 ? T("ui.aviso.instante.uno") : Text("ui.aviso.instante", fresh), fresh, -1);
             }
 
+            if (app.AppId == Devices.MiTuboRules.AppId && MiTuboNewsNotice() is string news)
+            {
+                return new NoticeView(app.AppId, app.Name, string.Empty, fresh == 1 ? news : Text("ui.aviso.y_mas", news, fresh - 1), fresh, -1);
+            }
+
             if (app.AppId == Devices.FlechazoRules.AppId)
             {
                 return new NoticeView(app.AppId, app.Name, string.Empty, fresh == 1 ? T("ui.aviso.flechazo.uno") : Text("ui.aviso.flechazo", fresh), fresh, -1);
