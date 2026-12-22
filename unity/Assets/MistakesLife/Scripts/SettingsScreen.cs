@@ -49,6 +49,8 @@ namespace MistakesLife.Unity
         private RectTransform _searchBox = null!;
         private TMP_InputField _search = null!;
         private bool _searching;
+        private Image _glass = null!;
+        private TextMeshProUGUI _closeMark = null!;
         private string _query = string.Empty;
 
         /// <summary>
@@ -279,6 +281,11 @@ namespace MistakesLife.Unity
 
             LifePresenter? life = CurrentLife?.Invoke();
             FolderHead(life);
+            // Mientras se busca, las pestañas se esconden: los resultados son de todas.
+            bool showingFound = _searching && _query.Trim().Length > 0;
+            _tabs.gameObject.SetActive(!showingFound);
+            _glass.gameObject.SetActive(!_searching);
+            _closeMark.gameObject.SetActive(_searching);
             if (_searching && _query.Trim().Length > 0)
             {
                 DrawFound();
@@ -738,8 +745,15 @@ namespace MistakesLife.Unity
             LayoutElement findSize = find.gameObject.AddComponent<LayoutElement>();
             findSize.minWidth = findSize.preferredWidth = Pieces.ButtonHeight;
             findSize.minHeight = findSize.preferredHeight = Pieces.ButtonHeight;
-            Image glass = Icons.Place(find, Icons.Search, 56f, Theme.BrandInk);
-            glass.raycastTarget = false;
+            _glass = Icons.Place(find, Icons.Search, 56f, Theme.BrandInk);
+            _glass.raycastTarget = false;
+
+            // Con el buscador abierto, la lupa pasa a ser una × para cerrarlo.
+            _closeMark = UiFactory.Label(find, "×", TextSize.BigTitle, Theme.BrandInk, FontStyles.Bold);
+            UiFactory.Stretch(_closeMark.rectTransform);
+            _closeMark.alignment = TextAlignmentOptions.Center;
+            _closeMark.raycastTarget = false;
+            _closeMark.gameObject.SetActive(false);
 
             _search = Pieces.SettingsSearchBox(_layer, Text("ui.config.buscar"), text =>
             {
