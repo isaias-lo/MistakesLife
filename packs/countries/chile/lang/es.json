@@ -242,5 +242,8 @@
   "papel.licencia_escolar.etapa.chile.basica": "Licencia de Educación Básica",
   "papel.licencia_escolar.etapa.chile.media": "Licencia de Enseñanza Media",
   "moneda.uf.nombre": "UF",
-  "ui.ayuda.linea.pais.chile": "En Chile: *4141, Línea de Prevención del Suicidio del Minsal. Gratis, a toda hora."
+  "ui.ayuda.linea.pais.chile": "En Chile: *4141, Línea de Prevención del Suicidio del Minsal. Gratis, a toda hora.",
+  "ui.infancia.llegas.pais.chile": "Llegas a 4° medio con",
+  "ui.infancia.proximo.pais.chile": "La PAES en noviembre",
+  "ui.nacer.empieza_18.pais.chile": "en marzo de 4° medio, con la PAES en noviembre"
 }

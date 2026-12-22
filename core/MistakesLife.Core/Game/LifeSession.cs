@@ -245,6 +245,72 @@ namespace MistakesLife.Core.Game
         }
 
         /// <summary>
+        /// Desde los 18 (P4d, paso "¿Desde cuándo la vives?" de Nueva vida): el simulador vive la infancia con
+        /// las mismas reglas reales y todo lo del jugador lo decide su costumbre (sus rasgos, nunca al azar
+        /// puro). Se detiene al empezar el último año del colegio de su país (en Chile 4° medio, con la PAES
+        /// en noviembre; en Argentina el último año del secundario) o a los 18 si ya no va al colegio. Solo
+        /// se puede al empezar la vida. Devuelve las semanas vividas.
+        /// </summary>
+        public int LiveChildhood()
+        {
+            if (World.TookOverDate.HasValue || World.EventHistory.Any(r => r.CharacterId == World.PlayerId))
+            {
+                throw new InvalidOperationException("La infancia se vive sola solo al empezar la vida.");
+            }
+
+            // Sin fotos de Volver al pasado durante la infancia que no viviste: la primera es la de cuando la tomas.
+            bool photos = TimeMachine.Enabled;
+            TimeMachine.Enabled = false;
+            World.LivingChildhood = true;
+            int total = 0;
+            try
+            {
+                while (World.Player.IsAlive && !ReadyToTakeOver())
+                {
+                    PendingEvent? pending = Pending;
+                    if (pending != null)
+                    {
+                        // Lo que llega por otro camino (una llamada, algo agendado) también lo decide la costumbre.
+                        Events.Choose(World, pending, MistakesLife.Core.Events.HabitRules.Choose(World, Content, pending), byHabit: true);
+                        continue;
+                    }
+
+                    total += Advance(1);
+                }
+            }
+            finally
+            {
+                World.LivingChildhood = false;
+                TimeMachine.Enabled = photos;
+            }
+
+            World.TookOverDate = World.Date;
+            TakeSnapshots();
+            return total;
+        }
+
+        /// <summary>
+        /// Si el jugador ya está en el último año del colegio de su país (el último curso de la última etapa
+        /// con curso) o cumplió 18.
+        /// </summary>
+        private bool ReadyToTakeOver()
+        {
+            Character player = World.Player;
+            if (player.AgeInYears(World.Date) >= 18)
+            {
+                return true;
+            }
+
+            if (player.SchoolClass == null || player.Residence == null)
+            {
+                return false;
+            }
+
+            EducationStageDefinition? last = Content.GetCountry(player.Residence.CountryId).EducationStages.LastOrDefault(s => s.HasClass);
+            return last != null && player.SchoolClass.StageId == last.Id && player.SchoolClass.Level >= last.ToAge - last.FromAge;
+        }
+
+        /// <summary>
         /// Cambia la forma de vivir desde Configuración: rige al cerrar el año (la primera semana del año
         /// que viene). Volver a elegir la que ya rige anula el cambio que esperaba.
         /// </summary>

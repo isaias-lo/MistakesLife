@@ -430,7 +430,13 @@ namespace MistakesLife.Core.Events
         /// El jugador elige una opción de un evento pendiente: se aplican sus efectos,
         /// se anota en el historial y, si lo provocó una semilla, la semilla se cierra.
         /// </summary>
-        public void Choose(World world, PendingEvent pending, int optionIndex)
+        public void Choose(World world, PendingEvent pending, int optionIndex) => Choose(world, pending, optionIndex, false);
+
+        /// <summary>
+        /// Como <see cref="Choose(World, PendingEvent, int)"/>; con <paramref name="byHabit"/> la eligió la
+        /// costumbre (Desde los 18: el simulador vive la infancia).
+        /// </summary>
+        public void Choose(World world, PendingEvent pending, int optionIndex, bool byHabit)
         {
             if (!world.PendingEvents.Contains(pending))
             {
@@ -453,11 +459,11 @@ namespace MistakesLife.Core.Events
                 // Entre que apareció el momento y se eligió, algo de la misma semana cambió (otro
                 // sistema, otra decisión) y la opción ya no se puede: se anota sin sus efectos, en
                 // vez de aplicar algo que ya no corresponde.
-                Finish(world, definition, subject, seed, optionIndex, person?.Id);
+                Finish(world, definition, subject, seed, optionIndex, person?.Id, byHabit);
                 return;
             }
 
-            ApplyOption(world, definition, subject, seed, person, optionIndex);
+            ApplyOption(world, definition, subject, seed, person, optionIndex, byHabit);
         }
 
         private void ApplyOption(World world, EventDefinition definition, Character subject, Seed? seed, Character? person, int optionIndex, bool byHabit = false)
