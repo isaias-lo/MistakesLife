@@ -62,5 +62,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si su combinación quedó con ★.</summary>
         public bool Star { get; }
+
+        /// <summary>Su posición en tu canal (para abrir "Tu video").</summary>
+        public int Index { get; set; }
+
+        /// <summary>Cuántos avisos nuevos tiene (globo sobre la tarjeta).</summary>
+        public int NewNews { get; set; }
     }
 }
