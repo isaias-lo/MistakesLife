@@ -307,6 +307,9 @@ namespace MistakesLife.Unity
         /// <summary>Abre una pestaña de Configuración bajada hasta el fondo, para las capturas.</summary>
         public void OpenSettingsScrolledForCapture(int tab) => _settings.ShowScrolledForCapture(tab);
 
+        /// <summary>Abre el buscador de Configuración con algo escrito, para las capturas.</summary>
+        public void OpenSettingsSearchForCapture(string query) => _settings.ShowSearchForCapture(query);
+
         /// <summary>Abre la hoja del sonido de cada app, para las capturas.</summary>
         public void OpenAppSoundsForCapture() => _settings.ShowAppSounds();
 

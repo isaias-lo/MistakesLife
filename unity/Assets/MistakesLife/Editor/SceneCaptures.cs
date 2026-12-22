@@ -777,6 +777,11 @@ namespace MistakesLife.Unity.Editor
             // Configuración (P3a): las cuatro pestañas de la carpeta, el sonido de cada app, Pausa y la primera vez.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion.png"), settings: 0);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor.png"), settings: 1);
+            // Alto contraste encendido (Ver mejor, boceto CF2), y el buscador con "letra" escrito (idea 31).
+            MistakesLife.Unity.Settings.HighContrast = true;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-contraste.png"), settings: 1);
+            MistakesLife.Unity.Settings.HighContrast = false;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-buscar.png"), settings: 6);
             // Con un cambio de forma de vivir pendiente, para que se vea el timbre PENDIENTE (y después se anula).
             MistakesLife.Core.Worlds.LifePace livedPace = life.Session.Pace;
             life.Session.ChangePace(livedPace == MistakesLife.Core.Worlds.LifePace.Intense ? MistakesLife.Core.Worlds.LifePace.Agile : MistakesLife.Core.Worlds.LifePace.Intense);
@@ -4742,7 +4747,7 @@ namespace MistakesLife.Unity.Editor
 
                 if (settings >= 0)
                 {
-                    // Configuración: 0 a 3 las pestañas, 4 la hoja del sonido de cada app.
+                    // Configuración: 0 a 3 las pestañas, 4 la hoja del sonido de cada app, 5 Tu vida abajo, 6 el buscador.
                     if (settings == 4)
                     {
                         screen.OpenAppSoundsForCapture();
@@ -4750,6 +4755,10 @@ namespace MistakesLife.Unity.Editor
                     else if (settings == 5)
                     {
                         screen.OpenSettingsScrolledForCapture(2);
+                    }
+                    else if (settings == 6)
+                    {
+                        screen.OpenSettingsSearchForCapture("letra");
                     }
                     else
                     {

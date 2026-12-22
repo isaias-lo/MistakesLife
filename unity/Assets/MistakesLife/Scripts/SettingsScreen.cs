@@ -46,6 +46,37 @@ namespace MistakesLife.Unity
         private TextMeshProUGUI _title = null!;
         private int _tab;
         private bool _appSounds;
+        private RectTransform _searchBox = null!;
+        private TMP_InputField _search = null!;
+        private bool _searching;
+        private string _query = string.Empty;
+
+        /// <summary>
+        /// Lo que encuentra el buscador (idea 31): cada ajuste con su pestaña, su nombre, su línea y la parte donde
+        /// está. Se busca en las palabras que ve el jugador (nombre, línea y parte), sin tildes ni mayúsculas.
+        /// </summary>
+        private static readonly (int Tab, string Title, string? Line, string Section)[] Findable =
+        {
+            (Basic, "ui.config.idioma", "ui.config.idioma_linea", "ui.config.idioma"),
+            (Basic, "ui.config.como_se_ve", "ui.config.oscuro", "ui.config.como_se_ve"),
+            (Basic, "ui.config.iconos", "ui.config.iconos_linea", "ui.config.como_se_ve"),
+            (Basic, "ui.config.efectos", "ui.config.efectos_linea", "ui.config.sonido"),
+            (Basic, "ui.config.vibracion", "ui.config.vibracion_linea", "ui.config.sonido"),
+            (Basic, "ui.config.sonido_apps", "ui.config.sonido_apps_nota", "ui.config.sonido"),
+            (SeeBetter, "ui.config.perfiles", null, "ui.config.perfiles"),
+            (SeeBetter, "ui.config.tamano", "ui.config.tamano_linea", "ui.config.letra"),
+            (SeeBetter, "ui.config.impresa", "ui.config.impresa_linea", "ui.config.letra"),
+            (SeeBetter, "ui.config.contraste", "ui.config.contraste_linea", "ui.config.letra"),
+            (SeeBetter, "ui.config.menos_movimiento", "ui.config.menos_movimiento_linea", "ui.config.movimiento"),
+            (YourLife, "ui.config.forma", null, "ui.config.forma"),
+            (YourLife, "ui.config.detiene", "ui.config.detiene_linea", "ui.config.detiene"),
+            (YourLife, "ui.config.avisar_antes", "ui.config.avisar_antes_linea", "ui.config.dificiles"),
+            (YourLife, "ui.config.linea_ayuda", null, "ui.config.dificiles"),
+            (YourLife, "ui.config.preguntar_volver", "ui.config.preguntar_volver_linea", "ui.config.pasado"),
+            (Account, "ui.config.tu_vida_guardada", null, "ui.config.tu_vida_guardada"),
+            (Account, "ui.config.ayuda", "ui.config.como_jugar_linea", "ui.config.ayuda"),
+            (Account, "ui.config.version", null, "ui.config.ayuda"),
+        };
 
         public SettingsScreen(Transform parent, ContentDatabase content)
         {
@@ -110,6 +141,12 @@ namespace MistakesLife.Unity
 
         private void Back()
         {
+            if (_searching)
+            {
+                ToggleSearch();
+                return;
+            }
+
             if (_appSounds)
             {
                 _appSounds = false;
@@ -118,6 +155,112 @@ namespace MistakesLife.Unity
             }
 
             Close();
+        }
+
+        /// <summary>La lupa: abre o cierra el buscador (idea 31). Al cerrarlo se borra lo escrito.</summary>
+        private void ToggleSearch()
+        {
+            Sounds.Play(Sound.PencilTap);
+            _searching = !_searching;
+            _query = string.Empty;
+            _search.SetTextWithoutNotify(string.Empty);
+            _searchBox.gameObject.SetActive(_searching);
+            Draw();
+            if (_searching)
+            {
+                _search.ActivateInputField();
+            }
+        }
+
+        /// <summary>Para las capturas: abre el buscador con algo ya escrito.</summary>
+        public void ShowSearchForCapture(string query)
+        {
+            Show(Basic);
+            _searching = true;
+            _searchBox.gameObject.SetActive(true);
+            _query = query;
+            _search.SetTextWithoutNotify(query);
+            Draw();
+        }
+
+        /// <summary>Los ajustes que calzan con lo escrito y, al tocar uno, su pestaña bajada hasta esa fila.</summary>
+        private void DrawFound()
+        {
+            string query = Plain(_query);
+            string[] tabs = { Text("ui.config.basico"), Text("ui.config.ver_mejor"), Text("ui.config.tu_vida"), Text("ui.config.cuenta") };
+            int found = 0;
+            foreach ((int tab, string titleKey, string? lineKey, string sectionKey) in Findable)
+            {
+                string title = Text(titleKey);
+                string line = lineKey == null ? string.Empty : Text(lineKey);
+                string section = Text(sectionKey);
+                if (!Plain(title + " " + line + " " + section + " " + tabs[tab]).Contains(query))
+                {
+                    continue;
+                }
+
+                found++;
+                Pieces.SettingFound(_paper, title, Text("ui.config.buscar_donde", tabs[tab], section), () =>
+                {
+                    _searching = false;
+                    _query = string.Empty;
+                    _search.SetTextWithoutNotify(string.Empty);
+                    _searchBox.gameObject.SetActive(false);
+                    _tab = tab;
+                    _appSounds = false;
+                    Draw();
+                    ScrollTo(title);
+                });
+            }
+
+            if (found == 0)
+            {
+                UiFactory.Label(_paper, Text("ui.config.buscar_nada", _query.Trim()), TextSize.Body, Theme.PaperMutedInk);
+            }
+        }
+
+        /// <summary>Baja el papel hasta el texto que dice eso (la fila o la parte que se buscó).</summary>
+        private void ScrollTo(string text)
+        {
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_paper);
+            ScrollRect scroll = ((RectTransform)_paper.parent!.parent!).GetComponent<ScrollRect>();
+            RectTransform viewport = (RectTransform)_paper.parent!;
+            foreach (TextMeshProUGUI label in _paper.GetComponentsInChildren<TextMeshProUGUI>())
+            {
+                if (label.text != text)
+                {
+                    continue;
+                }
+
+                float room = _paper.rect.height - viewport.rect.height;
+                if (room <= 0f)
+                {
+                    return;
+                }
+
+                // Cuánto hay desde arriba del papel hasta el texto, dejando un poco de aire arriba.
+                Vector3 top = _paper.InverseTransformPoint(label.rectTransform.TransformPoint(new Vector3(0f, label.rectTransform.rect.yMax, 0f)));
+                float fromTop = Mathf.Max(0f, (_paper.rect.yMax - top.y) - 120f);
+                scroll.verticalNormalizedPosition = Mathf.Clamp01(1f - (fromTop / room));
+                return;
+            }
+        }
+
+        /// <summary>Un texto sin tildes ni mayúsculas, para buscar "musica" y encontrar "Música".</summary>
+        private static string Plain(string text)
+        {
+            string decomposed = text.Trim().ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
+            var plain = new System.Text.StringBuilder(decomposed.Length);
+            foreach (char c in decomposed)
+            {
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark)
+                {
+                    plain.Append(c);
+                }
+            }
+
+            return plain.ToString();
         }
 
         private void Draw()
@@ -136,7 +279,11 @@ namespace MistakesLife.Unity
 
             LifePresenter? life = CurrentLife?.Invoke();
             FolderHead(life);
-            if (_appSounds)
+            if (_searching && _query.Trim().Length > 0)
+            {
+                DrawFound();
+            }
+            else if (_appSounds)
             {
                 DrawAppSounds(life);
             }
@@ -292,6 +439,9 @@ namespace MistakesLife.Unity
             Pieces.SettingChoice(_paper, sizes, (int)Settings.Letter, size => ChangeReading(() => Settings.Letter = (LetterSize)size));
             RectTransform printed = Pieces.SettingRow(_paper, Text("ui.config.impresa"), Text("ui.config.impresa_linea"));
             Switch(printed, Settings.PrintedOnly, on => ChangeReading(() => Settings.PrintedOnly = on));
+
+            RectTransform contrast = Pieces.SettingRow(_paper, Text("ui.config.contraste"), Text("ui.config.contraste_linea"));
+            Switch(contrast, Settings.HighContrast, on => ChangeReading(() => Settings.HighContrast = on));
 
             Pieces.SettingsSection(_paper, Text("ui.config.movimiento"));
             RectTransform still = Pieces.SettingRow(_paper, Text("ui.config.menos_movimiento"), Text("ui.config.menos_movimiento_linea"));
@@ -577,6 +727,27 @@ namespace MistakesLife.Unity
             UiFactory.Stretch(arrow.rectTransform);
             arrow.alignment = TextAlignmentOptions.Center;
             _title = UiFactory.Label(top, string.Empty, TextSize.Title, Theme.BrandInk, FontStyles.Normal, Face.Title);
+            _title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+
+            // La lupa (idea 31): abre la caja de buscar debajo.
+            RectTransform find = UiFactory.Child(top, "Buscar");
+            Image findImage = UiFactory.RoundedImage(find.gameObject, Theme.BrandBack);
+            UnityEngine.UI.Button findButton = find.gameObject.AddComponent<UnityEngine.UI.Button>();
+            findButton.targetGraphic = findImage;
+            findButton.onClick.AddListener(ToggleSearch);
+            LayoutElement findSize = find.gameObject.AddComponent<LayoutElement>();
+            findSize.minWidth = findSize.preferredWidth = Pieces.ButtonHeight;
+            findSize.minHeight = findSize.preferredHeight = Pieces.ButtonHeight;
+            Image glass = Icons.Place(find, Icons.Search, 56f, Theme.BrandInk);
+            glass.raycastTarget = false;
+
+            _search = Pieces.SettingsSearchBox(_layer, Text("ui.config.buscar"), text =>
+            {
+                _query = text;
+                Draw();
+            });
+            _searchBox = (RectTransform)_search.transform;
+            _searchBox.gameObject.SetActive(false);
 
             RectTransform folder = UiFactory.Child(_layer, "Carpeta");
             VerticalLayoutGroup stack = folder.gameObject.AddComponent<VerticalLayoutGroup>();
