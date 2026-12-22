@@ -2858,6 +2858,11 @@ namespace MistakesLife.Unity.Editor
                 return count;
             }
 
+            // Parte 3: el canal recién abierto, sin videos, invita a grabar el primero con tus temas.
+            MiTuboScreen.ScrollForCapture = "arriba";
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-canal-vacio.png"), phone: PhoneCapture.MiTuboProfile);
+            MiTuboScreen.ScrollForCapture = string.Empty;
+
             // Dos videos de antes, para que tu canal tenga historia (con tiempo libre de sobra).
             foreach (string idea in new[] { "mitubo.idea.cocina.primera_vez", "mitubo.idea.cocina.almuerzo_barato" })
             {
@@ -2904,6 +2909,89 @@ namespace MistakesLife.Unity.Editor
             AdvanceSettled(life, content, 3);
             MiTuboScreen.StartStudio();
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-canal.png"), phone: PhoneCapture.MiTuboProfile);
+            count += MiTuboAfter(content, folder, life);
+            return count;
+        }
+
+        /// <summary>El video tuyo que se abre en las capturas de "después de subir" (su posición en tu canal).</summary>
+        private static string _mituboOwn = string.Empty;
+
+        /// <summary>
+        /// MiTubo parte 3 (después de subir): un video al que le fue bien (tu gente lo comentó y
+        /// compartió, llegó a mil vistas, comentan desconocidos): sus avisos y comentarios, lo por
+        /// revisar, la carta para moderar, las estadísticas; y uno recién subido que nadie vio,
+        /// con la hoja para mandarlo por Mensajito.
+        /// </summary>
+        private static int MiTuboAfter(ContentDatabase content, string folder, LifePresenter life)
+        {
+            var world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            foreach (MistakesLife.Core.Characters.Character person in MistakesLife.Core.Devices.MiTuboRules.People(world, player))
+            {
+                MistakesLife.Core.Life.RelationshipRules.Edit(world, person, player).Affection = 90;
+            }
+
+            MistakesLife.Core.Devices.MiTuboStudio studio = MistakesLife.Core.Devices.MiTuboStudioRules.Studio(player)!;
+            MistakesLife.Core.Devices.MiTuboOwnVideo? good = null;
+            for (int tries = 0; tries < 4; tries++)
+            {
+                player.FreeTime = null;
+                life.PublishMiTubo(new MistakesLife.Core.Devices.MiTuboDraft { CategoryId = "mitubo.cat.cocina", IdeaId = "mitubo.idea.cocina.almuerzo_barato", Title = 1, Thumbnail = 1 });
+                good = studio.Videos[studio.Videos.Count - 1];
+                MistakesLife.Core.Devices.MiTuboStudioRules.SetTargetViewsForCaptures(good, 1800 + (tries * 400));
+                AdvanceSettled(life, content, 3);
+                if (good.Thread.Any(MistakesLife.Core.Devices.MiTuboAfterRules.ToReview))
+                {
+                    break;
+                }
+            }
+
+            if (good == null)
+            {
+                return 0;
+            }
+
+            int index = studio.Videos.ToList().IndexOf(good);
+            _mituboOwn = index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            MiTuboVideoPageView? page = life.MiTuboOwnVideo(index);
+            if (page == null)
+            {
+                return 0;
+            }
+
+            // Los avisos se marcan vistos al abrir el video: solo la primera captura los muestra con NUEVO.
+            MiTuboScreen.MyVideoForCapture(false, false, -1);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu-video.png"), phone: PhoneCapture.MiTuboMyVideo);
+            MiTuboScreen.MyVideoForCapture(false, false, -1);
+            MiTuboScreen.ScrollForCapture = "pestanas";
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu-video-comentarios.png"), phone: PhoneCapture.MiTuboMyVideo);
+            MiTuboScreen.MyVideoForCapture(false, true, -1);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu-video-revisar.png"), phone: PhoneCapture.MiTuboMyVideo);
+            MiTuboScreen.ScrollForCapture = string.Empty;
+            MiTuboOwnCommentView? target = page.CommentList.FirstOrDefault(c => c.ToReview) ?? page.CommentList.FirstOrDefault(c => c.Options.Count > 0);
+            if (target != null)
+            {
+                MiTuboScreen.MyVideoForCapture(false, target.ToReview, target.Index);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu-video-carta.png"), phone: PhoneCapture.MiTuboMyVideo);
+            }
+
+            MiTuboScreen.MyVideoForCapture(true, false, -1);
+            MiTuboScreen.ScrollForCapture = "pestanas";
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu-video-estadisticas.png"), phone: PhoneCapture.MiTuboMyVideo);
+            MiTuboScreen.MyVideoForCapture(true, false, -1);
+            MiTuboScreen.ScrollForCapture = "curva";
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu-video-curva.png"), phone: PhoneCapture.MiTuboMyVideo);
+            MiTuboScreen.ScrollForCapture = string.Empty;
+
+            // Uno recién subido que nadie vio (con la hoja para mandarlo abierta).
+            player.FreeTime = null;
+            life.PublishMiTubo(new MistakesLife.Core.Devices.MiTuboDraft { CategoryId = "mitubo.cat.cocina", IdeaId = "mitubo.idea.cocina.primera_vez", Title = 0, Thumbnail = 0 });
+            MistakesLife.Core.Devices.MiTuboOwnVideo fresh = studio.Videos[studio.Videos.Count - 1];
+            MistakesLife.Core.Devices.MiTuboStudioRules.SetTargetViewsForCaptures(fresh, 4);
+            _mituboOwn = (studio.Videos.Count - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            MiTuboScreen.MyVideoForCapture(false, false, -1, "compartir");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu-video-nadie.png"), phone: PhoneCapture.MiTuboMyVideo);
+            MiTuboScreen.MyVideoForCapture(false, false, -1);
             return count;
         }
 
@@ -4408,6 +4496,7 @@ namespace MistakesLife.Unity.Editor
             MiTuboWatch,
             MiTuboProfile,
             MiTuboStudio,
+            MiTuboMyVideo,
             InstanteHome,
             InstanteProfile,
             InstanteAsBoss,
@@ -4557,6 +4646,10 @@ namespace MistakesLife.Unity.Editor
                             : phone == PhoneCapture.MercadoMarket ? MercadoScreen.Page.Market
                             : phone == PhoneCapture.MercadoCard ? MercadoScreen.Page.Card
                             : phone == PhoneCapture.MercadoBuy ? MercadoScreen.Page.Buy : MercadoScreen.Page.Yours, _mercadoInstrument);
+                    }
+                    else if (phone == PhoneCapture.MiTuboMyVideo)
+                    {
+                        screen.OpenMiTuboForCapture(MiTuboScreen.Page.MyVideo, _mituboOwn);
                     }
                     else if (phone == PhoneCapture.MiTuboHome || phone == PhoneCapture.MiTuboWatch || phone == PhoneCapture.MiTuboProfile || phone == PhoneCapture.MiTuboStudio)
                     {

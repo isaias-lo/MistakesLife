@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MistakesLife.Core.Saving
 {
     /// <summary>Un video del canal propio del jugador en MiTubo, guardado (desde la versión 118).</summary>
@@ -40,5 +42,18 @@ namespace MistakesLife.Core.Saving
         public int WatchMinutes { get; set; }
 
         public int NewSubscribers { get; set; }
+
+        // Desde la versión 121 (parte 3, después de subir).
+        public int LostSubscribers { get; set; }
+
+        public double ClickRate { get; set; }
+
+        public bool ThumbnailChanged { get; set; }
+
+        public List<MiTuboCommentData> Thread { get; set; } = new List<MiTuboCommentData>();
+
+        public List<MiTuboNewsData> News { get; set; } = new List<MiTuboNewsData>();
+
+        public List<int> SharedWith { get; set; } = new List<int>();
     }
 }

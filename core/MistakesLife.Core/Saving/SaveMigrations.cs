@@ -717,6 +717,11 @@ namespace MistakesLife.Core.Saving
 
             // 119 → 120: Desde los 18 (P4d). Las partidas guardadas se vivieron desde que nace.
             [119] = save => { },
+
+            // 120 → 121: MiTubo parte 3, después de subir (comentarios, avisos y estadísticas de tus videos). Los
+            // videos guardados se leen sin comentarios ni avisos guardados; su porcentaje de clics se saca del
+            // título y la miniatura al leerlos.
+            [120] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
