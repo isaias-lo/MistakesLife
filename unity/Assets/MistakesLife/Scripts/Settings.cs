@@ -35,6 +35,8 @@ namespace MistakesLife.Unity
         private const string PrintedKey = "ajuste_letra_impresa";
         private const string StillKey = "ajuste_menos_movimiento";
         private const string ContrastKey = "ajuste_alto_contraste";
+        private const string ReadAloudKey = "ajuste_leer_voz";
+        private const string ColorFilterKey = "ajuste_filtro_color";
         private const string AskGoBackKey = "ajuste_preguntar_volver";
         private const string WarnDifficultKey = "ajuste_avisar_dificiles";
         private const string HelpLineKey = "ajuste_linea_ayuda";
@@ -89,6 +91,31 @@ namespace MistakesLife.Unity
             set
             {
                 Save(ContrastKey, value ? 1 : 0);
+                Apply();
+            }
+        }
+
+        /// <summary>Leer en voz alta las cartas de los momentos con la voz del celular (boceto CF2).</summary>
+        public static bool ReadAloud
+        {
+            get => PlayerPrefs.GetInt(ReadAloudKey, 0) == 1;
+            set
+            {
+                Save(ReadAloudKey, value ? 1 : 0);
+                if (!value)
+                {
+                    Voice.Stop();
+                }
+            }
+        }
+
+        /// <summary>Filtro de color de toda la pantalla para daltonismo (idea 35).</summary>
+        public static ColorFilterMode ColorFilter
+        {
+            get => (ColorFilterMode)Mathf.Clamp(PlayerPrefs.GetInt(ColorFilterKey, 0), 0, 3);
+            set
+            {
+                Save(ColorFilterKey, (int)value);
                 Apply();
             }
         }
@@ -187,6 +214,9 @@ namespace MistakesLife.Unity
             PlayerPrefs.DeleteKey(PrintedKey);
             PlayerPrefs.DeleteKey(StillKey);
             PlayerPrefs.DeleteKey(ContrastKey);
+            PlayerPrefs.DeleteKey(ReadAloudKey);
+            PlayerPrefs.DeleteKey(ColorFilterKey);
+            Voice.Stop();
             PlayerPrefs.Save();
             Apply();
         }
@@ -224,6 +254,7 @@ namespace MistakesLife.Unity
         {
             Moves.Enabled = !LessMotion;
             Theme.HighContrast = HighContrast;
+            ScreenFilter.Set(ColorFilter);
         }
 
         private static HashSet<string> MutedApps()

@@ -69,6 +69,8 @@ namespace MistakesLife.Unity
             (SeeBetter, "ui.config.tamano", "ui.config.tamano_linea", "ui.config.letra"),
             (SeeBetter, "ui.config.impresa", "ui.config.impresa_linea", "ui.config.letra"),
             (SeeBetter, "ui.config.contraste", "ui.config.contraste_linea", "ui.config.letra"),
+            (SeeBetter, "ui.config.filtro", "ui.config.filtro_linea", "ui.config.colores"),
+            (SeeBetter, "ui.config.voz", "ui.config.voz_linea", "ui.config.escuchar"),
             (SeeBetter, "ui.config.menos_movimiento", "ui.config.menos_movimiento_linea", "ui.config.movimiento"),
             (YourLife, "ui.config.forma", null, "ui.config.forma"),
             (YourLife, "ui.config.detiene", "ui.config.detiene_linea", "ui.config.detiene"),
@@ -449,6 +451,22 @@ namespace MistakesLife.Unity
 
             RectTransform contrast = Pieces.SettingRow(_paper, Text("ui.config.contraste"), Text("ui.config.contraste_linea"));
             Switch(contrast, Settings.HighContrast, on => ChangeReading(() => Settings.HighContrast = on));
+
+            // Filtros para daltonismo (idea 35): toda la pantalla, con la muestra de arriba para ver cómo queda.
+            Pieces.SettingsSection(_paper, Text("ui.config.colores"));
+            Pieces.SettingRow(_paper, Text("ui.config.filtro"), Text("ui.config.filtro_linea"));
+            string[] filters = { Text("ui.config.filtro_0"), Text("ui.config.filtro_1"), Text("ui.config.filtro_2"), Text("ui.config.filtro_3") };
+            Pieces.SettingChoice(_paper, filters, (int)Settings.ColorFilter, filter => ChangeReading(() => Settings.ColorFilter = (ColorFilterMode)filter));
+
+            // Leer en voz alta (boceto CF2): al encenderlo lee la muestra, para escuchar cómo suena.
+            Pieces.SettingsSection(_paper, Text("ui.config.escuchar"));
+            RectTransform voice = Pieces.SettingRow(_paper, Text("ui.config.voz"), Text("ui.config.voz_linea"));
+            Switch(voice, Settings.ReadAloud, on =>
+            {
+                Settings.ReadAloud = on;
+                Voice.Read(Text("ui.config.muestra_texto"));
+                Draw();
+            });
 
             Pieces.SettingsSection(_paper, Text("ui.config.movimiento"));
             RectTransform still = Pieces.SettingRow(_paper, Text("ui.config.menos_movimiento"), Text("ui.config.menos_movimiento_linea"));
