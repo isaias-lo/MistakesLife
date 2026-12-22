@@ -1652,7 +1652,7 @@ Un paquete trae sus categorías, canales de desconocidos, videos para tu gente y
 
 - Los ids empiezan con `mitubo.cat.`, `mitubo.canal.`, `mitubo.video.`, `mitubo.gente.` y `mitubo.comentario.`, y son también la clave de su texto. El nombre del canal de alguien de tu gente es `mitubo.nombre_canal.<tema>` con su nombre (`{0}`).
 - `rasgo`: opcional, uno de `apertura`, `responsabilidad`, `extraversion`, `amabilidad`, `neuroticismo`.
-- Todo tema necesita videos para tu gente y al menos un comentario amable de desconocidos. Los comentarios sin `categoria` son los de tu gente; `feo` marca uno feo (sale con ⚠).
+- Todo tema necesita videos para tu gente y al menos un comentario amable de desconocidos. Los comentarios sin `categoria` son los de tu gente; `feo` marca uno feo (sale con ⚠); `"spam": true` (sin categoría) marca propaganda o estafa, que solo sale en los videos del jugador.
 - Los montos para apoyar van en el país: `"mitubo": { "aportes": [1000, 2000, 5000] }` en `economia` (pesos de hoy, se reajustan con los precios).
 
 ### Tu canal y crear (parte 2, paquete Creador de contenido)
@@ -1671,6 +1671,12 @@ Cada categoría trae sus cartas de idea en `ideas` (al menos una que no pida a n
 - El id empieza con `mitubo.idea.` y es la clave del texto de la idea; también lleva `<id>.detalle` y sus tres títulos `<id>.titulo.0` (honesto), `.1` (con gancho) y `.2` (clickbait).
 - `con`: opcional, `familia`, `pareja` o `amigo` (sale quien de ese tipo más te quiere; si no tienes a nadie así, la carta no sale).
 - `se_busca` y `competencia`: de 1 a 5 (3 si faltan). `riesgo`: opcional, `privacidad` o `conocido` (por ahora es un timbre en la carta; sus consecuencias llegan en la parte 6).
+
+### Después de subir (parte 3)
+
+Lo que pasa con tus videos ya publicados vive en `Devices.MiTuboAfterRules` y se guarda en cada video (`MiTuboOwnVideo.Thread` con los comentarios que importan y `News` con los avisos; desde la versión 120). La primera semana lo ve tu gente que te quiere (cariño 45 o más; más probable cuanto más te quiere) y la mitad comenta con un comentario de tu gente; quien más te quiere de tu familia (60 o más) a veces lo comparte en el grupo de la familia (5 a 20 vistas más) y te escribe por Mensajito (`mitubo.tu_video.compartio.chat`); tu jefatura a veces lo ve y te escribe (`mitubo.tu_video.jefe.chat`; lo que eso trae llega con los riesgos, parte 6). Después comentan desconocidos (uno cada 200 vistas, hasta 6 guardados: 18 % feos, 10 % propaganda; el troll que no bloqueaste vuelve 3 de cada 10 veces), con mil vistas a veces te comenta un canal más grande del tema (`mitubo.tu_video.canal.1-3`), y la primera vez que un video llega a 100, 1.000, 10.000... vistas sale una meta (`meta.<vistas>` en `Found`). Todo **estimación** del juego.
+
+El jugador modera: corazón (+1 de cariño la primera vez a alguien de tu gente), fijar (uno por video), responder una vez (`gracias`, `bromear`, `contar` a lo amable; `calma` o `devolver` a lo feo: devolver trae 10 % más de vistas pero se van 2 suscriptores), borrar (si es de tu gente, se da cuenta: −3 de cariño) y bloquear a un desconocido (se borran sus comentarios y no vuelve). Si nadie lo vio, lo puede mandar por Mensajito (`mitubo.tu_video.compartir`; quien te quiere lo ve y comenta) o cambiar la miniatura una vez mientras junta vistas. Las estadísticas (`LifePresenter.MiTuboOwnVideo`): de cada 100 a las que se lo mostró la app, cuántas entraron (3,5 por lo que atraen título y miniatura, ±20 %; la mitad de los canales está entre 2 y 10 según la ayuda de YouTube), la curva de cuántos siguen viendo, de dónde llegaron, edades, tus últimos 10 videos y las metas del programa de socios. Los avisos nuevos suman al globo de MiTubo y bajan como aviso del celular.
 
 ## La bolsa: Mercado (economia.bolsa)
 

@@ -109,6 +109,7 @@ namespace MistakesLife.Core.Saving
                 DecideYourself = world.DecideYourself.Count == 0 ? null : world.DecideYourself.OrderBy(id => id, System.StringComparer.Ordinal).ToList(),
                 PausePeople = world.PausePeople.Count == 0 ? null : world.PausePeople.OrderBy(id => id).ToList(),
                 QuietTopics = world.QuietTopics.Count == 0 ? null : world.QuietTopics.OrderBy(t => t, System.StringComparer.Ordinal).ToList(),
+                TookOverWeek = world.TookOverDate?.TotalWeeks,
             };
             return data;
         }
@@ -388,7 +389,36 @@ namespace MistakesLife.Core.Saving
                             Comments = v.Comments,
                             WatchMinutes = v.WatchMinutes,
                             NewSubscribers = v.NewSubscribers,
+                            LostSubscribers = v.LostSubscribers,
+                            ClickRate = v.ClickRate,
+                            ThumbnailChanged = v.ThumbnailChanged,
+                            Thread = v.Thread.Select(m => new MiTuboCommentData
+                            {
+                                Kind = m.Kind,
+                                TextKey = m.TextKey,
+                                Week = m.Date.TotalWeeks,
+                                AuthorId = m.AuthorId,
+                                ChannelId = m.ChannelId,
+                                Seed = m.Seed,
+                                Likes = m.Likes,
+                                Hearted = m.Hearted,
+                                Pinned = m.Pinned,
+                                Reply = m.Reply,
+                                Deleted = m.Deleted,
+                                Blocked = m.Blocked,
+                            }).ToList(),
+                            News = v.News.Select(n => new MiTuboNewsData
+                            {
+                                Kind = n.Kind,
+                                Week = n.Date.TotalWeeks,
+                                PersonId = n.PersonId,
+                                ChannelId = n.ChannelId,
+                                Number = n.Number,
+                                Seen = n.Seen,
+                            }).ToList(),
+                            SharedWith = v.SharedWith.ToList(),
                         }).ToList(),
+                        Blocked = c.MiTubo.Studio.Blocked.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
                         Found = c.MiTubo.Studio.Found.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
                         Stars = c.MiTubo.Studio.Stars.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
                         Streak = c.MiTubo.Studio.Streak,

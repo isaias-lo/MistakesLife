@@ -46,6 +46,9 @@ namespace MistakesLife.Unity
         /// <summary>La forma de vivir elegida en el paso 3 (P4a): Vida intensa si no eligió otra.</summary>
         private MistakesLife.Core.Worlds.LifePace _pace;
 
+        /// <summary>Si en "¿Desde cuándo la vives?" eligió Desde los 18 (P4d).</summary>
+        private bool _fromEighteen;
+
         /// <summary>La foto de la cara de Crear tu vida: la persona de la ficha, de adulta, con el sexo elegido.</summary>
         private PlayerPortrait? _createPortrait;
 
@@ -64,6 +67,12 @@ namespace MistakesLife.Unity
 
         /// <summary>Se llama con la vida elegida para empezar a jugarla.</summary>
         public Action<LifePresenter>? LifeChosen { get; set; }
+
+        /// <summary>
+        /// Lo que se hace con una vida elegida "Desde los 18" (P4d): el simulador vive su infancia antes de
+        /// entregarla. Si nadie lo escucha, la vida empieza al nacer.
+        /// </summary>
+        public Action<LifePresenter>? FromEighteenChosen { get; set; }
 
         /// <summary>Se llama al tocar "Continuar".</summary>
         public Action? ContinueChosen { get; set; }
@@ -194,15 +203,25 @@ namespace MistakesLife.Unity
             _choice = null;
             _face = null;
             _pace = MistakesLife.Core.Worlds.LifePace.Intense;
+            _fromEighteen = false;
             ShowBirthStep(1);
         }
 
         /// <summary>
         /// Abre un paso de la ficha de Nueva vida con una vida ya creada, para las capturas: 1 a 3 los
-        /// pasos, 4 la ficha de Crear tu vida y 5 su lista de comunas.
+        /// pasos, 4 la ficha de Crear tu vida, 5 su lista de comunas, 6 y 7 los pasos 2 y 3 con Desde los 18.
         /// </summary>
         public void ShowBirthStepForCapture(LifePresenter life, int step)
         {
+            // 6 y 7: los pasos 2 y 3 con Desde los 18 elegido (P4d).
+            if (step >= BirthSteps + 3)
+            {
+                _newLife = life;
+                _fromEighteen = true;
+                ShowBirthStep(step - BirthSteps - 1);
+                return;
+            }
+
             _newLife = step > 1 && step <= BirthSteps ? life : null;
             if (step > BirthSteps)
             {
@@ -356,7 +375,7 @@ namespace MistakesLife.Unity
         /// <summary>
         /// Un paso de la ficha de Nueva vida (diseño 2, aprobado el 05 y 06-12-2026; ver
         /// docs/publicacion.md, sección 6.3): 1 ¿Cómo naces?, 2 ¿Desde cuándo la vives?, 3 ¿Cómo la
-        /// vives? Lo que todavía no existe (Desde los 18, Vida ágil) se ve apagado y dice que llega pronto.
+        /// vives? Lo que todavía no existe se ve apagado y dice que llega pronto.
         /// </summary>
         private void ShowBirthStep(int step)
         {
@@ -413,12 +432,13 @@ namespace MistakesLife.Unity
                 };
                 rows.Add(step == 2
                     ? (Text("ui.nacer.fila.familia"), birth.Family)
-                    : (Text("ui.nacer.fila.empieza"), Text("ui.nacer.fila.empieza_nacer", birth.BornMonth)));
+                    : (Text("ui.nacer.fila.empieza"), _fromEighteen ? _newLife!.TakeOverMoment() : Text("ui.nacer.fila.empieza_nacer", birth.BornMonth)));
                 options = Pieces.BirthSheet(scroll, birth.Registry, birth.BornMonth, title, rows);
                 if (step == 2)
                 {
-                    Option(options, "NuevaVida/pulsera", "ui.nacer.desde_nace", true, true, -3f, () => { });
-                    Option(options, "NuevaVida/desde_18", "ui.nacer.desde_18", false, false, 4f, () => { });
+                    // Desde que nace o Desde los 18 (P4d): se elige tocando.
+                    Option(options, "NuevaVida/pulsera", "ui.nacer.desde_nace", !_fromEighteen, true, -3f, () => { _fromEighteen = false; ShowBirthStep(2); });
+                    Option(options, "NuevaVida/desde_18", "ui.nacer.desde_18", _fromEighteen, true, 4f, () => { _fromEighteen = true; ShowBirthStep(2); });
                     next = () => ShowBirthStep(3);
                 }
                 else
@@ -434,6 +454,12 @@ namespace MistakesLife.Unity
                     {
                         life.Session.StartWithPace(_pace);
                         Close();
+                        if (_fromEighteen && FromEighteenChosen != null)
+                        {
+                            FromEighteenChosen(life);
+                            return;
+                        }
+
                         LifeChosen?.Invoke(life);
                     };
                 }
