@@ -248,5 +248,102 @@
       "persona.carino += 2",
       "persona.confianza += 2"
     ]
+  },
+  {
+    "id": "evento.vitrina.app_falsa",
+    "lugar": "lugar.casa",
+    "importante": true,
+    "condiciones": "jugador.pide_app_falsa",
+    "probabilidad_anual": 1,
+    "opciones": [
+      {
+        "texto": "opcion.vitrina.app_falsa.clave",
+        "icono": "🔑",
+        "tendencia": "15 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.app_falsa('clave')",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.app_falsa.revisar",
+        "icono": "🔍",
+        "tendencia": "15 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.app_falsa('revisar')",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.app_falsa.borrar",
+        "icono": "🗑️",
+        "tendencia": "10 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.app_falsa('borrar')",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ],
+    "sin_regla": true
+  },
+  {
+    "id": "evento.vitrina.app_falsa_denuncia",
+    "semilla": "semilla.vitrina.app_falsa",
+    "lugar": "lugar.casa",
+    "opciones": [
+      {
+        "texto": "opcion.vitrina.app_falsa_denuncia.denunciar",
+        "icono": "📞",
+        "tendencia": "20 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.marcar('denuncia.app_falsa')",
+          "jugador.energia -= 2",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.app_falsa_denuncia.dejar",
+        "icono": "😶",
+        "tendencia": "15 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.felicidad -= 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.vitrina.permisos",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.pide_permisos_app",
+    "probabilidad_anual": 1,
+    "opciones": [
+      {
+        "texto": "opcion.vitrina.permisos.todo",
+        "icono": "📍",
+        "tendencia": "20 + jugador.extraversion / 3",
+        "efectos": [
+          "jugador.permisos_app('todo')",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.permisos.fotos",
+        "icono": "🖼️",
+        "tendencia": "20 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.permisos_app('fotos')"
+        ]
+      },
+      {
+        "texto": "opcion.vitrina.permisos.nada",
+        "icono": "🚫",
+        "tendencia": "5 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.permisos_app('nada')",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ],
+    "sin_regla": true
   }
 ]

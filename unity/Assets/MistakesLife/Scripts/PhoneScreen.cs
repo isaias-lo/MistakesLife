@@ -612,6 +612,14 @@ namespace MistakesLife.Unity
             return () =>
             {
                 _presenter?.OpenedApp(app.AppId);
+                // La primera vez, la app pide permisos (Vitrina parte 3, idea 5): la carta al centro la abre la vida.
+                if (_presenter != null && _presenter.AskAppPermissions(app.AppId))
+                {
+                    Close();
+                    CallChanged?.Invoke();
+                    return;
+                }
+
                 go();
             };
         }
@@ -1479,6 +1487,15 @@ namespace MistakesLife.Unity
                 {
                     // Con control parental: la carta para pedir permiso la abre la vida, con el celular cerrado.
                     if (_presenter!.AskParentForApp(appId))
+                    {
+                        Close();
+                        CallChanged?.Invoke();
+                    }
+                },
+                appId =>
+                {
+                    // La app falsa no se instala: se abre al tiro y la carta al centro te pide tu clave.
+                    if (_presenter!.DownloadFakeApp(appId))
                     {
                         Close();
                         CallChanged?.Invoke();
