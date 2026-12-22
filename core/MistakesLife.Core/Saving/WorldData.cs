@@ -55,6 +55,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Las partes de la vida apagadas en "Qué te detiene el tiempo" (desde la versión 119; null si no hay).</summary>
         public List<string>? QuietTopics { get; set; }
 
+        /// <summary>La semana en que el jugador tomó su vida con Desde los 18 (desde la versión 120; null = desde que nace).</summary>
+        public int? TookOverWeek { get; set; }
+
         public List<EventRecordData> EventHistory { get; set; } = new List<EventRecordData>();
 
         /// <summary>Las empresas que conoce el mundo (desde la versión 6).</summary>
