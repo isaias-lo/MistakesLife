@@ -231,6 +231,7 @@
     "opciones": [
       {
         "texto": "opcion.computador.jugar",
+        "icono": "🎮",
         "tendencia": "100 - jugador.apertura / 2",
         "efectos": [
           "jugador.felicidad += 3"
@@ -238,6 +239,7 @@
       },
       {
         "texto": "opcion.computador.programar",
+        "icono": "💻",
         "tendencia": "jugador.apertura / 2 + jugador.inteligencia / 3",
         "efectos": [
           "jugador.inteligencia += 3",
@@ -294,6 +296,7 @@
     "opciones": [
       {
         "texto": "opcion.temblor_adulto.salir",
+        "icono": "🏃",
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "jugador.felicidad -= 2",
@@ -302,6 +305,7 @@
       },
       {
         "texto": "opcion.temblor_adulto.quedarse",
+        "icono": "🛏️",
         "tendencia": "100 - jugador.neuroticismo",
         "efectos": [
           "diario('diario.temblor_quedarse')"
@@ -380,6 +384,7 @@
     "opciones": [
       {
         "texto": "opcion.paes.rendir",
+        "icono": "✏️",
         "tendencia": "50 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.rendir_paes(0)",
@@ -388,6 +393,7 @@
       },
       {
         "texto": "opcion.paes.copiar",
+        "icono": "📜",
         "tendencia": "(100 - jugador.responsabilidad) / 6",
         "efectos": [
           "jugador.rendir_paes(1)",
@@ -397,6 +403,7 @@
       },
       {
         "texto": "opcion.paes.no_ir",
+        "icono": "🚪",
         "tendencia": "si(jugador.tiene('liceo_tp'), 35, 8) + (100 - jugador.responsabilidad) / 5",
         "efectos": [
           "jugador.marcar('no_rindio_paes')"
@@ -561,6 +568,7 @@
     "opciones": [
       {
         "texto": "opcion.carrera.mejor_trabajar",
+        "icono": "💼",
         "tendencia": "5",
         "efectos": [
           "jugador.desmarcar('quiere_estudiar')",
@@ -836,6 +844,7 @@
     "opciones": [
       {
         "texto": "opcion.profesor.disculpa",
+        "icono": "🙏",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.felicidad += 1"
@@ -843,6 +852,7 @@
       },
       {
         "texto": "opcion.profesor.ignorar",
+        "icono": "🤷",
         "tendencia": "100 - jugador.amabilidad",
         "efectos": [
           "jugador.felicidad -= 2"
@@ -1106,6 +1116,7 @@
     "opciones": [
       {
         "texto": "opcion.votar.ir",
+        "icono": "🗳️",
         "tendencia": "60 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.felicidad += 1",
@@ -1114,6 +1125,7 @@
       },
       {
         "texto": "opcion.votar.no_ir",
+        "icono": "🛋️",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
           "plantar('semilla.multa_no_votar')"

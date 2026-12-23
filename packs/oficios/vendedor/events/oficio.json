@@ -8,6 +8,7 @@
     "opciones": [
       {
         "texto": "opcion.vendedor.aviso.vestuario",
+        "icono": "👕",
         "tendencia": "jugador.extraversion / 2 + 10",
         "efectos": [
           "jugador.postular_en('oficio.vendedor.area.vestuario')"
@@ -15,6 +16,7 @@
       },
       {
         "texto": "opcion.vendedor.aviso.tecnologia",
+        "icono": "💻",
         "tendencia": "jugador.apertura / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.postular_en('oficio.vendedor.area.tecnologia')"
@@ -22,6 +24,7 @@
       },
       {
         "texto": "opcion.vendedor.aviso.calzado",
+        "icono": "👟",
         "tendencia": "jugador.amabilidad / 3",
         "efectos": [
           "jugador.postular_en('oficio.vendedor.area.calzado')"
@@ -29,6 +32,7 @@
       },
       {
         "texto": "opcion.vendedor.aviso.seguir",
+        "icono": "🚶",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": []
       }

@@ -218,6 +218,7 @@
     "opciones": [
       {
         "texto": "opcion.taller.final_futbol.todo",
+        "icono": "🥅",
         "tendencia": "jugador.extraversion / 3 + jugador.salud / 3",
         "efectos": [
           "jugador.felicidad += 3",
@@ -229,6 +230,7 @@
       },
       {
         "texto": "opcion.taller.final_futbol.pase",
+        "icono": "⚽",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.felicidad += 2",
@@ -238,6 +240,7 @@
       },
       {
         "texto": "opcion.taller.final_futbol.pelear",
+        "icono": "🟨",
         "tendencia": "(100 - jugador.amabilidad) / 3 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.felicidad -= 2",
@@ -259,6 +262,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.pedir_centro.presidencia",
+        "icono": "🗳️",
         "tendencia": "jugador.extraversion / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.postular_centro('presidencia')",
@@ -268,6 +272,7 @@
       },
       {
         "texto": "opcion.colegio.pedir_centro.tesoreria",
+        "icono": "💰",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.postular_centro('tesoreria')",
@@ -277,6 +282,7 @@
       },
       {
         "texto": "opcion.colegio.pedir_centro.secretaria",
+        "icono": "📋",
         "tendencia": "jugador.amabilidad / 3 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.postular_centro('secretaria')",
@@ -286,6 +292,7 @@
       },
       {
         "texto": "opcion.colegio.pedir_centro.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.extraversion) / 3"
       }
     ]
@@ -304,6 +311,7 @@
     "opciones": [
       {
         "texto": "opcion.centro.campana.salas",
+        "icono": "🚪",
         "tendencia": "jugador.extraversion / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "persona.carino += 3",
@@ -312,6 +320,7 @@
       },
       {
         "texto": "opcion.centro.campana.prometer",
+        "icono": "🎈",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.extraversion / 4",
         "efectos": [
           "persona.carino += 1",
@@ -321,6 +330,7 @@
       },
       {
         "texto": "opcion.centro.campana.debate",
+        "icono": "📊",
         "tendencia": "jugador.apertura / 3 + jugador.inteligencia / 4",
         "efectos": [
           "persona.respeto += 3",
@@ -379,6 +389,7 @@
     "opciones": [
       {
         "texto": "opcion.centro.perdio.felicitar",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.felicidad -= 2",
@@ -387,6 +398,7 @@
       },
       {
         "texto": "opcion.centro.perdio.trampa",
+        "icono": "😤",
         "tendencia": "(100 - jugador.amabilidad) / 3 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.felicidad -= 3",
@@ -396,6 +408,7 @@
       },
       {
         "texto": "opcion.centro.perdio.callar",
+        "icono": "🚶",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.felicidad -= 4",

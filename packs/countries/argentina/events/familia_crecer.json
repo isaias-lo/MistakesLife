@@ -53,6 +53,7 @@
     "opciones": [
       {
         "texto": "opcion.familia.nuevo_hermano.en_brazos",
+        "icono": "👶",
         "tendencia": "40 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.madre.tener_hijo()",
@@ -63,6 +64,7 @@
       },
       {
         "texto": "opcion.familia.nuevo_hermano.celos",
+        "icono": "😔",
         "tendencia": "15 + jugador.neuroticismo / 3",
         "efectos": [
           "jugador.madre.tener_hijo()",

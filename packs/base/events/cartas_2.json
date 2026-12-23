@@ -612,6 +612,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.colega_nuevo.ayudar",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 6",
@@ -621,6 +622,7 @@
       },
       {
         "texto": "opcion.carta.colega_nuevo.lo_tuyo",
+        "icono": "💼",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "jugador.desempeno += 1"
@@ -859,6 +861,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.recreo_vuelve.juntarse",
+        "icono": "☕",
         "tendencia": "50 + jugador.extraversion / 3",
         "efectos": [
           "semilla('semilla.carta.recreo').testigo.vincular('amistad')",
@@ -868,6 +871,7 @@
       },
       {
         "texto": "opcion.carta.recreo_vuelve.agradecer",
+        "icono": "💬",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": [
           "jugador.felicidad += 2"

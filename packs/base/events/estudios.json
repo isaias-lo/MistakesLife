@@ -14,6 +14,7 @@
     "opciones": [
       {
         "texto": "opcion.estudios.semestre_pesado.aguantar",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.salud -= 2",
@@ -23,6 +24,7 @@
       },
       {
         "texto": "opcion.estudios.semestre_pesado.botar_ramo",
+        "icono": "📉",
         "tendencia": "100 - jugador.responsabilidad + si(jugador.tiene('trabaja_y_estudia') || jugador.trabaja, 25, 0)",
         "efectos": [
           "jugador.semestres_aprobados -= 1",

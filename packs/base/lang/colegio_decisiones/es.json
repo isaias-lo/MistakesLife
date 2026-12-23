@@ -2,6 +2,7 @@
   "accion.colegio.copiar": "Copiar en la prueba que viene",
   "evento.colegio.pedir_copiar": "La prueba es la próxima semana y no llevas mucho estudiado. {persona} se sienta al lado tuyo y siempre termina antes.",
   "opcion.colegio.pedir_copiar.torpedo": "Hacer un torpedo chiquito y esconderlo en la manga",
+  "opcion.colegio.pedir_copiar.torpedo.corta": "Un torpedo en la manga",
   "opcion.colegio.pedir_copiar.mirar": "Pedirle a {persona} que corra un poco su hoja",
   "opcion.colegio.pedir_copiar.mejor_estudiar": "Mejor no: estudiar un rato esta tarde",
 
