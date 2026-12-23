@@ -150,7 +150,8 @@
         "efectos": [
           "jugador.salir_con()",
           "persona.carino += 8",
-          "jugador.felicidad += 4"
+          "jugador.felicidad += 4",
+          "jugador.dinero -= precio(12000)"
         ]
       },
       {
@@ -222,6 +223,7 @@
   },
   {
     "id": "evento.pareja.propone_vivir_juntos",
+    "lugar": "lugar.casa",
     "con": "pareja",
     "condiciones": "jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 39 && jugador.edad >= 20 && persona.edad >= 20 && (jugador.vivienda != nada || jugador.casa_propia) && persona.carino >= 65",
     "probabilidad_anual": 0.5,
@@ -287,6 +289,7 @@
   },
   {
     "id": "evento.viudez.duelo",
+    "lugar": "lugar.casa",
     "dificil": "muerte",
     "importante": true,
     "condiciones": "jugador.en_viudez && jugador.semanas_viudez >= 2 && jugador.semanas_viudez < 12",

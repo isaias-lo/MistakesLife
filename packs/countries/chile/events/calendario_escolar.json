@@ -46,6 +46,7 @@
     "opciones": [
       {
         "texto": "opcion.fecha.chile.dia_madre.recitar",
+        "icono": "🎤",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.carino += 5",
@@ -55,6 +56,7 @@
       },
       {
         "texto": "opcion.fecha.chile.dia_madre.guata",
+        "icono": "🤒",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "persona.carino -= 3",
@@ -74,6 +76,7 @@
     "opciones": [
       {
         "texto": "opcion.fecha.chile.vacaciones_invierno.trabajo",
+        "icono": "💼",
         "tendencia": "jugador.amabilidad / 3",
         "efectos": [
           "persona.carino += 3",
@@ -82,6 +85,7 @@
       },
       {
         "texto": "opcion.fecha.chile.vacaciones_invierno.solo",
+        "icono": "🔒",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "persona.confianza += 2"
@@ -89,6 +93,7 @@
       },
       {
         "texto": "opcion.fecha.chile.vacaciones_invierno.amigos",
+        "icono": "🎮",
         "condiciones": "jugador.amigo != nada",
         "tendencia": "jugador.extraversion / 3 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -130,6 +135,7 @@
   },
   {
     "id": "evento.reunion_apoderados_libreta",
+    "lugar": "lugar.casa",
     "semilla": "semilla.libreta_firmada",
     "condiciones": "semilla('semilla.libreta_firmada').testigo != nada",
     "opciones": [

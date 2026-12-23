@@ -213,6 +213,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.rival_patio.talla",
+        "icono": "😏",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "persona.respeto += 4",
@@ -222,6 +223,7 @@
       },
       {
         "texto": "opcion.colegio.rival_patio.ignorar",
+        "icono": "🙉",
         "tendencia": "(100 - jugador.neuroticismo) / 2",
         "efectos": [
           "persona.respeto -= 1"
@@ -229,6 +231,7 @@
       },
       {
         "texto": "opcion.colegio.rival_patio.empujar",
+        "icono": "💥",
         "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.rencor += 8",

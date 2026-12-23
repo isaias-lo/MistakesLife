@@ -3245,7 +3245,7 @@ namespace MistakesLife.Unity
         /// (cuándo, dónde, con quién, qué pasó y qué elegiste), en papel. Solo se cuenta: frente
         /// a una decisión no se vuelve al pasado, se decide (Isaias, 06-12-2026).
         /// </summary>
-        private void DrawOrigin(RectTransform card, SeedOriginView origin)
+        private void DrawOrigin(RectTransform card, SeedOriginView origin, bool withTitle = true)
         {
             var where = new List<string> { origin.When };
             if (origin.Place != null)
@@ -3259,17 +3259,21 @@ namespace MistakesLife.Unity
             }
 
             string text = origin.Choice != null ? $"{origin.Moment}\n{origin.Choice}" : origin.Moment;
-            UiFactory.Label(card, origin.Title, TextSize.Note, Theme.FadedInk, FontStyles.UpperCase, Face.Mono);
+            if (withTitle)
+            {
+                UiFactory.Label(card, origin.Title, TextSize.Note, Theme.FadedInk, FontStyles.UpperCase, Face.Mono);
+            }
+
             if (origin.Photo != null)
             {
                 // Tú, como eras ese día, en blanco y negro: el pasado no va a color.
                 _pastPortrait ??= new PlayerPortrait(transform, PastStudio);
                 _pastPortrait.Show(origin.Photo);
-                Pieces.PastClipping(card, _pastPortrait.Texture, string.Join(" · ", where), text);
+                Pieces.PastClipping(card, _pastPortrait.Texture, KeepTogether(string.Join(" · ", where)), text);
             }
             else
             {
-                Pieces.Clipping(card, string.Join(" · ", where), text);
+                Pieces.Clipping(card, KeepTogether(string.Join(" · ", where)), text);
             }
 
         }

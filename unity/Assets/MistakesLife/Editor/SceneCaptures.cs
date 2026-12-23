@@ -2455,6 +2455,8 @@ namespace MistakesLife.Unity.Editor
             MistakesLife.Core.Content.HomeForeclosureDefinition definition = MistakesLife.Core.Economy.HomeForeclosureRules.Definition(content, original)!;
             LifePresenter collection = Late(definition.CollectionMonths);
             count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-vivienda-dividendo-atrasado.png"), housing: "dividendo", housingCommune: communeId);
+            count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-vivienda-dividendo-repactar.png"), housing: "dividendo-repactar", housingCommune: communeId);
+            count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-vivienda-dividendo-salidas.png"), housing: "dividendo-salidas", housingCommune: communeId);
             count += WaitForMoment(collection, "evento.chile.remate.cobranza") ? CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-remate-cobranza.png")) : 0;
 
             LifePresenter sued = Late(definition.LawsuitMonths);

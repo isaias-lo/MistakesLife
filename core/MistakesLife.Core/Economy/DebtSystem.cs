@@ -67,7 +67,7 @@ namespace MistakesLife.Core.Economy
                 foreach (Debt debt in character.Debts.ToList())
                 {
                     DebtTypeDefinition type = rules.Type(debt.TypeId) ?? throw new InvalidOperationException($"{character.Residence.CountryId} no tiene la deuda {debt.TypeId}.");
-                    paid += Advance(world.Date, debt, type, character, scope, economy.PriceIndex);
+                    paid += Advance(world, _content, debt, type, character, scope, economy.PriceIndex);
                     if (debt.Balance > 0 && debt.MonthsLate == type.WriteOffMonths)
                     {
                         world.WriteJournal(character.Id, WrittenOffJournal);
@@ -101,8 +101,9 @@ namespace MistakesLife.Core.Economy
         }
 
         /// <summary>Un mes de una deuda. Devuelve lo que se pagó.</summary>
-        private static decimal Advance(GameDate date, Debt debt, DebtTypeDefinition type, Character character, EventScope scope, double priceIndex)
+        private static decimal Advance(World world, ContentDatabase content, Debt debt, DebtTypeDefinition type, Character character, EventScope scope, double priceIndex)
         {
+            GameDate date = world.Date;
             if (!IsWrittenOff(debt, type))
             {
                 if (type.Indexed && debt.PriceIndex > 0)
@@ -134,6 +135,9 @@ namespace MistakesLife.Core.Economy
 
             // Los seguros del dividendo (D7b-2a-3) se pagan con la cuota, pero no bajan la deuda.
             decimal insurance = InsuranceOf(debt, type);
+
+            // D7b-3d-3: el seguro de cesantía del crédito paga el dividendo si te despidieron, o cobra su prima.
+            MortgageInsuranceRules.BeforeDividend(world, content, character, debt, installment + insurance);
             if (character.Money < installment + insurance)
             {
                 debt.MonthsLate++;

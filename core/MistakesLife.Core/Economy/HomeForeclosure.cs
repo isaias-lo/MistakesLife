@@ -57,5 +57,8 @@ namespace MistakesLife.Core.Economy
 
         /// <summary>Si ya se remató y solo falta entregarla.</summary>
         public bool Auctioned => HandoverWeek.HasValue;
+
+        /// <summary>A quiénes ya les pediste plata en este atraso y te dijeron que no (idea 7): no se les vuelve a pedir.</summary>
+        public System.Collections.Generic.List<int> AskedIds { get; } = new System.Collections.Generic.List<int>();
     }
 }

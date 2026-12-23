@@ -69,6 +69,7 @@
   },
   {
     "id": "evento.degradacion",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.cargo_anterior != nada && jugador.desempeno < 45 && (jugador.tiene('ignoro_mala_racha') || jugador.tiene('en_la_mira'))",
     "probabilidad_anual": 0.5,
     "enfriamiento_semanas": 52,
@@ -207,7 +208,8 @@
         "texto": "opcion.curso_empresa.no",
         "tendencia": "100 - jugador.apertura",
         "efectos": [
-          "jugador.felicidad += 1"
+          "jugador.felicidad += 1",
+          "jugador.energia -= 2"
         ]
       }
     ]

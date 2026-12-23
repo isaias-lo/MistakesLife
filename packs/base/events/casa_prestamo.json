@@ -1,0 +1,41 @@
+[
+  {
+    "id": "evento.devolver_prestamo_casa",
+    "con": "testigo",
+    "lugar": "lugar.casa",
+    "semilla": "semilla.te_prestaron_casa",
+    "importante": true,
+    "condiciones": "semilla('semilla.te_prestaron_casa').testigo != nada && jugador.prestamo_casa > 0",
+    "opciones": [
+      {
+        "texto": "opcion.devolver_prestamo_casa.devolver",
+        "condiciones": "jugador.dinero >= jugador.prestamo_casa",
+        "tendencia": "30 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.devolver_prestamo_casa()",
+          "semilla('semilla.te_prestaron_casa').testigo.confianza += 10",
+          "semilla('semilla.te_prestaron_casa').testigo.carino += 4"
+        ]
+      },
+      {
+        "texto": "opcion.devolver_prestamo_casa.de_a_poco",
+        "tendencia": "30",
+        "efectos": [
+          "semilla('semilla.te_prestaron_casa').testigo.confianza -= 5",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.devolver_prestamo_casa.no_devolver",
+        "tendencia": "(100 - jugador.responsabilidad) / 5",
+        "efectos": [
+          "jugador.olvidar_prestamo_casa()",
+          "semilla('semilla.te_prestaron_casa').testigo.confianza -= 30",
+          "semilla('semilla.te_prestaron_casa').testigo.rencor += 25",
+          "semilla('semilla.te_prestaron_casa').testigo.carino -= 12",
+          "jugador.felicidad -= 2"
+        ]
+      }
+    ]
+  }
+]

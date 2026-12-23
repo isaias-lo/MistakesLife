@@ -7,6 +7,7 @@
     "opciones": [
       {
         "texto": "opcion.fin_contrato_joven.buscar",
+        "icono": "📨",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desmarcar('trabajando')",
@@ -17,6 +18,7 @@
       },
       {
         "texto": "opcion.fin_contrato_joven.descansar",
+        "icono": "🛋️",
         "tendencia": "jugador.neuroticismo / 2 + 20",
         "efectos": [
           "jugador.desmarcar('trabajando')",
@@ -68,6 +70,7 @@
   },
   {
     "id": "evento.contrato_tras_informal",
+    "lugar": "lugar.trabajo",
     "importante": true,
     "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'informal' && !jugador.jubilado",
     "probabilidad_anual": 0.08,
@@ -94,6 +97,7 @@
   },
   {
     "id": "evento.fin_trabajo_informal",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'informal' && !jugador.jubilado",
     "probabilidad_anual": 0.2,
     "enfriamiento_semanas": 26,
@@ -166,6 +170,7 @@
   },
   {
     "id": "evento.cuidar_hijos_en_casa",
+    "lugar": "lugar.casa",
     "condiciones": "jugador.tiene('trabajando') && jugador.hijos_menores > 0 && jugador.vive_con_pareja && jugador.edad < 55",
     "probabilidad_anual": 1,
     "probabilidad_por": "si(jugador.sexo == 'femenino', 0.57, 0.03)",

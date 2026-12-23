@@ -200,5 +200,15 @@
   "correo.chile.remate.rematada.asunto": "Resultado del remate de tu casa",
   "correo.chile.remate.rematada": "Se remató tu casa. Con el precio se pagó al banco lo que debías, la mora y las costas. Si sobró, el sobrante ya está en tu cuenta; si faltó, el saldo lo sigues debiendo.\n\nTienes que entregar la casa en un mes.",
   "correo.chile.remate.pagado.asunto": "Tu crédito hipotecario está al día",
-  "correo.chile.remate.pagado": "Recibimos el pago de los dividendos atrasados, los intereses por mora y las costas. Pedimos al juzgado terminar el juicio. Tu crédito sigue como antes."
+  "correo.chile.remate.pagado": "Recibimos el pago de los dividendos atrasados, los intereses por mora y las costas. Pedimos al juzgado terminar el juicio. Tu crédito sigue como antes.",
+  "correo.chile.remate.repactado.asunto": "Repactamos tu crédito hipotecario",
+  "correo.chile.remate.repactado": "Aprobamos la repactación de tu crédito hipotecario. Los dividendos atrasados quedaron dentro del crédito y estás al día. Si había juicio, pedimos al juzgado terminarlo.\n\nRevisa tu nueva cuota y el plazo en la app.",
+  "correo.chile.remate.repactar_no.asunto": "Sobre tu solicitud de repactación",
+  "correo.chile.remate.repactar_no": "Revisamos tu solicitud para repactar tu crédito hipotecario y por ahora no podemos aprobarla.\n\nPuedes pagar los dividendos atrasados en la app o volver a pedirla el próximo mes.",
+  "correo.chile.remate.seguro_contratado.asunto": "Tu seguro de cesantía hipotecario",
+  "correo.chile.remate.seguro_contratado": "Contrataste el seguro de cesantía de tu crédito hipotecario. La prima se cobra cada mes junto con tu dividendo.\n\nCubre si te despiden sin culpa tuya de una pega con contrato, después de 90 días de carencia y con al menos 6 meses en esa pega. Paga hasta 6 dividendos cada vez.",
+  "correo.chile.remate.seguro_paga.asunto": "Tu seguro de cesantía está pagando tu dividendo",
+  "correo.chile.remate.seguro_paga": "Recibimos el aviso de tu despido. Mientras sigas sin trabajo, el seguro paga tu dividendo, hasta 6 meses.\n\nSi vuelves a trabajar, el pago se detiene.",
+  "correo.chile.remate.seguro_caido.asunto": "Tu seguro de cesantía terminó",
+  "correo.chile.remate.seguro_caido": "No pudimos cobrar la prima de tu seguro de cesantía hipotecario porque no tenías saldo. La póliza terminó.\n\nPuedes contratarlo de nuevo con tu crédito al día."
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Content;
 using MistakesLife.Core.Economy;
@@ -189,6 +190,165 @@ namespace MistakesLife.Core.Presentation
 
             return view;
         }
+
+        /// <summary>
+        /// Las salidas de tu dividendo (D7b-3d-3): repactar (si estás atrasado), el seguro de cesantía del crédito y
+        /// pedirle plata a tu gente (si estás atrasado). Null si no tienes crédito o tu país no tiene remate.
+        /// </summary>
+        public HomeExitsView? HomeExits()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            HomeForeclosureDefinition? definition = HomeForeclosureRules.Definition(Session.Content, player);
+            if (definition == null || HomeKeysRules.Mortgage(Session.Content, player) == null || player.Home?.Foreclosure?.Auctioned == true)
+            {
+                return null;
+            }
+
+            var view = new HomeExitsView();
+            if (definition.Reschedule != null && MortgageRescheduleRules.Applies(Session.Content, player))
+            {
+                view.ShowReschedule = true;
+                view.RescheduleTitle = T("ui.remate.repactar.titulo");
+                view.RescheduleNote = T("ui.remate.repactar.nota");
+                view.InstallmentTitle = T("ui.remate.repactar.cuota");
+                MortgageRescheduleRules.Refusal why = MortgageRescheduleRules.WhyNot(world, Session.Content, player);
+                view.RescheduleBlocked = why == MortgageRescheduleRules.Refusal.None ? string.Empty : T("ui.remate.repactar.no." + RefusalKey(why));
+                decimal today = HomeForeclosureRules.Installment(Session.Content, player);
+                view.RescheduleOptions = MortgageRescheduleRules.Options(world, Session.Content, player)
+                    .Select(years => MortgageRescheduleRules.Quote(Session.Content, player, years))
+                    .Where(q => q != null)
+                    .Select(q => new HomeRescheduleOptionView(
+                        q!.Years,
+                        q.Years == 0 ? T("ui.remate.repactar.mismo_plazo") : Text("ui.remate.repactar.anos", q.Years),
+                        MoneyLabel(q.Installment),
+                        Text(q.Installment <= today ? "ui.remate.repactar.baja" : "ui.remate.repactar.sube", MoneyLabel(System.Math.Abs(today - q.Installment))),
+                        q.Installment <= today,
+                        q.ExtraTotal > 0 ? Text("ui.remate.repactar.mas_total", MoneyLabel(q.ExtraTotal)) : T("ui.remate.repactar.sin_mas"),
+                        q.Years == 0 ? T("ui.remate.repactar.boton_mismo") : Text("ui.remate.repactar.boton", q.Years)))
+                    .ToList();
+            }
+
+            if (definition.Insurance is MortgageInsuranceDefinition insurance)
+            {
+                view.ShowInsurance = true;
+                view.InsuranceTitle = T("ui.remate.seguro.titulo");
+                view.InsuranceDividends = insurance.Dividends;
+                string premium = MoneyLabel(MortgageInsuranceRules.Premium(Session.Content, player));
+                if (MortgageInsuranceRules.Covers(world, Session.Content, player))
+                {
+                    int left = MortgageInsuranceRules.DividendsLeft(world, Session.Content, player);
+                    view.InsurancePaying = true;
+                    view.InsurancePaid = insurance.Dividends - left;
+                    view.InsuranceLine = Text("ui.remate.seguro.pagando", left);
+                }
+                else if (MortgageInsuranceRules.IsInsured(player))
+                {
+                    int waiting = MortgageInsuranceRules.WaitingMonthsLeft(world, Session.Content, player);
+                    view.InsuranceLine = waiting > 0
+                        ? Text("ui.remate.seguro.carencia", premium, waiting)
+                        : Text("ui.remate.seguro.tienes", premium, insurance.Dividends, insurance.MonthsInJob);
+                    view.CanCancel = true;
+                    view.CancelLabel = T("ui.remate.seguro.boton_dejar");
+                }
+                else
+                {
+                    view.CanContract = MortgageInsuranceRules.CanContract(Session.Content, player);
+                    view.InsuranceLine = view.CanContract
+                        ? Text("ui.remate.seguro.ofrece", insurance.Dividends, insurance.MonthsInJob, insurance.WaitingMonths)
+                        : T("ui.remate.seguro.no_tienes");
+                    view.ContractLabel = Text("ui.remate.seguro.boton_contratar", premium);
+                }
+            }
+
+            if (definition.AskPeople is HomeLoanAskDefinition ask && HomeForeclosureRules.ToCatchUp(Session.Content, player) > 0)
+            {
+                view.ShowPeople = true;
+                view.PeopleTitle = T("ui.remate.gente.titulo");
+                view.PeopleNote = Text("ui.remate.gente.nota", MoneyLabel(HomeForeclosureRules.ToCatchUp(Session.Content, player)));
+                view.People = HomeLoanRules.Candidates(world, Session.Content, player)
+                    .Take(3)
+                    .Select(p => new HomeLenderView(p.Id, p.FirstName + " " + p.LastName.Split(' ')[0], LenderRole(player, p, ask), Text("ui.remate.gente.boton", p.FirstName)))
+                    .ToList();
+                view.PeopleEmpty = player.HomeLoan != null
+                    ? Text("ui.remate.gente.ya_debes", HomeLoanRules.Lender(world, player)?.FirstName ?? string.Empty)
+                    : T("ui.remate.gente.nadie");
+            }
+
+            return view;
+        }
+
+        /// <summary>Qué es tuyo quien te podría prestar ("Mamá", "Pareja", "Amistad").</summary>
+        private string LenderRole(Character player, Character person, HomeLoanAskDefinition ask)
+        {
+            foreach (string role in ask.Roles)
+            {
+                if (Devices.ChatSystem.PeopleAs(Session.World, player, role, 0).Any(p => p.Id == person.Id))
+                {
+                    return T("ui.relacion." + (role == "amigo" ? "amistad" : role));
+                }
+            }
+
+            return string.Empty;
+        }
+
+        private static string RefusalKey(MortgageRescheduleRules.Refusal why) => why switch
+        {
+            MortgageRescheduleRules.Refusal.NoJob => "sin_trabajo",
+            MortgageRescheduleRules.Refusal.AskedThisMonth => "este_mes",
+            MortgageRescheduleRules.Refusal.RecentlyRescheduled => "reciente",
+            MortgageRescheduleRules.Refusal.TooOld => "edad",
+            _ => "al_dia",
+        };
+
+        /// <summary>Le pides al banco repactar alargando el crédito esos años (idea 2).</summary>
+        public HousingAnswerView AskReschedule(int years)
+        {
+            bool sued = Session.World.Player.Home?.Foreclosure?.Sued == true;
+            if (MortgageRescheduleRules.Ask(Session.World, Session.Content, Session.World.Player, years))
+            {
+                MortgageRescheduleQuote? quote = MortgageRescheduleRules.Quote(Session.Content, Session.World.Player, 0);
+                return new HousingAnswerView(true, T("ui.remate.repactar.si"),
+                    Text(sued ? "ui.remate.repactar.si_nota_juicio" : "ui.remate.repactar.si_nota", MoneyLabel(quote?.Installment ?? 0)));
+            }
+
+            return new HousingAnswerView(false, T("ui.remate.repactar.no"), T("ui.remate.repactar.no_nota"));
+        }
+
+        /// <summary>Le pides plata a esa persona para ponerte al día (idea 7).</summary>
+        public HousingAnswerView AskHomeLoan(int personId)
+        {
+            World world = Session.World;
+            if (!world.TryGetCharacter(personId, out Character? person))
+            {
+                return new HousingAnswerView(false, T("ui.remate.gente.respuesta.no"), string.Empty);
+            }
+
+            string name = person!.FirstName;
+            return HomeLoanRules.Ask(world, Session.Content, world.Player, person) switch
+            {
+                HomeLoanRules.Answer.Lent => new HousingAnswerView(true, Text("ui.remate.gente.respuesta.si", name), Text("ui.remate.gente.respuesta.si_nota", name)),
+                HomeLoanRules.Answer.CannotAfford => new HousingAnswerView(false, Text("ui.remate.gente.respuesta.no_alcanza", name), Text("ui.remate.gente.respuesta.no_alcanza_nota", name)),
+                HomeLoanRules.Answer.NoTrust => new HousingAnswerView(false, Text("ui.remate.gente.respuesta.no_confia", name), Text("ui.remate.gente.respuesta.no_confia_nota", name)),
+                _ => new HousingAnswerView(false, T("ui.remate.gente.respuesta.no"), string.Empty),
+            };
+        }
+
+        /// <summary>Contratas el seguro de cesantía del crédito (idea 3).</summary>
+        public HousingAnswerView ContractHomeInsurance() =>
+            MortgageInsuranceRules.Contract(Session.World, Session.Content, Session.World.Player)
+                ? new HousingAnswerView(true, T("ui.remate.seguro.respuesta.si"), Text("ui.remate.seguro.respuesta.si_nota", MortgageInsuranceDefinitionOf()?.WaitingMonths ?? 0))
+                : new HousingAnswerView(false, T("ui.remate.seguro.respuesta.no"), T("ui.remate.seguro.no_tienes"));
+
+        /// <summary>Dejas el seguro de cesantía del crédito.</summary>
+        public HousingAnswerView CancelHomeInsurance()
+        {
+            MortgageInsuranceRules.Cancel(Session.World.Player);
+            return new HousingAnswerView(true, T("ui.remate.seguro.respuesta.dejado"), T("ui.remate.seguro.respuesta.dejado_nota"));
+        }
+
+        private MortgageInsuranceDefinition? MortgageInsuranceDefinitionOf() =>
+            MortgageInsuranceRules.Definition(Session.Content, Session.World.Player);
 
         /// <summary>La puerta "Tu dividendo" del banco: el dato de hoy (al día o atrasado), o null sin crédito hipotecario.</summary>
         private BankDoorView? DividendDoor(Character player)
