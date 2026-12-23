@@ -2147,6 +2147,15 @@ namespace MistakesLife.Core.Presentation
             Session.ContinueWith(heirs[heirPosition].Id);
         }
 
+        /// <summary>Si en Pausa se puede terminar esta vida ahora (vivo y sin decisión pendiente).</summary>
+        public bool CanEndLife => Session.CanEndLife;
+
+        /// <summary>
+        /// Terminar esta vida desde Pausa: muere aquí, sin causa, y la pantalla pasa al legado
+        /// (seguir con un hijo) o al final (empezar otra vida); en ambos se puede volver al pasado.
+        /// </summary>
+        public void EndLife() => Session.EndLife();
+
         /// <summary>Líneas nuevas del diario desde la última vez que se pidieron.</summary>
         public IReadOnlyList<JournalLine> TakeNewJournal() =>
             Session.TakeNewJournalEntries().Select(Line).ToList();
