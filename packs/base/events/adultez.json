@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.perder_trabajo",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo != 'informal' && jugador.edad >= 25",
     "probabilidad_anual": 0.08,
     "enfriamiento_semanas": 104,
@@ -38,6 +39,7 @@
   },
   {
     "id": "evento.crisis_mediana_edad",
+    "lugar": "lugar.casa",
     "condiciones": "jugador.edad >= 40 && jugador.edad <= 52",
     "probabilidad_anual": 0.1,
     "unico": true,
@@ -235,6 +237,7 @@
   },
   {
     "id": "evento.infarto",
+    "lugar": "lugar.casa",
     "dificil": "salud",
     "semilla": "semilla.hipertension_sin_tratar",
     "dia_clave": true,
@@ -344,6 +347,7 @@
   },
   {
     "id": "evento.soledad_vejez",
+    "lugar": "lugar.casa",
     "condiciones": "jugador.edad >= 70 && jugador.pareja == nada",
     "probabilidad_anual": 0.25,
     "enfriamiento_semanas": 52,

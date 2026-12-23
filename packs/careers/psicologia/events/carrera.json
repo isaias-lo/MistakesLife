@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.psicologia.neuroanatomia",
+    "lugar": "lugar.sala_u",
     "condiciones": "jugador.estudia == 'carrera.psicologia'",
     "peso": 100,
     "unico": true,
@@ -53,6 +54,7 @@
   },
   {
     "id": "evento.psicologia.terapia_propia",
+    "lugar": "lugar.sala_u",
     "carta": true,
     "condiciones": "jugador.estudia == 'carrera.psicologia' && jugador.semestres_aprobados >= 3",
     "peso": 8,
@@ -105,6 +107,7 @@
   },
   {
     "id": "evento.psicologia.secreto_paciente",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.estudia == 'carrera.psicologia' && jugador.tiene('practica_clinica')",
     "peso": 30,
     "unico": true,
@@ -188,6 +191,7 @@
   },
   {
     "id": "evento.psicologia.honorarios",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tiene('trabaja_honorarios') && jugador.tiene('trabajando') && jugador.area != nada",
     "peso": 10,
     "unico": true,
@@ -210,6 +214,7 @@
   },
   {
     "id": "evento.psicologia.agotamiento",
+    "lugar": "lugar.trabajo",
     "condiciones": "jugador.tiene('trabaja_psicologia') && jugador.tiene('trabajando')",
     "peso": 6,
     "enfriamiento_semanas": 104,
@@ -242,6 +247,7 @@
   },
   {
     "id": "evento.psicologia.reclamo_etica",
+    "lugar": "lugar.trabajo",
     "semilla": "semilla.psicologia.rompio_confidencialidad",
     "peso": 10,
     "dia_clave": true,

@@ -42,6 +42,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.celular_en_clases.guardar",
+        "icono": "🎒",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.inteligencia += 1",
@@ -50,6 +51,7 @@
       },
       {
         "texto": "opcion.carta.celular_en_clases.seguir",
+        "icono": "📱",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad += 2",
@@ -185,6 +187,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.volver_tarde.auto",
+        "icono": "🚗",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + 10",
         "efectos": [
           "jugador.dinero -= precio(8000)",
@@ -193,6 +196,7 @@
       },
       {
         "texto": "opcion.carta.volver_tarde.micro",
+        "icono": "🚌",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.energia -= 3"
@@ -212,6 +216,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.almuerzo_pega.salir",
+        "icono": "🍽️",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.dinero -= precio(7000)",
@@ -220,6 +225,7 @@
       },
       {
         "texto": "opcion.carta.almuerzo_pega.colacion",
+        "icono": "🥪",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino -= 1",
@@ -240,6 +246,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.horas_extra.quedarse",
+        "icono": "🕘",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.desempeno += 3",
@@ -249,6 +256,7 @@
       },
       {
         "texto": "opcion.carta.horas_extra.irse",
+        "icono": "🚶",
         "tendencia": "(100 - jugador.responsabilidad) / 2 + 10",
         "efectos": [
           "jugador.energia += 2",
@@ -325,6 +333,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.pagar_cuenta.invitar",
+        "icono": "💳",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
           "jugador.dinero -= precio(30000)",
@@ -333,6 +342,7 @@
       },
       {
         "texto": "opcion.carta.pagar_cuenta.dividir",
+        "icono": "➗",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.dinero -= precio(15000)"
@@ -352,6 +362,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.regalo_cumple.regalo",
+        "icono": "🎁",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.dinero -= precio(15000)",
@@ -360,6 +371,7 @@
       },
       {
         "texto": "opcion.carta.regalo_cumple.mensaje",
+        "icono": "💬",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 1"
@@ -407,6 +419,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.compra_impulsiva.comprar",
+        "icono": "🛍️",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.dinero -= precio(40000)",
@@ -415,6 +428,7 @@
       },
       {
         "texto": "opcion.carta.compra_impulsiva.no",
+        "icono": "🚶",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -598,6 +612,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.cita_pareja.salir",
+        "icono": "🍝",
         "tendencia": "jugador.extraversion / 3 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.dinero -= precio(30000)",
@@ -607,6 +622,7 @@
       },
       {
         "texto": "opcion.carta.cita_pareja.casa",
+        "icono": "🛋️",
         "costumbre_vuelve": { "veces": 4, "semilla": "semilla.costumbre.pareja_casa" },
         "tendencia": "(100 - jugador.extraversion) / 3 + 10",
         "efectos": [

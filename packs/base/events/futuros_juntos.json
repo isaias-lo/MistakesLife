@@ -12,6 +12,7 @@
     "opciones": [
       {
         "texto": "opcion.futuro.recomendar.si",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "jugador.recomendar()",
@@ -21,6 +22,7 @@
       },
       {
         "texto": "opcion.futuro.recomendar.solo_aviso",
+        "icono": "📢",
         "tendencia": "jugador.responsabilidad / 3 + jugador.neuroticismo / 4",
         "efectos": [
           "persona.carino += 2"
@@ -28,6 +30,7 @@
       },
       {
         "texto": "opcion.futuro.recomendar.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -48,6 +51,7 @@
     "opciones": [
       {
         "texto": "opcion.futuro.recomendar.si",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "jugador.recomendar()",
@@ -57,6 +61,7 @@
       },
       {
         "texto": "opcion.futuro.recomendar.solo_aviso",
+        "icono": "📢",
         "tendencia": "jugador.responsabilidad / 3 + jugador.neuroticismo / 4",
         "efectos": [
           "persona.carino += 2"
@@ -64,6 +69,7 @@
       },
       {
         "texto": "opcion.futuro.recomendar.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "jugador.felicidad -= 1"
