@@ -51,6 +51,15 @@ namespace MistakesLife.Core.Health
         public const string EndDecision = "interrumpir";
         public const string PartnerDecides = "ella";
 
+        /// <summary>Las líneas del diario que anota el núcleo del embarazo (los mensajes de tu gente las escuchan).</summary>
+        public static readonly string[] JournalKeys =
+        {
+            "diario.hijos.pareja." + WantNow, "diario.hijos.pareja." + WantLater, "diario.hijos.pareja." + WantNever,
+            "diario.embarazo." + KeepDecision, "diario.embarazo." + AdoptionDecision, "diario.embarazo.interrumpido",
+            "diario.embarazo.positivo", "diario.embarazo.no_buscado", "diario.embarazo.perdida",
+            "diario.embarazo.dio_en_adopcion", "diario.nace_hija", "diario.nace_hijo",
+        };
+
         /// <summary>Las reglas del embarazo (packs/base/salud/), o null si los paquetes no las traen.</summary>
         public static FertilityDefinition? Rules(ContentDatabase content) => content.Fertility;
 

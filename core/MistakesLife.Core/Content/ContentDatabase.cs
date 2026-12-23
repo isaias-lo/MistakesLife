@@ -3320,6 +3320,15 @@ namespace MistakesLife.Core.Content
                 yield return new KeyValuePair<string, string>(Devices.AppStoreRules.FakeWarnedJournal, "núcleo (Vitrina)");
             }
 
+            if (Fertility != null)
+            {
+                // Fertilidad 5a: el núcleo anota la noticia, la pérdida, la decisión y el parto.
+                foreach (string key in Health.FertilityRules.JournalKeys)
+                {
+                    yield return new KeyValuePair<string, string>(key, "núcleo (embarazo)");
+                }
+            }
+
             foreach (DiagnosisDefinition diagnosis in _diagnoses.Values)
             {
                 foreach (DiagnosisCauseDefinition cause in diagnosis.Causes)
