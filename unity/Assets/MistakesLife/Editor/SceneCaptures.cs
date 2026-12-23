@@ -761,6 +761,8 @@ namespace MistakesLife.Unity.Editor
 
             // Tu gente: la lista de cercanos y conocidos, y la ficha de una persona.
             count += People(content, folder);
+            // Tu familia (familias F4b): la foto con el árbol, la foto de hace unos años, este mes, la ficha, el álbum y la carpeta.
+            count += Family(content, folder);
 
             // Hasta que aparezca un evento, para que se vea la tarjeta de papel.
             for (int week = 0; week < 5 * 52 && life.Phase == LifePhase.Living; week++)
@@ -3824,6 +3826,53 @@ namespace MistakesLife.Unity.Editor
         /// testamento en la notaría dejándole su parte libre. La ficha dice quién lo administra y la historia de esa
         /// plata hasta que pase a su cuenta a los 18.
         /// </summary>
+        /// <summary>
+        /// Tu familia (familias F4b, bocetos 1, 2, 3 y 6): una vida de Chile a los 12 cuyos papás se separan a los 9 (se
+        /// queda con su mamá, fijan la pensión y un mes no llega), para que el árbol tenga a su papá en otra casa, el
+        /// álbum una foto que cambió, "Hace N años" una foto distinta y la carpeta del caso sus tres papeles.
+        /// </summary>
+        private static int Family(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
+            if (!LiveUntil(life, content, null, 9) || life.Phase != LifePhase.Living)
+            {
+                return 0;
+            }
+
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (!(player.MotherId is int momId) || !(player.FatherId is int dadId)
+                || !world.TryGetCharacter(momId, out MistakesLife.Core.Characters.Character? mom) || !mom.IsAlive
+                || !world.TryGetCharacter(dadId, out MistakesLife.Core.Characters.Character? dad) || !dad.IsAlive)
+            {
+                Debug.LogWarning("Capturas: la vida no tiene sus dos papás vivos a los 9; no salen las pantallas de tu familia.");
+                return 0;
+            }
+
+            if (MistakesLife.Core.Life.BirthFamilyRules.ParentsTogether(world, player))
+            {
+                mom.PartnerId = null;
+                dad.PartnerId = null;
+                player.LivesWithId = mom.Id;
+                world.WriteJournal(player.Id, LifePresenter.ParentsSplitJournal);
+                world.WriteJournal(player.Id, LifePresenter.PensionSetJournal);
+            }
+
+            if (!LiveUntil(life, content, null, 12) || life.Phase != LifePhase.Living)
+            {
+                return 0;
+            }
+
+            world.WriteJournal(player.Id, LifePresenter.PensionMissedJournal);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia.png"), family: "inicio");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia-hace.png"), family: "hace");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia-mes.png"), family: "mes");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia-ficha.png"), family: "ficha");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia-album.png"), family: "album");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia-caso.png"), family: "caso");
+            return count;
+        }
+
         private static int InheritedAsChild(ContentDatabase content, string folder)
         {
             var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
@@ -4634,7 +4683,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0, string? family = null)
         {
             if (!_keepVitrina)
             {
@@ -4938,6 +4987,11 @@ namespace MistakesLife.Unity.Editor
                 if (people >= 0)
                 {
                     screen.OpenPeopleForCapture(people == 1);
+                }
+
+                if (family != null)
+                {
+                    screen.OpenFamilyForCapture(family);
                 }
 
                 if (place != null && !screen.OpenPlaceForCapture(place, placePerson))

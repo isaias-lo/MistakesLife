@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 
 namespace MistakesLife.Core.Presentation
 {
@@ -33,5 +35,14 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si alguien llegó o se fue desde la foto anterior (el álbum muestra estas y la última).</summary>
         public bool Changed { get; }
+
+        /// <summary>
+        /// Las figuras 3D de la foto, en el mismo orden que <see cref="People"/>, con la edad que tenía cada uno ese
+        /// año (Unity las para en el living, "salida.casa").
+        /// </summary>
+        public IReadOnlyList<HomeMemberView> Figures { get; set; } = new List<HomeMemberView>();
+
+        /// <summary>Una clave por foto: la misma gente con las mismas edades no se vuelve a sacar.</summary>
+        public string Key => string.Join("|", Figures.Select(f => f.Id.ToString(CultureInfo.InvariantCulture) + ":" + f.AgeInYears.ToString(CultureInfo.InvariantCulture)));
     }
 }

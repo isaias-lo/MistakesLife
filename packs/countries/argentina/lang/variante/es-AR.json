@@ -1019,5 +1019,10 @@
   "ui.familia.caso.pension": "Cuota alimentaria",
   "ui.familia.caso.pension.texto": "Tu papá tiene que pagar una cuota alimentaria todos los meses para tus gastos.",
   "ui.familia.caso.timbre.fijada": "Fijada · a los {0}",
-  "ui.familia.tu": "Vos"
+  "ui.familia.tu": "Vos",
+  "ui.familia.gen.tuyos": "Vos y los tuyos",
+  "ui.familia.ficha.timbre": "Inscripto",
+  "ui.familia.ficha.copia_titulo": "Copia de la partida",
+  "ui.familia.ficha.copia_nota": "Se pide en el Registro de las Personas cuando un trámite la pide.",
+  "ui.familia.ficha.circunscripcion": "Inscripto en"
 }
