@@ -284,6 +284,9 @@ namespace MistakesLife.Core.Characters
         /// <summary>Las herencias que le tocaron, la más antigua primero (herencia F2c, ficha "Lo que heredaste").</summary>
         public List<Economy.InheritanceRecord> Inheritances { get; } = new List<Economy.InheritanceRecord>();
 
+        /// <summary>La foto familiar de cada año que cumplió (ver <see cref="Life.FamilyPhotoSystem"/>), de la más vieja a la más nueva.</summary>
+        public List<FamilyPhoto> FamilyPhotos { get; } = new List<FamilyPhoto>();
+
         /// <summary>
         /// Su búsqueda de trabajo (qué busca, cómo y cómo le va), o null si no está
         /// buscando. Ver <see cref="Economy.JobSearchRules"/>.
