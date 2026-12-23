@@ -37,7 +37,7 @@
     "fecha": "embarazo",
     "lugar": "lugar.casa",
     "con": "pareja",
-    "condiciones": "jugador.embarazo_paso == 'parto' && jugador.embarazo_decidido != 'adopcion'",
+    "condiciones": "jugador.embarazo_paso == 'parto' && jugador.embarazo_decidido != 'adopcion' && jugador.apellido_elegido",
     "dia_clave": true,
     "tono": "buena",
     "efectos": [
@@ -48,6 +48,38 @@
     "variantes": [
       "evento.nace_hijo.2",
       "evento.nace_hijo.3"
+    ]
+  },
+  {
+    "id": "evento.nace_hijo.apellido",
+    "fecha": "embarazo",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "condiciones": "jugador.embarazo_paso == 'parto' && jugador.embarazo_decidido != 'adopcion' && !jugador.apellido_elegido",
+    "dia_clave": true,
+    "tono": "buena",
+    "sin_regla": true,
+    "opciones": [
+      {
+        "texto": "opcion.nace_hijo.apellido.papa",
+        "icono": "👨",
+        "tendencia": "60",
+        "efectos": [
+          "jugador.dar_a_luz('papa')",
+          "jugador.felicidad += 15",
+          "persona.carino += 5"
+        ]
+      },
+      {
+        "texto": "opcion.nace_hijo.apellido.mama",
+        "icono": "👩",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.dar_a_luz('mama')",
+          "jugador.felicidad += 15",
+          "persona.carino += 5"
+        ]
+      }
     ]
   },
   {

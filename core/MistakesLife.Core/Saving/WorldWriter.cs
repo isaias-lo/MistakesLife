@@ -676,6 +676,7 @@ namespace MistakesLife.Core.Saving
                 },
                 TryingSinceWeek = c.TryingSince?.TotalWeeks,
                 LastPregnancyLossWeek = c.LastPregnancyLoss?.TotalWeeks,
+                LastUnprotectedWeek = c.LastUnprotected?.TotalWeeks,
                 NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
                 NightRide = c.NightRide.Length == 0 ? null : c.NightRide,
                 LandlordReview = c.LandlordReview.Length == 0 ? null : c.LandlordReview,

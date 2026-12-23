@@ -51,6 +51,18 @@ namespace MistakesLife.Core.Health
         public const string EndDecision = "interrumpir";
         public const string PartnerDecides = "ella";
 
+        /// <summary>Formas de responder "¿Te cuidas?": con condón, bajar a comprarlo o sin cuidarse.</summary>
+        public const string CondomCare = "condon";
+        public const string ShopCare = "almacen";
+        public const string NoCare = "natural";
+
+        /// <summary>Qué apellido va primero al inscribir a los hijos (Ley 21.334 en Chile; CCyC art. 64 en Argentina).</summary>
+        public const string MotherFirst = "mama";
+        public const string FatherFirst = "papa";
+
+        /// <summary>Hasta qué edad (en semanas) se le puede cambiar el nombre a una guagua recién inscrita.</summary>
+        public const int NamingWeeks = 4;
+
         /// <summary>Las líneas del diario que anota el núcleo del embarazo (los mensajes de tu gente las escuchan).</summary>
         public static readonly string[] JournalKeys =
         {
@@ -187,6 +199,116 @@ namespace MistakesLife.Core.Health
             int? other = carrier.Id == player.Id ? partner?.Id : player.Id;
             player.Pregnancy = new Pregnancy(carrier.Id, other, world.Date, player.HasFlag(TryingFlag), lost ? world.Date.AddWeeks(rules.LossWeeks) : (GameDate?)null);
             player.ClearFlag(WarnedFlag);
+        }
+
+        /// <summary>La marca que dice que con esa pareja ya respondieron "¿Te cuidas?".</summary>
+        public static string AskedFlag(int partnerId) => "cuidado.preguntado." + partnerId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        /// <summary>Si con su pareja de hoy ya respondieron "¿Te cuidas?".</summary>
+        public static bool AskedToCare(World world, Character player)
+        {
+            Character? partner = Partner(world, player);
+            return partner != null && player.HasFlag(AskedFlag(partner.Id));
+        }
+
+        /// <summary>
+        /// La primera noche con su pareja: con condón (o bajando a comprarlo) se cuidan; sin cuidarse cuenta para
+        /// los contagios (las causas leen LastUnprotected) y esa noche puede haber embarazo según la edad. Es una
+        /// sola noche: después, como la mayoría de las parejas, se cuidan con algún método (falla_metodo_anual).
+        /// </summary>
+        public static void Care(World world, ContentDatabase content, Character player, string how)
+        {
+            Character partner = Partner(world, player) ?? throw new InvalidOperationException("¿Te cuidas? necesita una pareja.");
+            if (how != CondomCare && how != ShopCare && how != NoCare)
+            {
+                throw new ArgumentException($"Forma de cuidarse desconocida: '{how}' (usa '{CondomCare}', '{ShopCare}' o '{NoCare}').", nameof(how));
+            }
+
+            player.SetFlag(AskedFlag(partner.Id));
+            if (how != NoCare)
+            {
+                return;
+            }
+
+            player.LastUnprotected = world.Date;
+            Character? carrier = Carrier(world, player);
+            FertilityDefinition? rules = Rules(content);
+            if (rules == null || carrier == null || player.Pregnancy != null || carrier.AgeInYears(world.Date) < rules.MinimumAge)
+            {
+                return;
+            }
+
+            GameRandom random = world.Random.Fork("fertilidad.noche." + player.Id + "." + world.Date.TotalWeeks);
+            if (random.Chance(MonthlyChance(world, rules, player, carrier) * rules.OneNightShare))
+            {
+                Conceive(world, content, player, carrier, random);
+            }
+        }
+
+        /// <summary>Las semanas desde la última vez sin condón con alguien nuevo, o null si nunca.</summary>
+        public static int? WeeksSinceUnprotected(World world, Character player) =>
+            player.LastUnprotected.HasValue ? world.Date.WeeksSince(player.LastUnprotected.Value) : (int?)null;
+
+        /// <summary>La marca del orden de apellidos elegido con ese papá o esa mamá (vale para todos sus hijos).</summary>
+        public static string SurnameFlag(string order, int otherParentId) =>
+            "apellido." + order + "_primero." + otherParentId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        /// <summary>El otro papá o mamá de la guagua del embarazo en curso, o null.</summary>
+        public static Character? OtherParent(World world, Character player)
+        {
+            Pregnancy? pregnancy = player.Pregnancy;
+            if (pregnancy == null)
+            {
+                return null;
+            }
+
+            int? id = pregnancy.CarrierId == player.Id ? pregnancy.OtherParentId : pregnancy.CarrierId;
+            return id.HasValue ? Find(world, id.Value) : null;
+        }
+
+        /// <summary>
+        /// El orden de apellidos que ya eligieron con el otro papá o mamá del embarazo ('mama' o 'papa'), o null si
+        /// todavía no lo eligen (o no hay otro papá o mamá conocido: entonces no hay nada que elegir).
+        /// </summary>
+        public static string? SurnameOrder(World world, Character player)
+        {
+            Character? other = OtherParent(world, player);
+            if (other == null)
+            {
+                return null;
+            }
+
+            if (player.HasFlag(SurnameFlag(MotherFirst, other.Id)))
+            {
+                return MotherFirst;
+            }
+
+            return player.HasFlag(SurnameFlag(FatherFirst, other.Id)) ? FatherFirst : null;
+        }
+
+        /// <summary>
+        /// Cambia el nombre de la guagua recién nacida (como BitLife: escribes el nombre o tiras el dado). Solo su
+        /// papá o su mamá, y solo en sus primeras semanas.
+        /// </summary>
+        public static void NameChild(World world, Character player, Character child, string firstName)
+        {
+            if (child.MotherId != player.Id && child.FatherId != player.Id)
+            {
+                throw new InvalidOperationException("Solo el papá o la mamá le ponen nombre a su guagua.");
+            }
+
+            if (child.AgeInWeeks(world.Date) > NamingWeeks)
+            {
+                throw new InvalidOperationException("El nombre se elige al inscribirla, en sus primeras semanas.");
+            }
+
+            string trimmed = (firstName ?? string.Empty).Trim();
+            if (trimmed.Length == 0 || trimmed.Length > 30)
+            {
+                throw new ArgumentException("El nombre debe tener entre 1 y 30 letras.", nameof(firstName));
+            }
+
+            child.ChangeFirstName(trimmed);
         }
 
         /// <summary>Empiezan a buscar un hijo: la primera vez se decide, con el azar de la partida, si la pareja tiene dificultad.</summary>
@@ -333,8 +455,21 @@ namespace MistakesLife.Core.Health
         /// Nace la guagua. Si la dieron en adopción, otra familia la cría y no entra a la tuya. Después dejan de
         /// buscar hasta que lo vuelvan a hablar. Devuelve el hijo o la hija, o null si la dieron en adopción.
         /// </summary>
-        public static Character? GiveBirth(World world, ContentDatabase content, Character player)
+        public static Character? GiveBirth(World world, ContentDatabase content, Character player, string? order = null)
         {
+            if (order != null && order != MotherFirst && order != FatherFirst)
+            {
+                throw new ArgumentException($"Orden de apellidos desconocido: '{order}' (usa '{MotherFirst}' o '{FatherFirst}').", nameof(order));
+            }
+
+            Character? otherParent = OtherParent(world, player);
+            if (otherParent != null)
+            {
+                // El orden que eligen la primera vez vale para todos sus hijos (Ley 21.334 / CCyC art. 64).
+                order = SurnameOrder(world, player) ?? order ?? FatherFirst;
+                player.SetFlag(SurnameFlag(order, otherParent.Id));
+            }
+
             Pregnancy pregnancy = player.Pregnancy ?? throw new InvalidOperationException("No hay ningún embarazo.");
             player.Pregnancy = null;
             StopTrying(player);
@@ -347,7 +482,7 @@ namespace MistakesLife.Core.Health
             Character? other = pregnancy.OtherParentId.HasValue && pregnancy.CarrierId == player.Id
                 ? Find(world, pregnancy.OtherParentId.Value)
                 : Find(world, pregnancy.CarrierId);
-            Character child = FamilyFactory.CreateChild(world, content, player, other);
+            Character child = FamilyFactory.CreateChild(world, content, player, other, order == MotherFirst);
             world.WriteJournal(player.Id, child.Sex == Sex.Female ? "diario.nace_hija" : "diario.nace_hijo");
             return child;
         }

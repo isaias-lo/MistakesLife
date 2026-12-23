@@ -412,5 +412,10 @@
   "chat.pareja.fertilidad.resp.vamos": "Vamos juntos",
   "capitulo.embarazo_positivo": "Viene una guagua",
   "capitulo.embarazo_perdida": "El embarazo que no siguió",
-  "capitulo.embarazo_adopcion": "La guagua que crió otra familia"
+  "capitulo.embarazo_adopcion": "La guagua que crió otra familia",
+  "evento.nace_hijo.apellido": "Llega tu guagua. En el Registro Civil, para inscribirla, preguntan qué apellido va primero. El orden que elijan ahora vale para todos sus hijos.",
+  "opcion.nace_hijo.apellido.papa": "Primero el apellido del papá, como se ha hecho siempre.",
+  "opcion.nace_hijo.apellido.papa.corta": "Primero el del papá",
+  "opcion.nace_hijo.apellido.mama": "Primero el apellido de la mamá. La ley lo permite y les gusta cómo suena.",
+  "opcion.nace_hijo.apellido.mama.corta": "Primero el de la mamá"
 }

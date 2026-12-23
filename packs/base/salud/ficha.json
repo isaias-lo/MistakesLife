@@ -286,6 +286,42 @@
           "por": 1.5
         }
       ]
+    },
+    {
+      "id": "diagnostico.clamidia",
+      "marca": "tuvo_clamidia",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.sin_condon",
+          "si": "jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
+          "por": 10.0
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.gonorrea",
+      "marca": "tuvo_gonorrea",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.sin_condon",
+          "si": "jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
+          "por": 10.0
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.sifilis",
+      "marca": "tuvo_sifilis",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.sin_condon",
+          "si": "jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
+          "por": 10.0
+        }
+      ]
     }
   ],
   "riesgos": [

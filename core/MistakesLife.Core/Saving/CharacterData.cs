@@ -208,6 +208,8 @@ namespace MistakesLife.Core.Saving
 
         public int? LastPregnancyLossWeek { get; set; }
 
+        public int? LastUnprotectedWeek { get; set; }
+
         /// <summary>Lo que espera de su última noche afuera (desde la versión 98), o null si nada.</summary>
         public string? NightStep { get; set; }
 

@@ -4670,7 +4670,7 @@ namespace MistakesLife.Core.Content
                 }
             }
 
-            if (rules.Infertile < 0 || rules.Infertile > 1 || rules.MethodFailurePerYear < 0 || rules.MethodFailurePerYear > 1
+            if (rules.Infertile < 0 || rules.Infertile > 1 || rules.MethodFailurePerYear < 0 || rules.MethodFailurePerYear > 1 || rules.OneNightShare < 0 || rules.OneNightShare > 1
                 || rules.InfertileFactor < 0 || rules.InfertileFactor > 1)
             {
                 _errors.Add(new ContentError(where, "infertil, factor_infertil y falla_metodo_anual van entre 0 y 1."));

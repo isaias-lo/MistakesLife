@@ -285,6 +285,16 @@ namespace MistakesLife.Core.Events
                     return TextOrNull(_character.Pregnancy?.Decision);
                 case "meses_buscando":
                     return Value.FromNumber(MistakesLife.Core.Health.FertilityRules.MonthsTrying(((EventScope)scope).World, _character));
+                case "pregunto_cuidarse":
+                    // D8-5a: si con su pareja de hoy ya respondieron "¿Te cuidas?".
+                    return Value.FromBool(MistakesLife.Core.Health.FertilityRules.AskedToCare(((EventScope)scope).World, _character));
+                case "semanas_sin_condon":
+                    int? sinceUnprotected = MistakesLife.Core.Health.FertilityRules.WeeksSinceUnprotected(((EventScope)scope).World, _character);
+                    return sinceUnprotected.HasValue ? Value.FromNumber(sinceUnprotected.Value) : Value.Null;
+                case "apellido_elegido":
+                    // Verdadero si el orden de apellidos ya está elegido con el otro papá o mamá, o si no hay nada que elegir.
+                    return Value.FromBool(MistakesLife.Core.Health.FertilityRules.OtherParent(((EventScope)scope).World, _character) == null
+                        || MistakesLife.Core.Health.FertilityRules.SurnameOrder(((EventScope)scope).World, _character) != null);
                 case "semanas_desde_perdida":
                     int? sinceLoss = MistakesLife.Core.Health.FertilityRules.WeeksSinceLoss(((EventScope)scope).World, _character);
                     return sinceLoss.HasValue ? Value.FromNumber(sinceLoss.Value) : Value.Null;
@@ -1626,13 +1636,26 @@ namespace MistakesLife.Core.Events
                     return Value.Null;
                 case "dar_a_luz":
                     // Nace la guagua del embarazo (D8-5a); si la dieron en adopción, la cría otra familia.
-                    NoArguments(method, args);
+                    // Con 'mama' o 'papa' eligen qué apellido va primero (la primera vez; después queda ese orden).
                     ((EventScope)scope).RequireWritable("jugador.dar_a_luz");
+                    string? surnameOrder = args.Length == 0 ? null : EventScope.SingleText("jugador." + method, args);
                     if (_character.Pregnancy != null)
                     {
-                        MistakesLife.Core.Health.FertilityRules.GiveBirth(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                        MistakesLife.Core.Health.FertilityRules.GiveBirth(((EventScope)scope).World, ((EventScope)scope).Content, _character, surnameOrder);
                     }
 
+                    return Value.Null;
+                case "cuidarse":
+                    // D8-5a "¿Te cuidas?": 'condon', 'almacen' o 'natural' con su pareja de hoy.
+                    string care = EventScope.SingleText("jugador." + method, args);
+                    ((EventScope)scope).RequireWritable("jugador.cuidarse");
+                    if (MistakesLife.Core.Health.FertilityRules.Partner(((EventScope)scope).World, _character) == null)
+                    {
+                        // El momento se vive al cierre del período: si ya terminaron, no queda nada que cuidar.
+                        return Value.Null;
+                    }
+
+                    MistakesLife.Core.Health.FertilityRules.Care(((EventScope)scope).World, ((EventScope)scope).Content, _character, care);
                     return Value.Null;
                 case "tener_hijo":
                     NoArguments(method, args);

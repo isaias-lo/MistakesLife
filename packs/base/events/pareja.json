@@ -342,5 +342,48 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evento.pareja.te_cuidas",
+    "con": "pareja",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 18 && !jugador.pregunto_cuidarse && (jugador.etapa_pareja == 'saliendo' || jugador.etapa_pareja == 'pololeo') && jugador.semanas_en_etapa >= 2",
+    "probabilidad_anual": 1,
+    "variantes": [
+      "evento.pareja.te_cuidas.2"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.pareja.te_cuidas.condon",
+        "icono": "🛡️",
+        "tendencia": "30 + jugador.responsabilidad / 2",
+        "efectos": [
+          "jugador.cuidarse('condon')",
+          "persona.carino += 2",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.te_cuidas.almacen",
+        "icono": "🏪",
+        "tendencia": "15 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.cuidarse('almacen')",
+          "jugador.dinero -= precio(2500)",
+          "persona.carino -= 1",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.te_cuidas.natural",
+        "icono": "🎲",
+        "tendencia": "5 + (100 - jugador.responsabilidad) / 3",
+        "efectos": [
+          "jugador.cuidarse('natural')",
+          "persona.carino += 3",
+          "jugador.felicidad += 3"
+        ]
+      }
+    ]
   }
 ]

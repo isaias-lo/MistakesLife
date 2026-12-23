@@ -198,5 +198,89 @@ namespace MistakesLife.Core.Tests
                 Assert.Equal("lugar.casa", ev.Place);
             }
         }
-    }
+    
+        [Fact]
+        public void TeCuidas_AlNatural_QuedaLaFecha_YConCondonNo()
+        {
+            World world = Couple().World;
+            Character player = world.Player;
+
+            FertilityRules.Care(world, Content, player, FertilityRules.CondomCare);
+            Assert.True(FertilityRules.AskedToCare(world, player));
+            Assert.Null(FertilityRules.WeeksSinceUnprotected(world, player));
+
+            // Es una sola noche: la pareja no queda "sin cuidarse" para siempre.
+            FertilityRules.Care(world, Content, player, FertilityRules.NoCare);
+            Assert.False(player.HasFlag(FertilityRules.NotCarefulFlag));
+            Assert.Equal(0, FertilityRules.WeeksSinceUnprotected(world, player));
+            Assert.Throws<System.ArgumentException>(() => FertilityRules.Care(world, Content, player, "pastilla"));
+        }
+
+        [Fact]
+        public void TeCuidas_UnaNocheAlNatural_PuedeTraerEmbarazo_ConCondonNunca()
+        {
+            int natural = 0;
+            int condom = 0;
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                var session = new LifeSession(Content, seed, "pais.chile");
+                new WeekCycle().AdvanceWeeks(session.World, (26 * GameDate.WeeksPerYear) + 2);
+                World world = session.World;
+                Character player = world.Player;
+                if (player.PartnerId.HasValue)
+                {
+                    Run(world, "jugador.terminar_pareja()");
+                }
+
+                Run(world, player.Sex == Sex.Female ? "jugador.formar_pareja('masculino')" : "jugador.formar_pareja('femenino')");
+                FertilityRules.Care(world, Content, player, FertilityRules.CondomCare);
+                condom += player.Pregnancy != null ? 1 : 0;
+                FertilityRules.Care(world, Content, player, FertilityRules.NoCare);
+                natural += player.Pregnancy != null ? 1 : 0;
+            }
+
+            Assert.Equal(0, condom);
+            Assert.InRange(natural, 1, 12);
+        }
+
+        [Fact]
+        public void Apellidos_ElOrdenQueEligenVaParaTodosSusHijos()
+        {
+            World world = Couple().World;
+            Character player = world.Player;
+            Character carrier = Carrier(world);
+            Character other = player.Id == carrier.Id ? FertilityRules.Partner(world, player)! : player;
+            Character mother = carrier;
+            Character father = other;
+
+            Conceive(world);
+            Assert.Null(FertilityRules.SurnameOrder(world, player));
+            Character first = FertilityRules.GiveBirth(world, Content, player, FertilityRules.MotherFirst)!;
+            Assert.StartsWith(mother.LastName.Split(' ')[0] + " " + father.LastName.Split(' ')[0], first.LastName, System.StringComparison.Ordinal);
+
+            Conceive(world);
+            Assert.Equal(FertilityRules.MotherFirst, FertilityRules.SurnameOrder(world, player));
+            Character second = FertilityRules.GiveBirth(world, Content, player, FertilityRules.FatherFirst)!;
+            Assert.Equal(first.LastName, second.LastName);
+        }
+
+        [Fact]
+        public void Nombre_SeEligeEnLasPrimerasSemanas_YSoloSuPapaOSuMama()
+        {
+            LifeSession session = Couple();
+            World world = session.World;
+            Conceive(world);
+            Character child = FertilityRules.GiveBirth(world, Content, world.Player)!;
+
+            session.NameChild(child.Id, "  Amanda ");
+            Assert.Equal("Amanda", child.FirstName);
+            Assert.Throws<System.ArgumentException>(() => session.NameChild(child.Id, " "));
+            Character partner = FertilityRules.Partner(world, world.Player)!;
+            Assert.Throws<System.InvalidOperationException>(() => FertilityRules.NameChild(world, child, child, "Sofía"));
+
+            new WeekCycle().AdvanceWeeks(world, FertilityRules.NamingWeeks + 1);
+            Assert.Throws<System.InvalidOperationException>(() => session.NameChild(child.Id, "Emilia"));
+            Assert.NotNull(partner);
+        }
+}
 }

@@ -1,23 +1,57 @@
 {
   "fertilidad": {
     "por_mes": [
-      { "hasta": 26, "valor": 0.28 },
-      { "hasta": 34, "valor": 0.22 },
-      { "hasta": 39, "valor": 0.15 },
-      { "hasta": 42, "valor": 0.07 },
-      { "hasta": 44, "valor": 0.03 }
+      {
+        "hasta": 26,
+        "valor": 0.28
+      },
+      {
+        "hasta": 34,
+        "valor": 0.22
+      },
+      {
+        "hasta": 39,
+        "valor": 0.15
+      },
+      {
+        "hasta": 42,
+        "valor": 0.07
+      },
+      {
+        "hasta": 44,
+        "valor": 0.03
+      }
     ],
     "perdida": [
-      { "hasta": 24, "valor": 0.11 },
-      { "hasta": 29, "valor": 0.10 },
-      { "hasta": 34, "valor": 0.11 },
-      { "hasta": 39, "valor": 0.17 },
-      { "hasta": 44, "valor": 0.33 },
-      { "hasta": 55, "valor": 0.53 }
+      {
+        "hasta": 24,
+        "valor": 0.11
+      },
+      {
+        "hasta": 29,
+        "valor": 0.1
+      },
+      {
+        "hasta": 34,
+        "valor": 0.11
+      },
+      {
+        "hasta": 39,
+        "valor": 0.17
+      },
+      {
+        "hasta": 44,
+        "valor": 0.33
+      },
+      {
+        "hasta": 55,
+        "valor": 0.53
+      }
     ],
     "infertil": 0.17,
     "factor_infertil": 0.1,
     "falla_metodo_anual": 0.04,
+    "una_noche": 0.25,
     "edad_minima": 15,
     "semanas_noticia": 5,
     "semanas_perdida": 10,

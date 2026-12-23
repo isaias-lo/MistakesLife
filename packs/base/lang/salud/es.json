@@ -388,5 +388,10 @@
   "ui.terapia.tu_psicologa.f": "tu psicóloga",
   "ui.terapia.tu_psicologa.m": "tu psicólogo",
   "ui.terapia.estrellas": "Nota de sus pacientes: {0} de 5",
-  "ui.terapia.ayuda.titulo": "Si un día no puedes más"
+  "ui.terapia.ayuda.titulo": "Si un día no puedes más",
+  "diagnostico.clamidia": "Clamidia",
+  "diagnostico.gonorrea": "Gonorrea",
+  "diagnostico.sifilis": "Sífilis",
+  "causa.sin_condon": "Hace poco estuviste sin condón con alguien nuevo.",
+  "causa.sin_condon.bien": "Te has cuidado con condón."
 }

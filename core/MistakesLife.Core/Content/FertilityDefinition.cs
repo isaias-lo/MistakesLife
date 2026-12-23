@@ -32,6 +32,12 @@ namespace MistakesLife.Core.Content
         public double MethodFailurePerYear { get; set; }
 
         /// <summary>Desde qué edad puede haber embarazo.</summary>
+        /// <summary>
+        /// Qué parte de la probabilidad de un mes trae una sola noche sin cuidarse ("¿Te cuidas?").
+        /// </summary>
+        [JsonProperty("una_noche")]
+        public double OneNightShare { get; set; } = 0.25;
+
         [JsonProperty("edad_minima")]
         public int MinimumAge { get; set; } = 15;
 

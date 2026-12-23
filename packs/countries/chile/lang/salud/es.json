@@ -359,5 +359,10 @@
   "forma.popular": "Farmacia popular",
   "forma.popular.detalle": "La farmacia de la municipalidad: con receta y tu carnet, mucho más barato.",
   "forma.cesfam": "Farmacia del consultorio",
-  "movimiento.farmacia": "Farmacia"
+  "movimiento.farmacia": "Farmacia",
+  "evento.chile.enfermedad.clamidia": "Hace unos días te arde al orinar y notas algo raro. No duele mucho, pero no se pasa.",
+  "evento.chile.enfermedad.gonorrea": "Te arde harto al ir al baño y tienes una secreción que antes no tenías.",
+  "evento.chile.enfermedad.sifilis": "Te salió una heridita que no duele, ahí abajo. No se va y te da vergüenza mostrarla.",
+  "opcion.enfermedad.aguantar.its": "Te da vergüenza ir a la médica. Esperas que se pase solo y no le cuentas a nadie.",
+  "opcion.enfermedad.aguantar.its.corta": "Esperar y no contar"
 }
