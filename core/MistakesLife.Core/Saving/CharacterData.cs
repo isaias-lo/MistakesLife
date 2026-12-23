@@ -88,6 +88,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Las herencias que le tocaron (null en guardados viejos o si no hay).</summary>
         public List<InheritanceRecordData>? Inheritances { get; set; }
 
+        /// <summary>Las fotos familiares de cada año (null en guardados viejos o si no hay).</summary>
+        public List<FamilyPhotoData>? FamilyPhotos { get; set; }
+
         public string? CountryId { get; set; }
 
         public string? CityId { get; set; }

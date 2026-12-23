@@ -61,7 +61,8 @@
         "efectos": [
           "jugador.inscribir_taller('futbol')",
           "persona.carino += 4",
-          "diario('diario.colegio.taller.futbol')"
+          "diario('diario.colegio.taller.futbol')",
+          "jugador.energia -= 3"
         ]
       },
       {
@@ -85,7 +86,8 @@
         "efectos": [
           "jugador.inscribir_taller('musica')",
           "persona.carino += 4",
-          "diario('diario.colegio.taller.musica')"
+          "diario('diario.colegio.taller.musica')",
+          "jugador.energia -= 3"
         ]
       },
       {
@@ -109,7 +111,8 @@
         "efectos": [
           "jugador.inscribir_taller('actuacion')",
           "persona.carino += 4",
-          "diario('diario.colegio.taller.actuacion')"
+          "diario('diario.colegio.taller.actuacion')",
+          "jugador.energia -= 3"
         ]
       },
       {

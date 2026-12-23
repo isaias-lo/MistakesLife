@@ -208,7 +208,8 @@
         "texto": "opcion.curso_empresa.no",
         "tendencia": "100 - jugador.apertura",
         "efectos": [
-          "jugador.felicidad += 1"
+          "jugador.felicidad += 1",
+          "jugador.energia -= 2"
         ]
       }
     ]
