@@ -439,6 +439,21 @@ La familia empieza al nacer con las proporciones reales del país y cambia con l
 | F3 | Cuidado del Estado: familia de acogida, residencia (Mejor Niñez / hogar convivencial), adopción y egreso a los 18 con las ayudas reales (Ley 27.364 en Argentina) | Pendiente |
 | F4 | Pantallas y 3D en Blender (residencia, casa de los abuelos, pieza compartida), con bocetos y tablero de ideas antes de programar | Pendiente |
 
+## El jugador decide, la máquina no (pedido de Isaias del 21-12-2026)
+
+Auditoría de todo el juego: qué decide el jugador, qué se simula con criterios y qué es parte del mundo (informe https://claude.ai/artifact/YPJJJRFb3aQq7pTpTkPsMV). Isaias eligió partir por los despidos.
+
+| Tarea | Qué incluye | Estado |
+|---|---|---|
+| JD1 | Despidos con causa: perder la pega ya no es un dado del 8 % al año para todos. Antes llega el rumor de un recorte en la pega (más seguido en recesión y crisis, y siempre que tu empresa se achica) y eliges qué hacer (ponerte la camiseta, actualizar el currículum o seguir igual); después te despiden o no según cómo te ve tu jefa (con desempeño alto, 1 de 10; bajo, 1 de 2), y si el recorte pasa te escribe un colega. Volver a buscar pega (al sanarte, al dejar de cuidar a tu familia o después de un tiempo) y dejar de buscar al jubilar pasan a ser cartas que decides tú. Candado `nace_de` con su prueba (`NaceDeTests`) y 41 pendientes en `docs/nace-de-pendientes.json` | En revisión |
+| JD1b | Fin de contrato a plazo fijo o por obra con su fecha (hoy, antes de los 25, es un 45 % al año para todos) | Pendiente |
+| JD2 | Pedir matrimonio como botón tuyo y crisis de pareja con causas y señales (hablar de hijos lo hace el hilo de Salud) | Pendiente |
+| JD3 | Quedarse con los hijos o cuidar a tu mamá: la pregunta sale a todos, el dato por sexo solo para la costumbre | Pendiente |
+| JD4 | Pedir tu pensión (con su modalidad) y postular al FUAS para la gratuidad | Pendiente |
+| JD5 | Rival en la pega y aceptación de tu familia que nacen de algo | Pendiente |
+| JD6 | Salud con causa (cáncer, enfermarse, urgencia, accidentes por oficio y transporte): hilo de Salud | Pendiente |
+| JD7 | Lo que quiero: eliges tus deseos (con bocetos antes) | Pendiente |
+
 ## Forma de trabajar (detalle en `docs/trabajo-en-paralelo.md`)
 
 | Tarea | Qué incluye | Estado |
