@@ -3,7 +3,7 @@ namespace MistakesLife.Core.Presentation
     /// <summary>Una persona en el árbol de tu familia (pantallas de tu familia, ideas 1 y 32).</summary>
     public sealed class FamilyNodeView
     {
-        public FamilyNodeView(int personId, string name, string relation, string note, bool blood, bool livesWithYou, bool isAlive, bool isYou)
+        public FamilyNodeView(int personId, string name, string relation, string note, bool blood, bool livesWithYou, bool isAlive, bool isYou, string stage = "", string stageKey = "")
         {
             PersonId = personId;
             Name = name;
@@ -13,6 +13,8 @@ namespace MistakesLife.Core.Presentation
             LivesWithYou = livesWithYou;
             IsAlive = isAlive;
             IsYou = isYou;
+            Stage = stage;
+            StageKey = stageKey;
         }
 
         public int PersonId { get; }
@@ -35,5 +37,14 @@ namespace MistakesLife.Core.Presentation
         public bool IsAlive { get; }
 
         public bool IsYou { get; }
+
+        /// <summary>
+        /// Con un hermano o hermanastro vivo, en qué punto están (idea 33): "Compiten", "Se toleran" o "Aliados";
+        /// vacío con el resto.
+        /// </summary>
+        public string Stage { get; }
+
+        /// <summary>La clave del punto ('compiten', 'se_toleran', 'aliados'), para su color en la pantalla; vacía con el resto.</summary>
+        public string StageKey { get; }
     }
 }

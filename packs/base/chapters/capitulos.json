@@ -593,5 +593,25 @@
     "diario": "diario.familia.pension_no_llego",
     "titulo": "capitulo.familia.pension_no_llego",
     "peso": 4
+  },
+  {
+    "diario": "diario.hermanos.arreglaron",
+    "titulo": "capitulo.hermanos.arreglaron",
+    "peso": 2
+  },
+  {
+    "diario": "diario.hermanos.acusaste",
+    "titulo": "capitulo.hermanos.acusaste",
+    "peso": 2
+  },
+  {
+    "diario": "diario.hermanos.pelea",
+    "titulo": "capitulo.hermanos.pelea",
+    "peso": 2
+  },
+  {
+    "diario": "diario.hermanos.aliados",
+    "titulo": "capitulo.hermanos.aliados",
+    "peso": 3
   }
 ]

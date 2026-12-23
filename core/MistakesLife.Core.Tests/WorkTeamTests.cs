@@ -85,7 +85,9 @@ namespace MistakesLife.Core.Tests
             var team = WorkRules.Colleagues(world, world.Player).Select(c => c.Id).ToList();
 
             Run(world, "jugador.dejar_trabajo()");
-            Weeks(session, 1);
+            // Solo el trabajo: una semana entera puede traer un momento en que te alejas de alguien, y eso depende de
+            // cómo fue la vida hasta aquí (la prueba no debe depender de una semilla).
+            new WorkSystem(Content).Tick(world, new Simulation.WeekContext(world.Date, new Randomness.GameRandom((ulong)world.Date.TotalWeeks)));
 
             Assert.Null(world.Player.Team);
             Assert.All(team, id => Assert.Contains(RelationshipRules.WithBond(world, world.Player, RelationshipBond.Colleague).Concat(RelationshipRules.WithBond(world, world.Player, RelationshipBond.Friend)), c => c.Id == id));

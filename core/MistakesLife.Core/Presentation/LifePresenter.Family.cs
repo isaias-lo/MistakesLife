@@ -96,18 +96,31 @@ namespace MistakesLife.Core.Presentation
             {
                 string key = SameParents(player, sibling) ? (sibling.Sex == Sex.Female ? "ui.familia.tu_hermana" : "ui.familia.tu_hermano")
                     : (sibling.Sex == Sex.Female ? "ui.familia.tu_media_hermana" : "ui.familia.tu_medio_hermano");
-                yours.Add(Node(sibling, T(key), bornHere && !sibling.Adopted));
+                yours.Add(WithStage(Node(sibling, T(key), bornHere && !sibling.Adopted), sibling));
             }
 
             foreach (Character step in BirthFamilyRules.StepSiblings(world, player).Where(s => !seen.Contains(s.Id)))
             {
-                yours.Add(Node(step, T(step.Sex == Sex.Female ? "ui.familia.tu_hermanastra" : "ui.familia.tu_hermanastro"), false));
+                yours.Add(WithStage(Node(step, T(step.Sex == Sex.Female ? "ui.familia.tu_hermanastra" : "ui.familia.tu_hermanastro"), false), step));
             }
 
             var children = world.ChildrenOf(player.Id).Where(c => !seen.Contains(c.Id)).OrderBy(c => c.BirthDate.TotalWeeks)
                 .Select(c => Node(c, T(c.Sex == Sex.Female ? "ui.familia.tu_hija" : "ui.familia.tu_hijo"), !c.Adopted)).ToList();
 
             return new FamilyTreeView(grandparents, parents, yours, children, LivingWithLine(player, home));
+
+            // Idea 33: con un hermano vivo, en qué punto están.
+            FamilyNodeView WithStage(FamilyNodeView node, Character sibling)
+            {
+                if (!sibling.IsAlive)
+                {
+                    return node;
+                }
+
+                string stage = SiblingRules.Key(SiblingRules.Stage(world, player, sibling));
+                return new FamilyNodeView(node.PersonId, node.Name, node.Relation, node.Note, node.Blood, node.LivesWithYou, node.IsAlive, node.IsYou,
+                    T("ui.familia.hito." + stage), stage);
+            }
         }
 
         /// <summary>El álbum de tu familia: la foto de cada año en que tu casa cambió, la de hoy y el recuerdo (ideas 3 y 31).</summary>

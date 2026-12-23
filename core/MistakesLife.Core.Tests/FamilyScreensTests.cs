@@ -128,6 +128,12 @@ namespace MistakesLife.Core.Tests
             FamilyNodeView sister = tree.Yours.Single(n => n.PersonId == stepChild.Id);
             Assert.False(sister.Blood);
             Assert.True(sister.LivesWithYou);
+            // Idea 33: recién llegada, se toleran; si te agarra rencor, compiten.
+            Assert.Equal("se_toleran", sister.StageKey);
+            Assert.Equal("Se toleran", sister.Stage);
+            RelationshipRules.Edit(world, stepChild, world.Player).Resentment = 40;
+            Assert.Equal("compiten", presenter.FamilyTree().Yours.Single(n => n.PersonId == stepChild.Id).StageKey);
+            Assert.Equal(string.Empty, tree.Parents.Single(n => n.PersonId == partner.Id).Stage);
             Assert.Contains(partner.FirstName, tree.LivingWith);
             NoKeys(new[] { tree.LivingWith }.Concat(tree.Parents.Concat(tree.Yours).Concat(tree.Grandparents).SelectMany(n => new[] { n.Name, n.Relation, n.Note })));
         }

@@ -190,6 +190,10 @@ namespace MistakesLife.Core.Devices
                 case "equipo":
                     ids.AddRange(Work.WorkRules.Colleagues(world, character).Select(c => c.Id));
                     break;
+                case "hermano":
+                    // Idea 33: tus hermanos, medio hermanos y hermanastros.
+                    ids.AddRange(Life.SiblingRules.All(world, character).Select(c => c.Id));
+                    break;
                 case "socio":
                     if (Work.VentureRules.Partner(world, character) is Character partner)
                     {

@@ -470,6 +470,20 @@ namespace MistakesLife.Core.Events
                         Character? step = BirthFamilyRules.StepSiblings(((EventScope)scope).World, _character).FirstOrDefault(c => c.IsAlive);
                         return step == null ? Value.Null : Value.FromObject(new CharacterObject(step, _character));
                     }
+                case "hito_hermano":
+                    {
+                        // Idea 33: en qué punto está tu relación con este hermano ('compiten', 'se_toleran', 'aliados').
+                        var world = ((EventScope)scope).World;
+                        Character viewer = Viewer(member);
+                        return viewer.Id == _character.Id || !SiblingRules.IsSibling(world, viewer, _character)
+                            ? Value.Null
+                            : Value.FromText(SiblingRules.Key(SiblingRules.Stage(world, viewer, _character)));
+                    }
+                case "vive_bajo_tu_techo":
+                    // Si vive en la misma casa que quien lo mira (Life.HouseholdRules), como un hermano con quien compartes pieza.
+                    return Value.FromBool(HouseholdRules.LivingWith(((EventScope)scope).World, Viewer(member)).Any(c => c.Id == _character.Id));
+                case "es_hermanastro":
+                    return Value.FromBool(BirthFamilyRules.StepSiblings(((EventScope)scope).World, Viewer(member)).Any(s => s.Id == _character.Id));
                 case "abuelos_vivos":
                     return Value.FromNumber(BirthFamilyRules.LivingGrandparents(((EventScope)scope).World, _character));
                 case "en_viudez":

@@ -37,10 +37,11 @@ namespace MistakesLife.Unity
         /// Una persona en el árbol (ideas 1 y 29): su foto carnet (en blanco y negro si murió), debajo la raya llena si
         /// es de tu sangre o punteada si llegó a tu familia (la palabra va en la leyenda: el dibujo nunca va solo), su
         /// nombre, qué es tuyo y una línea corta (dónde vive o a qué edad tuya murió). Si vive contigo lo dice en letra de
-        /// máquina; tú vas con la raya amarilla. Se toca para abrir su ficha en Tu gente.
+        /// máquina; tú vas con la raya amarilla. Con un hermano dice en qué punto están (idea 33: compiten, se toleran,
+        /// aliados). Se toca para abrir su ficha en Tu gente.
         /// </summary>
         public static RectTransform FamilyNode(Transform parent, Texture? face, bool past, string name, string relation, string note,
-            bool blood, string? atHome, bool isYou, UnityAction? onClick)
+            bool blood, string? atHome, bool isYou, UnityAction? onClick, string? stage = null, string? stageKey = null)
         {
             RectTransform node = Stack(parent, "Persona del árbol", 6);
             LayoutElement width = node.gameObject.AddComponent<LayoutElement>();
@@ -64,6 +65,13 @@ namespace MistakesLife.Unity
             if (!string.IsNullOrEmpty(atHome))
             {
                 FamilyWords(node, atHome!.ToUpperInvariant(), TextSize.Note, Theme.FadedInk, FontStyles.Bold, Face.Mono);
+            }
+
+            if (!string.IsNullOrEmpty(stage))
+            {
+                // Idea 33: con un hermano, en qué punto están. La palabra siempre va; el color solo la acompaña.
+                Color ink = stageKey == "aliados" ? Theme.Good : stageKey == "compiten" ? Theme.Bad : Theme.MutedInk;
+                FamilyWords(node, stage!.ToUpperInvariant(), TextSize.Note, ink, FontStyles.Bold, Face.Mono);
             }
 
             if (isYou)

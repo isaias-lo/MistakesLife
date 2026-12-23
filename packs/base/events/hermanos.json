@@ -1,0 +1,142 @@
+[
+  {
+    "id": "evento.hermanos.cuaderno",
+    "texto": "evento.hermanos.cuaderno",
+    "con": "hermano",
+    "lugar": "lugar.pieza",
+    "condiciones": "jugador.edad >= 7 && jugador.edad < 18 && persona.edad >= 5 && persona.edad < 18 && persona.vive_bajo_tu_techo && persona.hito_hermano != 'aliados'",
+    "probabilidad_anual": 0.25,
+    "enfriamiento_semanas": 52,
+    "veces_maximas": 1,
+    "por_persona": true,
+    "opciones": [
+      {
+        "texto": "opcion.hermanos.cuaderno.arreglar",
+        "icono": "🤝",
+        "tendencia": "20 + jugador.amabilidad / 3",
+        "efectos": [
+          "persona.carino += 8",
+          "persona.rencor -= 6",
+          "jugador.energia -= 10",
+          "diario('diario.hermanos.arreglaron')"
+        ]
+      },
+      {
+        "texto": "opcion.hermanos.cuaderno.contar",
+        "icono": "🗣️",
+        "tendencia": "15 + jugador.responsabilidad / 3",
+        "efectos": [
+          "persona.rencor += 10",
+          "jugador.felicidad += 1",
+          "diario('diario.hermanos.acusaste')"
+        ]
+      },
+      {
+        "texto": "opcion.hermanos.cuaderno.vengarse",
+        "icono": "😠",
+        "tendencia": "5 + jugador.neuroticismo / 3",
+        "efectos": [
+          "persona.rencor += 15",
+          "jugador.felicidad += 2",
+          "jugador.energia -= 5",
+          "diario('diario.hermanos.pelea')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.hermanos.tele",
+    "carta": true,
+    "con": "hermano",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 6 && jugador.edad < 18 && persona.edad >= 5 && persona.vive_bajo_tu_techo",
+    "probabilidad_anual": 0.3,
+    "enfriamiento_semanas": 26,
+    "veces_maximas": 1,
+    "por_persona": true,
+    "opciones": [
+      {
+        "texto": "opcion.carta.hermanos.tele.ceder",
+        "icono": "🙏",
+        "tendencia": "20 + jugador.amabilidad / 3",
+        "efectos": [
+          "persona.carino += 4",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.carta.hermanos.tele.pelear",
+        "icono": "📺",
+        "tendencia": "10 + jugador.neuroticismo / 3",
+        "efectos": [
+          "persona.rencor += 6",
+          "jugador.felicidad += 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.carta.hermanos.secreto",
+    "carta": true,
+    "con": "hermano",
+    "lugar": "lugar.pieza",
+    "condiciones": "jugador.edad >= 10 && jugador.edad < 18 && persona.edad >= 10 && persona.vive_bajo_tu_techo && persona.hito_hermano != 'compiten'",
+    "probabilidad_anual": 0.2,
+    "enfriamiento_semanas": 52,
+    "veces_maximas": 1,
+    "por_persona": true,
+    "opciones": [
+      {
+        "texto": "opcion.carta.hermanos.secreto.guardar",
+        "icono": "🤫",
+        "tendencia": "20 + jugador.amabilidad / 3",
+        "efectos": [
+          "persona.confianza += 8",
+          "persona.carino += 3",
+          "jugador.energia -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.carta.hermanos.secreto.contar",
+        "icono": "🗣️",
+        "tendencia": "10 + jugador.responsabilidad / 3",
+        "efectos": [
+          "persona.rencor += 8",
+          "persona.confianza -= 10"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.hermanos.te_cubre",
+    "texto": "evento.hermanos.te_cubre",
+    "con": "hermano",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.edad >= 12 && jugador.edad < 18 && persona.edad >= 10 && persona.vive_bajo_tu_techo && persona.hito_hermano == 'aliados'",
+    "probabilidad_anual": 0.5,
+    "veces_maximas": 1,
+    "por_persona": true,
+    "opciones": [
+      {
+        "texto": "opcion.hermanos.te_cubre.agradecer",
+        "icono": "🤝",
+        "tendencia": "30 + jugador.amabilidad / 3",
+        "efectos": [
+          "persona.carino += 4",
+          "jugador.felicidad += 3",
+          "diario('diario.hermanos.aliados')"
+        ]
+      },
+      {
+        "texto": "opcion.hermanos.te_cubre.verdad",
+        "icono": "💬",
+        "tendencia": "10 + jugador.responsabilidad / 3",
+        "efectos": [
+          "persona.confianza -= 6",
+          "jugador.felicidad -= 2",
+          "diario('diario.hermanos.aliados')"
+        ]
+      }
+    ]
+  }
+]
