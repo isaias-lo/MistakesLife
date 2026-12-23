@@ -476,6 +476,7 @@ namespace MistakesLife.Core.Saving
                 },
                 LastExpenses = WriteLines(c.LastExpenses),
                 MonthsInRed = c.MonthsInRed,
+                SadMonths = c.SadMonths,
                 UnpaidBills = c.UnpaidBills,
                 Lease = c.Lease == null ? null : new LeaseData
                 {

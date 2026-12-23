@@ -960,7 +960,10 @@ Lo que pasa si te roban el celular y entran a tus apps. Bocetos aprobados por Is
 - Lo que te protege de volver a tener depresión (causa `causa.aprendio_terapia`, por 0,64): Biesheuvel-Leliefeld y otros (2015), "Effectiveness of psychological interventions in preventing recurrence of depressive disorder", Journal of Affective Disorders 174: 400-410. Las terapias psicológicas bajan el riesgo de recaída (riesgo relativo 0,64).
 - No moverse (causa `causa.sedentarismo`, por 1,2): Schuch y otros (2018), "Physical Activity and Incident Depression", American Journal of Psychiatry 175(7): 631-648. Más actividad física baja la probabilidad de depresión (razón de odds 0,83; 1 / 0,83 ≈ 1,2).
 
+- La tristeza que dura trae la depresión (causas `causa.tristeza` y `causa.tristeza_larga`, desde `jugador.meses_triste`): Cuijpers y Smit (2004), "Subthreshold depressive disorder: incidence of major depression", Acta Psychiatrica Scandinavica 109: 325-331. Quien anda con síntomas depresivos sin llegar al diagnóstico tiene varias veces más riesgo de llegar a una depresión mayor.
+
 **ESTIMACIONES (por confirmar):**
 - Sesión de psicólogo con bono Fonasa en libre elección: ~$20.610 (arancel MLE 2025, nivel 3, por confirmar). Particular: ~$35.000 la sesión (comparadores de precios 2026, rango $25.000-45.000).
 - Sesiones al mes: GES 2 (cupos del Cesfam), bono y particular 4. Cuánto avanza cada sesión (6 de 100), cuánto frena cada causa que sigue (2) y cuánto suma contarle a tu gente (1): estimación para que una terapia dure entre 6 meses y un año, como en las guías.
+- Cuánto sube la depresión con la tristeza (×3 con 3 meses tristes, ×6 con 6), el umbral de felicidad 35 y que el aviso salga desde 2 meses: estimación a partir de Cuijpers y Smit (2004).
 - Edad de las psicólogas (27 a 55 años) y la nota de sus pacientes (de 3 a 5 estrellas según su amabilidad): estimación.

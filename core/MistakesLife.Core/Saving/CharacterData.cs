@@ -145,6 +145,8 @@ namespace MistakesLife.Core.Saving
 
         public int MonthsInRed { get; set; }
 
+        public int SadMonths { get; set; }
+
         /// <summary>Las cuentas atrasadas (desde la versión 56).</summary>
         public decimal UnpaidBills { get; set; }
 

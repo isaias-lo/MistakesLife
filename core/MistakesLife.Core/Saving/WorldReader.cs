@@ -199,6 +199,7 @@ namespace MistakesLife.Core.Saving
                 HouseholdLevel = d.HouseholdLevel,
                 Money = d.Money,
                 MonthsInRed = d.MonthsInRed,
+                SadMonths = d.SadMonths,
                 UnpaidBills = d.UnpaidBills,
                 Lease = d.Lease == null ? null : new Lease(d.Lease.TypeId, d.Lease.CommuneId, d.Lease.BaseRent, d.Lease.AdjustedPriceIndex, d.Lease.MonthsLeft, d.Lease.Deposit)
                 {

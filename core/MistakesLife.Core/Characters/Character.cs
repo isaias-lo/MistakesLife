@@ -504,6 +504,12 @@ namespace MistakesLife.Core.Characters
         public int MonthsInRed { get; set; }
 
         /// <summary>
+        /// Meses seguidos que empezó con la felicidad bajo <see cref="Life.StatusSystem.SadHappiness"/> (D8-4,
+        /// pedido de Isaias del 22-12-2026): la tristeza que nace de lo que elige y que, si dura, trae la depresión.
+        /// </summary>
+        public int SadMonths { get; set; }
+
+        /// <summary>
         /// Cuentas del mes que no alcanzó a pagar y que no cubrió una línea de crédito (D6-2d), en
         /// dinero de hoy: se pagan al empezar el mes siguiente, con su recargo.
         /// </summary>

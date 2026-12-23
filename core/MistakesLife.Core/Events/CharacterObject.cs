@@ -543,6 +543,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)_character.LastExpenses.Where(l => l.Amount > 0).Sum(l => l.Amount));
                 case "meses_en_rojo":
                     return Value.FromNumber(_character.MonthsInRed);
+                case "meses_triste":
+                    return Value.FromNumber(_character.SadMonths);
                 case "vivienda":
                     return TextOrNull(_character.Lease?.TypeId);
                 case "vivienda_forma":

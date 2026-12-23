@@ -208,6 +208,16 @@
       "agudo": true,
       "causas": [
         {
+          "id": "causa.tristeza",
+          "si": "jugador.meses_triste >= 3",
+          "por": 3.0
+        },
+        {
+          "id": "causa.tristeza_larga",
+          "si": "jugador.meses_triste >= 6",
+          "por": 2.0
+        },
+        {
           "id": "causa.duelo",
           "si": "jugador.en_duelo",
           "por": 2.5
