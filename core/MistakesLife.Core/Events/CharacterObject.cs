@@ -482,6 +482,11 @@ namespace MistakesLife.Core.Events
                 case "vive_bajo_tu_techo":
                     // Si vive en la misma casa que quien lo mira (Life.HouseholdRules), como un hermano con quien compartes pieza.
                     return Value.FromBool(HouseholdRules.LivingWith(((EventScope)scope).World, Viewer(member)).Any(c => c.Id == _character.Id));
+                case "comparte_pieza":
+                    // Boceto 5: si duerme en la misma pieza que alguno de sus hermanos (Life.RoomRules).
+                    return Value.FromBool(RoomRules.SharesRoom(((EventScope)scope).World, ((EventScope)scope).Content, _character));
+                case "comparte_pieza_contigo":
+                    return Value.FromBool(RoomRules.SharesRoomWith(((EventScope)scope).World, ((EventScope)scope).Content, Viewer(member)).Any(c => c.Id == _character.Id));
                 case "es_hermanastro":
                     return Value.FromBool(BirthFamilyRules.StepSiblings(((EventScope)scope).World, Viewer(member)).Any(s => s.Id == _character.Id));
                 case "abuelos_vivos":

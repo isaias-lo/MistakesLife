@@ -70,9 +70,10 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>La foto de la pieza con esos objetos de la escena (vacío: la pieza de antes).</summary>
-        public Texture Get(IReadOnlyList<string> sceneIds)
+        /// <param name="bed">La cama de la foto: la de adulto en la invalidez, la de una plaza de niño en "Tu pieza" de tu familia.</param>
+        public Texture Get(IReadOnlyList<string> sceneIds, string bed = "mueble.cama_adulto")
         {
-            string key = string.Join("|", sceneIds);
+            string key = bed + "#" + string.Join("|", sceneIds);
             if (_done.TryGetValue(key, out RenderTexture? photo))
             {
                 return photo;
@@ -86,7 +87,7 @@ namespace MistakesLife.Unity
             var kit = new ShapeKit(holder);
             kit.Box("Piso", new Vector3(1f, -0.05f, 0f), new Vector3(6f, 0.1f, 4f), Floor);
             kit.Box("Muro", new Vector3(1f, 1.2f, 1.08f), new Vector3(6f, 2.4f, 0.08f), Wall);
-            Models.Place(kit, holder, "mueble.cama_adulto", k =>
+            Models.Place(kit, holder, bed, k =>
                 k.Box("Cama", new Vector3(0.3f, 0.25f, 0f), new Vector3(0.9f, 0.5f, 1.9f), new Color(0.55f, 0.45f, 0.62f)));
 
             var table = new GameObject("Mesa").transform;

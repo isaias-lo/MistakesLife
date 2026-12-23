@@ -122,6 +122,7 @@ namespace MistakesLife.Unity
             "escena.casa.carpeta_isapre" => "ancla.mesa",
             "escena.casa.aviso_remate" => "ancla.mesa",
             "escena.casa.licencia_reposo" => "ancla.cama",
+            "escena.casa.camarote" => "ancla.cama",
             "escena.casa.muletas" => "ancla.cama",
             "escena.casa.tripode_aro" => "ancla.cama",
             "escena.casa.resfriado" => "ancla.cama",
@@ -554,6 +555,12 @@ namespace MistakesLife.Unity
                     prescription.transform.localRotation = Quaternion.Euler(0f, 14f, 0f);
                     kit.Box("Caja del remedio", new Vector3(0.04f, 0.49f, 0.22f), new Vector3(0.1f, 0.045f, 0.06f), Color.white);
                     kit.Box("Franja de la caja", new Vector3(0.04f, 0.513f, 0.22f), new Vector3(0.1f, 0.002f, 0.02f), new Color(0.25f, 0.55f, 0.80f));
+                    break;
+                case "escena.casa.camarote":
+                    // Compartes pieza con un hermano (reserva mínima del modelo de Blender): la cama de arriba del camarote sobre la tuya.
+                    kit.Box("Cama de arriba", new Vector3(0f, 1.2f, 0f), new Vector3(1.0f, 0.2f, 1.96f), Palette.Wood);
+                    kit.Box("Pilar", new Vector3(0.49f, 0.82f, -0.97f), new Vector3(0.06f, 1.65f, 0.06f), Palette.Wood);
+                    kit.Box("Pilar", new Vector3(0.49f, 0.82f, 0.97f), new Vector3(0.06f, 1.65f, 0.06f), Palette.Wood);
                     break;
                 case "escena.casa.licencia_reposo":
                     // Con licencia (reserva mínima del modelo de Blender): el velador junto a la cabecera, con la licencia y un remedio.

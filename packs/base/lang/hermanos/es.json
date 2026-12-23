@@ -39,5 +39,14 @@
   "chat.hermano.aliados.resp.broma": "La próxima te cubro yo.",
   "ui.familia.hito.compiten": "Compiten",
   "ui.familia.hito.se_toleran": "Se toleran",
-  "ui.familia.hito.aliados": "Aliados"
+  "ui.familia.hito.aliados": "Aliados",
+  "ui.familia.pieza.titulo": "Tu pieza",
+  "ui.familia.pieza.viven": "viven {0}",
+  "ui.familia.pieza.con": "La compartes con {0}",
+  "ui.familia.pieza.propia": "Pieza solo para ti: cuando alguien se vaya de la casa o te mudes",
+  "ui.familia.pieza.tu_cama": "Tu cama",
+  "ui.familia.pieza.su_cama": "La cama de {0}",
+  "ui.familia.pieza.mes": "Este mes en tu pieza",
+  "ui.familia.pieza.puerta": "Tu pieza",
+  "ui.familia.pieza.puerta.nota": "La compartes con {0}"
 }
