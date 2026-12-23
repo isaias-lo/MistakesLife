@@ -44,6 +44,10 @@ namespace MistakesLife.Unity
 
         /// <summary>Alto del botón del dado: del tamaño de un botón para el dedo (regla de accesibilidad).</summary>
         private const int DiceHeight = 88;
+
+        /// <summary>Cuánto se ve bajo la primera respuesta cuando la carta baja sola a mostrarla.</summary>
+        private const float ChoicePeekMargin = 24f;
+
         private const int HintHeight = 60;
         private const int MinCardHeight = 360;
 
@@ -177,10 +181,14 @@ namespace MistakesLife.Unity
         /// <summary>Arma la capa entera: el fondo que bloquea, la carta y la ayuda para mirar la escena.</summary>
         private void BuildMomentCard(LifePresenter presenter, EventView pending, MomentCardView card, bool arriving)
         {
+            float? keptScroll = null;
             if (_momentLayer != null)
             {
                 // Se rearma entera (otra respuesta tocada, el dado): la anterior se quita primero.
                 string? key = _momentKey;
+                // Se guarda hasta dónde bajaste: al tocar otra respuesta la carta no vuelve arriba.
+                ScrollRect? before = _momentLayer.GetComponentInChildren<ScrollRect>();
+                keptScroll = before != null && before.content != null ? before.content.anchoredPosition.y : (float?)null;
                 CloseMomentCard();
                 _momentKey = key;
             }
@@ -247,11 +255,9 @@ namespace MistakesLife.Unity
             scrollRect.viewport = viewport;
             scrollRect.content = body;
 
-            DrawMomentTop(body, presenter, card, brand);
-            if (pending.Origin != null)
-            {
-                DrawOriginSeal(body, pending.Origin, brand);
-            }
+            // El sello "Viene de" va en la línea del dado (cabe al lado): una línea menos de alto, para
+            // que la primera respuesta se vea sin bajar.
+            DrawMomentTop(body, presenter, card, brand, pending.Origin);
 
             if (invitation != null)
             {
@@ -271,6 +277,7 @@ namespace MistakesLife.Unity
 
             // El pie con "Responder así" queda fijo bajo lo que se desliza: el botón siempre a la vista.
             RectTransform footer = UiFactory.Column(frame, "Pie de la carta", 24, 12, brand.Card);
+            int firstChoice = body.childCount + 1; // después de "¿Qué haces?"
             DrawMomentChoices(body, footer, presenter, pending, card, brand, invitation);
 
             // Debajo de la carta, dentro del marco (así nunca tapa la barra de secciones).
@@ -290,6 +297,7 @@ namespace MistakesLife.Unity
             scrollSize.preferredHeight = Mathf.Max(LayoutUtility.GetPreferredHeight(body), MinCardHeight);
             scrollSize.flexibleHeight = 0f;
             LayoutRebuilder.ForceRebuildLayoutImmediate(frame);
+            ScrollToFirstChoice(body, viewport, firstChoice, keptScroll);
 
             if (arriving)
             {
@@ -308,7 +316,7 @@ namespace MistakesLife.Unity
         /// Arriba: cuándo (y "Momento clave"), "1 de 4" si vienen varios (idea 61), el dado, y lo que
         /// tienes ahora (idea 59), para decidir sin cerrar la carta.
         /// </summary>
-        private void DrawMomentTop(RectTransform body, LifePresenter presenter, MomentCardView card, AppBrand brand)
+        private void DrawMomentTop(RectTransform body, LifePresenter presenter, MomentCardView card, AppBrand brand, SeedOriginView? origin)
         {
             // Cuándo va en su propia línea: al lado del "1 de 4" y del dado no cabía y los tapaba.
             UiFactory.Label(body, KeepTogether(card.Kicker), TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
@@ -349,6 +357,11 @@ namespace MistakesLife.Unity
                         RebuildMomentCard(presenter);
                     }
                 });
+            }
+
+            if (origin != null)
+            {
+                DrawOriginSeal(row, origin, brand);
             }
 
             if (row.childCount == 0)
@@ -673,12 +686,36 @@ namespace MistakesLife.Unity
         /// entienda sin leer que esta decisión es consecuencia de algo que hiciste. El detalle (cuándo,
         /// con quién, qué pasó) va en el recorte de abajo.
         /// </summary>
-        private void DrawOriginSeal(RectTransform body, SeedOriginView origin, AppBrand brand)
+        /// <summary>
+        /// Si la primera respuesta no se ve entera sin bajar (texto largo, recorte con foto), la carta
+        /// baja sola lo justo para mostrarla: arriba queda lo de menos (cuándo, el dado, lo que tienes).
+        /// Al rearmarla por tocar otra respuesta, vuelve a donde la dejaste.
+        /// </summary>
+        private static void ScrollToFirstChoice(RectTransform body, RectTransform viewport, int firstChoice, float? keptScroll)
         {
-            RectTransform row = Pieces.Line(body, "Viene de");
-            HorizontalLayoutGroup rowLayout = row.GetComponent<HorizontalLayoutGroup>();
-            rowLayout.childAlignment = TextAnchor.MiddleLeft;
-            rowLayout.childForceExpandWidth = false;
+            float room = Mathf.Max(0f, LayoutUtility.GetPreferredHeight(body) - viewport.rect.height);
+            if (keptScroll.HasValue)
+            {
+                body.anchoredPosition = new Vector2(0f, Mathf.Clamp(keptScroll.Value, 0f, room));
+                return;
+            }
+
+            if (firstChoice >= body.childCount)
+            {
+                return;
+            }
+
+            RectTransform choice = (RectTransform)body.GetChild(firstChoice);
+            float choiceBottom = -(choice.localPosition.y + choice.rect.yMin);
+            float hidden = choiceBottom + ChoicePeekMargin - viewport.rect.height;
+            if (hidden > 0f)
+            {
+                body.anchoredPosition = new Vector2(0f, Mathf.Min(hidden, room));
+            }
+        }
+
+        private void DrawOriginSeal(RectTransform row, SeedOriginView origin, AppBrand brand)
+        {
             RectTransform seal = Pieces.MomentTag(row, origin.Title.ToUpperInvariant(), brand.Accent, brand.AccentInk);
             HorizontalLayoutGroup sealLayout = seal.GetComponent<HorizontalLayoutGroup>();
             sealLayout.spacing = 10;
