@@ -240,6 +240,11 @@ namespace MistakesLife.Core.Saving
             character.InheritedHomeShare = d.InheritedHomeShare;
             character.Will = WillData.To(d.Will);
             character.WillDraft = WillData.To(d.WillDraft);
+            foreach (FamilyPhotoData f in d.FamilyPhotos ?? new List<FamilyPhotoData>())
+            {
+                character.FamilyPhotos.Add(new FamilyPhoto(new GameDate(f.Week), f.Age, f.People ?? new List<int>(), f.CommuneId ?? string.Empty));
+            }
+
             foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
             {
                 var inheritance = new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))

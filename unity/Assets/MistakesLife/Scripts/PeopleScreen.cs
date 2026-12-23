@@ -43,6 +43,9 @@ namespace MistakesLife.Unity
         /// <summary>La página desde la que se abrió la ficha, para que Volver regrese ahí.</summary>
         private System.Action? _backFromCard;
 
+        /// <summary>Tu familia (familias F4b): la foto, el árbol y tus papeles de familia.</summary>
+        private FamilyScreen? _family;
+
         public PeopleScreen(Transform parent)
         {
             _parent = parent;
@@ -75,6 +78,7 @@ namespace MistakesLife.Unity
 
         public void Close()
         {
+            _family?.Close();
             if (_layer != null)
             {
                 _layer.gameObject.SetActive(false);
@@ -122,6 +126,9 @@ namespace MistakesLife.Unity
             PeopleView people = presenter.People();
             StartPage(presenter.Text("ui.gente.titulo"), Close);
 
+            // Tu familia (familias F4b): arriba de todo, con quién vives hoy.
+            Pieces.Door(_body, presenter.Text("ui.familia.titulo"), presenter.FamilyTree().LivingWith, false, OpenFamily);
+
             int alive = people.Close.Count(p => p.IsAlive);
             Pieces.BigNumber(_body, presenter.Text("ui.gente.cercanos").ToUpperInvariant(), alive.ToString(),
                 people.CloseNote.Length > 0 ? people.CloseNote : null);
@@ -152,6 +159,38 @@ namespace MistakesLife.Unity
 
             Pieces.Row(_body, people.AcquaintancesLabel, people.Acquaintances.Count > 0 ? "›" : null, people.AcquaintancesNote, RowTone.Normal,
                 people.Acquaintances.Count > 0 ? () => OpenGroup(false) : (UnityEngine.Events.UnityAction?)null);
+        }
+
+        /// <summary>Abre Tu familia; desde su árbol se abre la ficha de cada persona, que al volver regresa a Tu familia.</summary>
+        private void OpenFamily()
+        {
+            Sounds.Play(Sound.PageTurn);
+            _family ??= new FamilyScreen(_parent);
+            _family.Show(_presenter!, DrawList, OpenFromFamily, () => Changed?.Invoke());
+        }
+
+        private void OpenFromFamily(int personId)
+        {
+            if (_presenter!.PersonCard(personId) is PersonCardView card)
+            {
+                _backFromCard = OpenFamily;
+                DrawCard(card, null);
+            }
+            else
+            {
+                OpenFamily();
+            }
+        }
+
+        /// <summary>Para las capturas: abre Tu familia en una de sus páginas ("inicio", "hace", "mes", "ficha", "album", "caso").</summary>
+        public void OpenFamilyForCapture(LifePresenter presenter, string page)
+        {
+            Show(presenter);
+            OpenFamily();
+            if (page != "inicio")
+            {
+                _family!.ShowPageForCapture(page);
+            }
         }
 
         private void OpenGroup(bool interesting)

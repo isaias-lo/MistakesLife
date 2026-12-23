@@ -1584,7 +1584,7 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>La marca de quien ya vive por su cuenta (no con su familia).</summary>
-        private const string IndependentFlag = "vive_independiente";
+        private const string IndependentFlag = Life.HouseholdRules.IndependentFlag;
 
         private ProfileRowView Row(string id, string value, string detail) =>
             new ProfileRowView(id, T("ui.ficha." + id), value, detail);

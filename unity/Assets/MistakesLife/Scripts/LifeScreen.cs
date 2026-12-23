@@ -547,6 +547,9 @@ namespace MistakesLife.Unity
             _people.Show(presenter, id);
         }
 
+        /// <summary>Abre Tu familia en una de sus páginas, para las capturas.</summary>
+        public void OpenFamilyForCapture(string page) => _people.OpenFamilyForCapture(_presenter!, page);
+
         /// <summary>Abre el lugar de una sección que se toca ("estudios" o "trabajo"), para las capturas; con <paramref name="person"/>, tocando a la primera persona.</summary>
         public bool OpenPlaceForCapture(string group, bool person)
         {
