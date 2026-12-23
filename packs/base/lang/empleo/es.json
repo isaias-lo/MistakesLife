@@ -98,5 +98,13 @@
   "opcion.pega.rumor_recorte.seguir.corta": "Seguir igual",
   "diario.pega.recorte_paso": "El recorte en la pega pasó y yo sigo. Respiré.",
   "evento.pega.recorte_paso": "La gerencia confirma que el recorte terminó. Tu nombre no estaba en la lista.",
-  "evento.pega.rumor_olvidado": "Ya no estás en esa pega: lo del recorte quedó atrás."
+  "evento.pega.rumor_olvidado": "Ya no estás en esa pega: lo del recorte quedó atrás.",
+  "evento.pega.recorte_paso.2": "Se fueron los que tenían que irse y tu escritorio sigue siendo tuyo. Lo del recorte terminó.",
+  "evento.pega.recorte_paso.3": "Tu jefatura junta al equipo: \"Los ajustes terminaron, los que están acá se quedan\". Tú estás acá.",
+  "evento.pega.rumor_recorte.5": "Cancelaron el asado de fin de año \"por temas de presupuesto\". En la pega nadie se lo cree: dicen que viene un recorte.",
+  "evento.pega.rumor_recorte.6": "Tu jefatura anda con cara larga y pidió una planilla con lo que hace cada uno. En el equipo ya hablan de despidos.",
+  "evento.pega.rumor_recorte.7": "Llegó una consultora a \"revisar procesos\". La última vez que pasó eso, se fue un tercio de la gente.",
+  "evento.pega.rumor_recorte.8": "En el grupo del equipo alguien escribe \"¿supieron lo de los despidos?\" y lo borra a los dos minutos.",
+  "evento.pega.recorte_paso.4": "Pasaron los meses de incertidumbre y nadie más se fue. Tu contrato sigue igual.",
+  "evento.pega.recorte_paso.5": "La consultora se fue y los cambios no te tocaron. En el equipo vuelven las bromas del almuerzo."
 }

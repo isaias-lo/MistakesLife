@@ -469,7 +469,7 @@
       {
         "texto": "opcion.dejar_de_buscar_jubilado.seguir",
         "icono": "📨",
-        "tendencia": "jugador.responsabilidad / 3",
+        "tendencia": "jugador.responsabilidad / 6",
         "efectos": [
           "jugador.felicidad -= 1"
         ]
@@ -481,14 +481,18 @@
     "lugar": "lugar.trabajo",
     "nace_de": "mundo",
     "tema": "trabajo",
-    "condiciones": "jugador.tiene('trabajando') && jugador.trabaja && jugador.tipo_trabajo != 'informal' && jugador.edad >= 25 && !jugador.jubilado && !jugador.tiene('rumor_recorte')",
-    "probabilidad_anual": 0.32,
+    "condiciones": "jugador.tiene('trabajando') && jugador.trabaja && jugador.tipo_trabajo != 'informal' && jugador.edad >= 25 && !jugador.tiene('rumor_recorte') && !jugador.empresa_en_bolsa",
+    "probabilidad_anual": 0.28,
     "probabilidad_por": "si(mundo.ciclo == 'economia.ciclo.crisis', 3, si(mundo.ciclo == 'economia.ciclo.recesion', 1.8, 1))",
     "enfriamiento_semanas": 26,
     "variantes": [
       "evento.pega.rumor_recorte.2",
       "evento.pega.rumor_recorte.3",
-      "evento.pega.rumor_recorte.4"
+      "evento.pega.rumor_recorte.4",
+      "evento.pega.rumor_recorte.5",
+      "evento.pega.rumor_recorte.6",
+      "evento.pega.rumor_recorte.7",
+      "evento.pega.rumor_recorte.8"
     ],
     "opciones": [
       {
@@ -526,7 +530,7 @@
     "lugar": "lugar.trabajo",
     "nace_de": "mundo",
     "tema": "trabajo",
-    "condiciones": "jugador.tiene('trabajando') && jugador.trabaja && jugador.tipo_trabajo != 'informal' && jugador.edad >= 25 && !jugador.jubilado && !jugador.tiene('rumor_recorte')",
+    "condiciones": "jugador.tiene('trabajando') && jugador.trabaja && jugador.tipo_trabajo != 'informal' && jugador.edad >= 25 && !jugador.tiene('rumor_recorte') && !jugador.empresa_en_bolsa",
     "viene_de": {
       "de": [
         "diario.empresa.achica"
@@ -570,6 +574,12 @@
     "id": "evento.pega.recorte_paso",
     "condiciones": "jugador.tiene('rumor_recorte') && jugador.trabaja",
     "probabilidad_anual": 0.9,
+    "variantes": [
+      "evento.pega.recorte_paso.2",
+      "evento.pega.recorte_paso.3",
+      "evento.pega.recorte_paso.4",
+      "evento.pega.recorte_paso.5"
+    ],
     "efectos": [
       "jugador.desmarcar('rumor_recorte')",
       "jugador.desmarcar('cv_listo')",
