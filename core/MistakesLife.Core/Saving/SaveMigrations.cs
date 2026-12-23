@@ -726,6 +726,10 @@ namespace MistakesLife.Core.Saving
             // 121 → 122: salidas del remate (D7b-3d-3): repactar, el seguro de cesantía del crédito y la plata que te
             // presta tu gente. Las partidas guardadas se leen sin seguro, sin repactación y sin préstamo.
             [121] = save => { },
+
+            // 122 → 123: la foto familiar de cada año (pantallas de tu familia). Las partidas guardadas se leen sin
+            // fotos: la del año que cumples se saca la primera semana que se juega.
+            [122] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

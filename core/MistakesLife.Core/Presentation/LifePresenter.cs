@@ -1584,7 +1584,7 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>La marca de quien ya vive por su cuenta (no con su familia).</summary>
-        private const string IndependentFlag = "vive_independiente";
+        private const string IndependentFlag = Life.HouseholdRules.IndependentFlag;
 
         private ProfileRowView Row(string id, string value, string detail) =>
             new ProfileRowView(id, T("ui.ficha." + id), value, detail);
@@ -2141,6 +2141,15 @@ namespace MistakesLife.Core.Presentation
 
             Session.ContinueWith(heirs[heirPosition].Id);
         }
+
+        /// <summary>Si en Pausa se puede terminar esta vida ahora (vivo y sin decisión pendiente).</summary>
+        public bool CanEndLife => Session.CanEndLife;
+
+        /// <summary>
+        /// Terminar esta vida desde Pausa: muere aquí, sin causa, y la pantalla pasa al legado
+        /// (seguir con un hijo) o al final (empezar otra vida); en ambos se puede volver al pasado.
+        /// </summary>
+        public void EndLife() => Session.EndLife();
 
         /// <summary>Líneas nuevas del diario desde la última vez que se pidieron.</summary>
         public IReadOnlyList<JournalLine> TakeNewJournal() =>

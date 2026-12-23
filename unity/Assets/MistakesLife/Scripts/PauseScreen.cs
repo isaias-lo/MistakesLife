@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Linq;
 using MistakesLife.Core.Presentation;
 using TMPro;
 using UnityEngine;
@@ -38,15 +39,30 @@ namespace MistakesLife.Unity
 
         public Action? ExitToMenu { get; set; }
 
+        /// <summary>Terminar esta vida (21-12-2026): la vida ya terminó en el núcleo; la pantalla de atrás pasa al legado o al final.</summary>
+        public Action? LifeEnded { get; set; }
+
+        /// <summary>Si Pausa muestra la pregunta de terminar esta vida en vez de las puertas.</summary>
+        private bool _askingEnd;
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         public void Show(LifePresenter presenter)
         {
             _presenter = presenter;
+            _askingEnd = false;
             SaveLife?.Invoke();
             Ensure();
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
+            Draw();
+        }
+
+        /// <summary>Abre Pausa directo en la pregunta de terminar esta vida (para las capturas).</summary>
+        public void ShowAskingEnd(LifePresenter presenter)
+        {
+            Show(presenter);
+            _askingEnd = true;
             Draw();
         }
 
@@ -69,6 +85,13 @@ namespace MistakesLife.Unity
             LifePresenter presenter = _presenter;
             UiFactory.Clear(_body);
             Top(presenter);
+            if (_askingEnd)
+            {
+                AskEnd(presenter);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+                return;
+            }
+
             Saved(presenter);
             Quick(presenter);
             Door(Icons.Settings, presenter.Text("ui.config.titulo"), presenter.Text("ui.pausa.config_linea"), true, () =>
@@ -86,8 +109,57 @@ namespace MistakesLife.Unity
                 Close();
                 ExitToMenu?.Invoke();
             });
+            EndDoor(presenter);
             LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
         }
+
+        /// <summary>
+        /// Terminar esta vida (Isaias, 21-12-2026, como With Life): la última puerta, la más quieta. Con una
+        /// decisión pendiente no se puede (primero se decide) y la puerta lo dice, apagada.
+        /// </summary>
+        private void EndDoor(LifePresenter presenter)
+        {
+            if (presenter.CanEndLife)
+            {
+                Door(Icons.History, presenter.Text("ui.pausa.terminar"), presenter.Text("ui.pausa.terminar_linea"), false, () =>
+                {
+                    _askingEnd = true;
+                    Draw();
+                });
+                return;
+            }
+
+            UiFactory.Label(_body, presenter.Text("ui.pausa.terminar_bloqueado"), TextSize.Note, Theme.MutedInk);
+        }
+
+        /// <summary>
+        /// La pregunta antes de terminar: qué pasa después (seguir con un hijo, empezar otra vida o volver al
+        /// pasado), sin causa ni enfermedad. "Seguir viviendo" es el botón amarillo; terminar lleva borde rojo.
+        /// </summary>
+        private void AskEnd(LifePresenter presenter)
+        {
+            RectTransform paper = UiFactory.Column(_body, "Terminar", 40, 20, Theme.Paper);
+            UiFactory.Label(paper, presenter.Text("ui.pausa.terminar_pregunta"), TextSize.Emphasis, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(paper, presenter.Text(presenter.Session.Heirs.Count > 0 || HasChildren(presenter)
+                ? "ui.pausa.terminar_con_hijos" : "ui.pausa.terminar_sin_hijos"), TextSize.Body, Theme.PaperInk);
+            UiFactory.Label(paper, presenter.Text("ui.pausa.terminar_pasado"), TextSize.Note, Theme.PaperMutedInk);
+            Pieces.Button(_body, presenter.Text("ui.pausa.terminar_no"), ButtonKind.Primary, () =>
+            {
+                Sounds.Play(Sound.PencilTap);
+                _askingEnd = false;
+                Draw();
+            });
+            Pieces.Button(_body, presenter.Text("ui.pausa.terminar_si"), ButtonKind.Urgent, () =>
+            {
+                presenter.EndLife();
+                _askingEnd = false;
+                Close();
+                LifeEnded?.Invoke();
+            });
+        }
+
+        private static bool HasChildren(LifePresenter presenter) =>
+            presenter.Session.World.ChildrenOf(presenter.Session.World.PlayerId).Any(c => c.IsAlive);
 
         /// <summary>Arriba, compacto: "Pausa", la línea de que el tiempo no avanza y la X para cerrar.</summary>
         private void Top(LifePresenter presenter)
