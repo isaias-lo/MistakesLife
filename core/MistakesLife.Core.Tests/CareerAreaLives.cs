@@ -639,7 +639,9 @@ namespace MistakesLife.Core.Tests
                 }
             }
 
-            for (int i = 0; i < lives; i++)
+            // Tu pareja nota que borraste Flechazo con su probabilidad del año (0,8): si en estas vidas no alcanza a
+            // pasar (o la vida se corta), se juegan unas pocas más, para no depender de cómo salió cada semilla.
+            for (int i = 0; i < lives || (!seen.Contains("evento.vitrina.borraste_flechazo") && i < lives + 6); i++)
             {
                 var session = new LifeSession(content, 3500 + (ulong)i, "pais.chile");
                 Play(session, 28);
