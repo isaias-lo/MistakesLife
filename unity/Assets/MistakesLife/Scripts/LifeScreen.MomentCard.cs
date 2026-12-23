@@ -298,6 +298,12 @@ namespace MistakesLife.Unity
             scrollSize.preferredHeight = Mathf.Max(LayoutUtility.GetPreferredHeight(body), MinCardHeight);
             scrollSize.flexibleHeight = 0f;
             LayoutRebuilder.ForceRebuildLayoutImmediate(frame);
+            if (keptScroll.HasValue)
+            {
+                // Ya en este cuadro, para que la carta no salte arriba y vuelva (nada parpadea).
+                body.anchoredPosition = new Vector2(0f, keptScroll.Value);
+            }
+
             StartCoroutine(ScrollToFirstChoice(body, viewport, firstChoice, keptScroll));
 
             if (arriving)
