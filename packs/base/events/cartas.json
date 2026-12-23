@@ -46,7 +46,8 @@
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.inteligencia += 1",
-          "persona.respeto += 2"
+          "persona.respeto += 2",
+          "jugador.felicidad -= 1"
         ]
       },
       {
@@ -137,7 +138,8 @@
         "efectos": [
           "persona.carino += 10",
           "jugador.felicidad += 1",
-          "plantar('semilla.carta.defendiste', persona)"
+          "plantar('semilla.carta.defendiste', persona)",
+          "jugador.salud -= 1"
         ]
       },
       {
@@ -260,7 +262,7 @@
         "tendencia": "(100 - jugador.responsabilidad) / 2 + 10",
         "efectos": [
           "jugador.energia += 2",
-          "jugador.desempeno -= 1"
+          "persona.respeto -= 1"
         ]
       }
     ]
@@ -459,7 +461,8 @@
         "texto": "opcion.carta.curso_online.no",
         "tendencia": "(100 - jugador.apertura) / 2",
         "efectos": [
-          "jugador.energia += 1"
+          "jugador.energia += 1",
+          "jugador.felicidad -= 1"
         ]
       }
     ]
@@ -541,7 +544,8 @@
         "icono": "😴",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
-          "jugador.energia += 4"
+          "jugador.energia += 4",
+          "jugador.felicidad -= 1"
         ]
       }
     ]
@@ -560,7 +564,8 @@
         "texto": "opcion.carta.vecino_herramienta.prestar",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
-          "persona.carino += 5"
+          "persona.carino += 5",
+          "jugador.dinero -= precio(4000)"
         ]
       },
       {
@@ -595,7 +600,8 @@
         "texto": "opcion.carta.pedir_opinion_jefe.no",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
-          "jugador.felicidad += 1"
+          "jugador.felicidad += 1",
+          "persona.respeto -= 1"
         ]
       }
     ]
@@ -702,7 +708,7 @@
         "texto": "opcion.carta.acto_colegio.ir",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
-          "jugador.desempeno -= 1",
+          "jugador.energia -= 2",
           "persona.carino += 8",
           "plantar('semilla.carta.acto_fuiste', persona)"
         ]
@@ -788,7 +794,8 @@
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 6",
-          "jugador.felicidad += 2"
+          "jugador.felicidad += 2",
+          "jugador.energia -= 2"
         ]
       },
       {

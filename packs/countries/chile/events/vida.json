@@ -60,7 +60,8 @@
         "icono": "😤",
         "tendencia": "100 - jugador.neuroticismo",
         "efectos": [
-          "jugador.felicidad += 1"
+          "jugador.felicidad += 1",
+          "jugador.energia -= 1"
         ]
       }
     ]
@@ -85,7 +86,8 @@
         "icono": "🧸",
         "tendencia": "jugador.apertura",
         "efectos": [
-          "jugador.felicidad += 2"
+          "jugador.felicidad += 2",
+          "jugador.energia -= 1"
         ]
       }
     ]
@@ -103,7 +105,8 @@
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.felicidad += 1",
-          "plantar('semilla.compartio_juguete')"
+          "plantar('semilla.compartio_juguete')",
+          "jugador.energia -= 1"
         ]
       },
       {
@@ -233,7 +236,8 @@
         "texto": "opcion.computador.jugar",
         "tendencia": "100 - jugador.apertura / 2",
         "efectos": [
-          "jugador.felicidad += 3"
+          "jugador.felicidad += 3",
+          "jugador.energia -= 2"
         ]
       },
       {
@@ -241,7 +245,8 @@
         "tendencia": "jugador.apertura / 2 + jugador.inteligencia / 3",
         "efectos": [
           "jugador.inteligencia += 3",
-          "jugador.marcar('le_gusta_programar')"
+          "jugador.marcar('le_gusta_programar')",
+          "jugador.energia -= 2"
         ]
       }
     ]
@@ -260,7 +265,8 @@
         "tendencia": "jugador.apertura / 2 + jugador.inteligencia / 3",
         "efectos": [
           "jugador.inteligencia += 2",
-          "jugador.marcar('le_gusta_programar')"
+          "jugador.marcar('le_gusta_programar')",
+          "jugador.energia -= 3"
         ]
       },
       {

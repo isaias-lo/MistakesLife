@@ -232,7 +232,8 @@
         "tendencia": "jugador.extraversion",
         "efectos": [
           "jugador.marcar('fue_marcha_orgullo')",
-          "jugador.felicidad += 6"
+          "jugador.felicidad += 6",
+          "jugador.energia -= 4"
         ]
       },
       {

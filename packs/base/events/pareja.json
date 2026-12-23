@@ -150,7 +150,8 @@
         "efectos": [
           "jugador.salir_con()",
           "persona.carino += 8",
-          "jugador.felicidad += 4"
+          "jugador.felicidad += 4",
+          "jugador.dinero -= precio(12000)"
         ]
       },
       {

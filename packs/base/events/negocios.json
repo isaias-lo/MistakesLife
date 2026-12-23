@@ -133,7 +133,8 @@
         "efectos": [
           "persona.carino += 5",
           "jugador.felicidad += 4",
-          "diario('diario.negocio.buen_mes')"
+          "diario('diario.negocio.buen_mes')",
+          "jugador.dinero -= precio(20000)"
         ]
       },
       {
@@ -142,7 +143,8 @@
         "efectos": [
           "persona.respeto += 3",
           "jugador.felicidad += 2",
-          "diario('diario.negocio.buen_mes')"
+          "diario('diario.negocio.buen_mes')",
+          "persona.carino -= 2"
         ]
       }
     ]

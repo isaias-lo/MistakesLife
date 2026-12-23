@@ -193,7 +193,8 @@
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.marcar('controla_salud')",
-          "jugador.salud += 2"
+          "jugador.salud += 2",
+          "jugador.energia -= 3"
         ]
       },
       {

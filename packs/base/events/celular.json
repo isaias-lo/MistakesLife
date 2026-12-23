@@ -155,7 +155,7 @@
         "texto": "opcion.celular.instante.crear",
         "icono": "📸",
         "tendencia": "30 + jugador.extraversion / 3",
-        "efectos": ["jugador.instalar_app('app.instante')", "persona.carino += 1"]
+        "efectos": ["jugador.instalar_app('app.instante')", "persona.carino += 1", "jugador.energia -= 1"]
       },
       {
         "texto": "opcion.celular.instante.no",
