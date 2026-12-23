@@ -71,9 +71,10 @@ namespace MistakesLife.Unity
 
         /// <summary>La foto de la pieza con esos objetos de la escena (vacío: la pieza de antes).</summary>
         /// <param name="bed">La cama de la foto: la de adulto en la invalidez, la de una plaza de niño en "Tu pieza" de tu familia.</param>
-        public Texture Get(IReadOnlyList<string> sceneIds, string bed = "mueble.cama_adulto")
+        /// <param name="withTable">Sin la mesa (tu pieza de niño), la cama queda al centro de la foto.</param>
+        public Texture Get(IReadOnlyList<string> sceneIds, string bed = "mueble.cama_adulto", bool withTable = true)
         {
-            string key = bed + "#" + string.Join("|", sceneIds);
+            string key = bed + "#" + withTable + "#" + string.Join("|", sceneIds);
             if (_done.TryGetValue(key, out RenderTexture? photo))
             {
                 return photo;
@@ -93,8 +94,16 @@ namespace MistakesLife.Unity
             var table = new GameObject("Mesa").transform;
             table.SetParent(holder, false);
             table.localPosition = TableSpot;
-            Models.Place(kit, table, "mueble.mesa", k =>
-                k.Box("Mesa", new Vector3(0f, 0.4f, 0f), new Vector3(1.4f, 0.08f, 0.9f), Palette.Wood));
+            if (withTable)
+            {
+                Models.Place(kit, table, "mueble.mesa", k =>
+                    k.Box("Mesa", new Vector3(0f, 0.4f, 0f), new Vector3(1.4f, 0.08f, 0.9f), Palette.Wood));
+            }
+            else
+            {
+                // Sin mesa, la pieza se corre para que la cama quede donde mira la cámara.
+                holder.localPosition = new Vector3(LookAt.x - 0.2f, 0f, 0f);
+            }
 
             foreach (string id in sceneIds)
             {

@@ -245,19 +245,21 @@ namespace MistakesLife.Unity
             }
 
             StartPage(presenter.Text("ui.familia.pieza.titulo"), () => DrawHome(null));
-            Pieces.CaptionPhoto(_body, RoomPhotos.Get(new[] { "escena.casa.camarote" }, "mueble.cama"), room.SharedWith, RoomPhotoHeight);
+            Pieces.CaptionPhoto(_body, RoomPhotos.Get(new[] { "escena.casa.camarote" }, "mueble.cama", withTable: false), room.SharedWith, RoomPhotoHeight);
             UiFactory.Label(_body, room.Home, TextSize.Body, Theme.MutedInk);
 
             // Quién duerme dónde: tú abajo, tu hermano mayor arriba, como en el boceto.
             RectTransform row = Pieces.SideRow(_body, 560, 8);
             int you = presenter.FamilyTree().Yours.First(n => n.IsYou).PersonId;
-            Pieces.FamilyNode(row, Faces.Of(presenter, you), false, presenter.Text("ui.familia.pieza.tu_cama"), string.Empty, string.Empty, true, null, true, null);
+            Pieces.FamilyNode(row, Faces.Of(presenter, you), false, presenter.Text("ui.familia.pieza.tu"), string.Empty,
+                presenter.Text("ui.familia.pieza.abajo"), true, null, true, null);
             int order = 1;
             foreach (FamilyNodeView node in room.Roommates)
             {
                 int id = node.PersonId;
+                string bed = presenter.Text(order == 1 ? "ui.familia.pieza.arriba" : "ui.familia.pieza.tambien");
                 RectTransform card = Pieces.FamilyNode(row, Faces.Of(presenter, id), false, node.Name, node.Relation,
-                    presenter.Text("ui.familia.pieza.su_cama", node.Name), node.Blood, null, false, () =>
+                    bed, node.Blood, null, false, () =>
                     {
                         Sounds.Play(Sound.PageTurn);
                         Close();

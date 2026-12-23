@@ -44,9 +44,11 @@
   "ui.familia.pieza.viven": "viven {0}",
   "ui.familia.pieza.con": "La compartes con {0}",
   "ui.familia.pieza.propia": "Pieza solo para ti: cuando alguien se vaya de la casa o te mudes",
-  "ui.familia.pieza.tu_cama": "Tu cama",
-  "ui.familia.pieza.su_cama": "La cama de {0}",
   "ui.familia.pieza.mes": "Este mes en tu pieza",
   "ui.familia.pieza.puerta": "Tu pieza",
-  "ui.familia.pieza.puerta.nota": "La compartes con {0}"
+  "ui.familia.pieza.puerta.nota": "La compartes con {0}",
+  "ui.familia.pieza.tu": "Tú",
+  "ui.familia.pieza.abajo": "Cama de abajo",
+  "ui.familia.pieza.arriba": "Cama de arriba",
+  "ui.familia.pieza.tambien": "Duerme en tu pieza"
 }
