@@ -491,6 +491,9 @@ namespace MistakesLife.Core.Characters
         /// <summary>La última casa que te remataron por no pagar el dividendo (D7b-3d), con su liquidación, o null.</summary>
         public Economy.HomeForeclosureRecord? ForeclosedHome { get; set; }
 
+        /// <summary>La plata que te prestó tu gente para ponerte al día con el dividendo (D7b-3d-3), o null si no debes.</summary>
+        public Economy.HomeLoan? HomeLoan { get; set; }
+
         /// <summary>Lo que hicieron con su último celular robado (D8-E2b), o null si nunca entraron a sus apps.</summary>
         public Night.FraudCase? Fraud { get; set; }
 

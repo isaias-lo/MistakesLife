@@ -12,6 +12,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.vecino.feria.conversar",
+        "icono": "🗣️",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 3",
         "efectos": [
           "persona.carino += 3",
@@ -21,6 +22,7 @@
       },
       {
         "texto": "opcion.chile.vecino.feria.saludar",
+        "icono": "👋",
         "tendencia": "40",
         "efectos": [
           "persona.carino += 1"
@@ -28,6 +30,7 @@
       },
       {
         "texto": "opcion.chile.vecino.feria.seguir",
+        "icono": "🏃",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": [
           "persona.carino -= 1"

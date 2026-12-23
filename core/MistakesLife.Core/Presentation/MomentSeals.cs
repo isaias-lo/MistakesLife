@@ -34,7 +34,7 @@ namespace MistakesLife.Core.Presentation
             ("dinero", Money), ("notaria", Money), ("junta_accionistas", Money), ("juzgado", Money),
             ("salud.", Health), ("comision_medica", Health),
             ("barrio.", Street), ("calle", Street), ("cancha", Street), ("casino", Street), ("plaza", Street),
-            ("paradero", Street), ("micro", Street), ("carrete", Street), ("bar", Street),
+            ("paradero", Street), ("micro", Street), ("carrete", Street), ("bar", Street), ("chile.fonda", Street),
         };
 
         /// <summary>El sello de un lugar ("lugar.trabajo" → "pega"), o null si no tiene.</summary>

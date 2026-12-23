@@ -142,6 +142,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.apodo.parar",
+        "icono": "✋",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 3",
         "efectos": [
           "persona.carino += 8",
@@ -152,6 +153,7 @@
       },
       {
         "texto": "opcion.colegio.apodo.nombre",
+        "icono": "🙂",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 5"
@@ -159,6 +161,7 @@
       },
       {
         "texto": "opcion.colegio.apodo.gritar",
+        "icono": "📣",
         "tendencia": "(100 - jugador.amabilidad) / 3 + jugador.extraversion / 4",
         "efectos": [
           "persona.carino -= 8",
@@ -178,6 +181,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.grupo.hablar",
+        "icono": "🗣️",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.respeto += 5",
@@ -186,6 +190,7 @@
       },
       {
         "texto": "opcion.colegio.grupo.hacer",
+        "icono": "📝",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.carino += 3",
@@ -196,6 +201,7 @@
       },
       {
         "texto": "opcion.colegio.grupo.acusar",
+        "icono": "👩‍🏫",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.carino -= 6",
@@ -280,6 +286,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.cumpleanos.cantar",
+        "icono": "🎤",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 3",
         "efectos": [
           "persona.carino += 5",
@@ -288,6 +295,7 @@
       },
       {
         "texto": "opcion.colegio.cumpleanos.regalo",
+        "icono": "🖍️",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 8"
@@ -295,6 +303,7 @@
       },
       {
         "texto": "opcion.colegio.cumpleanos.torta",
+        "icono": "🍰",
         "tendencia": "30",
         "efectos": [
           "persona.carino += 1"
@@ -655,6 +664,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.aniversario.si",
+        "icono": "🎭",
         "tendencia": "jugador.extraversion / 2 + jugador.apertura / 4",
         "efectos": [
           "persona.carino += 6",
@@ -664,6 +674,7 @@
       },
       {
         "texto": "opcion.colegio.aniversario.ayudar",
+        "icono": "✂️",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 4"
@@ -671,6 +682,7 @@
       },
       {
         "texto": "opcion.colegio.aniversario.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.carino -= 2"

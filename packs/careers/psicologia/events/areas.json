@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.psicologia.crisis_madrugada",
+    "lugar": "lugar.casa",
     "carta": true,
     "condiciones": "jugador.area == 'carrera.psicologia.area.clinica'",
     "probabilidad_anual": 0.25,
@@ -18,7 +19,8 @@
         "texto": "opcion.psicologia.crisis_madrugada.protocolo",
         "tendencia": "50",
         "efectos": [
-          "jugador.desempeno += 2"
+          "jugador.desempeno += 2",
+          "jugador.felicidad -= 2"
         ]
       }
     ]
@@ -138,7 +140,8 @@
         "texto": "opcion.psicologia.mediar_equipo.escuchar",
         "tendencia": "jugador.amabilidad",
         "efectos": [
-          "jugador.desempeno += 5"
+          "jugador.desempeno += 5",
+          "jugador.energia -= 4"
         ]
       },
       {
@@ -254,6 +257,7 @@
   },
   {
     "id": "evento.psicologia.especializarse",
+    "lugar": "lugar.trabajo",
     "importante": true,
     "veces_maximas": 3,
     "condiciones": "jugador.area != nada && jugador.tiene('trabaja_psicologia') && jugador.meses_en_cargo >= 12",

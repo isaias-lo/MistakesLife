@@ -173,6 +173,7 @@
   },
   {
     "id": "evento.mama_encuentra_fuente",
+    "lugar": "lugar.casa",
     "semilla": "semilla.fuente_escondida",
     "condiciones": "semilla('semilla.fuente_escondida').testigo != nada",
     "opciones": [
@@ -277,6 +278,7 @@
     "opciones": [
       {
         "texto": "opcion.rutina.video_companero.reenviar",
+        "icono": "📤",
         "tendencia": "(100 - jugador.amabilidad) / 3 + jugador.extraversion / 5",
         "efectos": [
           "jugador.felicidad += 1",
@@ -285,11 +287,13 @@
       },
       {
         "texto": "opcion.rutina.video_companero.salir",
+        "icono": "🚪",
         "tendencia": "jugador.neuroticismo / 4",
         "efectos": []
       },
       {
         "texto": "opcion.rutina.video_companero.borrar",
+        "icono": "🗑️",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.felicidad -= 1",
@@ -300,6 +304,7 @@
   },
   {
     "id": "evento.citan_apoderado_video",
+    "lugar": "lugar.colegio",
     "semilla": "semilla.video_reenviado",
     "condiciones": "jugador.madre != nada && jugador.edad < 18",
     "opciones": [

@@ -22,5 +22,16 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>La cobranza o el juicio por el dividendo (desde la versión 115), o null.</summary>
         public HomeForeclosureData? Foreclosure { get; set; }
+
+        /// <summary>Repactar y el seguro de cesantía del crédito (desde la versión 120).</summary>
+        public int? RescheduledWeek { get; set; }
+
+        public int? RescheduleAskedWeek { get; set; }
+
+        public int? InsuredSince { get; set; }
+
+        public int? InsuranceClaimWeek { get; set; }
+
+        public int InsurancePaid { get; set; }
     }
 }

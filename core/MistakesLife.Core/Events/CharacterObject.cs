@@ -281,6 +281,9 @@ namespace MistakesLife.Core.Events
                 case "casa_en_juicio":
                     // D7b-3d-2: el banco ya lo demandó por el dividendo y la casa aún no se remata (el aviso sobre la mesa).
                     return Value.FromBool(_character.Home?.Foreclosure is Economy.HomeForeclosure lawsuit && lawsuit.Sued && !lawsuit.Auctioned);
+                case "prestamo_casa":
+                    // D7b-3d-3: lo que le debe a quien le prestó para ponerse al día con el dividendo, en pesos de hoy.
+                    return Value.FromNumber((double)Economy.HomeLoanRules.Owed(((EventScope)scope).World, _character));
                 case "puede_pagar_atrasados_casa":
                     return Value.FromBool(Economy.HomeForeclosureRules.CanCatchUp(((EventScope)scope).Content, _character));
                 case "atrasados_casa":
@@ -2083,6 +2086,18 @@ namespace MistakesLife.Core.Events
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador." + method);
                     Economy.HomeForeclosureRules.CatchUp(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "devolver_prestamo_casa":
+                    // D7b-3d-3 (idea 7): le devuelve todo a quien le prestó para la casa; si no le alcanza, nada.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Economy.HomeLoanRules.Repay(((EventScope)scope).World, _character);
+                    return Value.Null;
+                case "olvidar_prestamo_casa":
+                    // D7b-3d-3 (idea 7): no le devuelve (o se lo perdonan): la deuda con esa persona se cierra.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Economy.HomeLoanRules.Forget(_character);
                     return Value.Null;
                 case "remate_responder":
                     // D7b-3d: cierra el momento de la cobranza o el remate que esperaba.

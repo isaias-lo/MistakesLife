@@ -806,6 +806,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.seguro_banco_oferta.contratar",
+        "icono": "🛡️",
         "tendencia": "10 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.contratar('servicio.seguro_banco.apoyo')",
@@ -814,6 +815,7 @@
       },
       {
         "texto": "opcion.chile.seguro_banco_oferta.no",
+        "icono": "🙅",
         "tendencia": "40 + jugador.responsabilidad / 4",
         "efectos": []
       }

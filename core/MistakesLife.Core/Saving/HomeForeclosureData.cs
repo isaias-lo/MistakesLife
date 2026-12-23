@@ -30,5 +30,8 @@ namespace MistakesLife.Core.Saving
         public int StepWeek { get; set; }
 
         public int? HandoverWeek { get; set; }
+
+        /// <summary>A quiénes les pediste plata y te dijeron que no (desde la versión 120), o null.</summary>
+        public System.Collections.Generic.List<int>? AskedIds { get; set; }
     }
 }
