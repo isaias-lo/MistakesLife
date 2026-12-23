@@ -115,6 +115,7 @@ namespace MistakesLife.Core.Presentation
             }
 
             string? seal = MomentSeals.Of(definition.Place);
+            string appId = pending.EventId.StartsWith("evento.vitrina.", StringComparison.Ordinal) ? Devices.AppStoreRules.CardApp(player) ?? definition.App ?? string.Empty : definition.App ?? string.Empty;
             return new MomentCardView
             {
                 Seal = seal != null ? T("ui.carta.sello." + seal) : string.Empty,
@@ -128,7 +129,9 @@ namespace MistakesLife.Core.Presentation
                 FreeTime = FreeTime() is FreeTimeView free ? Text("ui.carta.tiempo_libre", free.Left) : string.Empty,
                 AllowsRule = monthCount == null && view.AllowsRule,
                 Photo = NightPhotoCard(world, definition, person),
-                AppId = pending.EventId.StartsWith("evento.vitrina.", StringComparison.Ordinal) ? Devices.AppStoreRules.CardApp(player) ?? definition.App ?? string.Empty : definition.App ?? string.Empty,
+                AppId = appId,
+                AppBrand = appId.Length > 0 ? CardAppBrand(appId) : string.Empty,
+                AppImitates = Session.Content.App(appId)?.Imitates ?? string.Empty,
                 Choices = choices,
             };
         }
@@ -225,6 +228,13 @@ namespace MistakesLife.Core.Presentation
                 }
 
                 // Ponerte al día con el dividendo (D7b-3d): el precio es lo que debes hoy, y lo bueno, que se acaba el cobro.
+                if (e.StartsWith("jugador.devolver_prestamo_casa(", StringComparison.Ordinal))
+                {
+                    // D7b-3d-3: devolverle a quien te prestó para la casa cuesta lo que le debes.
+                    price += Economy.HomeLoanRules.Owed(Session.World, Session.World.Player);
+                    continue;
+                }
+
                 if (e.StartsWith("jugador.pagar_atrasados_casa(", StringComparison.Ordinal))
                 {
                     price += Economy.HomeForeclosureRules.ToCatchUp(Session.Content, Session.World.Player);

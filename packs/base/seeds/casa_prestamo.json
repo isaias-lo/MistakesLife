@@ -1,0 +1,10 @@
+[
+  {
+    "id": "semilla.te_prestaron_casa",
+    "tipo": "ambigua",
+    "fuerza": 95,
+    "vence_anios": 3,
+    "dormir_min_semanas": 26,
+    "condiciones": "semilla('semilla.te_prestaron_casa').testigo != nada && jugador.prestamo_casa > 0"
+  }
+]

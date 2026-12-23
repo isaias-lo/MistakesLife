@@ -3273,6 +3273,8 @@ namespace MistakesLife.Core.Content
                 // Vitrina parte 3: la respuesta de tu mamá al pedirle permiso la anota el núcleo.
                 yield return new KeyValuePair<string, string>(Devices.AppStoreRules.PermissionYesJournal, "núcleo (Vitrina)");
                 yield return new KeyValuePair<string, string>(Devices.AppStoreRules.PermissionNoJournal, "núcleo (Vitrina)");
+                yield return new KeyValuePair<string, string>(Devices.AppStoreRules.FakeStolenJournal, "núcleo (Vitrina)");
+                yield return new KeyValuePair<string, string>(Devices.AppStoreRules.FakeWarnedJournal, "núcleo (Vitrina)");
             }
 
             foreach (DiagnosisDefinition diagnosis in _diagnoses.Values)
@@ -3885,6 +3887,32 @@ namespace MistakesLife.Core.Content
                             if (foreclosure.Law != null)
                             {
                                 yield return new KeyValuePair<string, string>(foreclosure.Law, $"país {country.Id}");
+                            }
+
+                            // D7b-3d-3: las salidas (repactar, el seguro de cesantía y la plata de tu gente).
+                            var exits = new List<string>();
+                            if (foreclosure.Reschedule != null)
+                            {
+                                exits.AddRange(new[] { Economy.MortgageRescheduleRules.RescheduledJournal, Economy.MortgageRescheduleRules.RefusedJournal });
+                            }
+
+                            if (foreclosure.Insurance != null)
+                            {
+                                exits.AddRange(new[]
+                                {
+                                    Economy.MortgageInsuranceRules.ContractedJournal, Economy.MortgageInsuranceRules.PaysJournal, Economy.MortgageInsuranceRules.LapsedJournal,
+                                    Economy.MortgageInsuranceRules.PremiumMovement, Economy.MortgageInsuranceRules.PaysMovement,
+                                });
+                            }
+
+                            if (foreclosure.AskPeople != null)
+                            {
+                                exits.AddRange(new[] { Economy.HomeLoanRules.LentJournal, Economy.HomeLoanRules.LoanMovement, Economy.HomeLoanRules.RepayMovement });
+                            }
+
+                            foreach (string key in exits)
+                            {
+                                yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                             }
                         }
 

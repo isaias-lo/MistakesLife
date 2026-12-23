@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.garzon.aviso",
+    "lugar": "lugar.calle",
     "condiciones": "jugador.tiene('buscando_trabajo') && (jugador.busca_en == nada || jugador.busca_en == 'cualquier_trabajo') && (!jugador.titulado || jugador.semanas_buscando >= 26) && jugador.edad >= 18 && jugador.edad < 62",
     "peso": 40,
     "enfriamiento_semanas": 30,
@@ -282,14 +283,16 @@
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.conocer('colega')",
-          "jugador.felicidad += 2"
+          "jugador.felicidad += 2",
+          "jugador.energia -= 2"
         ]
       },
       {
         "texto": "opcion.garzon.cliente_fijo.servir",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
-          "jugador.dinero += precio(5000)"
+          "jugador.dinero += precio(5000)",
+          "jugador.felicidad -= 1"
         ]
       }
     ]

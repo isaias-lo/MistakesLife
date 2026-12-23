@@ -22,5 +22,13 @@
     "vence_anios": 1,
     "dormir_min_semanas": 4,
     "condiciones": "jugador.tiene('vitrina.desconectado')"
+  },
+  {
+    "id": "semilla.vitrina.app_falsa",
+    "tipo": "negativa",
+    "fuerza": 100,
+    "vence_anios": 1,
+    "dormir_min_semanas": 1,
+    "condiciones": "jugador.tiene('victima.app_falsa')"
   }
 ]

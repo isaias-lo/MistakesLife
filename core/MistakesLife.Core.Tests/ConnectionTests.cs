@@ -18,7 +18,7 @@ namespace MistakesLife.Core.Tests
     public class ConnectionTests
     {
         /// <summary>Momentos sin lugar que había el 29-11-2026. Al arreglar huecos, baja este número; nunca lo subas.</summary>
-        private const int MaxPendingMomentsWithoutPlace = 241;
+        private const int MaxPendingMomentsWithoutPlace = 142;
 
         /// <summary>Líneas del diario sin correo, mensaje ni capítulo que había el 29-11-2026. Solo baja.</summary>
         private const int MaxPendingJournalWithoutNotice = 192;

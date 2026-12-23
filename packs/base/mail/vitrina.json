@@ -1,3 +1,5 @@
 [
-  { "id": "correo.personal.instante_cuenta_cerrada", "remitente": "remitente.instante", "tema": "personal", "al_anotar": ["diario.vitrina.cuenta_cerrada"] }
+  {"id": "correo.personal.instante_cuenta_cerrada", "remitente": "remitente.instante", "tema": "personal", "al_anotar": ["diario.vitrina.cuenta_cerrada"]},
+  {"id": "correo.banco.app_falsa_robo", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.vitrina.app_falsa_robo"]},
+  {"id": "correo.banco.app_falsa_aviso", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.vitrina.app_falsa_aviso"]}
 ]

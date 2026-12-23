@@ -139,6 +139,7 @@
     "opciones": [
       {
         "texto": "opcion.pega.error.avisar",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.respeto += 5",
@@ -149,6 +150,7 @@
       },
       {
         "texto": "opcion.pega.error.arreglar",
+        "icono": "🤫",
         "tendencia": "jugador.responsabilidad / 3 + (100 - jugador.extraversion) / 4",
         "efectos": [
           "jugador.salud -= 1"
@@ -156,6 +158,7 @@
       },
       {
         "texto": "opcion.pega.error.dejar",
+        "icono": "🙈",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.desempeno -= 4",
@@ -348,6 +351,7 @@
     "opciones": [
       {
         "texto": "opcion.pega.domingo.mandar",
+        "icono": "💻",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.respeto += 3",
@@ -357,6 +361,7 @@
       },
       {
         "texto": "opcion.pega.domingo.manana",
+        "icono": "⏰",
         "tendencia": "jugador.responsabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
           "persona.respeto += 1"
@@ -364,6 +369,7 @@
       },
       {
         "texto": "opcion.pega.domingo.visto",
+        "icono": "👀",
         "tendencia": "(100 - jugador.amabilidad) / 3 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "persona.confianza -= 3",
@@ -387,6 +393,7 @@
     "opciones": [
       {
         "texto": "opcion.pega.bano.preguntar",
+        "icono": "🫂",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "persona.carino += 8",
@@ -396,6 +403,7 @@
       },
       {
         "texto": "opcion.pega.bano.ofrecer",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 3"
@@ -403,6 +411,7 @@
       },
       {
         "texto": "opcion.pega.bano.salir",
+        "icono": "🙈",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 1"
@@ -425,6 +434,7 @@
     "opciones": [
       {
         "texto": "opcion.pega.pelambre.seguir",
+        "icono": "🗣️",
         "tendencia": "(100 - jugador.amabilidad) / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.confianza += 3",
@@ -433,6 +443,7 @@
       },
       {
         "texto": "opcion.pega.pelambre.cortar",
+        "icono": "✋",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino -= 2",
@@ -441,6 +452,7 @@
       },
       {
         "texto": "opcion.pega.pelambre.escuchar",
+        "icono": "👂",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.confianza += 1"

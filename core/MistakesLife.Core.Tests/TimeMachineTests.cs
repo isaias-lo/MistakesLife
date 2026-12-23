@@ -452,8 +452,12 @@ namespace MistakesLife.Core.Tests
             // de tu mamá o tu papá, gente con nombre que sigue en cada foto) sumó ~11 % en promedio al medirla
             // antes de N17 (de 382 a 425 KB en las vidas 1 a 6); esta queda en unos 512 KB.
             // Las enfermedades comunes (parte 1) suman su línea en la ficha, sus licencias y sus correos.
+            // Con el lugar de 99 momentos que no lo tenían (hilo de pantallas sin vida, 21-12-2026) la
+            // vida cambia: el lugar decide qué parte de la vida es cada momento (lo que te detiene el
+            // tiempo) y los de la pega ya no pasan con licencia. Esta vida pasó de llegar a los 85 con
+            // 71 personas (351 KB) a morir a los 75 con 157 (579 KB): no es lo que pesa el lugar, es otra vida.
             // El tope deja margen para el contenido nuevo sin dejar que se dispare.
-            Assert.True(bytes < 560_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
+            Assert.True(bytes < 620_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
         }
 
         [Fact]

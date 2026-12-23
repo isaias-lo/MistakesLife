@@ -102,7 +102,16 @@ namespace MistakesLife.Core.Devices
 
                 character.Instante ??= new InstantAccount(world.Journal.Count);
                 ForgetOldOffers(world, character.Instante);
-                OfferForJournal(world, _content, character);
+                if (character.HasFlag(AppStoreRules.NoPhotosFlag(AppId)))
+                {
+                    // Le negó las fotos a la app (Vitrina parte 3, idea 5): no puede subir ninguna.
+                    character.Instante.JournalCursor = world.Journal.Count;
+                }
+                else
+                {
+                    OfferForJournal(world, _content, character);
+                }
+
                 Like(world, character, random);
             }
         }
