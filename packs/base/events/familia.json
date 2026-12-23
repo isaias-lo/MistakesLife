@@ -4,14 +4,14 @@
     "lugar": "lugar.casa",
     "importante": true,
     "con": "pareja",
-    "condiciones": "(jugador.vive_con_pareja || (jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 104)) && jugador.sexo != persona.sexo && jugador.edad >= 22 && jugador.hijos < 3 && !jugador.tiene('buscando_hijo') && !jugador.tiene('no_quiere_hijos') && ((jugador.sexo == 'femenino' && jugador.edad <= 42) || (jugador.sexo == 'masculino' && persona.edad <= 42))",
+    "condiciones": "(jugador.vive_con_pareja || (jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 104)) && jugador.sexo != persona.sexo && jugador.edad >= 22 && jugador.hijos < 3 && !jugador.tiene('buscando_hijo') && !jugador.embarazo && !jugador.tiene('no_quiere_hijos') && ((jugador.sexo == 'femenino' && jugador.edad <= 42) || (jugador.sexo == 'masculino' && persona.edad <= 42))",
     "probabilidad_anual": 0.4,
     "enfriamiento_semanas": 52,
     "opciones": [
       {
         "texto": "opcion.conversar_hijos.queremos",
         "efectos": [
-          "jugador.marcar('buscando_hijo')"
+          "jugador.buscar_hijo()"
         ]
       },
       {
@@ -34,14 +34,16 @@
   },
   {
     "id": "evento.nace_hijo",
-    "condiciones": "(jugador.vive_con_pareja || jugador.etapa_pareja == 'pololeo') && jugador.tiene('buscando_hijo') && jugador.pareja != nada && jugador.sexo != jugador.pareja.sexo && ((jugador.sexo == 'femenino' && jugador.edad <= 44) || (jugador.sexo == 'masculino' && jugador.pareja.edad <= 44))",
-    "probabilidad_anual": 0.6,
+    "fecha": "embarazo",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "condiciones": "jugador.embarazo_paso == 'parto' && jugador.embarazo_decidido != 'adopcion'",
     "dia_clave": true,
     "tono": "buena",
     "efectos": [
-      "jugador.tener_hijo()",
-      "jugador.desmarcar('buscando_hijo')",
-      "jugador.felicidad += 15"
+      "jugador.dar_a_luz()",
+      "jugador.felicidad += 15",
+      "persona.carino += 5"
     ],
     "variantes": [
       "evento.nace_hijo.2",
@@ -50,32 +52,224 @@
   },
   {
     "id": "evento.embarazo_no_planificado",
-    "condiciones": "(jugador.vive_con_pareja || jugador.etapa_pareja == 'pololeo') && jugador.pareja != nada && jugador.sexo != jugador.pareja.sexo && !jugador.tiene('buscando_hijo') && ((jugador.sexo == 'femenino' && jugador.edad >= 18 && jugador.edad <= 44) || (jugador.sexo == 'masculino' && jugador.pareja.edad >= 18 && jugador.pareja.edad <= 44))",
-    "probabilidad_anual": 0.03,
+    "fecha": "embarazo",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "condiciones": "jugador.embarazo_paso == 'noticia' && !jugador.embarazo_buscado",
     "dia_clave": true,
     "variantes": [
       "evento.embarazo_no_planificado.2"
     ],
     "opciones": [
       {
-        "texto": "opcion.embarazo_no_planificado.alegria",
+        "texto": "opcion.embarazo_no_planificado.tener",
+        "icono": "👶",
+        "tendencia": "40 + jugador.amabilidad / 3",
         "efectos": [
-          "jugador.tener_hijo()",
-          "jugador.felicidad += 5"
+          "jugador.noticia_embarazo()",
+          "jugador.decidir_embarazo('tener')",
+          "persona.carino += 3",
+          "jugador.felicidad += 2"
         ]
       },
       {
-        "texto": "opcion.embarazo_no_planificado.cuesta",
+        "texto": "opcion.embarazo_no_planificado.adopcion",
+        "icono": "🏛️",
+        "tendencia": "1",
         "efectos": [
-          "jugador.tener_hijo()",
-          "jugador.felicidad -= 5"
+          "jugador.noticia_embarazo()",
+          "jugador.decidir_embarazo('adopcion')",
+          "jugador.felicidad -= 6"
         ]
       },
       {
         "texto": "opcion.embarazo_no_planificado.interrumpir",
+        "icono": "🩺",
         "condiciones": "ley('ley.aborto') == 'a_peticion'",
+        "tendencia": "10 + (100 - jugador.amabilidad) / 6",
         "efectos": [
-          "jugador.felicidad -= 2"
+          "jugador.noticia_embarazo()",
+          "jugador.decidir_embarazo('interrumpir')",
+          "jugador.felicidad -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.embarazo_no_planificado.ella",
+        "icono": "🤝",
+        "condiciones": "!jugador.lleva_embarazo",
+        "tendencia": "20 + jugador.amabilidad / 4",
+        "efectos": [
+          "jugador.noticia_embarazo()",
+          "jugador.decidir_embarazo('ella')",
+          "persona.confianza += 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.embarazo.positivo",
+    "fecha": "embarazo",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "condiciones": "jugador.embarazo_paso == 'noticia' && jugador.embarazo_buscado",
+    "dia_clave": true,
+    "tono": "buena",
+    "opciones": [
+      {
+        "texto": "opcion.embarazo.positivo.contar",
+        "icono": "📣",
+        "tendencia": "30 + jugador.extraversion / 2",
+        "efectos": [
+          "jugador.noticia_embarazo()",
+          "jugador.felicidad += 8",
+          "persona.carino += 3",
+          "jugador.gastar_tiempo_libre(1)"
+        ]
+      },
+      {
+        "texto": "opcion.embarazo.positivo.esperar",
+        "icono": "🤫",
+        "tendencia": "30 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.noticia_embarazo()",
+          "jugador.felicidad += 5",
+          "jugador.energia -= 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.embarazo.perdida",
+    "fecha": "embarazo",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "dificil": "salud",
+    "condiciones": "jugador.embarazo_paso == 'perdida'",
+    "dia_clave": true,
+    "tono": "grave",
+    "opciones": [
+      {
+        "texto": "opcion.embarazo.perdida.juntos",
+        "icono": "🫂",
+        "tendencia": "35 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.perder_embarazo()",
+          "jugador.felicidad -= 12",
+          "persona.carino += 4"
+        ]
+      },
+      {
+        "texto": "opcion.embarazo.perdida.mama",
+        "icono": "💬",
+        "condiciones": "jugador.madre != nada && jugador.madre.vivo",
+        "tendencia": "20 + jugador.extraversion / 4",
+        "efectos": [
+          "jugador.perder_embarazo()",
+          "jugador.felicidad -= 10",
+          "jugador.madre.carino += 3",
+          "jugador.gastar_tiempo_libre(1)"
+        ]
+      },
+      {
+        "texto": "opcion.embarazo.perdida.guardar",
+        "icono": "😶",
+        "tendencia": "15 + jugador.neuroticismo / 3 + (100 - jugador.extraversion) / 5",
+        "efectos": [
+          "jugador.perder_embarazo()",
+          "jugador.felicidad -= 18",
+          "persona.confianza -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.embarazo.parto_adopcion",
+    "fecha": "embarazo",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "condiciones": "jugador.embarazo_paso == 'parto' && jugador.embarazo_decidido == 'adopcion'",
+    "dia_clave": true,
+    "tono": "grave",
+    "efectos": [
+      "jugador.dar_a_luz()",
+      "jugador.felicidad -= 8",
+      "persona.carino += 2"
+    ]
+  },
+  {
+    "id": "evento.hablar_hijos",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "a_pedido": {
+      "texto": "accion.pareja.hablar_hijos",
+      "por_ano": "si(jugador.tiene('buscando_hijo') || jugador.tiene('no_quiere_hijos'), 0.02, 0.08 + jugador.amabilidad / 1000)"
+    },
+    "condiciones": "jugador.edad >= 18 && jugador.pareja != nada && jugador.sexo != persona.sexo && !jugador.embarazo && jugador.etapa_pareja != 'saliendo'",
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.hablar_hijos.ahora",
+        "icono": "👶",
+        "tendencia": "30 + jugador.amabilidad / 4",
+        "efectos": [
+          "jugador.hablar_hijos('ahora')"
+        ]
+      },
+      {
+        "texto": "opcion.hablar_hijos.despues",
+        "icono": "⏳",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.hablar_hijos('despues')"
+        ]
+      },
+      {
+        "texto": "opcion.hablar_hijos.nunca",
+        "icono": "🚫",
+        "tendencia": "10 + (100 - jugador.amabilidad) / 5",
+        "efectos": [
+          "jugador.hablar_hijos('nunca')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.embarazo.un_ano_buscando",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "condiciones": "jugador.tiene('buscando_hijo') && jugador.meses_buscando >= 12 && !jugador.tiene('fertilidad.aviso_un_ano') && !jugador.embarazo",
+    "probabilidad_anual": 1,
+    "dia_clave": true,
+    "opciones": [
+      {
+        "texto": "opcion.embarazo.un_ano.seguir",
+        "icono": "❤️",
+        "tendencia": "35 + jugador.extraversion / 5",
+        "efectos": [
+          "jugador.marcar('fertilidad.aviso_un_ano')",
+          "jugador.energia -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.embarazo.un_ano.medica",
+        "icono": "🩺",
+        "tendencia": "25 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.marcar('fertilidad.aviso_un_ano')",
+          "jugador.marcar('fertilidad.consultar')",
+          "diario('diario.fertilidad.consultar')",
+          "jugador.gastar_tiempo_libre(1)"
+        ]
+      },
+      {
+        "texto": "opcion.embarazo.un_ano.pausa",
+        "icono": "⏸️",
+        "tendencia": "15 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.marcar('fertilidad.aviso_un_ano')",
+          "jugador.dejar_de_buscar_hijo()",
+          "jugador.felicidad -= 3",
+          "jugador.energia += 4"
         ]
       }
     ]
@@ -102,7 +296,7 @@
           "persona.rencor += 20",
           "persona.carino -= 15",
           "jugador.terminar_pareja()",
-          "jugador.desmarcar('buscando_hijo')",
+          "jugador.dejar_de_buscar_hijo()",
           "jugador.desmarcar('buscando_adopcion')",
           "jugador.desmarcar('no_quiere_hijos')",
           "jugador.felicidad -= 10"

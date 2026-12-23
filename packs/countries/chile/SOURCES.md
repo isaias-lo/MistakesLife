@@ -967,3 +967,18 @@ Lo que pasa si te roban el celular y entran a tus apps. Bocetos aprobados por Is
 - Sesiones al mes: GES 2 (cupos del Cesfam), bono y particular 4. Cuánto avanza cada sesión (6 de 100), cuánto frena cada causa que sigue (2) y cuánto suma contarle a tu gente (1): estimación para que una terapia dure entre 6 meses y un año, como en las guías.
 - Cuánto sube la depresión con la tristeza (×3 con 3 meses tristes, ×6 con 6), el umbral de felicidad 35 y que el aviso salga desde 2 meses: estimación a partir de Cuijpers y Smit (2004).
 - Edad de las psicólogas (27 a 55 años) y la nota de sus pacientes (de 3 a 5 estrellas según su amabilidad): estimación.
+
+## Embarazo y fertilidad (D8-5a, 23-12-2026, `packs/base/salud/fertilidad.json`, `packs/base/events/familia.json`)
+
+La biología va en el paquete base porque es igual en todos los países; la ley (aborto) sale de `ley.aborto` de cada país.
+
+- Probabilidad de embarazo por mes según la edad de quien se embaraza (`por_mes`): 25-30 % entre los 20 y los primeros 30, menos de 10 % a los 40 (ACOG, Female Age-Related Fertility Decline, 2014/2022) y Dunson y otros (2002), "Changes with age in the level and duration of fertility in the menstrual cycle", Human Reproduction 17(5): 1399-1403.
+- Pérdida del embarazo según la edad (`perdida`): Magnus y otros (2019), "Role of maternal age and pregnancy history in risk of miscarriage", BMJ 364: l869 (Noruega, 421.201 embarazos): 10-11 % entre los 20 y los 34, 17 % a los 35-39, 33 % a los 40-44, 53 % desde los 45.
+- Una de cada seis personas tiene infertilidad en su vida (`infertil` 0,17): OMS, Infertility prevalence estimates 1990-2021 (2023).
+- Interrumpir el embarazo: Chile, tres causales (Ley 21.030), así que la carta ofrece tenerlo o darlo en adopción; Argentina, a pedido hasta la semana 14 (Ley 27.610).
+- Depresión después de una pérdida (`causa.perdida_embarazo`): Farren y otros (2016), "Post-traumatic stress, anxiety and depression following miscarriage or ectopic pregnancy", BMJ Open 6: e011864.
+
+**ESTIMACIONES (por confirmar):**
+- Que el método falle en un año en una pareja estable (`falla_metodo_anual` 0,04): mezcla de métodos con uso típico (CDC: pastillas 7 %, condón 13 %, DIU menos de 1 %); falta el dato de qué métodos usan las parejas en Chile.
+- Cuánto baja cada mes la probabilidad en una pareja con dificultad (`factor_infertil` 0,1), cuánto sube la depresión tras una pérdida (×2 por medio año) y qué decide tu pareja cuando dices "tú decides" (más amable y más estable, más ganas de tenerlo).
+- Lo que quiere tu pareja al hablar de tener hijos: según su personalidad, sus hijos y su edad, con algo de azar propio de esa persona.

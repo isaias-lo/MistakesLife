@@ -58,6 +58,8 @@
   "causa.tristeza.bien": "Andas de buen ánimo.",
   "causa.tristeza_larga": "La tristeza ya te dura más de medio año.",
   "causa.tristeza_larga.bien": "La tristeza no se te ha quedado pegada.",
+  "causa.perdida_embarazo": "Perdiste un embarazo hace poco.",
+  "causa.perdida_embarazo.bien": "No cargas una pérdida reciente.",
   "causa.soledad": "No tienes pareja ni amigos cerca.",
   "causa.soledad.bien": "Tienes gente cerca.",
   "causa.estres_reciente": "Hace poco tuviste estrés y ansiedad.",

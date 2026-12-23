@@ -509,6 +509,15 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public int SadMonths { get; set; }
 
+        /// <summary>El embarazo de la pareja en curso (D8-5a), aunque se embarace la pareja, o null. Ver <see cref="Health.FertilityRules"/>.</summary>
+        public Pregnancy? Pregnancy { get; set; }
+
+        /// <summary>Desde cuándo busca un hijo con su pareja sin embarazo (D8-5a), o null si no busca.</summary>
+        public GameDate? TryingSince { get; set; }
+
+        /// <summary>Cuándo perdió su último embarazo (D8-5a, idea 87), o null si nunca.</summary>
+        public GameDate? LastPregnancyLoss { get; set; }
+
         /// <summary>
         /// Cuentas del mes que no alcanzó a pagar y que no cubrió una línea de crédito (D6-2d), en
         /// dinero de hoy: se pagan al empezar el mes siguiente, con su recargo.

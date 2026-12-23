@@ -202,6 +202,12 @@ namespace MistakesLife.Core.Saving
         /// <summary>Sus terapias con psicóloga (desde la versión 120).</summary>
         public List<TherapyData>? Therapies { get; set; }
 
+        public PregnancyData? Pregnancy { get; set; }
+
+        public int? TryingSinceWeek { get; set; }
+
+        public int? LastPregnancyLossWeek { get; set; }
+
         /// <summary>Lo que espera de su última noche afuera (desde la versión 98), o null si nada.</summary>
         public string? NightStep { get; set; }
 

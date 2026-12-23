@@ -166,6 +166,9 @@ namespace MistakesLife.Core.Content
         /// <summary>Cómo funcionan las licencias médicas en ese país (D8-2a), o null si todavía no las tiene.</summary>
         public SickLeaveRulesDefinition? SickLeaveRules(string countryId) => _sickLeaveRules.Find(r => r.CountryId == countryId);
 
+        /// <summary>Cómo se llega a un embarazo y cómo sigue (D8-5a, packs/base/salud/), o null si los paquetes no lo traen.</summary>
+        public FertilityDefinition? Fertility { get; private set; }
+
         /// <summary>Cómo funciona la terapia con psicóloga en ese país (D8-4a), o null si su paquete no la trae.</summary>
         public TherapyRulesDefinition? TherapyRules(string countryId) => _therapyRules.Find(r => r.CountryId == countryId);
 
@@ -678,6 +681,18 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            if (file.Fertility != null)
+            {
+                if (Fertility != null)
+                {
+                    _errors.Add(new ContentError(sourceName, "las reglas del embarazo (fertilidad) ya vienen en otro archivo."));
+                }
+                else
+                {
+                    Fertility = file.Fertility;
+                }
+            }
+
             if (file.Therapy != null)
             {
                 file.Therapy.PackId = packId;
@@ -1064,6 +1079,11 @@ namespace MistakesLife.Core.Content
             {
                 rules.CountryId = countryOfPack.TryGetValue(rules.PackId, out string? countryId) ? countryId : null;
                 ValidateDisabilityRules(rules);
+            }
+
+            if (Fertility != null)
+            {
+                ValidateFertility(Fertility);
             }
 
             foreach (TherapyRulesDefinition rules in _therapyRules)
@@ -4621,6 +4641,38 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        private void ValidateFertility(FertilityDefinition rules)
+        {
+            const string where = "fertilidad (salud/)";
+            foreach (var table in new[] { ("por_mes", rules.MonthlyChance), ("perdida", rules.LossChance) })
+            {
+                if (table.Item2.Count == 0)
+                {
+                    _errors.Add(new ContentError(where, table.Item1 + " necesita al menos una edad."));
+                }
+
+                for (int i = 0; i < table.Item2.Count; i++)
+                {
+                    FertilityAgeRate rate = table.Item2[i];
+                    if (rate.Value < 0 || rate.Value > 1 || (i > 0 && rate.UpToAge <= table.Item2[i - 1].UpToAge))
+                    {
+                        _errors.Add(new ContentError(where, $"{table.Item1}: cada edad va de menor a mayor y su valor entre 0 y 1."));
+                    }
+                }
+            }
+
+            if (rules.Infertile < 0 || rules.Infertile > 1 || rules.MethodFailurePerYear < 0 || rules.MethodFailurePerYear > 1
+                || rules.InfertileFactor < 0 || rules.InfertileFactor > 1)
+            {
+                _errors.Add(new ContentError(where, "infertil, factor_infertil y falla_metodo_anual van entre 0 y 1."));
+            }
+
+            if (rules.NewsWeeks <= 0 || rules.LossWeeks <= rules.NewsWeeks || rules.BirthWeeks <= rules.LossWeeks)
+            {
+                _errors.Add(new ContentError(where, "semanas_noticia < semanas_perdida < semanas_parto."));
+            }
+        }
+
         private void ValidateTherapyRules(TherapyRulesDefinition rules)
         {
             string where = "terapia del paquete " + rules.PackId;
@@ -5393,7 +5445,7 @@ namespace MistakesLife.Core.Content
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.NightDate}\", \"{EventDefinition.FlechazoDate}\", \"{EventDefinition.JobMeetingDate}\" o \"{EventDefinition.WillDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.NightDate}\", \"{EventDefinition.FlechazoDate}\", \"{EventDefinition.JobMeetingDate}\", \"{EventDefinition.WillDate}\" o \"{EventDefinition.PregnancyDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;

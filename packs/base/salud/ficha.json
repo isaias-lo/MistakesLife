@@ -218,6 +218,11 @@
           "por": 2.0
         },
         {
+          "id": "causa.perdida_embarazo",
+          "si": "jugador.semanas_desde_perdida != nada && jugador.semanas_desde_perdida < 26",
+          "por": 2.0
+        },
+        {
           "id": "causa.duelo",
           "si": "jugador.en_duelo",
           "por": 2.5

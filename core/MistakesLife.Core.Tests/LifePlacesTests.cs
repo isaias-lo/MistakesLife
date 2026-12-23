@@ -90,14 +90,24 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void HacerUnaAccion_SubeSusVecesDelMes()
         {
-            LifeSession session = Played(7, 30);
-            var presenter = new LifePresenter(session);
-            LifeDoView? rest = presenter.LifePlaces().Places.SelectMany(p => p.Rows)
-                .FirstOrDefault(r => r.Kind == LifeDoView.ActionKind && r.Times != null && r.CanAfford);
+            // La primera de varias vidas de 30 años que tenga una acción que se cuenta y le alcance la plata.
+            LifePresenter? presenter = null;
+            LifeDoView? rest = null;
+            foreach (ulong seed in new ulong[] { 7, 8, 9, 10, 11 })
+            {
+                presenter = new LifePresenter(Played(seed, 30));
+                rest = presenter.LifePlaces().Places.SelectMany(p => p.Rows)
+                    .FirstOrDefault(r => r.Kind == LifeDoView.ActionKind && r.Times != null && r.CanAfford);
+                if (rest != null)
+                {
+                    break;
+                }
+            }
+
             Assert.NotNull(rest);
             string before = rest!.Times!;
 
-            presenter.DoAction(rest.Id, rest.PersonId);
+            presenter!.DoAction(rest.Id, rest.PersonId);
 
             LifeDoView? after = presenter.LifePlaces().Places.SelectMany(p => p.Rows).FirstOrDefault(r => r.Id == rest.Id && r.PersonId == rest.PersonId);
             Assert.True(after == null || after.Times != before);

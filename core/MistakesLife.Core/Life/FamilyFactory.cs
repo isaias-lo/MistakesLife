@@ -320,11 +320,17 @@ namespace MistakesLife.Core.Life
         /// padre o madre, sus dos apellidos. Su personalidad es mitad herencia y
         /// mitad propia (ver <see cref="Personality.Inherit"/>).
         /// </summary>
-        public static Character CreateChild(World world, ContentDatabase content, Character parent)
+        public static Character CreateChild(World world, ContentDatabase content, Character parent) => CreateChild(world, content, parent, null);
+
+        /// <summary>
+        /// Igual, pero con la otra mamá o papá dada (D8-5a: si se separaron durante el embarazo, la guagua es de
+        /// quien la esperaba, no de la pareja nueva). Sin <paramref name="otherParent"/>, es la pareja viva.
+        /// </summary>
+        public static Character CreateChild(World world, ContentDatabase content, Character parent, Character? otherParent)
         {
             Check(world, content, parent);
-            Character? other = null;
-            if (parent.PartnerId.HasValue && world.TryGetCharacter(parent.PartnerId.Value, out Character? partner) && partner.IsAlive)
+            Character? other = otherParent;
+            if (other == null && parent.PartnerId.HasValue && world.TryGetCharacter(parent.PartnerId.Value, out Character? partner) && partner.IsAlive)
             {
                 other = partner;
             }

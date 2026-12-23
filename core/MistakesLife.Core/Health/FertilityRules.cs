@@ -1,0 +1,352 @@
+using System;
+using System.Linq;
+using MistakesLife.Core.Characters;
+using MistakesLife.Core.Content;
+using MistakesLife.Core.Life;
+using MistakesLife.Core.Randomness;
+using MistakesLife.Core.Time;
+using MistakesLife.Core.Worlds;
+
+namespace MistakesLife.Core.Health
+{
+    /// <summary>
+    /// Embarazo y fertilidad (D8-5a). Un hijo nunca aparece de la nada (regla de Isaias del 21-12-2026): llega
+    /// porque la pareja lo busca (<see cref="StartTrying"/>, después de hablarlo) o, en una pareja estable, porque
+    /// el método falló. La edad de quien se embaraza pesa como en la vida real, una de cada seis parejas tiene
+    /// dificultad, a veces el embarazo se pierde, y con uno que no buscaban la pareja decide qué hacer según la
+    /// ley del país. Cada paso (la noticia, la pérdida, el parto) es un momento con <c>"fecha": "embarazo"</c>.
+    /// </summary>
+    public static class FertilityRules
+    {
+        /// <summary>La marca de quien busca un hijo con su pareja.</summary>
+        public const string TryingFlag = "buscando_hijo";
+
+        /// <summary>La marca de una pareja con dificultad para embarazarse (se decide al empezar a buscar).</summary>
+        public const string HardFlag = "fertilidad.dificil";
+
+        /// <summary>La marca de que ya se decidió si la pareja tiene dificultad.</summary>
+        public const string DecidedFlag = "fertilidad.decidida";
+
+        /// <summary>La marca de quien dejó de cuidarse con su pareja estable (el método ya no protege).</summary>
+        public const string NotCarefulFlag = "no_se_cuidan";
+
+        /// <summary>La marca de quien no quiere tener hijos.</summary>
+        public const string NoChildrenFlag = "no_quiere_hijos";
+
+        /// <summary>La marca de quien ya recibió el aviso de un año buscando (vuelve a 0 al embarazarse).</summary>
+        public const string WarnedFlag = "fertilidad.aviso_un_ano";
+
+        public const string NewsStep = "noticia";
+        public const string LossStep = "perdida";
+        public const string BirthStep = "parto";
+
+        /// <summary>Qué tanto la pareja quiere hijos al hablarlo: ahora, más adelante o nunca.</summary>
+        public const string WantNow = "ahora";
+        public const string WantLater = "despues";
+        public const string WantNever = "nunca";
+
+        /// <summary>Lo que se decide con un embarazo que no buscaban.</summary>
+        public const string KeepDecision = "tener";
+        public const string AdoptionDecision = "adopcion";
+        public const string EndDecision = "interrumpir";
+        public const string PartnerDecides = "ella";
+
+        /// <summary>Las reglas del embarazo (packs/base/salud/), o null si los paquetes no las traen.</summary>
+        public static FertilityDefinition? Rules(ContentDatabase content) => content.Fertility;
+
+        /// <summary>La pareja viva del jugador, o null.</summary>
+        public static Character? Partner(World world, Character player) =>
+            player.PartnerId.HasValue && world.TryGetCharacter(player.PartnerId.Value, out Character? partner) && partner.IsAlive ? partner : null;
+
+        /// <summary>
+        /// Quién se embarazaría en la pareja: la mujer, si la pareja es de un hombre y una mujer; null si no hay
+        /// pareja o es del mismo sexo (con donante e in vitro llega en D8-5b).
+        /// </summary>
+        public static Character? Carrier(World world, Character player)
+        {
+            Character? partner = Partner(world, player);
+            if (partner == null || partner.Sex == player.Sex)
+            {
+                return null;
+            }
+
+            return player.Sex == Sex.Female ? player : partner;
+        }
+
+        /// <summary>Si la pareja ya está estable: viven juntos, o pololean hace un año o más.</summary>
+        public static bool StableCouple(World world, Character player) =>
+            CoupleRules.LivesWithPartner(world, player)
+            || (CoupleRules.Stage(player) == CoupleStage.Steady && CoupleRules.WeeksInStage(world, player) >= GameDate.WeeksPerYear);
+
+        /// <summary>Las semanas que lleva el embarazo, o null si no hay.</summary>
+        public static int? WeeksPregnant(World world, Character player) =>
+            player.Pregnancy == null ? (int?)null : world.Date.WeeksSince(player.Pregnancy.Conceived);
+
+        /// <summary>El paso del embarazo que toca esta semana (<see cref="NewsStep"/>, <see cref="LossStep"/> o <see cref="BirthStep"/>), o null.</summary>
+        public static string? Step(World world, ContentDatabase content, Character player)
+        {
+            Pregnancy? pregnancy = player.Pregnancy;
+            FertilityDefinition? rules = Rules(content);
+            if (pregnancy == null || rules == null)
+            {
+                return null;
+            }
+
+            int weeks = world.Date.WeeksSince(pregnancy.Conceived);
+            if (!pregnancy.Told)
+            {
+                return weeks >= rules.NewsWeeks ? NewsStep : null;
+            }
+
+            if (pregnancy.Loss.HasValue)
+            {
+                return pregnancy.Loss.Value.TotalWeeks <= world.Date.TotalWeeks ? LossStep : null;
+            }
+
+            return weeks >= rules.BirthWeeks ? BirthStep : null;
+        }
+
+        /// <summary>Si esta semana toca un momento del embarazo.</summary>
+        public static bool IsDue(World world, ContentDatabase content, Character player) => Step(world, content, player) != null;
+
+        /// <summary>Probabilidad de embarazo en un mes buscando, según la edad de quien se embaraza y si la pareja tiene dificultad.</summary>
+        public static double MonthlyChance(World world, FertilityDefinition rules, Character player, Character carrier)
+        {
+            int age = carrier.AgeInYears(world.Date);
+            if (age < rules.MinimumAge)
+            {
+                return 0;
+            }
+
+            double chance = FertilityDefinition.ForAge(rules.MonthlyChance, age);
+            return player.HasFlag(HardFlag) ? chance * rules.InfertileFactor : chance;
+        }
+
+        /// <summary>Probabilidad en un mes de que el método falle en una pareja estable que se cuida.</summary>
+        public static double MethodFailurePerMonth(FertilityDefinition rules) => 1 - Math.Pow(1 - rules.MethodFailurePerYear, 1.0 / 12);
+
+        /// <summary>
+        /// Una vez al mes: si la pareja busca, o es estable (y el método puede fallar o no se cuidan), quizás
+        /// queda embarazada. Devuelve true si empezó un embarazo.
+        /// </summary>
+        public static bool Month(World world, ContentDatabase content, Character player)
+        {
+            FertilityDefinition? rules = Rules(content);
+            if (player.HasFlag(TryingFlag) && !player.TryingSince.HasValue)
+            {
+                // Guardados de antes de D8-5a: buscaban sin fecha; empiezan a contar desde hoy.
+                player.TryingSince = world.Date;
+            }
+
+            Character? carrier = Carrier(world, player);
+            if (rules == null || carrier == null || player.Pregnancy != null)
+            {
+                return false;
+            }
+
+            double chance;
+            if (player.HasFlag(TryingFlag) || (player.HasFlag(NotCarefulFlag) && StableCouple(world, player)))
+            {
+                chance = MonthlyChance(world, rules, player, carrier);
+            }
+            else if (StableCouple(world, player) && carrier.AgeInYears(world.Date) >= rules.MinimumAge
+                && FertilityDefinition.ForAge(rules.MonthlyChance, carrier.AgeInYears(world.Date)) > 0)
+            {
+                chance = MethodFailurePerMonth(rules);
+            }
+            else
+            {
+                return false;
+            }
+
+            GameRandom random = world.Random.Fork("fertilidad." + player.Id + "." + world.Date.TotalWeeks);
+            if (chance <= 0 || !random.Chance(chance))
+            {
+                return false;
+            }
+
+            Conceive(world, content, player, carrier, random);
+            return true;
+        }
+
+        /// <summary>Empieza un embarazo: decide con el azar de la partida si se perderá, según la edad.</summary>
+        public static void Conceive(World world, ContentDatabase content, Character player, Character carrier, GameRandom random)
+        {
+            FertilityDefinition rules = Rules(content) ?? throw new InvalidOperationException("Los paquetes no traen las reglas del embarazo (salud/fertilidad).");
+            Character? partner = Partner(world, player);
+            bool lost = random.Chance(FertilityDefinition.ForAge(rules.LossChance, carrier.AgeInYears(world.Date)));
+            int? other = carrier.Id == player.Id ? partner?.Id : player.Id;
+            player.Pregnancy = new Pregnancy(carrier.Id, other, world.Date, player.HasFlag(TryingFlag), lost ? world.Date.AddWeeks(rules.LossWeeks) : (GameDate?)null);
+            player.ClearFlag(WarnedFlag);
+        }
+
+        /// <summary>Empiezan a buscar un hijo: la primera vez se decide, con el azar de la partida, si la pareja tiene dificultad.</summary>
+        public static void StartTrying(World world, ContentDatabase content, Character player)
+        {
+            player.SetFlag(TryingFlag);
+            player.ClearFlag(NoChildrenFlag);
+            if (!player.TryingSince.HasValue)
+            {
+                player.TryingSince = world.Date;
+            }
+
+            FertilityDefinition? rules = Rules(content);
+            if (rules != null && !player.HasFlag(DecidedFlag))
+            {
+                player.SetFlag(DecidedFlag);
+                if (world.Random.Fork("fertilidad.dificil." + player.Id).Chance(rules.Infertile))
+                {
+                    player.SetFlag(HardFlag);
+                }
+            }
+        }
+
+        /// <summary>Dejan de buscar (terminan, deciden esperar).</summary>
+        public static void StopTrying(Character player)
+        {
+            player.ClearFlag(TryingFlag);
+            player.TryingSince = null;
+        }
+
+        /// <summary>Los meses que llevan buscando sin embarazo, o 0.</summary>
+        public static int MonthsTrying(World world, Character player) =>
+            player.TryingSince.HasValue && player.Pregnancy == null ? world.Date.WeeksSince(player.TryingSince.Value) * 12 / GameDate.WeeksPerYear : 0;
+
+        /// <summary>
+        /// Lo que siente tu pareja sobre tener hijos, según quién es (amable y extrovertida, más ganas; con
+        /// hijos o mayor, menos) y un poco de azar propio de esa persona, siempre igual en la misma partida.
+        /// </summary>
+        public static string PartnerWish(World world, Character player, Character partner)
+        {
+            Personality p = partner.Personality;
+            double score = 40 + (p.Agreeableness / 4.0) + (p.Extraversion / 8.0) - (p.Neuroticism / 8.0)
+                - (12 * world.ChildrenOf(partner.Id).Count(c => c.IsAlive)) - Math.Max(0, partner.AgeInYears(world.Date) - 38) * 3
+                + world.Random.Fork("fertilidad.ganas." + partner.Id + "." + (world.Date.TotalWeeks / GameDate.WeeksPerYear)).NextInt(-15, 16);
+            if (!StableCouple(world, player))
+            {
+                score -= 20;
+            }
+
+            return score >= 60 ? WantNow : score >= 30 ? WantLater : WantNever;
+        }
+
+        /// <summary>
+        /// Hablar de tener hijos (idea J): tú dices lo que quieres y tu pareja contesta lo que siente. Si los dos
+        /// quieren ahora, empiezan a buscar. Si tú no quieres, queda la marca de que no quieres hijos (y no buscan).
+        /// Anota en el diario lo que dijo tu pareja. Devuelve lo que contestó.
+        /// </summary>
+        public static string Talk(World world, ContentDatabase content, Character player, string wish)
+        {
+            if (wish != WantNow && wish != WantLater && wish != WantNever)
+            {
+                throw new ArgumentException($"Hablar de tener hijos: '{wish}' no se entiende (usa 'ahora', 'despues' o 'nunca').", nameof(wish));
+            }
+
+            Character partner = Partner(world, player) ?? throw new InvalidOperationException("Para hablar de tener hijos hace falta una pareja.");
+            string answer = PartnerWish(world, player, partner);
+            if (wish == WantNow && answer == WantNow)
+            {
+                StartTrying(world, content, player);
+            }
+            else if (wish == WantNever)
+            {
+                player.SetFlag(NoChildrenFlag);
+                StopTrying(player);
+            }
+            else
+            {
+                StopTrying(player);
+            }
+
+            world.WriteJournal(player.Id, "diario.hijos.pareja." + answer);
+            return answer;
+        }
+
+        /// <summary>
+        /// Qué hacen con un embarazo que no buscaban (idea I): tenerlo, tenerlo y darlo en adopción o, donde la
+        /// ley lo permite a pedido, interrumpirlo. Con <see cref="PartnerDecides"/> decide quien está embarazada,
+        /// según quién es. Devuelve lo que quedó decidido.
+        /// </summary>
+        public static string Decide(World world, ContentDatabase content, Character player, string decision, bool endAllowed)
+        {
+            Pregnancy pregnancy = player.Pregnancy ?? throw new InvalidOperationException("No hay ningún embarazo que decidir.");
+            if (decision == PartnerDecides)
+            {
+                world.TryGetCharacter(pregnancy.CarrierId, out Character? carrier);
+                double keep = carrier == null ? 0.8 : 0.55 + (carrier.Personality.Agreeableness / 400.0) + (StableCouple(world, player) ? 0.1 : 0);
+                GameRandom random = world.Random.Fork("fertilidad.decide." + player.Id + "." + world.Date.TotalWeeks);
+                decision = random.Chance(Math.Min(0.95, keep)) ? KeepDecision : endAllowed ? EndDecision : AdoptionDecision;
+            }
+
+            switch (decision)
+            {
+                case KeepDecision:
+                case AdoptionDecision:
+                    pregnancy.Decision = decision;
+                    world.WriteJournal(player.Id, "diario.embarazo." + decision);
+                    return decision;
+                case EndDecision:
+                    if (!endAllowed)
+                    {
+                        throw new InvalidOperationException("La ley de este país no permite interrumpir el embarazo a pedido.");
+                    }
+
+                    player.Pregnancy = null;
+                    world.WriteJournal(player.Id, "diario.embarazo.interrumpido");
+                    return decision;
+                default:
+                    throw new ArgumentException($"Decidir el embarazo: '{decision}' no se entiende.", nameof(decision));
+            }
+        }
+
+        /// <summary>Pasa la noticia: el test sale positivo. Si lo buscaban, se anota en el diario.</summary>
+        public static void Tell(World world, Character player)
+        {
+            Pregnancy pregnancy = player.Pregnancy ?? throw new InvalidOperationException("No hay ningún embarazo.");
+            pregnancy.Told = true;
+            world.WriteJournal(player.Id, pregnancy.Planned ? "diario.embarazo.positivo" : "diario.embarazo.no_buscado");
+        }
+
+        /// <summary>Se pierde el embarazo (idea 87): sin culpa, con duelo. Si lo buscaban, siguen buscando.</summary>
+        public static void Lose(World world, Character player)
+        {
+            if (player.Pregnancy == null)
+            {
+                return;
+            }
+
+            player.Pregnancy = null;
+            player.LastPregnancyLoss = world.Date;
+            world.WriteJournal(player.Id, "diario.embarazo.perdida");
+        }
+
+        /// <summary>
+        /// Nace la guagua. Si la dieron en adopción, otra familia la cría y no entra a la tuya. Después dejan de
+        /// buscar hasta que lo vuelvan a hablar. Devuelve el hijo o la hija, o null si la dieron en adopción.
+        /// </summary>
+        public static Character? GiveBirth(World world, ContentDatabase content, Character player)
+        {
+            Pregnancy pregnancy = player.Pregnancy ?? throw new InvalidOperationException("No hay ningún embarazo.");
+            player.Pregnancy = null;
+            StopTrying(player);
+            if (pregnancy.Decision == AdoptionDecision)
+            {
+                world.WriteJournal(player.Id, "diario.embarazo.dio_en_adopcion");
+                return null;
+            }
+
+            Character? other = pregnancy.OtherParentId.HasValue && pregnancy.CarrierId == player.Id
+                ? Find(world, pregnancy.OtherParentId.Value)
+                : Find(world, pregnancy.CarrierId);
+            Character child = FamilyFactory.CreateChild(world, content, player, other);
+            world.WriteJournal(player.Id, child.Sex == Sex.Female ? "diario.nace_hija" : "diario.nace_hijo");
+            return child;
+        }
+
+        /// <summary>Las semanas desde la última pérdida de un embarazo, o null si nunca.</summary>
+        public static int? WeeksSinceLoss(World world, Character player) =>
+            player.LastPregnancyLoss.HasValue ? world.Date.WeeksSince(player.LastPregnancyLoss.Value) : (int?)null;
+
+        private static Character? Find(World world, int id) => world.TryGetCharacter(id, out Character? person) ? person : null;
+    }
+}

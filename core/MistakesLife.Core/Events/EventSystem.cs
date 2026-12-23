@@ -311,7 +311,7 @@ namespace MistakesLife.Core.Events
             return false;
         }
 
-        private static bool IsDateThisWeek(World world, EventDefinition ev, Character player) =>
+        private bool IsDateThisWeek(World world, EventDefinition ev, Character player) =>
             ev.FixedDayOfYear.HasValue && world.Date.ContainsDayOfYear(ev.FixedDayOfYear.Value) || ev.OnBirthday
             || (ev.OnAppointment && Health.HealthPlaceRules.IsDue(world, player))
             || (ev.OnSickLeaveRejected && Health.SickLeaveRules.CanAppeal(player))
@@ -324,6 +324,7 @@ namespace MistakesLife.Core.Events
             || (ev.OnJobMeeting && Economy.JobMeetingRules.IsDue(world, player))
             || (ev.OnFlechazoDate && FlechazoRules.IsDue(world, player))
             || (ev.OnWillSigning && Economy.WillRules.IsDue(world, player))
+            || (ev.OnPregnancyStep && Health.FertilityRules.IsDue(world, Content, player))
             || (ev.OnStockCrash && Economy.StockMarketRules.CrashedNow(world, player))
             || (ev.OnStockEmployerEvent && Economy.StockMarketRules.EmployerEventNow(world, player) != null)
             || (ev.OnStockMeeting && Economy.StockMeetingRules.InPersonNow(world, player) != null)

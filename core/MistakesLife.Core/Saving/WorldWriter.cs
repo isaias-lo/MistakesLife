@@ -669,6 +669,13 @@ namespace MistakesLife.Core.Saving
                     Sessions = t.Sessions, Progress = t.Progress, EndWeek = t.End?.TotalWeeks, EndReason = t.EndReason,
                     Months = t.Months.Count == 0 ? null : t.Months.Select(m => new[] { m.Date.TotalWeeks, m.Sessions, m.Mood }).ToList(),
                 }).ToList(),
+                Pregnancy = c.Pregnancy == null ? null : new PregnancyData
+                {
+                    CarrierId = c.Pregnancy.CarrierId, OtherParentId = c.Pregnancy.OtherParentId, ConceivedWeek = c.Pregnancy.Conceived.TotalWeeks,
+                    Planned = c.Pregnancy.Planned, LossWeek = c.Pregnancy.Loss?.TotalWeeks, Told = c.Pregnancy.Told, Decision = c.Pregnancy.Decision,
+                },
+                TryingSinceWeek = c.TryingSince?.TotalWeeks,
+                LastPregnancyLossWeek = c.LastPregnancyLoss?.TotalWeeks,
                 NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
                 NightRide = c.NightRide.Length == 0 ? null : c.NightRide,
                 LandlordReview = c.LandlordReview.Length == 0 ? null : c.LandlordReview,
