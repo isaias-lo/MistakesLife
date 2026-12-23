@@ -1,5 +1,6 @@
 #nullable enable
 
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Presentation;
@@ -297,7 +298,7 @@ namespace MistakesLife.Unity
             scrollSize.preferredHeight = Mathf.Max(LayoutUtility.GetPreferredHeight(body), MinCardHeight);
             scrollSize.flexibleHeight = 0f;
             LayoutRebuilder.ForceRebuildLayoutImmediate(frame);
-            ScrollToFirstChoice(body, viewport, firstChoice, keptScroll);
+            StartCoroutine(ScrollToFirstChoice(body, viewport, firstChoice, keptScroll));
 
             if (arriving)
             {
@@ -689,28 +690,40 @@ namespace MistakesLife.Unity
         /// <summary>
         /// Si la primera respuesta no se ve entera sin bajar (texto largo, recorte con foto), la carta
         /// baja sola lo justo para mostrarla: arriba queda lo de menos (cuándo, el dado, lo que tienes).
-        /// Al rearmarla por tocar otra respuesta, vuelve a donde la dejaste.
+        /// Al rearmarla por tocar otra respuesta, vuelve a donde la dejaste. Se mide un cuadro después,
+        /// con la carta ya armada por Unity (antes las medidas aún no son las finales).
         /// </summary>
-        private static void ScrollToFirstChoice(RectTransform body, RectTransform viewport, int firstChoice, float? keptScroll)
+        private IEnumerator ScrollToFirstChoice(RectTransform body, RectTransform viewport, int firstChoice, float? keptScroll)
         {
-            float room = Mathf.Max(0f, LayoutUtility.GetPreferredHeight(body) - viewport.rect.height);
+            yield return null;
+            if (body == null || viewport == null)
+            {
+                yield break; // La carta ya se cerró.
+            }
+
+            Canvas.ForceUpdateCanvases();
+            float room = Mathf.Max(0f, body.rect.height - viewport.rect.height);
             if (keptScroll.HasValue)
             {
                 body.anchoredPosition = new Vector2(0f, Mathf.Clamp(keptScroll.Value, 0f, room));
-                return;
+                yield break;
             }
 
             if (firstChoice >= body.childCount)
             {
-                return;
+                yield break;
             }
 
-            RectTransform choice = (RectTransform)body.GetChild(firstChoice);
-            float choiceBottom = -(choice.localPosition.y + choice.rect.yMin);
-            float hidden = choiceBottom + ChoicePeekMargin - viewport.rect.height;
+            var corners = new Vector3[4];
+            ((RectTransform)body.GetChild(firstChoice)).GetWorldCorners(corners);
+            float choiceBottom = corners[0].y;
+            viewport.GetWorldCorners(corners);
+            float viewBottom = corners[0].y;
+            float scale = Mathf.Max(viewport.lossyScale.y, 0.0001f);
+            float hidden = (viewBottom - choiceBottom) / scale + ChoicePeekMargin;
             if (hidden > 0f)
             {
-                body.anchoredPosition = new Vector2(0f, Mathf.Min(hidden, room));
+                body.anchoredPosition = new Vector2(0f, Mathf.Min(body.anchoredPosition.y + hidden, room));
             }
         }
 
