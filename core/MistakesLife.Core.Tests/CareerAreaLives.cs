@@ -666,7 +666,17 @@ namespace MistakesLife.Core.Tests
                 session.UninstallApp("app.instante");
                 session.UninstallApp("app.flechazo");
                 int before = world.EventHistory.Count;
-                PlayUntilWeek(session, 29 * GameDate.WeeksPerYear);
+                // La pareja lo nota con 80 % al año: se juega año a año, hasta 3 años, hasta que salga
+                // (con un solo año, 2 vidas fallaban 1 de cada 25 veces según cómo cayera el azar).
+                for (int age = 29; age <= 31; age++)
+                {
+                    PlayUntilWeek(session, age * GameDate.WeeksPerYear);
+                    if (world.EventHistory.Skip(before).Any(r => r.EventId == "evento.vitrina.borraste_flechazo"))
+                    {
+                        break;
+                    }
+                }
+
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
             }
 
