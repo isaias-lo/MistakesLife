@@ -49,6 +49,7 @@
     "opciones": [
       {
         "texto": "opcion.pelea_amigo.perdon",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "persona.rencor -= 5",
@@ -58,6 +59,7 @@
       },
       {
         "texto": "opcion.pelea_amigo.orgullo",
+        "icono": "😤",
         "tendencia": "100 - jugador.amabilidad",
         "efectos": [
           "persona.rencor += 25",
@@ -242,6 +244,7 @@
   },
   {
     "id": "evento.rival_zancadilla",
+    "lugar": "lugar.trabajo",
     "con": "rival",
     "condiciones": "persona.rencor >= 30",
     "probabilidad_anual": 0.3,
@@ -289,6 +292,7 @@
   },
   {
     "id": "evento.discusion_adolescente",
+    "lugar": "lugar.casa",
     "carta": true,
     "con": "madre",
     "condiciones": "jugador.edad >= 13 && jugador.edad < 18",
@@ -297,6 +301,7 @@
     "opciones": [
       {
         "texto": "opcion.discusion_adolescente.conversar",
+        "icono": "🗣️",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "persona.confianza += 5",
@@ -306,6 +311,7 @@
       },
       {
         "texto": "opcion.discusion_adolescente.portazo",
+        "icono": "🚪",
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "persona.rencor += 10",
@@ -388,6 +394,7 @@
   },
   {
     "id": "evento.discusion_plata_pareja",
+    "lugar": "lugar.casa",
     "carta": true,
     "con": "pareja",
     "condiciones": "jugador.vive_con_pareja && jugador.meses_en_rojo >= 2",

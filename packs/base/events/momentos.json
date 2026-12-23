@@ -186,6 +186,7 @@
   },
   {
     "id": "evento.cumpleanos_sorpresa",
+    "lugar": "lugar.casa",
     "carta": true,
     "con": "amigo",
     "condiciones": "jugador.amigos >= 2 && jugador.edad >= 20 && jugador.edad < 70",
@@ -351,6 +352,7 @@
   },
   {
     "id": "evento.pareja_y_suegra",
+    "lugar": "lugar.casa",
     "condiciones": "jugador.pareja != nada && jugador.etapa_pareja != 'saliendo' && jugador.madre != nada && jugador.madre.vivo",
     "probabilidad_anual": 0.06,
     "enfriamiento_semanas": 156,
@@ -462,6 +464,7 @@
   },
   {
     "id": "evento.mama_cuenta_historia",
+    "lugar": "lugar.casa",
     "carta": true,
     "condiciones": "jugador.edad >= 25 && jugador.madre != nada && jugador.madre.vivo && jugador.madre.edad >= 65",
     "probabilidad_anual": 0.08,
@@ -523,6 +526,7 @@
   },
   {
     "id": "evento.papa_consejo",
+    "lugar": "lugar.barrio.cafe",
     "carta": true,
     "condiciones": "jugador.edad >= 20 && jugador.edad < 45 && jugador.padre != nada && jugador.padre.vivo",
     "probabilidad_anual": 0.05,

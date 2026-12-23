@@ -71,5 +71,17 @@ namespace MistakesLife.Core.Content
         /// <summary>La ley con que demanda el banco (clave de texto, para el papel de la demanda).</summary>
         [JsonProperty("ley")]
         public string? Law { get; set; }
+
+        /// <summary>Repactar con el banco (idea 2, D7b-3d-3), o null si el país no lo tiene.</summary>
+        [JsonProperty("repactar")]
+        public MortgageRescheduleDefinition? Reschedule { get; set; }
+
+        /// <summary>El seguro de cesantía del crédito (idea 3, D7b-3d-3), o null si el país no lo tiene.</summary>
+        [JsonProperty("seguro_cesantia")]
+        public MortgageInsuranceDefinition? Insurance { get; set; }
+
+        /// <summary>Pedirle plata a tu gente para ponerte al día (idea 7, D7b-3d-3), o null si el país no lo tiene.</summary>
+        [JsonProperty("pedir_plata")]
+        public HomeLoanAskDefinition? AskPeople { get; set; }
     }
 }

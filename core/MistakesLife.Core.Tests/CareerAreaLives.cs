@@ -670,6 +670,50 @@ namespace MistakesLife.Core.Tests
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
             }
 
+            // Parte 3b: la app falsa del banco (sale con su probabilidad de cada año; aquí se fuerza), poner la
+            // clave y la denuncia de la semana siguiente; y los permisos al abrir Instante por primera vez.
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3520 + (ulong)i, "pais.chile");
+                Play(session, 28);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || session.Pending != null)
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                if (player.Phone == null)
+                {
+                    Effect.Parse("jugador.dar_celular()").Apply(scope);
+                }
+
+                if (player.Account == null)
+                {
+                    Effect.Parse("jugador.abrir_cuenta('banco.chile.nacional')").Apply(scope);
+                }
+
+                player.Phone!.Uninstall(Devices.AppStoreRules.BankAppId);
+                player.SetFlag(Devices.AppStoreRules.FakeAskedPrefix + "app.banco_falso");
+                int before = world.EventHistory.Count;
+                if (session.DownloadFakeApp("app.banco_falso"))
+                {
+                    seen.Add(session.Pending!.EventId);
+                    session.Choose(0);
+                }
+
+                Effect.Parse("jugador.instalar_app('app.instante')").Apply(scope);
+                if (session.AskAppPermissions("app.instante"))
+                {
+                    seen.Add(session.Pending!.EventId);
+                    session.Choose(0);
+                }
+
+                PlayUntilWeek(session, 29 * GameDate.WeeksPerYear);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
             return seen;
         }
 
@@ -1548,6 +1592,76 @@ namespace MistakesLife.Core.Tests
                         bool foreclosure = pending.EventId.StartsWith("evento.chile.remate.", StringComparison.Ordinal);
                         session.Choose(foreclosure ? pending.AvailableOptions[pending.AvailableOptions.Count - 1] : pending.AvailableOptions[0]);
                         continue;
+                    }
+
+                    session.Advance(1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
+        /// Remate parte 3 (D7b-3d-3): vidas con casa propia que atrasan el dividendo y le piden la plata
+        /// a alguien de su gente que les tiene cariño y confianza. Meses después esa persona les pide
+        /// que se la devuelvan (evento.devolver_prestamo_casa), que solo nace de ese botón.
+        /// </summary>
+        public static HashSet<string> HomeLoanEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3950 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile")
+                {
+                    continue;
+                }
+
+                ListingRules.MoveTo(world, content, player, "comuna.maipu");
+                var purchase = new HomePurchase("prestamo.vidas", "comuna.maipu", "vivienda.casa_pareada", 3000, 0, 0, 0, world.Date);
+                player.Home = new OwnedHome(purchase, world.Date) { LivesThere = true };
+                player.SetFlag(HousingRules.LivesOnOwnFlag);
+                double priceIndex = world.EconomyOf("pais.chile")?.PriceIndex ?? 1;
+                player.AddDebt(new Debt("deuda.chile.hipotecario", 60000000m, 240, priceIndex) { AnnualRate = 0.045 });
+                player.Job = null;
+                player.Money = 0;
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (4 * GameDate.WeeksPerYear);
+                bool asked = false;
+                while (player.IsAlive && world.Date.TotalWeeks < target && !world.EventHistory.Skip(before).Any(r => r.EventId == "evento.devolver_prestamo_casa"))
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        bool foreclosure = pending.EventId.StartsWith("evento.chile.remate.", StringComparison.Ordinal);
+                        session.Choose(foreclosure ? pending.AvailableOptions[pending.AvailableOptions.Count - 1] : pending.AvailableOptions[0]);
+                        continue;
+                    }
+
+                    if (!asked && HomeForeclosureRules.ToCatchUp(content, player) > 0)
+                    {
+                        foreach (Character person in HomeLoanRules.Candidates(world, content, player))
+                        {
+                            Relationship feelings = RelationshipRules.Edit(world, person, player);
+                            feelings.Affection = 90;
+                            feelings.Trust = 90;
+                            if (HomeLoanRules.WouldAnswer(world, content, player, person) == HomeLoanRules.Answer.Lent
+                                && HomeLoanRules.Ask(world, content, player, person) == HomeLoanRules.Answer.Lent)
+                            {
+                                asked = true;
+                                break;
+                            }
+                        }
                     }
 
                     session.Advance(1);

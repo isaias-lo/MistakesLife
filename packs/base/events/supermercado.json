@@ -40,11 +40,13 @@
     "opciones": [
       {
         "texto": "opcion.revisar_compra.seguir",
+        "icono": "🛒",
         "tendencia": "si(jugador.meses_en_rojo > 0, 10, 50)",
         "efectos": []
       },
       {
         "texto": "opcion.revisar_compra.justa",
+        "icono": "🧾",
         "condiciones": "jugador.compra != 'compra.justa'",
         "tendencia": "si(jugador.meses_en_rojo > 0, 60, 5) + jugador.responsabilidad / 10",
         "efectos": [
@@ -53,6 +55,7 @@
       },
       {
         "texto": "opcion.revisar_compra.basica",
+        "icono": "🥕",
         "condiciones": "jugador.compra != 'compra.basica'",
         "tendencia": "20",
         "efectos": [
@@ -61,6 +64,7 @@
       },
       {
         "texto": "opcion.revisar_compra.con_antojos",
+        "icono": "🍫",
         "condiciones": "jugador.compra != 'compra.con_antojos' && jugador.meses_en_rojo == 0",
         "tendencia": "si(jugador.sueldo_liquido > sueldo_tipico(), 25, 3) + jugador.extraversion / 10",
         "efectos": [

@@ -244,6 +244,72 @@ namespace MistakesLife.Core.Game
         }
 
         /// <summary>
+        /// Desde los 18 (P4d, paso "¿Desde cuándo la vives?" de Nueva vida): el simulador vive la infancia con
+        /// las mismas reglas reales y todo lo del jugador lo decide su costumbre (sus rasgos, nunca al azar
+        /// puro). Se detiene al empezar el último año del colegio de su país (en Chile 4° medio, con la PAES
+        /// en noviembre; en Argentina el último año del secundario) o a los 18 si ya no va al colegio. Solo
+        /// se puede al empezar la vida. Devuelve las semanas vividas.
+        /// </summary>
+        public int LiveChildhood()
+        {
+            if (World.TookOverDate.HasValue || World.EventHistory.Any(r => r.CharacterId == World.PlayerId))
+            {
+                throw new InvalidOperationException("La infancia se vive sola solo al empezar la vida.");
+            }
+
+            // Sin fotos de Volver al pasado durante la infancia que no viviste: la primera es la de cuando la tomas.
+            bool photos = TimeMachine.Enabled;
+            TimeMachine.Enabled = false;
+            World.LivingChildhood = true;
+            int total = 0;
+            try
+            {
+                while (World.Player.IsAlive && !ReadyToTakeOver())
+                {
+                    PendingEvent? pending = Pending;
+                    if (pending != null)
+                    {
+                        // Lo que llega por otro camino (una llamada, algo agendado) también lo decide la costumbre.
+                        Events.Choose(World, pending, MistakesLife.Core.Events.HabitRules.Choose(World, Content, pending), byHabit: true);
+                        continue;
+                    }
+
+                    total += Advance(1);
+                }
+            }
+            finally
+            {
+                World.LivingChildhood = false;
+                TimeMachine.Enabled = photos;
+            }
+
+            World.TookOverDate = World.Date;
+            TakeSnapshots();
+            return total;
+        }
+
+        /// <summary>
+        /// Si el jugador ya está en el último año del colegio de su país (el último curso de la última etapa
+        /// con curso) o cumplió 18.
+        /// </summary>
+        private bool ReadyToTakeOver()
+        {
+            Character player = World.Player;
+            if (player.AgeInYears(World.Date) >= 18)
+            {
+                return true;
+            }
+
+            if (player.SchoolClass == null || player.Residence == null)
+            {
+                return false;
+            }
+
+            EducationStageDefinition? last = Content.GetCountry(player.Residence.CountryId).EducationStages.LastOrDefault(s => s.HasClass);
+            return last != null && player.SchoolClass.StageId == last.Id && player.SchoolClass.Level >= last.ToAge - last.FromAge;
+        }
+
+        /// <summary>
         /// Cambia la forma de vivir desde Configuración: rige al cerrar el año (la primera semana del año
         /// que viene). Volver a elegir la que ya rige anula el cambio que esperaba.
         /// </summary>
@@ -904,6 +970,44 @@ namespace MistakesLife.Core.Game
             return false;
         }
 
+        /// <summary>
+        /// El jugador baja la app falsa que aparece en Vitrina (idea 4): se abre al tiro la carta que le pide su
+        /// RUT y su clave. Devuelve si se abrió.
+        /// </summary>
+        public bool DownloadFakeApp(string appId)
+        {
+            RequireNoPending();
+            Devices.AppStoreRules.DownloadFake(World, Content, World.Player, appId);
+            if (Events.StartNow(World, Devices.AppStoreRules.FakeEventId))
+            {
+                return true;
+            }
+
+            Devices.AppStoreRules.ForgetFake(World.Player);
+            return false;
+        }
+
+        /// <summary>
+        /// El jugador abre por primera vez una app que pide permisos (idea 5): se abre la carta de los permisos.
+        /// Devuelve si se abrió (si no, la app se abre normal).
+        /// </summary>
+        public bool AskAppPermissions(string appId)
+        {
+            if (Pending != null || !Devices.AppStoreRules.NeedsAppPermissions(Content, World.Player, appId))
+            {
+                return false;
+            }
+
+            Devices.AppStoreRules.AskAppPermissions(Content, World.Player, appId);
+            if (Events.StartNow(World, Devices.AppStoreRules.PermissionsEventId))
+            {
+                return true;
+            }
+
+            Devices.AppStoreRules.ForgetAppPermissions(World.Player);
+            return false;
+        }
+
         /// <summary>El jugador cierra la franja "Mejor en la app" de la página web del portal de empleo: no vuelve a salir.</summary>
         public void CloseJobPortalWebBanner()
         {
@@ -1370,6 +1474,30 @@ namespace MistakesLife.Core.Game
 
         /// <summary>Graba y publica un video en su canal de MiTubo.</summary>
         public MiTuboPublishResult PublishMiTubo(MiTuboDraft draft) => MiTuboStudioRules.Publish(World, Content, World.Player, OwnsCreatorPack, draft);
+
+        /// <summary>Abre uno de sus videos de MiTubo: sus avisos quedan vistos (-1: todos, al abrir su canal).</summary>
+        public void SeeOwnMiTuboVideo(int index) => MiTuboAfterRules.MarkSeen(World.Player, index);
+
+        /// <summary>Corazón (o lo quita) a un comentario de uno de sus videos.</summary>
+        public void HeartMiTuboComment(int video, int comment) => MiTuboAfterRules.Heart(World, World.Player, video, comment);
+
+        /// <summary>Fija (o suelta) un comentario de uno de sus videos.</summary>
+        public void PinMiTuboComment(int video, int comment) => MiTuboAfterRules.Pin(World.Player, video, comment);
+
+        /// <summary>Responde un comentario de uno de sus videos de una de las formas de <see cref="MiTuboAfterRules.Tones"/>.</summary>
+        public void ReplyMiTuboComment(int video, int comment, string tone) => MiTuboAfterRules.Reply(World, Content, World.Player, video, comment, tone);
+
+        /// <summary>Borra un comentario de uno de sus videos.</summary>
+        public void DeleteMiTuboComment(int video, int comment) => MiTuboAfterRules.Delete(World, World.Player, video, comment);
+
+        /// <summary>Bloquea a quien escribió ese comentario (un desconocido).</summary>
+        public void BlockMiTuboComment(int video, int comment) => MiTuboAfterRules.Block(World.Player, video, comment);
+
+        /// <summary>Manda uno de sus videos por Mensajito a esa persona.</summary>
+        public void ShareOwnMiTubo(int video, int toId) => MiTuboAfterRules.Share(World, Content, World.Player, video, toId);
+
+        /// <summary>Le cambia la miniatura a uno de sus videos (una vez).</summary>
+        public void ChangeMiTuboThumbnail(int video, int thumbnail, bool bigText) => MiTuboAfterRules.ChangeThumbnail(World, World.Player, video, thumbnail, bigText);
 
         /// <summary>El jugador abre un video de MiTubo (cuenta lo que ve este mes).</summary>
         public void WatchMiTubo(string videoKey) => MiTuboRules.Watch(World, Content, World.Player, videoKey);

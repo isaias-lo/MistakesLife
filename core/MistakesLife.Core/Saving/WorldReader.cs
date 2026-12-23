@@ -159,6 +159,8 @@ namespace MistakesLife.Core.Saving
                 world.SetQuietTopic(topic, true);
             }
 
+            world.TookOverDate = data.TookOverWeek.HasValue ? Date(data.TookOverWeek.Value) : (GameDate?)null;
+
             return world;
         }
 
@@ -289,6 +291,11 @@ namespace MistakesLife.Core.Saving
                 {
                     LivesThere = owned.LivesThere,
                     LastTenantId = owned.LastTenantId,
+                    RescheduledWeek = owned.RescheduledWeek,
+                    RescheduleAskedWeek = owned.RescheduleAskedWeek,
+                    InsuredSince = owned.InsuredSince,
+                    InsuranceClaimWeek = owned.InsuranceClaimWeek,
+                    InsurancePaid = owned.InsurancePaid,
                     MoveDate = Week(owned.MoveWeek),
                     MovedOn = Week(owned.MovedWeek),
                 };
@@ -373,6 +380,7 @@ namespace MistakesLife.Core.Saving
                         StepWeek = lawsuit.StepWeek,
                         HandoverWeek = lawsuit.HandoverWeek,
                     };
+                    character.Home.Foreclosure.AskedIds.AddRange(lawsuit.AskedIds ?? new System.Collections.Generic.List<int>());
                 }
             }
 
@@ -422,6 +430,11 @@ namespace MistakesLife.Core.Saving
                     Net = soldRecord.Net,
                     LivedThere = soldRecord.LivedThere,
                 };
+            }
+
+            if (d.HomeLoan is HomeLoanData loan)
+            {
+                character.HomeLoan = new Economy.HomeLoan(loan.PersonId, loan.Amount, loan.Week);
             }
 
             if (d.ForeclosedHome is HomeForeclosureRecordData auctioned)
@@ -835,7 +848,7 @@ namespace MistakesLife.Core.Saving
                     };
                     foreach (MiTuboOwnVideoData v in sd.Videos)
                     {
-                        studio.Add(new Devices.MiTuboOwnVideo(v.IdeaId, v.CategoryId, v.Form, v.Part, Date(v.Week))
+                        var video = new Devices.MiTuboOwnVideo(v.IdeaId, v.CategoryId, v.Form, v.Part, Date(v.Week))
                         {
                             WithId = v.WithId,
                             Thumbnail = v.Thumbnail,
@@ -851,9 +864,48 @@ namespace MistakesLife.Core.Saving
                             Comments = v.Comments,
                             WatchMinutes = v.WatchMinutes,
                             NewSubscribers = v.NewSubscribers,
-                        });
+                            LostSubscribers = v.LostSubscribers,
+                            ClickRate = v.ClickRate,
+                            ThumbnailChanged = v.ThumbnailChanged,
+                        };
+                        foreach (MiTuboCommentData m in v.Thread)
+                        {
+                            video.Thread.Add(new Devices.MiTuboComment(m.Kind, m.TextKey, Date(m.Week))
+                            {
+                                AuthorId = m.AuthorId,
+                                ChannelId = m.ChannelId,
+                                Seed = m.Seed,
+                                Likes = m.Likes,
+                                Hearted = m.Hearted,
+                                Pinned = m.Pinned,
+                                Reply = m.Reply,
+                                Deleted = m.Deleted,
+                                Blocked = m.Blocked,
+                            });
+                        }
+
+                        foreach (MiTuboNewsData n in v.News)
+                        {
+                            video.News.Add(new Devices.MiTuboNews(n.Kind, Date(n.Week))
+                            {
+                                PersonId = n.PersonId,
+                                ChannelId = n.ChannelId,
+                                Number = n.Number,
+                                Seen = n.Seen,
+                            });
+                        }
+
+                        if (video.ClickRate <= 0)
+                        {
+                            // Guardados de la versión 118-120: el porcentaje de clics sale del título y la miniatura, sin suerte.
+                            video.ClickRate = Devices.MiTuboStudioRules.ClickRate(video, 0.5);
+                        }
+
+                        video.SharedWith.AddRange(v.SharedWith);
+                        studio.Add(video);
                     }
 
+                    studio.Blocked.UnionWith(sd.Blocked);
                     studio.Found.UnionWith(sd.Found);
                     studio.Stars.UnionWith(sd.Stars);
                     foreach (KeyValuePair<int, int> pair in sd.MonthMinutes)

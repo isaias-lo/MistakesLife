@@ -11,24 +11,28 @@
   },
   {
     "id": "evento.primera_palabra",
+    "lugar": "lugar.casa",
     "condiciones": "jugador.edad_semanas >= 50 && jugador.edad < 2",
     "peso": 40,
     "unico": true,
     "opciones": [
       {
         "texto": "opcion.primera_palabra.mama",
+        "icono": "👩",
         "efectos": [
           "jugador.felicidad += 2"
         ]
       },
       {
         "texto": "opcion.primera_palabra.papa",
+        "icono": "👨",
         "efectos": [
           "jugador.felicidad += 2"
         ]
       },
       {
         "texto": "opcion.primera_palabra.agua",
+        "icono": "💧",
         "efectos": [
           "jugador.inteligencia += 1"
         ]
@@ -71,6 +75,7 @@
     "opciones": [
       {
         "texto": "opcion.jardin.llorar",
+        "icono": "😭",
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "jugador.felicidad -= 2"
@@ -78,6 +83,7 @@
       },
       {
         "texto": "opcion.jardin.explorar",
+        "icono": "🧸",
         "tendencia": "jugador.apertura",
         "efectos": [
           "jugador.felicidad += 2",
@@ -95,6 +101,7 @@
     "opciones": [
       {
         "texto": "opcion.juguete.compartir",
+        "icono": "🤲",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.felicidad += 1",
@@ -104,6 +111,7 @@
       },
       {
         "texto": "opcion.juguete.no_compartir",
+        "icono": "🙅",
         "tendencia": "100 - jugador.amabilidad",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -113,6 +121,7 @@
   },
   {
     "id": "evento.primer_dia_colegio",
+    "lugar": "lugar.sala",
     "condiciones": "jugador.etapa == 'etapa.chile.basica'",
     "peso": 100,
     "dia_clave": true,
@@ -123,6 +132,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.amigo",
+        "icono": "🪑",
         "tendencia": "jugador.extraversion",
         "efectos": [
           "jugador.felicidad += 3",
@@ -131,6 +141,7 @@
       },
       {
         "texto": "opcion.colegio.callado",
+        "icono": "🤐",
         "tendencia": "100 - jugador.extraversion",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -140,12 +151,14 @@
   },
   {
     "id": "evento.companero_molestado",
+    "lugar": "lugar.patio",
     "condiciones": "jugador.edad >= 8 && jugador.edad < 13",
     "peso": 15,
     "unico": true,
     "opciones": [
       {
         "texto": "opcion.molestado.defender",
+        "icono": "🛡️",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 3",
         "efectos": [
           "jugador.salud -= 2",
@@ -155,6 +168,7 @@
       },
       {
         "texto": "opcion.molestado.avisar",
+        "icono": "👩‍🏫",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.felicidad += 1"
@@ -162,6 +176,7 @@
       },
       {
         "texto": "opcion.molestado.mirar",
+        "icono": "👀",
         "tendencia": "(100 - jugador.amabilidad) / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.felicidad -= 2"
@@ -171,6 +186,7 @@
   },
   {
     "id": "evento.prueba_dificil",
+    "lugar": "lugar.casa",
     "veces_maximas": 9,
     "regla": "regla.prueba",
     "condiciones": "jugador.edad >= 9 && jugador.edad < 18 && jugador.en_clases",
@@ -210,6 +226,7 @@
   },
   {
     "id": "evento.computador_en_casa",
+    "lugar": "lugar.casa",
     "carta": true,
     "condiciones": "jugador.edad >= 9 && jugador.edad < 14 && jugador.nivel_hogar >= 25",
     "peso": 10,
@@ -236,6 +253,7 @@
   },
   {
     "id": "evento.taller_robotica",
+    "lugar": "lugar.colegio",
     "carta": true,
     "condiciones": "jugador.edad >= 10 && jugador.edad < 14 && jugador.inteligencia >= 45",
     "peso": 8,
@@ -243,6 +261,7 @@
     "opciones": [
       {
         "texto": "opcion.robotica.inscribirse",
+        "icono": "🤖",
         "tendencia": "jugador.apertura / 2 + jugador.inteligencia / 3",
         "efectos": [
           "jugador.inteligencia += 2",
@@ -252,6 +271,7 @@
       },
       {
         "texto": "opcion.robotica.no",
+        "icono": "🏠",
         "tendencia": "100 - jugador.apertura"
       }
     ]
@@ -270,6 +290,7 @@
   },
   {
     "id": "evento.temblor_adulto",
+    "lugar": "lugar.casa",
     "carta": true,
     "condiciones": "noticia_reciente('noticia.chile.temblor', 2) && jugador.edad >= 18",
     "probabilidad_anual": 1,
@@ -303,6 +324,7 @@
     "opciones": [
       {
         "texto": "opcion.liceo.cientifico",
+        "icono": "🎓",
         "tendencia": "20 + jugador.inteligencia / 2 + jugador.nivel_hogar / 3",
         "efectos": [
           "jugador.marcar('liceo_ch')"
@@ -310,6 +332,7 @@
       },
       {
         "texto": "opcion.liceo.tecnico",
+        "icono": "💻",
         "tendencia": "30 + (100 - jugador.nivel_hogar) / 2",
         "efectos": [
           "jugador.marcar('liceo_tp')",
@@ -320,12 +343,14 @@
   },
   {
     "id": "evento.primer_carrete",
+    "lugar": "lugar.carrete",
     "condiciones": "jugador.edad >= 15 && jugador.edad < 18",
     "peso": 12,
     "unico": true,
     "opciones": [
       {
         "texto": "opcion.carrete.descontrol",
+        "icono": "🍺",
         "tendencia": "jugador.extraversion / 2 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.felicidad += 3",
@@ -335,6 +360,7 @@
       },
       {
         "texto": "opcion.carrete.calma",
+        "icono": "💃",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.felicidad += 2"
@@ -342,6 +368,7 @@
       },
       {
         "texto": "opcion.carrete.no_ir",
+        "icono": "🏠",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -808,6 +835,7 @@
   },
   {
     "id": "evento.profesor_recuerda_copia",
+    "lugar": "lugar.sala",
     "veces_maximas": 1,
     "semilla": "semilla.copio_prueba_colegio",
     "peso": 10,
@@ -830,6 +858,7 @@
   },
   {
     "id": "evento.entrevista_testigo_copia",
+    "lugar": "lugar.entrevista",
     "semilla": "semilla.copio_paes",
     "peso": 10,
     "dia_clave": true,
@@ -923,6 +952,7 @@
   },
   {
     "id": "evento.fiestas_patrias",
+    "lugar": "lugar.chile.fonda",
     "condiciones": "noticia_reciente('noticia.chile.fiestas_patrias', 3) && jugador.edad >= 4",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 260,
@@ -958,6 +988,7 @@
   },
   {
     "id": "evento.robo_celular",
+    "lugar": "lugar.paradero",
     "importante": true,
     "variantes": ["evento.robo_celular.2", "evento.robo_celular.3", "evento.robo_celular.4"],
     "condiciones": "jugador.edad >= 12 && jugador.tiene_celular",
@@ -985,12 +1016,14 @@
   },
   {
     "id": "evento.viaje_largo",
+    "lugar": "lugar.micro",
     "condiciones": "jugador.edad >= 18 && (jugador.estudia != nada || jugador.tiene('trabajando'))",
     "peso": 10,
     "unico": true,
     "opciones": [
       {
         "texto": "opcion.viaje.estudiar",
+        "icono": "📖",
         "efectos": [
           "jugador.inteligencia += 2",
           "jugador.salud -= 1"
@@ -998,12 +1031,14 @@
       },
       {
         "texto": "opcion.viaje.dormir",
+        "icono": "😴",
         "efectos": [
           "jugador.salud += 1"
         ]
       },
       {
         "texto": "opcion.viaje.musica",
+        "icono": "🎧",
         "efectos": [
           "jugador.felicidad += 1"
         ]
@@ -1012,12 +1047,14 @@
   },
   {
     "id": "evento.trabajo_temporada",
+    "lugar": "lugar.barrio.mall",
     "condiciones": "jugador.edad >= 16 && jugador.edad < 20",
     "peso": 5,
     "unico": true,
     "opciones": [
       {
         "texto": "opcion.temporada.aceptar",
+        "icono": "🍇",
         "efectos": [
           "jugador.felicidad += 2",
           "jugador.salud -= 1",
@@ -1026,7 +1063,8 @@
         ]
       },
       {
-        "texto": "opcion.temporada.no"
+        "texto": "opcion.temporada.no",
+        "icono": "🏖️"
       }
     ]
   },
@@ -1038,6 +1076,7 @@
     "opciones": [
       {
         "texto": "opcion.sueldo.aportar",
+        "icono": "🏠",
         "tendencia": "jugador.amabilidad / 2 + (100 - jugador.nivel_hogar) / 3",
         "efectos": [
           "jugador.felicidad += 2",
@@ -1047,6 +1086,7 @@
       },
       {
         "texto": "opcion.sueldo.gusto",
+        "icono": "👟",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.dinero -= jugador.dinero / 3",
@@ -1055,6 +1095,7 @@
       },
       {
         "texto": "opcion.sueldo.ahorrar",
+        "icono": "🐷",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.marcar('ahorrando')"
@@ -1114,6 +1155,7 @@
   },
   {
     "id": "evento.ofrecen_pito",
+    "lugar": "lugar.plaza",
     "carta": true,
     "condiciones": "jugador.edad >= 14 && jugador.edad < 18",
     "peso": 5,
@@ -1121,6 +1163,7 @@
     "opciones": [
       {
         "texto": "opcion.pito.no",
+        "icono": "🙅",
         "tendencia": "40 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -1128,6 +1171,7 @@
       },
       {
         "texto": "opcion.pito.probar",
+        "icono": "🌿",
         "tendencia": "jugador.apertura / 3 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.felicidad += 1",
@@ -1139,6 +1183,7 @@
   },
   {
     "id": "evento.mama_se_entera",
+    "lugar": "lugar.casa",
     "semilla": "semilla.vecino_vio_pito",
     "condiciones": "jugador.madre != nada && jugador.madre.vivo",
     "peso": 10,
@@ -1164,6 +1209,7 @@
   },
   {
     "id": "evento.temporal_lluvia",
+    "lugar": "lugar.casa",
     "condiciones": "noticia_reciente('noticia.chile.sistema_frontal', 2) && jugador.edad >= 6",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 156,

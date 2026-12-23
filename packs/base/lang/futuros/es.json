@@ -4,6 +4,7 @@
   "accion.persona.dejar_de_vivir_juntos": "Dejar de vivir juntos",
   "evento.futuro.recomendar": "En tu pega buscan a alguien y te acuerdas de {persona}. Si lo recomiendas, tu nombre va con el suyo: lo que haga allá también habla de ti.",
   "opcion.futuro.recomendar.si": "Recomendarlo con tu jefe y pasarle su currículum",
+  "opcion.futuro.recomendar.si.corta": "Recomendarlo con tu jefe",
   "opcion.futuro.recomendar.solo_aviso": "Contarle de la vacante, sin poner tu nombre",
   "opcion.futuro.recomendar.no": "Mejor no mezclar la amistad con la pega",
   "diario.pega.recomendado_entra": "Recomendé a alguien en la pega y lo contrataron. Ahora trabajamos juntos.",

@@ -56,6 +56,25 @@ namespace MistakesLife.Core.Content
         public bool Disconnects { get; set; }
 
         /// <summary>
+        /// Vitrina parte 3, idea 4 (12-12-2026): la app real que imita esta app falsa ("app.banco"). Una app
+        /// falsa no está en el catálogo: aparece junto a la real, con el logo casi igual, mientras no tengas la
+        /// real (como las apps falsas de bancos que avisa la CMF). Vacío en las apps de verdad.
+        /// </summary>
+        [JsonProperty("imita")]
+        public string Imitates { get; set; } = string.Empty;
+
+        /// <summary>Probabilidad de que la app falsa aparezca en Vitrina un año dado (estimación, ver SOURCES.md).</summary>
+        [JsonProperty("probabilidad_anual")]
+        public double FakeYearlyChance { get; set; }
+
+        /// <summary>
+        /// Idea 5: lo que la app pide al abrirla la primera vez (<c>ubicacion</c>, <c>contactos</c>, <c>fotos</c>),
+        /// como los permisos de Android e iPhone. Vacío si no pide nada.
+        /// </summary>
+        [JsonProperty("permisos")]
+        public List<string> Permissions { get; set; } = new List<string>();
+
+        /// <summary>
         /// El logo de tu app en Tu vida (idea 14 de los logos, aprobada por Isaias el 07-12-2026): los
         /// comienzos de las claves del diario que pasan en esta app ("diario.flechazo."). Esas líneas
         /// llevan su sello en la línea de tu vida y en los capítulos.

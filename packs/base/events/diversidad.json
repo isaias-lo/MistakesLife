@@ -244,6 +244,7 @@
   },
   {
     "id": "evento.discriminacion",
+    "lugar": "lugar.calle",
     "condiciones": "jugador.edad >= 13 && (jugador.tiene('fuera_del_closet') || jugador.tiene('vive_identidad'))",
     "probabilidad_anual": 0.1,
     "enfriamiento_semanas": 52,

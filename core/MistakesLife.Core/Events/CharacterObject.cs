@@ -87,6 +87,7 @@ namespace MistakesLife.Core.Events
     /// bajar_app_mintiendo('app'), puede_mentir_edad('app'), borrar_apps_edad_falsa(),
     /// bajar_app_pedida_mintiendo(), dejar_app_pedida(), pide_app (Vitrina),
     /// pide_permiso_app, pedir_permiso_app(puntos), dejar_permiso_pedido(), volver_a_bajar_red() (Vitrina parte 3),
+    /// pide_app_falsa, app_falsa('clave'|'revisar'|'borrar'), pide_permisos_app, permisos_app('todo'|'fotos'|'nada'),
     /// crear_correo(), recibir_correo('correo'),
     /// afiliarse('previsión'), puede_atenderse('atención'), atenderse('atención'),
     /// hijos_en_casa_entre(desde, hasta) (hijos menores en su casa con esa edad, en años cumplidos).
@@ -280,6 +281,9 @@ namespace MistakesLife.Core.Events
                 case "casa_en_juicio":
                     // D7b-3d-2: el banco ya lo demandó por el dividendo y la casa aún no se remata (el aviso sobre la mesa).
                     return Value.FromBool(_character.Home?.Foreclosure is Economy.HomeForeclosure lawsuit && lawsuit.Sued && !lawsuit.Auctioned);
+                case "prestamo_casa":
+                    // D7b-3d-3: lo que le debe a quien le prestó para ponerse al día con el dividendo, en pesos de hoy.
+                    return Value.FromNumber((double)Economy.HomeLoanRules.Owed(((EventScope)scope).World, _character));
                 case "puede_pagar_atrasados_casa":
                     return Value.FromBool(Economy.HomeForeclosureRules.CanCatchUp(((EventScope)scope).Content, _character));
                 case "atrasados_casa":
@@ -892,6 +896,10 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(_character.Mail != null);
                 case "pide_app":
                     return Value.FromBool(Devices.AppStoreRules.AskedApp(_character) != null);
+                case "pide_app_falsa":
+                    return Value.FromBool(Devices.AppStoreRules.FakeApp(_character) != null);
+                case "pide_permisos_app":
+                    return Value.FromBool(Devices.AppStoreRules.PermissionsApp(_character) != null);
                 case "pide_permiso_app":
                     return Value.FromBool(Devices.AppStoreRules.PermissionApp(_character) != null);
                 case "apps_edad_falsa":
@@ -2079,6 +2087,18 @@ namespace MistakesLife.Core.Events
                     ((EventScope)scope).RequireWritable("jugador." + method);
                     Economy.HomeForeclosureRules.CatchUp(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
+                case "devolver_prestamo_casa":
+                    // D7b-3d-3 (idea 7): le devuelve todo a quien le prestó para la casa; si no le alcanza, nada.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Economy.HomeLoanRules.Repay(((EventScope)scope).World, _character);
+                    return Value.Null;
+                case "olvidar_prestamo_casa":
+                    // D7b-3d-3 (idea 7): no le devuelve (o se lo perdonan): la deuda con esa persona se cierra.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    Economy.HomeLoanRules.Forget(_character);
+                    return Value.Null;
                 case "remate_responder":
                     // D7b-3d: cierra el momento de la cobranza o el remate que esperaba.
                     NoArguments(method, args);
@@ -2711,6 +2731,33 @@ namespace MistakesLife.Core.Events
                     int points = (int)args[0].AsNumber("jugador." + method);
                     ((EventScope)scope).RequireWritable("jugador." + method);
                     Devices.AppStoreRules.ResolvePermission(((EventScope)scope).World, ((EventScope)scope).Content, _character, points);
+                    return Value.Null;
+                }
+
+                case "app_falsa":
+                case "permisos_app":
+                {
+                    string how = EventScope.SingleText("jugador." + method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    if (method == "app_falsa")
+                    {
+                        if (how != "clave" && how != "revisar" && how != "borrar")
+                        {
+                            throw new ScriptException($"jugador.app_falsa('{how}'): va 'clave', 'revisar' o 'borrar'.");
+                        }
+
+                        Devices.AppStoreRules.ResolveFake(((EventScope)scope).World, ((EventScope)scope).Content, _character, how);
+                    }
+                    else
+                    {
+                        if (how != "todo" && how != "fotos" && how != "nada")
+                        {
+                            throw new ScriptException($"jugador.permisos_app('{how}'): va 'todo', 'fotos' o 'nada'.");
+                        }
+
+                        Devices.AppStoreRules.AnswerAppPermissions(((EventScope)scope).Content, _character, how);
+                    }
+
                     return Value.Null;
                 }
 

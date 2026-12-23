@@ -109,6 +109,7 @@ namespace MistakesLife.Core.Saving
                 DecideYourself = world.DecideYourself.Count == 0 ? null : world.DecideYourself.OrderBy(id => id, System.StringComparer.Ordinal).ToList(),
                 PausePeople = world.PausePeople.Count == 0 ? null : world.PausePeople.OrderBy(id => id).ToList(),
                 QuietTopics = world.QuietTopics.Count == 0 ? null : world.QuietTopics.OrderBy(t => t, System.StringComparer.Ordinal).ToList(),
+                TookOverWeek = world.TookOverDate?.TotalWeeks,
             };
             return data;
         }
@@ -388,7 +389,36 @@ namespace MistakesLife.Core.Saving
                             Comments = v.Comments,
                             WatchMinutes = v.WatchMinutes,
                             NewSubscribers = v.NewSubscribers,
+                            LostSubscribers = v.LostSubscribers,
+                            ClickRate = v.ClickRate,
+                            ThumbnailChanged = v.ThumbnailChanged,
+                            Thread = v.Thread.Select(m => new MiTuboCommentData
+                            {
+                                Kind = m.Kind,
+                                TextKey = m.TextKey,
+                                Week = m.Date.TotalWeeks,
+                                AuthorId = m.AuthorId,
+                                ChannelId = m.ChannelId,
+                                Seed = m.Seed,
+                                Likes = m.Likes,
+                                Hearted = m.Hearted,
+                                Pinned = m.Pinned,
+                                Reply = m.Reply,
+                                Deleted = m.Deleted,
+                                Blocked = m.Blocked,
+                            }).ToList(),
+                            News = v.News.Select(n => new MiTuboNewsData
+                            {
+                                Kind = n.Kind,
+                                Week = n.Date.TotalWeeks,
+                                PersonId = n.PersonId,
+                                ChannelId = n.ChannelId,
+                                Number = n.Number,
+                                Seen = n.Seen,
+                            }).ToList(),
+                            SharedWith = v.SharedWith.ToList(),
                         }).ToList(),
+                        Blocked = c.MiTubo.Studio.Blocked.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
                         Found = c.MiTubo.Studio.Found.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
                         Stars = c.MiTubo.Studio.Stars.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
                         Streak = c.MiTubo.Studio.Streak,
@@ -546,6 +576,11 @@ namespace MistakesLife.Core.Saving
                     KeysWeek = c.Home.KeysDate.TotalWeeks,
                     LivesThere = c.Home.LivesThere,
                     LastTenantId = c.Home.LastTenantId,
+                    RescheduledWeek = c.Home.RescheduledWeek,
+                    RescheduleAskedWeek = c.Home.RescheduleAskedWeek,
+                    InsuredSince = c.Home.InsuredSince,
+                    InsuranceClaimWeek = c.Home.InsuranceClaimWeek,
+                    InsurancePaid = c.Home.InsurancePaid,
                     MoveWeek = c.Home.MoveDate?.TotalWeeks,
                     MovedWeek = c.Home.MovedOn?.TotalWeeks,
                     Rental = c.Home.Rental == null ? null : new HomeRentalData
@@ -616,6 +651,7 @@ namespace MistakesLife.Core.Saving
                         Step = c.Home.Foreclosure.Step.Length == 0 ? null : c.Home.Foreclosure.Step,
                         StepWeek = c.Home.Foreclosure.StepWeek,
                         HandoverWeek = c.Home.Foreclosure.HandoverWeek,
+                        AskedIds = c.Home.Foreclosure.AskedIds.Count == 0 ? null : c.Home.Foreclosure.AskedIds.ToList(),
                     },
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
@@ -646,6 +682,7 @@ namespace MistakesLife.Core.Saving
                     Net = c.SoldHome.Net,
                     LivedThere = c.SoldHome.LivedThere,
                 },
+                HomeLoan = c.HomeLoan == null ? null : new HomeLoanData { PersonId = c.HomeLoan.PersonId, Amount = c.HomeLoan.Amount, Week = c.HomeLoan.Week },
                 ForeclosedHome = c.ForeclosedHome == null ? null : new HomeForeclosureRecordData
                 {
                     CountryId = c.ForeclosedHome.CountryId,

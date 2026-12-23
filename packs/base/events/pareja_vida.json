@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.pareja.tentacion",
+    "lugar": "lugar.bar",
     "con": "cualquiera",
     "condiciones": "jugador.edad >= 18 && jugador.pareja != nada && jugador.etapa_pareja != 'saliendo' && persona.hay_quimica && persona.carino >= 55 && !semilla('semilla.infidelidad').activa",
     "probabilidad_anual": 0.03,
@@ -31,6 +32,7 @@
   },
   {
     "id": "evento.pareja.infidelidad_se_sabe",
+    "lugar": "lugar.casa",
     "con": "testigo",
     "semilla": "semilla.infidelidad",
     "condiciones": "jugador.pareja != nada && semilla('semilla.infidelidad').testigo != nada",

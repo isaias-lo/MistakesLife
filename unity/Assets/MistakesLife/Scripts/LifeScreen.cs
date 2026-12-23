@@ -110,6 +110,9 @@ namespace MistakesLife.Unity
         private string _sheetGoneYear = string.Empty;
         private RectTransform? _monthSheet;
         private LifeLineScreen _lifeLine = null!;
+
+        /// <summary>"Tu infancia en un minuto" (Desde los 18, P4d).</summary>
+        private ChildhoodScreen _childhood = null!;
         private FolderScreen _folder = null!;
         private HabitsScreen _habits = null!;
         private StudiesScreen _studies = null!;
@@ -247,6 +250,7 @@ namespace MistakesLife.Unity
                 _menu = new StartMenu(_safe, _content)
                 {
                     LifeChosen = StartLife,
+                    FromEighteenChosen = StartLifeFromEighteen,
                     ContinueChosen = Refresh,
                     HelpChosen = () => _tutorial!.Show(),
                     CurrentLife = () => _presenter?.Snapshot(),
@@ -325,6 +329,7 @@ namespace MistakesLife.Unity
             _menu = new StartMenu(_safe, content)
             {
                 LifeChosen = StartLife,
+                FromEighteenChosen = StartLifeFromEighteen,
                 ContinueChosen = Refresh,
                 CurrentLife = () => _presenter?.Snapshot(),
             };
@@ -336,6 +341,16 @@ namespace MistakesLife.Unity
             if (withMenu)
             {
                 _menu.ShowMenu();
+            }
+        }
+
+        /// <summary>Abre "Tu infancia en un minuto" de la vida actual (arriba, o al final con lo que traes), para las capturas.</summary>
+        public void OpenChildhoodForCapture(bool end)
+        {
+            ShowChildhood(_presenter!);
+            if (end)
+            {
+                _childhood.ScrollToEndForCapture();
             }
         }
 
@@ -715,7 +730,51 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Empieza la vida que el jugador eligió entre los nacimientos posibles.</summary>
-        private void StartLife(LifePresenter life)
+        /// <summary>
+        /// Desde los 18 (P4d): mientras el simulador vive la infancia se ve "Tu infancia se está viviendo"; después,
+        /// la vida empieza en el último año del colegio con "Tu infancia en un minuto" encima.
+        /// </summary>
+        private void StartLifeFromEighteen(LifePresenter life)
+        {
+            RectTransform waiting = UiFactory.Overlay(_safe, "Viviendo tu infancia", Theme.Brand);
+            RectTransform words = UiFactory.Column(waiting, "Palabras", 64, 16);
+            UiFactory.Stretch(words);
+            words.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+            UiFactory.Label(words, life.Text("ui.infancia.cargando"), TextSize.Title, Theme.BrandInk, FontStyles.Normal, Face.Title).alignment = TextAlignmentOptions.Center;
+            UiFactory.Label(words, life.Text("ui.infancia.cargando_linea"), TextSize.Body, Theme.BrandInk).alignment = TextAlignmentOptions.Center;
+            StartCoroutine(LiveChildhood(life, waiting));
+        }
+
+        private System.Collections.IEnumerator LiveChildhood(LifePresenter life, RectTransform waiting)
+        {
+            // Dos cuadros para que la pantalla de espera alcance a dibujarse antes de los segundos de simulación.
+            yield return null;
+            yield return null;
+            life.Session.LiveChildhood();
+            Destroy(waiting.gameObject);
+            StartLife(life, false);
+            ShowChildhood(life);
+        }
+
+        /// <summary>Muestra "Tu infancia en un minuto" y, al empezar, el tutorial de la primera vez.</summary>
+        private void ShowChildhood(LifePresenter life)
+        {
+            ChildhoodView? childhood = life.Childhood();
+            if (childhood == null)
+            {
+                return;
+            }
+
+            _childhood.Show(life, childhood, () =>
+            {
+                Refresh();
+                _tutorial!.ShowFirstTime();
+            });
+        }
+
+        private void StartLife(LifePresenter life) => StartLife(life, true);
+
+        private void StartLife(LifePresenter life, bool tutorial)
         {
             _presenter = life;
             _journal.Clear();
@@ -727,7 +786,10 @@ namespace MistakesLife.Unity
             _lastHeadline = null;
             Refresh();
             Save();
-            _tutorial!.ShowFirstTime();
+            if (tutorial)
+            {
+                _tutorial!.ShowFirstTime();
+            }
         }
 
         /// <summary>
@@ -912,6 +974,7 @@ namespace MistakesLife.Unity
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
             _lifeLine = new LifeLineScreen(safe, transform) { OpenJournal = () => ShowHistory(true) };
+            _childhood = new ChildhoodScreen(safe, transform);
             _folder = new FolderScreen(safe);
             _habits = new HabitsScreen(safe, transform);
             _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };

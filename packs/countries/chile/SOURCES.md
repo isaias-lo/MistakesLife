@@ -855,6 +855,21 @@ No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-20
 | Entregas la casa después del remate | — | `meses_entrega` 1: **estimación** (en la vida real puede haber lanzamiento con la fuerza pública) |
 | Edad de quien llama de cobranza y del receptor | — | `edad_funcionarios` [28, 62]: **estimación** |
 
+### Salidas del remate: repactar, seguro de cesantía y pedirle plata a tu gente (D7b-3d-3, ideas 2, 3 y 7, 2026-12-21)
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| Los bancos reprograman dividendos atrasados, a veces alargando el crédito (casos de hasta 20 años más); no están obligados | DF (Banco de Chile, reprogramación de dividendos, 2020); Cámara de Diputados (deudores de BancoEstado, 16-04-2024); DS de beneficios a deudores habitacionales 2023 (BCN 1193350) | `repactar.anos_extra` [0, 5, 10]. Lo atrasado y (con demanda) la mora y las costas quedan dentro del crédito, a la misma tasa |
+| Probabilidad de que el banco acepte | — | `acepta` 0,6 y `acepta_demandado` 0,35: **estimación** (no hay estadística pública) |
+| El banco pide ingresos para repactar | Práctica de los bancos | `con_trabajo` true |
+| Edad máxima al terminar de pagar un crédito hipotecario | Práctica común de los bancos (por el seguro de desgravamen) | `edad_maxima_fin` 80: **estimación** |
+| Una repactación por año | — | `meses_entre` 12: **estimación** |
+| Seguro de desempleo del crédito hipotecario: paga hasta 6 dividendos por evento | Banco Falabella, información mínima del seguro de cesantía e incapacidad temporal hipotecario; Minvu (subsidiados: 6 meses de dividendo) | `seguro_cesantia.dividendos` 6 |
+| Carencia de 90 días | BancoEstado, seguro de desempleo para trabajador dependiente asociado a créditos hipotecarios no subsidiados | `carencia_meses` 3 |
+| Solo para trabajador dependiente despedido (no renuncia), con meses en la misma pega | Pólizas de BancoEstado y bancos privados (180 días con el mismo empleador) | `meses_en_pega` 6; `marcas` = las del despido sin culpa (`despedido_necesidades`, `despedido_quiebra`) |
+| Prima mensual, cobrada con el dividendo | BancoEstado (prima mensual en el dividendo); Falabella (tasa por mil sobre el crédito, sin cifra publicada encontrada) | `prima` 0,015 del dividendo: **estimación** |
+| Pedirle plata a tu familia o a un amigo | — | Presta con cariño ≥ 60 y confianza ≥ 50, hasta 6 meses de lo que gana (madre, padre, pareja) o 2 (amigo): **estimación**. Lo que gana: su sueldo, o el sueldo mediano del país si trabaja sin una pega del juego; si está jubilada, su pensión o el sueldo mediano (como en `ayuda_pie`); nada si no trabaja ni está jubilada |
+
 ## Pensión de alimentos (familia_crecer.json, F2d)
 
 - `pension_fijada` 0,5 al año mientras vives solo con tu mamá y tu papá vive: ESTIMADO (no hay dato de cuántas separaciones llegan a una pensión fijada por el tribunal).
@@ -934,3 +949,6 @@ Lo que pasa si te roban el celular y entran a tus apps. Bocetos aprobados por Is
 - `ley.edad_consentimiento_datos` = 14: la Ley 21.719 de datos personales (2024, art. 16 quáter) pide el consentimiento de los papás para tratar los datos de menores de 14 años; desde los 14 el adolescente consiente por sí mismo (salvo datos sensibles). Google usa la misma edad en Chile para que alguien maneje su propia cuenta (support.google.com/accounts/answer/1350409). Antes de esa edad, el control parental (Family Link) puede pedir permiso para cada descarga.
 - Qué mamás y papás activan "pedir permiso para descargar": **estimación** (responsabilidad 60 o más, `AppStoreRules.StrictParent`); no hay cifras públicas. Que digan que sí (0,3 + amabilidad / 200, más lo que suma cómo se lo pides) también es **estimación**.
 - `tiempo.sin_redes` (un tiempo libre más al mes al borrar Instante o MiTubo) y el ánimo del momento "un mes sin": Allcott, Braghieri, Eichmeyer y Gentzkow (2020), "The Welfare Effects of Social Media", American Economic Review 110(3): 629-676. Quienes dejaron Facebook cuatro semanas ganaron cerca de una hora al día, pasaron más tiempo con su gente en persona, se sintieron algo mejor y supieron menos de las noticias. Cuánto ánimo da en el juego es **estimación**.
+
+- App falsa del banco en Vitrina (`app.banco_falso`, `probabilidad_anual` 0,12): la CMF publicó en 2026 varias alertas al público por apps falsas en Google Play que se hacen pasar por bancos y entidades fiscalizadas para robar claves (cmfchile.cl, sección "Alertas"). Cuántas veces al año aparece una en tu tienda es **estimación**. Si le das tu clave, se lleva lo mismo que el robo de cuenta de la noche (`fraude`). Que el banco pueda no devolverte la plata si diste tu clave sale de la Ley 20.009 (modificada por la Ley 21.234): el banco puede alegar culpa grave del cliente; en el juego todavía no se modela la devolución (queda la marca de la denuncia para el módulo de Justicia).
+- Permisos de Instante y la casa sola (`probabilidad_por` 0,6 en `evento.nace.casa_sola` si no le diste la ubicación): las fotos con ubicación dicen dónde estás y que tu casa está sola; cuánto baja el riesgo es **estimación**.

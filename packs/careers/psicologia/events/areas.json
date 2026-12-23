@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.psicologia.crisis_madrugada",
+    "lugar": "lugar.casa",
     "carta": true,
     "condiciones": "jugador.area == 'carrera.psicologia.area.clinica'",
     "probabilidad_anual": 0.25,
@@ -256,6 +257,7 @@
   },
   {
     "id": "evento.psicologia.especializarse",
+    "lugar": "lugar.trabajo",
     "importante": true,
     "veces_maximas": 3,
     "condiciones": "jugador.area != nada && jugador.tiene('trabaja_psicologia') && jugador.meses_en_cargo >= 12",
