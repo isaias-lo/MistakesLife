@@ -509,7 +509,14 @@ namespace MistakesLife.Core.Content
         /// despierta una semilla (un error que vuelve) siempre se viven: no admiten regla.
         /// </summary>
         [JsonIgnore]
-        public bool AllowsOwnRule => !KeyDay && SeedType == null && Options.Count > 1;
+        public bool AllowsOwnRule => !KeyDay && !NoRule && SeedType == null && Options.Count > 1;
+
+        /// <summary>
+        /// Con true, el momento no ofrece "Responder así las próximas veces": se vive una sola vez por
+        /// algo que hizo el jugador (bajar la app falsa, abrir una app que pide permisos).
+        /// </summary>
+        [JsonProperty("sin_regla")]
+        public bool NoRule { get; set; }
 
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;

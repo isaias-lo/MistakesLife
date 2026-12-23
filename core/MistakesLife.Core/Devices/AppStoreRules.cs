@@ -35,7 +35,7 @@ namespace MistakesLife.Core.Devices
 
         /// <summary>Las apps que se ven en Vitrina.</summary>
         public static IEnumerable<AppDefinition> Catalog(ContentDatabase content) =>
-            content.Apps.Where(a => a.Listed && !a.Preinstalled);
+            content.Apps.Where(a => a.Listed && !a.Preinstalled && a.Imitates.Length == 0);
 
         /// <summary>Qué dice Vitrina de esa app para este personaje.</summary>
         public static AppStoreStatus Status(World world, Character character, AppDefinition app)
@@ -322,6 +322,251 @@ namespace MistakesLife.Core.Devices
             return (int)Math.Max(1, Math.Min(5, Math.Round(stars, MidpointRounding.AwayFromZero)));
         }
 
+        // ---- Idea 4: la app falsa casi igual ----
+
+        /// <summary>El momento de abrir la app falsa que acabas de bajar (te pide tu RUT y tu clave).</summary>
+        public const string FakeEventId = "evento.vitrina.app_falsa";
+
+        /// <summary>La app falsa que bajó, mientras decide en la carta: "vitrina.falsa.pide.app.banco_falso".</summary>
+        public const string FakeAskedPrefix = "vitrina.falsa.pide.";
+
+        /// <summary>Ya pasó por esa app falsa (la borró, la denunció o cayó): no vuelve a aparecer.</summary>
+        public static string FakeSeenFlag(string appId) => "vitrina.falsa_vista." + appId;
+
+        /// <summary>Marca de víctima: le dio su clave a una app falsa (para el módulo de Justicia).</summary>
+        public const string FakeVictimFlag = "victima.app_falsa";
+
+        /// <summary>Línea del diario cuando la app falsa le vacía la cuenta (llega el correo del banco).</summary>
+        public const string FakeStolenJournal = "diario.vitrina.app_falsa_robo";
+
+        /// <summary>Línea del diario cuando revisa quién la publicó y avisa al banco.</summary>
+        public const string FakeWarnedJournal = "diario.vitrina.app_falsa_aviso";
+
+        /// <summary>La semilla del momento de la denuncia, la semana después del robo.</summary>
+        public const string FakeSeedId = "semilla.vitrina.app_falsa";
+
+        /// <summary>El detalle del movimiento en la cartola.</summary>
+        public const string FakeMovementDetail = "fraude.app_falsa";
+
+        /// <summary>
+        /// La app falsa que aparece hoy en Vitrina, o null. Aparece si cumples lo que pide la real (la cuenta en
+        /// el banco), no tienes la real y no la has visto antes, con su probabilidad de cada año (el mismo azar
+        /// todo el año, sin gastar el de la partida).
+        /// </summary>
+        public static AppDefinition? VisibleFake(World world, ContentDatabase content, Character character)
+        {
+            if (character.Phone == null || !character.IsAlive)
+            {
+                return null;
+            }
+
+            foreach (AppDefinition fake in content.Apps.Where(a => a.Imitates.Length > 0).OrderBy(a => a.Id, StringComparer.Ordinal))
+            {
+                AppDefinition? real = content.App(fake.Imitates);
+                if (real == null || character.Phone.Has(real.Id) || character.HasFlag(FakeSeenFlag(fake.Id))
+                    || (real.Requirement == AccountRequirement && character.Account == null)
+                    || character.AgeInYears(world.Date) < real.MinAge)
+                {
+                    continue;
+                }
+
+                if (FakeApp(character) == fake.Id
+                    || world.Random.Fork("vitrina.falsa." + character.Id + "." + fake.Id + "." + world.Date.Year).Chance(fake.FakeYearlyChance))
+                {
+                    return fake;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// El nombre casi igual: la última "l" pasa a "i" ("Banco Nacional" → "Banco Nacionai"); si no tiene,
+        /// la última "o" pasa a cero. Así se engaña de verdad: a la pasada se lee igual.
+        /// </summary>
+        public static string FakeName(string realName)
+        {
+            int l = realName.LastIndexOf('l');
+            if (l >= 0)
+            {
+                return realName.Substring(0, l) + "i" + realName.Substring(l + 1);
+            }
+
+            int o = realName.LastIndexOf('o');
+            return o >= 0 ? realName.Substring(0, o) + "0" + realName.Substring(o + 1) : realName + ".";
+        }
+
+        /// <summary>La app falsa que bajó y que está por abrir (la carta), o null.</summary>
+        public static string? FakeApp(Character character) => FirstWithPrefix(character, FakeAskedPrefix);
+
+        /// <summary>Baja la app falsa: no se instala como las demás, se abre al tiro y pide tu clave (la carta).</summary>
+        public static void DownloadFake(World world, ContentDatabase content, Character character, string appId)
+        {
+            if (VisibleFake(world, content, character)?.Id != appId)
+            {
+                throw new InvalidOperationException($"La app falsa {appId} no está en Vitrina.");
+            }
+
+            ForgetFake(character);
+            character.SetFlag(FakeAskedPrefix + appId);
+        }
+
+        /// <summary>Olvida la app falsa pedida (la carta no se pudo abrir).</summary>
+        public static void ForgetFake(Character character)
+        {
+            foreach (string flag in character.Flags.Where(f => f.StartsWith(FakeAskedPrefix, StringComparison.Ordinal)).ToList())
+            {
+                character.ClearFlag(flag);
+            }
+        }
+
+        /// <summary>
+        /// Lo que pasa con la app falsa: 'clave' (le das tu RUT y tu clave: transfieren lo que alcanzan, como en
+        /// el robo de la noche, y la semana siguiente decides si denuncias), 'revisar' (ves que no es de tu banco,
+        /// la borras, avisas y bajas la verdadera) o 'borrar' (la borras sin más). Después ya no aparece.
+        /// </summary>
+        public static void ResolveFake(World world, ContentDatabase content, Character character, string how)
+        {
+            string? appId = FakeApp(character);
+            ForgetFake(character);
+            if (appId == null || content.App(appId) is not AppDefinition fake)
+            {
+                return;
+            }
+
+            character.SetFlag(FakeSeenFlag(appId));
+            if (how == "clave")
+            {
+                Content.FraudDefinition? fraud = Night.FraudRules.Of(content, character);
+                if (fraud != null && character.Account != null && character.Money > 0)
+                {
+                    decimal amount = Math.Min(character.Money, Night.FraudRules.Today(world, character, fraud.Transfer));
+                    character.Move(world.Date, Night.FraudRules.TransferMovement, -amount, FakeMovementDetail);
+                }
+
+                character.SetFlag(FakeVictimFlag);
+                world.WriteJournal(character.Id, FakeStolenJournal);
+                if (!world.Seeds.OpenFor(character.Id).Any(s => s.TypeId == FakeSeedId))
+                {
+                    world.Seeds.Plant(content.GetSeedType(FakeSeedId).ToSeedDefinition(content), character.Id, world.Date, character.AgeInYears(world.Date), null);
+                }
+            }
+            else if (how == "revisar")
+            {
+                world.WriteJournal(character.Id, FakeWarnedJournal);
+                if (content.App(fake.Imitates) is AppDefinition real && Status(world, character, real) == AppStoreStatus.Available
+                    && Supervisor(world, content, character) == null)
+                {
+                    Install(content, character, real);
+                }
+            }
+        }
+
+        // ---- Idea 5: la app pide permisos ----
+
+        /// <summary>El momento de los permisos al abrir la app por primera vez.</summary>
+        public const string PermissionsEventId = "evento.vitrina.permisos";
+
+        /// <summary>La app que está pidiendo permisos, mientras decide: "vitrina.permisos.pide.app.instante".</summary>
+        public const string PermissionsAskedPrefix = "vitrina.permisos.pide.";
+
+        /// <summary>Ya respondió los permisos de esa app.</summary>
+        public static string PermissionsAnsweredFlag(string appId) => "vitrina.permisos." + appId;
+
+        /// <summary>Le dio su ubicación a una app: si publica las vacaciones, se sabe que su casa está sola.</summary>
+        public const string LocationFlag = "permiso.ubicacion";
+
+        /// <summary>Le dio sus contactos a una app.</summary>
+        public const string ContactsFlag = "permiso.contactos";
+
+        /// <summary>Le negó las fotos a esa app: no puede subir ninguna.</summary>
+        public static string NoPhotosFlag(string appId) => "permiso.sin_fotos." + appId;
+
+        /// <summary>Si la app tiene que pedir permisos al abrirla (la tiene, pide algo y todavía no respondió).</summary>
+        public static bool NeedsAppPermissions(ContentDatabase content, Character character, string appId) =>
+            character.Phone != null && character.Phone.Has(appId) && content.App(appId) is AppDefinition app
+            && app.Permissions.Count > 0 && !character.HasFlag(PermissionsAnsweredFlag(appId));
+
+        /// <summary>Anota la app que pide permisos (se abre la carta).</summary>
+        public static void AskAppPermissions(ContentDatabase content, Character character, string appId)
+        {
+            if (!NeedsAppPermissions(content, character, appId))
+            {
+                throw new InvalidOperationException($"{appId} no tiene permisos que pedir.");
+            }
+
+            ForgetAppPermissions(character);
+            character.SetFlag(PermissionsAskedPrefix + appId);
+        }
+
+        /// <summary>La app que está pidiendo permisos, o null.</summary>
+        public static string? PermissionsApp(Character character) => FirstWithPrefix(character, PermissionsAskedPrefix);
+
+        /// <summary>Olvida la app que pedía permisos (la carta no se pudo abrir).</summary>
+        public static void ForgetAppPermissions(Character character)
+        {
+            foreach (string flag in character.Flags.Where(f => f.StartsWith(PermissionsAskedPrefix, StringComparison.Ordinal)).ToList())
+            {
+                character.ClearFlag(flag);
+            }
+        }
+
+        /// <summary>
+        /// Responde los permisos: 'todo' (ubicación, contactos y fotos), 'fotos' (solo fotos) o 'nada' (sin
+        /// fotos no puede subir ninguna a esa app). No se vuelve a preguntar.
+        /// </summary>
+        public static void AnswerAppPermissions(ContentDatabase content, Character character, string how)
+        {
+            string? appId = PermissionsApp(character);
+            ForgetAppPermissions(character);
+            if (appId == null || content.App(appId) is not AppDefinition app)
+            {
+                return;
+            }
+
+            character.SetFlag(PermissionsAnsweredFlag(appId));
+            if (how == "todo")
+            {
+                if (app.Permissions.Contains("ubicacion"))
+                {
+                    character.SetFlag(LocationFlag);
+                }
+
+                if (app.Permissions.Contains("contactos"))
+                {
+                    character.SetFlag(ContactsFlag);
+                }
+            }
+            else if (how == "nada" && app.Permissions.Contains("fotos"))
+            {
+                character.SetFlag(NoPhotosFlag(appId));
+            }
+        }
+
+        /// <summary>
+        /// Borra lo que respondiste en los permisos de esa app (desde su ficha): la próxima vez que la abras
+        /// te los vuelve a pedir. La ubicación y los contactos que le habías dado se le quitan.
+        /// </summary>
+        public static void ResetAppPermissions(ContentDatabase content, Character character, string appId)
+        {
+            if (!character.HasFlag(PermissionsAnsweredFlag(appId)) || content.App(appId) is not AppDefinition app)
+            {
+                return;
+            }
+
+            character.ClearFlag(PermissionsAnsweredFlag(appId));
+            character.ClearFlag(NoPhotosFlag(appId));
+            if (app.Permissions.Contains("ubicacion"))
+            {
+                character.ClearFlag(LocationFlag);
+            }
+
+            if (app.Permissions.Contains("contactos"))
+            {
+                character.ClearFlag(ContactsFlag);
+            }
+        }
+
         private static string? FirstWithPrefix(Character character, string prefix) =>
             character.Flags.Where(f => f.StartsWith(prefix, StringComparison.Ordinal)).Select(f => f.Substring(prefix.Length)).OrderBy(f => f, StringComparer.Ordinal).FirstOrDefault();
 
@@ -454,7 +699,7 @@ namespace MistakesLife.Core.Devices
         /// un mes sin ella): su nombre va en {app} y su logo arriba de la carta. Null si ninguna.
         /// </summary>
         public static string? CardApp(Character character) =>
-            AskedApp(character) ?? PermissionApp(character) ?? DisconnectedApp(character);
+            AskedApp(character) ?? PermissionApp(character) ?? FakeApp(character) ?? PermissionsApp(character) ?? DisconnectedApp(character);
 
         /// <summary>Anota la app que quiere bajar sin la edad (borra cualquier otra pedida antes).</summary>
         public static void Ask(World world, ContentDatabase content, Character character, string appId)

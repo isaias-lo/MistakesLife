@@ -3080,6 +3080,7 @@ namespace MistakesLife.Unity.Editor
                 _vitrinaApp = "app.instante";
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-ficha-resenas.png"), phone: PhoneCapture.VitrinaApp);
                 count += VitrinaParentalControl(content, folder);
+                count += VitrinaFakeAndPermissions(content, life, folder);
 
                 var kid = new LifePresenter(new LifeSession(content, 2, "pais.chile"));
                 if (!LiveUntil(kid, content, null, 12) || !Settle(kid, content, null))
@@ -3110,6 +3111,41 @@ namespace MistakesLife.Unity.Editor
             finally
             {
                 _keepVitrina = false;
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// Vitrina parte 3b: la carta de permisos al abrir Instante por primera vez (idea 5) y la app falsa
+        /// casi igual a la del banco (idea 4): Todas con la falsa al lado de la verdadera, su ficha y la carta
+        /// que pide tu clave. La falsa sale con su probabilidad de cada año; aquí se fuerza con su marca.
+        /// </summary>
+        private static int VitrinaFakeAndPermissions(ContentDatabase content, LifePresenter life, string folder)
+        {
+            int count = 0;
+            MistakesLife.Core.Characters.Character player = life.Session.World.Player;
+            if (life.AskAppPermissions("app.instante"))
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-carta-permisos.png"));
+                life.Session.Choose(1);
+                _vitrinaApp = "app.instante";
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-ficha-permisos.png"), phone: PhoneCapture.VitrinaApp);
+            }
+
+            if (player.Phone!.Has(MistakesLife.Core.Devices.AppStoreRules.BankAppId))
+            {
+                Debug.LogWarning("Capturas: ya tiene la app del banco; no sale pantalla-vitrina-ficha-falsa.png.");
+                return count;
+            }
+
+            player.SetFlag(MistakesLife.Core.Devices.AppStoreRules.FakeAskedPrefix + "app.banco_falso");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-todas-falsa.png"), phone: PhoneCapture.VitrinaAll);
+            _vitrinaApp = "app.banco_falso";
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-ficha-falsa.png"), phone: PhoneCapture.VitrinaApp);
+            if (life.DownloadFakeApp("app.banco_falso"))
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-carta-falsa.png"));
             }
 
             return count;
