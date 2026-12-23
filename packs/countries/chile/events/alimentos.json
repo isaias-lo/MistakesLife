@@ -87,6 +87,7 @@
   },
   {
     "id": "evento.chile.cuidado_preparatoria",
+    "lugar": "lugar.juzgado",
     "importante": true,
     "condiciones": "causa_en('causa.chile.cuidado_personal', 'audiencia_preparatoria')",
     "probabilidad_anual": 1,
@@ -112,6 +113,7 @@
   },
   {
     "id": "evento.chile.cuidado_sentencia",
+    "lugar": "lugar.juzgado",
     "importante": true,
     "condiciones": "causa_en('causa.chile.cuidado_personal', 'audiencia_juicio')",
     "probabilidad_anual": 1,
@@ -197,6 +199,7 @@
   },
   {
     "id": "evento.chile.alimentos_sentencia",
+    "lugar": "lugar.juzgado",
     "importante": true,
     "condiciones": "causa_en('causa.chile.alimentos', 'audiencia_juicio')",
     "probabilidad_anual": 1,
@@ -306,6 +309,7 @@
   },
   {
     "id": "evento.chile.demandado_sentencia",
+    "lugar": "lugar.juzgado",
     "importante": true,
     "condiciones": "causa_en('causa.chile.alimentos_demandado', 'audiencia_juicio')",
     "probabilidad_anual": 1,

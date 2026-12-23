@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.desalojo",
+    "lugar": "lugar.casa",
     "condiciones": "jugador.vivienda != nada && jugador.meses_en_rojo >= 4",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 26,
@@ -81,6 +82,7 @@
     "opciones": [
       {
         "texto": "opcion.fin_contrato.renovar",
+        "icono": "✍️",
         "tendencia": "40 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.renovar_arriendo()"
@@ -88,6 +90,7 @@
       },
       {
         "texto": "opcion.fin_contrato.pieza",
+        "icono": "🛏️",
         "condiciones": "jugador.vivienda_forma != 'vivienda.pieza' && !jugador.vive_con_pareja",
         "tendencia": "si(jugador.meses_en_rojo > 0, 50, 5)",
         "efectos": [
@@ -97,6 +100,7 @@
       },
       {
         "texto": "opcion.fin_contrato.departamento",
+        "icono": "🏢",
         "condiciones": "(jugador.vivienda_forma != 'vivienda.departamento') && !jugador.moroso && jugador.dinero >= precio(arriendo('vivienda.departamento'))",
         "tendencia": "si(jugador.sueldo_liquido > precio(arriendo('vivienda.departamento')) * 2.5 && jugador.meses_en_rojo == 0, 45, 5)",
         "efectos": [
@@ -106,6 +110,7 @@
       },
       {
         "texto": "opcion.fin_contrato.casa",
+        "icono": "🏡",
         "condiciones": "(jugador.vivienda_forma != 'vivienda.casa' && (jugador.vive_con_pareja || jugador.hijos_menores > 0)) && !jugador.moroso && jugador.dinero >= precio(arriendo('vivienda.casa'))",
         "tendencia": "si(jugador.sueldo_liquido > precio(arriendo('vivienda.casa')) * 2.5 && jugador.meses_en_rojo == 0, 40 + jugador.hijos_menores * 10, 3)",
         "efectos": [
@@ -115,6 +120,7 @@
       },
       {
         "texto": "opcion.fin_contrato.volver_familia",
+        "icono": "🔑",
         "condiciones": "(jugador.madre != nada && jugador.madre.vivo) || (jugador.padre != nada && jugador.padre.vivo)",
         "tendencia": "si(jugador.meses_en_rojo > 0, 25, 3) + jugador.neuroticismo / 10",
         "efectos": [

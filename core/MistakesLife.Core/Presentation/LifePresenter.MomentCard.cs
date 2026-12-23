@@ -228,6 +228,13 @@ namespace MistakesLife.Core.Presentation
                 }
 
                 // Ponerte al día con el dividendo (D7b-3d): el precio es lo que debes hoy, y lo bueno, que se acaba el cobro.
+                if (e.StartsWith("jugador.devolver_prestamo_casa(", StringComparison.Ordinal))
+                {
+                    // D7b-3d-3: devolverle a quien te prestó para la casa cuesta lo que le debes.
+                    price += Economy.HomeLoanRules.Owed(Session.World, Session.World.Player);
+                    continue;
+                }
+
                 if (e.StartsWith("jugador.pagar_atrasados_casa(", StringComparison.Ordinal))
                 {
                     price += Economy.HomeForeclosureRules.ToCatchUp(Session.Content, Session.World.Player);

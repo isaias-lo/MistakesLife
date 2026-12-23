@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.ascenso_recomendado",
+    "lugar": "lugar.trabajo",
     "con": "testigo",
     "semilla": "semilla.recomendacion_ascenso",
     "condiciones": "jugador.area != nada && jugador.puede_ascender && jugador.caminos_ascenso == 1 && persona.manda_en_tu_area",

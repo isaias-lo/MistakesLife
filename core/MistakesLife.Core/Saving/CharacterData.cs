@@ -88,6 +88,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Las herencias que le tocaron (null en guardados viejos o si no hay).</summary>
         public List<InheritanceRecordData>? Inheritances { get; set; }
 
+        /// <summary>Las fotos familiares de cada año (null en guardados viejos o si no hay).</summary>
+        public List<FamilyPhotoData>? FamilyPhotos { get; set; }
+
         public string? CountryId { get; set; }
 
         public string? CityId { get; set; }
@@ -216,6 +219,9 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>La última casa que le remataron (desde la versión 115), o null.</summary>
         public HomeForeclosureRecordData? ForeclosedHome { get; set; }
+
+        /// <summary>La plata que le prestó su gente para la casa (desde la versión 120), o null.</summary>
+        public HomeLoanData? HomeLoan { get; set; }
 
         /// <summary>Lo que hicieron con su último celular robado (desde la versión 103), o null.</summary>
         public FraudCaseData? Fraud { get; set; }

@@ -50,6 +50,9 @@ namespace MistakesLife.Unity
         private HousingAnswerView? _dividendAnswer;
         private PeoplePhotos? _faces;
 
+        /// <summary>Cuántos años alargar al repactar en Tu dividendo: el paso elegido (por defecto el del medio).</summary>
+        private int _rescheduleStep = 1;
+
         // En la pestaña "Ahorro": la meta que estás abriendo (eliges dónde guardarla) y lo último que pasó.
         private string? _openingGoal;
         private string _savingsNote = string.Empty;
@@ -330,8 +333,8 @@ namespace MistakesLife.Unity
 
             if (presenter.HomeForeclosure() is HomeForeclosureView late)
             {
-                _faces ??= new PeoplePhotos(_parent);
-                Texture? face = late.PersonId is int id ? _faces.Of(presenter, id) : null;
+                PeoplePhotos faces = _faces ??= new PeoplePhotos(_parent);
+                Texture? face = late.PersonId is int id ? faces.Of(presenter, id) : null;
                 ForeclosureDrawing.Draw(_body, brand, late, face, () =>
                 {
                     _dividendAnswer = presenter.CatchUpHome();
@@ -344,6 +347,20 @@ namespace MistakesLife.Unity
 
                     Redraw();
                 });
+                if (presenter.HomeExits() is HomeExitsView lateExits)
+                {
+                    ForeclosureDrawing.DrawExits(_body, brand, lateExits, presenter.Text("ui.remate.salidas"), _rescheduleStep, id => faces.Of(presenter, id),
+                        step =>
+                        {
+                            _rescheduleStep = step;
+                            Redraw();
+                        },
+                        years => DividendAction(presenter.AskReschedule(years)),
+                        id => DividendAction(presenter.AskHomeLoan(id)),
+                        () => DividendAction(presenter.ContractHomeInsurance()),
+                        () => DividendAction(presenter.CancelHomeInsurance()));
+                }
+
                 return;
             }
 
@@ -351,6 +368,28 @@ namespace MistakesLife.Unity
             {
                 Pieces.MonthStrip(_body, brand, owned.DividendsTitle, owned.Dividends.Select(m => (m.Label, m.Paid)).ToList(), owned.Dividends.Select(m => m.Late).ToList());
             }
+
+            // Al día: el seguro de cesantía del crédito se contrata aquí (idea 3).
+            if (presenter.HomeExits() is HomeExitsView exits)
+            {
+                ForeclosureDrawing.DrawInsurance(_body, brand, exits,
+                    () => DividendAction(presenter.ContractHomeInsurance()),
+                    () => DividendAction(presenter.CancelHomeInsurance()));
+            }
+        }
+
+        /// <summary>Lo que contesta el banco, tu gente o la aseguradora en Tu dividendo: se muestra arriba y suena.</summary>
+        private void DividendAction(HousingAnswerView answer)
+        {
+            _dividendAnswer = answer;
+            Sounds.Play(answer.Done ? Sound.Approved : Sound.RedMark);
+            Haptics.Light();
+            if (answer.Done)
+            {
+                Changed?.Invoke();
+            }
+
+            Redraw();
         }
 
         /// <summary>Para las capturas: abre tu reclamo por fraude.</summary>

@@ -163,6 +163,7 @@ namespace MistakesLife.Core.Saving
                 InheritedHomeShare = c.InheritedHomeShare,
                 Will = WillData.From(c.Will),
                 WillDraft = WillData.From(c.WillDraft),
+                FamilyPhotos = c.FamilyPhotos.Count == 0 ? null : c.FamilyPhotos.Select(f => new FamilyPhotoData { Week = f.Date.TotalWeeks, Age = f.Age, People = f.PeopleIds.ToList(), CommuneId = f.CommuneId.Length == 0 ? null : f.CommuneId }).ToList(),
                 Inheritances = c.Inheritances.Count == 0 ? null : c.Inheritances.Select(i => new InheritanceRecordData
                 {
                     DeceasedId = i.DeceasedId,
@@ -576,6 +577,11 @@ namespace MistakesLife.Core.Saving
                     KeysWeek = c.Home.KeysDate.TotalWeeks,
                     LivesThere = c.Home.LivesThere,
                     LastTenantId = c.Home.LastTenantId,
+                    RescheduledWeek = c.Home.RescheduledWeek,
+                    RescheduleAskedWeek = c.Home.RescheduleAskedWeek,
+                    InsuredSince = c.Home.InsuredSince,
+                    InsuranceClaimWeek = c.Home.InsuranceClaimWeek,
+                    InsurancePaid = c.Home.InsurancePaid,
                     MoveWeek = c.Home.MoveDate?.TotalWeeks,
                     MovedWeek = c.Home.MovedOn?.TotalWeeks,
                     Rental = c.Home.Rental == null ? null : new HomeRentalData
@@ -646,6 +652,7 @@ namespace MistakesLife.Core.Saving
                         Step = c.Home.Foreclosure.Step.Length == 0 ? null : c.Home.Foreclosure.Step,
                         StepWeek = c.Home.Foreclosure.StepWeek,
                         HandoverWeek = c.Home.Foreclosure.HandoverWeek,
+                        AskedIds = c.Home.Foreclosure.AskedIds.Count == 0 ? null : c.Home.Foreclosure.AskedIds.ToList(),
                     },
                 },
                 MedicalVisits = c.MedicalVisits.Count == 0 ? null : c.MedicalVisits.Select(v => new MedicalVisitData { Week = v.Date.TotalWeeks, PlaceId = v.PlaceId, DoctorId = v.DoctorId }).ToList(),
@@ -682,6 +689,7 @@ namespace MistakesLife.Core.Saving
                     Net = c.SoldHome.Net,
                     LivedThere = c.SoldHome.LivedThere,
                 },
+                HomeLoan = c.HomeLoan == null ? null : new HomeLoanData { PersonId = c.HomeLoan.PersonId, Amount = c.HomeLoan.Amount, Week = c.HomeLoan.Week },
                 ForeclosedHome = c.ForeclosedHome == null ? null : new HomeForeclosureRecordData
                 {
                     CountryId = c.ForeclosedHome.CountryId,

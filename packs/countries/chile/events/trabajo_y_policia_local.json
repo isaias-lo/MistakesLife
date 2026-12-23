@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.chile.finiquito",
+    "lugar": "lugar.notaria",
     "condiciones": "jugador.tiene('despedido_necesidades')",
     "probabilidad_anual": 1,
     "variantes": [
@@ -83,6 +84,7 @@
   },
   {
     "id": "evento.chile.despido_preparatoria",
+    "lugar": "lugar.juzgado",
     "importante": true,
     "condiciones": "causa_en('causa.chile.despido', 'audiencia_preparatoria')",
     "probabilidad_anual": 1,
@@ -116,6 +118,7 @@
   },
   {
     "id": "evento.chile.despido_sentencia",
+    "lugar": "lugar.juzgado",
     "importante": true,
     "condiciones": "causa_en('causa.chile.despido', 'audiencia_juicio')",
     "probabilidad_anual": 1,
@@ -234,6 +237,7 @@
   },
   {
     "id": "evento.chile.fiesta_ruidos",
+    "lugar": "lugar.casa",
     "carta": true,
     "condiciones": "jugador.tiene('vive_independiente') && jugador.edad >= 18 && jugador.edad < 45 && !causa('causa.chile.policia_local').abierta",
     "probabilidad_anual": 0.05,
@@ -266,6 +270,7 @@
   },
   {
     "id": "evento.chile.tomar_en_la_calle",
+    "lugar": "lugar.plaza",
     "con": "amigo",
     "condiciones": "jugador.edad >= 18 && jugador.edad < 35 && !causa('causa.chile.policia_local').abierta",
     "probabilidad_anual": 0.04,
@@ -304,6 +309,7 @@
   },
   {
     "id": "evento.chile.policia_local_audiencia",
+    "lugar": "lugar.juzgado",
     "importante": true,
     "condiciones": "causa_en('causa.chile.policia_local', 'audiencia')",
     "probabilidad_anual": 1,

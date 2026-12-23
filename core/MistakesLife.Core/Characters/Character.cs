@@ -284,6 +284,9 @@ namespace MistakesLife.Core.Characters
         /// <summary>Las herencias que le tocaron, la más antigua primero (herencia F2c, ficha "Lo que heredaste").</summary>
         public List<Economy.InheritanceRecord> Inheritances { get; } = new List<Economy.InheritanceRecord>();
 
+        /// <summary>La foto familiar de cada año que cumplió (ver <see cref="Life.FamilyPhotoSystem"/>), de la más vieja a la más nueva.</summary>
+        public List<FamilyPhoto> FamilyPhotos { get; } = new List<FamilyPhoto>();
+
         /// <summary>
         /// Su búsqueda de trabajo (qué busca, cómo y cómo le va), o null si no está
         /// buscando. Ver <see cref="Economy.JobSearchRules"/>.
@@ -490,6 +493,9 @@ namespace MistakesLife.Core.Characters
 
         /// <summary>La última casa que te remataron por no pagar el dividendo (D7b-3d), con su liquidación, o null.</summary>
         public Economy.HomeForeclosureRecord? ForeclosedHome { get; set; }
+
+        /// <summary>La plata que te prestó tu gente para ponerte al día con el dividendo (D7b-3d-3), o null si no debes.</summary>
+        public Economy.HomeLoan? HomeLoan { get; set; }
 
         /// <summary>Lo que hicieron con su último celular robado (D8-E2b), o null si nunca entraron a sus apps.</summary>
         public Night.FraudCase? Fraud { get; set; }

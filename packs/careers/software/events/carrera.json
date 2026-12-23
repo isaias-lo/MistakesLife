@@ -1,6 +1,7 @@
 [
   {
     "id": "evento.software.primer_ramo",
+    "lugar": "lugar.sala_u",
     "condiciones": "jugador.estudia == 'carrera.software'",
     "peso": 100,
     "unico": true,
@@ -41,7 +42,8 @@
         "tendencia": "jugador.apertura",
         "efectos": [
           "jugador.inteligencia += 2",
-          "plantar('semilla.proyecto_publico')"
+          "plantar('semilla.proyecto_publico')",
+          "jugador.energia -= 5"
         ]
       },
       {
@@ -69,7 +71,8 @@
       {
         "texto": "opcion.software.hackathon.no",
         "efectos": [
-          "jugador.salud += 1"
+          "jugador.salud += 1",
+          "jugador.felicidad -= 1"
         ]
       }
     ]
@@ -173,6 +176,7 @@
   },
   {
     "id": "evento.software.entrevista_tecnica",
+    "lugar": "lugar.entrevista",
     "semilla": "semilla.copio_tarea_programacion",
     "peso": 10,
     "opciones": [

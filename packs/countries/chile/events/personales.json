@@ -6,6 +6,7 @@
     "opciones": [
       {
         "texto": "opcion.tus_gastos_personales.austero",
+        "icono": "🧾",
         "tendencia": "15 + jugador.responsabilidad / 3 + si(jugador.meses_en_rojo > 0, 25, 0)",
         "efectos": [
           "jugador.contratar('servicio.personales.austero')",
@@ -15,6 +16,7 @@
       },
       {
         "texto": "opcion.tus_gastos_personales.normal",
+        "icono": "👕",
         "tendencia": "45",
         "efectos": [
           "jugador.contratar('servicio.personales.normal')",
@@ -24,6 +26,7 @@
       },
       {
         "texto": "opcion.tus_gastos_personales.gustos",
+        "icono": "🛍️",
         "tendencia": "8 + jugador.extraversion / 5 + si(jugador.sueldo_liquido > sueldo_tipico(), 15, 0)",
         "efectos": [
           "jugador.contratar('servicio.personales.gustos')",

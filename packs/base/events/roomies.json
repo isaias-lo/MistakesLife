@@ -115,14 +115,16 @@
           "persona.carino += 8",
           "persona.confianza += 5",
           "jugador.felicidad += 2",
-          "diario('diario.roomie.buena_onda')"
+          "diario('diario.roomie.buena_onda')",
+          "jugador.energia -= 4"
         ]
       },
       {
         "texto": "opcion.roomie.buena_onda.cansado",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
-          "persona.carino += 1"
+          "persona.carino += 1",
+          "jugador.felicidad -= 1"
         ]
       }
     ]

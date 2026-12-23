@@ -24,7 +24,8 @@
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.desempeno += 1",
-          "jugador.felicidad += 1"
+          "jugador.felicidad += 1",
+          "jugador.energia -= 2"
         ]
       }
     ]
@@ -87,7 +88,8 @@
         "texto": "opcion.contabilidad.temporada_renta.priorizar",
         "tendencia": "jugador.extraversion / 2 + 15",
         "efectos": [
-          "jugador.desempeno += 2"
+          "jugador.desempeno += 2",
+          "jugador.felicidad -= 1"
         ]
       }
     ]

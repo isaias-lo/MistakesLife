@@ -240,6 +240,11 @@ namespace MistakesLife.Core.Saving
             character.InheritedHomeShare = d.InheritedHomeShare;
             character.Will = WillData.To(d.Will);
             character.WillDraft = WillData.To(d.WillDraft);
+            foreach (FamilyPhotoData f in d.FamilyPhotos ?? new List<FamilyPhotoData>())
+            {
+                character.FamilyPhotos.Add(new FamilyPhoto(new GameDate(f.Week), f.Age, f.People ?? new List<int>(), f.CommuneId ?? string.Empty));
+            }
+
             foreach (InheritanceRecordData i in d.Inheritances ?? new List<InheritanceRecordData>())
             {
                 var inheritance = new InheritanceRecord(i.DeceasedId, new GameDate(i.Week))
@@ -291,6 +296,11 @@ namespace MistakesLife.Core.Saving
                 {
                     LivesThere = owned.LivesThere,
                     LastTenantId = owned.LastTenantId,
+                    RescheduledWeek = owned.RescheduledWeek,
+                    RescheduleAskedWeek = owned.RescheduleAskedWeek,
+                    InsuredSince = owned.InsuredSince,
+                    InsuranceClaimWeek = owned.InsuranceClaimWeek,
+                    InsurancePaid = owned.InsurancePaid,
                     MoveDate = Week(owned.MoveWeek),
                     MovedOn = Week(owned.MovedWeek),
                 };
@@ -375,6 +385,7 @@ namespace MistakesLife.Core.Saving
                         StepWeek = lawsuit.StepWeek,
                         HandoverWeek = lawsuit.HandoverWeek,
                     };
+                    character.Home.Foreclosure.AskedIds.AddRange(lawsuit.AskedIds ?? new System.Collections.Generic.List<int>());
                 }
             }
 
@@ -444,6 +455,11 @@ namespace MistakesLife.Core.Saving
                     Net = soldRecord.Net,
                     LivedThere = soldRecord.LivedThere,
                 };
+            }
+
+            if (d.HomeLoan is HomeLoanData loan)
+            {
+                character.HomeLoan = new Economy.HomeLoan(loan.PersonId, loan.Amount, loan.Week);
             }
 
             if (d.ForeclosedHome is HomeForeclosureRecordData auctioned)
