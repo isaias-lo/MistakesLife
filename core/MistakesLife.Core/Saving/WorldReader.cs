@@ -199,6 +199,7 @@ namespace MistakesLife.Core.Saving
                 HouseholdLevel = d.HouseholdLevel,
                 Money = d.Money,
                 MonthsInRed = d.MonthsInRed,
+                SadMonths = d.SadMonths,
                 UnpaidBills = d.UnpaidBills,
                 Lease = d.Lease == null ? null : new Lease(d.Lease.TypeId, d.Lease.CommuneId, d.Lease.BaseRent, d.Lease.AdjustedPriceIndex, d.Lease.MonthsLeft, d.Lease.Deposit)
                 {
@@ -410,6 +411,26 @@ namespace MistakesLife.Core.Saving
                 sickLeave.Restore(leave.DecidedWeek.HasValue ? Date(leave.DecidedWeek.Value) : (GameDate?)null,
                     leave.AppealWeek.HasValue ? Date(leave.AppealWeek.Value) : (GameDate?)null, leave.AppealWithReport, leave.PaidDays, leave.Ended);
                 character.SickLeaves.Add(sickLeave);
+            }
+
+            foreach (TherapyData data in d.Therapies ?? new List<TherapyData>())
+            {
+                var therapy = new Health.Therapy(data.FormId, data.TherapistId, data.DiagnosisId, Date(data.StartWeek))
+                {
+                    Sessions = data.Sessions,
+                    Progress = data.Progress,
+                    End = data.EndWeek.HasValue ? Date(data.EndWeek.Value) : (GameDate?)null,
+                    EndReason = data.EndReason,
+                };
+                foreach (int[] month in data.Months ?? new List<int[]>())
+                {
+                    if (month.Length == 3)
+                    {
+                        therapy.Months.Add(new Health.TherapyMonth(Date(month[0]), month[1], month[2]));
+                    }
+                }
+
+                character.Therapies.Add(therapy);
             }
 
             character.NightStep = d.NightStep ?? string.Empty;

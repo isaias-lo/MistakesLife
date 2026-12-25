@@ -118,6 +118,7 @@ namespace MistakesLife.Core.Game
                 .Register(new HomeSaleSystem(content))
                 .Register(new HomeForeclosureSystem(content))
                 .Register(new Health.SickLeaveSystem(content))
+                .Register(new Health.TherapySystem(content))
                 .Register(new Health.DisabilitySystem(content))
                 .Register(new Night.NightSystem(content))
                 .Register(new RelativesFamilySystem(content))
@@ -614,6 +615,45 @@ namespace MistakesLife.Core.Game
             new WorldSnapshot(TimeMachine.NextSnapshotId, kind, World.Date, World.PlayerId, age, stage, eventId, SaveGame.SnapshotBytes(World, _journalRead));
 
         /// <summary>
+        /// Si el jugador puede terminar su vida ahora: está vivo y no hay una decisión esperando
+        /// (frente a una decisión, primero se decide).
+        /// </summary>
+        public bool CanEndLife => World.Player.IsAlive && Pending == null;
+
+        /// <summary>Causa de muerte cuando el jugador decide terminar su vida desde Pausa: sin enfermedad ni accidente.</summary>
+        public const string CauseEndedLife = "causa.fin_de_vida";
+
+        /// <summary>
+        /// Terminar esta vida (Isaias, 21-12-2026, como With Life): el jugador muere aquí, sin causa ni
+        /// enfermedad, y no se simula el resto. Lo que deja se reparte como en cualquier muerte
+        /// (herencia, pareja, duelo de su gente). Después elige: seguir con un hijo
+        /// (<see cref="ContinueWith"/>), empezar otra vida o volver al pasado con una carga.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Si ya murió o hay una decisión pendiente.</exception>
+        public void EndLife()
+        {
+            if (!CanEndLife)
+            {
+                throw new InvalidOperationException("Solo se termina una vida con el jugador vivo y sin una decisión pendiente.");
+            }
+
+            Character player = World.Player;
+            player.Die(World.Date, CauseEndedLife);
+            Economy.InheritanceSettlement.Settle(World, Content, player);
+            if (player.PartnerId.HasValue)
+            {
+                FamilyFactory.EndPartnership(World, player, breakUp: false);
+            }
+
+            foreach (PendingEvent card in World.Cards.Where(p => p.CharacterId == player.Id).ToList())
+            {
+                World.RemoveCard(card);
+            }
+
+            World.WriteJournal(player.Id, "diario.muerte");
+        }
+
+        /// <summary>
         /// Los hijos vivos con quienes se puede seguir jugando cuando el jugador
         /// muere (del mayor al menor). Vacío mientras el jugador vive.
         /// </summary>
@@ -928,6 +968,27 @@ namespace MistakesLife.Core.Game
         {
             RequireNoPending();
             Health.DisabilityAidRules.Apply(World, Content, World.Player, aidId);
+        }
+
+        /// <summary>El jugador empieza su terapia desde Salud (D8-4b), si su médica lo derivó y no eligió en el momento.</summary>
+        public void StartTherapy(string formId)
+        {
+            RequireNoPending();
+            Health.TherapyRules.Start(World, Content, World.Player, formId);
+        }
+
+        /// <summary>El jugador se cambia a la psicóloga de otra forma (D8-4b, idea 76): lo avanzado sigue.</summary>
+        public void ChangeTherapy(string formId)
+        {
+            RequireNoPending();
+            Health.TherapyRules.Change(World, Content, World.Player, formId);
+        }
+
+        /// <summary>El jugador deja su terapia a medias desde Salud (la depresión puede volver).</summary>
+        public void QuitTherapy()
+        {
+            RequireNoPending();
+            Health.TherapyRules.Quit(World, World.Player);
         }
 
         /// <summary>El jugador pide una visita a una casa en venta de la app de casas (D7b-1b): gasta una tarde libre.</summary>

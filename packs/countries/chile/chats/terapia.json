@@ -1,0 +1,9 @@
+[
+  {"id": "chat.psicologa.bienvenida", "de": "psicologa", "al_anotar": ["diario.terapia.empieza"], "respuestas": [{"id": "chat.psicologa.bienvenida.resp.gracias", "confianza": 1}]},
+  {"id": "chat.psicologa.alta", "de": "psicologa", "al_anotar": ["diario.terapia.alta"], "respuestas": [{"id": "chat.psicologa.alta.resp.gracias", "carino": 2}]},
+  {"id": "chat.psicologa.dejo", "de": "psicologa", "al_anotar": ["diario.terapia.dejo"], "respuestas": [{"id": "chat.psicologa.dejo.resp.gracias", "carino": 1}]},
+  {"id": "chat.psicologa.sin_plata", "de": "psicologa", "al_anotar": ["diario.terapia.sin_plata"], "respuestas": [{"id": "chat.psicologa.sin_plata.resp.ok", "confianza": 1}]},
+  {"id": "chat.madre.terapia", "de": "madre", "al_anotar": ["diario.terapia.empieza"], "carino_minimo": 30, "respuestas": [{"id": "chat.madre.terapia.resp.contar", "carino": 3, "efectos": ["jugador.marcar('terapia.conto')"]}, {"id": "chat.madre.terapia.resp.todo_bien"}]},
+  {"id": "chat.pareja.terapia", "de": "pareja", "al_anotar": ["diario.terapia.empieza"], "carino_minimo": 40, "respuestas": [{"id": "chat.pareja.terapia.resp.contar", "carino": 3, "confianza": 2, "efectos": ["jugador.marcar('terapia.conto')"]}, {"id": "chat.pareja.terapia.resp.todo_bien", "confianza": -1}]},
+  {"id": "chat.amigo.terapia", "de": "amigo", "al_anotar": ["diario.terapia.empieza"], "carino_minimo": 50, "respuestas": [{"id": "chat.amigo.terapia.resp.contar", "carino": 2, "efectos": ["jugador.marcar('terapia.conto')"]}, {"id": "chat.amigo.terapia.resp.todo_bien"}]}
+]

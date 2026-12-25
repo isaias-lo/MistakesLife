@@ -37,6 +37,7 @@ namespace MistakesLife.Core.Content
         private readonly List<HealthPlaceDefinition> _healthPlaces = new List<HealthPlaceDefinition>();
         private readonly List<CommuneHealthDefinition> _communeHealth = new List<CommuneHealthDefinition>();
         private readonly List<SickLeaveRulesDefinition> _sickLeaveRules = new List<SickLeaveRulesDefinition>();
+        private readonly List<TherapyRulesDefinition> _therapyRules = new List<TherapyRulesDefinition>();
         private readonly List<DisabilityRulesDefinition> _disabilityRules = new List<DisabilityRulesDefinition>();
         private readonly List<MedicineDefinition> _medicines = new List<MedicineDefinition>();
         private readonly Dictionary<string, List<MailDefinition>> _mailsByJournal = new Dictionary<string, List<MailDefinition>>(StringComparer.Ordinal);
@@ -164,6 +165,9 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Cómo funcionan las licencias médicas en ese país (D8-2a), o null si todavía no las tiene.</summary>
         public SickLeaveRulesDefinition? SickLeaveRules(string countryId) => _sickLeaveRules.Find(r => r.CountryId == countryId);
+
+        /// <summary>Cómo funciona la terapia con psicóloga en ese país (D8-4a), o null si su paquete no la trae.</summary>
+        public TherapyRulesDefinition? TherapyRules(string countryId) => _therapyRules.Find(r => r.CountryId == countryId);
 
         /// <summary>Cómo funciona la pensión de invalidez en ese país (D8-3a), o null si su paquete no la trae.</summary>
         public DisabilityRulesDefinition? DisabilityRules(string countryId) => _disabilityRules.Find(r => r.CountryId == countryId);
@@ -674,6 +678,19 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            if (file.Therapy != null)
+            {
+                file.Therapy.PackId = packId;
+                if (_therapyRules.Any(r => r.PackId == packId))
+                {
+                    _errors.Add(new ContentError(sourceName, "el paquete ya tiene sus reglas de terapia."));
+                }
+                else
+                {
+                    _therapyRules.Add(file.Therapy);
+                }
+            }
+
             foreach (MedicineDefinition medicine in file.Medicines)
             {
                 medicine.PackId = packId;
@@ -1047,6 +1064,12 @@ namespace MistakesLife.Core.Content
             {
                 rules.CountryId = countryOfPack.TryGetValue(rules.PackId, out string? countryId) ? countryId : null;
                 ValidateDisabilityRules(rules);
+            }
+
+            foreach (TherapyRulesDefinition rules in _therapyRules)
+            {
+                rules.CountryId = countryOfPack.TryGetValue(rules.PackId, out string? countryId) ? countryId : null;
+                ValidateTherapyRules(rules);
             }
 
             foreach (MedicineDefinition medicine in _medicines)
@@ -3282,7 +3305,10 @@ namespace MistakesLife.Core.Content
                 foreach (DiagnosisCauseDefinition cause in diagnosis.Causes)
                 {
                     yield return new KeyValuePair<string, string>(cause.Id, $"diagnóstico {diagnosis.Id}");
-                    yield return new KeyValuePair<string, string>(cause.Id + ".bien", $"diagnóstico {diagnosis.Id}");
+                    if (!cause.Protects)
+                    {
+                        yield return new KeyValuePair<string, string>(cause.Id + ".bien", $"diagnóstico {diagnosis.Id}");
+                    }
                 }
             }
 
@@ -3684,6 +3710,14 @@ namespace MistakesLife.Core.Content
                 if (SickLeaveRules(country.Id) is SickLeaveRulesDefinition leaveRules)
                 {
                     foreach (string key in Health.SickLeaveRules.TextKeys.Concat(leaveRules.EmployerPays ? Health.SickLeaveRules.EmployerTextKeys : Health.SickLeaveRules.ReviewTextKeys))
+                    {
+                        yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
+                    }
+                }
+
+                if (TherapyRules(country.Id) is TherapyRulesDefinition therapyRules)
+                {
+                    foreach (string key in Health.TherapyRules.TextKeys.Concat(therapyRules.Forms.SelectMany(f => new[] { f.Id, f.Id + ".detalle", f.Id + ".estilo", f.Id + ".etiqueta" }.Concat(f.When == null ? Array.Empty<string>() : new[] { f.Id + ".pide" }))))
                     {
                         yield return new KeyValuePair<string, string>(key, $"país {country.Id}");
                     }
@@ -4584,6 +4618,45 @@ namespace MistakesLife.Core.Content
             if (place.WaitWeeks < 0)
             {
                 _errors.Add(new ContentError(where, "espera_semanas no puede ser negativa."));
+            }
+        }
+
+        private void ValidateTherapyRules(TherapyRulesDefinition rules)
+        {
+            string where = "terapia del paquete " + rules.PackId;
+            if (rules.CountryId == null)
+            {
+                _errors.Add(new ContentError(where, "la terapia va en el paquete de un país."));
+            }
+
+            if (rules.Forms.Count == 0 || rules.Diagnoses.Count == 0)
+            {
+                _errors.Add(new ContentError(where, "faltan formas o diagnósticos que derivan a psicóloga."));
+            }
+
+            if (rules.ProgressPerSession < 1 || rules.BrakePerCause < 0 || rules.Support < 0 || rules.TherapistAges.Count != 2)
+            {
+                _errors.Add(new ContentError(where, "avance_por_sesion es al menos 1, freno_por_causa y apoyo no son negativos y edad_psicologa es [desde, hasta]."));
+            }
+
+            foreach (string diagnosis in rules.Diagnoses.Where(d => Diagnosis(d) == null))
+            {
+                _errors.Add(new ContentError(where, $"el diagnóstico {diagnosis} no existe."));
+            }
+
+            foreach (TherapyFormDefinition form in rules.Forms)
+            {
+                string formWhere = $"{where} [{form.Id}]";
+                CheckId(formWhere, form.Id, "terapia.");
+                if (form.SessionsPerMonth < 1 || form.MonthPrice < 0 || form.SessionPrice < 0)
+                {
+                    _errors.Add(new ContentError(formWhere, "sesiones_mes es al menos 1 y los precios no son negativos."));
+                }
+
+                if (!string.IsNullOrWhiteSpace(form.When))
+                {
+                    form.CompiledWhen = CompileCondition(formWhere, form.When!);
+                }
             }
         }
 

@@ -208,6 +208,16 @@
       "agudo": true,
       "causas": [
         {
+          "id": "causa.tristeza",
+          "si": "jugador.meses_triste >= 3",
+          "por": 3.0
+        },
+        {
+          "id": "causa.tristeza_larga",
+          "si": "jugador.meses_triste >= 6",
+          "por": 2.0
+        },
+        {
           "id": "causa.duelo",
           "si": "jugador.en_duelo",
           "por": 2.5
@@ -226,6 +236,21 @@
           "id": "causa.estres_reciente",
           "si": "jugador.semanas_desde_diagnostico('diagnostico.estres') < 26",
           "por": 2.0
+        },
+        {
+          "id": "causa.dejo_terapia",
+          "si": "jugador.tiene('terapia.dejo')",
+          "por": 2.0
+        },
+        {
+          "id": "causa.sedentarismo",
+          "si": "jugador.riesgo('riesgo.actividad_fisica') == 'alto'",
+          "por": 1.2
+        },
+        {
+          "id": "causa.aprendio_terapia",
+          "si": "jugador.tiene('terapia.alta')",
+          "por": 0.64
         }
       ]
     },

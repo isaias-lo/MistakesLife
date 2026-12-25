@@ -791,6 +791,8 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-cuenta.png"), settings: 3);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-sonido-apps.png"), settings: 4);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pausa.png"), pause: true);
+            // Terminar esta vida (21-12-2026): la pregunta antes de terminar, con lo que pasa después.
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pausa-terminar.png"), pauseEnd: true);
             count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-primera-vez-edad.png"), firstTime: 2);
             count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-primera-vez-leer.png"), firstTime: 3);
             // Nueva vida (P4b): la ficha del Registro Civil en sus tres pasos.
@@ -2232,6 +2234,11 @@ namespace MistakesLife.Unity.Editor
                 player.Stats.Energy = energy;
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-consulta.png"), health: "consulta");
             }
+
+            // Salud mental (D8-4b): la médica dice depresión y deriva; primero elegir psicóloga (boceto C) y,
+            // después de tres meses de terapia, "Tu terapia" con el ánimo mes a mes (boceto E). Se arma a
+            // mano y se quita al final, para que no cambie las capturas que siguen.
+            count += TherapyScreens(content, life, folder);
 
             // La licencia médica (D8-2b, D8-2c): si la vida tiene trabajo, se accidenta en la pega y la mutual
             // le da 18 días de licencia. Salen la vida con la franja roja, la pieza con el reposo y las muletas,
@@ -4249,6 +4256,54 @@ namespace MistakesLife.Unity.Editor
             return 0;
         }
 
+        private static int TherapyScreens(ContentDatabase content, LifePresenter life, string folder)
+        {
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (content.TherapyRules("pais.chile") == null || player.Residence?.CountryId != "pais.chile")
+            {
+                Debug.LogWarning("Capturas: esta vida no es de Chile; no sale pantalla-terapia.png.");
+                return 0;
+            }
+
+            var scope = new EventScope(world, content, player, null, readOnly: false);
+            Effect.Parse("jugador.anotar_ficha('diagnostico.depresion')").Apply(scope);
+            Effect.Parse("jugador.marcar('terapia.derivado')").Apply(scope);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-terapia-elegir.png"), health: "terapia_elegir");
+
+            decimal money = player.Money;
+            int happiness = player.Stats.Happiness;
+            player.Money += 500000;
+            MistakesLife.Core.Health.TherapyRules.Start(world, content, player, "terapia.ges");
+            foreach (int mood in new[] { 22, 40, 64 })
+            {
+                player.Stats.Happiness = mood;
+                MistakesLife.Core.Health.TherapyRules.Month(world, content, player);
+            }
+
+            // Los tres meses se jugaron en la misma semana: se les pone su mes de verdad, uno por mes hacia atrás.
+            MistakesLife.Core.Health.Therapy therapy = MistakesLife.Core.Health.TherapyRules.Current(player)!;
+            var played = therapy.Months.ToList();
+            therapy.Months.Clear();
+            for (int i = 0; i < played.Count; i++)
+            {
+                int weeksBack = (played.Count - 1 - i) * 5;
+                therapy.Months.Add(new MistakesLife.Core.Health.TherapyMonth(
+                    new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - weeksBack)), played[i].Sessions, played[i].Mood));
+            }
+
+            player.SetFlag("terapia.aprendio.pedir_ayuda");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-terapia.png"), health: "terapia");
+
+            // Se deshace: sin terapia, sin marcas y con la plata y el ánimo de antes.
+            player.Therapies.Clear();
+            player.ClearFlag("terapia.aprendio.pedir_ayuda");
+            player.ClearFlag(MistakesLife.Core.Health.TherapyRules.ReferredFlag);
+            player.Money = money;
+            player.Stats.Happiness = happiness;
+            return count;
+        }
+
         private static int InheritedHomeNotary(ContentDatabase content, LifePresenter life, string folder)
         {
             if (MistakesLife.Core.Economy.InheritedHomeRules.Pending(life.Session.World.Player) == null)
@@ -4683,7 +4738,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0, string? family = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0, string? family = null)
         {
             if (!_keepVitrina)
             {
@@ -4940,6 +4995,11 @@ namespace MistakesLife.Unity.Editor
                 if (pause)
                 {
                     screen.OpenPauseForCapture();
+                }
+
+                if (pauseEnd)
+                {
+                    screen.OpenPauseEndForCapture();
                 }
 
                 if (lifeHub != null)
