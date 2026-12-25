@@ -29,7 +29,9 @@
 
   "evento.chile.casarse": "Llevan tiempo juntos y la conversación aparece sola en la once: ¿y si lo hacemos oficial?",
   "opcion.chile.casarse.matrimonio": "Casarnos por el civil (y una fiesta chica con la familia)",
+  "opcion.chile.casarse.matrimonio.corta": "Casarse por el civil",
   "opcion.chile.casarse.auc": "Firmar el Acuerdo de Unión Civil en el Registro Civil",
+  "opcion.chile.casarse.auc.corta": "Firmar el Acuerdo de Unión Civil",
   "opcion.chile.casarse.seguir_asi": "Estamos bien así, sin papeles",
   "diario.chile.matrimonio": "Nos casamos en el Registro Civil.",
   "diario.chile.auc": "Firmamos el Acuerdo de Unión Civil.",

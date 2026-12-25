@@ -428,6 +428,7 @@
     "opciones": [
       {
         "texto": "opcion.paes.resultados.postular",
+        "icono": "🎓",
         "tendencia": "71 + si(jugador.tiene('liceo_ch'), 25, 0) + (jugador.nivel_hogar - 40) / 2 + (jugador.responsabilidad - 50) / 3",
         "efectos": [
           "jugador.marcar('quiere_estudiar')"
@@ -435,6 +436,7 @@
       },
       {
         "texto": "opcion.futuro.trabajar",
+        "icono": "💼",
         "tendencia": "50 + si(jugador.tiene('liceo_tp'), 10, 0) + (50 - jugador.nivel_hogar) / 3",
         "efectos": [
           "jugador.marcar('buscando_trabajo')"
@@ -442,6 +444,7 @@
       },
       {
         "texto": "opcion.futuro.preu",
+        "icono": "📚",
         "tendencia": "si(jugador.puntaje_paes >= 458, 4, 14) + (jugador.responsabilidad - 50) / 4 + (jugador.nivel_hogar - 50) / 4",
         "efectos": [
           "jugador.marcar('preparando_paes')",
@@ -450,6 +453,7 @@
       },
       {
         "texto": "opcion.futuro.preu_popular",
+        "icono": "🤝",
         "tendencia": "si(jugador.puntaje_paes >= 458, 3, 10) + (jugador.responsabilidad - 50) / 4 + (50 - jugador.nivel_hogar) / 5",
         "efectos": [
           "jugador.marcar('preparando_paes')",
@@ -483,6 +487,7 @@
       },
       {
         "texto": "opcion.futuro.trabajar",
+        "icono": "💼",
         "tendencia": "50 + si(jugador.tiene('liceo_tp'), 10, 0) + (50 - jugador.nivel_hogar) / 3",
         "efectos": [
           "jugador.marcar('buscando_trabajo')"
@@ -490,6 +495,7 @@
       },
       {
         "texto": "opcion.futuro.preu",
+        "icono": "📚",
         "tendencia": "si(jugador.puntaje_paes >= 458, 4, 14) + (jugador.responsabilidad - 50) / 4 + (jugador.nivel_hogar - 50) / 4",
         "efectos": [
           "jugador.marcar('preparando_paes')",
@@ -498,6 +504,7 @@
       },
       {
         "texto": "opcion.futuro.preu_popular",
+        "icono": "🤝",
         "tendencia": "si(jugador.puntaje_paes >= 458, 3, 10) + (jugador.responsabilidad - 50) / 4 + (50 - jugador.nivel_hogar) / 5",
         "efectos": [
           "jugador.marcar('preparando_paes')",
@@ -538,6 +545,7 @@
       },
       {
         "texto": "opcion.futuro.trabajar",
+        "icono": "💼",
         "tendencia": "50 + si(jugador.tiene('liceo_tp'), 10, 0) + (50 - jugador.nivel_hogar) / 3",
         "efectos": [
           "jugador.marcar('buscando_trabajo')"
@@ -545,6 +553,7 @@
       },
       {
         "texto": "opcion.futuro.preu",
+        "icono": "📚",
         "tendencia": "si(jugador.tiene('puede_universidad'), 4, 14) + (jugador.responsabilidad - 50) / 4 + (jugador.nivel_hogar - 50) / 4",
         "efectos": [
           "jugador.marcar('preparando_paes')",
@@ -553,6 +562,7 @@
       },
       {
         "texto": "opcion.futuro.preu_popular",
+        "icono": "🤝",
         "tendencia": "si(jugador.tiene('puede_universidad'), 3, 10) + (jugador.responsabilidad - 50) / 4 + (50 - jugador.nivel_hogar) / 5",
         "efectos": [
           "jugador.marcar('preparando_paes')",
@@ -827,6 +837,7 @@
     "opciones": [
       {
         "texto": "opcion.reencuentro.aceptar",
+        "icono": "🤝",
         "efectos": [
           "jugador.marcar('tiene_contacto')",
           "jugador.conocer('amistad')",
@@ -835,6 +846,7 @@
       },
       {
         "texto": "opcion.reencuentro.orgullo",
+        "icono": "💪",
         "efectos": [
           "jugador.felicidad += 1"
         ]
@@ -1006,6 +1018,7 @@
     "opciones": [
       {
         "texto": "opcion.robo.perseguir",
+        "icono": "🏃",
         "tendencia": "jugador.extraversion / 2 + (100 - jugador.neuroticismo) / 4",
         "efectos": [
           "jugador.salud -= 3",
@@ -1015,6 +1028,7 @@
       },
       {
         "texto": "opcion.robo.dejar",
+        "icono": "✋",
         "tendencia": "jugador.neuroticismo / 2 + 30",
         "efectos": [
           "jugador.felicidad -= 2",

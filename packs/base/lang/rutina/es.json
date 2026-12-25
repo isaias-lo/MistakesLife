@@ -43,6 +43,7 @@
 
   "evento.mama_encuentra_fuente": "Tu mamá busca la fuente de tu abuela para una once. Abre todos los muebles de la cocina. Al final se da vuelta y te mira.",
   "opcion.mama_encuentra_fuente.confesar": "Decirle que la quebraste tú y que te dio miedo contarle",
+  "opcion.mama_encuentra_fuente.confesar.corta": "Decirle que fuiste tú",
   "opcion.mama_encuentra_fuente.leso": "Hacerte el leso",
   "diario.mama_encuentra_fuente.confesar": "Le conté lo de la fuente. Me dijo que le dolía más que no le hubiera dicho.",
   "diario.mama_encuentra_fuente.leso": "Mi mamá sabe que fui yo. No me lo ha dicho, pero lo sabe.",

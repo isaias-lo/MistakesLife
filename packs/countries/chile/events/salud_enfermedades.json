@@ -112,6 +112,7 @@
       },
       {
         "texto": "opcion.enfermedad.aguantar.influenza",
+        "icono": "💊",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.salud -= 6"
@@ -167,6 +168,7 @@
       },
       {
         "texto": "opcion.enfermedad.aguantar.gastroenteritis",
+        "icono": "💧",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.salud -= 3"
@@ -352,6 +354,7 @@
       },
       {
         "texto": "opcion.enfermedad.aguantar.estres",
+        "icono": "😮‍💨",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.salud -= 6"

@@ -2,6 +2,7 @@
   "evento.conversar_hijos": "Una noche, después de cenar, {persona} te pregunta si alguna vez has pensado en tener hijos.",
   "opcion.conversar_hijos.queremos": "Sí. Deciden intentarlo.",
   "opcion.conversar_hijos.todavia_no": "Todavía no. Primero quieren estar más estables.",
+  "opcion.conversar_hijos.todavia_no.corta": "Todavía no, primero estar estables",
   "opcion.conversar_hijos.no_queremos": "No. Están de acuerdo en que no quieren hijos.",
   "evento.nace_hijo": "Después de nueve meses de espera, controles médicos y noches sin dormir, llega a casa tu bebé.",
   "evento.embarazo_no_planificado": "{persona} te muestra el test con las manos temblando. Dos rayas. No lo estaban buscando.",

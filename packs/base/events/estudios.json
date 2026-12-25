@@ -44,6 +44,7 @@
     "opciones": [
       {
         "texto": "opcion.estudios.dudas.seguir",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad + jugador.inteligencia / 2",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -51,6 +52,7 @@
       },
       {
         "texto": "opcion.estudios.dudas.cambiarse",
+        "icono": "🔀",
         "tendencia": "jugador.apertura / 3",
         "efectos": [
           "jugador.desertar()",
@@ -60,6 +62,7 @@
       },
       {
         "texto": "opcion.estudios.dudas.dejar",
+        "icono": "💼",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 2 + (60 - jugador.nivel_hogar) / 4 + si(jugador.tiene('trabaja_y_estudia'), 15, 0)",
         "efectos": [
           "jugador.desertar()",
@@ -102,6 +105,7 @@
     "opciones": [
       {
         "texto": "opcion.estudios.volver.no",
+        "icono": "⏳",
         "tendencia": "3000 + (jugador.edad - 19) * 400"
       }
     ],

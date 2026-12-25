@@ -89,6 +89,7 @@
   "opcion.carta.plantas.dejar": "Ya llegará la lluvia.",
   "evento.carta.plantas": "Las plantas del patio están secas.",
   "opcion.carta.mentira_carrete_vuelve.reconocer": "Le reconoces que fuiste al carrete y le pides perdón.",
+  "opcion.carta.mentira_carrete_vuelve.reconocer.corta": "Reconocerlo y pedir perdón",
   "opcion.carta.mentira_carrete_vuelve.negar": "Le insistes en que fue un malentendido.",
   "evento.carta.mentira_carrete_vuelve": "{persona} se encontró con la mamá de tu amigo: esa noche no estabas estudiando donde dijiste.",
   "opcion.carta.recreo_vuelve.juntarse": "Se juntan a tomar un café.",

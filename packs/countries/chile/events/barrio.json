@@ -51,6 +51,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.vecino.junta.ir",
+        "icono": "🏘️",
         "tendencia": "jugador.responsabilidad / 3 + jugador.amabilidad / 3",
         "efectos": [
           "persona.carino += 3",
@@ -60,6 +61,7 @@
       },
       {
         "texto": "opcion.chile.vecino.junta.tratar",
+        "icono": "🤔",
         "tendencia": "45",
         "efectos": [
           "persona.confianza -= 1"
@@ -67,6 +69,7 @@
       },
       {
         "texto": "opcion.chile.vecino.junta.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.carino -= 2"
