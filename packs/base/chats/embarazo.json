@@ -1,0 +1,148 @@
+[
+  {
+    "id": "chat.madre.embarazo",
+    "de": "madre",
+    "al_anotar": [
+      "diario.embarazo.positivo",
+      "diario.embarazo.tener"
+    ],
+    "carino_minimo": 20,
+    "respuestas": [
+      {
+        "id": "chat.madre.embarazo.resp.si",
+        "carino": 3
+      },
+      {
+        "id": "chat.madre.embarazo.resp.calma",
+        "carino": 1
+      }
+    ]
+  },
+  {
+    "id": "chat.madre.perdida",
+    "de": "madre",
+    "al_anotar": [
+      "diario.embarazo.perdida"
+    ],
+    "carino_minimo": 20,
+    "respuestas": [
+      {
+        "id": "chat.madre.perdida.resp.gracias",
+        "carino": 3
+      },
+      {
+        "id": "chat.madre.perdida.resp.no_hablar"
+      }
+    ]
+  },
+  {
+    "id": "chat.amigo.embarazo",
+    "de": "amigo",
+    "al_anotar": [
+      "diario.embarazo.no_buscado"
+    ],
+    "carino_minimo": 45,
+    "respuestas": [
+      {
+        "id": "chat.amigo.embarazo.resp.contar",
+        "carino": 2
+      },
+      {
+        "id": "chat.amigo.embarazo.resp.despues"
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.hijos_ahora",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.hijos.pareja.ahora"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.hijos_ahora.resp.feliz",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.hijos_despues",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.hijos.pareja.despues"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.hijos_despues.resp.ok",
+        "carino": 1
+      },
+      {
+        "id": "chat.pareja.hijos_despues.resp.insistir",
+        "carino": -1
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.hijos_nunca",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.hijos.pareja.nunca"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.hijos_nunca.resp.respeto",
+        "carino": 2
+      },
+      {
+        "id": "chat.pareja.hijos_nunca.resp.duele",
+        "carino": -1
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.adopcion",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.embarazo.adopcion",
+      "diario.embarazo.dio_en_adopcion"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.adopcion.resp.juntos",
+        "carino": 3
+      },
+      {
+        "id": "chat.pareja.adopcion.resp.silencio"
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.interrumpido",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.embarazo.interrumpido"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.interrumpido.resp.juntos",
+        "carino": 3
+      },
+      {
+        "id": "chat.pareja.interrumpido.resp.silencio"
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.fertilidad",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.fertilidad.consultar"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.fertilidad.resp.vamos",
+        "carino": 2
+      }
+    ]
+  }
+]

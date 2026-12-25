@@ -1742,6 +1742,40 @@ namespace MistakesLife.Core.Tests
         /// hacen nada, para el rumor en la pega (en vidas al azar casi todas tienen clave en el celular o
         /// no tienen Instante, y la cadena no despierta).
         /// </summary>
+        /// <summary>
+        /// Vidas que cada semana vuelven a estar sin condón con alguien nuevo (D8-5a), para los contagios: en vidas al
+        /// azar solo se arriesgan una vez por pareja y la sífilis sale en menos de 1 de cada 300 vidas.
+        /// </summary>
+        public static HashSet<string> InfectionEvents(ContentDatabase content, int lives)
+        {
+            string[] wanted = { "evento.chile.enfermedad.clamidia", "evento.chile.enfermedad.gonorrea", "evento.chile.enfermedad.sifilis" };
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives && !wanted.All(seen.Contains); i++)
+            {
+                var session = new LifeSession(content, 3900 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (20 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                Character player = world.Player;
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (50 * GameDate.WeeksPerYear);
+                while (player.IsAlive && world.Date.TotalWeeks < target && !wanted.All(seen.Contains))
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        session.Choose(pending.AvailableOptions[0]);
+                        continue;
+                    }
+
+                    player.LastUnprotected = world.Date;
+                    session.Advance(1);
+                    seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId).Where(wanted.Contains));
+                }
+            }
+
+            return seen;
+        }
+
         public static HashSet<string> LeakedPhotoEvents(ContentDatabase content, int lives)
         {
             const string Seed = "semilla.chile.noche.fotos_filtradas";
