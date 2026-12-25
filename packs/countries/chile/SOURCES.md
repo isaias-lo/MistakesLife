@@ -967,3 +967,24 @@ Lo que pasa si te roban el celular y entran a tus apps. Bocetos aprobados por Is
 - Sesiones al mes: GES 2 (cupos del Cesfam), bono y particular 4. Cuánto avanza cada sesión (6 de 100), cuánto frena cada causa que sigue (2) y cuánto suma contarle a tu gente (1): estimación para que una terapia dure entre 6 meses y un año, como en las guías.
 - Cuánto sube la depresión con la tristeza (×3 con 3 meses tristes, ×6 con 6), el umbral de felicidad 35 y que el aviso salga desde 2 meses: estimación a partir de Cuijpers y Smit (2004).
 - Edad de las psicólogas (27 a 55 años) y la nota de sus pacientes (de 3 a 5 estrellas según su amabilidad): estimación.
+
+## Embarazo y fertilidad (D8-5a, 23-12-2026, `packs/base/salud/fertilidad.json`, `packs/base/events/familia.json`)
+
+La biología va en el paquete base porque es igual en todos los países; la ley (aborto) sale de `ley.aborto` de cada país.
+
+- Probabilidad de embarazo por mes según la edad de quien se embaraza (`por_mes`): 25-30 % entre los 20 y los primeros 30, menos de 10 % a los 40 (ACOG, Female Age-Related Fertility Decline, 2014/2022) y Dunson y otros (2002), "Changes with age in the level and duration of fertility in the menstrual cycle", Human Reproduction 17(5): 1399-1403.
+- Pérdida del embarazo según la edad (`perdida`): Magnus y otros (2019), "Role of maternal age and pregnancy history in risk of miscarriage", BMJ 364: l869 (Noruega, 421.201 embarazos): 10-11 % entre los 20 y los 34, 17 % a los 35-39, 33 % a los 40-44, 53 % desde los 45.
+- Una de cada seis personas tiene infertilidad en su vida (`infertil` 0,17): OMS, Infertility prevalence estimates 1990-2021 (2023).
+- Interrumpir el embarazo: Chile, tres causales (Ley 21.030), así que la carta ofrece tenerlo o darlo en adopción; Argentina, a pedido hasta la semana 14 (Ley 27.610).
+- Condón con uso típico: 13 de cada 100 parejas quedan embarazadas en un año (2 con uso perfecto): CDC, "Contraceptive Effectiveness in the United States". Por eso, con condón, una sola noche no trae embarazo en el juego.
+- Orden de los apellidos: en Chile lo eligen los dos y vale para todos sus hijos en común (Ley 21.334, 2021, vigente desde 2022); en Argentina, por acuerdo, y si no hay acuerdo por sorteo (Código Civil y Comercial, art. 64).
+- Contagios que la médica nombra: clamidia (la más común), gonorrea y sífilis, con atención gratuita de ITS en la red pública de Chile (Minsal, Programa Nacional de Prevención y Control del VIH/SIDA e ITS).
+- Depresión después de una pérdida (`causa.perdida_embarazo`): Farren y otros (2016), "Post-traumatic stress, anxiety and depression following miscarriage or ectopic pregnancy", BMJ Open 6: e011864.
+
+**ESTIMACIONES (por confirmar):**
+- Que el método falle en un año en una pareja estable (`falla_metodo_anual` 0,04): mezcla de métodos con uso típico (CDC: pastillas 7 %, condón 13 %, DIU menos de 1 %); falta el dato de qué métodos usan las parejas en Chile.
+- Cuánto baja cada mes la probabilidad en una pareja con dificultad (`factor_infertil` 0,1), cuánto sube la depresión tras una pérdida (×2 por medio año) y qué decide tu pareja cuando dices "tú decides" (más amable y más estable, más ganas de tenerlo).
+- Lo que quiere tu pareja al hablar de tener hijos: según su personalidad, sus hijos y su edad, con algo de azar propio de esa persona.
+- Una noche sin cuidarse trae un cuarto de la probabilidad de un mes (`una_noche` 0,25): un mes suele tener varias relaciones y solo algunos días son fértiles.
+- Probabilidad de contagio en las 8 semanas después de una noche sin condón con alguien nuevo: clamidia 2,5 %, gonorrea 0,5 %, sífilis 0,3 % (en el juego: `probabilidad_anual` 0,0152, 0,0032 y 0,0019, multiplicadas ×10 por `causa.sin_condon`). Sale de cuánta gente joven tiene cada una y cuánto se contagia en una relación; falta el dato chileno por edad (ENS no lo mide).
+- El condón en el almacén de la esquina: $2.500 (caja chica).

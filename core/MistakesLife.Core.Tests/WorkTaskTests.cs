@@ -426,34 +426,26 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void EnCien_TuJefaTeOfreceElAscenso_YEnElCargoNuevoLaBarraVuelveA60()
         {
-            // Si en una vida la empresa quiebra (o la pega se pierde) antes de la oferta, se prueba la siguiente:
-            // la prueba no depende de cómo salió cada semilla.
-            for (ulong seed = 27; seed < 40; seed++)
+            // Varias vidas: en alguna la empresa quiebra antes de la oferta (pasa de verdad) y se prueba con otra.
+            foreach (ulong seed in new ulong[] { 27, 31, 35, 39, 43 })
             {
-                LifeSession session = WorkingIn(Development, seed);
-                Character player = session.World.Player;
-                player.Job!.MonthsInPosition = 40;
-                player.Job.Performance = 100;
-                string junior = player.Job.Position!.PositionId;
-                if (!ReachOffer(session, player))
+                if (OfferAfterHundred(seed))
                 {
-                    continue;
+                    return;
                 }
-
-                EventDefinition ev = Content.GetEvent(session.Pending!.EventId);
-                session.Choose(session.Pending.AvailableOptions.Single(i => ev.Options[i].TextKey == "opcion.pega.jefa_ofrece_ascenso.aceptar"));
-
-                Assert.NotEqual(junior, player.Job!.Position!.PositionId);
-                Assert.Equal(WorkTaskRules.AfterPromotion, player.Job.Performance);
-                return;
             }
 
-            Assert.Fail("En ninguna vida llegó la oferta de ascenso de tu jefa.");
+            Assert.Fail("En ninguna de las vidas llegó la oferta de ascenso con la barra en 100.");
         }
 
-        /// <summary>Juega hasta 12 semanas con la barra en 100 hasta que tu jefa ofrezca el ascenso; false si se pierde la pega.</summary>
-        private static bool ReachOffer(LifeSession session, Character player)
+        private static bool OfferAfterHundred(ulong seed)
         {
+            LifeSession session = WorkingIn(Development, seed: seed);
+            Character player = session.World.Player;
+            player.Job!.MonthsInPosition = 40;
+            player.Job.Performance = 100;
+            string junior = player.Job.Position!.PositionId;
+
             for (int week = 0; week < 12 && session.Pending?.EventId != "evento.pega.jefa_ofrece_ascenso"; week++)
             {
                 while (session.Pending != null && session.Pending.EventId != "evento.pega.jefa_ofrece_ascenso")
@@ -482,7 +474,17 @@ namespace MistakesLife.Core.Tests
                 }
             }
 
-            return session.Pending?.EventId == "evento.pega.jefa_ofrece_ascenso";
+            if (session.Pending?.EventId != "evento.pega.jefa_ofrece_ascenso")
+            {
+                return false;
+            }
+
+            EventDefinition ev = Content.GetEvent(session.Pending!.EventId);
+            session.Choose(session.Pending.AvailableOptions.Single(i => ev.Options[i].TextKey == "opcion.pega.jefa_ofrece_ascenso.aceptar"));
+
+            Assert.NotEqual(junior, player.Job!.Position!.PositionId);
+            Assert.Equal(WorkTaskRules.AfterPromotion, player.Job.Performance);
+            return true;
         }
 
         [Fact]
