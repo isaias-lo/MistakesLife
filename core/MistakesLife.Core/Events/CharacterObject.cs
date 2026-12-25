@@ -562,6 +562,8 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)_character.LastExpenses.Where(l => l.Amount > 0).Sum(l => l.Amount));
                 case "meses_en_rojo":
                     return Value.FromNumber(_character.MonthsInRed);
+                case "meses_triste":
+                    return Value.FromNumber(_character.SadMonths);
                 case "vivienda":
                     return TextOrNull(_character.Lease?.TypeId);
                 case "vivienda_forma":
@@ -716,6 +718,17 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)PayrollToday(_character.PensionFund, scope));
                 case "en_duelo":
                     return Value.FromBool(GriefRules.CurrentPain(_character, ((EventScope)scope).World.Date) > 0);
+                case "en_terapia":
+                    // D8-4a: si va a la psicóloga ahora.
+                    return Value.FromBool(MistakesLife.Core.Health.TherapyRules.Current(_character) != null);
+                case "derivado_psicologa":
+                    return Value.FromBool(MistakesLife.Core.Health.TherapyRules.Referred(_character));
+                case "terapia_forma":
+                    return Value.FromText(MistakesLife.Core.Health.TherapyRules.Current(_character)?.FormId ?? string.Empty);
+                case "terapia_sesiones":
+                    return Value.FromNumber(MistakesLife.Core.Health.TherapyRules.Current(_character)?.Sessions ?? 0);
+                case "terapia_avance":
+                    return Value.FromNumber(MistakesLife.Core.Health.TherapyRules.Current(_character)?.Progress ?? 0);
                 case "pena":
                     return Value.FromNumber(GriefRules.CurrentPain(_character, ((EventScope)scope).World.Date));
                 case "lazo":
@@ -1664,6 +1677,38 @@ namespace MistakesLife.Core.Events
 
                     MistakesLife.Core.Health.MedicalRecordRules.Note(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method),
                         args.Length == 2 ? args[1].AsText(method) : MistakesLife.Core.Health.MedicalEntry.Treated, ((EventScope)scope).Person, null);
+                    return Value.Null;
+                case "empezar_terapia":
+                    // D8-4a: elige la forma de ir a la psicóloga después de que su médica lo derivó.
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    string therapyForm = EventScope.SingleText("jugador." + method, args);
+                    if (MistakesLife.Core.Health.TherapyRules.CanStart(((EventScope)scope).World, ((EventScope)scope).Content, _character, therapyForm))
+                    {
+                        MistakesLife.Core.Health.TherapyRules.Start(((EventScope)scope).World, ((EventScope)scope).Content, _character, therapyForm);
+                    }
+
+                    return Value.Null;
+                case "dejar_terapia":
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    if (MistakesLife.Core.Health.TherapyRules.Current(_character) != null)
+                    {
+                        MistakesLife.Core.Health.TherapyRules.Quit(((EventScope)scope).World, _character);
+                    }
+
+                    return Value.Null;
+                case "avanzar_terapia":
+                    // D8-4a: lo que respondes en una sesión (el taller de preguntas) avanza o frena la terapia.
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    if (args.Length != 1 || args[0].Kind != ValueKind.Number)
+                    {
+                        throw new ScriptException($"jugador.{method}: espera cuánto avanza, por ejemplo {method}(4).");
+                    }
+
+                    if (MistakesLife.Core.Health.TherapyRules.Current(_character) is MistakesLife.Core.Health.Therapy therapyNow)
+                    {
+                        MistakesLife.Core.Health.TherapyRules.Advance(((EventScope)scope).World, _character, therapyNow, (int)args[0].AsNumber(method));
+                    }
+
                     return Value.Null;
                 case "retirar_remedio":
                     // D8-E1c: en la opción del Cesfam, la farmacia del consultorio entrega gratis el

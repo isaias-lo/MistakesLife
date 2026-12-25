@@ -1,0 +1,110 @@
+[
+  {
+    "id": "evento.chile.terapia.elegir",
+    "condiciones": "jugador.edad >= 15 && jugador.derivado_psicologa",
+    "probabilidad_anual": 1,
+    "lugar": "lugar.salud.chile.cesfam",
+    "importante": true,
+    "opciones": [
+      {
+        "texto": "opcion.terapia.ges",
+        "icono": "🏥",
+        "tendencia": "40 + si(jugador.dinero < 150000, 30, 0)",
+        "efectos": ["jugador.empezar_terapia('terapia.ges')"]
+      },
+      {
+        "texto": "opcion.terapia.bono",
+        "icono": "🧾",
+        "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+        "tendencia": "15 + si(jugador.dinero > 400000, 20, 0)",
+        "efectos": ["jugador.empezar_terapia('terapia.bono')"]
+      },
+      {
+        "texto": "opcion.terapia.particular",
+        "icono": "💻",
+        "tendencia": "si(jugador.dinero > 800000, 30, 5)",
+        "efectos": ["jugador.empezar_terapia('terapia.particular')"]
+      },
+      {
+        "texto": "opcion.terapia.no_por_ahora",
+        "icono": "🙈",
+        "tendencia": "10 + (100 - jugador.responsabilidad) / 5",
+        "efectos": ["jugador.desmarcar('terapia.derivado')", "jugador.felicidad -= 2"]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.terapia.pregunta.futuro",
+    "con": "psicologa",
+    "condiciones": "jugador.en_terapia && jugador.terapia_sesiones >= 2",
+    "probabilidad_anual": 1,
+    "unico": true,
+    "lugar": "lugar.salud.psicologa",
+    "opciones": [
+      {
+        "texto": "opcion.terapia.futuro.ganas",
+        "icono": "🙂",
+        "tendencia": "40 + jugador.apertura / 4",
+        "efectos": ["jugador.avanzar_terapia(6)", "jugador.felicidad += 2", "persona.confianza += 3", "jugador.marcar('terapia.aprendio.ganas')"]
+      },
+      {
+        "texto": "opcion.terapia.futuro.pega",
+        "icono": "💼",
+        "condiciones": "jugador.trabaja",
+        "tendencia": "25 + si(jugador.energia < 35, 20, 0)",
+        "efectos": ["jugador.avanzar_terapia(3)", "jugador.marcar('ley_karin.sabe')", "persona.confianza += 2", "jugador.marcar('terapia.aprendio.limites')"]
+      },
+      {
+        "texto": "opcion.terapia.futuro.callar",
+        "icono": "🤐",
+        "tendencia": "15 + (100 - jugador.apertura) / 4",
+        "efectos": ["jugador.avanzar_terapia(1)"]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.terapia.pregunta.contar",
+    "con": "psicologa",
+    "condiciones": "jugador.en_terapia && jugador.terapia_sesiones >= 6 && !jugador.tiene('terapia.conto')",
+    "probabilidad_anual": 1,
+    "unico": true,
+    "lugar": "lugar.salud.psicologa",
+    "opciones": [
+      {
+        "texto": "opcion.terapia.contar.si",
+        "icono": "💬",
+        "tendencia": "35 + jugador.extraversion / 4",
+        "efectos": ["jugador.marcar('terapia.conto')", "jugador.avanzar_terapia(3)", "persona.confianza += 2", "jugador.marcar('terapia.aprendio.pedir_ayuda')"]
+      },
+      {
+        "texto": "opcion.terapia.contar.no",
+        "icono": "🤐",
+        "tendencia": "25 + (100 - jugador.extraversion) / 4",
+        "efectos": ["jugador.felicidad -= 1"]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.terapia.pregunta.seguir",
+    "con": "psicologa",
+    "condiciones": "jugador.en_terapia && jugador.terapia_sesiones >= 10 && jugador.terapia_avance < 85",
+    "probabilidad_anual": 1,
+    "unico": true,
+    "lugar": "lugar.salud.psicologa",
+    "importante": true,
+    "opciones": [
+      {
+        "texto": "opcion.terapia.seguir.si",
+        "icono": "🚶",
+        "tendencia": "35 + jugador.responsabilidad / 4",
+        "efectos": ["jugador.avanzar_terapia(4)", "persona.confianza += 3"]
+      },
+      {
+        "texto": "opcion.terapia.seguir.dejar",
+        "icono": "👋",
+        "tendencia": "20 + si(jugador.dinero < 100000, 20, 0)",
+        "efectos": ["jugador.dejar_terapia()", "jugador.felicidad += 2"]
+      }
+    ]
+  }
+]

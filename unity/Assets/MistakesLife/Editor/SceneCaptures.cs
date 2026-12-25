@@ -2236,6 +2236,11 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-consulta.png"), health: "consulta");
             }
 
+            // Salud mental (D8-4b): la médica dice depresión y deriva; primero elegir psicóloga (boceto C) y,
+            // después de tres meses de terapia, "Tu terapia" con el ánimo mes a mes (boceto E). Se arma a
+            // mano y se quita al final, para que no cambie las capturas que siguen.
+            count += TherapyScreens(content, life, folder);
+
             // La licencia médica (D8-2b, D8-2c): si la vida tiene trabajo, se accidenta en la pega y la mutual
             // le da 18 días de licencia. Salen la vida con la franja roja, la pieza con el reposo y las muletas,
             // y el expediente con su timbre.
@@ -4278,6 +4283,54 @@ namespace MistakesLife.Unity.Editor
 
             Debug.LogWarning("Capturas: no llegó el momento de firmar el testamento; no sale pantalla-momento-testamento.png.");
             return 0;
+        }
+
+        private static int TherapyScreens(ContentDatabase content, LifePresenter life, string folder)
+        {
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (content.TherapyRules("pais.chile") == null || player.Residence?.CountryId != "pais.chile")
+            {
+                Debug.LogWarning("Capturas: esta vida no es de Chile; no sale pantalla-terapia.png.");
+                return 0;
+            }
+
+            var scope = new EventScope(world, content, player, null, readOnly: false);
+            Effect.Parse("jugador.anotar_ficha('diagnostico.depresion')").Apply(scope);
+            Effect.Parse("jugador.marcar('terapia.derivado')").Apply(scope);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-terapia-elegir.png"), health: "terapia_elegir");
+
+            decimal money = player.Money;
+            int happiness = player.Stats.Happiness;
+            player.Money += 500000;
+            MistakesLife.Core.Health.TherapyRules.Start(world, content, player, "terapia.ges");
+            foreach (int mood in new[] { 22, 40, 64 })
+            {
+                player.Stats.Happiness = mood;
+                MistakesLife.Core.Health.TherapyRules.Month(world, content, player);
+            }
+
+            // Los tres meses se jugaron en la misma semana: se les pone su mes de verdad, uno por mes hacia atrás.
+            MistakesLife.Core.Health.Therapy therapy = MistakesLife.Core.Health.TherapyRules.Current(player)!;
+            var played = therapy.Months.ToList();
+            therapy.Months.Clear();
+            for (int i = 0; i < played.Count; i++)
+            {
+                int weeksBack = (played.Count - 1 - i) * 5;
+                therapy.Months.Add(new MistakesLife.Core.Health.TherapyMonth(
+                    new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - weeksBack)), played[i].Sessions, played[i].Mood));
+            }
+
+            player.SetFlag("terapia.aprendio.pedir_ayuda");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-terapia.png"), health: "terapia");
+
+            // Se deshace: sin terapia, sin marcas y con la plata y el ánimo de antes.
+            player.Therapies.Clear();
+            player.ClearFlag("terapia.aprendio.pedir_ayuda");
+            player.ClearFlag(MistakesLife.Core.Health.TherapyRules.ReferredFlag);
+            player.Money = money;
+            player.Stats.Happiness = happiness;
+            return count;
         }
 
         private static int InheritedHomeNotary(ContentDatabase content, LifePresenter life, string folder)

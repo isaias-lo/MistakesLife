@@ -1,0 +1,30 @@
+{
+  "terapia": {
+    "diagnosticos": ["diagnostico.depresion"],
+    "avance_por_sesion": 6,
+    "freno_por_causa": 2,
+    "apoyo": 1,
+    "edad_psicologa": [27, 55],
+    "formas": [
+      {
+        "id": "terapia.ges",
+        "precio_mes": 2440,
+        "sesiones_mes": 2,
+        "lugar": "lugar.salud.chile.cesfam"
+      },
+      {
+        "id": "terapia.bono",
+        "pide": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+        "precio_sesion": 20610,
+        "sesiones_mes": 4,
+        "lugar": "lugar.salud.chile.consulta"
+      },
+      {
+        "id": "terapia.particular",
+        "precio_sesion": 35000,
+        "sesiones_mes": 4,
+        "lugar": "lugar.salud.chile.consulta"
+      }
+    ]
+  }
+}
