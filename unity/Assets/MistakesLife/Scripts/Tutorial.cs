@@ -56,9 +56,9 @@ namespace MistakesLife.Unity
             card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             UiFactory.Label(card, $"{step} / {Steps}", TextSize.Note, Theme.MutedInk);
-            UiFactory.Label(card, _content.Text("ui.tutorial." + step), TextSize.Emphasis, Theme.Ink);
+            UiFactory.Label(card, _content.Text("ui.tutorial." + step, PlayerLanguage.Of(_content)), TextSize.Emphasis, Theme.Ink);
             bool last = step == Steps;
-            UiFactory.MakeButton(card, _content.Text(last ? "ui.boton.entendido" : "ui.boton.siguiente"), Theme.Accent, Theme.AccentText, () =>
+            UiFactory.MakeButton(card, _content.Text(last ? "ui.boton.entendido" : "ui.boton.siguiente", PlayerLanguage.Of(_content)), Theme.Accent, Theme.AccentText, () =>
             {
                 if (last)
                 {

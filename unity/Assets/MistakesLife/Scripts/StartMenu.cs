@@ -332,7 +332,7 @@ namespace MistakesLife.Unity
         /// <summary>La vida de Crear tu vida, nacida con lo elegido y, si la armó, con su cara.</summary>
         private LifePresenter CreatedLife()
         {
-            var life = new LifePresenter(new LifeSession(_content, _createSeed, _choice!));
+            var life = new LifePresenter(new LifeSession(_content, _createSeed, _choice!), PlayerLanguage.Of(_content));
             if (_face != null && life.Session.CanChooseFace)
             {
                 life.Session.ChooseFace(_face);
@@ -418,7 +418,7 @@ namespace MistakesLife.Unity
                     }
 
                     // Fuera de la simulación sí se puede usar el reloj: solo elige el número de la partida.
-                    _newLife = new LifePresenter(BirthLottery.NewLife(_content, (ulong)DateTime.UtcNow.Ticks));
+                    _newLife = new LifePresenter(BirthLottery.NewLife(_content, (ulong)DateTime.UtcNow.Ticks), PlayerLanguage.Of(_content));
                     ShowBirthStep(2);
                 };
             }
@@ -508,6 +508,6 @@ namespace MistakesLife.Unity
         }
 
         private string Text(string key, params object[] values) =>
-            values.Length == 0 ? _content.Text(key) : string.Format(System.Globalization.CultureInfo.InvariantCulture, _content.Text(key), values);
+            values.Length == 0 ? _content.Text(key, PlayerLanguage.Of(_content)) : string.Format(System.Globalization.CultureInfo.InvariantCulture, _content.Text(key, PlayerLanguage.Of(_content)), values);
     }
 }
