@@ -1660,7 +1660,7 @@ namespace MistakesLife.Core.Events
                     // D8-5b: los exámenes de los dos; la médica nombra lo que encontró (jugador.hallazgo_fertilidad).
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.examenes_fertilidad");
-                    MistakesLife.Core.Health.FertilityTreatmentRules.Examine(((EventScope)scope).World, _character);
+                    MistakesLife.Core.Health.FertilityTreatmentRules.Examine(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
                 case "empezar_tratamiento":
                     string pathId = EventScope.SingleText("jugador." + method, args);

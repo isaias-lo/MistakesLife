@@ -1,5 +1,6 @@
 {
   "tratamiento_fertilidad": {
+    "lugar_examenes": "lugar.salud.chile.cesfam",
     "caminos": [
       {
         "id": "tratamiento.chile.publico",

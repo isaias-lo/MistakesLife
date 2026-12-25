@@ -1,7 +1,6 @@
 [
   {
     "id": "evento.chile.fertilidad.examenes",
-    "con": "medico",
     "lugar": "lugar.salud.chile.cesfam",
     "condiciones": "jugador.tiene('fertilidad.consultar') && !jugador.fertilidad_examinada && !jugador.embarazo && jugador.tiene('buscando_hijo')",
     "probabilidad_anual": 1,

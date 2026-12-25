@@ -81,9 +81,20 @@ namespace MistakesLife.Core.Health
         /// Los exámenes de los dos: si la pareja tiene dificultad (marca <c>fertilidad.dificil</c>), la médica
         /// nombra dónde está, con el azar de la partida; si no, todo sale normal (fue mala suerte o la edad).
         /// </summary>
-        public static string Examine(World world, Character player)
+        public static string Examine(World world, ContentDatabase content, Character player)
         {
             player.SetFlag(ExaminedFlag);
+            if (RulesFor(content, player)?.ExamPlace is string place)
+            {
+                // La médica que pide los exámenes es una persona de ese lugar: la conocen ahí y queda la
+                // consulta anotada, así es ella quien les da los resultados.
+                IReadOnlyList<Character> doctors = HealthPlaceRules.Enter(world, content, player, place);
+                if (doctors.Count > 0)
+                {
+                    player.MedicalVisits.Add(new MedicalVisit(world.Date, place, doctors[0].Id));
+                }
+            }
+
             string finding = NormalFinding;
             if (player.HasFlag(FertilityRules.HardFlag))
             {

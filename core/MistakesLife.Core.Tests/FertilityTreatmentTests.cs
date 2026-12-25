@@ -51,11 +51,11 @@ namespace MistakesLife.Core.Tests
             Character player = world.Player;
             player.ClearFlag(FertilityRules.HardFlag);
             Assert.Null(FertilityTreatmentRules.Finding(player));
-            Assert.Equal(FertilityTreatmentRules.NormalFinding, FertilityTreatmentRules.Examine(world, player));
+            Assert.Equal(FertilityTreatmentRules.NormalFinding, FertilityTreatmentRules.Examine(world, Content, player));
 
             World other = Couple(seed: 6).World;
             other.Player.SetFlag(FertilityRules.HardFlag);
-            string finding = FertilityTreatmentRules.Examine(other, other.Player);
+            string finding = FertilityTreatmentRules.Examine(other, Content, other.Player);
             Assert.Contains(finding, FertilityTreatmentRules.Findings);
             Assert.Equal(finding, FertilityTreatmentRules.Finding(other.Player));
         }

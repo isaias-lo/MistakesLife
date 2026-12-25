@@ -21,6 +21,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("exito_in_vitro", ObjectCreationHandling = ObjectCreationHandling.Replace)]
         public List<FertilityAgeRate> InVitroSuccess { get; set; } = new List<FertilityAgeRate>();
 
+        /// <summary>Dónde se hacen los exámenes (un lugar de salud del país): ahí conocen a la médica que les da los resultados.</summary>
+        [JsonProperty("lugar_examenes")]
+        public string? ExamPlace { get; set; }
+
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
 
