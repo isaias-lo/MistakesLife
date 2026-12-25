@@ -166,6 +166,26 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>El aviso "Toca el fondo para mirar la escena" (o para volver a la carta).</summary>
+        /// <summary>
+        /// Leer en voz alta (Configuración, Ver mejor): al llegar una carta se lee lo que pasa y cada
+        /// respuesta con su número, con la voz del celular. No hace nada si el ajuste está apagado.
+        /// </summary>
+        private static void ReadMomentAloud(LifePresenter presenter, EventView pending, MomentCardView card)
+        {
+            if (!Settings.ReadAloud)
+            {
+                return;
+            }
+
+            var words = new System.Text.StringBuilder(pending.Text);
+            for (int i = 0; i < card.Choices.Count; i++)
+            {
+                words.Append(". ").Append(presenter.Text("ui.voz.respuesta", i + 1, card.Choices[i].Title));
+            }
+
+            Voice.Read(words.ToString());
+        }
+
         private void MomentHint(RectTransform holder, LifePresenter presenter, Color ink)
         {
             TextMeshProUGUI label = UiFactory.Label(holder, presenter.Text(_momentPeek ? "ui.carta.volver" : "ui.carta.mirar"), TextSize.Note, ink, FontStyles.Normal, Face.Mono);
@@ -293,6 +313,8 @@ namespace MistakesLife.Unity
 
             if (arriving)
             {
+                ReadMomentAloud(presenter, pending, card);
+
                 // Idea 58: la carta baja un poco y aparece, como un aviso que llega. Una sola vez, corto.
                 CanvasGroup fade = frame.gameObject.AddComponent<CanvasGroup>();
                 Moves.Run(frame.gameObject, 0.3f, t =>

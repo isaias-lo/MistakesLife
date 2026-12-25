@@ -289,12 +289,22 @@ namespace MistakesLife.Unity
         /// La muestra del diario de Ver mejor (idea 27): un recorte de papel claro con una línea de la vida y
         /// una anotación corta a mano, que cambia en vivo al cambiar la letra.
         /// </summary>
-        public static RectTransform ReadingSample(Transform parent, string kicker, string text, string note)
+        public static RectTransform ReadingSample(Transform parent, string kicker, string text, string note, string gain, string loss)
         {
             RectTransform slip = UiFactory.Column(parent, "Muestra", 40, 12, Theme.SettingsSample);
             slip.localEulerAngles = new Vector3(0f, 0f, -0.6f);
             UiFactory.Label(slip, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
             UiFactory.Label(slip, text, TextSize.Subtitle, Theme.PaperInk);
+
+            // Lo que ganas (verde) y lo que se va (rojo), con flecha además del color: así se ve en vivo
+            // cómo los deja el filtro para daltonismo (idea 35).
+            RectTransform money = UiFactory.Child(slip, "Plata");
+            HorizontalLayoutGroup moneyLayout = money.gameObject.AddComponent<HorizontalLayoutGroup>();
+            moneyLayout.spacing = 16;
+            moneyLayout.childControlWidth = moneyLayout.childControlHeight = true;
+            moneyLayout.childForceExpandWidth = moneyLayout.childForceExpandHeight = false;
+            MomentTag(money, gain, Theme.Good, Theme.GoodBandInk);
+            MomentTag(money, loss, Theme.Bad, Theme.GoodBandInk);
             TextMeshProUGUI hand = UiFactory.Label(slip, note, TextSize.Handwriting, Theme.Bad, FontStyles.Normal, Face.Hand);
             hand.alignment = TextAlignmentOptions.Right;
             return slip;
