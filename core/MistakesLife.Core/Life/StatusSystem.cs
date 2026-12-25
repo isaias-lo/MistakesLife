@@ -21,6 +21,9 @@ namespace MistakesLife.Core.Life
     {
         public const string SystemId = "sistema.estados";
 
+        /// <summary>Bajo esta felicidad el mes cuenta como triste (<see cref="Character.SadMonths"/>).</summary>
+        public const int SadHappiness = 35;
+
         private readonly ContentDatabase _content;
 
         public StatusSystem(ContentDatabase content)
@@ -40,6 +43,7 @@ namespace MistakesLife.Core.Life
                 return;
             }
 
+            TrackSadness(player);
             Remember(player);
             RememberFeelings(world, player);
             var now = new HashSet<string>(StringComparer.Ordinal);
@@ -76,6 +80,12 @@ namespace MistakesLife.Core.Life
 
         /// <summary>Lo que mide la flecha de una relación: el cariño menos el rencor.</summary>
         public static int FeelingScore(Relationship towardPlayer) => towardPlayer.Affection - towardPlayer.Resentment;
+
+        /// <summary>Suma un mes triste si empieza el mes con la felicidad baja; si no, la cuenta vuelve a 0.</summary>
+        public static void TrackSadness(Character player)
+        {
+            player.SadMonths = player.Stats.Happiness < SadHappiness ? player.SadMonths + 1 : 0;
+        }
 
         /// <summary>Anota las barras de hoy como las del mes pasado.</summary>
         public static void Remember(Character player)

@@ -476,6 +476,7 @@ namespace MistakesLife.Core.Saving
                 },
                 LastExpenses = WriteLines(c.LastExpenses),
                 MonthsInRed = c.MonthsInRed,
+                SadMonths = c.SadMonths,
                 UnpaidBills = c.UnpaidBills,
                 Lease = c.Lease == null ? null : new LeaseData
                 {
@@ -661,6 +662,12 @@ namespace MistakesLife.Core.Saving
                     Week = l.Start.TotalWeeks, Days = l.Days, CauseId = l.CauseId, Folio = l.Folio, PrivatePlan = l.PrivatePlan, DailyPay = l.DailyPay,
                     Status = l.Status.ToString(), DecidedWeek = l.DecidedDate?.TotalWeeks, AppealWeek = l.AppealDate?.TotalWeeks,
                     AppealWithReport = l.AppealWithReport, PaidDays = l.PaidDays, Ended = l.Ended, WorkRelated = l.WorkRelated,
+                }).ToList(),
+                Therapies = c.Therapies.Count == 0 ? null : c.Therapies.Select(t => new TherapyData
+                {
+                    FormId = t.FormId, TherapistId = t.TherapistId, DiagnosisId = t.DiagnosisId, StartWeek = t.Start.TotalWeeks,
+                    Sessions = t.Sessions, Progress = t.Progress, EndWeek = t.End?.TotalWeeks, EndReason = t.EndReason,
+                    Months = t.Months.Count == 0 ? null : t.Months.Select(m => new[] { m.Date.TotalWeeks, m.Sessions, m.Mood }).ToList(),
                 }).ToList(),
                 NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
                 NightRide = c.NightRide.Length == 0 ? null : c.NightRide,

@@ -639,9 +639,10 @@ namespace MistakesLife.Core.Tests
                 }
             }
 
-            // Tu pareja nota que borraste Flechazo con su probabilidad del año (0,8): si en estas vidas no alcanza a
-            // pasar (o la vida se corta), se juegan unas pocas más, para no depender de cómo salió cada semilla.
-            for (int i = 0; i < lives || (!seen.Contains("evento.vitrina.borraste_flechazo") && i < lives + 6); i++)
+            // Sigue probando vidas hasta ver a la pareja notar que borró Flechazo: si la vida a los 28 queda
+            // con un momento pendiente o la pareja se va ese año, no se ve (pasaba al sumar momentos nuevos).
+            int played = 0;
+            for (int i = 0; i < lives * 6 && (played < lives || !seen.Contains("evento.vitrina.borraste_flechazo")); i++)
             {
                 var session = new LifeSession(content, 3500 + (ulong)i, "pais.chile");
                 Play(session, 28);
@@ -667,6 +668,7 @@ namespace MistakesLife.Core.Tests
                 Effect.Parse("jugador.instalar_app('app.flechazo')").Apply(scope);
                 session.UninstallApp("app.instante");
                 session.UninstallApp("app.flechazo");
+                played++;
                 int before = world.EventHistory.Count;
                 PlayUntilWeek(session, 29 * GameDate.WeeksPerYear);
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));

@@ -215,6 +215,7 @@ Cada país trae cómo funciona su dinero. El juego tiene su propio calendario, a
 - `ingreso` (opcional): es plata que el jugador **recibe** cada mes en vez de pagarla (la pensión de alimentos que le paga el otro papá). Suma al dinero, queda en la cartola del mes con monto negativo (Tu dinero la muestra como plata que entró) y no cuenta en `jugador.gastos`.
 - El `id` empieza con `gasto.` y es la clave de su nombre en `lang/`.
 - Cada mes en que los gastos son más que el dinero suma uno a `jugador.meses_en_rojo` y resta `felicidad_en_rojo` (estrés financiero). Al alcanzar de nuevo, vuelve a 0.
+- Cada mes que empieza con la felicidad bajo 35 suma uno a `jugador.meses_triste`; al volver a 35 o más, vuelve a 0 (D8-4, 22-12-2026). La depresión lo usa en sus causas (`causa.tristeza` con 3 meses, `causa.tristeza_larga` con 6) y el momento `evento.chile.salud.animo_bajo` avisa desde los 2 meses, antes del diagnóstico.
 - `deuda_por_deficit` (opcional): la deuda de `economia.deudas` que cubre lo que falta, como la línea de crédito del banco. El dinero queda en 0 y lo que faltó pasa a esa deuda, con su interés (diario `diario.gastos.linea_credito` la primera vez). En un país con `economia.bancos`, como en la vida real, la línea solo la trae la cuenta del banco que tiene `linea_veces_sueldo` (la cuenta corriente), con un cupo de su último sueldo líquido por esas veces (`CreditLineRules`, D6-2d). En un país sin bancos la tiene cualquiera, y `cupo_deficit` (en dinero de los paquetes) es hasta cuánto llega. Si la línea castigada se cierra, ya no cubre.
 - `recargo_atraso` (opcional, D6-2d): lo que no cubre una línea (no la tiene, se le acabó el cupo o se la cerraron) queda como cuentas atrasadas (`Character.UnpaidBills`, diario `diario.gastos.cuentas_atrasadas` la primera vez) que se pagan al empezar el mes siguiente con ese recargo (0,03 = 3 %), en la línea `gasto.cuentas_atrasadas`. Sin él, lo que falta no se paga. Sin `deuda_por_deficit` ni `recargo_atraso`, el dinero queda en negativo.
 
@@ -1374,6 +1375,26 @@ El paquete de un país dice en su `salud/*.json` dónde se atiende la gente y qu
 | `comunas[].anio`, `comunas[].fuente` | El año del dato y la clave en lang/ de quién lo midió |
 
 Pedir hora gasta una tarde libre del mes y deja la hora para dentro de `espera_semanas`. El día de la hora pasa el momento de la consulta: un evento con `"fecha": "hora_medica"`, `"con": "medico"` (el médico de tu hora) y el `lugar` del centro, que en sus efectos llama a `jugador.atender_hora()`: se paga lo que cobra ese médico con tu previsión (queda en la cartola del mes) y la consulta se anota. Si esa semana pasa otro momento, la consulta llega la siguiente; si pasan tres semanas sin llegar, la hora se pierde sin pagar. Con tres consultas con la misma persona, es tu médico de cabecera (`persona.consultas_contigo >= 3`): sus momentos le dan al jugador su conclusión, que llega por correo con la ficha adjunta.
+
+### Terapia con psicóloga (D8-4a)
+
+El objeto `"terapia"` de un archivo `salud/` del paquete de un país (Chile: `salud/terapia.json`) dice cómo se va a la psicóloga (`Health.TherapyRules`). Nada empieza solo: tu médica te deriva poniendo la marca `terapia.derivado` en la opción de la consulta (hoy, la depresión), y el momento `evento.chile.terapia.elegir` te deja elegir la forma con `jugador.empezar_terapia('terapia.ges')` o decir que no.
+
+| Campo | Qué es |
+|---|---|
+| `diagnosticos` | Los diagnósticos con que tu médica deriva (la terapia queda con el más reciente) |
+| `formas[].id` | `terapia.<algo>`; su nombre en lang y su explicación en `<id>.detalle` |
+| `formas[].pide` | Condición para poder usarla (por ejemplo, Fonasa sin tramo A para el bono). Vacía: todos |
+| `formas[].precio_mes`, `formas[].precio_sesion`, `formas[].sesiones_mes` | El mes cuesta `precio_mes + precio_sesion × sesiones_mes`, a precios de hoy |
+| `formas[].lugar` | Dónde son las sesiones |
+| `avance_por_sesion`, `freno_por_causa`, `apoyo` | Cada sesión avanza `avance_por_sesion`, menos `freno_por_causa` por cada causa del diagnóstico que sigue en tu vida, más `apoyo` si le contaste a alguien (marca `terapia.conto`); al menos 1. Con 100 es el alta |
+| `edad_psicologa` | [desde, hasta]: tu psicóloga es una persona con nombre, la misma siempre para esa forma |
+
+Al empezar cada mes se pagan las sesiones (`movimiento.terapia`); sin plata ese mes no vas (`diario.terapia.sin_plata`). Diario: `diario.terapia.empieza`, `diario.terapia.alta` (marca `terapia.alta`, +10 felicidad) y `diario.terapia.dejo` (marca `terapia.dejo`, que es la causa `causa.dejo_terapia` de la depresión: puede volver). En los momentos: `jugador.en_terapia`, `jugador.derivado_psicologa`, `jugador.terapia_forma`, `jugador.terapia_sesiones`, `jugador.terapia_avance`, y los efectos `jugador.avanzar_terapia(n)` (lo que respondes en una sesión) y `jugador.dejar_terapia()`. Las sesiones que detienen el tiempo van con `"con": "psicologa"` (también remitente de Mensajito).
+
+D8-4b: cada forma necesita además `<id>.etiqueta` (dónde atiende: "Cesfam · GES") y `<id>.estilo` (cómo trabaja esa psicóloga), y si tiene `pide`, `<id>.pide` (por qué no la puedes usar). Las sesiones con pregunta pasan en `lugar.salud.psicologa`, que tiene su escena propia (el modelo de Blender `salida.psicologa`). Lo que aprendiste se marca con `jugador.marcar('terapia.aprendio.<algo>')`: su texto es la misma clave y queda en "Tu terapia" para siempre. Desde Salud también se elige psicóloga, se cambia a otra (lo avanzado sigue) o se deja la terapia. Cada mes queda en la tira del ánimo (sesiones y felicidad al cerrar el mes).
+
+**Causas que protegen.** Una causa de un diagnóstico con `por` menor que 1 protege en vez de pesar (por ejemplo `causa.aprendio_terapia`, por 0,64): no lleva texto `.bien`, la médica la nombra con ✓ solo cuando la tienes y no frena las sesiones de terapia.
 
 ### Licencias médicas (D8-2a)
 

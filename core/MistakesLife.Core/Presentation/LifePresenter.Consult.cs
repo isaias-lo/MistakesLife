@@ -57,10 +57,12 @@ namespace MistakesLife.Core.Presentation
                 : T(diagnosis.Medicine) + " · " + T(diagnosis.Medicine + ".dosis");
 
             // Primero lo que subió el riesgo, después lo que estaba bien.
-            var causes = diagnosis.Causes.Where(c => entry.Causes.Contains(c.Id)).Select(c => new ConsultCauseView(T(c.Id), true))
-                .Concat(diagnosis.Causes.Where(c => !entry.Causes.Contains(c.Id)).Select(c => new ConsultCauseView(T(c.Id + ".bien"), false)))
+            // Lo que protege (D8-4b, lo que aprendiste en terapia) solo se nombra si lo tienes, con ✓.
+            var causes = diagnosis.Causes.Where(c => !c.Protects && entry.Causes.Contains(c.Id)).Select(c => new ConsultCauseView(T(c.Id), true))
+                .Concat(diagnosis.Causes.Where(c => c.Protects && entry.Causes.Contains(c.Id)).Select(c => new ConsultCauseView(T(c.Id), false)))
+                .Concat(diagnosis.Causes.Where(c => !c.Protects && !entry.Causes.Contains(c.Id)).Select(c => new ConsultCauseView(T(c.Id + ".bien"), false)))
                 .ToList();
-            string advice = entry.Causes.Count > 0 ? T("ui.consulta.consejo") : T("ui.consulta.sin_causas");
+            string advice = diagnosis.Causes.Any(c => !c.Protects && entry.Causes.Contains(c.Id)) ? T("ui.consulta.consejo") : T("ui.consulta.sin_causas");
 
             // Remedios con precio (D8-E1c): dónde sacarlo, o dónde lo sacó.
             MedicineDefinition? priced = MedicineRules.Of(Session.Content, player, entry);
