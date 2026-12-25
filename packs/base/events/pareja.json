@@ -264,6 +264,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.arrendar_juntos.si",
+        "icono": "🔑",
         "tendencia": "55",
         "efectos": [
           "jugador.arrendar('vivienda.departamento')",
@@ -274,6 +275,7 @@
       },
       {
         "texto": "opcion.pareja.arrendar_juntos.no",
+        "icono": "⏳",
         "tendencia": "30 + jugador.neuroticismo / 5",
         "efectos": [
           "persona.carino -= 3"

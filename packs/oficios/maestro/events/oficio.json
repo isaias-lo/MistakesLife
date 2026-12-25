@@ -8,6 +8,7 @@
     "opciones": [
       {
         "texto": "opcion.maestro.aviso.gruesa",
+        "icono": "🧱",
         "tendencia": "jugador.responsabilidad / 3 + 10",
         "efectos": [
           "jugador.postular_en('oficio.maestro.area.obra_gruesa')"
@@ -15,6 +16,7 @@
       },
       {
         "texto": "opcion.maestro.aviso.terminaciones",
+        "icono": "🖌️",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "jugador.postular_en('oficio.maestro.area.terminaciones')"
@@ -22,6 +24,7 @@
       },
       {
         "texto": "opcion.maestro.aviso.carpinteria",
+        "icono": "🪚",
         "tendencia": "jugador.apertura / 4",
         "efectos": [
           "jugador.postular_en('oficio.maestro.area.carpinteria')"
@@ -29,6 +32,7 @@
       },
       {
         "texto": "opcion.maestro.aviso.seguir",
+        "icono": "🚶",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.neuroticismo / 4",
         "efectos": []
       }

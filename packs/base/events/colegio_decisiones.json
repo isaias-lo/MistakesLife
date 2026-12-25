@@ -11,6 +11,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.pedir_copiar.torpedo",
+        "icono": "📜",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.copiar_en_prueba()"
@@ -18,6 +19,7 @@
       },
       {
         "texto": "opcion.colegio.pedir_copiar.mirar",
+        "icono": "👀",
         "tendencia": "jugador.extraversion / 3 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.copiar_en_prueba()",
@@ -26,6 +28,7 @@
       },
       {
         "texto": "opcion.colegio.pedir_copiar.mejor_estudiar",
+        "icono": "📚",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.preparar_prueba(1)"

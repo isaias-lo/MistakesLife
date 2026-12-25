@@ -46,6 +46,7 @@
     "opciones": [
       {
         "texto": "opcion.apoderados.cimarra.reconocer",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 3 + jugador.amabilidad / 3",
         "efectos": [
           "persona.confianza += 3",
@@ -56,6 +57,7 @@
       },
       {
         "texto": "opcion.apoderados.cimarra.excusa",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "persona.confianza -= 8",
@@ -64,6 +66,7 @@
       },
       {
         "texto": "opcion.apoderados.cimarra.enojarse",
+        "icono": "😤",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "persona.carino -= 4",
@@ -251,6 +254,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.kiosko.compartir",
+        "icono": "🥪",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "persona.carino += 7"
@@ -258,6 +262,7 @@
       },
       {
         "texto": "opcion.colegio.kiosko.prestar",
+        "icono": "🪙",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 4",
@@ -266,6 +271,7 @@
       },
       {
         "texto": "opcion.colegio.kiosko.nada",
+        "icono": "🚶",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 2"
@@ -283,6 +289,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.pelota_techo.ayudar",
+        "icono": "🤝",
         "tendencia": "jugador.apertura / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.carino += 5",
@@ -292,6 +299,7 @@
       },
       {
         "texto": "opcion.colegio.pelota_techo.auxiliar",
+        "icono": "🪜",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino += 1"
@@ -299,6 +307,7 @@
       },
       {
         "texto": "opcion.colegio.pelota_techo.subir",
+        "icono": "🧗",
         "tendencia": "jugador.apertura / 3",
         "efectos": [
           "persona.respeto += 5",

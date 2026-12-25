@@ -20,6 +20,7 @@
   "evento.vendedor.aviso": "En la entrada de una tienda del mall hay un cartel escrito a mano: \"Se busca vendedor/a. Jornada completa, sueldo base más comisión. Dejar currículum en caja\".",
   "opcion.vendedor.aviso.vestuario": "Dejar el currículum en la tienda de ropa",
   "opcion.vendedor.aviso.tecnologia": "Probar en la tienda de tecnología del segundo piso",
+  "opcion.vendedor.aviso.tecnologia.corta": "Probar en la tienda de tecnología",
   "opcion.vendedor.aviso.calzado": "Preguntar en la zapatería del lado",
   "opcion.vendedor.aviso.seguir": "Seguir de largo: no te ves vendiendo",
   "diario.vendedor.domingos": "Reclamé por los domingos en la tienda. Me los devolvieron, pero la jefatura no me miró igual.",

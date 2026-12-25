@@ -583,6 +583,7 @@
     "opciones": [
       {
         "texto": "opcion.universidad.examenes.estudiar",
+        "icono": "📚",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.estudiar_semestre(2)",
@@ -593,6 +594,7 @@
       },
       {
         "texto": "opcion.universidad.examenes.repasar",
+        "icono": "😴",
         "tendencia": "45",
         "efectos": [
           "jugador.estudiar_semestre(1)"
@@ -601,6 +603,7 @@
       },
       {
         "texto": "opcion.universidad.examenes.nada",
+        "icono": "🤞",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad += 1"
