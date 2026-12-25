@@ -35,6 +35,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("fertilidad")]
         public FertilityDefinition? Fertility { get; set; }
 
+        /// <summary>Los tratamientos de fertilidad del país (D8-5b), o null.</summary>
+        [JsonProperty("tratamiento_fertilidad")]
+        public FertilityCareDefinition? FertilityCare { get; set; }
+
         [JsonProperty("riesgos")]
         public List<HealthRiskDefinition> Risks { get; set; } = new List<HealthRiskDefinition>();
     }

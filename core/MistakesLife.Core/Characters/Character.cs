@@ -524,6 +524,9 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public GameDate? LastUnprotected { get; set; }
 
+        /// <summary>El tratamiento de fertilidad en curso (D8-5b), o null.</summary>
+        public FertilityTreatment? FertilityTreatment { get; set; }
+
         /// <summary>
         /// Cuentas del mes que no alcanzó a pagar y que no cubrió una línea de crédito (D6-2d), en
         /// dinero de hoy: se pagan al empezar el mes siguiente, con su recargo.

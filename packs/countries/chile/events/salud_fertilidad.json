@@ -1,0 +1,318 @@
+[
+  {
+    "id": "evento.chile.fertilidad.examenes",
+    "con": "medico",
+    "lugar": "lugar.salud.chile.cesfam",
+    "condiciones": "jugador.tiene('fertilidad.consultar') && !jugador.fertilidad_examinada && !jugador.embarazo && jugador.tiene('buscando_hijo')",
+    "probabilidad_anual": 1,
+    "importante": true,
+    "opciones": [
+      {
+        "texto": "opcion.chile.fertilidad.examenes.cesfam",
+        "icono": "🏥",
+        "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.atenderse('atencion.chile.cesfam')",
+          "jugador.examenes_fertilidad()",
+          "jugador.gastar_tiempo_libre(1)"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.examenes.particular",
+        "icono": "🩺",
+        "tendencia": "si(jugador.prevision_privada, 60, 15)",
+        "efectos": [
+          "jugador.atenderse('atencion.chile.consulta_particular')",
+          "jugador.examenes_fertilidad()",
+          "jugador.gastar_tiempo_libre(1)"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.examenes.no",
+        "icono": "🙈",
+        "tendencia": "10 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.desmarcar('fertilidad.consultar')",
+          "jugador.felicidad -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.fertilidad.resultado.normal",
+    "con": "medico",
+    "lugar": "lugar.salud.chile.cesfam",
+    "condiciones": "jugador.hallazgo_fertilidad == 'normal' && jugador.tratamiento == nada && !jugador.embarazo && jugador.tiene('buscando_hijo') && !jugador.tiene('fertilidad.sin_tratamiento')",
+    "probabilidad_anual": 1,
+    "importante": true,
+    "opciones": [
+      {
+        "texto": "opcion.chile.fertilidad.camino.publico",
+        "icono": "🏥",
+        "condiciones": "jugador.puede_tratamiento('tratamiento.chile.publico')",
+        "tendencia": "40 + si(jugador.dinero < 2000000, 30, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.publico')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.pad",
+        "icono": "🎫",
+        "condiciones": "jugador.puede_tratamiento('tratamiento.chile.pad') && jugador.dinero >= precio(1750000)",
+        "tendencia": "20 + si(jugador.dinero > 4000000, 20, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.pad')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.particular",
+        "icono": "✨",
+        "condiciones": "jugador.dinero >= precio(5000000)",
+        "tendencia": "si(jugador.dinero > 10000000, 30, 5)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.particular')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.seguir",
+        "icono": "❤️",
+        "tendencia": "20 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.marcar('fertilidad.sin_tratamiento')",
+          "jugador.energia -= 2"
+        ]
+      }
+    ],
+    "enfriamiento_semanas": 26
+  },
+  {
+    "id": "evento.chile.fertilidad.resultado.ovulos",
+    "con": "medico",
+    "lugar": "lugar.salud.chile.cesfam",
+    "condiciones": "jugador.hallazgo_fertilidad == 'ovulos' && jugador.tratamiento == nada && !jugador.embarazo && jugador.tiene('buscando_hijo') && !jugador.tiene('fertilidad.sin_tratamiento')",
+    "probabilidad_anual": 1,
+    "importante": true,
+    "opciones": [
+      {
+        "texto": "opcion.chile.fertilidad.camino.publico",
+        "icono": "🏥",
+        "condiciones": "jugador.puede_tratamiento('tratamiento.chile.publico')",
+        "tendencia": "40 + si(jugador.dinero < 2000000, 30, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.publico')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.pad",
+        "icono": "🎫",
+        "condiciones": "jugador.puede_tratamiento('tratamiento.chile.pad') && jugador.dinero >= precio(1750000)",
+        "tendencia": "20 + si(jugador.dinero > 4000000, 20, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.pad')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.particular",
+        "icono": "✨",
+        "condiciones": "jugador.dinero >= precio(5000000)",
+        "tendencia": "si(jugador.dinero > 10000000, 30, 5)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.particular')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.seguir",
+        "icono": "❤️",
+        "tendencia": "20 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.marcar('fertilidad.sin_tratamiento')",
+          "jugador.energia -= 2"
+        ]
+      }
+    ],
+    "enfriamiento_semanas": 26
+  },
+  {
+    "id": "evento.chile.fertilidad.resultado.semen",
+    "con": "medico",
+    "lugar": "lugar.salud.chile.cesfam",
+    "condiciones": "jugador.hallazgo_fertilidad == 'semen' && jugador.tratamiento == nada && !jugador.embarazo && jugador.tiene('buscando_hijo') && !jugador.tiene('fertilidad.sin_tratamiento')",
+    "probabilidad_anual": 1,
+    "importante": true,
+    "opciones": [
+      {
+        "texto": "opcion.chile.fertilidad.camino.publico",
+        "icono": "🏥",
+        "condiciones": "jugador.puede_tratamiento('tratamiento.chile.publico')",
+        "tendencia": "40 + si(jugador.dinero < 2000000, 30, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.publico')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.pad",
+        "icono": "🎫",
+        "condiciones": "jugador.puede_tratamiento('tratamiento.chile.pad') && jugador.dinero >= precio(1750000)",
+        "tendencia": "20 + si(jugador.dinero > 4000000, 20, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.pad')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.particular",
+        "icono": "✨",
+        "condiciones": "jugador.dinero >= precio(5000000)",
+        "tendencia": "si(jugador.dinero > 10000000, 30, 5)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.particular')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.seguir",
+        "icono": "❤️",
+        "tendencia": "20 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.marcar('fertilidad.sin_tratamiento')",
+          "jugador.energia -= 2"
+        ]
+      }
+    ],
+    "enfriamiento_semanas": 26
+  },
+  {
+    "id": "evento.chile.fertilidad.resultado.los_dos",
+    "con": "medico",
+    "lugar": "lugar.salud.chile.cesfam",
+    "condiciones": "jugador.hallazgo_fertilidad == 'los_dos' && jugador.tratamiento == nada && !jugador.embarazo && jugador.tiene('buscando_hijo') && !jugador.tiene('fertilidad.sin_tratamiento')",
+    "probabilidad_anual": 1,
+    "importante": true,
+    "opciones": [
+      {
+        "texto": "opcion.chile.fertilidad.camino.publico",
+        "icono": "🏥",
+        "condiciones": "jugador.puede_tratamiento('tratamiento.chile.publico')",
+        "tendencia": "40 + si(jugador.dinero < 2000000, 30, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.publico')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.pad",
+        "icono": "🎫",
+        "condiciones": "jugador.puede_tratamiento('tratamiento.chile.pad') && jugador.dinero >= precio(1750000)",
+        "tendencia": "20 + si(jugador.dinero > 4000000, 20, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.pad')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.particular",
+        "icono": "✨",
+        "condiciones": "jugador.dinero >= precio(5000000)",
+        "tendencia": "si(jugador.dinero > 10000000, 30, 5)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.particular')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.seguir",
+        "icono": "❤️",
+        "tendencia": "20 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.marcar('fertilidad.sin_tratamiento')",
+          "jugador.energia -= 2"
+        ]
+      }
+    ],
+    "enfriamiento_semanas": 26
+  },
+  {
+    "id": "evento.chile.fertilidad.resultado.sin_causa",
+    "con": "medico",
+    "lugar": "lugar.salud.chile.cesfam",
+    "condiciones": "jugador.hallazgo_fertilidad == 'sin_causa' && jugador.tratamiento == nada && !jugador.embarazo && jugador.tiene('buscando_hijo') && !jugador.tiene('fertilidad.sin_tratamiento')",
+    "probabilidad_anual": 1,
+    "importante": true,
+    "opciones": [
+      {
+        "texto": "opcion.chile.fertilidad.camino.publico",
+        "icono": "🏥",
+        "condiciones": "jugador.puede_tratamiento('tratamiento.chile.publico')",
+        "tendencia": "40 + si(jugador.dinero < 2000000, 30, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.publico')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.pad",
+        "icono": "🎫",
+        "condiciones": "jugador.puede_tratamiento('tratamiento.chile.pad') && jugador.dinero >= precio(1750000)",
+        "tendencia": "20 + si(jugador.dinero > 4000000, 20, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.pad')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.particular",
+        "icono": "✨",
+        "condiciones": "jugador.dinero >= precio(5000000)",
+        "tendencia": "si(jugador.dinero > 10000000, 30, 5)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.particular')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.camino.seguir",
+        "icono": "❤️",
+        "tendencia": "20 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.marcar('fertilidad.sin_tratamiento')",
+          "jugador.energia -= 2"
+        ]
+      }
+    ],
+    "enfriamiento_semanas": 26
+  },
+  {
+    "id": "evento.chile.fertilidad.intento_negativo",
+    "fecha": "tratamiento",
+    "con": "pareja",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.tratamiento_paso == 'negativo'",
+    "dificil": "salud",
+    "opciones": [
+      {
+        "texto": "opcion.chile.fertilidad.negativo.otra_vez",
+        "icono": "🔁",
+        "tendencia": "35 + jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.reintentar_tratamiento()",
+          "jugador.energia -= 4",
+          "persona.carino += 2"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.negativo.pausa",
+        "icono": "⏸️",
+        "tendencia": "20 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.dejar_tratamiento()",
+          "jugador.felicidad -= 3",
+          "jugador.energia += 3"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.negativo.dejar",
+        "icono": "🕊️",
+        "tendencia": "10 + (100 - jugador.extraversion) / 6",
+        "efectos": [
+          "jugador.dejar_de_buscar_hijo()",
+          "jugador.dejar_tratamiento()",
+          "jugador.felicidad -= 5",
+          "persona.carino += 1"
+        ]
+      }
+    ]
+  }
+]

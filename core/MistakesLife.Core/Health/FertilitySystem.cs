@@ -28,6 +28,7 @@ namespace MistakesLife.Core.Health
         {
             if (context.Date.IsFirstWeekOfMonth && world.Player.IsAlive)
             {
+                FertilityTreatmentRules.Month(world, _content, world.Player);
                 FertilityRules.Month(world, _content, world.Player);
             }
         }

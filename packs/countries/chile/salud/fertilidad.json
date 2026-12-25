@@ -1,0 +1,73 @@
+{
+  "tratamiento_fertilidad": {
+    "caminos": [
+      {
+        "id": "tratamiento.chile.publico",
+        "pide": "!jugador.prevision_privada",
+        "precio": 0,
+        "espera_meses": 12,
+        "tecnica": "inseminacion",
+        "lugar": "lugar.salud.chile.cesfam"
+      },
+      {
+        "id": "tratamiento.chile.pad",
+        "pide": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+        "precio": 1750000,
+        "espera_meses": 2,
+        "tecnica": "in_vitro",
+        "lugar": "lugar.salud.chile.consulta"
+      },
+      {
+        "id": "tratamiento.chile.particular",
+        "precio": 5000000,
+        "espera_meses": 1,
+        "tecnica": "in_vitro",
+        "lugar": "lugar.salud.chile.consulta"
+      }
+    ],
+    "exito_inseminacion": [
+      {
+        "hasta": 34,
+        "valor": 0.15
+      },
+      {
+        "hasta": 37,
+        "valor": 0.11
+      },
+      {
+        "hasta": 40,
+        "valor": 0.08
+      },
+      {
+        "hasta": 42,
+        "valor": 0.04
+      },
+      {
+        "hasta": 45,
+        "valor": 0.01
+      }
+    ],
+    "exito_in_vitro": [
+      {
+        "hasta": 34,
+        "valor": 0.4
+      },
+      {
+        "hasta": 37,
+        "valor": 0.31
+      },
+      {
+        "hasta": 40,
+        "valor": 0.2
+      },
+      {
+        "hasta": 42,
+        "valor": 0.1
+      },
+      {
+        "hasta": 45,
+        "valor": 0.03
+      }
+    ]
+  }
+}
