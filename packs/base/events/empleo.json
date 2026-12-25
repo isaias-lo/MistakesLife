@@ -97,6 +97,7 @@
   },
   {
     "id": "evento.fin_trabajo_informal",
+    "nace_de": "mundo",
     "lugar": "lugar.trabajo",
     "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'informal' && !jugador.jubilado",
     "probabilidad_anual": 0.2,
@@ -151,6 +152,8 @@
   },
   {
     "id": "evento.volver_a_buscar_trabajo",
+    "lugar": "lugar.casa",
+    "carta": true,
     "condiciones": "jugador.tiene('sin_buscar_trabajo') && jugador.edad < 65",
     "probabilidad_anual": 0.15,
     "variantes": [
@@ -160,13 +163,24 @@
     "opciones": [
       {
         "texto": "opcion.volver_a_buscar_trabajo.buscar",
+        "icono": "📨",
+        "tendencia": "jugador.responsabilidad + si(jugador.meses_en_rojo > 0, 40, 0)",
         "efectos": [
           "jugador.desmarcar('sin_buscar_trabajo')",
           "jugador.marcar('buscando_trabajo')",
           "jugador.felicidad += 2"
         ]
+      },
+      {
+        "texto": "opcion.volver_a_buscar_trabajo.todavia_no",
+        "icono": "🛋️",
+        "tendencia": "jugador.neuroticismo / 2",
+        "efectos": [
+          "jugador.felicidad -= 1"
+        ]
       }
-    ]
+    ],
+    "enfriamiento_semanas": 26
   },
   {
     "id": "evento.cuidar_hijos_en_casa",
@@ -324,15 +338,36 @@
   },
   {
     "id": "evento.volver_a_trabajar_tras_cuidar_familiar",
+    "lugar": "lugar.casa",
+    "carta": true,
     "condiciones": "jugador.tiene('cuida_familiar') && ((jugador.madre == nada || !jugador.madre.vivo || jugador.madre.salud >= 45) && (jugador.padre == nada || !jugador.padre.vivo || jugador.padre.salud >= 45))",
     "probabilidad_anual": 0.6,
-    "efectos": [
-      "jugador.desmarcar('cuida_familiar')",
-      "jugador.marcar('buscando_trabajo')"
+    "opciones": [
+      {
+        "texto": "opcion.volver_a_trabajar_tras_cuidar_familiar.buscar",
+        "icono": "📨",
+        "tendencia": "jugador.responsabilidad + 20",
+        "efectos": [
+          "jugador.desmarcar('cuida_familiar')",
+          "jugador.marcar('buscando_trabajo')",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.volver_a_trabajar_tras_cuidar_familiar.descansar",
+        "icono": "🛋️",
+        "tendencia": "jugador.neuroticismo / 2",
+        "efectos": [
+          "jugador.desmarcar('cuida_familiar')",
+          "jugador.marcar('sin_buscar_trabajo')",
+          "jugador.felicidad += 2"
+        ]
+      }
     ]
   },
   {
     "id": "evento.dejar_trabajo_por_salud",
+    "nace_de": "consecuencia",
     "importante": true,
     "condiciones": "jugador.tiene('trabajando') && jugador.edad >= 25 && jugador.edad < 65 && jugador.salud < 35",
     "probabilidad_anual": 0.35,
@@ -360,12 +395,31 @@
   },
   {
     "id": "evento.volver_a_trabajar_tras_salud",
+    "lugar": "lugar.casa",
+    "carta": true,
     "condiciones": "jugador.tiene('sin_trabajar_por_salud') && jugador.salud >= 45",
     "probabilidad_anual": 0.5,
-    "efectos": [
-      "jugador.desmarcar('sin_trabajar_por_salud')",
-      "jugador.marcar('buscando_trabajo')",
-      "jugador.felicidad += 2"
+    "opciones": [
+      {
+        "texto": "opcion.volver_a_trabajar_tras_salud.buscar",
+        "icono": "📨",
+        "tendencia": "jugador.responsabilidad + 20",
+        "efectos": [
+          "jugador.desmarcar('sin_trabajar_por_salud')",
+          "jugador.marcar('buscando_trabajo')",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.volver_a_trabajar_tras_salud.esperar",
+        "icono": "🛋️",
+        "tendencia": "jugador.neuroticismo / 2",
+        "efectos": [
+          "jugador.desmarcar('sin_trabajar_por_salud')",
+          "jugador.marcar('sin_buscar_trabajo')",
+          "jugador.salud += 1"
+        ]
+      }
     ]
   },
   {
@@ -397,10 +451,149 @@
   },
   {
     "id": "evento.dejar_de_buscar_jubilado",
+    "lugar": "lugar.casa",
+    "carta": true,
     "condiciones": "jugador.tiene('buscando_trabajo') && jugador.jubilado && !jugador.trabaja",
     "probabilidad_anual": 0.8,
+    "enfriamiento_semanas": 52,
+    "opciones": [
+      {
+        "texto": "opcion.dejar_de_buscar_jubilado.dejar",
+        "icono": "☕",
+        "tendencia": "80 - jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.desmarcar('buscando_trabajo')",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.dejar_de_buscar_jubilado.seguir",
+        "icono": "📨",
+        "tendencia": "jugador.responsabilidad / 6",
+        "efectos": [
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pega.rumor_recorte",
+    "lugar": "lugar.trabajo",
+    "nace_de": "mundo",
+    "tema": "trabajo",
+    "condiciones": "jugador.tiene('trabajando') && jugador.trabaja && jugador.tipo_trabajo != 'informal' && jugador.edad >= 25 && !jugador.tiene('rumor_recorte') && !jugador.empresa_en_bolsa",
+    "probabilidad_anual": 0.28,
+    "probabilidad_por": "si(mundo.ciclo == 'economia.ciclo.crisis', 3, si(mundo.ciclo == 'economia.ciclo.recesion', 1.8, 1))",
+    "enfriamiento_semanas": 26,
+    "variantes": [
+      "evento.pega.rumor_recorte.2",
+      "evento.pega.rumor_recorte.3",
+      "evento.pega.rumor_recorte.4",
+      "evento.pega.rumor_recorte.5",
+      "evento.pega.rumor_recorte.6",
+      "evento.pega.rumor_recorte.7",
+      "evento.pega.rumor_recorte.8"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.pega.rumor_recorte.camiseta",
+        "icono": "💼",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.marcar('rumor_recorte')",
+          "jugador.desempeno += 8",
+          "jugador.energia -= 8"
+        ]
+      },
+      {
+        "texto": "opcion.pega.rumor_recorte.cv",
+        "icono": "📄",
+        "tendencia": "jugador.neuroticismo / 2 + 20",
+        "efectos": [
+          "jugador.marcar('rumor_recorte')",
+          "jugador.marcar('cv_listo')",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.pega.rumor_recorte.seguir",
+        "icono": "🤷",
+        "tendencia": "40 - jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.marcar('rumor_recorte')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pega.rumor_recorte_achica",
+    "lugar": "lugar.trabajo",
+    "nace_de": "mundo",
+    "tema": "trabajo",
+    "condiciones": "jugador.tiene('trabajando') && jugador.trabaja && jugador.tipo_trabajo != 'informal' && jugador.edad >= 25 && !jugador.tiene('rumor_recorte') && !jugador.empresa_en_bolsa",
+    "viene_de": {
+      "de": [
+        "diario.empresa.achica"
+      ],
+      "desde_meses": 0,
+      "hasta_meses": 2
+    },
+    "probabilidad_anual": 0.9,
+    "opciones": [
+      {
+        "texto": "opcion.pega.rumor_recorte.camiseta",
+        "icono": "💼",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.marcar('rumor_recorte')",
+          "jugador.desempeno += 8",
+          "jugador.energia -= 8"
+        ]
+      },
+      {
+        "texto": "opcion.pega.rumor_recorte.cv",
+        "icono": "📄",
+        "tendencia": "jugador.neuroticismo / 2 + 20",
+        "efectos": [
+          "jugador.marcar('rumor_recorte')",
+          "jugador.marcar('cv_listo')",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.pega.rumor_recorte.seguir",
+        "icono": "🤷",
+        "tendencia": "40 - jugador.responsabilidad / 4",
+        "efectos": [
+          "jugador.marcar('rumor_recorte')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pega.recorte_paso",
+    "condiciones": "jugador.tiene('rumor_recorte') && jugador.trabaja",
+    "probabilidad_anual": 0.9,
+    "variantes": [
+      "evento.pega.recorte_paso.2",
+      "evento.pega.recorte_paso.3",
+      "evento.pega.recorte_paso.4",
+      "evento.pega.recorte_paso.5"
+    ],
     "efectos": [
-      "jugador.desmarcar('buscando_trabajo')"
+      "jugador.desmarcar('rumor_recorte')",
+      "jugador.desmarcar('cv_listo')",
+      "jugador.felicidad += 2",
+      "diario('diario.pega.recorte_paso')"
+    ]
+  },
+  {
+    "id": "evento.pega.rumor_olvidado",
+    "condiciones": "jugador.tiene('rumor_recorte') && !jugador.trabaja",
+    "probabilidad_anual": 0.99,
+    "efectos": [
+      "jugador.desmarcar('rumor_recorte')",
+      "jugador.desmarcar('cv_listo')"
     ]
   }
 ]
