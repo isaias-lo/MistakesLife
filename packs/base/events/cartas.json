@@ -104,6 +104,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.estudiar_o_salir.estudiar",
+        "icono": "📚",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.inteligencia += 2",
@@ -112,6 +113,7 @@
       },
       {
         "texto": "opcion.carta.estudiar_o_salir.salir",
+        "icono": "🎉",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "persona.carino += 5",
@@ -134,6 +136,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.defender_companero.defender",
+        "icono": "🛡️",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.carino += 10",
@@ -144,6 +147,7 @@
       },
       {
         "texto": "opcion.carta.defender_companero.no_meterse",
+        "icono": "🚶",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.felicidad -= 2"
@@ -279,6 +283,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.cubrir_turno.cubrir",
+        "icono": "🕘",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.energia -= 4",
@@ -288,6 +293,7 @@
       },
       {
         "texto": "opcion.carta.cubrir_turno.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 3"
@@ -307,6 +313,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.mudanza_amigo.ayudar",
+        "icono": "📦",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.energia -= 5",
@@ -316,6 +323,7 @@
       },
       {
         "texto": "opcion.carta.mudanza_amigo.excusa",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 4"
@@ -589,6 +597,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.pedir_opinion_jefe.pedir",
+        "icono": "🗣️",
         "tendencia": "jugador.apertura / 3 + jugador.extraversion / 4",
         "efectos": [
           "jugador.desempeno += 3",
@@ -598,6 +607,7 @@
       },
       {
         "texto": "opcion.carta.pedir_opinion_jefe.no",
+        "icono": "🤐",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.felicidad += 1",

@@ -289,12 +289,22 @@ namespace MistakesLife.Unity
         /// La muestra del diario de Ver mejor (idea 27): un recorte de papel claro con una línea de la vida y
         /// una anotación corta a mano, que cambia en vivo al cambiar la letra.
         /// </summary>
-        public static RectTransform ReadingSample(Transform parent, string kicker, string text, string note)
+        public static RectTransform ReadingSample(Transform parent, string kicker, string text, string note, string gain, string loss)
         {
             RectTransform slip = UiFactory.Column(parent, "Muestra", 40, 12, Theme.SettingsSample);
             slip.localEulerAngles = new Vector3(0f, 0f, -0.6f);
             UiFactory.Label(slip, kicker, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
             UiFactory.Label(slip, text, TextSize.Subtitle, Theme.PaperInk);
+
+            // Lo que ganas (verde) y lo que se va (rojo), con flecha además del color: así se ve en vivo
+            // cómo los deja el filtro para daltonismo (idea 35).
+            RectTransform money = UiFactory.Child(slip, "Plata");
+            HorizontalLayoutGroup moneyLayout = money.gameObject.AddComponent<HorizontalLayoutGroup>();
+            moneyLayout.spacing = 16;
+            moneyLayout.childControlWidth = moneyLayout.childControlHeight = true;
+            moneyLayout.childForceExpandWidth = moneyLayout.childForceExpandHeight = false;
+            MomentTag(money, gain, Theme.Good, Theme.GoodBandInk);
+            MomentTag(money, loss, Theme.Bad, Theme.GoodBandInk);
             TextMeshProUGUI hand = UiFactory.Label(slip, note, TextSize.Handwriting, Theme.Bad, FontStyles.Normal, Face.Hand);
             hand.alignment = TextAlignmentOptions.Right;
             return slip;
@@ -335,6 +345,66 @@ namespace MistakesLife.Unity
             }
 
             return button;
+        }
+
+        /// <summary>
+        /// La caja del buscador de Configuración (idea 31, de los ajustes de Android): papel con la lupa a la
+        /// izquierda y lo que escribes en letra grande. Avisa cada vez que cambia lo escrito.
+        /// </summary>
+        public static TMP_InputField SettingsSearchBox(Transform parent, string placeholderText, UnityAction<string> changed)
+        {
+            RectTransform box = UiFactory.Child(parent, "Buscar un ajuste");
+            Image back = UiFactory.RoundedImage(box.gameObject, Theme.Paper);
+            LayoutElement size = box.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = UiFactory.MinButtonHeight;
+            Image glass = Icons.Place(box, Icons.Search, 52f, Theme.PaperInk);
+            glass.raycastTarget = false;
+            RectTransform glassRect = glass.rectTransform;
+            glassRect.anchorMin = glassRect.anchorMax = new Vector2(0f, 0.5f);
+            glassRect.pivot = new Vector2(0f, 0.5f);
+            glassRect.anchoredPosition = new Vector2(32f, 0f);
+
+            RectTransform area = UiFactory.Child(box, "Area del texto");
+            UiFactory.Stretch(area);
+            area.offsetMin = new Vector2(108f, 12f);
+            area.offsetMax = new Vector2(-32f, -12f);
+            area.gameObject.AddComponent<RectMask2D>();
+            TextMeshProUGUI placeholder = UiFactory.Label(area, placeholderText, TextSize.Emphasis, Theme.PaperMutedInk);
+            UiFactory.Stretch(placeholder.rectTransform);
+            placeholder.alignment = TextAlignmentOptions.MidlineLeft;
+            placeholder.textWrappingMode = TextWrappingModes.NoWrap;
+            TextMeshProUGUI typed = UiFactory.Label(area, string.Empty, TextSize.Emphasis, Theme.PaperInk);
+            UiFactory.Stretch(typed.rectTransform);
+            typed.alignment = TextAlignmentOptions.MidlineLeft;
+
+            TMP_InputField input = box.gameObject.AddComponent<TMP_InputField>();
+            input.targetGraphic = back;
+            input.textViewport = area;
+            input.textComponent = typed;
+            input.placeholder = placeholder;
+            input.fontAsset = typed.font;
+            input.pointSize = typed.fontSize;
+            input.lineType = TMP_InputField.LineType.SingleLine;
+            input.onValueChanged.AddListener(changed);
+            return input;
+        }
+
+        /// <summary>
+        /// Un ajuste encontrado por el buscador: su nombre, en qué pestaña y parte está, y una flecha. Se toca para
+        /// ir a esa fila.
+        /// </summary>
+        public static RectTransform SettingFound(Transform parent, string title, string where, UnityAction onClick)
+        {
+            RectTransform row = SettingRow(parent, title, where);
+            TextMeshProUGUI arrow = UiFactory.Label(row, "›", TextSize.BigTitle, Theme.PaperInk, FontStyles.Bold);
+            arrow.alignment = TextAlignmentOptions.Center;
+            Image touch = row.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            UnityEngine.UI.Button button = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = touch;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+            return row;
         }
     }
 }

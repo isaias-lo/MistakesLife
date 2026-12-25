@@ -403,6 +403,7 @@
     "opciones": [
       {
         "texto": "opcion.busqueda.devolver_favor.recomendar",
+        "icono": "🤝",
         "tendencia": "30 + jugador.amabilidad / 2",
         "efectos": [
           "semilla('semilla.te_recomendo').testigo.carino += 10",
@@ -412,6 +413,7 @@
       },
       {
         "texto": "opcion.busqueda.devolver_favor.excusarse",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 3 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "semilla('semilla.te_recomendo').testigo.carino -= 8",

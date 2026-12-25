@@ -8,6 +8,7 @@
     "opciones": [
       {
         "texto": "opcion.elegir_prevision.fonasa",
+        "icono": "🏥",
         "tendencia": "40 + si(jugador.sueldo * 0.07 < precio(plan_salud('prevision.chile.isapre.preferente')), 40, 0)",
         "efectos": [
           "jugador.marcar('eligio_prevision')",
@@ -16,6 +17,7 @@
       },
       {
         "texto": "opcion.elegir_prevision.isapre_preferente",
+        "icono": "🏨",
         "condiciones": "!jugador.tiene('hipertension') && !jugador.tiene('diabetes') && !jugador.tiene('tuvo_cancer')",
         "tendencia": "si(jugador.sueldo * 0.07 >= precio(plan_salud('prevision.chile.isapre.preferente')), 35, 4) + jugador.responsabilidad / 10",
         "efectos": [
@@ -26,6 +28,7 @@
       },
       {
         "texto": "opcion.elegir_prevision.isapre_libre",
+        "icono": "🩺",
         "condiciones": "!jugador.tiene('hipertension') && !jugador.tiene('diabetes') && !jugador.tiene('tuvo_cancer')",
         "tendencia": "si(jugador.sueldo * 0.07 >= precio(plan_salud('prevision.chile.isapre.libre_eleccion')), 25, 2) + jugador.apertura / 10",
         "efectos": [
@@ -175,6 +178,7 @@
     "opciones": [
       {
         "texto": "opcion.urgencia.sapu",
+        "icono": "🏥",
         "condiciones": "jugador.puede_atenderse('atencion.chile.sapu')",
         "tendencia": "45 + si(jugador.dinero < precio(copago('atencion.chile.urgencia_clinica')) * 2, 30, 0)",
         "efectos": [
@@ -185,6 +189,7 @@
       },
       {
         "texto": "opcion.urgencia.clinica",
+        "icono": "🚑",
         "tendencia": "si(jugador.prevision_privada, 70, 10 + si(jugador.dinero > precio(copago('atencion.chile.urgencia_clinica')) * 10, 15, 0))",
         "efectos": [
           "jugador.atenderse('atencion.chile.urgencia_clinica')",
@@ -193,6 +198,7 @@
       },
       {
         "texto": "opcion.urgencia.aguantar",
+        "icono": "🛏️",
         "tendencia": "5 + (100 - jugador.responsabilidad) / 8",
         "efectos": [
           "jugador.salud -= 5"

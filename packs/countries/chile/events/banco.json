@@ -45,21 +45,25 @@
     "opciones": [
       {
         "texto": "opcion.banco.sueldo.nacional",
+        "icono": "🏛️",
         "tendencia": "45 + jugador.responsabilidad / 4",
         "efectos": ["jugador.abrir_cuenta('banco.chile.nacional')"]
       },
       {
         "texto": "opcion.banco.sueldo.pacifico",
+        "icono": "🌊",
         "tendencia": "si(jugador.puede_abrir_cuenta('banco.chile.pacifico'), 30 + jugador.extraversion / 4, 3)",
         "efectos": ["jugador.abrir_cuenta('banco.chile.pacifico')"]
       },
       {
         "texto": "opcion.banco.sueldo.tapp",
+        "icono": "📲",
         "tendencia": "15 + jugador.apertura / 3",
         "efectos": ["jugador.abrir_cuenta('banco.chile.tapp')"]
       },
       {
         "texto": "opcion.banco.sueldo.vale_vista",
+        "icono": "🧾",
         "tendencia": "(100 - jugador.responsabilidad) / 5"
       }
     ]

@@ -34,6 +34,9 @@ namespace MistakesLife.Unity
         private const string LetterKey = "ajuste_letra";
         private const string PrintedKey = "ajuste_letra_impresa";
         private const string StillKey = "ajuste_menos_movimiento";
+        private const string ContrastKey = "ajuste_alto_contraste";
+        private const string ReadAloudKey = "ajuste_leer_voz";
+        private const string ColorFilterKey = "ajuste_filtro_color";
         private const string AskGoBackKey = "ajuste_preguntar_volver";
         private const string WarnDifficultKey = "ajuste_avisar_dificiles";
         private const string HelpLineKey = "ajuste_linea_ayuda";
@@ -79,6 +82,42 @@ namespace MistakesLife.Unity
         {
             get => PlayerPrefs.GetInt(PrintedKey, 0) == 1;
             set => Save(PrintedKey, value ? 1 : 0);
+        }
+
+        /// <summary>Alto contraste: textos grises con la tinta principal y bordes más marcados (boceto CF2).</summary>
+        public static bool HighContrast
+        {
+            get => PlayerPrefs.GetInt(ContrastKey, 0) == 1;
+            set
+            {
+                Save(ContrastKey, value ? 1 : 0);
+                Apply();
+            }
+        }
+
+        /// <summary>Leer en voz alta las cartas de los momentos con la voz del celular (boceto CF2).</summary>
+        public static bool ReadAloud
+        {
+            get => PlayerPrefs.GetInt(ReadAloudKey, 0) == 1;
+            set
+            {
+                Save(ReadAloudKey, value ? 1 : 0);
+                if (!value)
+                {
+                    Voice.Stop();
+                }
+            }
+        }
+
+        /// <summary>Filtro de color de toda la pantalla para daltonismo (idea 35).</summary>
+        public static ColorFilterMode ColorFilter
+        {
+            get => (ColorFilterMode)Mathf.Clamp(PlayerPrefs.GetInt(ColorFilterKey, 0), 0, 3);
+            set
+            {
+                Save(ColorFilterKey, (int)value);
+                Apply();
+            }
         }
 
         /// <summary>Menos movimiento: todo aparece quieto y la portada muestra su imagen quieta.</summary>
@@ -174,41 +213,48 @@ namespace MistakesLife.Unity
             PlayerPrefs.DeleteKey(LetterKey);
             PlayerPrefs.DeleteKey(PrintedKey);
             PlayerPrefs.DeleteKey(StillKey);
+            PlayerPrefs.DeleteKey(ContrastKey);
+            PlayerPrefs.DeleteKey(ReadAloudKey);
+            PlayerPrefs.DeleteKey(ColorFilterKey);
+            Voice.Stop();
             PlayerPrefs.Save();
             Apply();
         }
 
         /// <summary>
         /// Los perfiles de un toque de Ver mejor (idea 26, de la accesibilidad de The Last of Us Parte II):
-        /// 0 como viene, 1 leer más fácil (letra grande e impresa), 2 todo quieto (menos movimiento).
+        /// 0 como viene, 1 leer más fácil (letra grande e impresa, alto contraste), 2 todo quieto (menos movimiento).
         /// </summary>
         public static void ApplyProfile(int profile)
         {
             Letter = profile == 1 ? LetterSize.Large : LetterSize.Normal;
             PrintedOnly = profile == 1;
+            HighContrast = profile == 1;
             LessMotion = profile == 2;
         }
 
         /// <summary>El perfil que calza con lo elegido ahora, o -1 si el jugador lo armó a su medida.</summary>
         public static int CurrentProfile()
         {
-            if (Letter == LetterSize.Normal && !PrintedOnly && !LessMotion)
+            if (Letter == LetterSize.Normal && !PrintedOnly && !HighContrast && !LessMotion)
             {
                 return 0;
             }
 
-            if (Letter == LetterSize.Large && PrintedOnly && !LessMotion)
+            if (Letter == LetterSize.Large && PrintedOnly && HighContrast && !LessMotion)
             {
                 return 1;
             }
 
-            return Letter == LetterSize.Normal && !PrintedOnly && LessMotion ? 2 : -1;
+            return Letter == LetterSize.Normal && !PrintedOnly && !HighContrast && LessMotion ? 2 : -1;
         }
 
         /// <summary>Aplica lo guardado a quien lo usa (se llama al abrir el juego y al cambiar algo).</summary>
         public static void Apply()
         {
             Moves.Enabled = !LessMotion;
+            Theme.HighContrast = HighContrast;
+            ScreenFilter.Set(ColorFilter);
         }
 
         private static HashSet<string> MutedApps()

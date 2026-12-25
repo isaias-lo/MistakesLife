@@ -780,6 +780,19 @@ namespace MistakesLife.Unity.Editor
             // Configuración (P3a): las cuatro pestañas de la carpeta, el sonido de cada app, Pausa y la primera vez.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion.png"), settings: 0);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor.png"), settings: 1);
+            // Alto contraste encendido (Ver mejor, boceto CF2), y el buscador con "letra" escrito (idea 31).
+            MistakesLife.Unity.Settings.HighContrast = true;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-contraste.png"), settings: 1);
+            MistakesLife.Unity.Settings.HighContrast = false;
+            // Ver mejor bajada: los filtros para daltonismo y leer en voz alta.
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor-abajo.png"), settings: 7);
+            // Idea 35: la misma muestra del diario con el filtro rojo-verde y con grises.
+            MistakesLife.Unity.Settings.ColorFilter = ColorFilterMode.RedGreen;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-filtro-rojo-verde.png"), settings: 1);
+            MistakesLife.Unity.Settings.ColorFilter = ColorFilterMode.NoColor;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-filtro-grises.png"), settings: 1);
+            MistakesLife.Unity.Settings.ColorFilter = ColorFilterMode.None;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-buscar.png"), settings: 6);
             // Con un cambio de forma de vivir pendiente, para que se vea el timbre PENDIENTE (y después se anula).
             MistakesLife.Core.Worlds.LifePace livedPace = life.Session.Pace;
             life.Session.ChangePace(livedPace == MistakesLife.Core.Worlds.LifePace.Intense ? MistakesLife.Core.Worlds.LifePace.Agile : MistakesLife.Core.Worlds.LifePace.Intense);
@@ -5006,7 +5019,7 @@ namespace MistakesLife.Unity.Editor
 
                 if (settings >= 0)
                 {
-                    // Configuración: 0 a 3 las pestañas, 4 la hoja del sonido de cada app.
+                    // Configuración: 0 a 3 las pestañas, 4 la hoja del sonido de cada app, 5 Tu vida abajo, 6 el buscador, 7 Ver mejor abajo.
                     if (settings == 4)
                     {
                         screen.OpenAppSoundsForCapture();
@@ -5014,6 +5027,14 @@ namespace MistakesLife.Unity.Editor
                     else if (settings == 5)
                     {
                         screen.OpenSettingsScrolledForCapture(2);
+                    }
+                    else if (settings == 6)
+                    {
+                        screen.OpenSettingsSearchForCapture("letra");
+                    }
+                    else if (settings == 7)
+                    {
+                        screen.OpenSettingsScrolledForCapture(1);
                     }
                     else
                     {
