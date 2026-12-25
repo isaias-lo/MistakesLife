@@ -320,11 +320,17 @@ namespace MistakesLife.Core.Life
         /// padre o madre, sus dos apellidos. Su personalidad es mitad herencia y
         /// mitad propia (ver <see cref="Personality.Inherit"/>).
         /// </summary>
-        public static Character CreateChild(World world, ContentDatabase content, Character parent)
+        public static Character CreateChild(World world, ContentDatabase content, Character parent) => CreateChild(world, content, parent, null);
+
+        /// <summary>
+        /// Igual, pero con la otra mamá o papá dada (D8-5a: si se separaron durante el embarazo, la guagua es de
+        /// quien la esperaba, no de la pareja nueva). Sin <paramref name="otherParent"/>, es la pareja viva.
+        /// </summary>
+        public static Character CreateChild(World world, ContentDatabase content, Character parent, Character? otherParent, bool motherFirst = false)
         {
             Check(world, content, parent);
-            Character? other = null;
-            if (parent.PartnerId.HasValue && world.TryGetCharacter(parent.PartnerId.Value, out Character? partner) && partner.IsAlive)
+            Character? other = otherParent;
+            if (other == null && parent.PartnerId.HasValue && world.TryGetCharacter(parent.PartnerId.Value, out Character? partner) && partner.IsAlive)
             {
                 other = partner;
             }
@@ -336,7 +342,7 @@ namespace MistakesLife.Core.Life
             GameRandom random = RandomFor(world, parent, "hijo");
             Sex sex = WorldFactory.RandomSex(random);
             string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
-            string lastName = ChildSurnames(country, father, mother, parent);
+            string lastName = ChildSurnames(country, father, mother, parent, motherFirst);
             Personality personality = Personality.Inherit(parent.Personality, other?.Personality, random);
 
             Character child = WorldFactory.NewPerson(world, random, firstName, lastName, sex, world.Date, personality);
@@ -421,11 +427,14 @@ namespace MistakesLife.Core.Life
             person.ChangeFirstName(random.Pick(names));
         }
 
-        private static string ChildSurnames(CountryDefinition country, Character? father, Character? mother, Character parent)
+        private static string ChildSurnames(CountryDefinition country, Character? father, Character? mother, Character parent, bool motherFirst)
         {
             if (father != null && mother != null)
             {
-                return WorldFactory.Surnames(country, FirstSurname(father), FirstSurname(mother));
+                // Con los dos, el orden lo eligen ellos (Ley 21.334 en Chile; CCyC art. 64 en Argentina).
+                return motherFirst
+                    ? WorldFactory.Surnames(country, FirstSurname(mother), FirstSurname(father))
+                    : WorldFactory.Surnames(country, FirstSurname(father), FirstSurname(mother));
             }
 
             // Un solo padre o madre conocido: el hijo lleva sus apellidos.

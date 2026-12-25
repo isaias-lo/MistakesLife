@@ -31,6 +31,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("terapia")]
         public TherapyRulesDefinition? Therapy { get; set; }
 
+        /// <summary>Cómo se llega a un embarazo y cómo sigue (D8-5a, solo en el paquete base), o null.</summary>
+        [JsonProperty("fertilidad")]
+        public FertilityDefinition? Fertility { get; set; }
+
         [JsonProperty("riesgos")]
         public List<HealthRiskDefinition> Risks { get; set; } = new List<HealthRiskDefinition>();
     }
