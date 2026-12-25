@@ -48,10 +48,10 @@ namespace MistakesLife.Unity
         public static readonly Color Ink = UiFactory.Hex(0xEDEAE4);
 
         /// <summary>Texto secundario (#C4BEB5); nunca más oscuro, para que se lea bien.</summary>
-        public static readonly Color MutedInk = UiFactory.Hex(0xC4BEB5);
+        public static Color MutedInk => HighContrast ? UiFactory.Hex(0xEDEAE4) : UiFactory.Hex(0xC4BEB5);
 
         /// <summary>Texto apagado: etiquetas chicas en mayúscula ("LO QUE PASA") y gente que ya no está.</summary>
-        public static readonly Color FadedInk = UiFactory.Hex(0x8F8A83);
+        public static Color FadedInk => HighContrast ? UiFactory.Hex(0xC4BEB5) : UiFactory.Hex(0x8F8A83);
 
         /// <summary>Amarillo destacador (#F2DC3A): solo lo tuyo (tu botón principal, lo que elegiste, lo que debes leer).</summary>
         public static readonly Color Accent = UiFactory.Hex(0xF2DC3A);
@@ -97,7 +97,7 @@ namespace MistakesLife.Unity
         public static readonly Color SignatureInk = UiFactory.Hex(0x1B2F6B);
 
         /// <summary>Tinta suave sobre el papel.</summary>
-        public static readonly Color PaperMutedInk = UiFactory.Hex(0x3F3A33);
+        public static Color PaperMutedInk => HighContrast ? UiFactory.Hex(0x121212) : UiFactory.Hex(0x3F3A33);
 
         /// <summary>Botones sobre el papel: el mismo papel, un poco más oscuro.</summary>
         public static readonly Color PaperOption = UiFactory.Hex(0xB1A081);
@@ -117,10 +117,10 @@ namespace MistakesLife.Unity
         public static readonly Color BirthStepNext = UiFactory.Hex(0x3E7484);
 
         /// <summary>Líneas finas sobre el papel (separan los semestres de la malla).</summary>
-        public static readonly Color PaperRule = UiFactory.Hex(0xAA997B);
+        public static Color PaperRule => HighContrast ? UiFactory.Hex(0x5E523F) : UiFactory.Hex(0xAA997B);
 
         /// <summary>Lo que ya pasó, sobre el papel (un semestre que no cursaste).</summary>
-        public static readonly Color PaperFaded = UiFactory.Hex(0x8A7C63);
+        public static Color PaperFaded => HighContrast ? UiFactory.Hex(0x4A4033) : UiFactory.Hex(0x8A7C63);
 
         /// <summary>Fondo vacío de una barra dibujada sobre el papel.</summary>
         public static readonly Color PaperBarBack = UiFactory.Hex(0xA9997C);
@@ -162,7 +162,7 @@ namespace MistakesLife.Unity
         // ─── Las piezas comunes (Pieces.cs, D15-1): las mismas en todas las pantallas ───
 
         /// <summary>Línea fina que separa las filas de una lista y encierra la ficha de expediente.</summary>
-        public static readonly Color Rule = UiFactory.Hex(0x2C2926);
+        public static Color Rule => HighContrast ? UiFactory.Hex(0x6A645C) : UiFactory.Hex(0x2C2926);
 
         /// <summary>Línea más marcada: el borde de una opción dentro de un momento.</summary>
         public static readonly Color StrongRule = UiFactory.Hex(0x3C3C3C);
@@ -841,6 +841,12 @@ namespace MistakesLife.Unity
         /// entonces el juego está en modo oscuro. Las apps que tienen sus dos modos lo leen.
         /// </summary>
         public static bool LightMode { get; set; }
+
+        /// <summary>
+        /// Alto contraste (Ver mejor, boceto CF2): los textos grises pasan a la tinta principal y las líneas y bordes
+        /// se marcan más. Lo enciende <see cref="Settings.Apply"/>. Los colores de cada app (sus marcas) no cambian.
+        /// </summary>
+        public static bool HighContrast { get; set; }
 
         /// <summary>
         /// El fondo del sello de la foto carnet con el ícono de su trabajo (D15-3g, pedido de Isaias

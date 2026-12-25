@@ -110,7 +110,8 @@ namespace MistakesLife.Unity
         private void Reading(RectTransform paper)
         {
             Question(paper, Text("ui.primera.leer"), Text("ui.primera.leer_linea"));
-            Pieces.ReadingSample(paper, Text("ui.config.muestra_fecha"), Text("ui.config.muestra_texto"), Text("ui.config.muestra_nota"));
+            Pieces.ReadingSample(paper, Text("ui.config.muestra_fecha"), Text("ui.config.muestra_texto"), Text("ui.config.muestra_nota"),
+                Text("ui.config.muestra_gana"), Text("ui.config.muestra_pierde"));
             string[] sizes = { Text("ui.config.tamano_0"), Text("ui.config.tamano_1"), Text("ui.config.tamano_2") };
             Pieces.SettingChoice(paper, sizes, (int)Settings.Letter, size =>
             {

@@ -45,6 +45,7 @@
     "opciones": [
       {
         "texto": "opcion.rutina.plaza_cigarro.probar",
+        "icono": "🚬",
         "tendencia": "jugador.apertura / 3 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
           "persona.carino += 3",
@@ -55,6 +56,7 @@
       },
       {
         "texto": "opcion.rutina.plaza_cigarro.no",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.respeto += 2"
@@ -62,6 +64,7 @@
       },
       {
         "texto": "opcion.rutina.plaza_cigarro.irse",
+        "icono": "🏠",
         "tendencia": "jugador.neuroticismo / 4",
         "efectos": [
           "persona.carino -= 3"
@@ -80,6 +83,7 @@
     "opciones": [
       {
         "texto": "opcion.rutina.once_mama_pega.escuchar",
+        "icono": "🫖",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 6",
@@ -89,6 +93,7 @@
       },
       {
         "texto": "opcion.rutina.once_mama_pega.renuncia",
+        "icono": "🚪",
         "tendencia": "jugador.extraversion / 3",
         "efectos": [
           "persona.carino += 2"
@@ -96,6 +101,7 @@
       },
       {
         "texto": "opcion.rutina.once_mama_pega.celular",
+        "icono": "📱",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.carino -= 4",
@@ -115,6 +121,7 @@
     "opciones": [
       {
         "texto": "opcion.rutina.once_mama_pregunta.contar",
+        "icono": "🗣️",
         "tendencia": "jugador.extraversion / 3 + jugador.madre.confianza / 3",
         "efectos": [
           "persona.confianza += 5",
@@ -123,11 +130,13 @@
       },
       {
         "texto": "opcion.rutina.once_mama_pregunta.cambiar",
+        "icono": "😅",
         "tendencia": "40",
         "efectos": []
       },
       {
         "texto": "opcion.rutina.once_mama_pregunta.mal",
+        "icono": "😠",
         "tendencia": "jugador.neuroticismo / 3",
         "efectos": [
           "persona.carino -= 4",
@@ -147,6 +156,7 @@
     "opciones": [
       {
         "texto": "opcion.rutina.fuente_quebrada.contar",
+        "icono": "🗣️",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.confianza += 4",
@@ -155,6 +165,7 @@
       },
       {
         "texto": "opcion.rutina.fuente_quebrada.esconder",
+        "icono": "🗑️",
         "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "plantar('semilla.fuente_escondida', persona)",
@@ -163,6 +174,7 @@
       },
       {
         "texto": "opcion.rutina.fuente_quebrada.trizada",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.confianza -= 2",
@@ -253,6 +265,7 @@
     "opciones": [
       {
         "texto": "opcion.rutina.seleccion_comunal.si",
+        "icono": "⚽",
         "tendencia": "jugador.responsabilidad / 3 + jugador.extraversion / 3",
         "efectos": [
           "jugador.marcar('seleccion_comunal')",
@@ -263,6 +276,7 @@
       },
       {
         "texto": "opcion.rutina.seleccion_comunal.no",
+        "icono": "😴",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": []
       }

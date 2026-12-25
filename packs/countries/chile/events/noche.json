@@ -211,6 +211,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.noche.hurto.todo",
+        "icono": "📋",
         "urgente": true,
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
@@ -224,6 +225,7 @@
       },
       {
         "texto": "opcion.chile.noche.hurto.bloquear",
+        "icono": "🔒",
         "tendencia": "20 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.marcar('bloqueo_a_tiempo')",
@@ -236,6 +238,7 @@
       },
       {
         "texto": "opcion.chile.noche.hurto.despues",
+        "icono": "😴",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.desmarcar('bloqueo_a_tiempo')",
@@ -784,6 +787,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.seguro_celular_oferta.contratar",
+        "icono": "🛡️",
         "tendencia": "10 + jugador.neuroticismo / 4 + jugador.responsabilidad / 6",
         "efectos": [
           "jugador.contratar('servicio.seguro_celular.robo')",
@@ -792,6 +796,7 @@
       },
       {
         "texto": "opcion.chile.seguro_celular_oferta.no",
+        "icono": "🙅",
         "tendencia": "40 + (100 - jugador.neuroticismo) / 4",
         "efectos": []
       }

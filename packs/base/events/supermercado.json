@@ -7,6 +7,7 @@
     "opciones": [
       {
         "texto": "opcion.armar_compra.justa",
+        "icono": "🧾",
         "tendencia": "15 + jugador.responsabilidad / 3 + si(jugador.meses_en_rojo > 0, 30, 0)",
         "efectos": [
           "jugador.elegir_compra('compra.justa')"
@@ -14,6 +15,7 @@
       },
       {
         "texto": "opcion.armar_compra.basica",
+        "icono": "🥕",
         "tendencia": "40",
         "efectos": [
           "jugador.elegir_compra('compra.basica')"
@@ -21,6 +23,7 @@
       },
       {
         "texto": "opcion.armar_compra.con_antojos",
+        "icono": "🍫",
         "tendencia": "10 + jugador.extraversion / 4 + si(jugador.sueldo_liquido > sueldo_tipico(), 20, 0)",
         "efectos": [
           "jugador.elegir_compra('compra.con_antojos')"

@@ -165,6 +165,7 @@
     "opciones": [
       {
         "texto": "opcion.contratar_internet.basico",
+        "icono": "📶",
         "tendencia": "45 + si(jugador.meses_en_rojo > 0, 10, 0)",
         "efectos": [
           "jugador.contratar('servicio.internet.basico')"
@@ -172,6 +173,7 @@
       },
       {
         "texto": "opcion.contratar_internet.rapido",
+        "icono": "🚀",
         "tendencia": "20 + si(jugador.sueldo_liquido > sueldo_tipico(), 15, 0)",
         "efectos": [
           "jugador.contratar('servicio.internet.rapido')"
@@ -179,6 +181,7 @@
       },
       {
         "texto": "opcion.contratar_internet.sin_internet",
+        "icono": "📱",
         "tendencia": "8 + si(jugador.meses_en_rojo > 0, 30, 0)",
         "efectos": [
           "jugador.marcar('sin_internet_casa')"
@@ -245,6 +248,7 @@
     "opciones": [
       {
         "texto": "opcion.primeras_cuentas.cuidando",
+        "icono": "💡",
         "tendencia": "15 + jugador.responsabilidad / 3 + si(jugador.meses_en_rojo > 0, 25, 0)",
         "efectos": [
           "jugador.contratar('servicio.cuentas.cuidando')"
@@ -252,6 +256,7 @@
       },
       {
         "texto": "opcion.primeras_cuentas.normal",
+        "icono": "🏠",
         "tendencia": "45",
         "efectos": [
           "jugador.contratar('servicio.cuentas.normal')"
@@ -259,6 +264,7 @@
       },
       {
         "texto": "opcion.primeras_cuentas.sin_cuidar",
+        "icono": "🔥",
         "tendencia": "8 + si(jugador.responsabilidad < 30, 15, 0)",
         "efectos": [
           "jugador.contratar('servicio.cuentas.sin_cuidar')"
@@ -278,11 +284,13 @@
     "opciones": [
       {
         "texto": "opcion.revisar_cuentas.seguir",
+        "icono": "🔁",
         "tendencia": "si(jugador.meses_en_rojo > 0, 15, 50)",
         "efectos": []
       },
       {
         "texto": "opcion.revisar_cuentas.cuidando",
+        "icono": "💡",
         "condiciones": "jugador.servicio('servicio.cuentas') != 'servicio.cuentas.cuidando'",
         "tendencia": "si(jugador.meses_en_rojo > 0, 50, 10) + jugador.responsabilidad / 10",
         "efectos": [
@@ -291,6 +299,7 @@
       },
       {
         "texto": "opcion.revisar_cuentas.normal",
+        "icono": "🏠",
         "condiciones": "jugador.servicio('servicio.cuentas') != 'servicio.cuentas.normal'",
         "tendencia": "20",
         "efectos": [
@@ -299,6 +308,7 @@
       },
       {
         "texto": "opcion.revisar_cuentas.sin_cuidar",
+        "icono": "🔥",
         "condiciones": "jugador.servicio('servicio.cuentas') != 'servicio.cuentas.sin_cuidar' && jugador.meses_en_rojo == 0",
         "tendencia": "3 + si(jugador.sueldo_liquido > sueldo_tipico(), 7, 0)",
         "efectos": [

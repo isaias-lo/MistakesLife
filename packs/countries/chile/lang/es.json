@@ -48,6 +48,7 @@
   "evento.prueba_paes": "Día de la PAES. Fila afuera del local de rendición, carnet en la mano, lápiz grafito. Hoy van Competencia Lectora y Matemática: lo que sabes de cuarto medio es lo que llevas.",
   "opcion.paes.rendir": "La rindes con lo que sabes.",
   "opcion.paes.copiar": "Te consigues las respuestas con alguien de la sala.",
+  "opcion.paes.copiar.corta": "Conseguir las respuestas",
   "opcion.paes.no_ir": "No te presentas.",
   "evento.resultados_paes_altos": "Salen los resultados de la PAES en la página del DEMRE: {puntajes}. Pasas los 458 de promedio entre Lectora y Matemática: puedes postular a la universidad. Ahora depende del corte de cada carrera.",
   "evento.resultados_paes_medios": "Salen los resultados de la PAES en la página del DEMRE: {puntajes}. No llegas a los 458 de promedio entre Lectora y Matemática que pide la universidad. Un instituto o un CFT sí te reciben, o puedes prepararte y darla de nuevo.",

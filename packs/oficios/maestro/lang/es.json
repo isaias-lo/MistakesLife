@@ -22,6 +22,7 @@
   "opcion.maestro.aviso.terminaciones": "Preguntar si hay pega en terminaciones",
   "opcion.maestro.aviso.carpinteria": "Ofrecerte para los moldajes",
   "opcion.maestro.aviso.seguir": "Seguir de largo: la construcción es muy pesada",
+  "opcion.maestro.aviso.seguir.corta": "Seguir de largo",
   "diario.maestro.pololo": "Como llovía y no había faena, me salió un pololo de gasfitería en la casa de una vecina.",
   "evento.maestro.lluvia": "Llueve desde la madrugada. {persona} avisa que hoy no se hormigona y que el que va a trato no va a sacar metros esta semana.",
   "opcion.maestro.lluvia.ordenar": "Quedarte ordenando la bodega aunque no sume al trato",
