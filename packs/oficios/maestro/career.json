@@ -3,6 +3,7 @@
   "icono": "🔨",
   "marca_trabajo": "trabaja_construccion",
   "lugar_de_trabajo": "lugar_trabajo.obra",
+  "contrato_por_obra": true,
   "oficio": {
     "sueldo_base": 1.05,
     "sueldo_base_por_pais": {

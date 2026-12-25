@@ -15,7 +15,7 @@ namespace MistakesLife.Core.Events
     /// estudia, nivel_estudio, institucion, semestres_aprobados, semestres_carrera, titulado,
     /// pareja, hijos, adoptado, dinero, trabaja, tipo_trabajo, sueldo, sueldo_liquido,
     /// declaracion_pendiente, declaracion_saldo, hijos_menores, hijos_en_casa, hijos_con_otro,
-    /// hijos_a_cargo, hijos_por_acordar, coprogenitor, gastos, meses_en_rojo, meses_en_trabajo,
+    /// hijos_a_cargo, hijos_por_acordar, coprogenitor, gastos, meses_en_rojo, meses_en_trabajo, contrato, meses_para_fin_contrato,
     /// ultimo_sueldo, meses_ultimo_trabajo, tipo_ultimo_trabajo, herencia_pendiente, recuerdo_heredado, testamento_forma, tiene_testamento,
     /// vivienda, vivienda_forma (pieza, departamento o casa: la vivienda genérica a la que se parece), arriendo, meses_contrato, cuentas_incluidas, compra,
     /// fondo_pension, pension_estimada, meses_cotizados, jubilado, pension, pension_universal,
@@ -545,6 +545,12 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(_character.AgeInWeeks(((EventScope)scope).World.Date) % Time.GameDate.WeeksPerYear == 0);
                 case "meses_en_trabajo":
                     return Value.FromNumber(_character.Job?.MonthsInJob ?? 0);
+                case "contrato":
+                    // Paso 1b: 'plazo_fijo' o 'indefinido' con contrato; nada a honorarios, informal o sin trabajo.
+                    return _character.Job == null || _character.Job.Kind != Economy.JobKind.Employee ? Value.Null
+                        : Value.FromText(_character.Job.IsFixedTerm ? "plazo_fijo" : "indefinido");
+                case "meses_para_fin_contrato":
+                    return Value.FromNumber(Work.ContractRules.MonthsLeft(_character.Job) ?? -1);
                 case "ultimo_sueldo":
                     return Value.FromNumber((double)(_character.LastJob?.Salary ?? 0));
                 case "meses_ultimo_trabajo":
@@ -3327,6 +3333,7 @@ namespace MistakesLife.Core.Events
             {
                 // Un ascenso o un cambio de cargo en la misma empresa no borra la antigüedad.
                 job.MonthsInJob = previous.MonthsInJob;
+                job.KeepContractOf(previous);
             }
         }
 

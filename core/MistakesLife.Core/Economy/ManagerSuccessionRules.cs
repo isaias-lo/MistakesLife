@@ -293,6 +293,7 @@ namespace MistakesLife.Core.Economy
                 CareerAreaDefinition area = content.GetCareerArea(candidate!.Job!.Position!.AreaId);
                 Job job = CareerLadder.Place(candidate, JobKind.Employee, rules.Salary, priceIndex, area, board!);
                 job.CompanyId = company.Id;
+                job.ContractSet = true; // El directorio nombra al gerente general con contrato indefinido.
                 candidate.Job = job;
                 candidate.WorkStatus = WorkStatus.Working;
                 quote.GeneralManagerId = candidate.Id;

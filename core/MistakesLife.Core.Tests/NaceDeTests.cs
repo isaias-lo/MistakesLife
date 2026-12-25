@@ -18,7 +18,7 @@ namespace MistakesLife.Core.Tests
     public class NaceDeTests
     {
         /// <summary>Momentos pendientes que había el 23-12-2026. Al arreglar uno, baja este número; nunca lo subas.</summary>
-        private const int MaxPending = 41;
+        private const int MaxPending = 39;
 
         /// <summary>Los efectos que cambian algo grande de la vida del jugador.</summary>
         private static readonly Regex BigChange = new Regex(

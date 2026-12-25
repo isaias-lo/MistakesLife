@@ -1298,7 +1298,10 @@ namespace MistakesLife.Core.Presentation
 
         private static bool IsStudyPlace(string? place) => place != null && Array.IndexOf(StudyPlaces, place) >= 0;
 
-        /// <summary>"Te vas en 3 semanas" si renunciaste con aviso; si no, los días de vacaciones ganados.</summary>
+        /// <summary>
+        /// "Te vas en 3 semanas" si renunciaste con aviso; "Plazo fijo: vence en junio" con un contrato a plazo
+        /// fijo; si no, los días de vacaciones ganados.
+        /// </summary>
         private string? ContractStatus(Character player)
         {
             Job? job = player.Job;
@@ -1310,6 +1313,13 @@ namespace MistakesLife.Core.Presentation
             if (job.LeavingWeek.HasValue)
             {
                 return Text("ui.pega.te_vas", Math.Max(0, job.LeavingWeek.Value - Session.World.Date.TotalWeeks));
+            }
+
+            // Paso 1b: con plazo fijo, lo que importa es cuándo vence (el aviso llega un mes antes).
+            if (Work.ContractRules.MonthsLeft(job) is int monthsLeft)
+            {
+                GameDate end = Session.World.Date.AddWeeks((int)Math.Round(monthsLeft * GameDate.WeeksPerYear / 12.0));
+                return Text("ui.pega.plazo_fijo", MonthLabel(end));
             }
 
             VacationsDefinition? vacations = player.Residence == null ? null : Session.Content.GetCountry(player.Residence.CountryId).Economy?.Vacations;

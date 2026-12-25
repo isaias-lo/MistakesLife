@@ -26,6 +26,8 @@ namespace MistakesLife.Core.Tests
             new Simulation.WeekCycle().AdvanceWeeks(world, (22 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
             Run(world, "jugador.dejar_trabajo()");
             Run(world, $"jugador.trabajar(sueldo_minimo(), '{kind}')");
+            // Con contrato indefinido: un plazo fijo que no se renueva (paso 1b) cortaría el equipo en medio de la prueba.
+            world.Player.Job!.ContractSet = true;
             return session;
         }
 

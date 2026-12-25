@@ -174,9 +174,9 @@
       "fase_inicial": "economia.ciclo.normal",
       "fases": [
         { "id": "economia.ciclo.normal", "cambio_anual": { "economia.ciclo.recesion": 0.1 } },
-        { "id": "economia.ciclo.recesion", "golpe_fondos": -0.08, "quiebras": 1.8, "contratacion": 0.7,
+        { "id": "economia.ciclo.recesion", "golpe_fondos": -0.08, "quiebras": 1.8, "contratacion": 0.7, "renovacion": 0.8,
           "cambio_anual": { "economia.ciclo.normal": 0.6, "economia.ciclo.crisis": 0.1 } },
-        { "id": "economia.ciclo.crisis", "inflacion": "economia.inflacion.alta", "golpe_fondos": -0.2, "quiebras": 3, "contratacion": 0.45,
+        { "id": "economia.ciclo.crisis", "inflacion": "economia.inflacion.alta", "golpe_fondos": -0.2, "quiebras": 3, "contratacion": 0.45, "renovacion": 0.6,
           "cambio_anual": { "economia.ciclo.normal": 0.5 } }
       ]
     },
@@ -617,6 +617,19 @@
       "se_pagan_al_salir": true,
       "divisor_dia": 30,
       "dias_pagados_por_dia": 1.4
+    },
+    "contratos": {
+      "edad_joven": 25,
+      "proporcion_plazo_fijo_joven": 0.85,
+      "proporcion_plazo_fijo": 0.15,
+      "meses": [3, 6, 6, 12],
+      "meses_joven": [3, 3, 6],
+      "renovaciones_maximas": 1,
+      "renovar": [
+        { "desempeno_menor_a": 45, "probabilidad": 0.2 },
+        { "desempeno_menor_a": 75, "probabilidad": 0.4 },
+        { "probabilidad": 0.8 }
+      ]
     },
     "negocios": {
       "ganancia_formal": 3.7,
