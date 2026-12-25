@@ -733,10 +733,13 @@ namespace MistakesLife.Core.Saving
             // 123 → 124 (D8-4): las terapias con psicóloga (Character.Therapies) y los meses tristes seguidos (Character.SadMonths).
             // Los guardados viejos no tienen terapias y parten con 0 meses tristes.
             [123] = save => { },
-
-            // 124 → 125 (paso 1b): el contrato de cada trabajo (Job.ContractSet, ContractEndMonth, ContractRenewals). Los
-            // trabajos guardados se leen con el contrato ya decidido e indefinido, como eran todos antes.
+            // 124 → 125 (D8-5a): el embarazo en curso (Character.Pregnancy), desde cuándo buscan un hijo, la última
+            // pérdida y la última vez sin condón con alguien nuevo (Character.LastUnprotected). Los guardados viejos no tienen embarazo: quien tenía la marca buscando_hijo empieza a contar desde hoy.
             [124] = save => { },
+
+            // 125 → 126 (paso 1b): el contrato de cada trabajo (Job.ContractSet, ContractEndMonth, ContractRenewals). Los
+            // trabajos guardados se leen con el contrato ya decidido e indefinido, como eran todos antes.
+            [125] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

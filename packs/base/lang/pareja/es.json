@@ -96,5 +96,12 @@
   "diario.pareja.te_engano": "Me enteré de que me engañaba.",
   "capitulo.pareja.infiel": "El año en que me equivoqué",
   "capitulo.pareja.te_pillaron": "El año en que se supo",
-  "capitulo.pareja.te_engano": "El año en que me enteré"
+  "capitulo.pareja.te_engano": "El año en que me enteré",
+  "evento.pareja.te_cuidas": "La cosa se pone buena en la casa de {persona}. Te mira y pregunta: «¿Tienes condón?».",
+  "evento.pareja.te_cuidas.2": "Terminan la noche en la casa de {persona}. Entre risas, la pregunta queda en el aire: «¿Andas con condón?».",
+  "opcion.pareja.te_cuidas.condon": "Sí, siempre ando con uno en la billetera.",
+  "opcion.pareja.te_cuidas.almacen": "Bajas corriendo al almacén de la esquina a comprar. Se enfría un poco la cosa, pero te cuidas igual.",
+  "opcion.pareja.te_cuidas.almacen.corta": "Bajar al almacén",
+  "opcion.pareja.te_cuidas.natural": "«Al natural, qué tanto». Sin condón puede haber un contagio o un embarazo.",
+  "opcion.pareja.te_cuidas.natural.corta": "Al natural, qué tanto"
 }

@@ -45,6 +45,21 @@
     "peso": 9
   },
   {
+    "diario": "diario.embarazo.positivo",
+    "titulo": "capitulo.embarazo_positivo",
+    "peso": 6
+  },
+  {
+    "diario": "diario.embarazo.perdida",
+    "titulo": "capitulo.embarazo_perdida",
+    "peso": 8
+  },
+  {
+    "diario": "diario.embarazo.dio_en_adopcion",
+    "titulo": "capitulo.embarazo_adopcion",
+    "peso": 8
+  },
+  {
     "diario": "diario.adopcion_hija",
     "titulo": "capitulo.adopcion_hija",
     "peso": 9

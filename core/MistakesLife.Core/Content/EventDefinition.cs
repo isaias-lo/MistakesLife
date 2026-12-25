@@ -480,9 +480,19 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnWillSigning => Date == WillDate;
 
+        /// <summary>
+        /// Valor de "fecha" para los pasos del embarazo (D8-5a): la noticia, la pérdida si pasa y el parto, cada uno
+        /// la semana que le toca (ver <see cref="Health.FertilityRules.Step"/>).
+        /// </summary>
+        public const string PregnancyDate = "embarazo";
+
+        /// <summary>Si es un paso del embarazo.</summary>
+        [JsonIgnore]
+        public bool OnPregnancyStep => Date == PregnancyDate;
+
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnForeclosureStep || OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting || OnWillSigning;
+        public bool OnPlayerDate => OnForeclosureStep || OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting || OnWillSigning || OnPregnancyStep;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

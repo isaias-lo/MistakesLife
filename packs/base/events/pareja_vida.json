@@ -93,7 +93,7 @@
         "efectos": [
           "persona.vincular('rival')",
           "jugador.terminar_pareja()",
-          "jugador.desmarcar('buscando_hijo')",
+          "jugador.dejar_de_buscar_hijo()",
           "jugador.desmarcar('buscando_adopcion')",
           "jugador.felicidad -= 12",
           "diario('diario.pareja.te_engano')"
