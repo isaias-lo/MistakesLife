@@ -1024,5 +1024,10 @@
   "ui.familia.ficha.timbre": "Inscripto",
   "ui.familia.ficha.copia_titulo": "Copia de la partida",
   "ui.familia.ficha.copia_nota": "Se pide en el Registro de las Personas cuando un trámite la pide.",
-  "ui.familia.ficha.circunscripcion": "Inscripto en"
+  "ui.familia.ficha.circunscripcion": "Inscripto en",
+  "evento.carta.hermanos.tele": "Los dos quieren la tele a la misma hora: vos, tu serie; {persona}, su partido.",
+  "evento.hermanos.te_cubre": "Llegás tarde y en la casa preguntan dónde estabas. Antes de que contestes, {persona} dice que estaban juntos haciendo una tarea.",
+  "opcion.hermanos.te_cubre.verdad.ojo": "Se arriesgó por vos y queda mal",
+  "opcion.hermanos.cuaderno.arreglar.ojo": "Te toca copiar la materia a la noche",
+  "chat.hermano.aliados": "Che, me debés una 😏"
 }
