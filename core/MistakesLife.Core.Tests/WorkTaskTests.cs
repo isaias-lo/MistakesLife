@@ -426,12 +426,34 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void EnCien_TuJefaTeOfreceElAscenso_YEnElCargoNuevoLaBarraVuelveA60()
         {
-            LifeSession session = WorkingIn(Development, seed: 27);
-            Character player = session.World.Player;
-            player.Job!.MonthsInPosition = 40;
-            player.Job.Performance = 100;
-            string junior = player.Job.Position!.PositionId;
+            // Si en una vida la empresa quiebra (o la pega se pierde) antes de la oferta, se prueba la siguiente:
+            // la prueba no depende de cómo salió cada semilla.
+            for (ulong seed = 27; seed < 40; seed++)
+            {
+                LifeSession session = WorkingIn(Development, seed);
+                Character player = session.World.Player;
+                player.Job!.MonthsInPosition = 40;
+                player.Job.Performance = 100;
+                string junior = player.Job.Position!.PositionId;
+                if (!ReachOffer(session, player))
+                {
+                    continue;
+                }
 
+                EventDefinition ev = Content.GetEvent(session.Pending!.EventId);
+                session.Choose(session.Pending.AvailableOptions.Single(i => ev.Options[i].TextKey == "opcion.pega.jefa_ofrece_ascenso.aceptar"));
+
+                Assert.NotEqual(junior, player.Job!.Position!.PositionId);
+                Assert.Equal(WorkTaskRules.AfterPromotion, player.Job.Performance);
+                return;
+            }
+
+            Assert.Fail("En ninguna vida llegó la oferta de ascenso de tu jefa.");
+        }
+
+        /// <summary>Juega hasta 12 semanas con la barra en 100 hasta que tu jefa ofrezca el ascenso; false si se pierde la pega.</summary>
+        private static bool ReachOffer(LifeSession session, Character player)
+        {
             for (int week = 0; week < 12 && session.Pending?.EventId != "evento.pega.jefa_ofrece_ascenso"; week++)
             {
                 while (session.Pending != null && session.Pending.EventId != "evento.pega.jefa_ofrece_ascenso")
@@ -440,22 +462,27 @@ namespace MistakesLife.Core.Tests
                     // En las tareas se cumple con calma, para no bajar de 100 mientras llega la oferta.
                     int pick = session.Pending.AvailableOptions.FirstOrDefault(i => other.Options[i].TextKey.EndsWith(".calma", System.StringComparison.Ordinal), session.Pending.AvailableOptions[0]);
                     session.Choose(pick);
-                    player.Job!.Performance = 100;
+                    if (player.Job == null)
+                    {
+                        return false;
+                    }
+
+                    player.Job.Performance = 100;
                 }
 
                 if (session.Pending == null)
                 {
                     session.Advance(1);
-                    player.Job!.Performance = System.Math.Max(player.Job.Performance, 100);
+                    if (player.Job == null)
+                    {
+                        return false;
+                    }
+
+                    player.Job.Performance = System.Math.Max(player.Job.Performance, 100);
                 }
             }
 
-            Assert.Equal("evento.pega.jefa_ofrece_ascenso", session.Pending?.EventId);
-            EventDefinition ev = Content.GetEvent(session.Pending!.EventId);
-            session.Choose(session.Pending.AvailableOptions.Single(i => ev.Options[i].TextKey == "opcion.pega.jefa_ofrece_ascenso.aceptar"));
-
-            Assert.NotEqual(junior, player.Job!.Position!.PositionId);
-            Assert.Equal(WorkTaskRules.AfterPromotion, player.Job.Performance);
+            return session.Pending?.EventId == "evento.pega.jefa_ofrece_ascenso";
         }
 
         [Fact]
