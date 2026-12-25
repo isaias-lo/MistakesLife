@@ -168,7 +168,7 @@ Probadores nativos de inglés y de portugués leen y avisan lo que suena raro. L
 
 ### 4.1 Leyes que aplican
 
-- **Chile:** Ley 21.719 de protección de datos personales (reemplaza a la 19.628 y entra en vigor por completo el 1-12-2026, con una agencia que fiscaliza y multas).
+- **Chile:** hoy rige la Ley 19.628. La Ley 21.719 (crea la Agencia de Protección de Datos Personales, con fiscalización y multas) iba a entrar en vigencia el 1-12-2026, pero en noviembre de 2026 el Congreso tramitaba postergarla hasta octubre o diciembre de 2027 (revisado el 05-12-2026: [Cámara de Diputados](https://www.camara.cl/cms/2026/11/05/proteccion-de-datos-comision-aprobo-postergar-entrada-en-vigencia-de-la-ley/)). Volver a mirar antes de publicar.
 - **Argentina:** Ley 25.326.
 - **Brasil** (cuando llegue el portugués): LGPD.
 - **Unión Europea** (si se publica ahí): RGPD, y además el consentimiento de anuncios personalizados.
@@ -208,6 +208,10 @@ Probadores nativos de inglés y de portugués leen y avisan lo que suena raro. L
 ### 4.5 Dónde se publican
 
 **Elegido (decisión 12):** GitHub Pages del mismo repositorio (`docs/legal/` o una rama aparte), con una página por idioma: `privacidad`, `condiciones` y `borrar-cuenta`. Es gratis, tiene historia de cambios y el enlace no cambia. Se enlazan desde Play Console, desde el menú inicial y desde Configuración.
+
+**Hecho (P2, 05-12-2026):** las páginas viven en `docs/legal/` (Markdown) y las publica el flujo `.github/workflows/legal.yml` en GitHub Pages cada vez que cambian en `main`. El nombre del juego, el responsable y el correo están **una sola vez** en `docs/legal/_config.yml`; el flujo se niega a publicar si alguno dice "PENDIENTE". Por ahora hay `privacidad`, `condiciones` y `borrar-datos` (no hay cuenta que borrar todavía; cuando llegue P7, esa página pasa a explicar cómo borrar la cuenta y lo respaldado).
+
+**Regla de las páginas legales:** describen lo que hace **la versión publicada** del juego, no lo planeado. Hoy el juego no envía ningún dato fuera del celular. **Todo PR que haga salir un dato del celular** (Play Games, respaldo, Supabase, compras, AdMob, informes de errores) actualiza en el mismo PR `docs/legal/privacidad.md`, su fecha y las respuestas del formulario de seguridad de datos, antes de que esa versión llegue a Google Play.
 
 ---
 
