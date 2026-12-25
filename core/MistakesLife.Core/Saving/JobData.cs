@@ -56,5 +56,15 @@ namespace MistakesLife.Core.Saving
 
         /// <summary>Si trabaja media jornada por una invalidez (desde la versión 75).</summary>
         public bool HalfTime { get; set; }
+
+        /// <summary>
+        /// Si el contrato del trabajo todavía no se decide (al revés que Job.ContractSet: los guardados de antes
+        /// del paso 1b no lo traen y se leen con el contrato ya decidido, indefinido).
+        /// </summary>
+        public bool ContractPending { get; set; }
+
+        public int? ContractEndMonth { get; set; }
+
+        public int ContractRenewals { get; set; }
     }
 }

@@ -118,6 +118,32 @@ namespace MistakesLife.Core.Economy
         public int? LeavingWeek { get; internal set; }
 
         /// <summary>
+        /// Si ya se decidió con qué contrato entró (ver <see cref="Work.ContractRules"/>). Un trabajo
+        /// nuevo parte sin decidir; los de partidas guardadas antes del paso 1b se leen como decididos.
+        /// </summary>
+        public bool ContractSet { get; internal set; }
+
+        /// <summary>
+        /// Con un contrato a plazo fijo: el mes de antigüedad (<see cref="MonthsInJob"/>) en que vence.
+        /// Null si el contrato es indefinido (o si no hay contrato: honorarios, informal).
+        /// </summary>
+        public int? ContractEndMonth { get; internal set; }
+
+        /// <summary>Cuántas veces le han renovado el plazo fijo en este trabajo.</summary>
+        public int ContractRenewals { get; internal set; }
+
+        /// <summary>Si trabaja con un contrato a plazo fijo que todavía no vence.</summary>
+        public bool IsFixedTerm => ContractEndMonth.HasValue;
+
+        /// <summary>Sigue con el contrato del trabajo anterior: un ascenso o un cambio de cargo en la misma empresa no firma otro.</summary>
+        internal void KeepContractOf(Job previous)
+        {
+            ContractSet = previous.ContractSet;
+            ContractEndMonth = previous.ContractEndMonth;
+            ContractRenewals = previous.ContractRenewals;
+        }
+
+        /// <summary>
         /// Las tareas de este mes (D5b, ver <see cref="Work.WorkTaskRules"/>): una de su
         /// carrera, con su plazo. Se renuevan al empezar cada mes. Vacía si su carrera no trae tareas.
         /// </summary>

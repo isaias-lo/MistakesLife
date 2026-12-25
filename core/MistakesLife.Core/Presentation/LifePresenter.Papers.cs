@@ -144,6 +144,12 @@ namespace MistakesLife.Core.Presentation
                     lines.Add((T("ui.carpeta.linea.empresa"), line));
                     lines.Add((T("ui.carpeta.linea.firmado"), when));
                     lines.Add((T("ui.carpeta.linea.estado"), T(latest && player.PaperTrail?.ContractOpen == true ? "ui.carpeta.vigente" : "ui.carpeta.terminado")));
+                    if (latest && player.PaperTrail?.ContractOpen == true && player.Job?.Kind == JobKind.Employee)
+                    {
+                        // Paso 1b: el contrato vigente dice si es a plazo fijo o indefinido.
+                        lines.Add((T("ui.carpeta.linea.tipo_contrato"), T(player.Job.IsFixedTerm ? "ui.carpeta.plazo_fijo" : "ui.carpeta.indefinido")));
+                    }
+
                     break;
                 case PaperRules.Severance:
                     line = Name(paper.Issuer);

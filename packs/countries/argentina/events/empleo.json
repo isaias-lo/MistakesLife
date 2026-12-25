@@ -1,0 +1,33 @@
+[
+  {
+    "id": "evento.fin_contrato_joven",
+    "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'dependiente' && jugador.edad >= 18 && jugador.edad < 25",
+    "probabilidad_anual": 0.45,
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.fin_contrato_joven.buscar",
+        "icono": "📨",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.desmarcar('trabajando')",
+          "jugador.dejar_trabajo()",
+          "jugador.marcar('buscando_trabajo')",
+          "jugador.felicidad -= 5"
+        ]
+      },
+      {
+        "texto": "opcion.fin_contrato_joven.descansar",
+        "icono": "🛋️",
+        "tendencia": "jugador.neuroticismo / 2 + 20",
+        "efectos": [
+          "jugador.desmarcar('trabajando')",
+          "jugador.dejar_trabajo()",
+          "jugador.marcar('buscando_trabajo')",
+          "jugador.felicidad -= 3",
+          "jugador.salud += 1"
+        ]
+      }
+    ]
+  }
+]

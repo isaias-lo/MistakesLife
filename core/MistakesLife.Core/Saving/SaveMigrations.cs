@@ -733,6 +733,10 @@ namespace MistakesLife.Core.Saving
             // 123 → 124 (D8-4): las terapias con psicóloga (Character.Therapies) y los meses tristes seguidos (Character.SadMonths).
             // Los guardados viejos no tienen terapias y parten con 0 meses tristes.
             [123] = save => { },
+
+            // 124 → 125 (paso 1b): el contrato de cada trabajo (Job.ContractSet, ContractEndMonth, ContractRenewals). Los
+            // trabajos guardados se leen con el contrato ya decidido e indefinido, como eran todos antes.
+            [124] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

@@ -1,36 +1,5 @@
 [
   {
-    "id": "evento.fin_contrato_joven",
-    "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo == 'dependiente' && jugador.edad >= 18 && jugador.edad < 25",
-    "probabilidad_anual": 0.45,
-    "enfriamiento_semanas": 26,
-    "opciones": [
-      {
-        "texto": "opcion.fin_contrato_joven.buscar",
-        "icono": "📨",
-        "tendencia": "jugador.responsabilidad",
-        "efectos": [
-          "jugador.desmarcar('trabajando')",
-          "jugador.dejar_trabajo()",
-          "jugador.marcar('buscando_trabajo')",
-          "jugador.felicidad -= 5"
-        ]
-      },
-      {
-        "texto": "opcion.fin_contrato_joven.descansar",
-        "icono": "🛋️",
-        "tendencia": "jugador.neuroticismo / 2 + 20",
-        "efectos": [
-          "jugador.desmarcar('trabajando')",
-          "jugador.dejar_trabajo()",
-          "jugador.marcar('buscando_trabajo')",
-          "jugador.felicidad -= 3",
-          "jugador.salud += 1"
-        ]
-      }
-    ]
-  },
-  {
     "id": "evento.oferta_trabajo_informal",
     "importante": true,
     "condiciones": "jugador.tiene('buscando_trabajo') && !jugador.titulado && jugador.edad >= 16 && jugador.edad < 65 && jugador.estudia == nada",
@@ -474,6 +443,139 @@
           "jugador.felicidad -= 1"
         ]
       }
+    ]
+  },
+  {
+    "id": "evento.pega.contrato_por_vencer",
+    "lugar": "lugar.trabajo",
+    "con": "jefe",
+    "tema": "trabajo",
+    "carta": true,
+    "condiciones": "jugador.trabaja && jugador.contrato == 'plazo_fijo' && jugador.meses_para_fin_contrato == 1 && !jugador.tiene('contrato.avisado')",
+    "probabilidad_anual": 1,
+    "variantes": [
+      "evento.pega.contrato_por_vencer.2",
+      "evento.pega.contrato_por_vencer.3",
+      "evento.pega.contrato_por_vencer.4",
+      "evento.pega.contrato_por_vencer.5"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.pega.contrato_por_vencer.mostrarte",
+        "icono": "💼",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.marcar('contrato.avisado')",
+          "jugador.desempeno += 6",
+          "jugador.energia -= 6"
+        ]
+      },
+      {
+        "texto": "opcion.pega.contrato_por_vencer.cv",
+        "icono": "📄",
+        "tendencia": "jugador.neuroticismo / 2 + 20",
+        "efectos": [
+          "jugador.marcar('contrato.avisado')",
+          "jugador.marcar('cv_listo')",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pega.fin_plazo_fijo",
+    "lugar": "lugar.trabajo",
+    "con": "jefe",
+    "nace_de": "consecuencia",
+    "tema": "trabajo",
+    "condiciones": "jugador.tiene('contrato.no_renovado') && jugador.trabaja",
+    "probabilidad_anual": 1,
+    "variantes": [
+      "evento.pega.fin_plazo_fijo.2",
+      "evento.pega.fin_plazo_fijo.3",
+      "evento.pega.fin_plazo_fijo.4",
+      "evento.pega.fin_plazo_fijo.5"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.pega.fin_plazo_fijo.cv_listo",
+        "icono": "📄",
+        "condiciones": "jugador.tiene('cv_listo')",
+        "tendencia": "60",
+        "efectos": [
+          "jugador.desmarcar('trabajando')",
+          "jugador.dejar_trabajo()",
+          "jugador.marcar('buscando_trabajo')",
+          "jugador.desmarcar('contrato.no_renovado')",
+          "jugador.desmarcar('contrato.avisado')",
+          "jugador.desmarcar('cv_listo')",
+          "jugador.felicidad -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.pega.fin_plazo_fijo.buscar",
+        "icono": "📨",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.desmarcar('trabajando')",
+          "jugador.dejar_trabajo()",
+          "jugador.marcar('buscando_trabajo')",
+          "jugador.desmarcar('contrato.no_renovado')",
+          "jugador.desmarcar('contrato.avisado')",
+          "jugador.desmarcar('cv_listo')",
+          "jugador.felicidad -= 5"
+        ]
+      },
+      {
+        "texto": "opcion.pega.fin_plazo_fijo.descansar",
+        "icono": "🛋️",
+        "tendencia": "jugador.neuroticismo / 2 + 20",
+        "efectos": [
+          "jugador.desmarcar('trabajando')",
+          "jugador.dejar_trabajo()",
+          "jugador.marcar('buscando_trabajo')",
+          "jugador.desmarcar('contrato.no_renovado')",
+          "jugador.desmarcar('contrato.avisado')",
+          "jugador.desmarcar('cv_listo')",
+          "jugador.felicidad -= 3",
+          "jugador.salud += 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pega.contrato_renovado",
+    "condiciones": "jugador.tiene('contrato.renovado') && jugador.trabaja",
+    "probabilidad_anual": 1,
+    "efectos": [
+      "jugador.desmarcar('contrato.renovado')",
+      "jugador.desmarcar('contrato.avisado')",
+      "jugador.desmarcar('cv_listo')",
+      "jugador.felicidad += 2",
+      "diario('diario.pega.contrato_renovado')"
+    ]
+  },
+  {
+    "id": "evento.pega.contrato_indefinido",
+    "condiciones": "jugador.tiene('contrato.indefinido') && jugador.trabaja",
+    "probabilidad_anual": 1,
+    "efectos": [
+      "jugador.desmarcar('contrato.indefinido')",
+      "jugador.desmarcar('contrato.avisado')",
+      "jugador.desmarcar('cv_listo')",
+      "jugador.felicidad += 4",
+      "diario('diario.pega.contrato_indefinido')"
+    ]
+  },
+  {
+    "id": "evento.pega.contrato_olvidado",
+    "condiciones": "!jugador.trabaja && (jugador.tiene('contrato.no_renovado') || jugador.tiene('contrato.renovado') || jugador.tiene('contrato.indefinido') || jugador.tiene('contrato.avisado'))",
+    "probabilidad_anual": 1,
+    "efectos": [
+      "jugador.desmarcar('contrato.no_renovado')",
+      "jugador.desmarcar('contrato.renovado')",
+      "jugador.desmarcar('contrato.indefinido')",
+      "jugador.desmarcar('contrato.avisado')"
     ]
   },
   {

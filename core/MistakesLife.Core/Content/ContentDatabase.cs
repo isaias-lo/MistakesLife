@@ -1963,6 +1963,11 @@ namespace MistakesLife.Core.Content
                     ValidateVacations($"{where}, economia.vacaciones", country.Economy.Vacations);
                 }
 
+                if (country.Economy.Contracts != null)
+                {
+                    ValidateContracts($"{where}, economia.contratos", country.Economy.Contracts);
+                }
+
                 if (country.Economy.UnemploymentInsurance != null)
                 {
                     ValidateUnemploymentInsurance($"{where}, economia.seguro_desempleo", country.Economy);
@@ -2868,6 +2873,26 @@ namespace MistakesLife.Core.Content
                 || (vacations.ProgressiveFromYears > 0 && vacations.ProgressiveEveryYears == 0))
             {
                 _errors.Add(new ContentError(where, "acumula_maximo_anos, divisor_dia y dias_pagados_por_dia deben ser positivos, y el progresivo necesita cada cuántos años."));
+            }
+        }
+
+        private void ValidateContracts(string where, FixedTermContractsDefinition contracts)
+        {
+            if (contracts.YoungShare < 0 || contracts.YoungShare > 1 || contracts.Share < 0 || contracts.Share > 1)
+            {
+                _errors.Add(new ContentError(where, "las proporciones de plazo fijo van entre 0 y 1."));
+            }
+
+            if (contracts.Months.Count == 0 || contracts.Months.Any(m => m <= 0) || contracts.MaxRenewals < 0)
+            {
+                _errors.Add(new ContentError(where, "necesita al menos un largo en meses (positivo) y renovaciones_maximas no puede ser negativo."));
+            }
+
+            if (contracts.Renewal.Count == 0 || contracts.Renewal[contracts.Renewal.Count - 1].PerformanceBelow != null
+                || contracts.Renewal.Take(contracts.Renewal.Count - 1).Any(b => b.PerformanceBelow == null)
+                || contracts.Renewal.Any(b => b.Probability < 0 || b.Probability > 1))
+            {
+                _errors.Add(new ContentError(where, "renovar necesita tramos con probabilidad entre 0 y 1; solo el último va sin desempeno_menor_a."));
             }
         }
 

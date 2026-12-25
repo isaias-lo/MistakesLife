@@ -1032,6 +1032,9 @@ namespace MistakesLife.Core.Saving
             LeavingWeek = job.LeavingWeek,
             CompanyId = job.CompanyId,
             HalfTime = job.HalfTime,
+            ContractPending = !job.ContractSet,
+            ContractEndMonth = job.ContractEndMonth,
+            ContractRenewals = job.ContractRenewals,
             Tasks = job.Tasks.Select(t => new WorkTaskData { Id = t.Id, DueWeek = t.DueWeek, Postponed = t.Postponed, Result = t.Result }).ToList(),
         };
 
