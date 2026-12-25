@@ -106,7 +106,10 @@ namespace MistakesLife.Core.Tests
                 for (int i = 0; i < 52; i++)
                 {
                     Chemistry(world, mate);
-                    if (UntilEvent(session, "evento.invitacion.colegio", 1) && Waiting(session, "evento.invitacion.colegio")!.PersonId == mate.Id)
+                    // La carta pide estar en clases: si mientras espera llegan las vacaciones de invierno, se cae
+                    // al responderla. Se busca una que se pueda responder todavía.
+                    if (UntilEvent(session, "evento.invitacion.colegio", 1) && Waiting(session, "evento.invitacion.colegio")!.PersonId == mate.Id
+                        && SchoolRules.InClasses(world, RepoPacks.Content, world.Player))
                     {
                         return (session, mate);
                     }
