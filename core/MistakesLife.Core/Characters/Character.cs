@@ -461,6 +461,9 @@ namespace MistakesLife.Core.Characters
         /// <summary>Sus licencias médicas (D8-2a), de la más antigua a la más nueva. La última puede estar en curso.</summary>
         public System.Collections.Generic.List<Health.SickLeave> SickLeaves { get; } = new System.Collections.Generic.List<Health.SickLeave>();
 
+        /// <summary>Sus terapias con psicóloga (D8-4a), de la más antigua a la más nueva. Ver <see cref="Health.TherapyRules"/>.</summary>
+        public System.Collections.Generic.List<Health.Therapy> Therapies { get; } = new System.Collections.Generic.List<Health.Therapy>();
+
         /// <summary>Su invalidez (D8-3a): la secuela, el trámite de la pensión y lo que recibe; null si no tiene.</summary>
         public Health.Disability? Disability { get; set; }
 
@@ -499,6 +502,12 @@ namespace MistakesLife.Core.Characters
 
         /// <summary>Meses seguidos que terminó con el dinero en negativo (estrés financiero).</summary>
         public int MonthsInRed { get; set; }
+
+        /// <summary>
+        /// Meses seguidos que empezó con la felicidad bajo <see cref="Life.StatusSystem.SadHappiness"/> (D8-4,
+        /// pedido de Isaias del 22-12-2026): la tristeza que nace de lo que elige y que, si dura, trae la depresión.
+        /// </summary>
+        public int SadMonths { get; set; }
 
         /// <summary>
         /// Cuentas del mes que no alcanzó a pagar y que no cubrió una línea de crédito (D6-2d), en

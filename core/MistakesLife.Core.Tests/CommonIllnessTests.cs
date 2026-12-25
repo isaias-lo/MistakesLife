@@ -51,7 +51,11 @@ namespace MistakesLife.Core.Tests
                 Assert.All(diagnosis.Causes, c =>
                 {
                     Assert.NotEqual(c.Id, presenter.Text(c.Id));
-                    Assert.NotEqual(c.Id + ".bien", presenter.Text(c.Id + ".bien"));
+                    if (!c.Protects)
+                    {
+                        // Lo que protege (D8-4b) solo se nombra cuando lo tienes: no tiene texto ".bien".
+                        Assert.NotEqual(c.Id + ".bien", presenter.Text(c.Id + ".bien"));
+                    }
                 });
             }
         }

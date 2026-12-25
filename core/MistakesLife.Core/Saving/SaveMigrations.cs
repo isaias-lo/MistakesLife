@@ -730,6 +730,9 @@ namespace MistakesLife.Core.Saving
             // 122 → 123: la foto familiar de cada año (pantallas de tu familia). Las partidas guardadas se leen sin
             // fotos: la del año que cumples se saca la primera semana que se juega.
             [122] = save => { },
+            // 123 → 124 (D8-4): las terapias con psicóloga (Character.Therapies) y los meses tristes seguidos (Character.SadMonths).
+            // Los guardados viejos no tienen terapias y parten con 0 meses tristes.
+            [123] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

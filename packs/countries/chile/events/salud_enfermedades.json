@@ -363,7 +363,7 @@
   "id": "evento.chile.enfermedad.depresion",
   "dificil": "salud_mental",
   "condiciones": "jugador.edad >= 18",
-  "probabilidad_anual": 0.03,
+  "probabilidad_anual": 0.004,
   "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.depresion')",
   "lugar": "lugar.casa",
   "dia_clave": true,
@@ -382,6 +382,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.cesfam')",
      "jugador.anotar_ficha('diagnostico.depresion')",
+     "jugador.marcar('terapia.derivado')",
      "jugador.retirar_remedio('diagnostico.depresion')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.dar_licencia('diagnostico.depresion', 60)",
@@ -396,6 +397,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.consulta_particular')",
      "jugador.anotar_ficha('diagnostico.depresion')",
+     "jugador.marcar('terapia.derivado')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.dar_licencia('diagnostico.depresion', 60)",
      "jugador.salud += 9"
@@ -409,6 +411,7 @@
     "efectos": [
      "jugador.atenderse('atencion.chile.consulta_particular')",
      "jugador.anotar_ficha('diagnostico.depresion')",
+     "jugador.marcar('terapia.derivado')",
      "jugador.recibir_correo('correo.salud.diagnostico')",
      "jugador.dar_licencia('diagnostico.depresion', 60)",
      "jugador.salud += 9"
@@ -477,6 +480,46 @@
     "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
     "efectos": [
      "jugador.salud -= 3"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evento.chile.salud.animo_bajo",
+  "con": "madre",
+  "lugar": "lugar.casa",
+  "dificil": "salud_mental",
+  "condiciones": "jugador.edad >= 15 && jugador.meses_triste >= 2 && (!jugador.tiene('tuvo_depresion') || jugador.semanas_desde_diagnostico('diagnostico.depresion') > 52)",
+  "probabilidad_anual": 1,
+  "enfriamiento_semanas": 26,
+  "opciones": [
+   {
+    "texto": "opcion.salud.animo_bajo.contar",
+    "icono": "💬",
+    "tendencia": "20 + jugador.extraversion / 3 + jugador.amabilidad / 5",
+    "efectos": [
+     "persona.carino += 3",
+     "persona.confianza += 3",
+     "jugador.felicidad += 8",
+     "jugador.gastar_tiempo_libre(1)"
+    ]
+   },
+   {
+    "texto": "opcion.salud.animo_bajo.caminar",
+    "icono": "🚶",
+    "tendencia": "15 + jugador.responsabilidad / 4",
+    "efectos": [
+     "jugador.felicidad += 4",
+     "jugador.energia -= 5"
+    ]
+   },
+   {
+    "texto": "opcion.salud.animo_bajo.bien",
+    "icono": "🙂",
+    "tendencia": "10 + jugador.neuroticismo / 3 + (100 - jugador.extraversion) / 5",
+    "efectos": [
+     "persona.confianza -= 2",
+     "jugador.felicidad -= 2"
     ]
    }
   ]

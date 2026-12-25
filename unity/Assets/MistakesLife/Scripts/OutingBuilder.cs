@@ -139,6 +139,13 @@ namespace MistakesLife.Unity
                     k.Box("Mesa de la comisión", new Vector3(0f, 0.74f, 1.5f), new Vector3(2.4f, 0.04f, 0.8f), new Color(0.80f, 0.74f, 0.62f));
                     k.Box("Silla sola", new Vector3(0f, 0.46f, 0.45f), new Vector3(0.46f, 0.07f, 0.44f), new Color(0.36f, 0.38f, 0.40f));
                     break;
+                case "psicologa":
+                    // Reserva mínima de la consulta de la psicóloga (el modelo de Blender es "salida.psicologa"): los dos sillones en ángulo y la mesita.
+                    Floor(k, new Color(0.62f, 0.46f, 0.32f), new Color(0.93f, 0.89f, 0.82f));
+                    k.Box("Tu sillón", new Vector3(-0.75f, 0.4f, 1.45f), new Vector3(0.8f, 0.8f, 0.82f), new Color(0.36f, 0.45f, 0.42f));
+                    k.Box("Sillón de tu psicóloga", new Vector3(0.95f, 0.4f, 1.45f), new Vector3(0.8f, 0.8f, 0.82f), new Color(0.55f, 0.40f, 0.30f));
+                    k.Box("Mesita", new Vector3(0.1f, 0.25f, 1.95f), new Vector3(0.48f, 0.5f, 0.48f), new Color(0.42f, 0.29f, 0.19f));
+                    break;
                 case "juzgado":
                     // Reserva mínima de la sala del juzgado (el modelo de Blender es "salida.juzgado"): el estrado y las mesas de las partes.
                     Floor(k, new Color(0.42f, 0.30f, 0.20f), new Color(0.86f, 0.84f, 0.78f));
