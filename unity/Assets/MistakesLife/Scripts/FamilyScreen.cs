@@ -215,7 +215,7 @@ namespace MistakesLife.Unity
                         Sounds.Play(Sound.PageTurn);
                         Close();
                         _openPerson(id);
-                    });
+                    }, node.Stage, node.StageKey);
                 Moves.FadeIn(card.gameObject, 0.3f, 0.05f * order++);
             }
         }
