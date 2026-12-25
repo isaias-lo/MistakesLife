@@ -526,6 +526,7 @@
   },
   {
     "id": "evento.chile.enfermedad.clamidia",
+    "nace_de": "consecuencia",
     "condiciones": "jugador.edad >= 18 && jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
     "probabilidad_anual": 0.0152,
     "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.clamidia')",
@@ -578,6 +579,7 @@
   },
   {
     "id": "evento.chile.enfermedad.gonorrea",
+    "nace_de": "consecuencia",
     "condiciones": "jugador.edad >= 18 && jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
     "probabilidad_anual": 0.0032,
     "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.gonorrea')",
@@ -630,6 +632,7 @@
   },
   {
     "id": "evento.chile.enfermedad.sifilis",
+    "nace_de": "consecuencia",
     "condiciones": "jugador.edad >= 18 && jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
     "probabilidad_anual": 0.0019,
     "probabilidad_por": "jugador.riesgo_enfermedad('diagnostico.sifilis')",
