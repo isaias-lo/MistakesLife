@@ -1478,7 +1478,9 @@ namespace MistakesLife.Core.Tests
         public static HashSet<string> ArgentinaHomeVisitEvents(ContentDatabase content, int lives, int startAge = 30)
         {
             var seen = new HashSet<string>();
-            for (int i = 0; i < lives; i++)
+            // Se siguen más vidas si con esas todavía no salió la visita sola y la con pareja (cuántas
+            // llegan sin pareja a los 19 cambia con el azar de cada contenido nuevo).
+            for (int i = 0; i < lives * 3 && (i < lives || !seen.Contains("evento.argentina.casa.visita") || !seen.Contains("evento.argentina.casa.visita.con_pareja")); i++)
             {
                 var session = new LifeSession(content, 2400 + (ulong)i, "pais.argentina");
                 // La mitad va más joven, cuando casi nadie tiene pareja todavía.
