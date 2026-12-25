@@ -1417,6 +1417,35 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Jóvenes en Argentina con un laburo en relación de dependencia (paso 1b): el fin de contrato de
+        /// los jóvenes quedó solo en Argentina (falta su período de prueba), y las vidas al azar nacen en
+        /// Chile. Se juega desde los 19 hasta que salga o se cumplan 3 años.
+        /// </summary>
+        public static HashSet<string> ArgentinaYoungContractEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives && !seen.Contains("evento.fin_contrato_joven"); i++)
+            {
+                var session = new LifeSession(content, 2600 + (ulong)i, "pais.argentina");
+                Play(session, 19);
+                World world = session.World;
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence == null)
+                {
+                    continue;
+                }
+
+                player.Job = new Economy.Job(Economy.JobKind.Employee, 800000m, 1);
+                player.SetFlag(Economy.JobSearchRules.WorkingFlag);
+                int before = world.EventHistory.Count;
+                PlayUntilWeek(session, 22 * GameDate.WeeksPerYear);
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// La familia que cambia en la infancia (familias F2): un hermano menor, la separación de
         /// los papás, sus parejas nuevas, un medio hermano y quedarse sin papás. Las vidas al azar
         /// nacen en Chile y casi nunca se quedan sin papás siendo menores, así que acá se juegan

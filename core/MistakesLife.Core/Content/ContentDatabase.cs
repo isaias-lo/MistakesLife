@@ -2903,7 +2903,7 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, "las proporciones de plazo fijo van entre 0 y 1."));
             }
 
-            if (contracts.Months.Count == 0 || contracts.Months.Any(m => m <= 0) || contracts.MaxRenewals < 0)
+            if (contracts.Months.Count == 0 || contracts.Months.Any(m => m <= 0) || contracts.YoungMonths.Any(m => m <= 0) || contracts.MaxRenewals < 0)
             {
                 _errors.Add(new ContentError(where, "necesita al menos un largo en meses (positivo) y renovaciones_maximas no puede ser negativo."));
             }

@@ -56,7 +56,7 @@ namespace MistakesLife.Core.Work
             double share = character.AgeInYears(world.Date) < rules.YoungAge ? rules.YoungShare : rules.Share;
             if (random.NextDouble() < share)
             {
-                job.ContractEndMonth = job.MonthsInJob + random.Pick(rules.Months);
+                job.ContractEndMonth = job.MonthsInJob + random.Pick(rules.MonthsFor(character.AgeInYears(world.Date)));
             }
         }
 
@@ -92,7 +92,7 @@ namespace MistakesLife.Core.Work
             }
 
             job.ContractRenewals++;
-            job.ContractEndMonth = job.MonthsInJob + random.Pick(rules.Months);
+            job.ContractEndMonth = job.MonthsInJob + random.Pick(rules.MonthsFor(character.AgeInYears(world.Date)));
             character.SetFlag(RenewedFlag);
         }
 

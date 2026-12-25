@@ -29,6 +29,16 @@ namespace MistakesLife.Core.Content
         public List<int> Months { get; set; } = new List<int>();
 
         /// <summary>
+        /// Los largos posibles del plazo fijo de los jóvenes (antes de <see cref="YoungAge"/>), en meses: suelen ser
+        /// más cortos. Si falta, usan <see cref="Months"/>.
+        /// </summary>
+        [JsonProperty("meses_joven")]
+        public List<int> YoungMonths { get; set; } = new List<int>();
+
+        /// <summary>Los largos que se usan para alguien de esa edad.</summary>
+        public IReadOnlyList<int> MonthsFor(int age) => age < YoungAge && YoungMonths.Count > 0 ? YoungMonths : Months;
+
+        /// <summary>
         /// Cuántas renovaciones a plazo fijo permite la ley: la siguiente renovación ya es un contrato
         /// indefinido (Chile: 1; la segunda renovación lo vuelve indefinido).
         /// </summary>

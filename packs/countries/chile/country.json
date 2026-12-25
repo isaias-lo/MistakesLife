@@ -621,12 +621,13 @@
     "contratos": {
       "edad_joven": 25,
       "proporcion_plazo_fijo_joven": 0.85,
-      "proporcion_plazo_fijo": 0.25,
+      "proporcion_plazo_fijo": 0.15,
       "meses": [3, 6, 6, 12],
+      "meses_joven": [3, 3, 6],
       "renovaciones_maximas": 1,
       "renovar": [
-        { "desempeno_menor_a": 45, "probabilidad": 0.25 },
-        { "desempeno_menor_a": 75, "probabilidad": 0.5 },
+        { "desempeno_menor_a": 45, "probabilidad": 0.2 },
+        { "desempeno_menor_a": 75, "probabilidad": 0.4 },
         { "probabilidad": 0.8 }
       ]
     },

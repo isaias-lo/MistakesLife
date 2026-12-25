@@ -787,19 +787,20 @@ Al entrar a un trabajo con contrato, `sistema.contratos` decide una sola vez si 
 "contratos": {
   "edad_joven": 25,
   "proporcion_plazo_fijo_joven": 0.85,
-  "proporcion_plazo_fijo": 0.25,
+  "proporcion_plazo_fijo": 0.15,
   "meses": [3, 6, 6, 12],
+  "meses_joven": [3, 3, 6],
   "renovaciones_maximas": 1,
   "renovar": [
-    { "desempeno_menor_a": 45, "probabilidad": 0.25 },
-    { "desempeno_menor_a": 75, "probabilidad": 0.5 },
+    { "desempeno_menor_a": 45, "probabilidad": 0.2 },
+    { "desempeno_menor_a": 75, "probabilidad": 0.4 },
     { "probabilidad": 0.8 }
   ]
 }
 ```
 
 - `proporcion_plazo_fijo_joven` (antes de `edad_joven`) y `proporcion_plazo_fijo`: qué parte de los contratos nuevos son a plazo fijo.
-- `meses`: los largos posibles; se elige uno al azar al firmar y en cada renovación (repetir un número lo hace más común).
+- `meses`: los largos posibles; se elige uno al azar al firmar y en cada renovación (repetir un número lo hace más común). `meses_joven` (opcional): los de antes de `edad_joven`, que suelen ser más cortos.
 - `renovaciones_maximas`: cuántas renovaciones a plazo fijo deja la ley; la siguiente ya es indefinido (Chile: 1, art. 159 N° 4).
 - `renovar`: tramos por desempeño; vale el primero cuyo `desempeno_menor_a` sea mayor que tu desempeño, y el último va sin él. La fase del ciclo la multiplica por su `renovacion`.
 - Una carrera con `"contrato_por_obra": true` (el maestro) termina sus contratos con sus propios momentos y no lleva plazo fijo.
