@@ -15,6 +15,7 @@
   "opcion.fin_trabajo_informal.buscar": "Vuelves a buscar trabajo.",
   "evento.dejar_de_buscar": "Llevas meses mandando currículums sin respuesta. Cada rechazo pesa más.",
   "opcion.dejar_de_buscar.parar": "Dejas de buscar por un tiempo. Ya no tienes ánimo.",
+  "opcion.dejar_de_buscar.parar.corta": "Dejar de buscar un tiempo",
   "opcion.dejar_de_buscar.seguir": "Sigues postulando, aunque cueste.",
   "evento.volver_a_buscar_trabajo": "Con más ánimo, decides volver a buscar trabajo.",
   "opcion.volver_a_buscar_trabajo.buscar": "Actualizas tu currículum y vuelves a postular.",

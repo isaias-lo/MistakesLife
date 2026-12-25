@@ -781,6 +781,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.centro_alumnos.si",
+        "icono": "🗳️",
         "tendencia": "jugador.extraversion / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "persona.carino += 6",
@@ -791,6 +792,7 @@
       },
       {
         "texto": "opcion.colegio.centro_alumnos.votar",
+        "icono": "✅",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 2"
@@ -798,6 +800,7 @@
       },
       {
         "texto": "opcion.colegio.centro_alumnos.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.apertura) / 3",
         "efectos": [
           "persona.carino -= 2"
@@ -815,6 +818,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.toma.si",
+        "icono": "✊",
         "tendencia": "jugador.apertura / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.carino += 5",
@@ -824,6 +828,7 @@
       },
       {
         "texto": "opcion.colegio.toma.no",
+        "icono": "📚",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino -= 3",
@@ -832,6 +837,7 @@
       },
       {
         "texto": "opcion.colegio.toma.abstenerse",
+        "icono": "🤷",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": [
           "persona.respeto -= 2"
@@ -886,6 +892,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.gira.sur",
+        "icono": "🚌",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 6",
@@ -894,6 +901,7 @@
       },
       {
         "texto": "opcion.colegio.gira.lejos",
+        "icono": "✈️",
         "tendencia": "jugador.apertura / 2",
         "efectos": [
           "persona.carino -= 2",
@@ -902,6 +910,7 @@
       },
       {
         "texto": "opcion.colegio.gira.no_ir",
+        "icono": "🏠",
         "tendencia": "(100 - jugador.nivel_hogar) / 2",
         "efectos": [
           "persona.confianza += 2",
@@ -920,6 +929,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.profe_atraso.verdad",
+        "icono": "🙋",
         "tendencia": "jugador.amabilidad / 3 + jugador.responsabilidad / 3",
         "efectos": [
           "persona.confianza += 5",
@@ -928,6 +938,7 @@
       },
       {
         "texto": "opcion.colegio.profe_atraso.excusa",
+        "icono": "🚌",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "persona.confianza -= 3"
@@ -935,6 +946,7 @@
       },
       {
         "texto": "opcion.colegio.profe_atraso.encogerse",
+        "icono": "🤷",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.respeto -= 4",

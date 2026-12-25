@@ -111,6 +111,7 @@
   "evento.robo_celular": "En el paradero, alguien te arrebata el celular y corre hacia el pasaje.",
   "opcion.robo.perseguir": "Corres detrás de él.",
   "opcion.robo.dejar": "Lo dejas ir; el celular no vale tu integridad.",
+  "opcion.robo.dejar.corta": "Dejarlo ir",
   "diario.robo_celular": "Me robaron el celular en el paradero.",
   "evento.viaje_largo": "Tu día empieza a las 5:45: micro hasta la Plaza de Puente Alto y más de una hora apretado en la Línea 4.",
   "opcion.viaje.estudiar": "Aprovechas el viaje para leer y estudiar.",

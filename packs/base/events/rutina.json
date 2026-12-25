@@ -10,6 +10,7 @@
     "opciones": [
       {
         "texto": "opcion.rutina.plaza_timbres.ir",
+        "icono": "🔔",
         "tendencia": "jugador.extraversion / 2 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
           "persona.carino += 4",
@@ -19,6 +20,7 @@
       },
       {
         "texto": "opcion.rutina.plaza_timbres.mirar",
+        "icono": "👀",
         "tendencia": "30",
         "efectos": [
           "persona.carino += 1"
@@ -26,6 +28,7 @@
       },
       {
         "texto": "opcion.rutina.plaza_timbres.no",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino -= 2",
@@ -191,6 +194,7 @@
     "opciones": [
       {
         "texto": "opcion.mama_encuentra_fuente.confesar",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "semilla('semilla.fuente_escondida').testigo.confianza -= 3",
@@ -200,6 +204,7 @@
       },
       {
         "texto": "opcion.mama_encuentra_fuente.leso",
+        "icono": "🤷",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "semilla('semilla.fuente_escondida').testigo.confianza -= 8",
@@ -324,6 +329,7 @@
     "opciones": [
       {
         "texto": "opcion.citan_apoderado_video.reconocer",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.madre.confianza -= 2",
@@ -333,6 +339,7 @@
       },
       {
         "texto": "opcion.citan_apoderado_video.negar",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.madre.confianza -= 6",

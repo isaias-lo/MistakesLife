@@ -166,6 +166,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.delivery.pedir",
+        "icono": "🛵",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.dinero -= precio(12000)",
@@ -174,6 +175,7 @@
       },
       {
         "texto": "opcion.carta.delivery.cocinar",
+        "icono": "🍳",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.energia -= 2",
@@ -457,6 +459,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.curso_online.tomar",
+        "icono": "💻",
         "tendencia": "jugador.apertura / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.dinero -= precio(15000)",
@@ -467,6 +470,7 @@
       },
       {
         "texto": "opcion.carta.curso_online.no",
+        "icono": "⏳",
         "tendencia": "(100 - jugador.apertura) / 2",
         "efectos": [
           "jugador.energia += 1",
@@ -487,6 +491,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.llamar_mama.llamar",
+        "icono": "📞",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 4",
@@ -495,6 +500,7 @@
       },
       {
         "texto": "opcion.carta.llamar_mama.mensaje",
+        "icono": "💬",
         "tendencia": "(100 - jugador.amabilidad) / 3 + 10",
         "efectos": [
           "persona.carino -= 2"
@@ -513,6 +519,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.ordenar_casa.ordenar",
+        "icono": "🧹",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.energia -= 3",
@@ -521,6 +528,7 @@
       },
       {
         "texto": "opcion.carta.ordenar_casa.descansar",
+        "icono": "🛋️",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.energia += 3",
@@ -570,6 +578,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.vecino_herramienta.prestar",
+        "icono": "🔧",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 5",
@@ -578,6 +587,7 @@
       },
       {
         "texto": "opcion.carta.vecino_herramienta.excusa",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 2"
@@ -660,6 +670,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.tareas_casa_pareja.hacer",
+        "icono": "🧽",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.energia -= 2",
@@ -668,6 +679,7 @@
       },
       {
         "texto": "opcion.carta.tareas_casa_pareja.despues",
+        "icono": "⏳",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "persona.carino -= 3",
@@ -826,6 +838,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.defendiste_vuelve.cafe",
+        "icono": "☕",
         "tendencia": "50 + jugador.extraversion / 3",
         "efectos": [
           "semilla('semilla.carta.defendiste').testigo.vincular('amistad')",
@@ -835,6 +848,7 @@
       },
       {
         "texto": "opcion.carta.defendiste_vuelve.saludar",
+        "icono": "🙏",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": [
           "jugador.felicidad += 2"
@@ -851,6 +865,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.turno_vuelve.aceptar",
+        "icono": "🏖️",
         "tendencia": "40 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.energia += 5",
@@ -859,6 +874,7 @@
       },
       {
         "texto": "opcion.carta.turno_vuelve.ir_igual",
+        "icono": "💼",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.desempeno += 2",

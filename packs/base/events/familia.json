@@ -10,16 +10,19 @@
     "opciones": [
       {
         "texto": "opcion.conversar_hijos.queremos",
+        "icono": "👶",
         "efectos": [
           "jugador.marcar('buscando_hijo')"
         ]
       },
       {
         "texto": "opcion.conversar_hijos.todavia_no",
+        "icono": "⏳",
         "efectos": []
       },
       {
         "texto": "opcion.conversar_hijos.no_queremos",
+        "icono": "🙅",
         "efectos": [
           "jugador.marcar('no_quiere_hijos')"
         ]

@@ -89,11 +89,13 @@
     "opciones": [
       {
         "texto": "opcion.pega.renunciar.con_aviso",
+        "icono": "✉️",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 3",
         "efectos": ["jugador.avisar_renuncia(si(jugador.pais == 'pais.chile', 4, 2))", "persona.respeto += 2", "diario('diario.pega.renuncia_aviso')"]
       },
       {
         "texto": "opcion.pega.renunciar.hoy",
+        "icono": "🚪",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.neuroticismo / 3",
         "efectos": [
           "jugador.cobrar_vacaciones()",
@@ -108,6 +110,7 @@
       },
       {
         "texto": "opcion.pega.renunciar.no",
+        "icono": "↩️",
         "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.apertura) / 4",
         "efectos": ["jugador.felicidad -= 1"]
       }
