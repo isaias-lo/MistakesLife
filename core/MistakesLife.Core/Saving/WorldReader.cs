@@ -433,6 +433,20 @@ namespace MistakesLife.Core.Saving
                 character.Therapies.Add(therapy);
             }
 
+            if (d.Pregnancy != null)
+            {
+                PregnancyData pregnancy = d.Pregnancy;
+                character.Pregnancy = new Pregnancy(pregnancy.CarrierId, pregnancy.OtherParentId, Date(pregnancy.ConceivedWeek), pregnancy.Planned,
+                    pregnancy.LossWeek.HasValue ? Date(pregnancy.LossWeek.Value) : (GameDate?)null)
+                {
+                    Told = pregnancy.Told,
+                    Decision = pregnancy.Decision,
+                };
+            }
+
+            character.TryingSince = d.TryingSinceWeek.HasValue ? Date(d.TryingSinceWeek.Value) : (GameDate?)null;
+            character.LastPregnancyLoss = d.LastPregnancyLossWeek.HasValue ? Date(d.LastPregnancyLossWeek.Value) : (GameDate?)null;
+            character.LastUnprotected = d.LastUnprotectedWeek.HasValue ? Date(d.LastUnprotectedWeek.Value) : (GameDate?)null;
             character.NightStep = d.NightStep ?? string.Empty;
             character.NightRide = d.NightRide ?? string.Empty;
             character.LandlordReview = d.LandlordReview ?? string.Empty;

@@ -2,9 +2,10 @@
   {
     "id": "evento.perder_trabajo",
     "lugar": "lugar.trabajo",
-    "condiciones": "jugador.tiene('trabajando') && jugador.tipo_trabajo != 'informal' && jugador.edad >= 25",
-    "probabilidad_anual": 0.08,
-    "enfriamiento_semanas": 104,
+    "nace_de": "consecuencia",
+    "condiciones": "jugador.tiene('rumor_recorte') && jugador.tiene('trabajando') && jugador.trabaja && jugador.tipo_trabajo != 'informal' && jugador.edad >= 25 && jugador.meses_en_trabajo >= 1",
+    "probabilidad_anual": 0.95,
+    "probabilidad_por": "si(jugador.desempeno < 45, 1, si(jugador.desempeno < 75, 0.75, 0.35))",
     "dia_clave": true,
     "tono": "grave",
     "hora": "17:45",
@@ -14,10 +15,26 @@
     ],
     "opciones": [
       {
+        "texto": "opcion.perder_trabajo.cv_listo",
+        "condiciones": "jugador.tiene('cv_listo')",
+        "tendencia": "jugador.responsabilidad + 20",
+        "efectos": [
+          "jugador.desmarcar('trabajando')",
+          "jugador.desmarcar('rumor_recorte')",
+          "jugador.desmarcar('cv_listo')",
+          "jugador.marcar('despedido_necesidades')",
+          "jugador.dejar_trabajo()",
+          "jugador.marcar('buscando_trabajo')",
+          "jugador.felicidad -= 5"
+        ]
+      },
+      {
         "texto": "opcion.perder_trabajo.buscar",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desmarcar('trabajando')",
+          "jugador.desmarcar('rumor_recorte')",
+          "jugador.desmarcar('cv_listo')",
           "jugador.marcar('despedido_necesidades')",
           "jugador.dejar_trabajo()",
           "jugador.marcar('buscando_trabajo')",
@@ -29,6 +46,8 @@
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "jugador.desmarcar('trabajando')",
+          "jugador.desmarcar('rumor_recorte')",
+          "jugador.desmarcar('cv_listo')",
           "jugador.marcar('despedido_necesidades')",
           "jugador.dejar_trabajo()",
           "jugador.marcar('buscando_trabajo')",
@@ -70,6 +89,7 @@
   },
   {
     "id": "evento.jubilacion",
+    "nace_de": "mundo",
     "condiciones": "jugador.tiene('trabajando') && !jugador.tiene('jubilado') && jugador.edad >= si(jugador.sexo == 'femenino', ley('ley.edad_jubilacion_mujeres'), ley('ley.edad_jubilacion_hombres'))",
     "probabilidad_anual": 1,
     "enfriamiento_semanas": 52,

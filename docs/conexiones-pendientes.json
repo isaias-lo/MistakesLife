@@ -76,7 +76,6 @@
     "evento.elegir_jardin_hijos",
     "evento.elegir_liceo",
     "evento.elegir_transporte",
-    "evento.embarazo_no_planificado",
     "evento.empresa.quiebra",
     "evento.empresa.tope",
     "evento.estafa_mensaje",
@@ -141,7 +140,6 @@
     "evento.visitar_papa",
     "evento.viudez.primer_ano",
     "evento.vivir_identidad",
-    "evento.volver_a_buscar_trabajo",
     "evento.volver_a_trabajar_tras_cuidar",
     "evento.votar"
   ],

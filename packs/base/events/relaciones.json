@@ -478,7 +478,7 @@
     "tono": "grave",
     "efectos": [
       "jugador.terminar_pareja()",
-      "jugador.desmarcar('buscando_hijo')",
+      "jugador.dejar_de_buscar_hijo()",
       "jugador.desmarcar('buscando_adopcion')",
       "jugador.desmarcar('no_quiere_hijos')",
       "jugador.felicidad -= 12",

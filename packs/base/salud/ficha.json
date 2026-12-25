@@ -218,6 +218,11 @@
           "por": 2.0
         },
         {
+          "id": "causa.perdida_embarazo",
+          "si": "jugador.semanas_desde_perdida != nada && jugador.semanas_desde_perdida < 26",
+          "por": 2.0
+        },
+        {
           "id": "causa.duelo",
           "si": "jugador.en_duelo",
           "por": 2.5
@@ -279,6 +284,42 @@
           "id": "causa.noches_afuera",
           "si": "jugador.noches_del_mes >= 8",
           "por": 1.5
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.clamidia",
+      "marca": "tuvo_clamidia",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.sin_condon",
+          "si": "jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
+          "por": 10.0
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.gonorrea",
+      "marca": "tuvo_gonorrea",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.sin_condon",
+          "si": "jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
+          "por": 10.0
+        }
+      ]
+    },
+    {
+      "id": "diagnostico.sifilis",
+      "marca": "tuvo_sifilis",
+      "agudo": true,
+      "causas": [
+        {
+          "id": "causa.sin_condon",
+          "si": "jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
+          "por": 10.0
         }
       ]
     }

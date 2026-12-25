@@ -125,6 +125,7 @@ Cada tarea empieza con bocetos con opciones que Isaias aprueba; recién después
 | D8-4 | Salud mental (bocetos aprobados por Isaias el 21-12-2026: https://claude.ai/artifact/MXQePZk1kK15wt39DqLHZy; pantallas A-G, ideas 72-78) | En curso |
 | D8-4a | Núcleo de la terapia en Chile: tu médica te deriva con la depresión, eliges psicóloga por GES, bono Fonasa o particular (una persona), cada mes vas y pagas, tres sesiones con pregunta (una lleva a la Ley Karin, otra a contarle a alguien, otra a seguir o dejarla), alta con 100 y recaída si la dejas a medias (idea 75). Guardado v124 | En revisión |
 | D8-4b | Pantallas de la terapia: "Tu terapia" en Salud (la consulta de la psicóloga en Blender, `salida.psicologa`; tu ánimo mes a mes, idea 72; lo que te pesa y lo que te ayuda, ideas 73 y 78; lo que aprendiste, idea 74) y elegir psicóloga con cara, estilo, nota y precio (idea 76, cambiarte sin perder lo avanzado). Las sesiones con pregunta pasan en la consulta de la psicóloga. La depresión nace de tu tristeza (Isaias, 22-12-2026): cada mes con la felicidad bajo 35 suma a `jugador.meses_triste`; con 3 meses el riesgo se triplica y con 6 se multiplica por seis, y desde los 2 meses tu mamá te pregunta si estás bien (contarle, salir a caminar o decir que estás bien) | En revisión |
+| D8-5a | Embarazo y fertilidad, núcleo (bocetos y ronda 2 aprobados por Isaias el 21 y el 22-12-2026; ideas 81, 83, 85, 87, 88): un hijo nunca aparece de la nada. Se quita el embarazo al azar; llega porque lo buscan (después de "Hablar de tener hijos" en la línea de tu pareja, idea J) o, en pareja estable, porque el método falló. La edad de ella pesa cada mes, una de cada seis parejas tiene dificultad, el embarazo dura nueve meses (la noticia, la pérdida si pasa, el parto), con uno que no buscaban deciden según la ley del país (idea I) y la pérdida trae duelo y riesgo de depresión (idea 87). Además "¿Te cuidas?" la primera noche con tu pareja (idea H: condón, bajar al almacén o al natural, con clamidia, gonorrea o sífilis que nombra la médica) y el orden de los apellidos al inscribir a la guagua (idea K, Ley 21.334). Guardado v125 | En revisión (#395) |
 | D8-E3 | Enfermedades comunes, parte 3: contagio por tu gente (idea 25), vacuna de invierno (idea 26), tu hijo enfermo y quién falta (idea 27) | Pendiente |
 | D8-E4 | Enfermedades comunes, parte 4: enfermedades de la pega | Pendiente |
 | D8-3b a D8-3d | Invalidez: pantallas y 3D en Blender (sala de la comisión, casa adaptada, dictamen adjunto); nueva evaluación a los tres años y pensión de la mutual; Argentina (retiro por invalidez); después, avisos inclusivos en Vacante | Pendiente |
@@ -446,6 +447,21 @@ La familia empieza al nacer con las proporciones reales del país y cambia con l
 | F4a | Núcleo: con quién vives bajo el mismo techo (`HouseholdRules`), la foto familiar de cada año (`FamilyPhotoSystem`, guardado v123), el árbol con sangre y familia que llega (`LifePresenter.FamilyTree`, ideas 1, 29 y 32), el álbum con quién llegó, quién se fue y "Hace N años" (`FamilyAlbum`, ideas 3 y 31), tu ficha del Registro Civil (`BirthCertificate`, idea 2) y la carpeta del caso cuando tus papás se separan (`FamilyCase`, idea 6) | En revisión |
 | F4b | Pantallas de Unity (`FamilyScreen`, desde Tu gente): Tu familia (foto 3D del living con "Hoy / Hace N años" en `FamilyPhotos`, árbol con caras y raya llena o punteada en `Pieces.FamilyNode`, lo que puedes hacer este mes con tu familia en `LifePresenter.FamilyThisMonth`, idea 28), ficha del Registro Civil, álbum y carpeta del caso | En revisión |
 | F4c | La vida con ellos: tu pieza en 3D (Blender), carta de hermanos con hitos de rivales a aliados (idea 33), el grupo "Familia" en Mensajito (idea 34) y el calendario de las dos casas (idea 35) | Pendiente |
+
+## El jugador decide, la máquina no (pedido de Isaias del 21-12-2026)
+
+Auditoría de todo el juego: qué decide el jugador, qué se simula con criterios y qué es parte del mundo (informe https://claude.ai/artifact/YPJJJRFb3aQq7pTpTkPsMV). Isaias eligió partir por los despidos.
+
+| Tarea | Qué incluye | Estado |
+|---|---|---|
+| JD1 | Despidos con causa: perder la pega ya no es un dado del 8 % al año para todos. Antes llega el rumor de un recorte en la pega (más seguido en recesión y crisis, y siempre que tu empresa se achica) y eliges qué hacer (ponerte la camiseta, actualizar el currículum o seguir igual); después te despiden o no según cómo te ve tu jefa (con desempeño alto, 1 de 7; bajo, 1 de 2), y si el recorte pasa te escribe un colega. Volver a buscar pega (al sanarte, al dejar de cuidar a tu familia o después de un tiempo) y dejar de buscar al jubilar pasan a ser cartas que decides tú. Candado `nace_de` con su prueba (`NaceDeTests`) y 41 pendientes en `docs/nace-de-pendientes.json` | En revisión (#393) |
+| JD1b | Fin de contrato a plazo fijo o por obra con su fecha (hoy, antes de los 25, es un 45 % al año para todos) | Pendiente |
+| JD2 | Pedir matrimonio como botón tuyo y crisis de pareja con causas y señales (hablar de hijos lo hace el hilo de Salud) | Pendiente |
+| JD3 | Quedarse con los hijos o cuidar a tu mamá: la pregunta sale a todos, el dato por sexo solo para la costumbre | Pendiente |
+| JD4 | Pedir tu pensión (con su modalidad) y postular al FUAS para la gratuidad | Pendiente |
+| JD5 | Rival en la pega y aceptación de tu familia que nacen de algo | Pendiente |
+| JD6 | Salud con causa (cáncer, enfermarse, urgencia, accidentes por oficio y transporte): hilo de Salud | Pendiente |
+| JD7 | Lo que quiero: eliges tus deseos (con bocetos antes) | Pendiente |
 
 ## Forma de trabajar (detalle en `docs/trabajo-en-paralelo.md`)
 

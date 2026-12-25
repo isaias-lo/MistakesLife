@@ -426,7 +426,21 @@ namespace MistakesLife.Core.Tests
         [Fact]
         public void EnCien_TuJefaTeOfreceElAscenso_YEnElCargoNuevoLaBarraVuelveA60()
         {
-            LifeSession session = WorkingIn(Development, seed: 27);
+            // Varias vidas: en alguna la empresa quiebra antes de la oferta (pasa de verdad) y se prueba con otra.
+            foreach (ulong seed in new ulong[] { 27, 31, 35, 39, 43 })
+            {
+                if (OfferAfterHundred(seed))
+                {
+                    return;
+                }
+            }
+
+            Assert.Fail("En ninguna de las vidas llegó la oferta de ascenso con la barra en 100.");
+        }
+
+        private static bool OfferAfterHundred(ulong seed)
+        {
+            LifeSession session = WorkingIn(Development, seed: seed);
             Character player = session.World.Player;
             player.Job!.MonthsInPosition = 40;
             player.Job.Performance = 100;
@@ -440,22 +454,37 @@ namespace MistakesLife.Core.Tests
                     // En las tareas se cumple con calma, para no bajar de 100 mientras llega la oferta.
                     int pick = session.Pending.AvailableOptions.FirstOrDefault(i => other.Options[i].TextKey.EndsWith(".calma", System.StringComparison.Ordinal), session.Pending.AvailableOptions[0]);
                     session.Choose(pick);
-                    player.Job!.Performance = 100;
+                    if (player.Job == null)
+                    {
+                        return false;
+                    }
+
+                    player.Job.Performance = 100;
                 }
 
                 if (session.Pending == null)
                 {
                     session.Advance(1);
-                    player.Job!.Performance = System.Math.Max(player.Job.Performance, 100);
+                    if (player.Job == null)
+                    {
+                        return false;
+                    }
+
+                    player.Job.Performance = System.Math.Max(player.Job.Performance, 100);
                 }
             }
 
-            Assert.Equal("evento.pega.jefa_ofrece_ascenso", session.Pending?.EventId);
+            if (session.Pending?.EventId != "evento.pega.jefa_ofrece_ascenso")
+            {
+                return false;
+            }
+
             EventDefinition ev = Content.GetEvent(session.Pending!.EventId);
             session.Choose(session.Pending.AvailableOptions.Single(i => ev.Options[i].TextKey == "opcion.pega.jefa_ofrece_ascenso.aceptar"));
 
             Assert.NotEqual(junior, player.Job!.Position!.PositionId);
             Assert.Equal(WorkTaskRules.AfterPromotion, player.Job.Performance);
+            return true;
         }
 
         [Fact]

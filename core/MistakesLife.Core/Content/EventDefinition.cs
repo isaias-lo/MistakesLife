@@ -135,6 +135,20 @@ namespace MistakesLife.Core.Content
         [JsonProperty("dificil")]
         public string? Difficult { get; set; }
 
+        /// <summary>
+        /// De dónde nace un momento que llega solo, sin que el jugador lo pida (regla de Isaias del 21-12-2026: el
+        /// juego lo simula el jugador, no la máquina). "mundo": le pasa igual a todo el país o lo decide otra persona
+        /// (la ley, la economía, una quiebra, la pareja que se cansa); "consecuencia": nace de algo que hizo el
+        /// jugador o de cómo vive (una marca, una barra, su desempeño); "familia_al_nacer": la familia en que nació.
+        /// Lo exige la prueba NaceDeTests a todo momento que llega solo con un cambio grande de vida
+        /// (perder la pega, terminar o empezar una pareja, un hijo, un diagnóstico). Solo documenta: no cambia lo que pasa.
+        /// </summary>
+        [JsonProperty("nace_de")]
+        public string? BornFrom { get; set; }
+
+        /// <summary>Los valores que acepta "nace_de".</summary>
+        public static readonly string[] BornFromKinds = { "mundo", "consecuencia", "familia_al_nacer" };
+
         /// <summary>Los valores que acepta "dificil".</summary>
         public static readonly string[] DifficultKinds = { "muerte", "violencia", "salud", "salud_mental" };
 
@@ -466,9 +480,19 @@ namespace MistakesLife.Core.Content
         [JsonIgnore]
         public bool OnWillSigning => Date == WillDate;
 
+        /// <summary>
+        /// Valor de "fecha" para los pasos del embarazo (D8-5a): la noticia, la pérdida si pasa y el parto, cada uno
+        /// la semana que le toca (ver <see cref="Health.FertilityRules.Step"/>).
+        /// </summary>
+        public const string PregnancyDate = "embarazo";
+
+        /// <summary>Si es un paso del embarazo.</summary>
+        [JsonIgnore]
+        public bool OnPregnancyStep => Date == PregnancyDate;
+
         /// <summary>Si la fecha la puso el jugador (hora médica, visita a una casa, preaprobación, rechazo de su licencia, cita de Flechazo, entrevista en la oficina): pasa cada vez que la pide, no una vez al año.</summary>
         [JsonIgnore]
-        public bool OnPlayerDate => OnForeclosureStep || OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting || OnWillSigning;
+        public bool OnPlayerDate => OnForeclosureStep || OnAppointment || OnHouseVisit || OnMortgageAnswer || OnPaperwork || OnSickLeaveRejected || OnDisabilityStep || OnNightStep || OnFlechazoDate || OnJobMeeting || OnWillSigning || OnPregnancyStep;
 
         /// <summary>Si la fecha es el cumpleaños de la persona.</summary>
         [JsonIgnore]

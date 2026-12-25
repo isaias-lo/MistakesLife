@@ -119,6 +119,7 @@ namespace MistakesLife.Core.Game
                 .Register(new HomeForeclosureSystem(content))
                 .Register(new Health.SickLeaveSystem(content))
                 .Register(new Health.TherapySystem(content))
+                .Register(new Health.FertilitySystem(content))
                 .Register(new Health.DisabilitySystem(content))
                 .Register(new Night.NightSystem(content))
                 .Register(new RelativesFamilySystem(content))
@@ -328,6 +329,20 @@ namespace MistakesLife.Core.Game
         /// tiempo, aunque sea rutina. Con false se quita.
         /// </summary>
         public void SetPausePerson(int personId, bool pause) => World.SetPausePerson(personId, pause);
+
+        /// <summary>
+        /// Le pone nombre a tu guagua recién nacida (D8-5a, idea K): lo escribes o lo eliges con el dado.
+        /// Solo en sus primeras semanas.
+        /// </summary>
+        public void NameChild(int childId, string firstName)
+        {
+            if (!World.TryGetCharacter(childId, out Character? child))
+            {
+                throw new System.ArgumentException($"No existe la persona {childId}.", nameof(childId));
+            }
+
+            MistakesLife.Core.Health.FertilityRules.NameChild(World, World.Player, child, firstName);
+        }
 
         /// <summary>Apaga (o vuelve a encender) una parte de la vida en "Qué te detiene el tiempo" ("trabajo", "estudios"…).</summary>
         public void SetQuietTopic(string topic, bool quiet)
