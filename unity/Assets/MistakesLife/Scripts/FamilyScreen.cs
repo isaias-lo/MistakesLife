@@ -33,6 +33,7 @@ namespace MistakesLife.Unity
         private RectTransform _body = null!;
         private PeoplePhotos? _faces;
         private FamilyPhotos? _photos;
+        private RoomAidPhotos? _roomPhotos;
         private LifePresenter? _presenter;
         private System.Action _onBack = () => { };
         private System.Action<int> _openPerson = _ => { };
@@ -72,7 +73,7 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Para las capturas: "inicio", "hace" (la foto de hace unos años), "mes", "ficha", "album" o "caso".</summary>
+        /// <summary>Para las capturas: "inicio", "hace" (la foto de hace unos años), "mes", "ficha", "album", "caso" o "pieza".</summary>
         public void ShowPageForCapture(string page)
         {
             switch (page)
@@ -87,12 +88,19 @@ namespace MistakesLife.Unity
                 case "ficha": DrawCertificate(); break;
                 case "album": DrawAlbum(); break;
                 case "caso": DrawCase(); break;
+                case "pieza": DrawRoom(null); break;
             }
         }
 
         private PeoplePhotos Faces => _faces ??= new PeoplePhotos(_parent);
 
         private FamilyPhotos Photos => _photos ??= new FamilyPhotos(_parent);
+
+        /// <summary>La foto de tu pieza: la misma pieza chica de las fotos de la invalidez, con tu cama de una plaza.</summary>
+        private RoomAidPhotos RoomPhotos => _roomPhotos ??= new RoomAidPhotos(_parent);
+
+        /// <summary>Alto de la foto de tu pieza (la foto es de 800 x 500).</summary>
+        private const int RoomPhotoHeight = 500;
 
         // ─── Portada ───
 
@@ -136,36 +144,31 @@ namespace MistakesLife.Unity
             Generation(presenter, "ui.familia.gen.tuyos", tree.Yours);
             Generation(presenter, "ui.familia.gen.hijos", tree.Children);
 
+            // Tu pieza (boceto 5): solo si la compartes con un hermano.
+            if (presenter.FamilyRoom() is SharedRoomView room)
+            {
+                Pieces.Door(_body, presenter.Text("ui.familia.pieza.puerta"), room.SharedWith, false, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    DrawRoom(null);
+                });
+            }
+
             // Lo que puedes hacer este mes con tu familia (idea 28): lo mismo que en la ficha de cada uno.
             IReadOnlyList<DoableActionView> month = presenter.FamilyThisMonth();
             Pieces.Section(_body, presenter.Text("ui.familia.mes"), presenter.FreeTime()?.Label);
-            if (result != null)
-            {
-                Pieces.Clipping(_body, result.DateLabel, result.Text);
-                if (result.Changes.Count > 0)
-                {
-                    Pieces.Changes(_body, result.Changes.Select(c => (c.Label, c.IsGood)));
-                }
-            }
+            Result(result);
 
             if (month.Count == 0)
             {
                 UiFactory.Label(_body, presenter.Text("ui.familia.mes.nada"), TextSize.Body, Theme.MutedInk);
             }
 
-            foreach (DoableActionView action in month)
+            Actions(presenter, month, done =>
             {
-                string id = action.Id;
-                int? personId = action.PersonId;
-                Pieces.ActionRow(_body, action.Title, action.Cost, action.Why, action.Gives.Select(g => (g.Label, g.IsGood)), action.CanAfford, () =>
-                {
-                    ActionResultView done = presenter.DoAction(id, personId);
-                    Sounds.Play(Sound.PencilTap);
-                    _changed();
-                    DrawHome(done);
-                    ScrollToTextForCapture(presenter.Text("ui.familia.mes"));
-                }, action.FreeTimeCost);
-            }
+                DrawHome(done);
+                ScrollToTextForCapture(presenter.Text("ui.familia.mes"));
+            });
 
             // Tus papeles de familia.
             Pieces.Section(_body, presenter.Text("ui.familia.papeles"));
@@ -190,6 +193,90 @@ namespace MistakesLife.Unity
                 });
             }
 
+            Done();
+        }
+
+        /// <summary>Las filas de lo que puedes hacer este mes; al tocar una se hace y se vuelve a dibujar la página.</summary>
+        private void Actions(LifePresenter presenter, IReadOnlyList<DoableActionView> actions, System.Action<ActionResultView> redraw)
+        {
+            foreach (DoableActionView action in actions)
+            {
+                string id = action.Id;
+                int? personId = action.PersonId;
+                Pieces.ActionRow(_body, action.Title, action.Cost, action.Why, action.Gives.Select(g => (g.Label, g.IsGood)), action.CanAfford, () =>
+                {
+                    ActionResultView done = presenter.DoAction(id, personId);
+                    Sounds.Play(Sound.PencilTap);
+                    _changed();
+                    redraw(done);
+                }, action.FreeTimeCost);
+            }
+        }
+
+        /// <summary>Lo que pasó con lo que hiciste recién: el recorte y sus cambios.</summary>
+        private void Result(ActionResultView? result)
+        {
+            if (result == null)
+            {
+                return;
+            }
+
+            Pieces.Clipping(_body, result.DateLabel, result.Text);
+            if (result.Changes.Count > 0)
+            {
+                Pieces.Changes(_body, result.Changes.Select(c => (c.Label, c.IsGood)));
+            }
+        }
+
+        // ─── Tu pieza (boceto 5) ───
+
+        /// <summary>
+        /// La pieza que compartes con tus hermanos: la foto en 3D con el camarote (tu cama abajo, la de tu hermano
+        /// arriba), quiénes duermen ahí con su punto, la casa con sus dormitorios de verdad y lo que pueden hacer este mes.
+        /// </summary>
+        private void DrawRoom(ActionResultView? result)
+        {
+            LifePresenter presenter = _presenter!;
+            SharedRoomView? room = presenter.FamilyRoom();
+            if (room == null)
+            {
+                DrawHome(null);
+                return;
+            }
+
+            StartPage(presenter.Text("ui.familia.pieza.titulo"), () => DrawHome(null));
+            Pieces.CaptionPhoto(_body, RoomPhotos.Get(new[] { "escena.casa.camarote" }, "mueble.cama", withTable: false), room.SharedWith, RoomPhotoHeight);
+            UiFactory.Label(_body, room.Home, TextSize.Body, Theme.MutedInk);
+
+            // Quién duerme dónde: tú abajo, tu hermano mayor arriba, como en el boceto.
+            RectTransform row = Pieces.SideRow(_body, 560, 8);
+            int you = presenter.FamilyTree().Yours.First(n => n.IsYou).PersonId;
+            Pieces.FamilyNode(row, Faces.Of(presenter, you), false, presenter.Text("ui.familia.pieza.tu"), string.Empty,
+                presenter.Text("ui.familia.pieza.abajo"), true, null, true, null);
+            int order = 1;
+            foreach (FamilyNodeView node in room.Roommates)
+            {
+                int id = node.PersonId;
+                string bed = presenter.Text(order == 1 ? "ui.familia.pieza.arriba" : "ui.familia.pieza.tambien");
+                RectTransform card = Pieces.FamilyNode(row, Faces.Of(presenter, id), false, node.Name, node.Relation,
+                    bed, node.Blood, null, false, () =>
+                    {
+                        Sounds.Play(Sound.PageTurn);
+                        Close();
+                        _openPerson(id);
+                    }, node.Stage, node.StageKey);
+                Moves.FadeIn(card.gameObject, 0.3f, 0.05f * order++);
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.familia.pieza.mes"), presenter.FreeTime()?.Label);
+            Result(result);
+            if (room.Actions.Count == 0)
+            {
+                UiFactory.Label(_body, presenter.Text("ui.familia.mes.nada"), TextSize.Body, Theme.MutedInk);
+            }
+
+            Actions(presenter, room.Actions, DrawRoom);
+            UiFactory.Label(_body, room.OwnRoom, TextSize.Note, Theme.FadedInk);
             Done();
         }
 

@@ -260,11 +260,15 @@ namespace MistakesLife.Core.Tests
         {
             SimulationReport report = new LifeSimulator(RepoPacks.Content).Run(lives: 200, finalAge: 25);
 
-            // Un evento al azar que aparece más de 10 veces en una misma vida cansa al jugador.
+            // Un evento al azar que aparece más de 10 veces en una misma vida cansa al jugador. Las tareas de la pega
+            // (evento.<carrera>.tarea.*) son la rutina del mes: tocan una al mes entre las de tu área (sin repetir el mes
+            // siguiente), así que en una vida que lleva años en la misma área una puede pasar de 10 antes de los 25. Para
+            // ellas el tope es 20: sigue avisando si una tarea saliera casi todos los meses.
             foreach (var ev in report.EventCount)
             {
                 double perLife = (double)ev.Value / report.LivesWithEvent[ev.Key];
-                Assert.True(perLife <= 10, $"{ev.Key} aparece {perLife:0.0} veces por vida.");
+                int limit = ev.Key.Contains(".tarea.") ? 20 : 10;
+                Assert.True(perLife <= limit, $"{ev.Key} aparece {perLife:0.0} veces por vida.");
             }
         }
 

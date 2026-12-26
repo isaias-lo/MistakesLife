@@ -4,7 +4,7 @@
     "texto": "evento.hermanos.cuaderno",
     "con": "hermano",
     "lugar": "lugar.pieza",
-    "condiciones": "jugador.edad >= 7 && jugador.edad < 18 && persona.edad >= 5 && persona.edad < 18 && persona.vive_bajo_tu_techo && persona.hito_hermano != 'aliados'",
+    "condiciones": "jugador.edad >= 7 && jugador.edad < 18 && persona.edad >= 5 && persona.edad < 18 && persona.comparte_pieza_contigo && persona.hito_hermano != 'aliados'",
     "probabilidad_anual": 0.25,
     "enfriamiento_semanas": 52,
     "veces_maximas": 1,
