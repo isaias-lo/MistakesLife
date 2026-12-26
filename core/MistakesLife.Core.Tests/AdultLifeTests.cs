@@ -62,6 +62,13 @@ namespace MistakesLife.Core.Tests
                     continue;
                 }
 
+                // Cualquier otra forma de perder la pega antes de la edad (un recorte de la empresa en la bolsa, un
+                // finiquito): sin jubilación y sin trabajo, se prueba otra vida.
+                if (!session.World.EventHistory.Skip(before).Any(e => e.EventId == "evento.jubilacion") && !session.World.Player.HasFlag("trabajando"))
+                {
+                    continue;
+                }
+
                 EventRecord retirement = session.World.EventHistory.First(e => e.EventId == "evento.jubilacion");
                 Assert.Equal(legalAge, session.World.Player.AgeInYears(retirement.Date));
                 Assert.True(session.World.Player.HasFlag("jubilado"));

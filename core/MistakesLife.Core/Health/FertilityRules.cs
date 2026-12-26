@@ -337,6 +337,8 @@ namespace MistakesLife.Core.Health
         {
             player.ClearFlag(TryingFlag);
             player.TryingSince = null;
+            // Si dejan de buscar, el tratamiento también se acaba (D8-5b).
+            player.FertilityTreatment = null;
         }
 
         /// <summary>Los meses que llevan buscando sin embarazo, o 0.</summary>

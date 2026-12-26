@@ -325,6 +325,7 @@ namespace MistakesLife.Core.Events
             || (ev.OnFlechazoDate && FlechazoRules.IsDue(world, player))
             || (ev.OnWillSigning && Economy.WillRules.IsDue(world, player))
             || (ev.OnPregnancyStep && Health.FertilityRules.IsDue(world, Content, player))
+            || (ev.OnTreatmentStep && Health.FertilityTreatmentRules.Step(player).Length > 0)
             || (ev.OnStockCrash && Economy.StockMarketRules.CrashedNow(world, player))
             || (ev.OnStockEmployerEvent && Economy.StockMarketRules.EmployerEventNow(world, player) != null)
             || (ev.OnStockMeeting && Economy.StockMeetingRules.InPersonNow(world, player) != null)

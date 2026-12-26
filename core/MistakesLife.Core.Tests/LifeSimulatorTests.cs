@@ -89,7 +89,7 @@ namespace MistakesLife.Core.Tests
             var simulator = new LifeSimulator(RepoPacks.Content);
             SimulationReport young = null!, old = null!;
             HashSet<string> careers = null!, sick = null!, struggling = null!, careerSeeds = null!, separated = null!,
-                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, waiter = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, nightCar = null!, gerencia = null!, argentinaSplit = null!, chileChildhood = null!, wills = null!, foreclosure = null!, homeLoan = null!, moduleBorn = null!, workshop = null!, vitrina = null!, vitrinaLife = null!, leaked = null!, infections = null!, argentinaYoung = null!;
+                inheritance = null!, top = null!, topSoftware = null!, freelance = null!, roommates = null!, drift = null!, partner = null!, borrowed = null!, promoted = null!, builder = null!, waiter = null!, sickLeave = null!, calls = null!, flechazo = null!, meetings = null!, argentinaBank = null!, argentinaAccidents = null!, argentinaVisit = null!, argentinaMortgage = null!, chilePapers = null!, argentinaPapers = null!, disability = null!, crash = null!, employer = null!, juntas = null!, nightCar = null!, gerencia = null!, argentinaSplit = null!, chileChildhood = null!, wills = null!, foreclosure = null!, homeLoan = null!, moduleBorn = null!, workshop = null!, vitrina = null!, vitrinaLife = null!, leaked = null!, infections = null!, treatments = null!, argentinaYoung = null!;
             Parallel.Invoke(
                 () => young = simulator.Run(lives: 1000, finalAge: 25),
                 // 300 hasta los 85: algunos eventos de adultos le pasan a cerca del 1 % de las vidas
@@ -194,10 +194,12 @@ namespace MistakesLife.Core.Tests
                 () => vitrinaLife = CareerAreaLives.VitrinaLifeEvents(RepoPacks.Content, lives: 2),
                 // Y vidas que se arriesgan sin condón todas las semanas, para la clamidia, la gonorrea y la sífilis (D8-5a).
                 () => infections = CareerAreaLives.InfectionEvents(RepoPacks.Content, lives: 8),
+                // Y parejas que llevan un año buscando y van a la médica, para cada hallazgo y el intento que no resulta (D8-5b).
+                () => treatments = CareerAreaLives.FertilityTreatmentEvents(RepoPacks.Content, lives: 30),
                 // Y jóvenes con laburo en Argentina, para el fin de contrato que allá sigue (paso 1b: en Chile ya no corre).
                 () => argentinaYoung = CareerAreaLives.ArgentinaYoungContractEvents(RepoPacks.Content, lives: 6));
 
-            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(waiter).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(nightCar).Except(gerencia).Except(argentinaSplit).Except(chileChildhood).Except(wills).Except(foreclosure).Except(homeLoan).Except(moduleBorn).Except(workshop).Except(vitrina).Except(leaked).Except(vitrinaLife).Except(infections).Except(argentinaYoung).ToArray();
+            string[] never = young.NeverSeenEvents.Intersect(old.NeverSeenEvents).Except(careers).Except(sick).Except(struggling).Except(careerSeeds).Except(separated).Except(inheritance).Except(top).Except(topSoftware).Except(freelance).Except(roommates).Except(drift).Except(partner).Except(borrowed).Except(promoted).Except(builder).Except(waiter).Except(sickLeave).Except(calls).Except(flechazo).Except(meetings).Except(argentinaBank).Except(argentinaAccidents).Except(argentinaVisit).Except(argentinaMortgage).Except(disability).Except(chilePapers).Except(crash).Except(argentinaPapers).Except(employer).Except(juntas).Except(nightCar).Except(gerencia).Except(argentinaSplit).Except(chileChildhood).Except(wills).Except(foreclosure).Except(homeLoan).Except(moduleBorn).Except(workshop).Except(vitrina).Except(leaked).Except(vitrinaLife).Except(infections).Except(treatments).Except(argentinaYoung).ToArray();
 
             Assert.Empty(never);
         }
@@ -262,11 +264,15 @@ namespace MistakesLife.Core.Tests
         {
             SimulationReport report = new LifeSimulator(RepoPacks.Content).Run(lives: 200, finalAge: 25);
 
-            // Un evento al azar que aparece más de 10 veces en una misma vida cansa al jugador.
+            // Un evento al azar que aparece más de 10 veces en una misma vida cansa al jugador. Las tareas de la pega
+            // (evento.<carrera>.tarea.*) son la rutina del mes: tocan una al mes entre las de tu área (sin repetir el mes
+            // siguiente), así que en una vida que lleva años en la misma área una puede pasar de 10 antes de los 25. Para
+            // ellas el tope es 20: sigue avisando si una tarea saliera casi todos los meses.
             foreach (var ev in report.EventCount)
             {
                 double perLife = (double)ev.Value / report.LivesWithEvent[ev.Key];
-                Assert.True(perLife <= 10, $"{ev.Key} aparece {perLife:0.0} veces por vida.");
+                int limit = ev.Key.Contains(".tarea.") ? 20 : 10;
+                Assert.True(perLife <= limit, $"{ev.Key} aparece {perLife:0.0} veces por vida.");
             }
         }
 

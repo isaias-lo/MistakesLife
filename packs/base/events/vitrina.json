@@ -36,6 +36,7 @@
     "opciones": [
       {
         "texto": "opcion.vitrina.instante_antes_de_tiempo.esperar",
+        "icono": "⏳",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.felicidad -= 1",
@@ -44,6 +45,7 @@
       },
       {
         "texto": "opcion.vitrina.instante_antes_de_tiempo.mentir",
+        "icono": "🤥",
         "tendencia": "15 + jugador.extraversion / 3 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.bajar_app_mintiendo('app.instante')",

@@ -763,6 +763,7 @@ namespace MistakesLife.Unity.Editor
             count += People(content, folder);
             // Tu familia (familias F4b): la foto con el árbol, la foto de hace unos años, este mes, la ficha, el álbum y la carpeta.
             count += Family(content, folder);
+            count += FamilyRoom(content, folder);
 
             // Hasta que aparezca un evento, para que se vea la tarjeta de papel.
             for (int week = 0; week < 5 * 52 && life.Phase == LifePhase.Living; week++)
@@ -3847,6 +3848,33 @@ namespace MistakesLife.Unity.Editor
         /// plata hasta que pase a su cuenta a los 18.
         /// </summary>
         /// <summary>
+        /// Tu pieza (familias F4c, boceto 5): la primera vida de Chile que nace compartiendo pieza con un hermano
+        /// (casa de su comuna con pocos dormitorios), vista a los 10, con el camarote en 3D.
+        /// </summary>
+        private static int FamilyRoom(ContentDatabase content, string folder)
+        {
+            for (ulong seed = 1; seed < 60; seed++)
+            {
+                var session = new LifeSession(content, seed, "pais.chile");
+                if (!MistakesLife.Core.Life.RoomRules.SharesRoom(session.World, content, session.World.Player))
+                {
+                    continue;
+                }
+
+                var life = new LifePresenter(session);
+                if (!LiveUntil(life, content, null, 10) || life.Phase != LifePhase.Living || life.FamilyRoom() == null)
+                {
+                    continue;
+                }
+
+                return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia-pieza.png"), family: "pieza");
+            }
+
+            Debug.LogWarning("Capturas: ninguna vida comparte pieza a los 10; no sale pantalla-familia-pieza.png.");
+            return 0;
+        }
+
+        /// <summary>
         /// Tu familia (familias F4b, bocetos 1, 2, 3 y 6): una vida de Chile a los 12 cuyos papás se separan a los 9 (se
         /// queda con su mamá, fijan la pensión y un mes no llega), para que el árbol tenga a su papá en otra casa, el
         /// álbum una foto que cambió, "Hace N años" una foto distinta y la carpeta del caso sus tres papeles.
@@ -3890,6 +3918,7 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia-ficha.png"), family: "ficha");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia-album.png"), family: "album");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia-caso.png"), family: "caso");
+
             return count;
         }
 

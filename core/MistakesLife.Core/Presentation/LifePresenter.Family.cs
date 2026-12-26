@@ -172,12 +172,23 @@ namespace MistakesLife.Core.Presentation
             FamilyTreeView tree = FamilyTree();
             List<FamilyNodeView> family = tree.Parents.Concat(tree.Yours).Concat(tree.Children).Concat(tree.Grandparents)
                 .Where(n => !n.IsYou && n.IsAlive).OrderByDescending(n => n.LivesWithYou).ToList();
-            if (Session.Pending != null)
+            return FamilyActions(family.Select(n => n.PersonId).ToList(), FamilyMonthShown);
+        }
+
+        /// <summary>
+        /// Lo que puedes hacer este mes con esas personas, en ese orden: una cosa por persona, sin repetir la misma
+        /// salida con dos personas, hasta <paramref name="max"/>.
+        /// </summary>
+        private IReadOnlyList<DoableActionView> FamilyActions(IReadOnlyList<int> people, int max)
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            if (!player.IsAlive || Session.Pending != null)
             {
                 return new List<DoableActionView>();
             }
 
-            var order = family.Select((n, i) => (n.PersonId, i)).ToDictionary(p => p.PersonId, p => p.i);
+            var order = people.Select((id, i) => (id, i)).GroupBy(p => p.id).ToDictionary(g => g.Key, g => g.First().i);
             var options = ActionRules.Available(world, Session.Content, player, null)
                 .Where(o => o.Person != null && order.ContainsKey(o.Person.Id))
                 .OrderBy(o => order[o.Person!.Id])
@@ -190,7 +201,7 @@ namespace MistakesLife.Core.Presentation
             {
                 ActionOption? pick = person.FirstOrDefault(o => chosen.All(c => c.Definition.Id != o.Definition.Id)) ?? person.First();
                 chosen.Add(pick);
-                if (chosen.Count == FamilyMonthShown)
+                if (chosen.Count == max)
                 {
                     break;
                 }
@@ -218,6 +229,32 @@ namespace MistakesLife.Core.Presentation
                     FreeTimeCost = o.Definition.Afternoons,
                 };
             }).ToList();
+        }
+
+        /// <summary>
+        /// "Tu pieza" (boceto 5), o null si no compartes pieza con un hermano en la casa de tu familia
+        /// (Life.RoomRules: la casa de las familias de tu comuna con sus dormitorios reales).
+        /// </summary>
+        public SharedRoomView? FamilyRoom()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            IReadOnlyList<Character> roommates = RoomRules.SharesRoomWith(world, Session.Content, player);
+            Content.HousingTypeDefinition? home = RoomRules.FamilyHome(Session.Content, player);
+            if (!player.IsAlive || roommates.Count == 0 || home == null)
+            {
+                return null;
+            }
+
+            FamilyTreeView tree = FamilyTree();
+            List<FamilyNodeView> nodes = roommates.Select(r => tree.Yours.FirstOrDefault(n => n.PersonId == r.Id)
+                ?? new FamilyNodeView(r.Id, r.FirstName, FamilyRelation(player, r), string.Empty, IsBlood(player, r), true, r.IsAlive, false)).ToList();
+            int living = HouseholdRules.LivingWith(world, player).Count + 1;
+            string homeLine = string.Join(" · ", T(home.Id + ".titulo"), Text("ui.vivienda.dormitorios", home.Bedrooms), Text("ui.familia.pieza.viven", living));
+            string names = nodes.Count == 1 ? nodes[0].Name
+                : string.Join(", ", nodes.Take(nodes.Count - 1).Select(n => n.Name)) + T("ui.lista.y") + nodes[nodes.Count - 1].Name;
+            return new SharedRoomView(nodes, homeLine, Text("ui.familia.pieza.con", names),
+                FamilyActions(roommates.Select(r => r.Id).ToList(), roommates.Count + 1), T("ui.familia.pieza.propia"));
         }
 
         /// <summary>Tu ficha del Registro Civil (idea 2).</summary>

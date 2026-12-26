@@ -1,0 +1,57 @@
+[
+  {
+    "id": "chat.pareja.examenes",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.fertilidad.hallazgo.normal",
+      "diario.fertilidad.hallazgo.ovulos",
+      "diario.fertilidad.hallazgo.semen",
+      "diario.fertilidad.hallazgo.los_dos",
+      "diario.fertilidad.hallazgo.sin_causa"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.examenes.resp.juntos",
+        "carino": 3
+      },
+      {
+        "id": "chat.pareja.examenes.resp.no_se"
+      }
+    ]
+  },
+  {
+    "id": "chat.madre.tratamiento",
+    "de": "madre",
+    "al_anotar": [
+      "diario.fertilidad.tratamiento"
+    ],
+    "carino_minimo": 20,
+    "respuestas": [
+      {
+        "id": "chat.madre.tratamiento.resp.contar",
+        "carino": 3
+      },
+      {
+        "id": "chat.madre.tratamiento.resp.no_preguntes",
+        "carino": -1
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.intento_negativo",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.fertilidad.intento_negativo",
+      "diario.fertilidad.dejar_tratamiento"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.intento_negativo.resp.abrazo",
+        "carino": 3
+      },
+      {
+        "id": "chat.pareja.intento_negativo.resp.callar"
+      }
+    ]
+  }
+]

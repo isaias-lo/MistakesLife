@@ -1029,5 +1029,8 @@
   "evento.hermanos.te_cubre": "Llegás tarde y en la casa preguntan dónde estabas. Antes de que contestes, {persona} dice que estaban juntos haciendo una tarea.",
   "opcion.hermanos.te_cubre.verdad.ojo": "Se arriesgó por vos y queda mal",
   "opcion.hermanos.cuaderno.arreglar.ojo": "Te toca copiar la materia a la noche",
-  "chat.hermano.aliados": "Che, me debés una 😏"
+  "chat.hermano.aliados": "Che, me debés una 😏",
+  "ui.familia.pieza.con": "La compartís con {0}",
+  "ui.familia.pieza.propia": "Pieza solo para vos: cuando alguien se vaya de la casa o te mudes",
+  "ui.familia.pieza.puerta.nota": "La compartís con {0}"
 }

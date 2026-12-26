@@ -194,6 +194,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.idea_reunion.hablar",
+        "icono": "🙋",
         "tendencia": "jugador.extraversion / 2 + jugador.apertura / 4",
         "efectos": [
           "jugador.desempeno += 2",
@@ -203,6 +204,7 @@
       },
       {
         "texto": "opcion.carta.idea_reunion.callar",
+        "icono": "🤐",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -222,6 +224,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.correo_sabado.responder",
+        "icono": "📧",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.desempeno += 2",
@@ -231,6 +234,7 @@
       },
       {
         "texto": "opcion.carta.correo_sabado.lunes",
+        "icono": "📅",
         "tendencia": "(100 - jugador.responsabilidad) / 2 + 10",
         "efectos": [
           "jugador.energia += 2",
@@ -394,6 +398,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.amigo_desahogo.escuchar",
+        "icono": "👂",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 7",
@@ -403,6 +408,7 @@
       },
       {
         "texto": "opcion.carta.amigo_desahogo.mensaje",
+        "icono": "💬",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 3"
@@ -482,6 +488,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.pareja_cansada.cocinar",
+        "icono": "🍳",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.energia -= 3",
@@ -490,6 +497,7 @@
       },
       {
         "texto": "opcion.carta.pareja_cansada.pedir",
+        "icono": "🛵",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.dinero -= precio(18000)",
@@ -510,6 +518,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.amigos_pareja.ir",
+        "icono": "🍻",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.carino += 4",
@@ -519,6 +528,7 @@
       },
       {
         "texto": "opcion.carta.amigos_pareja.no",
+        "icono": "🏠",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.carino -= 3",
@@ -567,6 +577,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.vecino_musica.tocar",
+        "icono": "🚪",
         "tendencia": "jugador.extraversion / 3 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.carino -= 2",
@@ -575,6 +586,7 @@
       },
       {
         "texto": "opcion.carta.vecino_musica.aguantar",
+        "icono": "🎧",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.energia -= 3"
@@ -847,6 +859,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.mentira_carrete_vuelve.reconocer",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "semilla('semilla.carta.mentira_carrete').testigo.confianza += 2",
@@ -856,6 +869,7 @@
       },
       {
         "texto": "opcion.carta.mentira_carrete_vuelve.negar",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "semilla('semilla.carta.mentira_carrete').testigo.confianza -= 8",

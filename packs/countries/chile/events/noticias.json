@@ -218,6 +218,7 @@
     "opciones": [
       {
         "texto": "opcion.goteras.dueno",
+        "icono": "📞",
         "tendencia": "50",
         "efectos": [
           "jugador.felicidad -= 2"
@@ -225,6 +226,7 @@
       },
       {
         "texto": "opcion.goteras.arreglar",
+        "icono": "🔨",
         "condiciones": "jugador.dinero >= precio(30000)",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [

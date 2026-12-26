@@ -677,6 +677,11 @@ namespace MistakesLife.Core.Saving
                 TryingSinceWeek = c.TryingSince?.TotalWeeks,
                 LastPregnancyLossWeek = c.LastPregnancyLoss?.TotalWeeks,
                 LastUnprotectedWeek = c.LastUnprotected?.TotalWeeks,
+                FertilityTreatment = c.FertilityTreatment == null ? null : new FertilityTreatmentData
+                {
+                    PathId = c.FertilityTreatment.PathId, StartedWeek = c.FertilityTreatment.Started.TotalWeeks,
+                    NextAttemptWeek = c.FertilityTreatment.NextAttempt?.TotalWeeks, Attempts = c.FertilityTreatment.Attempts, Failed = c.FertilityTreatment.Failed,
+                },
                 NightStep = c.NightStep.Length == 0 ? null : c.NightStep,
                 NightRide = c.NightRide.Length == 0 ? null : c.NightRide,
                 LandlordReview = c.LandlordReview.Length == 0 ? null : c.LandlordReview,

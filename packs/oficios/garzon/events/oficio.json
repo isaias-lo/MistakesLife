@@ -8,6 +8,7 @@
     "opciones": [
       {
         "texto": "opcion.garzon.aviso.restoran",
+        "icono": "🍽️",
         "tendencia": "jugador.extraversion / 2 + 10",
         "efectos": [
           "jugador.postular_en('oficio.garzon.area.restoran')"
@@ -15,6 +16,7 @@
       },
       {
         "texto": "opcion.garzon.aviso.cafeteria",
+        "icono": "☕",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "jugador.postular_en('oficio.garzon.area.cafeteria')"
@@ -22,6 +24,7 @@
       },
       {
         "texto": "opcion.garzon.aviso.hotel",
+        "icono": "🏨",
         "tendencia": "jugador.apertura / 3",
         "efectos": [
           "jugador.postular_en('oficio.garzon.area.hotel')"
@@ -29,6 +32,7 @@
       },
       {
         "texto": "opcion.garzon.aviso.seguir",
+        "icono": "🚶",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": []
       }
