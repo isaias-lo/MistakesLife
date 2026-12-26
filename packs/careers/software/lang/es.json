@@ -1,10 +1,12 @@
 {
   "evento.software.primer_ramo": "Primer ramo de programación. La primera tarea es un programa que calcula promedios, y no compila.",
   "opcion.software.ramo.estudiar": "Te quedas hasta la madrugada hasta que funciona.",
+  "opcion.software.ramo.estudiar.corta": "Hasta la madrugada",
   "opcion.software.ramo.ayudante": "Vas a la ayudantía y preguntas.",
   "opcion.software.ramo.copiar": "Copias el código de un compañero.",
   "evento.software.proyecto_personal": "Se te ocurre una app para avisar cuándo pasa la micro por tu paradero.",
   "opcion.software.proyecto.publicar": "La terminas y subes el código a un repositorio público.",
+  "opcion.software.proyecto.publicar.corta": "Terminarla y publicar el código",
   "opcion.software.proyecto.guardar": "La dejas a medias en tu computador.",
   "evento.software.hackathon": "Hay una hackatón de 48 horas en el centro de Santiago.",
   "opcion.software.hackathon.ir": "Armas equipo y vas.",

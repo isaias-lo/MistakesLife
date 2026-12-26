@@ -125,6 +125,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.bolsa.bono.ahorrar",
+        "icono": "🐷",
         "tendencia": "20 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.dinero += jugador.sueldo_liquido",
@@ -134,6 +135,7 @@
       },
       {
         "texto": "opcion.chile.bolsa.bono.darse_gusto",
+        "icono": "🎁",
         "tendencia": "15 + jugador.extraversion / 3",
         "efectos": [
           "jugador.dinero += jugador.sueldo_liquido * 0.7",

@@ -229,6 +229,7 @@
     "opciones": [
       {
         "texto": "opcion.amigo_pide_consejo.verdad",
+        "icono": "🗣️",
         "tendencia": "jugador.responsabilidad / 2 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.confianza += 10",
@@ -238,6 +239,7 @@
       },
       {
         "texto": "opcion.amigo_pide_consejo.apoyar",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "persona.carino += 6",
@@ -323,6 +325,7 @@
     "opciones": [
       {
         "texto": "opcion.viaje_con_pareja.viajar",
+        "icono": "✈️",
         "tendencia": "jugador.apertura / 2 + 15",
         "efectos": [
           "jugador.dinero -= precio(350000)",
@@ -334,6 +337,7 @@
       },
       {
         "texto": "opcion.viaje_con_pareja.escapada",
+        "icono": "🏕️",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.dinero -= precio(60000)",
@@ -343,6 +347,7 @@
       },
       {
         "texto": "opcion.viaje_con_pareja.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.apertura) / 4",
         "efectos": [
           "jugador.pareja.rencor += 5"
@@ -363,6 +368,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja_y_suegra.pareja",
+        "icono": "💑",
         "tendencia": "40",
         "efectos": [
           "jugador.pareja.carino += 6",
@@ -371,6 +377,7 @@
       },
       {
         "texto": "opcion.pareja_y_suegra.madre",
+        "icono": "👩",
         "tendencia": "30",
         "efectos": [
           "jugador.pareja.rencor += 15",
@@ -380,6 +387,7 @@
       },
       {
         "texto": "opcion.pareja_y_suegra.mediar",
+        "icono": "🕊️",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.felicidad -= 2",

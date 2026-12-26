@@ -132,6 +132,7 @@
     "opciones": [
       {
         "texto": "opcion.duelo.un_ano.cementerio",
+        "icono": "💐",
         "tendencia": "30 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.felicidad += 2",
@@ -140,6 +141,7 @@
       },
       {
         "texto": "opcion.duelo.un_ano.en_casa",
+        "icono": "🕯️",
         "tendencia": "30",
         "efectos": [
           "jugador.felicidad += 1",
@@ -148,6 +150,7 @@
       },
       {
         "texto": "opcion.duelo.un_ano.pasar",
+        "icono": "🚶",
         "tendencia": "(100 - jugador.neuroticismo) / 5",
         "efectos": [
           "jugador.felicidad -= 1"

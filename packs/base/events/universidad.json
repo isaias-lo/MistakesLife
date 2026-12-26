@@ -8,6 +8,7 @@
     "opciones": [
       {
         "texto": "opcion.universidad.primer_dia.juntos",
+        "icono": "🤝",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 3",
         "efectos": [
           "persona.carino += 7",
@@ -17,6 +18,7 @@
       },
       {
         "texto": "opcion.universidad.primer_dia.mapa",
+        "icono": "🗺️",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.carino += 1"
@@ -24,6 +26,7 @@
       },
       {
         "texto": "opcion.universidad.primer_dia.tarde",
+        "icono": "🪑",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.estudiar_semestre(-1)",
@@ -272,6 +275,7 @@
     "opciones": [
       {
         "texto": "opcion.universidad.examen_filtrado.no_mirar",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.estudiar_semestre(1)",
@@ -280,6 +284,7 @@
       },
       {
         "texto": "opcion.universidad.examen_filtrado.mirar",
+        "icono": "👀",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.estudiar_semestre(2)",
@@ -290,6 +295,7 @@
       },
       {
         "texto": "opcion.universidad.examen_filtrado.avisar",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "persona.rencor += 3",
@@ -344,6 +350,7 @@
     "opciones": [
       {
         "texto": "opcion.universidad.dejar_carrera.beca",
+        "icono": "🎓",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "persona.carino += 8",
@@ -353,6 +360,7 @@
       },
       {
         "texto": "opcion.universidad.dejar_carrera.apoyar",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 4"
@@ -360,6 +368,7 @@
       },
       {
         "texto": "opcion.universidad.dejar_carrera.suerte",
+        "icono": "🍀",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 2"
@@ -377,6 +386,7 @@
     "opciones": [
       {
         "texto": "opcion.universidad.paro.si",
+        "icono": "✊",
         "tendencia": "jugador.apertura / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.carino += 4",
@@ -387,6 +397,7 @@
       },
       {
         "texto": "opcion.universidad.paro.no",
+        "icono": "📚",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino -= 2"
@@ -394,6 +405,7 @@
       },
       {
         "texto": "opcion.universidad.paro.irse",
+        "icono": "🚶",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": []
       }
@@ -409,6 +421,7 @@
     "opciones": [
       {
         "texto": "opcion.universidad.titulo_juntos.aceptar",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.carino += 6",
@@ -419,6 +432,7 @@
       },
       {
         "texto": "opcion.universidad.titulo_juntos.solo",
+        "icono": "🧍",
         "tendencia": "(100 - jugador.extraversion) / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "persona.carino -= 2",
@@ -427,6 +441,7 @@
       },
       {
         "texto": "opcion.universidad.titulo_juntos.otro",
+        "icono": "👥",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.carino -= 5",
@@ -516,6 +531,7 @@
     "opciones": [
       {
         "texto": "opcion.universidad.explicar.explicar",
+        "icono": "🧑‍🏫",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "persona.carino += 5",
@@ -525,6 +541,7 @@
       },
       {
         "texto": "opcion.universidad.explicar.video",
+        "icono": "🎬",
         "tendencia": "jugador.amabilidad / 3",
         "efectos": [
           "persona.carino += 2"
@@ -532,6 +549,7 @@
       },
       {
         "texto": "opcion.universidad.explicar.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 3"

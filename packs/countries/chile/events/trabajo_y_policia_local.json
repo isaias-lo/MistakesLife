@@ -283,6 +283,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.tomar_en_la_calle.bar",
+        "icono": "🍺",
         "condiciones": "jugador.dinero >= precio(15000)",
         "tendencia": "25 + jugador.responsabilidad / 4",
         "efectos": [
@@ -292,6 +293,7 @@
       },
       {
         "texto": "opcion.chile.tomar_en_la_calle.plaza",
+        "icono": "🌳",
         "tendencia": "10 + jugador.extraversion / 4 + (100 - jugador.responsabilidad) / 5",
         "efectos": [
           "abrir_causa('causa.chile.policia_local')",
@@ -302,6 +304,7 @@
       },
       {
         "texto": "opcion.chile.tomar_en_la_calle.no",
+        "icono": "🙅",
         "tendencia": "15 + jugador.responsabilidad / 4",
         "efectos": []
       }

@@ -323,6 +323,7 @@
     "opciones": [
       {
         "texto": "opcion.busqueda.contraoferta.aceptar",
+        "icono": "✍️",
         "condiciones": "jugador.contacto == nada",
         "tendencia": "90",
         "efectos": [
@@ -360,6 +361,7 @@
     "opciones": [
       {
         "texto": "opcion.busqueda.contraoferta.aceptar_igual",
+        "icono": "✍️",
         "condiciones": "jugador.contacto == nada",
         "tendencia": "70",
         "efectos": [
@@ -437,6 +439,7 @@
     "opciones": [
       {
         "texto": "opcion.busqueda.cv_descubierto.confesar",
+        "icono": "🙋",
         "tendencia": "20 + jugador.amabilidad / 2",
         "efectos": [
           "jugador.felicidad -= 5"
@@ -444,6 +447,7 @@
       },
       {
         "texto": "opcion.busqueda.cv_descubierto.sostener",
+        "icono": "😐",
         "tendencia": "(100 - jugador.amabilidad) / 3 + jugador.neuroticismo / 5",
         "efectos": [
           "jugador.felicidad -= 2",
@@ -452,6 +456,7 @@
       },
       {
         "texto": "opcion.busqueda.cv_descubierto.renunciar",
+        "icono": "🚪",
         "tendencia": "jugador.neuroticismo / 4",
         "efectos": [
           "jugador.desmarcar('trabajando')",
@@ -565,6 +570,7 @@
     "opciones": [
       {
         "texto": "opcion.busqueda.contraoferta.aceptar_igual",
+        "icono": "✍️",
         "tendencia": "70",
         "efectos": [
           "jugador.aceptar_oferta()",

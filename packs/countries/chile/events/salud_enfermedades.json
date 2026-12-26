@@ -231,6 +231,7 @@
       },
       {
         "texto": "opcion.enfermedad.aguantar.lumbago",
+        "icono": "💊",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.salud -= 5"
@@ -480,6 +481,7 @@
       },
       {
         "texto": "opcion.enfermedad.aguantar.insomnio",
+        "icono": "☕",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.salud -= 3"

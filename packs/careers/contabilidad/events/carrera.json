@@ -8,6 +8,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.balance.cuadrar",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.inteligencia += 3",
@@ -16,6 +17,7 @@
       },
       {
         "texto": "opcion.contabilidad.balance.ayuda",
+        "icono": "🙋",
         "efectos": [
           "jugador.inteligencia += 2",
           "jugador.marcar('tiene_contacto')"
@@ -23,6 +25,7 @@
       },
       {
         "texto": "opcion.contabilidad.balance.dejar",
+        "icono": "📄",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.inteligencia -= 1"

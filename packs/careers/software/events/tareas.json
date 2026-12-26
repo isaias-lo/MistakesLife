@@ -8,6 +8,7 @@
     "opciones": [
       {
         "texto": "opcion.software.tarea.bug_produccion.calma",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -16,6 +17,7 @@
       },
       {
         "texto": "opcion.software.tarea.bug_produccion.rapido",
+        "icono": "🩹",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -24,6 +26,7 @@
       },
       {
         "texto": "opcion.software.tarea.bug_produccion.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -34,6 +37,7 @@
       },
       {
         "texto": "opcion.software.tarea.bug_produccion.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -44,6 +48,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -53,6 +58,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -107,6 +113,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -116,6 +123,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -170,6 +178,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -188,6 +197,7 @@
     "opciones": [
       {
         "texto": "opcion.software.tarea.estimacion.calma",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -196,6 +206,7 @@
       },
       {
         "texto": "opcion.software.tarea.estimacion.rapido",
+        "icono": "🎯",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -204,6 +215,7 @@
       },
       {
         "texto": "opcion.software.tarea.estimacion.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -214,6 +226,7 @@
       },
       {
         "texto": "opcion.software.tarea.estimacion.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -224,6 +237,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -233,6 +247,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -287,6 +302,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -296,6 +312,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -350,6 +367,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -359,6 +377,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -413,6 +432,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -422,6 +442,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -476,6 +497,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -485,6 +507,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -539,6 +562,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -548,6 +572,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -602,6 +627,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -611,6 +637,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -665,6 +692,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -719,6 +747,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -773,6 +802,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -782,6 +812,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -836,6 +867,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -845,6 +877,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
@@ -899,6 +932,7 @@
       },
       {
         "texto": "opcion.tarea.saber",
+        "icono": "🧠",
         "condiciones": "jugador.tarea_con_preguntas",
         "tendencia": "jugador.inteligencia / 3 + jugador.responsabilidad / 5",
         "efectos": [
@@ -908,6 +942,7 @@
       },
       {
         "texto": "opcion.tarea.no_entregar",
+        "icono": "🙅",
         "condiciones": "jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [

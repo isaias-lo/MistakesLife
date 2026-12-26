@@ -892,6 +892,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.mudanza_vuelve.aceptar",
+        "icono": "🤝",
         "tendencia": "50 + jugador.extraversion / 4",
         "efectos": [
           "jugador.energia += 4",
@@ -901,6 +902,7 @@
       },
       {
         "texto": "opcion.carta.mudanza_vuelve.no_hace_falta",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": [
           "semilla('semilla.carta.mudanza').testigo.carino += 1"
@@ -916,6 +918,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.curso_vuelve.explicar",
+        "icono": "📊",
         "tendencia": "jugador.extraversion / 2 + 20",
         "efectos": [
           "jugador.desempeno += 5",
@@ -924,6 +927,7 @@
       },
       {
         "texto": "opcion.carta.curso_vuelve.dato",
+        "icono": "💬",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.desempeno += 2"

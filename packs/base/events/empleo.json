@@ -109,6 +109,7 @@
     "opciones": [
       {
         "texto": "opcion.fin_trabajo_informal.buscar",
+        "icono": "🔎",
         "efectos": [
           "jugador.desmarcar('trabajando')",
           "jugador.dejar_trabajo()",

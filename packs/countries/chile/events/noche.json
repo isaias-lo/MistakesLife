@@ -305,6 +305,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.noche.asalto.denunciar",
+        "icono": "🚓",
         "urgente": true,
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
@@ -318,6 +319,7 @@
       },
       {
         "texto": "opcion.chile.noche.asalto.casa",
+        "icono": "🏠",
         "tendencia": "20 + jugador.neuroticismo / 3",
         "efectos": [
           "jugador.desmarcar('bloqueo_a_tiempo')",
@@ -341,6 +343,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.noche.caida.urgencia",
+        "icono": "🚑",
         "urgente": true,
         "tendencia": "30 + jugador.responsabilidad / 3",
         "efectos": [
@@ -353,6 +356,7 @@
       },
       {
         "texto": "opcion.chile.noche.caida.aguantar",
+        "icono": "🩹",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.salud -= 10",
@@ -433,6 +437,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.noche.fraude.reclamar",
+        "icono": "📄",
         "condiciones": "!jugador.fraude_culpa_grave",
         "urgente": true,
         "tendencia": "40 + jugador.responsabilidad / 2",
@@ -445,6 +450,7 @@
       },
       {
         "texto": "opcion.chile.noche.fraude.reclamar_culpa",
+        "icono": "📄",
         "condiciones": "jugador.fraude_culpa_grave",
         "urgente": true,
         "tendencia": "40 + jugador.responsabilidad / 2",
@@ -458,6 +464,7 @@
       },
       {
         "texto": "opcion.chile.noche.fraude.nada",
+        "icono": "💸",
         "tendencia": "5 + jugador.neuroticismo / 6",
         "efectos": [
           "jugador.no_reclamar_fraude()",

@@ -56,6 +56,7 @@
     "opciones": [
       {
         "texto": "opcion.vacuna_influenza.vacunarse",
+        "icono": "💉",
         "tendencia": "30 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -63,6 +64,7 @@
       },
       {
         "texto": "opcion.vacuna_influenza.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "plantar('semilla.sin_vacuna_influenza')"

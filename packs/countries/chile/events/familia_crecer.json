@@ -116,6 +116,7 @@
     "opciones": [
       {
         "texto": "opcion.familia.pareja_mama.oportunidad",
+        "icono": "🤝",
         "tendencia": "35 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.madre.nueva_pareja()",
@@ -126,6 +127,7 @@
       },
       {
         "texto": "opcion.familia.pareja_mama.lo_justo",
+        "icono": "🍽️",
         "tendencia": "25 + (100 - jugador.extraversion) / 4",
         "efectos": [
           "jugador.madre.nueva_pareja()",
@@ -135,6 +137,7 @@
       },
       {
         "texto": "opcion.familia.pareja_mama.rechazo",
+        "icono": "🙅",
         "tendencia": "10 + jugador.neuroticismo / 3",
         "efectos": [
           "jugador.madre.nueva_pareja()",

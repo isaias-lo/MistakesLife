@@ -538,6 +538,7 @@
     "opciones": [
       {
         "texto": "opcion.futuro.estudiar",
+        "icono": "🎓",
         "tendencia": "46 + si(jugador.tiene('liceo_ch'), 25, 0) + si(jugador.tiene('puede_universidad'), 25, 0) + (jugador.nivel_hogar - 40) / 2 + (jugador.responsabilidad - 50) / 3",
         "efectos": [
           "jugador.marcar('quiere_estudiar')"
@@ -657,6 +658,7 @@
     "opciones": [
       {
         "texto": "opcion.matricula_cae.renovar",
+        "icono": "🏦",
         "tendencia": "60",
         "efectos": [
           "jugador.endeudarse('deuda.chile.cae', si(jugador.institucion == 'universidad', 3360000, si(jugador.institucion == 'instituto', 1600000, 1360000)))",
@@ -665,6 +667,7 @@
       },
       {
         "texto": "opcion.matricula_cae.pagar",
+        "icono": "💵",
         "tendencia": "jugador.responsabilidad / 3 + si(jugador.trabaja, 20, 0)",
         "efectos": [
           "jugador.desmarcar('usa_cae')",
@@ -675,6 +678,7 @@
       },
       {
         "texto": "opcion.matricula_cae.dejar",
+        "icono": "🚪",
         "tendencia": "(100 - jugador.responsabilidad) / 6",
         "efectos": [
           "jugador.desertar()",
@@ -702,6 +706,7 @@
     "opciones": [
       {
         "texto": "opcion.matricula_pago.seguir",
+        "icono": "💵",
         "tendencia": "55",
         "efectos": [
           "jugador.dinero -= precio(200000)"
@@ -709,6 +714,7 @@
       },
       {
         "texto": "opcion.matricula_pago.cae",
+        "icono": "🏦",
         "tendencia": "(100 - jugador.nivel_hogar) / 2",
         "efectos": [
           "jugador.marcar('usa_cae')",
@@ -721,6 +727,7 @@
       },
       {
         "texto": "opcion.matricula_pago.dejar",
+        "icono": "🚪",
         "tendencia": "(100 - jugador.responsabilidad) / 6",
         "efectos": [
           "jugador.desertar()",
@@ -918,12 +925,14 @@
     "opciones": [
       {
         "texto": "opcion.foto.reir",
+        "icono": "😂",
         "efectos": [
           "jugador.felicidad += 1"
         ]
       },
       {
         "texto": "opcion.foto.esconder",
+        "icono": "🙈",
         "efectos": [
           "jugador.felicidad -= 4"
         ]
@@ -1216,6 +1225,7 @@
     "opciones": [
       {
         "texto": "opcion.mama.conversar",
+        "icono": "🗣️",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.madre.confianza += 5",
@@ -1224,6 +1234,7 @@
       },
       {
         "texto": "opcion.mama.negar",
+        "icono": "🤥",
         "tendencia": "100 - jugador.amabilidad",
         "efectos": [
           "jugador.madre.confianza -= 15",

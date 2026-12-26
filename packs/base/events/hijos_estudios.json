@@ -7,6 +7,7 @@
     "opciones": [
       {
         "texto": "opcion.elegir_jardin_hijos.en_casa",
+        "icono": "🏠",
         "tendencia": "15 + si(jugador.tiene('cuida_hijos_en_casa') || !jugador.trabaja, 50, 0)",
         "efectos": [
           "jugador.contratar('servicio.jardin_hijos.en_casa')"
@@ -14,6 +15,7 @@
       },
       {
         "texto": "opcion.elegir_jardin_hijos.publico",
+        "icono": "🏫",
         "tendencia": "40 + si(jugador.meses_en_rojo > 0, 25, 0)",
         "efectos": [
           "jugador.contratar('servicio.jardin_hijos.publico')"
@@ -21,6 +23,7 @@
       },
       {
         "texto": "opcion.elegir_jardin_hijos.particular",
+        "icono": "🧸",
         "condiciones": "jugador.trabaja",
         "tendencia": "5 + si(jugador.sueldo_liquido > sueldo_tipico() * 1.5, 30, 0) + si(jugador.meses_en_rojo > 0, -5, 0)",
         "efectos": [
@@ -41,11 +44,13 @@
     "opciones": [
       {
         "texto": "opcion.revisar_jardin_hijos.seguir",
+        "icono": "🔁",
         "tendencia": "si(jugador.meses_en_rojo > 0, 15, 55)",
         "efectos": []
       },
       {
         "texto": "opcion.revisar_jardin_hijos.en_casa",
+        "icono": "🏠",
         "condiciones": "jugador.servicio('servicio.jardin_hijos') != 'servicio.jardin_hijos.en_casa'",
         "tendencia": "5 + si(jugador.tiene('cuida_hijos_en_casa') || !jugador.trabaja, 40, 0)",
         "efectos": [
@@ -54,6 +59,7 @@
       },
       {
         "texto": "opcion.revisar_jardin_hijos.publico",
+        "icono": "🏫",
         "condiciones": "jugador.servicio('servicio.jardin_hijos') != 'servicio.jardin_hijos.publico'",
         "tendencia": "15 + si(jugador.meses_en_rojo > 0, 45, 0)",
         "efectos": [
@@ -62,6 +68,7 @@
       },
       {
         "texto": "opcion.revisar_jardin_hijos.particular",
+        "icono": "🧸",
         "condiciones": "jugador.servicio('servicio.jardin_hijos') != 'servicio.jardin_hijos.particular' && jugador.trabaja && jugador.meses_en_rojo == 0",
         "tendencia": "3 + si(jugador.sueldo_liquido > sueldo_tipico() * 1.5, 20, 0)",
         "efectos": [

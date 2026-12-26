@@ -8,6 +8,7 @@
     "opciones": [
       {
         "texto": "opcion.software.ramo.estudiar",
+        "icono": "🌙",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.inteligencia += 3",
@@ -16,6 +17,7 @@
       },
       {
         "texto": "opcion.software.ramo.ayudante",
+        "icono": "🙋",
         "efectos": [
           "jugador.inteligencia += 2",
           "jugador.felicidad += 1"
@@ -23,6 +25,7 @@
       },
       {
         "texto": "opcion.software.ramo.copiar",
+        "icono": "📋",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
           "plantar('semilla.copio_tarea_programacion')"
@@ -39,6 +42,7 @@
     "opciones": [
       {
         "texto": "opcion.software.proyecto.publicar",
+        "icono": "🚀",
         "tendencia": "jugador.apertura",
         "efectos": [
           "jugador.inteligencia += 2",
@@ -48,6 +52,7 @@
       },
       {
         "texto": "opcion.software.proyecto.guardar",
+        "icono": "💾",
         "tendencia": "100 - jugador.apertura"
       }
     ]
@@ -61,6 +66,7 @@
     "opciones": [
       {
         "texto": "opcion.software.hackathon.ir",
+        "icono": "💻",
         "efectos": [
           "jugador.felicidad += 3",
           "jugador.inteligencia += 2",
@@ -70,6 +76,7 @@
       },
       {
         "texto": "opcion.software.hackathon.no",
+        "icono": "😴",
         "efectos": [
           "jugador.salud += 1",
           "jugador.felicidad -= 1"
@@ -130,6 +137,7 @@
     "opciones": [
       {
         "texto": "opcion.software.trabajo.desarrollo",
+        "icono": "💻",
         "tendencia": "jugador.apertura / 2 + 30",
         "efectos": [
           "jugador.postular_en('carrera.software.area.desarrollo')"
@@ -137,6 +145,7 @@
       },
       {
         "texto": "opcion.software.trabajo.soporte",
+        "icono": "🎧",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.postular_en('carrera.software.area.soporte')"
@@ -144,6 +153,7 @@
       },
       {
         "texto": "opcion.software.trabajo.qa",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.postular_en('carrera.software.area.qa')"
@@ -151,6 +161,7 @@
       },
       {
         "texto": "opcion.software.trabajo.ciberseguridad",
+        "icono": "🔐",
         "tendencia": "jugador.inteligencia / 3",
         "condiciones": "jugador.puede_trabajar_en('carrera.software.area.ciberseguridad')",
         "efectos": [
@@ -159,6 +170,7 @@
       },
       {
         "texto": "opcion.software.trabajo.datos",
+        "icono": "📊",
         "tendencia": "jugador.inteligencia / 3",
         "condiciones": "jugador.puede_trabajar_en('carrera.software.area.datos')",
         "efectos": [
@@ -167,6 +179,7 @@
       },
       {
         "texto": "opcion.software.trabajo.cualquiera",
+        "icono": "🤷",
         "tendencia": "15 + jugador.meses_en_rojo * 10",
         "efectos": [
           "jugador.postular_en('cualquier_trabajo')"
