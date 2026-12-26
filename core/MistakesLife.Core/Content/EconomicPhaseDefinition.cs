@@ -45,5 +45,12 @@ namespace MistakesLife.Core.Content
         /// </summary>
         [JsonProperty("contratacion")]
         public double HiringFactor { get; set; } = 1;
+
+        /// <summary>
+        /// Cuánto cambia la probabilidad de que te renueven un plazo fijo al vencer durante esta fase
+        /// (0.7 = 30 % menos; ver <see cref="FixedTermContractsDefinition"/>). Si falta, 1.
+        /// </summary>
+        [JsonProperty("renovacion")]
+        public double RenewalFactor { get; set; } = 1;
     }
 }

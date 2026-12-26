@@ -456,8 +456,11 @@ namespace MistakesLife.Core.Tests
             // vida cambia: el lugar decide qué parte de la vida es cada momento (lo que te detiene el
             // tiempo) y los de la pega ya no pasan con licencia. Esta vida pasó de llegar a los 85 con
             // 71 personas (351 KB) a morir a los 75 con 157 (579 KB): no es lo que pesa el lugar, es otra vida.
+            // Con los contratos a plazo fijo (paso 1b, 25-12-2026) esta vida vuelve a llegar a los 85, ahora con
+            // 262 personas (685 KB); las vidas 1, 2, 4 y 5 pesan entre 394 y 536 KB: otra vez es otra vida, no lo que
+            // pesa el contrato (tres números por trabajo).
             // El tope deja margen para el contenido nuevo sin dejar que se dispare.
-            Assert.True(bytes < 620_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
+            Assert.True(bytes < 720_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
         }
 
         [Fact]
