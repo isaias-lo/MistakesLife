@@ -1746,6 +1746,77 @@ namespace MistakesLife.Core.Tests
         /// Vidas que cada semana vuelven a estar sin condón con alguien nuevo (D8-5a), para los contagios: en vidas al
         /// azar solo se arriesgan una vez por pareja y la sífilis sale en menos de 1 de cada 300 vidas.
         /// </summary>
+        /// <summary>
+        /// Parejas de 34 años que llevan un año buscando con dificultad y van a la médica (D8-5b): en vidas al azar
+        /// solo 1 de cada 100 llega a los exámenes, así que cada hallazgo y el intento que no resulta casi no salen.
+        /// </summary>
+        public static HashSet<string> FertilityTreatmentEvents(ContentDatabase content, int lives)
+        {
+            string[] wanted = new[] { "normal", "ovulos", "semen", "los_dos", "sin_causa" }.Select(f => "evento.chile.fertilidad.resultado." + f)
+                .Concat(new[] { "evento.chile.fertilidad.examenes", "evento.chile.fertilidad.intento_negativo" }).ToArray();
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives && !wanted.All(seen.Contains); i++)
+            {
+                var session = new LifeSession(content, 4000 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (34 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile")
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                if (player.PartnerId.HasValue)
+                {
+                    Effect.Parse("jugador.terminar_pareja()").Apply(scope);
+                }
+
+                Effect.Parse(player.Sex == Sex.Female ? "jugador.formar_pareja('masculino')" : "jugador.formar_pareja('femenino')").Apply(scope);
+                CoupleRules.SetStage(world, player, CoupleStage.LivingTogether);
+                player.HealthPlanId = null;
+                player.Money += 30_000_000;
+                Health.FertilityRules.StartTrying(world, content, player);
+                // La mitad de las vidas con dificultad, para que salgan todos los hallazgos; y van a la médica.
+                if (i % 5 != 0)
+                {
+                    player.SetFlag(Health.FertilityRules.HardFlag);
+                }
+                else
+                {
+                    player.ClearFlag(Health.FertilityRules.HardFlag);
+                }
+
+                player.SetFlag("fertilidad.consultar");
+                player.SetFlag(Health.FertilityRules.WarnedFlag);
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (2 * GameDate.WeeksPerYear);
+                while (player.IsAlive && world.Date.TotalWeeks < target && player.Pregnancy == null)
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        // Ante los caminos, la clínica (para llegar al intento); en lo demás, la primera.
+                        EventDefinition shown = content.GetEvent(pending.EventId);
+                        int choice = pending.AvailableOptions.FirstOrDefault(o => shown.Options[o].TextKey.EndsWith(".particular", StringComparison.Ordinal) || shown.Options[o].TextKey.EndsWith(".otra_vez", StringComparison.Ordinal), pending.AvailableOptions[0]);
+                        session.Choose(choice);
+                        continue;
+                    }
+
+                    session.Advance(1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId).Where(wanted.Contains));
+            }
+
+            return seen;
+        }
+
         public static HashSet<string> InfectionEvents(ContentDatabase content, int lives)
         {
             string[] wanted = { "evento.chile.enfermedad.clamidia", "evento.chile.enfermedad.gonorrea", "evento.chile.enfermedad.sifilis" };

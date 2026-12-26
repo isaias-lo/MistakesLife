@@ -988,3 +988,14 @@ La biología va en el paquete base porque es igual en todos los países; la ley 
 - Una noche sin cuidarse trae un cuarto de la probabilidad de un mes (`una_noche` 0,25): un mes suele tener varias relaciones y solo algunos días son fértiles.
 - Probabilidad de contagio en las 8 semanas después de una noche sin condón con alguien nuevo: clamidia 2,5 %, gonorrea 0,5 %, sífilis 0,3 % (en el juego: `probabilidad_anual` 0,0152, 0,0032 y 0,0019, multiplicadas ×10 por `causa.sin_condon`). Sale de cuánta gente joven tiene cada una y cuánto se contagia en una relación; falta el dato chileno por edad (ENS no lo mide).
 - El condón en el almacén de la esquina: $2.500 (caja chica).
+
+### Tratamientos de fertilidad (D8-5b, 25-12-2026, `salud/fertilidad.json`, `events/salud_fertilidad.json`)
+
+- Programa de Fonasa: baja complejidad (inseminación) y alta complejidad (in vitro), copago $0 en la red pública y Bono PAD a precio fijo en clínicas en convenio (ChileAtiende, ficha 23778, junio 2025).
+- Dónde está la causa en las parejas con dificultad: cerca de un tercio en la mujer, un tercio en el hombre y el resto en los dos o sin causa clara (OMS).
+
+**ESTIMACIONES (por confirmar):**
+- Espera del hospital público: 12 meses. Bono PAD: $1.750.000 por intento (el boceto decía $1,5-2 millones). Clínica particular: $5.000.000 por intento ($4-6 millones según comparadores 2026 y prensa 2025).
+- Probabilidad de embarazo por intento según la edad: in vitro 40 % hasta los 34, 31 % a los 35-37, 20 % a los 38-40, 10 % a los 41-42, 3 % hasta los 45; inseminación 15 %, 11 %, 8 %, 4 % y 1 % (órdenes de magnitud de los registros SART de Estados Unidos y ESHRE de Europa; falta el registro chileno).
+- Reparto exacto de los hallazgos: 35 % óvulos, 30 % semen, 20 % los dos, 15 % sin causa.
+- Tope de edad del programa de Fonasa: falta confirmarlo; hoy el juego no pone tope.
