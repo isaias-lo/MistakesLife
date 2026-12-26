@@ -127,6 +127,7 @@
     "opciones": [
       {
         "texto": "opcion.dejar_de_buscar.parar",
+        "icono": "😔",
         "tendencia": "jugador.neuroticismo / 2 + si(jugador.pareja != nada, 15, 0)",
         "efectos": [
           "jugador.desmarcar('buscando_trabajo')",
@@ -137,6 +138,7 @@
       },
       {
         "texto": "opcion.dejar_de_buscar.seguir",
+        "icono": "📨",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.felicidad -= 1"

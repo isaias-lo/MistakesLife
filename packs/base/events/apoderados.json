@@ -85,6 +85,7 @@
     "opciones": [
       {
         "texto": "opcion.apoderados.anotacion.version",
+        "icono": "🗣️",
         "tendencia": "jugador.amabilidad / 2 + (100 - jugador.neuroticismo) / 4",
         "efectos": [
           "persona.confianza += 4"
@@ -92,6 +93,7 @@
       },
       {
         "texto": "opcion.apoderados.anotacion.perdon",
+        "icono": "🙏",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.respeto += 3",
@@ -100,6 +102,7 @@
       },
       {
         "texto": "opcion.apoderados.anotacion.mala",
+        "icono": "😤",
         "tendencia": "(100 - jugador.amabilidad) / 3 + jugador.neuroticismo / 4",
         "efectos": [
           "persona.confianza -= 3"
@@ -150,6 +153,7 @@
     "opciones": [
       {
         "texto": "opcion.apoderados.copia.decir",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.respeto += 3",
@@ -158,6 +162,7 @@
       },
       {
         "texto": "opcion.apoderados.copia.negar",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "persona.respeto -= 4",
@@ -166,6 +171,7 @@
       },
       {
         "texto": "opcion.apoderados.copia.callar",
+        "icono": "😶",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.respeto -= 1"

@@ -40,6 +40,7 @@
     "opciones": [
       {
         "texto": "opcion.paes.resultados.postular",
+        "icono": "🎓",
         "condiciones": "jugador.puntaje_paes >= 458",
         "tendencia": "70 + (jugador.puntaje_paes - 458) / 4",
         "efectos": [

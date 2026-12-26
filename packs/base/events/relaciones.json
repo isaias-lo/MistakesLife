@@ -95,6 +95,7 @@
     "opciones": [
       {
         "texto": "opcion.amigo_pide_plata.prestar",
+        "icono": "💵",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.dinero -= precio(100000)",
@@ -105,6 +106,7 @@
       },
       {
         "texto": "opcion.amigo_pide_plata.no_prestar",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "persona.rencor += 15",
@@ -341,6 +343,7 @@
     "opciones": [
       {
         "texto": "opcion.visitar_mama.ir",
+        "icono": "🍲",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "persona.carino += 8",
@@ -350,6 +353,7 @@
       },
       {
         "texto": "opcion.visitar_mama.no_hay_tiempo",
+        "icono": "📅",
         "tendencia": "si(jugador.tiene('trabajando'), 40, 15) + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.carino -= 4",
@@ -374,6 +378,7 @@
     "opciones": [
       {
         "texto": "opcion.visitar_papa.ir",
+        "icono": "☕",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "persona.carino += 8",
@@ -383,6 +388,7 @@
       },
       {
         "texto": "opcion.visitar_papa.no_hay_tiempo",
+        "icono": "💼",
         "tendencia": "si(jugador.tiene('trabajando'), 40, 15) + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.carino -= 4",

@@ -57,6 +57,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.invitacion_taller.ir",
+        "icono": "⚽",
         "tendencia": "jugador.extraversion / 2 + jugador.salud / 4",
         "efectos": [
           "jugador.inscribir_taller('futbol')",
@@ -67,6 +68,7 @@
       },
       {
         "texto": "opcion.colegio.invitacion_taller.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.extraversion) / 2"
       }
     ]
@@ -82,6 +84,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.invitacion_taller.ir",
+        "icono": "⚽",
         "tendencia": "jugador.apertura / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.inscribir_taller('musica')",
@@ -92,6 +95,7 @@
       },
       {
         "texto": "opcion.colegio.invitacion_taller.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.apertura) / 2"
       }
     ]
@@ -107,6 +111,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.invitacion_taller.ir",
+        "icono": "⚽",
         "tendencia": "jugador.extraversion / 2 + jugador.apertura / 4",
         "efectos": [
           "jugador.inscribir_taller('actuacion')",
@@ -117,6 +122,7 @@
       },
       {
         "texto": "opcion.colegio.invitacion_taller.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.extraversion) / 2"
       }
     ]
@@ -136,6 +142,7 @@
     "opciones": [
       {
         "texto": "opcion.taller.muestra_actuacion.todo",
+        "icono": "🎭",
         "tendencia": "jugador.extraversion / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.felicidad += 4",
@@ -146,6 +153,7 @@
       },
       {
         "texto": "opcion.taller.muestra_actuacion.improvisar",
+        "icono": "💡",
         "tendencia": "jugador.apertura / 2 + jugador.extraversion / 4",
         "efectos": [
           "jugador.felicidad += 3",
@@ -155,6 +163,7 @@
       },
       {
         "texto": "opcion.taller.muestra_actuacion.blanco",
+        "icono": "😶",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "jugador.felicidad -= 3",
@@ -179,6 +188,7 @@
     "opciones": [
       {
         "texto": "opcion.taller.concierto_musica.tocar",
+        "icono": "🎸",
         "tendencia": "jugador.responsabilidad / 2 + jugador.apertura / 4",
         "efectos": [
           "jugador.felicidad += 4",
@@ -189,6 +199,7 @@
       },
       {
         "texto": "opcion.taller.concierto_musica.solo",
+        "icono": "🌟",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.felicidad += 5",
@@ -198,6 +209,7 @@
       },
       {
         "texto": "opcion.taller.concierto_musica.equivocarse",
+        "icono": "😅",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "jugador.felicidad -= 2",
@@ -353,6 +365,7 @@
     "opciones": [
       {
         "texto": "opcion.centro.gano.celebrar",
+        "icono": "🎉",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.felicidad += 5",
@@ -361,6 +374,7 @@
       },
       {
         "texto": "opcion.centro.gano.agradecer",
+        "icono": "🙏",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.felicidad += 3",
@@ -370,6 +384,7 @@
       },
       {
         "texto": "opcion.centro.gano.trabajar",
+        "icono": "📋",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.felicidad += 2",
@@ -434,6 +449,7 @@
     "opciones": [
       {
         "texto": "opcion.centro.direccion.banos",
+        "icono": "🚽",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.respeto += 3",
@@ -443,6 +459,7 @@
       },
       {
         "texto": "opcion.centro.direccion.buzo",
+        "icono": "👕",
         "tendencia": "jugador.apertura / 2",
         "efectos": [
           "persona.respeto += 1",
@@ -452,6 +469,7 @@
       },
       {
         "texto": "opcion.centro.direccion.convivencia",
+        "icono": "🛡️",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.respeto += 4",
@@ -476,6 +494,7 @@
     "opciones": [
       {
         "texto": "opcion.centro.aniversario.todo",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "jugador.energia -= 10",
@@ -486,6 +505,7 @@
       },
       {
         "texto": "opcion.centro.aniversario.repartir",
+        "icono": "📋",
         "tendencia": "jugador.amabilidad / 3 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.felicidad += 3",
@@ -495,6 +515,7 @@
       },
       {
         "texto": "opcion.centro.aniversario.medias",
+        "icono": "🤷",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "persona.respeto -= 4",

@@ -552,6 +552,7 @@
     "opciones": [
       {
         "texto": "opcion.pega.se_va.contacto",
+        "icono": "📱",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 3",
         "efectos": [
           "persona.carino += 6",
@@ -561,6 +562,7 @@
       },
       {
         "texto": "opcion.pega.se_va.suerte",
+        "icono": "🍀",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 3"
@@ -568,6 +570,7 @@
       },
       {
         "texto": "opcion.pega.se_va.envidia",
+        "icono": "😬",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "persona.carino -= 1",
@@ -587,6 +590,7 @@
     "opciones": [
       {
         "texto": "opcion.pega.sindicato.firmar",
+        "icono": "✍️",
         "tendencia": "jugador.amabilidad / 2 + jugador.apertura / 4",
         "efectos": [
           "jugador.marcar('sindicalizado')",
@@ -597,6 +601,7 @@
       },
       {
         "texto": "opcion.pega.sindicato.pensar",
+        "icono": "🤔",
         "tendencia": "(100 - jugador.extraversion) / 3 + jugador.neuroticismo / 4",
         "efectos": [
           "persona.carino -= 1"
@@ -604,6 +609,7 @@
       },
       {
         "texto": "opcion.pega.sindicato.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.apertura) / 2",
         "efectos": [
           "persona.carino -= 3"

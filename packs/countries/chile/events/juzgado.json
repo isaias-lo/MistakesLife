@@ -15,6 +15,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.casarse.matrimonio",
+        "icono": "💍",
         "tendencia": "20 + jugador.responsabilidad / 3 + (100 - jugador.apertura) / 5",
         "efectos": [
           "jugador.unirse('union.chile.matrimonio')",
@@ -26,6 +27,7 @@
       },
       {
         "texto": "opcion.chile.casarse.auc",
+        "icono": "📜",
         "tendencia": "15 + jugador.apertura / 4",
         "efectos": [
           "jugador.unirse('union.chile.auc')",
@@ -36,6 +38,7 @@
       },
       {
         "texto": "opcion.chile.casarse.seguir_asi",
+        "icono": "💑",
         "tendencia": "30 + jugador.apertura / 4",
         "efectos": [
           "jugador.pareja.carino -= 2"
