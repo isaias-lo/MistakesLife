@@ -229,6 +229,7 @@
     "opciones": [
       {
         "texto": "opcion.marcha_orgullo.ir",
+        "icono": "🏳️‍🌈",
         "tendencia": "jugador.extraversion",
         "efectos": [
           "jugador.marcar('fue_marcha_orgullo')",
@@ -238,6 +239,7 @@
       },
       {
         "texto": "opcion.marcha_orgullo.no_ir",
+        "icono": "🏠",
         "efectos": []
       }
     ]

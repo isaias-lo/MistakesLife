@@ -15,6 +15,7 @@
   "evento.software.tarea.revision_codigo": "{persona} te pidió revisar su cambio antes de unirlo. Son cuatrocientas líneas y hay que aprobarlo o pedir arreglos antes de que termine {plazo}.",
   "tarea.software.revision_codigo": "Revisar el código de un colega",
   "opcion.software.tarea.reunion_avance.calma": "Preparar la demo y ensayarla la noche anterior",
+  "opcion.software.tarea.reunion_avance.calma.corta": "Preparar y ensayar la demo",
   "opcion.software.tarea.reunion_avance.rapido": "Improvisar con lo que tienes",
   "opcion.software.tarea.reunion_avance.ayuda": "Armar la presentación con alguien del equipo",
   "opcion.software.tarea.reunion_avance.dejar": "Pedir que la reunión sea la otra semana",

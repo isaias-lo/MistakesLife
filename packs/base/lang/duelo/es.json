@@ -3,8 +3,10 @@
   "evento.duelo.velorio.2": "Llegas al velorio de {persona}. Hay coronas de flores en la entrada y la familia recibe abrazos uno tras otro.",
   "evento.duelo.velorio.3": "El velorio de {persona} es en la capilla del barrio. Mañana es el funeral.",
   "opcion.duelo.velorio.noche": "Quedarte toda la noche acompañando a la familia",
+  "opcion.duelo.velorio.noche.corta": "Acompañar a la familia toda la noche",
   "opcion.duelo.velorio.palabras": "Decir unas palabras en el funeral",
   "opcion.duelo.velorio.rato": "Ir un rato, abrazar a la familia y volver a casa",
+  "opcion.duelo.velorio.rato.corta": "Ir un rato y abrazar a la familia",
   "opcion.duelo.velorio.no_ir": "No ir: no te sientes capaz",
   "diario.duelo.velorio_noche": "Me quedé toda la noche en el velorio. Entre café y recuerdos, hasta nos reímos un poco.",
   "diario.duelo.palabras": "En el funeral dije unas palabras. Me temblaba la voz, pero sentí que me despedí de verdad.",
@@ -22,6 +24,7 @@
   "evento.duelo.cuesta": "Ya pasó un mes desde que murió {persona} y todavía te cuesta. Hay días en que no quieres levantarte.",
   "evento.duelo.cuesta.2": "Todavía te pasa que agarras el celular para escribirle a {persona} y te acuerdas de que ya no está.",
   "opcion.duelo.cuesta.hablar": "Contarle a alguien de confianza cómo te sientes",
+  "opcion.duelo.cuesta.hablar.corta": "Contarle a alguien de confianza",
   "opcion.duelo.cuesta.rutina": "Volver a tu rutina de a poco",
   "opcion.duelo.cuesta.encerrarte": "Encerrarte y no hablar con nadie",
 

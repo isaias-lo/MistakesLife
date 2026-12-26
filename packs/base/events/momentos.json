@@ -77,6 +77,7 @@
     "opciones": [
       {
         "texto": "opcion.amigo_se_va.despedida",
+        "icono": "🎉",
         "tendencia": "jugador.amabilidad / 2 + 20",
         "efectos": [
           "persona.carino += 8",
@@ -89,6 +90,7 @@
       },
       {
         "texto": "opcion.amigo_se_va.no_ir",
+        "icono": "😢",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.carino -= 6",
@@ -196,6 +198,7 @@
     "opciones": [
       {
         "texto": "opcion.cumpleanos_sorpresa.emocionarse",
+        "icono": "🥹",
         "tendencia": "jugador.extraversion",
         "efectos": [
           "jugador.felicidad += 7",
@@ -206,6 +209,7 @@
       },
       {
         "texto": "opcion.cumpleanos_sorpresa.incomodo",
+        "icono": "😅",
         "tendencia": "100 - jugador.extraversion",
         "efectos": [
           "jugador.felicidad += 2",
@@ -408,6 +412,7 @@
     "opciones": [
       {
         "texto": "opcion.celos.explicar",
+        "icono": "🗣️",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.pareja.confianza += 6",
@@ -416,6 +421,7 @@
       },
       {
         "texto": "opcion.celos.alejarse_amigo",
+        "icono": "🚶",
         "tendencia": "jugador.neuroticismo / 3",
         "efectos": [
           "jugador.pareja.carino += 4",
@@ -425,6 +431,7 @@
       },
       {
         "texto": "opcion.celos.enojarse",
+        "icono": "😤",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "jugador.pareja.rencor += 15",
@@ -542,6 +549,7 @@
     "opciones": [
       {
         "texto": "opcion.papa_consejo.escuchar",
+        "icono": "👂",
         "tendencia": "jugador.amabilidad / 2 + 20",
         "efectos": [
           "jugador.padre.carino += 6",
@@ -552,6 +560,7 @@
       },
       {
         "texto": "opcion.papa_consejo.discutir",
+        "icono": "😤",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "jugador.padre.rencor += 6",

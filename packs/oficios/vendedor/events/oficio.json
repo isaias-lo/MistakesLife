@@ -140,6 +140,7 @@
     "opciones": [
       {
         "texto": "opcion.vendedor.venta_robada.reclamar",
+        "icono": "😤",
         "tendencia": "(100 - jugador.amabilidad) / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.carino -= 4",
@@ -149,6 +150,7 @@
       },
       {
         "texto": "opcion.vendedor.venta_robada.jefatura",
+        "icono": "📞",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino -= 2",
@@ -157,6 +159,7 @@
       },
       {
         "texto": "opcion.vendedor.venta_robada.dejar",
+        "icono": "🤷",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 2",
@@ -181,6 +184,7 @@
     "opciones": [
       {
         "texto": "opcion.vendedor.inventario.quedarse",
+        "icono": "📦",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.desempeno += 4",
@@ -190,11 +194,13 @@
       },
       {
         "texto": "opcion.vendedor.inventario.turno",
+        "icono": "🚶",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": []
       },
       {
         "texto": "opcion.vendedor.inventario.excusa",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "persona.confianza -= 2"
@@ -252,6 +258,7 @@
     "opciones": [
       {
         "texto": "opcion.vendedor.de_pie.silla",
+        "icono": "🪑",
         "tendencia": "jugador.responsabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
           "jugador.salud += 1",
@@ -260,6 +267,7 @@
       },
       {
         "texto": "opcion.vendedor.de_pie.aguantar",
+        "icono": "🧍",
         "tendencia": "jugador.neuroticismo / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.salud -= 2",
@@ -268,6 +276,7 @@
       },
       {
         "texto": "opcion.vendedor.de_pie.zapatos",
+        "icono": "👞",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.dinero -= precio(45000)",
@@ -291,6 +300,7 @@
     "opciones": [
       {
         "texto": "opcion.vendedor.cliente.calma",
+        "icono": "🗣️",
         "tendencia": "jugador.amabilidad / 2 + (100 - jugador.neuroticismo) / 4",
         "efectos": [
           "persona.respeto += 3",
@@ -299,6 +309,7 @@
       },
       {
         "texto": "opcion.vendedor.cliente.jefatura",
+        "icono": "📞",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": [
           "persona.respeto -= 1"
@@ -306,6 +317,7 @@
       },
       {
         "texto": "opcion.vendedor.cliente.responder",
+        "icono": "😠",
         "tendencia": "jugador.neuroticismo / 2 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.respeto -= 4",
@@ -330,6 +342,7 @@
     "opciones": [
       {
         "texto": "opcion.vendedor.desafio.encargado.preparar",
+        "icono": "📋",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "jugador.desempeno += 5",
@@ -340,6 +353,7 @@
       },
       {
         "texto": "opcion.vendedor.desafio.encargado.asi_no_mas",
+        "icono": "🎲",
         "tendencia": "jugador.extraversion / 3",
         "efectos": [
           "jugador.desafio('desafio_vendedor_encargado')",
@@ -348,6 +362,7 @@
       },
       {
         "texto": "opcion.vendedor.desafio.encargado.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.extraversion) / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "persona.respeto -= 2"

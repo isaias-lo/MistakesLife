@@ -475,6 +475,7 @@
     "opciones": [
       {
         "texto": "opcion.pega.felicitacion.agradecer",
+        "icono": "🙏",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.respeto += 3",
@@ -484,6 +485,7 @@
       },
       {
         "texto": "opcion.pega.felicitacion.aumento",
+        "icono": "💰",
         "tendencia": "jugador.extraversion / 2 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.respeto += 1",
@@ -493,6 +495,7 @@
       },
       {
         "texto": "opcion.pega.felicitacion.nada",
+        "icono": "😳",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.felicidad += 2"

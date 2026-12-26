@@ -125,6 +125,7 @@
     "opciones": [
       {
         "texto": "opcion.pega.ultimo_dia.despedirse",
+        "icono": "🥐",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.cobrar_vacaciones()",
@@ -137,6 +138,7 @@
       },
       {
         "texto": "opcion.pega.ultimo_dia.callado",
+        "icono": "🚪",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.cobrar_vacaciones()",

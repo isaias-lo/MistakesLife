@@ -15,6 +15,7 @@
     "opciones": [
       {
         "texto": "opcion.duelo.velorio.noche",
+        "icono": "🕯️",
         "tendencia": "20 + jugador.amabilidad / 2",
         "efectos": [
           "persona.aliviar_duelo(4)",
@@ -24,6 +25,7 @@
       },
       {
         "texto": "opcion.duelo.velorio.palabras",
+        "icono": "🎤",
         "condiciones": "jugador.edad >= 14",
         "tendencia": "10 + jugador.extraversion / 2",
         "efectos": [
@@ -33,6 +35,7 @@
       },
       {
         "texto": "opcion.duelo.velorio.rato",
+        "icono": "🫂",
         "tendencia": "30",
         "efectos": [
           "persona.aliviar_duelo(1)",
@@ -41,6 +44,7 @@
       },
       {
         "texto": "opcion.duelo.velorio.no_ir",
+        "icono": "🏠",
         "condiciones": "persona.lazo != 'hijo' && persona.lazo != 'pareja'",
         "tendencia": "jugador.neuroticismo / 5",
         "efectos": [
@@ -97,6 +101,7 @@
     "opciones": [
       {
         "texto": "opcion.duelo.cuesta.hablar",
+        "icono": "🗣️",
         "condiciones": "jugador.amigos >= 1 || jugador.pareja != nada",
         "tendencia": "20 + jugador.extraversion / 2",
         "efectos": [
@@ -106,6 +111,7 @@
       },
       {
         "texto": "opcion.duelo.cuesta.rutina",
+        "icono": "🚶",
         "tendencia": "20 + jugador.responsabilidad / 3",
         "efectos": [
           "persona.aliviar_duelo(2)"
@@ -113,6 +119,7 @@
       },
       {
         "texto": "opcion.duelo.cuesta.encerrarte",
+        "icono": "🚪",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "persona.aliviar_duelo(-4)",

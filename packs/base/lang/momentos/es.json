@@ -59,6 +59,7 @@
   "opcion.celos.explicar": "Conversan con calma y le explicas.",
   "opcion.celos.alejarse_amigo": "Empiezas a ver menos a tu amigo.",
   "opcion.celos.enojarse": "Te enojas: nadie te va a decir con quién juntarte.",
+  "opcion.celos.enojarse.corta": "Enojarte",
   "evento.pareja_confiesa_deuda": "Tu pareja te confiesa que tiene una deuda que te había escondido.",
   "opcion.pareja_deuda.ayudar": "La ayudas a pagar una parte.",
   "opcion.pareja_deuda.ordenarse": "Hacen juntos un plan para que la pague.",

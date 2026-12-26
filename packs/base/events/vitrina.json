@@ -64,6 +64,7 @@
     "opciones": [
       {
         "texto": "opcion.vitrina.mama_se_entera.perdon",
+        "icono": "🙏",
         "tendencia": "20 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.marcar('vitrina.mama_supo')",
@@ -74,6 +75,7 @@
       },
       {
         "texto": "opcion.vitrina.mama_se_entera.todos",
+        "icono": "🤷",
         "tendencia": "10 + jugador.extraversion / 4 + jugador.neuroticismo / 5",
         "efectos": [
           "jugador.marcar('vitrina.mama_supo')",
@@ -86,6 +88,7 @@
       },
       {
         "texto": "opcion.vitrina.mama_se_entera.negar",
+        "icono": "🤥",
         "tendencia": "5 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.marcar('vitrina.mama_supo')",

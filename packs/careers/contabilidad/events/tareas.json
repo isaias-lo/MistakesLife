@@ -138,6 +138,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.tarea.conciliacion.calma",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -146,6 +147,7 @@
       },
       {
         "texto": "opcion.contabilidad.tarea.conciliacion.rapido",
+        "icono": "📌",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -154,6 +156,7 @@
       },
       {
         "texto": "opcion.contabilidad.tarea.conciliacion.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -164,6 +167,7 @@
       },
       {
         "texto": "opcion.contabilidad.tarea.conciliacion.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [

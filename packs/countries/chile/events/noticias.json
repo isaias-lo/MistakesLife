@@ -104,6 +104,7 @@
     "opciones": [
       {
         "texto": "opcion.terremoto_danos.reparar",
+        "icono": "🔨",
         "condiciones": "jugador.dinero >= precio(300000)",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
@@ -114,6 +115,7 @@
       },
       {
         "texto": "opcion.terremoto_danos.dueno",
+        "icono": "📞",
         "condiciones": "jugador.vivienda != nada",
         "tendencia": "60",
         "efectos": [
@@ -122,6 +124,7 @@
       },
       {
         "texto": "opcion.terremoto_danos.subsidio",
+        "icono": "🏛️",
         "condiciones": "jugador.vivienda == nada",
         "tendencia": "40 + jugador.responsabilidad / 4",
         "efectos": [
@@ -131,6 +134,7 @@
       },
       {
         "texto": "opcion.terremoto_danos.dejar",
+        "icono": "⏳",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.marcar('casa_con_grietas')",

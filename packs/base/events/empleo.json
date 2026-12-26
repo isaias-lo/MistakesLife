@@ -49,6 +49,7 @@
     "opciones": [
       {
         "texto": "opcion.contrato_tras_informal.firmar",
+        "icono": "✍️",
         "tendencia": "50 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.trabajar(sueldo_titulo())",
@@ -57,6 +58,7 @@
       },
       {
         "texto": "opcion.contrato_tras_informal.seguir",
+        "icono": "💵",
         "tendencia": "30 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.felicidad += 1"

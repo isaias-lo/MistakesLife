@@ -145,6 +145,7 @@
     "opciones": [
       {
         "texto": "opcion.prueba.devuelta_roja.preguntar",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.respeto += 4",
@@ -153,6 +154,7 @@
       },
       {
         "texto": "opcion.prueba.devuelta_roja.guardar",
+        "icono": "🎒",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "jugador.felicidad -= 2",
@@ -161,6 +163,7 @@
       },
       {
         "texto": "opcion.prueba.devuelta_roja.broma",
+        "icono": "😅",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.felicidad -= 1",

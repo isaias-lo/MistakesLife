@@ -27,6 +27,7 @@
   "evento.prueba.devuelta_roja": "Entregan las pruebas de {ramo}: {persona} deja la tuya boca abajo. Es un {nota}, en rojo y encerrado en un círculo.",
   "evento.prueba.devuelta_roja.2": "Prueba de {ramo} corregida: un {nota}. {persona} te mira un segundo más de lo normal al pasártela.",
   "opcion.prueba.devuelta_roja.preguntar": "Quedarte al final y preguntar en qué te equivocaste",
+  "opcion.prueba.devuelta_roja.preguntar.corta": "Preguntar en qué te equivocaste",
   "opcion.prueba.devuelta_roja.guardar": "Guardarla al fondo de la mochila",
   "opcion.prueba.devuelta_roja.broma": "Hacer una broma para que no se note",
   "evento.prueba.devuelta_buena": "Llegas a la casa con la prueba de {ramo} en la mano: un {nota}.",

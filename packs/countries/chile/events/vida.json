@@ -480,6 +480,7 @@
     "opciones": [
       {
         "texto": "opcion.paes.resultados.tecnica",
+        "icono": "🎓",
         "tendencia": "46 + si(jugador.tiene('liceo_ch'), 25, 0) + (jugador.nivel_hogar - 40) / 2 + (jugador.responsabilidad - 50) / 3",
         "efectos": [
           "jugador.marcar('quiere_estudiar')"
@@ -616,6 +617,7 @@
     "opciones": [
       {
         "texto": "opcion.financiar.credito",
+        "icono": "🏦",
         "tendencia": "50",
         "efectos": [
           "jugador.marcar('financiamiento')",
@@ -628,6 +630,7 @@
       },
       {
         "texto": "opcion.financiar.familia",
+        "icono": "👪",
         "tendencia": "(jugador.nivel_hogar - 50) * 2",
         "efectos": [
           "jugador.marcar('financiamiento')",
@@ -637,6 +640,7 @@
       },
       {
         "texto": "opcion.financiar.trabajar",
+        "icono": "💼",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.marcar('financiamiento')",
@@ -754,6 +758,7 @@
     "opciones": [
       {
         "texto": "opcion.fin_gratuidad.pagar",
+        "icono": "💵",
         "tendencia": "55",
         "efectos": [
           "jugador.contratar(si(jugador.institucion == 'universidad', 'servicio.arancel.mitad_universidad', si(jugador.institucion == 'instituto', 'servicio.arancel.mitad_instituto', 'servicio.arancel.mitad_cft')))",
@@ -763,6 +768,7 @@
       },
       {
         "texto": "opcion.fin_gratuidad.cae",
+        "icono": "🏦",
         "tendencia": "40",
         "efectos": [
           "jugador.marcar('usa_cae')",
@@ -774,6 +780,7 @@
       },
       {
         "texto": "opcion.fin_gratuidad.dejar",
+        "icono": "🚪",
         "tendencia": "(100 - jugador.responsabilidad) / 5",
         "efectos": [
           "jugador.desertar()",
@@ -1173,6 +1180,7 @@
     "opciones": [
       {
         "texto": "opcion.citacion_policia_local.pagar",
+        "icono": "💵",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.dinero -= precio(33000)"
@@ -1180,6 +1188,7 @@
       },
       {
         "texto": "opcion.citacion_policia_local.ignorar",
+        "icono": "🗄️",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.marcar('multa_impaga')",

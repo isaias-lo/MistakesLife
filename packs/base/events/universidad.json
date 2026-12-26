@@ -240,6 +240,7 @@
     "opciones": [
       {
         "texto": "opcion.universidad.ayudantia.aceptar",
+        "icono": "🧑‍🏫",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "jugador.marcar('fue_ayudante')",
@@ -251,6 +252,7 @@
       },
       {
         "texto": "opcion.universidad.ayudantia.pensar",
+        "icono": "🤔",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "persona.respeto -= 1"
@@ -258,6 +260,7 @@
       },
       {
         "texto": "opcion.universidad.ayudantia.no",
+        "icono": "🙅",
         "tendencia": "si(jugador.trabaja, 60, 20)",
         "efectos": [
           "persona.respeto += 1"

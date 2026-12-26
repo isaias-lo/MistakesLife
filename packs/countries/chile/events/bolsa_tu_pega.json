@@ -11,6 +11,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.bolsa.recorte.seguir",
+        "icono": "🤷",
         "tendencia": "20 + jugador.amabilidad / 4",
         "efectos": [
           "plantar('semilla.chile.bolsa.recorte')",
@@ -20,6 +21,7 @@
       },
       {
         "texto": "opcion.chile.bolsa.recorte.empeno",
+        "icono": "💪",
         "tendencia": "15 + jugador.responsabilidad / 3",
         "efectos": [
           "plantar('semilla.chile.bolsa.recorte')",
@@ -31,6 +33,7 @@
       },
       {
         "texto": "opcion.chile.bolsa.recorte.vender",
+        "icono": "📉",
         "condiciones": "jugador.acciones_tu_empresa > 0",
         "tendencia": "10 + jugador.neuroticismo / 4",
         "efectos": [

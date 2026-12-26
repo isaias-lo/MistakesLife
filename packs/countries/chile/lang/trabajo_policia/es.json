@@ -33,8 +33,11 @@
 
   "evento.chile.finiquito": "Te despidieron por \"necesidades de la empresa\". En la notaría te esperan con el finiquito para firmar.",
   "opcion.chile.finiquito.firmar": "Firmar y recibir la indemnización por años de servicio y el mes de aviso",
+  "opcion.chile.finiquito.firmar.corta": "Firmar y recibir la indemnización",
   "opcion.chile.finiquito.reserva": "Firmar con reserva de derechos y demandar: la empresa no estaba tan mal",
+  "opcion.chile.finiquito.reserva.corta": "Firmar con reserva y demandar",
   "opcion.chile.finiquito.firmar_corto": "Firmar: con menos de un año no hay indemnización por años, solo el mes de aviso",
+  "opcion.chile.finiquito.firmar_corto.corta": "Firmar: solo el mes de aviso",
   "opcion.chile.finiquito.sin_contrato": "No hay finiquito: no tenías contrato",
 
   "evento.chile.despido_disciplinario": "La carta de despido dice \"incumplimiento grave de las obligaciones\". Sin indemnización.",

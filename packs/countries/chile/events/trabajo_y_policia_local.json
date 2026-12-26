@@ -12,6 +12,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.finiquito.firmar",
+        "icono": "✍️",
         "condiciones": "jugador.tipo_ultimo_trabajo == 'dependiente' && jugador.meses_ultimo_trabajo >= 12",
         "tendencia": "40 + jugador.amabilidad / 3",
         "efectos": [
@@ -23,6 +24,7 @@
       },
       {
         "texto": "opcion.chile.finiquito.reserva",
+        "icono": "⚖️",
         "condiciones": "jugador.tipo_ultimo_trabajo == 'dependiente' && jugador.meses_ultimo_trabajo >= 12 && !causa('causa.chile.despido').abierta",
         "tendencia": "3 + jugador.neuroticismo / 8 + (100 - jugador.amabilidad) / 10",
         "efectos": [
@@ -37,6 +39,7 @@
       },
       {
         "texto": "opcion.chile.finiquito.firmar_corto",
+        "icono": "✍️",
         "condiciones": "jugador.tipo_ultimo_trabajo == 'dependiente' && !(jugador.meses_ultimo_trabajo >= 12)",
         "efectos": [
           "jugador.dinero += jugador.ultimo_sueldo",
@@ -47,6 +50,7 @@
       },
       {
         "texto": "opcion.chile.finiquito.sin_contrato",
+        "icono": "🚫",
         "condiciones": "!(jugador.tipo_ultimo_trabajo == 'dependiente')",
         "efectos": [
           "jugador.desmarcar('despedido_necesidades')",
