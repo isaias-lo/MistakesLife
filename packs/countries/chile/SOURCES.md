@@ -1000,6 +1000,17 @@ La biología va en el paquete base porque es igual en todos los países; la ley 
 - Reparto exacto de los hallazgos: 35 % óvulos, 30 % semen, 20 % los dos, 15 % sin causa.
 - Tope de edad del programa de Fonasa: falta confirmarlo; hoy el juego no pone tope.
 
+### Dos mamás con donante y dos papás (D8-5b-2, 26-12-2026)
+
+- Dos mamás: la Ley 21.400 (matrimonio igualitario, 2022) reconoce a las dos como mamás del hijo nacido con técnicas de reproducción asistida.
+- Fonasa: el programa del hospital público (MAI) no incluye a parejas de dos mujeres; a una pareja la derivaron a "Fonasa PAD con espermio donación". En febrero de 2026 la Corte Suprema ordenó a Fonasa estudiar su ingreso al programa institucional (Diario Constitucional, 05-02-2026; El Mostrador, 03-02-2026). Por eso el juego da a dos mamás el Bono PAD con donante y las clínicas, no el hospital público.
+- Dos papás: en Chile la gestación subrogada no tiene ley; las parejas del mismo sexo sí pueden adoptar (Ley 21.400, `ley.adopcion_parejas_mismo_sexo`).
+
+**ESTIMACIONES (por confirmar):**
+- Muestra de un banco de semen: unos $300.000 (200-350 euros por muestra en España; en Chile se traen de bancos de afuera). Por eso: Bono PAD con donante $2.050.000 por intento (PAD $1.750.000 + muestra) y 3 meses de espera; in vitro particular con donante $5.300.000.
+- Inseminación con donante en una clínica: $1.200.000 por intento (700-1.700 euros en España).
+- Quién de las dos lleva el embarazo lo eligen ellas; la probabilidad por intento es la de la tabla por edad de quien lo lleva.
+
 ## Contratos a plazo fijo (paso 1b, `economia.contratos`)
 
 | Dato | Fuente | Uso en el juego |

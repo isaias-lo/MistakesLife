@@ -459,6 +459,8 @@ namespace MistakesLife.Core.Tests
             // Con los contratos a plazo fijo (paso 1b, 25-12-2026) esta vida vuelve a llegar a los 85, ahora con
             // 262 personas (685 KB); las vidas 1, 2, 4 y 5 pesan entre 394 y 536 KB: otra vez es otra vida, no lo que
             // pesa el contrato (tres números por trabajo).
+            // Con hablar de tener hijos también para parejas del mismo sexo (D8-5b-2, 26-12-2026) esta vida
+            // cambia otra vez (su camino pasa por otra pareja y otra gente) y queda en unos 689 KB.
             // El tope deja margen para el contenido nuevo sin dejar que se dispare.
             Assert.True(bytes < 720_000, $"El guardado pesa {bytes} bytes con {session.TimeMachine.Snapshots.Count} fotos.");
         }

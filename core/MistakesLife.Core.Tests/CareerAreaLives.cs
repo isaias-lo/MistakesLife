@@ -1848,6 +1848,61 @@ namespace MistakesLife.Core.Tests
             return seen;
         }
 
+        /// <summary>
+        /// Parejas del mismo sexo de 32 años que buscan un hijo (D8-5b-2): dos mamás eligen quién lo lleva y van
+        /// a la clínica con donante; dos papás se enteran de que en Chile solo pueden adoptar.
+        /// </summary>
+        public static HashSet<string> SameSexFertilityEvents(ContentDatabase content, int lives)
+        {
+            string[] wanted = { "evento.chile.fertilidad.dos_mamas", "evento.chile.fertilidad.donante", "evento.chile.fertilidad.dos_papas" };
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives && !wanted.All(seen.Contains); i++)
+            {
+                var session = new LifeSession(content, 5000 + (ulong)i, "pais.chile");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (32 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date));
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.chile")
+                {
+                    continue;
+                }
+
+                var scope = new EventScope(world, content, player, null, readOnly: false);
+                if (player.PartnerId.HasValue)
+                {
+                    Effect.Parse("jugador.terminar_pareja()").Apply(scope);
+                }
+
+                Effect.Parse(player.Sex == Sex.Female ? "jugador.formar_pareja('femenino')" : "jugador.formar_pareja('masculino')").Apply(scope);
+                CoupleRules.SetStage(world, player, CoupleStage.LivingTogether);
+                player.HealthPlanId = null;
+                player.Money += 30_000_000;
+                Health.FertilityRules.StartTrying(world, content, player);
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + GameDate.WeeksPerYear;
+                while (player.IsAlive && world.Date.TotalWeeks < target && player.FertilityTreatment == null && player.HasFlag(Health.FertilityRules.TryingFlag))
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        session.Choose(pending.AvailableOptions[0]);
+                        continue;
+                    }
+
+                    session.Advance(1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId).Where(wanted.Contains));
+            }
+
+            return seen;
+        }
+
         public static HashSet<string> InfectionEvents(ContentDatabase content, int lives)
         {
             string[] wanted = { "evento.chile.enfermedad.clamidia", "evento.chile.enfermedad.gonorrea", "evento.chile.enfermedad.sifilis" };

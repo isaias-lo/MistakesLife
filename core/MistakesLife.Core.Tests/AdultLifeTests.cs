@@ -64,7 +64,10 @@ namespace MistakesLife.Core.Tests
 
                 // Cualquier otra forma de perder la pega antes de la edad (un recorte de la empresa en la bolsa, un
                 // finiquito): sin jubilación y sin trabajo, se prueba otra vida.
-                if (!session.World.EventHistory.Skip(before).Any(e => e.EventId == "evento.jubilacion") && !session.World.Player.HasFlag("trabajando"))
+                // Lo mismo si la despidieron, cobró la pensión sin pega y después encontró otra (sigue trabajando,
+                // pero se jubiló por otro camino).
+                if ((!session.World.EventHistory.Skip(before).Any(e => e.EventId == "evento.jubilacion") && !session.World.Player.HasFlag("trabajando"))
+                    || session.World.EventHistory.Skip(before).Any(e => e.EventId == "evento.chile.finiquito" || e.EventId == "evento.cobrar_pension"))
                 {
                     continue;
                 }

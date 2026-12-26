@@ -313,5 +313,133 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evento.chile.fertilidad.dos_mamas",
+    "con": "pareja",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.tiene('buscando_hijo') && jugador.dos_mamas && !jugador.gestante_elegida && jugador.tratamiento == nada && !jugador.embarazo",
+    "probabilidad_anual": 1,
+    "importante": true,
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.chile.fertilidad.dos_mamas.yo",
+        "icono": "🤰",
+        "tendencia": "30 + jugador.extraversion / 4",
+        "efectos": [
+          "jugador.elegir_gestante('yo')",
+          "persona.carino += 3"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.dos_mamas.pareja",
+        "icono": "🤝",
+        "tendencia": "30 + jugador.amabilidad / 4",
+        "efectos": [
+          "jugador.elegir_gestante('pareja')",
+          "persona.carino += 4"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.dos_mamas.adopcion",
+        "icono": "🏠",
+        "condiciones": "ley('ley.adopcion_parejas_mismo_sexo')",
+        "tendencia": "10 + jugador.amabilidad / 6",
+        "efectos": [
+          "jugador.dejar_de_buscar_hijo()",
+          "jugador.marcar('buscando_adopcion')",
+          "persona.carino += 1"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.dos_mamas.esperar",
+        "icono": "⏸️",
+        "tendencia": "15 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.dejar_de_buscar_hijo()",
+          "persona.carino -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.fertilidad.donante",
+    "con": "pareja",
+    "lugar": "lugar.salud.chile.consulta",
+    "condiciones": "jugador.tiene('buscando_hijo') && jugador.dos_mamas && jugador.gestante_elegida && jugador.tratamiento == nada && !jugador.embarazo && !jugador.tiene('fertilidad.sin_tratamiento')",
+    "probabilidad_anual": 1,
+    "importante": true,
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.chile.fertilidad.donante.pad",
+        "icono": "🎫",
+        "condiciones": "jugador.puede_tratamiento('tratamiento.chile.pad_donante') && jugador.dinero >= precio(2050000)",
+        "tendencia": "30 + si(jugador.dinero < 6000000, 20, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.pad_donante')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.donante.inseminacion",
+        "icono": "💉",
+        "condiciones": "jugador.dinero >= precio(1200000)",
+        "tendencia": "25 + si(jugador.dinero < 3000000, 15, 0)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.inseminacion_donante')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.donante.particular",
+        "icono": "✨",
+        "condiciones": "jugador.dinero >= precio(5300000)",
+        "tendencia": "si(jugador.dinero > 10000000, 30, 5)",
+        "efectos": [
+          "jugador.empezar_tratamiento('tratamiento.chile.particular_donante')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.donante.ahorrar",
+        "icono": "❤️",
+        "tendencia": "20 + jugador.responsabilidad / 5",
+        "efectos": [
+          "jugador.marcar('fertilidad.sin_tratamiento')",
+          "jugador.dejar_de_buscar_hijo()",
+          "jugador.energia -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.fertilidad.dos_papas",
+    "con": "pareja",
+    "lugar": "lugar.casa",
+    "condiciones": "jugador.tiene('buscando_hijo') && jugador.dos_papas",
+    "probabilidad_anual": 1,
+    "importante": true,
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.chile.fertilidad.dos_papas.adopcion",
+        "icono": "🏠",
+        "condiciones": "ley('ley.adopcion_parejas_mismo_sexo')",
+        "tendencia": "40 + jugador.amabilidad / 4",
+        "efectos": [
+          "jugador.dejar_de_buscar_hijo()",
+          "jugador.marcar('buscando_adopcion')",
+          "persona.carino += 3"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fertilidad.dos_papas.pensar",
+        "icono": "💭",
+        "tendencia": "25 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.dejar_de_buscar_hijo()",
+          "jugador.felicidad -= 2"
+        ]
+      }
+    ]
   }
 ]
