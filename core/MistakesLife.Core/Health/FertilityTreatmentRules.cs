@@ -142,7 +142,7 @@ namespace MistakesLife.Core.Health
         public static double SuccessChance(World world, ContentDatabase content, Character player, FertilityPathDefinition path)
         {
             FertilityCareDefinition? rules = RulesFor(content, player);
-            Character? carrier = FertilityRules.Carrier(world, player);
+            Character? carrier = FertilityRules.TreatmentCarrier(world, player);
             if (rules == null || carrier == null)
             {
                 return 0;
@@ -167,9 +167,9 @@ namespace MistakesLife.Core.Health
         {
             FertilityPathDefinition path = Paths(world, content, player).FirstOrDefault(p => p.Id == pathId)
                 ?? throw new InvalidOperationException($"No puede empezar el camino {pathId} (¿existe en su país y es para su previsión?).");
-            if (FertilityRules.Carrier(world, player) == null)
+            if (FertilityRules.TreatmentCarrier(world, player) == null)
             {
-                throw new InvalidOperationException("El tratamiento necesita una pareja que se pueda embarazar (mismo sexo: D8-5b-2).");
+                throw new InvalidOperationException("El tratamiento necesita alguien que se pueda embarazar (con dos mamás, primero eligen quién lo lleva).");
             }
 
             if (!player.HasFlag(FertilityRules.TryingFlag))
@@ -219,7 +219,7 @@ namespace MistakesLife.Core.Health
                 return;
             }
 
-            Character? carrier = FertilityRules.Carrier(world, player);
+            Character? carrier = FertilityRules.TreatmentCarrier(world, player);
             if (carrier == null || player.Pregnancy != null)
             {
                 // Sin pareja que se embarace (terminaron) o ya hay embarazo: el tratamiento se acaba.

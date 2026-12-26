@@ -66,6 +66,7 @@
       {
         "texto": "opcion.nace_hijo.apellido.papa",
         "icono": "👨",
+        "condiciones": "!jugador.embarazo_dos_mamas",
         "tendencia": "60",
         "efectos": [
           "jugador.dar_a_luz('papa')",
@@ -76,9 +77,32 @@
       {
         "texto": "opcion.nace_hijo.apellido.mama",
         "icono": "👩",
+        "condiciones": "!jugador.embarazo_dos_mamas",
         "tendencia": "40",
         "efectos": [
           "jugador.dar_a_luz('mama')",
+          "jugador.felicidad += 15",
+          "persona.carino += 5"
+        ]
+      },
+      {
+        "texto": "opcion.nace_hijo.apellido.gestante",
+        "icono": "🤰",
+        "condiciones": "jugador.embarazo_dos_mamas",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.dar_a_luz('mama')",
+          "jugador.felicidad += 15",
+          "persona.carino += 5"
+        ]
+      },
+      {
+        "texto": "opcion.nace_hijo.apellido.otra_mama",
+        "icono": "🤝",
+        "condiciones": "jugador.embarazo_dos_mamas",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.dar_a_luz('papa')",
           "jugador.felicidad += 15",
           "persona.carino += 5"
         ]
@@ -239,7 +263,7 @@
       "texto": "accion.pareja.hablar_hijos",
       "por_ano": "si(jugador.tiene('buscando_hijo') || jugador.tiene('no_quiere_hijos'), 0.02, 0.08 + jugador.amabilidad / 1000)"
     },
-    "condiciones": "jugador.edad >= 18 && jugador.pareja != nada && jugador.sexo != persona.sexo && !jugador.embarazo && jugador.etapa_pareja != 'saliendo'",
+    "condiciones": "jugador.edad >= 18 && jugador.pareja != nada && !jugador.embarazo && jugador.etapa_pareja != 'saliendo'",
     "enfriamiento_semanas": 26,
     "opciones": [
       {
@@ -272,7 +296,7 @@
     "id": "evento.embarazo.un_ano_buscando",
     "lugar": "lugar.casa",
     "con": "pareja",
-    "condiciones": "jugador.tiene('buscando_hijo') && jugador.meses_buscando >= 12 && !jugador.tiene('fertilidad.aviso_un_ano') && !jugador.embarazo",
+    "condiciones": "jugador.tiene('buscando_hijo') && jugador.meses_buscando >= 12 && !jugador.tiene('fertilidad.aviso_un_ano') && !jugador.embarazo && !jugador.dos_mamas && !jugador.dos_papas",
     "probabilidad_anual": 1,
     "dia_clave": true,
     "opciones": [

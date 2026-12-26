@@ -285,6 +285,17 @@ namespace MistakesLife.Core.Events
                     return TextOrNull(_character.Pregnancy?.Decision);
                 case "meses_buscando":
                     return Value.FromNumber(MistakesLife.Core.Health.FertilityRules.MonthsTrying(((EventScope)scope).World, _character));
+                case "dos_mamas":
+                    // D8-5b-2: el jugador y su pareja son dos mujeres.
+                    return Value.FromBool(MistakesLife.Core.Health.FertilityRules.TwoMothers(((EventScope)scope).World, _character));
+                case "dos_papas":
+                    return Value.FromBool(MistakesLife.Core.Health.FertilityRules.TwoFathers(((EventScope)scope).World, _character));
+                case "embarazo_dos_mamas":
+                    // El embarazo en curso es de dos mamás (con donante): el Registro Civil pregunta qué apellido va primero entre ellas.
+                    return Value.FromBool(MistakesLife.Core.Health.FertilityRules.OtherParent(((EventScope)scope).World, _character) is Character otherMom && otherMom.Sex == _character.Sex);
+                case "gestante_elegida":
+                    // Con dos mamás: si ya eligieron quién lleva el embarazo.
+                    return Value.FromBool(MistakesLife.Core.Health.FertilityRules.ChosenCarrier(((EventScope)scope).World, _character) != null);
                 case "fertilidad_examinada":
                     // D8-5b: si ya se hicieron los exámenes de fertilidad con su médica.
                     return Value.FromBool(_character.HasFlag(MistakesLife.Core.Health.FertilityTreatmentRules.ExaminedFlag));
@@ -1681,10 +1692,21 @@ namespace MistakesLife.Core.Events
                     ((EventScope)scope).RequireWritable("jugador.examenes_fertilidad");
                     MistakesLife.Core.Health.FertilityTreatmentRules.Examine(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
+                case "elegir_gestante":
+                    // Con dos mamás: jugador.elegir_gestante('yo' | 'pareja'), quién lleva el embarazo con donante.
+                    string carrierWho = EventScope.SingleText("jugador." + method, args);
+                    ((EventScope)scope).RequireWritable("jugador.elegir_gestante");
+                    if (MistakesLife.Core.Health.FertilityRules.TwoMothers(((EventScope)scope).World, _character))
+                    {
+                        // El momento se vive al cierre del período: si ya no son pareja, no hay nada que elegir.
+                        MistakesLife.Core.Health.FertilityRules.ChooseCarrier(((EventScope)scope).World, _character, carrierWho);
+                    }
+
+                    return Value.Null;
                 case "empezar_tratamiento":
                     string pathId = EventScope.SingleText("jugador." + method, args);
                     ((EventScope)scope).RequireWritable("jugador.empezar_tratamiento");
-                    if (MistakesLife.Core.Health.FertilityRules.Carrier(((EventScope)scope).World, _character) == null)
+                    if (MistakesLife.Core.Health.FertilityRules.TreatmentCarrier(((EventScope)scope).World, _character) == null)
                     {
                         // El momento se vive al cierre del período: si ya terminaron, no hay tratamiento que empezar.
                         return Value.Null;

@@ -337,17 +337,22 @@ namespace MistakesLife.Core.Life
 
             Character? mother = parent.Sex == Sex.Female ? parent : other?.Sex == Sex.Female ? other : null;
             Character? father = parent.Sex == Sex.Male ? parent : other?.Sex == Sex.Male ? other : null;
+            // Dos del mismo sexo (D8-5b-2, dos mamás con donante): quien la tuvo es la mamá y la otra, su segunda mamá.
+            Character? second = other != null && other.Sex == parent.Sex ? other : null;
 
             CountryDefinition country = content.GetCountry(parent.Residence!.CountryId);
             GameRandom random = RandomFor(world, parent, "hijo");
             Sex sex = WorldFactory.RandomSex(random);
             string firstName = random.Pick(sex == Sex.Female ? country.Names.Female : country.Names.Male);
-            string lastName = ChildSurnames(country, father, mother, parent, motherFirst);
+            string lastName = second != null
+                ? (motherFirst ? WorldFactory.Surnames(country, FirstSurname(parent), FirstSurname(second)) : WorldFactory.Surnames(country, FirstSurname(second), FirstSurname(parent)))
+                : ChildSurnames(country, father, mother, parent, motherFirst);
             Personality personality = Personality.Inherit(parent.Personality, other?.Personality, random);
 
             Character child = WorldFactory.NewPerson(world, random, firstName, lastName, sex, world.Date, personality);
             child.MotherId = mother?.Id;
             child.FatherId = father?.Id;
+            child.SecondParentId = second?.Id;
             child.Residence = parent.Residence;
             child.HouseholdLevel = parent.HouseholdLevel;
             Diversity.AssignAtBirth(child, country, random);

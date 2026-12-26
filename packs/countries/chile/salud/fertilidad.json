@@ -4,7 +4,7 @@
     "caminos": [
       {
         "id": "tratamiento.chile.publico",
-        "pide": "!jugador.prevision_privada",
+        "pide": "!jugador.prevision_privada && !jugador.dos_mamas",
         "precio": 0,
         "espera_meses": 12,
         "tecnica": "inseminacion",
@@ -12,7 +12,7 @@
       },
       {
         "id": "tratamiento.chile.pad",
-        "pide": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+        "pide": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a' && !jugador.dos_mamas",
         "precio": 1750000,
         "espera_meses": 2,
         "tecnica": "in_vitro",
@@ -20,7 +20,32 @@
       },
       {
         "id": "tratamiento.chile.particular",
+        "pide": "!jugador.dos_mamas",
         "precio": 5000000,
+        "espera_meses": 1,
+        "tecnica": "in_vitro",
+        "lugar": "lugar.salud.chile.consulta"
+      },
+      {
+        "id": "tratamiento.chile.pad_donante",
+        "pide": "jugador.dos_mamas && !jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+        "precio": 2050000,
+        "espera_meses": 3,
+        "tecnica": "in_vitro",
+        "lugar": "lugar.salud.chile.consulta"
+      },
+      {
+        "id": "tratamiento.chile.inseminacion_donante",
+        "pide": "jugador.dos_mamas",
+        "precio": 1200000,
+        "espera_meses": 1,
+        "tecnica": "inseminacion",
+        "lugar": "lugar.salud.chile.consulta"
+      },
+      {
+        "id": "tratamiento.chile.particular_donante",
+        "pide": "jugador.dos_mamas",
+        "precio": 5300000,
         "espera_meses": 1,
         "tecnica": "in_vitro",
         "lugar": "lugar.salud.chile.consulta"

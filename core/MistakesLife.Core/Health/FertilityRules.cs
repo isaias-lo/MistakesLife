@@ -81,7 +81,7 @@ namespace MistakesLife.Core.Health
 
         /// <summary>
         /// Quién se embarazaría en la pareja: la mujer, si la pareja es de un hombre y una mujer; null si no hay
-        /// pareja o es del mismo sexo (con donante e in vitro llega en D8-5b).
+        /// pareja o es del mismo sexo (sin un tratamiento con donante no hay embarazo: ver <see cref="TreatmentCarrier"/>).
         /// </summary>
         public static Character? Carrier(World world, Character player)
         {
@@ -93,6 +93,67 @@ namespace MistakesLife.Core.Health
 
             return player.Sex == Sex.Female ? player : partner;
         }
+
+        /// <summary>Con dos mamás (D8-5b-2): lleva el embarazo quien lo pidió en esa pareja ('yo' o 'pareja').</summary>
+        public const string CarrierSelf = "yo";
+        public const string CarrierPartner = "pareja";
+
+        /// <summary>La marca de quién lleva el embarazo con esa pareja de dos mujeres.</summary>
+        public static string CarrierFlag(string who, int partnerId) =>
+            "fertilidad.gestante." + who + "." + partnerId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        /// <summary>Si el jugador y su pareja son dos mujeres.</summary>
+        public static bool TwoMothers(World world, Character player) =>
+            player.Sex == Sex.Female && Partner(world, player)?.Sex == Sex.Female;
+
+        /// <summary>Si el jugador y su pareja son dos hombres.</summary>
+        public static bool TwoFathers(World world, Character player) =>
+            player.Sex == Sex.Male && Partner(world, player)?.Sex == Sex.Male;
+
+        /// <summary>
+        /// Con dos mamás: eligen quién lleva el embarazo (con semen de donante, en un tratamiento). La elección vale
+        /// para esa pareja.
+        /// </summary>
+        public static void ChooseCarrier(World world, Character player, string who)
+        {
+            if (who != CarrierSelf && who != CarrierPartner)
+            {
+                throw new ArgumentException($"¿Quién lo lleva?: '{who}' no se entiende (usa '{CarrierSelf}' o '{CarrierPartner}').", nameof(who));
+            }
+
+            Character partner = Partner(world, player) ?? throw new InvalidOperationException("Elegir quién lleva el embarazo necesita una pareja.");
+            if (!TwoMothers(world, player))
+            {
+                throw new InvalidOperationException("Elegir quién lleva el embarazo es para dos mujeres.");
+            }
+
+            player.ClearFlag(CarrierFlag(CarrierSelf, partner.Id));
+            player.ClearFlag(CarrierFlag(CarrierPartner, partner.Id));
+            player.SetFlag(CarrierFlag(who, partner.Id));
+        }
+
+        /// <summary>Con dos mamás: quién eligieron que lleve el embarazo, o null si todavía no lo eligen.</summary>
+        public static Character? ChosenCarrier(World world, Character player)
+        {
+            Character? partner = Partner(world, player);
+            if (partner == null || !TwoMothers(world, player))
+            {
+                return null;
+            }
+
+            if (player.HasFlag(CarrierFlag(CarrierSelf, partner.Id)))
+            {
+                return player;
+            }
+
+            return player.HasFlag(CarrierFlag(CarrierPartner, partner.Id)) ? partner : null;
+        }
+
+        /// <summary>
+        /// Quién se embaraza con un tratamiento: la mujer de una pareja de hombre y mujer, o, con dos mamás, la que
+        /// eligieron (con semen de donante). Null si no hay nadie que se pueda embarazar.
+        /// </summary>
+        public static Character? TreatmentCarrier(World world, Character player) => Carrier(world, player) ?? ChosenCarrier(world, player);
 
         /// <summary>Si la pareja ya está estable: viven juntos, o pololean hace un año o más.</summary>
         public static bool StableCouple(World world, Character player) =>
@@ -484,7 +545,20 @@ namespace MistakesLife.Core.Health
             Character? other = pregnancy.OtherParentId.HasValue && pregnancy.CarrierId == player.Id
                 ? Find(world, pregnancy.OtherParentId.Value)
                 : Find(world, pregnancy.CarrierId);
-            Character child = FamilyFactory.CreateChild(world, content, player, other, order == MotherFirst);
+            Character child;
+            if (other != null && other.Sex == player.Sex)
+            {
+                // Dos mamás (con donante): las dos son mamás de la guagua (Ley 21.400). Con "mama" va primero el
+                // apellido de quien la tuvo; con "papa", el de la otra mamá.
+                Character carrier = Find(world, pregnancy.CarrierId) ?? player;
+                Character second = carrier.Id == player.Id ? other : player;
+                child = FamilyFactory.CreateChild(world, content, carrier, second, order == MotherFirst);
+            }
+            else
+            {
+                child = FamilyFactory.CreateChild(world, content, player, other, order == MotherFirst);
+            }
+
             world.WriteJournal(player.Id, child.Sex == Sex.Female ? "diario.nace_hija" : "diario.nace_hijo");
             return child;
         }

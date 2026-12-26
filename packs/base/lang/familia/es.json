@@ -420,5 +420,9 @@
   "opcion.nace_hijo.apellido.papa": "Primero el apellido del papá, como se ha hecho siempre.",
   "opcion.nace_hijo.apellido.papa.corta": "Primero el del papá",
   "opcion.nace_hijo.apellido.mama": "Primero el apellido de la mamá. La ley lo permite y les gusta cómo suena.",
-  "opcion.nace_hijo.apellido.mama.corta": "Primero el de la mamá"
+  "opcion.nace_hijo.apellido.mama.corta": "Primero el de la mamá",
+  "opcion.nace_hijo.apellido.gestante": "Primero el apellido de quien la tuvo. Las dos son sus mamás igual.",
+  "opcion.nace_hijo.apellido.gestante.corta": "Primero el de quien la tuvo",
+  "opcion.nace_hijo.apellido.otra_mama": "Primero el apellido de la otra mamá, para que lleve las dos historias.",
+  "opcion.nace_hijo.apellido.otra_mama.corta": "Primero el de la otra mamá"
 }
