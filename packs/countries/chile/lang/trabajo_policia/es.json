@@ -68,6 +68,7 @@
   "evento.chile.tomar_en_la_calle": "{persona} propone comprar unas cervezas y tomárselas en la plaza.",
   "opcion.chile.tomar_en_la_calle.bar": "Mejor a un bar",
   "opcion.chile.tomar_en_la_calle.plaza": "A la plaza nomás (pasa una patrulla: parte por beber en la vía pública)",
+  "opcion.chile.tomar_en_la_calle.plaza.corta": "A la plaza nomás",
   "opcion.chile.tomar_en_la_calle.no": "Hoy no",
 
   "evento.chile.policia_local_audiencia": "Te toca ir al Juzgado de Policía Local por el parte.",

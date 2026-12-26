@@ -22,6 +22,7 @@
   "evento.prueba.anunciada_rojo.2": "Otra prueba de {ramo} encima, y todavía arrastras un rojo en la libreta.",
   "opcion.prueba.anunciada_rojo.estudiar": "Estudiar todos los días, aunque cueste",
   "opcion.prueba.anunciada_rojo.repasar": "Pedirle los apuntes a alguien del curso y leerlos una vez",
+  "opcion.prueba.anunciada_rojo.repasar.corta": "Leer los apuntes de alguien",
   "opcion.prueba.anunciada_rojo.nada": "Pensar que ya no hay nada que hacer",
   "evento.prueba.devuelta_roja": "Entregan las pruebas de {ramo}: {persona} deja la tuya boca abajo. Es un {nota}, en rojo y encerrado en un círculo.",
   "evento.prueba.devuelta_roja.2": "Prueba de {ramo} corregida: un {nota}. {persona} te mira un segundo más de lo normal al pasártela.",

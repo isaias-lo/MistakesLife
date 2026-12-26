@@ -28,6 +28,7 @@
   "opcion.vendedor.domingos.aceptar": "Aceptarlo: ya vendrán meses mejores",
   "opcion.vendedor.domingos.cambiar": "Cambiarle un domingo a alguien del equipo",
   "opcion.vendedor.domingos.reclamar": "Decirle que te corresponden dos domingos libres",
+  "opcion.vendedor.domingos.reclamar.corta": "Pedir tus dos domingos libres",
   "evento.vendedor.cierre_dia": "Faltan dos horas para cerrar y la tienda va bajo la meta del día. {persona} propone salir a \"atacar\" a todo el que entre, aunque venga solo a mirar.",
   "opcion.vendedor.cierre_dia.atacar": "Salir a la puerta con todo",
   "opcion.vendedor.cierre_dia.normal": "Atender bien a quien quiera ser atendido",

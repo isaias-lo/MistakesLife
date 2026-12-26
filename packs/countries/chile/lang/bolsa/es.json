@@ -93,6 +93,7 @@
   "evento.chile.bolsa.bono_resultados": "La empresa informó buenos resultados a la bolsa. {persona} reúne al equipo: este año hay bono por resultados, un sueldo para cada uno. ¿Qué haces con el tuyo?",
   "opcion.chile.bolsa.bono.ahorrar": "Lo guardas entero. Nunca se sabe.",
   "opcion.chile.bolsa.bono.darse_gusto": "Guardas una parte y con el resto te das un gusto.",
+  "opcion.chile.bolsa.bono.darse_gusto.corta": "Guardar una parte y darte un gusto",
   "diario.chile.bolsa.recorte": "Mi empresa anda mal en la bolsa y dicen que vienen despidos. Ahora toca esperar.",
   "diario.chile.bolsa.despido_recorte": "Me despidieron en el recorte de la empresa, por necesidades de la empresa.",
   "diario.chile.bolsa.salvaste_recorte": "Salió la lista de despidos de la empresa y yo no estaba.",

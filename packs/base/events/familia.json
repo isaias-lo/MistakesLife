@@ -319,6 +319,7 @@
     "opciones": [
       {
         "texto": "opcion.crisis_pareja.conversar",
+        "icono": "🗣️",
         "efectos": [
           "persona.rencor -= 10",
           "persona.confianza += 3",
@@ -327,6 +328,7 @@
       },
       {
         "texto": "opcion.crisis_pareja.terminar",
+        "icono": "💔",
         "efectos": [
           "persona.rencor += 20",
           "persona.carino -= 15",

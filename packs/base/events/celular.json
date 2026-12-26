@@ -106,11 +106,13 @@
     "opciones": [
       {
         "texto": "opcion.correo.apodo.serio",
+        "icono": "📧",
         "tendencia": "30 + jugador.responsabilidad / 2",
         "efectos": ["jugador.felicidad -= 1"]
       },
       {
         "texto": "opcion.correo.apodo.asi",
+        "icono": "😜",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.extraversion / 5",
         "efectos": ["jugador.felicidad -= 3"]
       }
@@ -127,16 +129,19 @@
     "opciones": [
       {
         "texto": "opcion.correo.estafa.entrar",
+        "icono": "😰",
         "tendencia": "5 + jugador.neuroticismo / 6 + jugador.edad / 5",
         "efectos": ["jugador.dinero -= jugador.dinero * 0.4", "jugador.felicidad -= 6", "diario('diario.correo.estafa')"]
       },
       {
         "texto": "opcion.correo.estafa.borrar",
+        "icono": "🗑️",
         "tendencia": "30 + jugador.responsabilidad / 3",
         "efectos": ["diario('diario.correo.estafa_evitada')"]
       },
       {
         "texto": "opcion.correo.estafa.avisar",
+        "icono": "📞",
         "tendencia": "10 + jugador.amabilidad / 4",
         "efectos": ["jugador.felicidad += 1", "diario('diario.correo.estafa_evitada')"]
       }
@@ -174,11 +179,13 @@
     "opciones": [
       {
         "texto": "opcion.celular.flechazo.bajar",
+        "icono": "💘",
         "tendencia": "20 + jugador.apertura / 3",
         "efectos": ["jugador.instalar_app('app.flechazo')", "persona.carino += 1"]
       },
       {
         "texto": "opcion.celular.flechazo.no",
+        "icono": "🙅",
         "tendencia": "20 + (100 - jugador.extraversion) / 4"
       }
     ]

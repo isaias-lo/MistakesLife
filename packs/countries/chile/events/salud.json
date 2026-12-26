@@ -48,11 +48,13 @@
     "opciones": [
       {
         "texto": "opcion.isapre_sin_contrato.seguir",
+        "icono": "🏨",
         "tendencia": "si(jugador.dinero > jugador.precio_plan_salud * 6, 45, 8) + jugador.responsabilidad / 10",
         "efectos": []
       },
       {
         "texto": "opcion.isapre_sin_contrato.fonasa",
+        "icono": "🏥",
         "tendencia": "45 + si(jugador.meses_en_rojo > 0, 35, 0)",
         "efectos": [
           "jugador.afiliarse('prevision.chile.fonasa')",

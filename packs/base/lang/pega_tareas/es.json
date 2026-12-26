@@ -29,6 +29,7 @@
   "opcion.pega.jefa_ofrece_ascenso.rechazar": "Agradecer y decir que todavía no",
   "diario.pega.ascenso_ganado": "Mi jefatura me ofreció el ascenso por cómo he trabajado. Lo acepté.",
   "opcion.tarea.saber": "Resolverla tú, con lo que aprendiste en la carrera",
+  "opcion.tarea.saber.corta": "Resolverla con lo que aprendiste",
   "diario.tarea.saber_mal": "Quise resolver una tarea de la pega con lo que sabía y me equivoqué en todo. Me lo tuvieron que corregir.",
   "ui.tarea.saber.puntaje": "{0} de {1} buenas",
   "ui.tarea.saber.todas": "Te luciste: lo resolviste solo y sin errores. Se nota que sabes.",

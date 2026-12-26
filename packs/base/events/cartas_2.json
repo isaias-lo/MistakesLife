@@ -313,6 +313,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.capacitacion.ir",
+        "icono": "📚",
         "tendencia": "jugador.responsabilidad / 3 + jugador.apertura / 4",
         "efectos": [
           "jugador.energia -= 3",
@@ -322,6 +323,7 @@
       },
       {
         "texto": "opcion.carta.capacitacion.descansar",
+        "icono": "🛋️",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.energia += 2",

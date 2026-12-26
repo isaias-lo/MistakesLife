@@ -15,6 +15,7 @@
     "opciones": [
       {
         "texto": "opcion.desalojo.volver_familia",
+        "icono": "🏠",
         "condiciones": "(jugador.madre != nada && jugador.madre.vivo) || (jugador.padre != nada && jugador.padre.vivo)",
         "tendencia": "40 + jugador.amabilidad / 3",
         "efectos": [
@@ -25,6 +26,7 @@
       },
       {
         "texto": "opcion.desalojo.pieza",
+        "icono": "🛏️",
         "condiciones": "jugador.vivienda_forma != 'vivienda.pieza'",
         "tendencia": "30 + jugador.responsabilidad / 3",
         "efectos": [
@@ -35,6 +37,7 @@
       },
       {
         "texto": "opcion.desalojo.allegado",
+        "icono": "🤝",
         "tendencia": "20 + jugador.extraversion / 4",
         "efectos": [
           "jugador.dejar_arriendo()",

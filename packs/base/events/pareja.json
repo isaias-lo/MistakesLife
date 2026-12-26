@@ -15,6 +15,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.conocer.conversar",
+        "icono": "📱",
         "tendencia": "20 + jugador.extraversion / 2",
         "efectos": [
           "persona.carino += 25",
@@ -23,6 +24,7 @@
       },
       {
         "texto": "opcion.pareja.conocer.seguir",
+        "icono": "👋",
         "tendencia": "(100 - jugador.extraversion) / 3"
       }
     ]
@@ -42,6 +44,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.conocer.conversar",
+        "icono": "📱",
         "tendencia": "20 + jugador.extraversion / 2",
         "efectos": [
           "persona.carino += 25",
@@ -50,6 +53,7 @@
       },
       {
         "texto": "opcion.pareja.conocer.seguir",
+        "icono": "👋",
         "tendencia": "(100 - jugador.extraversion) / 3"
       }
     ]
@@ -69,6 +73,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.conocer.conversar",
+        "icono": "📱",
         "tendencia": "25 + jugador.extraversion / 2",
         "efectos": [
           "persona.carino += 25",
@@ -77,6 +82,7 @@
       },
       {
         "texto": "opcion.pareja.conocer.seguir",
+        "icono": "👋",
         "tendencia": "(100 - jugador.extraversion) / 3"
       }
     ]
@@ -95,6 +101,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.conocer.conversar",
+        "icono": "📱",
         "tendencia": "20 + jugador.extraversion / 2",
         "efectos": [
           "persona.carino += 25",
@@ -103,6 +110,7 @@
       },
       {
         "texto": "opcion.pareja.conocer.seguir",
+        "icono": "👋",
         "tendencia": "(100 - jugador.extraversion) / 3"
       }
     ]
@@ -118,6 +126,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.conocer.conversar",
+        "icono": "📱",
         "tendencia": "20 + jugador.extraversion / 2",
         "efectos": [
           "persona.carino += 25",
@@ -126,6 +135,7 @@
       },
       {
         "texto": "opcion.pareja.conocer.seguir",
+        "icono": "👋",
         "tendencia": "(100 - jugador.extraversion) / 3"
       }
     ]

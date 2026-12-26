@@ -161,6 +161,7 @@
     "opciones": [
       {
         "texto": "opcion.cobranza.repactar",
+        "icono": "🏦",
         "condiciones": "jugador.puede_repactar",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
@@ -170,6 +171,7 @@
       },
       {
         "texto": "opcion.cobranza.ignorar",
+        "icono": "📵",
         "tendencia": "100 - jugador.responsabilidad",
         "efectos": [
           "jugador.felicidad -= 3"
@@ -190,6 +192,7 @@
     "opciones": [
       {
         "texto": "opcion.cobranza.repactar",
+        "icono": "🏦",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.repactar()",
@@ -212,6 +215,7 @@
     "opciones": [
       {
         "texto": "opcion.oferta_tarjeta.aceptar",
+        "icono": "💳",
         "tendencia": "30 + jugador.extraversion / 4",
         "efectos": [
           "jugador.pedir_tarjeta()"
@@ -219,6 +223,7 @@
       },
       {
         "texto": "opcion.oferta_tarjeta.rechazar",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad * 0.6"
       }
     ],

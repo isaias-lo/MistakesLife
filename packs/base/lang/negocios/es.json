@@ -4,6 +4,7 @@
   "lugar.negocio": "Tu negocio",
   "evento.futuro.socios": "Llevan tiempo hablando de la idea con {persona}: un negocio propio, a medias. Cada uno pondría un sueldo mínimo para partir. En Chile se puede armar una SpA gratis en Empresa en un Día y dar inicio de actividades en el SII; también se puede partir de palabra, sin papeles.",
   "opcion.futuro.socios.formal": "Armar la empresa en Empresa en un Día y hacerlo bien",
+  "opcion.futuro.socios.formal.corta": "Armar la empresa en regla",
   "opcion.futuro.socios.informal": "Partir de palabra, sin papeles",
   "opcion.futuro.socios.no": "Dejarlo para más adelante",
   "diario.negocio.abrio": "Abrí un negocio con un socio. Pusimos la plata y partimos.",

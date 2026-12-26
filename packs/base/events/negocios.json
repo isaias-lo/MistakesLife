@@ -12,6 +12,7 @@
     "opciones": [
       {
         "texto": "opcion.futuro.socios.formal",
+        "icono": "📝",
         "tendencia": "jugador.responsabilidad / 2 + jugador.apertura / 4",
         "efectos": [
           "jugador.abrir_negocio(precio(sueldo_minimo()), 'formal')",
@@ -20,6 +21,7 @@
       },
       {
         "texto": "opcion.futuro.socios.informal",
+        "icono": "🤝",
         "tendencia": "(100 - jugador.responsabilidad) / 2 + jugador.extraversion / 5",
         "efectos": [
           "jugador.abrir_negocio(precio(sueldo_minimo()), 'informal')",
@@ -28,6 +30,7 @@
       },
       {
         "texto": "opcion.futuro.socios.no",
+        "icono": "⏳",
         "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.apertura) / 3",
         "efectos": [
           "persona.carino -= 1"
@@ -48,6 +51,7 @@
     "opciones": [
       {
         "texto": "opcion.futuro.socios.formal",
+        "icono": "📝",
         "tendencia": "jugador.responsabilidad / 2 + jugador.apertura / 4",
         "efectos": [
           "jugador.abrir_negocio(precio(sueldo_minimo()), 'formal')",
@@ -56,6 +60,7 @@
       },
       {
         "texto": "opcion.futuro.socios.informal",
+        "icono": "🤝",
         "tendencia": "(100 - jugador.responsabilidad) / 2 + jugador.extraversion / 5",
         "efectos": [
           "jugador.abrir_negocio(precio(sueldo_minimo()), 'informal')",
@@ -64,6 +69,7 @@
       },
       {
         "texto": "opcion.futuro.socios.no",
+        "icono": "⏳",
         "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.apertura) / 3",
         "efectos": [
           "persona.carino -= 1"

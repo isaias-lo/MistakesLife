@@ -99,6 +99,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.torpedo_ofrecido.aceptar",
+        "icono": "📜",
         "tendencia": "(100 - jugador.responsabilidad) / 2 + jugador.amabilidad / 5",
         "efectos": [
           "jugador.copiar_en_prueba()",
@@ -107,6 +108,7 @@
       },
       {
         "texto": "opcion.colegio.torpedo_ofrecido.no",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino -= 1"
@@ -114,6 +116,7 @@
       },
       {
         "texto": "opcion.colegio.torpedo_ofrecido.estudiar_juntos",
+        "icono": "📚",
         "tendencia": "jugador.responsabilidad / 3 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.preparar_prueba(1)",
@@ -136,6 +139,7 @@
     "opciones": [
       {
         "texto": "opcion.prueba.pillado_copiando.reconocer",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.respeto += 2",
@@ -146,6 +150,7 @@
       },
       {
         "texto": "opcion.prueba.pillado_copiando.negar",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 2 + jugador.neuroticismo / 5",
         "efectos": [
           "persona.respeto -= 4",
@@ -157,6 +162,7 @@
       },
       {
         "texto": "opcion.prueba.pillado_copiando.pedir_otra",
+        "icono": "📝",
         "tendencia": "jugador.extraversion / 3 + jugador.responsabilidad / 4",
         "efectos": [
           "persona.respeto += 1",
@@ -247,6 +253,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.aviso_asistencia.prometer",
+        "icono": "🤞",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.respeto += 1"
@@ -254,6 +261,7 @@
       },
       {
         "texto": "opcion.colegio.aviso_asistencia.excusa",
+        "icono": "🤒",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "persona.confianza -= 2"
@@ -261,6 +269,7 @@
       },
       {
         "texto": "opcion.colegio.aviso_asistencia.callar",
+        "icono": "🤐",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.felicidad -= 1"

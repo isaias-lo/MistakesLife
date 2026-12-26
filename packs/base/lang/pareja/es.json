@@ -27,6 +27,7 @@
   "evento.pareja.conocer.estudios": "En el campus, {persona} te pide los apuntes de la clase que se perdió. Se quedan conversando en el pasto.",
   "opcion.pareja.conocer.conversar": "Seguir conversando y darle tu número.",
   "opcion.pareja.conocer.seguir": "Despedirte con amabilidad y seguir en lo tuyo.",
+  "opcion.pareja.conocer.seguir.corta": "Despedirte con amabilidad",
   "evento.pareja.te_invita": "{persona} te escribe: «¿Te tinca que salgamos el sábado? Solo nosotros dos».",
   "evento.pareja.te_invita.2": "{persona} vuelve a intentarlo: «Oye, ¿y si vamos al cine esta semana? Me encantaría».",
   "opcion.pareja.te_invita.si": "Decirle que sí.",

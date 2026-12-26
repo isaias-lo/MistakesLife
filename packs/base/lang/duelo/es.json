@@ -27,6 +27,7 @@
 
   "evento.duelo.un_ano": "Hoy se cumple un año desde que murió {persona}.",
   "opcion.duelo.un_ano.cementerio": "Ir al cementerio con la familia y llevarle flores",
+  "opcion.duelo.un_ano.cementerio.corta": "Llevarle flores al cementerio",
   "opcion.duelo.un_ano.en_casa": "Prender una vela en la casa y mirar sus fotos",
   "opcion.duelo.un_ano.pasar": "Dejar pasar el día sin pensar mucho en eso",
   "diario.duelo.un_ano": "Fuimos al cementerio a llevarle flores. Ya no duele como hace un año.",

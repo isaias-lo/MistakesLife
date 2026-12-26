@@ -30,6 +30,7 @@
   "deuda.chile.cae": "Crédito con Aval del Estado (CAE)",
   "deuda.chile.consumo": "Crédito de consumo",
   "opcion.cobranza.repactar": "Vas al banco y repactas: la deuda queda en cuotas nuevas, más largas. Sales de DICOM, pero vas a pagar más intereses.",
+  "opcion.cobranza.repactar.corta": "Repactar en el banco",
   "opcion.cobranza.ignorar": "No contestas. Ya verás cómo pagas.",
   "evento.oferta_tarjeta": "Te llama un ejecutivo del banco: tienes una tarjeta de crédito pre-aprobada, sin costo de mantención el primer año.",
   "opcion.oferta_tarjeta.aceptar": "Aceptas. Te llega la tarjeta a la semana.",

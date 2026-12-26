@@ -59,6 +59,7 @@
     "opciones": [
       {
         "texto": "opcion.vendedor.domingos.aceptar",
+        "icono": "📅",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "persona.respeto += 2",
@@ -68,6 +69,7 @@
       },
       {
         "texto": "opcion.vendedor.domingos.cambiar",
+        "icono": "🔁",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -75,6 +77,7 @@
       },
       {
         "texto": "opcion.vendedor.domingos.reclamar",
+        "icono": "🗣️",
         "tendencia": "(100 - jugador.amabilidad) / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "persona.respeto -= 1",
@@ -100,6 +103,7 @@
     "opciones": [
       {
         "texto": "opcion.vendedor.cierre_dia.atacar",
+        "icono": "📣",
         "tendencia": "jugador.extraversion / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.desempeno += 3",
@@ -109,6 +113,7 @@
       },
       {
         "texto": "opcion.vendedor.cierre_dia.normal",
+        "icono": "🙂",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 1"
@@ -116,6 +121,7 @@
       },
       {
         "texto": "opcion.vendedor.cierre_dia.rendirse",
+        "icono": "📦",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.desempeno -= 2"

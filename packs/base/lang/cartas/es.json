@@ -92,6 +92,7 @@
   "opcion.carta.turno_vuelve.ir_igual": "Le agradeces, pero vas igual.",
   "evento.carta.mudanza_vuelve": "{persona} aparece un sábado con herramientas: viene a devolverte la mano de la mudanza.",
   "opcion.carta.mudanza_vuelve.aceptar": "Aceptas la ayuda y arreglan lo que tenías pendiente.",
+  "opcion.carta.mudanza_vuelve.aceptar.corta": "Aceptar la ayuda",
   "opcion.carta.mudanza_vuelve.no_hace_falta": "Le dices que no hace falta.",
   "evento.carta.curso_vuelve": "Lo que aprendiste en ese curso en línea sirve: en la reunión te piden que lo expliques al equipo.",
   "opcion.carta.curso_vuelve.explicar": "Preparas una presentación corta.",

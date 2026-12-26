@@ -46,6 +46,7 @@
     "opciones": [
       {
         "texto": "opcion.terremoto.mochila",
+        "icono": "🎒",
         "condiciones": "jugador.tiene('mochila_emergencia')",
         "tendencia": "80",
         "efectos": [
@@ -56,6 +57,7 @@
       },
       {
         "texto": "opcion.terremoto.oscuras",
+        "icono": "🌑",
         "condiciones": "jugador.edad >= 12 && !jugador.tiene('mochila_emergencia')",
         "tendencia": "50",
         "efectos": [
@@ -67,6 +69,7 @@
       },
       {
         "texto": "opcion.terremoto.hijos",
+        "icono": "🚪",
         "condiciones": "jugador.hijos_menores > 0",
         "tendencia": "jugador.amabilidad",
         "efectos": [
@@ -77,6 +80,7 @@
       },
       {
         "texto": "opcion.terremoto.nino",
+        "icono": "🫂",
         "condiciones": "jugador.edad < 12",
         "tendencia": "50",
         "efectos": [
@@ -354,6 +358,7 @@
     "opciones": [
       {
         "texto": "opcion.protestas.marchar",
+        "icono": "✊",
         "condiciones": "jugador.amigo != nada",
         "tendencia": "jugador.apertura / 2 + jugador.extraversion / 3",
         "efectos": [
@@ -366,6 +371,7 @@
       },
       {
         "texto": "opcion.protestas.cacerolear",
+        "icono": "🍳",
         "tendencia": "jugador.apertura / 3 + 10",
         "efectos": [
           "jugador.felicidad += 1",
@@ -374,11 +380,13 @@
       },
       {
         "texto": "opcion.protestas.tele",
+        "icono": "📺",
         "tendencia": "(100 - jugador.extraversion) / 3 + 10",
         "efectos": []
       },
       {
         "texto": "opcion.protestas.molesto",
+        "icono": "😤",
         "tendencia": "(100 - jugador.apertura) / 3",
         "efectos": [
           "jugador.felicidad -= 2"
@@ -408,6 +416,7 @@
     "opciones": [
       {
         "texto": "opcion.corte_de_agua.bidones",
+        "icono": "💧",
         "condiciones": "jugador.dinero >= precio(8000)",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
@@ -416,6 +425,7 @@
       },
       {
         "texto": "opcion.corte_de_agua.ollas",
+        "icono": "🍲",
         "tendencia": "40",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -423,6 +433,7 @@
       },
       {
         "texto": "opcion.corte_de_agua.mama",
+        "icono": "🏠",
         "condiciones": "(jugador.vivienda != nada || jugador.casa_propia) && jugador.madre != nada && jugador.madre.vivo",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [

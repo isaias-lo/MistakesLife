@@ -104,6 +104,7 @@
     "opciones": [
       {
         "texto": "opcion.prueba.anunciada_rojo.estudiar",
+        "icono": "📚",
         "regla": "estudiar",
         "tendencia": "jugador.responsabilidad + jugador.neuroticismo / 4",
         "efectos": [
@@ -113,6 +114,7 @@
       },
       {
         "texto": "opcion.prueba.anunciada_rojo.repasar",
+        "icono": "📝",
         "regla": "repasar",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
@@ -121,6 +123,7 @@
       },
       {
         "texto": "opcion.prueba.anunciada_rojo.nada",
+        "icono": "😞",
         "regla": "nada",
         "tendencia": "(100 - jugador.responsabilidad) / 2 + jugador.neuroticismo / 4",
         "efectos": [
