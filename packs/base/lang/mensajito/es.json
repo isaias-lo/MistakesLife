@@ -186,5 +186,11 @@
   "chat.pareja.casa_no.resp.molesto": "Pensé que estábamos en lo mismo.",
   "chat.colega.recorte_paso": "Nos salvamos 😮‍💨 Por fin se acabó lo del recorte. ¿Celebramos con un café?",
   "chat.colega.recorte_paso.resp.dale": "Dale, yo invito",
-  "chat.colega.recorte_paso.resp.uf": "Uf, qué semanas más largas"
+  "chat.colega.recorte_paso.resp.uf": "Uf, qué semanas más largas",
+  "chat.jefe.contrato_renovado": "Buenas noticias: te renovamos el contrato. Sigue así 👍",
+  "chat.jefe.contrato_renovado.resp.gracias": "¡Gracias! Me alegra seguir",
+  "chat.jefe.contrato_renovado.resp.ok": "Perfecto, gracias por avisar",
+  "chat.jefe.contrato_indefinido": "Te cuento que desde este mes tu contrato queda indefinido. Ahora sí eres del equipo 😄",
+  "chat.jefe.contrato_indefinido.resp.gracias": "¡Qué buena noticia, gracias!",
+  "chat.jefe.contrato_indefinido.resp.celebrar": "Esto hay que celebrarlo"
 }

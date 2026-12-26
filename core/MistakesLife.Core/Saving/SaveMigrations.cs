@@ -739,6 +739,10 @@ namespace MistakesLife.Core.Saving
             // 125 → 126 (D8-5b): el tratamiento de fertilidad en curso (Character.FertilityTreatment). Los guardados
             // viejos no tienen tratamiento.
             [125] = save => { },
+
+            // 126 → 127 (paso 1b): el contrato de cada trabajo (Job.ContractSet, ContractEndMonth, ContractRenewals). Los
+            // trabajos guardados se leen con el contrato ya decidido e indefinido, como eran todos antes.
+            [126] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

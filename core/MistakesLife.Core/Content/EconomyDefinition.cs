@@ -73,6 +73,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("busqueda_trabajo")]
         public JobSearchDefinition? JobSearch { get; set; }
 
+        /// <summary>Los contratos a plazo fijo del país (paso 1b), o null si todo contrato es indefinido.</summary>
+        [JsonProperty("contratos")]
+        public FixedTermContractsDefinition? Contracts { get; set; }
+
         /// <summary>Las vacaciones legales de quien trabaja con contrato, o null si el país no las tiene cargadas.</summary>
         [JsonProperty("vacaciones")]
         public VacationsDefinition? Vacations { get; set; }
