@@ -91,6 +91,14 @@ namespace MistakesLife.Core.Content
         public bool IsOccupation => Occupation != null;
 
         /// <summary>
+        /// Si los contratos de esta carrera son por obra y sus propios eventos los terminan (el maestro
+        /// de la construcción: "fin de obra"). Así el plazo fijo del país (<see cref="FixedTermContractsDefinition"/>)
+        /// no se le suma encima.
+        /// </summary>
+        [JsonProperty("contrato_por_obra")]
+        public bool ContractByWork { get; set; }
+
+        /// <summary>
         /// El ícono de la carrera o del oficio: un emoji (por ejemplo "💻"), para reconocerlo de
         /// un vistazo en el portal de empleo, en Trabajo y en tu gente (D15-3d). Cada área puede
         /// traer el suyo. Unity lo dibuja con su imagen de Resources/Iconos.

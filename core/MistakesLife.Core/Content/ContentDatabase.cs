@@ -38,6 +38,7 @@ namespace MistakesLife.Core.Content
         private readonly List<CommuneHealthDefinition> _communeHealth = new List<CommuneHealthDefinition>();
         private readonly List<SickLeaveRulesDefinition> _sickLeaveRules = new List<SickLeaveRulesDefinition>();
         private readonly List<TherapyRulesDefinition> _therapyRules = new List<TherapyRulesDefinition>();
+        private readonly List<FertilityCareDefinition> _fertilityCare = new List<FertilityCareDefinition>();
         private readonly List<DisabilityRulesDefinition> _disabilityRules = new List<DisabilityRulesDefinition>();
         private readonly List<MedicineDefinition> _medicines = new List<MedicineDefinition>();
         private readonly Dictionary<string, List<MailDefinition>> _mailsByJournal = new Dictionary<string, List<MailDefinition>>(StringComparer.Ordinal);
@@ -171,6 +172,9 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Cómo funciona la terapia con psicóloga en ese país (D8-4a), o null si su paquete no la trae.</summary>
         public TherapyRulesDefinition? TherapyRules(string countryId) => _therapyRules.Find(r => r.CountryId == countryId);
+
+        /// <summary>Los tratamientos de fertilidad de un país (D8-5b), o null.</summary>
+        public FertilityCareDefinition? FertilityCare(string countryId) => _fertilityCare.Find(r => r.CountryId == countryId);
 
         /// <summary>Cómo funciona la pensión de invalidez en ese país (D8-3a), o null si su paquete no la trae.</summary>
         public DisabilityRulesDefinition? DisabilityRules(string countryId) => _disabilityRules.Find(r => r.CountryId == countryId);
@@ -693,6 +697,19 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            if (file.FertilityCare != null)
+            {
+                file.FertilityCare.PackId = packId;
+                if (_fertilityCare.Any(r => r.PackId == packId))
+                {
+                    _errors.Add(new ContentError(sourceName, "el paquete ya tiene sus tratamientos de fertilidad."));
+                }
+                else
+                {
+                    _fertilityCare.Add(file.FertilityCare);
+                }
+            }
+
             if (file.Therapy != null)
             {
                 file.Therapy.PackId = packId;
@@ -1090,6 +1107,12 @@ namespace MistakesLife.Core.Content
             {
                 rules.CountryId = countryOfPack.TryGetValue(rules.PackId, out string? countryId) ? countryId : null;
                 ValidateTherapyRules(rules);
+            }
+
+            foreach (FertilityCareDefinition care in _fertilityCare)
+            {
+                care.CountryId = countryOfPack.TryGetValue(care.PackId, out string? careCountry) ? careCountry : null;
+                ValidateFertilityCare(care);
             }
 
             foreach (MedicineDefinition medicine in _medicines)
@@ -1981,6 +2004,11 @@ namespace MistakesLife.Core.Content
                 if (country.Economy.Vacations != null)
                 {
                     ValidateVacations($"{where}, economia.vacaciones", country.Economy.Vacations);
+                }
+
+                if (country.Economy.Contracts != null)
+                {
+                    ValidateContracts($"{where}, economia.contratos", country.Economy.Contracts);
                 }
 
                 if (country.Economy.UnemploymentInsurance != null)
@@ -2891,6 +2919,26 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        private void ValidateContracts(string where, FixedTermContractsDefinition contracts)
+        {
+            if (contracts.YoungShare < 0 || contracts.YoungShare > 1 || contracts.Share < 0 || contracts.Share > 1)
+            {
+                _errors.Add(new ContentError(where, "las proporciones de plazo fijo van entre 0 y 1."));
+            }
+
+            if (contracts.Months.Count == 0 || contracts.Months.Any(m => m <= 0) || contracts.YoungMonths.Any(m => m <= 0) || contracts.MaxRenewals < 0)
+            {
+                _errors.Add(new ContentError(where, "necesita al menos un largo en meses (positivo) y renovaciones_maximas no puede ser negativo."));
+            }
+
+            if (contracts.Renewal.Count == 0 || contracts.Renewal[contracts.Renewal.Count - 1].PerformanceBelow != null
+                || contracts.Renewal.Take(contracts.Renewal.Count - 1).Any(b => b.PerformanceBelow == null)
+                || contracts.Renewal.Any(b => b.Probability < 0 || b.Probability > 1))
+            {
+                _errors.Add(new ContentError(where, "renovar necesita tramos con probabilidad entre 0 y 1; solo el último va sin desempeno_menor_a."));
+            }
+        }
+
         private void ValidateJobSearch(string where, JobSearchDefinition search)
         {
             if (search.Methods.Count == 0)
@@ -3318,6 +3366,15 @@ namespace MistakesLife.Core.Content
                 yield return new KeyValuePair<string, string>(Devices.AppStoreRules.PermissionNoJournal, "núcleo (Vitrina)");
                 yield return new KeyValuePair<string, string>(Devices.AppStoreRules.FakeStolenJournal, "núcleo (Vitrina)");
                 yield return new KeyValuePair<string, string>(Devices.AppStoreRules.FakeWarnedJournal, "núcleo (Vitrina)");
+            }
+
+            foreach (FertilityCareDefinition care in _fertilityCare)
+            {
+                // Fertilidad 5b: los exámenes, los caminos (con su detalle) y los intentos.
+                foreach (string key in Health.FertilityTreatmentRules.TextKeys.Concat(care.Paths.SelectMany(p => new[] { p.Id, p.Id + ".detalle" })))
+                {
+                    yield return new KeyValuePair<string, string>(key, "núcleo (tratamiento de fertilidad)");
+                }
             }
 
             if (Fertility != null)
@@ -4682,6 +4739,45 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        private void ValidateFertilityCare(FertilityCareDefinition care)
+        {
+            string where = "tratamiento_fertilidad del paquete " + care.PackId;
+            if (care.CountryId == null)
+            {
+                _errors.Add(new ContentError(where, "los tratamientos de fertilidad van en el paquete de un país."));
+            }
+
+            if (care.Paths.Count == 0 || care.InseminationSuccess.Count == 0 || care.InVitroSuccess.Count == 0)
+            {
+                _errors.Add(new ContentError(where, "faltan caminos o las tablas exito_inseminacion y exito_in_vitro."));
+            }
+
+            foreach (FertilityAgeRate rate in care.InseminationSuccess.Concat(care.InVitroSuccess).Where(r => r.Value < 0 || r.Value > 1))
+            {
+                _errors.Add(new ContentError(where, $"la probabilidad hasta los {rate.UpToAge} años va entre 0 y 1."));
+            }
+
+            foreach (FertilityPathDefinition path in care.Paths)
+            {
+                string pathWhere = $"{where} [{path.Id}]";
+                CheckId(pathWhere, path.Id, "tratamiento.");
+                if (path.Price < 0 || path.WaitMonths < 1)
+                {
+                    _errors.Add(new ContentError(pathWhere, "el precio no es negativo y espera_meses es al menos 1."));
+                }
+
+                if (path.Technique != Health.FertilityTreatmentRules.Insemination && path.Technique != Health.FertilityTreatmentRules.InVitro)
+                {
+                    _errors.Add(new ContentError(pathWhere, $"tecnica es '{Health.FertilityTreatmentRules.Insemination}' o '{Health.FertilityTreatmentRules.InVitro}'."));
+                }
+
+                if (!string.IsNullOrWhiteSpace(path.When))
+                {
+                    path.CompiledWhen = CompileCondition(pathWhere, path.When!);
+                }
+            }
+        }
+
         private void ValidateTherapyRules(TherapyRulesDefinition rules)
         {
             string where = "terapia del paquete " + rules.PackId;
@@ -5454,7 +5550,7 @@ namespace MistakesLife.Core.Content
                 int? day = ParseDayMonth(ev.Date);
                 if (day == null)
                 {
-                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.NightDate}\", \"{EventDefinition.FlechazoDate}\", \"{EventDefinition.JobMeetingDate}\", \"{EventDefinition.WillDate}\" o \"{EventDefinition.PregnancyDate}\"."));
+                    _errors.Add(new ContentError(where, $"fecha '{ev.Date}' no se entiende: usa día-mes, por ejemplo \"24-12\", o \"{EventDefinition.BirthdayDate}\", \"{EventDefinition.AppointmentDate}\", \"{EventDefinition.HouseVisitDate}\", \"{EventDefinition.MortgageDate}\", \"{EventDefinition.PaperworkDate}\", \"{EventDefinition.SickLeaveRejectedDate}\", \"{EventDefinition.DisabilityDate}\", \"{EventDefinition.NightDate}\", \"{EventDefinition.FlechazoDate}\", \"{EventDefinition.JobMeetingDate}\", \"{EventDefinition.WillDate}\", \"{EventDefinition.PregnancyDate}\" o \"{EventDefinition.TreatmentDate}\"."));
                 }
 
                 ev.FixedDayOfYear = day;

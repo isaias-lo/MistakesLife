@@ -670,6 +670,7 @@ El jugador ahorra en su banco, en la pestaña "Ahorro": abre metas, guarda plata
 - Los efectos en el empleo los ponen los eventos del país, con condiciones sobre `mundo.ciclo` (por ejemplo, despidos solo en recesión o crisis).
 - Con `quiebras` (opcional, por defecto 1), la fase multiplica las quiebras de empresas del país (2 = el doble que en un año normal).
 - Con `contratacion` (opcional, por defecto 1), la fase multiplica las llamadas a entrevista de quienes buscan trabajo (0.6 = 40 % menos).
+- Con `renovacion` (opcional, por defecto 1), la fase multiplica la probabilidad de que te renueven un plazo fijo al vencer (ver `economia.contratos`).
 - Opcional: un país sin `ciclo` no tiene crisis.
 
 #### Deudas (`economia.deudas`)
@@ -777,6 +778,33 @@ Quien trabaja con contrato gana sus días de vacaciones mes a mes (`sistema.vaca
 - `acumula_maximo_anos`: cuántos años de días se pueden juntar; lo que pasa de ahí se pierde.
 - Al salir se paga cada día ganado como `dias_pagados_por_dia` días de sueldo, y un día de sueldo es el sueldo mensual / `divisor_dia` (Argentina: 25 y 1).
 - Opcional: en un país sin `vacaciones`, nadie gana días.
+
+#### Contratos a plazo fijo (`economia.contratos`, paso 1b de "el jugador decide")
+
+Al entrar a un trabajo con contrato, `sistema.contratos` decide una sola vez si es indefinido o a plazo fijo (solo para el jugador). Al empezar cada mes revisa si el plazo fijo venció: te renuevan o no según tu desempeño y la fase de la economía, y deja una marca que leen los momentos de `empleo.json` (`contrato.renovado`, `contrato.indefinido` o `contrato.no_renovado`). Un mes antes, `jugador.meses_para_fin_contrato == 1` abre el aviso.
+
+```json
+"contratos": {
+  "edad_joven": 25,
+  "proporcion_plazo_fijo_joven": 0.85,
+  "proporcion_plazo_fijo": 0.15,
+  "meses": [3, 6, 6, 12],
+  "meses_joven": [3, 3, 6],
+  "renovaciones_maximas": 1,
+  "renovar": [
+    { "desempeno_menor_a": 45, "probabilidad": 0.2 },
+    { "desempeno_menor_a": 75, "probabilidad": 0.4 },
+    { "probabilidad": 0.8 }
+  ]
+}
+```
+
+- `proporcion_plazo_fijo_joven` (antes de `edad_joven`) y `proporcion_plazo_fijo`: qué parte de los contratos nuevos son a plazo fijo.
+- `meses`: los largos posibles; se elige uno al azar al firmar y en cada renovación (repetir un número lo hace más común). `meses_joven` (opcional): los de antes de `edad_joven`, que suelen ser más cortos.
+- `renovaciones_maximas`: cuántas renovaciones a plazo fijo deja la ley; la siguiente ya es indefinido (Chile: 1, art. 159 N° 4).
+- `renovar`: tramos por desempeño; vale el primero cuyo `desempeno_menor_a` sea mayor que tu desempeño, y el último va sin él. La fase del ciclo la multiplica por su `renovacion`.
+- Una carrera con `"contrato_por_obra": true` (el maestro) termina sus contratos con sus propios momentos y no lleva plazo fijo.
+- Opcional: en un país sin `contratos`, todo contrato es indefinido.
 
 #### Negocios entre socios (`economia.negocios`, rediseño R6d2)
 
@@ -920,6 +948,7 @@ Cada paquete de carrera tiene un `career.json` con sus **niveles de estudio**. E
 |---|---|
 | `id` | Empieza con `carrera.`; es también la clave de su nombre en `lang/` |
 | `lugar_de_trabajo` | Opcional. Cómo se dibuja donde trabaja quien tiene el título: `lugar_trabajo.oficina_abierta` (mesas compartidas con pantallas), `lugar_trabajo.oficina_cubiculos` (cubículos y archivadores), `lugar_trabajo.consulta` (sillones frente a frente), `lugar_trabajo.tienda` (vitrina, percheros y caja), `lugar_trabajo.restoran` (barra y mesas puestas) o `lugar_trabajo.obra` (andamio, betonera y ladrillos). Sin él, una oficina común. Un tipo nuevo hay que dibujarlo en Unity |
+| `contrato_por_obra` | Opcional. `true` si sus contratos son por obra y los terminan sus propios momentos (el maestro): no lleva el plazo fijo del país |
 | `marca_trabajo` | Opcional. Marca que recibe quien entra a trabajar en esta carrera al aceptar una oferta (por ejemplo `trabaja_software`), para los eventos de la carrera |
 | `nombres_empresa` | Opcional. Claves de texto (empiezan con `empresa.`) para los nombres de las empresas de esta carrera. Cada empresa nueva toma uno que no use otra empresa abierta. Ver `economia.empresas` en country.json |
 | `niveles[].id` | Empieza con el id de la carrera + `.nivel.`. Su texto es la opción ("Analista programador en un instituto…") y `<id>.titulo` el nombre del título |
@@ -1408,6 +1437,7 @@ Un hijo nunca aparece de la nada (regla de Isaias del 21-12-2026). Las reglas va
 - Condiciones: `jugador.embarazo`, `jugador.embarazo_buscado`, `jugador.lleva_embarazo` (si se embarazó el jugador y no su pareja), `jugador.embarazo_decidido`, `jugador.meses_buscando` y `jugador.semanas_desde_perdida` (o `nada`). Con 12 meses buscando sale `evento.embarazo.un_ano_buscando` (seguir, ir a la médica: marca `fertilidad.consultar` para los caminos de D8-5b, o una pausa).
 - "¿Te cuidas?" (idea H): el momento `evento.pareja.te_cuidas` sale una vez por pareja, a las dos semanas de salir o pololear, con `jugador.cuidarse('condon' | 'almacen' | 'natural')`. Con `natural` se anota la fecha (es una sola noche: después la pareja se cuida como la mayoría, con `falla_metodo_anual`) (`jugador.semanas_sin_condon`, o `nada`) y, si son hombre y mujer, esa noche puede haber embarazo (`una_noche` × `por_mes`). `jugador.pregunto_cuidarse` dice si con su pareja de hoy ya respondieron. Los contagios (clamidia, gonorrea, sífilis) son diagnósticos con la causa `causa.sin_condon`; sus momentos de síntomas van en el paquete del país.
 - Nombre y apellido (idea K): `jugador.dar_a_luz('mama' | 'papa')` elige qué apellido va primero la primera vez con ese papá o mamá; después queda ese orden para todos sus hijos (`jugador.apellido_elegido`). El momento `evento.nace_hijo.apellido` pregunta; `evento.nace_hijo` sale cuando ya está elegido. El nombre se cambia con `LifeSession.NameChild(hijo, nombre)` en sus primeras 4 semanas (pantalla en D8-5c).
+- Tratamientos (D8-5b): un país trae `"tratamiento_fertilidad"` en un archivo `salud/` con `caminos` (`id` con `tratamiento.`, `pide`, `precio` por intento, `espera_meses`, `tecnica` `inseminacion` o `in_vitro`, `lugar`) y las tablas por edad `exito_inseminacion` y `exito_in_vitro`. `jugador.examenes_fertilidad()` hace los exámenes (`jugador.fertilidad_examinada`, `jugador.hallazgo_fertilidad`: `normal`, `ovulos`, `semen`, `los_dos` o `sin_causa`, según la marca `fertilidad.dificil`); `jugador.empezar_tratamiento(camino)` paga el primer intento y lo agenda tras la espera (`jugador.puede_tratamiento(camino)`, `jugador.tratamiento`, `jugador.intentos_tratamiento`). Cada mes, si llegó la fecha, el intento resulta (empieza el embarazo buscado) o no: entonces el paso `jugador.tratamiento_paso == 'negativo'` es un momento con `"fecha": "tratamiento"` donde se elige `jugador.reintentar_tratamiento()` (paga otro) o `jugador.dejar_tratamiento()`. Dejar de buscar también termina el tratamiento. Diario: `diario.fertilidad.hallazgo.<hallazgo>`, `.tratamiento`, `.intento_negativo`, `.dejar_tratamiento`.
 - Diario: `diario.embarazo.positivo`, `.no_buscado`, `.tener`, `.adopcion`, `.interrumpido`, `.perdida`, `.dio_en_adopcion`, `diario.fertilidad.consultar`, y al nacer `diario.nace_hijo` / `diario.nace_hija`.
 
 ### Licencias médicas (D8-2a)
@@ -2112,6 +2142,8 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.vecinos`, `jugador.denuncias_comuna` | Cuántos vecinos con nombre tiene (0 si no arrienda) y los delitos de mayor connotación social denunciados al año por cada 100 mil habitantes en su comuna (de la `ficha` de la comuna; 0 si no tiene el dato) |
 | `jugador.publicar_aviso_roomie()`, `jugador.espera_aviso_roomie`, `jugador.aceptar_roomie()`, `persona.puede_ser_tu_roomie`, `persona.llego_por_aviso` | Roomies desconocidos (D7a-2b): publica "busco roomie" si le sobra una pieza (a las `semanas_aviso_roomie` le escriben `respuestas_aviso_roomie` personas que no conoce, con la parte real de morosos en DICOM); si espera respuestas; la persona del evento (con `respondio_aviso`) se viene a vivir con él si cabe y le alcanza; si esa persona respondió su aviso y puede venirse; y si ese roomie llegó por aviso (solo efectos los que terminan en `()`) |
 | `jugador.meses_en_trabajo` | Meses con el empleador actual (la antigüedad; sigue al ascender en la misma empresa) |
+| `jugador.contrato` | `'plazo_fijo'` o `'indefinido'` si trabaja con contrato; `nada` a honorarios, informal o sin trabajo (paso 1b) |
+| `jugador.meses_para_fin_contrato` | Meses que le quedan a su plazo fijo (0 si vence este mes); -1 sin plazo fijo |
 | `jugador.ultimo_sueldo`, `jugador.meses_ultimo_trabajo`, `jugador.tipo_ultimo_trabajo` | El sueldo bruto, la antigüedad y el tipo (`'dependiente'`...) del último trabajo que dejó: sirven para el finiquito o una demanda después de un despido |
 | `jugador.herencia_pendiente`, `jugador.recibir_herencia()` | Lo heredado que espera un trámite (a precios de hoy), y el efecto que lo entrega |
 | `jugador.desempeno` | Qué tan bien trabaja, 0 a 100. Se puede cambiar en cualquier trabajo (`jugador.desempeno += 5`); en un trabajo de su carrera cuenta para ascender |

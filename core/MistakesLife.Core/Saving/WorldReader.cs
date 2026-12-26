@@ -447,6 +447,16 @@ namespace MistakesLife.Core.Saving
             character.TryingSince = d.TryingSinceWeek.HasValue ? Date(d.TryingSinceWeek.Value) : (GameDate?)null;
             character.LastPregnancyLoss = d.LastPregnancyLossWeek.HasValue ? Date(d.LastPregnancyLossWeek.Value) : (GameDate?)null;
             character.LastUnprotected = d.LastUnprotectedWeek.HasValue ? Date(d.LastUnprotectedWeek.Value) : (GameDate?)null;
+            if (d.FertilityTreatment != null)
+            {
+                FertilityTreatmentData treatment = d.FertilityTreatment;
+                character.FertilityTreatment = new FertilityTreatment(treatment.PathId, Date(treatment.StartedWeek))
+                {
+                    NextAttempt = treatment.NextAttemptWeek.HasValue ? Date(treatment.NextAttemptWeek.Value) : (GameDate?)null,
+                    Attempts = treatment.Attempts,
+                    Failed = treatment.Failed,
+                };
+            }
             character.NightStep = d.NightStep ?? string.Empty;
             character.NightRide = d.NightRide ?? string.Empty;
             character.LandlordReview = d.LandlordReview ?? string.Empty;
@@ -1382,6 +1392,9 @@ namespace MistakesLife.Core.Saving
             job.LeavingWeek = data.LeavingWeek;
             job.CompanyId = data.CompanyId;
             job.HalfTime = data.HalfTime;
+            job.ContractSet = !data.ContractPending;
+            job.ContractEndMonth = data.ContractEndMonth;
+            job.ContractRenewals = data.ContractRenewals;
             foreach (WorkTaskData task in data.Tasks ?? new System.Collections.Generic.List<WorkTaskData>())
             {
                 job.Tasks.Add(new Work.WorkTask(task.Id, task.DueWeek) { Postponed = task.Postponed, Result = task.Result });

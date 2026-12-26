@@ -15,7 +15,7 @@ namespace MistakesLife.Core.Events
     /// estudia, nivel_estudio, institucion, semestres_aprobados, semestres_carrera, titulado,
     /// pareja, hijos, adoptado, dinero, trabaja, tipo_trabajo, sueldo, sueldo_liquido,
     /// declaracion_pendiente, declaracion_saldo, hijos_menores, hijos_en_casa, hijos_con_otro,
-    /// hijos_a_cargo, hijos_por_acordar, coprogenitor, gastos, meses_en_rojo, meses_en_trabajo,
+    /// hijos_a_cargo, hijos_por_acordar, coprogenitor, gastos, meses_en_rojo, meses_en_trabajo, contrato, meses_para_fin_contrato,
     /// ultimo_sueldo, meses_ultimo_trabajo, tipo_ultimo_trabajo, herencia_pendiente, recuerdo_heredado, testamento_forma, tiene_testamento,
     /// vivienda, vivienda_forma (pieza, departamento o casa: la vivienda genérica a la que se parece), arriendo, meses_contrato, cuentas_incluidas, compra,
     /// fondo_pension, pension_estimada, meses_cotizados, jubilado, pension, pension_universal,
@@ -285,6 +285,17 @@ namespace MistakesLife.Core.Events
                     return TextOrNull(_character.Pregnancy?.Decision);
                 case "meses_buscando":
                     return Value.FromNumber(MistakesLife.Core.Health.FertilityRules.MonthsTrying(((EventScope)scope).World, _character));
+                case "fertilidad_examinada":
+                    // D8-5b: si ya se hicieron los exámenes de fertilidad con su médica.
+                    return Value.FromBool(_character.HasFlag(MistakesLife.Core.Health.FertilityTreatmentRules.ExaminedFlag));
+                case "hallazgo_fertilidad":
+                    return TextOrNull(MistakesLife.Core.Health.FertilityTreatmentRules.Finding(_character));
+                case "tratamiento":
+                    return TextOrNull(_character.FertilityTreatment?.PathId);
+                case "tratamiento_paso":
+                    return Value.FromText(MistakesLife.Core.Health.FertilityTreatmentRules.Step(_character));
+                case "intentos_tratamiento":
+                    return Value.FromNumber(_character.FertilityTreatment?.Attempts ?? 0);
                 case "pregunto_cuidarse":
                     // D8-5a: si con su pareja de hoy ya respondieron "¿Te cuidas?".
                     return Value.FromBool(MistakesLife.Core.Health.FertilityRules.AskedToCare(((EventScope)scope).World, _character));
@@ -550,6 +561,12 @@ namespace MistakesLife.Core.Events
                     return Value.FromBool(_character.AgeInWeeks(((EventScope)scope).World.Date) % Time.GameDate.WeeksPerYear == 0);
                 case "meses_en_trabajo":
                     return Value.FromNumber(_character.Job?.MonthsInJob ?? 0);
+                case "contrato":
+                    // Paso 1b: 'plazo_fijo' o 'indefinido' con contrato; nada a honorarios, informal o sin trabajo.
+                    return _character.Job == null || _character.Job.Kind != Economy.JobKind.Employee ? Value.Null
+                        : Value.FromText(_character.Job.IsFixedTerm ? "plazo_fijo" : "indefinido");
+                case "meses_para_fin_contrato":
+                    return Value.FromNumber(Work.ContractRules.MonthsLeft(_character.Job) ?? -1);
                 case "ultimo_sueldo":
                     return Value.FromNumber((double)(_character.LastJob?.Salary ?? 0));
                 case "meses_ultimo_trabajo":
@@ -1663,6 +1680,40 @@ namespace MistakesLife.Core.Events
                         MistakesLife.Core.Health.FertilityRules.GiveBirth(((EventScope)scope).World, ((EventScope)scope).Content, _character, surnameOrder);
                     }
 
+                    return Value.Null;
+                case "examenes_fertilidad":
+                    // D8-5b: los exámenes de los dos; la médica nombra lo que encontró (jugador.hallazgo_fertilidad).
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.examenes_fertilidad");
+                    MistakesLife.Core.Health.FertilityTreatmentRules.Examine(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "empezar_tratamiento":
+                    string pathId = EventScope.SingleText("jugador." + method, args);
+                    ((EventScope)scope).RequireWritable("jugador.empezar_tratamiento");
+                    if (MistakesLife.Core.Health.FertilityRules.Carrier(((EventScope)scope).World, _character) == null)
+                    {
+                        // El momento se vive al cierre del período: si ya terminaron, no hay tratamiento que empezar.
+                        return Value.Null;
+                    }
+
+                    MistakesLife.Core.Health.FertilityTreatmentRules.Start(((EventScope)scope).World, ((EventScope)scope).Content, _character, pathId);
+                    return Value.Null;
+                case "puede_tratamiento":
+                    string askedPath = EventScope.SingleText("jugador." + method, args);
+                    return Value.FromBool(MistakesLife.Core.Health.FertilityTreatmentRules.Paths(((EventScope)scope).World, ((EventScope)scope).Content, _character).Any(p => p.Id == askedPath));
+                case "reintentar_tratamiento":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.reintentar_tratamiento");
+                    if (_character.FertilityTreatment != null)
+                    {
+                        MistakesLife.Core.Health.FertilityTreatmentRules.Retry(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    }
+
+                    return Value.Null;
+                case "dejar_tratamiento":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.dejar_tratamiento");
+                    MistakesLife.Core.Health.FertilityTreatmentRules.Stop(((EventScope)scope).World, _character);
                     return Value.Null;
                 case "cuidarse":
                     // D8-5a "¿Te cuidas?": 'condon', 'almacen' o 'natural' con su pareja de hoy.
@@ -3332,6 +3383,7 @@ namespace MistakesLife.Core.Events
             {
                 // Un ascenso o un cambio de cargo en la misma empresa no borra la antigüedad.
                 job.MonthsInJob = previous.MonthsInJob;
+                job.KeepContractOf(previous);
             }
         }
 
