@@ -184,7 +184,9 @@ namespace MistakesLife.Core.Tests
         [Trait(TestKinds.Name, TestKinds.ManyLives)]
         public void EventosDeFamiliaDeChile_EnMuchasVidas_DanHijosYParejasRazonables()
         {
-            int lives = 80, withChildren = 0, totalChildren = 0;
+            // 160 vidas: con 80, un momento nuevo que cambia el camino de algunas vidas movía el promedio
+            // hasta 0,2 hijos por vida solo por azar (26-12-2026: 0,825 en las vidas 1 a 80 y 0,99 en las 81 a 160).
+            int lives = 160, withChildren = 0, totalChildren = 0;
             for (ulong seed = 1; seed <= (ulong)lives; seed++)
             {
                 var session = new LifeSession(RepoPacks.Content, seed);
