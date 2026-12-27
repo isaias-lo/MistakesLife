@@ -134,7 +134,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Tu cara en un círculo con anillo amarillo (lo tuyo).</summary>
-        public static RawImage PortraitImage(Transform parent, Texture texture, float size)
+        public static RawImage PortraitImage(Transform parent, Texture? texture, float size)
         {
             RectTransform ring = UiFactory.Child(parent, "Retrato");
             Image ringImage = ring.gameObject.AddComponent<Image>();

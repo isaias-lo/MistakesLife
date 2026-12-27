@@ -3822,6 +3822,11 @@ namespace MistakesLife.Unity
                 stillImage.gameObject.SetActive(true);
             }
 
+            if (caption.Length == 0)
+            {
+                return rect;
+            }
+
             RectTransform tag = UiFactory.Child(rect, "Leyenda");
             Vector2 corner = captionBottomRight ? new Vector2(1f, 0f) : new Vector2(0f, 1f);
             tag.anchorMin = tag.anchorMax = tag.pivot = corner;

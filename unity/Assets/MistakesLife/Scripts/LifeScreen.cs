@@ -283,7 +283,10 @@ namespace MistakesLife.Unity
                     FromEighteenChosen = StartLifeFromEighteen,
                     ContinueChosen = Refresh,
                     HelpChosen = () => _tutorial!.Show(),
-                    CurrentLife = () => _presenter?.Snapshot(),
+                    Cover = () => _presenter?.Cover(),
+                    CoverFace = PhotoForCover,
+                    HomeShown = ShowHomeOnCover,
+                    HomeHidden = HideHomeOnCover,
                 };
                 _tutorial = new Tutorial(_safe, _content);
                 BuildSettings(_content);
@@ -300,11 +303,14 @@ namespace MistakesLife.Unity
                     return;
                 }
 
-                ShowMenu();
-                if (!Settings.FirstTimeDone)
+                if (Settings.FirstTimeDone)
                 {
-                    // La primera vez (idea 37): idioma, 18+ y "¿Cómo lees mejor?", encima de la portada.
-                    new FirstTimeScreen(_safe, _content).Show();
+                    ShowMenu();
+                }
+                else
+                {
+                    // La primera vez: el barrio en 3D desde el primer segundo, y encima 18+ y "¿Cómo lees mejor?".
+                    new FirstTimeScreen(_safe, _content) { Done = ShowMenu }.Show();
                 }
             }
             catch (System.Exception ex)
@@ -414,7 +420,11 @@ namespace MistakesLife.Unity
                 LifeChosen = StartLife,
                 FromEighteenChosen = StartLifeFromEighteen,
                 ContinueChosen = Refresh,
-                CurrentLife = () => _presenter?.Snapshot(),
+                Cover = () => _presenter?.Cover(),
+                CoverFace = PhotoForCover,
+                HomeShown = ShowHomeOnCover,
+                HomeHidden = HideHomeOnCover,
+                IsNight = () => !Theme.LightMode,
             };
             _tutorial = new Tutorial(_safe, content);
             BuildSettings(content);
