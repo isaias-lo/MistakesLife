@@ -97,6 +97,7 @@
     "opciones": [
       {
         "texto": "opcion.maestro.trato.aceptar",
+        "icono": "⚡",
         "tendencia": "jugador.responsabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
           "jugador.desempeno += 5",
@@ -105,6 +106,7 @@
       },
       {
         "texto": "opcion.maestro.trato.medido",
+        "icono": "🧱",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.desempeno += 2"
@@ -112,6 +114,7 @@
       },
       {
         "texto": "opcion.maestro.trato.dia",
+        "icono": "📅",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": []
       }
@@ -128,6 +131,7 @@
     "opciones": [
       {
         "texto": "opcion.maestro.arnes.decirle",
+        "icono": "🦺",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.carino += 2",
@@ -136,6 +140,7 @@
       },
       {
         "texto": "opcion.maestro.arnes.prevencionista",
+        "icono": "📢",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "persona.carino -= 3",
@@ -144,6 +149,7 @@
       },
       {
         "texto": "opcion.maestro.arnes.nada",
+        "icono": "🤷",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "persona.carino += 1",
@@ -198,6 +204,7 @@
     "opciones": [
       {
         "texto": "opcion.maestro.espalda.mutual",
+        "icono": "🏥",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.salud += 1",
@@ -207,6 +214,7 @@
       },
       {
         "texto": "opcion.maestro.espalda.aguantar",
+        "icono": "💊",
         "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.salud -= 4",
@@ -215,6 +223,7 @@
       },
       {
         "texto": "opcion.maestro.espalda.casa",
+        "icono": "🏠",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": [
           "jugador.salud -= 1",
@@ -238,6 +247,7 @@
     "opciones": [
       {
         "texto": "opcion.maestro.fin_de_obra.seguir",
+        "icono": "🏗️",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.dinero += si(jugador.pais == 'pais.chile', jugador.sueldo * jugador.meses_en_trabajo * 2.5 / 30, si(jugador.meses_en_trabajo <= 12, jugador.sueldo * jugador.meses_en_trabajo * 0.12, jugador.sueldo * (1.44 + (jugador.meses_en_trabajo - 12) * 0.08)))",
@@ -247,6 +257,7 @@
       },
       {
         "texto": "opcion.maestro.fin_de_obra.buscar",
+        "icono": "🔎",
         "tendencia": "jugador.apertura / 3 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.dejar_trabajo()",

@@ -166,6 +166,7 @@
     "opciones": [
       {
         "texto": "opcion.negocio.mal_mes.aguantar",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad / 2 + (100 - jugador.neuroticismo) / 4",
         "efectos": [
           "jugador.felicidad -= 2",
@@ -174,6 +175,7 @@
       },
       {
         "texto": "opcion.negocio.mal_mes.cerrar",
+        "icono": "🚪",
         "tendencia": "jugador.neuroticismo / 2 + (100 - jugador.apertura) / 4",
         "efectos": [
           "jugador.cerrar_negocio()",
@@ -195,6 +197,7 @@
     "opciones": [
       {
         "texto": "opcion.negocio.cerrar.acuerdo",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.cerrar_negocio()",
@@ -203,6 +206,7 @@
       },
       {
         "texto": "opcion.negocio.cerrar.no",
+        "icono": "🔁",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "jugador.felicidad -= 1"

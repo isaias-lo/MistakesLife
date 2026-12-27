@@ -67,6 +67,7 @@
   "evento.chile.fiesta_ruidos": "Son las dos de la mañana y la fiesta en tu casa está en lo mejor. Un vecino golpea la pared.",
   "opcion.chile.fiesta_ruidos.bajar": "Bajar la música y despedir a todos",
   "opcion.chile.fiesta_ruidos.seguir": "Subirle: es sábado (llegan Carabineros con un parte por ruidos molestos)",
+  "opcion.chile.fiesta_ruidos.seguir.corta": "Subirle: es sábado",
 
   "evento.chile.tomar_en_la_calle": "{persona} propone comprar unas cervezas y tomárselas en la plaza.",
   "opcion.chile.tomar_en_la_calle.bar": "Mejor a un bar",

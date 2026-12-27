@@ -197,6 +197,7 @@
     "opciones": [
       {
         "texto": "opcion.software.entrevista.honesto",
+        "icono": "🙋",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.inteligencia += 1"
@@ -204,6 +205,7 @@
       },
       {
         "texto": "opcion.software.entrevista.inventar",
+        "icono": "🎭",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.felicidad -= 3"

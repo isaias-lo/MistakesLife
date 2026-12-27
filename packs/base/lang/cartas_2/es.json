@@ -100,6 +100,7 @@
   "evento.carta.proyecto_extra_vuelve": "El proyecto al que te sumaste salió bien y en la empresa saben que estuviste ahí.",
   "opcion.carta.escuchaste_vuelve.contarle": "Le cuentas todo.",
   "opcion.carta.escuchaste_vuelve.no_ahora": "Le agradeces, pero prefieres no hablar todavía.",
+  "opcion.carta.escuchaste_vuelve.no_ahora.corta": "Agradecer, pero no hablar todavía",
   "evento.carta.escuchaste_vuelve": "Tienes un mal mes y {persona} aparece sin que se lo pidas, como tú lo hiciste antes.",
   "opcion.carta.tarea_hijo_vuelve.abrazo": "Le das un abrazo largo.",
   "opcion.carta.tarea_hijo_vuelve.broma": "Le dices que esas matemáticas te costaron más a ti.",

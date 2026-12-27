@@ -538,6 +538,7 @@
     "opciones": [
       {
         "texto": "opcion.centro.plata_rifa.rendir",
+        "icono": "🧾",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.respeto += 2",
@@ -546,6 +547,7 @@
       },
       {
         "texto": "opcion.centro.plata_rifa.sacar",
+        "icono": "💸",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + (100 - jugador.amabilidad) / 5",
         "efectos": [
           "persona.carino += 3",
@@ -556,6 +558,7 @@
       },
       {
         "texto": "opcion.centro.plata_rifa.contar",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "persona.carino -= 3",

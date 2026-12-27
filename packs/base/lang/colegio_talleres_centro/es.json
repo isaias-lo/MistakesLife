@@ -76,6 +76,7 @@
   "opcion.centro.plata_rifa.rendir": "Decirle que no y rendir hasta el último peso",
   "opcion.centro.plata_rifa.sacar": "Sacar un poco: total, nadie lleva la cuenta",
   "opcion.centro.plata_rifa.contar": "Contarle a la profe asesora lo que te propusieron",
+  "opcion.centro.plata_rifa.contar.corta": "Contarle a la profe asesora",
   "evento.centro.plata_descubierta": "En la asamblea de delegados alguien pide la rendición de cuentas de la rifa. Sacan la calculadora y los números no cuadran.",
   "opcion.centro.plata_descubierta.devolver": "Reconocerlo y devolver la plata",
   "opcion.centro.plata_descubierta.negar": "Decir que se debe haber perdido",

@@ -16,6 +16,7 @@
     "opciones": [
       {
         "texto": "opcion.accidente.trabajo.mutual",
+        "icono": "🏥",
         "urgente": true,
         "efectos": [
           "jugador.marcar('tuvo_accidente_trabajo')",
@@ -26,6 +27,7 @@
       },
       {
         "texto": "opcion.accidente.trabajo.seguir",
+        "icono": "🩹",
         "tendencia": "10 + jugador.responsabilidad / 6",
         "efectos": [
           "jugador.salud -= 14",

@@ -45,6 +45,7 @@
   "diario.vendedor.merma": "Le dije a la jefatura que no se puede descontar la merma del sueldo.",
   "evento.vendedor.merma": "Falta una chaqueta del probador. {persona} junta al equipo y dice que si la merma sigue alta \"se va a descontar entre todos\". Descontar eso del sueldo no lo permite la ley.",
   "opcion.vendedor.merma.decir": "Decirle, con calma, que eso no se puede descontar",
+  "opcion.vendedor.merma.decir.corta": "Decirle que eso no se puede descontar",
   "opcion.vendedor.merma.vigilar": "Proponer turnos para mirar los probadores",
   "opcion.vendedor.merma.callar": "No decir nada y esperar que no pase",
   "evento.vendedor.de_pie": "Llevas nueve horas de pie y te arden los pies. La ley obliga a que en el comercio haya asientos para el personal, pero la silla de la tienda está en la bodega. {persona} te mira: \"¿La sacamos?\".",

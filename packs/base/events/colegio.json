@@ -492,6 +492,7 @@
     "opciones": [
       {
         "texto": "opcion.colegio.profe_callado.contar",
+        "icono": "🗣️",
         "tendencia": "jugador.amabilidad / 3 + (100 - jugador.neuroticismo) / 3",
         "efectos": [
           "persona.confianza += 10",
@@ -502,6 +503,7 @@
       },
       {
         "texto": "opcion.colegio.profe_callado.bien",
+        "icono": "😴",
         "tendencia": "jugador.neuroticismo / 3",
         "efectos": [
           "persona.confianza += 1"
@@ -509,6 +511,7 @@
       },
       {
         "texto": "opcion.colegio.profe_callado.irse",
+        "icono": "🏃",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": [
           "persona.confianza -= 2"

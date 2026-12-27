@@ -90,6 +90,7 @@
   "evento.chile.bolsa.despido_recorte": "Te citan a una sala de reuniones con tu jefatura y alguien de Recursos Humanos. La empresa anunció un plan de reestructuración y tu puesto está en la lista: te despiden por necesidades de la empresa (Código del Trabajo, art. 161). Te entregan la carta de aviso y te explican tu finiquito.",
   "evento.chile.bolsa.salvaste_recorte": "Salió la lista de despidos. Varios escritorios quedaron vacíos, pero tu nombre no estaba. Tu equipo se mira y suspira: esta vez se salvaron.",
   "opcion.chile.bolsa.salvaste.respirar": "Respiras y sigues trabajando, con un poco de culpa por los que se fueron.",
+  "opcion.chile.bolsa.salvaste.respirar.corta": "Respirar y seguir trabajando",
   "evento.chile.bolsa.salvaste_por_empeno": "Salió la lista de despidos y tú no estás. Tu jefatura te para en el pasillo: \"Se notó lo que hiciste estas semanas. Te necesitamos\".",
   "opcion.chile.bolsa.salvaste.agradecer": "Das las gracias y vuelves a tu puesto, con más calma que en semanas.",
   "evento.chile.bolsa.bono_resultados": "La empresa informó buenos resultados a la bolsa. {persona} reúne al equipo: este año hay bono por resultados, un sueldo para cada uno. ¿Qué haces con el tuyo?",
