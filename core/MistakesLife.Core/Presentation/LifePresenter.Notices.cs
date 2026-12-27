@@ -110,7 +110,10 @@ namespace MistakesLife.Core.Presentation
             {
                 // Los chats más nuevos con algo sin leer, como mucho uno por mensaje nuevo: los que ya
                 // estaban sin leer antes no vuelven a bajar.
-                List<ChatSummaryView> waiting = Chats().Where(c => c.Unread > 0 && !c.LastFromPlayer).Take(fresh).ToList();
+                // El grupo de la familia va primero: es de varios a la vez.
+                ChatSummaryView? family = FamilyGroupSummary();
+                List<ChatSummaryView> waiting = (family == null ? new ChatSummaryView[0] : new[] { family }).Concat(Chats())
+                    .Where(c => c.Unread > 0 && !c.LastFromPlayer).Take(fresh).ToList();
                 ChatSummaryView? chat = waiting.FirstOrDefault();
                 if (chat == null)
                 {
