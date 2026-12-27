@@ -153,8 +153,8 @@ namespace MistakesLife.Unity
             Vector3 from = _camera.transform.localPosition;
             Quaternion look = _camera.transform.localRotation;
             // Mira bajo: así la persona entera y su objeto quedan por encima del bloque de texto.
-            var target = new Vector3(0f, height * 0.3f, 0f);
-            _camera.transform.localPosition = target + (FigureLook * height * 3f);
+            var target = new Vector3(0f, height * 0.36f, 0f);
+            _camera.transform.localPosition = target + (FigureLook * height * 3.2f);
             _camera.transform.LookAt(_root.TransformPoint(target));
             Shoot(photo, holder, kit);
             _camera.transform.localPosition = from;
