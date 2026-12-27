@@ -9,32 +9,22 @@ namespace MistakesLife.Unity
     /// El alto de una ventanita que se desliza: lo que mide su contenido, sin pasar de un máximo. Así una ventanita
     /// corta queda corta y una larga se desliza por dentro en vez de salirse de la pantalla.
     /// </summary>
-    public sealed class SheetHeight : MonoBehaviour, ILayoutElement
+    public sealed class SheetHeight : LayoutElement
     {
-        public RectTransform? Content;
+        public RectTransform? Content { get; set; }
 
-        public float Max;
+        public float Max { get; set; }
 
-        public float minWidth => -1f;
-
-        public float preferredWidth => -1f;
-
-        public float flexibleWidth => -1f;
-
-        public float minHeight => preferredHeight;
-
-        public float preferredHeight => Content == null ? 0f : Mathf.Min(LayoutUtility.GetPreferredHeight(Content), Max);
-
-        public float flexibleHeight => 0f;
-
-        public int layoutPriority => 10;
-
-        public void CalculateLayoutInputHorizontal()
+        public override float minHeight
         {
+            get => preferredHeight;
+            set => base.minHeight = value;
         }
 
-        public void CalculateLayoutInputVertical()
+        public override float preferredHeight
         {
+            get => Content == null ? 0f : Mathf.Min(LayoutUtility.GetPreferredHeight(Content), Max);
+            set => base.preferredHeight = value;
         }
     }
 }
