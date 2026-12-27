@@ -30,7 +30,7 @@ namespace MistakesLife.Unity
         public static void Build(ShapeKit kit, Transform room, int first)
         {
             Shader? shader = Resources.Load<Shader>("Shaders/SombraDePiso");
-            if (shader == null)
+            if (shader == null || !RoomBuilder.Measure(room, "Piso", out Bounds floor))
             {
                 return;
             }
@@ -51,18 +51,18 @@ namespace MistakesLife.Unity
 
             for (int i = first; i < last; i++)
             {
-                Look(kit, room, holder, room.GetChild(i), underFurniture, underPeople);
+                Look(kit, room, holder, room.GetChild(i), floor, underFurniture, underPeople);
             }
         }
 
         /// <summary>Busca muebles y personas hacia adentro; al encontrar uno no sigue con sus partes.</summary>
-        private static void Look(ShapeKit kit, Transform room, Transform holder, Transform item, Material furniture, Material people)
+        private static void Look(ShapeKit kit, Transform room, Transform holder, Transform item, Bounds floor, Material furniture, Material people)
         {
             if (item.name.StartsWith(RoomBuilder.FamilyPrefix, StringComparison.Ordinal))
             {
-                if (Size(room, item, out Bounds body))
+                if (RoomBuilder.Measure(room, item, string.Empty, out Bounds body))
                 {
-                    Add(kit, holder, body.center, PersonWidth, PersonWidth, people);
+                    Add(kit, holder, floor, body.center, PersonWidth, PersonWidth, people);
                 }
 
                 return;
@@ -70,9 +70,9 @@ namespace MistakesLife.Unity
 
             if (item.name.StartsWith("mueble.", StringComparison.Ordinal))
             {
-                if (Size(room, item, out Bounds size) && size.min.y < TouchesFloor)
+                if (RoomBuilder.Measure(room, item, string.Empty, out Bounds size) && size.min.y < TouchesFloor)
                 {
-                    Add(kit, holder, size.center, size.size.x + (Spread * 2f), size.size.z + (Spread * 2f), furniture);
+                    Add(kit, holder, floor, size.center, size.size.x + (Spread * 2f), size.size.z + (Spread * 2f), furniture);
                 }
 
                 return;
@@ -80,42 +80,30 @@ namespace MistakesLife.Unity
 
             for (int i = 0; i < item.childCount; i++)
             {
-                Look(kit, room, holder, item.GetChild(i), furniture, people);
+                Look(kit, room, holder, item.GetChild(i), floor, furniture, people);
             }
         }
 
-        private static void Add(ShapeKit kit, Transform holder, Vector3 center, float width, float depth, Material material)
+        private static void Add(ShapeKit kit, Transform holder, Bounds floor, Vector3 center, float width, float depth, Material material)
         {
+            // Se corta en el borde del piso: si no, junto a un muro escondido la sombra se veía sobre el cielo.
+            float left = Mathf.Max(center.x - (width / 2f), floor.min.x);
+            float right = Mathf.Min(center.x + (width / 2f), floor.max.x);
+            float front = Mathf.Max(center.z - (depth / 2f), floor.min.z);
+            float back = Mathf.Min(center.z + (depth / 2f), floor.max.z);
+            if (right <= left || back <= front)
+            {
+                return;
+            }
+
             Transform previous = kit.Parent;
             kit.Parent = holder;
-            GameObject shadow = kit.Shape(PrimitiveType.Quad, "Sombra", new Vector3(center.x, Height, center.z), new Vector3(width, depth, 1f), material);
+            GameObject shadow = kit.Shape(PrimitiveType.Quad, "Sombra", new Vector3((left + right) / 2f, Height, (front + back) / 2f), new Vector3(right - left, back - front, 1f), material);
             shadow.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             Renderer renderer = shadow.GetComponent<Renderer>();
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             kit.Parent = previous;
-        }
-
-        /// <summary>Lo que ocupa un objeto, medido desde la pieza. Falso si no tiene nada que se vea.</summary>
-        private static bool Size(Transform room, Transform item, out Bounds bounds)
-        {
-            bounds = default;
-            bool any = false;
-            foreach (Renderer shape in item.GetComponentsInChildren<Renderer>())
-            {
-                if (any)
-                {
-                    bounds.Encapsulate(shape.bounds);
-                }
-                else
-                {
-                    bounds = shape.bounds;
-                    any = true;
-                }
-            }
-
-            bounds.center -= room.position;
-            return any;
         }
     }
 }
