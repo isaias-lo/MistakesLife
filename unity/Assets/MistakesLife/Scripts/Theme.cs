@@ -364,10 +364,6 @@ namespace MistakesLife.Unity
         public static readonly Color DaySample = UiFactory.Hex(0xC9DEE3);
         public static readonly Color NightSampleCard = UiFactory.Hex(0x1D6679);
 
-        /// <summary>La pastilla de tu tiempo libre sobre la escena: el rosa de la tarde con tinta oscura, en los dos modos.</summary>
-        public static readonly Color FreePill = UiFactory.Hex(0xF5A7AC);
-        public static readonly Color FreePillInk = UiFactory.Hex(0x3A1115);
-
         /// <summary>El reloj del tiempo libre y su número sobre un botón amarillo: vino hondo, para que se lea en los dos modos.</summary>
         public static readonly Color FreeTimeOnYours = UiFactory.Hex(0x7A1E24);
 

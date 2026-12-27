@@ -62,7 +62,7 @@ namespace MistakesLife.Unity
         /// <summary>Abre Mensajito en la conversación con esa persona.</summary>
         public System.Action<int>? OpenChat { get; set; }
 
-        /// <summary>Abre "Tu tiempo libre" (al tocar la pastilla rosa).</summary>
+        /// <summary>Abre "Tu tiempo libre" (al tocar la pastilla del reloj).</summary>
         public System.Action? OpenFreeTime { get; set; }
 
         /// <summary>Abre el mapa de tu barrio.</summary>

@@ -36,8 +36,8 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// La cabecera liviana: Volver en un círculo, el nombre y, a la derecha, la pastilla rosa con el tiempo libre
-        /// que te queda (se toca y abre "Tu tiempo libre").
+        /// La cabecera liviana: Volver en un círculo, el nombre y, a la derecha, la pastilla con el tiempo libre que te queda,
+        /// clara y con el rosa solo en el reloj (se toca y abre "Tu tiempo libre").
         /// </summary>
         public static RectTransform SoftTop(Transform parent, string title, UnityAction onBack, string? freeTime = null, UnityAction? onFreeTime = null)
         {
@@ -54,10 +54,10 @@ namespace MistakesLife.Unity
             if (!string.IsNullOrEmpty(freeTime))
             {
                 RectTransform pill = UiFactory.Child(bar, "Tiempo libre");
-                Image back = Soft(pill.gameObject, Theme.FreePill, 55f);
+                Image back = Soft(pill.gameObject, Theme.Card, 55f);
                 HorizontalLayoutGroup inside = pill.gameObject.AddComponent<HorizontalLayoutGroup>();
-                inside.padding = new RectOffset(26, 34, 0, 0);
-                inside.spacing = 14;
+                inside.padding = new RectOffset(18, 34, 0, 0);
+                inside.spacing = 18;
                 inside.childAlignment = TextAnchor.MiddleCenter;
                 inside.childControlWidth = true;
                 inside.childControlHeight = true;
@@ -65,8 +65,14 @@ namespace MistakesLife.Unity
                 inside.childForceExpandHeight = false;
                 LayoutElement size = pill.gameObject.AddComponent<LayoutElement>();
                 size.minHeight = size.preferredHeight = 112f;
-                Icons.Place(pill, Icons.FreeTime, 54f, Theme.FreePillInk);
-                KeepWhole(UiFactory.Label(pill, freeTime!, TextSize.Body, Theme.FreePillInk, FontStyles.Bold));
+                RectTransform badge = UiFactory.Child(pill, "Reloj");
+                Soft(badge.gameObject, Theme.FreeTime, 28f).raycastTarget = false;
+                LayoutElement badgeSize = badge.gameObject.AddComponent<LayoutElement>();
+                badgeSize.minWidth = badgeSize.preferredWidth = badgeSize.minHeight = badgeSize.preferredHeight = 78f;
+                RectTransform clock = Icons.Place(badge, Icons.FreeTime, 54f, Theme.FreeTimeOnChip).rectTransform;
+                clock.anchorMin = clock.anchorMax = new Vector2(0.5f, 0.5f);
+                clock.anchoredPosition = Vector2.zero;
+                KeepWhole(UiFactory.Label(pill, freeTime!, TextSize.Body, Theme.Ink, FontStyles.Bold));
                 Touch(pill, back, onFreeTime);
             }
 

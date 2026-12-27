@@ -5679,6 +5679,19 @@ namespace MistakesLife.Unity.Editor
             }
         }
 
+        /// <summary>Acomoda todos los lienzos en dos pasadas: la primera mide los textos y la segunda ordena las columnas con esas medidas.</summary>
+        private static void SettleLayout()
+        {
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Canvas.ForceUpdateCanvases();
+                foreach (Canvas canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                {
+                    UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);
+                }
+            }
+        }
+
         /// <summary>
         /// Dibuja la pantalla como en el celular y devuelve el PNG: todos los lienzos de la
         /// interfaz con una cámara propia, y la casa 3D como imagen dentro de su ventana.
@@ -5717,19 +5730,27 @@ namespace MistakesLife.Unity.Editor
                     canvas.planeDistance = 10f;
                 }
 
-                // Dos pasadas: la primera mide los textos y la segunda acomoda las columnas con esas medidas.
-                for (int pass = 0; pass < 2; pass++)
+                SettleLayout();
+
+                // La carta se armó antes de tener el tamaño del celular: con el tamaño ya puesto, vuelve a
+                // medir si cabe la foto del lugar (en el juego el tamaño es el de verdad desde el principio).
+                bool refitted = false;
+                foreach (LifeScreen screen in UnityEngine.Object.FindObjectsByType<LifeScreen>(FindObjectsSortMode.None))
                 {
-                    Canvas.ForceUpdateCanvases();
-                    foreach (Canvas canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
-                    {
-                        UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);
-                    }
+                    refitted |= screen.RefitMomentCardForCapture();
+                }
+
+                if (refitted)
+                {
+                    SettleLayout();
                 }
 
                 foreach ((UnityEngine.UI.ScrollRect scroll, float position) in scrolled)
                 {
-                    scroll.verticalNormalizedPosition = position;
+                    if (scroll != null)
+                    {
+                        scroll.verticalNormalizedPosition = position;
+                    }
                 }
 
                 // La casa se dibuja aparte, del tamaño de su ventana, y se pone como imagen al fondo
