@@ -159,7 +159,7 @@ namespace MistakesLife.Core.Presentation
             string title = told == null ? origin.Choice ?? origin.Moment : T(told.TitleKey);
             string line = told == null ? (origin.Choice == null ? string.Empty : origin.Moment) : told.LineKey == null ? string.Empty : T(told.LineKey);
             return Step(world, ChildhoodStepView.Kept, seed.PlantedDate, title, line, T("ui.infancia.guardado"), people,
-                PhotoAt(seed.Origin!.PlaceKey, told?.AtHome ?? false, people, seed.PlantedDate));
+                PhotoAt(seed.Origin!.PlaceKey, told?.AtHome ?? false, people, seed.PlantedDate), told?.ObjectId);
         }
 
         /// <summary>"El niño del autito te reconoció", con su timbre "Volvió algo bueno" y "11 años después".</summary>
@@ -177,7 +177,7 @@ namespace MistakesLife.Core.Presentation
 
             int years = Math.Max(0, player.AgeInYears(back.Date) - player.AgeInYears(seed.PlantedDate));
             ChildhoodStepView step = Step(world, kind, back.Date, title, line, T("ui.infancia.volvio." + kind), people,
-                PhotoAt(definition?.Place, told?.AtHome ?? false, people, back.Date));
+                PhotoAt(definition?.Place, told?.AtHome ?? false, people, back.Date), told?.BackObjectId);
             step.Later = years == 0 ? string.Empty : years == 1 ? T("ui.infancia.un_ano_despues") : Text("ui.infancia.anos_despues", years);
             return step;
         }
@@ -245,10 +245,10 @@ namespace MistakesLife.Core.Presentation
             // Si esa línea nació de algo que hiciste y que después volvió, también lleva su timbre.
             bool kept = world.Seeds.All.Any(s => s.OwnerId == world.PlayerId && s.PlantedDate == entry.Date && s.Origin != null && s.AwakenedDate.HasValue);
             return Step(world, kept ? ChildhoodStepView.Kept : ChildhoodStepView.Milestone, entry.Date, title, line,
-                kept ? T("ui.infancia.guardado") : string.Empty, people, PhotoAt(PhotoOf(entry, person).PlaceKey, told?.AtHome ?? false, people, entry.Date));
+                kept ? T("ui.infancia.guardado") : string.Empty, people, PhotoAt(PhotoOf(entry, person).PlaceKey, told?.AtHome ?? false, people, entry.Date), told?.ObjectId);
         }
 
-        private ChildhoodStepView Step(World world, string kind, GameDate date, string title, string line, string stamp, IEnumerable<Character?> people, YearPhotoView? photo)
+        private ChildhoodStepView Step(World world, string kind, GameDate date, string title, string line, string stamp, IEnumerable<Character?> people, YearPhotoView? photo, string? objectId = null)
         {
             Character player = world.Player;
             int age = Math.Max(0, player.AgeInYears(date));
@@ -262,7 +262,10 @@ namespace MistakesLife.Core.Presentation
             int yearsAgo = Math.Max(0, world.Date.Year - date.Year);
             List<HomeMemberView> faces = people.Where(p => p != null && p.Id != player.Id).Select(p => p!).Distinct().Take(ChildhoodFaces)
                 .Select(p => MemberYearsAgo(p, false, yearsAgo, RelationInChildhood(player, p, rows))).ToList();
-            return new ChildhoodStepView(kind, age, word, title, line, stamp, MemberYearsAgo(player, true, yearsAgo, string.Empty), faces, photo);
+            HomeMemberView you = MemberYearsAgo(player, true, yearsAgo, string.Empty);
+            // Tu cara dice cómo fue: contenta si volvió algo bueno, con pena si volvió un error.
+            you.Expression = kind == ChildhoodStepView.Good ? "sonrisa" : kind == ChildhoodStepView.Error ? "pena" : string.Empty;
+            return new ChildhoodStepView(kind, age, word, title, line, stamp, you, faces, photo) { ObjectId = objectId };
         }
 
         /// <summary>Qué es tuyo: tu mamá y tu papá siempre se dicen así, aunque ya no estén.</summary>

@@ -67,5 +67,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>El lugar en 3D, o null si no se sabe o no tiene un modelo entero (la sala de clases).</summary>
         public YearPhotoView? Photo { get; }
+
+        /// <summary>El objeto 3D que va contigo si no hay foto del lugar, o null.</summary>
+        public string? ObjectId { get; set; }
     }
 }

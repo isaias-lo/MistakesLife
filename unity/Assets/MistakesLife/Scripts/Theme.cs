@@ -223,6 +223,9 @@ namespace MistakesLife.Unity
         /// <summary>El fondo de las fotos de la infancia, detrás del lugar o de la cara.</summary>
         public static Color ChildhoodPhotoBack => LightMode ? UiFactory.Hex(0xC9DEE3) : UiFactory.Hex(0x1D6679);
 
+        /// <summary>El piso redondo bajo tus pies en esas fotos.</summary>
+        public static Color ChildhoodFloor => LightMode ? UiFactory.Hex(0xA9C6CD) : UiFactory.Hex(0x2B7A8F);
+
         /// <summary>Lo que falta de la barrita de momentos, sobre la foto.</summary>
         public static readonly Color ChildhoodBarNext = new Color(1f, 1f, 1f, 0.45f);
 

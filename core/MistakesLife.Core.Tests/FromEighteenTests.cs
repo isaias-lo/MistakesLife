@@ -114,6 +114,15 @@ namespace MistakesLife.Core.Tests
             Assert.All(RepoPacks.Content.ChildhoodMemories.Where(m => !m.IsSeed), m => Assert.NotNull(RepoPacks.Content.ChapterTitleFor(m.Source)));
         }
 
+        [Fact]
+        public void ObjetosDeLosRecuerdos_TienenSuModelo3D()
+        {
+            string models = System.IO.Path.Combine(RepoPacks.Directory, "..", "unity", "Assets", "MistakesLife", "Resources", "Modelos");
+            var ids = RepoPacks.Content.ChildhoodMemories.SelectMany(m => new[] { m.ObjectId, m.BackObjectId }).Where(id => id != null).Distinct().ToList();
+            Assert.NotEmpty(ids);
+            Assert.All(ids, id => Assert.True(System.IO.File.Exists(System.IO.Path.Combine(models, id + ".fbx")), id));
+        }
+
         /// <summary>Nada de claves sueltas ni marcas sin cambiar en lo que lee el jugador.</summary>
         private static void AssertReadable(params string[] texts) =>
             Assert.All(texts, t => Assert.False(t.Contains('{') || t.StartsWith("ui.", StringComparison.Ordinal) || t.StartsWith("infancia.", StringComparison.Ordinal), t));

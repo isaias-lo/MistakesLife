@@ -52,6 +52,14 @@ namespace MistakesLife.Core.Content
         [JsonProperty("en_casa")]
         public bool AtHome { get; set; }
 
+        /// <summary>Un objeto 3D que acompaña tu foto cuando el momento no tiene un lugar que mostrar ("escena.casa.juguetes").</summary>
+        [JsonProperty("objeto")]
+        public string? ObjectId { get; set; }
+
+        /// <summary>El objeto de cuando volvió.</summary>
+        [JsonProperty("vuelve_objeto")]
+        public string? BackObjectId { get; set; }
+
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
 

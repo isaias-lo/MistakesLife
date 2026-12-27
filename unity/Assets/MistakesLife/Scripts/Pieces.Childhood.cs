@@ -17,7 +17,7 @@ namespace MistakesLife.Unity
     public static partial class Pieces
     {
         /// <summary>Alto mínimo del bloque de un momento: siempre queda a la vista la foto de arriba.</summary>
-        private const int ChildhoodBlockHeight = 1010;
+        private const int ChildhoodBlockHeight = 1060;
 
         /// <summary>Cuánto baja el borde diagonal del bloque hacia la izquierda.</summary>
         private const int ChildhoodSlant = 160;
@@ -117,7 +117,7 @@ namespace MistakesLife.Unity
             back.color = fill;
             back.Slant = ChildhoodSlant;
             back.raycastTarget = false;
-            block.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(ChildhoodSide, ChildhoodSide, ChildhoodSlant - 40, 44);
+            block.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(ChildhoodSide, ChildhoodSide, ChildhoodSlant + 30, 44);
             block.gameObject.AddComponent<LayoutElement>().minHeight = ChildhoodBlockHeight;
             block.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
@@ -134,7 +134,7 @@ namespace MistakesLife.Unity
             }
 
             RectTransform ageWords = Stack(ageLine, "Años", 0);
-            ageWords.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 14);
+            ageWords.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 62);
             ageWords.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             UiFactory.Label(ageWords, step.AgeWord, TextSize.Title, ink, FontStyles.Normal, Face.Title);
             if (step.Later.Length > 0)
@@ -158,7 +158,7 @@ namespace MistakesLife.Unity
             {
                 string arrow = step.Kind == ChildhoodStepView.Good ? "▲ " : step.Kind == ChildhoodStepView.Error ? "▼ " : string.Empty;
                 RectTransform place = UiFactory.Child(block, "Lugar del timbre");
-                place.gameObject.AddComponent<LayoutElement>().minHeight = 120;
+                place.gameObject.AddComponent<LayoutElement>().minHeight = 200;
                 RectTransform stamp = Stamp(place, arrow + step.Stamp, new Vector2(0f, 0.5f), new Vector2(4f, 0f), ink, fill, Face.Mono);
                 Moves.StampHit(stamp, 0.55f);
             }

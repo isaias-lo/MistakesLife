@@ -25,7 +25,6 @@ namespace MistakesLife.Unity
         private readonly Transform _parent;
         private readonly Transform _studioOwner;
         private YearPhotos? _places;
-        private PeoplePhotos? _portraits;
         private PeoplePhotos? _faces;
         private RectTransform? _layer;
         private RectTransform? _page;
@@ -82,7 +81,7 @@ namespace MistakesLife.Unity
 
         private void ShowStep(ChildhoodStepView step, int ageBefore)
         {
-            RawImage photo = Pieces.ChildhoodPhoto(_page!, PhotoOf(step), step.Photo?.Scene == null ? 1f : 0.5f, PhotoFrom);
+            RawImage photo = Pieces.ChildhoodPhoto(_page!, PhotoOf(step), 0.5f, PhotoFrom);
             Moves.FadeIn(photo.gameObject, 0.4f);
 
             // Tocar la foto también avanza; a la izquierda, vuelve.
@@ -102,15 +101,14 @@ namespace MistakesLife.Unity
 
         private Texture PhotoOf(ChildhoodStepView step)
         {
+            _places ??= new YearPhotos(_studioOwner, 1080, 1240, Theme.ChildhoodPhotoBack, 0.25f) { ShowMark = false };
             if (step.Photo?.Scene != null)
             {
-                _places ??= new YearPhotos(_studioOwner, 1080, 1240, Theme.ChildhoodPhotoBack, 0.25f);
                 return _places.Get(step.Photo);
             }
 
-            // Sin un lugar que mostrar, tu cara a esa edad.
-            _portraits ??= new PeoplePhotos(_studioOwner, Theme.ChildhoodPhotoBack, 960, 1280);
-            return _portraits.Of(step.You);
+            // Sin un lugar que mostrar, tú a esa edad, con algo de ese momento.
+            return _places.GetFigure(step.You, step.ObjectId);
         }
 
         /// <summary>El final: el carnet, lo que viene y el botón para empezar, siempre a la vista.</summary>
@@ -192,7 +190,6 @@ namespace MistakesLife.Unity
                 _page = null;
                 _step = 0;
                 _places?.Clear();
-                _portraits?.Clear();
                 _faces?.Clear();
             }
         }

@@ -1243,6 +1243,7 @@ Quien parte desde los 18 ve **"Tus 17 años"**: a lo más seis momentos, de a un
 | `titulo`, `linea` | Un título de pocas palabras y, si hace falta, una frase. En segunda persona ("Prestaste tu autito"). El título puede usar `{persona}` |
 | `vuelve`, `vuelve_linea` | Solo en semillas: cómo se cuenta cuando vuelve |
 | `con`, `vuelve_con` | De quién es la cara cuando el momento no lo dice: `madre`, `padre`, `padres` o `hermano` (quien nació ese año) |
+| `objeto`, `vuelve_objeto` | Opcional. El objeto 3D que sale contigo en la foto cuando el momento no tiene un lugar que mostrar (`escena.casa.juguetes`). Tiene que existir en `Resources/Modelos` y ser algo de ese momento |
 | `en_casa` | Si el momento no dice su lugar, la foto es en tu casa. Sin lugar ni `en_casa`, la foto es tu cara a esa edad |
 
 Lo que no tiene texto propio se cuenta como quedó en el diario. Si agregas una semilla que puede volver antes de los 18 o un título de capítulo de la infancia, agrega también su recuerdo.

@@ -34,12 +34,30 @@ namespace MistakesLife.Unity
 
             // Tú y quien fue contigo, adelante, mirando a la cámara.
             Vector3 you = outing.Companion == null ? new Vector3(0f, 0f, -1.2f) : new Vector3(-0.55f, 0f, -1.2f);
-            RoomBuilder.Person(kit, outing.Player, you, 0, markerSize: 0f);
+            Figure(kit, outing.Shape, outing.Player, you, 0);
             if (outing.Companion != null)
             {
                 HomeMemberView companion = outing.Companion;
-                PlaceBuilder.Named(kit, PlaceBuilder.PersonPrefix + companion.Id, k => RoomBuilder.Person(k, companion, new Vector3(0.55f, 0f, -1.2f), 1));
+                PlaceBuilder.Named(kit, PlaceBuilder.PersonPrefix + companion.Id, k => Figure(k, outing.Shape, companion, new Vector3(0.55f, 0f, -1.2f), 1));
             }
+        }
+
+        /// <summary>La persona de pie; en una casa, una guagua recién nacida va acostada en su cuna.</summary>
+        private static void Figure(ShapeKit kit, string shape, HomeMemberView member, Vector3 feet, int index)
+        {
+            if (shape != "casa" || member.AgeInYears > 0)
+            {
+                RoomBuilder.Person(kit, member, feet, index, 0f);
+                return;
+            }
+
+            var corner = new GameObject("Lugar de la cuna").transform;
+            corner.SetParent(kit.Parent, false);
+            corner.localPosition = feet + new Vector3(0f, 0f, -0.2f);
+            Models.Place(kit, corner, "mueble.cuna", k => k.Box("Cuna", new Vector3(0f, 0.2f, 0.2f), new Vector3(1.0f, 0.4f, 0.6f), Color.white));
+            // De espaldas sobre el colchón, con la cabeza a la izquierda.
+            Quaternion lying = Quaternion.LookRotation(Vector3.down, Vector3.left);
+            RoomBuilder.Person(kit, member, feet + new Vector3(0.24f, 0.47f, 0f), index, lying, null, 0f);
         }
 
         private static void Draw(ShapeKit k, string shape)
