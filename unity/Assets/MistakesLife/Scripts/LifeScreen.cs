@@ -84,6 +84,7 @@ namespace MistakesLife.Unity
         private MoneyScreen _money = null!;
         private BudgetScreen _budget = null!;
         private FreeTimeScreen _freeTimeScreen = null!;
+        private ChildNameScreen _childName = null!;
 
         // El reloj rosa de la cabecera, al lado de tu plata (tiempo libre, 12-12-2026).
         private RectTransform _freeTimeHeader = null!;
@@ -1028,6 +1029,7 @@ namespace MistakesLife.Unity
             };
             _budget = new BudgetScreen(safe);
             _freeTimeScreen = new FreeTimeScreen(safe) { Changed = ActionDone };
+            _childName = new ChildNameScreen(safe, transform) { Changed = Refresh };
             _status = new StatusScreen(safe) { OpenHealth = presenter => _health.Show(presenter) };
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _bank.OpenSellHome = presenter => _housing.ShowSell(presenter);
@@ -2187,6 +2189,16 @@ namespace MistakesLife.Unity
                 });
             }
 
+            // Una guagua recién nacida sin inscribir (D8-5c-2): el recorte abre la hoja del Registro Civil.
+            if (presenter.ChildName() != null)
+            {
+                Pieces.Clipping(_sheetBody, presenter.Text("ui.nombre_hijo.fila"), presenter.Text("ui.nombre_hijo.fila.nota"), () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    _childName.Show(presenter);
+                });
+            }
+
             // La hoja del mes va arriba de lo que pasó, dentro de la hoja que se desliza: así
             // nunca aprieta la escena ni las barras (en un celular chico la hoja tiene scroll).
             DrawMonthSheet(presenter);
@@ -2578,6 +2590,16 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 _freeTimeScreen.Show(presenter);
             });
+        }
+
+        /// <summary>Abre la hoja del Registro Civil para las capturas: 1 sin nombre, 2 con uno que les gusta a los dos, 3 con uno que no.</summary>
+        public void OpenChildNameForCapture(int step)
+        {
+            _childName.Show(_presenter!);
+            if (step > 1)
+            {
+                _childName.PickForCapture(step == 2);
+            }
         }
 
         /// <summary>Abre "Tu tiempo libre" encima de la vida, para las capturas: en una pestaña, o con la carta de activar abierta.</summary>

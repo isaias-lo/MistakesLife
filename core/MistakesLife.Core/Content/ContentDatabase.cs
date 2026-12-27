@@ -3449,7 +3449,7 @@ namespace MistakesLife.Core.Content
             if (Fertility != null)
             {
                 // Fertilidad 5a: el núcleo anota la noticia, la pérdida, la decisión y el parto.
-                foreach (string key in Health.FertilityRules.JournalKeys)
+                foreach (string key in Health.FertilityRules.JournalKeys.Concat(Health.ChildNameRules.JournalKeys))
                 {
                     yield return new KeyValuePair<string, string>(key, "núcleo (embarazo)");
                 }

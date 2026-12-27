@@ -346,6 +346,18 @@ namespace MistakesLife.Core.Game
             MistakesLife.Core.Health.FertilityRules.NameChild(World, World.Player, child, firstName);
         }
 
+        /// <summary>Inscriben a la guagua recién nacida (D8-5c-2): queda el nombre y cómo lo eligieron con su pareja.</summary>
+        public string RegisterChildName(int childId, string firstName)
+        {
+            RequireNoPending();
+            if (!World.TryGetCharacter(childId, out Character? child))
+            {
+                throw new System.ArgumentException($"No existe la persona {childId}.", nameof(childId));
+            }
+
+            return Health.ChildNameRules.Register(World, Content, World.Player, child, firstName);
+        }
+
         /// <summary>Apaga (o vuelve a encender) una parte de la vida en "Qué te detiene el tiempo" ("trabajo", "estudios"…).</summary>
         public void SetQuietTopic(string topic, bool quiet)
         {
