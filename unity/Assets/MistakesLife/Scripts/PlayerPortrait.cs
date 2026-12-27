@@ -26,6 +26,7 @@ namespace MistakesLife.Unity
 
         private readonly Transform _root;
         private readonly Camera _camera;
+        private readonly Light _light;
         private string _key = string.Empty;
         private ShapeKit? _kit;
 
@@ -55,6 +56,17 @@ namespace MistakesLife.Unity
             _camera.fieldOfView = 30f;
             _camera.targetTexture = Texture;
             _camera.enabled = false;
+            // La luz de la foto: suave, de frente y un poco de lado, como en una foto carnet. Solo se prende al sacarla.
+            _light = new GameObject("Luz del retrato").AddComponent<Light>();
+            _light.transform.SetParent(_camera.transform, false);
+            _light.transform.localRotation = Quaternion.Euler(16f, 24f, 0f);
+            _light.type = LightType.Directional;
+            _light.renderMode = LightRenderMode.ForcePixel;
+            _light.shadows = LightShadows.None;
+            _light.color = new Color(1f, 0.97f, 0.93f);
+            _light.intensity = 0.5f;
+            _light.cullingMask = 1 << Layer;
+            _light.enabled = false;
             foreach (Camera other in Camera.allCameras)
             {
                 if (other != _camera)
@@ -172,10 +184,12 @@ namespace MistakesLife.Unity
                 size = (bounds.max.y - center.y) * 2.15f;
             }
 
-            Vector3 target = center + new Vector3(0f, -size * 0.25f, 0f);
-            _camera.transform.position = target + (FaceDirection * size * 4.6f) + new Vector3(0f, size * 0.35f, 0f);
+            Vector3 target = center + new Vector3(0f, -size * 0.17f, 0f);
+            _camera.transform.position = target + (FaceDirection * size * 3.4f) + new Vector3(0f, size * 0.18f, 0f);
             _camera.transform.LookAt(target);
+            _light.enabled = true;
             _camera.Render();
+            _light.enabled = false;
         }
     }
 }

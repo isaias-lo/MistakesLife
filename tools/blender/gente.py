@@ -84,7 +84,7 @@ _MENTON = 5142  # se corrige al cargar (el punto del medio más bajo del mentón
 def _gente(sexo, edad, rasgos=None, gestos=None, **mas):
     """Una persona tranquila: la cara base de MakeHuman se ve seria, así que las cejas suben un poco y la boca
     apenas sonríe."""
-    g = {"browInnerUp": 0.18, "mouthSmile@": 0.20}
+    g = {"browInnerUp": 0.23, "mouthSmile@": 0.22}
     for k, v in (gestos or {}).items():
         g[k] = g.get(k, 0) + v
     return h.persona(sexo, edad, rasgos=rasgos, gestos=g, **mas)
@@ -236,37 +236,47 @@ def _suave(t):
 # ------------------------------------------------------------------ cabeza
 
 def _caras_cabeza():
-    """Las caras de la cabeza y el cuello (sin el interior de la boca), con sus uv recortadas a la zona de la cara."""
+    """Las caras de la cabeza y el cuello (del interior de la boca, solo el borde de los labios), con sus uv recortadas a la zona de la cara."""
     if "caras" not in _puntos:
         V = h.persona(1, 25)
         _, T, F, FT, G = h.base()
         H, nombres, W = h.esqueleto(V)
         w = W[:, nombres.index("head")] + W[:, nombres.index("neck_01")]
-        en_cara, boca = {}, set()
+        en_cara, boca = {}, []
         cuales = []
         for i in range(len(F)):
             if G[i] != "body" or w[F[i]].min() <= 0.20:
                 continue
             q = T[FT[i]]
             if q[:, 0].max() < 0.12 or (q[:, 0].min() > 0.6 and q[:, 1].max() < 0.17):
-                boca.add(i)
+                boca.append(i)
                 continue
             cuales.append(i)
             if q[:, 0].min() > 0.60:
                 en_cara.update(zip(F[i], q))
+        # Dos vueltas hacia adentro de los labios, la nariz y los oídos: sin ellas, por la rendija se ve el fondo.
+        for _ in range(2):
+            borde = {v for i in cuales for v in F[i]}
+            cerca = [i for i in boca if borde & set(F[i])]
+            cuales += cerca
+            boca = [i for i in boca if i not in cerca]
         uv = np.array(list(en_cara.values()))
         _puntos["caja_uv"] = (uv.min(0) - 0.003, uv.max(0) + 0.003)
         # La parte de adelante del cuello está dibujada junto al pecho, lejos de la cara: toma el color del punto de
         # la cara que tiene más cerca.
         con = np.array(list(en_cara))
         caras_uv = []
+
+        def dibujada(i):
+            return T[FT[i], 0].min() > 0.60 and T[FT[i], 1].max() >= 0.17
+
         for i in cuales:
-            if T[FT[i], 0].min() > 0.60:
+            if dibujada(i):
                 caras_uv.append([T[t] for t in FT[i]])
             else:
                 caras_uv.append([en_cara[v] if v in en_cara else en_cara[con[np.argmin(((V[con] - V[v]) ** 2).sum(1))]] for v in F[i]])
         _puntos["caras"] = [F[i] for i in cuales], caras_uv
-        _puntos["dibujadas"] = [T[FT[i], 0].min() > 0.60 for i in cuales]  # sin la parte de adelante del cuello
+        _puntos["dibujadas"] = [dibujada(i) for i in cuales]  # sin la parte de adelante del cuello
     caras, uv = _puntos["caras"]
     a, b = _puntos["caja_uv"]
     return caras, [[(np.array(t) - a) / (b - a) for t in f] for f in uv]
@@ -774,6 +784,15 @@ def cuerpo(tipo):
         pie[si, [q[0] for q in HUESOS].index("Pie" + ("Izq" if lado == "l" else "Der"))] = 1
         pie_w[si, nombres.index("foot_" + lado)] = 1
     agregar(Z, pie_w, pie, zap["caras"], [zap["uv"][t] for f in zap["caras_uv"] for t in f], 2)
+    # El tobillo, que asoma entre el zapato y el pantalón: del color del zapato, como un calcetín oscuro.
+    _, _, F, _, Gr = h.base()
+    suelo = Z[:, 2].min()
+    k = [i for i in range(len(F)) if Gr[i] == "body" and B[F[i], 2].min() > suelo + 0.055 and B[F[i], 2].max() < suelo + 0.20]
+    pata = B.copy()
+    for lado in "lr":
+        eje, si = H["foot_" + lado][0], B[:, 0] * H["foot_" + lado][0][0] > 0
+        pata[si, :2] += (eje[:2] - pata[si, :2]) * 0.06
+    agregar(pata, W, G, [F[i] for i in k], [(0.01, 0.01) for i in k for _ in F[i]], 2)
     # La piel que se ve: los brazos y las manos (el resto va bajo la ropa, y la cabeza es otra pieza).
     _, T, F, FT, Gr = h.base()
     brazos = W[:, [i for i, q in enumerate(nombres) if q.split("_")[0] in ("lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky")]].sum(1)
@@ -782,6 +801,9 @@ def cuerpo(tipo):
     cuello = W[:, [nombres.index("head"), nombres.index("neck_01")]].sum(1)
     base_cuello = (cuello < 0.60) & (B[:, 2] > H["neck_01"][0][2] - 0.075) & (np.hypot(B[:, 0], B[:, 1] - H["neck_01"][0][1]) < 0.115)
     brazos = np.where(base_cuello, 1.0, brazos)
+    # Arriba se mete un poco dentro del cuello de la cabeza, para que no se asome su borde.
+    eje = H["neck_01"][0][:2]
+    B[base_cuello, :2] += (eje - B[base_cuello, :2]) * np.clip((cuello[base_cuello, None] - 0.25) / 0.35, 0, 1) * 0.12
     k = [i for i in range(len(F)) if Gr[i] == "body" and brazos[F[i]].min() > 0.45]
     agregar(B, W, np.where(base_cuello[:, None], _quieto(G, 0.45), G), [F[i] for i in k], [T[t] for i in k for t in FT[i]], 3)
 

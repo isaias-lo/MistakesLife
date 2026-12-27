@@ -395,6 +395,9 @@ namespace MistakesLife.Unity
                                 if ((color.Key == "pelo" || color.Key == "pestanas") && _hair != null)
                                 {
                                     tinted.shader = _hair;
+                                    bool fine = color.Key == "pestanas" || renderer.transform.name.StartsWith("gente.cejas", StringComparison.Ordinal)
+                                        || (renderer.transform.parent != null && renderer.transform.parent.name.StartsWith("gente.cejas", StringComparison.Ordinal));
+                                    tinted.SetFloat("_Fine", fine ? 1f : 0f);
                                 }
                                 else if (color.Key == "piel" && faceSkin != null && InHead(renderer.transform))
                                 {

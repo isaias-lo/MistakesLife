@@ -8,6 +8,7 @@ Shader "MistakesLife/Pelo"
         _Color ("Color", Color) = (1, 1, 1, 1)
         _MainTex ("Hebras", 2D) = "white" {}
         _Shine ("Brillo", Range(0, 1)) = 0.22
+        _Fine ("Hebras finas (cejas y pestañas)", Range(0, 1)) = 0
     }
 
     SubShader
@@ -24,6 +25,7 @@ Shader "MistakesLife/Pelo"
         float4 _MainTex_TexelSize;
         fixed4 _Color;
         half _Shine;
+        half _Fine;
 
         struct Input
         {
@@ -50,7 +52,9 @@ Shader "MistakesLife/Pelo"
             float size = max(dot(ddx(pixels), ddx(pixels)), dot(ddy(pixels), ddy(pixels)));
             float alpha = hebras.a * (1 + max(0, 0.5 * log2(max(size, 1e-6))) * 0.25);
             alpha = saturate((alpha - 0.4) / max(fwidth(alpha), 0.0001) + 0.5);
-            clip(alpha - 0.05);
+            // Las cejas y pestañas al revés: de lejos se aclaran, para que no parezcan pintadas con lápiz.
+            alpha = lerp(alpha, hebras.a, _Fine);
+            clip(alpha - lerp(0.05, 0.2, _Fine));
             o.Alpha = alpha;
             o.Specular = _Shine * hebras.r;
         }
