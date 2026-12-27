@@ -4029,7 +4029,8 @@ namespace MistakesLife.Unity.Editor
 
             bool swapped = false;
             int count = 0;
-            for (int month = 0; month < 60 && life.Phase == LifePhase.Living; month++)
+            // Cada vuelta resuelve primero los momentos que quedaron esperando (con uno pendiente el grupo no deja contestar).
+            for (int month = 0; month < 60 && Settle(life, content, null); month++)
             {
                 FamilyGroupView? group = life.FamilyGroup();
                 if (group != null && group.IsPoll && group.Replies.Count > 0 && group.Pinned != null)
@@ -4037,6 +4038,7 @@ namespace MistakesLife.Unity.Editor
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-grupo-familia.png"), phone: PhoneCapture.FamilyGroup);
                     life.ReplyFamilyGroup(0);
                     AdvanceSettled(life, content, 2);
+                    Settle(life, content, null);
                     if (life.FamilyGroup()?.Messages.Any(m => m.Photo != null) == true)
                     {
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-grupo-familia-foto.png"), phone: PhoneCapture.FamilyGroup);
