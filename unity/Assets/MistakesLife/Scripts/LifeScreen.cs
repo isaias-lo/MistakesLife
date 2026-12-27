@@ -1798,6 +1798,7 @@ namespace MistakesLife.Unity
         /// </summary>
         private void Slide()
         {
+            PlaceStatPopup();
             if (_slideStart < 0f || _sheet == null)
             {
                 return;

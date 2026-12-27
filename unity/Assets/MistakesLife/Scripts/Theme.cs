@@ -307,6 +307,10 @@ namespace MistakesLife.Unity
         public static readonly Color MonthButtonInk = UiFactory.Hex(0x0B2E38);
         public static readonly Color MonthButtonShadow = UiFactory.Hex(0xA8961F);
 
+        /// <summary>La pastilla elegida sobre papel (Crédito o Tarjeta, Mes o Año): Pacífico con letra crema.</summary>
+        public static readonly Color ChipOn = Brand;
+        public static readonly Color ChipOnInk = BrandInk;
+
         /// <summary>El relleno y el dibujo de una estadística que va bien (la línea de la pantalla principal).</summary>
         public static Color StatFill => LightMode ? Brand : UiFactory.Hex(0x7FE0B0);
 
@@ -527,12 +531,15 @@ namespace MistakesLife.Unity
         public static readonly Color PhoneBody = UiFactory.Hex(0x0B0F1A);
 
         /// <summary>El fondo de pantalla, un poco más claro que el marco.</summary>
-        public static readonly Color PhoneWallpaper = UiFactory.Hex(0x1C2B4D);
+        private static readonly Color PhoneWallpaperNight = UiFactory.Hex(0x0F3E4B);
+
+        /// <summary>El fondo del celular: celeste claro de día (los nombres de las apps van en tinta), Pacífico de noche.</summary>
+        public static Color PhoneWallpaper => LightMode ? UiFactory.Hex(0xBFD9E2) : PhoneWallpaperNight;
 
         /// <summary>El dock, la rayita de inicio y la batería: blanco transparente sobre el fondo.</summary>
-        public static readonly Color PhoneDock = new Color(1f, 1f, 1f, 0.12f);
-        public static readonly Color PhoneHomeLine = new Color(1f, 1f, 1f, 0.6f);
-        public static readonly Color PhoneBattery = new Color(1f, 1f, 1f, 0.45f);
+        public static Color PhoneDock => new Color(1f, 1f, 1f, LightMode ? 0.5f : 0.12f);
+        public static Color PhoneHomeLine => LightMode ? new Color(0.043f, 0.18f, 0.22f, 0.6f) : new Color(1f, 1f, 1f, 0.6f);
+        public static Color PhoneBattery => LightMode ? new Color(0.043f, 0.18f, 0.22f, 0.45f) : new Color(1f, 1f, 1f, 0.45f);
 
         /// <summary>El borde de la app que elegiste al ordenar tu celular (idea 10 de los logos); el texto dice cuál es.</summary>
         public static readonly Color PhonePicked = new Color(1f, 1f, 1f, 0.9f);
@@ -668,30 +675,39 @@ namespace MistakesLife.Unity
             _ => UiFactory.Hex(0x8C5A1E),
         };
 
-        /// <summary>La app de casas (D7b-1a, Mi Techo): oscura y cálida, con su terracota de techo.</summary>
-        public static readonly Color HomeMarketScreen = UiFactory.Hex(0x1A1714);
+        /// <summary>Mi Techo, la app de casas de Chile (D7b-1a): la terracota de los techos, clara de día y oscura de noche.</summary>
+        public static AppBrand MiTecho => LightMode ? MiTechoDay : MiTechoNight;
 
-        /// <summary>Las comunas sin elegir y el recuadro de las cuentas del crédito en Mi Techo.</summary>
-        public static readonly Color HomeMarketCard = UiFactory.Hex(0x2A241F);
+        /// <summary>Mi Techo de día.</summary>
+        private static readonly AppBrand MiTechoDay = new AppBrand
+        {
+            Id = "mitecho",
+            Header = UiFactory.Hex(0xFFFFFF),
+            HeaderInk = UiFactory.Hex(0x2B1A12),
+            Screen = UiFactory.Hex(0xFBF1EA),
+            Card = UiFactory.Hex(0xFFFFFF),
+            Border = UiFactory.Hex(0xDDBFAF),
+            Ink = UiFactory.Hex(0x2B1A12),
+            MutedInk = UiFactory.Hex(0x6B5044),
+            Accent = UiFactory.Hex(0xB4472C),
+            AccentInk = UiFactory.Hex(0xFFFFFF),
+            Good = UiFactory.Hex(0x1A6B42),
+            Bad = UiFactory.Hex(0xA82722),
+        };
 
-        /// <summary>La terracota de Mi Techo: su ícono y la comuna elegida (más de 5:1 sobre el fondo).</summary>
-        public static readonly Color HomeMarketAccent = UiFactory.Hex(0xE07A5F);
-
-        /// <summary>La letra sobre la terracota de Mi Techo.</summary>
-        public static readonly Color HomeMarketAccentInk = UiFactory.Hex(0x111111);
-
-        /// <summary>La marca de Mi Techo, la app de casas de Chile: sus mismos colores de arriba.</summary>
-        public static readonly AppBrand MiTecho = new AppBrand
+        /// <summary>Mi Techo de noche.</summary>
+        private static readonly AppBrand MiTechoNight = new AppBrand
         {
             Id = "mitecho",
             Header = UiFactory.Hex(0x231E1A),
-            Screen = HomeMarketScreen,
-            Card = HomeMarketCard,
+            HeaderInk = UiFactory.Hex(0xEDEAE4),
+            Screen = UiFactory.Hex(0x1A1714),
+            Card = UiFactory.Hex(0x2A241F),
             Border = UiFactory.Hex(0x4A3F36),
             Ink = UiFactory.Hex(0xEDEAE4),
             MutedInk = UiFactory.Hex(0xBDB1A6),
-            Accent = HomeMarketAccent,
-            AccentInk = HomeMarketAccentInk,
+            Accent = UiFactory.Hex(0xE07A5F),
+            AccentInk = UiFactory.Hex(0x111111),
             Good = UiFactory.Hex(0x5CCB8F),
             Bad = UiFactory.Hex(0xF08A80),
         };
@@ -700,10 +716,31 @@ namespace MistakesLife.Unity
         /// Mudate, la app de casas de Argentina (bocetos D7b-1d aprobados el 01-12-2026): celeste
         /// porteño sobre tinta azul. El celeste sobre el fondo pasa 7:1 de contraste.
         /// </summary>
-        public static readonly AppBrand Mudate = new AppBrand
+        public static AppBrand Mudate => LightMode ? MudateDay : MudateNight;
+
+        /// <summary>Mudate de día.</summary>
+        private static readonly AppBrand MudateDay = new AppBrand
+        {
+            Id = "mudate",
+            Header = UiFactory.Hex(0xFFFFFF),
+            HeaderInk = UiFactory.Hex(0x0F2330),
+            Screen = UiFactory.Hex(0xEDF5F9),
+            Card = UiFactory.Hex(0xFFFFFF),
+            Border = UiFactory.Hex(0xB5D0DD),
+            Ink = UiFactory.Hex(0x0F2330),
+            MutedInk = UiFactory.Hex(0x3F5C6B),
+            Accent = UiFactory.Hex(0x1F6E96),
+            AccentInk = UiFactory.Hex(0xFFFFFF),
+            Good = UiFactory.Hex(0x1A6B42),
+            Bad = UiFactory.Hex(0xA82722),
+        };
+
+        /// <summary>Mudate de noche.</summary>
+        private static readonly AppBrand MudateNight = new AppBrand
         {
             Id = "mudate",
             Header = UiFactory.Hex(0x132C3B),
+            HeaderInk = UiFactory.Hex(0xEAF3F8),
             Screen = UiFactory.Hex(0x0F2330),
             Card = UiFactory.Hex(0x1B3A4B),
             Border = UiFactory.Hex(0x3A6178),
@@ -832,7 +869,7 @@ namespace MistakesLife.Unity
             "app.banco" => UiFactory.Hex(0x0F5E73),
             "app.mercado" => MercadoAccent,
             "app.vacante" => Vacante.Header,
-            "app.mi_techo" => HomeMarketAccent,
+            "app.mi_techo" => UiFactory.Hex(0xE07A5F),
             "app.llamadas" => CallAnswer,
             "costumbre" => HabitYouInk,
             _ => UiFactory.Hex(0x55607A),
@@ -1248,6 +1285,7 @@ namespace MistakesLife.Unity
             MutedInk = MutedInk,
             Accent = Accent,
             AccentInk = AccentText,
+            SectionInk = YoursInk,
             Good = Good,
             Bad = Bad,
         };
@@ -1476,7 +1514,7 @@ namespace MistakesLife.Unity
         /// El fondo de la carta de elegir: casi opaco para que lo de atrás no se cuele y la carta quede sola al centro
         /// (regla de cartas del 11-12). Azul noche, nunca negro puro.
         /// </summary>
-        public static readonly Color WillShade = new Color(0.06f, 0.08f, 0.10f, 0.95f);
+        public static readonly Color WillShade = new Color(0.031f, 0.133f, 0.165f, 0.94f);
 
         /// <summary>El color de cada parte de tu herencia en el anillo: lo que reparte la ley apagado; mejoras y libre, lo tuyo.</summary>
         public static Color WillPart(int order, bool yours) => !yours ? EquityBank : order % 2 == 0 ? Accent : UiFactory.Hex(0xC9B42E);

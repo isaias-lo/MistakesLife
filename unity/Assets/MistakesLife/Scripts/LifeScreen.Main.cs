@@ -25,7 +25,7 @@ namespace MistakesLife.Unity
         private const float PillInset = 28f;
 
         /// <summary>Ancho máximo de la pastilla del lugar: deja libre la del tiempo libre.</summary>
-        private const float PlaceWidth = 500f;
+        private const float PlaceWidth = 460f;
 
         private const float NewsFace = 104f;
         private const float StatIcon = 60f;
@@ -118,6 +118,7 @@ namespace MistakesLife.Unity
             _placeLabel.overflowMode = TextOverflowModes.Ellipsis;
             _placeLabel.alignment = TextAlignmentOptions.Center;
             _placeSize = _placeLabel.gameObject.AddComponent<LayoutElement>();
+            _placeSize.minHeight = _placeSize.preferredHeight = PlaceHeight - 16f;
             OneLine(UiFactory.Label(_placePill, "›", TextSize.Title, Theme.MutedInk, FontStyles.Bold));
         }
 
@@ -226,7 +227,7 @@ namespace MistakesLife.Unity
             SickLeaveView? leave = presenter.SickLeave();
             if (leave != null && leave.Band.Length > 0)
             {
-                NewsCard(null, "1f912", leave.Band, presenter.Text("ui.noticia.ver"), () => _health.ShowLeave(presenter), true);
+                NewsCard(null, "🤒", leave.Band, presenter.Text("ui.noticia.ver"), () => _health.ShowLeave(presenter), true);
                 return;
             }
 
@@ -240,13 +241,13 @@ namespace MistakesLife.Unity
             if (habits.Count > 0)
             {
                 HabitLineView last = habits[habits.Count - 1];
-                NewsCard(last.PersonId, "1f4d3", last.Choice, read, () => ShowNews(true), false);
+                NewsCard(last.PersonId, "📓", last.Choice, read, () => ShowNews(true), false);
                 return;
             }
 
             if (_lastNews.Count > 0)
             {
-                NewsCard(MentionedIn(life, _lastNews[0].Text), "1f4d3", _lastNews[0].Text, read, () => ShowNews(true), false);
+                NewsCard(MentionedIn(life, _lastNews[0].Text), "📓", _lastNews[0].Text, read, () => ShowNews(true), false);
             }
             else if (_sheetFresh && sheet.Items.Count > 0)
             {
@@ -254,15 +255,15 @@ namespace MistakesLife.Unity
             }
             else if (_lastHeadline != null)
             {
-                NewsCard(null, "1f4d6", _lastHeadline.Headline, read, () => ShowNews(true), false);
+                NewsCard(null, "📖", _lastHeadline.Headline, read, () => ShowNews(true), false);
             }
             else if (_journal.Count > 0)
             {
-                NewsCard(MentionedIn(life, _journal[0].Text), "1f4d3", _journal[0].Text, read, () => ShowNews(true), false);
+                NewsCard(MentionedIn(life, _journal[0].Text), "📓", _journal[0].Text, read, () => ShowNews(true), false);
             }
             else
             {
-                NewsCard(null, "1f4d3", presenter.Text("ui.lo_que_pasa.vacio"), null, null, false);
+                NewsCard(null, "📓", presenter.Text("ui.lo_que_pasa.vacio"), null, null, false);
             }
         }
 
@@ -270,7 +271,7 @@ namespace MistakesLife.Unity
         private void MonthNews(LifePresenter presenter, MonthSheetView sheet, bool bad)
         {
             string line = sheet.Items.Count == 1 ? sheet.Items[0].Text : presenter.Text("ui.hoja.y_mas", sheet.Items[0].Text, sheet.Items.Count - 1);
-            NewsCard(null, "1f4c5", line, presenter.Text("ui.noticia.ver"), () => OpenMonthSheet(presenter, false), bad);
+            NewsCard(null, "📅", line, presenter.Text("ui.noticia.ver"), () => OpenMonthSheet(presenter, false), bad);
         }
 
         /// <summary>
@@ -342,9 +343,13 @@ namespace MistakesLife.Unity
             }
 
             TextMeshProUGUI words = UiFactory.Label(card, text, TextSize.Body, Theme.Ink);
-            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            LayoutElement wordsSize = words.gameObject.AddComponent<LayoutElement>();
+            // El texto toma lo que sobra: el botón nunca se achica por una noticia larga.
+            wordsSize.minWidth = wordsSize.preferredWidth = 0;
+            wordsSize.flexibleWidth = 1;
             words.overflowMode = TextOverflowModes.Ellipsis;
             words.maxVisibleLines = NewsTextLines;
+            wordsSize.preferredHeight = Mathf.Min(NewsTextLines, 1 + (text.Length / NewsLineLetters)) * TextSize.Body * Settings.LetterScale * 1.3f;
             if (action == null || open == null)
             {
                 back.raycastTarget = false;
@@ -369,8 +374,11 @@ namespace MistakesLife.Unity
             OneLine(UiFactory.Label(word, action, TextSize.Emphasis, Theme.SoftButtonInk, FontStyles.Bold));
         }
 
+        /// <summary>Cuántas letras caben más o menos en una línea de la noticia, con el botón al lado.</summary>
+        private const int NewsLineLetters = 27;
+
         /// <summary>Cuántas líneas de la noticia se ven; lo completo está detrás de "Leer".</summary>
-        private const int NewsTextLines = 4;
+        private const int NewsTextLines = 3;
 
         // ─── Las estadísticas en una línea ───
 
@@ -492,20 +500,12 @@ namespace MistakesLife.Unity
             outside.transition = Selectable.Transition.None;
             outside.onClick.AddListener(CloseStatPopup);
 
-            // Se apoya justo encima de la fila de estadísticas, donde esté.
-            Canvas.ForceUpdateCanvases();
-            var corners = new Vector3[4];
-            cell.GetWorldCorners(corners);
-            Vector3 top = layer.InverseTransformPoint((corners[1] + corners[2]) / 2f);
-            float bottom = top.y - layer.rect.yMin + 22f;
-
             RectTransform box = UiFactory.Column(layer, "Ventanita", 0, 20, Theme.Card);
             box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 32, 38);
             box.anchorMin = Vector2.zero;
             box.anchorMax = new Vector2(1f, 0f);
             box.pivot = new Vector2(0.5f, 0f);
             box.sizeDelta = new Vector2(-88f, 0f);
-            box.anchoredPosition = new Vector2(0f, bottom);
             box.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             // Tocar la ventanita no la cierra.
             box.GetComponent<Image>().raycastTarget = true;
@@ -516,7 +516,6 @@ namespace MistakesLife.Unity
             point.gameObject.AddComponent<Image>().color = Theme.Card;
             point.anchorMin = point.anchorMax = new Vector2(0.5f, 0f);
             point.sizeDelta = new Vector2(34f, 34f);
-            point.anchoredPosition = new Vector2(top.x, 0f);
             point.localEulerAngles = new Vector3(0f, 0f, 45f);
             point.SetAsFirstSibling();
 
@@ -564,7 +563,30 @@ namespace MistakesLife.Unity
                 });
             }
 
+            _statCell = cell;
+            _statBox = box;
+            _statPoint = point;
+            PlaceStatPopup();
             Moves.FadeIn(box.gameObject, 0.18f);
+        }
+
+        private RectTransform? _statCell;
+        private RectTransform? _statBox;
+        private RectTransform? _statPoint;
+
+        /// <summary>Apoya la ventanita justo encima de su estadística. Se repite antes de dibujar, por si la pantalla cambió de medida.</summary>
+        private void PlaceStatPopup()
+        {
+            if (_statPopup == null || _statCell == null || _statBox == null || _statPoint == null)
+            {
+                return;
+            }
+
+            var corners = new Vector3[4];
+            _statCell.GetWorldCorners(corners);
+            Vector3 top = _statPopup.InverseTransformPoint((corners[1] + corners[2]) / 2f);
+            _statBox.anchoredPosition = new Vector2(0f, top.y - _statPopup.rect.yMin + 22f);
+            _statPoint.anchoredPosition = new Vector2(top.x, 0f);
         }
 
         /// <summary>Una fila de la ventanita: qué es, de dónde viene y cuánto te hace, con ▲ o ▼.</summary>

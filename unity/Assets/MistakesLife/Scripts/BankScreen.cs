@@ -953,7 +953,7 @@ namespace MistakesLife.Unity
         /// <summary>Un botón para elegir un monto o un plazo: el elegido va oscuro.</summary>
         private void Chip(Transform parent, string text, bool selected, System.Action select)
         {
-            Button chip = UiFactory.MakeButton(parent, text, selected ? Theme.PaperInk : Theme.PaperOption, selected ? Theme.Paper : Theme.PaperInk, () =>
+            Button chip = UiFactory.MakeButton(parent, text, selected ? Theme.ChipOn : Theme.PaperOption, selected ? Theme.ChipOnInk : Theme.PaperInk, () =>
             {
                 Sounds.Play(Sound.PencilTap);
                 select();
@@ -1423,7 +1423,7 @@ namespace MistakesLife.Unity
         /// <summary>Un botón chico para elegir entre mes y año.</summary>
         private void Toggle(Transform parent, string text, bool selected, System.Action select)
         {
-            UiFactory.MakeButton(parent, text, selected ? Theme.PaperInk : Theme.PaperOption, selected ? Theme.Paper : Theme.PaperInk, () =>
+            UiFactory.MakeButton(parent, text, selected ? Theme.ChipOn : Theme.PaperOption, selected ? Theme.ChipOnInk : Theme.PaperInk, () =>
             {
                 Sounds.Play(Sound.PencilTap);
                 select();

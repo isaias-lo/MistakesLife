@@ -739,7 +739,7 @@ namespace MistakesLife.Unity
             {
                 string key = tab.Key;
                 bool on = key == _tab;
-                Button button = UiFactory.MakeButton(tabs, tab.Label + " " + tab.People.Count, on ? Theme.PaperInk : Theme.PaperOption, on ? Theme.Paper : Theme.PaperInk, () =>
+                Button button = UiFactory.MakeButton(tabs, tab.Label + " " + tab.People.Count, on ? Theme.ChipOn : Theme.PaperOption, on ? Theme.ChipOnInk : Theme.PaperInk, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     _tab = key;

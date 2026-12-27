@@ -53,6 +53,12 @@ namespace MistakesLife.Unity
         /// <summary>Los títulos de sección ("NUEVO PARA TI").</summary>
         public Color SectionInk { get; set; }
 
+        /// <summary>
+        /// El color de la marca cuando va en letras sobre la pantalla: el amarillo del juego no se lee sobre claro, y
+        /// ahí se usa la tinta de los títulos.
+        /// </summary>
+        public Color WordInk => SectionInk.a > 0f ? SectionInk : Accent;
+
         /// <summary>El fondo de la etiqueta del sueldo.</summary>
         public Color Pay { get; set; }
 

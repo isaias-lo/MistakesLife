@@ -43,6 +43,7 @@ namespace MistakesLife.Unity
 
         /// <summary>Hasta cuántas letras la pregunta va en la letra más grande; más larga, un tamaño menos.</summary>
         private const int ShortQuestion = 90;
+        private const int LongQuestion = 170;
         private const int DiceIcon = 44;
         private const int SealIcon = 40;
 
@@ -312,6 +313,17 @@ namespace MistakesLife.Unity
 
             // El pie con "Responder así" queda fijo bajo lo que se desliza: el botón siempre a la vista.
             RectTransform footer = UiFactory.Column(frame, "Pie de la carta", 24, 12, brand.Card);
+            // La tira que une la carta con su pie: sin ella se ven dos cartas pegadas.
+            RectTransform seam = UiFactory.Child(footer, "Unión");
+            seam.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            Image seamBack = seam.gameObject.AddComponent<Image>();
+            seamBack.color = brand.Card;
+            seamBack.raycastTarget = false;
+            seam.anchorMin = new Vector2(0f, 1f);
+            seam.anchorMax = Vector2.one;
+            seam.pivot = new Vector2(0.5f, 0.5f);
+            seam.sizeDelta = new Vector2(0f, 56f);
+            seam.anchoredPosition = Vector2.zero;
             int firstChoice = body.childCount + 1; // después de "¿Qué haces?"
             DrawMomentChoices(body, footer, presenter, pending, card, brand, invitation);
 
@@ -319,7 +331,6 @@ namespace MistakesLife.Unity
             RectTransform hint = UiFactory.Child(frame, "Mirar la escena");
             LayoutElement hintSize = hint.gameObject.AddComponent<LayoutElement>();
             hintSize.minHeight = hintSize.preferredHeight = HintHeight;
-            hint.gameObject.AddComponent<Image>().color = Theme.MomentShade;
             MomentHint(hint, presenter, Theme.BrandInk);
 
             // El alto: el de la carta. Si no cabe, el marco la achica (nunca bajo MinCardHeight) y
@@ -400,7 +411,7 @@ namespace MistakesLife.Unity
         /// <summary>La foto del lugar arriba de la carta, con su sello, dónde es y, si es grave, "Última hora" con la hora.</summary>
         private void DrawMomentPlace(RectTransform body, LifePresenter presenter, EventView pending, MomentCardView card, Texture2D place)
         {
-            RawImage photo = Pieces.Photo(body, place, pending.HappenedEarlier, PlacePhotoHeight);
+            RawImage photo = Pieces.Photo(body, place, false, PlacePhotoHeight);
             RectTransform over = UiFactory.Child(photo.transform, "Dónde");
             over.anchorMin = Vector2.zero;
             over.anchorMax = new Vector2(1f, 0f);
@@ -413,12 +424,13 @@ namespace MistakesLife.Unity
                 string hour = string.IsNullOrEmpty(pending.Hour) ? string.Empty : " · " + pending.Hour;
                 Pieces.MomentTag(over, presenter.Text("ui.ultima_hora") + hour, Theme.Bad, Theme.BreakingInk);
             }
-            else if (card.Seal.Length > 0 && card.AppId.Length == 0)
-            {
-                SealTag(over, card);
-            }
 
-            if (pending.Place != null)
+            if (!pending.IsGrave && card.Seal.Length > 0 && card.AppId.Length == 0)
+            {
+                // Una sola etiqueta: el dibujo y color del sello con el nombre del lugar ("Tu casa" no va dos veces).
+                SealTag(over, card, pending.Place);
+            }
+            else if (pending.Place != null)
             {
                 Pieces.MomentTag(over, pending.Place, Theme.Card, Theme.Ink);
             }
@@ -523,7 +535,7 @@ namespace MistakesLife.Unity
             if (pending.HappenedEarlier)
             {
                 // Una tanda junta lo de varios meses: ahí sí se dice cuándo fue.
-                where.Add(card.Kicker);
+                where.Add(card.Kicker.Split(new[] { " · " }, System.StringSplitOptions.None)[0]);
             }
 
             if (pending.Person != null)
@@ -537,7 +549,7 @@ namespace MistakesLife.Unity
             }
 
             // La pregunta es lo más grande de la carta.
-            UiFactory.Label(words, pending.Text, pending.Text.Length <= ShortQuestion ? TextSize.Title : TextSize.Subtitle, brand.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(words, pending.Text, pending.Text.Length <= ShortQuestion ? TextSize.Title : pending.Text.Length <= LongQuestion ? TextSize.Subtitle : TextSize.Emphasis, brand.Ink, FontStyles.Normal, Face.Title);
 
             if (pending.Watching != null)
             {
@@ -569,9 +581,9 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>El sello del lugar del momento (💼 Tu pega), con el color de su lugar.</summary>
-        private static RectTransform SealTag(Transform parent, MomentCardView card)
+        private static RectTransform SealTag(Transform parent, MomentCardView card, string? place = null)
         {
-            RectTransform seal = Pieces.MomentTag(parent, card.Seal.ToUpperInvariant(), Theme.Seal(card.SealKind), Theme.SealInk);
+            RectTransform seal = Pieces.MomentTag(parent, place ?? card.Seal, Theme.Seal(card.SealKind), Theme.SealInk);
             HorizontalLayoutGroup layout = seal.GetComponent<HorizontalLayoutGroup>();
             layout.spacing = 10;
             layout.childAlignment = TextAnchor.MiddleLeft;
@@ -638,7 +650,7 @@ namespace MistakesLife.Unity
                 int index = i;
                 MomentChoiceView choice = card.Choices[i];
                 bool open = i == _momentPick;
-                RectTransform box = Pieces.MomentBox(body, open ? Color.Lerp(brand.Screen, chosen, 0.12f) : brand.Screen, open ? chosen : brand.Border,
+                RectTransform box = Pieces.MomentBox(body, open ? Color.Lerp(brand.Screen, chosen, 0.07f) : brand.Screen, open ? chosen : brand.Border,
                     choice.Recommended ? brand.Accent : (Color?)null);
                 Button touch = box.gameObject.AddComponent<Button>();
                 touch.transition = Selectable.Transition.None;
@@ -1127,6 +1139,11 @@ namespace MistakesLife.Unity
                 Pieces.Carnet(head, _courtPhotos.Of(presenter, id), DoneFaceWidth);
             }
 
+            if (done.Choice.Icon.Length > 0)
+            {
+                Pieces.EmojiIcon(head, done.Choice.Icon, ChoiceIcon);
+            }
+
             RectTransform words = Pieces.Stack(head, "Que elegiste", 6);
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             if (done.Where.Length > 0)
@@ -1134,7 +1151,7 @@ namespace MistakesLife.Unity
                 UiFactory.Label(words, done.Where, TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
             }
 
-            UiFactory.Label(words, (done.Choice.Icon.Length > 0 ? done.Choice.Icon + " " : string.Empty) + done.Choice.Title, TextSize.Emphasis, brand.Ink, FontStyles.Bold, Face.Title);
+            UiFactory.Label(words, done.Choice.Title, TextSize.Emphasis, brand.Ink, FontStyles.Bold, Face.Title);
             if (done.Choice.Detail.Length > 0)
             {
                 UiFactory.Label(body, done.Choice.Detail, TextSize.Body, brand.MutedInk);
