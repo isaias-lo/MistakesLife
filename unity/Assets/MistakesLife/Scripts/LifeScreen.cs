@@ -437,6 +437,12 @@ namespace MistakesLife.Unity
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
         }
 
+        /// <summary>Abre Mensajito en el grupo de la familia (idea 34), para las capturas.</summary>
+        public void OpenFamilyGroupForCapture()
+        {
+            _phone.ShowFamilyGroup(_presenter!);
+        }
+
         /// <summary>Abre el celular ordenándose, con una app elegida (idea 10 de los logos), para las capturas.</summary>
         public void OpenArrangingForCapture()
         {
@@ -663,6 +669,14 @@ namespace MistakesLife.Unity
         /// <summary>Abre Dónde vives encima de la vida, para las capturas: una página ("casa", "mapa", "comuna", "avisos", "aviso" o "roomies") de la comuna <paramref name="communeId"/>.</summary>
         public void OpenHousingForCapture(string page, string communeId)
         {
+            if (page == "banco-dividendo")
+            {
+                // Tu dividendo (o Tu cuota UVA) dentro de la app del banco.
+                _bank.Show(_presenter!);
+                _bank.ShowDividendForCapture();
+                return;
+            }
+
             _housing.OpenForCapture(_presenter!, page, communeId);
         }
 
@@ -986,6 +1000,7 @@ namespace MistakesLife.Unity
             _childName = new ChildNameScreen(safe, transform) { Changed = Refresh };
             _status = new StatusScreen(safe) { OpenHealth = presenter => _health.Show(presenter) };
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
+            _bank.OpenSellHome = presenter => _housing.ShowSell(presenter);
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);

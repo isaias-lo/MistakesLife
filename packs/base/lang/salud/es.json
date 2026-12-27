@@ -498,7 +498,6 @@
   "ui.nombre_hijo.pregunta": "¿Cómo se va a llamar?",
   "ui.nombre_hijo.escribe": "Escribe un nombre",
   "ui.nombre_hijo.dado": "Otro al azar",
-  "ui.nombre_hijo.ideas": "O elige uno",
   "ui.nombre_hijo.entre_los_dos": "Entre los dos",
   "ui.nombre_hijo.propone": "“A mí me gusta {0}.”",
   "ui.nombre_hijo.usar_suyo": "Ponerle {0}",

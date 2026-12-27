@@ -133,6 +133,7 @@ namespace MistakesLife.Core.Game
                 .Register(new BirthdaySystem())
                 .Register(new MailSystem(content))
                 .Register(new ChatSystem(content))
+                .Register(new FamilyGroupSystem(content))
                 .Register(new InstanteSystem(content))
                 .Register(new MiTuboSystem(content))
                 .Register(new FlechazoSystem(content))
@@ -1573,6 +1574,42 @@ namespace MistakesLife.Core.Game
             }
 
             ChatSystem.Reply(World, Content, World.Player, otherId, replyIndex);
+        }
+
+        /// <summary>El jugador abre el grupo de su familia en Mensajito: ya leyó todo.</summary>
+        public void ReadFamilyGroup()
+        {
+            FamilyGroup group = World.Player.Chats?.Family ?? throw new InvalidOperationException("El jugador no tiene el grupo de su familia.");
+            FamilyGroupRules.Read(group, World.Date);
+        }
+
+        /// <summary>El jugador contesta en el grupo de su familia (o vota en la encuesta) con la respuesta <paramref name="replyIndex"/>.</summary>
+        public void ReplyFamilyGroup(int replyIndex)
+        {
+            EnsureNoPending();
+            FamilyGroupRules.Reply(World, Content, World.Player, replyIndex);
+        }
+
+        /// <summary>El jugador deja en visto lo que le escribieron en el grupo: quien escribió lo nota.</summary>
+        public void LeaveFamilyGroupOnRead()
+        {
+            EnsureNoPending();
+            FamilyGroupRules.LeaveOnRead(World, Content, World.Player);
+        }
+
+        /// <summary>El jugador pide en el grupo cambiar el fin de semana con su otro papá. Devuelve si aceptó.</summary>
+        public bool AskWeekendSwap(string requestId)
+        {
+            EnsureNoPending();
+            return FamilyGroupRules.AskSwap(World, Content, World.Player, requestId);
+        }
+
+        private void EnsureNoPending()
+        {
+            if (Pending != null)
+            {
+                throw new InvalidOperationException("Hay un evento pendiente: primero se elige su opción.");
+            }
         }
 
         /// <summary>

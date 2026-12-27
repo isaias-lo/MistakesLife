@@ -69,6 +69,9 @@ namespace MistakesLife.Unity
             _parent = parent;
         }
 
+        /// <summary>Abre la página para vender tu casa ("Venderla antes", en Tu cuota).</summary>
+        public System.Action<LifePresenter>? OpenSellHome { get; set; }
+
         /// <summary>Se llama cuando abriste tu cuenta, para que la cabecera deje de mostrar efectivo.</summary>
         public System.Action? Changed { get; set; }
 
@@ -331,50 +334,35 @@ namespace MistakesLife.Unity
                 UiFactory.Label(said, _dividendAnswer.Message, TextSize.Body, brand.Ink);
             }
 
+            PeoplePhotos faces = _faces ??= new PeoplePhotos(_parent);
+            ForeclosureDrawing.DrawQuota(_body, brand, presenter.HomeQuota(), id => faces.Of(presenter, id));
             if (presenter.HomeForeclosure() is HomeForeclosureView late)
             {
-                PeoplePhotos faces = _faces ??= new PeoplePhotos(_parent);
                 Texture? face = late.PersonId is int id ? faces.Of(presenter, id) : null;
-                ForeclosureDrawing.Draw(_body, brand, late, face, () =>
-                {
-                    _dividendAnswer = presenter.CatchUpHome();
-                    Sounds.Play(_dividendAnswer.Done ? Sound.Approved : Sound.RedMark);
-                    Haptics.Light();
-                    if (_dividendAnswer.Done)
-                    {
-                        Changed?.Invoke();
-                    }
-
-                    Redraw();
-                });
-                if (presenter.HomeExits() is HomeExitsView lateExits)
-                {
-                    ForeclosureDrawing.DrawExits(_body, brand, lateExits, presenter.Text("ui.remate.salidas"), _rescheduleStep, id => faces.Of(presenter, id),
-                        step =>
-                        {
-                            _rescheduleStep = step;
-                            Redraw();
-                        },
-                        years => DividendAction(presenter.AskReschedule(years)),
-                        id => DividendAction(presenter.AskHomeLoan(id)),
-                        () => DividendAction(presenter.ContractHomeInsurance()),
-                        () => DividendAction(presenter.CancelHomeInsurance()));
-                }
-
-                return;
+                ForeclosureDrawing.Draw(_body, brand, late, face, () => DividendAction(presenter.CatchUpHome()), onPaper: true);
             }
-
-            if (presenter.OwnedHome() is OwnedHomeView owned && owned.Dividends.Count > 0)
+            else if (presenter.OwnedHome() is OwnedHomeView owned && owned.Dividends.Count > 0)
             {
-                Pieces.MonthStrip(_body, brand, owned.DividendsTitle, owned.Dividends.Select(m => (m.Label, m.Paid)).ToList(), owned.Dividends.Select(m => m.Late).ToList());
+                // En su caja oscura: suelta sobre la hoja beige, su título no se lee.
+                Pieces.MonthStrip(Pieces.AppCard(_body, brand), brand, owned.DividendsTitle, owned.Dividends.Select(m => (m.Label, m.Paid)).ToList(), owned.Dividends.Select(m => m.Late).ToList());
             }
 
-            // Al día: el seguro de cesantía del crédito se contrata aquí (idea 3).
+            // Las salidas si estás atrasado; al día quedan las que sirven para no atrasarse (el seguro de cesantía
+            // del crédito, sumar a tu pareja y, si la cuota ya no te da, venderla).
             if (presenter.HomeExits() is HomeExitsView exits)
             {
-                ForeclosureDrawing.DrawInsurance(_body, brand, exits,
+                ForeclosureDrawing.DrawExits(_body, brand, exits, presenter.Text("ui.remate.salidas"), _rescheduleStep, id => faces.Of(presenter, id),
+                    step =>
+                    {
+                        _rescheduleStep = step;
+                        Redraw();
+                    },
+                    years => DividendAction(presenter.AskReschedule(years)),
+                    id => DividendAction(presenter.AskHomeLoan(id)),
                     () => DividendAction(presenter.ContractHomeInsurance()),
-                    () => DividendAction(presenter.CancelHomeInsurance()));
+                    () => DividendAction(presenter.CancelHomeInsurance()),
+                    () => DividendAction(presenter.AskPartnerPay()),
+                    OpenSellHome is System.Action<LifePresenter> openSell ? () => openSell(presenter) : (UnityEngine.Events.UnityAction?)null, onPaper: true);
             }
         }
 

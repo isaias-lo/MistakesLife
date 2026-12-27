@@ -32,6 +32,7 @@ namespace MistakesLife.Unity
         private RectTransform _body = null!;
         private RectTransform _paper = null!;
         private RectTransform _answer = null!;
+        private RectTransform? _says;
         private TMP_InputField? _box;
         private LifePresenter? _presenter;
         private ChildNameView? _view;
@@ -121,18 +122,18 @@ namespace MistakesLife.Unity
             Pieces.TopBar(_top, presenter.Text("ui.nombre_hijo.titulo"), Back);
 
             _paper = UiFactory.Column(_body, "Inscripcion", 0, 0);
+            _says = null;
             if (view.PartnerId.HasValue)
             {
                 // Lo que propone su pareja va siempre a la vista: es la otra mitad de la decisión.
                 Pieces.Section(_body, presenter.Text("ui.nombre_hijo.entre_los_dos"));
-                Says(_body, view.PartnerQuote);
+                _says = UiFactory.Column(_body, "Lo que dice", 0, 16);
                 Pieces.Button(_body, presenter.Text("ui.nombre_hijo.usar_suyo", view.PartnerProposal), ButtonKind.Secondary, () => Pick(view.PartnerProposal));
             }
 
             Pieces.Section(_body, presenter.Text("ui.nombre_hijo.pregunta"));
             _box = Pieces.NameBox(_body, presenter.Text("ui.nombre_hijo.escribe"), MaxLetters, Typed);
             Pieces.DiceButton(_body, presenter.Text("ui.nombre_hijo.dado"), Roll);
-            UiFactory.Label(_body, presenter.Text("ui.nombre_hijo.ideas"), TextSize.Note, Theme.MutedInk);
             RectTransform? row = null;
             int shown = 0;
             foreach (string name in view.Suggestions.Take(NamesShown))
@@ -151,6 +152,7 @@ namespace MistakesLife.Unity
 
             _answer = UiFactory.Column(_body, "Respuesta", 0, 24);
             DrawChoice();
+            ScrollTo(1f);
         }
 
         /// <summary>El papel con el nombre que se está eligiendo y, abajo, lo que dice su pareja y los botones.</summary>
@@ -166,34 +168,39 @@ namespace MistakesLife.Unity
                 presenter.Text("ui.nombre_hijo.apellidos"));
             Pieces.ReceiptStamp(paper, presenter.Text("ui.nombre_hijo.timbre"), false, true);
 
+            // Su pareja habla en un solo lugar: primero propone el suyo y después opina del que se está eligiendo.
+            bool valid = written && presenter.CanRegisterName(_name);
+            ChildNameVoteView? vote = valid && (_asked || !view.PartnerId.HasValue) ? presenter.ChildNameVote(_name) : null;
+            if (_says != null)
+            {
+                UiFactory.Clear(_says);
+                Says(_says, vote != null ? vote.Quote : view.PartnerQuote);
+                if (vote != null)
+                {
+                    Pieces.Changes(_says, new[] { (vote.Consequence, vote.Likes) });
+                }
+            }
+
             if (!written)
             {
                 Pieces.Button(_answer, presenter.Text("ui.nombre_hijo.despues"), ButtonKind.Secondary, Back);
                 return;
             }
 
-            if (!presenter.CanRegisterName(_name))
+            if (!valid)
             {
                 Pieces.Changes(_answer, new[] { (presenter.Text("ui.nombre_hijo.no_vale"), false) });
                 return;
             }
 
-            if (view.PartnerId.HasValue && !_asked)
+            if (vote == null)
             {
                 Pieces.Button(_answer, presenter.Text("ui.nombre_hijo.preguntar", view.PartnerName), ButtonKind.Primary, () => Pick(_name));
                 return;
             }
 
-            ChildNameVoteView vote = presenter.ChildNameVote(_name);
-            if (vote.Quote.Length > 0)
-            {
-                Says(_answer, vote.Quote);
-                Pieces.Changes(_answer, new[] { (vote.Consequence, vote.Likes) });
-            }
-
             Pieces.Button(_answer, presenter.Text(vote.Likes ? "ui.nombre_hijo.inscribir" : "ui.nombre_hijo.insistir", _name.Trim()),
                 vote.Likes ? ButtonKind.Primary : ButtonKind.Urgent, Register);
-            Pieces.Button(_answer, presenter.Text("ui.nombre_hijo.despues"), ButtonKind.Secondary, Back);
         }
 
         /// <summary>Su pareja, con su cara y lo que dice.</summary>
@@ -217,11 +224,19 @@ namespace MistakesLife.Unity
             _name = name;
             _asked = true;
             DrawChoice();
+
+            // El botón para inscribir queda abajo de todo: la hoja baja para que se vea.
+            ScrollTo(0f);
+        }
+
+        /// <summary>Lleva la hoja arriba (1) o abajo (0).</summary>
+        private void ScrollTo(float position)
+        {
             LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
-            if (_body.GetComponentInParent<ScrollRect>() is ScrollRect scroll)
+            ScrollRect? scroll = _body.GetComponentInParent<ScrollRect>();
+            if (scroll != null)
             {
-                // La respuesta queda abajo de todo: la hoja baja para que se vea con sus botones.
-                scroll.verticalNormalizedPosition = 0f;
+                scroll.verticalNormalizedPosition = position;
             }
         }
 
