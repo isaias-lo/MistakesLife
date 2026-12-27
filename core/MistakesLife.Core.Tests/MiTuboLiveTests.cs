@@ -381,5 +381,20 @@ namespace MistakesLife.Core.Tests
             Assert.All(asking.Answers, a => Assert.DoesNotContain("mitubo.", a.Icon + a.Label + a.Good + a.Bad));
             Assert.Single(asking.Answers, a => a.Recommended);
         }
+
+        [Fact]
+        public void MetaDeAportes_DiceSoloLoQueFalta()
+        {
+            LifeSession session = WithChannel();
+            CanReceive(session, subscribers: 13);
+            var life = new LifePresenter(session);
+
+            MiTuboChoiceView goal = life.MiTuboLiveSetup()!.Goals.Single(g => g.Id == MiTuboLiveRules.GoalMicrophone);
+
+            Assert.False(goal.Open);
+            Assert.Contains(life.Text("ui.mitubo.vivo.aportes_falta.suscriptores", "500", "13"), goal.Note);
+            Assert.DoesNotContain("videos", goal.Note);
+            Assert.DoesNotContain("años", goal.Note);
+        }
     }
 }

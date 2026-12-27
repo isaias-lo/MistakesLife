@@ -20,7 +20,7 @@ namespace MistakesLife.Unity
     /// Siguiendo, Tú). Tres páginas: Inicio, el video abierto y Tú. Regla: aquí no se decide
     /// nada; se dibuja lo que da <see cref="LifePresenter.MiTubo"/> y se le pasan los toques.
     /// Accesible: lo elegido va en negrita y con borde o fondo (nunca solo el color), lo feo con
-    /// ⚠, todo lo tocable tiene el alto de un botón aunque se vea más fino, nada parpadea.
+    /// ▲, todo lo tocable tiene el alto de un botón aunque se vea más fino, nada parpadea.
     /// </summary>
     public static partial class MiTuboScreen
     {
@@ -766,7 +766,7 @@ namespace MistakesLife.Unity
         /// <summary>
         /// Los comentarios: "Comentarios" con cuántos hay, las tres formas de comentar en pastillas
         /// (si puedes) y la lista: el tuyo en amarillo con lo que te contestó, los demás con su cara
-        /// redonda (los feos con ⚠) y cuántos más hay.
+        /// redonda (los feos con ▲) y cuántos más hay.
         /// </summary>
         private static void Comments(Frame frame, MiTuboWatchView watch, string key)
         {
@@ -851,7 +851,7 @@ namespace MistakesLife.Unity
                 UiFactory.Label(who, " · " + comment.When, TextSize.Note, Theme.MiTuboMuted);
             }
 
-            UiFactory.Label(text, (comment.IsRude ? "⚠ " : string.Empty) + comment.Text, TextSize.Body, comment.IsRude ? Theme.MiTuboBadInk : Theme.MiTuboInk);
+            UiFactory.Label(text, (comment.IsRude ? "▲ " : string.Empty) + comment.Text, TextSize.Body, comment.IsRude ? Theme.MiTuboBadInk : Theme.MiTuboInk);
             if (comment.Likes > 0)
             {
                 RectTransform likes = Row(text, "Me gusta", 8);
