@@ -11,20 +11,23 @@ namespace MistakesLife.Unity
     /// </summary>
     public static class PersonPoses
     {
-        /// <summary>Altura de la articulación de la cadera en el cuerpo de 1,70 m.</summary>
-        private const float HipJoint = 0.92f;
-
         /// <summary>De la articulación de la cadera al asiento, sentado.</summary>
         private const float Buttock = 0.11f;
+
+        /// <summary>Del asiento a la parte de arriba del muslo, donde descansa la mano.</summary>
+        private const float ThighTop = 0.175f;
+
+        /// <summary>De la articulación de la rodilla al suelo, arrodillado.</summary>
+        private const float Knee = 0.06f;
 
         private const float LegLength = 0.83f;
 
         /// <summary>
         /// Llena <paramref name="pose"/> con la postura en el segundo <paramref name="t"/>.
-        /// <paramref name="seat"/> es la altura del asiento medida en un cuerpo de 1,70 m,
+        /// <paramref name="seat"/> es la altura del asiento medida en un cuerpo de 1,70 m, <paramref name="size"/> las medidas de ese cuerpo,
         /// <paramref name="table"/> la de la mesa donde escribe, y <paramref name="look"/> cuántos grados gira la cabeza hacia lo que mira (la tele).
         /// </summary>
-        public static void Sample(PersonDoing doing, float t, float seat, float table, float look, BodyPose pose)
+        public static void Sample(PersonDoing doing, float t, float seat, float table, float look, BodySize size, BodyPose pose)
         {
             pose.Clear();
             Vector3[] turns = pose.Turns;
@@ -46,10 +49,10 @@ namespace MistakesLife.Unity
                 case PersonDoing.Phone:
                     Standing(pose, t);
                     turns[BodyPose.Chest].x -= 5f;
-                    turns[BodyPose.RightArm] = new Vector3(26f, 0f, 4f);
-                    turns[BodyPose.RightForearm] = new Vector3(94f + (1.5f * Mathf.Sin(t * 0.9f)), -26f, 0f);
-                    turns[BodyPose.LeftArm] = new Vector3(20f, 0f, -2f);
-                    turns[BodyPose.LeftForearm] = new Vector3(88f, 34f + (4f * Tapping(t)), 0f);
+                    turns[BodyPose.RightArm] = new Vector3(17f, 0f, 4f);
+                    turns[BodyPose.RightForearm] = new Vector3(88f + (1.5f * Mathf.Sin(t * 0.9f)), -26f, 0f);
+                    turns[BodyPose.LeftArm] = new Vector3(12f, 0f, -2f);
+                    turns[BodyPose.LeftForearm] = new Vector3(84f, 34f + (4f * Tapping(t)), 0f);
                     turns[BodyPose.Neck] = new Vector3(-26f + (2f * Mathf.Sin(t * 0.6f)), 0f, 0f);
                     break;
 
@@ -66,18 +69,19 @@ namespace MistakesLife.Unity
                     break;
 
                 case PersonDoing.WatchTv:
-                    Sitting(pose, seat);
+                    Sitting(pose, seat, size);
                     turns[BodyPose.Spine] = new Vector3(6f, look * 0.12f, 0f);
                     turns[BodyPose.Chest].y = look * 0.18f;
-                    turns[BodyPose.LeftArm] = new Vector3(16f, 0f, 4f);
-                    turns[BodyPose.LeftForearm] = new Vector3(58f, 22f, 0f);
-                    turns[BodyPose.RightArm] = new Vector3(16f, 0f, -4f);
-                    turns[BodyPose.RightForearm] = new Vector3(58f + (3f * Mathf.Sin(t * 0.7f)), -22f, 0f);
+                    // Las manos descansan sobre los muslos.
+                    Reach(pose, BodyPose.LeftArm, 0.27f, seat + ThighTop, size);
+                    Reach(pose, BodyPose.RightArm, 0.25f + (0.01f * Mathf.Sin(t * 0.7f)), seat + ThighTop, size);
+                    turns[BodyPose.LeftForearm].y = 14f;
+                    turns[BodyPose.RightForearm].y = -14f;
                     turns[BodyPose.Neck] = new Vector3(3f * Mathf.Sin(t * 0.8f), (look * 0.7f) + (4f * Mathf.Sin(t * 0.31f)), 2f * Mathf.Sin(t * 0.43f));
                     break;
 
                 case PersonDoing.Read:
-                    Sitting(pose, seat);
+                    Sitting(pose, seat, size);
                     turns[BodyPose.Chest].x -= 6f;
                     // Cada tanto la mano derecha pasa la página.
                     float page = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 0.7f)), 12f);
@@ -89,17 +93,17 @@ namespace MistakesLife.Unity
                     break;
 
                 case PersonDoing.StudyDesk:
-                    Sitting(pose, seat);
-                    Writing(pose, t, table);
+                    Sitting(pose, seat, size);
+                    Writing(pose, t, table, size);
                     break;
 
                 case PersonDoing.StudyFloor:
-                    CrossLegged(pose);
-                    Writing(pose, t, table);
+                    Kneeling(pose, table, size);
+                    Writing(pose, t, table, size);
                     break;
 
                 case PersonDoing.Play:
-                    CrossLegged(pose);
+                    CrossLegged(pose, size);
                     turns[BodyPose.Spine].x = -10f + (4f * Mathf.Sin(t * 0.8f));
                     turns[BodyPose.Chest].x -= 8f;
                     turns[BodyPose.LeftArm] = new Vector3(34f + (14f * Mathf.Sin(t * 1.7f)), 0f, 6f);
@@ -136,10 +140,10 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Sentado: los muslos hacia adelante y las piernas colgando hasta el suelo.</summary>
-        private static void Sitting(BodyPose pose, float seat)
+        private static void Sitting(BodyPose pose, float seat, BodySize size)
         {
             Vector3[] turns = pose.Turns;
-            pose.Hips = new Vector3(0f, seat + Buttock - HipJoint, 0f);
+            pose.Hips = new Vector3(0f, seat + Buttock - size.Hip, 0f);
             turns[BodyPose.LeftThigh] = new Vector3(86f, -6f, 0f);
             turns[BodyPose.RightThigh] = new Vector3(86f, 6f, 0f);
             turns[BodyPose.LeftShin].x = -84f;
@@ -147,25 +151,45 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>En el suelo, con las piernas cruzadas.</summary>
-        private static void CrossLegged(BodyPose pose)
+        private static void CrossLegged(BodyPose pose, BodySize size)
         {
             Vector3[] turns = pose.Turns;
-            pose.Hips = new Vector3(0f, Buttock + 0.02f - HipJoint, 0f);
+            pose.Hips = new Vector3(0f, Buttock + 0.02f - size.Hip, 0f);
             turns[BodyPose.LeftThigh] = new Vector3(84f, -42f, 0f);
             turns[BodyPose.RightThigh] = new Vector3(84f, 42f, 0f);
             turns[BodyPose.LeftShin] = new Vector3(-118f, -86f, 0f);
             turns[BodyPose.RightShin] = new Vector3(-122f, 86f, 0f);
         }
 
+        /// <summary>
+        /// De rodillas frente a una mesa baja: más parado o más sentado en los talones según la altura de la mesa,
+        /// para que los hombros queden sobre el cuaderno (un niño chico sentado en el suelo tendría la mesa en la cara).
+        /// </summary>
+        private static void Kneeling(BodyPose pose, float table, BodySize size)
+        {
+            float thigh = size.Hip * 0.45f;
+            float hip = Mathf.Clamp(table + 0.30f - (size.Shoulder - size.Hip), Knee + (thigh * 0.45f), Knee + (thigh * 0.98f));
+            float forward = Mathf.Acos((hip - Knee) / thigh) * Mathf.Rad2Deg;
+            Vector3[] turns = pose.Turns;
+            pose.Hips = new Vector3(0f, hip - size.Hip, 0f);
+            turns[BodyPose.LeftThigh] = new Vector3(forward, -5f, 0f);
+            turns[BodyPose.RightThigh] = new Vector3(forward, 5f, 0f);
+            // Las piernas van por el suelo hacia atrás, con el empeine apoyado.
+            turns[BodyPose.LeftShin].x = -88f - forward;
+            turns[BodyPose.RightShin].x = -88f - forward;
+            turns[BodyPose.LeftFoot].x = -72f;
+            turns[BodyPose.RightFoot].x = -72f;
+        }
+
         /// <summary>Escribir: el cuerpo sobre el cuaderno, las manos en la mesa y la derecha avanzando de a poco.</summary>
-        private static void Writing(BodyPose pose, float t, float table)
+        private static void Writing(BodyPose pose, float t, float table, BodySize size)
         {
             Vector3[] turns = pose.Turns;
             float line = Mathf.Sin(t * 0.8f);
             turns[BodyPose.Spine].x = -8f;
             turns[BodyPose.Chest].x -= 8f;
-            Reach(pose, BodyPose.LeftArm, 0.30f, table);
-            Reach(pose, BodyPose.RightArm, 0.32f, table);
+            Reach(pose, BodyPose.LeftArm, 0.34f, table, size);
+            Reach(pose, BodyPose.RightArm, 0.36f, table, size);
             turns[BodyPose.LeftForearm].y = 30f;
             turns[BodyPose.RightForearm].y = -22f + (7f * line) + (1.4f * Mathf.Sin(t * 6.1f));
             turns[BodyPose.Neck] = new Vector3(-20f, 5f * line, 0f);
@@ -175,26 +199,25 @@ namespace MistakesLife.Unity
         /// Dobla el hombro y el codo para que la mano llegue <paramref name="forward"/> metros adelante
         /// del cuerpo, a la altura <paramref name="height"/> (en un cuerpo de 1,70 m).
         /// </summary>
-        private static void Reach(BodyPose pose, int arm, float forward, float height)
+        private static void Reach(BodyPose pose, int arm, float forward, float height, BodySize size)
         {
             // Dónde queda el hombro con el cuerpo inclinado, y qué tan inclinado va.
             float lean = pose.Turns[BodyPose.Spine].x + pose.Turns[BodyPose.Chest].x;
-            float shoulderForward = -Mathf.Sin(lean * Mathf.Deg2Rad) * TorsoLength;
-            float down = ShoulderHeight + pose.Hips.y - height;
+            float shoulderForward = -Mathf.Sin(lean * Mathf.Deg2Rad) * size.Torso;
+            float down = size.Shoulder + pose.Hips.y - height;
             float ahead = forward - shoulderForward;
-            float distance = Mathf.Clamp(Mathf.Sqrt((down * down) + (ahead * ahead)), 0.12f, UpperArm + Forearm - 0.01f);
+            float upper = size.UpperArm;
+            float lower = size.Forearm + ToPalm;
+            float distance = Mathf.Clamp(Mathf.Sqrt((down * down) + (ahead * ahead)), 0.12f, upper + lower - 0.01f);
             float aim = Mathf.Atan2(ahead, down) * Mathf.Rad2Deg;
-            float atShoulder = Mathf.Acos(Mathf.Clamp(((UpperArm * UpperArm) + (distance * distance) - (Forearm * Forearm)) / (2f * UpperArm * distance), -1f, 1f)) * Mathf.Rad2Deg;
-            float atElbow = Mathf.Acos(Mathf.Clamp(((UpperArm * UpperArm) + (Forearm * Forearm) - (distance * distance)) / (2f * UpperArm * Forearm), -1f, 1f)) * Mathf.Rad2Deg;
+            float atShoulder = Mathf.Acos(Mathf.Clamp(((upper * upper) + (distance * distance) - (lower * lower)) / (2f * upper * distance), -1f, 1f)) * Mathf.Rad2Deg;
+            float atElbow = Mathf.Acos(Mathf.Clamp(((upper * upper) + (lower * lower) - (distance * distance)) / (2f * upper * lower), -1f, 1f)) * Mathf.Rad2Deg;
             pose.Turns[arm].x = aim - atShoulder - lean;
             pose.Turns[arm + 1].x = 180f - atElbow;
         }
 
-        // Medidas del cuerpo de 1,70 m (P en tools/blender/gente.py): hombro, brazo y del codo al medio de la mano.
-        private const float ShoulderHeight = 1.39f;
-        private const float TorsoLength = 0.38f;
-        private const float UpperArm = 0.254f;
-        private const float Forearm = 0.34f;
+        /// <summary>De la muñeca al medio de la palma.</summary>
+        private const float ToPalm = 0.07f;
 
         /// <summary>El dedo que toca la pantalla: unos toques y una pausa (de 0 a 1).</summary>
         private static float Tapping(float t) => Mathf.Max(0f, Mathf.Sin(t * 5f)) * Mathf.Clamp01(Mathf.Sin(t * 0.7f) + 0.4f);
