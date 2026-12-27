@@ -84,6 +84,7 @@ namespace MistakesLife.Unity
         private MoneyScreen _money = null!;
         private BudgetScreen _budget = null!;
         private FreeTimeScreen _freeTimeScreen = null!;
+        private ChildNameScreen _childName = null!;
 
         // El reloj rosa de la cabecera, al lado de tu plata (tiempo libre, 12-12-2026).
         private RectTransform _freeTimeHeader = null!;
@@ -185,6 +186,7 @@ namespace MistakesLife.Unity
 
         /// <summary>Configuración (P3a): se abre desde la portada y desde Pausa.</summary>
         private SettingsScreen _settings = null!;
+        private StoreScreen _store = null!;
 
         /// <summary>Pausa (opción A del 14-12-2026): guardado, interruptores rápidos, Configuración y salir al menú.</summary>
         private PauseScreen _pause = null!;
@@ -292,6 +294,23 @@ namespace MistakesLife.Unity
                 },
             };
             _menu!.SettingsChosen = () => _settings.Show();
+            _store = new StoreScreen(_safe, content, _portrait)
+            {
+                CurrentLife = () => _presenter,
+                Purchased = () =>
+                {
+                    ApplyPurchases();
+                    Save();
+                },
+                ContinueLife = () =>
+                {
+                    _settings.Close();
+                    _menu!.Close();
+                    Refresh();
+                },
+            };
+            _menu.StoreChosen = () => _store.Show();
+            _settings.StoreChosen = () => _store.ShowPurchases();
             _pause = new PauseScreen(_safe, _portrait)
             {
                 SaveLife = Save,
@@ -305,6 +324,18 @@ namespace MistakesLife.Unity
                 },
             };
         }
+
+        /// <summary>Deja abierto en la vida actual lo que compró la persona que juega (la Tienda del menú).</summary>
+        private void ApplyPurchases()
+        {
+            if (_presenter != null)
+            {
+                PurchaseStore.Book.ApplyTo(_presenter.Session);
+            }
+        }
+
+        /// <summary>Abre una página de la Tienda, para las capturas.</summary>
+        public void OpenStoreForCapture(StoreScreen.Page page, string productId) => _store.ShowForCapture(page, productId);
 
         /// <summary>Abre Configuración en una pestaña (0 a 3), para las capturas.</summary>
         public void OpenSettingsForCapture(int tab) => _settings.Show(tab);
@@ -434,6 +465,12 @@ namespace MistakesLife.Unity
         public void OpenPhoneForCapture(bool mail, bool chats = false, bool openFirstChat = false, bool bank = false)
         {
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
+        }
+
+        /// <summary>Abre Mensajito en el grupo de la familia (idea 34), para las capturas.</summary>
+        public void OpenFamilyGroupForCapture()
+        {
+            _phone.ShowFamilyGroup(_presenter!);
         }
 
         /// <summary>Abre el celular ordenándose, con una app elegida (idea 10 de los logos), para las capturas.</summary>
@@ -662,6 +699,14 @@ namespace MistakesLife.Unity
         /// <summary>Abre Dónde vives encima de la vida, para las capturas: una página ("casa", "mapa", "comuna", "avisos", "aviso" o "roomies") de la comuna <paramref name="communeId"/>.</summary>
         public void OpenHousingForCapture(string page, string communeId)
         {
+            if (page == "banco-dividendo")
+            {
+                // Tu dividendo (o Tu cuota UVA) dentro de la app del banco.
+                _bank.Show(_presenter!);
+                _bank.ShowDividendForCapture();
+                return;
+            }
+
             _housing.OpenForCapture(_presenter!, page, communeId);
         }
 
@@ -804,6 +849,7 @@ namespace MistakesLife.Unity
         private void StartLife(LifePresenter life, bool tutorial)
         {
             _presenter = life;
+            ApplyPurchases();
             _journal.Clear();
             _pickingMoment = false;
             _confirmMoment = null;
@@ -842,6 +888,7 @@ namespace MistakesLife.Unity
                 return false;
             }
 
+            ApplyPurchases();
             ReloadJournal();
             Refresh();
             return true;
@@ -995,8 +1042,10 @@ namespace MistakesLife.Unity
             };
             _budget = new BudgetScreen(safe);
             _freeTimeScreen = new FreeTimeScreen(safe) { Changed = ActionDone };
+            _childName = new ChildNameScreen(safe, transform) { Changed = Refresh };
             _status = new StatusScreen(safe) { OpenHealth = presenter => _health.Show(presenter) };
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
+            _bank.OpenSellHome = presenter => _housing.ShowSell(presenter);
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
             _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
@@ -2153,6 +2202,16 @@ namespace MistakesLife.Unity
                 });
             }
 
+            // Una guagua recién nacida sin inscribir (D8-5c-2): el recorte abre la hoja del Registro Civil.
+            if (presenter.ChildName() != null)
+            {
+                Pieces.Clipping(_sheetBody, presenter.Text("ui.nombre_hijo.fila"), presenter.Text("ui.nombre_hijo.fila.nota"), () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    _childName.Show(presenter);
+                });
+            }
+
             // La hoja del mes va arriba de lo que pasó, dentro de la hoja que se desliza: así
             // nunca aprieta la escena ni las barras (en un celular chico la hoja tiene scroll).
             DrawMonthSheet(presenter);
@@ -2544,6 +2603,16 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 _freeTimeScreen.Show(presenter);
             });
+        }
+
+        /// <summary>Abre la hoja del Registro Civil para las capturas: 1 sin nombre, 2 con uno que les gusta a los dos, 3 con uno que no.</summary>
+        public void OpenChildNameForCapture(int step)
+        {
+            _childName.Show(_presenter!);
+            if (step > 1)
+            {
+                _childName.PickForCapture(step == 2);
+            }
         }
 
         /// <summary>Abre "Tu tiempo libre" encima de la vida, para las capturas: en una pestaña, o con la carta de activar abierta.</summary>

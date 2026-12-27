@@ -9,6 +9,7 @@
     "opciones": [
       {
         "texto": "opcion.devolver_prestamo_casa.devolver",
+        "icono": "💵",
         "condiciones": "jugador.dinero >= jugador.prestamo_casa",
         "tendencia": "30 + jugador.responsabilidad / 2",
         "efectos": [
@@ -19,6 +20,7 @@
       },
       {
         "texto": "opcion.devolver_prestamo_casa.de_a_poco",
+        "icono": "⏳",
         "tendencia": "30",
         "efectos": [
           "semilla('semilla.te_prestaron_casa').testigo.confianza -= 5",
@@ -27,6 +29,7 @@
       },
       {
         "texto": "opcion.devolver_prestamo_casa.no_devolver",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.responsabilidad) / 5",
         "efectos": [
           "jugador.olvidar_prestamo_casa()",

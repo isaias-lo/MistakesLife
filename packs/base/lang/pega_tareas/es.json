@@ -21,6 +21,7 @@
   "accion.pega.pedir_ascenso.nota": "Le pides el cargo siguiente antes de que te lo ofrezca. Puede decirte que no.",
   "evento.pega.pedir_ascenso": "Pediste unos minutos con {persona}. Llevas tiempo en el cargo y sientes que puedes más.",
   "opcion.pega.pedir_ascenso.pedir": "Pedirle el cargo siguiente y mostrarle lo que has hecho",
+  "opcion.pega.pedir_ascenso.pedir.corta": "Pedirle el cargo siguiente",
   "opcion.pega.pedir_ascenso.esperar": "Mejor esperar a que se dé cuenta",
   "diario.pega.ascenso_pedido_si": "Pedí el ascenso y me dijeron que sí. Cargo nuevo desde el próximo sueldo.",
   "diario.pega.ascenso_pedido_no": "Pedí el ascenso y me dijeron que todavía no. Que siga como voy.",

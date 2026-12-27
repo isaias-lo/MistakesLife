@@ -20,7 +20,7 @@ namespace MistakesLife.Core.Events
         /// como "importante". El resto es rutina y lo decide la costumbre.
         /// </summary>
         public static bool StopsInAgile(EventDefinition definition, bool fromSeed) =>
-            definition.KeyDay || definition.Unique || fromSeed || definition.OnRequest != null || definition.Important;
+            definition.KeyDay || definition.Unique || fromSeed || definition.OnRequest != null || definition.FollowsAnother || definition.Important;
 
         /// <summary>
         /// Si este evento, que llega solo en la semana, lo decide la costumbre del jugador. No lo decide si el
@@ -57,7 +57,7 @@ namespace MistakesLife.Core.Events
         /// vida esté apagada: los días clave, lo que pasa una sola vez, el error que vuelve y lo que pediste tú.
         /// </summary>
         public static bool StopsAlways(EventDefinition definition, bool fromSeed) =>
-            definition.KeyDay || definition.Unique || fromSeed || definition.OnRequest != null;
+            definition.KeyDay || definition.Unique || fromSeed || definition.OnRequest != null || definition.FollowsAnother;
 
         /// <summary>
         /// La opción que toma la costumbre: la que el jugador eligió él mismo la última vez en este

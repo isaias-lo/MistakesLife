@@ -11,5 +11,6 @@
   { "id": "foto.vacaciones", "al_anotar": ["diario.pega.vacaciones"], "textos": ["foto.vacaciones.texto.1", "foto.vacaciones.texto.2", "foto.vacaciones.texto.3"] },
   { "id": "foto.negocio", "al_anotar": ["diario.negocio.abrio"], "textos": ["foto.negocio.texto.1", "foto.negocio.texto.2", "foto.negocio.texto.3"] },
   { "id": "foto.cumpleanos", "al_anotar": ["diario.cumpleanos"], "textos": ["foto.cumpleanos.texto.1", "foto.cumpleanos.texto.2", "foto.cumpleanos.texto.3"] },
-  { "id": "foto.nacimiento", "al_anotar": ["diario.nace_hijo", "diario.nace_hija"], "textos": ["foto.nacimiento.texto.1", "foto.nacimiento.texto.2", "foto.nacimiento.texto.3"] }
+  { "id": "foto.nacimiento", "al_anotar": ["diario.nace_hijo", "diario.nace_hija"], "textos": ["foto.nacimiento.texto.1", "foto.nacimiento.texto.2", "foto.nacimiento.texto.3"] },
+  {"id": "foto.compromiso", "al_anotar": ["diario.pareja.comprometidos"], "textos": ["foto.compromiso.texto.1", "foto.compromiso.texto.2", "foto.compromiso.texto.3"]}
 ]

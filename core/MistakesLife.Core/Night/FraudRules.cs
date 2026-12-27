@@ -457,7 +457,7 @@ namespace MistakesLife.Core.Night
                 Debt? debt = debtType == null ? null : character.Debts.FirstOrDefault(d => d.TypeId == debtType);
                 if (debt != null)
                 {
-                    decimal cancel = record.Loan == 0 ? 0 : Math.Min(debt.Balance, record.LoanDebt * toLoan / record.Loan);
+                    decimal cancel = record.Loan == 0 ? 0 : Math.Min(debt.Balance, record.LoanDebt * (toLoan / record.Loan));
                     debt.Balance -= cancel;
                     if (debt.Balance <= 0)
                     {

@@ -5,6 +5,11 @@
     "peso": 6
   },
   {
+    "diario": "diario.argentina.quitan_ceros",
+    "titulo": "capitulo.argentina.quitan_ceros",
+    "peso": 5
+  },
+  {
     "diario": "diario.etapa.argentina.primaria",
     "titulo": "capitulo.etapa.argentina.primaria",
     "peso": 4

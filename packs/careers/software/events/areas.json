@@ -13,6 +13,7 @@
     "opciones": [
       {
         "texto": "opcion.software.caida_produccion.arreglar",
+        "icono": "🔧",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno += 6",
@@ -21,6 +22,7 @@
       },
       {
         "texto": "opcion.software.caida_produccion.lunes",
+        "icono": "⏳",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.desempeno -= 5",
@@ -111,6 +113,7 @@
     "opciones": [
       {
         "texto": "opcion.software.correo_sospechoso.escalar",
+        "icono": "🔐",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno += 3",
@@ -119,6 +122,7 @@
       },
       {
         "texto": "opcion.software.correo_sospechoso.resolver",
+        "icono": "⏩",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 2 + 10",
         "efectos": [
           "jugador.desempeno += 2",
@@ -222,6 +226,7 @@
     "opciones": [
       {
         "texto": "opcion.software.phishing.educar",
+        "icono": "🧑‍🏫",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.desempeno += 5"
@@ -229,6 +234,7 @@
       },
       {
         "texto": "opcion.software.phishing.exponer",
+        "icono": "👉",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "jugador.desempeno += 2",
@@ -246,6 +252,7 @@
     "opciones": [
       {
         "texto": "opcion.software.ransomware.transparentar",
+        "icono": "🗣️",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno += 3",
@@ -254,6 +261,7 @@
       },
       {
         "texto": "opcion.software.ransomware.pagar",
+        "icono": "🤫",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.desempeno += 6",
@@ -285,6 +293,7 @@
     "opciones": [
       {
         "texto": "opcion.software.datos_sucios.automatizar",
+        "icono": "💻",
         "tendencia": "jugador.apertura",
         "efectos": [
           "jugador.inteligencia += 1",
@@ -294,6 +303,7 @@
       },
       {
         "texto": "opcion.software.datos_sucios.mano",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.desempeno += 2",
@@ -311,6 +321,7 @@
     "opciones": [
       {
         "texto": "opcion.software.modelo_sesgado.corregir",
+        "icono": "🔧",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.desempeno -= 2",
@@ -319,6 +330,7 @@
       },
       {
         "texto": "opcion.software.modelo_sesgado.entregar",
+        "icono": "📤",
         "tendencia": "10 + (100 - jugador.amabilidad) / 2",
         "efectos": [
           "jugador.desempeno += 5",
@@ -349,6 +361,7 @@
     "opciones": [
       {
         "texto": "opcion.software.senior_dos_caminos.tecnico",
+        "icono": "💻",
         "tendencia": "jugador.apertura / 2 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.ascender('carrera.software.cargo.lider_tecnico')",
@@ -358,6 +371,7 @@
       },
       {
         "texto": "opcion.software.senior_dos_caminos.gestion",
+        "icono": "👥",
         "tendencia": "jugador.extraversion / 2 + 10",
         "efectos": [
           "jugador.ascender('carrera.software.cargo.jefe_de_equipo')",
@@ -367,6 +381,7 @@
       },
       {
         "texto": "opcion.software.senior_dos_caminos.seguir",
+        "icono": "📌",
         "tendencia": "jugador.neuroticismo / 4",
         "efectos": [
           "jugador.felicidad += 1"
@@ -382,6 +397,7 @@
     "opciones": [
       {
         "texto": "opcion.software.curso_especializacion.ciberseguridad",
+        "icono": "🔐",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.marcar('certificacion_ciberseguridad')",
@@ -391,6 +407,7 @@
       },
       {
         "texto": "opcion.software.curso_especializacion.datos",
+        "icono": "📊",
         "tendencia": "jugador.inteligencia / 2",
         "efectos": [
           "jugador.marcar('certificacion_datos')",
@@ -400,6 +417,7 @@
       },
       {
         "texto": "opcion.software.curso_especializacion.no",
+        "icono": "⏳",
         "tendencia": "40",
         "efectos": [
           "jugador.felicidad += 1"
@@ -421,6 +439,7 @@
     "opciones": [
       {
         "texto": "opcion.software.cambiar_area.desarrollo",
+        "icono": "💻",
         "condiciones": "jugador.area != 'carrera.software.area.desarrollo' && jugador.puede_trabajar_en('carrera.software.area.desarrollo')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -430,6 +449,7 @@
       },
       {
         "texto": "opcion.software.cambiar_area.soporte",
+        "icono": "🔌",
         "condiciones": "jugador.area != 'carrera.software.area.soporte' && jugador.puede_trabajar_en('carrera.software.area.soporte')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -439,6 +459,7 @@
       },
       {
         "texto": "opcion.software.cambiar_area.qa",
+        "icono": "🐛",
         "condiciones": "jugador.area != 'carrera.software.area.qa' && jugador.puede_trabajar_en('carrera.software.area.qa')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -448,6 +469,7 @@
       },
       {
         "texto": "opcion.software.cambiar_area.ciberseguridad",
+        "icono": "🔐",
         "condiciones": "jugador.area != 'carrera.software.area.ciberseguridad' && jugador.puede_trabajar_en('carrera.software.area.ciberseguridad')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -457,6 +479,7 @@
       },
       {
         "texto": "opcion.software.cambiar_area.datos",
+        "icono": "📊",
         "condiciones": "jugador.area != 'carrera.software.area.datos' && jugador.puede_trabajar_en('carrera.software.area.datos')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -466,6 +489,7 @@
       },
       {
         "texto": "opcion.software.cambiar_area.quedarse",
+        "icono": "📌",
         "tendencia": "40 + jugador.responsabilidad / 3",
         "efectos": []
       }
@@ -484,6 +508,7 @@
     "opciones": [
       {
         "texto": "opcion.software.pedir_dos_caminos.tecnico",
+        "icono": "💻",
         "condiciones": "jugador.puede_ascender_a('carrera.software.cargo.lider_tecnico')",
         "tendencia": "jugador.apertura / 2 + jugador.inteligencia / 4",
         "efectos": [
@@ -492,6 +517,7 @@
       },
       {
         "texto": "opcion.software.pedir_dos_caminos.gestion",
+        "icono": "👥",
         "condiciones": "jugador.puede_ascender_a('carrera.software.cargo.jefe_de_equipo')",
         "tendencia": "jugador.extraversion / 2 + 10",
         "efectos": [
@@ -500,6 +526,7 @@
       },
       {
         "texto": "opcion.pega.pedir_ascenso.esperar",
+        "icono": "⏳",
         "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.desempeno) / 3",
         "efectos": [
           "jugador.felicidad -= 1"

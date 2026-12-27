@@ -44,6 +44,8 @@ namespace MistakesLife.Core.Content
         private readonly Dictionary<string, List<MailDefinition>> _mailsByJournal = new Dictionary<string, List<MailDefinition>>(StringComparer.Ordinal);
         private readonly List<MailDefinition> _periodicMails = new List<MailDefinition>();
         private readonly SortedDictionary<string, ChatDefinition> _chats = new SortedDictionary<string, ChatDefinition>(StringComparer.Ordinal);
+        private readonly SortedDictionary<string, GroupMessageDefinition> _groupMessages = new SortedDictionary<string, GroupMessageDefinition>(StringComparer.Ordinal);
+        private readonly SortedDictionary<string, GroupRequestDefinition> _groupRequests = new SortedDictionary<string, GroupRequestDefinition>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<ChatDefinition>> _chatsByJournal = new Dictionary<string, List<ChatDefinition>>(StringComparer.Ordinal);
         private readonly List<ChatDefinition> _randomChats = new List<ChatDefinition>();
         private readonly SortedDictionary<string, MiTuboCategoryDefinition> _miTuboCategories = new SortedDictionary<string, MiTuboCategoryDefinition>(StringComparer.Ordinal);
@@ -197,6 +199,14 @@ namespace MistakesLife.Core.Content
 
         /// <summary>Los mensajes de Mensajito que pueden llegar, ordenados por id.</summary>
         public IEnumerable<ChatDefinition> Chats => _chats.Values;
+
+        /// <summary>Los mensajes del grupo de la familia (packs/*/grupo/), por id.</summary>
+        public IEnumerable<GroupMessageDefinition> GroupMessages => _groupMessages.Values;
+
+        public GroupMessageDefinition? GroupMessage(string id) => _groupMessages.TryGetValue(id, out GroupMessageDefinition? message) ? message : null;
+
+        /// <summary>Los motivos para pedir cambiar el fin de semana (packs/*/grupo_pedir/), por id.</summary>
+        public IEnumerable<GroupRequestDefinition> GroupRequests => _groupRequests.Values;
 
         /// <summary>El mensaje de Mensajito con ese id, o null.</summary>
         public ChatDefinition? Chat(string id) => _chats.TryGetValue(id, out ChatDefinition? chat) ? chat : null;
@@ -780,6 +790,38 @@ namespace MistakesLife.Core.Content
             }
         }
 
+        /// <summary>Agrega los mensajes del grupo de la familia de un archivo JSON de grupo/ (una lista).</summary>
+        public void AddGroupMessagesJson(string packId, string sourceName, string json)
+        {
+            foreach (GroupMessageDefinition definition in Deserialize<GroupMessageDefinition>(sourceName, json))
+            {
+                definition.PackId = packId;
+                if (_groupMessages.ContainsKey(definition.Id))
+                {
+                    _errors.Add(new ContentError($"{sourceName} [{definition.Id}]", "id de mensaje del grupo repetido."));
+                    continue;
+                }
+
+                _groupMessages.Add(definition.Id, definition);
+            }
+        }
+
+        /// <summary>Agrega los motivos para cambiar el fin de semana de un archivo JSON de grupo_pedir/ (una lista).</summary>
+        public void AddGroupRequestsJson(string packId, string sourceName, string json)
+        {
+            foreach (GroupRequestDefinition definition in Deserialize<GroupRequestDefinition>(sourceName, json))
+            {
+                definition.PackId = packId;
+                if (_groupRequests.ContainsKey(definition.Id))
+                {
+                    _errors.Add(new ContentError($"{sourceName} [{definition.Id}]", "id de motivo repetido."));
+                    continue;
+                }
+
+                _groupRequests.Add(definition.Id, definition);
+            }
+        }
+
         /// <summary>Agrega los gustos de Flechazo de un archivo JSON de flechazo/ (una lista).</summary>
         public void AddFlechazoInterestsJson(string packId, string sourceName, string json)
         {
@@ -1187,6 +1229,7 @@ namespace MistakesLife.Core.Content
             ValidateMails();
             ValidateHealth();
             ValidateChats();
+            ValidateFamilyGroup();
             ValidateInstantPhotos();
             ValidateMiTubo();
             ValidateFlechazoInterests();
@@ -1293,6 +1336,22 @@ namespace MistakesLife.Core.Content
                         {
                             _errors.Add(new ContentError(where, $"viene_de: '{source}' no es una línea del diario (diario.*), una foto de Instante (foto.*) ni flechazo.match."));
                         }
+                    }
+                }
+
+                foreach (string next in ev.Options.SelectMany(o => o.Next))
+                {
+                    if (!_events.TryGetValue(next, out EventDefinition? follows))
+                    {
+                        _errors.Add(new ContentError(where, $"sigue: el momento '{next}' no existe."));
+                    }
+                    else if (follows.IsScheduled || follows.AnnualProbability.HasValue || follows.SeedType != null || follows.Card || follows.CountryId != null && follows.CountryId != ev.CountryId)
+                    {
+                        _errors.Add(new ContentError(where, $"sigue: '{next}' solo se abre después de esta opción: no lleva a_pedido, actividad, fecha, probabilidad_anual, semilla ni carta, y es del mismo país."));
+                    }
+                    else
+                    {
+                        follows.FollowsAnother = true;
                     }
                 }
 
@@ -2699,6 +2758,16 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, "indice_inicial debe ser mayor que 0 y hasta 1 (los montos de los paquetes son los precios de hoy)."));
             }
 
+            // Quitar ceros con menos de lo que se quita dejaría la moneda en cero o sin fin.
+            if (inflation.CurrencyReform is CurrencyReformDefinition reform)
+            {
+                CheckId($"{where}, quitar_ceros", reform.Journal, "diario.");
+                if (reform.Zeros < 1 || reform.Zeros > 6 || reform.Threshold <= 1)
+                {
+                    _errors.Add(new ContentError($"{where}, quitar_ceros", "ceros debe estar entre 1 y 6, y al_llegar debe ser mayor que 1."));
+                }
+            }
+
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (InflationRegimeDefinition regime in inflation.Regimes)
             {
@@ -3371,7 +3440,7 @@ namespace MistakesLife.Core.Content
             foreach (FertilityCareDefinition care in _fertilityCare)
             {
                 // Fertilidad 5b: los exámenes, los caminos (con su detalle) y los intentos.
-                foreach (string key in Health.FertilityTreatmentRules.TextKeys.Concat(care.Paths.SelectMany(p => new[] { p.Id, p.Id + ".detalle" })))
+                foreach (string key in Health.FertilityTreatmentRules.TextKeys.Concat(care.Paths.SelectMany(p => p.When == null ? new[] { p.Id, p.Id + ".detalle" } : new[] { p.Id, p.Id + ".detalle", p.Id + ".pide" })))
                 {
                     yield return new KeyValuePair<string, string>(key, "núcleo (tratamiento de fertilidad)");
                 }
@@ -3380,7 +3449,7 @@ namespace MistakesLife.Core.Content
             if (Fertility != null)
             {
                 // Fertilidad 5a: el núcleo anota la noticia, la pérdida, la decisión y el parto.
-                foreach (string key in Health.FertilityRules.JournalKeys)
+                foreach (string key in Health.FertilityRules.JournalKeys.Concat(Health.ChildNameRules.JournalKeys))
                 {
                     yield return new KeyValuePair<string, string>(key, "núcleo (embarazo)");
                 }
@@ -3630,6 +3699,44 @@ namespace MistakesLife.Core.Content
                 yield return new KeyValuePair<string, string>(wish.Id, $"deseo {wish.Id}");
                 yield return new KeyValuePair<string, string>(wish.FulfilledJournalKey, $"deseo {wish.Id}");
                 yield return new KeyValuePair<string, string>(wish.LostJournalKey, $"deseo {wish.Id}");
+            }
+
+            foreach (GroupMessageDefinition message in _groupMessages.Values)
+            {
+                yield return new KeyValuePair<string, string>(message.Id, $"grupo {message.Id}");
+                if (message.Pinned)
+                {
+                    yield return new KeyValuePair<string, string>(message.ChangedKey, $"grupo {message.Id}, cambiado");
+                }
+
+                if (message.PhotoAfter)
+                {
+                    yield return new KeyValuePair<string, string>(message.PhotoKey, $"grupo {message.Id}, foto");
+                }
+
+                foreach (GroupReplyDefinition reply in message.Replies)
+                {
+                    yield return new KeyValuePair<string, string>(reply.Id, $"grupo {message.Id}, respuesta");
+                    if (reply.Answers)
+                    {
+                        yield return new KeyValuePair<string, string>(reply.AnswerKey, $"grupo {message.Id}, contesta");
+                    }
+                }
+
+                foreach (string key in message.OnJournal)
+                {
+                    yield return new KeyValuePair<string, string>(key, $"grupo {message.Id}, al_anotar");
+                }
+            }
+
+            foreach (GroupRequestDefinition request in _groupRequests.Values)
+            {
+                yield return new KeyValuePair<string, string>(request.Id, $"grupo_pedir {request.Id}");
+                yield return new KeyValuePair<string, string>(request.ShortKey, $"grupo_pedir {request.Id}, botón");
+                foreach (GroupAnswerDefinition answer in request.Answers)
+                {
+                    yield return new KeyValuePair<string, string>(answer.Id, $"grupo_pedir {request.Id}, respuesta");
+                }
             }
 
             foreach (ChatOpenerDefinition opener in _chatOpeners.Values)
@@ -4023,6 +4130,11 @@ namespace MistakesLife.Core.Content
                                     Economy.MortgageInsuranceRules.ContractedJournal, Economy.MortgageInsuranceRules.PaysJournal, Economy.MortgageInsuranceRules.LapsedJournal,
                                     Economy.MortgageInsuranceRules.PremiumMovement, Economy.MortgageInsuranceRules.PaysMovement,
                                 });
+                            }
+
+                            if (foreclosure.PartnerShare > 0)
+                            {
+                                exits.AddRange(new[] { Economy.HomePartnerPayRules.PaysJournal, Economy.HomePartnerPayRules.StopsJournal, Economy.HomePartnerPayRules.PaysMovement });
                             }
 
                             if (foreclosure.AskPeople != null)
@@ -5056,6 +5168,87 @@ namespace MistakesLife.Core.Content
                     }
 
                     list.Add(chat);
+                }
+            }
+        }
+
+        /// <summary>Revisa los mensajes del grupo de la familia y los motivos para cambiar el fin de semana.</summary>
+        private void ValidateFamilyGroup()
+        {
+            foreach (GroupMessageDefinition message in _groupMessages.Values)
+            {
+                string where = $"grupo {message.Id}";
+                CheckId(where, message.Id, "grupo.");
+                if (Array.IndexOf(GroupMessageDefinition.Senders, message.From) < 0)
+                {
+                    _errors.Add(new ContentError(where, $"de '{message.From}' no existe (usa {string.Join(", ", GroupMessageDefinition.Senders)})."));
+                }
+
+                if (new[] { message.Chance.HasValue, message.OnJournal.Count > 0, message.Pinned }.Count(x => x) != 1)
+                {
+                    _errors.Add(new ContentError(where, "usa 'al_anotar', 'probabilidad' o 'fijar' (uno de los tres)."));
+                }
+
+                if (message.Chance <= 0 || message.Chance > 1 || message.MaxTimes < 1)
+                {
+                    _errors.Add(new ContentError(where, "probabilidad va entre 0 y 1, y veces es 1 o más."));
+                }
+
+                if (message.Pinned && message.Replies.Count > 0)
+                {
+                    _errors.Add(new ContentError(where, "un mensaje fijado no pide respuesta."));
+                }
+
+                if (message.IfIgnored != null && message.Replies.Count == 0)
+                {
+                    _errors.Add(new ContentError(where, "si_no_respondes solo sirve si hay respuestas."));
+                }
+
+                bool votes = message.Replies.Any(r => r.Vote == GroupReplyDefinition.VoteYes) && message.Replies.Any(r => r.Vote == GroupReplyDefinition.VoteNo);
+                if (message.Poll != votes || message.Replies.Any(r => r.Vote.Length > 0 && r.Vote != GroupReplyDefinition.VoteYes && r.Vote != GroupReplyDefinition.VoteNo))
+                {
+                    _errors.Add(new ContentError(where, "una encuesta tiene al menos una respuesta con voto 'si' y otra con voto 'no', y solo una encuesta tiene votos."));
+                }
+
+                if (message.PhotoAfter && !message.Poll)
+                {
+                    _errors.Add(new ContentError(where, "foto_despues solo sirve en una encuesta."));
+                }
+
+                if (message.Replies.Select(r => r.Id).Distinct().Count() != message.Replies.Count)
+                {
+                    _errors.Add(new ContentError(where, "dos respuestas con el mismo id."));
+                }
+
+                foreach (GroupReplyDefinition reply in message.Replies)
+                {
+                    CheckId(where, reply.Id, "grupo.");
+                }
+
+                foreach (string key in message.OnJournal.Where(k => !k.StartsWith("diario.", StringComparison.Ordinal)))
+                {
+                    _errors.Add(new ContentError(where, $"al_anotar: '{key}' no es una línea del diario (empiezan con 'diario.')."));
+                }
+
+                message.CompiledConditions = CompileCondition(where, message.Conditions);
+                message.CompiledPersonConditions = CompileCondition(where + " (condiciones_persona)", message.PersonConditions);
+            }
+
+            foreach (GroupRequestDefinition request in _groupRequests.Values)
+            {
+                string where = $"grupo_pedir {request.Id}";
+                CheckId(where, request.Id, "grupo.pedir.");
+                request.CompiledConditions = CompileCondition(where, request.Conditions);
+                foreach (GroupAnswerDefinition answer in request.Answers)
+                {
+                    CheckId(where, answer.Id, "grupo.");
+                }
+
+                GroupAnswerDefinition? last = request.Answers.LastOrDefault();
+                if (last == null || last.Accepts || last.MinAffection > 0 || last.MinResentment > 0 || last.WeeksSinceSwap > 0
+                    || last.MaxAffection < Characters.Relationship.Max || last.MaxResentment < Characters.Relationship.Max)
+                {
+                    _errors.Add(new ContentError(where, "la última respuesta es el 'no' que calza siempre: sin 'acepta' ni mínimos o máximos."));
                 }
             }
         }

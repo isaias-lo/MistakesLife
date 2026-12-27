@@ -41,6 +41,7 @@
   "diario.futuro.prestamo_olvidado": "La plata que presté para el arriendo no volvió.",
   "evento.futuro.dejar_de_vivir_juntos": "Llevas días pensándolo. Le pides a {persona} que conversen en la cocina.",
   "opcion.futuro.dejar_de_vivir_juntos.calma": "Decirle con calma que es mejor vivir cada uno por su lado",
+  "opcion.futuro.dejar_de_vivir_juntos.calma.corta": "Decírselo con calma",
   "opcion.futuro.dejar_de_vivir_juntos.espacio": "Decirle que necesitas tu espacio, ya",
   "opcion.futuro.dejar_de_vivir_juntos.no": "Echarte para atrás",
   "evento.futuro.recomendado_falla.2": "{persona} faltó dos lunes seguidos sin avisar. Tu jefe te llama aparte: \"La recomendación fue tuya. ¿Qué está pasando?\".",

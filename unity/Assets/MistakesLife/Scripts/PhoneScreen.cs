@@ -573,7 +573,7 @@ namespace MistakesLife.Unity
             Ensure();
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
-            if (appId == ChatAppId && target >= 0)
+            if (appId == ChatAppId && (target >= 0 || target == LifePresenter.FamilyGroupId))
             {
                 OpenWithEntrance(null, AppLogos.ForApp(ChatAppId), () => DrawConversation(target));
                 return;
@@ -1790,8 +1790,15 @@ namespace MistakesLife.Unity
             write.name = "Nuevo chat";
             Space(_body, 8f);
 
+            // El grupo de tu familia, siempre arriba (idea 34).
+            ChatSummaryView? family = presenter.FamilyGroupSummary();
+            if (family != null)
+            {
+                ChatRow(family);
+            }
+
             IReadOnlyList<ChatSummaryView> chats = presenter.Chats();
-            if (chats.Count == 0)
+            if (chats.Count == 0 && family == null)
             {
                 Space(_body, 60f);
                 TextMeshProUGUI empty = UiFactory.Label(_body, presenter.Text("ui.mensajito.vacio"), TextSize.Body, Theme.PaperMutedInk);
@@ -1881,7 +1888,14 @@ namespace MistakesLife.Unity
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            ProfilePhoto(row, chat.Name, chat.OtherId, 104f);
+            if (chat.OtherId == LifePresenter.FamilyGroupId)
+            {
+                Pieces.IconTile(row, "🏠", 104f, Theme.ChatPill);
+            }
+            else
+            {
+                ProfilePhoto(row, chat.Name, chat.OtherId, 104f);
+            }
 
             RectTransform text = UiFactory.Column(row, "Texto del chat", 0, 4);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
@@ -1937,6 +1951,12 @@ namespace MistakesLife.Unity
         /// </summary>
         private void DrawConversation(int otherId)
         {
+            if (otherId == LifePresenter.FamilyGroupId)
+            {
+                DrawFamilyGroup();
+                return;
+            }
+
             LifePresenter presenter = _presenter!;
             presenter.ReadChat(otherId);
             Changed?.Invoke();
@@ -2174,6 +2194,7 @@ namespace MistakesLife.Unity
             _appTools.gameObject.SetActive(false);
             UiFactory.Clear(_appNav);
             _appNav.gameObject.SetActive(false);
+            HidePinBar();
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
         }

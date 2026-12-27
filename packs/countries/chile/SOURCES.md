@@ -1031,3 +1031,16 @@ La biología va en el paquete base porque es igual en todos los países; la ley 
 | En enero de 2026, el 24,6 % de los cotizantes del Seguro de Cesantía tenía contrato a plazo fijo (1.281.921 personas) | [Superintendencia de Pensiones, informe mensual de enero de 2026](https://www.spensiones.cl/portal/institucional/594/articles-16948_recurso_1.pdf) | Es la foto de todos los contratos vigentes; entre los contratos nuevos hay más plazo fijo, porque los indefinidos duran más |
 | Más del 40 % de los asalariados privados pierde o cambia de trabajo antes de los 12 meses; Chile es de los países de la OCDE con más asalariados con menos de un año con su empleador | [OCEC UDP](https://ocec.udp.cl/cms/wp-content/uploads/2024/06/Informe-40_VF.pdf); INE citado en [Radiografía de la rotación laboral](https://sigweb.cl/wp-content/uploads/biblioteca/RadiografiaRotacionLaboral.pdf) | Respalda que los contratos cortos sean comunes, sobre todo al empezar |
 | **Estimación:** 85 % de los contratos nuevos a plazo fijo antes de los 25 y 15 % después; los de los jóvenes duran 3 o 6 meses y los demás 3, 6 o 12 (6 es el más común); te renuevan con 20 % si tu desempeño es bajo (menos de 45), 40 % si es medio y 80 % si es alto; en recesión 20 % menos y en crisis 40 % menos | Ajustado con el simulador para que la desocupación de 20 a 24 quede cerca del 21,5 % (CASEN 2022) sin subir la de los adultos ni bajar los hijos por vida | `proporcion_plazo_fijo_joven`, `proporcion_plazo_fijo`, `meses`, `meses_joven`, `renovar` y `renovacion` de cada fase. Por verificar con los contratos iniciados por edad del Seguro de Cesantía |
+
+## Pedir matrimonio y hacerlo oficial (JD2a, 27-12-2026)
+
+- Matrimonio civil: Ley 19.947; termina con sentencia de divorcio. Entre personas del mismo sexo: Ley 21.400 (sin sociedad conyugal: separación de bienes o participación en los gananciales).
+- Acuerdo de Unión Civil: Ley 20.830; separación de bienes si no pactan comunidad, y se puede terminar en el Registro Civil o ante notario.
+- Dos testigos mayores de 18 años y cédulas vigentes; en la oficina y en horario de atención no se cobra (ChileAtiende, visto en resultados de búsqueda: **por confirmar** en el sitio).
+- Fiesta para 100 invitados: $12.000.000 (cuantomecuesta.com, abril de 2026).
+
+**ESTIMACIONES (por confirmar):**
+- Anillo de plata $45.000 y de oro con un diamante chico $420.000; picnic $18.000; cena para dos $60.000.
+- Once en la casa $90.000; fiesta de 40 invitados $2.800.000.
+- La hora se da para unos dos meses después.
+- Lo que pesa cada sentimiento en la respuesta (`Life.ProposalRules`) y lo que juntó el cónyuge al repartir los bienes, que se estima por su sueldo comparado con el del jugador (`Life.PropertyRegimeRules`).

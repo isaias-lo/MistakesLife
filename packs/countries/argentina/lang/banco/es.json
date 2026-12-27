@@ -47,6 +47,8 @@
   "ahorro.argentina.money_market.nota": "Lo sacás en el día",
   "ahorro.argentina.money_market.ganas": "Lo sacás en el día y gana algo: {0} más que la caja en un año",
   "ahorro.argentina.money_market.pierdes": "Paga menos que la inflación: tu plata pierde un poco de a poco",
+  "correo.argentina.banco.quitan_ceros.asunto": "Tu cuenta, con tres ceros menos",
+  "correo.argentina.banco.quitan_ceros": "El peso pierde tres ceros: $1.000 de antes son $1 de ahora. Ya convertimos tu saldo, tus ahorros, tu tarjeta y tus préstamos. No tenés que hacer ningún trámite: tu plata compra lo mismo que ayer.",
   "correo.argentina.banco.bienvenida.asunto": "Te damos la bienvenida: tu cuenta ya está activa",
   "correo.argentina.banco.bienvenida": "Tu cuenta quedó abierta. Te adjuntamos el contrato, tu número de cuenta y tu CBU. Para ver tus movimientos, bajá nuestra app desde Vitrina.",
   "correo.argentina.banco.solicitud_rechazada.asunto": "Respuesta a tu solicitud",

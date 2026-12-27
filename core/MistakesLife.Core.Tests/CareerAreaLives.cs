@@ -1649,6 +1649,56 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// La subasta en Argentina (D7b-3d-4): vidas con casa propia y un crédito UVA que no pueden pagar, para la
+        /// carta documento, el oficial de justicia, el edicto y la subasta.
+        /// </summary>
+        public static HashSet<string> ArgentinaForeclosureEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3920 + (ulong)i, "pais.argentina");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.argentina")
+                {
+                    continue;
+                }
+
+                ListingRules.MoveTo(world, content, player, "comuna.caballito");
+                var purchase = new HomePurchase("remate.vidas_argentina", "comuna.caballito", PurchaseRules.Listings(world, content, player, "comuna.caballito")[0].TypeId, 80000, 0, 0, 0, world.Date);
+                player.Home = new OwnedHome(purchase, world.Date) { LivesThere = true };
+                player.SetFlag(HousingRules.LivesOnOwnFlag);
+                double priceIndex = world.EconomyOf("pais.argentina")?.PriceIndex ?? 1;
+                player.AddDebt(new Debt("deuda.argentina.hipotecario_uva", 50000000000m, 240, priceIndex) { AnnualRate = 0.067 });
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (4 * GameDate.WeeksPerYear);
+                while (player.IsAlive && world.Date.TotalWeeks < target && !world.EventHistory.Skip(before).Any(r => r.EventId == "evento.argentina.remate.subasta"))
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        bool foreclosure = pending.EventId.StartsWith("evento.argentina.remate.", StringComparison.Ordinal);
+                        session.Choose(foreclosure ? pending.AvailableOptions[pending.AvailableOptions.Count - 1] : pending.AvailableOptions[0]);
+                        continue;
+                    }
+
+                    session.Advance(1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Remate parte 3 (D7b-3d-3): vidas con casa propia que atrasan el dividendo y le piden la plata
         /// a alguien de su gente que les tiene cariño y confianza. Meses después esa persona les pide
         /// que se la devuelvan (evento.devolver_prestamo_casa), que solo nace de ese botón.
@@ -1843,6 +1893,43 @@ namespace MistakesLife.Core.Tests
                 }
 
                 seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId).Where(wanted.Contains));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
+        /// Parejas a las que les piden matrimonio en cada lugar, con quien quiere mucho, a medias y poco (JD2a):
+        /// en vidas al azar casi nadie se lo pide a quien le va a decir que no.
+        /// </summary>
+        public static HashSet<string> ProposalEvents(ContentDatabase content)
+        {
+            var seen = new HashSet<string>();
+            foreach (int feeling in new[] { 95, 65, 25 })
+            {
+                foreach (int place in new[] { 0, 1, 2 })
+                {
+                    var session = new LifeSession(content, 5, "pais.chile");
+                    session.TimeMachine.Enabled = false;
+                    World world = session.World;
+                    new Simulation.WeekCycle().AdvanceWeeks(world, 30 * GameDate.WeeksPerYear);
+                    Character player = world.Player;
+                    player.Money = 1_000_000_000;
+                    Character partner = FamilyFactory.CreateStranger(world, content, player);
+                    CoupleRules.StartDating(world, player, partner);
+                    CoupleRules.SetStage(world, player, CoupleStage.LivingTogether);
+                    Relationship feels = RelationshipRules.Feelings(world, partner, player);
+                    feels.Affection = feeling;
+                    feels.Trust = feeling;
+                    feels.Resentment = 0;
+                    int before = world.EventHistory.Count;
+                    session.Request("evento.pareja.pedir_matrimonio", partner.Id);
+                    session.Choose(place); // dónde
+                    session.Choose(0); // sin anillo
+                    session.Choose(0); // a solas
+                    session.Choose(0); // lo que haces con la respuesta
+                    seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+                }
             }
 
             return seen;
