@@ -284,6 +284,7 @@ namespace MistakesLife.Core.Saving
                 Chats = c.Chats == null ? null : new ChatInboxData
                 {
                     JournalCursor = c.Chats.JournalCursor,
+                    Family = c.Chats.Family == null ? null : FamilyGroup(c.Chats.Family),
                     Chats = c.Chats.Chats.Select(chat => new ChatData
                     {
                         OtherId = chat.OtherId,
@@ -1103,6 +1104,33 @@ namespace MistakesLife.Core.Saving
                 NeighborVisit = purchase.NeighborVisit,
             };
         }
+
+        private static FamilyGroupData FamilyGroup(Devices.FamilyGroup group) => new FamilyGroupData
+        {
+            JournalCursor = group.JournalCursor,
+            Unread = group.Unread,
+            Awaiting = group.Awaiting,
+            AwaitingFrom = group.AwaitingFrom,
+            AwaitingSinceWeek = group.AwaitingSince.TotalWeeks,
+            AwaitingSeen = group.AwaitingSeen,
+            LastAskedWeek = group.LastAsked?.TotalWeeks,
+            Pinned = group.Pinned,
+            PinnedBy = group.PinnedBy,
+            SwappedWeek = group.SwappedOn?.TotalWeeks,
+            AskedSwapWeek = group.AskedSwapOn?.TotalWeeks,
+            Messages = group.Messages.Select(m => new GroupMessageData
+            {
+                Week = m.Date.TotalWeeks,
+                TextKey = m.TextKey,
+                AuthorId = m.AuthorId,
+                Yes = m.Yes.Count == 0 ? null : m.Yes.ToList(),
+                No = m.No.Count == 0 ? null : m.No.ToList(),
+                PhotoIds = m.PhotoIds.Count == 0 ? null : m.PhotoIds.ToList(),
+                PhotoDue = m.PhotoDue,
+                AboutId = m.AboutId,
+            }).ToList(),
+            Sent = group.Sent.Select(p => new GroupSentData { Id = p.Key, Times = p.Value.Times, LastWeek = p.Value.LastWeek }).ToList(),
+        };
 
         /// <summary>El directo de MiTubo en curso o su resumen, para guardarlo.</summary>
         private static MiTuboLiveData? LiveOf(Devices.MiTuboLive? live) => live == null ? null : new MiTuboLiveData

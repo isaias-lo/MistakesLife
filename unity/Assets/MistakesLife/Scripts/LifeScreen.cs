@@ -436,6 +436,12 @@ namespace MistakesLife.Unity
             _phone.Show(_presenter!, mail, chats, openFirstChat, bank);
         }
 
+        /// <summary>Abre Mensajito en el grupo de la familia (idea 34), para las capturas.</summary>
+        public void OpenFamilyGroupForCapture()
+        {
+            _phone.ShowFamilyGroup(_presenter!);
+        }
+
         /// <summary>Abre el celular ordenándose, con una app elegida (idea 10 de los logos), para las capturas.</summary>
         public void OpenArrangingForCapture()
         {

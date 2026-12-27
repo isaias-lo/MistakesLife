@@ -634,7 +634,7 @@ namespace MistakesLife.Core.Devices
             chat != null && chat.Messages.Any(m => !m.FromPlayer && m.TextKey == chatId && world.Date.WeeksSince(m.Date) < RepeatWeeks);
 
         /// <summary>Cambia lo que <paramref name="writer"/> siente por <paramref name="character"/>.</summary>
-        private static void Apply(World world, Character writer, Character character, ChatFeelingsDefinition change)
+        internal static void Apply(World world, Character writer, Character character, ChatFeelingsDefinition change)
         {
             if (change.Affection == 0 && change.Trust == 0 && change.Respect == 0 && change.Resentment == 0)
             {

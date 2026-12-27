@@ -8,7 +8,7 @@ namespace MistakesLife.Core.Content
     /// si siente lo que pide (carino_minimo, carino_maximo, rencor_minimo, rencor_maximo).
     /// Lo que cambia en ella (carino, confianza, respeto, rencor) pasa cuando contesta.
     /// </summary>
-    public sealed class ChatAnswerDefinition : ChatFeelingsDefinition
+    public class ChatAnswerDefinition : ChatFeelingsDefinition
     {
         [JsonProperty("id", Required = Required.Always)]
         public string Id { get; set; } = string.Empty;
