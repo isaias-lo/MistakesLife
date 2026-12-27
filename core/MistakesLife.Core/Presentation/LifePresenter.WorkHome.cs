@@ -36,7 +36,7 @@ namespace MistakesLife.Core.Presentation
                 story = WithTest(WithPerson(T(moment.TextKeyFor(world.TimesHappened(moment, world.Player.Id, boss?.Id))), boss == null ? null : PersonName(moment, boss)));
             }
 
-            return new WorkHomeView(T("ui.lugar.titulo.pega"), FreeTime(), CompanyLabel(job), RoleLabel(job), JobSeal(world.Player).Icon,
+            return new WorkHomeView(T("ui.lugar.titulo.pega"), CompanyLabel(job), RoleLabel(job), JobSeal(world.Player).Icon,
                 team, task == null ? null : TaskRow(task), story, task != null && Session.Pending == null);
         }
 

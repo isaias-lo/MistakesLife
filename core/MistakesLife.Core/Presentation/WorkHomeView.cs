@@ -3,10 +3,9 @@ namespace MistakesLife.Core.Presentation
     /// <summary>Tu trabajo en una sola pantalla (D16c, parte 3), listo para mostrar.</summary>
     public sealed class WorkHomeView
     {
-        public WorkHomeView(string title, FreeTimeView? freeTime, string company, string role, string? icon, TeamView? team, WorkTaskView? task, string taskStory, bool canDoTask)
+        public WorkHomeView(string title, string company, string role, string? icon, TeamView? team, WorkTaskView? task, string taskStory, bool canDoTask)
         {
             Title = title;
-            FreeTime = freeTime;
             Company = company;
             Role = role;
             Icon = icon;
@@ -18,9 +17,6 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"Tu pega".</summary>
         public string Title { get; }
-
-        /// <summary>Tu tiempo libre del mes; null si no tienes horario.</summary>
-        public FreeTimeView? FreeTime { get; }
 
         /// <summary>Dónde trabajas: "Nodo Austral", "En una empresa mediana" o "Por tu cuenta".</summary>
         public string Company { get; }

@@ -32,7 +32,7 @@ namespace MistakesLife.Core.Presentation
             ReportCardView? report = ReportCard();
             List<SubjectGradesView> grades = (report?.Subjects ?? new List<SubjectGradesView>())
                 .Where(g => g.Average.Length > 0).OrderByDescending(g => g.Failing).Take(MaxGrades).ToList();
-            return new StudiesHomeView(cls.Name, FreeTime(), subject == null ? null : Focus(subject), grades, report != null, subjects.Count);
+            return new StudiesHomeView(cls.Name, subject == null ? null : Focus(subject), grades, report != null, subjects.Count);
         }
 
         private StudyFocusView Focus(StudySubjectView subject)

@@ -30,7 +30,7 @@ namespace MistakesLife.Unity
         private void DrawWork(PlaceView place, WorkHomeView work)
         {
             LifePresenter presenter = _presenter!;
-            SoftHead(work.Title, work.FreeTime);
+            SoftHead(work.Title);
             RectTransform company = UiFactory.Column(_top, "Empresa", 0, 0);
             company.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(38, 38, 0, 24);
             Pieces.CompanyRow(company, work.Icon, work.Company, work.Role, presenter.Text("ui.trabajo.ver_empresa"), () => Door(() => OpenCompany?.Invoke()));

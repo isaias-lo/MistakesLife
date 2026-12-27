@@ -1411,6 +1411,7 @@ namespace MistakesLife.Core.Saving
             job.ContractSet = !data.ContractPending;
             job.ContractEndMonth = data.ContractEndMonth;
             job.ContractRenewals = data.ContractRenewals;
+            job.TasksWeek = data.TasksWeek;
             foreach (WorkTaskData task in data.Tasks ?? new System.Collections.Generic.List<WorkTaskData>())
             {
                 job.Tasks.Add(new Work.WorkTask(task.Id, task.DueWeek) { Postponed = task.Postponed, Result = task.Result });

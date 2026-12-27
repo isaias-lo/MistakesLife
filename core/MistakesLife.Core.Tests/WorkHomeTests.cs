@@ -29,6 +29,7 @@ namespace MistakesLife.Core.Tests
             const string id = "tarea.software.bug_produccion";
             Job job = session.World.Player.Job!;
             job.Tasks.Clear();
+            job.TasksWeek = session.World.Date.TotalWeeks;
             job.Tasks.Add(new WorkTask(id, session.World.Date.TotalWeeks + 3));
             return id;
         }
@@ -154,6 +155,56 @@ namespace MistakesLife.Core.Tests
             int smarts = session.World.Player.Stats.Smarts;
             presenter.DoAction(course.Id, course.PersonId);
             Assert.True(session.World.Player.Stats.Smarts >= smarts);
+        }
+
+        /// <summary>Avanza meses enteros, como en el juego, respondiendo lo que salga, hasta parar al empezar un mes.</summary>
+        private static void NextMonth(LifeSession session)
+        {
+            session.AdvancePeriod(session.World.Date.WeeksToNextMonth);
+            for (int moment = 0; moment < 40 && session.Pending != null; moment++)
+            {
+                session.Choose(session.Pending.AvailableOptions[0]);
+            }
+        }
+
+        [Fact]
+        public void AvanzandoMesAMes_AlEmpezarElMes_YaEstaLaTareaNueva_YNoLaDelMesPasado()
+        {
+            LifeSession session = Working();
+            var presenter = new LifePresenter(session);
+            int seen = 0;
+            for (int month = 0; month < 6 && session.World.Player.IsAlive; month++)
+            {
+                NextMonth(session);
+                if (!session.World.Date.IsFirstWeekOfMonth || session.World.Player.Job?.Position?.AreaId != Development)
+                {
+                    continue;
+                }
+
+                WorkHomeView home = presenter.WorkHome()!;
+                Assert.NotNull(home.Task);
+                Assert.True(home.CanDoTask);
+                seen++;
+            }
+
+            Assert.True(seen > 0);
+        }
+
+        [Fact]
+        public void TareaHechaAlEmpezarElMes_NoVuelveASalirEnElMismoMes_NiAlGuardarYCargar()
+        {
+            LifeSession session = Working();
+            NextMonth(session);
+            Assert.True(session.World.Date.IsFirstWeekOfMonth);
+            Assert.True(session.StartWorkTask());
+            session.Choose(session.Pending!.AvailableOptions[0]);
+            string done = session.World.Player.Job!.Tasks.Single().Id;
+
+            LifeSession loaded = LifeSession.LoadFromBytes(RepoPacks.Content, session.SaveToBytes());
+            loaded.Advance(1);
+
+            Assert.Equal(done, loaded.World.Player.Job!.Tasks.Single().Id);
+            Assert.True(loaded.World.Player.Job.Tasks.Single().Done);
         }
 
         [Fact]

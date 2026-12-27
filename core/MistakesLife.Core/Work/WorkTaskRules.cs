@@ -138,16 +138,18 @@ namespace MistakesLife.Core.Work
 
         /// <summary>
         /// Empieza el mes: lo que dejó para después y no entregó le baja la barra, y le tocan las
-        /// tarea nueva (sin repetir la del mes pasado). Solo el jugador tiene tareas.
+        /// tarea nueva (sin repetir la del mes pasado). Solo el jugador tiene tareas. Si ese mes ya
+        /// empezó, no hace nada: el juego lo llama al parar en la primera semana, para que la tarea ya se vea.
         /// </summary>
         public static void StartMonth(World world, ContentDatabase content, Character character, GameDate date)
         {
             Job? job = character.Job;
-            if (job == null)
+            if (job == null || job.TasksWeek == date.TotalWeeks)
             {
                 return;
             }
 
+            job.TasksWeek = date.TotalWeeks;
             foreach (WorkTask late in job.Tasks.Where(t => !t.Done && t.Postponed))
             {
                 job.Performance += Late;
@@ -155,6 +157,8 @@ namespace MistakesLife.Core.Work
             }
 
             var previous = new HashSet<string>(job.Tasks.Select(t => t.Id), StringComparer.Ordinal);
+            job.LastMonthTasks.Clear();
+            job.LastMonthTasks.AddRange(job.Tasks);
             job.Tasks.Clear();
             CareerDefinition? career = CareerWithTasks(content, job);
             if (career == null)

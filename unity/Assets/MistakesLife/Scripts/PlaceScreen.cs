@@ -219,18 +219,13 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>La cabecera de las dos: volver, el nombre y tu tiempo libre, que se toca.</summary>
-        private void SoftHead(string title, FreeTimeView? free)
+        /// <summary>La cabecera de las dos: volver y el nombre. Tu tiempo libre se ve y se toca en el reloj de la barra.</summary>
+        private void SoftHead(string title)
         {
-            LifePresenter presenter = _presenter!;
             Pieces.SoftTop(_top, title, () =>
             {
                 Sounds.Play(Sound.WoodKnock);
                 Close();
-            }, free == null ? null : presenter.Text("ui.gente.mes", free.Left, presenter.Text("ui.mes." + presenter.Session.World.Date.Month)), OpenFreeTime == null ? (UnityEngine.Events.UnityAction?)null : () =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                OpenFreeTime();
             }, overScene: true);
         }
 

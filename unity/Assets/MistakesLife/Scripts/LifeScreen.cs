@@ -1160,7 +1160,6 @@ namespace MistakesLife.Unity
                 OpenPerson = (id, first, cost, begin) => _people.ShowSheet(_presenter!, id, () => _place.Close(), first, cost, begin),
                 StartStudy = (subject, partner) => _study.ShowSubject(_presenter!, subject, partner),
                 ReadSubject = subject => _study.ShowSubject(_presenter!, subject, null),
-                OpenFreeTime = () => _freeTimeScreen.Show(_presenter!),
                 OpenList = group => GroupScreen(_presenter!, group)?.Invoke(),
                 OpenNotebook = () => _studies.Show(_presenter!, 0),
                 OpenStudy = () => OpenStudy(_presenter!),

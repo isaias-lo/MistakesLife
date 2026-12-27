@@ -35,9 +35,6 @@ namespace MistakesLife.Unity
         /// <summary>Abre lo que se pasa en ese ramo, para leerlo antes de las preguntas.</summary>
         public System.Action<string>? ReadSubject { get; set; }
 
-        /// <summary>Abre "Tu tiempo libre".</summary>
-        public System.Action? OpenFreeTime { get; set; }
-
         /// <summary>Si este lugar deja la barra de grupos a la vista.</summary>
         public bool KeepsBar => _barRoom > 0f;
 
@@ -47,7 +44,7 @@ namespace MistakesLife.Unity
         private void DrawStudies(PlaceView place, StudiesHomeView home)
         {
             LifePresenter presenter = _presenter!;
-            SoftHead(home.Title, home.FreeTime);
+            SoftHead(home.Title);
             if (home.Focus != null)
             {
                 FocusCard(home.Focus);

@@ -493,7 +493,20 @@ namespace MistakesLife.Core.Game
                 PeriodJustClosed = World.Player.IsAlive;
             }
 
+            StartWorkMonth();
             return total;
+        }
+
+        /// <summary>
+        /// Al parar en la primera semana del mes, la tarea nueva de la pega ya está puesta: así se ve en Trabajo y se
+        /// puede hacer con el tiempo parado. Espera a que se respondan los momentos (puede haber uno de la tarea anterior).
+        /// </summary>
+        private void StartWorkMonth()
+        {
+            if (Pending == null && World.Player.IsAlive && World.Date.IsFirstWeekOfMonth)
+            {
+                Work.WorkTaskRules.StartMonth(World, Content, World.Player, World.Date);
+            }
         }
 
         /// <summary>
@@ -777,6 +790,7 @@ namespace MistakesLife.Core.Game
             ContinueCall();
             ContinueMoment(pending, optionIndex);
             TakeSnapshots();
+            StartWorkMonth();
         }
 
         /// <summary>

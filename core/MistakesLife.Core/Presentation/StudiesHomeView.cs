@@ -8,10 +8,9 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class StudiesHomeView
     {
-        public StudiesHomeView(string title, FreeTimeView? freeTime, StudyFocusView? focus, IReadOnlyList<SubjectGradesView> grades, bool hasReport, int subjects)
+        public StudiesHomeView(string title, StudyFocusView? focus, IReadOnlyList<SubjectGradesView> grades, bool hasReport, int subjects)
         {
             Title = title;
-            FreeTime = freeTime;
             Focus = focus;
             Grades = grades;
             HasReport = hasReport;
@@ -20,8 +19,6 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>"7º básico A", "Sección 2 A · Enfermería".</summary>
         public string Title { get; }
-
-        public FreeTimeView? FreeTime { get; }
 
         /// <summary>Qué estudiar ahora; null si tu curso no tiene ramos con preguntas.</summary>
         public StudyFocusView? Focus { get; }

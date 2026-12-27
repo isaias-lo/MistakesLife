@@ -4417,12 +4417,14 @@ namespace MistakesLife.Unity.Editor
         private static int PendingTask(ContentDatabase content, LifePresenter life, string folder)
         {
             var copy = new LifePresenter(LifeSession.LoadFromBytes(content, life.Session.SaveToBytes()));
-            for (int week = 0; week < 40 && copy.WorkHome()?.Task == null; week++)
+            // Con el tiempo parado y sin un momento encima: responder el de la tarea la dejaría hecha.
+            bool Waiting() => copy.Phase == LifePhase.Living && copy.WorkHome()?.Task != null;
+            for (int week = 0; week < 40 && !Waiting(); week++)
             {
                 AdvanceSettled(copy, content, 1);
             }
 
-            if (!Settle(copy, content, null) || copy.WorkHome()?.Task == null)
+            if (!Waiting())
             {
                 Debug.LogWarning("Capturas: no llegó una tarea por hacer; no sale pantalla-lugar-pega-tarea.png.");
                 return 0;
