@@ -60,7 +60,9 @@ namespace MistakesLife.Core.Presentation
             {
                 view.OwedTitle = T(sued && definition.ClaimsAll ? "ui.remate.salvar_casa" : "ui.remate.ponerte_al_dia");
                 view.Owed = MoneyLabel(toCatchUp);
-                view.OwedNote = sued && definition.ClaimsAll
+                view.OwedNote = sued && definition.ClaimsAll && lawsuit!.Penalty == 0
+                    ? Text("ui.remate.debes_todo_inicio", MoneyLabel(toCatchUp - lawsuit.Costs), MoneyLabel(lawsuit.Costs))
+                    : sued && definition.ClaimsAll
                     ? Text("ui.remate.debes_todo", MoneyLabel(toCatchUp - lawsuit!.Penalty - lawsuit.Costs), MoneyLabel(lawsuit.Penalty), MoneyLabel(lawsuit.Costs))
                     : sued
                     ? Text("ui.remate.debes_juicio", lawsuit!.MonthsOwed, MoneyLabel(lawsuit.Owed), MoneyLabel(lawsuit.Penalty), MoneyLabel(lawsuit.Costs))

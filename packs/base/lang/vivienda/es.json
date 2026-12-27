@@ -1101,6 +1101,7 @@
   "ui.remate.gente.respuesta.no_confia": "{0} te dijo que no",
   "ui.remate.gente.respuesta.no_confia_nota": "No te tiene la confianza para prestarte tanto. No le vuelvas a pedir por ahora.",
   "ui.remate.gente.respuesta.no": "No se pudo pedir",
+  "ui.remate.debes_todo_inicio": "Toda la deuda ({0}) + costas {1}.",
   "ui.remate.debes_todo": "Toda la deuda ({0}) + mora {1} + costas {2}.",
   "ui.remate.pagar_nota.todo": "Pagas el crédito entero: se termina el juicio y la casa queda sin hipoteca.",
   "ui.remate.paso.entrega": "Entrega",

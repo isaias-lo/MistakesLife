@@ -339,11 +339,12 @@ namespace MistakesLife.Unity
             if (presenter.HomeForeclosure() is HomeForeclosureView late)
             {
                 Texture? face = late.PersonId is int id ? faces.Of(presenter, id) : null;
-                ForeclosureDrawing.Draw(_body, brand, late, face, () => DividendAction(presenter.CatchUpHome()));
+                ForeclosureDrawing.Draw(_body, brand, late, face, () => DividendAction(presenter.CatchUpHome()), onPaper: true);
             }
             else if (presenter.OwnedHome() is OwnedHomeView owned && owned.Dividends.Count > 0)
             {
-                Pieces.MonthStrip(_body, brand, owned.DividendsTitle, owned.Dividends.Select(m => (m.Label, m.Paid)).ToList(), owned.Dividends.Select(m => m.Late).ToList());
+                // En su caja oscura: suelta sobre la hoja beige, su título no se lee.
+                Pieces.MonthStrip(Pieces.AppCard(_body, brand), brand, owned.DividendsTitle, owned.Dividends.Select(m => (m.Label, m.Paid)).ToList(), owned.Dividends.Select(m => m.Late).ToList());
             }
 
             // Las salidas si estás atrasado; al día quedan las que sirven para no atrasarse (el seguro de cesantía
@@ -361,7 +362,7 @@ namespace MistakesLife.Unity
                     () => DividendAction(presenter.ContractHomeInsurance()),
                     () => DividendAction(presenter.CancelHomeInsurance()),
                     () => DividendAction(presenter.AskPartnerPay()),
-                    OpenSellHome is System.Action<LifePresenter> openSell ? () => openSell(presenter) : (UnityEngine.Events.UnityAction?)null);
+                    OpenSellHome is System.Action<LifePresenter> openSell ? () => openSell(presenter) : (UnityEngine.Events.UnityAction?)null, onPaper: true);
             }
         }
 

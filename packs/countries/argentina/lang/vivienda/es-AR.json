@@ -126,6 +126,8 @@
   "ui.remate.debes_uno": "1 cuota sin pagar.",
   "ui.remate.debes_varios": "{0} cuotas sin pagar.",
   "ui.remate.debes_juicio": "{0} cuotas ({1}) + punitorios {2} + costas {3}.",
+  "ui.casa.dividendos_ano": "Cuotas de este año",
+  "ui.remate.debes_todo_inicio": "El banco reclama toda la deuda: {0} + costas {1}.",
   "ui.remate.debes_todo": "El banco reclama toda la deuda: {0} + punitorios {1} + costas {2}.",
   "ui.remate.pagar_nota.atraso": "Se termina el reclamo y tu crédito sigue como antes.",
   "ui.remate.pagar_nota.todo": "Pagás el crédito entero: se termina el juicio y la casa queda sin hipoteca.",

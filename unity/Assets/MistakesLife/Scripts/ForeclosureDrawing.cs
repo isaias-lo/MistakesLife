@@ -16,7 +16,7 @@ namespace MistakesLife.Unity
     /// </summary>
     public static class ForeclosureDrawing
     {
-        public static void Draw(Transform body, AppBrand brand, HomeForeclosureView view, Texture? face, UnityAction onPay)
+        public static void Draw(Transform body, AppBrand brand, HomeForeclosureView view, Texture? face, UnityAction onPay, bool onPaper = false)
         {
             Pieces.ReceiptPile(body, view.ReceiptTitle, view.ReceiptMonth, view.ReceiptFrom, view.ReceiptAmount, view.Stamp, view.OlderReceipts, true);
             if (view.Owed.Length > 0)
@@ -36,7 +36,7 @@ namespace MistakesLife.Unity
 
             if (view.Law.Length > 0)
             {
-                Pieces.AppKicker(body, brand, view.Law);
+                Kicker(body, brand, view.Law, onPaper);
             }
 
             Pieces.Track(body, brand, view.Steps.Select(s => (s.Title, s.Note, s.When, s.State)).ToList());
@@ -50,6 +50,18 @@ namespace MistakesLife.Unity
                 RectTransform note = Pieces.AppCard(body, brand);
                 UiFactory.Label(note, view.CatchUpNote, TextSize.Note, view.CanCatchUp ? brand.MutedInk : brand.Bad);
             }
+        }
+
+        /// <summary>El título chico de una parte: en la hoja beige del banco va con tinta oscura, porque el color de la app ahí no se lee.</summary>
+        private static void Kicker(Transform body, AppBrand brand, string text, bool onPaper)
+        {
+            if (onPaper)
+            {
+                UiFactory.Label(body, text, TextSize.Note, Theme.PaperMutedInk, TMPro.FontStyles.Bold, Face.Mono);
+                return;
+            }
+
+            Pieces.AppKicker(body, brand, text);
         }
 
         /// <summary>Un monto en una sola línea que se achica si no cabe (en Argentina los precios crecen muchos ceros).</summary>
@@ -99,11 +111,11 @@ namespace MistakesLife.Unity
         /// </summary>
         public static void DrawExits(Transform body, AppBrand brand, HomeExitsView exits, string kicker, int selected, System.Func<int, Texture?> face,
             UnityAction<int> onPickYears, UnityAction<int> onReschedule, UnityAction<int> onAsk, UnityAction onContract, UnityAction onCancel,
-            UnityAction onPartner, UnityAction? onSell)
+            UnityAction onPartner, UnityAction? onSell, bool onPaper = false)
         {
             if (exits.ShowReschedule || exits.ShowPeople || exits.ShowPartner || exits.ShowSell)
             {
-                Pieces.AppKicker(body, brand, kicker);
+                Kicker(body, brand, kicker, onPaper);
             }
 
             if (exits.ShowReschedule)
@@ -214,7 +226,7 @@ namespace MistakesLife.Unity
             RectTransform receipt = Pieces.Receipt(body, view.Title, view.Heading,
                 view.Lines.Select(l => (l.Title, l.Amount, !l.Bad, (UnityAction?)null)).ToList(),
                 (view.NetTitle, view.Net, view.NetGood), view.Handover.Length > 0 ? view.Handover : null);
-            Moves.StampHit(Pieces.ReceiptStamp(receipt, view.Stamp, true));
+            Moves.StampHit(Pieces.ReceiptStamp(receipt, view.Stamp, true, clearTitle: true));
             Pieces.BigNumber(body, view.ValueTitle, view.Value, view.ValueNote);
         }
     }
