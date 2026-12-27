@@ -743,6 +743,10 @@ namespace MistakesLife.Core.Saving
             // 126 → 127 (paso 1b): el contrato de cada trabajo (Job.ContractSet, ContractEndMonth, ContractRenewals). Los
             // trabajos guardados se leen con el contrato ya decidido e indefinido, como eran todos antes.
             [126] = save => { },
+
+            // 127 → 128 (JD2a): la hora para casarse (Character.WeddingDate) y el régimen de bienes (PropertyRegime,
+            // MoneyAtUnion). Las parejas ya casadas se leen sin régimen elegido: no reparten nada al terminar, como antes.
+            [127] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

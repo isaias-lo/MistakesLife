@@ -18,7 +18,7 @@ namespace MistakesLife.Core.Tests
     public class NaceDeTests
     {
         /// <summary>Momentos pendientes que había el 23-12-2026. Al arreglar uno, baja este número; nunca lo subas.</summary>
-        private const int MaxPending = 39;
+        private const int MaxPending = 38;
 
         /// <summary>Los efectos que cambian algo grande de la vida del jugador.</summary>
         private static readonly Regex BigChange = new Regex(
@@ -36,7 +36,7 @@ namespace MistakesLife.Core.Tests
         /// ("a_pedido") ni sale de su horario o de una fecha que él agendó.
         /// </summary>
         internal static bool ArrivesAlone(EventDefinition e) =>
-            e.SeedType == null && e.ComesFrom == null && !e.IsScheduled;
+            e.SeedType == null && e.ComesFrom == null && !e.IsScheduled && !e.FollowsAnother;
 
         internal static bool ChangesLife(EventDefinition e) =>
             e.Effects.Concat(e.Options.SelectMany(o => o.Effects)).Any(x => BigChange.IsMatch(x));

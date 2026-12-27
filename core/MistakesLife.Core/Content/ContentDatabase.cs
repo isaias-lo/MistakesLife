@@ -1296,6 +1296,22 @@ namespace MistakesLife.Core.Content
                     }
                 }
 
+                foreach (string next in ev.Options.SelectMany(o => o.Next))
+                {
+                    if (!_events.TryGetValue(next, out EventDefinition? follows))
+                    {
+                        _errors.Add(new ContentError(where, $"sigue: el momento '{next}' no existe."));
+                    }
+                    else if (follows.IsScheduled || follows.AnnualProbability.HasValue || follows.SeedType != null || follows.Card || follows.CountryId != null && follows.CountryId != ev.CountryId)
+                    {
+                        _errors.Add(new ContentError(where, $"sigue: '{next}' solo se abre después de esta opción: no lleva a_pedido, actividad, fecha, probabilidad_anual, semilla ni carta, y es del mismo país."));
+                    }
+                    else
+                    {
+                        follows.FollowsAnother = true;
+                    }
+                }
+
                 if (ev.PerPerson && ev.With == null)
                 {
                     _errors.Add(new ContentError(where, "por_persona necesita con: cuenta las veces con cada persona."));

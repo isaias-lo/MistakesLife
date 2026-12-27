@@ -61,6 +61,12 @@ namespace MistakesLife.Core.Saving
 
         public string? UnionTypeId { get; set; }
 
+        public int? WeddingWeek { get; set; }
+
+        public string? PropertyRegime { get; set; }
+
+        public decimal MoneyAtUnion { get; set; }
+
         public int? LivesWithId { get; set; }
 
         public bool SharedCustody { get; set; }

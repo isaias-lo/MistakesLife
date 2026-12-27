@@ -1971,6 +1971,10 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 
 **Vida civil:** `uniones_civiles` en country.json lista las uniones que reconoce la ley del país (en Chile, `union.chile.matrimonio` y `union.chile.auc`). `jugador.unirse('union.x')` une al jugador con su pareja, en ambos sentidos. Si después se separan (`jugador.terminar_pareja()`), **siguen unidos ante la ley** (`jugador.separado` es true) hasta que algo la termine con `jugador.terminar_union()`: la sentencia de divorcio, el aviso en el Registro Civil. Si muere el cónyuge, la unión deja de existir (`jugador.viudo`).
 
+**Marcas de la pareja:** toda marca que empieza con `pareja.` es de la pareja de hoy y se borra sola cuando la pareja termina.
+
+**Momentos por pasos (`sigue`, JD2a):** una opción puede llevar `"sigue": ["evento.a", "evento.b"]`. Al elegirla, después de sus efectos se abre al tiro el primero de la lista que cumpla sus `condiciones`. Un momento que está en el `sigue` de otro nunca llega solo, y no puede tener `probabilidad_anual`, `fecha`, `semilla` ni `carta`. Ejemplo: la pedida de matrimonio (`packs/base/events/pedida.json`): dónde, el anillo, cómo y la respuesta.
+
 **Hijos después de separarse (cuidado personal):** mientras sus papás son pareja, los hijos viven con los dos. Si se separan, cada hijo menor queda **por acordar** (`jugador.hijos_por_acordar`) hasta que un evento decida: `jugador.quedarse_con_hijos()` (viven con el jugador), `jugador.hijos_con_el_otro()` (con su otro papá o mamá) o `jugador.cuidado_compartido()` (con los dos). `jugador.coprogenitor` es la otra parte (el otro papá vivo del hijo menor más chico de papás separados; si ya no hay papás separados, el otro papá de su hijo menor más chico, para que una decisión pendiente no quede sin persona). La compra del supermercado, la casa de la escena y los gastos por `jugador.hijos_en_casa` solo cuentan a los hijos que viven con el jugador. Si muere el papá con quien vivía un hijo, vuelve a vivir con el otro.
 
 **Montos que se reajustan:** `causa('causa.x').monto` se escribe y se lee en dinero de hoy, pero se guarda en dinero de los paquetes: si suben los precios, el monto sube con ellos (como una pensión de alimentos reajustada por el IPC). Un gasto mensual que lo cobra usa `"a_precios_de_hoy": true`.
@@ -2196,6 +2200,10 @@ Una **causa judicial** es un proceso que dura meses: tiene un RIT (por ejemplo `
 | `jugador.union`, `jugador.conyuge` | La unión ante la ley (`'union.chile.matrimonio'`...) y con quién, o `nada` |
 | `jugador.separado`, `jugador.viudo` | Unido ante la ley con alguien que ya no es su pareja; su cónyuge murió |
 | `jugador.unirse('union.x')`, `jugador.terminar_union()` | Se casa o firma la unión civil con su pareja (la unión debe estar en `uniones_civiles` de su país y no puede estar unido con otra persona); termina la unión ante la ley, para los dos (solo efectos) |
+| `jugador.puede_unirse_por_ley` | Si su país tiene `uniones_civiles` y no está unido con nadie |
+| `jugador.pedir_matrimonio()`, `jugador.cerrar_pedida()` | Se lo pide a su pareja (JD2a, `Life.ProposalRules`): contesta según su cariño, confianza y rencor, si ya hablaron del futuro (`pareja.hablaron_futuro`), el anillo y si fue frente a la familia. La respuesta queda en una marca (`pareja.respuesta.si`, `.todavia_no` o `.no`) y, si no fue sí, la razón (`pareja.razon.*`), que los textos muestran con `{razon_pedida}`. `cerrar_pedida()` borra lo elegido y la respuesta (solo efectos) |
+| `jugador.pedir_hora_matrimonio(semanas)`, `jugador.cancelar_matrimonio()`, `jugador.semanas_para_matrimonio` | Reserva o suspende la hora para casarse; cuántas semanas faltan (0 o menos: ya es el día) o `nada` |
+| `jugador.elegir_bienes('separacion')`, `jugador.repartir_bienes()`, `jugador.regimen_bienes` | El régimen de bienes (`sociedad_conyugal`, `separacion`, `gananciales` o `comunidad`), justo después de `unirse`; sin argumento usa el que quedó en la marca `pareja.bienes.*`. `repartir_bienes()` va antes de `terminar_union()` y reparte lo que juntaron desde la unión (`Life.PropertyRegimeRules`) |
 | `ley('ley.x')` | Valor de una ley en el país del jugador (ver Leyes) |
 | `cambiar_ley('ley.x', valor)` | Cambia una ley del país del jugador durante la partida (solo efectos) |
 
