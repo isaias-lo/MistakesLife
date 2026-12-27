@@ -28,6 +28,27 @@ namespace MistakesLife.Unity
             return _portrait.Texture;
         }
 
+        private Texture2D? _settingsPhoto;
+
+        /// <summary>
+        /// La foto de Configuración: el lugar donde estás, sacada al abrirla (idea 82). Sin una vida, el barrio de la portada.
+        /// </summary>
+        private Texture? PhotoForSettings()
+        {
+            if (_presenter == null)
+            {
+                return Resources.Load<Texture2D>("Menu/arriba");
+            }
+
+            if (_settingsPhoto != null)
+            {
+                DestroyImmediate(_settingsPhoto);
+            }
+
+            _settingsPhoto = _home.RenderToTexture(920, 640);
+            return _settingsPhoto;
+        }
+
         private void ShowHomeOnCover(RectTransform layer, RectTransform hole)
         {
             foreach (Transform child in _safe)

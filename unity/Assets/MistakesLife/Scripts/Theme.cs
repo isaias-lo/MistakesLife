@@ -368,8 +368,7 @@ namespace MistakesLife.Unity
         public static Color SoftButtonInk => LightMode ? UiFactory.Hex(0xFFFFFF) : AccentText;
 
         /// <summary>Las muestras de los dos modos en Configuración: siempre iguales, se vea el que se vea.</summary>
-        public static readonly Color DaySample = UiFactory.Hex(0xC9DEE3);
-        public static readonly Color NightSampleCard = UiFactory.Hex(0x1D6679);
+        public static readonly Color DaySample = UiFactory.Hex(0xEAF1F2);
 
         /// <summary>El reloj del tiempo libre y su número sobre un botón amarillo: vino hondo, para que se lea en los dos modos.</summary>
         public static readonly Color FreeTimeOnYours = UiFactory.Hex(0x7A1E24);
@@ -1664,25 +1663,7 @@ namespace MistakesLife.Unity
         /// <summary>El color de cada parte de tu herencia en el anillo: lo que reparte la ley apagado; mejoras y libre, lo tuyo.</summary>
         public static Color WillPart(int order, bool yours) => !yours ? EquityBank : order % 2 == 0 ? Accent : UiFactory.Hex(0xC9B42E);
 
-        // ─── Configuración (P3a, carpeta de archivador con pestañas; bocetos CF1-CF7 aprobados el 06-12-2026) ───
-
-        /// <summary>El fondo de Configuración y de la primera vez: el azul Pacífico de la marca.</summary>
-        public static readonly Color SettingsBack = Brand;
-
-        /// <summary>La pestaña de la carpeta que no está abierta: beige más oscuro que el papel.</summary>
-        public static readonly Color SettingsTab = UiFactory.Hex(0xA3936F);
-
-        /// <summary>La letra de una pestaña cerrada (contraste 7,6:1 sobre su beige).</summary>
-        public static readonly Color SettingsTabInk = UiFactory.Hex(0x2A2620);
-
-        /// <summary>Un interruptor encendido y la opción elegida: Pacífico con letra crema (dicen "SÍ" y "✓", nunca solo color).</summary>
-        public static readonly Color SettingsOn = Brand;
-
-        /// <summary>La letra sobre <see cref="SettingsOn"/>.</summary>
-        public static readonly Color SettingsOnInk = BrandInk;
-
-        /// <summary>La muestra del diario en Ver mejor: el papel claro del recorte (contraste 15:1 con la tinta).</summary>
-        public static readonly Color SettingsSample = UiFactory.Hex(0xF4EEE2);
+        // ─── Pausa ───
 
         /// <summary>El fondo del botón redondo de Pausa sobre la tira de la fecha.</summary>
         public static Color PauseButton => Card;

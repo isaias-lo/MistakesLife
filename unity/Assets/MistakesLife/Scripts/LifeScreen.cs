@@ -329,7 +329,7 @@ namespace MistakesLife.Unity
             _settings = new SettingsScreen(_safe, content)
             {
                 CurrentLife = () => _presenter,
-                HelpChosen = () => _tutorial!.Show(),
+                TakePhoto = PhotoForSettings,
                 ThemeChanged = ChangeTheme,
                 Closed = () =>
                 {
@@ -357,7 +357,6 @@ namespace MistakesLife.Unity
                 },
             };
             _menu.StoreChosen = () => _store.Show();
-            _settings.StoreChosen = () => _store.ShowPurchases();
             _pause = new PauseScreen(_safe, _portrait)
             {
                 SaveLife = Save,
@@ -384,17 +383,8 @@ namespace MistakesLife.Unity
         /// <summary>Abre una página de la Tienda, para las capturas.</summary>
         public void OpenStoreForCapture(StoreScreen.Page page, string productId) => _store.ShowForCapture(page, productId);
 
-        /// <summary>Abre Configuración en una pestaña (0 a 3), para las capturas.</summary>
-        public void OpenSettingsForCapture(int tab) => _settings.Show(tab);
-
-        /// <summary>Abre una pestaña de Configuración bajada hasta el fondo, para las capturas.</summary>
-        public void OpenSettingsScrolledForCapture(int tab) => _settings.ShowScrolledForCapture(tab);
-
-        /// <summary>Abre el buscador de Configuración con algo escrito, para las capturas.</summary>
-        public void OpenSettingsSearchForCapture(string query) => _settings.ShowSearchForCapture(query);
-
-        /// <summary>Abre la hoja del sonido de cada app, para las capturas.</summary>
-        public void OpenAppSoundsForCapture() => _settings.ShowAppSounds();
+        /// <summary>Abre Configuración, sola o con una de sus ventanitas encima, para las capturas.</summary>
+        public void OpenSettingsForCapture(SettingsScreen.Window window) => _settings.Show(window);
 
         /// <summary>Abre Pausa, para las capturas.</summary>
         public void OpenPauseForCapture() => _pause.Show(_presenter!);
