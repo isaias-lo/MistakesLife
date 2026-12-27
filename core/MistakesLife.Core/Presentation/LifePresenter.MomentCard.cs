@@ -342,7 +342,10 @@ namespace MistakesLife.Core.Presentation
         /// </summary>
         public MomentOutcomeView? TaskOutcome(string taskId)
         {
-            WorkTask? task = Session.World.Player.Job?.Tasks.FirstOrDefault(t => t.Id == taskId);
+            // Respondida justo al cerrar el mes, ya está entre las del mes pasado.
+            WorkTask? task = Session.World.Player.Job is Economy.Job job
+                ? job.Tasks.Concat(job.LastMonthTasks).FirstOrDefault(t => t.Id == taskId && (t.Done || t.Postponed))
+                : null;
             if (task?.Result == null)
             {
                 return task != null && task.Postponed ? new MomentOutcomeView(T("ui.carta.resultado.para_despues"), false, T("ui.carta.timbre.aplazada")) : null;

@@ -1,6 +1,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Linq;
 using MistakesLife.Core.Presentation;
 using TMPro;
 using UnityEngine;
@@ -13,15 +14,14 @@ namespace MistakesLife.Unity
     /// encantó"). Tres páginas, cada una con la franja Pacífico arriba y armada con las piezas
     /// comunes (<see cref="Pieces"/>):
     /// <list type="bullet">
-    /// <item>Tu libreta: el promedio en número grande, el timbre de cómo cerró el año (solo con
-    /// notas finales) y cinco notas a la vista; el resto detrás de "Ver las N notas".</item>
+    /// <item>Tu libreta, de papel (D16c): el promedio, cada ramo con sus notas, el timbre de cómo cerró el año (solo
+    /// con notas finales), tu asistencia y qué hacer con el ramo en rojo.</item>
     /// <item>Tu curso (o tu sección): cuántos son en número grande y cada compañero en una fila con
     /// su foto carnet, como en Tu gente. Se toca para abrir su ficha.</item>
     /// <item>Tu malla: en qué semestre vas en grande y cada semestre en una fila: aprobado en
     /// verde, el que cursas con la raya amarilla, el que repites en rojo y los que faltan apagados.</item>
     /// </list>
     /// Abajo de cada página están las puertas a las otras dos. Todo lo que dice lo da el núcleo.
-    /// Regla: aquí no se decide nada.
     /// </summary>
     public sealed class StudiesScreen
     {
@@ -31,9 +31,6 @@ namespace MistakesLife.Unity
             Class,
             Plan,
         }
-
-        /// <summary>Cuántas notas se ven antes de "Ver las N notas" (regla de forma 4: listas de cuatro o cinco).</summary>
-        private const int MarksShown = 5;
 
         /// <summary>Cuántos compañeros se ven al abrir, y de a cuántos se suman.</summary>
         private const int MatesShown = 4;
@@ -46,7 +43,6 @@ namespace MistakesLife.Unity
         private RectTransform _body = null!;
         private LifePresenter? _presenter;
         private Tab _tab;
-        private bool _allMarks;
         private int _matesShown = MatesShown;
 
         public StudiesScreen(Transform parent)
@@ -57,6 +53,9 @@ namespace MistakesLife.Unity
 
         /// <summary>La ficha completa de un compañero, en Tu gente.</summary>
         public System.Action<int>? OpenCard { get; set; }
+
+        /// <summary>Empieza a repasar un ramo con esa persona (o sin nadie).</summary>
+        public System.Action<string, StudyPartnerView>? StartStudy { get; set; }
 
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
@@ -103,7 +102,7 @@ namespace MistakesLife.Unity
             page.childForceExpandHeight = false;
 
             _top = UiFactory.Column(_layer, "Arriba", 0, 0);
-            _body = UiFactory.ScrollColumn(_layer, "Hojas", 48, 20);
+            _body = UiFactory.ScrollColumn(_layer, "Hojas", 38, 26);
             ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
         }
 
@@ -111,7 +110,6 @@ namespace MistakesLife.Unity
         private void Open(Tab tab)
         {
             _tab = tab;
-            _allMarks = false;
             _matesShown = MatesShown;
             Draw();
             Sounds.Play(Sound.PageTurn);
@@ -131,7 +129,7 @@ namespace MistakesLife.Unity
                 Tab.Class => presenter.Text(cls != null && cls.Section ? "ui.seccion.pagina" : "ui.curso.pagina"),
                 _ => presenter.Text("ui.malla.titulo"),
             };
-            Pieces.TopBar(_top, title, () =>
+            Pieces.SoftTop(_top, title, () =>
             {
                 Sounds.Play(Sound.WoodKnock);
                 Close();
@@ -177,8 +175,8 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// La libreta: el promedio en grande con el timbre de cómo cerró (si son notas finales) y
-        /// cada ramo en una fila con su nota; en rojo la que va bajo la nota de aprobar.
+        /// La libreta de papel (D16c, boceto B aprobado el 27-12-2026): el promedio grande, cada ramo con sus notas y su
+        /// timbre si va en rojo, tu asistencia con la raya del mínimo y, abajo, qué hacer con el ramo que va mal.
         /// </summary>
         private void DrawNotes(LifePresenter presenter, ReportCardView? card)
         {
@@ -188,46 +186,29 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            string when = presenter.Text(card.Semester
-                ? (card.Finals ? "ui.notas.fin_semestre" : "ui.notas.ramos_semestre")
-                : (card.Finals ? "ui.notas.fin_ano" : "ui.notas.titulo"));
-            if (card.General != null)
+            string when = card.Semester ? presenter.Text(card.Finals ? "ui.notas.fin_semestre" : "ui.notas.ramos_semestre")
+                : card.Finals ? presenter.Text("ui.notas.fin_ano")
+                : presenter.SchoolClass()?.Name ?? string.Empty;
+            RectTransform book = Pieces.GradeBook(_body);
+            Pieces.GradeBookHead(book, presenter.Text("ui.notas.libreta"), when, presenter.Text(card.Finals ? "ui.notas.promedio_final" : "ui.notas.promedio_va"), card.General);
+            if (card.Verdict.Length > 0)
             {
-                string label = presenter.Text(card.Finals ? "ui.notas.promedio_final" : "ui.notas.promedio_va").ToUpperInvariant();
-                RectTransform big = Pieces.BigNumber(_body, label, card.General, card.VerdictNote.Length > 0 ? card.VerdictNote : when,
-                    card.Verdict.Length == 0 ? RowTone.Normal : card.VerdictGood ? RowTone.Good : RowTone.Bad);
-                if (card.Verdict.Length > 0)
-                {
-                    Pieces.Stamp(big, card.Verdict, new Vector2(1f, 0.5f), new Vector2(-8f, 0f));
-                }
-            }
-            else
-            {
-                UiFactory.Label(_body, when, TextSize.Body, Theme.MutedInk);
+                Pieces.Verdict(book, card.Verdict, card.VerdictNote, card.VerdictGood);
             }
 
-            Pieces.Section(_body, presenter.Text(card.Finals ? "ui.notas.finales" : "ui.notas.ramos"), card.Subjects.Count.ToString());
-            int shown = _allMarks ? card.Subjects.Count : Mathf.Min(MarksShown, card.Subjects.Count);
-            bool anyRed = false;
-            for (int i = 0; i < card.Subjects.Count; i++)
+            foreach (SubjectGradesView subject in card.Subjects)
             {
-                SubjectGradesView subject = card.Subjects[i];
-                anyRed |= subject.Failing;
-                if (i < shown)
-                {
-                    Pieces.Row(_body, subject.Name, subject.Average.Length > 0 ? subject.Average : null,
-                        subject.Marks.Count > 0 ? string.Join("   ", subject.Marks) : null, subject.Failing ? RowTone.Bad : RowTone.Normal);
-                }
+                Pieces.GradeBookRow(book, subject.Name, subject.Marks, subject.Average, subject.Failing, presenter.Text(card.Finals ? "ui.notas.rojo.palabra" : "ui.notas.rojo.timbre"));
             }
 
-            if (card.Subjects.Count > MarksShown)
+            if (card.Attendance is int attendance)
             {
-                Pieces.Row(_body, _allMarks ? presenter.Text("ui.notas.ver_menos") : presenter.Text("ui.notas.ver_todas", card.Subjects.Count), "›", null, RowTone.Normal, () =>
-                {
-                    Sounds.Play(Sound.PageTurn);
-                    _allMarks = !_allMarks;
-                    Draw();
-                });
+                Pieces.Attendance(book, presenter.Text("ui.notas.asistencia"), attendance, card.MinAttendance, presenter.Text("ui.notas.asistencia.nota", card.MinAttendance));
+            }
+
+            if (card.Red.Count > 0)
+            {
+                RedCard(presenter, card);
             }
 
             if (card.Semester)
@@ -237,8 +218,58 @@ namespace MistakesLife.Unity
 
             if (card.Finals)
             {
-                Sounds.Play(anyRed ? Sound.RedMark : Sound.PencilTap);
+                Sounds.Play(card.Subjects.Any(s => s.Failing) ? Sound.RedMark : Sound.PencilTap);
             }
+        }
+
+        /// <summary>El ramo que va en rojo: qué pasa si el año cierra así y dos formas de repasarlo ahora.</summary>
+        private void RedCard(LifePresenter presenter, ReportCardView card)
+        {
+            // Si hay varios, el que se puede estudiar con preguntas.
+            StudyFocusView? focus = null;
+            SubjectGradesView red = card.Red[0];
+            foreach (SubjectGradesView subject in card.Red)
+            {
+                if (subject.SubjectId != null && presenter.StudiesHome(subject.SubjectId)?.Focus is StudyFocusView found && found.SubjectId == subject.SubjectId)
+                {
+                    focus = found;
+                    red = subject;
+                    break;
+                }
+            }
+
+            RectTransform box = Pieces.SoftCard(_body, "Ramo en rojo", 14);
+            UiFactory.Label(box, presenter.Text("ui.notas.rojo.titulo", red.Name), TextSize.Subtitle, Theme.Bad, FontStyles.Bold);
+            UiFactory.Label(box, card.RedNote, TextSize.Body, Theme.Ink);
+            if (focus == null || StartStudy == null)
+            {
+                return;
+            }
+
+            if (focus.Blocked != null)
+            {
+                UiFactory.Label(box, focus.Blocked, TextSize.Body, Theme.MutedInk, FontStyles.Bold);
+                return;
+            }
+
+            string id = focus.SubjectId;
+            RectTransform buttons = Pieces.Line(box, "Repasar");
+            buttons.GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
+            StudyPartnerView alone = focus.Partners[focus.Partners.Count - 1];
+            Pieces.SoftButton(buttons, presenter.Text("ui.notas.rojo.repasar", red.Name), true, () => Study(id, alone), focus.FreeTimeCost);
+            if (focus.Partners.Count > 1)
+            {
+                StudyPartnerView with = focus.Partners[0];
+                Pieces.SoftButton(buttons, presenter.Text("ui.notas.rojo.con", with.Name), false, () => Study(id, with), focus.FreeTimeCost);
+            }
+        }
+
+        /// <summary>Empieza a repasar: la libreta se cierra y, al terminar, se vuelve a la sala.</summary>
+        private void Study(string subjectId, StudyPartnerView partner)
+        {
+            Sounds.Play(Sound.PencilTap);
+            Close();
+            StartStudy?.Invoke(subjectId, partner);
         }
 
         /// <summary>Tu curso o tu sección: cuántos son, quién les hace clases y cada compañero en una fila con su foto carnet.</summary>

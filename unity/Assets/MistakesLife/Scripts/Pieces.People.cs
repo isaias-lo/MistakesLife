@@ -39,7 +39,7 @@ namespace MistakesLife.Unity
         /// La cabecera liviana: Volver en un círculo, el nombre y, a la derecha, la pastilla con el tiempo libre que te queda,
         /// clara y con el rosa solo en el reloj (se toca y abre "Tu tiempo libre").
         /// </summary>
-        public static RectTransform SoftTop(Transform parent, string title, UnityAction onBack, string? freeTime = null, UnityAction? onFreeTime = null)
+        public static RectTransform SoftTop(Transform parent, string title, UnityAction onBack, string? freeTime = null, UnityAction? onFreeTime = null, bool overScene = false)
         {
             RectTransform bar = Line(parent, "Cabecera");
             HorizontalLayoutGroup layout = bar.GetComponent<HorizontalLayoutGroup>();
@@ -47,10 +47,20 @@ namespace MistakesLife.Unity
             layout.spacing = 28;
             layout.childAlignment = TextAnchor.MiddleLeft;
             RoundButton(bar, "‹", "Volver", Theme.Card, onBack);
-            TextMeshProUGUI name = UiFactory.Label(bar, title, TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title);
+            RectTransform place = overScene ? TitlePill(bar) : bar;
+            TextMeshProUGUI name = UiFactory.Label(place, title, overScene ? TextSize.Title : TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title);
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.overflowMode = TextOverflowModes.Ellipsis;
-            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (overScene)
+            {
+                // Empuja el tiempo libre a la derecha sin estirar la pastilla del título.
+                UiFactory.Child(bar, "Espacio").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+            else
+            {
+                name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            }
+
             if (!string.IsNullOrEmpty(freeTime))
             {
                 RectTransform pill = UiFactory.Child(bar, "Tiempo libre");
@@ -77,6 +87,24 @@ namespace MistakesLife.Unity
             }
 
             return bar;
+        }
+
+        /// <summary>La pastilla del título cuando va sobre la escena 3D: sin ella no se lee sobre el cielo de noche.</summary>
+        private static RectTransform TitlePill(Transform bar)
+        {
+            RectTransform pill = UiFactory.Child(bar, "Pastilla del título");
+            Soft(pill.gameObject, Theme.Card, 55f).raycastTarget = false;
+            HorizontalLayoutGroup inside = pill.gameObject.AddComponent<HorizontalLayoutGroup>();
+            inside.padding = new RectOffset(34, 34, 0, 0);
+            inside.childAlignment = TextAnchor.MiddleCenter;
+            inside.childControlWidth = true;
+            inside.childControlHeight = true;
+            inside.childForceExpandWidth = false;
+            inside.childForceExpandHeight = false;
+            LayoutElement size = pill.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = 112f;
+            size.flexibleWidth = 0f;
+            return pill;
         }
 
         /// <summary>Un botón redondo con un signo (volver, cerrar), del tamaño de un botón.</summary>

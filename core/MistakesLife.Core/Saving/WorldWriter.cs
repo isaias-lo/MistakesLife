@@ -1074,6 +1074,7 @@ namespace MistakesLife.Core.Saving
             ContractPending = !job.ContractSet,
             ContractEndMonth = job.ContractEndMonth,
             ContractRenewals = job.ContractRenewals,
+            TasksWeek = job.TasksWeek,
             Tasks = job.Tasks.Select(t => new WorkTaskData { Id = t.Id, DueWeek = t.DueWeek, Postponed = t.Postponed, Result = t.Result }).ToList(),
         };
 
