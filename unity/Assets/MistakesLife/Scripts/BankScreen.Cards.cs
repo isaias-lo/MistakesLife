@@ -153,6 +153,7 @@ namespace MistakesLife.Unity
                 CloseCard();
                 Redraw(keepScroll: true);
             });
+            PlaceCard();
         }
 
         private static string Priced(string title, string amount) => amount.Length > 0 ? title + ": " + amount : title;

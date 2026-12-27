@@ -151,6 +151,7 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 CloseCard();
             });
+            PlaceCard();
         }
 
         /// <summary>¿Dónde la guardas?: los productos con su barra, lo que ganan en un año y ✓/▲. Se marca uno y se confirma abajo.</summary>
