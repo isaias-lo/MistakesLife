@@ -131,6 +131,16 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void CadaRespuesta_TieneSuMomento_EnCadaLugar()
+        {
+            var seen = CareerAreaLives.ProposalEvents(RepoPacks.Content);
+
+            string[] never = RepoPacks.Content.Events.Select(e => e.Id)
+                .Where(id => id.StartsWith("evento.pareja.pedida_") && !seen.Contains(id)).ToArray();
+            Assert.Empty(never);
+        }
+
+        [Fact]
         public void Pedida_OtroDia_NoCuestaNada_YNoQuedaNadaAMedias()
         {
             (LifeSession session, Character partner) = Couple();
