@@ -297,21 +297,22 @@ namespace MistakesLife.Core.Game
         /// Si el jugador ya está en el último año del colegio de su país (el último curso de la última etapa
         /// con curso) o cumplió 18.
         /// </summary>
-        private bool ReadyToTakeOver()
+        private bool ReadyToTakeOver() => World.Player.AgeInYears(World.Date) >= 18 || InLastSchoolYear;
+
+        /// <summary>Si el jugador está en el último año del colegio de su país (4° medio en Chile).</summary>
+        public bool InLastSchoolYear
         {
-            Character player = World.Player;
-            if (player.AgeInYears(World.Date) >= 18)
+            get
             {
-                return true;
-            }
+                Character player = World.Player;
+                if (player.SchoolClass == null || player.Residence == null)
+                {
+                    return false;
+                }
 
-            if (player.SchoolClass == null || player.Residence == null)
-            {
-                return false;
+                EducationStageDefinition? last = Content.GetCountry(player.Residence.CountryId).EducationStages.LastOrDefault(s => s.HasClass);
+                return last != null && player.SchoolClass.StageId == last.Id && player.SchoolClass.Level >= last.ToAge - last.FromAge;
             }
-
-            EducationStageDefinition? last = Content.GetCountry(player.Residence.CountryId).EducationStages.LastOrDefault(s => s.HasClass);
-            return last != null && player.SchoolClass.StageId == last.Id && player.SchoolClass.Level >= last.ToAge - last.FromAge;
         }
 
         /// <summary>
