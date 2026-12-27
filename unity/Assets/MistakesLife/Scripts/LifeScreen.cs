@@ -600,6 +600,16 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre Tu gente (la lista o la ficha de una persona), para las capturas.</summary>
+        /// <summary>Abre la hoja del Registro Civil para las capturas: 1 sin nombre, 2 con uno que les gusta a los dos, 3 con uno que no.</summary>
+        public void OpenChildNameForCapture(int step)
+        {
+            _childName.Show(_presenter!);
+            if (step > 1)
+            {
+                _childName.PickForCapture(step == 2);
+            }
+        }
+
         /// <summary>Abre tus costumbres una por una (idea 39), para las capturas.</summary>
         public void OpenHabitsForCapture()
         {
