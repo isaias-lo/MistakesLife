@@ -37,8 +37,9 @@ namespace MistakesLife.Unity
             Figure(kit, outing.Shape, outing.Player, you, 0);
             if (outing.Companion != null)
             {
+                // Con la misma ropa de su foto carnet (PlayerPortrait): se reconoce a quien elegiste.
                 HomeMemberView companion = outing.Companion;
-                PlaceBuilder.Named(kit, PlaceBuilder.PersonPrefix + companion.Id, k => Figure(k, outing.Shape, companion, new Vector3(0.55f, 0f, -1.2f), 1));
+                PlaceBuilder.Named(kit, PlaceBuilder.PersonPrefix + companion.Id, k => Figure(k, outing.Shape, companion, new Vector3(0.55f, 0f, -1.2f), Mathf.Abs(companion.Id)));
             }
         }
 

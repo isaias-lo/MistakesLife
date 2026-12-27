@@ -5726,7 +5726,9 @@ namespace MistakesLife.Unity.Editor
                 var scrolled = new List<(UnityEngine.UI.ScrollRect Scroll, float Position)>();
                 foreach (UnityEngine.UI.ScrollRect scroll in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.ScrollRect>(FindObjectsSortMode.None))
                 {
-                    if (scroll.vertical && scroll.verticalNormalizedPosition < 0.999f)
+                    // Una lista recién armada todavía no tiene medidas y dice estar "abajo": solo cuenta la que de verdad se puede bajar.
+                    bool longer = scroll.content != null && scroll.viewport != null && scroll.content.rect.height > scroll.viewport.rect.height;
+                    if (scroll.vertical && longer && scroll.verticalNormalizedPosition < 0.999f)
                     {
                         scrolled.Add((scroll, scroll.verticalNormalizedPosition));
                     }

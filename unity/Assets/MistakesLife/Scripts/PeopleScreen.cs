@@ -113,7 +113,7 @@ namespace MistakesLife.Unity
             }
         }
 
-        private YearPhotos PlacePhotos => _placePhotos ??= new YearPhotos(_parent, PlaceWidth, PlaceHeight, Theme.PlacePhotoBack, 0f);
+        private YearPhotos PlacePhotos => _placePhotos ??= new YearPhotos(_parent, PlaceWidth, PlaceHeight, Theme.PlacePhotoBack, 0f) { ShowMark = false };
 
         private void Ensure()
         {
@@ -240,6 +240,7 @@ namespace MistakesLife.Unity
             open.onClick.AddListener(() => Tap(personId));
 
             RectTransform buttons = Row(card, "Qué hacer", 22);
+            buttons.GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
             for (int i = 0; i < need.Actions.Count; i++)
             {
                 DoableActionView action = need.Actions[i];

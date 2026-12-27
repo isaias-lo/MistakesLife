@@ -114,8 +114,11 @@ namespace MistakesLife.Unity
                 inside.childAlignment = TextAnchor.MiddleCenter;
                 inside.childControlWidth = true;
                 inside.childControlHeight = true;
+                inside.childForceExpandWidth = false;
                 inside.childForceExpandHeight = false;
-                tap.gameObject.AddComponent<LayoutElement>().minHeight = 100f;
+                LayoutElement size = tap.gameObject.AddComponent<LayoutElement>();
+                size.minHeight = 100f;
+                size.flexibleWidth = 0f;
                 KeepWhole(UiFactory.Label(tap, link + " ›", TextSize.Note, Theme.Ink, FontStyles.Bold));
                 Touch(tap, back, onLink);
             }
@@ -309,7 +312,9 @@ namespace MistakesLife.Unity
             TextMeshProUGUI title = UiFactory.Label(text, name, TextSize.Body, Theme.Ink, FontStyles.Bold);
             title.textWrappingMode = TextWrappingModes.NoWrap;
             title.overflowMode = TextOverflowModes.Ellipsis;
-            CostLine(text, freeTime, price, Theme.FreeTime, Theme.Ink);
+            // El precio va en su línea: "Lo paga tu casa" no cabe al lado del reloj en una tarjeta tan angosta.
+            CostLine(text, freeTime, null, Theme.FreeTime, Theme.Ink);
+            UiFactory.Label(text, price, TextSize.Note, Theme.Ink, FontStyles.Bold);
             Touch(card, back, onClick);
             return card;
         }

@@ -189,8 +189,6 @@ namespace MistakesLife.Unity
             {
                 UiFactory.Label(text, result.TiredNote, TextSize.Note, Theme.YoursInk);
             }
-
-            Pieces.FreeTimeChipLine(text, result.FreeTime.Label, filled: result.FreeTime.Left > 0);
         }
 
         /// <summary>Ancho de una ventanita para las fichas de lo que cambió.</summary>
