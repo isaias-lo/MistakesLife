@@ -67,7 +67,7 @@ namespace MistakesLife.Unity
 
             if (table.Proposal is MoneyProposalView proposal)
             {
-                Pieces.ProposalCard(_body, presenter.Text("ui.mesa.para_este_mes"), proposal, () => Go(proposal.Door.Target, proposal.BudgetItemId));
+                Pieces.ProposalCard(_body, presenter.Text("ui.mesa.para_este_mes"), Drawing(proposal.Door.Target), proposal, () => Go(proposal.Door.Target, proposal.BudgetItemId));
             }
 
             DrawVerbs(table);

@@ -109,7 +109,7 @@ namespace MistakesLife.Unity
 
             if (money.HasPayslip)
             {
-                Pieces.SoftButton(body, presenter.Text("ui.mesa.liquidacion"), true, () =>
+                Pieces.EmojiButton(body, "\U0001F9FE", presenter.Text("ui.mesa.liquidacion"), true, () =>
                 {
                     Sounds.Play(Sound.PageTurn);
                     CloseSheet();
@@ -153,7 +153,7 @@ namespace MistakesLife.Unity
 
             if (Spendable().Count > 0)
             {
-                Pieces.SoftButton(body, presenter.Text("ui.mesa.gastar_menos"), true, () => Go(MoneyDoorView.Spend));
+                Pieces.EmojiButton(body, Drawing(MoneyDoorView.Spend), presenter.Text("ui.mesa.gastar_menos"), true, () => Go(MoneyDoorView.Spend));
             }
         }
 
@@ -187,7 +187,7 @@ namespace MistakesLife.Unity
                 Pieces.BarLine(body, (float)money.CushionShare, money.CushionWord, level);
             }
 
-            Pieces.SoftButton(body, presenter.Text(account ? "ui.mesa.ir_ahorro" : "ui.mesa.abrir_cuenta"), true, () => Go(account ? MoneyDoorView.Savings : MoneyDoorView.Bank));
+            Pieces.EmojiButton(body, Drawing(account ? MoneyDoorView.Savings : MoneyDoorView.Bank), presenter.Text(account ? "ui.mesa.ir_ahorro" : "ui.mesa.abrir_cuenta"), true, () => Go(account ? MoneyDoorView.Savings : MoneyDoorView.Bank));
         }
 
         private void DrawDebtSheet(LifePresenter presenter, MoneyTableView table, MoneyView money, string title)
@@ -202,7 +202,7 @@ namespace MistakesLife.Unity
                 }
             }
 
-            Pieces.SoftButton(body, presenter.Text("ui.mesa.ver_deuda"), true, () => Go(table.CardId.Length > 0 ? MoneyDoorView.Cards : table.Loan ? MoneyDoorView.Loan : MoneyDoorView.Bank));
+            Pieces.EmojiButton(body, Drawing(MoneyDoorView.Bank), presenter.Text("ui.mesa.ver_deuda"), true, () => Go(table.CardId.Length > 0 ? MoneyDoorView.Cards : table.Loan ? MoneyDoorView.Loan : MoneyDoorView.Bank));
         }
 
         /// <summary>Tocar lo que tienes: cómo ha cambiado tu plata y tu mes contra el anterior.</summary>
@@ -232,12 +232,33 @@ namespace MistakesLife.Unity
                 Pieces.Trend(body, money.TrendDirection, true, money.TrendLabel, money.TrendNote.Length > 0 ? money.TrendNote : null);
             }
 
-            Pieces.SoftButton(body, presenter.Text(presenter.Savings() != null ? "ui.mesa.ir_banco" : "ui.mesa.abrir_cuenta"), true, () => Go(MoneyDoorView.Bank));
+            Pieces.EmojiButton(body, Drawing(MoneyDoorView.Bank), presenter.Text(presenter.Savings() != null ? "ui.mesa.ir_banco" : "ui.mesa.abrir_cuenta"), true, () => Go(MoneyDoorView.Bank));
             if (money.BudgetNote.Length > 0)
             {
-                Pieces.SoftButton(body, presenter.Text("ui.mesa.gastar.todo"), false, ShowBudget);
+                Pieces.EmojiButton(body, "\U0001F4CA", presenter.Text("ui.mesa.gastar.todo"), false, ShowBudget);
             }
         }
+
+        /// <summary>El dibujo de cada decisión, por el final de su id; una nueva sin dibujo propio lleva el de la plata.</summary>
+        private static readonly Dictionary<string, string> ActionDrawings = new Dictionary<string, string>
+        {
+            ["revisar_compra"] = "\U0001F6D2",
+            ["revisar_plan_celular"] = "\U0001F4F1",
+            ["revisar_transporte"] = "\U0001F68C",
+            ["revisar_internet"] = "\U0001F4BB",
+            ["revisar_cuentas"] = "\U0001F4A1",
+            ["revisar_aporte_a_la_casa"] = "\U0001F46A",
+            ["irse_de_la_casa"] = "\U0001F511",
+            ["revisar_jardin_hijos"] = "\U0001F9F8",
+            ["revisar_colegio_hijos"] = "\U0001F392",
+            ["revisar_gastos_personales"] = "\U0001F6CD",
+            ["repactar"] = "\U0001F91D",
+            ["reparar_grietas"] = "\U0001F527",
+        };
+
+        private static string DrawingOf(ActionView action) =>
+            action.OpensBank ? Drawing(MoneyDoorView.Bank)
+                : ActionDrawings.TryGetValue(action.EventId.Substring(action.EventId.LastIndexOf('.') + 1), out string? drawing) ? drawing : "\U0001F4B8";
 
         /// <summary>Lo que no es de todos los meses: tus escudos contra el robo y las decisiones que pides tú.</summary>
         private void OpenMore()
@@ -249,7 +270,7 @@ namespace MistakesLife.Unity
             {
                 string eventId = action.EventId;
                 bool opensBank = action.OpensBank;
-                Pieces.SoftButton(body, action.Label, false, () =>
+                Pieces.EmojiButton(body, DrawingOf(action), action.Label, false, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     if (opensBank)
@@ -342,7 +363,7 @@ namespace MistakesLife.Unity
                     });
                 }
 
-                Pieces.SoftButton(list, presenter.Text("ui.mesa.gastar.todo"), false, ShowBudget);
+                Pieces.EmojiButton(list, "\U0001F4CA", presenter.Text("ui.mesa.gastar.todo"), false, ShowBudget);
                 return;
             }
 
@@ -366,7 +387,7 @@ namespace MistakesLife.Unity
             if (picked != null)
             {
                 string id = picked.Id;
-                Pieces.SoftButton(body, presenter.Text("ui.mesa.gastar.cambiar", picked.Label), true, () =>
+                Pieces.EmojiButton(body, item.Icon, presenter.Text("ui.mesa.gastar.cambiar", picked.Label), true, () =>
                 {
                     Haptics.Light();
                     Sounds.Play(Sound.Stamp);

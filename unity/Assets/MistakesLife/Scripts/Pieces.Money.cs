@@ -75,14 +75,30 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>La única propuesta del mes: de qué se trata, su detalle con lo que cuesta y el botón que la resuelve.</summary>
-        public static RectTransform ProposalCard(Transform parent, string kicker, MoneyProposalView proposal, UnityAction onClick)
+        public static RectTransform ProposalCard(Transform parent, string kicker, string emoji, MoneyProposalView proposal, UnityAction onClick)
         {
             RectTransform card = SoftCard(parent, "Propuesta", 14);
             UiFactory.Label(card, kicker, TextSize.Note, Theme.MutedInk, FontStyles.Bold);
             UiFactory.Label(card, proposal.Title, TextSize.Subtitle, Theme.Ink, FontStyles.Bold);
             UiFactory.Label(card, proposal.Detail, TextSize.Body, Theme.MutedInk);
-            SoftButton(card, proposal.Door.Label, true, onClick);
+            EmojiButton(card, emoji, proposal.Door.Label, true, onClick);
             return card;
+        }
+
+        /// <summary>Una acción con su dibujo y su texto: nunca solo texto (regla de Isaias del 27-12-2026). Amarilla la principal.</summary>
+        public static RectTransform EmojiButton(Transform parent, string emoji, string text, bool main, UnityAction onClick)
+        {
+            RectTransform button = Line(parent, text);
+            HorizontalLayoutGroup layout = button.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(30, 30, 20, 20);
+            layout.spacing = 22;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            button.gameObject.AddComponent<LayoutElement>().minHeight = 140f;
+            Image back = Soft(button.gameObject, main ? Theme.Accent : Theme.Option, 40f);
+            EmojiIcon(button, emoji, 72f);
+            UiFactory.Label(button, text, TextSize.Emphasis, main ? Theme.AccentText : Theme.Ink, FontStyles.Bold);
+            Touch(button, back, onClick);
+            return button;
         }
 
         /// <summary>Un verbo en un cuadro, con su dibujo arriba: van tres en una fila.</summary>
