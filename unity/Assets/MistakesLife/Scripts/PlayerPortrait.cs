@@ -187,7 +187,7 @@ namespace MistakesLife.Unity
                     }
                 }
 
-                size = (bald > center.y ? Mathf.Min(top - center.y, (bald - center.y) * 1.25f) : top - center.y) * 2.15f;
+                size = (bald > center.y ? Mathf.Min(top - center.y, (bald - center.y) * 1.4f) : top - center.y) * 2.15f;
             }
 
             Vector3 target = center + new Vector3(0f, -size * 0.17f, 0f);

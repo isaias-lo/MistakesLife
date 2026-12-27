@@ -186,6 +186,11 @@ namespace MistakesLife.Unity
             };
             Tint(kit, root, colors, FaceSkin(age, member.IsFemale));
             PersonMotion? motion = stance == null || figure == null ? null : PersonMotion.Attach(root, figure, head, scale, member.Id, stance);
+            if (motion != null)
+            {
+                PersonFace.Attach(root, head, keys, member.Expression, member.Id, stance!.Doing);
+            }
+
             return headCenter + (ModelHead * headScale * 0.62f) + (motion == null ? 0f : motion.NeckDrop);
         }
 

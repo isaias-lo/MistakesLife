@@ -92,7 +92,8 @@ vivienda después de `interior.`, y el juego lo usa solo.
 `gente.py` tiene las piezas para armar personas (`gente.*`): una cabeza con llaves de forma (blend shapes),
 ojos con pestañas, cejas, lentes, peinados, barbas y cuerpos. Las llaves son: sexo y edad (`mujer`, `nino`, `guagua`,
 `edad`), los rasgos que se heredan (`ancha`, `angosta`, `menton`, `nariz_grande`, `nariz_chica`,
-`labios_gruesos`, `pomulos`, `ojos_grandes`) y los gestos (`sonrisa`, `enojo`, `pena`, `parpadeo`). El pelo y la
+`labios_gruesos`, `pomulos`, `ojos_grandes`) y los gestos (`sonrisa`, `enojo`, `pena`, `parpadeo`). Los ojos
+tienen además `mira_izq`, `mira_der` y `mira_abajo` (`PersonFace.cs` los mueve). El pelo y la
 barba tienen las mismas llaves que la cabeza; los cuerpos tienen `agarra_izq` y `agarra_der`, que cierran la mano.
 
 Todo sale de un **cuerpo humano base de uso libre** (MakeHuman, licencia CC0: se puede vender el juego), que lee
