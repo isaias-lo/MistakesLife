@@ -3017,6 +3017,71 @@ namespace MistakesLife.Unity.Editor
             MiTuboScreen.MyVideoForCapture(false, false, -1, "compartir");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-tu-video-nadie.png"), phone: PhoneCapture.MiTuboMyVideo);
             MiTuboScreen.MyVideoForCapture(false, false, -1);
+            count += MiTuboLive(folder, content, life);
+            return count;
+        }
+
+        /// <summary>
+        /// MiTubo parte 4 (el directo): prepararlo (canal chico, con la meta de aportes cerrada, y
+        /// canal grande), el chat en vivo, la carta para resolver a alguien pesado o al curioso, la
+        /// encuesta y el resumen con su recibo.
+        /// </summary>
+        private static int MiTuboLive(string folder, ContentDatabase content, LifePresenter life)
+        {
+            var world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            MistakesLife.Core.Devices.MiTuboStudio studio = MistakesLife.Core.Devices.MiTuboStudioRules.Studio(player)!;
+            player.FreeTime = null;
+            var draft = new MistakesLife.Core.Devices.MiTuboLiveDraft { CategoryId = "mitubo.cat.cocina" };
+            MiTuboScreen.LiveForCapture(draft);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-directo-preparar.png"), phone: PhoneCapture.MiTuboLive);
+
+            // Un canal que ya puede recibir aportes, con alguien de tu gente moderando.
+            MistakesLife.Core.Devices.MiTuboLiveRules.GrowForCaptures(world, studio, 2400);
+            draft.Goal = MistakesLife.Core.Devices.MiTuboLiveRules.GoalMicrophone;
+            var helpers = MistakesLife.Core.Devices.MiTuboLiveRules.Moderators(world, player);
+            draft.ModeratorId = helpers.Count > 0 ? helpers[0].Id : (int?)null;
+            string refusal = life.StartMiTuboLive(draft);
+            if (refusal.Length > 0)
+            {
+                Debug.LogWarning("Capturas: no empezó el directo de MiTubo (" + refusal + "); no salen las del chat.");
+                return count;
+            }
+
+            bool card = false;
+            for (int i = 0; i < 12 && life.MiTuboLive()?.Finished == false; i++)
+            {
+                life.NextMiTuboLive();
+                MiTuboLiveView view = life.MiTuboLive()!;
+                if (view.Answers.Count > 0)
+                {
+                    if (!card)
+                    {
+                        card = true;
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-directo-carta.png"), phone: PhoneCapture.MiTuboLive);
+                    }
+
+                    life.AnswerMiTuboLive(view.Answers[view.Answers.Count > 3 ? 0 : 1].Id);
+                }
+
+                if (i == 6)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-directo-vivo.png"), phone: PhoneCapture.MiTuboLive);
+                    if (view.Actions.Any(a => a.Id == MistakesLife.Core.Devices.MiTuboLiveRules.ActionPoll && a.Open))
+                    {
+                        life.ActMiTuboLive(MistakesLife.Core.Devices.MiTuboLiveRules.ActionPoll);
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-directo-encuesta.png"), phone: PhoneCapture.MiTuboLive);
+                    }
+                }
+            }
+
+            if (life.MiTuboLive()?.Finished == false)
+            {
+                life.FinishMiTuboLive();
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-directo-resumen.png"), phone: PhoneCapture.MiTuboLive);
+            life.CloseMiTuboLive(true);
             return count;
         }
 
@@ -4681,6 +4746,7 @@ namespace MistakesLife.Unity.Editor
             MiTuboProfile,
             MiTuboStudio,
             MiTuboMyVideo,
+            MiTuboLive,
             InstanteHome,
             InstanteProfile,
             InstanteAsBoss,
@@ -4830,6 +4896,10 @@ namespace MistakesLife.Unity.Editor
                             : phone == PhoneCapture.MercadoMarket ? MercadoScreen.Page.Market
                             : phone == PhoneCapture.MercadoCard ? MercadoScreen.Page.Card
                             : phone == PhoneCapture.MercadoBuy ? MercadoScreen.Page.Buy : MercadoScreen.Page.Yours, _mercadoInstrument);
+                    }
+                    else if (phone == PhoneCapture.MiTuboLive)
+                    {
+                        screen.OpenMiTuboForCapture(MiTuboScreen.Page.Live, string.Empty);
                     }
                     else if (phone == PhoneCapture.MiTuboMyVideo)
                     {

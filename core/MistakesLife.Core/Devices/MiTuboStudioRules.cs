@@ -297,7 +297,7 @@ namespace MistakesLife.Core.Devices
         public static int Afternoons(string form) => form == FormShort ? 1 : form == FormSeries ? 4 : 2;
 
         /// <summary>Cuánto dura cada video, en minutos.</summary>
-        public static int Minutes(string form) => form == FormShort ? 1 : 10;
+        public static int Minutes(string form) => form == FormShort ? 1 : form == MiTuboLiveRules.FormLive ? MiTuboLiveRules.Steps * MiTuboLiveRules.StepMinutes : 10;
 
         /// <summary>La clave de una combinación (categoría y con quién) para la ★.</summary>
         public static string ComboKey(string categoryId, string? with) => categoryId + "|" + (with ?? "solo");
@@ -412,12 +412,12 @@ namespace MistakesLife.Core.Devices
                 first ??= video;
             }
 
-            int month = FreeTimeRules.MonthKey(world.Date);
-            if (studio.LastUploadMonth != month)
+            if (studio.Asked == idea.Id)
             {
-                studio.Streak = studio.LastUploadMonth == month - 1 ? studio.Streak + 1 : 1;
-                studio.LastUploadMonth = month;
+                studio.Asked = null;
             }
+
+            MarkUpload(world, studio);
 
             if (with != null)
             {
@@ -431,13 +431,24 @@ namespace MistakesLife.Core.Devices
                 found.Add(FoundShorts);
             }
 
-            List<MiTuboOwnVideo> last = studio.Videos.Where(v => v.Part == 1).Reverse().Take(SeriesAfterInARow).ToList();
+            List<MiTuboOwnVideo> last = studio.Videos.Where(v => v.Part == 1 && v.Form != MiTuboLiveRules.FormLive).Reverse().Take(SeriesAfterInARow).ToList();
             if (last.Count == SeriesAfterInARow && last.All(v => v.CategoryId == category.Id) && studio.Found.Add(FoundSeries))
             {
                 found.Add(FoundSeries);
             }
 
             return new MiTuboPublishResult(Refusal.None, first, found);
+        }
+
+        /// <summary>Subió algo este mes: suma a la racha de meses seguidos.</summary>
+        internal static void MarkUpload(World world, MiTuboStudio studio)
+        {
+            int month = FreeTimeRules.MonthKey(world.Date);
+            if (studio.LastUploadMonth != month)
+            {
+                studio.Streak = studio.LastUploadMonth == month - 1 ? studio.Streak + 1 : 1;
+                studio.LastUploadMonth = month;
+            }
         }
 
         /// <summary>La última semana del mes de esa fecha (para "esperar a fin de mes").</summary>
@@ -455,7 +466,7 @@ namespace MistakesLife.Core.Devices
         /// <summary>
         /// Calcula qué tan bueno sale y hasta cuántas vistas llega. Calidad: 0,35 de base; +0,2 si
         /// sabes del tema; +0,1 si te sale natural (tu rasgo); +0,1 si sale alguien de tu gente;
-        /// +0,1 si es una combinación con ★; +0,01 por video que ya hiciste (hasta +0,1); tu
+        /// +0,1 si es una combinación con ★; +0,05 con el micrófono; +0,01 por video que ya hiciste (hasta +0,1); tu
         /// inteligencia mueve hasta ±0,1. Vistas: lo que llega (40 + 12 % de tus suscriptores) por
         /// los clics (título y miniatura), lo que se busca, la competencia, la calidad, el largo
         /// (un corto se ve tres veces más) y la suerte; uno de cada cien se hace viral. Todo
@@ -471,6 +482,7 @@ namespace MistakesLife.Core.Devices
             quality += Math.Min(0.1, studio.Videos.Count * 0.01);
             quality += (player.Stats.Smarts - 50) / 500.0;
             quality += video.Form == FormSeries ? 0.05 : 0;
+            quality += studio.HasMicrophone ? MiTuboLiveRules.MicrophoneQuality : 0;
             video.Quality = Math.Max(0.1, Math.Min(0.95, quality));
 
             double clicks = Clicks(video);
@@ -486,7 +498,8 @@ namespace MistakesLife.Core.Devices
             double demand = 0.5 + (idea.Demand * 0.2);
             double competition = 1.3 - (idea.Competition * 0.12);
             double form = video.Form == FormShort ? 3.0 : video.Form == FormSeries ? 1.1 : 1.0;
-            video.TargetViews = Math.Max(3, (int)Math.Round(reach * clicks * demand * competition * (0.4 + video.Quality) * form * luck));
+            double asked = studio.Asked == idea.Id ? MiTuboLiveRules.AskedBoost : 1;
+            video.TargetViews = Math.Max(3, (int)Math.Round(reach * clicks * demand * competition * (0.4 + video.Quality) * form * luck * asked));
         }
 
         /// <summary>
