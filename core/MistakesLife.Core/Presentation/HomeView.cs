@@ -84,9 +84,31 @@ namespace MistakesLife.Core.Presentation
         /// </summary>
         public IReadOnlyList<string> SceneObjects { get; }
 
+        /// <summary>La estación del año: decide la luz de la escena (D16b). No obliga a dibujar la casa de nuevo.</summary>
+        public Season Season { get; set; }
+
+        /// <summary>Si en la casa hay sillón: en la de la familia desde cierto nivel, y al arrendar un departamento o una casa.</summary>
+        public bool HasSofa => HasOwnFurniture || (HousingTypeId == null && HouseholdLevel >= SofaFrom);
+
+        /// <summary>Si hay tele.</summary>
+        public bool HasTv => HasOwnFurniture || (HousingTypeId == null && HouseholdLevel >= TvFrom);
+
+        /// <summary>
+        /// Si se ve una cocina donde cocinar: en el departamento, en la casa y en las viviendas de las
+        /// familias con interior propio. En la pieza arrendada no.
+        /// </summary>
+        public bool HasKitchen => HasOwnFurniture || (HousingTypeId == null && DwellingId != null);
+
+        /// <summary>Un departamento o una casa que lleva el jugador, con lo suyo adentro.</summary>
+        private bool HasOwnFurniture => HousingTypeId == "vivienda.departamento" || HousingTypeId == "vivienda.casa";
+
+        /// <summary>Desde qué nivel del hogar la familia tiene sillón y tele.</summary>
+        public const int SofaFrom = 25;
+        public const int TvFrom = 40;
+
         /// <summary>
         /// Resumen corto para saber si la casa cambió y hay que volver a dibujarla
-        /// (no cambia cada semana, así que no se redibuja siempre).
+        /// (lo que hace cada uno cambia una vez al mes, así que no se redibuja siempre).
         /// </summary>
         public string Signature
         {
@@ -95,7 +117,7 @@ namespace MistakesLife.Core.Presentation
                 var parts = new List<string> { CommuneId, (HouseholdLevel / 10).ToString(), PlayerStage.ToString(), HousingTypeId ?? "familia", DwellingId ?? "-" };
                 foreach (HomeMemberView member in Members)
                 {
-                    parts.Add(member.Id + ":" + member.Stage);
+                    parts.Add(member.Id + ":" + member.Stage + ":" + member.Activity);
                 }
 
                 parts.AddRange(SceneObjects);

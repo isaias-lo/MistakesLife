@@ -71,9 +71,10 @@ namespace MistakesLife.Unity
         /// <summary>
         /// Arma a la persona con los pies en <paramref name="feet"/>, girada hacia la cámara.
         /// Devuelve la altura de la coronilla (para poner la marca del jugador encima), o null si
-        /// faltan las piezas.
+        /// faltan las piezas. Con <paramref name="stance"/>, la persona se mueve haciendo eso (D16b); sin
+        /// ella queda de pie y quieta.
         /// </summary>
-        public static float? Build(ShapeKit kit, HomeMemberView member, Vector3 feet, Quaternion turn, Color shirt)
+        public static float? Build(ShapeKit kit, HomeMemberView member, Vector3 feet, Quaternion turn, Color shirt, PersonStance? stance = null)
         {
             if (!Available)
             {
@@ -94,7 +95,7 @@ namespace MistakesLife.Unity
             root.transform.localRotation = turn;
 
             string body = age < 13 ? "gente.cuerpo_nino" : member.IsFemale ? "gente.cuerpo_mujer" : "gente.cuerpo_hombre";
-            Piece(root.transform, body, Vector3.zero, scale);
+            GameObject? figure = Piece(root.transform, body, Vector3.zero, scale);
 
             var head = new List<GameObject>();
             foreach (string id in HeadPieces(face, age))
@@ -163,7 +164,8 @@ namespace MistakesLife.Unity
                 ["zapatos"] = Shoes,
             };
             Tint(kit, root, colors);
-            return headCenter + (headRadius * 1.15f);
+            PersonMotion? motion = stance == null || figure == null ? null : PersonMotion.Attach(root, figure, head, scale, member.Id, stance);
+            return headCenter + (headRadius * 1.15f) + (motion == null ? 0f : motion.NeckDrop);
         }
 
         /// <summary>Las piezas de la cabeza que lleva a esta edad.</summary>

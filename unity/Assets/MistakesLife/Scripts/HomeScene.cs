@@ -16,8 +16,6 @@ namespace MistakesLife.Unity
     /// </summary>
     public sealed class HomeScene : MonoBehaviour
     {
-        private static readonly Color Sky = new Color(0.80f, 0.88f, 0.94f);
-
         /// <summary>Cielo nublado, para cuando el jugador está triste.</summary>
         private static readonly Color GreySky = new Color(0.62f, 0.64f, 0.68f);
 
@@ -100,7 +98,6 @@ namespace MistakesLife.Unity
             _camera = new GameObject("Camara de la casa").AddComponent<Camera>();
             _camera.transform.SetParent(transform, false);
             _camera.clearFlags = CameraClearFlags.SolidColor;
-            _camera.backgroundColor = Sky;
             _camera.fieldOfView = 30f;
             _camera.depth = 0;
 
@@ -196,12 +193,14 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Lo que se puede tocar tiene un id: los objetos de la casa ("escena.", "mueble.") y, en
-        /// el lugar de una sección, la gente ("persona.&lt;id&gt;") y sus cosas ("lugar.cosa.").
+        /// el lugar de una sección, la gente ("persona.&lt;id&gt;") y sus cosas ("lugar.cosa."). En tu casa
+        /// también se toca a la gente ("familia.&lt;id&gt;", D16b).
         /// </summary>
         private static bool IsTouchable(string name) =>
             name.StartsWith("escena.", System.StringComparison.Ordinal)
             || name.StartsWith("mueble.", System.StringComparison.Ordinal)
             || name.StartsWith(PlaceBuilder.PersonPrefix, System.StringComparison.Ordinal)
+            || name.StartsWith(RoomBuilder.FamilyPrefix, System.StringComparison.Ordinal)
             || name.StartsWith("lugar.cosa.", System.StringComparison.Ordinal)
             || name.StartsWith(MapBuilder.PlacePrefix, System.StringComparison.Ordinal);
 
@@ -401,6 +400,8 @@ namespace MistakesLife.Unity
             Transform previous = _kit.Parent;
             _kit.Parent = _highlight.transform;
             Vector3 feet = root.InverseTransformPoint(new Vector3(bounds.center.x, bounds.min.y, bounds.center.z));
+            // Quien está sentado llega con el cuerpo más abajo que el piso: el anillo va siempre sobre él.
+            feet.y = Mathf.Max(feet.y, 0f);
             Vector3 head = root.InverseTransformPoint(new Vector3(bounds.center.x, bounds.max.y, bounds.center.z));
             float width = Mathf.Max(bounds.size.x, bounds.size.z) * 1.6f;
             _kit.Shape(PrimitiveType.Cylinder, "Anillo del momento", feet + new Vector3(0f, 0.015f, 0f), new Vector3(width, 0.01f, width), MomentMark);
@@ -453,6 +454,12 @@ namespace MistakesLife.Unity
         /// </summary>
         public void Show(HomeView home, DailyPlace place, WorkplaceView? workplace)
         {
+            if (_season != home.Season)
+            {
+                _season = home.Season;
+                ApplyLight();
+            }
+
             string signature = home.Signature + "|" + place + "|" + (workplace?.Signature ?? "-");
             if (signature == _shown)
             {
@@ -466,7 +473,7 @@ namespace MistakesLife.Unity
             Anchors anchors = RoomBuilder.CreateAnchors(_room, home);
             RoomBuilder.BuildRoom(_kit, home, anchors);
             RoomBuilder.BuildFurniture(_kit, home, anchors);
-            RoomBuilder.BuildPeople(_kit, home.Members, anchors["ancla.gente"].localPosition);
+            HomePeople.Build(_kit, home, anchors);
             SceneObjectBuilder.BuildRoomObjects(_kit, home, anchors);
             (_roomShift, _roomZoom) = RoomBuilder.Frame(_room, home);
 
@@ -489,9 +496,23 @@ namespace MistakesLife.Unity
         /// </summary>
         public void SetMood(int happiness)
         {
-            float clear = Mathf.Clamp01(happiness / 60f);
-            _camera.backgroundColor = Color.Lerp(GreySky, Sky, clear);
-            _sun.intensity = Mathf.Lerp(0.5f, 0.75f, clear);
+            _clear = Mathf.Clamp01(happiness / 60f);
+            ApplyLight();
+        }
+
+        /// <summary>La estación que se ve (null: todavía ninguna) y qué tan despejado está el ánimo, de 0 a 1.</summary>
+        private Season? _season;
+        private float _clear = 1f;
+
+        /// <summary>Pone el cielo, el sol y la luz de las sombras según la estación (D16b) y el ánimo del jugador.</summary>
+        private void ApplyLight()
+        {
+            SeasonLight light = SeasonLight.Of(_season ?? Season.Spring);
+            _camera.backgroundColor = Color.Lerp(GreySky, light.Sky, _clear);
+            _sun.color = light.Sun;
+            _sun.intensity = Mathf.Lerp(light.Strength * 0.67f, light.Strength, _clear);
+            _sun.transform.rotation = Quaternion.Euler(light.Height, -30f, 0f);
+            RenderSettings.ambientLight = light.Ambient;
         }
 
         /// <summary>

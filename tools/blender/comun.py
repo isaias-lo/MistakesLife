@@ -296,7 +296,10 @@ def exportar_fbx(ruta):
     las texturas metidas dentro del .fbx y la mesa salía blanca en las capturas.
     """
     for obj in bpy.context.scene.objects:
-        obj.select_set(obj.type == "MESH" or (obj.type == "EMPTY" and obj.name.startswith("ancla.")))
+        obj.select_set(obj.type in ("MESH", "ARMATURE") or (obj.type == "EMPTY" and obj.name.startswith("ancla.")))
+    # Con huesos (la gente, D16b) no se hornea el giro de ejes: Blender avisa que hornearlo rompe
+    # los huesos. Unity igual ve la persona derecha; solo la raíz trae el giro.
+    con_huesos = any(o.type == "ARMATURE" for o in bpy.context.scene.objects)
     carpeta = os.path.dirname(ruta)
     id_modelo = os.path.splitext(os.path.basename(ruta))[0]
     texturas = os.path.join(carpeta, "Texturas")
@@ -316,8 +319,10 @@ def exportar_fbx(ruta):
         apply_scale_options="FBX_SCALE_ALL",
         axis_forward="-Z",
         axis_up="Y",
-        bake_space_transform=True,
+        bake_space_transform=not con_huesos,
         use_mesh_modifiers=True,
+        use_armature_deform_only=True,
+        armature_nodetype="NULL",
         mesh_smooth_type="FACE",
         add_leaf_bones=False,
         path_mode="RELATIVE",
