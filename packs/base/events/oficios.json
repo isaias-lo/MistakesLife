@@ -95,6 +95,7 @@
     "opciones": [
       {
         "texto": "opcion.oficio.despido.aceptar",
+        "icono": "✉️",
         "tendencia": "jugador.amabilidad / 2 + (100 - jugador.neuroticismo) / 4",
         "efectos": [
           "jugador.desmarcar('trabajando')",
@@ -107,6 +108,7 @@
       },
       {
         "texto": "opcion.oficio.despido.preguntar",
+        "icono": "❓",
         "tendencia": "jugador.responsabilidad / 3 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "jugador.desmarcar('trabajando')",

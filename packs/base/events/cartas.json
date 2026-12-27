@@ -728,6 +728,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.acto_colegio.ir",
+        "icono": "👏",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.energia -= 2",
@@ -737,6 +738,7 @@
       },
       {
         "texto": "opcion.carta.acto_colegio.pega",
+        "icono": "📹",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "jugador.desempeno += 1",

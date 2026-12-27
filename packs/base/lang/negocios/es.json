@@ -12,6 +12,7 @@
   "diario.negocio.quebro": "El negocio no dio más y tuvimos que cerrar. La plata que pusimos se fue.",
   "evento.negocio.socio_caja": "Cuadras la caja del mes y no calza. Le preguntas a {persona} y, después de un silencio, reconoce que sacó plata \"para una urgencia\".",
   "opcion.negocio.socio_caja.conversar": "Conversarlo y poner reglas claras para la caja",
+  "opcion.negocio.socio_caja.conversar.corta": "Poner reglas claras para la caja",
   "opcion.negocio.socio_caja.cerrar": "Decirle que así no puedes seguir y cerrar",
   "opcion.negocio.socio_caja.callar": "No decir nada para no pelear",
   "diario.negocio.socio_caja": "Mi socio sacó plata de la caja del negocio.",

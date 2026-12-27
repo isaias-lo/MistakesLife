@@ -11,6 +11,7 @@
     "opciones": [
       {
         "texto": "opcion.gente.pide_aval.firmar",
+        "icono": "✍️",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.carino += 8",
@@ -21,6 +22,7 @@
       },
       {
         "texto": "opcion.gente.pide_aval.no",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino -= 6",

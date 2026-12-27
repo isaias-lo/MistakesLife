@@ -14,6 +14,7 @@
   "evento.software.correo_sospechoso": "Llega un correo raro que pide la clave de un gerente \"con urgencia\". Puede ser un ataque.",
   "evento.software.entrego_clave_sale_a_la_luz": "Era un ataque: con la clave que entregaste entraron a los sistemas de la empresa.",
   "opcion.software.pruebas_eternas.critico": "Pruebas lo más importante y avisas qué quedó sin probar.",
+  "opcion.software.pruebas_eternas.critico.corta": "Probar lo importante y avisar",
   "opcion.software.pruebas_eternas.firmar": "Das todo por probado.",
   "evento.software.pruebas_eternas": "Te piden probar todo el sistema en un solo día.",
   "opcion.software.bug_lanzamiento.reportar": "Lo reportas igual.",

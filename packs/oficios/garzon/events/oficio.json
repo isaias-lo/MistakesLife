@@ -336,6 +336,7 @@
     "opciones": [
       {
         "texto": "opcion.garzon.desafio.jefe_salon.preparar",
+        "icono": "📋",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "jugador.desempeno += 5",
@@ -346,6 +347,7 @@
       },
       {
         "texto": "opcion.garzon.desafio.jefe_salon.asi_no_mas",
+        "icono": "🎲",
         "tendencia": "jugador.extraversion / 3",
         "efectos": [
           "jugador.desafio('desafio_garzon_jefe_salon')",
@@ -354,6 +356,7 @@
       },
       {
         "texto": "opcion.garzon.desafio.jefe_salon.no",
+        "icono": "🍽️",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.respeto -= 2"

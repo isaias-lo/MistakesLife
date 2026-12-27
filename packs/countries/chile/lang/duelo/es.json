@@ -8,6 +8,7 @@
 
   "evento.chile.duelo.permiso": "En tu pega saben lo de {persona}. La ley te da días de permiso pagado por duelo: 4 días hábiles por tu mamá, tu papá o un hermano, y 10 días corridos por un hijo.",
   "opcion.chile.duelo.permiso.tomar": "Tomar los días de permiso y estar con tu familia",
+  "opcion.chile.duelo.permiso.tomar.corta": "Tomar los días con tu familia",
   "opcion.chile.duelo.permiso.trabajar": "Seguir trabajando para no pensar",
   "diario.chile.duelo.permiso": "Tomé los días de permiso por duelo. Me sirvieron para estar con la familia y hacer los trámites."
 }

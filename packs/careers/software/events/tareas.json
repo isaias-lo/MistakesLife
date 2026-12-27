@@ -274,6 +274,7 @@
     "opciones": [
       {
         "texto": "opcion.software.tarea.ticket_cliente.calma",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -282,6 +283,7 @@
       },
       {
         "texto": "opcion.software.tarea.ticket_cliente.rapido",
+        "icono": "🔄",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -290,6 +292,7 @@
       },
       {
         "texto": "opcion.software.tarea.ticket_cliente.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -300,6 +303,7 @@
       },
       {
         "texto": "opcion.software.tarea.ticket_cliente.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -607,6 +611,7 @@
     "opciones": [
       {
         "texto": "opcion.software.tarea.guardia.calma",
+        "icono": "↩️",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -615,6 +620,7 @@
       },
       {
         "texto": "opcion.software.tarea.guardia.rapido",
+        "icono": "🤞",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -623,6 +629,7 @@
       },
       {
         "texto": "opcion.software.tarea.guardia.ayuda",
+        "icono": "📞",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -633,6 +640,7 @@
       },
       {
         "texto": "opcion.software.tarea.guardia.dejar",
+        "icono": "🔁",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -731,6 +739,7 @@
     "opciones": [
       {
         "texto": "opcion.software.tarea.capacitar_cliente.calma",
+        "icono": "📊",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -739,6 +748,7 @@
       },
       {
         "texto": "opcion.software.tarea.capacitar_cliente.rapido",
+        "icono": "💻",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -747,6 +757,7 @@
       },
       {
         "texto": "opcion.software.tarea.capacitar_cliente.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -757,6 +768,7 @@
       },
       {
         "texto": "opcion.software.tarea.capacitar_cliente.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -786,6 +798,7 @@
     "opciones": [
       {
         "texto": "opcion.software.tarea.phishing.calma",
+        "icono": "🔐",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -794,6 +807,7 @@
       },
       {
         "texto": "opcion.software.tarea.phishing.rapido",
+        "icono": "🚫",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -802,6 +816,7 @@
       },
       {
         "texto": "opcion.software.tarea.phishing.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -812,6 +827,7 @@
       },
       {
         "texto": "opcion.software.tarea.phishing.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [

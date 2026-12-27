@@ -91,6 +91,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.practica.cesfam",
+        "icono": "🏥",
         "efectos": [
           "jugador.marcar('hizo_practica')",
           "jugador.marcar('practica_clinica')",
@@ -99,6 +100,7 @@
       },
       {
         "texto": "opcion.psicologia.practica.colegio",
+        "icono": "🏫",
         "efectos": [
           "jugador.marcar('hizo_practica')",
           "jugador.marcar('practica_educacional')"
@@ -106,6 +108,7 @@
       },
       {
         "texto": "opcion.psicologia.practica.empresa",
+        "icono": "🏢",
         "efectos": [
           "jugador.marcar('hizo_practica')",
           "jugador.marcar('practica_organizacional')",
@@ -169,6 +172,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.trabajo.cesfam",
+        "icono": "🏥",
         "condiciones": "jugador.tiene('practica_clinica')",
         "efectos": [
           "jugador.marcar('trabaja_honorarios')",
@@ -177,6 +181,7 @@
       },
       {
         "texto": "opcion.psicologia.trabajo.colegio",
+        "icono": "🏫",
         "condiciones": "jugador.tiene('practica_educacional')",
         "efectos": [
           "jugador.postular_en('carrera.psicologia.area.educacional')"
@@ -184,6 +189,7 @@
       },
       {
         "texto": "opcion.psicologia.trabajo.rrhh",
+        "icono": "🏢",
         "condiciones": "jugador.tiene('practica_organizacional')",
         "efectos": [
           "jugador.postular_en('carrera.psicologia.area.organizacional')"
@@ -191,6 +197,7 @@
       },
       {
         "texto": "opcion.psicologia.trabajo.cualquiera",
+        "icono": "🤷",
         "tendencia": "15 + jugador.meses_en_rojo * 10",
         "efectos": [
           "jugador.postular_en('cualquier_trabajo')"
@@ -232,6 +239,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.agotamiento.apoyo",
+        "icono": "🛋️",
         "condiciones": "jugador.tiene('hizo_terapia')",
         "efectos": [
           "jugador.felicidad += 2"
@@ -239,6 +247,7 @@
       },
       {
         "texto": "opcion.psicologia.agotamiento.vacaciones",
+        "icono": "🏖️",
         "efectos": [
           "jugador.salud += 2",
           "jugador.felicidad += 1"
@@ -246,6 +255,7 @@
       },
       {
         "texto": "opcion.psicologia.agotamiento.seguir",
+        "icono": "😶",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.salud -= 4",

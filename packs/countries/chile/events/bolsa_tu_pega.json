@@ -111,6 +111,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.bolsa.salvaste.agradecer",
+        "icono": "🙏",
         "efectos": [
           "jugador.desmarcar('empeno_recorte')",
           "diario('diario.chile.bolsa.salvaste_recorte')",

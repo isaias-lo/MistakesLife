@@ -42,6 +42,7 @@
   "opcion.contabilidad.cierre.irse": "Te vas a tu hora; ya avanzarás mañana.",
   "evento.contabilidad.fiscalizacion": "El SII fiscaliza a la empresa donde hiciste la práctica. En el registro del gasto del asado aparece tu nombre.",
   "opcion.contabilidad.fiscalizacion.reconocer": "Reconoces que lo registraste porque te lo pidieron.",
+  "opcion.contabilidad.fiscalizacion.reconocer.corta": "Reconocer que te lo pidieron",
   "opcion.contabilidad.fiscalizacion.culpar": "Dices que fue un error del sistema.",
   "evento.contabilidad.cliente_recomendado": "Tu tía la de las sopaipillas le contó a medio barrio que le hiciste la renta. El dueño del almacén de la esquina quiere que le lleves la contabilidad.",
   "opcion.contabilidad.cliente.aceptar": "Aceptas: tu primer cliente propio.",

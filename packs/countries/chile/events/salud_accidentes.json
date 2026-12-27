@@ -53,6 +53,7 @@
     "opciones": [
       {
         "texto": "opcion.accidente.trayecto.mutual",
+        "icono": "🏥",
         "urgente": true,
         "efectos": [
           "jugador.marcar('tuvo_accidente_trayecto')",
@@ -63,6 +64,7 @@
       },
       {
         "texto": "opcion.accidente.trayecto.aguantar",
+        "icono": "🩹",
         "tendencia": "8 + jugador.responsabilidad / 8",
         "efectos": [
           "jugador.salud -= 16",
