@@ -171,6 +171,7 @@
     "opciones": [
       {
         "texto": "opcion.cuidar_hijos_en_casa.quedarse",
+        "icono": "🏠",
         "tendencia": "jugador.amabilidad / 2 + si(jugador.tipo_trabajo == 'informal', 20, 0)",
         "efectos": [
           "jugador.desmarcar('trabajando')",
@@ -181,6 +182,7 @@
       },
       {
         "texto": "opcion.cuidar_hijos_en_casa.seguir",
+        "icono": "💼",
         "tendencia": "jugador.responsabilidad / 2 + 30",
         "efectos": [
           "jugador.felicidad -= 1",

@@ -254,6 +254,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.fiesta_ruidos.bajar",
+        "icono": "🔉",
         "tendencia": "30 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -261,6 +262,7 @@
       },
       {
         "texto": "opcion.chile.fiesta_ruidos.seguir",
+        "icono": "🔊",
         "tendencia": "10 + jugador.extraversion / 3 + (100 - jugador.amabilidad) / 6",
         "efectos": [
           "abrir_causa('causa.chile.policia_local')",
@@ -326,6 +328,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.policia_local.pagar",
+        "icono": "💵",
         "condiciones": "jugador.dinero >= causa('causa.chile.policia_local').monto",
         "tendencia": "35 + jugador.responsabilidad / 3",
         "efectos": [
@@ -336,6 +339,7 @@
       },
       {
         "texto": "opcion.chile.policia_local.descargos_primera",
+        "icono": "🗣️",
         "condiciones": "!jugador.tiene('multado_antes')",
         "tendencia": "25 + jugador.extraversion / 4",
         "efectos": [
@@ -346,6 +350,7 @@
       },
       {
         "texto": "opcion.chile.policia_local.descargos",
+        "icono": "📉",
         "condiciones": "jugador.tiene('multado_antes')",
         "tendencia": "20 + jugador.extraversion / 4",
         "efectos": [
@@ -355,6 +360,7 @@
       },
       {
         "texto": "opcion.chile.policia_local.no_ir",
+        "icono": "🚪",
         "tendencia": "5 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "causa('causa.chile.policia_local').cerrar('rebeldia')",
@@ -372,6 +378,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.multa_impaga.pagar",
+        "icono": "💵",
         "condiciones": "jugador.dinero >= causa('causa.chile.policia_local').monto",
         "tendencia": "40 + jugador.responsabilidad / 3",
         "efectos": [
@@ -381,6 +388,7 @@
       },
       {
         "texto": "opcion.chile.multa_impaga.reclusion",
+        "icono": "🌙",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.desmarcar('multa_impaga')",

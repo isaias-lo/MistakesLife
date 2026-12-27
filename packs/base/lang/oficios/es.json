@@ -9,6 +9,7 @@
   "evento.oficio.amonestacion": "Otra vez bajo la meta. {persona} te entrega una carta de amonestación por escrito, como dice el reglamento interno, y te pide que firmes que la recibiste. Una copia queda en tu carpeta.",
   "opcion.oficio.amonestacion.firmar": "Firmar que la recibiste y ponerte las pilas",
   "opcion.oficio.amonestacion.observacion": "Firmar, pero escribir tus observaciones al lado",
+  "opcion.oficio.amonestacion.observacion.corta": "Firmar con tus observaciones",
   "opcion.oficio.amonestacion.no_firmar": "Negarte a firmar",
   "diario.oficio.despido": "Me despidieron. La carta dice necesidades de la empresa, pero fue por la meta.",
   "evento.oficio.despido": "{persona} te espera con alguien de recursos humanos y un sobre. Es la carta de despido. Dice \"necesidades de la empresa\", aunque los dos saben que es por la meta.",

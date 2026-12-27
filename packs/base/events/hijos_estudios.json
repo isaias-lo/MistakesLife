@@ -85,6 +85,7 @@
     "opciones": [
       {
         "texto": "opcion.elegir_colegio_hijos.gratuito",
+        "icono": "🏫",
         "tendencia": "35 + si(jugador.meses_en_rojo > 0, 30, 0)",
         "efectos": [
           "jugador.contratar('servicio.colegio_hijos.gratuito')"
@@ -92,6 +93,7 @@
       },
       {
         "texto": "opcion.elegir_colegio_hijos.copago",
+        "icono": "🪙",
         "tendencia": "35 + jugador.responsabilidad / 10",
         "efectos": [
           "jugador.contratar('servicio.colegio_hijos.copago')"
@@ -99,6 +101,7 @@
       },
       {
         "texto": "opcion.elegir_colegio_hijos.particular",
+        "icono": "🎓",
         "condiciones": "jugador.trabaja",
         "tendencia": "3 + si(jugador.sueldo_liquido > sueldo_tipico() * 2, 35, 0) + si(jugador.meses_en_rojo > 0, -3, 0)",
         "efectos": [

@@ -54,6 +54,7 @@
   "accion.dinero.irse_de_la_casa": "Irte de la casa de tus papás",
   "accion.dinero.repactar": "Repactar tu deuda para salir de DICOM",
   "opcion.dinero.repactar.todavia_no": "Mejor no. Con las cuotas nuevas no te alcanzaría para el mes.",
+  "opcion.dinero.repactar.todavia_no.corta": "Mejor no: no te alcanzaría",
   "evento.dinero.repactar": "Pides hora en el banco para repactar. La ejecutiva te muestra la simulación: cuotas más largas, más intereses y, al firmar, sales de DICOM.",
   "evento.cobranza.5": "Te llaman de la cobranza tres veces el mismo día, a la hora de almuerzo, cada vez de un número distinto.",
   "evento.cobranza.6": "Pasa otro año y la deuda sigue ahí. Te llega un correo: la deuda se vendió a otra empresa de cobranza, que ahora te llama a ti.",

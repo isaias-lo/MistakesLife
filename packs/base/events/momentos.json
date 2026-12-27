@@ -11,6 +11,7 @@
     "opciones": [
       {
         "texto": "opcion.amigo_se_casa.testigo",
+        "icono": "💍",
         "condiciones": "jugador.dinero >= precio(80000)",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 3",
         "efectos": [
@@ -24,6 +25,7 @@
       },
       {
         "texto": "opcion.amigo_se_casa.invitado",
+        "icono": "🥂",
         "tendencia": "40",
         "efectos": [
           "jugador.dinero -= precio(25000)",
@@ -33,6 +35,7 @@
       },
       {
         "texto": "opcion.amigo_se_casa.excusa",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": [
           "jugador.amigo.carino -= 8",
@@ -107,6 +110,7 @@
     "opciones": [
       {
         "texto": "opcion.amigo_vuelve.juntarse",
+        "icono": "🍻",
         "tendencia": "50 + jugador.extraversion / 3",
         "efectos": [
           "semilla('semilla.amigo_lejos').testigo.vincular('amistad')",
@@ -117,6 +121,7 @@
       },
       {
         "texto": "opcion.amigo_vuelve.no_hay_tiempo",
+        "icono": "📅",
         "tendencia": "si(jugador.tiene('trabajando'), 30, 10)",
         "efectos": [
           "semilla('semilla.amigo_lejos').testigo.carino -= 6"

@@ -242,6 +242,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.propone_vivir_juntos.si",
+        "icono": "🏠",
         "tendencia": "60",
         "efectos": [
           "jugador.convivir()",
@@ -251,6 +252,7 @@
       },
       {
         "texto": "opcion.pareja.propone_vivir_juntos.no",
+        "icono": "⏳",
         "tendencia": "25 + jugador.neuroticismo / 5",
         "efectos": [
           "persona.carino -= 3"

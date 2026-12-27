@@ -7,6 +7,7 @@
     "opciones": [
       {
         "texto": "opcion.identidad_ninez.contar",
+        "icono": "🗣️",
         "tendencia": "jugador.extraversion",
         "efectos": [
           "jugador.marcar('siente_identidad')",
@@ -15,6 +16,7 @@
       },
       {
         "texto": "opcion.identidad_ninez.guardar",
+        "icono": "🤐",
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "jugador.marcar('siente_identidad')",
@@ -56,6 +58,7 @@
     "opciones": [
       {
         "texto": "opcion.vivir_identidad.empezar",
+        "icono": "🦋",
         "tendencia": "jugador.apertura",
         "efectos": [
           "jugador.marcar('vive_identidad')",
@@ -64,6 +67,7 @@
       },
       {
         "texto": "opcion.vivir_identidad.todavia_no",
+        "icono": "⏳",
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "jugador.felicidad -= 4"
@@ -101,6 +105,7 @@
     "opciones": [
       {
         "texto": "opcion.descubrir_atraccion.aceptar",
+        "icono": "💜",
         "tendencia": "jugador.apertura",
         "efectos": [
           "jugador.marcar('sabe_orientacion')",
@@ -109,6 +114,7 @@
       },
       {
         "texto": "opcion.descubrir_atraccion.negar",
+        "icono": "😶",
         "tendencia": "100 - jugador.apertura",
         "efectos": [
           "jugador.marcar('sabe_orientacion')",
@@ -157,6 +163,7 @@
     "opciones": [
       {
         "texto": "opcion.salir_del_closet.familia",
+        "icono": "👪",
         "tendencia": "jugador.extraversion",
         "efectos": [
           "jugador.marcar('fuera_del_closet')",
@@ -166,6 +173,7 @@
       },
       {
         "texto": "opcion.salir_del_closet.amistades",
+        "icono": "🫂",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.marcar('fuera_con_amigos')",
@@ -175,6 +183,7 @@
       },
       {
         "texto": "opcion.salir_del_closet.todavia_no",
+        "icono": "⏳",
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "jugador.felicidad -= 2"

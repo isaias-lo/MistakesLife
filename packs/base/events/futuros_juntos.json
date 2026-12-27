@@ -92,6 +92,7 @@
     "opciones": [
       {
         "texto": "opcion.futuro.recomendado_cumple.celebrar",
+        "icono": "🍻",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.desempeno += 3",
@@ -102,6 +103,7 @@
       },
       {
         "texto": "opcion.futuro.recomendado_cumple.discreto",
+        "icono": "🙂",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.desempeno += 3",
@@ -126,6 +128,7 @@
     "opciones": [
       {
         "texto": "opcion.futuro.recomendado_falla.defender",
+        "icono": "🛡️",
         "tendencia": "jugador.amabilidad / 2 + jugador.neuroticismo / 5",
         "efectos": [
           "jugador.desempeno -= 4",
@@ -136,6 +139,7 @@
       },
       {
         "texto": "opcion.futuro.recomendado_falla.hablar",
+        "icono": "🗣️",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 5",
         "efectos": [
           "jugador.desempeno -= 1",
@@ -146,6 +150,7 @@
       },
       {
         "texto": "opcion.futuro.recomendado_falla.desmarcarse",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 6",
@@ -168,6 +173,7 @@
     "opciones": [
       {
         "texto": "opcion.futuro.vivir_juntos.con_permiso",
+        "icono": "📞",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.compartir_arriendo()",
@@ -177,6 +183,7 @@
       },
       {
         "texto": "opcion.futuro.vivir_juntos.sin_permiso",
+        "icono": "🤫",
         "tendencia": "(100 - jugador.responsabilidad) / 2 + jugador.apertura / 5",
         "efectos": [
           "jugador.compartir_arriendo()",
@@ -187,6 +194,7 @@
       },
       {
         "texto": "opcion.futuro.vivir_juntos.no",
+        "icono": "💭",
         "tendencia": "(100 - jugador.extraversion) / 3 + jugador.neuroticismo / 5",
         "efectos": [
           "persona.carino -= 1"
