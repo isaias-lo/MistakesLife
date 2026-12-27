@@ -86,7 +86,7 @@ namespace MistakesLife.Unity
         {
             RectTransform row = Line(parent, title);
             row.GetComponent<HorizontalLayoutGroup>().spacing = 32;
-            row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 24, 8, 8);
+            row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 8, 8);
             Image mark = Icons.Place(row, level > 0 ? icon : iconOff, 68f, Theme.Ink);
             TextMeshProUGUI name = UiFactory.Label(row, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
             LayoutElement nameSize = name.gameObject.AddComponent<LayoutElement>();
@@ -99,10 +99,19 @@ namespace MistakesLife.Unity
             // Toda la altura de la fila responde al dedo, no solo la línea.
             Image touch = rail.gameObject.AddComponent<Image>();
             touch.color = Color.clear;
-            Track(rail, "Fondo", Theme.Option);
+            // La perilla llega justo al borde de la fila, sin salirse. Lo lleno va dentro de la línea, para tener su alto.
             RectTransform room = UiFactory.Child(rail, "Recorrido");
             UiFactory.Stretch(room);
-            RectTransform fill = Track(room, "Lleno", Theme.LetterChosen);
+            room.offsetMin = new Vector2(VolumeKnob / 2f, 0f);
+            room.offsetMax = new Vector2(-VolumeKnob / 2f, 0f);
+            RectTransform track = UiFactory.Child(room, "Linea");
+            track.anchorMin = new Vector2(0f, 0.5f);
+            track.anchorMax = new Vector2(1f, 0.5f);
+            track.sizeDelta = new Vector2(0f, 30f);
+            UiFactory.RoundedImage(track.gameObject, Theme.Option).raycastTarget = false;
+            RectTransform fill = UiFactory.Child(track, "Lleno");
+            UiFactory.Stretch(fill);
+            UiFactory.RoundedImage(fill.gameObject, Theme.LetterChosen).raycastTarget = false;
 
             RectTransform knob = UiFactory.Child(room, "Perilla");
             knob.sizeDelta = new Vector2(VolumeKnob, VolumeKnob - ButtonHeight);
@@ -139,16 +148,6 @@ namespace MistakesLife.Unity
         private const int VolumeName = 220;
 
         private const float VolumeKnob = 88f;
-
-        private static RectTransform Track(Transform parent, string name, Color color)
-        {
-            RectTransform track = UiFactory.Child(parent, name);
-            track.anchorMin = new Vector2(0f, 0.5f);
-            track.anchorMax = new Vector2(1f, 0.5f);
-            track.sizeDelta = new Vector2(0f, 30f);
-            UiFactory.RoundedImage(track.gameObject, color).raycastTarget = false;
-            return track;
-        }
 
         /// <summary>
         /// El interruptor: una píldora con "SÍ" o "NO" escrito adentro y la bolita al lado que corresponde. Encendido
@@ -303,10 +302,10 @@ namespace MistakesLife.Unity
             across.padding = new RectOffset(28, 28, 24, 24);
             Icons.Place(foot, icon, 60f, ink);
             UiFactory.Label(foot, name, TextSize.Emphasis, ink, FontStyles.Normal, Face.Title).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            if (chosen)
-            {
-                KeepWhole(UiFactory.Label(foot, "✓", TextSize.Emphasis, ink, FontStyles.Bold));
-            }
+            // El lugar del ✓ existe en las dos, para que midan lo mismo.
+            TextMeshProUGUI mark = UiFactory.Label(foot, "✓", TextSize.Emphasis, ink, FontStyles.Bold);
+            KeepWhole(mark);
+            mark.enabled = chosen;
         }
 
         /// <summary>La muestra de Ver y oír mejor: una frase, lo que sube y lo que baja y una nota a mano, que cambian en vivo.</summary>
@@ -357,7 +356,7 @@ namespace MistakesLife.Unity
                 .gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             RoundButton(head, "×", Theme.Option, close);
 
-            RectTransform body = UiFactory.ScrollColumn(box, "Lo de adentro", 0, 12);
+            RectTransform body = UiFactory.ScrollColumn(box, "Lo de adentro", 0, 20);
             body.parent!.parent!.GetComponent<Image>().color = Color.clear;
             return (layer, body);
         }

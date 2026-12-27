@@ -67,7 +67,7 @@ namespace MistakesLife.Unity
                         float side = onFloor == 0 ? -0.32f : 0.34f;
                         onFloor++;
                         Put(kit, low, "gente.cuaderno", new Vector3(side, 0.44f, 0.27f), 0f);
-                        Person(kit, member, i, low, new Vector3(side, 0f, 0.66f), 0f, new PersonStance(PersonDoing.StudyFloor, 0f, LowTableTop));
+                        Person(kit, member, i, low, new Vector3(side, 0f, 0.60f), 0f, new PersonStance(PersonDoing.StudyFloor, 0f, LowTableTop));
                         break;
 
                     default:
