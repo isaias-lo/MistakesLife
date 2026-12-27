@@ -2470,7 +2470,7 @@ namespace MistakesLife.Core.Presentation
                 T(account.BankId),
                 bank == null ? string.Empty : T(bank.AccountKind),
                 Text("ui.banco.abierta", WeekOfMonthLabel(account.Opened), T("ui.mes." + account.Opened.Month), account.Opened.Year),
-                Signed(player.Money),
+                BalanceOf(player.Money),
                 months,
                 fund > 0 ? MoneyLabel(fund) : string.Empty,
                 year.Select(g => new MoneyLineView(g.Id, g.Label, "+" + MoneyLabel(g.Total), true, string.Empty)).ToList(),
@@ -5254,7 +5254,7 @@ namespace MistakesLife.Core.Presentation
                 bank?.Kind ?? string.Empty,
                 BankInitials(T(account.BankId)),
                 T(account.BankId),
-                Signed(player.Money),
+                BalanceOf(player.Money),
                 notices);
         }
 
@@ -5447,6 +5447,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>"+$742.000", "-$86.400" o "$0".</summary>
         private string Signed(decimal amount) =>
             amount > 0 ? "+" + MoneyLabel(amount) : amount < 0 ? "-" + MoneyLabel(-amount) : MoneyLabel(0);
+
+        /// <summary>Un saldo: sin "+", porque es lo que tienes y no algo que entró; con "-" si debes.</summary>
+        private string BalanceOf(decimal amount) => amount < 0 ? "-" + MoneyLabel(-amount) : MoneyLabel(amount);
 
         private MoneyLineView Outgoing(string id, string label, decimal amount, decimal perDay) =>
             new MoneyLineView(id, label, "-" + MoneyLabel(amount), false, perDay > 0 ? DaysLabel(amount, perDay) : string.Empty);

@@ -86,6 +86,35 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void Cartola_LasCuentasAtrasadasVanConLasCuotas_YNoEnLoDemas()
+        {
+            LifeSession session = Worker();
+            session.World.Player.Move(MonthsAgo(session, 1), ExpenseSystem.LateBillsLine, -50000);
+
+            BankMonthView month = new LifePresenter(session).Bank()!.Months.First(m => m.Groups.Count > 0);
+
+            Assert.Equal("deudas", Assert.Single(month.Groups).Id);
+        }
+
+        [Fact]
+        public void ElSaldo_NoLlevaSignoMas()
+        {
+            Assert.StartsWith("$", new LifePresenter(Worker()).Bank()!.BalanceLabel);
+        }
+
+        [Fact]
+        public void EnElRegistroDeMorosos_ElPuntajeLoDice_EnVezDeDecirBuenPagador()
+        {
+            LifeSession session = Worker();
+            session.World.Player.Delinquent = true;
+
+            BankActionView score = new LifePresenter(session).Bank()!.Actions.Single(a => a.Door == BankDoorView.Score);
+
+            Assert.True(score.Bad);
+            Assert.Contains("DICOM", score.Fact);
+        }
+
+        [Fact]
         public void SiElMesPasadoTeQuedoPlata_ElBancoTeProponeGuardarla()
         {
             LifeSession session = Worker();

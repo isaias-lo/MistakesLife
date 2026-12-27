@@ -614,7 +614,7 @@ namespace MistakesLife.Unity
 
             // La línea de crédito (D6-2d): la trae la cuenta corriente y se usa sola si no te alcanza.
             CreditLineView? creditLine = presenter.CreditLine();
-            if (creditLine != null)
+            if (creditLine != null && creditLine.HasLine)
             {
                 RectTransform line = Pieces.AppCard(_scroll, _brand);
                 Pieces.AppKicker(line, _brand, presenter.Text("ui.linea.titulo"));
@@ -1311,6 +1311,11 @@ namespace MistakesLife.Unity
 
             RectTransform income = Pieces.AppCard(_body, _brand);
             Pieces.AppKicker(income, _brand, presenter.Text("ui.banco.entra"));
+            if (month.InLabel.Length == 0)
+            {
+                UiFactory.Label(income, presenter.Text("ui.banco.sin_ingresos"), TextSize.Body, _brand.Ink);
+            }
+
             foreach (MoneyLineView line in month.Lines.Where(l => l.IsIncome))
             {
                 Pieces.BankMovement(income, _brand, line, false);

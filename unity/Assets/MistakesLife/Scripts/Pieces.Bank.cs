@@ -94,9 +94,7 @@ namespace MistakesLife.Unity
             RectTransform tile = UiFactory.Column(row, action.Title, 28, 10, action.Locked ? brand.Screen : brand.Card);
             LayoutElement size = tile.gameObject.AddComponent<LayoutElement>();
             size.minHeight = BankTileHeight;
-            // El mismo ancho de partida para las dos cajas de la fila, digan lo que digan.
-            size.preferredWidth = 1;
-            size.flexibleWidth = 1;
+            EqualWidth(size);
             Edge(tile, action.Bad ? brand.Bad : brand.Border);
             Image touch = tile.GetComponent<Image>();
             touch.raycastTarget = true;
@@ -232,9 +230,7 @@ namespace MistakesLife.Unity
             foreach ((string title, string value, bool good) in facts)
             {
                 RectTransform box = UiFactory.Column(row, title, 22, 6, brand.Screen);
-                LayoutElement size = box.gameObject.AddComponent<LayoutElement>();
-                size.preferredWidth = 1;
-                size.flexibleWidth = 1;
+                EqualWidth(box.gameObject.AddComponent<LayoutElement>());
                 Edge(box, brand.Border);
                 UiFactory.Label(box, title, TextSize.Note, brand.MutedInk);
                 FitOneLine(UiFactory.Label(box, value, TextSize.Subtitle, good ? brand.Good : brand.Ink, FontStyles.Bold, Face.Mono), TextSize.Subtitle);
@@ -297,6 +293,14 @@ namespace MistakesLife.Unity
             }
 
             return card;
+        }
+
+        /// <summary>Las cajas de una fila quedan del mismo ancho, digan lo que digan adentro.</summary>
+        private static void EqualWidth(LayoutElement size)
+        {
+            size.minWidth = 0;
+            size.preferredWidth = 1;
+            size.flexibleWidth = 1;
         }
 
         /// <summary>Un monto que nunca se parte en dos líneas: si no cabe, se achica hasta la letra de nota.</summary>

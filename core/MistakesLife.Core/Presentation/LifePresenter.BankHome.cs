@@ -45,7 +45,7 @@ namespace MistakesLife.Core.Presentation
                 return "casa";
             }
 
-            if (movement.Id == DebtPaymentMovement || movement.Id == CreditCardRules.PaymentMovement)
+            if (movement.Id == ExpenseSystem.LateBillsLine || movement.Id == DebtPaymentMovement || movement.Id == CreditCardRules.PaymentMovement)
             {
                 return "deudas";
             }
@@ -182,7 +182,7 @@ namespace MistakesLife.Core.Presentation
                 {
                     decimal owed = CreditCardRules.Debt(Session.Content, player) + account.CardUnbilled;
                     actions.Add(new BankActionView(BankDoorView.Cards, "tarjeta", T("ui.banco.hacer.tarjeta"),
-                        owed > 0 ? Text("ui.banco.hacer.tarjeta_dato", MoneyLabel(owed)) : cards.Use?.AvailableLabel ?? string.Empty,
+                        CreditCardRules.Blocked(player) ? T("ui.banco.hacer.tarjeta_bloqueada") : owed > 0 ? Text("ui.banco.hacer.tarjeta_dato", MoneyLabel(owed)) : cards.Use?.AvailableLabel ?? string.Empty,
                         CreditCardRules.Blocked(player)));
                 }
 
@@ -198,13 +198,15 @@ namespace MistakesLife.Core.Presentation
             CreditScoreView? score = CreditScore();
             if (score != null)
             {
-                actions.Add(new BankActionView(BankDoorView.Score, "puntaje", T("ui.banco.hacer.puntaje"), score.Score + " · " + score.Phrase, score.Band == 0 || player.Delinquent));
+                string? registry = player.Delinquent ? BankRules.BanksFor(Session.Content, player)?.Score?.Registry : null;
+                actions.Add(new BankActionView(BankDoorView.Score, "puntaje", T("ui.banco.hacer.puntaje"),
+                    score.Score + " · " + (registry != null ? Text("ui.banco.puerta.en_registro", T(registry)) : score.Phrase), score.Band == 0 || player.Delinquent));
             }
 
             if (months.Count > 0)
             {
                 actions.Add(new BankActionView(BankDoorView.Statement, "gastos", T("ui.banco.hacer.cartola"),
-                    months[0].OutLabel.Length > 0 ? Text("ui.banco.puerta.salio", months[0].OutLabel) : T("ui.banco.nada_sale")));
+                    months[0].OutLabel.Length > 0 ? Text("ui.banco.puerta.salio", months[0].OutLabel.TrimStart('-')) : T("ui.banco.nada_sale")));
             }
 
             SavingsView? savings = Savings();
