@@ -37,5 +37,7 @@
   {"id": "chat.pareja.hablaron_futuro", "de": "pareja", "al_anotar": ["diario.pareja.hablaron_futuro"], "respuestas": [{"id": "chat.pareja.hablaron_futuro.resp.a_mi", "carino": 1}]},
   {"id": "chat.pareja.comprometidos_callado", "de": "pareja", "al_anotar": ["diario.pareja.comprometidos_callado"], "respuestas": [{"id": "chat.pareja.comprometidos_callado.resp.secreto", "carino": 2}]},
   {"id": "chat.pareja.todavia_no", "de": "pareja", "al_anotar": ["diario.pareja.todavia_no"], "respuestas": [{"id": "chat.pareja.todavia_no.resp.tranqui", "carino": 2}, {"id": "chat.pareja.todavia_no.resp.cuesta", "confianza": 1}]},
-  {"id": "chat.amigo.dijo_no", "de": "amigo", "al_anotar": ["diario.pareja.dijo_no", "diario.pareja.dijo_no_terminamos"], "respuestas": [{"id": "chat.amigo.dijo_no.resp.ven", "carino": 3}, {"id": "chat.amigo.dijo_no.resp.solo", "confianza": 1}]}
+  {"id": "chat.amigo.dijo_no", "de": "amigo", "al_anotar": ["diario.pareja.dijo_no", "diario.pareja.dijo_no_terminamos"], "respuestas": [{"id": "chat.amigo.dijo_no.resp.ven", "carino": 3}, {"id": "chat.amigo.dijo_no.resp.solo", "confianza": 1}]},
+  {"id": "chat.madre.sigues_mal", "de": "madre", "al_anotar": ["diario.salud.sigues_mal"], "carino_minimo": 25, "respuestas": [{"id": "chat.madre.sigues_mal.resp.voy", "carino": 2}, {"id": "chat.madre.sigues_mal.resp.nada", "confianza": -1}]},
+  {"id": "chat.pareja.sigues_mal", "de": "pareja", "al_anotar": ["diario.salud.sigues_mal"], "carino_minimo": 30, "respuestas": [{"id": "chat.pareja.sigues_mal.resp.si", "carino": 2}, {"id": "chat.pareja.sigues_mal.resp.despues", "confianza": -1}]}
 ]

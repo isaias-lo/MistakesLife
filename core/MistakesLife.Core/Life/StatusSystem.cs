@@ -24,6 +24,9 @@ namespace MistakesLife.Core.Life
         /// <summary>Bajo esta felicidad el mes cuenta como triste (<see cref="Character.SadMonths"/>).</summary>
         public const int SadHappiness = 35;
 
+        /// <summary>Bajo esta salud el mes cuenta como débil (<see cref="Character.WeakMonths"/>).</summary>
+        public const int WeakHealth = 40;
+
         private readonly ContentDatabase _content;
 
         public StatusSystem(ContentDatabase content)
@@ -44,6 +47,7 @@ namespace MistakesLife.Core.Life
             }
 
             TrackSadness(player);
+            TrackWeakness(player);
             Remember(player);
             RememberFeelings(world, player);
             var now = new HashSet<string>(StringComparer.Ordinal);
@@ -85,6 +89,12 @@ namespace MistakesLife.Core.Life
         public static void TrackSadness(Character player)
         {
             player.SadMonths = player.Stats.Happiness < SadHappiness ? player.SadMonths + 1 : 0;
+        }
+
+        /// <summary>Suma un mes débil si empieza el mes con la salud baja; si no, la cuenta vuelve a 0.</summary>
+        public static void TrackWeakness(Character player)
+        {
+            player.WeakMonths = player.Stats.Health < WeakHealth ? player.WeakMonths + 1 : 0;
         }
 
         /// <summary>Anota las barras de hoy como las del mes pasado.</summary>

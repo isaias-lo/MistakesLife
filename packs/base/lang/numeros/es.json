@@ -23,6 +23,7 @@
   "ui.porque.remedio": "El remedio te hizo efecto",
   "ui.porque.mitubo": "Tu directo en MiTubo",
   "ui.porque.casa": "Un problema con la casa que compraste",
+  "ui.porque.sin_tratar": "Seguiste mal y no fuiste al médico",
   "ui.porque.pesaste.semana": "Lo que más pesó esta semana: {0}. {1}",
   "ui.porque.pesaste.mes": "Lo que más pesó este mes: {0}. {1}",
   "ui.porque.pesaste.ano": "Lo que más pesó este año: {0}. {1}",

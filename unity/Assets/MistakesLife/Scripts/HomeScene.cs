@@ -514,15 +514,19 @@ namespace MistakesLife.Unity
         /// El ánimo del jugador se nota en la luz: con felicidad baja el cielo se nubla y
         /// el sol baja; desde 60 hacia arriba, día despejado. Es solo cómo se ve el número.
         /// </summary>
-        public void SetMood(int happiness)
+        public void SetMood(int happiness, bool sick = false)
         {
-            _clear = Mathf.Clamp01(happiness / 60f);
+            // Enfermo, la casa se ve apagada aunque andes contento (idea 24).
+            _clear = Mathf.Clamp01(happiness / 60f) * (sick ? SickLight : 1f);
             ApplyLight();
         }
 
         /// <summary>La estación que se ve (null: todavía ninguna) y qué tan despejado está el ánimo, de 0 a 1.</summary>
         private Season? _season;
         private float _clear = 1f;
+
+        /// <summary>Cuánto queda del día despejado cuando dejaste pasar una enfermedad.</summary>
+        private const float SickLight = 0.35f;
 
         /// <summary>Pone el cielo, el sol y la luz de las sombras según la estación (D16b) y el ánimo del jugador.</summary>
         private void ApplyLight()

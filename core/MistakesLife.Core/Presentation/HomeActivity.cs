@@ -13,5 +13,8 @@ namespace MistakesLife.Core.Presentation
         Read,
         Study,
         Play,
+
+        /// <summary>En cama, enfermo (B3, 27-12-2026).</summary>
+        Rest,
     }
 }

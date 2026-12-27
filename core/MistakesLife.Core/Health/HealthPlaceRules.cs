@@ -166,6 +166,8 @@ namespace MistakesLife.Core.Health
             }
 
             player.MedicalVisits.Add(new MedicalVisit(world.Date, visit.PlaceId, visit.DoctorId));
+            // Si arrastraba algo sin tratar, esta persona le pone nombre.
+            UntreatedRules.Treat(world, content, player, world.GetCharacter(visit.DoctorId), visit.PlaceId);
         }
 
         /// <summary>Cuántas veces lo ha atendido esa persona.</summary>

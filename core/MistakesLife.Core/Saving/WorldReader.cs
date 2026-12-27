@@ -203,6 +203,11 @@ namespace MistakesLife.Core.Saving
                 Money = d.Money,
                 MonthsInRed = d.MonthsInRed,
                 SadMonths = d.SadMonths,
+                WeakMonths = d.WeakMonths,
+                Untreated = d.Untreated == null ? null : new Health.UntreatedIllness(d.Untreated.DiagnosisId, Date(d.Untreated.SinceWeek))
+                {
+                    Months = d.Untreated.Months, Serious = d.Untreated.Serious,
+                },
                 UnpaidBills = d.UnpaidBills,
                 Lease = d.Lease == null ? null : new Lease(d.Lease.TypeId, d.Lease.CommuneId, d.Lease.BaseRent, d.Lease.AdjustedPriceIndex, d.Lease.MonthsLeft, d.Lease.Deposit)
                 {

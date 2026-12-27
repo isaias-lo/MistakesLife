@@ -767,6 +767,9 @@ namespace MistakesLife.Core.Saving
             // 132 → 133 (los números te cuentan qué pasó): qué movió tus barras y tu plata desde que avanzaste por última
             // vez (Character.Ledger). Las partidas guardadas se leen sin esa cuenta: empieza al vivir otra semana o mes.
             [132] = save => { },
+            // 133 → 134 (B3): la enfermedad que dejaste pasar (Character.Untreated) y los meses con la salud baja
+            // (Character.WeakMonths). Los guardados viejos parten sin nada pendiente.
+            [133] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

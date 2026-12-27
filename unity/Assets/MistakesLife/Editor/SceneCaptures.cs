@@ -4597,6 +4597,14 @@ namespace MistakesLife.Unity.Editor
             Theme.LightMode = true;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-historia.png"), story: true);
 
+            // Dejó pasar una gripe (B3): el aviso puesto, la casa apagada, la cara cansada y en cama. Después sigue sano.
+            session.World.Player.Untreated = new MistakesLife.Core.Health.UntreatedIllness("diagnostico.influenza", session.World.Date) { Months = 1 };
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo.png"));
+            Theme.LightMode = false;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-noche.png"));
+            Theme.LightMode = true;
+            session.World.Player.Untreated = null;
+
             // A los 10 la barra tiene tres botones: tu gente, tu tiempo libre y el colegio.
             var child = new LifePresenter(new LifeSession(content, 5, "pais.chile"));
             if (LiveUntil(child, content, null, 10) && Settle(child, content, null))

@@ -271,6 +271,7 @@ Reemplaza a las "tardes libres" (las fichas se entendían como tardes o noches y
 - **Para elegir, un ícono; para vivirlo, el 3D.** Tiempo libre muestra dos planes con alguien y su motivo real, y lo demás en íconos por grupo. El lugar en 3D sale al decidir con quién vas.
 - **Las estadísticas son puertas:** la ventanita de cada una dice qué la mueve y hasta tres cosas que puedes hacer, con el nombre del lugar al que llevan.
 - **Dónde va un módulo nuevo:** donde te atienden, Ciudad; pasarlo bien, Tiempo libre; una app, el celular; algo tuyo que se ve, la escena; ganarse la vida, Trabajo; plata, Dinero; tu pasado, Tu historia (tu foto).
+- **Lo que dejas pasar no se olvida (salud, B3, aprobado el 27-12-2026):** si aguantas una enfermedad en vez de ir al médico, casi siempre se pasa sola; si no, queda puesto el aviso «Ir al médico», tu cara se ve cansada, la casa se apaga, estás en cama si es de las que botan y tu mamá o tu pareja te escriben. Si empeora, terminas en urgencia. Nunca tranca el juego y nunca dice el nombre de lo que tienes: eso lo dice un médico.
 
 ## Tu gente y la pareja
 

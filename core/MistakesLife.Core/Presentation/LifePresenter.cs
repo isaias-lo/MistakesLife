@@ -73,7 +73,7 @@ namespace MistakesLife.Core.Presentation
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
             "ui.dinero.salio", "ui.dinero.mes_en_dias", "ui.dinero.dias", "ui.dinero.un_dia", "ui.dinero.menos_de_un_dia", "ui.dinero.debes", "ui.dinero.atrasada",
             "ui.cosas.tu_gente", "ui.cosas.volver", "ui.vista.girar",
-            "ui.boton.vivir_mes", "ui.principal.quien", "ui.noticia.leer", "ui.noticia.ver", "ui.ajustes.titulo", "ui.ajustes.salir", "ui.ajustes.salir_linea", "ui.ajustes.mas",
+            "ui.boton.vivir_mes", "ui.principal.quien", "ui.noticia.leer", "ui.noticia.ver", "ui.enfermo.mes", "ui.enfermo.meses", "ui.enfermo.grave", "ui.enfermo.ir", "ui.ajustes.titulo", "ui.ajustes.salir", "ui.ajustes.salir_linea", "ui.ajustes.mas",
             "ui.ajustes.mas_linea", "ui.ajustes.terminar_linea", "ui.porque.plata.abrir", "ui.guia.gasto", "ui.guia.gasto.linea", "ui.guia.cerrar", "ui.guia.entendido",
             "ui.barra.corta.felicidad", "ui.barra.corta.salud", "ui.barra.corta.inteligencia", "ui.barra.corta.apariencia", "ui.barra.corta.energia",
             "ui.origen.titulo", "ui.origen.elegiste",
@@ -8019,7 +8019,7 @@ namespace MistakesLife.Core.Presentation
                 Season = SeasonRules.Of(world.Date.Month, player.Residence != null && Session.Content.GetCountry(player.Residence.CountryId).Northern),
             };
 
-            IReadOnlyList<HomeActivity> doing = HomeActivityRules.For(world, members.Select(m => world.GetCharacter(m.Id)).ToList(), home.HasTv, home.HasSofa, home.HasKitchen);
+            IReadOnlyList<HomeActivity> doing = HomeActivityRules.For(world, members.Select(m => world.GetCharacter(m.Id)).ToList(), home.HasTv, home.HasSofa, home.HasKitchen, InBed());
             for (int i = 0; i < members.Count; i++)
             {
                 members[i].Activity = doing[i];

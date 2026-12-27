@@ -763,6 +763,14 @@ Cuáles son las más comunes:
 - Las licencias de cada enfermedad (influenza 7 días, lumbago 10, tendinitis 7, estrés 21, depresión 60): estimación; la pantalla las dice en semanas.
 - El momento genérico "Te enfermaste" bajó de 0,6 a 0,35 al año porque ahora la gripe y el estómago tienen su propio momento.
 
+### Lo que pasa si no vas al médico (campo `sin_tratar` de `salud/ficha.json` de base, B3, 27-12-2026)
+
+- Complicación de la influenza por edad: hospitalizaciones por cada caso con síntomas, CDC, temporada 2014-2015: cerca de 0,6 % de 18 a 49 años, 1,1 % de 50 a 64 y 9 % desde los 65. Es dato de Estados Unidos. https://archive.cdc.gov/www_cdc_gov/flu/about/burden/2014-2015.html
+
+**ESTIMACIONES (por confirmar):**
+- La probabilidad de que se pase sola cada mes (resfrío y estómago 0,95; influenza 0,9; lumbago 0,5; tendinitis 0,3; estrés e insomnio 0,2; depresión 0,1; clamidia y gonorrea 0,05; sífilis 0,02) y la salud que quita cada mes que sigue (1 a 4 puntos).
+- Llegar a 15 de salud con algo sin tratar termina en urgencia, y andar 3 meses con la salud bajo 40 multiplica por 1,5 el riesgo de las enfermedades que van y vienen: la dirección es la de la vida real, el número es del juego.
+
 ## Cuántas vidas logran cada sello (campo "sellos", D15-6f)
 
 No es un dato de la vida real: es lo que pasa en el juego. Se midió el 06-12-2026 jugando 400 vidas de Chile hasta el final con el simulador (`dotnet run -c Release --project tools/MistakesLife.Simulator -- 400 105 --pais pais.chile`, sección "Sellos" del informe). Al cambiar mucho el contenido, se vuelve a medir y se copia la línea del informe.
