@@ -62,7 +62,7 @@ namespace MistakesLife.Unity
         public static RectTransform? MonthCard(Transform parent, MoneyMonthView month)
         {
             RectTransform card = SoftCard(parent, "Tu mes", 18);
-            FitOneLine(UiFactory.Label(card, month.Title, TextSize.Title, month.Short ? Theme.Bad : Theme.Good, FontStyles.Bold), TextSize.Title);
+            FitOneLine(UiFactory.Label(card, month.Title, TextSize.Title, month.Short ? Theme.Bad : month.GoneShare < 0 ? Theme.Ink : Theme.Good, FontStyles.Bold), TextSize.Title);
             RectTransform? fill = null;
             if (month.GoneShare >= 0)
             {

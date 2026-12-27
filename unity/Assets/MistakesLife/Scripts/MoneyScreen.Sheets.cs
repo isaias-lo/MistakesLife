@@ -352,7 +352,7 @@ namespace MistakesLife.Unity
             BudgetItemView? item = items.FirstOrDefault(i => i.Id == _spendItem);
             if (item == null)
             {
-                RectTransform list = NewSheet("Gastar menos", presenter.Text("ui.mesa.gastar.pregunta"), null, true);
+                RectTransform list = NewSheet("Gastar menos", presenter.Text("ui.mesa.gastar.pregunta"), items.Count == 0 ? presenter.Text("ui.mesa.gastar.nada") : null, true);
                 foreach (BudgetItemView each in items)
                 {
                     string id = each.Id;

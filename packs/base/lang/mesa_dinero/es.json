@@ -62,6 +62,7 @@
   "ui.mesa.sin_meta.nota": "Elige una meta y su foto empieza en blanco y negro.",
   "ui.mesa.sin_cuenta": "Lo que tienes está en efectivo",
   "ui.mesa.gastar.pregunta": "¿En qué gastas menos?",
+  "ui.mesa.gastar.nada": "Este mes no queda nada por cambiar.",
   "ui.mesa.gastar.hoy": "Hoy",
   "ui.mesa.gastar.elegir": "Toca otra opción para cambiarte",
   "ui.mesa.gastar.empieza": "Empieza el mes que viene",

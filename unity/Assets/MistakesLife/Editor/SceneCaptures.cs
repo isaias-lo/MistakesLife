@@ -2009,6 +2009,10 @@ namespace MistakesLife.Unity.Editor
             double index = world.EconomyOf("pais.chile")!.PriceIndex;
             player.SetFlag(MistakesLife.Core.Economy.HousingRules.LivesOnOwnFlag);
             decimal net = MistakesLife.Core.Economy.PayrollCalculator.ToToday(850000m, index);
+            player.Services.Clear();
+            player.Services["servicio.cuentas"] = "servicio.cuentas.sin_cuidar";
+            player.Services["servicio.transporte"] = "servicio.transporte.bus_y_metro";
+            player.GroceryBasketId = "compra.basica";
             player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, net, 1);
             player.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, net, new List<MistakesLife.Core.Economy.PayslipLine>(), net);
             player.Lease = new MistakesLife.Core.Economy.Lease("vivienda.departamento", player.Residence!.CommuneId, 380000m, index, 12, 0);

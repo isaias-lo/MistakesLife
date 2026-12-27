@@ -84,7 +84,7 @@ namespace MistakesLife.Unity
             _camera.fieldOfView = 2f * Mathf.Rad2Deg * Mathf.Atan(Mathf.Tan(WideAngle * Mathf.Deg2Rad / 2f) * height / width);
             _camera.backgroundColor = Theme.TableEdge;
             _lamp.color = Theme.TableLamp;
-            _lamp.intensity = Theme.LightMode ? 0.95f : 0.62f;
+            _lamp.intensity = Theme.LightMode ? 0.62f : 0.48f;
 
             _holder = new GameObject("Mesa").transform;
             _holder.SetParent(_root, false);
@@ -133,7 +133,7 @@ namespace MistakesLife.Unity
                 part.gameObject.layer = Layer;
             }
 
-            _camera.Render();
+            Shoot();
             return _photo;
         }
 
@@ -148,7 +148,26 @@ namespace MistakesLife.Unity
             float up = 1f - (t * t);
             _envelope.localPosition = _envelopeRest + new Vector3(0f, DropHeight * up, -0.12f * up);
             _envelope.localRotation = Quaternion.Euler(-18f * up, 26f * up, 0f) * _envelopeTurn;
+            Shoot();
+        }
+
+        /// <summary>
+        /// Saca la foto con la luz de la mesa y nada más: ni el sol de tu casa ni la luz de la estación, que la queman.
+        /// </summary>
+        private void Shoot()
+        {
+            foreach (Light other in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (other != _lamp)
+                {
+                    other.cullingMask &= ~(1 << Layer);
+                }
+            }
+
+            Color before = RenderSettings.ambientLight;
+            RenderSettings.ambientLight = Theme.TableShade;
             _camera.Render();
+            RenderSettings.ambientLight = before;
         }
 
         /// <summary>Dónde quedó esa cosa en la foto, de 0 a 1 en cada eje; null si no está en la mesa.</summary>
@@ -221,7 +240,7 @@ namespace MistakesLife.Unity
 
             if (table.Overdue > 0)
             {
-                Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.05f, 0.02f, -48f, 0.8f, 0.006f);
+                Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.05f, 0.02f, -48f, 0.8f, 0.006f, false);
             }
 
             if (table.Overdue > 1)

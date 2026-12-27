@@ -81,10 +81,10 @@ namespace MistakesLife.Unity
 
         private const float UiWidth = 1080f;
 
-        /// <summary>Tres verbos en una fila; si no hay propuesta o algo está cerrado, van en filas con lo que encuentras ahí.</summary>
+        /// <summary>Tus verbos en una fila; si no hay propuesta o algo está cerrado, van en filas con lo que encuentras ahí.</summary>
         private void DrawVerbs(MoneyTableView table)
         {
-            bool rows = table.Proposal == null || table.Doors.Count < 3 || table.Doors.Any(d => d.Locked.Length > 0);
+            bool rows = table.Proposal == null || table.Doors.Count < 2 || table.Doors.Any(d => d.Locked.Length > 0);
             if (!rows)
             {
                 RectTransform line = Pieces.TileRow(_body);

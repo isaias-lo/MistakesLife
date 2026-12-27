@@ -40,13 +40,15 @@ namespace MistakesLife.Core.Presentation
             int overdue = monthsLate >= ManyMonthsLate || (player.UnpaidBills > 0 && monthsLate > 0) ? 2 : player.UnpaidBills > 0 || monthsLate > 0 ? 1 : 0;
             int bills = player.LastExpenses.Count(l => l.Amount > 0);
 
-            IReadOnlyList<MoneyDoorView> doors = MoneyDoors(player, budget, income, gone);
+            // Lo que ya ofrece la propuesta no se repite abajo.
+            MoneyProposalView? proposal = MoneyProposal(player, money, budget, savings, income, gone);
+            var doors = MoneyDoors(player, budget, income, gone).Where(d => d.Target != proposal?.Door.Target).ToList();
             var view = new MoneyTableView(
                 T(Header().Cash ? "ui.dinero.tienes_efectivo" : "ui.dinero.tienes"),
                 MoneyText(player.Money),
                 MoneyThings(player, income, savings, saved, bills, overdue),
                 MoneyMonth(player, income.Total, gone),
-                MoneyProposal(player, money, budget, savings, income, gone),
+                proposal,
                 doors)
             {
                 PiggyLevel = saved <= 0 ? 0 : gone <= 0 ? 0.25 : (double)Math.Min(1m, saved / (gone * CushionRecommendedMonths)),

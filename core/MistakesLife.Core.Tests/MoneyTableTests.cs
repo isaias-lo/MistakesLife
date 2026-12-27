@@ -142,6 +142,18 @@ namespace MistakesLife.Core.Tests
         }
 
         [Theory]
+        [InlineData(18, 0, false)]
+        [InlineData(26, 0, true)]
+        [InlineData(26, 500000, true)]
+        [InlineData(26, 1200000, true)]
+        public void LoQueOfreceLaPropuesta_NoSeRepiteAbajo(int age, int net, bool account)
+        {
+            MoneyTableView table = Life(age, net, 100000m, account).MoneyTable();
+
+            Assert.DoesNotContain(table.Doors, d => d.Target == table.Proposal?.Door.Target);
+        }
+
+        [Theory]
         [InlineData(0)]
         [InlineData(1200000)]
         public void Mesa_NuncaCuentaDiasNiMuestraPorcentajesNegativos(int net)
