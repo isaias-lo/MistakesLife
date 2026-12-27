@@ -7,12 +7,13 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class ActionView
     {
-        public ActionView(string eventId, string label, bool opensBank = false, string? note = null)
+        public ActionView(string eventId, string label, bool opensBank = false, string? note = null, string? icon = null)
         {
             EventId = eventId;
             Label = label;
             OpensBank = opensBank;
             Note = note;
+            Icon = icon;
         }
 
         /// <summary>
@@ -23,6 +24,9 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>El momento que se pide.</summary>
         public string EventId { get; }
+
+        /// <summary>El dibujo del botón ("subir", "puerta"); null si el paquete no lo trae.</summary>
+        public string? Icon { get; }
 
         /// <summary>El texto del botón ("Pedir un aumento").</summary>
         public string Label { get; }

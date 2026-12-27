@@ -256,11 +256,11 @@ namespace MistakesLife.Unity
             RectTransform buttons = Pieces.Line(box, "Repasar");
             buttons.GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
             StudyPartnerView alone = focus.Partners[focus.Partners.Count - 1];
-            Pieces.SoftButton(buttons, presenter.Text("ui.notas.rojo.repasar", red.Name), true, () => Study(id, alone), focus.FreeTimeCost);
+            Pieces.SoftButton(buttons, presenter.Text("ui.notas.rojo.repasar", red.Name), true, () => Study(id, alone), focus.FreeTimeCost, icon: Icons.Action("libro"));
             if (focus.Partners.Count > 1)
             {
                 StudyPartnerView with = focus.Partners[0];
-                Pieces.SoftButton(buttons, presenter.Text("ui.notas.rojo.con", with.Name), false, () => Study(id, with), focus.FreeTimeCost);
+                Pieces.SoftButton(buttons, presenter.Text("ui.notas.rojo.con", with.Name), false, () => Study(id, with), focus.FreeTimeCost, icon: Icons.Action("manos"));
             }
         }
 

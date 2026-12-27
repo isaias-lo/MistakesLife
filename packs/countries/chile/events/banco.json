@@ -4,6 +4,7 @@
     "lugar": "lugar.dinero",
     "a_pedido": {
       "texto": "accion.dinero.abrir_cuenta",
+      "icono": "plata",
       "por_ano": "0.5 + jugador.responsabilidad / 100"
     },
     "condiciones": "jugador.edad >= 18 && !jugador.tiene_cuenta",

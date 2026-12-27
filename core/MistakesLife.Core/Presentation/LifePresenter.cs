@@ -515,7 +515,7 @@ namespace MistakesLife.Core.Presentation
             var colleagues = Work.WorkRules.Colleagues(world, player)
                 .OrderByDescending(c => RelationshipRules.Feelings(world, player, c).Affection)
                 .ThenBy(c => c.Id)
-                .Select(c => Person(c, BondWord(c)))
+                .Select(c => WithFeeling(Person(c, BondWord(c)), c))
                 .ToList();
             var left = player.Team!.LeftIds
                 .Where(id => world.TryGetCharacter(id, out Character? _))
@@ -533,7 +533,7 @@ namespace MistakesLife.Core.Presentation
             string? bossPhrase = bossView == null ? null : T(Work.WorkTaskRules.PhraseKey(bossView.Value));
             string? bossTitle = bossView == null ? null : T(boss?.Gender == Gender.Male ? "ui.jefa.titulo.m" : "ui.jefa.titulo.f");
             var tasks = (player.Job?.Tasks ?? new List<Work.WorkTask>()).Select(TaskRow).ToList();
-            return new TeamView(boss == null ? null : Person(boss, bossTag), colleagues, left, actions, ContractStatus(player), bossView, bossTitle, bossPhrase, tasks);
+            return new TeamView(boss == null ? null : Person(boss, bossTag), colleagues, left, actions, ContractStatus(player), bossView, bossTitle, bossPhrase, tasks) { NextStep = NextStep(player) };
         }
 
         /// <summary>Cuánta gente cabe en tu sala o tu aula además de ti (los puestos que se dibujan).</summary>
@@ -1296,7 +1296,7 @@ namespace MistakesLife.Core.Presentation
         public IReadOnlyList<ActionView> PersonActions(int personId) =>
             Session.RequestableWith(personId)
                 .Where(e => e.Place != WorkplacePlace && !IsStudyPlace(e.Place))
-                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey)))
+                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey), icon: e.OnRequest.Icon))
                 .ToList();
 
         /// <summary>El lugar de los momentos de la pega: sus botones van en la pantalla del equipo.</summary>
@@ -1310,7 +1310,7 @@ namespace MistakesLife.Core.Presentation
         public IReadOnlyList<ActionView> MoneyActions() =>
             Session.Requestable()
                 .Where(e => e.Place == WalletPlace)
-                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey), OpensBank(e)))
+                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey), OpensBank(e), icon: e.OnRequest.Icon))
                 .ToList();
 
         private static bool OpensBank(EventDefinition definition) =>
@@ -1327,7 +1327,7 @@ namespace MistakesLife.Core.Presentation
         public IReadOnlyList<ActionView> StudyActions() =>
             Session.Requestable()
                 .Where(e => IsStudyPlace(e.Place))
-                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey)))
+                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey), icon: e.OnRequest.Icon))
                 .ToList();
 
         /// <summary>Los lugares de los momentos del colegio y la u: sus botones van en Estudios.</summary>
@@ -6903,7 +6903,7 @@ namespace MistakesLife.Core.Presentation
         private ActionView WorkDecision(Content.EventDefinition e)
         {
             string key = e.OnRequest!.TextKey;
-            return new ActionView(e.Id, T(key), false, HasText(key + ".nota") ? T(key + ".nota") : null);
+            return new ActionView(e.Id, T(key), false, HasText(key + ".nota") ? T(key + ".nota") : null, e.OnRequest.Icon);
         }
 
         private bool HasText(string key) =>

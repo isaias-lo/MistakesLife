@@ -277,19 +277,19 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Un botón blando con su texto al centro y su costo debajo: amarillo lo principal, con borde lo otro.</summary>
-        public static UnityEngine.UI.Button SoftButton(Transform parent, string text, bool main, UnityAction onClick, int freeTime = 0, string? price = null, string? icon = null)
+        public static UnityEngine.UI.Button SoftButton(Transform parent, string text, bool main, UnityAction onClick, int freeTime = 0, string? price = null, string? icon = null, bool onNote = false)
         {
             RectTransform rect = UiFactory.Column(parent, text, 0, 4);
             VerticalLayoutGroup layout = rect.GetComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(26, 26, 20, 20);
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childForceExpandWidth = true;
-            Image back = Soft(rect.gameObject, main ? Theme.Accent : Theme.Option, 40f);
+            Image back = Soft(rect.gameObject, onNote ? Theme.Brand : main ? Theme.Accent : Theme.Option, 40f);
             LayoutElement size = rect.gameObject.AddComponent<LayoutElement>();
             size.minHeight = 140f;
             size.minWidth = size.preferredWidth = 0f;
             size.flexibleWidth = 1f;
-            Color ink = main ? Theme.AccentText : Theme.Ink;
+            Color ink = onNote ? Theme.BrandInk : main ? Theme.AccentText : Theme.Ink;
             if (icon != null)
             {
                 RectTransform line = Line(rect, "Icono y texto");

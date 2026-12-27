@@ -49,7 +49,7 @@ namespace MistakesLife.Unity
             if (team?.Boss != null && team.BossView is int view)
             {
                 int boss = team.Boss.Id;
-                Pieces.BossDial(_body, _photos.Of(presenter, boss), presenter.Text("ui.trabajo.como_te_ve", First(team.Boss.Name)), view, team.BossPhrase ?? string.Empty,
+                Pieces.BossDial(_body, _photos.Of(presenter, boss), presenter.Text("ui.trabajo.como_te_ve", First(team.Boss.Name)), view, team.BossPhrase ?? string.Empty, team.NextStep,
                     LevelColor(LifeBarView.LevelOf(view)), () => TouchWorker(boss));
             }
 
@@ -61,8 +61,8 @@ namespace MistakesLife.Unity
                 foreach (ClassmateView mate in team.Colleagues.Take(TeamFaces))
                 {
                     int id = mate.Id;
-                    string role = place.People.FirstOrDefault(p => p.Id == id)?.Role ?? mate.Bond ?? string.Empty;
-                    Pieces.FaceTile(faces, _photos.Of(presenter, id), First(mate.Name), role, null, Theme.MutedInk, () => TouchWorker(id));
+                    string role = mate.Feeling ?? place.People.FirstOrDefault(p => p.Id == id)?.Role ?? mate.Bond ?? string.Empty;
+                    Pieces.FaceTile(faces, _photos.Of(presenter, id), First(mate.Name), role, null, FeelingInk(mate), () => TouchWorker(id));
                 }
             }
         }
@@ -75,7 +75,7 @@ namespace MistakesLife.Unity
                 boss == null ? string.Empty : presenter.Text("ui.trabajo.tarea.te_la_dio", First(boss.Name)), work.Task!.Text, work.TaskStory);
             if (work.CanDoTask)
             {
-                Pieces.SoftButton(note, presenter.Text("ui.trabajo.tarea.elegir"), true, () => start());
+                Pieces.SoftButton(note, presenter.Text("ui.trabajo.tarea.elegir"), true, () => start(), icon: Icons.Action("tarea"), onNote: true);
             }
         }
 
@@ -96,6 +96,10 @@ namespace MistakesLife.Unity
             Sounds.Play(Sound.PhotoClick);
             OpenPerson?.Invoke(personId, null, 0, null);
         }
+
+        /// <summary>El color de cómo se siente contigo; la palabra ya lo dice, el color solo ayuda.</summary>
+        public static Color FeelingInk(ClassmateView mate) =>
+            mate.Feeling == null ? Theme.MutedInk : mate.FeelsGood ? Theme.Good : Theme.Bad;
 
         private static string First(string name) => name.Split(' ')[0];
 

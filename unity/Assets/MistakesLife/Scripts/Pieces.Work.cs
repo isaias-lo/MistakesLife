@@ -107,7 +107,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Cómo te ve tu jefa: el medidor de media luna con su número, y la frase que lo explica.</summary>
-        public static RectTransform BossDial(Transform parent, Texture? face, string title, int value, string phrase, Color fill, UnityAction onClick)
+        public static RectTransform BossDial(Transform parent, Texture? face, string title, int value, string phrase, string? next, Color fill, UnityAction onClick)
         {
             RectTransform card = Line(parent, title);
             HorizontalLayoutGroup layout = card.GetComponent<HorizontalLayoutGroup>();
@@ -140,6 +140,11 @@ namespace MistakesLife.Unity
 
             UiFactory.Label(head, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
             UiFactory.Label(text, phrase, TextSize.Body, Theme.MutedInk);
+            if (next != null)
+            {
+                UiFactory.Label(text, next, TextSize.Note, Theme.Ink, FontStyles.Bold);
+            }
+
             Touch(card, back, onClick);
             return card;
         }
@@ -165,7 +170,7 @@ namespace MistakesLife.Unity
         // ─── El equipo por jerarquía ───
 
         /// <summary>Una casilla del mapa del equipo: su cara, su nombre y qué es tuyo. La tuya, con borde amarillo.</summary>
-        public static RectTransform TeamBox(Transform parent, Texture? face, string name, string note, bool you, UnityAction? onClick)
+        public static RectTransform TeamBox(Transform parent, Texture? face, string name, string note, bool you, UnityAction? onClick, Color? noteInk = null)
         {
             RectTransform edge = UiFactory.Column(parent, name, 0, 0);
             edge.GetComponent<VerticalLayoutGroup>().padding = you ? new RectOffset(9, 9, 9, 9) : new RectOffset(4, 4, 4, 4);
@@ -181,7 +186,7 @@ namespace MistakesLife.Unity
             Image back = Soft(box.gameObject, Theme.Card, 34f);
             FaceShape(box, face, 124f);
             OneLineCentered(UiFactory.Label(box, name, TextSize.Body, Theme.Ink, FontStyles.Bold));
-            OneLineCentered(UiFactory.Label(box, note, TextSize.Note, Theme.MutedInk));
+            OneLineCentered(UiFactory.Label(box, note, TextSize.Note, noteInk ?? Theme.MutedInk));
             if (onClick != null)
             {
                 Touch(box, back, onClick);
@@ -219,18 +224,30 @@ namespace MistakesLife.Unity
             image.raycastTarget = false;
         }
 
-        /// <summary>Algo que puedes pedir: abierto con lo que significa, cerrado con candado y desde cuándo, o en rojo si es serio.</summary>
-        public static RectTransform AskRow(Transform parent, string title, string note, bool open, bool serious, UnityAction onClick)
+        /// <summary>Algo que puedes pedir, con su dibujo: abierto con lo que significa, cerrado con candado y desde cuándo, o con borde rojo si es serio.</summary>
+        public static RectTransform AskRow(Transform parent, string title, string note, bool open, bool serious, string? icon, UnityAction onClick)
         {
-            RectTransform row = Line(parent, title);
+            // Lo serio va con borde rojo, además de su palabra y su puerta: el color nunca va solo.
+            Transform holder = parent;
+            if (serious)
+            {
+                RectTransform edge = UiFactory.Column(parent, title, 0, 0);
+                edge.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(5, 5, 5, 5);
+                Soft(edge.gameObject, Theme.Bad, 46f).raycastTarget = false;
+                holder = edge;
+            }
+
+            Color ink = serious ? Theme.Bad : open ? Theme.Ink : Theme.MutedInk;
+            RectTransform row = Line(holder, title);
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(34, 34, 24, 24);
             layout.spacing = 24;
             layout.childAlignment = TextAnchor.MiddleLeft;
-            Image back = Soft(row.gameObject, Theme.Option, 44f);
+            Image back = Soft(row.gameObject, serious ? Theme.Card : Theme.Option, 42f);
+            Icons.Place(row, Icons.Action(icon ?? string.Empty), 78f, ink);
             RectTransform text = Stack(row, "Texto", 4);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-            UiFactory.Label(text, title, TextSize.Emphasis, serious ? Theme.Bad : open ? Theme.Ink : Theme.MutedInk, FontStyles.Bold);
+            UiFactory.Label(text, title, TextSize.Emphasis, ink, FontStyles.Bold);
             if (note.Length > 0)
             {
                 UiFactory.Label(text, note, TextSize.Note, Theme.MutedInk);
@@ -238,7 +255,7 @@ namespace MistakesLife.Unity
 
             if (open)
             {
-                KeepWhole(UiFactory.Label(row, "›", TextSize.Title, serious ? Theme.Bad : Theme.Ink, FontStyles.Bold));
+                KeepWhole(UiFactory.Label(row, "›", TextSize.Title, ink, FontStyles.Bold));
             }
             else
             {
