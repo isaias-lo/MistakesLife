@@ -12,24 +12,34 @@ using UnityEngine.UI;
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// Configuración (P3a y parte de P3b; bocetos CF1 a CF7 aprobados por Isaias el 06-12-2026 y el 14-12-2026,
-    /// docs/publicacion.md sección 5): una carpeta de archivador sobre el azul Pacífico con cuatro pestañas.
-    /// <list type="bullet">
-    /// <item>Básico: idioma, cómo se ve, íconos de las apps, volumen de efectos, música y ambiente, vibración y el sonido de cada app.</item>
-    /// <item>Ver mejor: la muestra del diario que cambia en vivo, perfiles de un toque, letra, letra impresa y menos movimiento.</item>
-    /// <item>Tu vida: tu forma de vivir (con el timbre PENDIENTE hasta cerrar el año) y preguntar antes de Volver al pasado.</item>
-    /// <item>Cuenta: tu vida guardada, Cómo se juega y la versión.</item>
-    /// </list>
+    /// Configuración en una sola hoja (boceto A, elegido por Isaias el 27-12-2026, docs/publicacion.md sección 5):
+    /// el día o la noche con tu casa de muestra, el sonido en barras, la letra y tres filas que abren una ventanita.
     /// Se abre desde la portada y desde Pausa. Solo cambia cómo se ve y cómo suena el juego (<see cref="Settings"/>);
-    /// la forma de vivir la cambia el núcleo (<see cref="MistakesLife.Core.Game.LifeSession.ChangePace"/>).
+    /// la forma de vivir y lo que te detiene los guarda el núcleo, porque son de cada vida.
     /// </summary>
     public sealed class SettingsScreen
     {
-        /// <summary>Las pestañas, en orden.</summary>
-        public const int Basic = 0;
-        public const int SeeBetter = 1;
-        public const int YourLife = 2;
-        public const int Account = 3;
+        /// <summary>Las ventanitas que se abren sobre la hoja.</summary>
+        public enum Window
+        {
+            /// <summary>Ninguna: solo la hoja.</summary>
+            None,
+
+            /// <summary>El sonido de los lugares y el aviso de cada app.</summary>
+            Sounds,
+
+            /// <summary>Ver y oír mejor: las ayudas para leer.</summary>
+            SeeAndHear,
+
+            /// <summary>Qué te detiene el tiempo, los momentos difíciles y preguntar antes de volver al pasado.</summary>
+            Stops,
+
+            /// <summary>Tu forma de vivir: Vida intensa o Vida ágil.</summary>
+            Pace,
+
+            /// <summary>La pregunta antes de dejar todo como venía.</summary>
+            Reset,
+        }
 
         /// <summary>Las apps que tienen sonido propio en sus avisos (idea 11 de los logos), en el orden del celular.</summary>
         public static readonly string[] SoundApps =
@@ -41,49 +51,11 @@ namespace MistakesLife.Unity
         private readonly Transform _parent;
         private readonly ContentDatabase _content;
         private RectTransform? _layer;
-        private RectTransform _tabs = null!;
-        private RectTransform _paper = null!;
-        private TextMeshProUGUI _title = null!;
-        private int _tab;
-        private bool _appSounds;
-        private RectTransform _searchBox = null!;
-        private TMP_InputField _search = null!;
-        private bool _searching;
-        private Image _glass = null!;
-        private TextMeshProUGUI _closeMark = null!;
-        private string _query = string.Empty;
-
-        /// <summary>
-        /// Lo que encuentra el buscador (idea 31): cada ajuste con su pestaña, su nombre, su línea y la parte donde
-        /// está. Se busca en las palabras que ve el jugador (nombre, línea y parte), sin tildes ni mayúsculas.
-        /// </summary>
-        private static readonly (int Tab, string Title, string? Line, string Section)[] Findable =
-        {
-            (Basic, "ui.config.idioma", "ui.config.idioma_linea", "ui.config.idioma"),
-            (Basic, "ui.config.como_se_ve", "ui.config.oscuro", "ui.config.como_se_ve"),
-            (Basic, "ui.config.iconos", "ui.config.iconos_linea", "ui.config.como_se_ve"),
-            (Basic, "ui.config.efectos", "ui.config.efectos_linea", "ui.config.sonido"),
-            (Basic, "ui.config.musica", "ui.config.musica_linea", "ui.config.sonido"),
-            (Basic, "ui.config.ambiente", "ui.config.ambiente_linea", "ui.config.sonido"),
-            (Basic, "ui.config.vibracion", "ui.config.vibracion_linea", "ui.config.sonido"),
-            (Basic, "ui.config.sonido_apps", "ui.config.sonido_apps_nota", "ui.config.sonido"),
-            (SeeBetter, "ui.config.perfiles", null, "ui.config.perfiles"),
-            (SeeBetter, "ui.config.tamano", "ui.config.tamano_linea", "ui.config.letra"),
-            (SeeBetter, "ui.config.impresa", "ui.config.impresa_linea", "ui.config.letra"),
-            (SeeBetter, "ui.config.contraste", "ui.config.contraste_linea", "ui.config.letra"),
-            (SeeBetter, "ui.config.filtro", "ui.config.filtro_linea", "ui.config.colores"),
-            (SeeBetter, "ui.config.voz", "ui.config.voz_linea", "ui.config.escuchar"),
-            (SeeBetter, "ui.config.menos_movimiento", "ui.config.menos_movimiento_linea", "ui.config.movimiento"),
-            (YourLife, "ui.config.forma", null, "ui.config.forma"),
-            (YourLife, "ui.config.detiene", "ui.config.detiene_linea", "ui.config.detiene"),
-            (YourLife, "ui.config.avisar_antes", "ui.config.avisar_antes_linea", "ui.config.dificiles"),
-            (YourLife, "ui.config.linea_ayuda", null, "ui.config.dificiles"),
-            (YourLife, "ui.config.preguntar_volver", "ui.config.preguntar_volver_linea", "ui.config.pasado"),
-            (Account, "ui.config.tu_vida_guardada", null, "ui.config.tu_vida_guardada"),
-            (Account, "ui.tienda.ajustes", "ui.tienda.ajustes_linea", "ui.tienda.titulo"),
-            (Account, "ui.config.ayuda", "ui.config.como_jugar_linea", "ui.config.ayuda"),
-            (Account, "ui.config.version", null, "ui.config.ayuda"),
-        };
+        private RectTransform _page = null!;
+        private RectTransform? _windowLayer;
+        private ScrollRect? _windowScroll;
+        private Window _window;
+        private Texture? _photo;
 
         public SettingsScreen(Transform parent, ContentDatabase content)
         {
@@ -91,50 +63,30 @@ namespace MistakesLife.Unity
             _content = content;
         }
 
-        /// <summary>La vida en curso (para Tu vida y Cuenta), o null desde la portada sin vida.</summary>
+        /// <summary>La vida en curso, o null desde la portada sin vida.</summary>
         public Func<LifePresenter?>? CurrentLife { get; set; }
 
-        /// <summary>Se llama al tocar "Cómo se juega".</summary>
-        public Action? HelpChosen { get; set; }
-
-        /// <summary>Se llama al tocar "Tienda y tus compras".</summary>
-        public Action? StoreChosen { get; set; }
+        /// <summary>Saca la foto que muestra el día y la noche (tu casa, o el barrio si todavía no hay una vida).</summary>
+        public Func<Texture?>? TakePhoto { get; set; }
 
         /// <summary>Se llama al cerrar, para que lo de atrás se vuelva a dibujar con lo elegido.</summary>
         public Action? Closed { get; set; }
 
+        /// <summary>Se llama al elegir el modo claro u oscuro.</summary>
+        public Action? ThemeChanged { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
-        /// <summary>Abre Configuración en una pestaña.</summary>
-        /// <summary>Para las capturas: abre una pestaña bajada hasta el fondo (en Tu vida, qué te detiene y momentos difíciles).</summary>
-        public void ShowScrolledForCapture(int tab)
-        {
-            Show(tab);
-            Canvas.ForceUpdateCanvases();
-            LayoutRebuilder.ForceRebuildLayoutImmediate(_paper);
-            ScrollRect? scroll = _paper.GetComponentInParent<ScrollRect>();
-            if (scroll != null)
-            {
-                scroll.verticalNormalizedPosition = 0f;
-            }
-        }
-
-        public void Show(int tab = Basic)
+        /// <summary>Abre Configuración, y encima una ventanita si se pide (para las capturas).</summary>
+        public void Show(Window window = Window.None)
         {
             Ensure();
-            _tab = Mathf.Clamp(tab, Basic, Account);
-            _appSounds = false;
+            _photo = TakePhoto?.Invoke();
+            _window = window;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             Draw();
-        }
-
-        /// <summary>Abre la hoja del sonido de cada app (para las capturas y desde Básico).</summary>
-        public void ShowAppSounds()
-        {
-            Show(Basic);
-            _appSounds = true;
-            Draw();
+            _page.GetComponentInParent<ScrollRect>().verticalNormalizedPosition = 1f;
         }
 
         public void Close()
@@ -149,272 +101,37 @@ namespace MistakesLife.Unity
             Closed?.Invoke();
         }
 
-        private void Back()
-        {
-            if (_searching)
-            {
-                ToggleSearch();
-                return;
-            }
-
-            if (_appSounds)
-            {
-                _appSounds = false;
-                Draw();
-                return;
-            }
-
-            Close();
-        }
-
-        /// <summary>La lupa: abre o cierra el buscador (idea 31). Al cerrarlo se borra lo escrito.</summary>
-        private void ToggleSearch()
-        {
-            Sounds.Play(Sound.PencilTap);
-            _searching = !_searching;
-            _query = string.Empty;
-            _search.SetTextWithoutNotify(string.Empty);
-            _searchBox.gameObject.SetActive(_searching);
-            Draw();
-            if (_searching)
-            {
-                _search.ActivateInputField();
-            }
-        }
-
-        /// <summary>Para las capturas: abre el buscador con algo ya escrito.</summary>
-        public void ShowSearchForCapture(string query)
-        {
-            Show(Basic);
-            _searching = true;
-            _searchBox.gameObject.SetActive(true);
-            _query = query;
-            _search.SetTextWithoutNotify(query);
-            Draw();
-        }
-
-        /// <summary>Los ajustes que calzan con lo escrito y, al tocar uno, su pestaña bajada hasta esa fila.</summary>
-        private void DrawFound()
-        {
-            string query = Plain(_query);
-            string[] tabs = { Text("ui.config.basico"), Text("ui.config.ver_mejor"), Text("ui.config.tu_vida"), Text("ui.config.cuenta") };
-            int found = 0;
-            foreach ((int tab, string titleKey, string? lineKey, string sectionKey) in Findable)
-            {
-                string title = Text(titleKey);
-                string line = lineKey == null ? string.Empty : Text(lineKey);
-                string section = Text(sectionKey);
-                if (!Plain(title + " " + line + " " + section + " " + tabs[tab]).Contains(query))
-                {
-                    continue;
-                }
-
-                found++;
-                Pieces.SettingFound(_paper, title, Text("ui.config.buscar_donde", tabs[tab], section), () =>
-                {
-                    _searching = false;
-                    _query = string.Empty;
-                    _search.SetTextWithoutNotify(string.Empty);
-                    _searchBox.gameObject.SetActive(false);
-                    _tab = tab;
-                    _appSounds = false;
-                    Draw();
-                    ScrollTo(title);
-                });
-            }
-
-            if (found == 0)
-            {
-                UiFactory.Label(_paper, Text("ui.config.buscar_nada", _query.Trim()), TextSize.Body, Theme.PaperMutedInk);
-            }
-        }
-
-        /// <summary>Baja el papel hasta el texto que dice eso (la fila o la parte que se buscó).</summary>
-        private void ScrollTo(string text)
-        {
-            Canvas.ForceUpdateCanvases();
-            LayoutRebuilder.ForceRebuildLayoutImmediate(_paper);
-            ScrollRect scroll = ((RectTransform)_paper.parent!.parent!).GetComponent<ScrollRect>();
-            RectTransform viewport = (RectTransform)_paper.parent!;
-            foreach (TextMeshProUGUI label in _paper.GetComponentsInChildren<TextMeshProUGUI>())
-            {
-                if (label.text != text)
-                {
-                    continue;
-                }
-
-                float room = _paper.rect.height - viewport.rect.height;
-                if (room <= 0f)
-                {
-                    return;
-                }
-
-                // Cuánto hay desde arriba del papel hasta el texto, dejando un poco de aire arriba.
-                Vector3 top = _paper.InverseTransformPoint(label.rectTransform.TransformPoint(new Vector3(0f, label.rectTransform.rect.yMax, 0f)));
-                float fromTop = Mathf.Max(0f, (_paper.rect.yMax - top.y) - 120f);
-                scroll.verticalNormalizedPosition = Mathf.Clamp01(1f - (fromTop / room));
-                return;
-            }
-        }
-
-        /// <summary>Un texto sin tildes ni mayúsculas, para buscar "musica" y encontrar "Música".</summary>
-        private static string Plain(string text)
-        {
-            string decomposed = text.Trim().ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
-            var plain = new System.Text.StringBuilder(decomposed.Length);
-            foreach (char c in decomposed)
-            {
-                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark)
-                {
-                    plain.Append(c);
-                }
-            }
-
-            return plain.ToString();
-        }
+        // ─── La hoja ───
 
         private void Draw()
         {
-            UiFactory.Clear(_tabs);
-            UiFactory.Clear(_paper);
-            ((RectTransform)_paper.parent!.parent!).GetComponent<ScrollRect>().verticalNormalizedPosition = 1f;
-            _title.text = Text("ui.config.titulo");
-            string[] names = { Text("ui.config.basico"), Text("ui.config.ver_mejor"), Text("ui.config.tu_vida"), Text("ui.config.cuenta") };
-            Pieces.FolderTabs(_tabs, names, _tab, tab =>
+            LifePresenter? life = Living();
+            UiFactory.Clear(_page);
+            DrawMode();
+            DrawSound();
+            string[] sizes = { Text("ui.config.tamano_0"), Text("ui.config.tamano_1"), Text("ui.config.tamano_2") };
+            Pieces.LetterSizes(_page, sizes, (int)Settings.Letter, size =>
             {
-                _tab = tab;
-                _appSounds = false;
-                Draw();
-            });
-
-            LifePresenter? life = CurrentLife?.Invoke();
-            FolderHead(life);
-            // Mientras se busca, las pestañas se esconden: los resultados son de todas.
-            bool showingFound = _searching && _query.Trim().Length > 0;
-            _tabs.gameObject.SetActive(!showingFound);
-            _glass.gameObject.SetActive(!_searching);
-            _closeMark.gameObject.SetActive(_searching);
-            if (_searching && _query.Trim().Length > 0)
-            {
-                DrawFound();
-            }
-            else if (_appSounds)
-            {
-                DrawAppSounds(life);
-            }
-            else if (_tab == Basic)
-            {
-                DrawBasic();
-            }
-            else if (_tab == SeeBetter)
-            {
-                DrawSeeBetter();
-            }
-            else if (_tab == YourLife)
-            {
-                DrawYourLife(life);
-            }
-            else
-            {
-                DrawAccount(life);
-            }
-
-            LayoutRebuilder.ForceRebuildLayoutImmediate(_paper);
-        }
-
-        /// <summary>Arriba del papel, como en una carpeta de verdad: "Archivo personal" y de quién es.</summary>
-        private void FolderHead(LifePresenter? life)
-        {
-            RectTransform head = UiFactory.Child(_paper, "Encabezado");
-            HorizontalLayoutGroup row = head.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(0, 0, 0, 14);
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = true;
-            row.childForceExpandHeight = false;
-            UiFactory.Label(head, Text("ui.config.archivo"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
-            if (life != null && life.Session.World.Player.IsAlive)
-            {
-                TextMeshProUGUI owner = UiFactory.Label(head, life.Snapshot().PlayerName, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
-                owner.alignment = TextAlignmentOptions.Right;
-            }
-
-            RectTransform rule = UiFactory.Child(head, "Raya");
-            rule.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            rule.gameObject.AddComponent<Image>().color = Theme.PaperInk;
-            rule.anchorMin = Vector2.zero;
-            rule.anchorMax = new Vector2(1f, 0f);
-            rule.offsetMin = Vector2.zero;
-            rule.offsetMax = new Vector2(0f, 4f);
-        }
-
-        // ─── Básico ───
-
-        private void DrawBasic()
-        {
-            Pieces.SettingsSection(_paper, Text("ui.config.idioma"));
-            Pieces.SettingInfo(_paper, Text("ui.config.idioma"), Text("ui.config.idioma_linea"), Text("ui.config.idioma_espanol"));
-
-            Pieces.SettingsSection(_paper, Text("ui.config.como_se_ve"));
-            RectTransform themes = UiFactory.Child(_paper, "Temas");
-            HorizontalLayoutGroup pair = themes.gameObject.AddComponent<HorizontalLayoutGroup>();
-            pair.padding = new RectOffset(0, 0, 24, 18);
-            pair.spacing = 28;
-            pair.childControlWidth = true;
-            pair.childControlHeight = true;
-            pair.childForceExpandWidth = true;
-            pair.childForceExpandHeight = false;
-            bool night = Settings.NightMode;
-            Pieces.ThemeSample(themes, Text("ui.config.claro"), Theme.DaySample, Theme.BrandInk, night ? null : Text("ui.config.elegido"), !night, true, () => PickTheme(false));
-            Pieces.ThemeSample(themes, Text("ui.config.oscuro"), Theme.Brand, Theme.NightSampleCard, night ? Text("ui.config.elegido") : null, night, true, () => PickTheme(true));
-
-            RectTransform icons = Pieces.SettingRow(_paper, Text("ui.config.iconos"), Text("ui.config.iconos_linea"));
-            Pieces.SettingChoice(icons, new[] { Text("ui.config.iconos_color"), Text("ui.config.iconos_uno") }, PhoneScreen.OneColorIcons ? 1 : 0, choice =>
-            {
-                PhoneScreen.OneColorIcons = choice == 1;
-                Draw();
-            }).gameObject.AddComponent<LayoutElement>().preferredWidth = 470;
-
-            Pieces.SettingsSection(_paper, Text("ui.config.sonido"));
-            Pieces.SettingRow(_paper, Text("ui.config.efectos"), Text("ui.config.efectos_linea"));
-            string[] levels = { Text("ui.config.volumen_0"), Text("ui.config.volumen_1"), Text("ui.config.volumen_2"), Text("ui.config.volumen_3") };
-            Pieces.SettingChoice(_paper, levels, Settings.Volume, level =>
-            {
-                Settings.Volume = level;
                 Sounds.Play(Sound.PencilTap);
-                Draw();
+                ChangeReading(() => Settings.Letter = (LetterSize)size);
             });
-            Pieces.SettingRow(_paper, Text("ui.config.musica"), Text("ui.config.musica_linea"));
-            Pieces.SettingChoice(_paper, levels, Settings.Music, level =>
-            {
-                Settings.Music = level;
-                Draw();
-            });
-            Pieces.SettingRow(_paper, Text("ui.config.ambiente"), Text("ui.config.ambiente_linea"));
-            Pieces.SettingChoice(_paper, levels, Settings.Ambience, level =>
-            {
-                Settings.Ambience = level;
-                Draw();
-            });
-            RectTransform vibration = Pieces.SettingRow(_paper, Text("ui.config.vibracion"), Text("ui.config.vibracion_linea"));
-            Switch(vibration, Settings.Vibration, on =>
-            {
-                Settings.Vibration = on;
-                Haptics.Light();
-                Draw();
-            });
-            string count = Text("ui.config.apps_suenan", Settings.SoundingApps(SoundApps), SoundApps.Length);
-            Pieces.SettingLink(_paper, Text("ui.config.sonido_apps"), count, Text("ui.config.elegir"), () =>
-            {
-                _appSounds = true;
-                Draw();
-            });
+            DrawDoors(life);
+            DrawFoot();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_page);
+            DrawWindow(life);
+        }
 
-            Reset(() => Settings.ResetBasic());
+        /// <summary>El día y la noche, cada uno con tu casa como se vería.</summary>
+        private void DrawMode()
+        {
+            RectTransform pair = Pieces.ChipRow(_page);
+            bool night = Settings.NightMode;
+            Pieces.ModeCard(pair, Icons.Sun, Text("ui.config.dia"), _photo, false, !night, () => PickMode(false));
+            Pieces.ModeCard(pair, Icons.Moon, Text("ui.config.noche"), _photo, true, night, () => PickMode(true));
         }
 
         /// <summary>Cambia entre claro y oscuro: se guarda y el juego se vuelve a dibujar entero con los colores nuevos.</summary>
-        private void PickTheme(bool night)
+        private void PickMode(bool night)
         {
             if (Settings.NightMode == night)
             {
@@ -426,94 +143,220 @@ namespace MistakesLife.Unity
             ThemeChanged?.Invoke();
         }
 
-        /// <summary>Se llama al elegir el modo claro u oscuro.</summary>
-        public Action? ThemeChanged { get; set; }
+        private void DrawSound()
+        {
+            RectTransform card = Pieces.SettingsCard(_page, "Sonido");
+            Pieces.SettingVolume(card, Icons.Music, Icons.MusicOff, Text("ui.config.musica"), Settings.Music, Settings.TopVolume,
+                level => Settings.Music = level);
+            Pieces.SettingVolume(card, Icons.Sound, Icons.SoundOff, Text("ui.config.efectos"), Settings.Volume, Settings.TopVolume, level =>
+            {
+                Settings.Volume = level;
+                Sounds.Play(Sound.PencilTap);
+            });
+            RectTransform vibration = Pieces.SettingRow(card, Icons.Vibration, Text("ui.config.vibracion"));
+            Switch(vibration, Settings.Vibration, on =>
+            {
+                Settings.Vibration = on;
+                Haptics.Light();
+                Draw();
+            });
+            Pieces.SettingRule(card);
+            Pieces.SettingDoor(card, Icons.Phone, Text("ui.config.lugares_apps"), string.Empty, () => Open(Window.Sounds));
+        }
+
+        /// <summary>Las tres filas que abren una ventanita, cada una con cómo está hoy.</summary>
+        private void DrawDoors(LifePresenter? life)
+        {
+            RectTransform card = Pieces.SettingsCard(_page, "Más detalle");
+            int helps = Settings.ReadingHelps;
+            Pieces.SettingDoor(card, Icons.Eye, Text("ui.config.ver_oir"),
+                helps == 0 ? Text("ui.config.ayudas", Settings.AllReadingHelps) : Text("ui.config.ayudas_puestas", helps, Settings.AllReadingHelps),
+                () => Open(Window.SeeAndHear));
+            Pieces.SettingRule(card);
+
+            string stops = string.Empty;
+            if (life != null)
+            {
+                int on = 0;
+                IReadOnlyList<StopTopicView> topics = life.StopTopics();
+                foreach (StopTopicView topic in topics)
+                {
+                    on += topic.Stops ? 1 : 0;
+                }
+
+                stops = Text("ui.config.temas", on, topics.Count);
+            }
+
+            Pieces.SettingDoor(card, Icons.Stopwatch, Text("ui.config.detiene"), stops, () => Open(Window.Stops));
+            Pieces.SettingRule(card);
+            string pace = life == null ? string.Empty : Text(PaceKey(life.Session.Pace));
+            Pieces.SettingDoor(card, Icons.Home, Text("ui.config.forma"), pace, () => Open(Window.Pace));
+        }
+
+        private void DrawFoot()
+        {
+            RectTransform foot = Pieces.Line(_page, "Pie");
+            foot.gameObject.AddComponent<LayoutElement>().minHeight = Pieces.ButtonHeight;
+            TextMeshProUGUI reset = UiFactory.Label(foot, Text("ui.config.como_venia"), TextSize.Body, Theme.Ink, FontStyles.Bold | FontStyles.Underline);
+            reset.alignment = TextAlignmentOptions.MidlineLeft;
+            LayoutElement touch = reset.gameObject.AddComponent<LayoutElement>();
+            touch.minHeight = Pieces.ButtonHeight;
+            touch.flexibleWidth = 1;
+            reset.raycastTarget = true;
+            Button button = reset.gameObject.AddComponent<Button>();
+            button.targetGraphic = reset;
+            button.onClick.AddListener(() => Open(Window.Reset));
+            UiFactory.Label(foot, Text("ui.config.version", Application.version), TextSize.Note, Theme.MutedInk).alignment = TextAlignmentOptions.MidlineRight;
+        }
+
+        // ─── Las ventanitas ───
+
+        private void Open(Window window)
+        {
+            _window = window;
+            DrawWindow(Living());
+            Moves.FadeIn(_windowLayer!.gameObject, 0.18f);
+        }
+
+        private void CloseWindow()
+        {
+            Sounds.Play(Sound.PencilTap);
+            _window = Window.None;
+            Draw();
+        }
+
+        /// <summary>Dibuja la ventanita abierta de nuevo, sin moverla de donde ibas leyendo.</summary>
+        private void DrawWindow(LifePresenter? life)
+        {
+            float at = _windowScroll != null ? _windowScroll.verticalNormalizedPosition : 1f;
+            bool again = _windowLayer != null;
+            if (_windowLayer != null)
+            {
+                GameObject old = _windowLayer.gameObject;
+                old.SetActive(false);
+                if (Application.isPlaying)
+                {
+                    UnityEngine.Object.Destroy(old);
+                }
+                else
+                {
+                    UnityEngine.Object.DestroyImmediate(old);
+                }
+
+                _windowLayer = null;
+                _windowScroll = null;
+            }
+
+            if (_window == Window.None)
+            {
+                return;
+            }
+
+            string title = Text(_window switch
+            {
+                Window.Sounds => "ui.config.lugares_apps",
+                Window.SeeAndHear => "ui.config.ver_oir",
+                Window.Stops => "ui.config.detiene",
+                Window.Pace => "ui.config.forma",
+                _ => "ui.config.como_venia_pregunta",
+            });
+            (RectTransform layer, RectTransform body) = Pieces.SettingsWindow(_layer!, title, CloseWindow);
+            _windowLayer = layer;
+            _windowScroll = body.GetComponentInParent<ScrollRect>();
+            switch (_window)
+            {
+                case Window.Sounds:
+                    DrawSounds(body, life);
+                    break;
+                case Window.SeeAndHear:
+                    DrawSeeAndHear(body);
+                    break;
+                case Window.Stops:
+                    DrawStops(body, life);
+                    break;
+                case Window.Pace:
+                    DrawPace(body, life);
+                    break;
+                default:
+                    DrawReset(body);
+                    break;
+            }
+
+            Pieces.FitWindow(layer, body);
+            _windowScroll.verticalNormalizedPosition = again ? at : 1f;
+        }
 
         /// <summary>
-        /// El sonido de cada app (pedido del hilo de los logos, PR 359): cada aviso suena distinto; aquí se calla la
-        /// app que no quieras oír y el aviso escrito baja igual. "Oír" toca su sonido una vez (idea 56).
+        /// El sonido de los lugares y el aviso de cada app: se calla la que no quieras oír y el aviso escrito baja
+        /// igual. "Oír" toca su sonido una vez (idea 56).
         /// </summary>
-        private void DrawAppSounds(LifePresenter? life)
+        private void DrawSounds(RectTransform body, LifePresenter? life)
         {
-            Pieces.SettingsSection(_paper, Text("ui.config.sonido_apps"));
-            UiFactory.Label(_paper, Text("ui.config.sonido_apps_nota"), TextSize.Note, Theme.PaperMutedInk);
+            Pieces.SettingVolume(body, Icons.Home, Icons.Home, Text("ui.config.ambiente"), Settings.Ambience, Settings.TopVolume,
+                level => Settings.Ambience = level);
+            UiFactory.Label(body, Text("ui.config.sonido_apps_nota"), TextSize.Note, Theme.MutedInk);
             foreach (string appId in SoundApps)
             {
                 string id = appId;
-                RectTransform row = Pieces.SettingRow(_paper, AppName(life, id), null);
-                string? logo = AppLogos.ForApp(id);
-                Pieces.AppLogo(row, logo ?? id, 96).SetAsFirstSibling();
+                Pieces.SettingRule(body);
+                RectTransform row = Pieces.SettingRow(body, null, life != null ? life.Text(id) : _content.Text(id));
+                Pieces.AppLogo(row, AppLogos.ForApp(id) ?? id, 96).SetAsFirstSibling();
                 Pieces.Button(row, Text("ui.config.oir"), ButtonKind.Secondary, () =>
                 {
-                    float before = Settings.VolumeFactor;
-                    if (before > 0f)
+                    if (Settings.VolumeFactor > 0f)
                     {
                         Sounds.Play(id == AppView.BankAppId ? Sound.Register : Sounds.ForApp(id));
                     }
-                });
-                RecolorButton(row);
+                }).GetComponentInChildren<TextMeshProUGUI>().textWrappingMode = TextWrappingModes.NoWrap;
                 Switch(row, Settings.AppSounds(id), on =>
                 {
                     Settings.SetAppSounds(id, on);
                     Draw();
                 });
             }
-
-            Pieces.PaperButton(_paper, Text("ui.config.volver_basico"), () =>
-            {
-                _appSounds = false;
-                Draw();
-            });
         }
 
-        // ─── Ver mejor ───
-
-        private void DrawSeeBetter()
+        /// <summary>Las cinco ayudas para leer, con una muestra arriba que cambia en vivo (idea 27).</summary>
+        private void DrawSeeAndHear(RectTransform body)
         {
-            Pieces.ReadingSample(_paper, Text("ui.config.muestra_fecha"), Text("ui.config.muestra_texto"), Text("ui.config.muestra_nota"),
-                Text("ui.config.muestra_gana"), Text("ui.config.muestra_pierde"));
-
-            Pieces.SettingsSection(_paper, Text("ui.config.perfiles"));
-            string[] profiles = { Text("ui.config.perfil_0"), Text("ui.config.perfil_1"), Text("ui.config.perfil_2") };
-            Pieces.SettingChoice(_paper, profiles, Settings.CurrentProfile(), profile => ChangeReading(() => Settings.ApplyProfile(profile)));
-
-            Pieces.SettingsSection(_paper, Text("ui.config.letra"));
-            Pieces.SettingRow(_paper, Text("ui.config.tamano"), Text("ui.config.tamano_linea"));
-            string[] sizes = { Text("ui.config.tamano_0"), Text("ui.config.tamano_1"), Text("ui.config.tamano_2") };
-            Pieces.SettingChoice(_paper, sizes, (int)Settings.Letter, size => ChangeReading(() => Settings.Letter = (LetterSize)size));
-            RectTransform printed = Pieces.SettingRow(_paper, Text("ui.config.impresa"), Text("ui.config.impresa_linea"));
-            Switch(printed, Settings.PrintedOnly, on => ChangeReading(() => Settings.PrintedOnly = on));
-
-            RectTransform contrast = Pieces.SettingRow(_paper, Text("ui.config.contraste"), Text("ui.config.contraste_linea"));
-            Switch(contrast, Settings.HighContrast, on => ChangeReading(() => Settings.HighContrast = on));
-
-            // Filtros para daltonismo (idea 35): toda la pantalla, con la muestra de arriba para ver cómo queda.
-            Pieces.SettingsSection(_paper, Text("ui.config.colores"));
-            Pieces.SettingRow(_paper, Text("ui.config.filtro"), Text("ui.config.filtro_linea"));
-            string[] filters = { Text("ui.config.filtro_0"), Text("ui.config.filtro_1"), Text("ui.config.filtro_2"), Text("ui.config.filtro_3") };
-            Pieces.SettingChoice(_paper, filters, (int)Settings.ColorFilter, filter => ChangeReading(() => Settings.ColorFilter = (ColorFilterMode)filter));
-
-            // Leer en voz alta (boceto CF2): al encenderlo lee la muestra, para escuchar cómo suena.
-            Pieces.SettingsSection(_paper, Text("ui.config.escuchar"));
-            RectTransform voice = Pieces.SettingRow(_paper, Text("ui.config.voz"), Text("ui.config.voz_linea"));
-            Switch(voice, Settings.ReadAloud, on =>
+            Pieces.ReadingSample(body, Text("ui.config.muestra_texto"), Text("ui.config.muestra_gana"), Text("ui.config.muestra_pierde"),
+                Text("ui.config.muestra_nota"));
+            Help(body, "contraste", Settings.HighContrast, on => Settings.HighContrast = on);
+            Help(body, "impresa", Settings.PrintedOnly, on => Settings.PrintedOnly = on);
+            Help(body, "menos_movimiento", Settings.LessMotion, on => Settings.LessMotion = on);
+            Help(body, "voz", Settings.ReadAloud, on =>
             {
                 Settings.ReadAloud = on;
+                // Al encenderla lee la muestra, para escuchar cómo suena.
                 Voice.Read(Text("ui.config.muestra_texto"));
-                Draw();
             });
 
-            Pieces.SettingsSection(_paper, Text("ui.config.movimiento"));
-            RectTransform still = Pieces.SettingRow(_paper, Text("ui.config.menos_movimiento"), Text("ui.config.menos_movimiento_linea"));
-            Switch(still, Settings.LessMotion, on => ChangeReading(() => Settings.LessMotion = on));
-            UiFactory.Label(_paper, Text("ui.config.sin_rapidez"), TextSize.Note, Theme.PaperMutedInk);
+            Pieces.SettingRule(body);
+            Subtitle(body, "ui.config.filtro");
+            string[] filters = { Text("ui.config.filtro_0"), Text("ui.config.filtro_1"), Text("ui.config.filtro_2"), Text("ui.config.filtro_3") };
+            RectTransform row = null!;
+            for (int i = 0; i < filters.Length; i++)
+            {
+                int filter = i;
+                if (i % 2 == 0)
+                {
+                    row = Pieces.ChipRow(body);
+                }
 
-            Reset(() => ChangeReading(Settings.ResetSeeBetter));
+                Pieces.SettingChip(row, filters[i], null, (int)Settings.ColorFilter == i, () => ChangeReading(() => Settings.ColorFilter = (ColorFilterMode)filter));
+            }
+        }
+
+        private void Help(RectTransform body, string id, bool on, Action<bool> change)
+        {
+            Pieces.SettingRule(body);
+            RectTransform row = Pieces.SettingRow(body, null, Text("ui.config." + id), Text("ui.config." + id + "_linea"));
+            Switch(row, on, value => ChangeReading(() => change(value)));
         }
 
         /// <summary>
-        /// Cambia algo de la lectura y lo aplica en vivo a todo lo que ya está en pantalla (la muestra, la vida de
-        /// atrás), sin esperar a cerrar: así se ve al tiro cómo queda (idea 27).
+        /// Cambia algo de la lectura y lo aplica en vivo a todo lo que ya está en pantalla (la vida de atrás), sin
+        /// esperar a cerrar: así se ve al tiro cómo queda.
         /// </summary>
         private void ChangeReading(Action change)
         {
@@ -525,26 +368,41 @@ namespace MistakesLife.Unity
             Draw();
         }
 
-        // ─── Tu vida ───
-
-        private void DrawYourLife(LifePresenter? life)
+        /// <summary>
+        /// Qué te detiene el tiempo: las siete partes de la vida, cada una con lo que cambia al apagarla. Lo guarda la
+        /// vida (núcleo), no el teléfono. Debajo, los momentos difíciles y la pregunta antes de volver al pasado.
+        /// </summary>
+        private void DrawStops(RectTransform body, LifePresenter? life)
         {
-            bool living = life != null && life.Session.World.Player.IsAlive;
-            Pieces.SettingsSection(_paper, Text("ui.config.forma"));
-            if (living)
+            if (life == null)
             {
-                DrawPace(life!);
+                UiFactory.Label(body, Text("ui.config.detiene_sin_vida"), TextSize.Body, Theme.MutedInk);
             }
             else
             {
-                UiFactory.Label(_paper, Text("ui.config.forma_sin_vida"), TextSize.Note, Theme.PaperMutedInk);
+                UiFactory.Label(body, Text("ui.config.detiene_linea"), TextSize.Body, Theme.MutedInk);
+                DrawTopics(body, life);
+                UiFactory.Label(body, Text("ui.config.detiene_clave"), TextSize.Note, Theme.MutedInk);
             }
 
-            DrawStops(living ? life : null);
-            DrawDifficult(life);
-
-            Pieces.SettingsSection(_paper, Text("ui.config.pasado"));
-            RectTransform ask = Pieces.SettingRow(_paper, Text("ui.config.preguntar_volver"), Text("ui.config.preguntar_volver_linea"));
+            Pieces.SettingRule(body);
+            Subtitle(body, "ui.config.dificiles");
+            RectTransform warn = Pieces.SettingRow(body, null, Text("ui.config.avisar_antes"), Text("ui.config.avisar_antes_linea"));
+            Switch(warn, Settings.WarnDifficult, on =>
+            {
+                Settings.WarnDifficult = on;
+                Draw();
+            });
+            Pieces.SettingRule(body);
+            string help = life?.HelpLine() ?? Text(life == null ? "ui.config.linea_ayuda_pais" : "ui.config.linea_ayuda_sin");
+            RectTransform line = Pieces.SettingRow(body, null, Text("ui.config.linea_ayuda"), help);
+            Switch(line, Settings.ShowHelpLine, on =>
+            {
+                Settings.ShowHelpLine = on;
+                Draw();
+            });
+            Pieces.SettingRule(body);
+            RectTransform ask = Pieces.SettingRow(body, null, Text("ui.config.preguntar_volver"), Text("ui.config.preguntar_volver_linea"));
             Switch(ask, Settings.AskBeforeGoBack, on =>
             {
                 Settings.AskBeforeGoBack = on;
@@ -552,98 +410,42 @@ namespace MistakesLife.Unity
             });
         }
 
-        /// <summary>
-        /// Qué te detiene el tiempo (boceto CF4): las siete partes de la vida en fichas de a dos, cada una con lo que
-        /// cambia al apagarla (cuántas veces te detuvo el último año, o "Al diario"); abajo, con candado, que los
-        /// momentos clave detienen siempre. Lo guarda la vida (núcleo), no el teléfono: es parte de cómo la vives.
-        /// </summary>
-        private void DrawStops(LifePresenter? life)
+        private void DrawTopics(RectTransform body, LifePresenter life)
         {
-            Pieces.SettingsSection(_paper, Text("ui.config.detiene"));
+            IReadOnlyList<StopTopicView> topics = life.StopTopics();
+            RectTransform row = null!;
+            for (int i = 0; i < topics.Count; i++)
+            {
+                if (i % 2 == 0)
+                {
+                    row = Pieces.ChipRow(body);
+                }
+
+                StopTopicView topic = topics[i];
+                string line = !topic.Stops ? Text("ui.config.detiene_apagado")
+                    : topic.StoppedLastYear == 0 ? Text("ui.config.detiene_ninguna")
+                    : topic.StoppedLastYear == 1 ? Text("ui.config.detiene_una")
+                    : Text("ui.config.detiene_veces", topic.StoppedLastYear);
+                Pieces.SettingChip(row, topic.Title, line, topic.Stops, () =>
+                {
+                    life.Session.SetQuietTopic(topic.Id, topic.Stops);
+                    Draw();
+                });
+            }
+        }
+
+        /// <summary>
+        /// Tu forma de vivir: Vida intensa o Vida ágil, cada una con su línea. El cambio rige al cerrar el año (regla
+        /// aprobada por Isaias); mientras tanto la elegida lleva el timbre PENDIENTE y se puede anular (idea 28).
+        /// </summary>
+        private void DrawPace(RectTransform body, LifePresenter? life)
+        {
             if (life == null)
             {
-                UiFactory.Label(_paper, Text("ui.config.detiene_sin_vida"), TextSize.Note, Theme.PaperMutedInk);
+                UiFactory.Label(body, Text("ui.config.forma_sin_vida"), TextSize.Body, Theme.MutedInk);
                 return;
             }
 
-            UiFactory.Label(_paper, Text("ui.config.detiene_linea"), TextSize.Note, Theme.PaperMutedInk);
-            IReadOnlyList<StopTopicView> topics = life.StopTopics();
-            for (int i = 0; i < topics.Count; i += 2)
-            {
-                RectTransform pair = UiFactory.Child(_paper, "Partes");
-                HorizontalLayoutGroup layout = pair.gameObject.AddComponent<HorizontalLayoutGroup>();
-                layout.spacing = 18;
-                layout.padding = new RectOffset(0, 0, 9, 9);
-                layout.childControlWidth = true;
-                layout.childControlHeight = true;
-                layout.childForceExpandWidth = true;
-                layout.childForceExpandHeight = true;
-                for (int j = i; j < i + 2; j++)
-                {
-                    if (j >= topics.Count)
-                    {
-                        // La última ficha sola ocupa la mitad, como las demás.
-                        LayoutElement gap = UiFactory.Child(pair, "Hueco").gameObject.AddComponent<LayoutElement>();
-                        gap.preferredWidth = 0;
-                        gap.flexibleWidth = 1;
-                        continue;
-                    }
-
-                    StopTopicView topic = topics[j];
-                    string line = !topic.Stops ? Text("ui.config.detiene_apagado")
-                        : topic.StoppedLastYear == 0 ? Text("ui.config.detiene_ninguna")
-                        : topic.StoppedLastYear == 1 ? Text("ui.config.detiene_una")
-                        : Text("ui.config.detiene_veces", topic.StoppedLastYear);
-                    string id = topic.Id;
-                    Pieces.SettingTopic(pair, topic.Title, line, topic.Stops, on =>
-                    {
-                        life.Session.SetQuietTopic(id, !on);
-                        Draw();
-                    });
-                }
-            }
-
-            RectTransform key = UiFactory.Child(_paper, "Clave");
-            HorizontalLayoutGroup keyRow = key.gameObject.AddComponent<HorizontalLayoutGroup>();
-            keyRow.spacing = 16;
-            keyRow.padding = new RectOffset(0, 0, 12, 12);
-            keyRow.childAlignment = TextAnchor.UpperLeft;
-            keyRow.childControlWidth = true;
-            keyRow.childControlHeight = true;
-            keyRow.childForceExpandWidth = false;
-            keyRow.childForceExpandHeight = false;
-            Icons.Place(key, Icons.Lock, 40f, Theme.PaperMutedInk);
-            UiFactory.Label(key, Text("ui.config.detiene_clave"), TextSize.Note, Theme.PaperMutedInk).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-        }
-
-        /// <summary>
-        /// Momentos difíciles (boceto CF4): avisar antes de una muerte, un asalto o un diagnóstico grave, y mostrar la
-        /// línea de ayuda real del país (Chile: *4141). Se guardan en el teléfono, como el resto de cómo se ve el juego.
-        /// </summary>
-        private void DrawDifficult(LifePresenter? life)
-        {
-            Pieces.SettingsSection(_paper, Text("ui.config.dificiles"));
-            RectTransform warn = Pieces.SettingRow(_paper, Text("ui.config.avisar_antes"), Text("ui.config.avisar_antes_linea"));
-            Switch(warn, Settings.WarnDifficult, on =>
-            {
-                Settings.WarnDifficult = on;
-                Draw();
-            });
-            string? help = life?.HelpLine();
-            RectTransform line = Pieces.SettingRow(_paper, Text("ui.config.linea_ayuda"), help ?? Text(life == null ? "ui.config.linea_ayuda_pais" : "ui.config.linea_ayuda_sin"));
-            Switch(line, Settings.ShowHelpLine, on =>
-            {
-                Settings.ShowHelpLine = on;
-                Draw();
-            });
-        }
-
-        /// <summary>
-        /// Tu forma de vivir: Vida intensa o Vida ágil, cada una con su línea. El cambio rige al cerrar el año
-        /// (regla aprobada por Isaias); mientras tanto la elegida lleva el timbre PENDIENTE y se puede anular (idea 28).
-        /// </summary>
-        private void DrawPace(LifePresenter life)
-        {
             LifePace now = life.Session.Pace;
             LifePace? next = life.Session.NextPace;
             foreach (LifePace pace in new[] { LifePace.Intense, LifePace.Agile })
@@ -651,65 +453,54 @@ namespace MistakesLife.Unity
                 LifePace option = pace;
                 bool current = now == pace;
                 bool pending = next == pace;
-                string key = pace == LifePace.Intense ? "ui.nacer.intensa" : "ui.nacer.agil";
-                string line = Text(key + "_linea") + " " + Text(current ? "ui.config.forma_ahora" : pending ? "ui.config.forma_pendiente" : "ui.config.forma_cambiar");
-                RectTransform row = Pieces.SettingRow(_paper, Text(key), line);
+                Pieces.SettingRule(body);
+                string line = Text(PaceKey(pace) + "_linea") + " " + Text(current ? "ui.config.forma_ahora" : pending ? "ui.config.forma_pendiente" : "ui.config.forma_cambiar");
+                Pieces.SettingRow(body, null, Text(PaceKey(pace)), line);
                 if (pending)
                 {
-                    // Arriba, al medio de la fila: no tapa el botón Anular ni la línea.
-                    Pieces.Stamp(row, Text("ui.config.timbre_pendiente"), new Vector2(0.55f, 1f), new Vector2(0f, 26f));
-                }
-
-                string word = current ? "✓ " + Text("ui.config.forma_la_tuya") : Text(pending ? "ui.config.forma_anular" : "ui.config.forma_elegir");
-                UnityEngine.UI.Button choose = Pieces.Button(row, word, current ? ButtonKind.Primary : ButtonKind.Secondary, () =>
-                {
-                    if (current && next == null)
-                    {
-                        return;
-                    }
-
+                    // Al lado del botón, para que no tape el nombre ni la línea.
+                    RectTransform row = Pieces.ChipRow(body);
+                    RectTransform room = UiFactory.Child(row, "Sello");
+                    room.gameObject.AddComponent<LayoutElement>().minHeight = Pieces.ButtonHeight;
+                    Pieces.Stamp(room, Text("ui.config.timbre_pendiente"), new Vector2(0.5f, 0.5f), Vector2.zero, Theme.Bad, Theme.Card, Face.Mono);
                     // Anular es volver a la que vives ahora (el núcleo borra el cambio pendiente).
-                    life.Session.ChangePace(pending ? now : option);
-                    Draw();
-                });
-                // La palabra en una sola línea ("Anular" se partía en dos en la captura).
-                choose.GetComponentInChildren<TextMeshProUGUI>().textWrappingMode = TextWrappingModes.NoWrap;
-                if (!current)
+                    Pieces.Button(row, Text("ui.config.forma_anular"), ButtonKind.Secondary, () => PickPace(life, now));
+                }
+                else if (current)
                 {
-                    RecolorButton(row);
+                    Pieces.Button(body, "✓ " + Text("ui.config.forma_la_tuya"), ButtonKind.Primary, () => PickPace(life, now));
+                }
+                else
+                {
+                    Pieces.Button(body, Text("ui.config.forma_elegir"), ButtonKind.Secondary, () => PickPace(life, option));
                 }
             }
         }
 
-        // ─── Cuenta ───
-
-        private void DrawAccount(LifePresenter? life)
+        private void PickPace(LifePresenter life, LifePace pace)
         {
-            Pieces.SettingsSection(_paper, Text("ui.config.tu_vida_guardada"));
-            if (life != null)
-            {
-                LifeSnapshot snapshot = life.Snapshot();
-                string line = Text("ui.inicio.continuar_detalle", snapshot.PlayerName, snapshot.AgeLabel, snapshot.Place, snapshot.DateLabel);
-                RectTransform saved = Pieces.SettingRow(_paper, Text("ui.config.guardada_en_celular"), line);
-                Pieces.Stamp(saved, Text("ui.config.timbre_guardada"), new Vector2(1f, 1f), new Vector2(-10f, 44f), Theme.SettingsOn, Theme.Paper, Face.Mono);
-            }
-            else
-            {
-                UiFactory.Label(_paper, Text("ui.config.sin_vida_guardada"), TextSize.Note, Theme.PaperMutedInk);
-            }
+            life.Session.ChangePace(pace);
+            Draw();
+        }
 
-            UiFactory.Label(_paper, Text("ui.config.respaldo_pronto"), TextSize.Note, Theme.PaperMutedInk);
+        private static string PaceKey(LifePace pace) => pace == LifePace.Intense ? "ui.nacer.intensa" : "ui.nacer.agil";
 
-            Pieces.SettingsSection(_paper, Text("ui.tienda.titulo"));
-            Pieces.SettingLink(_paper, Text("ui.tienda.ajustes"), Text("ui.tienda.ajustes_linea"), string.Empty, () => StoreChosen?.Invoke());
-
-            Pieces.SettingsSection(_paper, Text("ui.config.ayuda"));
-            Pieces.SettingLink(_paper, Text("ui.inicio.como_jugar"), Text("ui.config.como_jugar_linea"), string.Empty, () =>
+        /// <summary>Antes de borrar las ayudas que alguien necesita para leer, se pregunta.</summary>
+        private void DrawReset(RectTransform body)
+        {
+            UiFactory.Label(body, Text("ui.config.como_venia_linea"), TextSize.Body, Theme.Ink);
+            RectTransform row = Pieces.ChipRow(body);
+            Pieces.Button(row, Text("ui.config.como_venia_no"), ButtonKind.Secondary, CloseWindow);
+            Pieces.Button(row, Text("ui.config.como_venia_si"), ButtonKind.Primary, () =>
             {
-                Close();
-                HelpChosen?.Invoke();
+                bool night = Settings.NightMode;
+                _window = Window.None;
+                ChangeReading(Settings.Reset);
+                if (night)
+                {
+                    ThemeChanged?.Invoke();
+                }
             });
-            Pieces.SettingInfo(_paper, Text("ui.config.version"), null, Application.version);
         }
 
         // ─── Piezas de esta pantalla ───
@@ -717,34 +508,14 @@ namespace MistakesLife.Unity
         private void Switch(RectTransform row, bool on, UnityEngine.Events.UnityAction<bool> changed) =>
             Pieces.SettingSwitch(row, on, Text("ui.config.si"), Text("ui.config.no"), changed);
 
-        /// <summary>"Volver a como venía", al fondo de la pestaña (idea 32).</summary>
-        private void Reset(Action reset)
-        {
-            RectTransform gap = UiFactory.Child(_paper, "Espacio");
-            gap.gameObject.AddComponent<LayoutElement>().minHeight = 30;
-            Pieces.PaperButton(_paper, Text("ui.config.como_venia"), () =>
-            {
-                reset();
-                Draw();
-            });
-        }
+        private void Subtitle(RectTransform body, string key) =>
+            UiFactory.Label(body, Text(key), TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
 
-        /// <summary>Un botón sin relleno dentro de una fila de papel lleva la tinta del papel, no la clara del fondo oscuro.</summary>
-        private static void RecolorButton(RectTransform row)
+        private LifePresenter? Living()
         {
-            UnityEngine.UI.Button[] buttons = row.GetComponentsInChildren<UnityEngine.UI.Button>();
-            UnityEngine.UI.Button last = buttons[buttons.Length - 1];
-            if (last.GetComponent<Image>() is Image frame && frame.fillCenter == false)
-            {
-                frame.color = Theme.PaperInk;
-                foreach (TextMeshProUGUI label in last.GetComponentsInChildren<TextMeshProUGUI>())
-                {
-                    label.color = Theme.PaperInk;
-                }
-            }
+            LifePresenter? life = CurrentLife?.Invoke();
+            return life != null && life.Session.World.Player.IsAlive ? life : null;
         }
-
-        private string AppName(LifePresenter? life, string appId) => life != null ? life.Text(appId) : _content.Text(appId);
 
         private string Text(string key, params object[] values)
         {
@@ -760,81 +531,31 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _layer = UiFactory.Overlay(_parent, "Configuracion", Theme.SettingsBack);
+            _layer = UiFactory.Overlay(_parent, "Configuracion", Theme.Background);
             VerticalLayoutGroup page = _layer.gameObject.AddComponent<VerticalLayoutGroup>();
-            page.padding = new RectOffset(36, 36, 36, 36);
-            page.spacing = 24;
+            page.padding = new RectOffset(44, 44, 36, 0);
+            page.spacing = 28;
             page.childControlWidth = true;
             page.childControlHeight = true;
             page.childForceExpandWidth = true;
             page.childForceExpandHeight = false;
 
-            // Arriba, compacto: el botón Volver y el nombre, sin franja (pedido de Isaias del 14-12-2026).
-            RectTransform top = UiFactory.Child(_layer, "Arriba");
-            HorizontalLayoutGroup row = top.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.spacing = 28;
-            row.childAlignment = TextAnchor.MiddleLeft;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = false;
-            RectTransform back = UiFactory.Child(top, "Volver");
-            Image backImage = UiFactory.RoundedImage(back.gameObject, Theme.BrandBack);
-            UnityEngine.UI.Button button = back.gameObject.AddComponent<UnityEngine.UI.Button>();
-            button.targetGraphic = backImage;
-            button.onClick.AddListener(Back);
-            LayoutElement backSize = back.gameObject.AddComponent<LayoutElement>();
-            backSize.minWidth = backSize.preferredWidth = Pieces.ButtonHeight;
-            backSize.minHeight = backSize.preferredHeight = Pieces.ButtonHeight;
-            TextMeshProUGUI arrow = UiFactory.Label(back, "‹", TextSize.BigTitle, Theme.BrandInk, FontStyles.Bold);
-            UiFactory.Stretch(arrow.rectTransform);
-            arrow.alignment = TextAlignmentOptions.Center;
-            _title = UiFactory.Label(top, string.Empty, TextSize.Title, Theme.BrandInk, FontStyles.Normal, Face.Title);
-            _title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            // El fondo llega hasta los bordes: junto a la cámara del celular no se ve lo de atrás.
+            RectTransform back = UiFactory.Child(_layer, "Fondo");
+            back.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(back);
+            back.gameObject.AddComponent<FullBleed>();
+            back.gameObject.AddComponent<Image>().color = Theme.Background;
 
-            // La lupa (idea 31): abre la caja de buscar debajo.
-            RectTransform find = UiFactory.Child(top, "Buscar");
-            Image findImage = UiFactory.RoundedImage(find.gameObject, Theme.BrandBack);
-            UnityEngine.UI.Button findButton = find.gameObject.AddComponent<UnityEngine.UI.Button>();
-            findButton.targetGraphic = findImage;
-            findButton.onClick.AddListener(ToggleSearch);
-            LayoutElement findSize = find.gameObject.AddComponent<LayoutElement>();
-            findSize.minWidth = findSize.preferredWidth = Pieces.ButtonHeight;
-            findSize.minHeight = findSize.preferredHeight = Pieces.ButtonHeight;
-            _glass = Icons.Place(find, Icons.Search, 56f, Theme.BrandInk);
-            _glass.raycastTarget = false;
+            RectTransform top = Pieces.Line(_layer, "Arriba");
+            top.GetComponent<HorizontalLayoutGroup>().spacing = 32;
+            Pieces.RoundButton(top, "‹", Theme.Card, Close);
+            UiFactory.Label(top, Text("ui.config.titulo"), TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title)
+                .gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
-            // Con el buscador abierto, la lupa pasa a ser una × para cerrarlo.
-            _closeMark = UiFactory.Label(find, "×", TextSize.BigTitle, Theme.BrandInk, FontStyles.Bold);
-            UiFactory.Stretch(_closeMark.rectTransform);
-            _closeMark.alignment = TextAlignmentOptions.Center;
-            _closeMark.raycastTarget = false;
-            _closeMark.gameObject.SetActive(false);
-
-            _search = Pieces.SettingsSearchBox(_layer, Text("ui.config.buscar"), text =>
-            {
-                _query = text;
-                Draw();
-            });
-            _searchBox = (RectTransform)_search.transform;
-            _searchBox.gameObject.SetActive(false);
-
-            RectTransform folder = UiFactory.Child(_layer, "Carpeta");
-            VerticalLayoutGroup stack = folder.gameObject.AddComponent<VerticalLayoutGroup>();
-            stack.childControlWidth = true;
-            stack.childControlHeight = true;
-            stack.childForceExpandWidth = true;
-            stack.childForceExpandHeight = false;
-            stack.spacing = -12;
-            folder.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
-            _tabs = UiFactory.Child(folder, "Pestañas");
-            VerticalLayoutGroup tabsLayout = _tabs.gameObject.AddComponent<VerticalLayoutGroup>();
-            tabsLayout.childControlWidth = true;
-            tabsLayout.childControlHeight = true;
-            tabsLayout.childForceExpandWidth = true;
-            tabsLayout.childForceExpandHeight = false;
-            _paper = UiFactory.ScrollColumn(folder, "Papel", 48, 6);
-            ((RectTransform)_paper.parent!.parent!).GetComponent<Image>().color = Theme.Paper;
+            _page = UiFactory.ScrollColumn(_layer, "Hoja", 0, 28);
+            _page.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 36);
+            _page.parent!.parent!.GetComponent<Image>().color = Color.clear;
         }
     }
 }

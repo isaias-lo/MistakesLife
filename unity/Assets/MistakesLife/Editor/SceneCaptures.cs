@@ -864,33 +864,7 @@ namespace MistakesLife.Unity.Editor
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-menu-sin-vida.png"), emptyMenu: true);
             count += MenuStore(content, folder, life);
-            // Configuración (P3a): las cuatro pestañas de la carpeta, el sonido de cada app, Pausa y la primera vez.
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion.png"), settings: 0);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor.png"), settings: 1);
-            // Alto contraste encendido (Ver mejor, boceto CF2), y el buscador con "letra" escrito (idea 31).
-            MistakesLife.Unity.Settings.HighContrast = true;
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-contraste.png"), settings: 1);
-            MistakesLife.Unity.Settings.HighContrast = false;
-            // Ver mejor bajada: los filtros para daltonismo y leer en voz alta.
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor-abajo.png"), settings: 7);
-            // Idea 35: la misma muestra del diario con el filtro rojo-verde y con grises.
-            MistakesLife.Unity.Settings.ColorFilter = ColorFilterMode.RedGreen;
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-filtro-rojo-verde.png"), settings: 1);
-            MistakesLife.Unity.Settings.ColorFilter = ColorFilterMode.NoColor;
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-filtro-grises.png"), settings: 1);
-            MistakesLife.Unity.Settings.ColorFilter = ColorFilterMode.None;
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-buscar.png"), settings: 6);
-            // Con un cambio de forma de vivir pendiente, para que se vea el timbre PENDIENTE (y después se anula).
-            MistakesLife.Core.Worlds.LifePace livedPace = life.Session.Pace;
-            life.Session.ChangePace(livedPace == MistakesLife.Core.Worlds.LifePace.Intense ? MistakesLife.Core.Worlds.LifePace.Agile : MistakesLife.Core.Worlds.LifePace.Intense);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-tu-vida.png"), settings: 2);
-            life.Session.ChangePace(livedPace);
-            // Más abajo en Tu vida: qué te detiene el tiempo (con Estudios apagado) y momentos difíciles.
-            life.Session.SetQuietTopic(MistakesLife.Core.Events.MomentTopics.Studies, true);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-detiene.png"), settings: 5);
-            life.Session.SetQuietTopic(MistakesLife.Core.Events.MomentTopics.Studies, false);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-cuenta.png"), settings: 3);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-sonido-apps.png"), settings: 4);
+            count += SettingsSheet(content, folder, life);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pausa.png"), pause: true);
             // Terminar esta vida (21-12-2026): la pregunta antes de terminar, con lo que pasa después.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pausa-terminar.png"), pauseEnd: true);
@@ -3106,6 +3080,48 @@ namespace MistakesLife.Unity.Editor
             return count;
         }
 
+        /// <summary>Configuración en una hoja (D16d, parte 3): de día y de noche, y cada una de sus ventanitas.</summary>
+        private static int SettingsSheet(ContentDatabase content, string folder, LifePresenter life)
+        {
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion.png"), settings: SettingsScreen.Window.None);
+            Theme.LightMode = false;
+            MistakesLife.Unity.Settings.NightMode = true;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-noche.png"), settings: SettingsScreen.Window.None);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor-noche.png"), settings: SettingsScreen.Window.SeeAndHear);
+            }
+            finally
+            {
+                MistakesLife.Unity.Settings.NightMode = false;
+                Theme.LightMode = true;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor.png"), settings: SettingsScreen.Window.SeeAndHear);
+            // Con la letra más grande nada se corta: la hoja y la ventanita se deslizan.
+            MistakesLife.Unity.Settings.Letter = LetterSize.Larger;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-letra-grande.png"), settings: SettingsScreen.Window.None);
+            MistakesLife.Unity.Settings.Letter = LetterSize.Normal;
+            // El filtro rojo-verde y el contraste puestos, para ver la muestra con ellos.
+            MistakesLife.Unity.Settings.HighContrast = true;
+            MistakesLife.Unity.Settings.ColorFilter = ColorFilterMode.RedGreen;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-filtro-rojo-verde.png"), settings: SettingsScreen.Window.SeeAndHear);
+            MistakesLife.Unity.Settings.ColorFilter = ColorFilterMode.None;
+            MistakesLife.Unity.Settings.HighContrast = false;
+            // Con Estudios apagado, para que se vea la diferencia.
+            life.Session.SetQuietTopic(MistakesLife.Core.Events.MomentTopics.Studies, true);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-detiene.png"), settings: SettingsScreen.Window.Stops);
+            life.Session.SetQuietTopic(MistakesLife.Core.Events.MomentTopics.Studies, false);
+            // Con un cambio pendiente, para que se vea el timbre (y después se anula).
+            MistakesLife.Core.Worlds.LifePace lived = life.Session.Pace;
+            life.Session.ChangePace(lived == MistakesLife.Core.Worlds.LifePace.Intense ? MistakesLife.Core.Worlds.LifePace.Agile : MistakesLife.Core.Worlds.LifePace.Intense);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-forma.png"), settings: SettingsScreen.Window.Pace);
+            life.Session.ChangePace(lived);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-sonidos.png"), settings: SettingsScreen.Window.Sounds);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-como-venia.png"), settings: SettingsScreen.Window.Reset);
+            return count;
+        }
+
         /// <summary>
         /// La Tienda del menú (A "La repisa"): la repisa antes de comprar, las cinco fichas, el pago de prueba, la
         /// boleta con el agradecimiento, el pago en espera, la repisa con lo comprado y Tus compras.
@@ -5287,7 +5303,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, bool emptyMenu = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, SettingsScreen.Window? settings = null, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, bool emptyMenu = false)
         {
             if (!_keepVitrina)
             {
@@ -5541,29 +5557,9 @@ namespace MistakesLife.Unity.Editor
                     screen.OpenHabitsForCapture();
                 }
 
-                if (settings >= 0)
+                if (settings != null)
                 {
-                    // Configuración: 0 a 3 las pestañas, 4 la hoja del sonido de cada app, 5 Tu vida abajo, 6 el buscador, 7 Ver mejor abajo.
-                    if (settings == 4)
-                    {
-                        screen.OpenAppSoundsForCapture();
-                    }
-                    else if (settings == 5)
-                    {
-                        screen.OpenSettingsScrolledForCapture(2);
-                    }
-                    else if (settings == 6)
-                    {
-                        screen.OpenSettingsSearchForCapture("letra");
-                    }
-                    else if (settings == 7)
-                    {
-                        screen.OpenSettingsScrolledForCapture(1);
-                    }
-                    else
-                    {
-                        screen.OpenSettingsForCapture(settings);
-                    }
+                    screen.OpenSettingsForCapture(settings.Value);
                 }
 
                 if (homePerson)
