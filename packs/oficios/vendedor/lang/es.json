@@ -67,6 +67,7 @@
   "evento.vendedor.desafio.subgerente": "Diciembre. {persona} se va una semana de vacaciones y te deja la tienda en las manos: \"Si este mes la tienda pasa la meta, el cargo de subgerente es tuyo\".",
   "opcion.vendedor.desafio.subgerente.preparar": "Llegar antes que todos y revisar cada número",
   "opcion.vendedor.desafio.subgerente.asi_no_mas": "Confiar en el equipo y no hacer más de lo normal",
+  "opcion.vendedor.desafio.subgerente.asi_no_mas.corta": "Confiar en el equipo",
   "opcion.vendedor.desafio.subgerente.no": "Pedir que lo deje para otro mes",
   "evento.vendedor.desafio.jefe_tienda": "La gerencia zonal viene de visita y {persona} te lo dice claro: \"Si este mes la tienda queda entre las mejores de la zona, te proponen como jefe de tienda\".",
   "opcion.vendedor.desafio.jefe_tienda.preparar": "Preparar la tienda, al equipo y cada vitrina",

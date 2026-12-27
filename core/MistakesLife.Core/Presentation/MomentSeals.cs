@@ -28,13 +28,13 @@ namespace MistakesLife.Core.Presentation
         private static readonly (string Start, string Seal)[] Places =
         {
             ("trabajo", Work), ("entrevista", Work), ("negocio", Work), ("sala_directorio", Work),
-            ("casa_amigo", Home), ("casa", Home), ("pieza", Home), ("visita_casa", Home),
+            ("registro_civil", Home), ("casa_amigo", Home), ("casa", Home), ("pieza", Home), ("visita_casa", Home),
             ("sala_u", School), ("sala", School), ("patio", School), ("colegio", School), ("campus", School),
             ("biblioteca", School), ("local_paes", School),
             ("dinero", Money), ("notaria", Money), ("junta_accionistas", Money), ("juzgado", Money),
             ("salud.", Health), ("comision_medica", Health),
             ("barrio.", Street), ("calle", Street), ("cancha", Street), ("casino", Street), ("plaza", Street),
-            ("paradero", Street), ("micro", Street), ("carrete", Street), ("bar", Street), ("chile.fonda", Street),
+            ("paradero", Street), ("micro", Street), ("carrete", Street), ("bar", Street), ("chile.fonda", Street), ("parque", Street), ("restaurante", Street),
         };
 
         /// <summary>El sello de un lugar ("lugar.trabajo" → "pega"), o null si no tiene.</summary>

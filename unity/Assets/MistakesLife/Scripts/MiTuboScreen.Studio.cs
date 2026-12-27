@@ -859,21 +859,23 @@ namespace MistakesLife.Unity
 
             // Con letras grandes, la gente se corre a la derecha y las letras van a la izquierda: nunca sobre una cara.
             bool words = bigText && text.Length > 0;
-            float aside = words ? height * (with == null ? 0.4f : 0.34f) : 0f;
-            float zoom = style == 2 ? 1.55f : style == 1 ? 1.3f : 1.04f;
+            // Se mide según el ancho, para que sirva igual en la lista y en la foto grande; de a dos, la cámara se acerca menos.
+            bool pair = words && with != null;
+            float center = !words ? 0.5f : pair ? 0.71f : 0.72f;
+            float zoom = style == 2 ? (pair ? 1.25f : 1.55f) : style == 1 ? (pair ? 1.15f : 1.3f) : 1.04f;
             float tall = height * zoom;
             float wide = tall * CutoutWidth / CutoutHeight;
-            Person(frame, thumb, me, tall, wide, aside + (with == null ? 0f : -wide * 0.28f), style == 2 ? 6f : 0f, style >= 1 ? -height * (zoom - 1f) * 0.6f : 0f);
+            Person(frame, thumb, me, tall, wide, center, with == null ? 0f : -wide * 0.28f, style == 2 ? 6f : 0f, style >= 1 ? -height * (zoom - 1f) * 0.6f : 0f);
             if (with != null)
             {
-                Person(frame, thumb, with, tall * 0.96f, wide * 0.96f, aside + (wide * 0.32f), style == 2 ? -4f : 0f, style >= 1 ? -height * (zoom - 1f) * 0.6f : 0f);
+                Person(frame, thumb, with, tall * 0.96f, wide * 0.96f, center, wide * 0.32f, style == 2 ? -4f : 0f, style >= 1 ? -height * (zoom - 1f) * 0.6f : 0f);
             }
 
             if (words)
             {
                 RectTransform panel = UiFactory.Child(thumb, "Letras");
                 panel.anchorMin = new Vector2(0f, 0.28f);
-                panel.anchorMax = new Vector2(0.47f, 1f);
+                panel.anchorMax = new Vector2(pair ? 0.42f : 0.47f, 1f);
                 panel.offsetMin = new Vector2(height * 0.05f, 0f);
                 panel.offsetMax = new Vector2(0f, -height * 0.05f);
                 Color shade = Theme.MiTuboBadge;
@@ -894,10 +896,10 @@ namespace MistakesLife.Unity
             return thumb;
         }
 
-        private static void Person(Frame frame, RectTransform thumb, HomeMemberView figure, float tall, float wide, float x, float turn, float y)
+        private static void Person(Frame frame, RectTransform thumb, HomeMemberView figure, float tall, float wide, float center, float x, float turn, float y)
         {
             RectTransform person = UiFactory.Child(thumb, "Persona");
-            person.anchorMin = person.anchorMax = new Vector2(0.5f, 0f);
+            person.anchorMin = person.anchorMax = new Vector2(center, 0f);
             person.pivot = new Vector2(0.5f, 0f);
             person.sizeDelta = new Vector2(wide, tall);
             person.anchoredPosition = new Vector2(x, y);

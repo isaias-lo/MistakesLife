@@ -104,6 +104,15 @@ namespace MistakesLife.Core.Characters
         /// <summary>Qué unión tiene ("union.chile.matrimonio"...), o null si no tiene.</summary>
         public string? UnionTypeId { get; set; }
 
+        /// <summary>El día que tienen hora para casarse o firmar la unión civil (JD2a), o null si no han pedido hora.</summary>
+        public GameDate? WeddingDate { get; set; }
+
+        /// <summary>El régimen de bienes de su unión ("separacion"...), o null si no eligió (ver <see cref="Life.PropertyRegimeRules"/>).</summary>
+        public string? PropertyRegime { get; set; }
+
+        /// <summary>La plata que tenía el día que se unieron, en dinero del inicio: lo de antes no se reparte.</summary>
+        public decimal MoneyAtUnion { get; set; }
+
         /// <summary>
         /// Con cuál de sus papás vive este hijo después de que ellos se separaron (el
         /// cuidado personal), o null si todavía no se decidió o sus papás siguen juntos.

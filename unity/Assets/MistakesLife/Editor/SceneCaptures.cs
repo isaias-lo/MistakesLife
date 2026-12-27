@@ -9,6 +9,7 @@ using MistakesLife.Core.Events;
 using MistakesLife.Core.Game;
 using MistakesLife.Core.Presentation;
 using MistakesLife.Core.Scripting;
+using MistakesLife.Core.Store;
 using UnityEditor;
 using UnityEngine;
 
@@ -780,6 +781,7 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-diario.png"), news: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo.png"), chapter: true);
             count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu.png"));
+            count += MenuStore(content, folder, life);
             // Configuración (P3a): las cuatro pestañas de la carpeta, el sonido de cada app, Pausa y la primera vez.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion.png"), settings: 0);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor.png"), settings: 1);
@@ -2990,6 +2992,35 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>
+        /// La Tienda del menú (A "La repisa"): la repisa antes de comprar, las cinco fichas, el pago de prueba, la
+        /// boleta con el agradecimiento, el pago en espera, la repisa con lo comprado y Tus compras.
+        /// </summary>
+        private static int MenuStore(ContentDatabase content, string folder, LifePresenter life)
+        {
+            int count = 0;
+            void Shot(string name, StoreScreen.Page page, string product = StoreCatalog.Creator) =>
+                count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-tienda-" + name + ".png"), store: page, storeProduct: product);
+
+            var book = new PurchaseBook();
+            PurchaseStore.UseForCapture(book);
+            Shot("repisa", StoreScreen.Page.Shelf);
+            Shot("ficha-creador", StoreScreen.Page.Product);
+            Shot("ficha-pasado", StoreScreen.Page.Product, StoreCatalog.TimeMachine);
+            Shot("ficha-aliento", StoreScreen.Page.Product, StoreCatalog.SecondWind);
+            Shot("ficha-anuncios", StoreScreen.Page.Product, StoreCatalog.NoAds);
+            Shot("ficha-paises", StoreScreen.Page.Product, StoreCatalog.Countries);
+            Shot("pago", StoreScreen.Page.Pay);
+            book.Register("captura-1", StoreCatalog.Creator, "US$3,99", PurchaseState.Paid);
+            Shot("boleta", StoreScreen.Page.Receipt);
+            book.Register("captura-2", StoreCatalog.TimeMachine, "US$3,99", PurchaseState.Pending);
+            Shot("en-espera", StoreScreen.Page.Waiting, StoreCatalog.TimeMachine);
+            Shot("repisa-comprado", StoreScreen.Page.Shelf);
+            Shot("tus-compras", StoreScreen.Page.Purchases);
+            PurchaseStore.UseForCapture(null);
+            return count;
+        }
+
+        /// <summary>
         /// MiTubo parte 2 (tu canal y crear, paquete Creador de contenido): la misma vida compra el
         /// paquete. Abrir tu canal; el estudio en sus 5 pasos (categoría, la carta de idea, cómo lo
         /// haces, la miniatura, el título); ¡Subido!; y tu canal con sus videos un mes después.
@@ -5123,7 +5154,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0, string? family = null, int childName = 0)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0)
         {
             if (!_keepVitrina)
             {
@@ -5422,6 +5453,11 @@ namespace MistakesLife.Unity.Editor
                 if (childhood > 0)
                 {
                     screen.OpenChildhoodForCapture(childhood == 2);
+                }
+
+                if (store != null)
+                {
+                    screen.OpenStoreForCapture(store.Value, storeProduct);
                 }
 
                 if (firstTime > 0)

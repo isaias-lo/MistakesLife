@@ -23,8 +23,14 @@ namespace MistakesLife.Unity
     /// </summary>
     public static partial class MiTuboScreen
     {
-        /// <summary>Cuántas líneas del chat caben a la vez (las viejas van saliendo por arriba).</summary>
-        private const int ChatLines = 5;
+        /// <summary>Cuánto chat cabe a la vez sin tapar los botones, contado en líneas con caja (las viejas salen por arriba).</summary>
+        private const float ChatRoom = 4f;
+
+        /// <summary>El alto fijo del chat: así los botones no se mueven mientras llegan líneas.</summary>
+        private const float ChatHeight = 540f;
+
+        /// <summary>Desde cuántas letras una línea del chat ocupa dos renglones.</summary>
+        private const int LongLine = 38;
 
         /// <summary>Cada cuántos segundos llega una línea cuando el chat avanza solo.</summary>
         private const float ChatSeconds = 2.8f;
@@ -130,10 +136,37 @@ namespace MistakesLife.Unity
                 Muted(frame.Body, setup.AgeNote);
             }
 
+            // Empezar va arriba, a un toque: lo de abajo ya viene elegido y es para quien quiera cambiarlo.
+            string blocked = _liveRefusal.Length > 0 ? _liveRefusal : setup.Blocked;
+            _liveRefusal = string.Empty;
+            if (blocked.Length > 0)
+            {
+                // No se puede: el botón queda apagado con lo que falta, nunca desaparece.
+                RectTransform bad = Card(frame.Body, "Falta", Theme.MiTuboSoft, Theme.MiTuboBack, 24);
+                RectTransform row = Row(bad, "Fila", 16);
+                row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+                row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+                Icons.Place(row, "mitubo.candado", 44f, Theme.MiTuboMuted);
+                UiFactory.Label(row, blocked, TextSize.Body, Theme.MiTuboInk, FontStyles.Bold);
+            }
+            else
+            {
+                Big(frame.Body, "mitubo.cortos", presenter.Text("ui.mitubo.vivo.empezar"), () =>
+                {
+                    _liveRefusal = presenter.StartMiTuboLive(_liveDraft);
+                    _livePlaying = _liveRefusal.Length == 0;
+                    Sounds.Play(_livePlaying ? Sound.GoodNews : Sound.RedMark);
+                    frame.Changed();
+                    frame.Open(Page.Live, string.Empty);
+                });
+            }
+
+            Muted(frame.Body, setup.Cost);
+
             Kicker(frame.Body, presenter.Text("ui.mitubo.vivo.de_que"));
             RectTransform topics = Pieces.SideRow(frame.Body, TapHeight, 12);
             topics.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
-            foreach (MiTuboCategoryOptionView category in setup.Categories)
+            foreach (MiTuboCategoryOptionView category in setup.Categories.OrderByDescending(c => c.Id == setup.CategoryId))
             {
                 string id = category.Id;
                 Pill(topics, null, category.Name, id == setup.CategoryId, () => Prepared(frame, () => _liveDraft.CategoryId = id));
@@ -176,31 +209,6 @@ namespace MistakesLife.Unity
             Toggle(frame, setup.NotifyLabel, presenter.Text("ui.mitubo.vivo.avisar.nota"), _liveDraft.Notify, true, on => _liveDraft.Notify = on, Page.Live);
             Toggle(frame, presenter.Text("ui.mitubo.vivo.lento"), presenter.Text("ui.mitubo.vivo.lento.nota"), _liveDraft.SlowChat, true, on => _liveDraft.SlowChat = on, Page.Live);
 
-            string blocked = _liveRefusal.Length > 0 ? _liveRefusal : setup.Blocked;
-            _liveRefusal = string.Empty;
-            if (blocked.Length > 0)
-            {
-                // No se puede: el botón queda apagado con lo que falta, nunca desaparece.
-                RectTransform bad = Card(frame.Body, "Falta", Theme.MiTuboSoft, Theme.MiTuboBack, 24);
-                RectTransform row = Row(bad, "Fila", 16);
-                row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-                row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
-                Icons.Place(row, "mitubo.candado", 44f, Theme.MiTuboMuted);
-                UiFactory.Label(row, blocked, TextSize.Body, Theme.MiTuboInk, FontStyles.Bold);
-            }
-            else
-            {
-                Big(frame.Body, "mitubo.cortos", presenter.Text("ui.mitubo.vivo.empezar"), () =>
-                {
-                    _liveRefusal = presenter.StartMiTuboLive(_liveDraft);
-                    _livePlaying = _liveRefusal.Length == 0;
-                    Sounds.Play(_livePlaying ? Sound.GoodNews : Sound.RedMark);
-                    frame.Changed();
-                    frame.Open(Page.Live, string.Empty);
-                });
-            }
-
-            Muted(frame.Body, setup.Cost);
             Space(frame.Body, 30f);
         }
 
@@ -217,7 +225,7 @@ namespace MistakesLife.Unity
         private static void OnAir(Frame frame, MiTuboLiveView live)
         {
             LifePresenter presenter = frame.Presenter;
-            RectTransform thumb = OwnThumb(frame, frame.Body, live.CategoryId, live.Player!, live.Adult, 0, false, string.Empty, WideHeight * 0.72f, null);
+            RectTransform thumb = OwnThumb(frame, frame.Body, live.CategoryId, live.Player!, live.Adult, 0, false, string.Empty, WideHeight * 0.66f, null);
             Corner(thumb, presenter.Text("ui.mitubo.vivo.en_vivo") + " · " + live.Time, new Vector2(0f, 1f), new Vector2(14f, -14f), Theme.MiTuboAccent, Theme.MiTuboAccentInk);
             Corner(thumb, presenter.Text("ui.mitubo.vivo.viendo", live.Viewers), new Vector2(1f, 1f), new Vector2(-14f, -14f));
 
@@ -225,13 +233,13 @@ namespace MistakesLife.Unity
             Goal(goal, live.Goal + " · " + live.GoalProgress, live.GoalShare);
 
             RectTransform chat = UiFactory.Column(frame.Body, "Chat", 0, 12);
-            chat.gameObject.AddComponent<LayoutElement>().minHeight = 300f;
+            chat.gameObject.AddComponent<LayoutElement>().minHeight = ChatHeight;
             if (live.Lines.Count == 0)
             {
                 Muted(chat, presenter.Text("ui.mitubo.vivo.chat_vacio"));
             }
 
-            List<MiTuboLiveLineView> shown = live.Lines.Skip(Mathf.Max(0, live.Lines.Count - ChatLines)).ToList();
+            List<MiTuboLiveLineView> shown = LastLines(presenter, live);
             foreach (MiTuboLiveLineView line in shown)
             {
                 RectTransform drawn = ChatLine(frame, chat, line, live);
@@ -240,6 +248,9 @@ namespace MistakesLife.Unity
                     Moves.FadeIn(drawn.gameObject, 0.3f);
                 }
             }
+
+            // El alto que sobra se lo lleva un espacio vacío: si no, los avisos y la encuesta se estiran.
+            UiFactory.Child(chat, "Sobra").gameObject.AddComponent<LayoutElement>().flexibleHeight = 1000f;
 
             RectTransform actions = Pieces.SideRow(frame.Body, TapHeight, 12);
             actions.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
@@ -361,16 +372,40 @@ namespace MistakesLife.Unity
                 });
         }
 
+        /// <summary>Las últimas líneas que caben: la encuesta ocupa como dos, un aviso menos que una.</summary>
+        private static List<MiTuboLiveLineView> LastLines(LifePresenter presenter, MiTuboLiveView live)
+        {
+            var shown = new List<MiTuboLiveLineView>();
+            float used = 0f;
+            for (int i = live.Lines.Count - 1; i >= 0; i--)
+            {
+                MiTuboLiveLineView line = live.Lines[i];
+                float room = IsPoll(presenter, line, live) ? 2f : line.Kind == MiTuboLiveRules.LineNote ? 0.7f : 1f;
+                used += room + (line.Text.Length > LongLine ? 0.4f : 0f);
+                if (used > ChatRoom && shown.Count > 0)
+                {
+                    break;
+                }
+
+                shown.Insert(0, line);
+            }
+
+            return shown;
+        }
+
+        /// <summary>Si esa línea es la encuesta (se dibuja con sus barras).</summary>
+        private static bool IsPoll(LifePresenter presenter, MiTuboLiveLineView line, MiTuboLiveView live) =>
+            line.Kind == MiTuboLiveRules.LineNote && live.Poll.Count == 2 && line.Text == presenter.Text("mitubo.vivo.nota.encuesta");
+
         /// <summary>
         /// Una línea del chat, cada tipo con su forma: tu gente con su cara, un desconocido con su
         /// inicial, un aporte en amarillo con su monto, el canal que te manda gente con su "+42", lo
-        /// feo con ⚠, lo tuyo a la derecha y los avisos de la app en su caja (la encuesta con barras).
+        /// feo con ▲, lo tuyo a la derecha y los avisos de la app en su caja (la encuesta con barras).
         /// </summary>
         private static RectTransform ChatLine(Frame frame, RectTransform parent, MiTuboLiveLineView line, MiTuboLiveView live)
         {
             LifePresenter presenter = frame.Presenter;
-            bool poll = line.Kind == MiTuboLiveRules.LineNote && live.Poll.Count == 2 && line.Text == presenter.Text("mitubo.vivo.nota.encuesta");
-            if (poll)
+            if (IsPoll(presenter, line, live))
             {
                 RectTransform vote = Card(parent, "Encuesta", Theme.MiTuboAccent, Theme.MiTuboCard, 20);
                 UiFactory.Label(vote, line.Text, TextSize.Body, Theme.MiTuboInk, FontStyles.Bold);
@@ -409,7 +444,7 @@ namespace MistakesLife.Unity
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             string who = line.Relation.Length > 0 ? line.Author + " (" + line.Relation + ")" : line.Author;
             UiFactory.Label(text, who, TextSize.Note, boxed ? ink : Theme.MiTuboMuted, FontStyles.Bold);
-            UiFactory.Label(text, (line.Kind == MiTuboLiveRules.LineTroll ? "⚠ " : string.Empty) + line.Text, TextSize.Body, ink);
+            UiFactory.Label(text, (line.Kind == MiTuboLiveRules.LineTroll ? "▲ " : string.Empty) + line.Text, TextSize.Body, ink);
             if (line.Amount.Length > 0)
             {
                 TextMeshProUGUI amount = UiFactory.Label(row, line.Amount, TextSize.Emphasis, ink, FontStyles.Bold, Face.Mono);

@@ -1899,6 +1899,43 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// Parejas a las que les piden matrimonio en cada lugar, con quien quiere mucho, a medias y poco (JD2a):
+        /// en vidas al azar casi nadie se lo pide a quien le va a decir que no.
+        /// </summary>
+        public static HashSet<string> ProposalEvents(ContentDatabase content)
+        {
+            var seen = new HashSet<string>();
+            foreach (int feeling in new[] { 95, 65, 25 })
+            {
+                foreach (int place in new[] { 0, 1, 2 })
+                {
+                    var session = new LifeSession(content, 5, "pais.chile");
+                    session.TimeMachine.Enabled = false;
+                    World world = session.World;
+                    new Simulation.WeekCycle().AdvanceWeeks(world, 30 * GameDate.WeeksPerYear);
+                    Character player = world.Player;
+                    player.Money = 1_000_000_000;
+                    Character partner = FamilyFactory.CreateStranger(world, content, player);
+                    CoupleRules.StartDating(world, player, partner);
+                    CoupleRules.SetStage(world, player, CoupleStage.LivingTogether);
+                    Relationship feels = RelationshipRules.Feelings(world, partner, player);
+                    feels.Affection = feeling;
+                    feels.Trust = feeling;
+                    feels.Resentment = 0;
+                    int before = world.EventHistory.Count;
+                    session.Request("evento.pareja.pedir_matrimonio", partner.Id);
+                    session.Choose(place); // dónde
+                    session.Choose(0); // sin anillo
+                    session.Choose(0); // a solas
+                    session.Choose(0); // lo que haces con la respuesta
+                    seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+                }
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Parejas del mismo sexo de 32 años que buscan un hijo (D8-5b-2): dos mamás eligen quién lo lleva y van
         /// a la clínica con donante; dos papás se enteran de que en Chile solo pueden adoptar.
         /// </summary>

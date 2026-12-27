@@ -438,8 +438,11 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>Un precio: con dos decimales si es menor que mil pesos (como se transa), sin decimales si es mayor.</summary>
-        private string MercadoPrice(decimal price) =>
-            string.Format(CultureInfo.InvariantCulture, T("ui.dinero"), MercadoNumber(price, price < 1000 ? 2 : 0));
+        private string MercadoPrice(decimal price)
+        {
+            decimal current = InCurrency(price);
+            return string.Format(CultureInfo.InvariantCulture, T("ui.dinero"), MercadoNumber(current, current < 1000 ? 2 : 0));
+        }
 
         private string MercadoNumber(decimal number, int decimals)
         {

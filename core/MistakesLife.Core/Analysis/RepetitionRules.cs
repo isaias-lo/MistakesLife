@@ -26,7 +26,7 @@ namespace MistakesLife.Core.Analysis
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (EventRecord record in lived)
             {
-                if (!content.TryGetEvent(record.EventId, out EventDefinition? definition) || definition!.OnRequest != null || definition.OnPlayerDate)
+                if (!content.TryGetEvent(record.EventId, out EventDefinition? definition) || definition!.OnRequest != null || definition.FollowsAnother || definition.OnPlayerDate)
                 {
                     continue;
                 }

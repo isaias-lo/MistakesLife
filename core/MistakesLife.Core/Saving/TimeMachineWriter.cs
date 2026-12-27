@@ -12,6 +12,7 @@ namespace MistakesLife.Core.Saving
         public static TimeMachineData Write(TimeMachine machine) => new TimeMachineData
         {
             Charges = machine.Charges,
+            Refilled = machine.RefilledThisGeneration,
             Enabled = machine.Enabled,
             NextSnapshotId = machine.NextSnapshotId,
             UsedStages = machine.UsedStages.OrderBy(s => s, System.StringComparer.Ordinal).ToList(),

@@ -168,16 +168,24 @@ namespace MistakesLife.Core.Presentation
             };
         }
 
-        private string SupportRequirement(World world, Character player, MiTuboStudio studio) =>
-            Text(
-                "ui.mitubo.vivo.aportes_piden",
-                MiTuboRules.PaymentAge,
-                BigNumber(studio.Subscribers),
-                BigNumber(MiTuboLiveRules.SupportSubscribers),
-                MiTuboLiveRules.RecentUploads(world, studio),
-                MiTuboLiveRules.SupportUploads,
-                BigNumber(MiTuboStudioRules.YearHours(world, studio)),
-                BigNumber(MiTuboLiveRules.SupportHours));
+        /// <summary>Lo que falta para recibir aportes: solo lo que todavía no cumples, con cuánto llevas.</summary>
+        private string SupportRequirement(World world, Character player, MiTuboStudio studio)
+        {
+            var missing = new List<string>();
+            void Need(string key, int have, int need)
+            {
+                if (have < need)
+                {
+                    missing.Add(Text("ui.mitubo.vivo.aportes_falta." + key, BigNumber(need), BigNumber(have)));
+                }
+            }
+
+            Need("edad", player.AgeInYears(world.Date), MiTuboRules.PaymentAge);
+            Need("suscriptores", studio.Subscribers, MiTuboLiveRules.SupportSubscribers);
+            Need("videos", MiTuboLiveRules.RecentUploads(world, studio), MiTuboLiveRules.SupportUploads);
+            Need("horas", MiTuboStudioRules.YearHours(world, studio), MiTuboLiveRules.SupportHours);
+            return Text("ui.mitubo.vivo.aportes_falta", string.Join(" · ", missing));
+        }
 
         private MiTuboLiveLineView LiveLine(World world, Character player, MiTuboLiveLine line)
         {

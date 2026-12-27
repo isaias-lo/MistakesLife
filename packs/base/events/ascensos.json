@@ -41,6 +41,7 @@
     "opciones": [
       {
         "texto": "opcion.mala_racha_trabajo.esforzarse",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno += 12",
@@ -51,6 +52,7 @@
       },
       {
         "texto": "opcion.mala_racha_trabajo.pedir_ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
@@ -61,6 +63,7 @@
       },
       {
         "texto": "opcion.mala_racha_trabajo.seguir",
+        "icono": "🤷",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "jugador.desempeno -= 3",

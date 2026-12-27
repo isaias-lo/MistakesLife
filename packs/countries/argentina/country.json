@@ -132,6 +132,7 @@
   "economia": {
     "inflacion": {
       "regimen_inicial": "economia.inflacion.alta",
+      "quitar_ceros": { "ceros": 3, "al_llegar": 100, "diario": "diario.argentina.quitan_ceros" },
       "regimenes": [
         { "id": "economia.inflacion.estable", "anual_min": 0.05, "anual_max": 0.15, "variacion_mensual": 0.004,
           "cambio_anual": { "economia.inflacion.alta": 0.3 } },
