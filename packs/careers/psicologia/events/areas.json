@@ -163,6 +163,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.lista_despidos.negarse",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.desempeno -= 4",
@@ -171,6 +172,7 @@
       },
       {
         "texto": "opcion.psicologia.lista_despidos.hacerlo",
+        "icono": "📋",
         "tendencia": "10 + (100 - jugador.amabilidad) / 2",
         "efectos": [
           "jugador.desempeno += 5",

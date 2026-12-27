@@ -389,7 +389,7 @@ Una pantalla de la tienda desde el menú inicial y desde Configuración, con lo 
 - **Un precio y listo (16):** sin monedas inventadas, precios tachados ni cuentas regresivas.
 - **Sin internet, lo comprado sigue abierto (17):** el cuaderno de compras vive en el celular (`PurchaseBook`).
 - **Pago en espera:** no se abre nada hasta que Google confirma la plata, y el juego lo dice.
-- **No se vende lo que no está completo.** El Creador no se vende hasta que MiTubo tenga directos, marcas y Fama (`StoreProductStatus`). Segundo aliento y Sin anuncios se ven en la repisa con lo que les falta.
+- **No se vende lo que no está completo.** El Creador no se vende hasta que MiTubo tenga marcas y Fama; los directos ya están (`StoreProductStatus`). Segundo aliento y Sin anuncios se ven en la repisa con lo que les falta.
 
 **Cómo está hoy:** la pantalla está lista, pero **nadie puede pagar todavía**. El APK de prueba vende de mentira, sin cobrar, para probar todo el camino; el armado para Google Play tiene la Tienda cerrada hasta P8 (cobro de Google con verificación en el servidor). Queda pendiente, con P7 y P8, quitar la carga gratis con que parte cada vida y reemplazarla por la prueba única de la primera muerte (decisión 8).
 

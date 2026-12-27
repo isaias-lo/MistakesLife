@@ -167,6 +167,7 @@
     "opciones": [
       {
         "texto": "opcion.reparar_grietas.arreglar",
+        "icono": "🔨",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.dinero -= precio(350000)",
@@ -177,6 +178,7 @@
       },
       {
         "texto": "opcion.reparar_grietas.seguir",
+        "icono": "🏠",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad -= 1"

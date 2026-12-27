@@ -574,6 +574,7 @@
     "opciones": [
       {
         "texto": "opcion.centro.plata_descubierta.devolver",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.felicidad -= 3",
@@ -582,6 +583,7 @@
       },
       {
         "texto": "opcion.centro.plata_descubierta.negar",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad -= 4",

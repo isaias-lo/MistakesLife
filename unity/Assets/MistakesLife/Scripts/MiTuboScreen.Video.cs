@@ -103,19 +103,18 @@ namespace MistakesLife.Unity
                 Nobody(frame, page, channel.Me, key);
             }
 
-            RectTransform tabs = Row(frame.Body, "Pestañas", 14);
-            tabs.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            RectTransform tabs = Row(frame.Body, "Pestañas", 0);
             if (_scrollWanted == "pestanas")
             {
                 _scrollTarget = tabs;
             }
 
-            Pill(tabs, null, presenter.Text("ui.mitubo.tv.comentarios", page.Comments.ToString("N0", Culture)), _videoTab == TabComments, () =>
+            Tab(tabs, presenter.Text("ui.mitubo.tv.comentarios", page.Comments.ToString("N0", Culture)), _videoTab == TabComments, () =>
             {
                 _videoTab = TabComments;
                 frame.Open(Page.MyVideo, key);
             });
-            Pill(tabs, null, presenter.Text("ui.mitubo.tv.estadisticas"), _videoTab == TabStats, () =>
+            Tab(tabs, presenter.Text("ui.mitubo.tv.estadisticas"), _videoTab == TabStats, () =>
             {
                 _videoTab = TabStats;
                 frame.Open(Page.MyVideo, key);
@@ -153,6 +152,32 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Una pestaña: su nombre y una raya abajo, gruesa y de color en la abierta (distinta de los filtros, que son pastillas).</summary>
+        private static void Tab(RectTransform row, string text, bool on, UnityEngine.Events.UnityAction onClick)
+        {
+            Button tap = TapArea(row, text, onClick);
+            LayoutElement size = tap.GetComponent<LayoutElement>();
+            size.minWidth = 0f;
+            size.preferredWidth = 1f;
+            size.flexibleWidth = 1f;
+            VerticalLayoutGroup column = tap.gameObject.AddComponent<VerticalLayoutGroup>();
+            column.childAlignment = TextAnchor.LowerCenter;
+            column.spacing = 18;
+            column.childControlWidth = true;
+            column.childControlHeight = true;
+            column.childForceExpandWidth = true;
+            column.childForceExpandHeight = false;
+            TextMeshProUGUI label = UiFactory.Label(tap.transform, text, TextSize.Body, on ? Theme.MiTuboInk : Theme.MiTuboMuted, on ? FontStyles.Bold : FontStyles.Normal);
+            label.alignment = TextAlignmentOptions.Bottom;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            RectTransform line = UiFactory.Child(tap.transform, "Raya");
+            Image image = line.gameObject.AddComponent<Image>();
+            image.color = on ? Theme.MiTuboAccent : Theme.MiTuboSoft;
+            image.raycastTarget = false;
+            LayoutElement lineSize = line.gameObject.AddComponent<LayoutElement>();
+            lineSize.minHeight = lineSize.preferredHeight = on ? 8f : 4f;
+        }
+
         /// <summary>El contador: VISTAS en grande, y abajo me gusta, comentarios y suscriptores que trajo; y cómo va contra lo normal.</summary>
         private static void Counter(Frame frame, MiTuboVideoPageView page)
         {
@@ -176,10 +201,17 @@ namespace MistakesLife.Unity
         /// <summary>"▲ 2,3 × lo normal" en verde, "▼" en rojo o la nota del primer video (la flecha va escrita: nunca solo el color).</summary>
         private static void Versus(RectTransform parent, MiTuboStatsView stats)
         {
+            if (stats.Better == null)
+            {
+                // Sin nada con qué comparar (o igual que siempre) es una nota, no una marca.
+                Muted(parent, stats.VersusNormal);
+                return;
+            }
+
             RectTransform row = Row(parent, "Contra lo normal", 0);
             row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-            Color back = stats.Better == true ? Theme.MiTuboGood : stats.Better == false ? Theme.MiTuboBad : Theme.MiTuboSoft;
-            Color ink = stats.Better == true ? Theme.MiTuboGoodInk : stats.Better == false ? Theme.MiTuboBadInk : Theme.MiTuboInk;
+            Color back = stats.Better == true ? Theme.MiTuboGood : Theme.MiTuboBad;
+            Color ink = stats.Better == true ? Theme.MiTuboGoodInk : Theme.MiTuboBadInk;
             Pieces.MomentTag(row, stats.VersusNormal, back, ink);
         }
 
@@ -270,20 +302,20 @@ namespace MistakesLife.Unity
             RectTransform actions = UiFactory.Column(card, "Qué hacer", 0, 10);
             if (page.ShareTo.Count > 0)
             {
-                Pill(actions, "mitubo.compartir", presenter.Text("ui.mitubo.tv.compartir"), _videoPanel == "compartir", () =>
+                Stretch(Pill(actions, "mitubo.compartir", presenter.Text("ui.mitubo.tv.compartir"), _videoPanel == "compartir", () =>
                 {
                     _videoPanel = _videoPanel == "compartir" ? string.Empty : "compartir";
                     frame.Open(Page.MyVideo, key);
-                });
+                }).transform);
             }
 
             if (page.CanChangeThumbnail)
             {
-                Pill(actions, "mitubo.crear", presenter.Text("ui.mitubo.tv.miniatura"), _videoPanel == "miniatura", () =>
+                Stretch(Pill(actions, "mitubo.crear", presenter.Text("ui.mitubo.tv.miniatura"), _videoPanel == "miniatura", () =>
                 {
                     _videoPanel = _videoPanel == "miniatura" ? string.Empty : "miniatura";
                     frame.Open(Page.MyVideo, key);
-                });
+                }).transform);
             }
 
             if (_answer.Length > 0)
@@ -334,7 +366,7 @@ namespace MistakesLife.Unity
             {
                 int chosen = style;
                 bool now = page.Card.Thumbnail == style;
-                RectTransform box = Pieces.MomentBox(card, Theme.MiTuboCard, now ? Theme.MiTuboAccent : Theme.MiTuboSoft);
+                RectTransform box = Box(card, Theme.MiTuboCard, now ? Theme.MiTuboAccent : Theme.MiTuboSoft);
                 RectTransform row = Row(box, "Fila", 20);
                 HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
                 layout.childForceExpandWidth = false;
@@ -527,10 +559,49 @@ namespace MistakesLife.Unity
         private static void OpenCommentCard(Frame frame, MiTuboVideoPageView page, MiTuboOwnCommentView comment, string key)
         {
             LifePresenter presenter = frame.Presenter;
+            DecisionCard(
+                frame,
+                presenter.Text(comment.ToReview ? "ui.mitubo.tv.carta_revisar" : "ui.mitubo.tv.carta_responder"),
+                saidRow =>
+                {
+                    if (comment.Icon.Length > 0)
+                    {
+                        Pieces.IconTile(saidRow, comment.Icon, 88f, Theme.MiTuboSoft);
+                    }
+                    else
+                    {
+                        Avatar(frame, saidRow, comment.Figure, comment.Author.TrimStart('@'), 88f);
+                    }
+                },
+                comment.Relation.Length > 0 ? comment.Author + " (" + comment.Relation + ")" : comment.Author,
+                comment.Text,
+                comment.ToReview,
+                comment.Options,
+                () => _cardComment = -1,
+                choice =>
+                {
+                    presenter.ModerateMiTuboComment(page.Index, comment.Index, choice);
+                    _cardComment = -1;
+                    frame.Changed();
+                    frame.Open(Page.MyVideo, key);
+                });
+        }
+
+        /// <summary>
+        /// La carta de decisión de MiTubo (comentarios y directo): fondo oscurecido y bloqueado, el
+        /// logo, quién dijo qué con su cara, las opciones en cajas con lo bueno y lo malo (la que
+        /// conviene con su franja, sin palabras), el dado (marca una; confirmas tú) y Confirmar. Con
+        /// <paramref name="back"/> en null no se puede dejar para después.
+        /// </summary>
+        private static void DecisionCard(Frame frame, string kicker, System.Action<RectTransform> face, string author, string said, bool bad,
+            IReadOnlyList<MiTuboReplyOptionView> options, System.Action? back, System.Action<string> confirm)
+        {
+            LifePresenter presenter = frame.Presenter;
+            void Again() => DecisionCard(frame, kicker, face, author, said, bad, options, back, confirm);
             CloseCard();
             Canvas? canvas = frame.Body.GetComponentInParent<Canvas>();
             Transform root = canvas != null ? canvas.rootCanvas.transform : frame.Body.root;
-            _shade = UiFactory.Overlay(root, "MiTubo · carta del comentario", Theme.MomentShade);
+            _shade = UiFactory.Overlay(root, "MiTubo · carta", Theme.MomentShade);
             VerticalLayoutGroup shadeLayout = _shade.gameObject.AddComponent<VerticalLayoutGroup>();
             shadeLayout.childControlWidth = true;
             shadeLayout.childControlHeight = true;
@@ -547,32 +618,24 @@ namespace MistakesLife.Unity
             topLayout.childForceExpandWidth = false;
             topLayout.childAlignment = TextAnchor.MiddleLeft;
             Pieces.AppLogo(top, "mitubo", 64f);
-            Kicker(top, presenter.Text(comment.ToReview ? "ui.mitubo.tv.carta_revisar" : "ui.mitubo.tv.carta_responder"));
+            Kicker(top, kicker);
 
-            RectTransform said = Pieces.MomentBox(card, Theme.MiTuboBack, comment.ToReview ? Theme.MiTuboBadInk : Theme.MiTuboSoft);
-            RectTransform saidRow = Row(said, "Quién", 16);
+            RectTransform saidBox = Box(card, Theme.MiTuboBack, bad ? Theme.MiTuboBadInk : Theme.MiTuboSoft);
+            RectTransform saidRow = Row(saidBox, "Quién", 16);
             HorizontalLayoutGroup saidLayout = saidRow.GetComponent<HorizontalLayoutGroup>();
             saidLayout.childForceExpandWidth = false;
             saidLayout.childAlignment = TextAnchor.UpperLeft;
-            if (comment.Icon.Length > 0)
-            {
-                Pieces.IconTile(saidRow, comment.Icon, 88f, Theme.MiTuboSoft);
-            }
-            else
-            {
-                Avatar(frame, saidRow, comment.Figure, comment.Author.TrimStart('@'), 88f);
-            }
-
+            face(saidRow);
             RectTransform saidText = UiFactory.Column(saidRow, "Texto", 0, 4);
             saidText.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(saidText, comment.Relation.Length > 0 ? comment.Author + " (" + comment.Relation + ")" : comment.Author, TextSize.Note, Theme.MiTuboInk, FontStyles.Bold);
-            UiFactory.Label(saidText, "“" + comment.Text + "”", TextSize.Emphasis, comment.ToReview ? Theme.MiTuboBadInk : Theme.MiTuboInk);
+            UiFactory.Label(saidText, author, TextSize.Note, Theme.MiTuboInk, FontStyles.Bold);
+            UiFactory.Label(saidText, "“" + said + "”", TextSize.Emphasis, bad ? Theme.MiTuboBadInk : Theme.MiTuboInk);
 
             UiFactory.Label(card, presenter.Text("ui.mitubo.tv.que_haces"), TextSize.Title, Theme.MiTuboInk, FontStyles.Normal, Face.Title);
-            foreach (MiTuboReplyOptionView option in comment.Options)
+            foreach (MiTuboReplyOptionView option in options)
             {
                 bool chosen = option.Id == _cardChoice;
-                RectTransform box = Pieces.MomentBox(card, Theme.MiTuboCard, chosen ? Theme.MiTuboAccent : Theme.MiTuboSoft, option.Recommended ? Theme.MiTuboAccent : (Color?)null);
+                RectTransform box = Box(card, Theme.MiTuboCard, chosen ? Theme.MiTuboAccent : Theme.MiTuboSoft, option.Recommended ? Theme.MiTuboAccent : (Color?)null);
                 RectTransform head = Row(box, "Cabeza", 14);
                 HorizontalLayoutGroup headLayout = head.GetComponent<HorizontalLayoutGroup>();
                 headLayout.childForceExpandWidth = false;
@@ -585,25 +648,28 @@ namespace MistakesLife.Unity
                 {
                     _cardChoice = id;
                     Sounds.Play(Sound.PencilTap);
-                    OpenCommentCard(frame, page, comment, key);
+                    Again();
                 });
             }
 
             Pieces.DiceButton(card, presenter.Text("ui.mitubo.al_azar"), () =>
             {
                 // El dado marca una opción al azar: confirmas tú.
-                List<MiTuboReplyOptionView> others = comment.Options.Where(o => o.Id != _cardChoice).ToList();
+                List<MiTuboReplyOptionView> others = options.Where(o => o.Id != _cardChoice).ToList();
                 _cardChoice = others[Random.Range(0, others.Count)].Id;
-                OpenCommentCard(frame, page, comment, key);
+                Again();
             });
 
             RectTransform buttons = Row(card, "Botones", 22);
-            Outlined(buttons, presenter.Text("ui.mitubo.tv.volver"), null, Theme.MiTuboSoft, Theme.MiTuboCard, Theme.MiTuboInk, Border, 40f, 30, true, () =>
+            if (back != null)
             {
-                _cardComment = -1;
-                CloseCard();
-            }).GetComponent<LayoutElement>().flexibleWidth = 1;
-            Stretch(buttons.GetChild(buttons.childCount - 1));
+                Stretch(Outlined(buttons, presenter.Text("ui.mitubo.tv.volver"), null, Theme.MiTuboSoft, Theme.MiTuboCard, Theme.MiTuboInk, Border, 40f, 30, true, () =>
+                {
+                    back();
+                    CloseCard();
+                }).transform);
+            }
+
             bool ready = _cardChoice.Length > 0;
             Outlined(buttons, presenter.Text("ui.mitubo.tv.confirmar"), null, ready ? Theme.MiTuboAccent : Theme.MiTuboSoft, ready ? Theme.MiTuboAccent : Theme.MiTuboBack,
                 ready ? Theme.MiTuboAccentInk : Theme.MiTuboMuted, Border, 40f, 30, true, () =>
@@ -613,25 +679,27 @@ namespace MistakesLife.Unity
                         return;
                     }
 
-                    presenter.ModerateMiTuboComment(page.Index, comment.Index, _cardChoice);
-                    Sounds.Play(Sound.Approved);
-                    _cardComment = -1;
+                    string choice = _cardChoice;
                     _cardChoice = string.Empty;
+                    Sounds.Play(Sound.Approved);
                     CloseCard();
-                    frame.Changed();
-                    frame.Open(Page.MyVideo, key);
+                    confirm(choice);
                 }).GetComponent<LayoutElement>().flexibleWidth = 1;
             Stretch(buttons.GetChild(buttons.childCount - 1));
             Moves.FadeIn(card.parent.gameObject, 0.25f);
         }
 
-        /// <summary>Que el borde de un botón con borde llene todo su ancho (como el botón grande).</summary>
+        /// <summary>Un botón a todo el ancho que le toca, con cuerpo: todos los botones grandes de MiTubo miden lo mismo.</summary>
         private static void Stretch(Transform button)
         {
+            button.GetComponent<LayoutElement>().flexibleWidth = 1;
             Transform edge = button.GetChild(0);
             edge.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             edge.GetChild(0).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            edge.GetChild(0).GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+            HorizontalLayoutGroup inside = edge.GetChild(0).GetComponent<HorizontalLayoutGroup>();
+            inside.childAlignment = TextAnchor.MiddleCenter;
+            // Más alto por dentro: un botón ancho y bajo se ve flaco.
+            inside.padding.top = inside.padding.bottom = 24;
             button.GetComponent<VerticalLayoutGroup>().childForceExpandWidth = true;
         }
 

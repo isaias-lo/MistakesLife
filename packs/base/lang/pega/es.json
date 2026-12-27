@@ -78,6 +78,7 @@
   "diario.pega.llamado": "Me llamaron la atención en la pega. Me dolió, pero tenía razón.",
   "evento.pega.llamado": "{persona} te pide que pases a su oficina y cierra la puerta: \"Te quiero hablar de cómo vas. Esto no puede seguir así\".",
   "opcion.pega.llamado.escuchar": "Escuchar, reconocer lo que es cierto y proponer cómo mejorar",
+  "opcion.pega.llamado.escuchar.corta": "Escuchar y proponer cómo mejorar",
   "opcion.pega.llamado.defender": "Defenderte: nadie te explicó bien qué hacer",
   "opcion.pega.llamado.callar": "Decir que sí a todo y salir rápido",
   "evento.pega.se_va": "{persona} te cuenta antes que a nadie que le salió algo mejor y se va a fin de mes. \"Si sale algo allá, te aviso\".",

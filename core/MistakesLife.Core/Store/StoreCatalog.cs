@@ -30,7 +30,7 @@ namespace MistakesLife.Core.Store
         /// <summary>Lo de la repisa, de arriba abajo.</summary>
         public static readonly IReadOnlyList<StoreProduct> All = new[]
         {
-            // No se vende hasta que MiTubo tenga directos, marcas y Fama, porque su ficha los promete (acuerdo del 26-12-2026).
+            // No se vende hasta que MiTubo tenga marcas y Fama, porque su ficha los promete (acuerdo del 26-12-2026).
             new StoreProduct(Creator, "ui.tienda.creador", StoreProductKind.Permanent, 3.99m, StoreProductStatus.Partial),
             new StoreProduct(TimeMachine, "ui.tienda.pasado", StoreProductKind.Permanent, 3.99m, StoreProductStatus.Ready),
             new StoreProduct(SecondWind, "ui.tienda.aliento", StoreProductKind.Consumable, 0.99m, StoreProductStatus.NotBuilt),

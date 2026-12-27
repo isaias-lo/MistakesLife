@@ -12,5 +12,9 @@ namespace MistakesLife.Core.Content
         /// <summary>Los montos del botón Apoyar, de menor a mayor.</summary>
         [JsonProperty("aportes")]
         public List<decimal> Supports { get; set; } = new List<decimal>();
+
+        /// <summary>Lo que cuesta un micrófono para grabar y transmitir (la meta de aportes del directo).</summary>
+        [JsonProperty("microfono")]
+        public decimal Microphone { get; set; }
     }
 }
