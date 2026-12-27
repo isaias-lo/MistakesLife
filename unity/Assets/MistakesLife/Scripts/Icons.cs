@@ -117,6 +117,27 @@ namespace MistakesLife.Unity
         /// <summary>La música apagada: las notas tachadas.</summary>
         public const string MusicOff = "musica_no";
 
+        /// <summary>Los efectos de sonido: un parlante con sus ondas.</summary>
+        public const string Sound = "sonido";
+
+        /// <summary>Los efectos apagados: el parlante tachado.</summary>
+        public const string SoundOff = "sonido_no";
+
+        /// <summary>La vibración: un celular que tiembla.</summary>
+        public const string Vibration = "vibracion";
+
+        /// <summary>El modo claro: un sol.</summary>
+        public const string Sun = "sol";
+
+        /// <summary>El modo oscuro: una luna.</summary>
+        public const string Moon = "luna";
+
+        /// <summary>Ver y oír mejor: un ojo.</summary>
+        public const string Eye = "ojo";
+
+        /// <summary>Lo que te detiene el tiempo: un cronómetro.</summary>
+        public const string Stopwatch = "cronometro";
+
         /// <summary>
         /// El dibujo de un ícono, por su nombre. Los de las barras son "barra." más el id de la
         /// barra ("barra.felicidad", "barra.salud", "barra.inteligencia", "barra.apariencia",
@@ -210,6 +231,21 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M9 17.5V6l10-2v11.5").StrokeCircle(6.8f, 17.5f, 2.2f).StrokeCircle(16.8f, 15.5f, 2.2f);
                 case MusicOff:
                     return new VectorIcon().Stroke("M9 17.5V6l10-2v11.5").StrokeCircle(6.8f, 17.5f, 2.2f).StrokeCircle(16.8f, 15.5f, 2.2f).Stroke("M4 4l16 16", 2.4f);
+                case Sound:
+                    return new VectorIcon().Stroke("M4 9.5v5h3.5l4.5 4v-13l-4.5 4z").Stroke("M15.5 9.5a4 4 0 0 1 0 5").Stroke("M18 7a7.5 7.5 0 0 1 0 10");
+                case SoundOff:
+                    return new VectorIcon().Stroke("M4 9.5v5h3.5l4.5 4v-13l-4.5 4z").Stroke("M15.5 9.5l5 5", 2.2f).Stroke("M20.5 9.5l-5 5", 2.2f);
+                case Vibration:
+                    return new VectorIcon().StrokeRect(8f, 4f, 8f, 16f, 1.8f).Stroke("M5 8.5v7").Stroke("M19 8.5v7").Stroke("M2.3 10.5v3").Stroke("M21.7 10.5v3");
+                case Sun:
+                    return new VectorIcon().StrokeCircle(12f, 12f, 4f).Stroke("M12 2.8v2.4").Stroke("M12 18.8v2.4").Stroke("M2.8 12h2.4").Stroke("M18.8 12h2.4")
+                        .Stroke("M5.5 5.5l1.7 1.7").Stroke("M16.8 16.8l1.7 1.7").Stroke("M18.5 5.5l-1.7 1.7").Stroke("M7.2 16.8l-1.7 1.7");
+                case Moon:
+                    return new VectorIcon().Stroke("M19.5 14.5a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z");
+                case Eye:
+                    return new VectorIcon().Stroke("M2.5 12c2.5-4.3 5.8-6.5 9.5-6.5s7 2.2 9.5 6.5c-2.5 4.3-5.8 6.5-9.5 6.5s-7-2.2-9.5-6.5z").StrokeCircle(12f, 12f, 3f);
+                case Stopwatch:
+                    return new VectorIcon().StrokeCircle(12f, 13.5f, 7.5f).Stroke("M12 13.5V9").Stroke("M9.5 2.8h5").Stroke("M12 2.8V6").Stroke("M18 6.5l1.5 1.5");
                 case Dice:
                     return new VectorIcon().StrokeRect(4f, 4f, 16f, 16f, 3f, 2f)
                         .FillCircle(9f, 9f, 1.3f).FillCircle(15f, 15f, 1.3f).FillCircle(15f, 9f, 1.3f).FillCircle(9f, 15f, 1.3f);

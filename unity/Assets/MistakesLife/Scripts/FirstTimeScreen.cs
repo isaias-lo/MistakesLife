@@ -102,8 +102,10 @@ namespace MistakesLife.Unity
                 RectTransform choices = Pair(later);
                 Pieces.Button(choices, Text("ui.primera.me_equivoque"), ButtonKind.Secondary, () => Show(2));
                 Pieces.Button(choices, Text("ui.primera.salir"), ButtonKind.Primary, Application.Quit);
+                Pieces.SameWidth(choices);
             });
             Pieces.Button(row, Text("ui.primera.edad_si"), ButtonKind.Primary, () => Show(3));
+            Pieces.SameWidth(row);
         }
 
         /// <summary>¿Cómo lees mejor? Una frase del juego y los tres tamaños, con la letra en vivo.</summary>

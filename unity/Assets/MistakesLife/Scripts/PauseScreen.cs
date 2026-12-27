@@ -215,9 +215,9 @@ namespace MistakesLife.Unity
 
         private void QuickSwitch(RectTransform parent, string title, bool on, LifePresenter presenter, Action<bool> changed)
         {
-            RectTransform box = UiFactory.Column(parent, title, 32, 20, Theme.Paper);
+            RectTransform box = UiFactory.Column(parent, title, 32, 20, Theme.Card);
             box.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(box, title, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+            UiFactory.Label(box, title, TextSize.Body, Theme.Ink, FontStyles.Bold);
             RectTransform line = Row(box, "Interruptor", 0);
             Pieces.SettingSwitch(line, on, presenter.Text("ui.config.si"), presenter.Text("ui.config.no"), value =>
             {
