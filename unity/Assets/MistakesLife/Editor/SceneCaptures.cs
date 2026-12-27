@@ -1894,7 +1894,15 @@ namespace MistakesLife.Unity.Editor
                 }
             }
 
-            if (LiveUntil(life, content, "carrera.software.", 20) && life.Phase == LifePhase.Living && life.StudyPlan() != null)
+            // No todas las vidas llegan a la universidad: se busca la primera que a los 20 estudie una carrera.
+            bool atUniversity = false;
+            for (ulong seed = 1; seed <= 8 && !atUniversity; seed++)
+            {
+                life = seed == 1 ? life : new LifePresenter(new LifeSession(content, seed, "pais.chile"));
+                atUniversity = LiveUntil(life, content, "carrera.software.", 20) && Settle(life, content, "carrera.software.") && life.StudyPlan() != null;
+            }
+
+            if (atUniversity)
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-libreta-u.png"), studies: 0);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-seccion.png"), studies: 1);
@@ -4210,6 +4218,7 @@ namespace MistakesLife.Unity.Editor
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega-persona.png"), place: "trabajo", placePerson: true);
                         if (withTasks)
                         {
+                            count += PendingTask(content, life, folder);
                             count += TaskCard(content, life, folder);
                         }
 
@@ -4402,6 +4411,35 @@ namespace MistakesLife.Unity.Editor
             }
 
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-herencia-historia.png"), folderPaper: paper, folderScroll: life.MoneyStory()!.Title);
+        }
+
+        /// <summary>Tu pega con la tarea del mes todavía por hacer, en su papelito, de día y de noche. Usa una copia de la vida.</summary>
+        private static int PendingTask(ContentDatabase content, LifePresenter life, string folder)
+        {
+            var copy = new LifePresenter(LifeSession.LoadFromBytes(content, life.Session.SaveToBytes()));
+            for (int week = 0; week < 40 && copy.WorkHome()?.Task == null; week++)
+            {
+                AdvanceSettled(copy, content, 1);
+            }
+
+            if (!Settle(copy, content, null) || copy.WorkHome()?.Task == null)
+            {
+                Debug.LogWarning("Capturas: no llegó una tarea por hacer; no sale pantalla-lugar-pega-tarea.png.");
+                return 0;
+            }
+
+            int count = CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-lugar-pega-tarea.png"), place: "trabajo");
+            Theme.LightMode = false;
+            try
+            {
+                count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-lugar-pega-tarea-noche.png"), place: "trabajo");
+            }
+            finally
+            {
+                Theme.LightMode = true;
+            }
+
+            return count;
         }
 
         /// <summary>

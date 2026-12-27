@@ -125,6 +125,9 @@ namespace MistakesLife.Unity
         /// <summary>Líneas finas sobre el papel (separan los semestres de la malla).</summary>
         public static Color PaperRule => HighContrast ? UiFactory.Hex(0x5E523F) : LightMode ? UiFactory.Hex(0xDDD1B5) : UiFactory.Hex(0xB9A985);
 
+        /// <summary>El lomo de la libreta de notas; de noche, más oscuro que el fondo Pacífico para que se vea.</summary>
+        public static Color BookSpine => LightMode ? Brand : UiFactory.Hex(0x072A33);
+
         /// <summary>Lo que ya pasó, sobre el papel (un semestre que no cursaste).</summary>
         public static Color PaperFaded => HighContrast ? UiFactory.Hex(0x4A4033) : LightMode ? UiFactory.Hex(0x6E6148) : UiFactory.Hex(0x584C36);
 

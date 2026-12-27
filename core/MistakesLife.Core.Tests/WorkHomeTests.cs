@@ -155,5 +155,16 @@ namespace MistakesLife.Core.Tests
             presenter.DoAction(course.Id, course.PersonId);
             Assert.True(session.World.Player.Stats.Smarts >= smarts);
         }
+
+        [Fact]
+        public void PreguntarleATuJefa_DiceQueTeValora_NoQueTeQuiere()
+        {
+            LifeSession session = Working();
+            string boss = WorkRules.Boss(session.World, session.World.Player)!.FirstName;
+
+            DoableActionView ask = new LifePresenter(session).WorkCompany()!.Deeds.Single(d => d.Id == "accion.pega.preguntar_como_vas");
+
+            Assert.Contains(ask.Gives, g => g.IsGood && g.Label == boss + " te valora más");
+        }
     }
 }

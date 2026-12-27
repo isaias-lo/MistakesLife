@@ -42,7 +42,8 @@ namespace MistakesLife.Unity
             }
             else if (team != null && team.Tasks.Count > 0)
             {
-                UiFactory.Label(_body, presenter.Text("ui.trabajo.tarea.lista"), TextSize.Body, Theme.MutedInk);
+                // El papelito se queda, ya cumplido: la pantalla no pierde su lugar para la tarea.
+                Pieces.StickyNote(_body, presenter.Text("ui.trabajo.tarea"), null, string.Empty, "✓ " + presenter.Text("ui.trabajo.tarea.lista"), string.Empty);
             }
 
             if (team?.Boss != null && team.BossView is int view)

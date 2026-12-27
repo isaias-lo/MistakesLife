@@ -671,7 +671,10 @@ namespace MistakesLife.Unity
             _place.Show(presenter, group, GroupBarHeight);
             if (person && (place.People.Count > 0 || place.Lead != null))
             {
-                _place.SelectForCapture(place.People.Count > 0 ? place.People[0].Id : place.Lead!.Id);
+                // En la sala, alguien con quien se pueda estudiar, para ver el botón de estudiar.
+                StudyFocusView? focus = group == "estudios" ? presenter.StudiesHome()?.Focus : null;
+                int? partner = focus == null || focus.Blocked != null ? null : focus.Partners.FirstOrDefault(p => p.PersonId.HasValue)?.PersonId;
+                _place.SelectForCapture(partner ?? (place.People.Count > 0 ? place.People[0].Id : place.Lead!.Id));
             }
 
             return true;

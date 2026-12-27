@@ -2070,7 +2070,10 @@ namespace MistakesLife.Core.Presentation
             switch (key)
             {
                 case "carino":
-                    return new ChangeView(Text(good ? "ui.accion.carino_sube" : "ui.accion.carino_baja", person?.FirstName ?? string.Empty), good);
+                    // Tu jefatura no te quiere: te valora.
+                    bool boss = person != null && Work.WorkRules.Boss(Session.World, Session.World.Player)?.Id == person.Id;
+                    string mood = boss ? "ui.accion.valora_" : "ui.accion.carino_";
+                    return new ChangeView(Text(mood + (good ? "sube" : "baja"), person?.FirstName ?? string.Empty), good);
                 case "preparar_prueba":
                     return new ChangeView(T("ui.accion.prueba_preparada"), good);
                 default:

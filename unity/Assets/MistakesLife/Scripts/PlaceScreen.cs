@@ -231,7 +231,7 @@ namespace MistakesLife.Unity
             {
                 Sounds.Play(Sound.PageTurn);
                 OpenFreeTime();
-            });
+            }, overScene: true);
         }
 
         /// <summary>Se tocó la escena: una persona abre lo suyo; una cosa, su pantalla.</summary>

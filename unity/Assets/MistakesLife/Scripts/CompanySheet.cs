@@ -69,7 +69,7 @@ namespace MistakesLife.Unity
             layout.spacing = 28;
             layout.childAlignment = TextAnchor.MiddleLeft;
             Pieces.CompanyMark(head, company.Icon);
-            RectTransform text = Pieces.Stack(head, "Nombre", 4);
+            RectTransform text = Pieces.Stack(head, "Nombre", 10);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
             UiFactory.Label(text, company.Name, TextSize.BigTitle, Theme.Ink, TMPro.FontStyles.Normal, Face.Title);
             foreach (string line in new[] { company.Role, company.About.Length > 0 ? company.About + " · " + company.Time : company.Time })

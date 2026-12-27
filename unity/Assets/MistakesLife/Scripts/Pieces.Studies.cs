@@ -27,6 +27,8 @@ namespace MistakesLife.Unity
             inside.padding = new RectOffset(24, 24, 6, 6);
             inside.childControlWidth = true;
             inside.childControlHeight = true;
+            inside.childForceExpandWidth = false;
+            chip.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0f;
             KeepWhole(UiFactory.Label(chip, tag, TextSize.Note, strong ? Theme.AccentText : Theme.Ink, FontStyles.Bold));
             TextMeshProUGUI right = UiFactory.Label(line, about, TextSize.Body, Theme.MutedInk);
             right.alignment = TextAlignmentOptions.Right;
@@ -133,7 +135,7 @@ namespace MistakesLife.Unity
             spine.pivot = new Vector2(0f, 0.5f);
             spine.sizeDelta = new Vector2(28f, 0f);
             Image color = spine.gameObject.AddComponent<Image>();
-            color.color = Theme.Brand;
+            color.color = Theme.BookSpine;
             color.raycastTarget = false;
             return book;
         }

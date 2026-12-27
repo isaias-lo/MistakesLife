@@ -54,18 +54,11 @@ namespace MistakesLife.Unity
             LayoutElement size = mark.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = size.minHeight = size.preferredHeight = 108f;
             Soft(mark.gameObject, Theme.Brand, 28f).raycastTarget = false;
-            HorizontalLayoutGroup middle = mark.gameObject.AddComponent<HorizontalLayoutGroup>();
-            middle.childAlignment = TextAnchor.MiddleCenter;
-            middle.childForceExpandWidth = false;
-            middle.childForceExpandHeight = false;
-            if (icon != null)
-            {
-                EmojiIcon(mark, icon, 66f);
-            }
-            else
-            {
-                Icons.Place(mark, Icons.Work, 66f, Theme.BrandInk);
-            }
+
+            // Sin grupo de diseño dentro: uno achicaba el sello al tamaño del dibujo.
+            RectTransform drawing = icon != null ? EmojiIcon(mark, icon, 66f).rectTransform : Icons.Place(mark, Icons.Work, 66f, Theme.BrandInk).rectTransform;
+            drawing.anchorMin = drawing.anchorMax = new Vector2(0.5f, 0.5f);
+            drawing.anchoredPosition = Vector2.zero;
         }
 
         private static void OneLine(TextMeshProUGUI label)
