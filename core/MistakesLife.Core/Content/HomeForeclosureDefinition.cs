@@ -72,6 +72,38 @@ namespace MistakesLife.Core.Content
         [JsonProperty("ley")]
         public string? Law { get; set; }
 
+        /// <summary>
+        /// Si al demandar el banco cobra toda la deuda y no solo lo atrasado (D7b-3d-4: en Argentina, la caducidad
+        /// de los plazos del contrato UVA). Para salvar la casa hay que pagarla entera, refinanciar o vender.
+        /// </summary>
+        [JsonProperty("cobra_todo")]
+        public bool ClaimsAll { get; set; }
+
+        /// <summary>
+        /// La base de la primera subasta como parte de lo que vale la casa (0.6667 = dos tercios, Argentina), o 0
+        /// si el mínimo es lo que se debe al banco (Chile).
+        /// </summary>
+        [JsonProperty("base_valor")]
+        public double BaseShare { get; set; }
+
+        /// <summary>
+        /// Tras cuántas subastas desiertas la siguiente es sin base (Argentina, art. 585 del Código Procesal): se
+        /// vende a lo que ofrezcan y el banco no se la queda. 0 = no hay subasta sin base.
+        /// </summary>
+        [JsonProperty("sin_base_tras")]
+        public int NoBaseAfter { get; set; }
+
+        /// <summary>
+        /// Qué parte de la cuota paga tu pareja si la sumas (0.5 = la mitad), con el tope del sueldo que pide el
+        /// banco. 0 = el país no lo tiene. Tiene que querer, con lo mismo que pide "suma_pareja".
+        /// </summary>
+        [JsonProperty("pareja_paga")]
+        public double PartnerShare { get; set; }
+
+        /// <summary>Si la pantalla muestra cuánto de tu sueldo se lleva la cuota y la puerta para venderla antes.</summary>
+        [JsonProperty("mide_sueldo")]
+        public bool ShowsSalaryShare { get; set; }
+
         /// <summary>Repactar con el banco (idea 2, D7b-3d-3), o null si el país no lo tiene.</summary>
         [JsonProperty("repactar")]
         public MortgageRescheduleDefinition? Reschedule { get; set; }

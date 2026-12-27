@@ -734,6 +734,9 @@ namespace MistakesLife.Unity.Editor
             count += JobPortal(content, folder, "pais.chile", "vacante");
             count += JobPortal(content, folder, "pais.argentina", "laburo");
 
+            // D7b-3d-4: la cuota UVA y la subasta en Argentina.
+            count += ArgentinaHomeQuota(content, folder);
+
             // D15-3g: Trabajo sin pega es "Tu búsqueda", con la vitrina de Vacante.
             count += JobSearch(content, folder);
 
@@ -2274,6 +2277,9 @@ namespace MistakesLife.Unity.Editor
             // mano y se quita al final, para que no cambie las capturas que siguen.
             count += TherapyScreens(content, life, folder);
 
+            // Fertilidad (D8-5c): los caminos después de los exámenes y "Tu embarazo" en el mes 5 y en el 8.
+            count += FertilityScreens(content, life, folder);
+
             // La licencia médica (D8-2b, D8-2c): si la vida tiene trabajo, se accidenta en la pega y la mutual
             // le da 18 días de licencia. Salen la vida con la franja roja, la pieza con el reposo y las muletas,
             // y el expediente con su timbre.
@@ -2427,7 +2433,7 @@ namespace MistakesLife.Unity.Editor
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vivienda-tu-casa.png"), housing: "casa", housingCommune: commune.Id);
             count += CaptureHomeSale(content, life, folder, commune.Id);
-            count += CaptureHomeForeclosure(content, life, folder, commune.Id);
+            count += CaptureHomeForeclosure(content, life, folder, commune.Id, string.Empty, ChileForeclosure);
             count += CaptureHomeRental(content, life, folder, commune.Id);
             return count + CaptureHomeSold(content, life, folder, commune.Id);
         }
@@ -2470,7 +2476,7 @@ namespace MistakesLife.Unity.Editor
         /// carta del receptor (pantalla-remate-receptor.png); y el remate: la liquidación REMATADA
         /// (pantalla-vivienda-rematada.png) y la carta de la videollamada (pantalla-remate-videollamada.png).
         /// </summary>
-        private static int CaptureHomeForeclosure(ContentDatabase content, LifePresenter life, string folder, string communeId)
+        private static int CaptureHomeForeclosure(ContentDatabase content, LifePresenter life, string folder, string communeId, string prefix, string[] moments)
         {
             MistakesLife.Core.Characters.Character original = life.Session.World.Player;
             if (original.Home == null || MistakesLife.Core.Economy.HomeForeclosureRules.Definition(content, original) == null
@@ -2495,14 +2501,21 @@ namespace MistakesLife.Unity.Editor
             int count = 0;
             MistakesLife.Core.Content.HomeForeclosureDefinition definition = MistakesLife.Core.Economy.HomeForeclosureRules.Definition(content, original)!;
             LifePresenter collection = Late(definition.CollectionMonths);
-            count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-vivienda-dividendo-atrasado.png"), housing: "dividendo", housingCommune: communeId);
-            count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-vivienda-dividendo-repactar.png"), housing: "dividendo-repactar", housingCommune: communeId);
-            count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-vivienda-dividendo-salidas.png"), housing: "dividendo-salidas", housingCommune: communeId);
-            count += WaitForMoment(collection, "evento.chile.remate.cobranza") ? CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-remate-cobranza.png")) : 0;
+            count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-" + prefix + "vivienda-dividendo-atrasado.png"), housing: "dividendo", housingCommune: communeId);
+            count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-" + prefix + "vivienda-dividendo-repactar.png"), housing: "dividendo-repactar", housingCommune: communeId);
+            count += CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-" + prefix + "vivienda-dividendo-salidas.png"), housing: "dividendo-salidas", housingCommune: communeId);
+            count += WaitForMoment(collection, moments[0]) ? CaptureScreen(content, collection, false, Path.Combine(folder, "pantalla-" + prefix + "remate-cobranza.png")) : 0;
 
             LifePresenter sued = Late(definition.LawsuitMonths);
-            count += CaptureScreen(content, sued, false, Path.Combine(folder, "pantalla-vivienda-dividendo-juicio.png"), housing: "dividendo", housingCommune: communeId);
-            count += WaitForMoment(sued, "evento.chile.remate.receptor") ? CaptureScreen(content, sued, false, Path.Combine(folder, "pantalla-remate-receptor.png")) : 0;
+            count += CaptureScreen(content, sued, false, Path.Combine(folder, "pantalla-" + prefix + "vivienda-dividendo-juicio.png"), housing: "dividendo", housingCommune: communeId);
+            count += WaitForMoment(sued, moments[1]) ? CaptureScreen(content, sued, false, Path.Combine(folder, "pantalla-" + prefix + "remate-receptor.png")) : 0;
+
+            // El aviso (o el edicto): faltan pocas semanas para el remate.
+            LifePresenter notice = Late(definition.LawsuitMonths);
+            notice.Session.World.Player.Home!.Foreclosure!.AuctionWeek = notice.Session.World.Date.TotalWeeks + 4;
+            MistakesLife.Core.Economy.HomeForeclosureRules.Answer(notice.Session.World.Player);
+            MistakesLife.Core.Economy.HomeForeclosureRules.Week(notice.Session.World, content, notice.Session.World.Player);
+            count += WaitForMoment(notice, moments[2]) ? CaptureScreen(content, notice, false, Path.Combine(folder, "pantalla-" + prefix + "remate-aviso.png")) : 0;
 
             LifePresenter auction = Late(definition.LawsuitMonths);
             MistakesLife.Core.Worlds.World auctionWorld = auction.Session.World;
@@ -2520,8 +2533,100 @@ namespace MistakesLife.Unity.Editor
                 return count;
             }
 
-            count += CaptureScreen(content, auction, false, Path.Combine(folder, "pantalla-vivienda-rematada.png"), housing: "rematada", housingCommune: communeId);
-            count += WaitForMoment(auction, "evento.chile.remate.videollamada") ? CaptureScreen(content, auction, false, Path.Combine(folder, "pantalla-remate-videollamada.png")) : 0;
+            count += CaptureScreen(content, auction, false, Path.Combine(folder, "pantalla-" + prefix + "vivienda-rematada.png"), housing: "rematada", housingCommune: communeId);
+            count += WaitForMoment(auction, moments[3]) ? CaptureScreen(content, auction, false, Path.Combine(folder, "pantalla-" + prefix + "remate-videollamada.png")) : 0;
+            return count;
+        }
+
+        /// <summary>Los momentos del remate en Chile, en orden: cobranza, receptor, aviso y remate.</summary>
+        private static readonly string[] ChileForeclosure = { "evento.chile.remate.cobranza", "evento.chile.remate.receptor", "evento.chile.remate.aviso", "evento.chile.remate.videollamada" };
+
+        /// <summary>Los mismos en Argentina: carta documento, oficial de justicia, edicto y subasta.</summary>
+        private static readonly string[] ArgentinaForeclosure = { "evento.argentina.remate.carta", "evento.argentina.remate.oficial", "evento.argentina.remate.edicto", "evento.argentina.remate.subasta" };
+
+        /// <summary>
+        /// Tu cuota UVA en Argentina (D7b-3d-4): una vida de 30 años en Caballito, con su departamento, un crédito
+        /// UVA que ya se lleva el 34 % de su sueldo y una pareja con quien vive. Saca la página en la app del banco
+        /// al día (sola y pagando entre los dos) y después lo mismo que en Chile si deja de pagar.
+        /// </summary>
+        private static int ArgentinaHomeQuota(ContentDatabase content, string folder)
+        {
+            var life = new LifePresenter(new LifeSession(content, 21, "pais.argentina"));
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            for (int year = 0; year < 40 && world.Player.AgeInYears(world.Date) < 30 && life.Phase != LifePhase.Over; year++)
+            {
+                AdvanceSettled(life, content, MistakesLife.Core.Time.GameDate.WeeksPerYear);
+            }
+
+            if (!Settle(life, content, null) || world.Player.Residence?.CountryId != "pais.argentina")
+            {
+                Debug.LogWarning("Capturas: la vida de Argentina no llegó a los 30; no salen las capturas de la cuota UVA.");
+                return 0;
+            }
+
+            // Con los precios de hoy: 30 años de inflación argentina dejan los montos en billones.
+            Newtonsoft.Json.Linq.JObject saved = Newtonsoft.Json.Linq.JObject.Parse(life.Session.SaveToText());
+            foreach (Newtonsoft.Json.Linq.JToken economy in saved.SelectTokens("$..economies[*]"))
+            {
+                economy["priceIndex"] = 1;
+                economy["indexHistory"] = new Newtonsoft.Json.Linq.JArray();
+            }
+
+            life = new LifePresenter(LifeSession.Load(content, saved.ToString()));
+            world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+
+            const string CommuneId = "comuna.caballito";
+            var scope = new EventScope(world, content, player, null, readOnly: false);
+            if (player.Phone == null)
+            {
+                Effect.Parse("jugador.dar_celular()").Apply(scope);
+            }
+
+            player.Account = null;
+            Effect.Parse("jugador.abrir_cuenta('banco.argentina.patria')").Apply(scope);
+            MistakesLife.Core.Economy.ListingRules.MoveTo(world, content, player, CommuneId);
+            if (player.Lease != null)
+            {
+                MistakesLife.Core.Economy.HousingRules.Leave(world.Date, player);
+            }
+
+            MistakesLife.Core.Economy.SaleListing sale = MistakesLife.Core.Economy.PurchaseRules.Listings(world, content, player, CommuneId)[0];
+            var purchase = new MistakesLife.Core.Economy.HomePurchase(sale.Id, CommuneId, sale.TypeId, sale.UnitPrice, sale.BaseCommonFees, sale.Floor, 0, world.Date) { PaidWith = "banco.argentina.patria" };
+            player.Home = new MistakesLife.Core.Economy.OwnedHome(purchase, world.Date.AddWeeks(-3 * MistakesLife.Core.Time.GameDate.WeeksPerYear)) { LivesThere = true };
+            player.SetFlag(MistakesLife.Core.Economy.HousingRules.LivesOnOwnFlag);
+            decimal value = MistakesLife.Core.Economy.HomeValueRules.Money(world, content, player);
+            double index = world.EconomyOf("pais.argentina")?.PriceIndex ?? 1;
+            player.AddDebt(new MistakesLife.Core.Economy.Debt("deuda.argentina.hipotecario_uva", Math.Round(value * 0.6m), 30 * 12, index) { AnnualRate = 0.067 });
+
+            // El sueldo con que la cuota se lleva el 34 % (la del boceto), y una pareja que gana lo mismo.
+            decimal quota = MistakesLife.Core.Economy.HomeKeysRules.Dividend(world, content, player);
+            decimal net = Math.Round(quota / 0.34m);
+            var partner = new MistakesLife.Core.Characters.Character(world.NextCharacterId(), "Lucía", "Sosa", MistakesLife.Core.Characters.Sex.Female, player.BirthDate,
+                new MistakesLife.Core.Characters.Personality(50, 50, 50, 50, 50), new MistakesLife.Core.Characters.Stats(80, 80, 50)) { Residence = player.Residence };
+            world.AddCharacter(partner);
+            foreach (MistakesLife.Core.Characters.Character person in new[] { player, partner })
+            {
+                person.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, net, 1);
+                person.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, net, new List<MistakesLife.Core.Economy.PayslipLine>(), net);
+            }
+
+            if (player.PartnerId is int old && world.TryGetCharacter(old, out MistakesLife.Core.Characters.Character? before))
+            {
+                before!.PartnerId = null;
+            }
+
+            player.PartnerId = partner.Id;
+            partner.PartnerId = player.Id;
+            player.CoupleStage = partner.CoupleStage = MistakesLife.Core.Characters.CoupleStage.LivingTogether;
+            MistakesLife.Core.Characters.Relationship feelings = MistakesLife.Core.Life.RelationshipRules.Edit(world, partner, player);
+            feelings.Affection = 90;
+            feelings.Trust = 90;
+
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-argentina-cuota-uva.png"), housing: "banco-dividendo", housingCommune: CommuneId);
+            count += CaptureHomeForeclosure(content, life, folder, CommuneId, "argentina-", ArgentinaForeclosure);
+            life.AskPartnerPay();
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-argentina-cuota-uva-pareja.png"), housing: "banco-dividendo", housingCommune: CommuneId);
             return count;
         }
 
@@ -4457,6 +4562,82 @@ namespace MistakesLife.Unity.Editor
             player.ClearFlag(MistakesLife.Core.Health.TherapyRules.ReferredFlag);
             player.Money = money;
             player.Stats.Happiness = happiness;
+            return count;
+        }
+
+        /// <summary>
+        /// Buscar un hijo con los exámenes hechos (los dos y los caminos) y el embarazo en el mes 5 y el 8. Se arma a mano
+        /// y se deshace al final, para que no cambie las capturas que siguen.
+        /// </summary>
+        private static int FertilityScreens(ContentDatabase content, LifePresenter life, string folder)
+        {
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (content.FertilityCare("pais.chile") == null || player.Residence?.CountryId != "pais.chile")
+            {
+                Debug.LogWarning("Capturas: esta vida no es de Chile; no salen pantalla-fertilidad-caminos.png ni pantalla-embarazo-*.png.");
+                return 0;
+            }
+
+            // Con su pareja si es del otro sexo; si no, una de prueba: alguien del otro sexo que ya conoce.
+            int? before = player.PartnerId;
+            MistakesLife.Core.Characters.Pregnancy? pregnancy = player.Pregnancy;
+            MistakesLife.Core.Time.GameDate? trying = player.TryingSince;
+            MistakesLife.Core.Characters.Character? partner = before.HasValue && world.TryGetCharacter(before.Value, out MistakesLife.Core.Characters.Character? current)
+                && current.IsAlive && current.Sex != player.Sex ? current : world.Characters
+                .Where(c => c.IsAlive && c.Id != player.Id && c.Sex != player.Sex && !c.PartnerId.HasValue && c.Id != player.MotherId && c.Id != player.FatherId)
+                // Nunca alguien de su familia: ni hermanos ni hijos.
+                .Where(c => !(c.MotherId.HasValue && c.MotherId == player.MotherId) && !(c.FatherId.HasValue && c.FatherId == player.FatherId))
+                .Where(c => c.MotherId != player.Id && c.FatherId != player.Id)
+                .Where(c => c.AgeInYears(world.Date) >= 25 && c.AgeInYears(world.Date) <= 40)
+                .OrderBy(c => c.Id)
+                .FirstOrDefault();
+            if (partner == null)
+            {
+                Debug.LogWarning("Capturas: nadie puede ser su pareja de prueba; no salen pantalla-fertilidad-caminos.png ni pantalla-embarazo-*.png.");
+                return 0;
+            }
+
+            decimal money = player.Money;
+            int? partnerBefore = partner.PartnerId;
+            player.Money = 4000000;
+            player.Pregnancy = null;
+            player.PartnerId = partner.Id;
+            partner.PartnerId = player.Id;
+            string[] flags = new[] { "buscando_hijo", "fertilidad.examinada", "fertilidad.hallazgo.ovulos" }.Where(f => !player.HasFlag(f)).ToArray();
+            foreach (string flag in flags)
+            {
+                player.SetFlag(flag);
+            }
+
+            player.TryingSince = new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - 60));
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-fertilidad.png"), health: "fertilidad");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-fertilidad-caminos.png"), health: "fertilidad:ui.fertilidad.caminos");
+
+            int carrier = player.Sex == MistakesLife.Core.Characters.Sex.Female ? player.Id : partner.Id;
+            foreach ((int month, int weeks) in new[] { (5, 19), (8, 32) })
+            {
+                player.Pregnancy = new MistakesLife.Core.Characters.Pregnancy(carrier, carrier == player.Id ? partner.Id : player.Id,
+                    new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - weeks)), true, null) { Told = true };
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-mes-" + month + ".png"), health: "fertilidad");
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-pieza-mes-" + month + ".png"), health: "fertilidad:ui.fertilidad.pieza");
+                if (month == 5)
+                {
+                    // La casa sin la interfaz encima: la ecografía en el muro y la caja de la cuna.
+                    count += Photograph(life.Snapshot(), folder, "casa-embarazo");
+                }
+            }
+
+            player.Pregnancy = pregnancy;
+            player.TryingSince = trying;
+            foreach (string flag in flags)
+            {
+                player.ClearFlag(flag);
+            }
+
+            player.PartnerId = before;
+            partner.PartnerId = partnerBefore;
+            player.Money = money;
             return count;
         }
 

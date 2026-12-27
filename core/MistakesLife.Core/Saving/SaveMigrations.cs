@@ -748,9 +748,13 @@ namespace MistakesLife.Core.Saving
             // leen sin directos hechos.
             [127] = save => { },
 
-            // 128 → 129 (Tienda del menú): si en esta generación ya llegaron las cargas de Volver al pasado compradas
-            // (TimeMachine.Refilled). Las partidas guardadas se leen sin haberlas recibido.
+            // 128 → 129 (D7b-3d-4): tu pareja paga la cuota de la casa contigo (OwnedHome.PartnerPaysId y
+            // PartnerRefusedWeek). Las partidas guardadas se leen pagándola solo.
             [128] = save => { },
+
+            // 129 → 130 (Tienda del menú): si en esta generación ya llegaron las cargas de Volver al pasado compradas
+            // (TimeMachine.Refilled). Las partidas guardadas se leen sin haberlas recibido.
+            [129] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

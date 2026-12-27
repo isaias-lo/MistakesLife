@@ -15,6 +15,13 @@ namespace MistakesLife.Core.Content
         [JsonProperty("anos_extra")]
         public List<int> ExtraYears { get; set; } = new List<int>();
 
+        /// <summary>
+        /// Hasta qué parte del plazo original se puede alargar (0.25 = un cuarto, lo que el Banco Central de
+        /// Argentina puso para los créditos UVA), o 0 sin ese tope.
+        /// </summary>
+        [JsonProperty("tope_plazo")]
+        public double MaxTermShare { get; set; }
+
         /// <summary>Probabilidad de que el banco acepte antes de demandar.</summary>
         [JsonProperty("acepta")]
         public double Accepts { get; set; }
