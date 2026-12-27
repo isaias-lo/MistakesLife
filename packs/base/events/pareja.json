@@ -315,6 +315,7 @@
     "opciones": [
       {
         "texto": "opcion.viudez.duelo.familia",
+        "icono": "🫂",
         "tendencia": "30 + jugador.extraversion / 2",
         "efectos": [
           "jugador.felicidad += 3"
@@ -322,6 +323,7 @@
       },
       {
         "texto": "opcion.viudez.duelo.encerrarte",
+        "icono": "🏠",
         "tendencia": "20 + jugador.neuroticismo / 2",
         "efectos": [
           "jugador.felicidad -= 3",

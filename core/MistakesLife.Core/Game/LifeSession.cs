@@ -714,6 +714,7 @@ namespace MistakesLife.Core.Game
             World.WriteJournal(heir.Id, deceased.Gender == Gender.Female ? "diario.muerte_madre" : "diario.muerte_padre");
             World.WriteJournal(heir.Id, "diario.legado");
             TimeMachine.StartNewGeneration();
+            RefillTimeMachine();
             TakeSnapshots();
         }
 
@@ -761,7 +762,29 @@ namespace MistakesLife.Core.Game
             }
 
             ContinueCall();
+            ContinueMoment(pending, optionIndex);
             TakeSnapshots();
+        }
+
+        /// <summary>
+        /// JD2a: si la opción elegida "sigue" con otro momento (el anillo, cómo, dónde, la respuesta), se
+        /// vive ahora mismo, antes que lo que espere del período.
+        /// </summary>
+        private void ContinueMoment(PendingEvent chosen, int optionIndex)
+        {
+            foreach (string next in Content.GetEvent(chosen.EventId).Options[optionIndex].Next)
+            {
+                int waiting = MomentsWaiting;
+                if (Events.StartNow(World, next, beforeOthers: true))
+                {
+                    if (MomentsWaiting > waiting && MomentsInBatch > 0)
+                    {
+                        MomentsInBatch++;
+                    }
+
+                    return;
+                }
+            }
         }
 
         /// <summary>
@@ -1614,6 +1637,27 @@ namespace MistakesLife.Core.Game
         /// todas sus vidas y no se guardan en la partida: los pone la tienda del juego al cargarla.
         /// </summary>
         public ISet<string> OwnedPacks { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Deja abiertas en esta vida las compras de la persona que juega (ver <see cref="Store.PurchaseBook.ApplyTo"/>).</summary>
+        internal void SetOwnedPacks(IEnumerable<string> productIds)
+        {
+            OwnedPacks.Clear();
+            foreach (string id in productIds)
+            {
+                OwnedPacks.Add(id);
+            }
+
+            RefillTimeMachine();
+        }
+
+        /// <summary>Con Volver al pasado comprado, cada generación parte con sus cargas.</summary>
+        private void RefillTimeMachine()
+        {
+            if (OwnedPacks.Contains(Store.StoreCatalog.TimeMachine))
+            {
+                TimeMachine.RefillForGeneration();
+            }
+        }
 
         /// <summary>Si compró el paquete Creador de contenido.</summary>
         public bool OwnsCreatorPack => OwnedPacks.Contains(MiTuboStudioRules.CreatorPack);

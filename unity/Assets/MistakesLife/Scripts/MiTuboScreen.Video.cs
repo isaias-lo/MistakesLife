@@ -217,7 +217,7 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Los avisos apilados, el más nuevo arriba: la meta en amarillo con su timbre, tu jefatura en
-        /// rojo con ⚠, y los de tu gente con su cara (los que no habías visto, en negrita con NUEVO).
+        /// rojo con ▲, y los de tu gente con su cara (los que no habías visto, en negrita con NUEVO).
         /// </summary>
         private static void News(Frame frame, MiTuboVideoPageView page)
         {
@@ -267,7 +267,7 @@ namespace MistakesLife.Unity
                 RectTransform text = UiFactory.Column(row, "Texto", 0, 2);
                 text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
                 Color ink = news.IsHot ? Theme.MiTuboBadInk : Theme.MiTuboInk;
-                UiFactory.Label(text, (news.IsHot ? "⚠ " : string.Empty) + news.Text, TextSize.Body, ink, news.IsNew ? FontStyles.Bold : FontStyles.Normal);
+                UiFactory.Label(text, (news.IsHot ? "▲ " : string.Empty) + news.Text, TextSize.Body, ink, news.IsNew ? FontStyles.Bold : FontStyles.Normal);
                 Muted(text, news.When);
                 if (news.IsNew)
                 {
@@ -440,7 +440,7 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Un comentario: la cara (o la inicial), quién y cuándo, FIJADO o PROPAGANDA si toca, el
-        /// texto (lo feo con ⚠), los me gusta, tu respuesta con su raya, y Corazón, Fijar y
+        /// texto (lo feo con ▲), los me gusta, tu respuesta con su raya, y Corazón, Fijar y
         /// Responder (o Revisar, en rojo, si es feo o propaganda).
         /// </summary>
         private static void OwnComment(Frame frame, MiTuboVideoPageView page, MiTuboOwnCommentView comment, string key)
@@ -488,7 +488,7 @@ namespace MistakesLife.Unity
             }
 
             bool rude = comment.Kind == "feo";
-            UiFactory.Label(text, (rude ? "⚠ " : string.Empty) + comment.Text, TextSize.Body, rude || comment.Kind == "spam" ? Theme.MiTuboBadInk : Theme.MiTuboInk);
+            UiFactory.Label(text, (rude ? "▲ " : string.Empty) + comment.Text, TextSize.Body, rude || comment.Kind == "spam" ? Theme.MiTuboBadInk : Theme.MiTuboInk);
             if (comment.Likes > 0)
             {
                 RectTransform likes = Row(text, "Me gusta", 8);

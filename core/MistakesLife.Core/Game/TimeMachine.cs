@@ -18,6 +18,12 @@ namespace MistakesLife.Core.Game
         /// <summary>Cargas con que empieza una partida nueva. Las demás se compran (<see cref="AddCharges"/>).</summary>
         public const int StartingCharges = 1;
 
+        /// <summary>
+        /// Cuántas cargas deja en cada generación haber comprado Volver al pasado en la Tienda del menú
+        /// (elegido por Isaias el 26-12-2026).
+        /// </summary>
+        public const int PurchasedChargesPerGeneration = 3;
+
         /// <summary>Cuántas fotos de antes de una decisión se guardan (las más recientes).</summary>
         public const int MaxDecisionSnapshots = 3;
 
@@ -58,6 +64,24 @@ namespace MistakesLife.Core.Game
             }
 
             Charges += count;
+        }
+
+        /// <summary>Si en esta generación ya llegaron las cargas de la compra (llegan una sola vez).</summary>
+        public bool RefilledThisGeneration { get; internal set; }
+
+        /// <summary>
+        /// Deja las cargas de la compra para esta generación: hasta <see cref="PurchasedChargesPerGeneration"/>, sin
+        /// quitar las que hubiera de más. Llamarla otra vez en la misma generación no hace nada.
+        /// </summary>
+        internal void RefillForGeneration()
+        {
+            if (RefilledThisGeneration)
+            {
+                return;
+            }
+
+            RefilledThisGeneration = true;
+            Charges = Math.Max(Charges, PurchasedChargesPerGeneration);
         }
 
         /// <summary>Si ahora se puede volver a esa foto: quedan cargas y su etapa no se volvió a vivir.</summary>
@@ -138,6 +162,7 @@ namespace MistakesLife.Core.Game
             _snapshots.Clear();
             _usedStages.Clear();
             _intuitions.Clear();
+            RefilledThisGeneration = false;
         }
 
         /// <summary>Lo que el jugador eligió en un evento antes de volver al pasado.</summary>

@@ -527,6 +527,13 @@ namespace MistakesLife.Core.Content
         public bool IsScheduled => Activity != null || Date != null || OnRequest != null;
 
         /// <summary>
+        /// Si es la continuación de otro momento (está en el "sigue" de alguna opción): nunca llega solo,
+        /// solo se abre después de esa opción. Lo calcula el paquete al cargar.
+        /// </summary>
+        [JsonIgnore]
+        public bool FollowsAnother { get; set; }
+
+        /// <summary>
         /// Grupo para las reglas propias del jugador ("regla.prueba"): una regla hecha en
         /// un evento del grupo sirve para todos los del grupo. Su texto ("Cuando hay prueba")
         /// va en lang/. Si falta, la regla sirve solo para este evento.

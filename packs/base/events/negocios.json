@@ -138,6 +138,7 @@
     "opciones": [
       {
         "texto": "opcion.negocio.buen_mes.celebrar",
+        "icono": "🎉",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.carino += 5",
@@ -148,6 +149,7 @@
       },
       {
         "texto": "opcion.negocio.buen_mes.guardar",
+        "icono": "🐷",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.respeto += 3",

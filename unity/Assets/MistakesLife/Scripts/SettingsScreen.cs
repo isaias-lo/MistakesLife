@@ -78,6 +78,7 @@ namespace MistakesLife.Unity
             (YourLife, "ui.config.linea_ayuda", null, "ui.config.dificiles"),
             (YourLife, "ui.config.preguntar_volver", "ui.config.preguntar_volver_linea", "ui.config.pasado"),
             (Account, "ui.config.tu_vida_guardada", null, "ui.config.tu_vida_guardada"),
+            (Account, "ui.tienda.ajustes", "ui.tienda.ajustes_linea", "ui.tienda.titulo"),
             (Account, "ui.config.ayuda", "ui.config.como_jugar_linea", "ui.config.ayuda"),
             (Account, "ui.config.version", null, "ui.config.ayuda"),
         };
@@ -93,6 +94,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Se llama al tocar "Cómo se juega".</summary>
         public Action? HelpChosen { get; set; }
+
+        /// <summary>Se llama al tocar "Tienda y tus compras".</summary>
+        public Action? StoreChosen { get; set; }
 
         /// <summary>Se llama al cerrar, para que lo de atrás se vuelva a dibujar con lo elegido.</summary>
         public Action? Closed { get; set; }
@@ -681,6 +685,9 @@ namespace MistakesLife.Unity
             }
 
             UiFactory.Label(_paper, Text("ui.config.respaldo_pronto"), TextSize.Note, Theme.PaperMutedInk);
+
+            Pieces.SettingsSection(_paper, Text("ui.tienda.titulo"));
+            Pieces.SettingLink(_paper, Text("ui.tienda.ajustes"), Text("ui.tienda.ajustes_linea"), string.Empty, () => StoreChosen?.Invoke());
 
             Pieces.SettingsSection(_paper, Text("ui.config.ayuda"));
             Pieces.SettingLink(_paper, Text("ui.inicio.como_jugar"), Text("ui.config.como_jugar_linea"), string.Empty, () =>

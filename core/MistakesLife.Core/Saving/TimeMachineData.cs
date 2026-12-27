@@ -7,6 +7,9 @@ namespace MistakesLife.Core.Saving
     {
         public int Charges { get; set; }
 
+        /// <summary>Si en esta generación ya llegaron las cargas de la compra (para no regalarlas otra vez al cargar).</summary>
+        public bool Refilled { get; set; }
+
         [System.ComponentModel.DefaultValue(true)]
         public bool Enabled { get; set; } = true;
 

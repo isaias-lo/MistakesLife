@@ -1339,6 +1339,22 @@ namespace MistakesLife.Core.Content
                     }
                 }
 
+                foreach (string next in ev.Options.SelectMany(o => o.Next))
+                {
+                    if (!_events.TryGetValue(next, out EventDefinition? follows))
+                    {
+                        _errors.Add(new ContentError(where, $"sigue: el momento '{next}' no existe."));
+                    }
+                    else if (follows.IsScheduled || follows.AnnualProbability.HasValue || follows.SeedType != null || follows.Card || follows.CountryId != null && follows.CountryId != ev.CountryId)
+                    {
+                        _errors.Add(new ContentError(where, $"sigue: '{next}' solo se abre después de esta opción: no lleva a_pedido, actividad, fecha, probabilidad_anual, semilla ni carta, y es del mismo país."));
+                    }
+                    else
+                    {
+                        follows.FollowsAnother = true;
+                    }
+                }
+
                 if (ev.PerPerson && ev.With == null)
                 {
                     _errors.Add(new ContentError(where, "por_persona necesita con: cuenta las veces con cada persona."));
@@ -2740,6 +2756,16 @@ namespace MistakesLife.Core.Content
             if (inflation.InitialIndex <= 0 || inflation.InitialIndex > 1)
             {
                 _errors.Add(new ContentError(where, "indice_inicial debe ser mayor que 0 y hasta 1 (los montos de los paquetes son los precios de hoy)."));
+            }
+
+            // Quitar ceros con menos de lo que se quita dejaría la moneda en cero o sin fin.
+            if (inflation.CurrencyReform is CurrencyReformDefinition reform)
+            {
+                CheckId($"{where}, quitar_ceros", reform.Journal, "diario.");
+                if (reform.Zeros < 1 || reform.Zeros > 6 || reform.Threshold <= 1)
+                {
+                    _errors.Add(new ContentError($"{where}, quitar_ceros", "ceros debe estar entre 1 y 6, y al_llegar debe ser mayor que 1."));
+                }
             }
 
             var seen = new HashSet<string>(StringComparer.Ordinal);

@@ -80,6 +80,9 @@ namespace MistakesLife.Unity
         /// <summary>Se llama al tocar "Configuración".</summary>
         public Action? SettingsChosen { get; set; }
 
+        /// <summary>Se llama al tocar "Tienda".</summary>
+        public Action? StoreChosen { get; set; }
+
         /// <summary>Se llama al tocar "Cómo se juega".</summary>
         public Action? HelpChosen { get; set; }
 
@@ -139,7 +142,7 @@ namespace MistakesLife.Unity
             RectTransform below = Pieces.LoopingScene(_layer, "Menu/abajo", "Menu/abajo_video", 0.28f, Text("ui.inicio.escena_abajo"), true, StillFrame);
             Grow(below, 1f, 320);
 
-            // Tu familia y la tienda todavía no tienen pantalla: avisan que llegan pronto.
+            // Tu familia todavía no tiene pantalla: avisa que llega pronto.
             UnityEngine.Events.UnityAction Soon(string key) => () =>
             {
                 soon.text = Text("ui.inicio.pronto", Text(key));
@@ -148,7 +151,7 @@ namespace MistakesLife.Unity
             Pieces.BottomBar(_layer, new (string, string, UnityEngine.Events.UnityAction)[]
             {
                 (Icons.Family, Text("ui.inicio.tu_familia"), Soon("ui.inicio.tu_familia")),
-                (Icons.Store, Text("ui.inicio.tienda"), Soon("ui.inicio.tienda")),
+                (Icons.Store, Text("ui.inicio.tienda"), () => StoreChosen?.Invoke()),
                 (Icons.Settings, Text("ui.inicio.configuracion"), () => SettingsChosen?.Invoke()),
                 (Icons.Help, Text("ui.inicio.como_jugar"), () => HelpChosen?.Invoke()),
             }, -1);

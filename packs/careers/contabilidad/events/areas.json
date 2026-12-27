@@ -82,6 +82,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.temporada_renta.fines_de_semana",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno += 6",
@@ -90,6 +91,7 @@
       },
       {
         "texto": "opcion.contabilidad.temporada_renta.priorizar",
+        "icono": "📋",
         "tendencia": "jugador.extraversion / 2 + 15",
         "efectos": [
           "jugador.desempeno += 2",
@@ -107,6 +109,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.evasion_cliente.negarse",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.desempeno -= 3",
@@ -115,6 +118,7 @@
       },
       {
         "texto": "opcion.contabilidad.evasion_cliente.ayudar",
+        "icono": "🤫",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.desempeno += 4",
@@ -147,6 +151,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.error_sueldos.asumir",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno -= 2",
@@ -155,6 +160,7 @@
       },
       {
         "texto": "opcion.contabilidad.error_sueldos.culpar",
+        "icono": "💻",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "jugador.desempeno -= 6"
@@ -171,6 +177,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.no_pagar_cotizaciones.negarse",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.desempeno -= 3"
@@ -178,6 +185,7 @@
       },
       {
         "texto": "opcion.contabilidad.no_pagar_cotizaciones.aceptar",
+        "icono": "🤫",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.desempeno += 3",
@@ -209,6 +217,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.temporada_auditorias.aguantar",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno += 5",
@@ -217,6 +226,7 @@
       },
       {
         "texto": "opcion.contabilidad.temporada_auditorias.respiro",
+        "icono": "😮‍💨",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "jugador.felicidad += 1",
@@ -234,6 +244,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.fraude_cliente.informar",
+        "icono": "📄",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.desempeno += 2",
@@ -242,6 +253,7 @@
       },
       {
         "texto": "opcion.contabilidad.fraude_cliente.callar",
+        "icono": "🤐",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.desempeno += 3",
@@ -277,6 +289,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.especializarse.tributacion",
+        "icono": "🧾",
         "condiciones": "!jugador.tiene('diplomado_tributacion')",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
@@ -287,6 +300,7 @@
       },
       {
         "texto": "opcion.contabilidad.especializarse.laboral",
+        "icono": "⚖️",
         "condiciones": "!jugador.tiene('curso_legislacion_laboral')",
         "tendencia": "jugador.amabilidad / 3",
         "efectos": [
@@ -296,6 +310,7 @@
       },
       {
         "texto": "opcion.contabilidad.especializarse.magister",
+        "icono": "🎓",
         "condiciones": "!jugador.tiene('magister')",
         "tendencia": "jugador.apertura / 3",
         "efectos": [
@@ -307,6 +322,7 @@
       },
       {
         "texto": "opcion.contabilidad.especializarse.no",
+        "icono": "⏳",
         "tendencia": "50",
         "efectos": [
           "jugador.felicidad += 1"
@@ -327,6 +343,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.cambiar_area.general",
+        "icono": "📒",
         "condiciones": "jugador.area != 'carrera.contabilidad.area.general' && jugador.puede_trabajar_en('carrera.contabilidad.area.general')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -336,6 +353,7 @@
       },
       {
         "texto": "opcion.contabilidad.cambiar_area.impuestos",
+        "icono": "🧾",
         "condiciones": "jugador.area != 'carrera.contabilidad.area.impuestos' && jugador.puede_trabajar_en('carrera.contabilidad.area.impuestos')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -345,6 +363,7 @@
       },
       {
         "texto": "opcion.contabilidad.cambiar_area.remuneraciones",
+        "icono": "💵",
         "condiciones": "jugador.area != 'carrera.contabilidad.area.remuneraciones' && jugador.puede_trabajar_en('carrera.contabilidad.area.remuneraciones')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -354,6 +373,7 @@
       },
       {
         "texto": "opcion.contabilidad.cambiar_area.auditoria",
+        "icono": "🔍",
         "condiciones": "jugador.area != 'carrera.contabilidad.area.auditoria' && jugador.puede_trabajar_en('carrera.contabilidad.area.auditoria')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -363,6 +383,7 @@
       },
       {
         "texto": "opcion.contabilidad.cambiar_area.quedarse",
+        "icono": "📌",
         "tendencia": "40 + jugador.responsabilidad / 3",
         "efectos": []
       }

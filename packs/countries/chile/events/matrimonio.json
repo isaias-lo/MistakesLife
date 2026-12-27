@@ -1,0 +1,233 @@
+[
+  {
+    "id": "evento.chile.casarse",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "a_pedido": {
+      "texto": "accion.pareja.hacerlo_oficial",
+      "por_ano": "3"
+    },
+    "condiciones": "jugador.pareja != nada && jugador.tiene('pareja.comprometidos') && jugador.semanas_para_matrimonio == nada && jugador.union == nada && jugador.edad >= 18 && persona.edad >= 18",
+    "enfriamiento_semanas": 8,
+    "opciones": [
+      {
+        "texto": "opcion.chile.casarse.matrimonio",
+        "icono": "💍",
+        "tendencia": "20 + jugador.responsabilidad / 3 + (100 - jugador.apertura) / 5",
+        "efectos": [
+          "jugador.desmarcar('pareja.union.auc')",
+          "jugador.marcar('pareja.union.matrimonio')"
+        ],
+        "sigue": [
+          "evento.chile.casarse_bienes"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casarse.auc",
+        "icono": "📜",
+        "tendencia": "15 + jugador.apertura / 4",
+        "efectos": [
+          "jugador.desmarcar('pareja.union.matrimonio')",
+          "jugador.marcar('pareja.union.auc')"
+        ],
+        "sigue": [
+          "evento.chile.auc_bienes"
+        ]
+      },
+      {
+        "texto": "opcion.chile.casarse.seguir_asi",
+        "icono": "⏳",
+        "tendencia": "8",
+        "efectos": [
+          "persona.carino -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.casarse_bienes",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "condiciones": "jugador.pareja != nada",
+    "opciones": [
+      {
+        "texto": "opcion.chile.bienes.sociedad_conyugal",
+        "icono": "🏠",
+        "condiciones": "jugador.sexo != persona.sexo",
+        "tendencia": "45",
+        "efectos": [
+          "jugador.marcar('pareja.bienes.sociedad_conyugal')"
+        ],
+        "sigue": [
+          "evento.chile.fiesta"
+        ]
+      },
+      {
+        "texto": "opcion.chile.bienes.separacion",
+        "icono": "⚖️",
+        "tendencia": "45",
+        "efectos": [
+          "jugador.marcar('pareja.bienes.separacion')"
+        ],
+        "sigue": [
+          "evento.chile.fiesta"
+        ]
+      },
+      {
+        "texto": "opcion.chile.bienes.gananciales",
+        "icono": "🤝",
+        "tendencia": "8",
+        "efectos": [
+          "jugador.marcar('pareja.bienes.gananciales')"
+        ],
+        "sigue": [
+          "evento.chile.fiesta"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.auc_bienes",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "condiciones": "jugador.pareja != nada",
+    "opciones": [
+      {
+        "texto": "opcion.chile.bienes.separacion",
+        "icono": "⚖️",
+        "tendencia": "70",
+        "efectos": [
+          "jugador.marcar('pareja.bienes.separacion')"
+        ],
+        "sigue": [
+          "evento.chile.fiesta"
+        ]
+      },
+      {
+        "texto": "opcion.chile.bienes.comunidad",
+        "icono": "🏠",
+        "tendencia": "25",
+        "efectos": [
+          "jugador.marcar('pareja.bienes.comunidad')"
+        ],
+        "sigue": [
+          "evento.chile.fiesta"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.fiesta",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "condiciones": "jugador.pareja != nada",
+    "opciones": [
+      {
+        "texto": "opcion.chile.fiesta.once",
+        "icono": "🍰",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.dinero -= precio(90000)",
+          "jugador.marcar('pareja.fiesta.once')",
+          "jugador.felicidad -= 1",
+          "jugador.pedir_hora_matrimonio(8)",
+          "diario('diario.chile.hora_registro_civil')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fiesta.chica",
+        "icono": "🎶",
+        "condiciones": "jugador.dinero >= precio(2800000)",
+        "tendencia": "25 + jugador.extraversion / 4",
+        "efectos": [
+          "jugador.dinero -= precio(2800000)",
+          "jugador.marcar('pareja.fiesta.chica')",
+          "jugador.energia -= 5",
+          "jugador.pedir_hora_matrimonio(8)",
+          "diario('diario.chile.hora_registro_civil')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fiesta.grande",
+        "icono": "🥂",
+        "condiciones": "jugador.dinero >= precio(12000000)",
+        "tendencia": "5 + jugador.extraversion / 6",
+        "efectos": [
+          "jugador.dinero -= precio(12000000)",
+          "jugador.marcar('pareja.fiesta.grande')",
+          "jugador.energia -= 10",
+          "jugador.pedir_hora_matrimonio(8)",
+          "diario('diario.chile.hora_registro_civil')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.fiesta.credito",
+        "icono": "🏦",
+        "condiciones": "jugador.trabaja && !jugador.moroso && jugador.credito_consumo == 0 && jugador.dinero < precio(2800000)",
+        "tendencia": "6 + (100 - jugador.responsabilidad) / 8",
+        "efectos": [
+          "jugador.endeudarse('deuda.chile.consumo', 2800000)",
+          "jugador.dinero -= precio(2800000)",
+          "jugador.marcar('pareja.fiesta.chica')",
+          "jugador.energia -= 5",
+          "jugador.pedir_hora_matrimonio(8)",
+          "diario('diario.chile.hora_registro_civil')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.dia_matrimonio",
+    "lugar": "lugar.registro_civil",
+    "con": "pareja",
+    "dia_clave": true,
+    "tono": "buena",
+    "nace_de": "consecuencia",
+    "condiciones": "jugador.pareja != nada && jugador.union == nada && jugador.semanas_para_matrimonio != nada && jugador.semanas_para_matrimonio <= 0",
+    "probabilidad_anual": 1,
+    "variantes": [
+      "evento.chile.dia_matrimonio.2"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.chile.dia_matrimonio.si",
+        "icono": "💍",
+        "condiciones": "jugador.tiene('pareja.union.matrimonio')",
+        "tendencia": "97",
+        "efectos": [
+          "jugador.felicidad += si(jugador.tiene('pareja.fiesta.grande'), 13, si(jugador.tiene('pareja.fiesta.chica'), 11, 8))",
+          "persona.carino += 10",
+          "jugador.unirse('union.chile.matrimonio')",
+          "jugador.elegir_bienes()",
+          "diario('diario.chile.matrimonio')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.dia_matrimonio.auc",
+        "icono": "📜",
+        "condiciones": "jugador.tiene('pareja.union.auc')",
+        "tendencia": "97",
+        "efectos": [
+          "jugador.felicidad += si(jugador.tiene('pareja.fiesta.grande'), 13, si(jugador.tiene('pareja.fiesta.chica'), 11, 8))",
+          "persona.carino += 8",
+          "jugador.unirse('union.chile.auc')",
+          "jugador.elegir_bienes()",
+          "diario('diario.chile.auc')"
+        ]
+      },
+      {
+        "texto": "opcion.chile.dia_matrimonio.arrepentirse",
+        "icono": "🏃",
+        "tendencia": "1 + jugador.neuroticismo / 30",
+        "efectos": [
+          "persona.carino -= 25",
+          "persona.confianza -= 25",
+          "persona.rencor += 25",
+          "jugador.felicidad -= 8",
+          "jugador.cancelar_matrimonio()",
+          "diario('diario.chile.matrimonio_suspendido')"
+        ]
+      }
+    ]
+  }
+]

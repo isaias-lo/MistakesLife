@@ -132,6 +132,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.despido_sentencia.acogida",
+        "icono": "✅",
         "condiciones": "(jugador.tiene('demanda_por_necesidades') && mundo.ciclo == 'economia.ciclo.normal') || (!jugador.tiene('demanda_por_necesidades') && jugador.responsabilidad >= 35)",
         "efectos": [
           "jugador.dinero += causa('causa.chile.despido').monto",
@@ -143,6 +144,7 @@
       },
       {
         "texto": "opcion.chile.despido_sentencia.rechazada",
+        "icono": "❌",
         "condiciones": "!((jugador.tiene('demanda_por_necesidades') && mundo.ciclo == 'economia.ciclo.normal') || (!jugador.tiene('demanda_por_necesidades') && jugador.responsabilidad >= 35))",
         "efectos": [
           "causa('causa.chile.despido').cerrar('rechazada')",

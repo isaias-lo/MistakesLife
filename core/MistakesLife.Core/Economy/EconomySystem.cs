@@ -68,7 +68,12 @@ namespace MistakesLife.Core.Economy
                 InflationDefinition inflation = country.Economy!.Inflation;
                 InflationRegimeDefinition regime = inflation.Regime(economy.RegimeId)!;
 
+                int reforms = CurrencyRules.Reforms(inflation, economy.PriceIndex);
                 economy.AdvanceMonth();
+                if (CurrencyRules.Reforms(inflation, economy.PriceIndex) > reforms)
+                {
+                    WriteForPlayer(world, economy, inflation.CurrencyReform!.Journal);
+                }
 
                 EconomicCycleDefinition? cycle = country.Economy.Cycle;
                 EconomicPhaseDefinition? phase = cycle == null || economy.PhaseId == null ? null : cycle.Phase(economy.PhaseId);
@@ -101,9 +106,15 @@ namespace MistakesLife.Core.Economy
         public static void ChangeRegime(World world, CountryEconomy economy, InflationRegimeDefinition regime, GameRandom random)
         {
             economy.ChangeRegime(regime.Id, DrawRate(regime, random));
+            WriteForPlayer(world, economy, "diario." + regime.Id);
+        }
+
+        /// <summary>Anota una línea en el diario del jugador si vive en ese país.</summary>
+        private static void WriteForPlayer(World world, CountryEconomy economy, string journal)
+        {
             if (world.TryGetCharacter(world.PlayerId, out Character? player) && player.IsAlive && player.Residence?.CountryId == economy.CountryId)
             {
-                world.WriteJournal(player.Id, "diario." + regime.Id);
+                world.WriteJournal(player.Id, journal);
             }
         }
 
@@ -120,10 +131,7 @@ namespace MistakesLife.Core.Economy
         public static void EnterPhase(World world, CountryDefinition country, CountryEconomy economy, EconomicPhaseDefinition phase, GameRandom random)
         {
             economy.PhaseId = phase.Id;
-            if (world.TryGetCharacter(world.PlayerId, out Character? player) && player.IsAlive && player.Residence?.CountryId == economy.CountryId)
-            {
-                world.WriteJournal(player.Id, "diario." + phase.Id);
-            }
+            WriteForPlayer(world, economy, "diario." + phase.Id);
 
             InflationRegimeDefinition? regime = phase.InflationRegime == null ? null : country.Economy?.Inflation.Regime(phase.InflationRegime);
             if (regime != null && regime.Id != economy.RegimeId)

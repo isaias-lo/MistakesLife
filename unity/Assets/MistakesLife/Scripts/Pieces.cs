@@ -1891,7 +1891,8 @@ namespace MistakesLife.Unity
         /// con la palabra escrita (el color nunca va solo). Rojo si es malo, verde oscuro si no.
         /// </summary>
         /// <param name="clearTitle">Si el título del papel (su primer texto) deja libre la esquina del timbre: si es largo, baja a otra línea en vez de quedar tapado.</param>
-        public static RectTransform ReceiptStamp(RectTransform receipt, string text, bool bad, bool clearTitle = false)
+        /// <param name="ink">Otro color para el timbre, si no es bueno ni malo (por ejemplo, un pago en espera).</param>
+        public static RectTransform ReceiptStamp(RectTransform receipt, string text, bool bad, bool clearTitle = false, Color? ink = null)
         {
             TextMeshProUGUI? title = clearTitle ? receipt.GetComponentInChildren<TextMeshProUGUI>() : null;
             if (title != null)
@@ -1899,7 +1900,7 @@ namespace MistakesLife.Unity
                 title.margin = new Vector4(0f, 0f, StampRoom, 0f);
             }
 
-            return Stamp(receipt, text, new Vector2(1f, 1f), new Vector2(-28f, 18f), bad ? Theme.KeyInk : Theme.GoodPaperInk, Theme.Paper, Face.Mono);
+            return Stamp(receipt, text, new Vector2(1f, 1f), new Vector2(-28f, 18f), ink ?? (bad ? Theme.KeyInk : Theme.GoodPaperInk), Theme.Paper, Face.Mono);
         }
 
         /// <summary>Lo que deja libre el título de un papel a la derecha, para su timbre.</summary>

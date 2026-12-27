@@ -892,6 +892,11 @@ namespace MistakesLife.Core.Presentation
                 return NotaryScene(person, captionKey);
             }
 
+            if (momentPlace == Life.ProposalRules.RegistryPlace)
+            {
+                return RegistryScene(person, captionKey);
+            }
+
             if (momentPlace == Health.DisabilityRules.BoardPlace)
             {
                 return BoardScene(captionKey);
@@ -1043,6 +1048,21 @@ namespace MistakesLife.Core.Presentation
                 : Member(agent, T("ui.mitecho.corredor." + (agent.Sex == Sex.Female ? "f" : "m")), false);
             var outing = new OutingView(PaperworkRules.NotaryPlace, PaperworkRules.NotaryShape, where, Member(player, string.Empty, true), companion);
             return new MomentSceneView(MomentSceneView.Out, null, outing, agent?.Id, caption);
+        }
+
+        /// <summary>
+        /// El Registro Civil (JD2a), contigo y tu pareja. Mientras no exista su modelo propio, la oficina usa
+        /// la forma de la notaría.
+        /// </summary>
+        private MomentSceneView RegistryScene(Character? person, string? captionKey)
+        {
+            string place = T(Life.ProposalRules.RegistryPlace);
+            string where = person == null ? place : place + " · " + Text("ui.barrio.con", person.FirstName);
+            string caption = captionKey == null ? where : Text(captionKey, where);
+            HomeMemberView? companion = person == null ? null
+                : Member(person, PeopleRows().TryGetValue(person.Id, out PersonRowView? row) ? row.Relation : string.Empty, false);
+            var outing = new OutingView(Life.ProposalRules.RegistryPlace, PaperworkRules.NotaryShape, where, Member(Session.World.Player, string.Empty, true), companion);
+            return new MomentSceneView(MomentSceneView.Out, null, outing, person?.Id, caption);
         }
 
         /// <summary>
@@ -7003,6 +7023,11 @@ namespace MistakesLife.Core.Presentation
                     .Replace(AskedAgeMark, (askedApp?.MinAge ?? 13).ToString(CultureInfo.InvariantCulture));
             }
 
+            if (text.Contains(ProposalReasonMark))
+            {
+                text = text.Replace(ProposalReasonMark, T("pareja.razon." + (Life.ProposalRules.LastReason(Session.World.Player) ?? "pronto")));
+            }
+
             if (text.Contains(CompanyMark))
             {
                 string? company = Session.World.Player.JobSearch?.CompanyNameId;
@@ -7026,6 +7051,9 @@ namespace MistakesLife.Core.Presentation
                 : Session.Content.GetCountry(Session.World.Player.Residence.CountryId).GradeScale?.Decimals ?? 1;
             return mark.ToString("F" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture).Replace('.', ',');
         }
+
+        /// <summary>Marca de los textos que se cambia por lo que te dice tu pareja cuando no te dice que sí (JD2a).</summary>
+        public const string ProposalReasonMark = "{razon_pedida}";
 
         /// <summary>Marca de los textos que se cambia por el nombre de la persona del momento.</summary>
         public const string PersonMark = "{persona}";
@@ -7138,11 +7166,22 @@ namespace MistakesLife.Core.Presentation
             return residence == null ? string.Empty : $"{T(residence.CommuneId)}, {T(residence.CityId)}, {T(residence.CountryId)}";
         }
 
+        /// <summary>Un monto en la moneda del momento: si el país del jugador le quitó ceros, ya va sin ellos.</summary>
         private string MoneyLabel(decimal money)
         {
+            money = InCurrency(money);
             var format = new NumberFormatInfo { NumberGroupSeparator = T("ui.separador_miles"), NumberDecimalDigits = 0 };
             string amount = Math.Round(money, 0, MidpointRounding.AwayFromZero).ToString("N0", format);
             return string.Format(CultureInfo.InvariantCulture, T("ui.dinero"), amount);
+        }
+
+        /// <summary>El monto de la partida pasado a la moneda que hoy usa el país del jugador.</summary>
+        private decimal InCurrency(decimal money)
+        {
+            World world = Session.World;
+            string? countryId = world.Player.Residence?.CountryId;
+            CountryEconomy? economy = countryId == null ? null : world.EconomyOf(countryId);
+            return economy == null ? money : money / CurrencyRules.Divisor(Session.Content.GetCountry(countryId!).Economy?.Inflation, economy.PriceIndex);
         }
 
         /// <summary>Cuántas cosas vividas juntos muestra la ficha de una persona.</summary>

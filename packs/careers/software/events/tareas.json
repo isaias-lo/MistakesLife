@@ -412,6 +412,7 @@
     "opciones": [
       {
         "texto": "opcion.software.tarea.revision_accesos.calma",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -420,6 +421,7 @@
       },
       {
         "texto": "opcion.software.tarea.revision_accesos.rapido",
+        "icono": "⏩",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -428,6 +430,7 @@
       },
       {
         "texto": "opcion.software.tarea.revision_accesos.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -438,6 +441,7 @@
       },
       {
         "texto": "opcion.software.tarea.revision_accesos.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -477,6 +481,7 @@
     "opciones": [
       {
         "texto": "opcion.software.tarea.informe_datos.calma",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -485,6 +490,7 @@
       },
       {
         "texto": "opcion.software.tarea.informe_datos.rapido",
+        "icono": "📊",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -493,6 +499,7 @@
       },
       {
         "texto": "opcion.software.tarea.informe_datos.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -503,6 +510,7 @@
       },
       {
         "texto": "opcion.software.tarea.informe_datos.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -867,6 +875,7 @@
     "opciones": [
       {
         "texto": "opcion.software.tarea.alertas.calma",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -875,6 +884,7 @@
       },
       {
         "texto": "opcion.software.tarea.alertas.rapido",
+        "icono": "🚫",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -883,6 +893,7 @@
       },
       {
         "texto": "opcion.software.tarea.alertas.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -893,6 +904,7 @@
       },
       {
         "texto": "opcion.software.tarea.alertas.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [

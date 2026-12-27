@@ -51,7 +51,9 @@
 
   "evento.chile.despido_sentencia": "Audiencia de juicio. La empresa tiene que probar la causa del despido.",
   "opcion.chile.despido_sentencia.acogida": "Escuchar la sentencia: el despido fue injustificado y te pagan con recargo",
+  "opcion.chile.despido_sentencia.acogida.corta": "Ganaste: el despido fue injustificado",
   "opcion.chile.despido_sentencia.rechazada": "Escuchar la sentencia: la empresa probó la causa",
+  "opcion.chile.despido_sentencia.rechazada.corta": "Perdiste: la empresa probó la causa",
 
   "evento.chile.quiebra_finiquito": "La empresa quebró y no hay plata para los finiquitos. Tus años de trabajo son un crédito laboral en la liquidación.",
   "opcion.chile.quiebra_finiquito.verificar": "Verificar tu crédito en la liquidación (los trabajadores cobran primero)",

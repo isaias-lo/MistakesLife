@@ -8,6 +8,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.informe_paciente.calma",
+        "icono": "📝",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -16,6 +17,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.informe_paciente.rapido",
+        "icono": "📄",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -24,6 +26,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.informe_paciente.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -34,6 +37,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.informe_paciente.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -73,6 +77,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.supervision.calma",
+        "icono": "📝",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -81,6 +86,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.supervision.rapido",
+        "icono": "🎲",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -89,6 +95,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.supervision.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -99,6 +106,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.supervision.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -138,6 +146,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.paciente_nuevo.calma",
+        "icono": "📋",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -146,6 +155,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.paciente_nuevo.rapido",
+        "icono": "⏩",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -154,6 +164,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.paciente_nuevo.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -164,6 +175,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.paciente_nuevo.dejar",
+        "icono": "🙋",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -203,6 +215,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.evaluacion_alumno.calma",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -211,6 +224,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.evaluacion_alumno.rapido",
+        "icono": "⏩",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -219,6 +233,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.evaluacion_alumno.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -229,6 +244,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.evaluacion_alumno.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -268,6 +284,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.taller_apoderados.calma",
+        "icono": "📋",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -276,6 +293,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.taller_apoderados.rapido",
+        "icono": "📊",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -284,6 +302,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.taller_apoderados.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -294,6 +313,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.taller_apoderados.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -333,6 +353,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.seleccion.calma",
+        "icono": "📋",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -341,6 +362,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.seleccion.rapido",
+        "icono": "🎲",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -349,6 +371,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.seleccion.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -359,6 +382,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.seleccion.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -467,6 +491,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.peritaje.calma",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -475,6 +500,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.peritaje.rapido",
+        "icono": "⏩",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -483,6 +509,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.peritaje.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -493,6 +520,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.peritaje.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -591,6 +619,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.derivacion.calma",
+        "icono": "📝",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -599,6 +628,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.derivacion.rapido",
+        "icono": "📤",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -607,6 +637,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.derivacion.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -617,6 +648,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.derivacion.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -656,6 +688,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.fichas.calma",
+        "icono": "📝",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -664,6 +697,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.fichas.rapido",
+        "icono": "⏩",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -672,6 +706,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.fichas.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -682,6 +717,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.fichas.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -721,6 +757,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.declarar_juicio.calma",
+        "icono": "📖",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -729,6 +766,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.declarar_juicio.rapido",
+        "icono": "🎲",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -737,6 +775,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.declarar_juicio.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -747,6 +786,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.declarar_juicio.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -786,6 +826,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.entrevista_victima.calma",
+        "icono": "📋",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -794,6 +835,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.entrevista_victima.rapido",
+        "icono": "⏩",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -802,6 +844,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.entrevista_victima.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -812,6 +855,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.entrevista_victima.dejar",
+        "icono": "🙋",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -851,6 +895,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.convivencia.calma",
+        "icono": "👂",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -859,6 +904,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.convivencia.rapido",
+        "icono": "✏️",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -867,6 +913,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.convivencia.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -877,6 +924,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.convivencia.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -916,6 +964,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.consejo_profesores.calma",
+        "icono": "📋",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -924,6 +973,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.consejo_profesores.rapido",
+        "icono": "🗣️",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -932,6 +982,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.consejo_profesores.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -942,6 +993,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.consejo_profesores.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -981,6 +1033,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.pie.calma",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -989,6 +1042,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.pie.rapido",
+        "icono": "✏️",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -997,6 +1051,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.pie.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -1007,6 +1062,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.pie.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [
@@ -1174,6 +1230,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.tarea.conflicto_equipo.calma",
+        "icono": "👂",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.hacer_tarea('calma')",
@@ -1182,6 +1239,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.conflicto_equipo.rapido",
+        "icono": "🗣️",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.hacer_tarea('rapido')",
@@ -1190,6 +1248,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.conflicto_equipo.ayuda",
+        "icono": "👥",
         "condiciones": "jugador.colega != nada",
         "tendencia": "jugador.amabilidad / 3 + jugador.extraversion / 4",
         "efectos": [
@@ -1200,6 +1259,7 @@
       },
       {
         "texto": "opcion.psicologia.tarea.conflicto_equipo.dejar",
+        "icono": "⏳",
         "condiciones": "!jugador.tarea_postergada",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.neuroticismo / 5",
         "efectos": [

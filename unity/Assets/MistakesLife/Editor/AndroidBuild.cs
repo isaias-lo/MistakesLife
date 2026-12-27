@@ -114,6 +114,8 @@ namespace MistakesLife.Unity.Editor
                 locationPathName = output,
                 target = BuildTarget.Android,
                 options = BuildOptions.None,
+                // Solo el APK de prueba puede comprar de mentira en la Tienda (ver PurchaseStore); el AAB de Google Play, nunca.
+                extraScriptingDefines = appBundle ? Array.Empty<string>() : new[] { "TIENDA_DE_PRUEBA" },
             };
 
             BuildReport report = BuildPipeline.BuildPlayer(options);

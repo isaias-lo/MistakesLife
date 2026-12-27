@@ -525,6 +525,11 @@
     "peso": 6
   },
   {
+    "diario": "diario.pareja.comprometidos",
+    "titulo": "capitulo.pareja.comprometidos",
+    "peso": 8
+  },
+  {
     "diario": "diario.pareja.vivir_juntos",
     "titulo": "capitulo.pareja.vivir_juntos",
     "peso": 8
