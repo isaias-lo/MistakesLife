@@ -1,0 +1,18 @@
+[
+  {"de": "diario.subsidio_casa_propia", "titulo": "infancia.subsidio_casa_propia.titulo", "linea": "infancia.subsidio_casa_propia.linea", "con": "padres", "en_casa": true},
+  {"de": "diario.cambio_registral", "titulo": "infancia.cambio_registral.titulo", "linea": "infancia.cambio_registral.linea"},
+  {"de": "diario.fecha.chile.inicio_clases.sentarse", "titulo": "infancia.fecha.chile.inicio_clases.sentarse.titulo", "linea": "infancia.fecha.chile.inicio_clases.sentarse.linea"},
+  {"de": "diario.fecha.chile.inicio_clases.burla", "titulo": "infancia.fecha.chile.inicio_clases.burla.titulo", "linea": "infancia.fecha.chile.inicio_clases.burla.linea"},
+  {"de": "diario.fecha.chile.entrega_notas.firmar", "titulo": "infancia.fecha.chile.entrega_notas.firmar.titulo", "linea": "infancia.fecha.chile.entrega_notas.firmar.linea"},
+  {"de": "diario.reunion_apoderados_libreta.contar", "titulo": "infancia.reunion_apoderados_libreta.contar.titulo", "linea": "infancia.reunion_apoderados_libreta.contar.linea", "con": "madre", "en_casa": true},
+  {"de": "diario.reunion_apoderados_libreta.culpar", "titulo": "infancia.reunion_apoderados_libreta.culpar.titulo", "linea": "infancia.reunion_apoderados_libreta.culpar.linea", "con": "madre", "en_casa": true},
+  {"de": "diario.chile.noche.hurto", "titulo": "infancia.chile.noche.hurto.titulo", "linea": "infancia.chile.noche.hurto.linea"},
+  {"de": "diario.chile.noche.fraude", "titulo": "infancia.chile.noche.fraude.titulo", "linea": "infancia.chile.noche.fraude.linea"},
+  {"de": "diario.etapa.chile.basica", "titulo": "infancia.etapa.chile.basica.titulo"},
+  {"de": "diario.etapa.chile.media", "titulo": "infancia.etapa.chile.media.titulo"},
+  {"de": "semilla.copio_prueba_colegio", "titulo": "infancia.semilla.copio_prueba_colegio.titulo", "linea": "infancia.semilla.copio_prueba_colegio.linea", "vuelve": "infancia.semilla.copio_prueba_colegio.vuelve", "vuelve_linea": "infancia.semilla.copio_prueba_colegio.vuelve_linea"},
+  {"de": "semilla.compartio_juguete", "titulo": "infancia.semilla.compartio_juguete.titulo", "linea": "infancia.semilla.compartio_juguete.linea", "vuelve": "infancia.semilla.compartio_juguete.vuelve", "vuelve_linea": "infancia.semilla.compartio_juguete.vuelve_linea"},
+  {"de": "semilla.vecino_vio_pito", "titulo": "infancia.semilla.vecino_vio_pito.titulo", "linea": "infancia.semilla.vecino_vio_pito.linea", "vuelve": "infancia.semilla.vecino_vio_pito.vuelve", "vuelve_linea": "infancia.semilla.vecino_vio_pito.vuelve_linea", "vuelve_con": "madre", "en_casa": true},
+  {"de": "semilla.libreta_firmada", "titulo": "infancia.semilla.libreta_firmada.titulo", "linea": "infancia.semilla.libreta_firmada.linea", "vuelve": "infancia.semilla.libreta_firmada.vuelve", "vuelve_linea": "infancia.semilla.libreta_firmada.vuelve_linea", "vuelve_con": "madre", "en_casa": true},
+  {"de": "semilla.carrete_descontrolado", "titulo": "infancia.semilla.carrete_descontrolado.titulo", "linea": "infancia.semilla.carrete_descontrolado.linea", "vuelve": "infancia.semilla.carrete_descontrolado.vuelve", "vuelve_linea": "infancia.semilla.carrete_descontrolado.vuelve_linea"}
+]

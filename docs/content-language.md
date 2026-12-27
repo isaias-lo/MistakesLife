@@ -1224,6 +1224,27 @@ Reglas:
 - Si ninguna línea del año da título, el año se llama por la edad ("El año en que cumplí 9"; el primero, "El año en que nací").
 - Pon cada título en el paquete donde vive su línea del diario, y escribe los textos en primera persona y sin palabras de un solo país en `base` (las variantes `es-AR` pueden cambiarlos).
 
+## Recuerdos de la infancia (infancia/)
+
+Quien parte desde los 18 ve **"Tus 17 años"**: a lo más seis momentos, de a uno, y su carnet. Los elige el núcleo (`LifePresenter.Childhood`) entre lo que de verdad pasó: el nacimiento, la decisión que más tardó en volver (cuando se tomó y cuando volvió), algo de otro signo que volvió y los años que más pesan según `chapters/`. Cada archivo de `infancia/` solo dice **cómo se cuenta**:
+
+```json
+[
+  { "de": "diario.familia.separacion_papas", "titulo": "infancia.familia.separacion_papas.titulo", "linea": "infancia.familia.separacion_papas.linea", "con": "padres", "en_casa": true },
+  { "de": "semilla.compartio_juguete", "titulo": "...", "linea": "...", "vuelve": "...", "vuelve_linea": "..." }
+]
+```
+
+| Campo | Qué es |
+|---|---|
+| `de` | La línea del diario o la semilla |
+| `titulo`, `linea` | Un título de pocas palabras y, si hace falta, una frase. En segunda persona ("Prestaste tu autito"). El título puede usar `{persona}` |
+| `vuelve`, `vuelve_linea` | Solo en semillas: cómo se cuenta cuando vuelve |
+| `con`, `vuelve_con` | De quién es la cara cuando el momento no lo dice: `madre`, `padre`, `padres` o `hermano` (quien nació ese año) |
+| `en_casa` | Si el momento no dice su lugar, la foto es en tu casa. Sin lugar ni `en_casa`, la foto es tu cara a esa edad |
+
+Lo que no tiene texto propio se cuenta como quedó en el diario. Si agregas una semilla que puede volver antes de los 18 o un título de capítulo de la infancia, agrega también su recuerdo.
+
 ## Noticias (news/)
 
 El diario de noticias cuenta lo que le pasa al **país** (o a una ciudad): un temblor, un temporal, una crisis, unas elecciones, algo que se vuelve viral. Una noticia **no toca al jugador**: no le baja la salud ni le cobra nada. Solo puede cambiar lo del país (el ciclo económico, la inflación, una ley) y queda en el diario de noticias (en Unity, el diario mural). Lo que le pase al jugador lo decide un **evento** que lee la noticia con `noticia_reciente(...)`, y sus opciones dependen de lo que él eligió antes (si armó la mochila de emergencia, si arrienda, si tiene hijos). Así se cumple la regla de que nada se inventa: el mundo pasa, y lo que te pasa a ti es consecuencia de tus decisiones.
