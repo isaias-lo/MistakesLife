@@ -5,7 +5,7 @@ using UnityEngine;
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// Un auto que pasa por el medio de la calle (D16b): cruza de una punta a la otra a velocidad de barrio y, después
+    /// Un auto que pasa por el lado libre de la calle (D16b): cruza de una punta a la otra a velocidad de barrio y, después
     /// de un rato con la calle libre, vuelve a pasar. Con "Menos movimiento" (y en las capturas) queda quieto donde partió.
     /// </summary>
     public sealed class StreetCar : MonoBehaviour

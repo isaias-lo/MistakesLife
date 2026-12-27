@@ -107,7 +107,7 @@ namespace MistakesLife.Unity
             // Lo que cambia de una vida a otra y con los años: quién está en la calle y qué autos hay.
             int seed = Seed(home);
             People(kit, anchors, home, place, seed, house, plaza);
-            Cars(kit, level, seed, street != null && street.BikeLane);
+            Cars(kit, level, seed);
         }
 
         /// <summary>Desde dónde se llena la calle de la comuna, hasta dónde, y el espacio entre una casa y la siguiente.</summary>
@@ -392,7 +392,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Autos estacionados junto a las veredas; en barrios de más nivel hay más.</summary>
-        private static void Cars(ShapeKit kit, int level, int seed, bool bikeLane)
+        private static void Cars(ShapeKit kit, int level, int seed)
         {
             Color[] paint =
             {
@@ -404,17 +404,17 @@ namespace MistakesLife.Unity
             for (int c = 0; c < count && c < slots.Length; c++)
             {
                 float x = slots[(Pick(seed, 60, slots.Length) + (c * 3)) % slots.Length];
-                // Con ciclovía (al borde sur de la calle) solo se estaciona en el lado norte.
-                float z = bikeLane || c % 2 == 0 ? StreetZ + 1.6f : StreetZ - 1.6f;
+                // Se estaciona solo en el lado norte: al otro lado va la ciclovía o el auto que pasa.
+                float z = StreetZ + 1.6f;
                 Color color = paint[Pick(seed, 70 + c, paint.Length)];
                 GameObject car = Models.Place(kit, Spot(kit, "Lugar del auto", new Vector3(x, 0f, z)), "barrio.auto", k => Car(k, color));
                 Models.Paint(car, color);
             }
 
-            // Uno que pasa cada tanto por el medio de la calle, en cualquiera de los dos sentidos.
+            // Uno que pasa cada tanto por el lado libre de la calle, en cualquiera de los dos sentidos.
             bool right = Pick(seed, 80, 2) == 0;
             Color passing = paint[Pick(seed, 81, paint.Length)];
-            Transform lane = Spot(kit, "Auto que pasa", new Vector3(0f, 0f, StreetZ));
+            Transform lane = Spot(kit, "Auto que pasa", new Vector3(0f, 0f, StreetZ - 0.6f));
             lane.localRotation = Quaternion.Euler(0f, right ? 0f : 180f, 0f);
             Models.Paint(Models.Place(kit, lane, "barrio.auto", k => Car(k, passing)), passing);
             StreetCar.Attach(lane.gameObject, right ? -34f : 34f, right ? 34f : -34f, 2.5f);
