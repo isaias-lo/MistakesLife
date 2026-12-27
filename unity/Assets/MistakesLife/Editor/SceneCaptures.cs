@@ -1495,20 +1495,29 @@ namespace MistakesLife.Unity.Editor
                         PhoneScreen.OpenMailForCapture = null;
                     }
 
-                    // El abogado pide plata ("jugador.dinero >= precio(450000)"): con los gastos de las
-                    // semanas de espera la vida de la captura puede quedar corta, y entonces no sale
-                    // la opción "Con abogado". Se deja con plata de sobra antes de la audiencia.
-                    if (accused.Money < 3000000)
+                    // El abogado pide plata ("jugador.dinero >= precio(450000)") y, mientras llega la audiencia,
+                    // la vida responde otros momentos que la gastan: se repone cada semana de la espera.
+                    void KeepMoney()
                     {
-                        accused.Move(court.Session.World.Date, "movimiento.prueba", 3000000 - accused.Money);
+                        if (accused.Money < 3000000)
+                        {
+                            accused.Move(court.Session.World.Date, "movimiento.prueba", 3000000 - accused.Money);
+                        }
                     }
 
-                    if (WaitForMoment(court, "evento.chile.noche.fraude_audiencia", 20))
+                    if (WaitForMoment(court, "evento.chile.noche.fraude_audiencia", 20, KeepMoney))
                     {
                         count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-juicio-audiencia.png"));
                         // Con abogado: sin ningún cuidado igual pierde, y así se ve la sentencia con lo que devuelve.
                         string lawyer = court.Text("ui.noche.juicio.opcion.abogado");
-                        court.Choose(court.FraudHearing()!.Options.First(o => o.Title == lawyer).Position);
+                        IReadOnlyList<CourtOptionView> answers = court.FraudHearing()!.Options;
+                        CourtOptionView? withLawyer = answers.FirstOrDefault(o => o.Title == lawyer);
+                        if (withLawyer == null)
+                        {
+                            Debug.LogWarning("Capturas: la audiencia salió sin la opción del abogado; la sentencia sale sin él.");
+                        }
+
+                        court.Choose((withLawyer ?? answers[0]).Position);
                         if (WaitForMoment(court, "evento.chile.noche.fraude_sentencia", 20))
                         {
                             count += CaptureScreen(content, court, false, Path.Combine(folder, "pantalla-juicio-sentencia.png"));
@@ -1559,7 +1568,7 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>Avanza semana a semana (contestando lo demás con la primera opción) hasta que llega ese momento.</summary>
-        private static bool WaitForMoment(LifePresenter life, string eventId, int weeks = 4)
+        private static bool WaitForMoment(LifePresenter life, string eventId, int weeks = 4, System.Action? beforeEachWeek = null)
         {
             for (int week = 0; week <= weeks; week++)
             {
@@ -1578,6 +1587,7 @@ namespace MistakesLife.Unity.Editor
                     break;
                 }
 
+                beforeEachWeek?.Invoke();
                 life.Session.Advance(1);
             }
 
