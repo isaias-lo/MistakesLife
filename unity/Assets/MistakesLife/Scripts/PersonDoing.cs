@@ -64,5 +64,8 @@ namespace MistakesLife.Unity
 
         /// <summary>De pie frente a un muro, estucando con la llana.</summary>
         Plaster,
+
+        /// <summary>Caminando (quien la hace avanzar es <see cref="PersonWalk"/>).</summary>
+        Walk,
     }
 }

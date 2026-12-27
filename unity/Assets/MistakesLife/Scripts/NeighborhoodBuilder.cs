@@ -270,48 +270,62 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// El jugador (con su tamaño según la edad) está donde va esa semana o frente a su
-        /// casa; su familia, frente a la casa. Además unos vecinos en la vereda y la plaza,
-        /// y niños en el patio del colegio en horario de clases.
+        /// El jugador (con su tamaño según la edad) está donde va esa semana o frente a su casa; su familia conversa
+        /// frente a la casa. Además unos vecinos caminan por las veredas y conversan, alguien espera la micro, hay
+        /// niños jugando en la plaza y, en horario de clases, un recreo en el patio del colegio.
         /// </summary>
         private static void People(ShapeKit kit, Anchors anchors, HomeView home, DailyPlace place, int seed, Vector3 house, Vector3? plazaSpot)
         {
-            // Antejardín: en fila, separados, para que nadie tape a otro desde la cámara.
+            // Antejardín: en fila, separados, para que nadie tape a otro desde la cámara. Conversan de a dos.
             Vector3 door = house + new Vector3(-1.5f, 0f, -3.0f);
+            int inRow = 0;
+            int together = home.Members.Count(m => !m.IsPlayer || place == DailyPlace.Home);
             for (int i = 0; i < home.Members.Count; i++)
             {
                 HomeMemberView member = home.Members[i];
-                Vector3 feet = door + new Vector3(i * 1.2f, 0f, 0f);
                 if (member.IsPlayer && place != DailyPlace.Home)
                 {
                     // Parado sobre el círculo de "vas aquí", donde termina el camino.
-                    feet = Destination(anchors, place);
+                    Pose(kit, member, Destination(anchors, place), i, 0f, PersonStance.Standing);
+                    continue;
                 }
 
-                RoomBuilder.Person(kit, member, feet, i, markerSize: 1.2f);
+                Vector3 feet = door + new Vector3(inRow * 1.2f, 0f, 0f);
+                bool alone = inRow == together - 1 && inRow % 2 == 0;
+                (float turn, PersonStance stance) = alone ? (0f, Waiting(member)) : Chatting(inRow % 2 == 0, member);
+                Pose(kit, member, feet, i, turn, stance);
+                inRow++;
             }
 
-            // Lugares en la vereda lejos de los troncos, del paradero y del camino del jugador.
-            float[] sidewalkX = { -18f, -12.5f, -9f, 0.5f, 8f, 14.5f };
-            int neighbors = 2 + Pick(seed, 1, 3);
-            int first = Pick(seed, 10, sidewalkX.Length);
-            for (int n = 0; n < neighbors; n++)
+            // Uno o dos vecinos caminan por cada vereda, cada uno por su lado para no chocar.
+            int walkers = 2 + Pick(seed, 1, 3);
+            for (int n = 0; n < walkers; n++)
             {
-                float x = sidewalkX[(first + (n * 2)) % sidewalkX.Length];
-                float z = Pick(seed, 20 + n, 2) == 0 ? StreetZ + 3.1f : StreetZ - 3.1f;
-                Neighbor(kit, new Vector3(x, 0.08f, z), Pick(seed, 30 + n, 4), n);
+                bool north = n % 2 == 0;
+                float lane = n < 2 ? 2.72f : 3.18f;
+                Walker(kit, new Vector3(0f, 0.08f, north ? StreetZ + lane : StreetZ - lane), WalkerKinds[Pick(seed, 30 + n, WalkerKinds.Length)], n, Pick(seed, 20 + n, 100) / 100f);
             }
 
-            // Plaza (si la calle tiene): alguien en la banca y, a veces, niños jugando.
+            // Dos vecinos conversan en la vereda del frente, lejos del paradero.
+            float[] corners = { -18f, -12.5f, -7.5f, 10f, 14.5f };
+            float corner = corners[Pick(seed, 10, corners.Length)];
+            Neighbor(kit, new Vector3(corner, 0.08f, StreetZ - 3.5f), 0, 5, Chatting(true, null));
+            Neighbor(kit, new Vector3(corner + 0.85f, 0.08f, StreetZ - 3.5f), 3, 6, Chatting(false, null));
+
+            // Alguien espera la micro, sentado en la banca del paradero y mirando a la calle.
+            if (Models.Find("barrio.paradero") != null)
+            {
+                Vector3 stop = anchors["ancla.paradero"].localPosition;
+                Neighbor(kit, stop + new Vector3(-0.5f, 0f, -0.12f), Pick(seed, 45, 2) == 0 ? 3 : 0, 7, (180f, new PersonStance(PersonDoing.WatchTv, 0.48f)));
+            }
+
+            // Plaza (si la calle tiene): dos niños jugando en el pasto y una persona grande que los cuida.
             if (plazaSpot.HasValue)
             {
                 Vector3 plaza = plazaSpot.Value;
-                Neighbor(kit, plaza + new Vector3(0.4f, 0.04f, 2.1f), 3, 7);
-                if (Pick(seed, 40, 2) == 0)
-                {
-                    Neighbor(kit, plaza + new Vector3(-1.5f, 0.04f, 0f), 1, 8);
-                    Neighbor(kit, plaza + new Vector3(-0.7f, 0.04f, 0.6f), 1, 9);
-                }
+                Neighbor(kit, plaza + new Vector3(0.4f, 0.04f, 2.1f), 3, 8, (FaceKids, PersonStance.Standing));
+                Neighbor(kit, plaza + new Vector3(-1.5f, 0.04f, 0.5f), 1, 9, (-60f, new PersonStance(PersonDoing.Play)));
+                Neighbor(kit, plaza + new Vector3(-0.6f, 0.04f, 0.7f), 1, 10, (60f, new PersonStance(PersonDoing.Play)));
             }
 
             if (place == DailyPlace.School)
@@ -319,13 +333,53 @@ namespace MistakesLife.Unity
                 Vector3 school = anchors["ancla.colegio"].localPosition;
                 for (int k = 0; k < 4; k++)
                 {
-                    Neighbor(kit, school + new Vector3(-2.5f + (k * 1.6f), 0.04f, 3.2f + ((k % 2) * 0.6f)), 1, 10 + k);
+                    float x = -3.0f + ((k / 2) * 4.2f) + ((k % 2) * 0.85f);
+                    Neighbor(kit, school + new Vector3(x, 0.04f, 3.4f), 1, 11 + k, Chatting(k % 2 == 0, null));
                 }
             }
         }
 
+        /// <summary>Quiénes salen a caminar solos: adultos, adolescentes y personas mayores.</summary>
+        private static readonly int[] WalkerKinds = { 0, 2, 3, 0 };
+
+        /// <summary>Hasta dónde llegan los que caminan por la vereda.</summary>
+        private const float WalkEnd = 20f;
+
+        private const float FaceKids = 35f;
+
+        /// <summary>Lo que hace una de dos personas que conversan lado a lado: el cuerpo a medias hacia la otra y la cabeza mirándola.</summary>
+        private static (float Turn, PersonStance Stance) Chatting(bool left, HomeMemberView? member)
+        {
+            if (member != null && member.AgeInYears < 3)
+            {
+                return (0f, PersonStance.Standing);
+            }
+
+            float side = left ? -1f : 1f;
+            return (side * 50f, new PersonStance(PersonDoing.Talk, look: side * 25f));
+        }
+
+        /// <summary>Quien está sin nadie al lado: mira su celular si ya tiene edad.</summary>
+        private static PersonStance Waiting(HomeMemberView member) =>
+            member.AgeInYears >= 13 ? new PersonStance(PersonDoing.Phone) : PersonStance.Standing;
+
+        private static void Pose(ShapeKit kit, HomeMemberView member, Vector3 feet, int index, float turn, PersonStance stance) =>
+            RoomBuilder.Person(kit, member, feet, index, Quaternion.Euler(0f, turn, 0f), stance, markerSize: 1.2f);
+
+        private static void Neighbor(ShapeKit kit, Vector3 feet, int kind, int index, (float Turn, PersonStance Stance) doing) =>
+            Pose(kit, Someone(kind, index), feet, index + 1, doing.Turn, doing.Stance);
+
+        /// <summary>Un vecino que camina de ida y vuelta por la vereda.</summary>
+        private static void Walker(ShapeKit kit, Vector3 at, int kind, int index, float part)
+        {
+            HomeMemberView person = Someone(kind, index);
+            GameObject walker = PlaceBuilder.Named(kit, "Vecino que camina", k => Pose(k, person, Vector3.zero, index + 1, 0f, new PersonStance(PersonDoing.Walk)));
+            walker.transform.localPosition = at;
+            PersonWalk.Attach(walker, -WalkEnd, WalkEnd, (float)person.Height, part);
+        }
+
         /// <summary>Un vecino: 0 adulto, 1 niño, 2 adolescente, 3 persona mayor.</summary>
-        private static void Neighbor(ShapeKit kit, Vector3 feet, int kind, int index)
+        private static HomeMemberView Someone(int kind, int index)
         {
             (int age, LifeStage stage) = kind switch
             {
@@ -334,8 +388,7 @@ namespace MistakesLife.Unity
                 3 => (72, LifeStage.Elder),
                 _ => (40, LifeStage.Adult),
             };
-            var person = new HomeMemberView(-100 - index, string.Empty, string.Empty, age, stage, index % 2 == 0, false);
-            RoomBuilder.Person(kit, person, feet, index + 1);
+            return new HomeMemberView(-100 - index, string.Empty, string.Empty, age, stage, index % 2 == 0, false);
         }
 
         /// <summary>Autos estacionados junto a las veredas; en barrios de más nivel hay más.</summary>
@@ -357,6 +410,14 @@ namespace MistakesLife.Unity
                 GameObject car = Models.Place(kit, Spot(kit, "Lugar del auto", new Vector3(x, 0f, z)), "barrio.auto", k => Car(k, color));
                 Models.Paint(car, color);
             }
+
+            // Uno que pasa cada tanto por el medio de la calle, en cualquiera de los dos sentidos.
+            bool right = Pick(seed, 80, 2) == 0;
+            Color passing = paint[Pick(seed, 81, paint.Length)];
+            Transform lane = Spot(kit, "Auto que pasa", new Vector3(0f, 0f, StreetZ));
+            lane.localRotation = Quaternion.Euler(0f, right ? 0f : 180f, 0f);
+            Models.Paint(Models.Place(kit, lane, "barrio.auto", k => Car(k, passing)), passing);
+            StreetCar.Attach(lane.gameObject, right ? -34f : 34f, right ? 34f : -34f, 2.5f);
         }
 
         /// <summary>Un punto suelto (sin ancla editable) para poner un modelo: autos y árboles.</summary>

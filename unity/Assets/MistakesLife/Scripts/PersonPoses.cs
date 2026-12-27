@@ -241,6 +241,10 @@ namespace MistakesLife.Unity
                     turns[BodyPose.Neck] = new Vector3(5f * stroke, -8f, 0f);
                     break;
 
+                case PersonDoing.Walk:
+                    Walking(pose, t);
+                    break;
+
                 default:
                     Standing(pose, t);
                     break;
@@ -265,6 +269,49 @@ namespace MistakesLife.Unity
             turns[BodyPose.RightArm] = new Vector3(3f - (1.5f * Mathf.Sin(t * 0.9f)), 0f, -1f);
             turns[BodyPose.RightForearm] = new Vector3(14f, 0f, 0f);
             turns[BodyPose.Neck] = new Vector3(2f * Mathf.Sin(t * 0.5f), (13f * Mathf.Sin(t * 0.37f)) + (7f * Mathf.Sin(t * 0.83f)), 0f);
+        }
+
+        /// <summary>Cuántos pasos dobles por segundo da quien camina, y cuánto abre las piernas (en grados).</summary>
+        private const float StridesPerSecond = 0.9f;
+        private const float StrideAngle = 22f;
+
+        /// <summary>Lo que avanza por segundo quien camina, en un cuerpo de 1,70 m: lo justo para que el pie apoyado no resbale.</summary>
+        public static readonly float WalkSpeed = 4f * LegLength * Mathf.Sin(StrideAngle * Mathf.Deg2Rad) * StridesPerSecond;
+
+        /// <summary>
+        /// Caminar: cada pierna va atrás apoyada y vuelve adelante doblando la rodilla; los brazos van al revés que
+        /// las piernas y la cadera sube y baja sola, para que el pie apoyado quede siempre en el suelo.
+        /// </summary>
+        private static void Walking(BodyPose pose, float t)
+        {
+            Vector3[] turns = pose.Turns;
+            float phase = t * StridesPerSecond * 2f * Mathf.PI;
+            float left = Stepping(turns, BodyPose.LeftThigh, phase);
+            float right = Stepping(turns, BodyPose.RightThigh, phase + Mathf.PI);
+            pose.Hips = new Vector3(0.012f * Mathf.Cos(phase), Mathf.Max(left, right) - LegLength, 0f);
+            float swing = Mathf.Sin(phase);
+            turns[BodyPose.Spine] = new Vector3(-3f, 4f * swing, 0f);
+            turns[BodyPose.Chest].y = -7f * swing;
+            turns[BodyPose.LeftArm] = new Vector3(2f - (19f * swing), 0f, 1f);
+            turns[BodyPose.LeftForearm].x = 20f - (9f * swing);
+            turns[BodyPose.RightArm] = new Vector3(2f + (19f * swing), 0f, -1f);
+            turns[BodyPose.RightForearm].x = 20f + (9f * swing);
+            turns[BodyPose.Neck] = new Vector3(1.5f * Mathf.Sin(phase * 2f), 3f * swing + (7f * Mathf.Sin(t * 0.4f)), 0f);
+        }
+
+        /// <summary>Una pierna del paso en ese instante. Devuelve cuánto baja desde la cadera al tobillo.</summary>
+        private static float Stepping(Vector3[] turns, int thigh, float phase)
+        {
+            float forward = StrideAngle * Mathf.Sin(phase);
+            // Vuelve por el aire mientras el muslo va hacia adelante: ahí dobla la rodilla.
+            float lifted = Mathf.Max(0f, Mathf.Cos(phase));
+            float bend = 4f + (48f * lifted * lifted);
+            turns[thigh].x = forward + (10f * lifted);
+            turns[thigh + 1].x = -bend;
+            // El pie apoyado queda plano; el que va en el aire cuelga un poco.
+            turns[thigh + 2].x = -(turns[thigh].x - bend) * (1f - (0.55f * lifted));
+            float half = LegLength / 2f;
+            return (half * Mathf.Cos(turns[thigh].x * Mathf.Deg2Rad)) + (half * Mathf.Cos((turns[thigh].x - bend) * Mathf.Deg2Rad));
         }
 
         /// <summary>Sentado: los muslos hacia adelante y las piernas colgando hasta el suelo.</summary>

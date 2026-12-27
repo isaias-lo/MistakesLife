@@ -80,7 +80,7 @@ namespace MistakesLife.Unity
                 if (player != null && place.Opens == "casa")
                 {
                     // Tú, en la vereda de tu casa.
-                    RoomBuilder.Person(kit, player, anchor.localPosition + new Vector3(1.25f, 0f, -1.35f), 0, markerSize: 0.6f);
+                    RoomBuilder.Person(kit, player, anchor.localPosition + new Vector3(1.25f, 0f, -1.35f), 0, Quaternion.identity, PersonStance.Standing, markerSize: 0.6f);
                 }
             }
         }
