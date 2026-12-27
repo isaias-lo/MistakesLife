@@ -313,12 +313,12 @@ namespace MistakesLife.Unity
             RectTransform foot = Foot();
             if (product.Kind == StoreProductKind.Included)
             {
-                Pieces.Button(foot, Text("ui.tienda.volver_repisa"), ButtonKind.Secondary, Show);
+                Outlined(foot, Text("ui.tienda.volver_repisa"), ButtonKind.Secondary, Show);
             }
             else if (book.Owns(product.Id))
             {
                 Centered(foot, Text("ui.tienda.ya_es_tuyo") + ". " + Text(product.TextKey + ".abre"));
-                Pieces.Button(foot, Text("ui.tienda.tus_compras"), ButtonKind.Secondary, ShowPurchases);
+                Outlined(foot, Text("ui.tienda.tus_compras"), ButtonKind.Secondary, ShowPurchases);
             }
             else if (PurchaseStore.CanBuy(product))
             {
@@ -333,7 +333,7 @@ namespace MistakesLife.Unity
                     Centered(foot, Text("ui.tienda.cerrada"));
                 }
 
-                Pieces.Button(foot, Text("ui.tienda.volver_repisa"), ButtonKind.Secondary, Show);
+                Outlined(foot, Text("ui.tienda.volver_repisa"), ButtonKind.Secondary, Show);
             }
         }
 
@@ -349,8 +349,8 @@ namespace MistakesLife.Unity
             UiFactory.Label(paper, Text("ui.tienda.pago_linea"), TextSize.Body, Theme.PaperInk);
             RectTransform foot = Foot();
             Pieces.Button(foot, Text("ui.tienda.pago_si"), ButtonKind.Primary, () => Finish(product, PurchaseStore.NewTestOrder(), PurchaseState.Paid));
-            Pieces.Button(foot, Text("ui.tienda.pago_espera"), ButtonKind.Secondary, () => Finish(product, PurchaseStore.NewTestOrder(), PurchaseState.Pending));
-            Pieces.Button(foot, Text("ui.tienda.pago_no"), ButtonKind.Secondary, () => Open(Page.Product));
+            Outlined(foot, Text("ui.tienda.pago_espera"), ButtonKind.Secondary, () => Finish(product, PurchaseStore.NewTestOrder(), PurchaseState.Pending));
+            Outlined(foot, Text("ui.tienda.pago_no"), ButtonKind.Secondary, () => Open(Page.Product));
         }
 
         /// <summary>Anota la compra, la guarda y muestra su boleta (o que falta el pago).</summary>
@@ -403,7 +403,7 @@ namespace MistakesLife.Unity
             if (PurchaseStore.IsTest && waiting != null)
             {
                 string order = waiting.Order;
-                Pieces.Button(foot, Text("ui.tienda.pago_si"), ButtonKind.Secondary, () => Finish(product, order, PurchaseState.Paid));
+                Outlined(foot, Text("ui.tienda.pago_si"), ButtonKind.Secondary, () => Finish(product, order, PurchaseState.Paid));
             }
         }
 
@@ -415,14 +415,14 @@ namespace MistakesLife.Unity
             if (life != null && life.Phase != LifePhase.Over)
             {
                 string name = CurrentLife!.Invoke()!.Session.World.Player.FirstName;
-                Pieces.Button(foot, Text("ui.tienda.seguir_vida", name), kind, () =>
+                Outlined(foot, Text("ui.tienda.seguir_vida", name), kind, () =>
                 {
                     Close();
                     ContinueLife?.Invoke();
                 });
             }
 
-            Pieces.Button(foot, Text("ui.tienda.volver_repisa"), ButtonKind.Secondary, Show);
+            Outlined(foot, Text("ui.tienda.volver_repisa"), ButtonKind.Secondary, Show);
             return foot;
         }
 
@@ -465,16 +465,20 @@ namespace MistakesLife.Unity
                 Centered(foot, Text("ui.tienda.recuperadas"));
             }
 
-            Pieces.Button(foot, Text("ui.tienda.recuperar"), ButtonKind.Secondary, () =>
+            Outlined(foot, Text("ui.tienda.recuperar"), ButtonKind.Secondary, () =>
             {
                 Purchased?.Invoke();
                 _restored = true;
                 Open(Page.Purchases);
             });
-            Pieces.Button(foot, Text("ui.tienda.devolucion"), ButtonKind.Secondary, () => Application.OpenURL(RefundPage));
+            Outlined(foot, Text("ui.tienda.devolucion"), ButtonKind.Secondary, () => Application.OpenURL(RefundPage));
         }
 
         // ─── Partes comunes de esta pantalla ───
+
+        /// <summary>Un botón de la Tienda: como su fondo siempre es oscuro, el borde y la letra van claros también de día.</summary>
+        private static void Outlined(Transform parent, string text, ButtonKind kind, UnityEngine.Events.UnityAction onClick) =>
+            Pieces.Button(parent, text, kind, onClick, null, Theme.BrandInk);
 
         /// <summary>Arriba, compacto y sin franja: el botón Volver y el nombre de la página.</summary>
         private RectTransform Top(string title, UnityEngine.Events.UnityAction back)
