@@ -16,7 +16,9 @@ namespace MistakesLife.Core.Presentation
             World world = Session.World;
             Character player = world.Player;
             bool university = player.Studies != null;
-            bool studies = university || SchoolClass() != null || ReportCard() != null;
+            // La libreta queda guardada para siempre: solo cuenta mientras tiene edad de colegio (el verano entre dos cursos).
+            bool school = SchoolClass() != null || (ReportCard() != null && Education.SchoolRules.ClassStage(world, Session.Content, player) != null);
+            bool studies = university || school;
             string study = university ? DailyButtonView.University : DailyButtonView.School;
             bool work = player.Job != null || Work.WorkRules.InTeam(player);
             if (studies && work)
