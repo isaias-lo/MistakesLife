@@ -435,7 +435,6 @@ namespace MistakesLife.Unity.Editor
                     (Icons.People, "Tu gente", () => { }),
                     (Icons.Studies, "Estudios", () => { }),
                     (Icons.Money, "Dinero", () => { }),
-                    (Icons.Phone, "Celular", () => { }),
                     (Icons.More, "Más", () => { }),
                 }, 2);
 
@@ -743,6 +742,13 @@ namespace MistakesLife.Unity.Editor
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito.png"), phone: PhoneCapture.Chats);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-chat.png"), phone: PhoneCapture.Chat);
+
+            // El celular sobre la escena (D16c): con la cara de tu mamá, que acaba de escribir.
+            MistakesLife.Core.Characters.Character phoneOwner = life.Session.World.Player;
+            if (phoneOwner.Chats != null && phoneOwner.MotherId.HasValue)
+            {
+                phoneOwner.Chats.Receive(phoneOwner.MotherId.Value, life.Session.World.Date, "chat.madre.llegaste", false);
+            }
 
             // La pantalla principal nueva (26-12-2026): de día, de noche y con la ventanita de una estadística.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-principal.png"));

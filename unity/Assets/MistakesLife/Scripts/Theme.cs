@@ -660,6 +660,14 @@ namespace MistakesLife.Unity
             UiFactory.Hex(0x5B8DB8), UiFactory.Hex(0xB86B8F), UiFactory.Hex(0x6FA37E), UiFactory.Hex(0xC98F4E), UiFactory.Hex(0x8E7CC3),
         };
 
+        /// <summary>El celular sobre la escena: Pacífico con borde de tinta de día y borde claro de noche, para que se despegue del 3D.</summary>
+        public static readonly Color ScenePhone = Brand;
+        public static Color ScenePhoneEdge => LightMode ? UiFactory.Hex(0x082B35) : UiFactory.Hex(0xBFD9E2);
+        public static readonly Color ScenePhoneInk = UiFactory.Hex(0xFFFFFF);
+
+        /// <summary>El globo de avisos sobre ese celular: rojo oscuro, para que el número blanco se lea bien (5,4:1).</summary>
+        public static readonly Color ScenePhoneBadge = UiFactory.Hex(0xC62F26);
+
         // ─── Celular ───
         // Las apps del celular NO siguen la identidad del juego: cada app tiene su propio diseño,
         // como las de verdad (acuerdo con Isaias del 29-11-2026).
