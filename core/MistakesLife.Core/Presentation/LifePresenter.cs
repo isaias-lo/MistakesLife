@@ -7164,11 +7164,22 @@ namespace MistakesLife.Core.Presentation
             return residence == null ? string.Empty : $"{T(residence.CommuneId)}, {T(residence.CityId)}, {T(residence.CountryId)}";
         }
 
+        /// <summary>Un monto en la moneda del momento: si el país del jugador le quitó ceros, ya va sin ellos.</summary>
         private string MoneyLabel(decimal money)
         {
+            money = InCurrency(money);
             var format = new NumberFormatInfo { NumberGroupSeparator = T("ui.separador_miles"), NumberDecimalDigits = 0 };
             string amount = Math.Round(money, 0, MidpointRounding.AwayFromZero).ToString("N0", format);
             return string.Format(CultureInfo.InvariantCulture, T("ui.dinero"), amount);
+        }
+
+        /// <summary>El monto de la partida pasado a la moneda que hoy usa el país del jugador.</summary>
+        private decimal InCurrency(decimal money)
+        {
+            World world = Session.World;
+            string? countryId = world.Player.Residence?.CountryId;
+            CountryEconomy? economy = countryId == null ? null : world.EconomyOf(countryId);
+            return economy == null ? money : money / CurrencyRules.Divisor(Session.Content.GetCountry(countryId!).Economy?.Inflation, economy.PriceIndex);
         }
 
         /// <summary>Cuántas cosas vividas juntos muestra la ficha de una persona.</summary>

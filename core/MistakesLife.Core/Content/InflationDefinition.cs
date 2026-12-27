@@ -27,6 +27,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("regimenes", Required = Required.Always)]
         public List<InflationRegimeDefinition> Regimes { get; set; } = new List<InflationRegimeDefinition>();
 
+        /// <summary>Cuándo le quita ceros a su moneda, o null si nunca lo hace.</summary>
+        [JsonProperty("quitar_ceros")]
+        public CurrencyReformDefinition? CurrencyReform { get; set; }
+
         /// <summary>El régimen con ese id, o null.</summary>
         public InflationRegimeDefinition? Regime(string id) => Regimes.FirstOrDefault(r => r.Id == id);
     }
