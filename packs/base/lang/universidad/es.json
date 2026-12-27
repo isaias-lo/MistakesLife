@@ -116,6 +116,7 @@
   "diario.seccion.nueva": "Empecé la carrera. En la sección somos más de cuarenta y todavía no me sé ningún nombre.",
   "diario.seccion.semestre_aprobado": "Aprobé todos los ramos del semestre.",
   "diario.seccion.se_fue": "Alguien de la sección no volvió este semestre.",
+  "ui.sala.semestre": "{0}° semestre",
   "ui.seccion": "{0}° semestre, sección {1} · {2}",
   "ui.seccion.titulo": "Tu sección: {0} ({1} alumnos)",
   "ui.seccion.profe": "Este semestre te hace clases {0}",
