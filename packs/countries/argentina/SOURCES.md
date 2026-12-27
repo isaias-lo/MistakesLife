@@ -334,3 +334,26 @@ Montos para apoyar a un creador: $1.200, $2.500 y $6.000 pesos argentinos de hoy
 - `tiempo.sin_redes`: Allcott y otros (2020), American Economic Review 110(3): 629-676 (ver el SOURCES.md de Chile).
 
 - App falsa del banco en Vitrina (`app.banco_falso`, `probabilidad_anual` 0,12) y permisos de Instante (`probabilidad_por` 0,6 en la casa sola): **estimaciones**, las mismas que en Chile (ver el SOURCES.md de Chile). En Argentina el banco pide DNI y clave.
+
+## Si dejás de pagar tu casa: cuota UVA, ejecución y subasta (D7b-3d-4, `economia.vivienda.comprar.remate_casa`, 2026-12-27)
+
+Las páginas de argentina.gob.ar, El Cronista e iProfesional no abren desde donde se programa: lo que sale de ellas se leyó en el resumen del buscador y queda **por verificar** en la página misma.
+
+| Dato | Fuente | En el juego |
+|---|---|---|
+| La cuota UVA sube con la inflación y el banco la da cuando es hasta el 25 % de tus ingresos | Banco Nación, créditos hipotecarios (la misma de `maximo_dividendo_sueldo`) | `mide_sueldo`: la pantalla muestra qué parte de lo que ganás se lleva hoy, al lado del 25 % |
+| Con unos 60 días de mora el acreedor intima por medio fehaciente (carta documento) | Ley 24.441, art. 53 | `meses_cobranza` 2. La firma el estudio de abogados del banco |
+| Con 3 cuotas seguidas sin pagar (o 6 alternadas) el banco puede dar por vencidos los plazos y reclamar toda la deuda | Banco Nación, modelo de contrato de préstamos hipotecarios UVA (ModeloDeCttoCreditoYMinutaHipotecaria_PrestamosUVA.pdf) | `cobra_todo` true. `meses_demanda` 4: 3 cuotas de contrato y 1 mes para presentar la demanda (**estimación**) |
+| Intereses punitorios: la mitad de la tasa del crédito | Banco Nación, el mismo contrato; Banco Hipotecario e ICBC iguales | `mora_mensual` 0,0028 (6,7 % × 0,5 ÷ 12) sobre toda la deuda desde la demanda |
+| Un oficial de justicia lleva el mandamiento de intimación de pago | Código Procesal Civil y Comercial de la Nación (juicio ejecutivo y ejecución hipotecaria, arts. 597 a 599) | Momento en tu puerta |
+| Base de la subasta | Art. 578 del Código Procesal; la Cámara consideró adecuada una base de dos tercios del valor que estima el martillero (abogados.com.ar) | `base_valor` 0,6667 de lo que vale tu casa |
+| Si fracasa por falta de ofertas, la base baja un 25 %; si vuelve a fracasar, sale sin base | Art. 585 del Código Procesal (abogados.com.ar) | `rebaja_desierto` 0,25, `sin_base_tras` 2. Sin base, el precio sale entre la última base y un cuarto menos: **estimación** |
+| Las subastas judiciales nacionales y federales de CABA son electrónicas desde el 1-10-2025, con martillero que labra el acta; la Provincia de Buenos Aires también subasta en línea | Acordada 15/2025 de la Corte Suprema; subastas.scba.gov.ar | Momento «Cierra la subasta»: se puede mirar, no ofertar |
+| Quien compra paga seña 30 %, comisión del martillero 3 % y arancel 0,25 % | Edictos del Boletín Oficial; Acordada 10/99 | Lo dice el edicto y el correo; no lo paga el jugador |
+| De la demanda a la subasta | Sin estadística pública confiable; notas hablan de "varios meses o más de un año" | `meses_remate` [12, 24]: **estimación** |
+| Costas (tasa de justicia, honorarios, martillero, edictos) | La tasa de justicia es del 3 % (Ley 23.898) y el Código Civil y Comercial (art. 730) pone un tope de 25 % a las costas: **por verificar** | `costas` 0,08 del saldo: **estimación** |
+| Subasta desierta, tope del precio, meses entre subastas, meses para entregar y edades | — | `desierto` 0,25, `tope_precio` 0,9, `meses_nuevo_remate` 2, `meses_entrega` 1, `edad_funcionarios`: **estimaciones**, las aprobadas para Chile (12-12-2026) |
+| Refinanciar: el Banco Central obligaba a ofrecer hasta un 25 % más de plazo si la cuota pasaba el tope; para los créditos nuevos es optativo | Com. A 8024 del BCRA (mayo de 2024) | `repactar.anos_extra` [0, 3, 7] con `tope_plazo` 0,25. `acepta` 0,6, `acepta_demandado` 0,35, `edad_maxima_fin` 80 y `meses_entre` 12: **estimaciones**, como en Chile |
+| Sumar a la pareja | El crédito admite dos titulares y mide la cuota con los ingresos de los dos (ver «Pedir el crédito entre dos») | `pareja_paga` 0,5 con tope del 25 % de lo que gana: **estimación** del reparto. Acepta con `suma_pareja` (cariño 60, confianza 50) |
+| Seguro de desempleo del crédito hipotecario | No encontré ninguno que se ofrezca en Argentina | No existe en el juego |
+| Pedirle plata a tu gente | — | Igual que en Chile: **estimación** |

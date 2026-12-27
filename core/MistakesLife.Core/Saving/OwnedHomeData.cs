@@ -33,5 +33,10 @@ namespace MistakesLife.Core.Saving
         public int? InsuranceClaimWeek { get; set; }
 
         public int InsurancePaid { get; set; }
+
+        /// <summary>Tu pareja paga la cuota contigo (desde la versión 128).</summary>
+        public int? PartnerPaysId { get; set; }
+
+        public int? PartnerRefusedWeek { get; set; }
     }
 }

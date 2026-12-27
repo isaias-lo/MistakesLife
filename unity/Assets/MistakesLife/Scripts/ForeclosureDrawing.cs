@@ -16,7 +16,7 @@ namespace MistakesLife.Unity
     /// </summary>
     public static class ForeclosureDrawing
     {
-        public static void Draw(Transform body, AppBrand brand, HomeForeclosureView view, Texture? face, UnityAction onPay)
+        public static void Draw(Transform body, AppBrand brand, HomeForeclosureView view, Texture? face, UnityAction onPay, bool onPaper = false)
         {
             Pieces.ReceiptPile(body, view.ReceiptTitle, view.ReceiptMonth, view.ReceiptFrom, view.ReceiptAmount, view.Stamp, view.OlderReceipts, true);
             if (view.Owed.Length > 0)
@@ -36,7 +36,7 @@ namespace MistakesLife.Unity
 
             if (view.Law.Length > 0)
             {
-                Pieces.AppKicker(body, brand, view.Law);
+                Kicker(body, brand, view.Law, onPaper);
             }
 
             Pieces.Track(body, brand, view.Steps.Select(s => (s.Title, s.Note, s.When, s.State)).ToList());
@@ -52,17 +52,70 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>El título chico de una parte: en la hoja beige del banco va con tinta oscura, porque el color de la app ahí no se lee.</summary>
+        private static void Kicker(Transform body, AppBrand brand, string text, bool onPaper)
+        {
+            if (onPaper)
+            {
+                UiFactory.Label(body, text, TextSize.Note, Theme.PaperMutedInk, TMPro.FontStyles.Bold, Face.Mono);
+                return;
+            }
+
+            Pieces.AppKicker(body, brand, text);
+        }
+
+        /// <summary>Un monto en una sola línea que se achica si no cabe (en Argentina los precios crecen muchos ceros).</summary>
+        private static void FitOneLine(TMPro.TextMeshProUGUI amount)
+        {
+            amount.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            amount.enableAutoSizing = true;
+            amount.fontSizeMin = TextSize.Body;
+            amount.fontSizeMax = TextSize.Amount;
+        }
+
+        /// <summary>
+        /// Tu cuota UVA (D7b-3d-4, pantalla G de los bocetos aprobados el 12-12-2026): cuánto pagas este mes en
+        /// pesos, por qué sube y qué parte de tu sueldo se lleva, en una regla con la zona que acepta el banco
+        /// pintada y tu marca; si tu pareja paga contigo, su cara y su parte. No dibuja nada si el país no lo mide.
+        /// </summary>
+        public static void DrawQuota(Transform body, AppBrand brand, HomeQuotaView? quota, System.Func<int, Texture?> face)
+        {
+            if (quota == null)
+            {
+                return;
+            }
+
+            RectTransform card = Pieces.AppCard(body, brand);
+            UiFactory.Label(card, quota.Title, TextSize.Note, brand.MutedInk);
+            TMPro.TextMeshProUGUI big = UiFactory.Label(card, quota.Amount, TextSize.Amount, brand.Ink, TMPro.FontStyles.Bold, Face.Mono);
+            FitOneLine(big);
+            UiFactory.Label(card, quota.Note, TextSize.Note, brand.MutedInk);
+            if (quota.Share is double share)
+            {
+                float scale = (float)quota.Scale;
+                Pieces.PriceBand(card, brand, quota.ShareTitle, quota.LowLabel, quota.LimitLabel, 0f, (float)quota.Limit / scale,
+                    new[] { Mathf.Clamp01((float)share / scale) }, 0, quota.ShareLabel);
+            }
+
+            UiFactory.Label(card, (quota.Over ? "▲ " : "✓ ") + quota.ShareNote, TextSize.Body, quota.Over ? brand.Bad : brand.Good, TMPro.FontStyles.Normal, Face.Mono);
+            if (quota.PartnerId is int id)
+            {
+                Pieces.AppPerson(card, brand, face(id), quota.PartnerName, quota.PartnerLine);
+            }
+        }
+
         /// <summary>
         /// Las salidas (D7b-3d-3, ideas 2, 3 y 7): repactar con el banco eligiendo los años en pasos y viendo la cuota
         /// nueva y cuánto pagas de más antes de pedirlo; pedirle plata a tu gente, cada uno con su cara; y el seguro de
         /// cesantía del crédito con lo que cubre. Solo arma piezas de <see cref="Pieces"/> con <c>HomeExits()</c>.
         /// </summary>
         public static void DrawExits(Transform body, AppBrand brand, HomeExitsView exits, string kicker, int selected, System.Func<int, Texture?> face,
-            UnityAction<int> onPickYears, UnityAction<int> onReschedule, UnityAction<int> onAsk, UnityAction onContract, UnityAction onCancel)
+            UnityAction<int> onPickYears, UnityAction<int> onReschedule, UnityAction<int> onAsk, UnityAction onContract, UnityAction onCancel,
+            UnityAction onPartner, UnityAction? onSell, bool onPaper = false)
         {
-            if (exits.ShowReschedule || exits.ShowPeople)
+            if (exits.ShowReschedule || exits.ShowPeople || exits.ShowPartner || exits.ShowSell)
             {
-                Pieces.AppKicker(body, brand, kicker);
+                Kicker(body, brand, kicker, onPaper);
             }
 
             if (exits.ShowReschedule)
@@ -95,6 +148,37 @@ namespace MistakesLife.Unity
                 if (exits.RescheduleBlocked.Length > 0)
                 {
                     UiFactory.Label(card, "× " + exits.RescheduleBlocked, TextSize.Note, brand.Bad);
+                }
+            }
+
+            if (exits.ShowPartner && exits.PartnerId is int partnerId)
+            {
+                RectTransform card = Pieces.AppCard(body, brand);
+                UiFactory.Label(card, exits.PartnerTitle, TextSize.Subtitle, brand.Ink, TMPro.FontStyles.Bold);
+                Pieces.AppPerson(card, brand, face(partnerId), exits.PartnerName, exits.PartnerLine);
+                UiFactory.Label(card, "✓ " + exits.PartnerGain, TextSize.Body, brand.Good, TMPro.FontStyles.Normal, Face.Mono);
+                UiFactory.Label(card, "▲ " + exits.PartnerLoss, TextSize.Body, brand.Bad, TMPro.FontStyles.Normal, Face.Mono);
+                if (exits.PartnerBlocked.Length > 0)
+                {
+                    UiFactory.Label(card, "× " + exits.PartnerBlocked, TextSize.Note, brand.Bad, TMPro.FontStyles.Normal, Face.Mono);
+                }
+                else
+                {
+                    Pieces.AppButton(card, brand, exits.PartnerButton, false, onPartner);
+                }
+            }
+
+            if (exits.ShowSell)
+            {
+                RectTransform card = Pieces.AppCard(body, brand);
+                UiFactory.Label(card, exits.SellTitle, TextSize.Subtitle, brand.Ink, TMPro.FontStyles.Bold);
+                UiFactory.Label(card, exits.SellNote, TextSize.Note, brand.MutedInk);
+                UiFactory.Label(card, exits.SellNetTitle, TextSize.Note, brand.MutedInk);
+                TMPro.TextMeshProUGUI net = UiFactory.Label(card, (exits.SellNetGood ? "✓ " : "▲ ") + exits.SellNet, TextSize.Amount, exits.SellNetGood ? brand.Good : brand.Bad, TMPro.FontStyles.Bold, Face.Mono);
+                FitOneLine(net);
+                if (onSell != null)
+                {
+                    Pieces.AppButton(card, brand, exits.SellButton, false, onSell);
                 }
             }
 
@@ -142,7 +226,7 @@ namespace MistakesLife.Unity
             RectTransform receipt = Pieces.Receipt(body, view.Title, view.Heading,
                 view.Lines.Select(l => (l.Title, l.Amount, !l.Bad, (UnityAction?)null)).ToList(),
                 (view.NetTitle, view.Net, view.NetGood), view.Handover.Length > 0 ? view.Handover : null);
-            Moves.StampHit(Pieces.ReceiptStamp(receipt, view.Stamp, true));
+            Moves.StampHit(Pieces.ReceiptStamp(receipt, view.Stamp, true, clearTitle: true));
             Pieces.BigNumber(body, view.ValueTitle, view.Value, view.ValueNote);
         }
     }

@@ -274,7 +274,7 @@ namespace MistakesLife.Core.Economy
                 if (share > 0 && home > 0 && assets > 0 && heir.Key.Id == world.Player.Id
                     && heirs.Any(h => h.Key != heir.Key && h.Key.AgeInYears(world.Date) >= AdultAge))
                 {
-                    // Primero la proporción: multiplicar dos montos grandes se sale de lo que cabe en un número (precios de Argentina).
+                    // Primero se divide: con décadas de inflación argentina, plata por plata no cabe en un decimal.
                     decimal homePart = Math.Round(share * (home / assets), MidpointRounding.AwayFromZero);
                     heir.Key.InheritedHomeShare += homePart / (decimal)(priceIndex > 0 ? priceIndex : 1);
                     heir.Key.SetFlag(InheritedHomeRules.PendingFlag);

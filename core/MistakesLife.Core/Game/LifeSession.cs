@@ -133,6 +133,7 @@ namespace MistakesLife.Core.Game
                 .Register(new BirthdaySystem())
                 .Register(new MailSystem(content))
                 .Register(new ChatSystem(content))
+                .Register(new FamilyGroupSystem(content))
                 .Register(new InstanteSystem(content))
                 .Register(new MiTuboSystem(content))
                 .Register(new FlechazoSystem(content))
@@ -986,6 +987,40 @@ namespace MistakesLife.Core.Game
             Health.DisabilityAidRules.Apply(World, Content, World.Player, aidId);
         }
 
+        /// <summary>Piden hora para los exámenes de fertilidad desde Salud (D8-5c), después de un año buscando.</summary>
+        public void AskFertilityExams()
+        {
+            RequireNoPending();
+            Health.FertilityTreatmentRules.AskExams(World, Content, World.Player);
+        }
+
+        /// <summary>Empiezan un camino de tratamiento desde Salud (D8-5c): pagan el primer intento al decidirlo.</summary>
+        public void StartFertilityTreatment(string pathId)
+        {
+            RequireNoPending();
+            FertilityPathDefinition path = Health.FertilityTreatmentRules.AllPaths(World, Content, World.Player).FirstOrDefault(p => p.Id == pathId)
+                ?? throw new InvalidOperationException($"El camino {pathId} no es para esta pareja.");
+            if (!Health.FertilityTreatmentRules.CanChoosePath(World, World.Player))
+            {
+                throw new InvalidOperationException("Todavía no pueden elegir un camino: primero van los exámenes, y no puede haber otro en curso.");
+            }
+
+            if (World.Player.Money < Health.FertilityTreatmentRules.AttemptCost(World, World.Player, path))
+            {
+                throw new InvalidOperationException($"No le alcanza para un intento de {pathId}.");
+            }
+
+            Health.FertilityTreatmentRules.Start(World, Content, World.Player, pathId);
+        }
+
+        /// <summary>Dejan el tratamiento en curso desde Salud; pueden seguir buscando por su cuenta.</summary>
+        public void StopFertilityTreatment()
+        {
+            RequireNoPending();
+            World.Player.SetFlag(Health.FertilityTreatmentRules.NoTreatmentFlag);
+            Health.FertilityTreatmentRules.Stop(World, World.Player);
+        }
+
         /// <summary>El jugador empieza su terapia desde Salud (D8-4b), si su médica lo derivó y no eligió en el momento.</summary>
         public void StartTherapy(string formId)
         {
@@ -1527,6 +1562,42 @@ namespace MistakesLife.Core.Game
             }
 
             ChatSystem.Reply(World, Content, World.Player, otherId, replyIndex);
+        }
+
+        /// <summary>El jugador abre el grupo de su familia en Mensajito: ya leyó todo.</summary>
+        public void ReadFamilyGroup()
+        {
+            FamilyGroup group = World.Player.Chats?.Family ?? throw new InvalidOperationException("El jugador no tiene el grupo de su familia.");
+            FamilyGroupRules.Read(group, World.Date);
+        }
+
+        /// <summary>El jugador contesta en el grupo de su familia (o vota en la encuesta) con la respuesta <paramref name="replyIndex"/>.</summary>
+        public void ReplyFamilyGroup(int replyIndex)
+        {
+            EnsureNoPending();
+            FamilyGroupRules.Reply(World, Content, World.Player, replyIndex);
+        }
+
+        /// <summary>El jugador deja en visto lo que le escribieron en el grupo: quien escribió lo nota.</summary>
+        public void LeaveFamilyGroupOnRead()
+        {
+            EnsureNoPending();
+            FamilyGroupRules.LeaveOnRead(World, Content, World.Player);
+        }
+
+        /// <summary>El jugador pide en el grupo cambiar el fin de semana con su otro papá. Devuelve si aceptó.</summary>
+        public bool AskWeekendSwap(string requestId)
+        {
+            EnsureNoPending();
+            return FamilyGroupRules.AskSwap(World, Content, World.Player, requestId);
+        }
+
+        private void EnsureNoPending()
+        {
+            if (Pending != null)
+            {
+                throw new InvalidOperationException("Hay un evento pendiente: primero se elige su opción.");
+            }
         }
 
         /// <summary>

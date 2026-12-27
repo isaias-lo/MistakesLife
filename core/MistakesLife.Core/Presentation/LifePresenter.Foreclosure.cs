@@ -46,7 +46,7 @@ namespace MistakesLife.Core.Presentation
             {
                 Stamp = T("ui.remate.timbre." + stampKey),
                 DoorFact = auctioned ? T("ui.remate.puerta.rematada")
-                    : Text(months == 1 ? "ui.remate.puerta.uno" : "ui.remate.puerta.varios", months) + " · " + T("ui.remate.etapa." + stampKey),
+                    : Text(months == 1 ? "ui.remate.puerta.uno" : "ui.remate.puerta.varios", months) + (stage >= 2 ? " · " + T("ui.remate.etapa." + stampKey) : string.Empty),
                 ReceiptTitle = T("ui.remate.recibo"),
                 ReceiptMonth = T("ui.mes." + world.Date.Month),
                 ReceiptFrom = home.Purchase.PaidWith != null && HasText(home.Purchase.PaidWith) ? T(home.Purchase.PaidWith) : T("ui.remate.tu_banco"),
@@ -58,14 +58,18 @@ namespace MistakesLife.Core.Presentation
             decimal toCatchUp = HomeForeclosureRules.ToCatchUp(Session.Content, player);
             if (!auctioned)
             {
-                view.OwedTitle = T("ui.remate.ponerte_al_dia");
+                view.OwedTitle = T(sued && definition.ClaimsAll ? "ui.remate.salvar_casa" : "ui.remate.ponerte_al_dia");
                 view.Owed = MoneyLabel(toCatchUp);
-                view.OwedNote = sued
+                view.OwedNote = sued && definition.ClaimsAll && lawsuit!.Penalty == 0
+                    ? Text("ui.remate.debes_todo_inicio", MoneyLabel(toCatchUp - lawsuit.Costs), MoneyLabel(lawsuit.Costs))
+                    : sued && definition.ClaimsAll
+                    ? Text("ui.remate.debes_todo", MoneyLabel(toCatchUp - lawsuit!.Penalty - lawsuit.Costs), MoneyLabel(lawsuit.Penalty), MoneyLabel(lawsuit.Costs))
+                    : sued
                     ? Text("ui.remate.debes_juicio", lawsuit!.MonthsOwed, MoneyLabel(lawsuit.Owed), MoneyLabel(lawsuit.Penalty), MoneyLabel(lawsuit.Costs))
                     : Text(late == 1 ? "ui.remate.debes_uno" : "ui.remate.debes_varios", late);
                 view.CanCatchUp = toCatchUp > 0 && player.Money >= toCatchUp;
                 view.CatchUpLabel = Text(sued ? "ui.remate.boton.pagar_todo" : "ui.remate.boton.pagar_atrasados", MoneyLabel(toCatchUp));
-                view.CatchUpNote = view.CanCatchUp ? T(sued ? "ui.remate.pagar_nota.juicio" : "ui.remate.pagar_nota.atraso") : Text("ui.remate.no_alcanza", MoneyLabel(player.Money));
+                view.CatchUpNote = view.CanCatchUp ? T(sued ? (definition.ClaimsAll ? "ui.remate.pagar_nota.todo" : "ui.remate.pagar_nota.juicio") : "ui.remate.pagar_nota.atraso") : Text("ui.remate.no_alcanza", MoneyLabel(player.Money));
             }
 
             if (sued && definition.Law != null)
@@ -111,7 +115,7 @@ namespace MistakesLife.Core.Presentation
             string Expected(int? week) => week is int w ? Text("ui.arrendar.paso.mes_esperado", T("ui.mes." + new GameDate(w).Month)) : string.Empty;
             int? auction = lawsuit?.AuctionWeek;
             int? noticeWeek = auction is int a ? a - HomeRentalRules.Weeks(definition.NoticeMonths) : (int?)null;
-            return new List<RentStepView>
+            var steps = new List<RentStepView>
             {
                 new RentStepView(T("ui.remate.paso.atraso"), T("ui.remate.paso.atraso_nota"), string.Empty, State(0)),
                 new RentStepView(T("ui.remate.paso.cobranza"), T("ui.remate.paso.cobranza_nota"), string.Empty, State(1)),
@@ -119,6 +123,13 @@ namespace MistakesLife.Core.Presentation
                 new RentStepView(T("ui.remate.paso.aviso"), T("ui.remate.paso.aviso_nota"), stage >= 3 ? Month(noticeWeek) : Expected(noticeWeek), State(3)),
                 new RentStepView(T("ui.remate.paso.remate"), T("ui.remate.paso.remate_nota"), stage >= 4 ? Month(auction) : Expected(auction), State(4)),
             };
+            if (definition.ShowsSalaryShare)
+            {
+                // El camino argentino aprobado termina en la entrega de la casa.
+                steps.Add(new RentStepView(T("ui.remate.paso.entrega"), T("ui.remate.paso.entrega_nota"), Expected(lawsuit?.HandoverWeek), State(5)));
+            }
+
+            return steps;
         }
 
         /// <summary>Pagas lo atrasado (antes de la demanda) o todo lo que cobra el juicio (idea 5).</summary>
@@ -222,7 +233,9 @@ namespace MistakesLife.Core.Presentation
                         q!.Years,
                         q.Years == 0 ? T("ui.remate.repactar.mismo_plazo") : Text("ui.remate.repactar.anos", q.Years),
                         MoneyLabel(q.Installment),
-                        Text(q.Installment <= today ? "ui.remate.repactar.baja" : "ui.remate.repactar.sube", MoneyLabel(System.Math.Abs(today - q.Installment))),
+                        q.Installment == today
+                            ? T("ui.remate.repactar.igual")
+                            : Text(q.Installment < today ? "ui.remate.repactar.baja" : "ui.remate.repactar.sube", MoneyLabel(System.Math.Abs(today - q.Installment))),
                         q.Installment <= today,
                         q.ExtraTotal > 0 ? Text("ui.remate.repactar.mas_total", MoneyLabel(q.ExtraTotal)) : T("ui.remate.repactar.sin_mas"),
                         q.Years == 0 ? T("ui.remate.repactar.boton_mismo") : Text("ui.remate.repactar.boton", q.Years)))
@@ -259,6 +272,36 @@ namespace MistakesLife.Core.Presentation
                         : T("ui.remate.seguro.no_tienes");
                     view.ContractLabel = Text("ui.remate.seguro.boton_contratar", premium);
                 }
+            }
+
+            // En juicio ya no sirve pagar la cuota entre dos: el banco cobra todo.
+            if (player.Home?.Foreclosure?.Sued != true && HomePartnerPayRules.Partner(world, Session.Content, player) is Character partner && !HomePartnerPayRules.Pays(world, Session.Content, player))
+            {
+                decimal quota = HomeKeysRules.Dividend(world, Session.Content, player);
+                decimal share = HomePartnerPayRules.Share(world, Session.Content, player, quota);
+                view.ShowPartner = true;
+                view.PartnerTitle = T("ui.remate.pareja.titulo");
+                view.PartnerId = partner.Id;
+                view.PartnerName = partner.FirstName + " " + partner.LastName.Split(' ')[0];
+                view.PartnerLine = Text("ui.remate.pareja.gana", MoneyLabel(RoommateRules.Income(world, Session.Content, partner)));
+                view.PartnerGain = Text("ui.remate.pareja.bueno", MoneyLabel(quota - share), MoneyLabel(quota));
+                view.PartnerLoss = T("ui.remate.pareja.malo");
+                view.PartnerBlocked = HomePartnerPayRules.WhyNot(world, Session.Content, player) == HomePartnerPayRules.Refusal.AskedRecently ? Text("ui.remate.pareja.hace_poco", partner.FirstName) : string.Empty;
+                view.PartnerButton = Text("ui.remate.pareja.boton", partner.FirstName);
+            }
+
+            if (definition.ShowsSalaryShare && player.Home != null && (HomeForeclosureRules.ToCatchUp(Session.Content, player) > 0 || HomeQuota()?.Over == true)
+                && HomeSaleRules.Definition(Session.Content, player) != null)
+            {
+                decimal units = HomeValueRules.Units(world, Session.Content, player) ?? player.Home.Purchase.AgreedUnitPrice;
+                decimal net = HomeSaleRules.Settlement(world, Session.Content, player, units, byBroker: true).Net;
+                view.ShowSell = true;
+                view.SellTitle = T("ui.remate.vender.titulo");
+                view.SellNote = T("ui.remate.vender.nota");
+                view.SellNetTitle = T(net >= 0 ? "ui.remate.vender.te_queda" : "ui.remate.vender.te_falta");
+                view.SellNet = MoneyLabel(Math.Abs(net));
+                view.SellNetGood = net >= 0;
+                view.SellButton = T(player.Home.Sale != null ? "ui.remate.vender.boton_venta" : "ui.remate.vender.boton");
             }
 
             if (definition.AskPeople is HomeLoanAskDefinition ask && HomeForeclosureRules.ToCatchUp(Session.Content, player) > 0)
@@ -332,6 +375,64 @@ namespace MistakesLife.Core.Presentation
                 HomeLoanRules.Answer.NoTrust => new HousingAnswerView(false, Text("ui.remate.gente.respuesta.no_confia", name), Text("ui.remate.gente.respuesta.no_confia_nota", name)),
                 _ => new HousingAnswerView(false, T("ui.remate.gente.respuesta.no"), string.Empty),
             };
+        }
+
+        /// <summary>
+        /// Tu cuota de este mes y qué parte de lo que ganas se lleva (Argentina), o null si el país no lo mide o
+        /// no tienes crédito.
+        /// </summary>
+        public HomeQuotaView? HomeQuota()
+        {
+            World world = Session.World;
+            Character player = world.Player;
+            HomeForeclosureDefinition? definition = HomeForeclosureRules.Definition(Session.Content, player);
+            decimal quota = HomeKeysRules.Dividend(world, Session.Content, player);
+            if (definition == null || !definition.ShowsSalaryShare || quota <= 0 || player.Home?.Foreclosure?.Auctioned == true)
+            {
+                return null;
+            }
+
+            bool shared = HomePartnerPayRules.Pays(world, Session.Content, player);
+            decimal partnerPart = shared ? HomePartnerPayRules.Share(world, Session.Content, player, quota) : 0;
+            decimal earns = HomeLoanRules.Earns(world, Session.Content, player);
+            double limit = PurchaseRules.Terms(Session.Content, player)!.MaxPaymentShare;
+            double? share = earns > 0 ? (double)((quota - partnerPart) / earns) : (double?)null;
+            var view = new HomeQuotaView
+            {
+                Title = T("ui.remate.cuota.titulo"),
+                Amount = MoneyLabel(quota),
+                Note = T("ui.remate.cuota.nota"),
+                Share = share,
+                Limit = limit,
+                Scale = Math.Max(2 * limit, share ?? 0),
+                ShareTitle = T(shared ? "ui.remate.cuota.tu_parte" : "ui.remate.cuota.de_tu_sueldo"),
+                ShareLabel = Text("ui.remate.cuota.porcentaje", Percent(Math.Round(share ?? 0, 2))),
+                LowLabel = Text("ui.remate.cuota.porcentaje", 0),
+                LimitLabel = Text("ui.remate.cuota.porcentaje", Percent(limit)),
+                Over = share == null || share > limit,
+            };
+            view.DoorFact = share == null ? view.Amount : Text("ui.remate.cuota.puerta", view.Amount, view.ShareLabel);
+            view.ShareNote = share == null
+                ? T("ui.remate.cuota.sin_sueldo")
+                : Text(view.Over ? "ui.remate.cuota.pasa" : "ui.remate.cuota.dentro", Percent(limit));
+            if (shared && world.TryGetCharacter(player.Home!.PartnerPaysId!.Value, out Character? partner))
+            {
+                view.PartnerId = partner!.Id;
+                view.PartnerName = partner.FirstName + " " + partner.LastName.Split(' ')[0];
+                view.PartnerLine = Text("ui.remate.pareja.paga", MoneyLabel(partnerPart), MoneyLabel(quota - partnerPart));
+            }
+
+            return view;
+        }
+
+        /// <summary>Le pides a tu pareja que pague la cuota contigo (D7b-3d-4).</summary>
+        public HousingAnswerView AskPartnerPay()
+        {
+            World world = Session.World;
+            string name = HomePartnerPayRules.Partner(world, Session.Content, world.Player)?.FirstName ?? string.Empty;
+            return HomePartnerPayRules.Ask(world, Session.Content, world.Player)
+                ? new HousingAnswerView(true, Text("ui.remate.pareja.si", name), T("ui.remate.pareja.si_nota"))
+                : new HousingAnswerView(false, Text("ui.remate.pareja.no", name), T("ui.remate.pareja.no_nota"));
         }
 
         /// <summary>Contratas el seguro de cesantía del crédito (idea 3).</summary>
