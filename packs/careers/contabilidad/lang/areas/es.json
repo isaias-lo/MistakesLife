@@ -8,6 +8,7 @@
   "evento.contabilidad.balance_maquillado_sale_a_la_luz": "El banco descubrió que el balance estaba maquillado, y lo firmaste tú.",
   "opcion.contabilidad.temporada_renta.fines_de_semana": "Trabajas también los fines de semana.",
   "opcion.contabilidad.temporada_renta.priorizar": "Priorizas y pides prórroga para algunos clientes.",
+  "opcion.contabilidad.temporada_renta.priorizar.corta": "Priorizar y pedir prórroga",
   "evento.contabilidad.temporada_renta": "Llegó abril: cien declaraciones de renta en tres semanas.",
   "opcion.contabilidad.evasion_cliente.negarse": "Te niegas, aunque se vaya.",
   "opcion.contabilidad.evasion_cliente.ayudar": "Lo ayudas.",

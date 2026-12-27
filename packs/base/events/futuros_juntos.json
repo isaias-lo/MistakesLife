@@ -211,6 +211,7 @@
     "opciones": [
       {
         "texto": "opcion.futuro.dueno_descubre.disculpas",
+        "icono": "🙏",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.felicidad -= 2",
@@ -219,6 +220,7 @@
       },
       {
         "texto": "opcion.futuro.dueno_descubre.que_se_vaya",
+        "icono": "🚪",
         "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "jugador.dejar_de_compartir()",
@@ -315,6 +317,7 @@
     "opciones": [
       {
         "texto": "opcion.futuro.dejar_de_vivir_juntos.calma",
+        "icono": "🗣️",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.dejar_de_compartir()",
@@ -324,6 +327,7 @@
       },
       {
         "texto": "opcion.futuro.dejar_de_vivir_juntos.espacio",
+        "icono": "🚪",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "jugador.dejar_de_compartir()",
@@ -334,6 +338,7 @@
       },
       {
         "texto": "opcion.futuro.dejar_de_vivir_juntos.no",
+        "icono": "↩️",
         "tendencia": "jugador.neuroticismo / 3",
         "efectos": [
           "jugador.felicidad -= 1"

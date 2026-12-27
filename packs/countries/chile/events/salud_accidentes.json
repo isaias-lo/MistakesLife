@@ -85,6 +85,7 @@
     "opciones": [
       {
         "texto": "opcion.accidente.transito.urgencia",
+        "icono": "🚑",
         "urgente": true,
         "efectos": [
           "jugador.marcar('tuvo_accidente_transito')",

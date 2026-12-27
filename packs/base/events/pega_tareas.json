@@ -41,6 +41,7 @@
     "opciones": [
       {
         "texto": "opcion.pega.pedir_ascenso.pedir",
+        "icono": "📈",
         "tendencia": "jugador.extraversion / 2 + jugador.desempeno / 4",
         "efectos": [
           "jugador.pedir_ascenso()"
@@ -48,6 +49,7 @@
       },
       {
         "texto": "opcion.pega.pedir_ascenso.esperar",
+        "icono": "⏳",
         "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.desempeno) / 3",
         "efectos": [
           "jugador.felicidad -= 1"

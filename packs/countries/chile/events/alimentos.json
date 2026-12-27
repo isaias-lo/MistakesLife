@@ -59,6 +59,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.cuidado_mediacion.compartido",
+        "icono": "🔁",
         "condiciones": "jugador.coprogenitor != nada && jugador.coprogenitor.rencor < 70",
         "tendencia": "30 + jugador.amabilidad / 3",
         "efectos": [
@@ -70,6 +71,7 @@
       },
       {
         "texto": "opcion.chile.cuidado_mediacion.ceder",
+        "icono": "📅",
         "condiciones": "jugador.coprogenitor != nada",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 5",
         "efectos": [
@@ -81,6 +83,7 @@
       },
       {
         "texto": "opcion.chile.cuidado_mediacion.frustrada",
+        "icono": "⚖️",
         "tendencia": "20 + jugador.neuroticismo / 3",
         "efectos": [
           "causa('causa.chile.cuidado_personal').avanzar()",
