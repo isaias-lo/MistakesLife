@@ -149,12 +149,17 @@ namespace MistakesLife.Unity
             RoomBuilder.Person(kit, player, Studio, _shirt, 0f);
 
             Transform? head = null;
+            bool bun = false;
             foreach (Transform part in holder.GetComponentsInChildren<Transform>(true))
             {
                 part.gameObject.layer = Layer;
                 if (part.name == "Marca sobre la cabeza")
                 {
                     part.gameObject.SetActive(false);
+                }
+                else if (part.name == "gente.pelo_mono")
+                {
+                    bun = true;
                 }
                 else if (part.name == "Cabeza" || part.name == "gente.cabeza")
                 {
@@ -175,19 +180,14 @@ namespace MistakesLife.Unity
             if (head.name == "gente.cabeza" && shapes.Length > 0)
             {
                 // La pieza trae el cuello: el centro de la cabeza es su origen, y el alto sale de la coronilla.
-                // Un moño alto aleja la foto solo un poco, para que la cara no quede chica.
                 float top = center.y;
-                float bald = center.y;
                 foreach (Renderer shape in shapes)
                 {
                     top = Mathf.Max(top, shape.bounds.max.y);
-                    if (shape.transform == head || (shape.transform.parent == head && !shape.name.StartsWith("gente.", System.StringComparison.Ordinal)))
-                    {
-                        bald = Mathf.Max(bald, shape.bounds.max.y);
-                    }
                 }
 
-                size = (bald > center.y ? Mathf.Min(top - center.y, (bald - center.y) * 1.4f) : top - center.y) * 2.15f;
+                // Con un moño arriba, la foto se aleja un poco para que quepa.
+                size = (top - center.y) * (bun ? 2.45f : 2.15f);
             }
 
             Vector3 target = center + new Vector3(0f, -size * 0.17f, 0f);
