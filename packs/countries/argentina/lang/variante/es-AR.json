@@ -1079,6 +1079,7 @@
   "ui.lugar.titulo.pega": "Tu laburo",
   "ui.sala.toca.sala": "Tocá a alguien de tu aula",
   "ui.sala.toca.aula": "Tocá a alguien de tu aula",
+  "ui.sala.con_quien": "¿Con quién estudiás?",
   "ui.sala.otro_ramo": "Estudiar otra materia",
   "ui.notas.rojo.uno": "Con una sola materia en rojo pasás si tu promedio es {0} o más. Vas en {1}.",
   "ui.notas.rojo.varios": "Con {0} materias en rojo pasás si tu promedio es {1} o más. Vas en {2}.",
