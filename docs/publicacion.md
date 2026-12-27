@@ -340,9 +340,9 @@ Ideas aprobadas del tablero (14 a 25, menos la 15): dado por fila, probabilidad 
 
 | Producto | Tipo | Idea de precio | Nota |
 |---|---|---|---|
-| **Sin anuncios** | Único (para siempre) | US$2,99 a 3,99 | Se restaura en otro celular |
-| **Volver al pasado** | Único: aparece el reloj de arena y da cargas por generación | US$2,99 a 4,99 | El núcleo ya tiene cargas (`TimeMachine.Charges`, `AddCharges`) y las reglas que limitan (una vez por etapa por generación) |
-| **Segundo aliento** | Consumible: sobrevivir a una muerte | US$0,99 a 1,99 | Ver abajo |
+| **Sin anuncios** | Único (para siempre) | **US$2,99** (elegido por Isaias, 26-12-2026) | Se restaura en otro celular |
+| **Volver al pasado** | Único: aparece el reloj de arena y da **3 cargas por generación** | **US$3,99** (elegido por Isaias, 26-12-2026) | El núcleo ya tiene cargas (`TimeMachine.Charges`, `AddCharges`) y las reglas que limitan (una vez por etapa por generación) |
+| **Segundo aliento** | Consumible: sobrevivir a una muerte | **US$0,99** (elegido por Isaias, 26-12-2026) | Ver abajo |
 | **Cargas extra** | Consumible (paquetes de 3, 10) | US$0,99 a 2,99 | Lo que se compra se gasta |
 | **Expansión de país** (México, España…) | Único, se descarga | US$1,99 a 3,99 | Llega como paquete descargable (arquitectura C) |
 | **Expansión de ciudad** | Único | US$0,99 a 1,99 | Otra ciudad del mismo país |
@@ -378,6 +378,20 @@ Con la arquitectura C, un país nuevo es un paquete (JSON + casas 3D). Opciones 
 ### 7.7 Tienda dentro del juego
 
 Una pantalla de la tienda desde el menú inicial y desde Configuración, con lo que tienes marcado. Ningún aviso de "¡compra ya!" en medio de la vida. La única invitación dentro de la vida: frente al "error que vuelve", si no tienes Volver al pasado, el reloj de arena aparece apagado con "Disponible en la tienda" (una vez, sin insistir).
+
+**Diseño elegido por Isaias el 26-12-2026:** A "La repisa" (bocetos https://claude.ai/artifact/9yFofg61JPMjugxaoPJNFQ), con las ideas 12 a 17:
+
+- **Una repisa de madera en 3D donde cada compra es un objeto** con su etiqueta de precio: el aro de luz (Creador de contenido), el reloj de arena (Volver al pasado), el desfibrilador (Segundo aliento), el megáfono tapado (Sin anuncios) y la maleta (Chile y Argentina, gratis). Un paquete nuevo es un objeto nuevo.
+- **"En la vida de Vicente" (12):** la ficha dice qué podría hacer hoy con la compra la vida que se está jugando, o qué le falta.
+- **El objeto llega a tu casa (13):** el trípode con aro de luz aparece en tu casa 3D al abrir el canal (hecho en MiTubo parte 2).
+- **Boleta con timbre PAGADO (14)**, con un **agradecimiento por colaborar** (pedido de Isaias) y un botón para volver directo a tu vida.
+- **Lo que se le agregue a algo comprado llega gratis (15)** y se ve en Tus compras.
+- **Un precio y listo (16):** sin monedas inventadas, precios tachados ni cuentas regresivas.
+- **Sin internet, lo comprado sigue abierto (17):** el cuaderno de compras vive en el celular (`PurchaseBook`).
+- **Pago en espera:** no se abre nada hasta que Google confirma la plata, y el juego lo dice.
+- **No se vende lo que no está completo.** El Creador no se vende hasta que MiTubo tenga directos, marcas y Fama (`StoreProductStatus`). Segundo aliento y Sin anuncios se ven en la repisa con lo que les falta.
+
+**Cómo está hoy:** la pantalla está lista, pero **nadie puede pagar todavía**. El APK de prueba vende de mentira, sin cobrar, para probar todo el camino; el armado para Google Play tiene la Tienda cerrada hasta P8 (cobro de Google con verificación en el servidor). Queda pendiente, con P7 y P8, quitar la carga gratis con que parte cada vida y reemplazarla por la prueba única de la primera muerte (decisión 8).
 
 ### 7.8 Vitrina y los paquetes de vivencia (acordado con Isaias el 10 y 11-12-2026)
 

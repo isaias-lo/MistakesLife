@@ -14,6 +14,7 @@ namespace MistakesLife.Core.Saving
             }
 
             machine.SetCharges(data.Charges);
+            machine.RefilledThisGeneration = data.Refilled;
             machine.Enabled = data.Enabled;
             foreach (string stage in data.UsedStages)
             {
