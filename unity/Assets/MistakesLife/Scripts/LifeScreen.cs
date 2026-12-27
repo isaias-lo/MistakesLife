@@ -184,15 +184,13 @@ namespace MistakesLife.Unity
         private TextMeshProUGUI _yearLabel = null!;
         private PlayerPortrait _portrait = null!;
 
-        /// <summary>Configuración (P3a): se abre desde la portada y desde Pausa.</summary>
+        /// <summary>Configuración (P3a): se abre desde la portada y desde Tu historia.</summary>
         private SettingsScreen _settings = null!;
         private StoreScreen _store = null!;
 
-        /// <summary>Pausa (opción A del 14-12-2026): guardado, interruptores rápidos, Configuración y salir al menú.</summary>
-        private PauseScreen _pause = null!;
+        /// <summary>Los ajustes de esta vida (la tuerca de Tu historia): sonido, guardar y salir, más ajustes y terminar.</summary>
+        private LifeSettingsSheet _lifeSettings = null!;
 
-        /// <summary>El botón Pausa de la tira de la fecha y su palabra.</summary>
-        private TextMeshProUGUI _pauseLabel = null!;
         private PlayerPortrait? _pastPortrait;
 
         /// <summary>Dónde se arma tu figura del pasado para su foto (lejos de los otros retratos).</summary>
@@ -321,7 +319,7 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Arma Configuración y Pausa, y los conecta con la portada, el tutorial y el guardado.</summary>
+        /// <summary>Arma Configuración y los ajustes de esta vida, y los conecta con la portada, el tutorial y el guardado.</summary>
         private void BuildSettings(ContentDatabase content)
         {
             _settings = new SettingsScreen(_safe, content)
@@ -355,14 +353,18 @@ namespace MistakesLife.Unity
                 },
             };
             _menu.StoreChosen = () => _store.Show();
-            _pause = new PauseScreen(_safe, _portrait)
+            _lifeSettings = new LifeSettingsSheet(_safe)
             {
                 SaveLife = Save,
                 OpenSettings = () => _settings.Show(),
-                OpenHelp = () => _tutorial!.Show(),
-                ExitToMenu = ShowMenu,
+                ExitToMenu = () =>
+                {
+                    _story.Close();
+                    ShowMenu();
+                },
                 LifeEnded = () =>
                 {
+                    _story.Close();
                     Save();
                     Refresh();
                 },
@@ -384,11 +386,11 @@ namespace MistakesLife.Unity
         /// <summary>Abre Configuración, sola o con una de sus ventanitas encima, para las capturas.</summary>
         public void OpenSettingsForCapture(SettingsScreen.Window window) => _settings.Show(window);
 
-        /// <summary>Abre Pausa, para las capturas.</summary>
-        public void OpenPauseForCapture() => _pause.Show(_presenter!);
+        /// <summary>Abre los ajustes de esta vida, para las capturas.</summary>
+        public void OpenPauseForCapture() => _lifeSettings.Show(_presenter!);
 
-        /// <summary>Abre Pausa con la pregunta de terminar esta vida, para las capturas.</summary>
-        public void OpenPauseEndForCapture() => _pause.ShowAskingEnd(_presenter!);
+        /// <summary>Abre los ajustes de esta vida con la pregunta de terminar esta vida, para las capturas.</summary>
+        public void OpenPauseEndForCapture() => _lifeSettings.Show(_presenter!, true);
 
         /// <summary>Abre una pregunta de la primera vez (1 a 3), para las capturas.</summary>
         public void OpenFirstTimeForCapture(int step) => new FirstTimeScreen(_safe, _content!).Show(step);
@@ -2174,7 +2176,7 @@ namespace MistakesLife.Unity
                 case "diario": ShowHistory(true); break;
                 case "carpeta": _folder.Show(presenter); break;
                 case "costumbres": _habits.Show(presenter); break;
-                case "pausa": _pause.Show(presenter); break;
+                case "ajustes": _lifeSettings.Show(presenter); break;
                 case "pasado": PickMoment(true); break;
             }
         }

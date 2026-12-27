@@ -196,6 +196,67 @@ namespace MistakesLife.Unity
             return card;
         }
 
+        /// <summary>
+        /// Una fila clara con su dibujo, un título y una línea. Con <paramref name="onClick"/> se toca y lleva la flecha;
+        /// sin él se le puede agregar algo a la derecha (un interruptor).
+        /// </summary>
+        public static RectTransform EmojiRow(Transform parent, string emoji, string title, string? line, Color ink, UnityAction? onClick)
+        {
+            RectTransform card = Line(parent, title);
+            HorizontalLayoutGroup row = card.GetComponent<HorizontalLayoutGroup>();
+            row.padding = new RectOffset(28, 28, 18, 18);
+            row.spacing = 26;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            card.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight + 24;
+            Image back = Soft(card.gameObject, Theme.Option, 36f);
+            EmojiIcon(card, emoji, 80f);
+            RectTransform text = UiFactory.Column(card, "Texto", 0, 2);
+            LayoutElement size = text.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = 0f;
+            size.flexibleWidth = 1f;
+            UiFactory.Label(text, title, TextSize.Emphasis, ink, FontStyles.Bold);
+            if (line != null)
+            {
+                UiFactory.Label(text, line, TextSize.Note, Theme.MutedInk);
+            }
+
+            if (onClick != null)
+            {
+                KeepWhole(UiFactory.Label(card, "›", TextSize.Title, Theme.MutedInk, FontStyles.Bold));
+                Touch(card, back, onClick);
+            }
+
+            return card;
+        }
+
+        /// <summary>
+        /// Una línea del porqué: qué pasó, qué elegiste ahí y, a la derecha, cuánto movió con su ▲ o ▼ (nunca solo el
+        /// color). Debajo lleva una raya, como una boleta.
+        /// </summary>
+        public static RectTransform WhyRow(Transform parent, WhyLineView why)
+        {
+            RectTransform line = Line(parent, why.Text);
+            HorizontalLayoutGroup row = line.GetComponent<HorizontalLayoutGroup>();
+            row.spacing = 26;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            RectTransform text = UiFactory.Column(line, "Qué pasó", 0, 2);
+            LayoutElement size = text.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = 0f;
+            size.flexibleWidth = 1f;
+            UiFactory.Label(text, why.Text, TextSize.Body, Theme.Ink);
+            if (why.Detail.Length > 0)
+            {
+                UiFactory.Label(text, why.Detail, TextSize.Note, Theme.MutedInk);
+            }
+
+            KeepWhole(UiFactory.Label(line, why.Amount, TextSize.Emphasis, why.Good ? Theme.Good : Theme.Bad, FontStyles.Bold));
+            RectTransform rule = UiFactory.Child(parent, "Raya");
+            rule.gameObject.AddComponent<Image>().color = Theme.Rule;
+            LayoutElement thin = rule.gameObject.AddComponent<LayoutElement>();
+            thin.minHeight = thin.preferredHeight = 3f;
+            return line;
+        }
+
         /// <summary>Una salida de una estadística: qué haces, qué te da y en qué parte del juego está.</summary>
         public static RectTransform ExitRow(Transform parent, StatExitView exit, UnityAction onClick)
         {

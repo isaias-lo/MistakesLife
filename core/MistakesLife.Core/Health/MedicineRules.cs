@@ -76,7 +76,10 @@ namespace MistakesLife.Core.Health
             character.Move(world.Date, BuyMovement, -price, medicine.Id);
             entry.MedicineForm = formId;
             entry.MedicinePaid = price;
-            character.Stats.Health += HealthBack;
+            using (character.Because(StatCause.Medicine))
+            {
+                character.Stats.Health += HealthBack;
+            }
         }
 
         /// <summary>
@@ -94,7 +97,10 @@ namespace MistakesLife.Core.Health
             }
 
             entry.MedicineForm = MedicalEntry.FromClinic;
-            character.Stats.Health += HealthBack;
+            using (character.Because(StatCause.Medicine))
+            {
+                character.Stats.Health += HealthBack;
+            }
         }
     }
 }

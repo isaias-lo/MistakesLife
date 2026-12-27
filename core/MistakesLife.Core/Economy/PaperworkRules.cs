@@ -539,7 +539,10 @@ namespace MistakesLife.Core.Economy
         private static void Scammed(World world, Character player)
         {
             world.WriteJournal(player.Id, ScammedJournal);
-            player.Stats.Happiness -= ScamHappiness;
+            using (player.Because(StatCause.Home))
+            {
+                player.Stats.Happiness -= ScamHappiness;
+            }
             player.HomePurchase = null;
             if (player.Lease != null && player.Home == null)
             {

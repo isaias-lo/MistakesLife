@@ -204,6 +204,7 @@ namespace MistakesLife.Core.Characters
 
             Money += amount;
             Account?.Add(new Economy.BankMovement(date, id, amount, detail));
+            Ledger?.Record(new Economy.BankMovement(date, id, amount, detail));
             if (!Economy.MoneyFlows.IsTransfer(id))
             {
                 // Para tu año en cifras: lo que entra es ganar y lo que sale es gastar.
@@ -432,6 +433,32 @@ namespace MistakesLife.Core.Characters
         /// Vacío hasta el primer mes que se anota (ver <see cref="Life.StatusSystem"/>).
         /// </summary>
         public SortedDictionary<string, int> BarsLastMonth { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Lo que te pasó desde la última vez que avanzaste: qué movió tus barras y tu plata. Null si no eres el
+        /// jugador o todavía no avanzas.
+        /// </summary>
+        public LifeLedger? Ledger
+        {
+            get => Stats.Ledger;
+            set => Stats.Ledger = value;
+        }
+
+        /// <summary>Empieza a contar de nuevo desde hoy (al vivir otra semana, mes o año).</summary>
+        public void StartLedger(Time.GameDate today)
+        {
+            var ledger = new LifeLedger(today);
+            ledger.Before["felicidad"] = Stats.Happiness;
+            ledger.Before["salud"] = Stats.Health;
+            ledger.Before["inteligencia"] = Stats.Smarts;
+            ledger.Before["apariencia"] = Stats.Looks;
+            ledger.Before["energia"] = Stats.Energy;
+            Ledger = ledger;
+        }
+
+        /// <summary>Lo que cambie hasta cerrar el <c>using</c> es por esta causa. Si no llevas la cuenta, no hace nada.</summary>
+        public System.IDisposable? Because(string kind, string subject = "", string choice = "", int? personId = null) =>
+            Ledger?.Because(new StatCause(kind, subject, choice, personId));
 
         /// <summary>
         /// Cómo estaba contigo cada persona de tu vida al empezar este mes (idea 28): id de la persona →

@@ -35,6 +35,9 @@ namespace MistakesLife.Core.Economy
         /// <summary>Diario: la primera vez que quedan cuentas atrasadas (sin línea de crédito que las cubra).</summary>
         public const string LateBillsJournal = "diario.gastos.cuentas_atrasadas";
 
+        /// <summary>Lo del mes que quedaste debiendo, en "en qué se fue tu plata" (no es un movimiento del banco).</summary>
+        public const string UnpaidLine = "movimiento.cuentas_sin_pagar";
+
         /// <summary>La línea de los gastos del mes con las cuentas atrasadas del mes pasado y su recargo.</summary>
         public const string LateBillsLine = "gasto.cuentas_atrasadas";
 
@@ -270,7 +273,10 @@ namespace MistakesLife.Core.Economy
             if (player.Money < 0)
             {
                 player.MonthsInRed++;
-                player.Stats.Happiness -= rules.HappinessInRed;
+                using (player.Because(StatCause.InRed))
+                {
+                    player.Stats.Happiness -= rules.HappinessInRed;
+                }
                 CoverDeficit(world, player, rules, economy);
             }
             else
@@ -326,6 +332,8 @@ namespace MistakesLife.Core.Economy
                 }
 
                 player.UnpaidBills += unpaid;
+                // Lo que no se pagó no salió de tu plata: así la cuenta de "en qué se fue" calza.
+                player.Ledger?.Record(new BankMovement(world.Date, UnpaidLine, unpaid, string.Empty));
             }
         }
     }

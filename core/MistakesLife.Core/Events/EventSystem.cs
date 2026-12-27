@@ -474,9 +474,12 @@ namespace MistakesLife.Core.Events
             {
                 Origin = new SeedOrigin(definition.Id, definition.Options[optionIndex].TextKey, definition.Place, person?.Id),
             };
-            foreach (var effect in definition.Options[optionIndex].CompiledEffects)
+            using (world.Player.Because(StatCause.Moment, definition.Id, definition.Options[optionIndex].TextKey, person?.Id))
             {
-                effect.Apply(scope);
+                foreach (var effect in definition.Options[optionIndex].CompiledEffects)
+                {
+                    effect.Apply(scope);
+                }
             }
 
             Finish(world, definition, subject, seed, optionIndex, person?.Id, byHabit);
@@ -530,9 +533,12 @@ namespace MistakesLife.Core.Events
             {
                 Origin = new SeedOrigin(definition.Id, null, definition.Place, person?.Id),
             };
-            foreach (var effect in definition.CompiledEffects)
+            using (world.Player.Because(StatCause.Moment, definition.Id, string.Empty, person?.Id))
             {
-                effect.Apply(scope);
+                foreach (var effect in definition.CompiledEffects)
+                {
+                    effect.Apply(scope);
+                }
             }
 
             var readScope = new EventScope(world, Content, subject, seed, readOnly: true, person);

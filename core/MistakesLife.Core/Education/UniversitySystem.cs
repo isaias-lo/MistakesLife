@@ -108,7 +108,10 @@ namespace MistakesLife.Core.Education
             if (marks.Values.Any(m => m < scale.Pass))
             {
                 studies.CompletedSemesters--;
-                player.Stats.Happiness -= 3;
+                using (player.Because(StatCause.Failed))
+                {
+                    player.Stats.Happiness -= 3;
+                }
                 world.WriteJournal(player.Id, "diario.estudios.ramo_reprobado");
             }
             else

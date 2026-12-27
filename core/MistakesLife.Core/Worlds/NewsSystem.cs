@@ -59,9 +59,12 @@ namespace MistakesLife.Core.Worlds
                 }
 
                 var scope = new EventScope(world, Content, player, null, readOnly: false);
-                foreach (Effect effect in news.CompiledEffects)
+                using (player.Because(StatCause.News, news.Id))
                 {
-                    effect.Apply(scope);
+                    foreach (Effect effect in news.CompiledEffects)
+                    {
+                        effect.Apply(scope);
+                    }
                 }
 
                 string? newsCity = news.Cities.Count > 0 ? cityId : null;

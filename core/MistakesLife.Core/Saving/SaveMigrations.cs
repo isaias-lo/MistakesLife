@@ -763,6 +763,10 @@ namespace MistakesLife.Core.Saving
             // 131 → 132 (Tienda del menú): si en esta generación ya llegaron las cargas de Volver al pasado compradas
             // (TimeMachine.Refilled). Las partidas guardadas se leen sin haberlas recibido.
             [131] = save => { },
+
+            // 132 → 133 (los números te cuentan qué pasó): qué movió tus barras y tu plata desde que avanzaste por última
+            // vez (Character.Ledger). Las partidas guardadas se leen sin esa cuenta: empieza al vivir otra semana o mes.
+            [132] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

@@ -90,6 +90,9 @@ namespace MistakesLife.Unity
         /// <summary>Configuración: dos perillas.</summary>
         public const string Settings = "configuracion";
 
+        /// <summary>Los ajustes de esta vida, en Tu historia: una tuerca.</summary>
+        public const string Gear = "tuerca";
+
         /// <summary>Cómo se juega: un signo de pregunta en un círculo.</summary>
         public const string Help = "ayuda";
 
@@ -252,6 +255,10 @@ namespace MistakesLife.Unity
                 case FreeTime:
                     return new VectorIcon().StrokeCircle(12f, 13.5f, 7.5f).Stroke("M12 13.5V9.2").Stroke("M12 13.5l3.6 2.2")
                         .Stroke("M12 2.5v1.8").Stroke("M5.2 4.6l1.2 1.3").Stroke("M18.8 4.6l-1.2 1.3");
+                case Gear:
+                    return new VectorIcon().StrokeCircle(12f, 12f, 3f).StrokeCircle(12f, 12f, 6.8f)
+                        .Stroke("M12 2.2v3", 2.6f).Stroke("M12 18.8v3", 2.6f).Stroke("M2.2 12h3", 2.6f).Stroke("M18.8 12h3", 2.6f)
+                        .Stroke("M5 5l2.2 2.2", 2.6f).Stroke("M16.8 16.8L19 19", 2.6f).Stroke("M5 19l2.2-2.2", 2.6f).Stroke("M16.8 7.2L19 5", 2.6f);
                 case Help:
                     return new VectorIcon().StrokeCircle(12f, 12f, 9f).Stroke("M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5").Stroke("M12 16.5v.5");
 

@@ -12,7 +12,7 @@ namespace MistakesLife.Unity
     /// <summary>
     /// La pantalla principal nueva (bocetos aprobados por Isaias el 26-12-2026): la escena 3D ocupa más de la
     /// mitad y encima flotan solo tres pastillas (tú, tu plata y tu tiempo libre) y el lugar. Debajo, una
-    /// noticia, las cinco estadísticas en una línea y los dos botones para vivir. Lo demás se movió: Pausa y
+    /// noticia, las cinco estadísticas en una línea y los dos botones para vivir. Lo demás se movió: los ajustes y
     /// Volver al pasado están en Tu historia (tocando tu foto), y lo que mueve cada estadística se abre en una
     /// ventanita encima, sin cambiar de pantalla.
     /// </summary>
@@ -42,6 +42,9 @@ namespace MistakesLife.Unity
         private StepSummary? _moneyJumped;
 
         private RectTransform _moneyPill = null!;
+
+        /// <summary>Bajo tu plata, cuánto cambió desde que avanzaste ("▼ $86.400").</summary>
+        private TextMeshProUGUI _moneyChange = null!;
         private RectTransform _placePill = null!;
 
         // ─── Las pastillas sobre la escena ───
@@ -80,11 +83,13 @@ namespace MistakesLife.Unity
                 if (_presenter != null && _presenter.Phase == LifePhase.Living)
                 {
                     Sounds.Play(Sound.Register);
-                    _money.Show(_presenter);
+                    TapMoney(_presenter);
                 }
             });
             _moneyIcon = Icons.Place(_moneyPill, Icons.Bill, 60, Theme.MoneyGreen);
-            _moneyLabel = OneLine(UiFactory.Label(_moneyPill, string.Empty, TextSize.Subtitle, Theme.Ink, FontStyles.Bold));
+            RectTransform amounts = UiFactory.Column(_moneyPill, "Monto y cambio", 0, 0);
+            _moneyLabel = OneLine(UiFactory.Label(amounts, string.Empty, TextSize.Subtitle, Theme.Ink, FontStyles.Bold));
+            _moneyChange = OneLine(UiFactory.Label(amounts, string.Empty, TextSize.Note, Theme.Good, FontStyles.Bold));
         }
 
         /// <summary>
@@ -102,6 +107,7 @@ namespace MistakesLife.Unity
             HorizontalLayoutGroup row = Across(foot, 24, TextAnchor.LowerLeft);
             row.childForceExpandHeight = true;
             _placePill = Pill(foot, "Lugar", Theme.OverSceneHint, TapPlace);
+            _placeHome = Icons.Place(_placePill, Icons.Home, 52f, Theme.SoftButton);
             _placeLabel = UiFactory.Label(_placePill, string.Empty, TextSize.Note, Theme.Ink, FontStyles.Bold);
             // Si no cabe en dos líneas, termina en "..." en vez de achicar la letra bajo el mínimo.
             _placeLabel.overflowMode = TextOverflowModes.Ellipsis;
@@ -115,11 +121,16 @@ namespace MistakesLife.Unity
 
         private LayoutElement _placeSize = null!;
 
+        /// <summary>La casita de la pastilla del lugar, solo cuando se toca para ver dónde vives.</summary>
+        private Image _placeHome = null!;
+
         /// <summary>El texto del lugar: la pastilla mide lo que dice, hasta <see cref="PlaceWidth"/>.</summary>
         private void WritePlace(string text)
         {
             _placeLabel.text = text;
             _placePill.gameObject.SetActive(text.Length > 0);
+            // Tu casa se toca y abre dónde vives: lleva la casita para que se note (boceto 4A).
+            _placeHome.gameObject.SetActive(_presenter != null && _presenter.Phase == LifePhase.Living && HomeOpens(_presenter));
             _placeSize.preferredWidth = Mathf.Min(PlaceWidth, Mathf.Ceil(_placeLabel.GetPreferredValues(text, 10000f, 0f).x) + 4f);
         }
 
@@ -178,6 +189,14 @@ namespace MistakesLife.Unity
             _moneyIcon.sprite = Icons.Get(header.Cash ? Icons.Coin : Icons.Bill);
             _moneyIcon.color = header.BelowZero ? Theme.Bad : header.Cash ? Theme.CoinGold : Theme.MoneyGreen;
 
+            MoneyWhyView? why = life.Phase == LifePhase.Living ? presenter.MoneyWhy() : null;
+            _moneyChange.gameObject.SetActive(why != null && why.Change.Length > 0);
+            if (why != null)
+            {
+                _moneyChange.text = why.Change;
+                _moneyChange.color = why.Good ? Theme.Good : Theme.Bad;
+            }
+
             // Idea 5: lo que ganaste o gastaste salta una vez hacia tu plata.
             if (_lastStep != null && _lastStep != _moneyJumped)
             {
@@ -188,6 +207,41 @@ namespace MistakesLife.Unity
                     Jump(_moneyPill, money.Label, money.IsGood, new Vector2(0f, -PillHeight - 40f));
                 }
             }
+        }
+
+        /// <summary>
+        /// Tocar tu plata cuenta en qué se fue (boceto 4C) y desde ahí se entra a Dinero. Si no entró ni salió nada, abre
+        /// Dinero de una vez.
+        /// </summary>
+        private void TapMoney(LifePresenter presenter)
+        {
+            MoneyWhyView? why = presenter.MoneyWhy();
+            if (why == null)
+            {
+                _money.Show(presenter);
+                return;
+            }
+
+            RectTransform body = NewBarSheet("En qué se fue tu plata");
+            SheetHead(body, why.Title, why.Subtitle);
+            foreach (WhyLineView line in why.Lines)
+            {
+                Pieces.WhyRow(body, line);
+            }
+
+            if (why.Note.Length > 0)
+            {
+                RectTransform note = UiFactory.Column(body, "Lo distinto", 0, 0);
+                note.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 26, 26);
+                Pieces.Soft(note.gameObject, Theme.Option, 36f).raycastTarget = false;
+                UiFactory.Label(note, why.Note, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            }
+
+            Pieces.Button(body, presenter.Text("ui.porque.plata.abrir"), ButtonKind.Primary, () =>
+            {
+                CloseBarSheet();
+                _money.Show(presenter);
+            });
         }
 
         /// <summary>Si es un mes normal: nada que decidir, sin capítulo ni "Lo que pasó" abiertos.</summary>
@@ -224,6 +278,14 @@ namespace MistakesLife.Unity
             if (_sheetFresh && sheet.Items.Any(i => i.Bad))
             {
                 MonthNews(presenter, sheet, true);
+                return;
+            }
+
+            // Tu mes en una línea (idea 26): lo que más te pesó; al tocarla se abre el porqué de esa barra.
+            LedgerNewsView? weighed = presenter.WhatWeighed();
+            if (weighed != null)
+            {
+                NewsCard(weighed.PersonId, "📓", weighed.Text, presenter.Text("ui.noticia.ver"), () => OpenStat(presenter, weighed.BarId), false);
                 return;
             }
 
@@ -381,7 +443,7 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Las cinco estadísticas en una sola línea: dibujo y número, una barra fina y su nombre. Lo bajo va en rojo
-        /// y con el triángulo (nunca solo el color). Cuando un número cambia, el cambio salta y cae en su barra
+        /// y con un "!" o su cambio (nunca solo el color). Cuando un número cambia, el cambio salta y cae en su barra
         /// (idea 5). Tocar una abre su ventanita.
         /// </summary>
         private void DrawBars(LifePresenter presenter, LifeSnapshot life)
@@ -421,7 +483,11 @@ namespace MistakesLife.Unity
                 fill.anchorMax = new Vector2(to, 1f);
                 fill.gameObject.SetActive(bar.Value > 0);
 
-                TextMeshProUGUI name = OneLine(UiFactory.Label(cell, (low ? "▼ " : string.Empty) + presenter.Text("ui.barra.corta." + bar.Id), TextSize.Note, low ? Theme.LevelLow : Theme.MutedInk));
+                // Bajo la barra, su nombre; si cambió desde que avanzaste, el cambio con ▲ o ▼ (boceto 4A). Lo bajo lleva "!".
+                bool moved = bar.Change != 0;
+                TextMeshProUGUI name = OneLine(UiFactory.Label(cell,
+                    moved ? LifePresenter.PointsLabel(bar.Change) : (low ? "! " : string.Empty) + presenter.Text("ui.barra.corta." + bar.Id),
+                    TextSize.Note, moved ? bar.Change > 0 ? Theme.Good : Theme.Bad : low ? Theme.LevelLow : Theme.MutedInk, moved ? FontStyles.Bold : FontStyles.Normal));
                 name.alignment = TextAlignmentOptions.Center;
 
                 // Se llena desde lo último que mostró, y el cambio cae en la barra, solo si cambió.
@@ -540,19 +606,29 @@ namespace MistakesLife.Unity
                 UiFactory.Label(box, (bar.Change > 0 ? "▲ " : "▼ ") + bar.ChangeLabel, TextSize.Body, bar.Change > 0 ? Theme.Good : Theme.Bad, FontStyles.Bold);
             }
 
+            // Primero lo que de verdad pasó; si no cambió nada, lo que hoy te mueve esa barra.
             IReadOnlyList<StatusView> causes = presenter.StatusesOf(bar.Id);
-            if (causes.Count == 0)
+            IReadOnlyList<WhyLineView> why = presenter.WhyOf(bar.Id);
+            foreach (WhyLineView line in why)
             {
-                UiFactory.Label(box, presenter.Text("ui.estados.ninguno"), TextSize.Body, Theme.MutedInk);
+                Pieces.WhyRow(box, line);
             }
 
-            foreach (StatusView cause in causes.Take(PopupCauses))
+            if (why.Count == 0)
             {
-                StatCause(box, cause, bar.Id);
+                if (causes.Count == 0)
+                {
+                    UiFactory.Label(box, presenter.Text("ui.estados.ninguno"), TextSize.Body, Theme.MutedInk);
+                }
+
+                foreach (StatusView cause in causes.Take(PopupCauses))
+                {
+                    StatCause(box, cause, bar.Id);
+                }
             }
 
             StatExits(box, presenter, bar.Id);
-            if (causes.Count > PopupCauses || causes.Any(c => c.SeeDoctor))
+            if (causes.Count > (why.Count == 0 ? PopupCauses : 0) || causes.Any(c => c.SeeDoctor))
             {
                 Pieces.Button(box, presenter.Text("ui.estados.ver_todos", causes.Count), ButtonKind.Secondary, () =>
                 {
@@ -631,16 +707,22 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Abre la ventanita de una estadística, para las capturas.</summary>
-        public void OpenStatForCapture(string barId)
+        /// <summary>Abre la ventanita de una estadística por su id (desde la noticia).</summary>
+        private void OpenStat(LifePresenter presenter, string barId)
         {
-            LifeBarView? bar = _presenter!.LifeBars().FirstOrDefault(b => b.Id == barId);
+            LifeBarView? bar = presenter.LifeBars().FirstOrDefault(b => b.Id == barId);
             RectTransform? cell = bar == null ? null : _bars.Find(bar.Label) as RectTransform;
             if (bar != null && cell != null)
             {
-                OpenStatPopup(_presenter!, bar, cell);
+                OpenStatPopup(presenter, bar, cell);
             }
         }
+
+        /// <summary>Abre la ventanita de una estadística, para las capturas.</summary>
+        public void OpenStatForCapture(string barId) => OpenStat(_presenter!, barId);
+
+        /// <summary>Abre "En qué se fue tu plata", para las capturas.</summary>
+        public void OpenMoneyWhyForCapture() => TapMoney(_presenter!);
 
         // ─── Los botones para vivir ───
 

@@ -86,7 +86,7 @@ Bocetos: https://claude.ai/artifact/HP6ddzeEhZPbe4bQpfMHav. Lo que pidió: que n
 4. **Dos botones:** "Vivir un mes" grande y amarillo, y al lado "Una semana" (Vida intensa) o "Un año" (Vida ágil).
 5. **Barra de grupos** abajo, del mismo color de la hoja, con punto rojo si hay algo nuevo.
 
-**Volver al pasado y Pausa** están en Tu historia (tocando tu foto). **Tu cara reacciona:** la foto se ve cansada con poca energía o salud, con pena con la felicidad baja y sonriendo si andas bien. **Los cambios saltan:** cuando un número cambia, el cambio aparece y cae en su barra o en tu plata, una sola vez y se apaga con "Menos movimiento".
+**Volver al pasado** está en Tu historia (tocando tu foto), y ahí mismo una **tuerca** abre los ajustes de esta vida (sonido, guardar y salir, más ajustes, terminar esta vida): ya no hay Pausa, porque el tiempo no avanza hasta que tocas "Vivir". **Los números cuentan qué pasó:** bajo cada estadística y bajo tu plata va cuánto cambió desde que avanzaste ("▼ 6"), y al tocarlos se abre la ventanita con el porqué y con lo que puedes hacer. **Tu cara reacciona:** la foto se ve cansada con poca energía o salud, con pena con la felicidad baja y sonriendo si andas bien. **Los cambios saltan:** cuando un número cambia, el cambio aparece y cae en su barra o en tu plata, una sola vez y se apaga con "Menos movimiento".
 
 Al entrar al colegio, la universidad o el trabajo, la escena muestra el lugar con su gente.
 

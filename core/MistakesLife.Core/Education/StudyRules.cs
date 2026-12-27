@@ -436,6 +436,7 @@ namespace MistakesLife.Core.Education
             }
 
             session.Finished = true;
+            using IDisposable? why = character.Because(StatCause.Study);
             SchoolRecord record = character.SchoolRecord!;
             int correct = session.Answers.Count(a => a.Correct);
             var changes = new List<ActionChange>();

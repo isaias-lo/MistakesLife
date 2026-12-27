@@ -405,7 +405,10 @@ namespace MistakesLife.Core.Devices
                     break;
                 case "humor":
                     live.Mood *= 1.1;
-                    player.Stats.Happiness -= 2;
+                    using (player.Because(StatCause.Videos))
+                    {
+                        player.Stats.Happiness -= 2;
+                    }
                     live.Lines.Add(new MiTuboLiveLine(LineYou, "mitubo.vivo.tu.humor"));
                     break;
                 case "sacar":
@@ -525,7 +528,10 @@ namespace MistakesLife.Core.Devices
             live.GoalMet = Reached(live);
             if (live.GoalMet)
             {
-                player.Stats.Happiness += 3;
+                using (player.Because(StatCause.Videos))
+                {
+                    player.Stats.Happiness += 3;
+                }
             }
 
             // El cariño sube solo si te acompañaron de verdad: con la mitad del directo o más.

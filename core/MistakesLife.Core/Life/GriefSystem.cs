@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Simulation;
@@ -36,6 +37,7 @@ namespace MistakesLife.Core.Life
             }
 
             int happinessCap = 100 - (int)(pain * GriefRules.HappinessPerPain);
+            using IDisposable? why = player.Because(StatCause.Grief);
             int energyCap = 100 - (int)(pain * GriefRules.EnergyPerPain);
             if (player.Stats.Happiness > happinessCap)
             {

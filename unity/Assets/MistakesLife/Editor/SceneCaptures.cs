@@ -871,9 +871,9 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-menu-sin-vida.png"), emptyMenu: true);
             count += MenuStore(content, folder, life);
             count += SettingsSheet(content, folder, life);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pausa.png"), pause: true);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida.png"), pause: true);
             // Terminar esta vida (21-12-2026): la pregunta antes de terminar, con lo que pasa después.
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pausa-terminar.png"), pauseEnd: true);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida-terminar.png"), pauseEnd: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez.png"), firstTime: 1);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez-edad.png"), firstTime: 2);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez-leer.png"), firstTime: 3);
@@ -4585,9 +4585,15 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-plan.png"), bar: "plan");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ciudad.png"), bar: "ciudad");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estadistica-salidas.png"), stat: "salud");
+            // Los números te cuentan qué pasó: lo que más cambió este mes y en qué se fue la plata, de día y de noche.
+            string moved = life.LifeBars().OrderByDescending(b => Mathf.Abs(b.Change)).First().Id;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque.png"), stat: moved);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque-plata.png"), bar: "plata");
             Theme.LightMode = false;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-noche.png"), bar: "tiempo:salir");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ciudad-noche.png"), bar: "ciudad");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque-noche.png"), stat: moved);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque-plata-noche.png"), bar: "plata");
             Theme.LightMode = true;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-historia.png"), story: true);
 
@@ -5626,7 +5632,11 @@ namespace MistakesLife.Unity.Editor
                     screen.OpenPauseEndForCapture();
                 }
 
-                if (bar != null)
+                if (bar == "plata")
+                {
+                    screen.OpenMoneyWhyForCapture();
+                }
+                else if (bar != null)
                 {
                     screen.OpenBarForCapture(bar);
                 }

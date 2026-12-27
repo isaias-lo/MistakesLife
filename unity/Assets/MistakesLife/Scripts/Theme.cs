@@ -1670,13 +1670,7 @@ namespace MistakesLife.Unity
         /// <summary>El color de cada parte de tu herencia en el anillo: lo que reparte la ley apagado; mejoras y libre, lo tuyo.</summary>
         public static Color WillPart(int order, bool yours) => !yours ? EquityBank : order % 2 == 0 ? Accent : UiFactory.Hex(0xC9B42E);
 
-        // ─── Pausa ───
-
-        /// <summary>El fondo del botón redondo de Pausa sobre la tira de la fecha.</summary>
-        public static Color PauseButton => Card;
-
-        /// <summary>El timbre verde de "GUARDADA" en Pausa (sobre el fondo oscuro, contraste 8:1).</summary>
-        public static Color PauseSaved => Good;
+        // ─── Configuración ───
 
         /// <summary>El color de cada app en su fila de "Sonido de cada app" (el mismo de sus avisos).</summary>
         public static Color SettingsApp(string appId) => App(appId);

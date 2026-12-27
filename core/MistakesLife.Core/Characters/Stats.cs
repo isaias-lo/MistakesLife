@@ -40,19 +40,19 @@ namespace MistakesLife.Core.Characters
         public int Health
         {
             get => _health;
-            set => _health = Clamp(value);
+            set => _health = Changed("salud", _health, Clamp(value));
         }
 
         public int Happiness
         {
             get => _happiness;
-            set => _happiness = Clamp(value);
+            set => _happiness = Changed("felicidad", _happiness, Clamp(value));
         }
 
         public int Smarts
         {
             get => _smarts;
-            set => _smarts = Clamp(value);
+            set => _smarts = Changed("inteligencia", _smarts, Clamp(value));
         }
 
         /// <summary>
@@ -63,7 +63,7 @@ namespace MistakesLife.Core.Characters
         public int Energy
         {
             get => _energy;
-            set => _energy = Clamp(value);
+            set => _energy = Changed("energia", _energy, Clamp(value));
         }
 
         /// <summary>
@@ -73,7 +73,16 @@ namespace MistakesLife.Core.Characters
         public int Looks
         {
             get => _looks;
-            set => _looks = Clamp(value);
+            set => _looks = Changed("apariencia", _looks, Clamp(value));
+        }
+
+        /// <summary>Dónde se anota lo que cambia y por qué (solo el jugador); null en los demás.</summary>
+        internal LifeLedger? Ledger { get; set; }
+
+        private int Changed(string bar, int before, int after)
+        {
+            Ledger?.Record(bar, after - before);
+            return after;
         }
 
         private static int Clamp(int value) => Math.Max(Min, Math.Min(Max, value));

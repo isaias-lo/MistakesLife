@@ -265,6 +265,9 @@ namespace MistakesLife.Core.Saving
         /// <summary>Cómo estaban sus barras al empezar el mes (null en guardados viejos).</summary>
         public Dictionary<string, int>? BarsLastMonth { get; set; }
 
+        /// <summary>Qué movió sus barras y su plata desde que avanzó por última vez (null en guardados viejos).</summary>
+        public LifeLedgerData? Ledger { get; set; }
+
         /// <summary>Lo que ganó en lo que va del año (0 en guardados viejos).</summary>
         public decimal YearEarned { get; set; }
 

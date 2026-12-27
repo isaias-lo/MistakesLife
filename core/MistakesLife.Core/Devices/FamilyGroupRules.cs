@@ -245,6 +245,7 @@ namespace MistakesLife.Core.Devices
 
         private static void Change(Character player, int mood, int energy)
         {
+            using IDisposable? why = player.Because(StatCause.Message);
             player.Stats.Happiness += mood;
             player.Stats.Energy += energy;
         }

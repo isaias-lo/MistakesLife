@@ -512,6 +512,20 @@ namespace MistakesLife.Core.Saving
                 BudgetSince = new Dictionary<string, int>(c.BudgetSince),
                 StatusSince = c.StatusSince.Count == 0 ? null : new Dictionary<string, int>(c.StatusSince),
                 BarsLastMonth = c.BarsLastMonth.Count == 0 ? null : new Dictionary<string, int>(c.BarsLastMonth),
+                Ledger = c.Ledger == null ? null : new LifeLedgerData
+                {
+                    Since = c.Ledger.Since.TotalWeeks,
+                    Before = new Dictionary<string, int>(c.Ledger.Before),
+                    Causes = c.Ledger.Causes.Select(cause => new StatCauseData
+                    {
+                        Kind = cause.Kind,
+                        Subject = cause.Subject,
+                        Choice = cause.Choice,
+                        PersonId = cause.PersonId,
+                        Points = new Dictionary<string, int>(cause.Points),
+                    }).ToList(),
+                    Money = c.Ledger.Money.Select(m => new BankMovementData { Week = m.Date.TotalWeeks, Id = m.Id, Amount = m.Amount, Detail = m.Detail }).ToList(),
+                },
                 YearEarned = c.YearEarned,
                 YearSpent = c.YearSpent,
                 YearBook = c.YearBook.Count == 0 ? null : c.YearBook.Select(y => new YearRecordData
